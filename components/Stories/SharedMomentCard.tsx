@@ -34,7 +34,7 @@ export function sharedCardWidth(stageW: number, stageH: number, ratio: number): 
  */
 export function SharedMomentCard({
   stageW, stageH, kind = "photo", ratio, fill, children, details, fallback, pending,
-  onPress, onHold, onRelease, chipBottom = 140, accessibilityLabel, onMediaFrame,
+  onPress, onHold, onRelease, chipBottom = 140, chip = true, accessibilityLabel, onMediaFrame,
 }: {
   stageW: number;
   stageH: number;
@@ -50,6 +50,8 @@ export function SharedMomentCard({
   onRelease?: () => void;
   /** Filled: how far above the bottom the creator chip sits. */
   chipBottom?: number;
+  /** Filled: false when the page says who made it itself. */
+  chip?: boolean;
   accessibilityLabel?: string;
   /** Where the media sits on the stage (card mode), for editing layers over it. */
   onMediaFrame?: (frame: { x: number; y: number; width: number; height: number }) => void;
@@ -98,7 +100,7 @@ export function SharedMomentCard({
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <View style={StyleSheet.absoluteFill} pointerEvents="none">{children}</View>
         {press}
-        <View style={[styles.chipWrap, { bottom: chipBottom }]} pointerEvents="none">{head(true)}</View>
+        {chip ? <View style={[styles.chipWrap, { bottom: chipBottom }]} pointerEvents="none">{head(true)}</View> : null}
       </View>
     );
   }

@@ -272,13 +272,12 @@
   "buildSaved": {"save": "Verzoek opslaan", "unsave": "Verwijderen uit opgeslagen", "chip": "Opgeslagen", "empty": "Nog niets opgeslagen", "emptyHint": "Tik op de bladwijzer bij een verzoek om het hier te bewaren."},
   "feedRepost": {"byName": "{{name}} deelde opnieuw"},
   "hq": {
+    "putOnList": "Zet op de lijst",
     "hereNow": "Nu in HQ",
     "enter": "HQ binnengaan",
     "prompt": "Beschrijf een wijziging voor het team…",
-    "review": "Controleren in Build",
     "short": "HQ",
-    "return": "Terug naar Build",
-    "busy": "Controleer de lengte van je concept in Build en probeer het opnieuw."
+    "return": "Terug naar Build"
   },
   "shortsLayout": {
     "side": "Shorts-knoppen aan de zijkant"
@@ -1041,8 +1040,9 @@
     "replySent": "Antwoord verzonden",
     "sendPrivateReply": "Een privéantwoord sturen",
     "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "seeJackpot": "Bekijk de jackpot", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen", "live": "LIVE", "story": "Story", "swipeJoin": "Veeg omhoog om mee te doen", "swipeWatch": "Veeg omhoog om verder te kijken", "swipeOpen": "Veeg omhoog om te openen", "liveNow": "Nu live", "lobbyPlayers": "{{players}} van {{max}} spelers · start als het vol is", "startsIn": "Begint over", "reminded": "{{n}} herinneringen", "going": "{{n}} gaan", "collectPrice": "Verzamelen · {{price}}", "imGoing": "Ik ga", "youreGoing": "Je gaat", "muteCreator": "Maker dempen", "blockCreator": "Maker blokkeren", "hidden": "Verborgen uit je activiteitenbalk", "remindMe": "Herinner me", "reminderSet": "Herinnering staat aan"},
-    "do": {"tapJoin": "Tik om mee te doen", "tapWatch": "Tik om verder te kijken", "tapOpen": "Tik om te openen", "sayTo": "Zeg iets tegen {{name}}", "send": "Versturen", "gift": "Stuur een cadeau", "askToSpeak": "Vraag het woord", "handUp": "Hand is omhoog", "onStage": "Je staat op het podium", "takeSeat": "Neem een plek", "lobbyFull": "Lobby vol", "seats": "{{n}} van {{max}}", "slideMoment": "Schuif naar elk moment", "slideCollect": "Schuif om te verzamelen", "going": "Ik ga", "maybe": "Misschien", "cant": "Kan niet", "beforeStart": "10 minuten voor de start", "whenLive": "Zodra het live gaat", "comment": "Voeg een reactie toe", "commented": "Reactie geplaatst", "commentFailed": "Je reactie is niet geplaatst. Probeer het opnieuw."},
+    "do": {"tapJoin": "Tik om mee te doen", "tapWatch": "Tik om verder te kijken", "tapOpen": "Tik om te openen", "sayTo": "Zeg iets tegen {{name}}", "send": "Versturen", "gift": "Stuur een cadeau", "askToSpeak": "Vraag het woord", "handUp": "Hand is omhoog", "onStage": "Je staat op het podium", "takeSeat": "Neem een plek", "lobbyFull": "Lobby vol", "seats": "{{n}} van {{max}}", "slideMoment": "Schuif naar elk moment", "slideCollect": "Schuif om te verzamelen", "going": "Ik ga", "maybe": "Misschien", "cant": "Kan niet", "beforeStart": "10 minuten voor de start", "whenLive": "Zodra het live gaat", "comment": "Voeg een reactie toe", "commented": "Reactie geplaatst", "commentFailed": "Je reactie is niet geplaatst. Probeer het opnieuw.", "open": "Openen", "enter": "Meedoen", "inside": "{{n}} van {{max}} binnen", "say": "Zeg iets", "reply": "Beantwoorden"},
     "activity": {
+      "watch": "Kijken",
       "inTime": "over {{time}}",
       "creatorBlocked": "Maker geblokkeerd",
       "creatorMuted": "Maker gedempt",

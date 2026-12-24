@@ -1,11 +1,12 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Animated, I18nManager, PanResponder, Pressable, Share, StyleSheet, Text, TextInput, View, Platform } from "react-native";
+import { ActivityIndicator, I18nManager, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
-import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
-import { MomentHeart, MomentShare } from "./MomentIcons";
+import { BarGlass, INK, OpenKey, ROW_HEIGHT, WHITE, WhiteKey, footStyles } from "./CardFoot";
+import { MomentHeart } from "./MomentIcons";
+import { tagWord } from "./activity";
 import type { ActivityPlay, ActivityShow } from "./activity-play";
 import type { StoryAuthor } from "../../services/stories.service";
 import { useAuthActions, useUser } from "../../context/AuthContext";
@@ -19,22 +20,18 @@ import { sharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { personName } from "../../libs/person-name";
 import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { WEBSITE_LINK } from "../../config/links";
 
 const JackpotControl = lazy(() => import("../Jackpot/JackpotControl"));
 const GlassTipSheet = lazy(() => import("../Tip/GlassTipSheet"));
-
-// hsla, not hex: System Light flips neutral hex colours.
-const INK = "hsla(240,8%,7%,1)";
-const WHITE = "hsla(0,0%,100%,1)";
 
 /** What the reader is doing at the foot of an activity page. The viewer stops its clock for all of them. */
 export type ActivityFocus = "typing" | "sheet" | "hold" | null;
 type OnFocus = (focus: ActivityFocus) => void;
 
 /**
- * The foot of an activity page: each kind gets the thing you would do there,
- * done in place. The picture above it opens the full page.
+ * The foot of an activity page, the same row on every kind: a glass bar with
+ * the quick thing you would do there, done in place, and a white key that
+ * opens the real page. Same as web.
  */
 export function ActivityControls({ play, author, face, own, accent, following, onFollow, onFocus }: {
   play: ActivityPlay;
@@ -52,29 +49,24 @@ export function ActivityControls({ play, author, face, own, accent, following, o
   switch (show?.type) {
     case "stage": return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case "lobby": return <LobbyControl show={show} play={play} face={face} />;
-    case "replay": return <ReplayControl url={show.url} onFocus={onFocus} />;
-    case "mint": return <MintControl price={show.price} onDone={play.main.run} onFocus={onFocus} />;
-    case "jackpot": return <><Suspense fallback={<View style={styles.fill} />}><JackpotControl onPress={play.main.run} fallback={play.main.label} /></Suspense>{play.share ? <ShareKey path={play.share} /> : null}</>;
-    case "post": if (play.heart) return <PostControl tokenId={play.heart} share={play.share} accent={accent} onFocus={onFocus} />;
+    case "replay": return <ReplayControl play={play} url={show.url} onFocus={onFocus} />;
+    case "mint": return <MintControl price={show.price} play={play} />;
+    case "jackpot": return <Suspense fallback={<View style={styles.fill} />}><JackpotControl onPress={play.main.run} label={play.main.label} /></Suspense>;
+    case "post": if (play.heart) return <PostControl play={play} tokenId={play.heart} accent={accent} onFocus={onFocus} />;
   }
-  if (play.toggle?.type === "rsvp") return <EventControl eventId={play.toggle.eventId} />;
-  if (play.toggle?.type === "stageReminder") return <StageReminder spaceId={play.toggle.spaceId} />;
+  if (play.toggle?.type === "rsvp") return <EventControl play={play} eventId={play.toggle.eventId} />;
+  if (play.toggle?.type === "stageReminder") return <StageReminder play={play} spaceId={play.toggle.spaceId} />;
   if (play.toggle?.type === "notifyLive") {
-    return <RemindRow on={following} detail={t("stories.do.whenLive", { defaultValue: "When it goes live" })} onPress={() => { if (!following) onFollow(); }} />;
+    return <RemindRow play={play} on={following} detail={t("stories.do.whenLive", { defaultValue: "When it goes live" })} onPress={() => { if (!following) onFollow(); }} />;
   }
-  return (
-    <>
-      <FieldButton label={play.main.label} onPress={play.main.run} trailing="ArrowRight" />
-      {play.heart ? <HeartKey tokenId={play.heart} /> : null}
-      {play.share ? <ShareKey path={play.share} /> : null}
-    </>
-  );
+  // Nothing to do in place: the key takes the whole row, with its full words.
+  return <WhiteKey wide word={play.main.label} onPress={play.main.run} />;
 }
 
+/** A quick key inside the bar. */
 function Key({ label, on, onPress, children }: { label: string; on?: boolean; onPress: () => void; children: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={styles.key} accessibilityRole="button" accessibilityLabel={label} accessibilityState={on == null ? undefined : { selected: on }}>
-      <ChromeFill glass radius={12} />
+    <Pressable onPress={onPress} hitSlop={{ left: 5, right: 5 }} style={footStyles.barKey} accessibilityRole="button" accessibilityLabel={label} accessibilityState={on == null ? undefined : { selected: on }}>
       {children}
     </Pressable>
   );
@@ -93,35 +85,29 @@ function HeartKey({ tokenId }: { tokenId: string }) {
   return <Key label={t("stories.like", { defaultValue: "Like" })} on={on} onPress={press}><MomentHeart size={22} filled={on} /></Key>;
 }
 
-function ShareKey({ path }: { path: string }) {
-  const { t } = useTranslation();
-  const url = WEBSITE_LINK + path;
+/** The whole bar as one button. */
+function BarButton({ label, icon, on, disabled, onPress }: { label: string; icon?: string; on?: boolean; disabled?: boolean; onPress: () => void }) {
   return (
-    <Key label={t("stories.share", { defaultValue: "Share" })} onPress={() => { void Share.share(Platform.OS === "ios" ? { url } : { message: url }).catch(() => {}); }}>
-      <MomentShare size={22} />
-    </Key>
-  );
-}
-
-function FieldButton({ label, icon, trailing, on, disabled, quiet, onPress }: { label: string; icon?: string; trailing?: string; on?: boolean; disabled?: boolean; quiet?: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.field, on && styles.fieldOn, (pressed || disabled) && styles.pressed]}
+    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [footStyles.bar, on && footStyles.barOn, pressed && footStyles.pressed, disabled && footStyles.off]}
       accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled: !!disabled }}>
-      <ChromeFill glass radius={12} />
-      {icon ? <Icon name={icon as never} size={20} color="#fff" /> : null}
-      <Text style={quiet ? styles.placeholder : styles.fieldText} numberOfLines={1}>{label}</Text>
-      {trailing ? <Icon name={trailing as never} size={18} color="#fff" /> : null}
+      <BarGlass />
+      {icon ? <Icon name={icon as never} size={20} color={WHITE} /> : null}
+      <Text style={footStyles.barText} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
 /** One line to say something, with a send key while it is in use. */
-function SayField({ placeholder, accent, onTyping, onSend, children }: {
+function SayField({ placeholder, label = placeholder, accent, onTyping, onSend, open, children }: {
   placeholder: string;
+  label?: string;
   accent: string;
   onTyping: (typing: boolean) => void;
   /** False when the words did not go out; they stay in the field then. */
   onSend: (text: string) => Promise<boolean>;
+  /** The key beside the bar; it makes room for the send key while the bar is in use. */
+  open: React.ReactNode;
+  /** Quick keys inside the bar. */
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
@@ -147,11 +133,25 @@ function SayField({ placeholder, accent, onTyping, onSend, children }: {
     setText("");
     input.current?.blur();
   };
-  if (!user) return <><FieldButton quiet label={placeholder} onPress={() => requireAuth(() => {})} />{children}</>;
+  const using = focused || sending || !!text;
+  if (!user) {
+    return (
+      <>
+        <View style={footStyles.bar}>
+          <BarGlass />
+          <Pressable onPress={() => requireAuth(() => {})} style={styles.say} accessibilityRole="button" accessibilityLabel={label}>
+            <Text style={styles.placeholder} numberOfLines={1}>{placeholder}</Text>
+          </Pressable>
+          {children}
+        </View>
+        {open}
+      </>
+    );
+  }
   return (
     <>
-      <View style={[styles.field, focused && styles.fieldOn]}>
-        <ChromeFill glass radius={12} />
+      <View style={[footStyles.bar, focused && footStyles.barOn]}>
+        <BarGlass />
         <TextInput
           ref={input}
           value={text}
@@ -160,8 +160,8 @@ function SayField({ placeholder, accent, onTyping, onSend, children }: {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder={placeholder}
-          accessibilityLabel={placeholder}
-          placeholderTextColor="rgba(255,255,255,0.7)"
+          accessibilityLabel={label}
+          placeholderTextColor="rgba(255,255,255,0.8)"
           style={styles.input}
           keyboardAppearance="dark"
           returnKeyType="send"
@@ -169,14 +169,15 @@ function SayField({ placeholder, accent, onTyping, onSend, children }: {
           onSubmitEditing={() => void send()}
           maxLength={500}
         />
+        {using ? null : children}
       </View>
-      {focused || sending || text ? (
-        <Pressable onPress={() => void send()} disabled={sending || !text.trim()} style={[styles.key, !sending && !text.trim() && styles.off]}
+      {using ? (
+        <Pressable onPress={() => void send()} disabled={sending || !text.trim()} style={[styles.send, !sending && !text.trim() && styles.off]}
           accessibilityRole="button" accessibilityLabel={t("stories.do.send", { defaultValue: "Send" })} accessibilityState={{ disabled: sending || !text.trim(), busy: sending }}>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.round, { backgroundColor: accent }]} />
           <View pointerEvents="none">{sending ? <ActivityIndicator color={INK} /> : <Icon name="Send" size={20} color={INK} />}</View>
         </Pressable>
-      ) : children}
+      ) : open}
     </>
   );
 }
@@ -215,11 +216,12 @@ function LiveControl({ play, streamId, tokenId, author, own, accent, onFocus }: 
   return (
     <>
       {inRoom ? <ChatRoom tokenId={tokenId} line={line} /> : null}
-      <SayField accent={accent} placeholder={t("stories.do.sayTo", { name, defaultValue: "Say something to {{name}}" })}
+      <SayField accent={accent} placeholder={t("stories.do.say", { defaultValue: "Say something" })}
+        label={t("stories.do.sayTo", { name, defaultValue: "Say something to {{name}}" })} open={<OpenKey play={play} />}
         onTyping={typing => { if (typing) setInRoom(true); onFocus(typing ? "typing" : null); }} onSend={say}>
         {own ? null : (
           <Key label={t("stories.do.gift", { defaultValue: "Send a gift" })} onPress={() => requireAuth(() => { setTipUsed(true); setTipping(true); onFocus("sheet"); })}>
-            <Icon name="Gift" size={22} color="#fff" />
+            <Icon name="Gift" size={22} color={WHITE} />
           </Key>
         )}
         {play.heart ? <HeartKey tokenId={play.heart} /> : null}
@@ -261,41 +263,36 @@ function StageControl({ spaceId, play, onFocus }: { spaceId: string; play: Activ
   });
   return (
     <>
-      <FieldButton icon={up ? "Check" : "Hand"} on={up} disabled={asking} onPress={press}
+      <BarButton icon={up ? "Check" : "Hand"} on={up} disabled={asking} onPress={press}
         label={speaking ? t("stories.do.onStage", { defaultValue: "You're on stage" })
           : up ? t("stories.do.handUp", { defaultValue: "Hand is up" })
           : t("stories.do.askToSpeak", { defaultValue: "Ask to speak" })} />
-      {play.share ? <ShareKey path={play.share} /> : null}
+      <OpenKey play={play} />
     </>
   );
 }
 
-const MAX_SEATS = 8;
+const MAX_SEATS = 6;
 
-/** The seats of the lobby: the next free one is yours. */
+/** The seats of the lobby; Join takes the next free one. */
 function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type: "lobby" }>; play: ActivityPlay; face: string | null }) {
   const { t } = useTranslation();
   const seats = Math.min(MAX_SEATS, Math.max(1, show.max));
   const taken = Math.min(seats, show.players);
   const full = show.players >= show.max;
-  const label = full ? t("stories.do.lobbyFull", { defaultValue: "Lobby full" }) : show.enter ?? t("stories.do.takeSeat", { defaultValue: "Take a seat" });
   return (
-    <Pressable onPress={show.seat ?? play.main.run} disabled={full} style={({ pressed }) => [styles.column, pressed && styles.pressed]}
-      accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: full }}>
-      <View style={styles.line}>
-        <Text style={styles.lineTitle}>{label}</Text>
-        <Text style={styles.lineText}>{t("stories.do.seats", { n: show.players, max: show.max, defaultValue: "{{n}} of {{max}}" })}</Text>
-      </View>
-      <View style={styles.seats}>
-        {Array.from({ length: seats }, (_, i) => (
-          <View key={i} style={[styles.seat, i < taken ? styles.seatTaken : i === taken ? styles.seatNext : null]}>
+    <>
+      <View style={[footStyles.bar, !full && styles.seats]} accessible accessibilityLabel={t("stories.do.seats", { n: show.players, max: show.max, defaultValue: "{{n}} of {{max}}" })}>
+        <BarGlass />
+        {full ? <Text style={footStyles.barText} numberOfLines={1}>{t("stories.do.lobbyFull", { defaultValue: "Lobby full" })}</Text> : Array.from({ length: seats }, (_, i) => (
+          <View key={i} style={[styles.seat, i < taken && styles.seatTaken]}>
             {i === 0 && taken > 0 && face ? <Image source={{ uri: face }} style={StyleSheet.absoluteFill} contentFit="cover" />
-              : i < taken ? <Icon name="User" size={20} color="#fff" />
-              : i === taken ? <Icon name="Plus" size={20} color={INK} /> : null}
+              : i < taken ? <Icon name="User" size={18} color={WHITE} /> : null}
           </View>
         ))}
       </View>
-    </Pressable>
+      <OpenKey play={play} disabled={full} onPress={show.seat} />
+    </>
   );
 }
 
@@ -309,7 +306,7 @@ const clock = (seconds: number) => {
 const DOT = 12;
 
 /** The replay's own timeline: slide to any moment of it. */
-function ReplayControl({ url, onFocus }: { url: string; onFocus: OnFocus }) {
+function ReplayControl({ play, url, onFocus }: { play: ActivityPlay; url: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
   const [pos, setPos] = useState({ at: 0, of: 0 });
   const [drag, setDrag] = useState<number | null>(null);
@@ -368,68 +365,43 @@ function ReplayControl({ url, onFocus }: { url: string; onFocus: OnFocus }) {
   const part = pos.of ? Math.min(1, at / pos.of) : 0;
   const step = (by: number) => { now.current.moved = true; onFocus("hold"); seek(Math.min(pos.of, Math.max(0, pos.at + by))); };
   return (
-    <View style={styles.scrub}>
-      <View {...pan.panHandlers} onLayout={e => setWidth(e.nativeEvent.layout.width)} style={styles.track} testID="activity-replay-track"
-        accessible accessibilityRole="adjustable" accessibilityLabel={t("stories.do.slideMoment", { defaultValue: "Slide to any moment" })}
-        accessibilityValue={{ text: clock(at) }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-        onAccessibilityAction={e => step(e.nativeEvent.actionName === "increment" ? 15 : -15)}>
-        <View pointerEvents="none" style={styles.rail}><View style={[styles.railDone, { width: `${part * 100}%` }]} /></View>
-        <View pointerEvents="none" style={[styles.playhead, { start: Math.max(0, part * (width - DOT)) }]} />
-      </View>
-      <View style={[styles.line, styles.scrubTimes]} pointerEvents="none">
+    <>
+      <View style={footStyles.bar}>
+        <BarGlass />
         <Text style={styles.scrubTime}>{clock(at)}</Text>
-        <Text style={styles.scrubTime}>{pos.of ? clock(pos.of) : ""}</Text>
+        <View {...pan.panHandlers} onLayout={e => setWidth(e.nativeEvent.layout.width)} style={styles.track} testID="activity-replay-track"
+          accessible accessibilityRole="adjustable" accessibilityLabel={t("stories.do.slideMoment", { defaultValue: "Slide to any moment" })}
+          accessibilityValue={{ text: clock(at) }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+          onAccessibilityAction={e => step(e.nativeEvent.actionName === "increment" ? 15 : -15)}>
+          <View pointerEvents="none" style={styles.rail}><View style={[styles.railDone, { width: `${part * 100}%` }]} /></View>
+          <View pointerEvents="none" style={[styles.playhead, { start: Math.max(0, part * (width - DOT)) }]} />
+        </View>
+        {pos.of ? <Text style={styles.scrubTime}>{clock(pos.of)}</Text> : null}
       </View>
-    </View>
+      <OpenKey play={play} />
+    </>
   );
 }
 
-const DONE_AT = 0.86;
-const GRIP = 50;
-
-/** Slide across to collect; the page that opens asks before anything is paid. */
-function MintControl({ price, onDone, onFocus }: { price?: string | null; onDone: () => void; onFocus: OnFocus }) {
+/** The price beside Collect; the page that opens asks before anything is paid. */
+function MintControl({ price, play }: { price?: string | null; play: ActivityPlay }) {
   const { t } = useTranslation();
-  const slide = t("stories.do.slideCollect", { defaultValue: "Slide to collect" });
-  const label = price ? `${slide} · ${price}` : slide;
-  const x = useRef(new Animated.Value(0)).current;
-  const [width, setWidth] = useState(0);
-  const now = useRef({ room: 1, onDone, onFocus });
-  now.current = { room: Math.max(1, width - GRIP), onDone, onFocus };
-  const [reader, setReader] = useState(false);
-  useEffect(() => { AccessibilityInfo.isScreenReaderEnabled().then(setReader).catch(() => {}); }, []);
-  const [pan] = useState(() => {
-    const reach = (dx: number) => Math.min(now.current.room, Math.max(0, I18nManager.isRTL ? -dx : dx));
-    const back = () => Animated.timing(x, { toValue: 0, duration: 220, useNativeDriver: false }).start();
-    return PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: () => now.current.onFocus("hold"),
-      onPanResponderMove: (_e, g) => x.setValue(reach(g.dx)),
-      onPanResponderRelease: (_e, g) => {
-        back();
-        now.current.onFocus(null);
-        if (reach(g.dx) >= now.current.room * DONE_AT) now.current.onDone();
-      },
-      onPanResponderTerminate: () => { back(); now.current.onFocus(null); },
-    });
-  });
-  if (reader) return <FieldButton label={label} onPress={onDone} />;
   return (
-    <View style={styles.slide} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
-      <ChromeFill glass radius={12} />
-      <Animated.View pointerEvents="none" style={[styles.slideFill, { width: Animated.add(x, new Animated.Value(12)), opacity: x.interpolate({ inputRange: [0, 12], outputRange: [0, 1], extrapolate: "clamp" }) }]} />
-      <Text style={styles.slideText} numberOfLines={1} pointerEvents="none">{label}</Text>
-      <Animated.View {...pan.panHandlers} testID="activity-slide-grip" style={[styles.grip, { start: Animated.add(x, new Animated.Value(3)) }]}>
-        <Icon name="ChevronRight" size={22} color={INK} />
-      </Animated.View>
-    </View>
+    <>
+      {price || !play.second ? (
+        <View style={footStyles.bar}>
+          <BarGlass />
+          <Text style={footStyles.barText} numberOfLines={1}>{price ?? tagWord("mint", t)}</Text>
+        </View>
+      ) : <BarButton label={play.second.label} onPress={play.second.run} />}
+      <OpenKey play={play} />
+    </>
   );
 }
 
 type Answer = "going" | "maybe" | "no";
 
-function EventControl({ eventId }: { eventId: string }) {
+function EventControl({ play, eventId }: { play: ActivityPlay; eventId: string }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
   const user = useUser();
@@ -462,50 +434,52 @@ function EventControl({ eventId }: { eventId: string }) {
     ["no", t("stories.do.cant", { defaultValue: "Can't" })],
   ];
   return (
-    <View style={styles.answer}>
-      <ChromeFill glass radius={12} />
-      {options.map(([key, label]) => {
-        const on = answer === key;
-        return (
-          <Pressable key={key} onPress={() => pick(key)} style={styles.option} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}>
-            <View style={[styles.optionInner, on && styles.optionOn]}>
-              {on ? <Icon name="Check" size={16} color={INK} /> : null}
-              <Text style={[styles.optionText, on && { color: INK }]} numberOfLines={1}>{label}</Text>
-            </View>
-          </Pressable>
-        );
-      })}
-    </View>
+    <>
+      <View style={[footStyles.bar, styles.answer]}>
+        <BarGlass />
+        {options.map(([key, label]) => {
+          const on = answer === key;
+          return (
+            <Pressable key={key} onPress={() => pick(key)} style={styles.option} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+              <View style={[styles.optionInner, on && styles.optionOn]}>
+                <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      <OpenKey play={play} />
+    </>
   );
 }
 
-function RemindRow({ on, busy, detail, onPress }: { on: boolean; busy?: boolean; detail: string; onPress: () => void }) {
+function RemindRow({ play, on, busy, detail, onPress }: { play: ActivityPlay; on: boolean; busy?: boolean; detail: string; onPress: () => void }) {
   const { t } = useTranslation();
   const label = t("stories.play.remindMe", { defaultValue: "Remind me" });
   return (
-    <Pressable onPress={onPress} disabled={busy} style={({ pressed }) => [styles.remind, pressed && styles.pressed]}
-      accessibilityRole="switch" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: on, disabled: !!busy }}>
-      <ChromeFill glass radius={12} />
-      <Icon name="Bell" size={22} color="#fff" />
-      <View style={styles.remindWords}>
-        <Text style={styles.remindTitle} numberOfLines={1}>{label}</Text>
-        <Text style={styles.remindDetail} numberOfLines={1}>{detail}</Text>
-      </View>
-      <View style={[styles.switch, on && { backgroundColor: WHITE }]}>
-        <View style={[styles.knob, on ? { start: 23, backgroundColor: INK } : null]} />
-      </View>
-    </Pressable>
+    <>
+      <Pressable onPress={onPress} disabled={busy} style={({ pressed }) => [footStyles.bar, pressed && footStyles.pressed]}
+        accessibilityRole="switch" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: on, disabled: !!busy }}>
+        <BarGlass />
+        <Icon name="Bell" size={20} color={WHITE} />
+        <Text style={[footStyles.barText, styles.fill]} numberOfLines={1}>{label}</Text>
+        <View style={[styles.switch, on && { backgroundColor: WHITE }]}>
+          <View style={[styles.knob, on ? { start: 21, backgroundColor: INK } : null]} />
+        </View>
+      </Pressable>
+      <OpenKey play={play} />
+    </>
   );
 }
 
-function StageReminder({ spaceId }: { spaceId: string }) {
+function StageReminder({ play, spaceId }: { play: ActivityPlay; spaceId: string }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
   const { hasReminder, toggleReminder, isToggling } = useStageReminder(spaceId);
-  return <RemindRow on={hasReminder} busy={isToggling} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
+  return <RemindRow play={play} on={hasReminder} busy={isToggling} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
 }
 
-function PostControl({ tokenId, share, accent, onFocus }: { tokenId: string; share?: string; accent: string; onFocus: OnFocus }) {
+function PostControl({ play, tokenId, accent, onFocus }: { play: ActivityPlay; tokenId: string; accent: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
   const say = async (content: string) => {
     try {
@@ -518,55 +492,34 @@ function PostControl({ tokenId, share, accent, onFocus }: { tokenId: string; sha
     }
   };
   return (
-    <SayField accent={accent} placeholder={t("stories.do.comment", { defaultValue: "Add a comment" })} onTyping={typing => onFocus(typing ? "typing" : null)} onSend={say}>
+    <SayField accent={accent} placeholder={t("stories.do.comment", { defaultValue: "Add a comment" })} open={<OpenKey play={play} />} onTyping={typing => onFocus(typing ? "typing" : null)} onSend={say}>
       <HeartKey tokenId={tokenId} />
-      {share ? <ShareKey path={share} /> : null}
     </SayField>
   );
 }
 
-const SHADOW = { textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } };
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  field: { flex: 1, height: 44, borderRadius: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10, overflow: "hidden", borderWidth: 1, borderColor: CHROME_HAIRLINE },
-  fieldOn: { borderColor: "rgba(255,255,255,0.8)" },
-  fieldText: { flex: 1, color: "#fff", fontSize: 15, fontWeight: "600" },
-  placeholder: { flex: 1, color: "rgba(255,255,255,0.8)", fontSize: 15 },
-  input: { position: "relative", flex: 1, alignSelf: "stretch", height: "100%", color: "#fff", fontSize: 15, paddingTop: 0, paddingBottom: 0, textAlignVertical: "center", includeFontPadding: false },
-  key: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  say: { flex: 1, minWidth: 0, alignSelf: "stretch", justifyContent: "center" },
+  placeholder: { color: "rgba(255,255,255,0.8)", fontSize: 15 },
+  input: { position: "relative", flex: 1, minWidth: 0, alignSelf: "stretch", height: "100%", color: WHITE, fontSize: 15, paddingTop: 0, paddingBottom: 0, paddingHorizontal: 0, textAlignVertical: "center", includeFontPadding: false },
+  send: { width: ROW_HEIGHT, height: ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
   round: { borderRadius: 12 },
-  pressed: { opacity: 0.85 },
   off: { opacity: 0.45 },
-  column: { flex: 1, gap: 8 },
-  line: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  lineTitle: { color: "#fff", fontSize: 14, lineHeight: 18, fontWeight: "700", ...SHADOW },
-  lineText: { color: "rgba(255,255,255,0.84)", fontSize: 13, lineHeight: 18, fontVariant: ["tabular-nums"], ...SHADOW },
-  seats: { flexDirection: "row", gap: 8 },
-  seat: { flex: 1, maxWidth: 48, aspectRatio: 1, borderRadius: 9, overflow: "hidden", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.4)", backgroundColor: "rgba(0,0,0,0.3)" },
+  seats: { justifyContent: "space-between", gap: 6 },
+  seat: { flexShrink: 1, width: 30, aspectRatio: 1, borderRadius: 6, overflow: "hidden", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.45)" },
   seatTaken: { borderWidth: 0, backgroundColor: "rgba(255,255,255,0.22)" },
-  seatNext: { borderWidth: 0, backgroundColor: WHITE },
-  scrub: { flex: 1 },
-  track: { height: 44, justifyContent: "center" },
+  track: { flex: 1, height: 46, justifyContent: "center" },
   rail: { height: 3, borderRadius: 1.5, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.36)" },
   railDone: { height: "100%", backgroundColor: WHITE },
-  playhead: { position: "absolute", top: (44 - DOT) / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: WHITE },
-  // The thin line keeps its 44pt touch height; the times tuck up under it.
-  scrubTimes: { marginTop: -12 },
-  scrubTime: { color: "rgba(255,255,255,0.84)", fontSize: 11, lineHeight: 14, fontVariant: ["tabular-nums"], ...SHADOW },
-  slide: { flex: 1, height: 52, borderRadius: 12, overflow: "hidden", justifyContent: "center", borderWidth: 1, borderColor: CHROME_HAIRLINE },
-  slideFill: { position: "absolute", top: 0, bottom: 0, start: 0, backgroundColor: "rgba(255,209,92,0.45)" },
-  slideText: { color: "#fff", fontSize: 15, fontWeight: "600", textAlign: "center", paddingStart: 56, paddingEnd: 12 },
-  grip: { position: "absolute", top: 3, width: 44, height: 44, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: WHITE },
-  answer: { flex: 1, height: 52, padding: 3, borderRadius: 12, overflow: "hidden", flexDirection: "row", gap: 4, borderWidth: 1, borderColor: CHROME_HAIRLINE },
-  option: { flex: 1 },
-  optionInner: { flex: 1, borderRadius: 9, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  optionOn: { backgroundColor: WHITE },
-  optionText: { color: "#fff", fontSize: 14, fontWeight: "600" },
-  remind: { flex: 1, minHeight: 56, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 12, overflow: "hidden", borderWidth: 1, borderColor: CHROME_HAIRLINE },
-  remindWords: { flex: 1, gap: 2 },
-  remindTitle: { color: "#fff", fontSize: 15, lineHeight: 20, fontWeight: "700" },
-  remindDetail: { color: "rgba(255,255,255,0.8)", fontSize: 12, lineHeight: 16 },
-  switch: { width: 48, height: 28, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.26)" },
-  knob: { position: "absolute", top: 3, start: 3, width: 22, height: 22, borderRadius: 11, backgroundColor: WHITE },
+  playhead: { position: "absolute", top: (46 - DOT) / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: WHITE },
+  scrubTime: { color: WHITE, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  answer: { paddingHorizontal: 3, gap: 2 },
+  option: { flex: 1, alignSelf: "stretch", paddingVertical: 3 },
+  optionInner: { flex: 1, borderRadius: 9, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
+  optionOn: { backgroundColor: "rgba(255,255,255,0.26)" },
+  optionText: { color: WHITE, fontSize: 14, fontWeight: "600" },
+  optionTextOn: { fontWeight: "700" },
+  switch: { width: 44, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.28)" },
+  knob: { position: "absolute", top: 3, start: 3, width: 20, height: 20, borderRadius: 10, backgroundColor: WHITE },
 });

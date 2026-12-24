@@ -10,6 +10,7 @@ import { deleteStory, getStoryComments, type ShelfEntry, type StoryItem } from '
 import { hasAudioFocus, requestAudioFocus } from '../../libs/audioFocus';
 import { requestFeedVideoFocus } from '../../libs/feedVideoFocus';
 
+jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 let mockReduceMotion: (value: boolean) => void;
 const mockStart = jest.fn();
