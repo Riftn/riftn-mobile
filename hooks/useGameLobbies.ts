@@ -30,6 +30,8 @@ type Hall = { lobbies?: (GameLobby & { open: boolean })[] };
 const halls = ['chartopia', 'hq'] as const;
 let found: Partial<Record<(typeof halls)[number], GameLobby[]>> = {};
 let current = empty;
+/** Halls that have answered once, or could not be reached. */
+const asked = new Set<string>();
 const listeners = new Set<() => void>();
 let sockets: Socket[] = [];
 let stopWatching: (() => void) | undefined;
@@ -46,6 +48,12 @@ export function publicLobbies(hall?: Hall): GameLobby[] {
 /** HQ lists each person who is inside, so every one of them is a way in. */
 export const hqRooms = (hall?: Hall): GameLobby[] =>
   publicLobbies(hall).map(room => ({ ...room, code: `${room.code}-${room.hostAddress.toLowerCase()}`, hqFloor: room.code }));
+
+function answered(name: (typeof halls)[number]) {
+  if (asked.has(name)) return;
+  asked.add(name);
+  listeners.forEach(notify => notify());
+}
 
 function publish(from: (typeof halls)[number], rooms: GameLobby[]) {
   found = { ...found, [from]: rooms };
@@ -76,12 +84,14 @@ function sync() {
       client.on('connect', () => {
         client.timeout(8000).emit('hall', { watch: true }, (error: unknown, hall: Hall) => {
           if (!error) receive(hall);
+          answered(name);
         });
       });
+      client.on('connect_error', () => answered(name));
       client.on('disconnect', () => { if (sockets.includes(client)) publish(name, empty); });
       return client;
     });
-  }).catch(() => undefined);
+  }).catch(() => halls.forEach(answered));
 }
 
 function subscribe(notify: () => void) {
@@ -103,6 +113,16 @@ function subscribe(notify: () => void) {
 const disabled = () => () => {};
 const getSnapshot = () => current;
 const getEmpty = () => empty;
+
+const getLoading = () => asked.size < halls.length;
+const never = () => false;
+
+/** True until every hall has said who is in. */
+export function useGameLobbiesLoading() {
+  const kidsMode = useKidsModeLock();
+  const show = !kidsMode && !!getArcadeGame('trenchstar');
+  return useSyncExternalStore(show ? subscribe : disabled, show ? getLoading : never, never);
+}
 
 export function useGameLobbies(enabled = true) {
   const kidsMode = useKidsModeLock();

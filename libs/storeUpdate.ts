@@ -11,7 +11,8 @@
  *    published with each Android store build.
  *
  * Checked at most every few hours, quietly: a failed lookup shows nothing.
- * "Not now" hides the notice until a newer version than the dismissed one.
+ * Closing the notice hides it until a newer version than the dismissed one;
+ * snoozing hides it until the app is next opened.
  */
 import { useEffect, useState } from "react";
 import { Linking, Platform } from "react-native";
@@ -70,9 +71,9 @@ async function lookupLatest(): Promise<string | null> {
   }
 }
 
-type State = { latest: string | null; dismissed: string | null };
+type State = { latest: string | null; dismissed: string | null; snoozed: string | null };
 
-let state: State = { latest: null, dismissed: null };
+let state: State = { latest: null, dismissed: null, snoozed: null };
 let checkedAt = 0;
 let inflight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
@@ -99,12 +100,17 @@ function refresh(now = Date.now()): Promise<void> {
 }
 
 /** The newer store version to offer, or null when there is nothing to say. */
-function offered({ latest, dismissed }: State): string | null {
+function offered({ latest, dismissed, snoozed }: State): string | null {
   const installed = parseVersion(Application.nativeApplicationVersion);
   if (!latest || !installed) return null;
   if (compareVersions(latest, installed) <= 0) return null;
   if (dismissed && compareVersions(latest, dismissed) <= 0) return null;
+  if (latest === snoozed) return null;
   return latest;
+}
+
+export function snoozeStoreUpdate(): void {
+  publish({ snoozed: state.latest });
 }
 
 export function dismissStoreUpdate(): void {
@@ -126,7 +132,7 @@ export async function openStoreListing(): Promise<void> {
 
 /**
  * The version to offer, if any. `check` starts a (throttled) lookup; without it
- * the hook only follows what the card's own check found.
+ * the hook only follows what the toast's own check found.
  */
 export function useStoreUpdate(check = true): string | null {
   const [version, setVersion] = useState<string | null>(() => offered(state));

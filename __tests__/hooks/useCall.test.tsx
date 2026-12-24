@@ -13,6 +13,7 @@ jest.mock('../../libs/call-ringback', () => ({ ringbackUri: jest.fn(async () => 
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ warn: jest.fn(), error: jest.fn() }) }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { post: (...args: unknown[]) => mockPush(...args) } }));
 jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: (...args: unknown[]) => mockWalletSession(...args) }));
+jest.mock('expo-audio', () => ({ setAudioModeAsync: jest.fn(async () => undefined) }));
 jest.mock('../../libs/audioFocus', () => ({ revokeAudioFocus: jest.fn() }));
 jest.mock('../../libs/feedVideoFocus', () => ({ revokeAllFeedVideo: jest.fn() }));
 jest.mock('../../libs/call-ringtone', () => ({ startCallRingtone: jest.fn(), stopCallRingtone: jest.fn() }));
@@ -217,7 +218,7 @@ it('keeps the speaker button on the current route when earlier events arrive lat
   expect(result.current.isSpeakerOn).toBe(true);
 
   engine.isSpeakerphoneEnabled.mockReturnValue(false);
-  act(() => { result.current.toggleSpeaker(); });
+  await act(async () => { result.current.toggleSpeaker(); });
   expect(engine.setEnableSpeakerphone).toHaveBeenLastCalledWith(false);
   act(() => { handler.onAudioRoutingChanged(3); });
   expect(result.current.isSpeakerOn).toBe(false);

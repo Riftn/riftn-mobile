@@ -17565,6 +17565,7 @@
     "switch": "Switch plan",
     "welcome": "{{plan}} is on",
     "changeSaved": "Your plan will change",
+    "alreadyFree": "Your staking badge already gives you {{plan}} free. Paying adds {{amount}} AI Tokens every month.",
     "renewNote": "Renews every 30 days from your Token balance. Cancel any time.",
     "upgradeNote": "The unused days of your current plan are already taken off. A new month starts today.",
     "startsLater": "You keep your current plan until {{date}}, then this one takes over.",

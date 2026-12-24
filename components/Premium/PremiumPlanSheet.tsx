@@ -23,6 +23,9 @@ export function PremiumPlanSheet({ plan, onClose }: { plan: PremiumPlanId | null
   const name = plan ? PREMIUM_PLANS[plan].name : "";
   const upgrade = !!plan && !later && cost < PREMIUM_PLANS[plan].tokens;
   const busy = change.isPending;
+  // Their badge already covers this plan or a bigger one, so say what paying adds.
+  const covered = !!plan && me?.source === "staking" && !!me.plan && !isSmallerPlan(me.plan, plan) ? me.plan : null;
+  const renews = t("premiumPlan.renewNote");
 
   const confirm = () => {
     if (!plan) return;
@@ -39,7 +42,10 @@ export function PremiumPlanSheet({ plan, onClose }: { plan: PremiumPlanId | null
     ? t("appTokens.errorInsufficient")
     : later && paid
       ? t("premiumPlan.startsLater", { date: new Date(paid.paidUntil).toLocaleDateString(i18n.language) })
-      : upgrade ? t("premiumPlan.upgradeNote") : t("premiumPlan.renewNote");
+      : upgrade ? t("premiumPlan.upgradeNote")
+        : plan && covered
+          ? `${t("premiumPlan.alreadyFree", { plan: PREMIUM_PLANS[covered].name, amount: PREMIUM_PLANS[plan].aiTokens.toLocaleString(i18n.language) })} ${renews}`
+          : renews;
 
   return (
     <>

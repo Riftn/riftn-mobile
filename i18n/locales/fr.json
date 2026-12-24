@@ -16887,6 +16887,7 @@
     "switch": "Changer de plan",
     "welcome": "{{plan}} est activé",
     "changeSaved": "Ton plan va changer",
+    "alreadyFree": "Ton badge de staking te donne déjà {{plan}} gratuitement. Payer ajoute {{amount}} Tokens IA chaque mois.",
     "renewNote": "Renouvelé tous les 30 jours sur ton solde de Tokens. Annule quand tu veux.",
     "upgradeNote": "Les jours non utilisés de ton plan actuel sont déjà déduits. Un nouveau mois commence aujourd'hui.",
     "startsLater": "Tu gardes ton plan actuel jusqu'au {{date}}, puis celui-ci prend le relais.",

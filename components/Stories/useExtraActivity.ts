@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigation } from "@react-navigation/native";
 import { useStages } from "../../context/StageContext";
+import { useStagesLoading } from "../../hooks/useStages";
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { useKidsModeLock } from "../../hooks/useKidsModeLock";
 import { liveStreamsQuery, liveStreamRows } from "../../hooks/useLiveStreams";
@@ -35,6 +36,7 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
   const active = enabled && !kids;
   const navigation = useNavigation<any>();
   const { scheduledSpaces: spaces } = useStages();
+  const stagesLoading = useStagesLoading();
   const live = useQuery({ ...liveStreamsQuery, enabled: active });
   const streams: Stream[] = liveStreamRows(live.data);
   const options = { enabled: active, staleTime: 120_000, retry: false };
@@ -48,7 +50,7 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
   });
   const events = useQuery({ ...options, queryKey: ["shelf-events", viewer], queryFn: () => getEvents("upcoming") });
   const rows: Extra[] = [];
-  if (!active) return rows;
+  if (!active) return { rows, loading: false };
   for (const stage of spaces) {
     if (!stage.scheduled_at || stage.status !== "scheduled") continue;
     const wallet = stage.host_wallet_address;
@@ -96,5 +98,5 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
     avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
     at: post.createdAt, cover: (post as { imageUrl?: string }).imageUrl || null, title: (post as { title?: string }).title || null,
     text: (post as { description?: string }).description || null, tokenId: String(post.tokenId), video: (post as { videoUrl?: string }).videoUrl || null, views: resolveViewCount(post), path: "/app/post/" + post.tokenId, open: () => void openPostOverStory(navigation, String(post.tokenId), post) });
-  return rankActivity(rows, Date.now());
+  return { rows: rankActivity(rows, Date.now()), loading: stagesLoading || live.isLoading || market.isLoading || official.isLoading || events.isLoading };
 }

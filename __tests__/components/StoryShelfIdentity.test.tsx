@@ -20,7 +20,11 @@ let mockJackpot: unknown = null;
 let mockTv: unknown = null;
 let mockOwnStory = false;
 let mockOnAir = false;
+let mockFacesReady = true;
 const mockAccount = { hideBadgeAndBalance: false };
+// The shelf has already checked everyone who is up.
+const mockHosts = () => [...new Set(['host', ...(mockOnAir ? ['owner'] : []), ...(mockRows as { wallet: string }[]).map(row => row.wallet.toLowerCase())])].sort().join(',');
+jest.mock('../../components/Stories/useFacesReady', () => ({ useFacesReady: () => mockFacesReady }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
@@ -42,7 +46,7 @@ jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue: string }) => options?.defaultValue || key }) }));
 jest.mock('valtio', () => ({ useSnapshot: () => ({}) }));
-jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'late', 'soon', 'owner'], shelf: [...(mockOwnStory ? [{
+jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: mockHosts(), liveHosts: ['host', 'late', 'soon', 'owner'], shelf: [...(mockOwnStory ? [{
   own: true, author: { address: 'owner', username: 'owner' }, latestAt: new Date().toISOString(),
   items: [{ id: 'mine', status: 'ready', type: 'photo', mediaUrl: 'mine.jpg', createdAt: new Date().toISOString() }],
 }] : []), {
@@ -60,10 +64,10 @@ jest.mock('../../context/PagerGestureContext', () => ({
   useHorizontalSectionGuard: () => null,
 }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
-jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => mockRows }));
+jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => ({ rows: mockRows, loading: false }) }));
 jest.mock('../../components/Stories/useShelfJackpot', () => ({ useShelfJackpot: () => ({ jackpot: mockJackpot, openJackpot: jest.fn() }) }));
 jest.mock('../../components/Stories/useShelfTv', () => ({ useShelfTv: () => ({ tv: mockTv, openTv: jest.fn() }) }));
-jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
+jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
 jest.mock('../../hooks/useAccountBadge', () => ({ useBadgeAccount: () => mockAccount }));
@@ -128,6 +132,22 @@ it('hides pill text only above six activities, keeping Create and live access', 
   } finally {
     mockExtra = 0;
     act(() => tree?.unmount());
+  }
+});
+
+it('draws the row once, when everything is in, on empty seats of the same shape', () => {
+  mockFacesReady = false;
+  try {
+    let tree!: ReactTestRenderer;
+    act(() => { tree = create(<StoryShelf />); });
+    const seats = tree.root.findAllByType('Avatar' as never).length;
+    expect(seats).toBe(0);
+    expect(tree.root.findAllByType(ScrollView)).toHaveLength(1);
+    mockFacesReady = true;
+    act(() => { tree.update(<StoryShelf key="ready" />); });
+    expect(tree.root.findAllByType('TouchableOpacity' as never).length).toBeGreaterThan(1);
+  } finally {
+    mockFacesReady = true;
   }
 });
 

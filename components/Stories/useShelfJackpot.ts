@@ -17,7 +17,7 @@ export function useShelfJackpot(enabled: boolean) {
   const kids = useKidsModeLock();
   const navigation = useNavigation<any>();
   const active = enabled && !kids;
-  const { data } = useQuery({
+  const { data, isLoading: loading } = useQuery({
     queryKey: ["shelf-jackpot"],
     enabled: active && Date.now() < LAST_ASK,
     retry: false,
@@ -37,5 +37,5 @@ export function useShelfJackpot(enabled: boolean) {
     },
   });
   const openJackpot = useCallback(() => navigation.navigate(ScreenNames.Jackpot), [navigation]);
-  return { jackpot: active && data ? shelfJackpot(data.proof, data.total, data.winner, Date.now()) : null, openJackpot };
+  return { jackpot: active && data ? shelfJackpot(data.proof, data.total, data.winner, Date.now()) : null, openJackpot, loading };
 }

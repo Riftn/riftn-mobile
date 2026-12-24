@@ -1,4 +1,5 @@
 import { setAudioModeAsync } from "expo-audio";
+import { callHoldsAudio } from "./callAudioSession";
 
 /**
  * Single place that configures the audio session, replacing the 14 scattered
@@ -48,10 +49,25 @@ export function sessionRecording(): boolean {
   return recording;
 }
 
+/** A call that ended leaves its recording session behind; libs/mixWhenSilent hands it back. */
+export function claimAfterCall(): void {
+  claimed = true;
+}
+
+/**
+ * Every write below goes through here. During a call the session belongs to
+ * the call (libs/callAudioSession): a playback write would cut its microphone
+ * and move the voice to the speaker.
+ */
+async function writeMode(mode: Parameters<typeof setAudioModeAsync>[0]): Promise<void> {
+  if (callHoldsAudio()) return;
+  await setAudioModeAsync(mode);
+}
+
 /** Playback that must be audible with the ringer switch off, and ducks other apps. */
 export async function configureForDuckedPlayback(): Promise<void> {
   claimed = true;
-  await setAudioModeAsync({
+  await writeMode({
     allowsRecording: false,
     playsInSilentMode: true,
     shouldPlayInBackground: false,
@@ -83,7 +99,7 @@ export async function configureForDuckedPlayback(): Promise<void> {
  */
 export async function configureForBackgroundPlayback(): Promise<void> {
   claimed = true;
-  await setAudioModeAsync({
+  await writeMode({
     allowsRecording: false,
     playsInSilentMode: true,
     shouldPlayInBackground: true,
@@ -109,7 +125,7 @@ export async function configureForBackgroundPlayback(): Promise<void> {
  */
 export async function releaseBackgroundPlayback(): Promise<void> {
   claimed = false;
-  await setAudioModeAsync({
+  await writeMode({
     allowsRecording: false,
     playsInSilentMode: true,
     shouldPlayInBackground: false,
@@ -119,7 +135,7 @@ export async function releaseBackgroundPlayback(): Promise<void> {
 
 /** Playback that must be audible with the ringer switch off; mixes with other apps. */
 export async function configureForPlayback(): Promise<void> {
-  await setAudioModeAsync({
+  await writeMode({
     allowsRecording: false,
     playsInSilentMode: true,
     interruptionMode: "mixWithOthers",
@@ -134,7 +150,7 @@ export async function configureForPlayback(): Promise<void> {
 export async function configureForRecording(): Promise<void> {
   recording = true;
   claimed = true;
-  await setAudioModeAsync({
+  await writeMode({
     allowsRecording: true,
     playsInSilentMode: true,
     interruptionMode: "doNotMix",

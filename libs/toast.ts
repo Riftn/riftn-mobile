@@ -198,6 +198,12 @@ export const toastWithAction = (
   });
 };
 
+// Toasts replace one another, so a once-only notice marks how long it needs and
+// anything that can wait asks first.
+let noticeUntil = 0;
+export const holdForNotice = (ms: number) => { noticeUntil = Date.now() + ms; };
+export const noticeOnScreen = () => Date.now() < noticeUntil;
+
 // Dismiss all toasts
 export const dismissAllToasts = () => toast.dismiss();
 

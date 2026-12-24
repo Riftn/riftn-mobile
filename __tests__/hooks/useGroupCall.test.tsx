@@ -17,6 +17,7 @@ jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: (...args: u
 jest.mock('../../libs/toast', () => ({
   toastError: jest.fn(), toastInfo: (...args: unknown[]) => mockToastInfo(...args), toastWarning: (...args: unknown[]) => mockToastWarning(...args),
 }));
+jest.mock('expo-audio', () => ({ setAudioModeAsync: jest.fn(async () => undefined) }));
 jest.mock('../../libs/audioFocus', () => ({ revokeAudioFocus: jest.fn() }));
 jest.mock('../../libs/feedVideoFocus', () => ({ revokeAllFeedVideo: jest.fn() }));
 jest.mock('../../services/supabase', () => ({

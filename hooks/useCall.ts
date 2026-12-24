@@ -15,6 +15,7 @@ import { peerTakesMyCalls, takesCallFrom } from "../services/callPrivacy";
 import { formatCallDuration } from "../libs/callDuration";
 import { visualActivity } from "../libs/visualActivity";
 import { revokeAudioFocus } from "../libs/audioFocus";
+import { holdCallAudio, type CallAudioHold } from "../libs/callAudioSession";
 import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
 import { endGuestLinkForCall } from "../libs/guest-room";
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from "../libs/groupCallModeration";
@@ -152,6 +153,8 @@ const LOCAL_CANVAS: VideoCanvas = { uid: 0, sourceType: CAMERA, renderMode: HIDD
 type GroupRemote = { audio: boolean; video: boolean; silenced?: boolean };
 type CallMedia = {
   engine: IRtcEngine; handler: IRtcEngineEventHandler; closed: boolean;
+  /** Keeps the iPhone's audio session with this call until it ends. */
+  audio: CallAudioHold;
   remotes: Map<number, GroupRemote>; releasePresence: (() => void) | null;
   /** Re-reads who the moderators muted or removed (group calls). */
   modTimer?: ReturnType<typeof setInterval> | null;
@@ -335,6 +338,7 @@ export function useCall(): UseCallReturn {
       () => engine.release(),
     ];
     operations.forEach(operation => { try { operation(); } catch (error) { log.warn("Call teardown error", error); } });
+    media.audio.release();
   }, []);
   const finishCall = useCallback(async (reason?: Exclude<CallOutcome, "ended">, notifyPeer = true) => {
     const call = currentCallRef.current;
@@ -797,7 +801,11 @@ export function useCall(): UseCallReturn {
         if ((code === 1 || code === 3) && on !== speakerRef.current) {
           try {
             const enabled = media.engine.isSpeakerphoneEnabled();
-            if (enabled === speakerRef.current) return;
+            if (enabled === speakerRef.current) {
+              // Playing out loud although nobody asked: something else took the session.
+              if (on) media.audio.strayedToSpeaker();
+              return;
+            }
           } catch (error) { log.warn("Speaker route check failed", error); }
         }
         speakerRef.current = on;
@@ -832,7 +840,11 @@ export function useCall(): UseCallReturn {
           listener(...args);
         };
       }
-      media = { engine, handler, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: call.call_type === "video" };
+      const audio = holdCallAudio(() => {
+        if (!media || media.closed) return;
+        try { media.engine.setEnableSpeakerphone(speakerRef.current); } catch (error) { log.warn("Speaker route failed", error); }
+      });
+      media = { engine, handler, audio, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: call.call_type === "video" };
       mediaRef.current = media;
       const initialized = engine.initialize({ appId: token.appId });
       if (initialized < 0) throw new Error(`Call initialization failed: ${initialized}`);
@@ -1326,7 +1338,8 @@ export function useCall(): UseCallReturn {
     speakerRef.current = !speakerRef.current;
     if (engine) {
       engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
-      engine.setEnableSpeakerphone(speakerRef.current);
+      // On iPhone the switch only works on a session that can record, so that is put right first.
+      if (!mediaRef.current?.audio.restore()) engine.setEnableSpeakerphone(speakerRef.current);
     }
     setIsSpeakerOn(speakerRef.current);
   }, []);

@@ -458,8 +458,8 @@ describe('home feed on FlashList: pages off screen', () => {
       'if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);',
     );
     // listMounted mirrors the two early returns that replace the list.
-    expect(feed).toContain('const listMounted = cappedItems.length > 0 || (!initialLoading && !error);');
-    expect(feed).toContain('if (initialLoading && cappedItems.length === 0) {');
+    expect(feed).toContain('const listMounted = !holdForBoost && (cappedItems.length > 0 || (!initialLoading && !error));');
+    expect(feed).toContain('if (holdForBoost || (initialLoading && cappedItems.length === 0)) {');
     expect(feed).toContain('if (error && cappedItems.length === 0) {');
     expect(feed).toMatch(
       /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?setLaidOut\(false\);\s*\}, \[listMounted\]\);/,
