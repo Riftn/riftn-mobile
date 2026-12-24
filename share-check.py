@@ -61,6 +61,8 @@ def series(n):
     print(n, texts()[:30], flush=True)
     open(f'out/{n}-top.txt','w').write(sh(f'dumpsys activity {P} | grep -E "Screen|Fragment|ReactModal" | cut -c1-200 | head -80'))
 part=sys.argv[2]
+print('welcome', tap('I already have an account')); time.sleep(6); shot('01-signin')
+sh('am force-stop '+P); time.sleep(2); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(30); say('02-home')
 if part=='room':
     link('a'); say('A0-picker'); print('tap', tap('^Public Chat')); series('A-public')
     link('b'); say('C0-picker'); print('tap', tap('^New post')); series('C-post')
