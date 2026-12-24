@@ -129,7 +129,7 @@ import {
 import { useAppTheme } from "../context/ThemeContext";
 import { notificationAccentFill } from "../components/Notifications/notificationAccent";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../config/storefront";
 import {
   MINIMAL_HAIRLINE,
 } from "../theme/minimal";
@@ -2034,6 +2034,8 @@ const NotificationScreen = () => {
       case 'system':
         if (type === NotificationType.SYSTEM && metadata?.kind === 'team_invite') {
           leaveTo(ScreenNames.AccountSettings, { initialTab: 'team' });
+        } else if (type === NotificationType.SYSTEM && metadata?.kind === 'earnings_alert') {
+          leaveTo(IS_APP_STORE_BUILD ? ScreenNames.MyWeek : ScreenNames.Earnings, { initialTab: 'insights' });
         } else if (type === NotificationType.SYSTEM && metadata?.articleUrl === 'https://riftn.com/app/wallet') {
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
           leaveTo(ScreenNames.Dpay, { initialTab: 'wallet' });
