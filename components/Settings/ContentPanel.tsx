@@ -156,6 +156,14 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
           onValueChange={(v) => setAppPref('shortsPhotos', v)}
         />
         <Divider />
+        <SettingsToggleRow
+          icon="Maximize"
+          label={t('settings.shortsWhole', 'Show the whole video in Shorts')}
+          description={t('settings.shortsWholeDesc', 'On phones, tall videos fill the screen and the sides can get cut off. Turn on to see the full picture with a soft edge around it.')}
+          value={prefs.shortsWhole}
+          onValueChange={(v) => setAppPref('shortsWhole', v)}
+        />
+        <Divider />
         {/* Off by default, and deliberately so: skipping a sponsor read is a
             decision about someone else's income, so it is one the viewer makes
             rather than one they find has been made for them. Every skip offers
