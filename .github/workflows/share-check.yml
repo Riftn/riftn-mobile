@@ -5,11 +5,31 @@ permissions:
 jobs:
   share:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
-        with: { path: /tmp/riftn.apk, key: share-apk-2, fail-on-cache-miss: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci --legacy-peer-deps
+      - run: npx patch-package --error-on-fail
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Assemble the release app with a throwaway key
+        run: |
+          sudo fallocate -l 12G /swapx; sudo chmod 600 /swapx; sudo mkswap /swapx >/dev/null; sudo swapon /swapx
+          mkdir -p ~/.gradle; echo 'org.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=1536m' >> ~/.gradle/gradle.properties
+          keytool -genkeypair -keystore /tmp/t.p12 -storetype PKCS12 -storepass throwaway -alias t -keyalg RSA -validity 30 -dname CN=t
+          export DEHUB_UPLOAD_STORE_FILE=/tmp/t.p12 DEHUB_UPLOAD_STORE_PASSWORD=throwaway DEHUB_UPLOAD_KEY_ALIAS=t DEHUB_UPLOAD_KEY_PASSWORD=throwaway
+          chmod +x android/gradlew
+          eas env:exec production "cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --max-workers=2"
+          find android/app/build/outputs/apk/release -name '*.apk' -exec cp {} /tmp/riftn.apk \;
+          ls -l /tmp/riftn.apk
+      - uses: actions/cache/save@v4
+        with: { path: /tmp/riftn.apk, key: share-apk-3 }
       - run: |
           sudo chmod 0666 /dev/kvm
           sudo apt-get install -y -qq ffmpeg >/dev/null

@@ -47,7 +47,8 @@ export function useGateToHome(allow: boolean, opts: GateOptions = {}) {
 
   useFocusEffect(
     useCallback(() => {
-      if (allow || isBootLoading) return undefined;
+      console.warn('[share] gate', route.name, allow);
+      if (route.name === 'Chat' || allow || isBootLoading) return undefined;
 
       log.warn('redirecting to home', { strategy });
 

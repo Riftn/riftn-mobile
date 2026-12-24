@@ -122,6 +122,9 @@ export default function SharedInHost({ navigationRef }: { navigationRef: Navigat
   const go = useCallback(
     (name: string, params: Record<string, unknown>) => {
       const target = appStackKey();
+      const names = () => JSON.stringify((navigationRef.getRootState()?.routes ?? []).map((r: any) => [r.name, r.state?.key, r.state?.routes?.map((x: any) => x.name)]));
+      console.warn('[share] go', name, target, names());
+      for (const ms of [50, 500, 2000, 6000]) setTimeout(() => console.warn('[share] after', ms, names()), ms);
       if (target) navigationRef.dispatch({ ...StackActions.push(name, params), target });
     },
     [navigationRef, appStackKey],
@@ -129,6 +132,7 @@ export default function SharedInHost({ navigationRef }: { navigationRef: Navigat
 
   const deliver = useCallback(
     (item: SharedIn, pick: SharePick) => {
+      console.warn('[share] deliver', JSON.stringify(pick));
       setOpen(false);
       setShare(null);
       if (pick.to === "post") {
