@@ -66,6 +66,7 @@ jest.mock('../../services/stories.service', () => ({
   getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
 }));
 jest.mock('../../store/stories.store', () => ({}));
+jest.mock('../../navigation/openPostOverStory', () => ({ openPostOverStory: jest.fn() }));
 let mockFollow: Record<string, { isFollowing: boolean; isFollowRequestPending?: boolean }> = {};
 jest.mock('../../hooks/useSearchFollowState', () => ({ useSearchFollowStates: () => mockFollow }));
 const mockOwnEdgeSwipe = jest.fn();

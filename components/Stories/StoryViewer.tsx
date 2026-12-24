@@ -47,6 +47,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useWebSocketApi } from "../../context/WebSocketContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { canOpenPostVideoViewer, postVideoViewerParams } from "../../navigation/postVideoViewerParams";
+import { openPostOverStory } from "../../navigation/openPostOverStory";
 import { WEBSITE_LINK } from "../../config/links";
 import { formatCount } from "../../libs/format-count";
 import { releaseAudioFocus, requestAudioFocus } from "../../libs/audioFocus";
@@ -734,7 +735,7 @@ export default function StoryViewer({
     if (video && canOpenPostVideoViewer(video)) {
       navigation.navigate(ScreenNames.ShortsViewer as never, postVideoViewerParams(video, tokenId) as never);
     } else if (linkedKind === "video") {
-      navigation.navigate(ScreenNames.PostResolver as never, { tokenId, fromStory: true } as never);
+      void openPostOverStory(navigation as never, tokenId);
     } else {
       navigation.navigate(ScreenNames.FeedDetail as never, { tokenId, overDrawer: true } as never);
     }

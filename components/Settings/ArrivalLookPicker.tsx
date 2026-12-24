@@ -44,7 +44,7 @@ function Preview({ look, picture, name, playing, still }: { look: ArrivalLook; p
   }, [look, round, still, playing]);
   return (
     <View style={{ transform: [{ scale: SCALE }] }}>
-      <ArrivalMarks key={`${round}-${playing}`} look={look} picture={picture} name={name} opened={still || opened} instantOpen={still} skipIntro={!playing} />
+      <ArrivalMarks key={`${round}-${playing}`} look={look} picture={picture} name={name} opened={still || opened} instantOpen={still} skipIntro={!playing} paused={!playing} />
     </View>
   );
 }

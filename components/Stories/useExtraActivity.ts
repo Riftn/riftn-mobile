@@ -12,6 +12,7 @@ import { liveThumbnailFor } from "../../libs/live-ingest";
 import { getNFTs } from "../../services/nft.service";
 import { collect } from "../../services/collect.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { openPostOverStory } from "../../navigation/openPostOverStory";
 
 interface Stream {
   _id?: string;
@@ -63,7 +64,7 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
       title: (stream as { title?: string }).title ?? null };
     const at = stream.scheduledFor || stream.scheduledAt;
     if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
-      rows.push({ ...identity, kind: "scheduledLive", at, tokenId: String(stream.tokenId), open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(stream.tokenId) }) });
+      rows.push({ ...identity, kind: "scheduledLive", at, tokenId: String(stream.tokenId), open: () => void openPostOverStory(navigation, String(stream.tokenId)) });
     } else if (stream.endedAt && extractReplayUrl(stream)) {
       rows.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream) ?? null,
         tokenId: stream.tokenId != null ? String(stream.tokenId) : null,
@@ -77,7 +78,7 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
     rows.push({ kind: "mint", id, wallet: actor.address, name: actor.displayName || actor.username || actor.address,
       avatar: actor.avatarImageUrl, at: event.at, cover: event.item.image, title: event.item.name, tokenId: id,
       price: event.amount != null && event.amount > 0 && event.symbol ? `${+event.amount.toFixed(4)} ${event.symbol}` : null,
-      openPost: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: id }),
+      openPost: () => void openPostOverStory(navigation, id),
       open: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: id }) });
   }
   for (const event of events.data || []) {
@@ -91,6 +92,6 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
   if (post) rows.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
     avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
     at: post.createdAt, cover: (post as { imageUrl?: string }).imageUrl || null, title: (post as { title?: string }).title || null,
-    text: (post as { description?: string }).description || null, tokenId: String(post.tokenId), video: (post as { videoUrl?: string }).videoUrl || null, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(post.tokenId) }) });
+    text: (post as { description?: string }).description || null, tokenId: String(post.tokenId), video: (post as { videoUrl?: string }).videoUrl || null, open: () => void openPostOverStory(navigation, String(post.tokenId), post) });
   return rankActivity(rows, Date.now());
 }
