@@ -11,6 +11,7 @@ import java.lang.ref.WeakReference
 
 class CallScreenModule : Module() {
   private val ring = ForegroundRing()
+  private val earScreen = EarScreenOff()
 
   override fun definition() = ModuleDefinition {
     Name("RiftnCallScreen")
@@ -46,7 +47,14 @@ class CallScreenModule : Module() {
       }
     }.runOnQueue(Queues.MAIN)
 
-    OnDestroy { ring.stop() }
+    AsyncFunction("setEarScreenOff") { on: Boolean ->
+      appContext.reactContext?.applicationContext?.let { earScreen.set(it, on) }
+    }.runOnQueue(Queues.MAIN)
+
+    OnDestroy {
+      ring.stop()
+      earScreen.release()
+    }
 
     AsyncFunction("getVoipToken") { null as String? }
 

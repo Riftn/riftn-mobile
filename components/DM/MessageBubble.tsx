@@ -1,3 +1,4 @@
+import { INVISIBLE_INK } from "../../libs/invisible-ink";
 import { FLICK_MIN, FLICK_SPEED, SWIPE_DRIFT, SWIPE_START } from "../Chat/SwipeToReply";
 import { DmDecryptButton } from "./DmDecryptButton";
 import RoundVideoNote from "./RoundVideoNote";
@@ -938,7 +939,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     && !/https?:\/\/|[\u0590-\u08FF]/i.test(translated ?? assetDisplayText ?? "");
   // Unbreakable and as wide as the row drawn over it, so the row never covers a word.
   const ticksRoom = ticksInline ? (
-    <Text style={{ fontSize: 11, color: "transparent" }}>
+    <Text style={{ fontSize: 11, color: INVISIBLE_INK }}>
       {`\u2002${timeStr.replace(/\s/g, "\u00a0")}${(message as { isEdited?: boolean }).isEdited ? `\u00a0·\u00a0${t("communities.chatPanel.edited", { defaultValue: "edited" })}` : ""}${"\u00a0".repeat((message.encrypted ? 6 : 0) + (message.whenOnline && !message.isRead ? 6 : 0) + 7)}\u2060`}
     </Text>
   ) : null;
