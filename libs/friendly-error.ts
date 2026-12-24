@@ -1,0 +1,78 @@
+/**
+ * Error text a person can read
+ * ============================
+ * A failed request used to reach the screen as whatever the runtime said:
+ * "TypeError: Network request failed", "AbortError: Aborted", "Failed to
+ * fetch". That is English system jargon, it is shown untranslated in every
+ * language, and on a flaky connection it often appears for a request that
+ * actually went through.
+ *
+ * Every error and warning toast passes its text through here. A dropped or
+ * timed-out connection becomes one translated line; a leaked programming error
+ * ("undefined is not an object") becomes the generic failure line; anything
+ * else keeps its words but loses a leading "Error:" / "TypeError:" label.
+ *
+ * @module libs/friendly-error
+ */
+import { translateCopy } from '../i18n/copy';
+
+/** Messages that mean the network ate the request rather than the server refusing it. */
+const NETWORK_MESSAGE =
+  /network request failed|failed to fetch|fetch failed|network ?error|networkerror|load failed|network connection was lost|internet connection appears to be offline|not connected to the internet|request timed out|timed out|\btimeout\b|aborterror|\baborted\b|econnreset|econnrefused|econnaborted|etimedout|enotfound|enetunreach|ehostunreach|socket hang up|could not connect to the server/i;
+
+/** Names the runtime gives a request that never got an answer. */
+const NETWORK_NAMES = new Set(['AbortError', 'TimeoutError', 'NetworkError']);
+
+/** A leaked runtime error, which means nothing to the person reading it. */
+const RUNTIME_ERROR =
+  /^(?:uncaught\s+)?(?:TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError)\b|undefined is not (?:an object|a function)|null is not an object|cannot read propert(?:y|ies) of|is not a function|is not defined\b|unexpected token/i;
+
+/** "Error: x", "TypeError: x", "[Error: x]": the label a runtime prefixes onto a message. */
+const ERROR_LABEL = /^\s*\[?\s*(?:uncaught\s+)?(?:[A-Z][A-Za-z]*)?Error\s*:\s*/;
+
+function messageOf(error: unknown): string {
+  if (!error) return '';
+  if (typeof error === 'string') return error;
+  if (typeof error === 'object' && 'message' in (error as object)) {
+    return String((error as { message?: unknown }).message ?? '');
+  }
+  return '';
+}
+
+/** True when the error (or its message) means the connection failed, not the server. */
+export function isNetworkFailure(error: unknown): boolean {
+  if (!error) return false;
+  const name = typeof error === 'object' ? (error as { name?: unknown }).name : undefined;
+  if (typeof name === 'string' && NETWORK_NAMES.has(name)) return true;
+  const message = messageOf(error);
+  // React Native reports a dead fetch as a bare TypeError.
+  if (typeof TypeError !== 'undefined' && error instanceof TypeError && !message.trim()) return true;
+  return NETWORK_MESSAGE.test(message);
+}
+
+/** The one line shown for any connection failure, in the reader's language. */
+export function networkFriendlyText(): string {
+  return translateCopy('netError.friendly', {
+    defaultValue: 'Connection problem. Please check your internet and try again.',
+  });
+}
+
+function genericFailureText(): string {
+  return translateCopy('copy.ab827e3fe17d', { defaultValue: 'Something went wrong' });
+}
+
+/**
+ * The text to show for `message`: a connection failure becomes the friendly
+ * line, a leaked runtime error the generic one, and anything else loses its
+ * "Error:" label.
+ */
+export function friendlyErrorText(message: string): string {
+  if (typeof message !== 'string' || !message) return message;
+  if (NETWORK_MESSAGE.test(message)) return networkFriendlyText();
+  if (RUNTIME_ERROR.test(message)) return genericFailureText();
+  const trimmed = message.trim();
+  if (!ERROR_LABEL.test(trimmed)) return message;
+  // "[Error: x]" is how a thrown error prints when stringified whole.
+  const bare = /^\[.*\]$/.test(trimmed) ? trimmed.slice(1, -1) : trimmed;
+  return bare.replace(ERROR_LABEL, '').trim() || genericFailureText();
+}
