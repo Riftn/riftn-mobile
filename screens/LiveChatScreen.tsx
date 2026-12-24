@@ -1,3 +1,4 @@
+import { openSignInPage } from "../libs/signInPage";
 import { useReactionJump } from "../hooks/useReactionJump";
 import { outsidePosition } from "../libs/global-chat-reactions";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
@@ -147,23 +148,12 @@ const buildListItems = (
   messages: LiveChatMessageData[],
   t: TFunction,
   lang?: string,
-  pinnedMessages?: LiveChatMessageData[],
 ): ListItem[] => {
-  // Include pinned messages outside the loaded window so they remain reachable.
-  const messageIds = new Set(messages.map((m) => m._id));
-  const extraPinned = (pinnedMessages || []).filter((m) => !messageIds.has(m._id));
-  const allMessages =
-    extraPinned.length > 0
-      ? [...messages, ...extraPinned].sort(
-          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-        )
-      : messages;
-
   const items: ListItem[] = [];
   // A reaction replaces just one message. Localize the separator once per
   // day instead of formatting every timestamp in the loaded history again.
   let lastDate = "";
-  for (const msg of allMessages) {
+  for (const msg of messages) {
     const day = new Date(msg.createdAt).toDateString();
     if (day !== lastDate) {
       items.push({ type: "date", label: getDateLabel(msg.createdAt, t, lang), key: `date-${day}` });
@@ -282,7 +272,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     setTyping,
     loadMoreMessages,
     hasNewer,
-    jumpToMessage,
+    jumpToMessage: loadMessage,
     loadNewerMessages,
     backToLatest,
     reconnect,
@@ -399,12 +389,22 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     () => (hiddenLines.size ? messages.filter((m) => !hiddenLines.has(m._id)) : messages),
     [messages, hiddenLines],
   );
+  // Only the stretch being read. A pin from another day mixed in here sat right
+  // beside an opened search result and pulled the chat to itself.
   const listItems = useMemo(
-    () => buildListItems(shownMessages, t, i18n.language, room?.pinnedMessages),
-    [shownMessages, room?.pinnedMessages, t, i18n.language],
+    () => buildListItems(shownMessages, t, i18n.language),
+    [shownMessages, t, i18n.language],
   );
 
   const scrollEpoch = useRef(0);
+  /** On the way to an opened line: newer pages wait, or they push it off screen. */
+  const openingLine = useRef(false);
+  const jumpToMessage = useCallback<typeof loadMessage>(async (id, accept) => {
+    openingLine.current = true;
+    const found = await loadMessage(id, accept);
+    if (!found) openingLine.current = false;
+    return found;
+  }, [loadMessage]);
   useFocusEffect(useCallback(() => () => { scrollEpoch.current++; }, []));
 
   // The newest row lives at native offset zero. Only explicit navigation or
@@ -460,11 +460,12 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     const atStart = offset <= 2;
     if (atStart !== (scrollOffsetRef.current <= 2)) setNearBottom(atStart);
     scrollOffsetRef.current = offset;
-    if (hasNewer && offset < 300) void loadNewerMessages();
+    if (hasNewer && offset < 300 && !openingLine.current) void loadNewerMessages();
   }, [hasNewer, loadNewerMessages]);
 
   const takeScrollControl = useCallback(() => {
     messageMenu.close();
+    openingLine.current = false;
     scrollEpoch.current++;
     setPendingFocus(null);
     setReadDecided(true);
@@ -1184,6 +1185,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         } catch { /* onScrollToIndexFailed */ }
       }, delay));
       // Light the line as the glide settles, then let it fade.
+      highlightTimersRef.current.push(setTimeout(() => { openingLine.current = false; }, delay + 700));
       highlightTimersRef.current.push(setTimeout(() => {
         if (epoch !== scrollEpoch.current) return;
         setHighlightedId(messageId);
@@ -1371,20 +1373,21 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     openSearch(chatSearchPerson({ ...(msg.sender || {}), address }));
   }, [openSearch]);
 
-  const handlePinnedPress = useCallback(
-    (msg: LiveChatMessageData) => {
-      highlightAndScroll(msg._id);
-    },
-    [highlightAndScroll],
-  );
-
   const handleReplyPress = useCallback(
     async (messageId: string) => {
-      if (hiddenLines.has(messageId) || !(await focusMessage(messageId))) {
+      const hidden = hiddenLines.has(messageId);
+      if (hidden || !(await focusMessage(messageId))) {
+        // Signed out, only the newest stretch can be read.
+        if (!hidden && !account && openSignInPage()) return;
         toastError(t("chatSearch.gone", { defaultValue: "That message is no longer here" }));
       }
     },
-    [hiddenLines, focusMessage, t],
+    [hiddenLines, focusMessage, account, t],
+  );
+  // A pin can be from any day, so it opens the way a quoted line does.
+  const handlePinnedPress = useCallback(
+    (msg: LiveChatMessageData) => { void handleReplyPress(msg._id); },
+    [handleReplyPress],
   );
 
   const renderItem = useCallback(
@@ -1649,8 +1652,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           onTouchEnd={onListTouchEnd}
           onScrollToIndexFailed={(info) => {
             // Row not drawn yet: hop near it without animating, then glide
-            // the rest once it is measured. Two tries at most, no loops.
-            if (scrollRetryRef.current >= 2) return;
+            // the rest once it is measured. A few tries at most, no loops.
+            if (scrollRetryRef.current >= 4) return;
             const target = listItemsRef.current[info.index];
             if (target?.type !== "message") return;
             const attempt = ++scrollRetryRef.current;

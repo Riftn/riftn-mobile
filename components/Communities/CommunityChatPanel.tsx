@@ -673,6 +673,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   }, []);
   const [flashId, setFlashId] = useState<string | null>(null);
   const [pendingJump, setPendingJump] = useState<string | null>(null);
+  /** The line being scrolled to, kept until it is drawn (handleScrollToIndexFailed). */
+  const landing = useRef<{ id: string; viewPosition: number; tries: number } | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE);
   const [cooldown, setCooldown] = useState(0);
 
@@ -754,6 +756,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     if (!pendingJump) return;
     const index = listItems.findIndex((m) => m.id === pendingJump);
     if (index >= 0) {
+      landing.current = { id: pendingJump, viewPosition: 0.4, tries: 0 };
       try {
         listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.4 });
       } catch {
@@ -801,6 +804,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const viewportHRef = useRef(0);
   const contentHRef = useRef(0);
   const scrollToBottom = useCallback(() => {
+    landing.current = null;
     requestAnimationFrame(() => {
       // From far up an animated scroll crawls through unmeasured rows and
       // stutters: hop to just over a screen above the end, then glide.
@@ -938,6 +942,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     const timer = requestAnimationFrame(() => {
       if (unreadPlacedRef.current) return;
       unreadPlacedRef.current = true;
+      landing.current = { id: unreadAnchor.id, viewPosition: 0, tries: 0 };
       try {
         listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
       } catch { /* onScrollToIndexFailed */ }
@@ -996,6 +1001,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     const index = listItemsRef.current.findIndex((m) => m.id === anchor.id);
     if (index < 0) return;
     atBottomRef.current = false;
+    landing.current = { id: anchor.id, viewPosition: 0, tries: 0 };
     try {
       listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0 });
     } catch { /* onScrollToIndexFailed */ }
@@ -1334,6 +1340,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   }, [jumpCount, refreshUnreadJump]);
   const takeScrollControl = useCallback(() => {
     messageMenu.close();
+    landing.current = null;
     liftGuardUntilRef.current = 0;
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
@@ -1341,10 +1348,22 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   }, [messageMenu]);
   const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active);
   const handleScrollToIndexFailed = useCallback((info: { index: number; averageItemLength: number }) => {
+    // The row is not drawn yet: hop near it, then land on it once it is.
+    const target = landing.current;
+    if (!target || target.tries >= 4) return;
+    target.tries += 1;
     listRef.current?.scrollToOffset({
-      offset: Math.max(0, info.averageItemLength * info.index),
-      animated: true,
+      offset: Math.max(0, info.averageItemLength * info.index - viewportHRef.current * target.viewPosition),
+      animated: false,
     });
+    setTimeout(() => {
+      if (landing.current !== target) return;
+      const index = listItemsRef.current.findIndex((m) => m.id === target.id);
+      if (index < 0) return;
+      try {
+        listRef.current?.scrollToIndex({ index, animated: false, viewPosition: target.viewPosition });
+      } catch { /* stay near it */ }
+    }, 80);
   }, []);
   const hasEarlier = messages.length > visibleMessages.length || hasOlderMessages;
   const listHeader = useMemo(
