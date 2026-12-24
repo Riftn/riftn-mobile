@@ -17,6 +17,7 @@ import { isHoldGated, cheapestSubscriberQuote, formatSubscriberTokens } from "..
 import { useStreamAccessInfo } from "../libs/validators.util";
 import { DIGITAL_PURCHASES_ENABLED, MATURE_CONTENT_ENABLED, TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useBackPress } from "../hooks/useBackPress";
+import { useVerticalOptOuts } from "../hooks/useStreamOverlay";
 import { fetchVideoAccess, isVideoAccessExpiring, useVideoAccess, videoNeedsAccess } from "../libs/video-access";
 import { usePostVideoPlayer } from '../hooks/usePostVideoPlayer';
 import { postMediaIsTransferring, preparePostMediaNavigation } from '../libs/post-media-session';
@@ -4146,16 +4147,21 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     staleTime: 60_000,
     retry: false,
   });
+  const liveCandidates = useMemo(() => {
+    const rows: any[] = Array.isArray(liveRows) ? liveRows : Array.isArray((liveRows as any)?.result) ? (liveRows as any).result : [];
+    return rows.filter(isVerticalFeedLive).slice(0, LIVE_SLIDE_MAX + 2);
+  }, [liveRows]);
+  // Streams whose creator turned the vertical view off stay out of Shorts.
+  const verticalOff = useVerticalOptOuts(liveCandidates.map((row) => String(row._id || row.streamId)), liveSlidesAllowed);
   const liveSlidesPlaced = useRef(false);
   useEffect(() => {
-    if (!liveSlidesAllowed || liveSlidesPlaced.current || !liveRows) return;
-    const rows: any[] = Array.isArray(liveRows) ? liveRows : Array.isArray((liveRows as any)?.result) ? (liveRows as any).result : [];
-    const slides = rows.filter(isVerticalFeedLive).slice(0, LIVE_SLIDE_MAX).map(toLiveSlide);
+    if (!liveSlidesAllowed || liveSlidesPlaced.current || !liveRows || !verticalOff) return;
+    const slides = liveCandidates.filter((row) => !verticalOff.includes(String(row._id || row.streamId))).slice(0, LIVE_SLIDE_MAX).map(toLiveSlide);
     if (!slides.length) { liveSlidesPlaced.current = true; return; }
     if (items.length < activeIndex + LIVE_SLIDE_EVERY + 1) return;
     liveSlidesPlaced.current = true;
     setItems((prev) => interleaveLive(prev, slides, activeIndex) as UnifiedFeedItem[]);
-  }, [liveSlidesAllowed, liveRows, items.length, activeIndex]);
+  }, [liveSlidesAllowed, liveRows, liveCandidates, verticalOff, items.length, activeIndex]);
   const endReachedRef = useRef(false);
   // A profile tab's list starts with the posts before the tapped one; skip
   // those until it turns up.
@@ -5496,7 +5502,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           onGiftBoostPress={canBoostActive && !isOwnerOfActive && canGiftBoost ? () => setShowBoost(true) : undefined}
           onRemix={activeItem.postType === "short" && !activeItem.imageUrls?.length && !videoNeedsAccess(activeItem) && !activeIsHidden && activeTokenId != null &&
             (!(activeItem as any).visibility || (activeItem as any).visibility === "public") && !(activeItem as any).spoilerText &&
-            !(activeItem as { contentRating?: string }).contentRating?.includes("mature") && (!(activeItem as any).quotePolicy || (activeItem as any).quotePolicy === "public" || isOwnerOfActive)
+            !(activeItem as { contentRating?: string }).contentRating?.includes("mature")
             ? mode => requireAuth(() => {
                 const videoUrl = getVideoUrl(activeTokenId);
                 if (videoUrl) navigation.navigate(ScreenNames.VideoRemix, { mode, tokenId: activeTokenId, videoUrl,

@@ -262,6 +262,7 @@ export async function getStreamOverlay(streamId: string): Promise<PublicOverlay>
     },
     controls: parseControls(body?.controls),
     subathon: parseSubathon(body?.subathon),
+    verticalCrop: body?.verticalCrop && typeof body.verticalCrop === "object" ? { enabled: body.verticalCrop.enabled !== false } : null,
   };
 }
 
