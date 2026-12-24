@@ -42,7 +42,7 @@ for f in ('beach.jpg','pier.jpg','clip.mp4','tickets.pdf'):
 for t in ('image/jpeg','video/mp4','application/pdf','text/plain','audio/mpeg'):
     for a in ('SEND','SEND_MULTIPLE'):
         print(a,t,'listed' if P in sh(f'cmd package query-activities --brief -a android.intent.action.{a} -t {t}') else 'MISSING',flush=True)
-time.sleep(25)
+sh('svc wifi disable; svc data disable'); time.sleep(20)
 sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(40); shot('00-home')
 def files(names, n, target):
     for d in ('com.google.android.documentsui','com.android.documentsui'): sh('am force-stop '+d)
@@ -61,8 +61,8 @@ def series(n):
     print(n, texts()[:30], flush=True)
     open(f'out/{n}-top.txt','w').write(sh(f'dumpsys activity {P} | grep -E "Screen|Fragment|ReactModal" | cut -c1-200 | head -80'))
 part=sys.argv[2]
-print('welcome', tap('I already have an account')); time.sleep(6); shot('01-signin')
-sh('am force-stop '+P); time.sleep(2); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(30); say('02-home')
+if tap('I already have an account'): print('went past welcome',flush=True)
+time.sleep(5); tap('^Not now'); time.sleep(2); say('02-home')
 if part=='room':
     link('a'); say('A0-picker'); print('tap', tap('^Public Chat')); series('A-public')
     link('b'); say('C0-picker'); print('tap', tap('^New post')); series('C-post')
