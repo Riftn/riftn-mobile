@@ -50,10 +50,15 @@ def files(names, n, target):
     if not ok:
         sh('input swipe 360 1300 360 400 300'); time.sleep(3); say(n+'c-more'); ok=tap(target)
     time.sleep(12); shot(n+'d-riftn'); print(n,'TAPPED' if ok else 'NOT TAPPED',flush=True)
-files(['beach.jpg','pier.jpg'],'02-photos',r'^Riftn')
-tap(r'Public Chat'); time.sleep(8); shot('02-photos-e-public-chat')
-files(['beach.jpg'],'05-direct',r'Kai|Juno Park')
-sh(f'am force-stop {P}'); time.sleep(2)
-files(['tickets.pdf'],'04-pdf-cold',r'^Riftn'); time.sleep(15); shot('04-pdf-cold-late')
-files(['clip.mp4'],'03-video',r'^Riftn')
-dump(); print('\n'.join(l for l in log().splitlines() if 'FATAL' in l or 'ANR in' in l)[:3000]); os._exit(0)
+def link(n):
+    sh(f'am start -n {P}/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://example.com/{n}'); time.sleep(7)
+def series(n):
+    for k in range(4): shot(f'{n}-{k}'); time.sleep(2)
+    print(n, texts()[:30], flush=True)
+    open(f'out/{n}-top.txt','w').write(sh(f'dumpsys activity {P} | grep -E "Screen|Fragment|ReactModal" | cut -c1-200 | head -80'))
+link('a'); print('tap', tap('^Public Chat')); series('A-public')
+sh('input keyevent 4'); time.sleep(3)
+link('b'); print('tap', tap('^New post')); series('B-post')
+sh('input keyevent 4'); time.sleep(3); shot('B-back')
+files(['beach.jpg'],'C-direct',r'Juno Park'); series('C-direct-after')
+dump(); print('\n'.join(l for l in log().splitlines() if 'FATAL' in l or 'ANR in' in l or 'ReactNativeJS' in l)[-6000:]); os._exit(0)
