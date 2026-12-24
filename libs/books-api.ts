@@ -143,7 +143,14 @@ export interface FeedChapter {
 }
 
 export interface SplitChapter { title: string; body: string; words: number }
-export interface ImportResult { title: string; chapters: SplitChapter[]; words: number; images: number }
+export interface ImportResult {
+  title: string;
+  chapters: SplitChapter[];
+  words: number;
+  images: number;
+  /** Pages of the file that aren't chapters and were left out. */
+  skipped?: string[];
+}
 
 export interface BookStats {
   month: number;
@@ -218,6 +225,9 @@ export const booksApi = {
   remove: (id: string) => authed<{ deleted?: boolean; hidden?: boolean }>(`/${id}`, { method: 'DELETE' }),
   addChapter: (id: string, body: { title: string; body: string; releasedAt?: string; no?: number; status?: 'draft' | 'published' }) =>
     authed<{ no: number; title: string; words: number; releasedAt: string }>(`/${id}/chapters`, { method: 'POST', body, timeoutMs: 45_000 }),
+  /** The whole book in one go, in this order. On a published book, purchases, places and highlights follow the text. */
+  replaceChapters: (id: string, chapters: { title: string; body: string }[]) =>
+    authed<{ chapters: number; before: number; words: number }>(`/${id}/chapters`, { method: 'PUT', body: { chapters: chapters.map(({ title, body }) => ({ title, body })) }, timeoutMs: 120_000 }),
   updateChapter: (id: string, no: number, body: { title?: string; body?: string; releasedAt?: string; status?: string }) =>
     authed<{ ok: boolean }>(`/${id}/chapters/${no}`, { method: 'PATCH', body }),
   deleteChapter: (id: string, no: number) => authed<{ ok: boolean }>(`/${id}/chapters/${no}`, { method: 'DELETE' }),

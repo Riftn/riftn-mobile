@@ -285,10 +285,8 @@ export const BOOKS_COPY = {
   feeLine: 'Example with 200 of 1,000 fractions sold · Riftn fee 10%',
   publishBook: 'Publish book',
   saveDraft: 'Save as draft',
-  publishing: 'Saving chapters… {{done}} of {{total}}',
   publishedToast: 'Your book is live',
   draftToast: 'Saved as a draft',
-  someFailed: 'Some chapters didn’t save. Try again.',
   fileTooBig: 'Files up to 15 MB',
   unreadable: 'We couldn’t read that file',
   needTitle: 'Give the book a title',
@@ -342,6 +340,15 @@ export const BOOKS_COPY = {
   deleted: 'Book deleted',
   sortBy: 'Sort',
   language: 'Language',
+  bookText: 'Book text',
+  replaceFile: 'Replace the book file',
+  replaceHint: 'Upload the new EPUB, DOCX, Markdown or text. Readers keep what they bought, their place and their highlights.',
+  replaceLine: 'Chapters in the book now: {{old}}. The new text goes live when you save.',
+  keepCurrent: 'Keep the current text',
+  savingBook: 'Saving your book…',
+  changesSaved: 'Changes saved',
+  replacedToast: 'Your book has the new text',
+  leftOut: 'Left out: {{names}}',
 } as const;
 
 export type BooksCopyKey = keyof typeof BOOKS_COPY;

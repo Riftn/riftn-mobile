@@ -103,10 +103,12 @@ function Face({ uri }: { uri?: string }) {
     : <View style={[s.face, s.unknown]}><Icon name="User" size={16} color="#aaa" /></View>;
 }
 
-export function SendCoinSheet({ coin, evmAddress, solanaAddress, onClose, onSent }: {
+export function SendCoinSheet({ coin, evmAddress, solanaAddress, sendTo, onClose, onSent }: {
   coin: WalletToken;
   evmAddress: string;
   solanaAddress: string | null;
+  /** Already chosen, such as the person's own cold wallet. */
+  sendTo?: { address: string; name: string };
   onClose: () => void;
   onSent: () => void;
 }) {
@@ -115,7 +117,7 @@ export function SendCoinSheet({ coin, evmAddress, solanaAddress, onClose, onSent
   const [to, setTo] = useState('');
   const [people, setPeople] = useState<SearchAccountResult[]>([]);
   const [looking, setLooking] = useState(false);
-  const [recipient, setRecipient] = useState<Recipient | null>(null);
+  const [recipient, setRecipient] = useState<Recipient | null>(sendTo ?? null);
   const [recipientError, setRecipientError] = useState('');
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<'details' | 'review' | 'sent'>('details');

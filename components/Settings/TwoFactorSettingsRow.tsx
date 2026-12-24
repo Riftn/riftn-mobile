@@ -11,6 +11,7 @@ import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'r
 import { useTranslation } from 'react-i18next';
 import * as Clipboard from 'expo-clipboard';
 import qrcode from 'qrcode-generator';
+import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import Svg, { Path } from 'react-native-svg';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -282,7 +283,7 @@ function Header({ title, body }: { title: string; body: string }) {
   );
 }
 
-function Qr({ value }: { value: string }) {
+export function Qr({ value }: { value: string }) {
   const qr = useMemo(() => {
     const code = qrcode(0, 'M');
     code.addData(value);
@@ -293,6 +294,7 @@ function Qr({ value }: { value: string }) {
     return { size: size + 8, path };
   }, [value]);
   return (
+    // Stays white on light themes too, or no camera can read it.
     <View style={styles.qr}>
       <Svg width={184} height={184} viewBox={`0 0 ${qr.size} ${qr.size}`}><Path fill="#000" d={qr.path} /></Svg>
     </View>
@@ -324,7 +326,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   key: { color: authColors.label, fontSize: 16, fontWeight: '600', letterSpacing: 1, textAlign: 'center' },
-  qr: { alignSelf: 'center', padding: 8, borderRadius: 16, backgroundColor: '#FFFFFF' },
+  qr: { alignSelf: 'center', padding: 8, borderRadius: 16, backgroundColor: LIGHT_PAGE_FILL },
   codes: {
     flexDirection: 'row',
     flexWrap: 'wrap',
