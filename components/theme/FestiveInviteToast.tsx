@@ -22,7 +22,7 @@ export const FestiveInviteCard: React.FC<FestiveInviteCardProps> = ({ onFlip }) 
 
   return (
     <GlassToast
-      title={t("winterDefault.invite", { defaultValue: "It's Christmas! Get festive?" })}
+      title={t("winterDefault.title", { defaultValue: "Riftn has a new look for Christmas" })}
       onClose={() => toast.dismiss(TOAST_ID)}
     >
       <TouchableOpacity activeOpacity={0.85} onPress={flip} accessible={false}>

@@ -1,9 +1,8 @@
 {
   "winterDefault": {
-    "title": "Winter Drops is on",
-    "body": "Riftn has a new look for winter. Change it any time in Settings.",
-    "turnOff": "Turn off",
-    "invite": "It's Christmas! Get festive?"
+    "title": "Riftn has a new look for Christmas",
+    "body": "Winter Drops is on. Change it any time in Settings.",
+    "turnOff": "Turn off"
   },
   "guestPass": {
     "style": {
