@@ -326,6 +326,8 @@ interface MessageBubbleProps {
    */
   groupFirst?: boolean;
   groupLast?: boolean;
+  /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
+  readUpToHere?: boolean;
   onLongPress?: (
     message: DmMessage,
     layout: MessageLayout,
@@ -370,6 +372,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   showAvatar = false,
   groupFirst = true,
   groupLast = true,
+  readUpToHere = false,
   onLongPress,
   onImagePress,
   onVideoPress,
@@ -704,9 +707,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         <Icon
           name={translation.status === "loading" ? "Loader" : "RotateCcw"}
           size={12}
-          color={isMine ? "hsla(0, 0%, 100%, 0.72)" : metaGrey}
+          color={isMine ? "rgba(255,255,255,0.72)" : metaGrey}
         />
-        <Text style={{ fontSize: 12, color: isMine ? "hsla(0, 0%, 100%, 0.72)" : metaGrey }}>
+        <Text className={isMine ? "text-white/70" : undefined} style={isMine ? { fontSize: 12 } : { fontSize: 12, color: metaGrey }}>
           {translation.status === "loading"
             ? t("common.translating")
             : `${targetLanguageLabel(translatedTo, getUserLanguage())} · ${t("common.showOriginal")}`}
@@ -722,13 +725,14 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         accessibilityRole="button"
         style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
       >
-        <Icon name="Languages" size={12} color={isMine ? "hsla(0, 0%, 100%, 0.72)" : metaGrey} />
-        <Text style={{ fontSize: 12, color: isMine ? "hsla(0, 0%, 100%, 0.72)" : metaGrey }}>{pairNote}</Text>
+        <Icon name="Languages" size={12} color={isMine ? "rgba(255,255,255,0.72)" : metaGrey} />
+        <Text className={isMine ? "text-white/70" : undefined} style={isMine ? { fontSize: 12 } : { fontSize: 12, color: metaGrey }}>{pairNote}</Text>
       </TouchableOpacity>
     </View>
   ) : translation && isMine ? (
     // Your own line, translated from the hold menu: the same light note as a
-    // line sent in their language, readable on your bubble colour.
+    // line sent in their language. Classes and rgba, like the time under it, so
+    // it turns to ink on System Light and stays white on a chosen bubble colour.
     <View className="px-3 pt-1">
       <TouchableOpacity
         onPress={() => void toggleDmTranslation(message._id, message.content)}
@@ -741,9 +745,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         <Icon
           name={translation.status === "loading" ? "Loader" : translation.status === "shown" ? "RotateCcw" : "Languages"}
           size={12}
-          color="hsla(0, 0%, 100%, 0.72)"
+          color="rgba(255,255,255,0.72)"
         />
-        <Text style={{ fontSize: 12, color: "hsla(0, 0%, 100%, 0.72)" }}>
+        <Text className="text-white/70" style={{ fontSize: 12 }}>
           {translation.status === "loading"
             ? t("common.translating")
             : translation.status === "shown"
@@ -1614,7 +1618,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               // Inside a run only the last line carries the time; a line that
               // is still sending, failed, or paid keeps its row.
               isMarker || (ownPrivatePhoto && message.destruct?.openedAt) ? null
-                : groupLast || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
+                : groupLast || readUpToHere || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
                 <View className="px-3 pb-1.5">
                   {renderStatusRow()}
                 </View>

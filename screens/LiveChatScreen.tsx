@@ -1764,11 +1764,15 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
               {t("common.loading")}
             </Text>
           )}
-          {typingText && (
-            <View className="px-4 py-1.5 border-b border-white/5">
-              <Text className="text-white/60 text-xs italic">{typingText}</Text>
-            </View>
-          )}
+          {/* Always there, so the line never moves the field beside it: iPhone
+              put the keyboard away when it did. */}
+          <View collapsable={false}>
+            {typingText ? (
+              <View className="px-4 py-1.5 border-b border-white/5">
+                <Text className="text-white/60 text-xs italic">{typingText}</Text>
+              </View>
+            ) : null}
+          </View>
 
           {picking ? (
             <MessageSelectBar

@@ -2,7 +2,7 @@
  * A DM video at its real shape, before it plays: the sender's cover frame with
  * their mirror and rotation, the kept length, the self-destruct chip and — when
  * the sender hid it — a frosted blind that lifts on tap. Tapping it again plays
- * it right in the chat (inlineUri), with a corner button to the full-screen
+ * it right in the chat (inlineUri), with a top corner button to the full-screen
  * player; without inlineUri the tap opens the full-screen player.
  *
  * Shared by the composer card, plain video bubbles and encrypted ones.
@@ -16,6 +16,7 @@ import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { useTranslation as _useCopy } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 import {
   fitVideoBox,
   formatClock,
@@ -93,8 +94,7 @@ const InlineDmVideo: React.FC<{
   innerW: number;
   innerH: number;
   onEnd: () => void;
-  onExpand?: () => void;
-}> = ({ uri, options, boxW, boxH, innerW, innerH, onEnd, onExpand }) => {
+}> = ({ uri, options, boxW, boxH, innerW, innerH, onEnd }) => {
   const { t: _copy } = _useCopy();
   const start = options?.trimStart ?? 0;
   const end = options?.trimEnd;
@@ -138,17 +138,6 @@ const InlineDmVideo: React.FC<{
           </View>
         )}
       </Pressable>
-      {onExpand && (
-        <Pressable
-          onPress={() => { try { player.pause(); } catch {} onExpand(); }}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={_copy("dmVideo.play", { defaultValue: "Play video" })}
-          style={[CHIP, { position: "absolute", right: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 6 }]}
-        >
-          <Icon name="Maximize2" size={13} color="#fff" />
-        </Pressable>
-      )}
     </View>
   );
 };
@@ -174,6 +163,7 @@ export const DmVideoTile: React.FC<DmVideoTileProps> = memo(({
     return () => clearInterval(id);
   }, [destruct?.mode]);
 
+  const canExpand = !!onOpen && !hidePlay && !covered && !!(inlineUri || resolveInline);
   const [inlineSrc, setInlineSrc] = useState<string | null>(null);
   const stopInline = React.useCallback(() => setInlineSrc(null), []);
   const finishReveal = () => setCovered(false);
@@ -249,7 +239,6 @@ export const DmVideoTile: React.FC<DmVideoTileProps> = memo(({
             innerW={innerW}
             innerH={innerH}
             onEnd={stopInline}
-            onExpand={onOpen ? () => { setInlineSrc(null); onOpen(); } : undefined}
           />
         )}
         {!covered && !hidePlay && !inlineSrc && (
@@ -289,8 +278,21 @@ export const DmVideoTile: React.FC<DmVideoTileProps> = memo(({
             </View>
           )}
         </View>
+        {/* Top corner: the time and ticks sit over the bottom one and took its taps. */}
+        {canExpand && (
+          <Pressable
+            onPress={() => { setInlineSrc(null); onOpen?.(); }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={_copy("common.fullscreen", { defaultValue: "Fullscreen" })}
+            testID="dm-video-expand"
+            style={{ position: "absolute", right: 0, top: 0, width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
+          >
+            <MediaControlIcon name="Maximize2" size={18} />
+          </Pressable>
+        )}
         {mine && options?.hidden === "reveal" && !hidePlay && (
-          <View pointerEvents="none" style={[CHIP, { position: "absolute", right: 6, top: 6 }]}>
+          <View pointerEvents="none" style={[CHIP, { position: "absolute", right: canExpand ? 44 : 6, top: 6 }]}>
             <Icon name="EyeOff" size={11} color="#fff" />
             <Text style={CHIP_TEXT}>{_copy("dmVideo.hiddenTag", { defaultValue: "Hidden" })}</Text>
           </View>
