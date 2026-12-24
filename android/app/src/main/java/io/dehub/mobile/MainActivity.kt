@@ -17,7 +17,7 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.facebook.react.views.modal.ReactModalHostView
 
 import expo.modules.ReactActivityDelegateWrapper
-import io.dehub.mediabridge.SharedPhotoImport
+import io.dehub.mediabridge.SharedInbox
 import io.dehub.mediabridge.VolumeKeyEvents
 
 class MainActivity : ReactActivity() {
@@ -30,7 +30,7 @@ class MainActivity : ReactActivity() {
     SplashScreenManager.registerOnActivity(this)
     // @generated end expo-splashscreen
     super.onCreate(null)
-    if (savedInstanceState == null) SharedPhotoImport.receive(this, intent)
+    if (savedInstanceState == null) SharedInbox.receive(this, intent)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       window.isNavigationBarContrastEnforced = false
     }
@@ -40,7 +40,7 @@ class MainActivity : ReactActivity() {
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
-    SharedPhotoImport.receive(this, intent)
+    SharedInbox.receive(this, intent)
   }
 
   // The hardware volume-up key unmutes the video on screen (modules/media-bridge).

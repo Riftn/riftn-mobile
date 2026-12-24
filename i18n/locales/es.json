@@ -23783,6 +23783,13 @@
     "notInterestedEmpty": "Todavía no hay nadie.",
     "showAgain": "Volver a mostrar"
   },
+  "shareIn": {
+    "title": "Compartir con",
+    "newPost": "Nueva publicación",
+    "newPostHint": "Compártelo con todos en Riftn",
+    "signInFirst": "Inicia sesión en Riftn y lo que compartiste te estará esperando",
+    "onlyFirst": "Solo se añadió el primer archivo. Envía los demás de uno en uno."
+  },
   "shorts": {
     "pollKicker": "Encuesta",
     "openLink": "Abrir enlace",

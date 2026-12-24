@@ -1009,6 +1009,7 @@ const CommunityDetailScreen: React.FC = () => {
               toolsOpen={toolsOpen}
               onToolsOpenChange={setToolsOpen}
               onBubbleColor={() => setBubbleColorOpen(true)}
+              sharedIn={route.params?.sharedIn}
             />
           </View>
         </View>

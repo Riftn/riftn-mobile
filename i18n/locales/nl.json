@@ -24034,6 +24034,13 @@
     "notInterestedEmpty": "Nog niemand hier.",
     "showAgain": "Weer tonen"
   },
+  "shareIn": {
+    "title": "Delen met",
+    "newPost": "Nieuw bericht",
+    "newPostHint": "Deel het met iedereen op Riftn",
+    "signInFirst": "Log in bij Riftn en wat je deelde staat klaar",
+    "onlyFirst": "Alleen het eerste bestand is toegevoegd. Stuur de andere één voor één."
+  },
   "shorts": {
     "pollKicker": "Peiling",
     "openLink": "Link openen",

@@ -24647,6 +24647,13 @@
     "notInterestedEmpty": "Henüz kimse yok.",
     "showAgain": "Yeniden göster"
   },
+  "shareIn": {
+    "title": "Şurada paylaş",
+    "newPost": "Yeni gönderi",
+    "newPostHint": "Riftn'deki herkesle paylaş",
+    "signInFirst": "Riftn'e giriş yap, paylaştığın şey seni bekliyor olacak",
+    "onlyFirst": "Yalnızca ilk dosya eklendi. Diğerlerini tek tek gönder."
+  },
   "shorts": {
     "pollKicker": "Anket",
     "openLink": "Bağlantıyı aç",

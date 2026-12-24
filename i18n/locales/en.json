@@ -23775,6 +23775,13 @@
     "notInterestedEmpty": "Nobody here yet.",
     "showAgain": "Show again"
   },
+  "shareIn": {
+    "title": "Share to",
+    "newPost": "New post",
+    "newPostHint": "Share it with everyone on Riftn",
+    "signInFirst": "Sign in to Riftn and what you shared will be waiting",
+    "onlyFirst": "Only the first file was added. Send the others one at a time."
+  },
   "shorts": {
     "pollKicker": "Poll",
     "openLink": "Open link",

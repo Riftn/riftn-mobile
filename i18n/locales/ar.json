@@ -23849,6 +23849,13 @@
     "notInterestedEmpty": "لا أحد هنا بعد.",
     "showAgain": "إظهار مجددًا"
   },
+  "shareIn": {
+    "title": "مشاركة مع",
+    "newPost": "منشور جديد",
+    "newPostHint": "شاركه مع الجميع على Riftn",
+    "signInFirst": "سجّل الدخول إلى Riftn وستجد ما شاركته بانتظارك",
+    "onlyFirst": "تمت إضافة الملف الأول فقط. أرسل الملفات الأخرى واحدًا تلو الآخر."
+  },
   "shorts": {
     "pollKicker": "استطلاع",
     "openLink": "افتح الرابط",

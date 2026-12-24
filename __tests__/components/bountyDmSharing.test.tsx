@@ -150,3 +150,24 @@ it('offers Public chat first and opens it with the link typed in', () => {
 });
 
 beforeEach(() => { draftStorage.delete('dehub-drafts-v1'); __resetDraftCacheForTests(); });
+
+it('only picks a place for something shared from another app', () => {
+  const pick = jest.fn();
+  const share = { id: '1', files: [{ uri: 'file:///a.jpg', name: 'a.jpg', kind: 'image' as const, mimeType: 'image/jpeg' }] };
+  const view = render(<ShareToDmSheet visible onClose={jest.fn()} incoming={share} onPick={pick} />);
+  expect(view.getByText('shareIn.title')).toBeTruthy();
+  expect(view.queryByText('dm.addCaption')).toBeNull();
+  fireEvent.press(view.getByTestId('share-in-new-post'));
+  fireEvent.press(view.getByTestId('share-dm-public-chat'));
+  fireEvent.press(view.getByText('Pat'));
+  expect(pick.mock.calls.map(([p]) => p)).toEqual([{ to: 'post' }, { to: 'public' }, { to: 'chat', conversationId: 'conversation' }]);
+  expect(mockSendText).not.toHaveBeenCalled();
+  expect(mockNavigate).not.toHaveBeenCalled();
+});
+
+it('offers no new post for a document', () => {
+  const share = { id: '2', files: [{ uri: 'file:///a.pdf', name: 'a.pdf', kind: 'file' as const, mimeType: 'application/pdf' }] };
+  const view = render(<ShareToDmSheet visible onClose={jest.fn()} incoming={share} onPick={jest.fn()} />);
+  expect(view.queryByTestId('share-in-new-post')).toBeNull();
+  expect(view.getByText('a.pdf')).toBeTruthy();
+});
