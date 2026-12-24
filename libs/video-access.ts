@@ -34,6 +34,7 @@ export function videoNeedsAccess(post: {
   const info = post?.streamInfo || {};
   return (!!post?.visibility && post.visibility !== "public")
     || !!info.isPayPerView
+    || !!info.isPrivateLive
     || isHoldGated(info.isLockContent, info.lockAmount ?? info.lockContentAmount)
     || !!post?.plansDetails?.length;
 }

@@ -1,14 +1,26 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { View, StatusBar, Platform, StyleSheet } from "react-native";
 import LiveLoadingPoster from "../components/LiveViewer/LiveLoadingPoster";
 import Animated, { SlideInDown, SlideInUp } from "react-native-reanimated";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import LiveStreamPlayer from "../components/VideoPlayer/LiveStreamPlayer";
+import type { LiveStreamEntity } from "../services/live.service";
+import { buildCdnPath } from "../libs/misc";
+import { isStreamLive } from "../libs/live-status";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
 import { holdDarkRoom } from "../libs/darkRoomOpen";
 import { coverThemeBackdrop } from "../libs/themeBackdrop";
 import { setNavigationBarDarkIcons } from "../modules/system-bars";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+/** Only a private live needs it, so no other live pays for it. */
+const PrivateLiveDoor = lazy(() => import("../components/LiveViewer/PrivateLiveDoor"));
+
+/** The picture the streamer picked, and nothing the live itself drew. */
+const liveCoverUrl = (stream: LiveStreamEntity) => {
+  const raw = stream.thumbnail || stream.thumbnailUrl;
+  return raw ? (raw.startsWith("http") ? raw : buildCdnPath(raw)) : null;
+};
 
 type RouteParams = {
   startWithControlsHidden?: boolean;
@@ -104,6 +116,12 @@ const LiveViewerScreen: React.FC = () => {
   const tokenId = params.tokenId ?? (looked ? Number(looked.token) : undefined);
   const nft = params.nft ?? looked?.nft ?? undefined;
 
+  // A private live this viewer is not in: its door stands where the player
+  // would. The player mounts afresh once they are let in, chat and all.
+  const [shut, setShut] = useState<LiveStreamEntity | null>(null);
+  const reopen = useCallback(() => setShut(null), []);
+  const door = shut && streamId ? shut : null;
+
   return (
     <DarkRoomProvider>
     <View className="dark-surface" style={styles.room}>
@@ -117,6 +135,18 @@ const LiveViewerScreen: React.FC = () => {
       />
       {waiting ? (
         <LiveLoadingPoster uri={params.poster} />
+      ) : door && streamId ? (
+        <Suspense fallback={<View style={styles.room} />}>
+          <PrivateLiveDoor
+            streamId={streamId}
+            view={door.privateLive}
+            host={door.account ?? nft?.minterUser ?? { address: door.address }}
+            title={door.title?.trim() || undefined}
+            cover={liveCoverUrl(door)}
+            ended={!isStreamLive(door)}
+            onOpened={reopen}
+          />
+        </Suspense>
       ) : (
         <Animated.View
           key={streamId ?? params.streamId ?? tokenId}
@@ -129,6 +159,7 @@ const LiveViewerScreen: React.FC = () => {
             tokenId={tokenId}
             nft={nft}
             streamId={streamId ?? params.streamId}
+            onShut={setShut}
           />
         </Animated.View>
       )}

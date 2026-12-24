@@ -70,6 +70,7 @@ import { toastSuccess, toastError, toastInfo } from "../libs/toast";
 import { closeLiveMini } from "../libs/live-mini";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { createViewCountUpdater, seedViewerStats } from "../libs/viewers.util";
+import PrivateLiveRequestsButton from "../components/LiveProducer/PrivateLiveRequests";
 import { updateStreamSettings, getIngestUrl, fallbackToLivepeer } from "../services/live.service";
 import { deletePost, getNFT } from "../services/nft.service";
 import { useQuery } from "@tanstack/react-query";
@@ -1049,7 +1050,8 @@ const LiveProducerScreen: React.FC = () => {
 
   const handleSelfHostedUnreachable = useCallback(async () => {
     const sid = streamId || (streamEntity as any)?._id;
-    if (!sid) return null;
+    // The lock is on our own server: a private live never moves off it.
+    if (!sid || streamEntity?.privateLive) return null;
     console.log("[LiveProducer] self-hosted ingest unreachable; moving stream to Livepeer");
     const moved = await fallbackToLivepeer(String(sid));
     if (!moved?.streamKey) return null;
@@ -1774,6 +1776,12 @@ const LiveProducerScreen: React.FC = () => {
                   onShowViewers={() => setViewersOpen(true)}
                   onRequestEndConfirmation={localPublisher ? openEndConfirm : requestClose}
                 />
+              ) : null}
+
+              {streamEntity?.privateLive?.status === "host" && streamId && stage !== "ended" && !uiHidden ? (
+                <View className="flex-row justify-end px-4" pointerEvents="box-none">
+                  <PrivateLiveRequestsButton streamId={String(streamId)} />
+                </View>
               ) : null}
 
               {/* Streaming from an encoder: its key and setup stay one tap away. */}

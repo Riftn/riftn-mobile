@@ -210,7 +210,11 @@ export function useUploadLive() {
 
       // The access switches, in the same shape a normal post writes.
       const streamInfo = buildStreamInfo(p.monetization, p.postChainId, activeChainId);
-      fd.append("streamInfo", JSON.stringify(filteredStreamInfo(streamInfo)));
+      const isPrivate = !!p.settings.isPrivate && p.settings.externalHls === undefined;
+      fd.append("streamInfo", JSON.stringify({
+        ...filteredStreamInfo(streamInfo),
+        ...(isPrivate && { isPrivateLive: true, ...(p.settings.askJoinNote && { askJoinNote: true }) }),
+      }));
 
       // Subscribers-only is NOT part of streamInfo. It rides in `plans` — the
       // creator's own PUBLISHED plan ids — and the feed pipeline opens the post
@@ -293,6 +297,8 @@ export function useUploadLive() {
         if (playlist) {
           await checkPlaylist(playlist);
           fd.append("externalHls", playlist);
+        } else if (p.settings.isPrivate) {
+          // The lock is on our own server, so a private live has nowhere else to go.
         } else if (!(await probeIngestReachable()) || (await hadRecentIngestFailure())) {
           fd.append("ingestPreference", "livepeer");
         }
