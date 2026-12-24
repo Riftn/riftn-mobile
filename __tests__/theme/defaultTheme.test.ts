@@ -43,4 +43,6 @@ it('falls back to System on a phone where Winter never came up', async () => {
   const prefs = await launch(null);
   expect(prefs.getAppPrefs().theme).toBe('system');
   expect(prefs.isDefaultTheme()).toBe(false);
+  const loaded = require('@react-native-async-storage/async-storage');
+  expect(await (loaded.default ?? loaded).getItem('dehub.winterNotice')).toBe('1');
 });
