@@ -11435,6 +11435,7 @@
     "guestNotNow": "ليس الآن",
     "guestApprovedBy": "سمح لك {{name}} بالانضمام إلى البث",
     "guestInvitedBy": "دعاك {{name}} إلى البث",
+    "guestBothOff": "الميكروفون والكاميرا مغلقان. اضغط لتشغيلهما.",
     "guestLobbyBody": "لن يراك أو يسمعك أحد حتى تظهر على الشاشة.",
     "guestOnScreen": "أنت على الشاشة",
     "guestYou": "أنت",

@@ -92,7 +92,7 @@ type RouteParams = {
   startExternal?: boolean;
   /** Go on air as soon as the picture is ready, with no second Go Live tap. */
   autoStart?: boolean;
-  /** Devices picked on the post screen. Unset means on. */
+  /** Devices picked on the post screen. Unset means off. */
   cameraOn?: boolean;
   micOn?: boolean;
   /**
@@ -138,7 +138,7 @@ const LiveProducerScreen: React.FC = () => {
   );
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
-  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, autoStart, cameraOn = true, micOn = true } =
+  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, autoStart, cameraOn = false, micOn = false } =
     (route.params || {}) as RouteParams;
   const {
     on: socketOn,
@@ -153,8 +153,8 @@ const LiveProducerScreen: React.FC = () => {
   // Legacy simulated messages removed; real chat handled inside ProducerFloatingChat
   const [startedAt, setStartedAt] = useState<number | null>(null);
   // Unseen chat badge removed (panel itself can manage highlighting later)
-  // Only an explicit preview choice may add a device. Live mute and studio
-  // scenes can silence an existing track, never opt into a missing one.
+  // Only the creator's own tap may add a device, before going live or during
+  // it. Studio scenes can silence an existing track, never opt into a missing one.
   const [micEnabled, setMicEnabled] = useState(micOn);
   const [cameraEnabled, setCameraEnabled] = useState(!game && cameraOn);
   const [previewRequested, setPreviewRequested] = useState(!!autoStart);
@@ -1132,22 +1132,49 @@ const LiveProducerScreen: React.FC = () => {
       cancelAutoStartRef.current();
       setPreviewRequested(false);
       setMicEnabled(value => !value);
+    } else if (!micEnabled) {
+      // Left off at the start: the publisher opens it and puts it on air.
+      setMicMuted(false);
+      setMicEnabled(true);
     } else setMicMuted(value => !value);
-  }, [choosingMic, micPaused]);
+  }, [choosingMic, micPaused, micEnabled]);
   const toggleCamera = useCallback(() => {
     if (!choosingDevices) {
-      setCameraOff(value => !value);
+      if (cameraEnabled) {
+        setCameraOff(value => !value);
+        return;
+      }
+      // Asked first: without the permission nothing about the live may change.
+      void (async () => {
+        const answer = permission?.granted ? permission : await requestPermission().catch(() => null);
+        if (!answer?.granted) {
+          toastError(t("liveViewer.guestNoCamera"));
+          return;
+        }
+        setCameraOff(false);
+        setCameraEnabled(true);
+      })();
       return;
     }
     cancelAutoStartRef.current();
     setPreviewRequested(false);
     setCameraEnabled(value => !value);
-  }, [choosingDevices]);
+  }, [choosingDevices, cameraEnabled, permission, requestPermission, t]);
   const requestPreview = useCallback(() => {
     if (!choosingDevices || !streamChecked || (!cameraEnabled && !micEnabled)) return;
     setPreviewRequested(true);
     if (cameraEnabled && permission?.status === "undetermined") void requestPermission();
   }, [choosingDevices, streamChecked, cameraEnabled, micEnabled, permission?.status, requestPermission]);
+  // A device that would not open goes back to off, and the live carries on.
+  const handleDeviceRefused = useCallback((kind: "camera" | "mic") => {
+    if (kind === "camera") setCameraEnabled(false);
+    else setMicEnabled(false);
+    toastError(t(kind === "camera" ? "liveViewer.guestNoCamera" : "liveViewer.guestNoMic"));
+  }, [t]);
+  // A new preview per choice, but one publisher for the whole broadcast.
+  const publisherKeyRef = useRef("");
+  if (choosingDevices) publisherKeyRef.current = `${cameraEnabled}:${micEnabled}`;
+  const canAddDevice = stage === "live" && localPublisher;
   const toggleScreenShare = useCallback(() => setScreenSharing((v) => !v), []);
   const handleScreenShareEnded = useCallback(() => setScreenSharing(false), []);
   const canShareScreen = liveScreenShareSupported();
@@ -1528,7 +1555,7 @@ const LiveProducerScreen: React.FC = () => {
   // console.log({stage, streamKeyValue})
 
   const hasInput = cameraEnabled || micEnabled;
-  const canPreview = previewRequested && hasInput && (!cameraEnabled || permission?.granted);
+  const canPreview = previewRequested && hasInput && (!cameraEnabled || !choosingDevices || permission?.granted);
   const startDisabled = gameRequested || !streamKeyValue || !streamEntity?.livepeerId ||
     (choosingDevices && (!streamChecked || !hasInput || (previewRequested && !previewReady)));
 
@@ -1547,8 +1574,8 @@ const LiveProducerScreen: React.FC = () => {
     stage,
     screenOnly: !!game && !externalMode,
     systemMic: !!game && Platform.OS === "ios",
-    canToggleMic: !externalMode && (choosingMic || micEnabled),
-    canToggleCamera: !externalMode && (choosingDevices || cameraEnabled),
+    canToggleMic: !externalMode && (choosingMic || micEnabled || canAddDevice),
+    canToggleCamera: !externalMode && (choosingDevices || cameraEnabled || canAddDevice),
     needsInput: choosingDevices && !hasInput,
     onPreview: choosingDevices && !previewRequested ? requestPreview : undefined,
     onStart: game && !externalMode ? () => setGameRequested(true) : onStart,
@@ -1604,7 +1631,8 @@ const LiveProducerScreen: React.FC = () => {
               cameraOff={cameraOff}
               screenSharing={screenSharing}
               onExtensionShare={setShareId}
-              key={game ? "game" : `${cameraEnabled}:${micEnabled}`}
+              key={game ? "game" : publisherKeyRef.current}
+              onDeviceRefused={handleDeviceRefused}
               onPreviewReady={setPreviewReady}
               onGameReady={game ? onStart : undefined}
               onScreenShareEnded={game ? stopGame : handleScreenShareEnded}

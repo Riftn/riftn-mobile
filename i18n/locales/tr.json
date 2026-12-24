@@ -12263,6 +12263,7 @@
     "guestNotNow": "Şimdi değil",
     "guestApprovedBy": "{{name}} yayınına katılmana izin verdi",
     "guestInvitedBy": "{{name}} seni yayınına davet etti",
+    "guestBothOff": "Mikrofonun ve kameran kapalı. Açmak için dokun.",
     "guestLobbyBody": "Ekrana çıkana kadar kimse seni göremez veya duyamaz.",
     "guestOnScreen": "Ekrandasın",
     "guestYou": "Sen",

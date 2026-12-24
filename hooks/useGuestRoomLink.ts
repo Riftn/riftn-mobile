@@ -17,7 +17,7 @@ export function useGuestRoomLink(entry: GuestRoomEntry) {
   const queries = useQueryClient();
   const [room, setRoom] = useState<GuestRoom | null>(null);
   const [phase, setPhase] = useState<"lobby" | "joining" | "on">("lobby");
-  const [wants, setWants] = useState({ mic: true, camera: true });
+  const [wants, setWants] = useState({ mic: false, camera: false });
   const [link, setLink] = useState<GuestLinkState | null>(null);
   const [problem, setProblem] = useState<"microphone" | "camera" | null>(null);
   const linkRef = useRef<GuestLink | null>(null);

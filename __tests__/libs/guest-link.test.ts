@@ -162,3 +162,15 @@ it("gets off the engine when a call is answered, once", () => {
   endGuestLinkForCall();
   expect(stop).toHaveBeenCalledTimes(1);
 });
+
+it("leaves the microphone closed until the guest turns it on", async () => {
+  const link = (await join({ mic: false, camera: false }))!;
+  expect(order).toContain("enableLocalAudio(false)");
+  expect(order).not.toContain("enableLocalAudio(true)");
+  expect(order).not.toContain("enableLocalVideo(true)");
+  order = [];
+  await link.setMic(true);
+  await link.setMic(false);
+  await link.setMic(true);
+  expect(order).toEqual(["enableLocalAudio(true)", "muteLocalAudioStream(false)", "muteLocalAudioStream(true)", "muteLocalAudioStream(false)"]);
+});

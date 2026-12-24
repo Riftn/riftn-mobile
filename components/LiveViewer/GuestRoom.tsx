@@ -105,7 +105,8 @@ export default function GuestRoom({ entry }: { entry: GuestRoomEntry }) {
   );
   const notice = guest.problem === "camera" ? t("liveViewer.guestNoCamera")
     : guest.problem === "microphone" ? t("liveViewer.guestNoMic")
-    : guest.hostMuted ? t("liveViewer.guestHostMuted") : null;
+    : guest.hostMuted ? t("liveViewer.guestHostMuted")
+    : !guest.mic && !guest.camera ? t("liveViewer.guestBothOff") : null;
 
   if (guest.phase !== "on") {
     const joining = guest.phase === "joining";
