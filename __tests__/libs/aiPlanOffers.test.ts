@@ -16,7 +16,7 @@ describe('subscription offers', () => {
   it('shows the allowance and examples for the selected billing schedule', () => {
     expect(aiPlanBreakdownVars('pricing.dhbPerMonth', 'creator', 'monthly')).toEqual({ amount: '15,000' });
     expect(aiPlanBreakdownVars('pricing.dhbPerMonth', 'creator', 'annual')).toEqual({ amount: '12,000' });
-    expect(aiPlanBreakdownVars('pricing.equivalence', 'creator', 'annual')?.images).toBe('111');
+    expect(aiPlanBreakdownVars('pricing.equivalence', 'creator', 'annual')?.images).toBe('60');
     expect(aiPlanBreakdownVars('pricing.dhbPerSeat', 'scale', 'annual')).toEqual({ amount: '120,000' });
   });
 

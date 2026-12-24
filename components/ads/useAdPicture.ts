@@ -19,8 +19,9 @@ export function useAdPicture(onReady: (url: string) => void) {
     try {
       const ready = await prepareImageForUpload(asset);
       const type = ready.uri.toLowerCase().split("?")[0].match(/\.(png|webp|gif)$/)?.[1] ?? "jpg";
-      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${type}`;
-      onReady(await uploadLocalFileToBucket({ bucket: "ad-media", path: name, uri: ready.uri }));
+      const name = `ads/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${type}`;
+      // The ad-media bucket is private: its public links answer 404 and the ad is blank.
+      onReady(await uploadLocalFileToBucket({ bucket: "store-media", path: name, uri: ready.uri }));
     } catch (error) {
       toastError(error, t("ads.loadFailed"));
     } finally {

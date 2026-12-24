@@ -111,6 +111,7 @@ import {
   getToolsByCategory,
   IMAGE_MODELS,
   imageModelSupportsEdit,
+  videoBaseCostUsd,
   videoSupportsImage,
   videoSupportsText,
   type AiToolCategory,
@@ -2108,9 +2109,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         emoji: model.emoji,
         // Per-second models are priced for the 5s clip this screen requests, so
         // the row figure matches what the server then quotes.
-        baseCostUsd: model.perSecondCostUsd
-          ? model.perSecondCostUsd * (pendingStudio?.durationSeconds ?? VIDEO_DURATION_SECONDS)
-          : model.baseCostUsd,
+        baseCostUsd: videoBaseCostUsd(model, pendingStudio?.durationSeconds ?? VIDEO_DURATION_SECONDS),
         unavailableReason: pendingSourceImage
           ? videoSupportsImage(model)
             ? undefined
