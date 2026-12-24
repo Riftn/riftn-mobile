@@ -35,6 +35,7 @@ import {
   Platform,
   Image,
   KeyboardAvoidingView,
+  Keyboard,
   ScrollView,
 } from "react-native";
 import Animated, {
@@ -60,7 +61,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { noteSentGift, sentGiftComing } from "../../libs/sent-gifts";
-import { giftSizeInDhb } from "../../libs/gift-layer";
+import { GIFT_DHB_USD, giftSizeInDhb } from "../../libs/gift-layer";
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from "../../services/app-tokens.service";
 import { limitTip, supportedTokens } from "../../config/constants";
 import {
@@ -100,6 +101,8 @@ import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { usePersonName } from "../../hooks/usePersonName";
 import SocialAvatar from "../common/SocialAvatar";
+import AccountBadge from "../common/AccountBadge";
+import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { tokensWord } from "../../libs/token-label";
 import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
 
@@ -107,6 +110,17 @@ import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
 const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
 
 /** One picture per gift, served by the site so the app carries no copies of its own. */
+/** The steps of the sheet: the options, an amount of the sender's own, a note, then the confirmation. */
+type TipStage = "pick" | "amount" | "note" | "confirm";
+
+/** Options two to a column, so they sit in two rows that scroll sideways. */
+const pairsOf = <T,>(items: T[]): T[][] =>
+  items.reduce<T[][]>((columns, item, index) => {
+    if (index % 2 === 0) columns.push([item]);
+    else columns[columns.length - 1].push(item);
+    return columns;
+  }, []);
+
 const GIFT_PICTURES = "https://riftn.com/gift-show/thumbs";
 
 // ── Assets ───────────────────────────────────────────────────────────────────
@@ -232,7 +246,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
-  const SHEET_MAX_HEIGHT = screenHeight * 0.62;
+  // Tall enough for two rows of gifts on a short phone, so no step has to scroll.
+  const SHEET_MAX_HEIGHT = screenHeight * 0.8;
+  const giftTileWidth = screenHeight < 700 ? 136 : 160;
+  const giftTileSize = { width: giftTileWidth, height: giftTileWidth * 0.75 };
   const user = useUser();
   const { requireAuth, patchUser } = useAuthActions();
   const { provider, account, chainId } = useWeb3Provider();
@@ -332,6 +349,37 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // The App Store build never pays on chain: a tip on a Solana post is paid
   // in Tokens there like any other.
   const isSolanaTip = isSolanaChain(paymentChainId) && !IS_APP_STORE_BUILD;
+
+  // ── Steps ─────────────────────────────────────────────────────────────
+  // A requested amount has nothing to pick, and SOL has no quick amounts.
+  const firstStage: TipStage = isLocked ? "confirm" : isSolanaTip ? "amount" : "pick";
+  const [stage, setStage] = useState<TipStage>(firstStage);
+  const stageTrail = useRef<TipStage[]>([]);
+  const [buyOpen, setBuyOpen] = useState(false);
+  const [pickHeight, setPickHeight] = useState(0);
+  useEffect(() => {
+    if (!visible) return;
+    stageTrail.current = [];
+    setStage(firstStage);
+    setBuyOpen(false);
+  }, [visible, firstStage]);
+  const goStage = (next: TipStage) => {
+    Keyboard.dismiss();
+    stageTrail.current.push(stage);
+    setStage(next);
+  };
+  const backStage = () => {
+    Keyboard.dismiss();
+    setStage(stageTrail.current.pop() ?? firstStage);
+  };
+  // The sheet keeps one height through its steps, and gives it up while the keyboard needs the room.
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === "ios";
+    const shown = Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", () => setKeyboardUp(true));
+    const hidden = Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardUp(false));
+    return () => { shown.remove(); hidden.remove(); };
+  }, []);
   // Tips can be paid in USDC/USDT on the wallet's chain (Base or BNB Chain),
   // straight to the creator through the tip contract. The typed amount is
   // then in that token.
@@ -423,14 +471,21 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     setSelectedPreset(null);
   }, [isSolanaTip, isLocked, setAmount, directToken]);
 
-  // 5,000 DHB is not 5,000 USDC: a new unit clears the typed amount.
+  // 5,000 Tokens is not 5,000 USDC: the amount picked is carried over at the
+  // price a token sells for, so the same tip (and the same gift) is what the
+  // other coin pays for.
   const changePayWith = useCallback((source: TipFundingSource | null) => {
-    if (directTipToken(source) || directToken) {
-      setAmount("");
+    const toCoin = !!directTipToken(source) && !directToken;
+    const toTokens = !directTipToken(source) && !!directToken;
+    const picked = Number(amount) || 0;
+    if ((toCoin || toTokens) && picked > 0) {
+      setAmount(String(toCoin
+        ? Math.max(MIN_DIRECT_TIP, Math.round(picked * GIFT_DHB_USD * 100) / 100)
+        : Math.max(1, Math.round(picked / GIFT_DHB_USD))));
       setSelectedPreset(null);
     }
     setPayWith(source);
-  }, [directToken, setAmount]);
+  }, [directToken, setAmount, amount]);
 
   // ── Send tip (on-chain) ──────────────────────────────────────────────────
   const handleSend = useCallback(() => {
@@ -839,6 +894,120 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const playsTier = giftTiers && !isSolanaTip && numericAmount > 0 ? tierFromAmount(giftSizeInDhb(numericAmount, !!directToken)) : null;
   const offerAd = visible && tipContext === 'content' && tokenId > 0 && !commentId && !isLocked && !isSelf && !isSolanaTip && !isBusy && !recipientPrivate && !privacyChecking;
 
+  // A tip waiting on its receipt reopens on the confirmation, whatever step it was left on.
+  const shownStage: TipStage = phase === "pending" ? "confirm" : stage;
+  // Every later step keeps the height the options had, so the sheet never changes size under the thumb.
+  const stageMinHeight = firstStage !== "pick" || shownStage === "pick" || keyboardUp || !pickHeight ? undefined : pickHeight;
+  const afterAmount = () => goStage(canMessage ? "note" : "confirm");
+  const pickAmount = (value: number) => {
+    haptic.select();
+    handlePresetPress(value);
+    afterAmount();
+  };
+  const playsLine = playsTier ? (
+    <Text style={styles.playsText} numberOfLines={1}>
+      {t("liveGift.plays", "Plays {{tier}} on the stream", {
+        tier: t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string,
+      })}
+    </Text>
+  ) : null;
+  const amountErrors = (
+    <>
+      {overLimit && (
+        <Text style={styles.errorText}>
+          {t("tip.max", "Max: {{amount}}", {
+            amount: formatCompactNumber(limitTip),
+          })}
+        </Text>
+      )}
+      {insufficient && (!useApp || appBalance != null) && (
+        <Text style={styles.errorText}>
+          {t("tip.notEnough", "You don’t have that much")}
+        </Text>
+      )}
+      {isSelf && (
+        <Text style={styles.errorText}>
+          {t("tip.cannotTipSelf", "You can't tip yourself")}
+        </Text>
+      )}
+    </>
+  );
+  // A live gift: one picture per celebration, cheapest first. The last tile types another amount.
+  const giftTiles = showGifts ? [
+    ...GIFT_LADDER.map((tier) => {
+      const isSelected = selectedPreset === tier.min;
+      return (
+        <TouchableOpacity
+          key={tier.key}
+          testID={`gift-tier-${tier.key}`}
+          accessibilityRole="button"
+          accessibilityState={{ selected: isSelected }}
+          activeOpacity={0.7}
+          onPress={() => pickAmount(tier.min)}
+          style={{ width: giftTileWidth }}
+        >
+          <View style={[styles.giftArt, giftTileSize, isSelected && styles.giftArtOn]}>
+            {/* Shows until the picture arrives, and stays if it never does. */}
+            <Text style={styles.giftEmoji}>{tier.emoji}</Text>
+            <Image
+              source={{ uri: `${GIFT_PICTURES}/${tier.key}.webp` }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
+          </View>
+          <View style={styles.giftLabel}>
+            <Text style={styles.giftName} numberOfLines={1}>
+              {t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}
+            </Text>
+            <Text style={styles.giftPrice}>{formatCompactNumber(tier.min)}</Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }),
+    <TouchableOpacity
+      key="other"
+      testID="tip-other-amount"
+      accessibilityRole="button"
+      activeOpacity={0.7}
+      onPress={() => goStage("amount")}
+      style={{ width: giftTileWidth }}
+    >
+      <View style={[styles.giftArt, giftTileSize, styles.otherArt]}>
+        <Text style={styles.otherText}>{t("tip.otherAmount", "Other amount")}</Text>
+      </View>
+    </TouchableOpacity>,
+  ] : [];
+  // The amounts of a tip that is not a live gift, as keys to tap.
+  const amountKeys = showChips ? [
+    ...quickAmounts.map((preset) => {
+      const isSelected = selectedPreset === preset;
+      return (
+        <TouchableOpacity
+          key={preset}
+          testID={`tip-amount-${preset}`}
+          accessibilityRole="button"
+          accessibilityState={{ selected: isSelected }}
+          activeOpacity={0.7}
+          onPress={() => pickAmount(preset)}
+          style={[styles.amountKey, isSelected && styles.amountKeyOn]}
+        >
+          <Text style={styles.amountKeyText}>{formatCompactNumber(preset)}</Text>
+          <Text style={styles.amountKeyUnit} numberOfLines={1}>{unitWord}</Text>
+        </TouchableOpacity>
+      );
+    }),
+    <TouchableOpacity
+      key="other"
+      testID="tip-other-amount"
+      accessibilityRole="button"
+      activeOpacity={0.7}
+      onPress={() => goStage("amount")}
+      style={[styles.amountKey, styles.amountKeyOther]}
+    >
+      <Text style={styles.otherText}>{t("tip.otherAmount", "Other amount")}</Text>
+    </TouchableOpacity>,
+  ] : [];
+
   return (
     <Modal
       visible={(visible || (Platform.OS === "android" && !isFullyClosed)) && !yielded}
@@ -884,31 +1053,29 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             </Animated.View>
 
             {phase !== "sent" ? (
-              // Scrolls: on a small phone with the keyboard up, the quick-amount grid
-              // alone pushed the Send row past the sheet cap.
-              <SheetScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
+              // Scrolls only where it has to: a small phone with the keyboard up.
+              <SheetScrollView
+                style={{ flexShrink: 1 }}
+                contentContainerStyle={[styles.content, stageMinHeight ? { minHeight: stageMinHeight } : null]}
+                onContentSizeChange={(_width: number, height: number) => {
+                  if (shownStage === "pick" && height > 0 && Math.abs(height - pickHeight) > 1) setPickHeight(height);
+                }}
+                keyboardShouldPersistTaps="handled"
+                bounces={false}
+              >
                 {/* Who the tip goes to, and what there is to send. */}
-                <View style={styles.headRow}>
-                  <SocialAvatar address={toAddress} size={40} name={recipientLabel} />
-                  <View style={styles.headText}>
+                <View style={styles.headCol}>
+                  <SocialAvatar address={toAddress} size={48} name={recipientLabel} />
+                  <View style={styles.headNameRow}>
                     <Text style={styles.headTitle} numberOfLines={1}>
                       {t("tip.toCreator", "Tip {{name}}", { name: recipientLabel })}
                     </Text>
-                    <Text style={styles.headSub} numberOfLines={1}>{heldLine}</Text>
+                    <AccountBadge lookupId={toAddress} size={16} lineHeight={22} />
                   </View>
-                  <TouchableOpacity
-                    onPress={isBusy ? undefined : closeSheet}
-                    disabled={isBusy}
-                    hitSlop={12}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("common.close", "Close")}
-                    style={[styles.headClose, isBusy && { opacity: 0.5 }]}
-                  >
-                    <Icon name="X" size={20} color="#F9FBFF" />
-                  </TouchableOpacity>
+                  <Text style={styles.headSub} numberOfLines={1}>{heldLine}</Text>
                 </View>
                 {useApp && appBalance == null && !appQuery.isFetching && appQuery.isError && (
-                  <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => void appQuery.refetch()}>
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => void appQuery.refetch()} style={{ alignSelf: "center" }}>
                     <Text style={styles.retryText}>{t("common.retry", "Retry")}</Text>
                   </TouchableOpacity>
                 )}
@@ -925,235 +1092,284 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                   </View>
                 ) : null}
 
-                {/* One amount, typed here or picked below. */}
-                <View style={styles.amountWrap}>
-                  {isLocked ? (
-                    <Text style={styles.headSub}>{t("tip.amountRequested", "Amount requested")}</Text>
-                  ) : null}
-                  <TextInput
-                    testID="tip-amount"
-                    value={shownAmount}
-                    onChangeText={handleInputChange}
-                    editable={!isLocked}
-                    placeholder={isSolanaTip ? "0.0" : "0"}
-                    placeholderTextColor="#6F7174"
-                    keyboardType={isSolanaTip || directToken ? "decimal-pad" : "number-pad"}
-                    maxLength={14}
-                    accessibilityLabel={t("tip.enterAmount", "Enter amount")}
-                    style={styles.amountInput}
-                  />
-                  <View style={styles.unitRow}>
-                    {!isSolanaTip && (
-                      <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
-                    )}
-                    <Text style={styles.unitText}>{unitWord}</Text>
-                  </View>
-                  {playsTier ? (
-                    <Text style={styles.playsText} numberOfLines={1}>
-                      {t("liveGift.plays", "Plays {{tier}} on the stream", {
-                        tier: t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string,
-                      })}
-                    </Text>
-                  ) : null}
-                </View>
-
-                {/* A live gift: one picture per celebration, cheapest first. */}
-                {showGifts && (
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    style={styles.rowBleed}
-                    contentContainerStyle={styles.giftRow}
-                  >
-                    {GIFT_LADDER.map((tier) => {
-                      const isSelected = selectedPreset === tier.min;
-                      return (
-                        <TouchableOpacity
-                          key={tier.key}
-                          testID={`gift-tier-${tier.key}`}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: isSelected }}
-                          activeOpacity={0.7}
-                          onPress={() => handlePresetPress(tier.min)}
-                          style={styles.giftTile}
+                <Animated.View key={shownStage} entering={FadeIn.duration(180)} style={styles.stage}>
+                  {shownStage === "pick" ? (
+                    <>
+                      {/* Only the options: a live's gifts by their pictures, or the amounts of a tip. */}
+                      {recipientPrivate ? null : (
+                        <ScrollView
+                          horizontal
+                          showsHorizontalScrollIndicator={false}
+                          keyboardShouldPersistTaps="handled"
+                          style={styles.rowBleed}
+                          contentContainerStyle={styles.sideRows}
                         >
-                          <View style={[styles.giftArt, isSelected && styles.giftArtOn]}>
-                            {/* Shows until the picture arrives, and stays if it never does. */}
-                            <Text style={styles.giftEmoji}>{tier.emoji}</Text>
-                            <Image
-                              source={{ uri: `${GIFT_PICTURES}/${tier.key}.webp` }}
-                              style={StyleSheet.absoluteFill}
-                              resizeMode="cover"
-                            />
-                          </View>
-                          <Text style={[styles.giftName, isSelected && styles.giftNameOn]} numberOfLines={1}>
-                            {t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}
-                          </Text>
-                          <Text style={styles.giftPrice}>{formatCompactNumber(tier.min)}</Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </ScrollView>
-                )}
-
-                {/* Quick amounts, never when the amount is fixed by whatever raised this. */}
-                {showChips && (
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    style={styles.rowBleed}
-                    contentContainerStyle={styles.chipRow}
-                  >
-                    {quickAmounts.map((preset) => {
-                      const isSelected = selectedPreset === preset;
-                      return (
-                        <TouchableOpacity
-                          key={preset}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: isSelected }}
-                          activeOpacity={0.7}
-                          onPress={() => handlePresetPress(preset)}
-                          style={styles.chip}
+                          {pairsOf(showGifts ? giftTiles : amountKeys).map((pair, column) => (
+                            <View key={column} style={styles.sideColumn}>{pair}</View>
+                          ))}
+                        </ScrollView>
+                      )}
+                      <View style={styles.footRow}>
+                        {useApp && !recipientPrivate ? (
+                          <TouchableOpacity
+                            testID="tip-buy-tokens"
+                            accessibilityRole="button"
+                            onPress={() => setBuyOpen(true)}
+                            style={styles.footLink}
+                            activeOpacity={0.7}
+                          >
+                            <Text style={styles.footLinkText}>{t("liveGift.buyTokens", "Buy tokens")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                        {offerAd && user?.walletAddress ? (
+                          <CreatorSupportAd key={tokenId} postId={tokenId} wallet={user.walletAddress} quiet />
+                        ) : null}
+                      </View>
+                    </>
+                  ) : shownStage === "amount" ? (
+                    <>
+                      {/* An amount of the sender's own, typed. */}
+                      <View style={styles.amountWrap}>
+                        <TextInput
+                          testID="tip-amount"
+                          value={shownAmount}
+                          onChangeText={handleInputChange}
+                          autoFocus
+                          placeholder={isSolanaTip ? "0.0" : "0"}
+                          placeholderTextColor="#6F7174"
+                          keyboardType={isSolanaTip || directToken ? "decimal-pad" : "number-pad"}
+                          maxLength={14}
+                          accessibilityLabel={t("tip.enterAmount", "Enter amount")}
+                          style={styles.amountInput}
+                        />
+                        <View style={styles.unitRow}>
+                          {!isSolanaTip && (
+                            <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
+                          )}
+                          <Text style={styles.unitText}>{unitWord}</Text>
+                        </View>
+                        {playsLine}
+                      </View>
+                      {showChips || showGifts ? (
+                        <ScrollView
+                          horizontal
+                          showsHorizontalScrollIndicator={false}
+                          keyboardShouldPersistTaps="handled"
+                          style={styles.rowBleed}
+                          contentContainerStyle={styles.chipRow}
                         >
-                          <Text style={[styles.chipText, isSelected && styles.chipTextOn]}>
-                            {formatCompactNumber(preset)}
-                          </Text>
-                          <View style={[styles.chipLine, isSelected && styles.chipLineOn]} />
-                        </TouchableOpacity>
-                      );
-                    })}
-                    {maxAmount > 0 ? (
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: selectedPreset === maxAmount }}
-                        activeOpacity={0.7}
-                        onPress={() => handlePresetPress(maxAmount)}
-                        style={styles.chip}
-                      >
-                        <Text style={[styles.chipText, selectedPreset === maxAmount && styles.chipTextOn]}>
-                          {t("tip.maxChip", "Max")}
-                        </Text>
-                        <View style={[styles.chipLine, selectedPreset === maxAmount && styles.chipLineOn]} />
-                      </TouchableOpacity>
-                    ) : null}
-                  </ScrollView>
-                )}
-
-                {overLimit && (
-                  <Text style={styles.errorText}>
-                    {t("tip.max", "Max: {{amount}}", {
-                      amount: formatCompactNumber(limitTip),
-                    })}
-                  </Text>
-                )}
-                {insufficient && (!useApp || appBalance != null) && (
-                  <Text style={styles.errorText}>
-                    {t("tip.notEnough", "You don’t have that much")}
-                  </Text>
-                )}
-                {isSelf && (
-                  <Text style={styles.errorText}>
-                    {t("tip.cannotTipSelf", "You can't tip yourself")}
-                  </Text>
-                )}
-
-                {canMessage && (
-                  <>
-                    <View style={styles.messageBox}>
-                      <TextInput
-                        testID="tip-message"
-                        value={message}
-                        onChangeText={setMessage}
-                        editable={!isBusy}
-                        multiline
-                        maxLength={TIP_MESSAGE_MAX_LENGTH + 20}
-                        placeholder={t("tip.messageShort", "Add a message")}
-                        placeholderTextColor="#6F7174"
-                        style={styles.messageInput}
-                      />
-                      <TouchableOpacity
-                        onPress={() => { haptic.select(); setMessagePrivate((v) => !v); }}
-                        style={styles.messageVisibility}
-                        activeOpacity={0.7}
-                        hitSlop={8}
-                        accessibilityRole="switch"
-                        accessibilityState={{ checked: messagePrivate }}
-                      >
-                        <Icon name={messagePrivate ? "Lock" : "Globe"} size={13} color="#F9FBFF" />
-                        <Text style={styles.messageVisibilityText} numberOfLines={1}>
-                          {messagePrivate
-                            ? t("tip.messagePrivate", "Only {{name}}", { name: recipientName || t("tip.theCreator", "the creator") })
-                            : t("tip.messagePublic", "Public")}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                    {messageText.length >= TIP_MESSAGE_MAX_LENGTH - 40 ? (
-                      <Text style={[styles.messageLeft, messageTooLong && { color: "#F87171" }]}>
-                        {messageText.length}/{TIP_MESSAGE_MAX_LENGTH}
-                      </Text>
-                    ) : null}
-                  </>
-                )}
-                {tipError && <Text style={styles.errorText}>{tipError}</Text>}
-
-                {/* The one button: it says what is about to be sent. */}
-                <View style={[styles.payWrap, { opacity: disableSend && phase === "idle" ? 0.45 : 1 }]}>
-                  <LinearGradient
-                    colors={ACCENT_GRADIENT}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.sendGradient}
-                  >
-                    <TouchableOpacity
-                      testID="tip-send"
-                      onPress={handleSend}
-                      disabled={disableSend && phase === "idle"}
-                      activeOpacity={0.7}
-                      style={styles.sendBtn}
-                    >
-                      {isBusy ? (
-                        <ButtonLoader size={16} />
-                      ) : phase === "error" ? (
-                        <Icon name="CircleAlert" size={16} color="#fff" />
+                          {quickAmounts.map((preset) => {
+                            const isSelected = selectedPreset === preset;
+                            return (
+                              <TouchableOpacity
+                                key={preset}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected: isSelected }}
+                                activeOpacity={0.7}
+                                onPress={() => handlePresetPress(preset)}
+                                style={styles.chip}
+                              >
+                                <Text style={[styles.chipText, isSelected && styles.chipTextOn]}>
+                                  {formatCompactNumber(preset)}
+                                </Text>
+                                <View style={[styles.chipLine, isSelected && styles.chipLineOn]} />
+                              </TouchableOpacity>
+                            );
+                          })}
+                          {maxAmount > 0 ? (
+                            <TouchableOpacity
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: selectedPreset === maxAmount }}
+                              activeOpacity={0.7}
+                              onPress={() => handlePresetPress(maxAmount)}
+                              style={styles.chip}
+                            >
+                              <Text style={[styles.chipText, selectedPreset === maxAmount && styles.chipTextOn]}>
+                                {t("tip.maxChip", "Max")}
+                              </Text>
+                              <View style={[styles.chipLine, selectedPreset === maxAmount && styles.chipLineOn]} />
+                            </TouchableOpacity>
+                          ) : null}
+                        </ScrollView>
                       ) : null}
-                      <Text style={styles.sendBtnText} numberOfLines={1}>
-                        {phase === "funding"
-                          ? fundingLabel || t("tip.payQuoting", "Getting the best price…")
-                          : phase === "approving"
-                          ? t("tip.approving", "Approving...")
-                          : phase === "sending"
-                            ? t("tip.sending", "Sending...")
-                            : phase === "pending"
-                              ? t('toasts.confirming_transaction')
-                            : phase === "error"
-                              ? t("common.retry", "Retry")
-                              : numericAmount > 0
-                                ? t("tip.payAmount", "Send {{amount}} {{unit}}", { amount: numericAmount.toLocaleString(), unit: unitWord })
-                                : t("tip.send", "Send")}
-                      </Text>
-                    </TouchableOpacity>
-                  </LinearGradient>
-                </View>
+                      {amountErrors}
+                      <View style={[styles.stageEnd, { opacity: numericAmount > 0 ? 1 : 0.45 }]}>
+                        <LinearGradient colors={ACCENT_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.sendGradient}>
+                          <TouchableOpacity
+                            testID="tip-next"
+                            onPress={afterAmount}
+                            disabled={!(numericAmount > 0)}
+                            activeOpacity={0.7}
+                            style={styles.sendBtn}
+                          >
+                            <Text style={styles.sendBtnText} numberOfLines={1}>{t("common.next", "Next")}</Text>
+                          </TouchableOpacity>
+                        </LinearGradient>
+                      </View>
+                    </>
+                  ) : shownStage === "note" ? (
+                    <>
+                      {/* The pick read back, and room to write a line with it. */}
+                      <View style={styles.pickedRow}>
+                        {playsTier && giftTiers ? (
+                          <Image source={{ uri: `${GIFT_PICTURES}/${playsTier.key}.webp` }} style={styles.pickedArt} resizeMode="cover" />
+                        ) : !isSolanaTip ? (
+                          <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
+                        ) : null}
+                        <Text style={styles.pickedText} numberOfLines={1}>
+                          {playsTier && giftTiers ? (
+                            <Text style={styles.pickedName}>
+                              {t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string}{" · "}
+                            </Text>
+                          ) : null}
+                          {`${numericAmount.toLocaleString()} ${unitWord}`}
+                        </Text>
+                      </View>
+                      <View style={styles.noteBox}>
+                        <TextInput
+                          testID="tip-message"
+                          value={message}
+                          onChangeText={setMessage}
+                          editable={!isBusy}
+                          multiline
+                          maxLength={TIP_MESSAGE_MAX_LENGTH + 20}
+                          placeholder={t("tip.addNote", "Add a note")}
+                          placeholderTextColor="#6F7174"
+                          style={styles.noteInput}
+                        />
+                        <View style={styles.noteFoot}>
+                          <TouchableOpacity
+                            onPress={() => { haptic.select(); setMessagePrivate((v) => !v); }}
+                            style={styles.messageVisibility}
+                            activeOpacity={0.7}
+                            hitSlop={8}
+                            accessibilityRole="switch"
+                            accessibilityState={{ checked: messagePrivate }}
+                          >
+                            <Icon name={messagePrivate ? "Lock" : "Globe"} size={13} color="#F9FBFF" />
+                            <Text style={styles.messageVisibilityText} numberOfLines={1}>
+                              {messagePrivate
+                                ? t("tip.messagePrivate", "Only {{name}}", { name: recipientName || t("tip.theCreator", "the creator") })
+                                : t("tip.messagePublic", "Public")}
+                            </Text>
+                          </TouchableOpacity>
+                          {messageText.length >= TIP_MESSAGE_MAX_LENGTH - 40 ? (
+                            <Text style={[styles.messageLeft, messageTooLong && { color: "#F87171" }]}>
+                              {messageText.length}/{TIP_MESSAGE_MAX_LENGTH}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                      <View style={[styles.stageEnd, { opacity: messageTooLong ? 0.45 : 1 }]}>
+                        <LinearGradient colors={ACCENT_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.sendGradient}>
+                          <TouchableOpacity
+                            testID="tip-next"
+                            onPress={() => goStage("confirm")}
+                            disabled={messageTooLong}
+                            activeOpacity={0.7}
+                            style={styles.sendBtn}
+                          >
+                            <Text style={styles.sendBtnText} numberOfLines={1}>
+                              {messageText.trim() ? t("common.next", "Next") : t("tip.skipNote", "Skip")}
+                            </Text>
+                          </TouchableOpacity>
+                        </LinearGradient>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      {/* What is about to be sent, the one button that sends it, and the other coins. */}
+                      <View style={styles.confirmBody}>
+                        {isLocked ? (
+                          <Text style={styles.headSub}>{t("tip.amountRequested", "Amount requested")}</Text>
+                        ) : null}
+                        {playsTier && giftTiers ? (
+                          <Image source={{ uri: `${GIFT_PICTURES}/${playsTier.key}.webp` }} style={[styles.confirmArt, giftTileWidth < 160 && { width: 88, height: 66 }]} resizeMode="cover" />
+                        ) : null}
+                        <Text testID="tip-confirm-amount" style={styles.confirmAmount} numberOfLines={1} adjustsFontSizeToFit>
+                          {shownAmount || "0"}
+                        </Text>
+                        <View style={styles.unitRow}>
+                          {!isSolanaTip && (
+                            <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
+                          )}
+                          <Text style={styles.unitText}>{unitWord}</Text>
+                        </View>
+                        {playsLine}
+                        {canMessage && messageText.trim() ? (
+                          <TouchableOpacity
+                            testID="tip-note-shown"
+                            accessibilityRole="button"
+                            onPress={isBusy ? undefined : backStage}
+                            activeOpacity={0.7}
+                            style={styles.noteShown}
+                          >
+                            <Text style={styles.noteShownText} numberOfLines={2}>{messageText.trim()}</Text>
+                            <Text style={styles.noteShownEdit}>{t("common.edit", "Edit")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                      {amountErrors}
+                      {tipError && <Text style={styles.errorText}>{tipError}</Text>}
 
-                {/* Quiet ways to pay differently, under the button. */}
-                {canPayWithOther ? (
-                  <TipPayWith
-                    visible={visible}
-                    amountDhb={directToken ? 0 : numericAmount}
-                    walletAddress={account || undefined}
-                    value={payWith}
-                    onChange={changePayWith}
-                    direct
-                    quiet
-                    directChainId={chainId}
-                    recipientName={recipientName}
-                  />
-                ) : null}
-                {offerAd && user?.walletAddress ? (
-                  <CreatorSupportAd key={tokenId} postId={tokenId} wallet={user.walletAddress} quiet />
-                ) : null}
+                      {/* The one button: it says what is about to be sent. */}
+                      <View style={[styles.payWrap, { opacity: disableSend && phase === "idle" ? 0.45 : 1 }]}>
+                        <LinearGradient
+                          colors={ACCENT_GRADIENT}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 0 }}
+                          style={styles.sendGradient}
+                        >
+                          <TouchableOpacity
+                            testID="tip-send"
+                            onPress={handleSend}
+                            disabled={disableSend && phase === "idle"}
+                            activeOpacity={0.7}
+                            style={styles.sendBtn}
+                          >
+                            {isBusy ? (
+                              <ButtonLoader size={16} />
+                            ) : phase === "error" ? (
+                              <Icon name="CircleAlert" size={16} color="#fff" />
+                            ) : null}
+                            <Text style={styles.sendBtnText} numberOfLines={1}>
+                              {phase === "funding"
+                                ? fundingLabel || t("tip.payQuoting", "Getting the best price…")
+                                : phase === "approving"
+                                ? t("tip.approving", "Approving...")
+                                : phase === "sending"
+                                  ? t("tip.sending", "Sending...")
+                                  : phase === "pending"
+                                    ? t('toasts.confirming_transaction')
+                                  : phase === "error"
+                                    ? t("common.retry", "Retry")
+                                    : numericAmount > 0
+                                      ? t("tip.payAmount", "Send {{amount}} {{unit}}", { amount: numericAmount.toLocaleString(), unit: unitWord })
+                                      : t("tip.send", "Send")}
+                            </Text>
+                          </TouchableOpacity>
+                        </LinearGradient>
+                      </View>
+
+                      {/* The other coins, quiet under the button. Their room is kept so the button does not move when they arrive. */}
+                      <View style={styles.payWithRoom}>
+                        {canPayWithOther ? (
+                          <TipPayWith
+                            visible={visible}
+                            amountDhb={directToken ? 0 : numericAmount}
+                            walletAddress={account || undefined}
+                            value={payWith}
+                            onChange={changePayWith}
+                            direct
+                            quiet
+                            directChainId={chainId}
+                            recipientName={recipientName}
+                          />
+                        ) : null}
+                      </View>
+                    </>
+                  )}
+                </Animated.View>
               </SheetScrollView>
             ) : (
               /* Sent: the person it went to, with a tick. */
@@ -1187,6 +1403,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                 >
                   <TouchableOpacity
                     onPress={() => {
+                      stageTrail.current = [];
+                      setStage(firstStage);
                       setPhase("idle");
                       setAmount(lastAmount ? String(lastAmount) : "");
                       setSelectedPreset(
@@ -1215,8 +1433,40 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                 </Animated.View>
               </View>
             )}
+
+            {/* The sheet's own corners: the way out on the right, the step before on the left. */}
+            {phase !== "sent" ? (
+              <>
+                {shownStage !== firstStage && phase !== "pending" ? (
+                  <TouchableOpacity
+                    testID="tip-back"
+                    onPress={isBusy ? undefined : backStage}
+                    disabled={isBusy}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("common.goBack", "Go back")}
+                    style={[styles.corner, { left: 6 }, isBusy && { opacity: 0.5 }]}
+                  >
+                    <Icon name="ArrowLeft" size={20} color="#F9FBFF" />
+                  </TouchableOpacity>
+                ) : null}
+                <TouchableOpacity
+                  testID="tip-close"
+                  onPress={isBusy ? undefined : closeSheet}
+                  disabled={isBusy}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.close", "Close")}
+                  style={[styles.corner, { right: 6 }, isBusy && { opacity: 0.5 }]}
+                >
+                  <Icon name="X" size={20} color="#F9FBFF" />
+                </TouchableOpacity>
+              </>
+            ) : null}
           </DraggableSheet>
         </KeyboardAvoidingView>
+        {/* Tokens are bought over the tip and it is still there after: the sender picks up where they were. */}
+        {useApp ? (
+          <BuyDhbSheet visible={visible && buyOpen} onClose={() => setBuyOpen(false)} onDelivered={() => { void appQuery.refetch(); }} />
+        ) : null}
       </GestureHandlerRootView>
     </Modal>
   );
@@ -1338,31 +1588,205 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginBottom: 8,
   },
-  headRow: {
+  // Their picture, then their name and badge under it, in the middle like everything below.
+  headCol: {
+    alignItems: "center",
+    paddingHorizontal: 36,
+    marginBottom: 12,
+  },
+  headNameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 8,
-  },
-  headText: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
+    maxWidth: "100%",
+    marginTop: 8,
   },
   headTitle: {
     color: "#F9FBFF",
     fontSize: 16,
+    lineHeight: 22,
     fontWeight: "700",
+    flexShrink: 1,
+  },
+  // The same distance from the top as from its side, on the sheet itself.
+  corner: {
+    position: "absolute",
+    top: 6,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stage: {
+    flexGrow: 1,
+  },
+  // The button a step ends on sits at the foot of the sheet, where the pay button is on the last one.
+  stageEnd: {
+    marginTop: "auto",
+    paddingTop: 12,
+  },
+  sideRows: {
+    paddingHorizontal: 20,
+    gap: 8,
+  },
+  sideColumn: {
+    gap: 10,
+  },
+  footRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: "auto",
+  },
+  footLink: {
+    height: 44,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+  },
+  footLinkText: {
+    color: "#A6A9AC",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  amountKey: {
+    width: 112,
+    height: 88,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+  },
+  amountKeyOn: {
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderColor: "rgba(255,255,255,0.6)",
+  },
+  amountKeyOther: {
+    backgroundColor: "transparent",
+  },
+  amountKeyText: {
+    color: "#F9FBFF",
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: "700",
+  },
+  amountKeyUnit: {
+    color: "#A6A9AC",
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  otherArt: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+    paddingHorizontal: 12,
+  },
+  otherText: {
+    color: "#D4D4D8",
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  pickedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  pickedArt: {
+    width: 44,
+    height: 33,
+    borderRadius: 8,
+  },
+  pickedText: {
+    color: "#D4D4D8",
+    fontSize: 13,
+    lineHeight: 20,
+    flexShrink: 1,
+  },
+  pickedName: {
+    color: "#F9FBFF",
+    fontWeight: "700",
+  },
+  noteBox: {
+    flexGrow: 1,
+    minHeight: 120,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
+  },
+  noteInput: {
+    flexGrow: 1,
+    minHeight: 66,
+    color: "#F9FBFF",
+    fontSize: 16,
+    lineHeight: 22,
+    padding: 0,
+    textAlignVertical: "top",
+  },
+  noteFoot: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 32,
+  },
+  confirmBody: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
+  confirmArt: {
+    width: 112,
+    height: 84,
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+  confirmAmount: {
+    alignSelf: "stretch",
+    textAlign: "center",
+    color: "#F9FBFF",
+    fontSize: 40,
+    lineHeight: 46,
+    fontWeight: "700",
+  },
+  noteShown: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    maxWidth: "100%",
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
+  },
+  noteShownText: {
+    color: "#F9FBFF",
+    fontSize: 13,
+    lineHeight: 18,
+    flexShrink: 1,
+  },
+  noteShownEdit: {
+    color: "#A6A9AC",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  payWithRoom: {
+    minHeight: 40,
+    justifyContent: "center",
   },
   headSub: {
     color: "#A6A9AC",
     fontSize: 12,
-  },
-  headClose: {
-    width: 36,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
   },
   retryText: {
     color: "#F9FBFF",
@@ -1410,18 +1834,17 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     marginBottom: 12,
   },
-  giftRow: {
-    paddingHorizontal: 20,
+  giftLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
-  },
-  giftTile: {
-    width: 112,
-    gap: 2,
+    height: 18,
   },
   giftArt: {
-    width: 112,
-    height: 84,
-    borderRadius: 10,
+    width: 160,
+    height: 120,
+    borderRadius: 12,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -1437,16 +1860,14 @@ const styles = StyleSheet.create({
     fontSize: 30,
   },
   giftName: {
-    color: "#A6A9AC",
+    color: "#F9FBFF",
     fontSize: 12,
     fontWeight: "600",
-  },
-  giftNameOn: {
-    color: "#F9FBFF",
+    flexShrink: 1,
   },
   giftPrice: {
     color: "#A6A9AC",
-    fontSize: 11,
+    fontSize: 12,
   },
   chipRow: {
     paddingHorizontal: 20,
@@ -1478,25 +1899,6 @@ const styles = StyleSheet.create({
   },
   chipLineOn: {
     backgroundColor: "#F9FBFF",
-  },
-  messageBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 46,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  messageInput: {
-    flex: 1,
-    color: "#F9FBFF",
-    fontSize: 15,
-    padding: 0,
-    maxHeight: 84,
   },
   messageLeft: {
     color: "#A6A9AC",
