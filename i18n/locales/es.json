@@ -272,13 +272,12 @@
   "buildSaved": {"save": "Guardar solicitud", "unsave": "Quitar de guardados", "chip": "Guardados", "empty": "Aún no hay nada guardado", "emptyHint": "Toca el marcador de una solicitud para guardarla aquí."},
   "feedRepost": {"byName": "{{name}} reposteó"},
   "hq": {
+    "putOnList": "Poner en la lista",
     "hereNow": "En HQ ahora",
     "enter": "Entrar en la sede",
     "prompt": "Describe un cambio para el equipo…",
-    "review": "Revisar en Build",
     "short": "Sede",
-    "return": "Volver a Build",
-    "busy": "Comprueba la longitud del borrador de Build e inténtalo de nuevo."
+    "return": "Volver a Build"
   },
   "shortsLayout": {
     "side": "Botones de Shorts en el lateral"

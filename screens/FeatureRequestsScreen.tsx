@@ -933,13 +933,12 @@ function TranslateRequestField({ text, setText, limit, disabled }: {
 }
 
 const PromptComposer: React.FC<{
-  receiveDraft: { current: ((text: string) => boolean) | null };
   focusRequest: number;
   bugReportFocus: number;
   onInputFocus: () => void;
   onSubmit: (v: { title: string; description: string; category: FeatureCategory; attachments: FeatureAttachment[]; isPrivate: boolean }) => Promise<unknown>;
   submitting: boolean;
-}> = ({ receiveDraft, focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
+}> = ({ focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
   const { t } = useTranslation();
   const { skin, isMinimal } = useAppTheme();
   const [title, setTitle] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:title", "");
@@ -966,14 +965,6 @@ const PromptComposer: React.FC<{
   const openSignIn = useOpenSignIn();
   const expansion = usePromptExpansion(description, setDescription, () => toastWarning(t("conversation.coach.rewriteFailed")));
   const valid = description.trim().length > 0 && description.length <= DESC_MAX && !expansion.busy;
-  React.useEffect(() => {
-    receiveDraft.current = text => {
-      if (submitting || expansion.busy || description.length + text.length + 1 > DESC_MAX) return false;
-      setDescription(previous => previous + (previous ? " " : "") + text);
-      return true;
-    };
-    return () => { receiveDraft.current = null; };
-  });
   const addSpoken = useCallback((spoken: string) => {
     setDescription(previous => {
       if (previous.length >= DESC_MAX) return previous;
@@ -1443,7 +1434,6 @@ function FeatureRequestsBoard() {
   const [floor, setFloor] = useState("");
   const [officeReady, setOfficeReady] = useState(false);
   const [recipient, setRecipient] = useState("");
-  const receiveDraft = React.useRef<((text: string) => boolean) | null>(null);
   const [officeText, setOfficeText] = useState("");
   const officeView = React.useRef<NightOffice>(null);
   const requestId = React.useRef("");
@@ -1567,6 +1557,7 @@ function FeatureRequestsBoard() {
                     if (event?.type !== "hq:reply" || event.requestId !== requestId.current ||
                         event.desk !== recipient || typeof event.text !== "string") return;
                     requestId.current = "";
+                    if (event.listed === true) setOfficeText("");
                     // HQ already said this one in the robot's own voice.
                     if (event.spoken === true || !deskSpeechAvailable) return;
                     const voice: typeof DeskSpeechModule = require("expo-speech");
@@ -1621,14 +1612,14 @@ function FeatureRequestsBoard() {
                   <Text style={{color:"#aff"}}>{reading ? t("assistantCards.confirmStop") : t("notifications.catchUp.ask")}</Text>
                 </Pressable>
                 <Pressable disabled={!officeText.trim()} style={{padding:10}} onPress={() => {
-                  if (!receiveDraft.current?.(recipient + " · " + officeText.trim())) {
-                    toastWarning(t("hq.busy","Check the length of your Build draft and try again."));
-                    return;
-                  }
-                  closeOffice();
-                  openSheet();
+                  // Straight on the list, without leaving the room.
+                  stopReading();
+                  requestId.current = String(Date.now());
+                  officeView.current?.postMessage(JSON.stringify({
+                    type:"hq:list", desk:recipient, requestId:requestId.current, question:officeText.trim().slice(0,1500),
+                  }));
                 }}>
-                  <Text style={{color:officeText.trim() ? "#aff" : "#aaa"}}>{t("hq.review","Review in Build")}</Text>
+                  <Text style={{color:officeText.trim() ? "#aff" : "#aaa"}}>{t("hq.putOnList","Put on the list")}</Text>
                 </Pressable>
               </View>
             </View>}
@@ -1929,7 +1920,7 @@ function FeatureRequestsBoard() {
           }}
           ListHeaderComponent={<>
             <View style={tab !== "requests" || showNotFeasible ? { display: "none" } : undefined}>
-              <PromptComposer receiveDraft={receiveDraft} focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
+              <PromptComposer focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
                 const result = await submitMutation.mutateAsync(v);
                 setPerson(null); setCategory("all"); setSearch.complete(search, ""); setSort("newest");
                 return result;

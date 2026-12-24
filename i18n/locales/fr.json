@@ -272,13 +272,12 @@
   "buildSaved": {"save": "Enregistrer la demande", "unsave": "Retirer des enregistrements", "chip": "Enregistrées", "empty": "Rien d'enregistré pour l'instant", "emptyHint": "Touchez le signet d'une demande pour la garder ici."},
   "feedRepost": {"byName": "{{name}} a republié"},
   "hq": {
+    "putOnList": "Mettre dans la liste",
     "hereNow": "Au QG maintenant",
     "enter": "Entrer au QG",
     "prompt": "Décrivez un changement pour l’équipe…",
-    "review": "Vérifier dans Build",
     "short": "QG",
-    "return": "Retour à Build",
-    "busy": "Vérifiez la longueur du brouillon dans Build et réessayez."
+    "return": "Retour à Build"
   },
   "shortsLayout": {
     "side": "Boutons des Shorts sur le côté"
