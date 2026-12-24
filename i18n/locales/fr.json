@@ -1,4 +1,9 @@
 {
+  "winterDefault": {
+    "title": "Gouttes d'hiver est activé",
+    "body": "Riftn change de look pour l'hiver. Modifiez-le à tout moment dans les Paramètres.",
+    "turnOff": "Désactiver"
+  },
   "guestPass": {
     "style": {
       "black-tie": "Cravate noire",
