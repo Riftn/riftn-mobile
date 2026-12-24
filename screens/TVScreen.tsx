@@ -3,7 +3,8 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFi
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { usePersistentVideoPlayer } from '../hooks/usePersistentVideoPlayer';
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
-import { isPictureInPicturePlayer, canStartVideo } from '../libs/pictureInPicture';
+import { useAlwaysOnChannel } from '../hooks/useAlwaysOnChannel';
+import { canStartVideo } from '../libs/pictureInPicture';
 /**
  * TVScreen
  * ========
@@ -183,15 +184,12 @@ const ChannelPicture: React.FC<{
     return () => sub.remove();
   }, [player, channel.id]);
 
-  // Another screen on top: the channel waits, unless it is in picture-in-picture.
-  const focused = useIsFocused();
-  useEffect(() => {
-    try {
-      if (!focused) {
-        if (!isPictureInPicturePlayer(player)) player.pause();
-      } else if (canStartVideo(player)) player.play();
-    } catch {}
-  }, [focused, player]);
+  // TV is always on: back from another app or screen, it plays live by itself.
+  const reopen = useCallback(() => {
+    setFailed(false);
+    void player.replaceAsync(channel.streamUrl).then(() => player.play()).catch(() => setFailed(true));
+  }, [player, channel.streamUrl]);
+  const inView = useAlwaysOnChannel(player, useIsFocused(), reopen);
 
   // The sound session and lock-screen controls follow the sound
   // (libs/backgroundVideoAudio), so a muted channel never stops other apps' music.
@@ -202,12 +200,14 @@ const ChannelPicture: React.FC<{
     const sub = player.addListener("statusChange", ({ status, error }) => {
       if (status === "error" || error) {
         setFailed(true);
+        // Lost while the viewer was away: it is opened again when they return.
+        if (!inView()) return;
         track("tv_channel_error", { channel_id: channel.id });
         void reportBrokenChannel(channel.id);
       }
     });
     return () => sub.remove();
-  }, [channel.id, player]);
+  }, [channel.id, player, inView]);
 
   const toggleMute = useCallback(() => {
     soundOff = !soundOff;
@@ -216,11 +216,10 @@ const ChannelPicture: React.FC<{
   }, [player]);
 
   const retry = useCallback(() => {
-    setFailed(false);
     setReady(false);
     startedAt.current = Date.now();
-    void player.replaceAsync(channel.streamUrl).then(() => player.play()).catch(() => setFailed(true));
-  }, [player, channel.streamUrl]);
+    reopen();
+  }, [reopen]);
 
   // Native fullscreen brings its own controls, so they are on only there.
   const enterFullscreen = useCallback(() => {
