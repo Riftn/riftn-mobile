@@ -1168,7 +1168,7 @@ function FeatureRequestsBoard() {
   // Opened from the menu, a render-time canGoBack() is still false; this
   // follows the stack once the push is saved.
   const canPop = useCanGoBack();
-  const { isSignedIn, needsUsername } = useAuthState();
+  const { isSignedIn, needsUsername, isLoading: isSigningIn } = useAuthState();
   const isAuthed = isSignedIn && !needsUsername;
   const user = useUser();
   const wallet = isAuthed ? (user?.walletAddress || user?.address)?.toLowerCase() : undefined;
@@ -1472,14 +1472,18 @@ function FeatureRequestsBoard() {
     setComposerFocus(value => value + 1);
   }, [changeTab, isIOS]);
 
+  // HQ is for people with an account. Signed in goes straight in; anyone else signs in first and lands there.
+  const enterOffice = useCallback(() => openSignIn(() => setOffice(true)), [openSignIn]);
+
   // Joining someone from the activity bar goes straight to the floor they are on.
   const hqFloor = route.params?.hqFloor;
   React.useEffect(() => {
-    if (!hqFloor) return;
+    // A link can open the app before the saved account is back.
+    if (!hqFloor || isSigningIn) return;
     navigation.setParams({ hqFloor: undefined });
     if (/^[A-Z0-9]{4,8}$/.test(hqFloor)) setFloor(hqFloor);
-    setOffice(true);
-  }, [hqFloor, navigation]);
+    enterOffice();
+  }, [hqFloor, navigation, enterOffice, isSigningIn]);
   const officeUrl = "https://riftn.com/build?hq=app" + (floor && `&floor=${floor}`);
 
   const composeRequest = route.params?.composeRequest;
@@ -1580,11 +1584,17 @@ function FeatureRequestsBoard() {
                 if (data === "hq:exit") { closeOffice(); return; }
                 // Chat in HQ uses this account. Only the HQ page itself is answered.
                 if (data === "hq:token") {
-                  void (isAuthed ? getAuthToken() : Promise.resolve(null)).then((token) =>
-                    officeView.current?.postMessage(JSON.stringify({ type: "hq:auth", token: token || "" })));
+                  void (isAuthed ? getAuthToken() : Promise.resolve(null)).then((token) => {
+                    // Signed in with no token yet: say nothing, the page asks again.
+                    if (token || !isAuthed) officeView.current?.postMessage(JSON.stringify({ type: "hq:auth", token: token || "" }));
+                  });
                   return;
                 }
-                if (data === "hq:signin") { closeOffice(); openSignIn(); return; }
+                if (data === "hq:signin") {
+                  closeOffice();
+                  if (!isAuthed) { setFloor(floor); enterOffice(); }
+                  return;
+                }
                 if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas)$/.test(data)) return;
                 stopReading();
                 setRecipient(data.slice(9));
@@ -1632,7 +1642,7 @@ function FeatureRequestsBoard() {
         <ScreenHeader
           title={t("features.promptPageTitle", "Build")}
           rightContent={<>
-            <Pressable onPress={() => setOffice(true)} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")}>
+            <Pressable onPress={enterOffice} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")}>
               <Text style={styles.scrollerActionText}>{t("hq.short", "HQ")}</Text>
             </Pressable>
             <Pressable onPress={openSheet} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("features.submitDrawerTitle")}>
@@ -1682,7 +1692,7 @@ function FeatureRequestsBoard() {
             </Text>
           </View>
           <PrimaryButton neutral size="sm" title={t("hq.short", "HQ")} accessibilityLabel={t("hq.enter", "Enter HQ")}
-            onPress={() => setOffice(true)} style={styles.headerAddBtn} />
+            onPress={enterOffice} style={styles.headerAddBtn} />
           {officeModal}
           <PrimaryButton
             size="icon"
