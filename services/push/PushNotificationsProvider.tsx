@@ -40,6 +40,7 @@ import { useOnboarding } from '../../context/OnboardingChecklistContext';
 import { listProfiles } from '../../libs/profiles';
 import { openMomentById } from '../../libs/open-moment';
 import { markNextOpenFrom } from '../viewSource.service';
+import { IS_APP_STORE_BUILD } from '../../config/storefront';
 
 const logger = createLogger('PushProvider');
 
@@ -465,6 +466,12 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       // The TV asked to approve a tip: open the approve / cancel screen.
       if ((data as any).subtype === 'tv_request') {
         navigation.navigate(ScreenNames.TvRequests);
+        return;
+      }
+
+      // A spike or dip in earnings or views opens the tab that explains it.
+      if (data.type === NotificationType.SYSTEM && data.deepLink === '/app/earnings?tab=insights') {
+        navigation.navigate(IS_APP_STORE_BUILD ? ScreenNames.MyWeek : ScreenNames.Earnings, { initialTab: 'insights' });
         return;
       }
 

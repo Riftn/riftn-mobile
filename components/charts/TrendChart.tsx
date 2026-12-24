@@ -26,14 +26,22 @@ export interface TrendPoint {
 /** A 40pt picture standing on one point of the line. */
 export interface ChartPin { index: number; node: React.ReactNode }
 
+/** A spike or dip on the line; `note` says so in the touch label. */
+export interface ChartMark { index: number; up: boolean; note: string }
+
 const INK = "#FFFFFF";
 /** Green up, red down; darker on System Light, where the pale ones wash out. */
 export const changeInk = (up: boolean) => (isLightToneOn() ? (up ? "#047857" : "#B91C1C") : up ? "#34D399" : "#F87171");
+/** The arrow dots keep one green, one red and a dark arrow on every theme. */
+const MARK_UP = "hsla(158, 64%, 52%, 1)";
+const MARK_DOWN = "hsla(0, 91%, 71%, 1)";
+const MARK_INK = "hsla(147, 41%, 5%, 1)";
 const PAD_TOP = 6;
 const PAD_BOTTOM = 2;
 /** Room above the line for a pinned 40pt picture and its stem. */
 const PAD_PINS = 58;
 const PIN = 44;
+const MARK = 18;
 const TIP_WIDTH = 168;
 /** Fill strength of each stacked part, solid first. */
 const shade = (k: number) => (k ? (k === 1 ? 0.4 : 0.2) : 1);
@@ -113,6 +121,8 @@ export function TrendChart({
   kind = "area",
   legend,
   pins,
+  marks,
+  usual,
 }: {
   points: TrendPoint[];
   /** Names of the stacked parts, same order as each point's `values`. */
@@ -132,6 +142,10 @@ export function TrendChart({
   legend?: boolean;
   /** Pictures standing on points of the line. */
   pins?: ChartPin[];
+  /** Spikes and dips, as green and red arrows on the line. */
+  marks?: ChartMark[];
+  /** The range a usual point falls in, shaded behind the line. */
+  usual?: readonly [number, number] | null;
 }) {
   const { t } = useTranslation();
   const gradId = `t${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -219,6 +233,9 @@ export function TrendChart({
             {[0.25, 0.5, 0.75].map((f) => (
               <Line key={f} x1={0} x2={w} y1={padTop + (height - padTop - PAD_BOTTOM) * f} y2={padTop + (height - padTop - PAD_BOTTOM) * f} stroke={INK} strokeOpacity={0.1} strokeWidth={1} />
             ))}
+            {usual ? (
+              <Rect x={0} width={w} y={Y(usual[1])} height={Math.max(2, Y(usual[0]) - Y(usual[1]))} fill={INK} fillOpacity={0.1} />
+            ) : null}
             {bars
               ? stacked.map((s, i) => s.map((top, k) => {
                   const base = k ? s[k - 1] : Math.max(lo, 0);
@@ -258,7 +275,20 @@ export function TrendChart({
             </View>
           );
         }) : null}
-        {width > 0 && !bars ? (
+        {width > 0 ? marks?.filter((m) => m.index >= 0 && m.index < n).map((m) => (
+          <View
+            key={m.index}
+            pointerEvents="none"
+            style={[
+              styles.mark,
+              { left: Math.min(Math.max(0, X(m.index) - MARK / 2), w - MARK), top: Math.min(height - MARK, Y(totals[m.index]) - MARK / 2), backgroundColor: m.up ? MARK_UP : MARK_DOWN },
+              a != null && a !== m.index && { opacity: 0.4 },
+            ]}
+          >
+            <Svg width={8} height={7}><Path d={m.up ? "M4 0 L8 7 L0 7 Z" : "M0 0 L8 0 L4 7 Z"} fill={MARK_INK} /></Svg>
+          </View>
+        )) : null}
+        {width > 0 && !bars && !marks?.some((m) => m.index === (a ?? peak)) ? (
           <View pointerEvents="none" style={[styles.dot, { left: X(a ?? peak) - 3, top: Y(totals[a ?? peak]) - 3 }]} />
         ) : null}
         {width > 0 && a != null && before != null && !bars ? (
@@ -286,6 +316,9 @@ export function TrendChart({
                 <Text style={styles.tipValue}>{format(totals[a])}</Text>{parts[0] ? ` ${parts[0]}` : ""}
               </Text>
             )}
+            {marks?.filter((m) => m.index === a).map((m) => (
+              <Text key={m.index} style={[styles.tipText, { fontWeight: "600", color: changeInk(m.up) }]}>{m.up ? "▲" : "▼"} {m.note}</Text>
+            ))}
             {before != null ? (
               <View style={styles.tipPrev}>
                 <View style={styles.tipRow}>
@@ -333,6 +366,7 @@ const styles = StyleSheet.create({
   pinDot: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: INK },
   pin: { position: "absolute", width: PIN, height: PIN, borderRadius: 10, padding: 2, backgroundColor: INK },
   pinArt: { flex: 1, borderRadius: 8, overflow: "hidden", backgroundColor: "#18181B" },
+  mark: { position: "absolute", width: MARK, height: MARK, borderRadius: MARK / 2, alignItems: "center", justifyContent: "center" },
   ring: { position: "absolute", width: 6, height: 6, borderRadius: 3, borderWidth: 1, borderColor: INK },
   tip: {
     position: "absolute",

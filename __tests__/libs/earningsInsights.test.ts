@@ -1,4 +1,4 @@
-import { activeDays, bestDay, busiestHour, hasPicture, monthDays, monthRange, peakIndexes, shiftMonth, weekdayInsight, weekdayOf } from "../../libs/earnings-insights";
+import { activeDays, bestDay, busiestHour, hasPicture, kindMultiples, monthDays, monthRange, peakIndexes, shiftMonth, swingMarks, timesText, weekdayInsight, weekdayOf } from "../../libs/earnings-insights";
 
 const days = (from: string, values: number[]) => values.map((value, i) => {
   const d = new Date(`${from}T12:00:00Z`);
@@ -56,5 +56,47 @@ describe("earnings insights", () => {
     expect(hasPicture("video")).toBe(true);
     expect(hasPicture("feed-simple")).toBe(false);
     expect(hasPicture(undefined)).toBe(false);
+  });
+});
+
+describe("spikes, dips and what works", () => {
+  const flat = (n: number, v: number) => new Array<number>(n).fill(v);
+
+  it("marks a spike and a dip, and never calls today a dip", () => {
+    const values = [...flat(10, 10), 1, ...flat(9, 10), 40, ...flat(8, 10), 0];
+    const { marks, usual } = swingMarks(values);
+    expect(marks.map((m) => [m.index, m.up])).toEqual([[10, false], [20, true]]);
+    expect(marks[1].pct).toBeGreaterThan(200);
+    expect(usual).toEqual([10, 10]);
+  });
+
+  it("marks a quiet week once, and shades no range that starts at nothing", () => {
+    const { marks, usual } = swingMarks([...flat(12, 10), ...flat(8, 0), ...flat(6, 10), 60, ...flat(4, 10)]);
+    expect(marks.filter((m) => !m.up)).toHaveLength(1);
+    expect(usual).toBeNull();
+  });
+
+  it("marks nothing on a short, quiet or steady graph", () => {
+    expect(swingMarks([...flat(8, 10), 90]).marks).toEqual([]);
+    expect(swingMarks([...flat(20, 0), 5, 0]).marks).toEqual([]);
+    expect(swingMarks(flat(30, 7))).toEqual({ marks: [], usual: null });
+  });
+
+  it("has no dips for somebody paid now and then", () => {
+    const values = Array.from({ length: 30 }, (_, i) => (i % 3 ? 0 : 10));
+    expect(swingMarks(values).marks.every((m) => m.up)).toBe(true);
+  });
+
+  it("compares kinds with photos, or with the weakest when there are none", () => {
+    expect(kindMultiples([{ kind: "photo", value: 10 }, { kind: "video", value: 31 }, { kind: "music", value: 0 }])).toEqual({
+      base: "photo",
+      rows: [{ kind: "video", times: 3.1, share: 1 }, { kind: "photo", times: 1, share: 10 / 31 }, { kind: "music", times: 0, share: 0 }],
+    });
+    expect(kindMultiples([{ kind: "live", value: 8 }, { kind: "text", value: 2 }])?.base).toBe("text");
+    expect(kindMultiples([{ kind: "live", value: 8 }])).toBeNull();
+  });
+
+  it("writes a percent as times", () => {
+    expect([212, 100, 1900, 99999].map(timesText)).toEqual(["3.1x", "2x", "20x", "99x+"]);
   });
 });

@@ -8,11 +8,13 @@ import { EMPTY_MARKETING_BRIEF, MARKETING_FIELDS, MARKETING_FORMATS, marketingFi
 import { MarketingProductImport } from './MarketingProductImport';
 import { CampaignPlanPanel } from './CampaignPlanPanel';
 import { KitButton } from '../page/PageKit';
+import { useThemePanelMaterial } from '../ui/ThemePanel';
 
 const REQUIRED: MarketingField[] = ['product', 'description'];
 
 export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: GenerationDraft) => void }) {
   const { t } = useTranslation();
+  const fieldFill = useThemePanelMaterial();
   const [saved, setSaved] = useSurfaceDraft<MarketingBrief>('creator.marketingBrief.v1', EMPTY_MARKETING_BRIEF, 'campaign');
   const [showMore, setShowMore] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -22,7 +24,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
   const field = (item: MarketingField) => <View key={item} className="mt-4">
     <Text nativeID={`marketing-${item}`} className="mb-1.5 text-[13px] font-medium text-theme-neutrals-100">{t(`creator.marketing.fields.${item}`)}</Text>
     <TextInput accessibilityLabel={t(`creator.marketing.fields.${item}`)} accessibilityLabelledBy={`marketing-${item}`} value={brief[item]} onChangeText={(value) => update(item, value)} multiline maxLength={marketingFieldLimit(item)}
-      textAlignVertical="top" className="min-h-[64px] rounded-xl border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
+      textAlignVertical="top" style={fieldFill} className="min-h-[64px] rounded-xl border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
   </View>;
   return <View className="px-4 pb-6 pt-3">
     <Text accessibilityRole="header" className="text-[18px] font-bold text-theme-neutrals-100">{t('creator.marketing.title')}</Text>
@@ -44,7 +46,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
     {preview && ready && <View className="mt-5" accessibilityLiveRegion="polite">
       <Text className="font-semibold text-theme-neutrals-100">{t('creator.marketing.variants')}</Text>
       <Text className="mt-1 text-xs text-theme-neutrals-400">{t('creator.marketing.reviewHint')}</Text>
-      {MARKETING_FORMATS.map((format) => <View key={format.id} className="mt-3 rounded-xl border border-theme-neutrals-700 p-4">
+      {MARKETING_FORMATS.map((format) => <View key={format.id} style={fieldFill} className="mt-3 rounded-xl border border-theme-neutrals-700 p-4">
         <Text className="font-semibold text-theme-neutrals-100">{t(`creator.marketing.formats.${format.id}`)}</Text>
         <Text className="text-xs text-theme-neutrals-400">{format.aspect}</Text>
         <Text className="mt-3 text-sm font-medium text-theme-neutrals-100">{brief.headline.trim() || brief.product.trim()}</Text>

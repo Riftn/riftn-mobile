@@ -32,8 +32,9 @@ import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
 import { theme } from "../theme";
-import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins } from "../components/Earnings/EarningsHighlights";
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from "../components/Earnings/EarningsHighlights";
 import { monthRange } from "../libs/earnings-insights";
+import { InsightsTab } from "../components/Earnings/InsightsTab";
 import EarningsComparisonCard from "../components/Earnings/EarningsComparisonCard";
 import { CommandSections } from "./CommandCentreScreen";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -58,7 +59,7 @@ import { earningPostLink } from "../libs/earning-post-link";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
-type Tab = "overview" | "sources" | "posts" | "transactions" | "audience" | "compare";
+type Tab = "overview" | "insights" | "sources" | "posts" | "transactions" | "audience" | "compare";
 const CHART_HEIGHT = 140;
 const MUTED = "#A1A1AA";
 
@@ -251,6 +252,7 @@ const bucketPost = (b: EarningsSummary["buckets"][number]) => (b.top?.post && !b
 /** Net earned as a line, with the posts behind the best days standing on it. */
 function HeroChart({ data, previous }: { data: EarningsSummary; previous: EarningsSummary | null }) {
   const { t } = useTranslation();
+  const { marks, usual } = useSwings(data.granularity === "day" ? data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) })) : []);
   if (data.buckets.length < 3 || !data.buckets.some((b) => b.net > 0)) return null;
   const month = data.granularity === "month";
   const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
@@ -266,7 +268,10 @@ function HeroChart({ data, previous }: { data: EarningsSummary; previous: Earnin
         previous={prev ? prev.map((b) => b.net) : null}
         previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, true)) : undefined}
         pins={chartPins(data.buckets.map((b) => ({ value: b.net, post: bucketPost(b) })))}
+        marks={marks}
+        usual={usual}
       />
+      {usual ? <UsualKey /> : null}
     </View>
   );
 }
@@ -783,6 +788,7 @@ export default function EarningsScreen() {
 
   const tabs = [
     { id: "overview" as const, label: t("earnings.tabOverview", { defaultValue: "Overview" }) },
+    { id: "insights" as const, label: t("earningsInsights.tab", { defaultValue: "Insights" }) },
     { id: "sources" as const, label: t("earnings.tabSources", { defaultValue: "Sources" }) },
     { id: "posts" as const, label: t("earnings.tabPosts", { defaultValue: "Posts" }) },
     { id: "transactions" as const, label: t("earnings.tabTransactions", { defaultValue: "Transactions" }) },
@@ -802,6 +808,8 @@ export default function EarningsScreen() {
     );
   } else if (tab === "audience") {
     body = <Audience tz={tz} enabled={!!isSignedIn} />;
+  } else if (tab === "insights") {
+    body = <InsightsTab tz={tz} />;
   } else if (tab === "compare") {
     body = (
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }} showsVerticalScrollIndicator={false}>

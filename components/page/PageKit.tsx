@@ -278,6 +278,8 @@ export function KitButton({
   const openPage = useOpenPage();
   // On the open page a button is its word (or icon and word), not a block.
   const bare = React.useContext(OnPageContext) && openPage && !gradient;
+  // Over a painted backdrop a faded button vanishes: keep the block, dim the word.
+  const heldFill = disabled && !bare && !gradient ? c.cardMaterial : undefined;
   const ink = gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
   return (
     <Pressable
@@ -285,7 +287,7 @@ export function KitButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }, style as object]}
+      style={({ pressed }) => [{ opacity: disabled && !heldFill ? 0.45 : pressed ? 0.85 : 1 }, style as object]}
     >
       <View
         style={[
@@ -294,6 +296,7 @@ export function KitButton({
             ? c.primaryMaterial ?? { backgroundColor: '#FFFFFF' }
             : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
           !c.flat && (!c.scroller || primary) && c.primaryMaterial,
+          heldFill,
           (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
           fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
           { borderRadius: c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
@@ -302,7 +305,7 @@ export function KitButton({
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {/* Icons come drawn for the solid white button; the word's colour is the one that reads on this theme's. */}
         {React.isValidElement<{ color?: string }>(icon) ? React.cloneElement(icon, { color: ink }) : icon ?? null}
-        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: ink }]}>{label}</Text>
+        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: ink }, heldFill && { color: '#FFFFFF', opacity: 0.6 }]}>{label}</Text>
       </View>
     </Pressable>
   );

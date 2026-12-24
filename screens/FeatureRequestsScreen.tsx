@@ -980,7 +980,7 @@ const PromptComposer: React.FC<{
       const spacer = previous && !/\s$/.test(previous) ? " " : "";
       return (previous + spacer + spoken).slice(0, DESC_MAX);
     });
-    requestAnimationFrame(() => inputRef.current?.focus());
+    // No refocus: the keyboard would come back up over the Post button.
   }, [setDescription]);
 
   const pickMedia = useCallback(async () => {
@@ -1008,6 +1008,7 @@ const PromptComposer: React.FC<{
     if (!valid || submitting) return;
     if (!isSignedIn || needsUsername) { openSignIn(); return; }
     const prompt = description.trim();
+    Keyboard.dismiss();
     try {
       await onSubmit({
         ...featurePromptFields(prompt, title, device),

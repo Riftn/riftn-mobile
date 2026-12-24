@@ -48,9 +48,11 @@ interface Props {
   direct?: boolean;
   directChainId?: number | null;
   recipientName?: string;
+  /** Starts as one quiet line, "Pay with another coin", that opens the list. */
+  quiet?: boolean;
 }
 
-function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requireSource = false, direct = false, directChainId, recipientName }: Props) {
+function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requireSource = false, direct = false, directChainId, recipientName, quiet = false }: Props) {
   const { t, i18n } = useTranslation();
   const [sources, setSources] = useState<TipFundingSource[]>([]);
   const [dhbOnBase, setDhbOnBase] = useState<bigint>(0n);
@@ -124,6 +126,21 @@ function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requir
     setOpen(false);
   };
   const payAmount = plan ? formatPayAmount(plan) : null;
+
+  if (quiet && !value && !open) {
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        activeOpacity={0.7}
+        hitSlop={6}
+        onPress={() => setOpen(true)}
+        style={styles.quietRow}
+      >
+        <Text style={styles.quietText}>{t("tip.payOther", "Pay with another coin")}</Text>
+        <Icon name="ChevronRight" size={14} color="#F9FBFF" />
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <View style={styles.box}>
@@ -212,6 +229,19 @@ function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requir
 export default React.memo(TipPayWith);
 
 const styles = StyleSheet.create({
+  quietRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    minHeight: 40,
+    marginTop: 4,
+  },
+  quietText: {
+    color: "#F9FBFF",
+    fontSize: 13,
+    fontWeight: "600",
+  },
   box: { borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", marginTop: 12 },
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 10 },
   label: { fontSize: 12, color: "rgba(255,255,255,0.6)" },
