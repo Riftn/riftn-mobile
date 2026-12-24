@@ -18,7 +18,8 @@
  * Plain JS for the same reason as ./shape.js.
  */
 const React = require("react");
-const { squareProps, routeProps, isVeiled, isPageFill } = require("./shape");
+const { squareProps, routeProps, isVeiled, isPageFill, surfaceColour } = require("./shape");
+const { isLightToneOn } = require("./tone");
 
 const SolidSurface = React.createContext(false);
 
@@ -48,10 +49,20 @@ function isModal(type) {
   return modal !== null && type === modal;
 }
 
+/**
+ * A full-screen Modal's own backing. React Native paints it white, and it is
+ * what shows for a frame while the contents mount or go away: closing a held
+ * chat on iPhone flashed white. Every theme but System Light takes its own dark.
+ */
+function withBacking(props) {
+  if (props.transparent || props.backdropColor !== undefined || isLightToneOn()) return props;
+  return { ...props, backdropColor: surfaceColour() ?? "#000000" };
+}
+
 /** The type and props an element is really created with. */
 function prepare(type, props) {
   if (props && isModal(type)) {
-    props = { ...props, children: jsxAny(SolidSurface.Provider, { value: true, children: props.children }) };
+    props = { ...withBacking(props), children: jsxAny(SolidSurface.Provider, { value: true, children: props.children }) };
   }
   if (isVeiled() && isPageFill(props)) {
     return [PageFill, { ...props, __fillType: type }];
