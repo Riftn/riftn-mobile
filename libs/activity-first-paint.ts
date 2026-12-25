@@ -7,7 +7,8 @@
  * waits for all of them and appears once. A return visit starts from the row
  * that was there last time, and changes once. Same rules as the website.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import { AppState } from "react-native";
 import { storage } from "./storage";
 import type { LiveNowItem } from "../components/Home/LiveNowBar";
 import type { Extra } from "../components/Stories/activity";
@@ -97,4 +98,27 @@ export function useSteadyRow(now: ActivityRow, ready: boolean, owner: string, sa
     else if (!current.held && step === 1 && anythingIn(now)) current.held = now;
   }
   return current.open ? now : current.held;
+}
+
+/**
+ * Faces or pills, settled when the row appears. One tile more or less used to
+ * turn the whole row from the one into the other while someone looked at it,
+ * which moved every tile and the feed below. The count decides again while the
+ * app is in the background, and for another account.
+ */
+export function useSteadyLook(owner: string): (faces: boolean) => boolean {
+  const held = useRef<{ owner: string; faces: boolean } | null>(null);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", state => {
+      if (state !== "background") return;
+      held.current = null;
+      redraw();
+    });
+    return () => sub.remove();
+  }, []);
+  return faces => {
+    if (held.current?.owner !== owner) held.current = { owner, faces };
+    return held.current.faces;
+  };
 }

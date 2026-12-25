@@ -1585,6 +1585,7 @@ function StandardHomeScreen() {
       <FrostedContent>
       <GestureDetector gesture={homeGestures}>
         <Animated.View
+          collapsable={false}
           pointerEvents={imageFeed ? "none" : "auto"}
           accessibilityElementsHidden={!!imageFeed}
           importantForAccessibility={imageFeed ? "no-hide-descendants" : "auto"}
@@ -1594,6 +1595,7 @@ function StandardHomeScreen() {
           <PagerGestureProvider gestureRef={pagerGestureRef}>
             <Animated.View
               style={[styles.pagerRow, { width: pageWidth * TAB_ORDER.length }, pagerStyle, searching ? styles.underSearch : null]}
+              collapsable={false}
               pointerEvents={searching ? "none" : "auto"}
             >
               {TAB_ORDER.map((key, index) => (
@@ -1618,6 +1620,11 @@ function StandardHomeScreen() {
                   // showed the video feed and the Video tab an empty slot. The
                   // hide lives on the inner wrapper instead.
                   style={{ width: pageWidth }}
+                  // A view that only lays out is flattened away, and turning
+                  // its touches off brings it back: everything inside is taken
+                  // off the screen and put back, and a playing clip shows its
+                  // cover for a frame. Never flattened, nothing inside moves.
+                  collapsable={false}
                   pointerEvents={index === activeIndex ? "auto" : "none"}
                 >
                   <PagerPage index={index} progress={progress}>

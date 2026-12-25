@@ -17,7 +17,7 @@ import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/Pag
 import { useAppTheme } from "../../context/ThemeContext";
 import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
-import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
+import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
 import { useFacesReady } from "./useFacesReady";
 import { PaintedBars, PaintedCutout, PaintedFace, PaintedRing, PaintedSeat, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
@@ -150,6 +150,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { user, me, now, ready, openTv, openLive, canSeeMature } = useShelfState();
   const owner = rowOwner(me, canSeeMature);
   const saved = useMemo(() => savedActivityRow(owner), [owner]);
+  const steadyFaces = useSteadyLook(owner);
   const facesReady = useFacesReady(now, ready);
   const row = useSteadyRow(now, ready && facesReady, owner, saved);
   const holding = !row;
@@ -370,7 +371,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   };
   const seats = expectedRowLook();
   // Faces only when busy, unless the row's menu fixed one look.
-  const avatarsOnly = view === "faces" || (view === "auto" && (holding ? seats.faces : upCount > 6));
+  const avatarsOnly = view === "faces" || (view === "auto" && (holding ? seats.faces : steadyFaces(upCount > 6)));
   if (!holding) look.current = { faces: avatarsOnly, count: upCount };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (

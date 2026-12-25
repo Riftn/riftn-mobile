@@ -66,6 +66,7 @@ import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive
  * mobile equivalent of web's vote cache.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCellState } from "../hooks/useCellState";
 import {
   View,
   Text,
@@ -996,6 +997,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     handleShowOriginal,
     shouldShow: showTranslate,
   } = useTranslation(translationTexts, item.detectedLanguage, true, true);
+  // Once offered, Translate keeps its seat on this post: the caption and the
+  // buttons under it jumped when the text turned out to need no translating.
+  const [translateSeat, setTranslateSeat] = useCellState(false, [tokenId]);
+  if (showTranslate && !translateSeat) setTranslateSeat(true);
   const shownTitle = (isTranslated ? translatedTexts.title : title) || "";
   const shownDescription = (isTranslated ? translatedTexts.description : description) || "";
   const shownStill = useMemo(
@@ -3676,8 +3681,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
                   <ScrollView nestedScrollEnabled style={{ maxHeight: itemHeight * 0.48 }}>{caption}</ScrollView>
                 ) : caption
               ) : null}
-              {showTranslate ? (
-                <View style={styles.captionTranslate}>
+              {showTranslate || translateSeat ? (
+                <View style={[styles.captionTranslate, !showTranslate && { opacity: 0 }]}
+                  pointerEvents={showTranslate ? "auto" : "none"}
+                  accessibilityElementsHidden={!showTranslate}
+                  importantForAccessibility={showTranslate ? "auto" : "no-hide-descendants"}>
                   <TranslateButton
                     isTranslated={isTranslated}
                     isLoading={translating}

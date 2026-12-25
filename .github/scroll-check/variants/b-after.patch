@@ -1,59 +1,148 @@
-diff --git a/__tests__/hooks/useKeepWhileCovering.test.ts b/__tests__/hooks/useKeepWhileCovering.test.ts
-new file mode 100644
-index 00000000..69d1bf73
---- /dev/null
-+++ b/__tests__/hooks/useKeepWhileCovering.test.ts
-@@ -0,0 +1,37 @@
-+import { act, renderHook } from '@testing-library/react-native';
-+import { COVER_MS, useKeepWhileCovering } from '../../hooks/useKeepWhileCovering';
+diff --git a/__tests__/libs/videoOpening.test.ts b/__tests__/libs/videoOpening.test.ts
+index 72546bc0..826fc697 100644
+--- a/__tests__/libs/videoOpening.test.ts
++++ b/__tests__/libs/videoOpening.test.ts
+@@ -1,7 +1,7 @@
+ import { act, renderHook } from "@testing-library/react-native";
+ import {
+   cardVideoRect, emptyCardPicture, holdOpeningVideo, isOpenFrom, measureCardPicture, openingFrame,
+-  releaseOpeningVideo, useVideoIsOpening, type OpenFrom,
++  releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type OpenFrom,
+ } from "../../libs/videoOpening";
+ 
+ const from: OpenFrom = { x: 10, y: 200, width: 380, height: 475, aspect: 9 / 16, fit: "cover", radius: 8, showing: true };
+@@ -66,3 +66,25 @@ it("holds the tapped card's frame until the viewer lets go, or time is up", () =
+   expect(result.current).toBe(false);
+   jest.useRealTimers();
+ });
 +
-+type Props = { on: boolean; post: string };
-+const mount = (initialProps: Props) =>
-+  renderHook<boolean, Props>(({ on, post }) => useKeepWhileCovering(on, post), { initialProps });
++describe("a post page opening on the card's frame", () => {
++  const frame = { width: 720, height: 900 } as any;
++  afterEach(() => act(() => releaseOpeningVideo()));
 +
-+describe('a clip under a page that is opening', () => {
-+  beforeEach(() => jest.useFakeTimers());
-+  afterEach(() => jest.useRealTimers());
-+
-+  it('stays until the new page is in, then goes', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a' });
-+    rerender({ on: false, post: 'a' });
-+    expect(result.current).toBe(true);
-+    act(() => jest.advanceTimersByTime(COVER_MS - 1));
-+    expect(result.current).toBe(true);
-+    act(() => jest.advanceTimersByTime(1));
-+    expect(result.current).toBe(false);
++  it("shows it for that clip only, until the page's own clip is up", () => {
++    const { result } = renderHook(() => [useOpeningFrame("a"), useOpeningFrame("b"), useVideoIsOpening("a")]);
++    act(() => holdOpeningVideo("a", frame));
++    expect(result.current).toEqual([frame, null, true]);
++    act(() => releaseOpeningVideo("b"));
++    expect(result.current[0]).toBe(frame);
++    act(() => releaseOpeningVideo("a"));
++    expect(result.current).toEqual([null, null, false]);
 +  });
 +
-+  it('is never carried into another post, nor kept if it was never up', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a' });
-+    rerender({ on: false, post: 'b' });
-+    expect(result.current).toBe(false);
-+    expect(mount({ on: false, post: 'a' }).result.current).toBe(false);
-+  });
-+
-+  it('stays up when the viewer comes straight back', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a' });
-+    rerender({ on: false, post: 'a' });
-+    act(() => jest.advanceTimersByTime(300));
-+    rerender({ on: true, post: 'a' });
-+    act(() => jest.advanceTimersByTime(COVER_MS * 2));
-+    expect(result.current).toBe(true);
++  it("forgets the frame when the next hold has none", () => {
++    const { result } = renderHook(() => useOpeningFrame("a"));
++    act(() => holdOpeningVideo("a", frame));
++    act(() => holdOpeningVideo("a"));
++    expect(result.current).toBeNull();
 +  });
 +});
+diff --git a/components/Home/FeedCard.tsx b/components/Home/FeedCard.tsx
+index eb3e1658..040f7c1f 100644
+--- a/components/Home/FeedCard.tsx
++++ b/components/Home/FeedCard.tsx
+@@ -104,6 +104,7 @@ import {
+ } from "./CinematicChrome";
+ import PhotoPosition from "./PhotoPosition";
+ import { emptyCardPicture, holdOpeningVideo, measureCardPicture, type OpenFrom } from "../../libs/videoOpening";
++import { grabVideoFrame } from "../../libs/videoFrame";
+ import { isProfileCovering } from "../../libs/profileCover";
+ import FeedImageGallery from "./FeedImageGallery";
+ import PostTapSurface from "./PostTapSurface";
+@@ -1293,25 +1294,35 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
+       handleVideoViewerPress();
+       return;
+     }
+-    if (postVideoUrl) preparePostMediaNavigation(postVideoUrl);
+-    if (audioSource) preparePostMediaNavigation(getAudioUrl(audioSource));
+-    if (soundtrack?.url) preparePostMediaNavigation(soundtrack.url);
+-    onBeforeNavigate?.();
+-    hideUserProfile();
+-    if (isLive) {
+-      openLive();
+-    } else if (tokenId != null) {
+-      // Hand the detail screen this card's post to paint at once, and start
+-      // its fetch now rather than after the new screen has rendered.
+-      if (accessKey) openArticleTranslation(postKey, account, accessKey, isTranslated && !readerOpen);
+-      seedPostDetail(tokenId, item);
+-      warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
+-      noteProfileFeedOpen(profileFeed, tokenId);
+-      // Text, image and audio posts open in place on Home, under the same
+-      // logo bar and pill; video keeps its own page.
+-      if (!isVideo && openPostInFeedHost(tokenId)) return;
+-      navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
+-    }
++    const leave = () => {
++      if (postVideoUrl) preparePostMediaNavigation(postVideoUrl);
++      if (audioSource) preparePostMediaNavigation(getAudioUrl(audioSource));
++      if (soundtrack?.url) preparePostMediaNavigation(soundtrack.url);
++      onBeforeNavigate?.();
++      hideUserProfile();
++      if (isLive) {
++        openLive();
++      } else if (tokenId != null) {
++        // Hand the detail screen this card's post to paint at once, and start
++        // its fetch now rather than after the new screen has rendered.
++        if (accessKey) openArticleTranslation(postKey, account, accessKey, isTranslated && !readerOpen);
++        seedPostDetail(tokenId, item);
++        warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
++        noteProfileFeedOpen(profileFeed, tokenId);
++        // Text, image and audio posts open in place on Home, under the same
++        // logo bar and pill; video keeps its own page.
++        if (!isVideo && openPostInFeedHost(tokenId)) return;
++        navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
++      }
++    };
++    // A playing clip moves over to the post page, which opens on the frame
++    // the card was showing instead of the cover.
++    const clip = isVideo && !isLive ? cardPicture.current.clip : undefined;
++    if (!clip?.showing) { leave(); return; }
++    void grabVideoFrame(clip.view).then(frame => {
++      holdOpeningVideo(postVideoUrl, frame);
++      leave();
++    });
+   }, [
+     disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
+     navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed, accessKey, postKey, account, readerOpen, isTranslated,
 diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
-index e54bdf60..c6dc6813 100644
+index 776abd84..062df47a 100644
 --- a/components/Home/FeedVideoPlayer.tsx
 +++ b/components/Home/FeedVideoPlayer.tsx
-@@ -95,6 +95,7 @@ import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
- import { videoQuarterTurn } from '../../libs/video-display-aspect';
- import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
- import { useCellState } from "../../hooks/useCellState";
-+import { useKeepWhileCovering } from "../../hooks/useKeepWhileCovering";
- import { useKeepWhileScrolling } from "../../hooks/useKeepWhileScrolling";
- import { toastInfo } from "../../libs/toast";
- import { toastError, toastSuccess } from "../../libs/toast";
-@@ -1159,6 +1160,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+@@ -46,7 +46,7 @@ import { GestureDetector } from "react-native-gesture-handler";
+ import { useScrubGesture } from "../../hooks/useScrubGesture";
+ import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
+ import StoryboardPreview from "../VideoPlayerCore/StoryboardPreview";
+-import { useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
++import { releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
+ import { feedVideoBox, feedVideoFit, feedVideoHeights } from "../../libs/feed-video-fit";
+ import { toStoryboard } from "../../libs/storyboard";
+ import { ACTIVE_FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
+@@ -62,6 +62,7 @@ import {
+   setVolume as persistVolume,
+ } from "../../libs/video-preferences";
+ import SmartImage from "../common/SmartImage";
++import { Image as ExpoImage } from "expo-image";
+ import { useAppTheme } from "../../context/ThemeContext";
+ import { patchPostStage } from "../../libs/postStage";
+ import { tagVideoTime } from "../../libs/videoTimeTag";
+@@ -752,9 +753,15 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+     : (isPlaying || hasStartedAutoplay)));
+   useLayoutEffect(() => {
+     if (!pictureRef) return;
+-    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo };
++    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo, view: videoFrameRef.current };
+     return () => { pictureRef.current.clip = undefined; };
+   }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
++  // The post page opens on the frame the card was showing, not on the cover,
++  // until its own view has drawn the clip.
++  const openingPicture = useOpeningFrame(postPage && !isContentGated ? videoUrl : null);
++  useEffect(() => {
++    if (postPage && clipShowing) releaseOpeningVideo(videoUrl);
++  }, [postPage, clipShowing, videoUrl]);
+ 
+   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+ 
+@@ -1160,6 +1167,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
        frame.measureInWindow((_x, y, _w, h) => {
          if (!(h > 0)) return;
          const shown = Math.max(0, Math.min(y + h, screenHeight) - Math.max(y, 0)) / h;
@@ -61,190 +150,131 @@ index e54bdf60..c6dc6813 100644
          if (isPlayingRef.current && shown < OFFSCREEN_PAUSE_SHARE) {
            if (isPictureInPicturePlayer(playerRef.current)) return;
            offscreenPausedRef.current = true;
-@@ -1682,7 +1684,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+@@ -1682,6 +1690,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+           <Icon name="VideoOff" size={40} color="#666" />
          </View>
        ))}
++      {openingPicture && (
++        <ExpoImage source={openingPicture} contentFit="cover" transition={0} pointerEvents="none"
++          style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], pictureRound]} />
++      )}
  
--      {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening) && player && (
-+      {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening || leaving) && player && (
+       {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening || leaving) && player && (
          <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
-         <PersistentVideoView
-           ref={videoViewRef}
-@@ -2552,8 +2554,8 @@ const FeedVideoPlayerActive = memo(FeedVideoPlayerComponent);
-  * same box, the same thumbnail, the same duration badge, and no player at all.
-  * The full component mounts the moment the row scrolls into view.
-  */
--const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth" | "pictureRef"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
--  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth, pictureRef }) => {
-+const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth" | "pictureRef"> & { feedPreview?: boolean; startsItself?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
-+  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, startsItself = false, isVisible, active = false, onUnmute, children, inlineWidth, pictureRef }) => {
-     const { t } = useTranslation();
-     const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
-     const posterAspect = getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
-@@ -2623,7 +2625,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
-           // A feed preview has no play button: it autoplays, or with autoplay
-           // off stays a still that opens the viewer when tapped.
-           <Pressable {...mediaTap} style={[styles.playOverlay, BARE_LAYER]} accessibilityRole="button" accessibilityLabel={t("audioPost.play")}>
--            {!feedPreview && <View pointerEvents="none"><BareIcon name="Play" size={32} /></View>}
-+            {!feedPreview && !startsItself && <View pointerEvents="none"><BareIcon name="Play" size={32} /></View>}
-           </Pressable>
-         ))}
-         {/* Feed previews keep the unmute button in the corner before the
-@@ -2684,6 +2686,8 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
-     isContentGated || transcodingStatus === "pending" || transcodingStatus === "on" || transcodingStatus === "failed";
-   const visible = (isVisible && playbackAllowed) || (inPictureInPicture && !callInProgress);
-   const autoplayHere = visible && isAutoplayActive && autoplayEnabled && !liteMode;
-+  // No play button over the cover of a clip that is about to play by itself.
-+  const startsItself = isAutoplayActive && autoplayEnabled && !liteMode && !callInProgress && !!videoUrl && !isContentGated;
-   // Waiting inside the active component is too late: useVideoPlayer(null)
-   // still allocates an ExoPlayer. Keep passing cards as posters for the whole
-   // dwell window; taps and picture-in-picture bypass that wait.
-@@ -2736,7 +2740,14 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
-   const onLadder = videoUrl !== props.mp4Url;
-   // The card keeps its last frame while the viewer grows out of it.
-   const opening = useVideoIsOpening(videoUrl);
--  const playerMounted = (useKeepWhileScrolling(mountPlayer, postKey) && (mountPlayer || !props.postPage)) || opening;
-+  // So does every other page: a profile, a tab, a story or the post itself.
-+  // The card can lose its turn to play a render before it is hidden, and a kept
-+  // session leaves the player mounted without its clip: both count as leaving.
-+  const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
-+  const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
+@@ -2744,6 +2756,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+   // session leaves the player mounted without its clip: both count as leaving.
+   const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
+   const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
 +  if (mountPlayer || isVisible) console.warn('VPSTATE ' + Date.now() % 1e6 + ' ' + postKey + ' vis=' + +isVisible + ' auto=' + +isAutoplayActive + ' allowed=' + +playbackAllowed + ' mount=' + +mountPlayer + ' showing=' + +showing);
-+  const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
-+  const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
+   const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
+   const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
    const activePlayer = playerMounted ? (
-     <FeedVideoPlayerActive
-       key={onLadder ? `${postKey}:hls` : postKey}
-@@ -2751,7 +2762,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
-       autoplaySettled={autoplaySettled}
-       onUserStarted={markWanted}
-       sharedPoster={!props.postPage}
--      leaving={!mountPlayer}
-+      leaving={!mountPlayer || keptForCover}
-     />
-   ) : null;
- 
-@@ -2776,6 +2787,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
-       onPress={onPosterPress}
-       onTapReaction={props.onTapReaction}
-       feedPreview={!props.postPage && !!props.onOpenViewer && !isContentGated}
-+      startsItself={startsItself}
-       active={playerMounted}
-       onUnmute={videoUrl ? onPosterUnmute : undefined}
-     >
-diff --git a/context/UserProfileSheetContext.tsx b/context/UserProfileSheetContext.tsx
-index 7f4db4fd..f8303caf 100644
---- a/context/UserProfileSheetContext.tsx
-+++ b/context/UserProfileSheetContext.tsx
-@@ -487,8 +487,11 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
-                 display: none collapsed every layout in it, so on Back the
-                 lists and bars measured themselves again from zero and drew
-                 nothing for a frame. Moved aside, nothing is drawn and
--                nothing is measured again. */}
--            <View style={covered ? COVERED_PAGE : SHOWN_PAGE}
-+                nothing is measured again.
-+                Never flattened: blocking its touches would bring the view
-+                back and re-attach the whole page, and a playing clip showed
-+                its cover for a frame as the profile came in. */}
-+            <View collapsable={false} style={covered ? COVERED_PAGE : SHOWN_PAGE}
-               pointerEvents={blocked ? 'none' : 'auto'}
-               accessibilityElementsHidden={blocked}
-               importantForAccessibility={blocked ? 'no-hide-descendants' : 'auto'}>
-diff --git a/hooks/useKeepWhileCovering.ts b/hooks/useKeepWhileCovering.ts
+diff --git a/libs/videoFrame.ts b/libs/videoFrame.ts
 new file mode 100644
-index 00000000..224e2ef1
+index 00000000..db33139b
 --- /dev/null
-+++ b/hooks/useKeepWhileCovering.ts
-@@ -0,0 +1,23 @@
-+import { useEffect, useState } from "react";
++++ b/libs/videoFrame.ts
+@@ -0,0 +1,38 @@
++import { Platform, type View } from 'react-native';
++import { Image, type ImageRef } from 'expo-image';
++import { optionalSkia } from './skia';
 +
-+/** Long enough for any page to finish sliding or fading in over the feed. */
-+export const COVER_MS = 700;
++/** Wide enough to pass for the clip while a page fades in, quick to encode. */
++const MAX_WIDTH = 720;
++/** A tap never waits longer than this for the picture. */
++const WAIT_MS = 150;
 +
 +/**
-+ * True while `playing` is, and a moment longer when it ends.
++ * The frame a playing clip is on, as a picture ready to draw.
 + *
-+ * What ends it is mostly another page opening over the feed, which is still in
-+ * view while that page comes in. Taking the clip down right away showed its
-+ * cover first. The caller pauses the clip at once; only its last frame stays.
++ * Android only: there a clip is an ordinary view that can be copied. Nothing
++ * comes back when the copy fails or is late, and the page then opens on the
++ * post's cover.
 + */
-+export function useKeepWhileCovering(playing: boolean, key: string): boolean {
-+  const [heldKey, setHeldKey] = useState<string | null>(null);
-+  if (playing && heldKey !== key) setHeldKey(key);
-+  const keeping = !playing && heldKey === key;
-+  useEffect(() => {
-+    if (!keeping) return;
-+    const timer = setTimeout(() => setHeldKey(null), COVER_MS);
-+    return () => clearTimeout(timer);
-+  }, [keeping]);
-+  return playing || keeping;
++export function grabVideoFrame(view: View | null | undefined): Promise<ImageRef | null> {
++  if (Platform.OS !== 'android' || !view) return Promise.resolve(null);
++  return new Promise(resolve => {
++    const timer = setTimeout(() => resolve(null), WAIT_MS);
++    copyFrame(view).catch(() => null).then(image => { clearTimeout(timer); resolve(image); });
++  });
 +}
-diff --git a/screens/HomeScreen.tsx b/screens/HomeScreen.tsx
-index 0526826f..42286ea4 100644
---- a/screens/HomeScreen.tsx
-+++ b/screens/HomeScreen.tsx
-@@ -1585,6 +1585,7 @@ function StandardHomeScreen() {
-       <FrostedContent>
-       <GestureDetector gesture={homeGestures}>
-         <Animated.View
-+          collapsable={false}
-           pointerEvents={imageFeed ? "none" : "auto"}
-           accessibilityElementsHidden={!!imageFeed}
-           importantForAccessibility={imageFeed ? "no-hide-descendants" : "auto"}
-@@ -1594,6 +1595,7 @@ function StandardHomeScreen() {
-           <PagerGestureProvider gestureRef={pagerGestureRef}>
-             <Animated.View
-               style={[styles.pagerRow, { width: pageWidth * TAB_ORDER.length }, pagerStyle, searching ? styles.underSearch : null]}
-+              collapsable={false}
-               pointerEvents={searching ? "none" : "auto"}
-             >
-               {TAB_ORDER.map((key, index) => (
-@@ -1618,6 +1620,11 @@ function StandardHomeScreen() {
-                   // showed the video feed and the Video tab an empty slot. The
-                   // hide lives on the inner wrapper instead.
-                   style={{ width: pageWidth }}
-+                  // A view that only lays out is flattened away, and turning
-+                  // its touches off brings it back: everything inside is taken
-+                  // off the screen and put back, and a playing clip shows its
-+                  // cover for a frame. Never flattened, nothing inside moves.
-+                  collapsable={false}
-                   pointerEvents={index === activeIndex ? "auto" : "none"}
-                 >
-                   <PagerPage index={index} progress={progress}>
-diff --git a/screens/ShortsViewerScreen.tsx b/screens/ShortsViewerScreen.tsx
-index 6fff370d..2da3de9a 100644
---- a/screens/ShortsViewerScreen.tsx
-+++ b/screens/ShortsViewerScreen.tsx
-@@ -66,6 +66,7 @@ import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive
-  * mobile equivalent of web's vote cache.
-  */
- import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-+import { useCellState } from "../hooks/useCellState";
- import {
-   View,
-   Text,
-@@ -996,6 +997,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
-     handleShowOriginal,
-     shouldShow: showTranslate,
-   } = useTranslation(translationTexts, item.detectedLanguage, true, true);
-+  // Once offered, Translate keeps its seat on this post: the caption and the
-+  // buttons under it jumped when the text turned out to need no translating.
-+  const [translateSeat, setTranslateSeat] = useCellState(false, [tokenId]);
-+  if (showTranslate && !translateSeat) setTranslateSeat(true);
-   const shownTitle = (isTranslated ? translatedTexts.title : title) || "";
-   const shownDescription = (isTranslated ? translatedTexts.description : description) || "";
-   const shownStill = useMemo(
-@@ -3676,8 +3681,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
-                   <ScrollView nestedScrollEnabled style={{ maxHeight: itemHeight * 0.48 }}>{caption}</ScrollView>
-                 ) : caption
-               ) : null}
--              {showTranslate ? (
--                <View style={styles.captionTranslate}>
-+              {showTranslate || translateSeat ? (
-+                <View style={[styles.captionTranslate, !showTranslate && { opacity: 0 }]}
-+                  pointerEvents={showTranslate ? "auto" : "none"}
-+                  accessibilityElementsHidden={!showTranslate}
-+                  importantForAccessibility={showTranslate ? "auto" : "no-hide-descendants"}>
-                   <TranslateButton
-                     isTranslated={isTranslated}
-                     isLoading={translating}
++
++async function copyFrame(view: View): Promise<ImageRef | null> {
++  const skia = optionalSkia(() => require('@shopify/react-native-skia') as typeof import('@shopify/react-native-skia'));
++  if (!skia) return null;
++  const { Skia, ImageFormat, makeImageFromView } = skia;
++  const full = await makeImageFromView({ current: view as any });
++  if (!full) return null;
++  const width = Math.min(MAX_WIDTH, full.width());
++  const height = Math.round(full.height() * width / full.width());
++  const surface = Skia.Surface.Make(width, height);
++  if (!surface) return null;
++  surface.getCanvas().drawImageRect(full, Skia.XYWHRect(0, 0, full.width(), full.height()), Skia.XYWHRect(0, 0, width, height), Skia.Paint(), true);
++  const picture = surface.makeImageSnapshot().encodeToBase64(ImageFormat.JPEG, 85);
++  return Image.loadAsync(`data:image/jpeg;base64,${picture}`);
++}
+diff --git a/libs/videoOpening.ts b/libs/videoOpening.ts
+index d05f2670..cb8770a7 100644
+--- a/libs/videoOpening.ts
++++ b/libs/videoOpening.ts
+@@ -1,5 +1,6 @@
+ import { useSyncExternalStore } from 'react';
+ import type { View } from 'react-native';
++import type { ImageRef } from 'expo-image';
+ 
+ /**
+  * Opening a feed video full screen, as one moving picture.
+@@ -19,7 +20,7 @@ export interface CardPicture {
+   bottom: number;
+   /** The cover's shape, and the clip's own once a player is on it. */
+   cover?: PictureShape;
+-  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean };
++  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean; /** The clip's own box, to copy its frame from. */ view?: View | null };
+ }
+ /** Upright width / height, and how it sits in the frame. */
+ export interface PictureShape { aspect: number | null; fit: 'contain' | 'cover' }
+@@ -100,26 +101,37 @@ export function openingFrame(amount: number, from: OpenFrom, clip: Rect, screenW
+   };
+ }
+ 
+-/** Longest a card holds its last frame if the viewer never reports a picture. */
++/** Longest a card holds its last frame if the page never reports a picture. */
+ const HOLD_MS = 2500;
+ let heldUrl: string | null = null;
++let heldFrame: ImageRef | null = null;
+ let timer: ReturnType<typeof setTimeout> | undefined;
+ const listeners = new Set<() => void>();
+-const set = (url: string | null) => {
++const set = (url: string | null, frame: ImageRef | null = null) => {
+   clearTimeout(timer);
+   timer = url ? setTimeout(() => set(null), HOLD_MS) : undefined;
+-  if (heldUrl === url) return;
++  if (heldUrl === url && heldFrame === frame) return;
+   heldUrl = url;
++  heldFrame = frame;
+   listeners.forEach(listener => listener());
+ };
+ 
+-/** The card playing `url` keeps its frame on screen while the viewer opens. */
+-export const holdOpeningVideo = (url: string | null | undefined): void => { if (url) set(url); };
+-/** The viewer's own picture covers the card now. */
+-export const releaseOpeningVideo = (): void => set(null);
++/**
++ * The card playing `url` keeps its frame on screen while the page opens.
++ * `frame` is that same frame for the page to open on, in place of the cover.
++ */
++export const holdOpeningVideo = (url: string | null | undefined, frame?: ImageRef | null): void => { if (url) set(url, frame); };
++/** The page's own picture covers the card now. With a `url`, only if that clip is the one held. */
++export const releaseOpeningVideo = (url?: string | null): void => { if (!url || url === heldUrl) set(null); };
+ 
+ const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+ export function useVideoIsOpening(url: string | null | undefined): boolean {
+   const read = () => !!url && heldUrl === url;
+   return useSyncExternalStore(subscribe, read, read);
+ }
++
++/** What the card showed when the page was opened, until the page's own clip is up. */
++export function useOpeningFrame(url: string | null | undefined): ImageRef | null {
++  const read = () => (url && heldUrl === url ? heldFrame : null);
++  return useSyncExternalStore(subscribe, read, read);
++}

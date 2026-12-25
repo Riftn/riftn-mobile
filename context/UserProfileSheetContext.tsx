@@ -487,8 +487,11 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
                 display: none collapsed every layout in it, so on Back the
                 lists and bars measured themselves again from zero and drew
                 nothing for a frame. Moved aside, nothing is drawn and
-                nothing is measured again. */}
-            <View style={covered ? COVERED_PAGE : SHOWN_PAGE}
+                nothing is measured again.
+                Never flattened: blocking its touches would bring the view
+                back and re-attach the whole page, and a playing clip showed
+                its cover for a frame as the profile came in. */}
+            <View collapsable={false} style={covered ? COVERED_PAGE : SHOWN_PAGE}
               pointerEvents={blocked ? 'none' : 'auto'}
               accessibilityElementsHidden={blocked}
               importantForAccessibility={blocked ? 'no-hide-descendants' : 'auto'}>
