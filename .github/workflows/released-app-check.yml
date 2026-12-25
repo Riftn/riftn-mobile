@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { theme: hazy, mode: links, part: 0, parts: 1 }
+          - { theme: hazy, mode: wall, part: 0, parts: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

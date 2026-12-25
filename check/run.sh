@@ -33,6 +33,26 @@ echo "$UDB"
 $A "sqlite3 $UDB 'select hex(id), commit_time, status, last_accessed, successful_launch_count from updates order by commit_time desc;'" 2>&1 | head -5
 $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | tail -5
 
+if [ "${MODE:-pages}" = wall ]; then
+  # Runs a not-yet-published copy of the app code in place of the update.
+  xz -dk check/try.xz -c > try.hbc
+  F=$($A "ls -S /data/data/$PKG/files/.expo-internal | head -1" | tr -d '\r'); echo "file $F"
+  $A "ls -laS /data/data/$PKG/files/.expo-internal | head -3"
+  for ROUND in published ours; do
+    if [ $ROUND = ours ]; then
+      $A am force-stop $PKG
+      adb push try.hbc /data/local/tmp/try.hbc | tail -1
+      $A "cat /data/local/tmp/try.hbc > /data/data/$PKG/files/.expo-internal/$F"
+    fi
+    for i in 1 2 3; do
+      $A am force-stop $PKG; sleep 1; $A logcat -c
+      $A am start -W -n $PKG/.MainActivity | grep -E "State|Total"; sleep 22; shot "$ROUND-$i"
+      echo "== $ROUND $i"; $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | cut -c1-3500 | tail -14
+    done
+  done
+  exit 0
+fi
+
 if [ "${MODE:-pages}" = links ]; then
   n=0
   try() { n=$((n+1)); echo "== $n $*"; $A logcat -c; "$@" 2>&1 | tail -8; sleep 14; shot "l$n"; $A "logcat -d -s ReactNativeJS ActivityTaskManager ReactNative" | cut -c1-220 | tail -12; }
