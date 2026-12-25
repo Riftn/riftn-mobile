@@ -270,6 +270,7 @@ import { PhotoBars } from "../components/Post/SoundtrackBadge";
 import { parseSoundtrack } from "../libs/parseSoundtrack";
 import { applyVideoVolume } from "../libs/dub-mix";
 import { BoldText } from "../libs/bold-markup";
+import { TextGlide, useTextGlide } from "../components/common/TextGlide";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import { useSentTipTotal } from "../hooks/useSentTipTotal";
 import NameBadge from "../components/common/NameBadge";
@@ -1166,6 +1167,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     if (!ownsVideo) setFirstFrameRendered(false);
   }, [ownsVideo]);
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const captionGlide = useTextGlide(setCaptionExpanded, [tokenId]);
   engagedRef.current = showComments || showShareToDm || showTipModal || captionExpanded;
   /** A hold on the right: the rate it plays at until let go (or unlocked). */
   const [holdRate, setHoldRate] = useState<number | null>(null);
@@ -2936,7 +2938,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const railGap = immersiveRail ? immersiveRailGap(itemHeight - stackBottom) : null;
   const side = preferSide && itemHeight - stackBottom >= (onFeedMenu ? 400 : 460);
   const caption = (
-    <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
+    <Pressable onPress={() => captionGlide.toggle(!captionExpanded)} hitSlop={8}>
+      <TextGlide glide={captionGlide}>
       {shownTitle ? (
         <Text
           numberOfLines={captionExpanded ? undefined : 1}
@@ -2953,6 +2956,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           <PostStyledText text={shownDescription} />
         </Text>
       ) : null}
+      </TextGlide>
       {/* Web shows the affordance on a long description; the title
           is clamped to one line here, so a long one earns it too —
           otherwise a clamped caption offers no hint it opens. */}
@@ -3477,7 +3481,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           >
             <Pressable
               style={StyleSheet.absoluteFill}
-              onPress={() => setCaptionExpanded(false)}
+              onPress={() => captionGlide.toggle(false)}
               accessibilityRole="button"
               accessibilityLabel={_copy("copy.4fdd3b6201a2", { defaultValue: "less" })}
             />
@@ -5775,7 +5779,9 @@ const styles = StyleSheet.create({
   creatorFollow: {
     backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 18, paddingHorizontal: 15, minHeight: 34,
     borderWidth: 1, borderColor: "rgba(255,255,255,0.65)",
-    maxWidth: "38%", justifyContent: "center", alignItems: "center",
+    // A share of a row that is only as wide as the name cut the word on a
+    // short name. The name gives way instead.
+    maxWidth: 150, flexShrink: 0, justifyContent: "center", alignItems: "center",
   },
   creatorFollowText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   toolsBar: {

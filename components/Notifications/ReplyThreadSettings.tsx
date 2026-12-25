@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { apiClient } from "../../libs/api.client";
 import { useUser } from "../../context/AuthContext";
 import GlassModal from "../ui/GlassModal";
+import CustomSwitch from "../ui/CustomSwitch";
 import PrimaryButton from "../ui/PrimaryButton";
 
 export interface ReplyThreadTarget {
@@ -34,9 +35,9 @@ export default function ReplyThreadSettings({
   });
   const update = useMutation({
     mutationFn: (muted: boolean) => apiClient.patch<{ muted: boolean }>(path!, { muted }, { isAuthRequired: true }),
-    onSuccess: () => {
+    onSuccess: (_, muted) => {
+      queryClient.setQueryData(queryKey, { muted });
       void queryClient.invalidateQueries({ queryKey: ["reply-thread-settings", address] });
-      close();
     },
     onError: () => setSaveFailed(true),
   });
@@ -44,37 +45,35 @@ export default function ReplyThreadSettings({
     setSaveFailed(false);
     onClose();
   }
-  const muted = status.data?.muted;
-  const error = saveFailed || status.isError;
+  // The switch moves with the tap; the server's answer settles it.
+  const muted = update.isPending ? update.variables : status.data?.muted;
+  const failed = saveFailed || status.isError;
   return (
     <GlassModal visible={!!target && !!address} onClose={close} dismissible={!update.isPending} presentation="center" backdropScope="panel">
       <View className="gap-3 p-5" accessibilityViewIsModal>
         <Text className="text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
-          {t("notifications.threadSettings", "Thread notifications")}
+          {t("notifications.title")}
         </Text>
-        <Text className="text-sm text-theme-neutrals-300">
-          {t("notifications.threadSettingsDescription", "Mute new reply notifications from this comment thread.")}
-        </Text>
-        {status.isFetching && <ActivityIndicator />}
-        {error && (
-          <Text className="text-sm text-theme-neutrals-100" accessibilityRole="alert">
-            {t("notifications.threadSettingsError", "Couldn’t update thread notifications. Try again.")}
-          </Text>
-        )}
-        <View className="flex-row flex-wrap justify-end gap-2">
-          <PrimaryButton neutral size="sm" title={t("common.cancel", "Cancel")} onPress={close} disabled={update.isPending} />
+        <View className="flex-row items-center justify-between gap-4" style={{ minHeight: 32 }}>
+          <Text className="flex-1 text-sm text-theme-neutrals-200">{t("notifications.muteThread", "Mute replies")}</Text>
           {status.isError ? (
-            <PrimaryButton size="sm" title={t("common.retry", "Retry")} onPress={() => void status.refetch()} />
-          ) : muted !== undefined && (
-            <PrimaryButton
-              size="sm"
-              title={muted ? t("notifications.unmuteThread", "Unmute replies") : t("notifications.muteThread", "Mute replies")}
-              onPress={() => update.mutate(!muted)}
-              disabled={status.isFetching}
-              loading={update.isPending}
+            <PrimaryButton neutral size="sm" title={t("common.retry", "Retry")} onPress={() => void status.refetch()} loading={status.isFetching} />
+          ) : muted === undefined ? (
+            <ActivityIndicator />
+          ) : (
+            <CustomSwitch
+              value={muted}
+              onValueChange={(next) => { setSaveFailed(false); update.mutate(next); }}
+              disabled={update.isPending}
+              accessibilityLabel={t("notifications.muteThread", "Mute replies")}
             />
           )}
         </View>
+        {failed && (
+          <Text className="text-sm text-theme-neutrals-300" accessibilityRole="alert">
+            {t("notifications.threadSettingsError", "Couldn’t update thread notifications. Try again.")}
+          </Text>
+        )}
       </View>
     </GlassModal>
   );

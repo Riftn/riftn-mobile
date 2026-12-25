@@ -144,7 +144,7 @@ type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'repost
 function hideDuplicateReplyMentions(items: NotificationItem[]): NotificationItem[] {
   const replies = new Set(
     items
-      .filter((item) => item.type === NotificationType.COMMENT_REPLY && item.commentId && item.actorAddress)
+      .filter((item) => (item.type === NotificationType.COMMENT_REPLY || item.type === NotificationType.CREATOR_COMMENT_REPLY) && item.commentId && item.actorAddress)
       .map((item) => `${item.commentId}:${item.actorAddress!.toLowerCase()}`),
   );
   return items.filter((item) =>
@@ -195,6 +195,7 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
   comments: [
     NotificationType.COMMENT,
     NotificationType.COMMENT_REPLY,
+    NotificationType.CREATOR_COMMENT_REPLY,
     NotificationType.MENTION,
     NotificationType.STORY_MENTION,
     NotificationType.STORY_COMMENT,

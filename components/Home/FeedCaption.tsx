@@ -7,8 +7,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Shows title, description (max 2 lines with "see more"), and clickable category hashtags.
  * Detects URLs in text and renders them as blue, tappable links opened in-app.
  */
-import React, { memo, useCallback, useEffect, useMemo } from "react";
-import { View, Text, TouchableOpacity, NativeSyntheticEvent, TextLayoutEventData, type TextProps, ScrollView, useWindowDimensions } from "react-native";
+import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { View, Text, TouchableOpacity, NativeSyntheticEvent, TextLayoutEventData, type TextProps, useWindowDimensions } from "react-native";
 import { openInApp } from "../../libs/links.utils";
 import { reportPostEvent } from "../../services/post-stats.service";
 import { hasValidTLD } from "../../libs/tlds";
@@ -23,6 +23,8 @@ import { getActiveTheme, LIGHT_INK } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
 import { useCellState, useRecyclingState } from "../../hooks/useCellState";
+import { TextGlide, useTextGlide } from "../common/TextGlide";
+import CaptionScroll, { type CaptionScrollHandle } from "./CaptionScroll";
 import { tabletPortraitTitleSize } from "../../libs/tablet-portrait-feed";
 import { splitAcronyms } from "../../libs/acronyms";
 import { toastInfo } from "../../libs/toast";
@@ -274,17 +276,21 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
     </View>
   );
 
+  const glide = useTextGlide(setExpanded, [resetKey, fullContent, verdictKey]);
+  const { toggle: glideTo } = glide;
+  const openedText = useRef<CaptionScrollHandle>(null);
   const toggleExpanded = useCallback(() => {
-    setExpanded((prev) => !prev);
-  }, [setExpanded]);
+    if (expanded) openedText.current?.toTop();
+    glideTo(!expanded);
+  }, [expanded, glideTo]);
 
   // A tap on a cut-off caption opens the rest first; the next one opens the post.
   const canExpand = showSeeMore && !expanded && !fullContent;
   useEffect(() => {
     if (!tapExpand) return;
-    tapExpand.current = canExpand ? () => { setExpanded(true); return true; } : null;
+    tapExpand.current = canExpand ? () => { glideTo(true); return true; } : null;
     return () => { tapExpand.current = null; };
-  }, [tapExpand, canExpand, setExpanded]);
+  }, [tapExpand, canExpand, glideTo]);
 
   const handleCategoryPress = useCallback((cat: string) => {
     onCategoryPress?.(cat);
@@ -459,7 +465,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
     if (!hasTitle && !hasDescription) return null;
     return (
       <>
-        {preview(
+        <TextGlide glide={glide}>{preview(
           <Text style={[MEDIA_TEXT, mono]} numberOfLines={expanded ? MEDIA_OPEN_LINES : 2} ellipsizeMode="tail" onTextLayout={handleTextLayout}>
             {hasTitle && (
               <Text style={{ fontWeight: "600" }}>{renderSegments(titleSegments, "t", 15)}</Text>
@@ -467,7 +473,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
             {hasTitle && hasDescription ? " " : null}
             {hasDescription && renderDescription(15)}
           </Text>
-        )}
+        )}</TextGlide>
         {canExpand && (
           <Text style={MEDIA_MORE} onPress={toggleExpanded} suppressHighlighting>
             {_copy("copy.b19a6f63eaf3", { defaultValue: "see more" })}
@@ -498,23 +504,18 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
       {/* Description with "see more" */}
       {hasDescription && (
         <>
-          {expanded && !fullContent ? (
+          <TextGlide glide={glide}>{expanded && !fullContent ? (
             // Opened from "see more": the rest scrolls inside a box with a
             // height cap instead of pouring into the feed, so the feed only
             // grows by the cap (36% of the screen, 260pt at most).
-            <ScrollView
-              style={{ maxHeight: boxMax }}
-              nestedScrollEnabled
-              showsVerticalScrollIndicator={false}
-              testID="feed-caption-scroll"
-            >
+            <CaptionScroll ref={openedText} maxHeight={boxMax}>
               <Text
                 className={large ? "text-theme-neutrals-100 mt-1" : "text-theme-neutrals-300 mt-1"}
                 style={[large ? LARGE_TEXT : { fontSize: 15.75, lineHeight: 23.1 }, mono]}
               >
                 {renderDescription(large ? 19 : 15.75)}
               </Text>
-            </ScrollView>
+            </CaptionScroll>
           ) : preview(
             <Text
               className={large ? "text-theme-neutrals-100 mt-1" : "text-theme-neutrals-300 mt-1"}
@@ -525,7 +526,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
             >
               {renderDescription(large ? 19 : 15.75)}
             </Text>
-          )}
+          )}</TextGlide>
           {showSeeMore && !fullContent && (
             <TouchableOpacity onPress={toggleExpanded} activeOpacity={0.7}>
               <Text className="text-theme-neutrals-500 mt-0.5" style={{ fontSize: 14.7, lineHeight: 18.9 }}>

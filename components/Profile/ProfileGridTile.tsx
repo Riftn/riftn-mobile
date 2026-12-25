@@ -1,5 +1,5 @@
 import { LiveDot } from "../common/LiveDot";
-import React, { memo, useCallback, useMemo, useRef } from "react";
+import React, { memo, useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import SmartImage from "../common/SmartImage";
 import BlurSafeImage from "../common/BlurSafeImage";
@@ -345,6 +345,8 @@ function PosterTile({ frame, cover, pinChip, views, ownerHold, onHold, isVisible
     glass: isOsaka ? "rgba(255,111,181,0.14)" : lightPoster ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.1)",
     line: posterLine,
   };
+  // A link whose picture fills the tile: the grip sits on that picture.
+  const [pictured, setPictured] = useState(false);
   // A plain text post with no chosen backdrop sits on Soft Light.
   const softLight = kind === "text" && !card && !postBg;
   const posterInner = (format: FormatKind = "text") => (
@@ -369,7 +371,7 @@ function PosterTile({ frame, cover, pinChip, views, ownerHold, onHold, isVisible
           <FormatMark kind="article" />
         </>
       ) : card ? (
-        <GridCardFace card={card} tokenId={tokenNum} item={item} words={words} chip={pinChip ?? undefined} palette={palette} fallback={posterInner(card.kind)} />
+        <GridCardFace card={card} tokenId={tokenNum} item={item} words={words} chip={pinChip ?? undefined} palette={palette} hasGrip={!!frame.gripLabel} onPicture={setPictured} fallback={posterInner(card.kind)} />
       ) : poll ? (
         <GridPollFace poll={poll} words={words} chip={pinChip ?? undefined} palette={palette} />
       ) : (
@@ -379,7 +381,7 @@ function PosterTile({ frame, cover, pinChip, views, ownerHold, onHold, isVisible
     </View>
   );
   return (
-    <TileFrame {...frame} label={label} body={body} light={lightPoster && !postBg} onLongPress={holdProps.onLongPress}>
+    <TileFrame {...frame} label={label} body={body} light={lightPoster && !postBg && !pictured} onLongPress={holdProps.onLongPress}>
       {frame.onPress !== noPress && translatable && shouldShow && (
         <Pressable
           accessibilityRole="button"

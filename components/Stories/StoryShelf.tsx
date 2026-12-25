@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import MaskedView from "@react-native-masked-view/masked-view";
-import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useSnapshot } from "valtio";
@@ -20,6 +19,7 @@ import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
 import { useFacesReady } from "./useFacesReady";
+import { PaintedBars, PaintedCutout, PaintedFace, PaintedRing, PaintedSeat, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
 import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
@@ -157,6 +157,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const facesReady = useFacesReady(now, ready);
   const row = useSteadyRow(now, ready && facesReady, owner, saved);
   const holding = !row;
+  const paint = useRowPaint(holding);
   const { live, rooms, extras: rows, jackpot: jackpotUp, tv: tvUp, storiesEnabled, data } = row ?? EMPTY_ROW;
   // A row from last time can't carry its links, so a tap uses today's.
   const extras = rows.map(one => typeof one.open === "function" ? one : { ...one, open: () => {
@@ -406,6 +407,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   return (
     <>
       <AvatarsOnly.Provider value={avatarsOnly}>
+      <RowPaintProvider value={paint}>
       <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
         {showMe ? (
           <MeTile
@@ -459,6 +461,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         ) : null}
         {replays.map(restTile)}
       </ShelfScroll>
+      </RowPaintProvider>
       </AvatarsOnly.Provider>
       {details}
       {menuElement(avatarsOnly)}
@@ -507,7 +510,7 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
         immersive && { marginTop: 6, marginBottom: IMMERSIVE_GAP_BELOW[viewMode] }]}
     >
       {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
-      {children}
+      <PaintedTiles>{children}</PaintedTiles>
     </ScrollView>
   );
   const shelf = scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll;
@@ -586,13 +589,16 @@ function PillFace({ children, seen, closeFriends, kind }: { children: (face: { s
   // One even ring for every kind, in its tag's colour. Once viewed only the ring goes, the word tag stays.
   const busy = React.useContext(AvatarsOnly);
   const { tagsHidden } = useActivityShelfPreferences();
+  const painting = useIsPainting();
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
   const ring = closeFriends && !busy ? "#22c55e" : kindRing;
   const outer = busy ? BUSY_FACE + 8 : FACE_SIZE + 7;
   const size = seen ? outer : busy ? BUSY_FACE : FACE_SIZE;
   const ringed = (
-    <View style={[styles.ring, { width: outer, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, seen && styles.noRing]} pointerEvents="none">
-      {children({ size, radius: size / 2 })}
+    <View collapsable={false} style={[styles.ring, { width: outer, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, (seen || painting) && styles.noRing]} pointerEvents="none">
+      {painting ? <PaintedSeat size={busy ? BUSY_FACE : FACE_SIZE} color={c.wash} /> : null}
+      <PaintedFace>{children({ size, radius: size / 2 })}</PaintedFace>
+      {painting && !seen ? <PaintedRing size={outer} width={busy ? 2 : 1.5} color={ring} /> : null}
     </View>
   );
   return busy && kind && !tagsHidden ? <TaggedFace kind={kind}>{ringed}</TaggedFace> : ringed;
@@ -633,21 +639,23 @@ function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode;
   const tag = useTagColors(kind);
   const avatarsOnly = React.useContext(AvatarsOnly);
   const left = useTimeLeft(avatarsOnly ? undefined : startsAt);
+  const painting = useIsPainting();
   if (avatarsOnly) return null;
   const detail = left ? t("stories.activity.inTime", { time: left, defaultValue: "in {{time}}" }) : line;
   return (
     <View style={styles.text} pointerEvents="none">
-      <View style={styles.nameRow}>
+      {painting ? <PaintedBars style={styles.wordsSeat}><LoadingBars /></PaintedBars> : null}
+      <PaintedWords style={styles.nameRow}>
         {name}
-      </View>
-      <View style={styles.lineRow}>
+      </PaintedWords>
+      <PaintedWords style={styles.lineRow}>
         {!busy && (
           <View style={[styles.tag, { backgroundColor: tag.fill }]}>
             <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
           </View>
         )}
         {detail ? <Text style={[styles.line, { color: c.sub }]} numberOfLines={1}>{detail}</Text> : null}
-      </View>
+      </PaintedWords>
     </View>
   );
 }
@@ -655,15 +663,6 @@ function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode;
 /** Tag widths by word, so a face is cut to the right size from its first frame. */
 const tagWidths = new Map<string, number>();
 const TAG_GAP = 2;
-/** The tile's square with a rounded slot for the tag taken out of its bottom edge. */
-function tagCutout(tagWidth: number) {
-  const r = 7.5 + TAG_GAP;
-  const top = PILL_H - 15 - TAG_GAP;
-  const left = (PILL_H - tagWidth) / 2 - TAG_GAP;
-  const right = PILL_H - left;
-  return `M0 0H${PILL_H}V${PILL_H}H0ZM${left + r} ${top}H${right - r}A${r} ${r} 0 0 1 ${right - r} ${top + 2 * r}H${left + r}A${r} ${r} 0 0 1 ${left + r} ${top}Z`;
-}
-
 /** Faces only: the same word on the face, scheduled or not. The face and its
     ring are cut out around the tag, so the theme shows between them. */
 function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.ReactElement }) {
@@ -674,10 +673,10 @@ function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.Re
   const width = tagWidths.get(word) ?? 10 + word.length * 6;
   return (
     <View style={styles.tagged} pointerEvents="none">
-      <MaskedView style={styles.tagged} maskElement={<Svg width={PILL_H} height={PILL_H}><Path d={tagCutout(width)} fill="#000" fillRule="evenodd" /></Svg>}>
+      <MaskedView style={styles.tagged} maskElement={<PaintedCutout size={PILL_H} tagWidth={width} tagHeight={15} gap={TAG_GAP} />}>
         {children}
       </MaskedView>
-      <View style={styles.faceTagSeat}>
+      <PaintedTag style={styles.faceTagSeat}>
         <View
           style={[styles.tag, { backgroundColor: tag.fill }]}
           onLayout={event => {
@@ -689,7 +688,17 @@ function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.Re
         >
           <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{word}</Text>
         </View>
-      </View>
+      </PaintedTag>
+    </View>
+  );
+}
+
+function LoadingBars() {
+  const { wash } = usePillColors();
+  return (
+    <View style={styles.loadingBars}>
+      <View style={[styles.loadingBar, { backgroundColor: wash }]} />
+      <View style={[styles.loadingBar, styles.loadingBarShort, { backgroundColor: wash }]} />
     </View>
   );
 }
@@ -700,10 +709,7 @@ function LoadingPill() {
   return (
     <View style={[styles.pill, styles.loadingPill, { borderColor: c.line }]}>
       <View style={[styles.loadingFace, { backgroundColor: c.wash }]} />
-      <View style={styles.loadingBars}>
-        <View style={[styles.loadingBar, { backgroundColor: c.wash }]} />
-        <View style={[styles.loadingBar, styles.loadingBarShort, { backgroundColor: c.wash }]} />
-      </View>
+      <LoadingBars />
     </View>
   );
 }
@@ -878,6 +884,7 @@ const styles = StyleSheet.create({
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
   loadingBusyFace: { width: BUSY_FACE, height: BUSY_FACE, borderRadius: BUSY_FACE / 2, marginLeft: 0 },
+  wordsSeat: { position: "absolute", left: 0, top: 0, bottom: 0, justifyContent: "center" },
   loadingBars: { gap: 6 },
   loadingBar: { width: 64, height: 8, borderRadius: 4 },
   loadingBarShort: { width: 44 },

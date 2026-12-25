@@ -61,3 +61,16 @@ export async function fetchXPreview(url: string, id: string, decode: (text: stri
     return null;
   }
 }
+
+/** Name, handle and words of an X post preview. Null when only the shell page was read. */
+export function xPostParts(preview: LinkPreviewData): { name: string; handle: string; text: string } | null {
+  const handle = /^(@[A-Za-z0-9_]{1,15}) · X$/.exec(preview.siteName ?? '')?.[1];
+  if (!handle) return null;
+  const by = preview.description || preview.title;
+  const tail = ` (${handle})`;
+  return {
+    name: by.endsWith(tail) ? by.slice(0, -tail.length) : by,
+    handle,
+    text: preview.description ? preview.title : '',
+  };
+}

@@ -41,7 +41,15 @@ jest.mock('../../components/Stories/StoryCreateBar', () => ({
 jest.mock('../../components/Christmas/XmasDecor', () => ({ XmasSnowCap: () => null, useXmasPageSnow: () => false }));
 jest.mock('react-native-gesture-handler', () => ({ GestureDetector: 'GestureDetector' }));
 jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
-jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path' }));
+jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path', Circle: 'Circle' }));
+let mockStill = true;
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'View', createAnimatedComponent: (part: unknown) => part },
+  Easing: { bezierFn: () => (k: number) => k, linear: (k: number) => k },
+  useAnimatedProps: (read: () => unknown) => read(), useAnimatedStyle: (read: () => unknown) => read(),
+  useReducedMotion: () => mockStill, useSharedValue: (value: unknown) => require('react').useRef({ value }).current, withTiming: (to: number) => to,
+}));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue: string }) => options?.defaultValue || key }) }));
@@ -411,5 +419,25 @@ it('grows a viewed face into the place of its ring, and live TV always keeps its
     mockRows = [];
     mockTv = null;
     act(() => tree.unmount());
+  }
+});
+
+it('draws the first row of a launch in once, then leaves the plain tiles', () => {
+  mockStill = false;
+  jest.useFakeTimers();
+  let tree!: ReactTestRenderer;
+  try {
+    act(() => { tree = create(<StoryShelf />); });
+    const rings = () => tree.root.findAll(node => (node.type as unknown) === 'Circle').length;
+    expect(rings()).toBeGreaterThan(0);
+    act(() => { jest.advanceTimersByTime(3000); });
+    expect(rings()).toBe(0);
+    // Coming back to Home shows it at once.
+    act(() => tree.update(<StoryShelf key="again" />));
+    expect(rings()).toBe(0);
+  } finally {
+    mockStill = true;
+    act(() => tree?.unmount());
+    jest.useRealTimers();
   }
 });
