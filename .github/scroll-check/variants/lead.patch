@@ -442,3 +442,55 @@ index d59abf2d..392d453d 100644
            ListEmptyComponent={browseCategory && !wall.loading && !wall.failed ? <PageEmpty title={t("explorePage.noResults")} /> : null}
          />
        );
+diff --git a/components/Profile/FeedRoute.tsx b/components/Profile/FeedRoute.tsx
+index 6994fe6a..ebae681a 100644
+--- a/components/Profile/FeedRoute.tsx
++++ b/components/Profile/FeedRoute.tsx
+@@ -34,7 +34,10 @@ import { saveProfileOrder } from '../../services/profile-order.service';
+ import { toastError, toastSuccess } from '../../libs/toast';
+ import { RouteBusyMark } from '../../context/RouteBusyContext';
+ 
+-const PAGE_SIZE = 10;
++// Ten posts fill a list for several screens but only four rows of the grid,
++// so one flick ran off the end of it before the next page was in.
++const LIST_PAGE_SIZE = 10;
++const GRID_PAGE_SIZE = 30;
+ const tokenOf = (item: UnifiedFeedItem | undefined) => Number(item?.tokenId ?? item?.id);
+ /** How many of a person's latest reposts join their All tab, as on web. */
+ const REPOST_LIMIT = 50;
+@@ -191,6 +194,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
+ 
+   const viewMode = useProfileViewMode();
+   const isList = viewMode === 'list';
++  const pageSize = isList ? LIST_PAGE_SIZE : GRID_PAGE_SIZE;
+   // Immersive phones: the list uses Home's cinematic cards (edge-to-edge
+   // media, the video row under the picture, hairlines), as the other tabs do.
+   const cinematic = useCinematicPhone() && !!listHeader;
+@@ -228,7 +232,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
+     const moved = tokenOf(placed.current[from]);
+     if (!address || !Number.isFinite(moved)) return;
+     const before = postsBefore(placed.current, from, to).map(tokenOf).filter(Number.isFinite);
+-    const queryKey = ["infinite-feed", ...cacheKey, PAGE_SIZE];
++    const queryKey = ["infinite-feed", ...cacheKey, pageSize];
+     const previous = queryClient.getQueryData(queryKey);
+     // Show it in its new place at once; the saved order follows.
+     queryClient.setQueryData(queryKey, (old: any) => {
+@@ -265,7 +269,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
+     } finally {
+       setSaving(false);
+     }
+-  }, [address, cacheKey, queryClient, onOrderSaved, t]);
++  }, [address, cacheKey, pageSize, queryClient, onOrderSaved, t]);
+ 
+   // Pinned posts lead the grid as their own row of tiles, wearing a Pinned chip.
+   // In the list they lead as full cards under a small Pinned line.
+@@ -459,7 +463,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
+         fetchPage={fetchPage}
+         // Ten tiles are only four rows. Give the Android grid enough time
+         // to fetch the next page before a fling reaches those last rows.
+-        pageSize={PAGE_SIZE}
++        pageSize={pageSize}
+-        endReachedThreshold={Platform.OS === "android" && !isList ? 1.5 : 0.6}
++        endReachedThreshold={3}
+         isSignedIn={isSignedIn}
+         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
