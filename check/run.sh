@@ -3,7 +3,7 @@
 set -u
 THEME=$1
 PKG=io.dehub.mobile
-A="adb shell"
+A="adb shell -n"
 mkdir -p shots
 adb root >/dev/null; sleep 3; adb wait-for-device
 $A wm density 320 >/dev/null
@@ -33,11 +33,12 @@ echo "$UDB"
 $A "sqlite3 $UDB 'select hex(id), commit_time, status, last_accessed, successful_launch_count from updates order by commit_time desc;'" 2>&1 | head -5
 $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | tail -5
 
-while read -r NAME LINK; do
+while read -r -u 3 NAME LINK; do
   [ -z "$NAME" ] && continue
   open "$LINK" >/dev/null; sleep "${WAIT:-9}"
   shot "$NAME"
+  $A input swipe 360 1250 360 250 300; sleep 2; shot "$NAME-b"
   $A pidof $PKG >/dev/null || { echo "!! the app closed on $NAME"; $A "logcat -d -s AndroidRuntime:E ReactNativeJS:E" | tail -8; restart; sleep 20; }
-done < check/pages.txt
+done 3< check/pages.txt
 echo "done: $(ls shots | wc -l) pictures"
 true
