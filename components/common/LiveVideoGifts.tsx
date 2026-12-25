@@ -124,10 +124,16 @@ const LiveVideoGifts = ({ streamId, creator, inView, watching }: Props) => {
     return () => { offGift(); offPaid(); };
   }, [watching, streamId, coreConnected, connectionEpoch, on, emit, play]);
 
+  // A live's card in the feed plays without sound, so the room's gifts do too. The one just sent from it is heard.
+  const ownGiftVolume = useCallback((item: TipAnimationItem) => {
+    const mine = me.current?.walletAddress || me.current?.address;
+    return mine && item.address?.toLowerCase() === String(mine).toLowerCase() ? 1 : 0;
+  }, []);
+
   const shown = items[0];
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <GiftShowOverlay items={items} warm={warm} />
+      <GiftShowOverlay items={items} warm={warm} sound={ownGiftVolume} />
       {shown ? <Banner key={shown.id} item={shown} /> : null}
     </View>
   );
