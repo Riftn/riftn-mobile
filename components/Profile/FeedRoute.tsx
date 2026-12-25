@@ -438,7 +438,6 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       <ProfileEmptyState
         kind="home"
         title={t("profile.noPostsYet")}
-        subtitle={t("profile.noPostsYetSub")}
       />
     ),
     [t],

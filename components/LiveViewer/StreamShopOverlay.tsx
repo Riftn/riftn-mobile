@@ -444,7 +444,7 @@ function ProductSheet({
                     <View className="flex-row items-center mt-0.5">
                       <PriceText product={product} />
                       {label ? (
-                        <Text className="text-amber-400 text-[10px] font-semibold ml-2 uppercase">
+                        <Text className="text-amber-400 text-xs font-semibold ml-2">
                           {label}
                         </Text>
                       ) : null}
@@ -452,7 +452,7 @@ function ProductSheet({
                   </View>
                   {product.is_pinned ? (
                     <View className="bg-white rounded px-1.5 py-0.5">
-                      <Text className="text-[9px] font-bold text-black uppercase">{t("liveShop.onAir")}</Text>
+                      <Text className="text-xs font-bold text-black">{t("liveShop.onAir")}</Text>
                     </View>
                   ) : null}
                 </TouchableOpacity>
@@ -501,7 +501,7 @@ const StreamShopOverlay = memo(function StreamShopOverlay({ tokenId }: Props) {
             <View className="flex-row items-center">
               <PriceText product={activePinned} />
               {pinnedStock ? (
-                <Text className="text-amber-400 text-[10px] font-semibold ml-2 uppercase">
+                <Text className="text-amber-400 text-xs font-semibold ml-2">
                   {pinnedStock}
                 </Text>
               ) : null}

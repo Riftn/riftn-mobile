@@ -343,7 +343,7 @@ export default function FinanceSection({ days }: { days: number | null }) {
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 11, textTransform: "uppercase" },
+  label: { fontSize: 12 },
   figure: { paddingVertical: 10 },
   figureHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
   figureValue: { fontSize: 20, fontWeight: "700", fontVariant: ["tabular-nums"] },

@@ -144,7 +144,7 @@ export default function RingtoneSheet({ visible, onClose, initialSource }: {
                 <View style={[row, styles.line, !phoneReady && styles.off]}>
                   <View style={styles.fill}>
                     <Text style={[styles.name, rtl && RTL_ALIGN]}>{t("ringtone.phone")}</Text>
-                    <Text style={[styles.help, rtl && RTL_ALIGN]}>{phoneReady ? t("ringtone.phoneHint") : t("ringtone.phoneUpdate")}</Text>
+                    {!phoneReady ? <Text style={[styles.help, rtl && RTL_ALIGN]}>{t("ringtone.phoneUpdate")}</Text> : null}
                   </View>
                   <ChoiceDot on={pick === "phone"} />
                 </View>

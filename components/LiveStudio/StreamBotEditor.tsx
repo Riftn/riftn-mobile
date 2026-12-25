@@ -72,7 +72,7 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
 
   return (
     <View className="gap-4">
-      <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.bot.intro")}</Text>
+      
       <Row
         label={t("liveStudio.bot.enabled")}
         hint={t("liveStudio.bot.enabledHint")}

@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   statValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", marginTop: 2 },
   section: { backgroundColor: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", borderWidth: 1, borderRadius: 14, padding: 14, gap: 10 },
   head: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  eyebrow: { color: "#808089", fontSize: 10.5, fontWeight: "600", letterSpacing: 1.4, textTransform: "uppercase" },
+  eyebrow: { color: "#808089", fontSize: 12, fontWeight: "600" },
   sectionTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 },
   gridCell: { width: "50%", padding: 4 },

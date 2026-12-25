@@ -91,7 +91,7 @@ export function AdministratorsTab({ community, membership }: Props) {
 
   return (
     <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <Text className="text-zinc-400 text-xs uppercase mb-1">
+      <Text className="text-zinc-400 text-xs mb-1">
         {t("communities.manage.ownerSection", { defaultValue: "Owner" })}
       </Text>
       {owner ? (
@@ -115,7 +115,7 @@ export function AdministratorsTab({ community, membership }: Props) {
         </Text>
       )}
 
-      <Text className="text-zinc-400 text-xs uppercase mt-6 mb-1">
+      <Text className="text-zinc-400 text-xs mt-6 mb-1">
         {t("communities.manage.administratorsSection", { defaultValue: "Administrators" })}
       </Text>
       {roster.admins.length === 0 ? (
@@ -174,7 +174,7 @@ export function AdministratorsTab({ community, membership }: Props) {
 
       {abilities.can("add_admins") && (
         <>
-          <Text className="text-zinc-400 text-xs uppercase mt-6 mb-2">
+          <Text className="text-zinc-400 text-xs mt-6 mb-2">
             {t("communities.manage.addAdministrator", { defaultValue: "Add administrator" })}
           </Text>
           <View style={[styles.searchRow, searchMaterial.surface]}>

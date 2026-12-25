@@ -172,7 +172,7 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
                   style={[s.toolBtn, voiceActive && s.toolBtnActive]}
                   hitSlop={ACTION_SLOP}
                   accessibilityRole="button"
-                  accessibilityLabel={voiceActive ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice Chat (AI)" })}
+                  accessibilityLabel={voiceActive ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice chat (AI)" })}
                   accessibilityState={{ selected: !!voiceActive }}
                 >
                   <Icon name="AudioLines" size={18} color={voiceActive ? '#0B0C0D' : '#A1A1AA'} />

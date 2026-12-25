@@ -396,7 +396,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 <View style={styles.rowGap}>
                   <Icon name="Clock" size={14} color="#FBBF24" />
                   <Text style={styles.cardTitle}>
-                    {t("copy.513ee42263bc", { defaultValue: "Pending Requests (" })}
+                    {t("copy.513ee42263bc", { defaultValue: "Pending requests (" })}
                     {pendingList.length})
                   </Text>
                 </View>
@@ -449,7 +449,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
               <View>
                 <Text style={styles.section}>{t("events.guests")}</Text>
                 <View style={[styles.rowGap, { gap: 16 }]}>
-                  {(["going", "interested"] as const).map((k) => (
+                  {(["going", "interested"] as const).filter((k) => (k === "going" ? goingList : interestedList).length > 0).map((k) => (
                     <Pressable key={k} style={styles.rowGap} hitSlop={GUESTS_SLOP} onPress={() => setGuestsType(guestsType === k ? null : k)}>
                       <Icon name={k === "going" ? "Users" : "Flame"} size={13} color={guestsType === k ? "#fff" : "#A1A1AA"} />
                       <Text style={[styles.meta, guestsType === k && { color: "#fff" }]}>

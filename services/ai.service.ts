@@ -552,7 +552,7 @@ function providerUnavailable(body: { paymentRestored?: boolean; restoredDhb?: nu
         defaultValue: 'This isn’t working right now, and the fault is on our side. Your {{amount}} Tokens were not spent. They go toward your next creation, so you won’t pay twice.',
         amount: restored.toLocaleString(),
       })
-      : _translateCopy('assistant.errorGeneric', { defaultValue: 'Sorry, I encountered an error. Please try again.' }),
+      : _translateCopy('assistant.errorGeneric', { defaultValue: 'That didn\'t work. Try again.' }),
     503, 'IMAGE_PROVIDER_UNAVAILABLE',
   );
 }

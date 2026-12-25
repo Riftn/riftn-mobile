@@ -384,8 +384,8 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
             {game.status === 'active' ? ` · ${t('games.chess.moveNumber', { n: Math.floor(game.moves.length / 2) + 1 })}` : ''}
           </Text>
         </View>
-        <View style={[styles.pill, { backgroundColor: hot ? 'hsla(161, 94%, 30%, 1)' : 'hsla(240, 4%, 16%, 1)' }]}>
-          <Text style={[styles.pillText, { color: hot ? 'hsla(0, 0%, 100%, 1)' : 'hsla(240, 5%, 84%, 1)' }]}>{note}</Text>
+        <View style={hot && [styles.pill, { backgroundColor: 'hsla(161, 94%, 30%, 1)' }]}>
+          <Text style={[styles.pillText, { color: hot ? 'hsla(0, 0%, 100%, 1)' : 'hsla(240, 5%, 65%, 1)' }]}>{note}</Text>
         </View>
       </View>
     </Pressable>
@@ -569,12 +569,12 @@ const styles = StyleSheet.create({
   moveText: { color: 'hsla(240, 5%, 84%, 1)', fontSize: 12, fontFamily: 'monospace' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   rowTitle: { fontSize: 14, fontWeight: '600' },
-  pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: '600' },
   input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: 'hsla(0, 0%, 100%, 1)', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
   label: { color: MUTED, fontSize: 12, marginTop: 12, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  choice: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  choice: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   choiceText: { fontSize: 12, fontWeight: '600' },
   cpu: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
   segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: 'hsla(240, 4%, 16%, 1)', marginBottom: 12 },

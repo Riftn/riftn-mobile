@@ -447,7 +447,7 @@ export const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, coun
       {createdAt ? <PostTime createdAt={createdAt} color={iconColor} /> : null}
       {boosted ? (
         <Text
-          style={[META_TEXT, { fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: isLight ? "hsla(240,6%,10%,0.85)" : "hsla(0,0%,100%,0.85)" }]}
+          style={[META_TEXT, { fontSize: 12, color: isLight ? "hsla(240,6%,10%,0.85)" : "hsla(0,0%,100%,0.85)" }]}
         >
           {t("work.boosted")}
         </Text>

@@ -45,7 +45,7 @@ import MentionSuggestions from "../common/MentionSuggestions";
 import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { optionalSkia } from "../../libs/skia";
-import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
+import { toastError, toastInfo } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
 import { getCloseFriends, getStoryShelf, setCloseFriends as saveCloseFriends, STORY_LIFETIMES, type StoryAudience, type StoryLifetime } from "../../services/stories.service";
@@ -88,7 +88,7 @@ const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof i
 export default function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, filter, photo }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter; photo?: StoryPhoto }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [picked, setPicked] = useState<Picked | null>(() => (photo ? { kind: "photo", duration: 0, ...photo } : null));
+  const [picked, setPicked] = useState<Picked | null>(() => (photo ? { ...photo, kind: photo.mimeType.startsWith("video/") ? "video" : "photo", duration: photo.seconds ?? 0 } : null));
   const { data: storyCapabilities } = useQuery({
     queryKey: ["story-posting-capabilities"],
     queryFn: async () => getStoryShelf(false, "").then(({ supportsCustomAudience, supportsCustomLifetime, supportsPhotoDuration }) => ({ supportsCustomAudience, supportsCustomLifetime, supportsPhotoDuration })),
@@ -763,7 +763,7 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 12 }}>{t("stories.shapes", { defaultValue: "Arrows and shapes. Tap one after adding it to change its colour, size or angle." })}</Text>
+            
           </View>
         </View>
       )}
@@ -1073,7 +1073,7 @@ function TextSheet({
           <View pointerEvents="none" style={styles.textToolShade} />
           <View style={styles.swatches}>
             {COLORS.map((c) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: layer.color === c }}
                 key={c}
                 onPress={() => onChange({ ...layer, color: c })}
                 style={[styles.swatch, { backgroundColor: c }, layer.color === c && styles.swatchOn]}

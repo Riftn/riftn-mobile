@@ -2071,7 +2071,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                         accessibilityRole="button"
                         style={[aiChipStyle, isMinimal && aiChipMinimal]}
                       >
-                        <Text style={{ fontSize: 12, color: "#A6A9AC" }}>{style.emoji} {t(`aiStyles.${style.id}`)}</Text>
+                        <Text style={{ fontSize: 12, color: "#A6A9AC" }}>{t(`aiStyles.${style.id}`)}</Text>
                       </Pressable>
                     ))}
                   </ScrollView>
@@ -2464,5 +2464,5 @@ export const CommentSection = memo(function CommentSection(props: CommentSection
 });
 export default CommentSection;
 
-const aiChipStyle = { gap: 6, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.06)" } as const;
+const aiChipStyle = { gap: 6, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.06)" } as const;
 const aiChipMinimal = { backgroundColor: "transparent", borderWidth: 1, borderColor: MINIMAL_INPUT_LINE } as const;

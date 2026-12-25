@@ -136,7 +136,7 @@ export function Chrome({
  */
 export function GlassButton({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
   return (
-    <Pressable
+    <Pressable accessibilityState={{ selected: active }}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -168,7 +168,7 @@ export function GlassButton({ label, active, onPress }: { label: string; active?
 }
 
 export const ui = StyleSheet.create({
-  overline: { color: "rgba(255,255,255,0.4)", fontSize: 10, lineHeight: 12, fontWeight: "700", letterSpacing: 1.4, textTransform: "uppercase" },
+  overline: { color: "rgba(255,255,255,0.6)", fontSize: 12, lineHeight: 16, fontWeight: "500" },
   title: { color: "#fff", fontSize: 22, lineHeight: 30, fontWeight: "900", textTransform: "uppercase", letterSpacing: -0.44 },
   titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 10, rowGap: 6 },
   chip: {
@@ -195,7 +195,7 @@ export const ui = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", height: 20, gap: 8 },
-  label: { color: "rgba(255,255,255,0.45)", fontSize: 10, fontWeight: "700", letterSpacing: 1.2, textTransform: "uppercase" },
+  label: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
   amount: { color: "#fff", fontSize: 15, fontWeight: "700", fontVariant: ["tabular-nums"] },
   tinyRow: { marginTop: 6, height: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   tiny: { color: "rgba(255,255,255,0.35)", fontSize: 10, lineHeight: 12, fontVariant: ["tabular-nums"] },

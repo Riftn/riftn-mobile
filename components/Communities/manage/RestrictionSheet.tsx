@@ -11,7 +11,7 @@ import { useSurfaceDraft, draftIdentity } from '../../../hooks/useSurfaceDraft';
  * ban right alone, and for them the purge RPC would raise on its own — so the
  * toggle only renders when the purge would actually be allowed.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -155,7 +155,7 @@ export function RestrictionSheet({
               {RESTRICTION_DURATIONS.map((option, index) => {
                 const active = index === durationIndex;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityState={{ selected: active }}
                     key={option.labelKey}
                     style={[styles.chip, active && styles.chipActive]}
                     onPress={() => setDurationIndex(index)}

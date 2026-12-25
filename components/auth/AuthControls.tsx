@@ -474,8 +474,6 @@ const styles = StyleSheet.create({
     color: authColors.subtle,
     fontSize: 12,
     fontWeight: "500",
-    textTransform: "uppercase",
-    letterSpacing: 1,
   },
   errorNotice: {
     flexDirection: "row",

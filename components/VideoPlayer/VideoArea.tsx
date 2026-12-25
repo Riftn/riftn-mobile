@@ -299,7 +299,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
             <Text className="text-white text-sm font-semibold">
               {verifying
                 ? t("copy.48201f5584e2", { defaultValue: "Checking your balance…" })
-                : t("copy.ff701a069af2", { defaultValue: "Verify & Unlock" })}
+                : t("copy.ff701a069af2", { defaultValue: "Verify & unlock" })}
             </Text>
           </TouchableOpacity>
           {showPurchaseOffer && (

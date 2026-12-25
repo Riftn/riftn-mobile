@@ -44,7 +44,6 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
     {!compact && !chip && <View className="px-4">
       <Text className="text-sm text-theme-neutrals-400">{t('viralTemplates.eyebrow', { count: VIRAL_TEMPLATES.length })}</Text>
       <Text className="text-[18px] font-bold leading-[23px] text-theme-neutrals-100">{t('viralTemplates.title')}</Text>
-      <Text className="mt-1 text-[13px] leading-[18px] text-theme-neutrals-400">{t('viralTemplates.intro')}</Text>
     </View>}
     {!chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }} className={compact ? 'min-h-11 justify-center' : 'min-h-11 justify-center px-4 my-3'}>
       <Text className="text-sm font-semibold text-theme-neutrals-100 underline">{t('viralTemplates.browse', { count: VIRAL_TEMPLATES.length })}</Text>

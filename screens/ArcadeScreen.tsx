@@ -292,7 +292,7 @@ const ArcadeScreen = () => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.intro}>{t("arcade.intro")}</Text>
+        
         {wallet && (
           <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
             style={styles.manage}
@@ -480,13 +480,6 @@ const styles = StyleSheet.create({
   buildName: { fontSize: 14, fontWeight: "600" },
   buildBy: { fontSize: 12, marginTop: -4 },
   content: { paddingTop: 4 },
-  intro: {
-    color: "#A1A1AA",
-    fontSize: 12,
-    lineHeight: 18,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-  },
   submitCard: { gap: 5 },
   submitTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
   submitDescription: { color: "#A1A1AA", fontSize: 12 },

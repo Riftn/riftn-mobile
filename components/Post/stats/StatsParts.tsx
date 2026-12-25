@@ -45,17 +45,10 @@ export function VsUsual({ value, usual }: { value: number; usual: number | null 
   );
 }
 
-export function StatTile({ label, value, sub, style, icon, coin }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle>; icon?: string; /** Value is a token amount: show it with the gold coin beside it. */ coin?: boolean }) {
+export function StatTile({ label, value, sub, style, coin }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle>; /** Value is a token amount: show it with the gold coin beside it. */ coin?: boolean }) {
   return (
     <View style={[s.tile, style]}>
-      {icon ? (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <Text style={{ fontSize: 13, lineHeight: 15 }}>{icon}</Text>
-          <Text style={[s.tileLabel, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
-        </View>
-      ) : (
-        <Text style={s.tileLabel}>{label}</Text>
-      )}
+      <Text style={s.tileLabel}>{label}</Text>
       {coin ? (
         <CoinAmount amount={value} size={16} style={s.tileValue} />
       ) : (

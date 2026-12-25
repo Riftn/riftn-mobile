@@ -176,7 +176,7 @@ export const AD_TIERS = [
 ];
 
 export function tierLabel(name: string): string {
-  return name === "none" ? _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }) : canonicalTierName(name);
+  return name === "none" ? _translateCopy("copy.6883cefe9094", { defaultValue: "No badge" }) : canonicalTierName(name);
 }
 
 // ── Wallet helper ───────────────────────────────────────────────────────────

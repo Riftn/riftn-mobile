@@ -356,7 +356,6 @@ function HolderDetails({
               ? t("badgeShowcase.youHaveThis")
               : t("badgeShowcase.toUnlock", { amount: nf.format(Math.ceil(remaining)) })
             : t("badgeShowcase.holdToUnlock")}
-          {price ? <Text style={{ color: "rgba(255,255,255,0.35)" }}>{` (≈ ${formatUsd(threshold * price)})`}</Text> : null}
         </Text>
         {source}
       </View>
@@ -539,14 +538,10 @@ function TokenSlider({
 const styles = StyleSheet.create({
   cheer: {
     color: "#6ee7b7",
-    fontSize: 10,
-    lineHeight: 12,
-    fontWeight: "700",
-    letterSpacing: 1.4,
-    textTransform: "uppercase",
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "600",
     textAlign: "center",
-    textShadowColor: "rgba(110,231,183,0.45)",
-    textShadowRadius: 14,
   },
   youPointer: {
     position: "absolute",

@@ -85,7 +85,7 @@ const AppearancePanel: React.FC = () => {
   const resetChannelSpeeds = () => {
     if (channelSpeedCount === 0) return;
     Alert.alert(
-      t('settings.channelSpeed', 'Playback Speed Per Channel'),
+      t('settings.channelSpeed', 'Playback speed per channel'),
       t(
         'settings.channelSpeedResetConfirm',
         'Every channel goes back to your normal speed. Your normal speed is not changed.',
@@ -136,31 +136,31 @@ const AppearancePanel: React.FC = () => {
   const chatTextLabels = useChatTextSizeLabels();
   const deleteChoiceOptions = [
     { value: 'ask', label: t('settings.chatDeleteAsk', 'Ask every time') },
-    { value: 'me', label: t('settings.chatDeleteMe', 'Delete for me'), description: t('settings.chatDeleteMeDesc', 'Gone from your chat, others still see it') },
+    { value: 'me', label: t('settings.chatDeleteMe', 'Delete for me') },
     { value: 'everyone', label: t('settings.chatDeleteEveryone', 'Delete for everyone'), description: t('settings.chatDeleteEveryoneDesc', 'When you can. Someone else’s message in a group still goes for you only') },
   ];
   const reactionStyleOptions = [
-    { value: 'fly', label: t('settings.chatReactionFly', 'Fly in'), description: t('settings.chatReactionFlyDesc', 'The emoji flies onto the message') },
-    { value: 'pop', label: t('settings.chatReactionPop', 'Pop'), description: t('settings.chatReactionPopDesc', 'It springs in place, small and calm') },
-    { value: 'burst', label: t('settings.chatReactionBurst', 'Burst'), description: t('settings.chatReactionBurstDesc', 'Yours blooms big with sparks') },
-    { value: 'off', label: t('settings.chatReactionOff', 'Off'), description: t('settings.chatReactionOffDesc', 'No motion, the number just changes') },
+    { value: 'fly', label: t('settings.chatReactionFly', 'Fly in') },
+    { value: 'pop', label: t('settings.chatReactionPop', 'Pop') },
+    { value: 'burst', label: t('settings.chatReactionBurst', 'Burst') },
+    { value: 'off', label: t('settings.chatReactionOff', 'Off') },
   ];
   const shareIconOptions = [
-    { value: 'classic', label: t('settings.shareIconClassic', 'Classic'), description: t('settings.shareIconClassicDesc', 'Three linked dots') },
-    { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute'), description: t('settings.shareIconDistributeDesc', 'A person in a circle with arrows pointing out') },
+    { value: 'classic', label: t('settings.shareIconClassic', 'Classic') },
+    { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute') },
   ];
   const doubleTapOptions = POSITIVE_REACTION_LIST.filter((r) => r.key !== 'like').map((r) => ({ value: r.key, label: r.label }));
   // The bottom bar's colour and middle button: personal choices, theme and + by default.
   const navColourOptions = [
-    { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
-    { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
+    { value: 'theme', label: t('settings.navBarTheme', 'Theme') },
+    { value: 'gold', label: t('settings.navBarGold', 'Gold') },
     { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
   ];
   const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'riftn' : 'plus') : prefs.navCentre;
   const navCentreOptions = [
     { value: 'riftn', label: t('nav.groups.riftn'), description: t('settings.navCentre') },
-    { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
-    { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
+    { value: 'plus', label: t('settings.navCentrePlus', 'Plus') },
+    { value: 'camera', label: t('settings.navCentreCamera', 'Camera') },
   ];
   const separatorOptions = [
     { value: 'bento', label: t('settings.feedSeparatorBento', 'Bento cards') },
@@ -173,13 +173,6 @@ const AppearancePanel: React.FC = () => {
     drop: t('settings.postLandingDrop', 'Drop in'),
   }), [t]);
   const landingLabel = (style: PostLandingStyle) => landingLabels[style];
-  const landingDescriptions = useMemo<Record<PostLandingStyle, string>>(() => ({
-    ghost: t('settings.postLandingGhostDesc', 'Your feed makes room and your post fades into place'),
-    morph: t('settings.postLandingMorphDesc', 'The composer shrinks into your post'),
-    pill: t('settings.postLandingPillDesc', 'The upload bar opens out into your post once it is up'),
-    drop: t('settings.postLandingDropDesc', 'Your post drops in from the top with a little bounce'),
-  }), [t]);
-  const landingDescription = (style: PostLandingStyle) => landingDescriptions[style];
   const [savedToggles, setSavedToggles] = useState(() => hasFeedToggles());
   useEffect(() => feedDefaultsEvents.subscribe(() => {
     setSavedToggles(hasFeedToggles());
@@ -222,7 +215,7 @@ const AppearancePanel: React.FC = () => {
       {/* What plays after logging in: Rift, Trace, Picture frame or Orbit, as on web. */}
       <SettingsAnchor id="arrival-look">
         <View className="mt-6">
-          <SectionLabel label={t('settings.arrivalLook.title', 'After you sign in')} />
+          <SectionLabel label={t('settings.arrivalLook.title', 'Loading screen')} />
           <ArrivalLookPicker />
         </View>
       </SettingsAnchor>
@@ -231,7 +224,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Lamp"
           label={t('settings.dimLights')}
-          info={t('settings.dimLightsDesc')}
           value={prefs.dimLights}
           onValueChange={(v) => setAppPref('dimLights', v)}
         />
@@ -287,7 +279,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="LayoutGrid"
             label={t('settings.menuLayout', 'Menu layout')}
-            info={t('settings.menuLayoutDesc', 'How the menu groups its pages')}
             value={menuLayoutLabel(prefs.menuLayout)}
             onPress={() => setMenuLayoutModalVisible(true)}
           />
@@ -300,7 +291,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsLinkRow
           icon="House"
           label={t('settings.defaultFeed', 'Default feed')}
-          info={t('settings.defaultFeedDesc', 'Choose which feed opens every time you open Riftn')}
           value={feedLabel(defaultFeed)}
           onPress={() => setFeedModalVisible(true)}
         />
@@ -308,8 +298,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsAnchor id="feed-toggles">
           <SettingsLinkRow
             icon="Filter"
-            label={t('settings.feedToggles', 'Reset feed toggles')}
-            info={t('settings.feedTogglesDesc', 'Filters you turn on in a feed stay on as your defaults until you reset them')}
+            label={t('settings.feedToggles', 'Reset feed filters')}
             value={savedToggles ? t('settings.reset', 'Reset') : undefined}
             disabled={!savedToggles}
             onPress={() => {
@@ -340,7 +329,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Heart"
             label={t('settings.doubleTapReaction')}
-            info={t('settings.doubleTapReactionDesc')}
             value={doubleTapOptions.find((o) => o.value === prefs.doubleTapReaction)?.label}
             onPress={() => setDoubleTapModalVisible(true)}
           />
@@ -353,7 +341,6 @@ const AppearancePanel: React.FC = () => {
               <SettingsToggleRow
                 icon="Snowflake"
                 label={t('settings.christmasIntro')}
-                info={t('settings.christmasIntroDesc')}
                 value={prefs.christmasIntro}
                 onValueChange={(v) => setAppPref('christmasIntro', v)}
               />
@@ -371,7 +358,6 @@ const AppearancePanel: React.FC = () => {
               <SettingsToggleRow
                 icon="Gift"
                 label={t('settings.christmasDecor')}
-                info={t('settings.christmasDecorDesc')}
                 value={prefs.christmasDecor}
                 onValueChange={(v) => setAppPref('christmasDecor', v)}
               />
@@ -384,7 +370,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Share2"
             label={t('settings.shareIcon', 'Share icon')}
-            info={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
             value={shareIconOptions.find((o) => o.value === prefs.shareIconStyle)?.label}
             onPress={() => setShareIconModalVisible(true)}
           />
@@ -394,7 +379,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Palette"
             label={t('settings.navBarColour', 'Bottom bar colour')}
-            info={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
             value={navColourOptions.find((o) => o.value === prefs.navBarColour)?.label}
             onPress={() => setNavColourModalVisible(true)}
           />
@@ -406,7 +390,6 @@ const AppearancePanel: React.FC = () => {
               <SettingsToggleRow
                 icon="House"
                 label={t('settings.navShrink', 'Shrink bottom bar on scroll')}
-                info={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
                 value={prefs.navShrink}
                 onValueChange={(v) => setAppPref('navShrink', v)}
               />
@@ -421,7 +404,6 @@ const AppearancePanel: React.FC = () => {
                 style={{ width: 16, height: 20, tintColor: colors.foreground }} />
             ) : navCentre === 'camera' ? 'Camera' : 'Plus'}
             label={t('settings.navCentre', 'Middle button')}
-            info={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
             value={navCentreOptions.find((o) => o.value === navCentre)?.label}
             onPress={() => setNavCentreModalVisible(true)}
           />
@@ -432,7 +414,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="WandSparkles"
             label={t('settings.postLanding', 'After you post')}
-            info={t('settings.postLandingDesc', 'How your new post lands in your feed')}
             value={landingLabel(prefs.postLanding)}
             onPress={() => setLandingModalVisible(true)}
           />
@@ -443,7 +424,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="MessageCircle"
             label={t('settings.chatTextSize', 'Chat text size')}
-            info={t('settings.chatTextSizeDesc', 'Bigger or smaller messages in every chat. Adds to your phone text size.')}
             value={chatTextLabels[prefs.chatTextSize]}
             onPress={() => setChatTextModalVisible(true)}
           />
@@ -454,7 +434,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsToggleRow
             icon="MessageSquare"
             label={t('settings.chatOwnBubble', 'Bubbles for my messages in Public Chat')}
-            info={t('settings.chatOwnBubbleDesc', 'Your own messages sit in a bubble, like in private chats')}
             value={prefs.chatOwnBubble}
             onValueChange={(v) => setAppPref('chatOwnBubble', v)}
           />
@@ -465,7 +444,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsToggleRow
             icon="MessageCircle"
             label={t('settings.messagesPills', 'Pill tabs in Messages')}
-            info={t('settings.messagesPillsDesc', 'The open tab is a filled pill and unread counts are round')}
             value={prefs.messagesPills}
             onValueChange={(v) => setAppPref('messagesPills', v)}
           />
@@ -477,7 +455,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Trash2"
             label={t('settings.chatDeleteChoice', 'When you delete a message')}
-            info={t('settings.chatDeleteChoiceDesc', 'Ask every time, or always delete for you only or for everyone in the chat.')}
             value={deleteChoiceOptions.find((o) => o.value === prefs.chatDeleteChoice)?.label}
             onPress={() => setDeleteChoiceVisible(true)}
           />
@@ -488,7 +465,6 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="SmilePlus"
             label={t('settings.chatReactionStyle', 'Reactions in chat')}
-            info={t('settings.chatReactionStyleDesc', 'How a reaction moves when it lands in a chat, yours or someone else’s.')}
             value={reactionStyleOptions.find((o) => o.value === prefs.chatReactionStyle)?.label}
             onPress={() => setReactionStyleVisible(true)}
           />
@@ -508,7 +484,6 @@ const AppearancePanel: React.FC = () => {
             <SettingsToggleRow
               icon="VolumeX"
               label={t('settings.autoPlayMuted')}
-              info={t('settings.autoPlayMutedDesc')}
               value={prefs.autoplayMuted}
               onValueChange={(v) => setAppPref('autoplayMuted', v)}
             />
@@ -518,7 +493,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Gauge"
           label={t('settings.dataSaver')}
-          info={t('settings.dataSaverDesc')}
           value={dataSaverPref === 'on'}
           onValueChange={(v) => setDataSaverPref(v ? 'on' : 'auto')}
         />
@@ -530,7 +504,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Image"
           label={t('settings.highQualityImages')}
-          info={t('settings.highQualityImagesDesc')}
           value={highQuality}
           onValueChange={setHighQualityImages}
         />
@@ -540,8 +513,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsAnchor id="shorts">
           <SettingsToggleRow
             icon="Shorts"
-            label={t('settings.shortsEnabled', 'Shorts')}
-            info={t('settings.shortsEnabledDesc', 'Show the Shorts feed tab and Shorts carousels on Home.')}
+            label={t('settings.shortsEnabled', 'Show Shorts')}
             value={shortsEnabled}
             onValueChange={(v) => void setShortsEnabled(v)}
             disabled={savingShorts}
@@ -551,7 +523,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Hand"
           label={t('settings.leftHanded')}
-          info={t('settings.leftHandedDesc')}
           value={prefs.leftHanded}
           onValueChange={(v) => setAppPref('leftHanded', v)}
         />
@@ -562,7 +533,7 @@ const AppearancePanel: React.FC = () => {
             and a way back live here. */}
         <SettingsLinkRow
           icon="Gauge"
-          label={t('settings.channelSpeed', 'Playback Speed Per Channel')}
+          label={t('settings.channelSpeed', 'Playback speed per channel')}
           description={
             channelSpeedCount === 0
               ? t(
@@ -668,7 +639,6 @@ const AppearancePanel: React.FC = () => {
         options={POST_LANDING_STYLES.map((style) => ({
           value: style,
           label: landingLabel(style),
-          description: landingDescription(style),
         }))}
         onSelect={(value) => {
           if (isPostLandingStyle(value)) setAppPref('postLanding', value);

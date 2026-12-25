@@ -43,7 +43,7 @@ export interface SettingsSearchEntry {
 
 export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Profile
-  { tab: 'profile', anchor: 'profile-settings', label: 'Profile Settings', labelKey: 'settings.profileSettings', keywords: 'edit avatar picture display name username bio' },
+  { tab: 'profile', anchor: 'profile-settings', label: 'Profile', labelKey: 'settings.profileSettings', keywords: 'edit avatar picture display name username bio' },
   { tab: 'profile', anchor: 'profile-settings', label: 'Social Links', labelKey: 'settings.socialLinks', keywords: 'twitter x instagram tiktok youtube discord telegram' },
   { tab: 'profile', anchor: 'badge-museum', label: 'Badge Museum', labelKey: 'badgeMuseum.title', keywords: 'badges milestones museum medals trophies achievements show on my profile hide view my badges progress' },
   { tab: 'profile', anchor: 'account-type', label: 'Account type', labelKey: 'accountType.title', keywords: 'personal creator business category contact email professional brand shop' },
@@ -62,7 +62,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Appearance
   { tab: 'appearance', anchor: 'theme', label: 'Theme', labelKey: 'settings.theme', keywords: 'minimal look style dark black square flat cosmic hazy nights swarms lava lamp winter war osaka jungle background animated' },
   { tab: 'appearance', anchor: 'auto-translate', label: 'Auto-translate', labelKey: 'autoTranslate.title', keywords: 'translate auto-translate automatic off on original language translation' },
-  { tab: 'appearance', anchor: 'read-languages', label: 'Languages I read', labelKey: 'readLanguages.title', keywords: 'translate auto-translate skip don\'t translate original languages read speak fluent' },
+  { tab: 'appearance', anchor: 'read-languages', label: 'Don\'t translate these languages', labelKey: 'readLanguages.title', keywords: 'languages i read translate auto-translate skip don\'t translate original languages read speak fluent' },
   { tab: 'appearance', anchor: 'feed-separator', label: 'Bento cards', labelKey: 'settings.feedSeparatorBento', keywords: 'bento cards line divider separator borders spacing posts feed chat messages inbox plain list' },
   { tab: 'appearance', anchor: 'feed-post-backgrounds', label: 'Post backgrounds in feeds', labelKey: 'feedPostBg.title', keywords: 'post background backdrop text posts home feed profile colour wallpaper' },
   { tab: 'appearance', anchor: 'double-tap-reaction', label: 'Double tap reaction', labelKey: 'settings.doubleTapReaction', keywords: 'double tap reaction heart love like emoji quick react posts shorts' },
@@ -77,16 +77,16 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'chat-reaction-style', label: 'Reactions in chat', labelKey: 'settings.chatReactionStyle', keywords: 'reaction emoji animation motion fly pop burst off chat dm live moving animate' },
   { tab: 'appearance', anchor: 'christmas-intro', label: 'Christmas intro', labelKey: 'settings.christmasIntro', keywords: 'xmas holiday festive december snow countdown', shown: () => isDecember(new Date()) },
   { tab: 'appearance', anchor: 'christmas-decor', label: 'Christmas decorations', labelKey: 'settings.christmasDecor', keywords: 'xmas holiday festive december snow lights decor', shown: isChristmasDecorSeason },
-  { tab: 'appearance', anchor: 'shorts', label: 'Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
+  { tab: 'appearance', anchor: 'shorts', label: 'Show Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
   { tab: 'appearance', anchor: 'messages-pills', label: 'Pill tabs in Messages', labelKey: 'settings.messagesPills', keywords: 'messages inbox chat list tabs pills chips filled black white round unread badge count redesign clean' },
   { tab: 'appearance', anchor: 'theme-color', label: 'Theme Color', labelKey: 'settings.themeColor', keywords: 'hue colour color accent brand rainbow tint' },
-  { tab: 'appearance', anchor: 'arrival-look', label: 'After you sign in', labelKey: 'settings.arrivalLook.title', keywords: 'after sign in login welcome animation rift trace picture frame orbit arrival loading profile photo' },
+  { tab: 'appearance', anchor: 'arrival-look', label: 'Loading screen', labelKey: 'settings.arrivalLook.title', keywords: 'after you sign in login welcome animation rift trace picture frame orbit arrival loading profile photo' },
   { tab: 'appearance', anchor: 'dim-lights', label: 'Dim Lights', labelKey: 'settings.dimLights', keywords: 'brightness blue light night filter' },
   { tab: 'appearance', anchor: 'language', label: 'Language', labelKey: 'settings.language', keywords: 'translate locale english' },
   { tab: 'appearance', anchor: 'menu-layout', label: 'Menu layout', labelKey: 'settings.menuLayout', keywords: 'menu tabs sections folders groups categories buttons icons grid organise layout' },
   { tab: 'appearance', anchor: 'tap-vibration', label: 'Vibration on taps', labelKey: 'settings.tapVibration', keywords: 'vibration vibrate haptic haptics buzz feedback bottom bar menu tap touch' },
   { tab: 'appearance', anchor: 'default-feed', label: 'Default feed', labelKey: 'settings.defaultFeed', keywords: 'home shorts videos images music audio live open start tab layout' },
-  { tab: 'appearance', anchor: 'feed-toggles', label: 'Reset feed toggles', labelKey: 'settings.feedToggles', keywords: 'filters sort default remember clear' },
+  { tab: 'appearance', anchor: 'feed-toggles', label: 'Reset feed filters', labelKey: 'settings.feedToggles', keywords: 'filters sort default remember clear' },
   { tab: 'appearance', anchor: 'media', label: 'Media', labelKey: 'settings.media', keywords: 'video images playback' },
   { tab: 'appearance', anchor: 'media', label: 'Auto-play', labelKey: 'settings.autoPlay', keywords: 'autoplay play automatically' },
   { tab: 'appearance', anchor: 'media', label: 'Start autoplay muted', labelKey: 'settings.autoPlayMuted', keywords: 'autoplay mute muted sound audio silent quiet volume' },
@@ -123,7 +123,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'tv-tips', label: 'Tip straight from my TV', labelKey: 'settings.tvTips', keywords: 'tv television tip tips tipping remote daily limit bahşiş televizyon propina televisión pourboire télé fooi تلفاز إكرامية' },
   { tab: 'privacy', anchor: 'show-likes', label: 'Show my likes to everyone', labelKey: 'settings.showLikes', keywords: 'likes liked posts thumbs up hearts profile tab public private hide' },
   { tab: 'privacy', anchor: 'show-replies', label: 'Show my replies on my profile', labelKey: 'settings.showReplies', keywords: 'replies reply comments posts profile tab public private hide' },
-  { tab: 'privacy', anchor: 'show-visits', label: 'Show me in profile visitors', labelKey: 'settings.showVisits', keywords: 'visits visitors premium profile name viewed public private hide' },
+  { tab: 'privacy', anchor: 'show-visits', label: 'Show my name when I visit a profile', labelKey: 'settings.showVisits', keywords: 'show me in profile visitors visits visitors premium profile name viewed public private hide' },
   { tab: 'privacy', anchor: 'profile-cards', label: 'Show my streamer level', labelKey: 'profileCards.level', keywords: 'streamer level xp streak cards stream pet profile hide remove yayıncı seviye ilk ışık evcil yavru tok' },
   { tab: 'privacy', anchor: 'profile-cards', label: 'Show my books', labelKey: 'profileCards.books', keywords: 'books book writer author chapters profile row hide show libros livres boeken kitap kitaplar كتب' },
   { tab: 'privacy', anchor: 'show-dislikes', label: 'Show my dislikes to everyone', labelKey: 'settings.showDislikes', keywords: 'dislikes thumbs down disliked posts profile tab public private' },
@@ -151,7 +151,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Messages
   { tab: 'messages', anchor: 'dm-access', label: 'Direct Message Access', labelKey: 'settings.directMessageAccess', keywords: 'who can message fee do not disturb dnd allow dms' },
   { tab: 'messages', anchor: 'dm-access', label: 'Who can call me', labelKey: 'settings.whoCanCall', keywords: 'call calls calling voice video ring block chosen people list allow nobody' },
-  { tab: 'messages', anchor: 'dm-access', label: 'Ringtone', labelKey: 'ringtone.title', keywords: 'ring tone sound call melody song music upload vibrate incoming' },
+  { tab: 'messages', anchor: 'dm-access', label: 'Call ringtone', labelKey: 'ringtone.title', keywords: 'ring tone sound call melody song music upload vibrate incoming' },
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'screens.freeDmAccessList', keywords: 'bypass fee list free add remove username' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Show status bar', labelKey: 'notes.showStatusBar', keywords: 'restore hidden statuses' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Suggested replies', labelKey: 'settings.smartReplies', keywords: 'ai smart reply drafts orb suggestions' },
@@ -199,7 +199,8 @@ export function searchSettings(query: string, t: TFunction, limit = 8): Settings
     // every row with "message" in it.
     if (!terms.every((term) => haystack.includes(term))) return;
 
-    let score = 4; // keyword-only hit
+    // Keyword-only hit: the whole phrase beats the same words scattered about.
+    let score = new RegExp(`\\b${escapeRegExp(trimmed)}\\b`).test((entry.keywords ?? '').toLowerCase()) ? 3.5 : 4;
     for (const label of labels) {
       if (label === trimmed) score = Math.min(score, 0);
       else if (label.startsWith(trimmed)) score = Math.min(score, 1);

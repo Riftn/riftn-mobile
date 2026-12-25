@@ -168,7 +168,7 @@ export default function TrafficSection({ days, custom }: { days: number | null; 
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", gap: 8 },
   metric: { flex: 1, minWidth: 96, backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderRadius: 10, padding: 12 },
-  metricLabel: { color: "#8B8D90", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5 },
+  metricLabel: { color: "#8B8D90", fontSize: 12 },
   metricValue: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", marginTop: 3 },
   metricHint: { color: "#8B8D90", fontSize: 11, marginTop: 3 },
   chartLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },

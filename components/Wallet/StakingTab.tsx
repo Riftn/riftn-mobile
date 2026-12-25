@@ -5,7 +5,7 @@ import { AppStakingPage } from "./AppStakingPage";
 import { useAppTokensConfig } from "../../hooks/useAppTokens";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { KitButton } from "../page/PageKit";
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -683,7 +683,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
       <View className="flex-row gap-3 mb-5" style={mRow}>
         <View className="flex-1 bg-white/5 border border-white/10 rounded-xl p-4" style={mFlat}>
           <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-white/50 text-xs uppercase tracking-wider">
+            <Text className="text-white/50 text-xs">
               {t("staking.yourStaked")}
             </Text>
             {/* Staking is a bare transfer, so a stake made outside the app —
@@ -714,7 +714,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
           </Text>
         </View>
         <View className="flex-1 bg-white/5 border border-white/10 rounded-xl p-4" style={mFlat}>
-          <Text className="text-white/50 text-xs uppercase tracking-wider mb-1">
+          <Text className="text-white/50 text-xs mb-1">
             {t("staking.walletBalance")}
           </Text>
           {loading ? (
@@ -743,7 +743,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
       <View className="bg-white/5 border border-white/10 rounded-xl p-4 mb-4" style={mRow}>
         {!withdrawalsOnly && <View className="flex-row bg-white/[0.04] rounded-xl p-1 mb-4" style={tile}>
           {(["stake", "unstake"] as const).map((m) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityState={{ selected: mode === m }}
               key={m}
               onPress={() => {
                 setMode(m);
@@ -786,7 +786,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
             className="px-2 py-3 -mr-1"
             hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
           >
-            <Text className="text-white/50 text-xs font-bold uppercase">{t("staking.max")}</Text>
+            <Text className="text-white/50 text-xs font-bold">{t("staking.max")}</Text>
           </TouchableOpacity>
         </View>
 

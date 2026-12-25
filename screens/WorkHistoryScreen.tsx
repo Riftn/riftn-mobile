@@ -265,7 +265,7 @@ export default function WorkHistoryScreen() {
             contentContainerStyle={[styles.chipRow, { paddingHorizontal: 0 }]}
           >
             {STATUS_OPTIONS[tab].map((s) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: status === s }}
                 key={s}
                 onPress={() => setStatus(s)}
                 style={[styles.chip, status === s && styles.chipActive]}

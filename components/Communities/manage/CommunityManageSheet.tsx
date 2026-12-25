@@ -9,7 +9,7 @@
  * active tab's content is mounted, which is what makes each tab's queries fire
  * on first open rather than all at once when the sheet appears.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../../ui/GlassModal";
@@ -215,7 +215,7 @@ export function CommunityManageSheet({
             {tabs.map((tab) => {
               const isActive = tab.key === active;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: isActive }}
                   key={tab.key}
                   onPress={() => setSelected(tab.key)}
                   style={[styles.chip, isActive && styles.chipActive]}

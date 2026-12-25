@@ -144,9 +144,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
       <GlassModal visible={visible && !listHidden} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
         <View className="px-5 pt-4 pb-3 border-b border-white/10">
           <Text className="text-white font-bold text-base">{t('settings.blockedAccounts')}</Text>
-          <Text className="text-theme-neutrals-400 text-xs mt-1">
-            {t('settings.blockedAccountsModalDesc')}
-          </Text>
+          
         </View>
         <View className="p-4 pb-6">
           <View className="bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden" style={{ maxHeight: 400 }}>

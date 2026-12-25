@@ -152,9 +152,6 @@ export function EmailSignInSection() {
       <SettingsInfoRow
         icon="Mail"
         label={t('settings.emailSignIn', 'Sign-in email')}
-        info={status?.source === 'phone'
-          ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
-          : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.')}
         description={description}
         right={loading ? (
           <ActivityIndicator size="small" color="#8B8D90" />

@@ -179,14 +179,12 @@ function CreateForm({ me, onDone, onSignIn, onType, topic, preview, hideCancel, 
       <View style={styles.switchRow}>
         <View style={{ flex: 1 }}>
           <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.optModerator')}</Text>
-          <Text className="text-theme-neutrals-400" style={styles.small}>{t('debates.optModeratorHint')}</Text>
         </View>
         <Switch value={moderator} onValueChange={setModerator} />
       </View>
       <View style={styles.switchRow}>
         <View style={{ flex: 1 }}>
           <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.optVotes')}</Text>
-          <Text className="text-theme-neutrals-400" style={styles.small}>{t('debates.optVotesHint')}</Text>
         </View>
         <Switch value={votes} onValueChange={setVotes} />
       </View>
@@ -261,7 +259,6 @@ function Ideas({ onPick }: { onPick: (topic: Topic) => void }) {
   );
   return (
     <PageSection title={t('debates.ideasTitle')} action={<Chip label={t('debates.ideasMore')} onPress={() => setPage(p => p + 1)} />}>
-      <Text className="text-theme-neutrals-400" style={[styles.body, { fontSize: 13, marginTop: -4 }]}>{t('debates.ideasHint')}</Text>
       {topicsForPage(page).map((idea, i) => {
         const topic = {
           title: t(`debates.ideas.${idea.id}.title`, { defaultValue: idea.title }),

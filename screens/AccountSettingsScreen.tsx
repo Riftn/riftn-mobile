@@ -311,7 +311,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Pencil"
           label={t("settings.editProfile")}
-          info={[t("settings.editProfileDesc"), `${t("settings.socialLinks")}: ${t("settings.socialLinksDesc")}`]}
           onPress={() => navigation.navigate(ScreenNames.EditProfile)}
         />
         <Divider />
@@ -340,7 +339,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
       {/* How you get back in. An ENS name is an alias on the profile, proven
           with the wallet that holds it. */}
       {isSignedIn ? (
-        <SettingsSection label={t("settings.signInWays.title")} info={t("settings.signInWays.hint")} anchor="sign-in">
+        <SettingsSection label={t("settings.signInWays.title")} anchor="sign-in">
           <SignInMethodsSection />
           <Divider />
           <EnsHandleSection />
@@ -359,7 +358,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
             <SettingsLinkRow
               icon="Bell"
               label={t("liveStudio.settingsLinkTitle")}
-              info={t("liveStudio.settingsLinkBody")}
               onPress={() => navigation.navigate(ScreenNames.LiveStudio)}
             />
           </SettingsAnchor>
@@ -382,7 +380,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           <SettingsLinkRow
             icon="Creator"
             label={t("commandCentre.creator")}
-            info={t("creator.heroSubtitle")}
             onPress={() => navigation.navigate(ScreenNames.Creator)}
           />
         </SettingsAnchor>
@@ -421,7 +418,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Pause"
           label={t("accountDeactivation.title")}
-          info={t("accountDeactivation.short")}
           description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
           onPress={handleDeactivateAccount}
         />
@@ -430,7 +426,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           icon="Trash2"
           destructive
           label={t("accountDeletion.title")}
-          info={t("accountDeletion.description")}
           description={deletingAccount ? t("accountDeletion.busy") : undefined}
           onPress={handleDeleteAccount}
         />
@@ -492,7 +487,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Pause"
           label={t("accountDeactivation.title")}
-          info={t("accountDeactivation.short")}
           description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
           onPress={handleDeactivateAccount}
         />
@@ -501,7 +495,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           icon="Trash2"
           destructive
           label={t("accountDeletion.title")}
-          info={t("accountDeletion.description")}
           description={deletingAccount ? t("accountDeletion.busy") : undefined}
           onPress={handleDeleteAccount}
         />

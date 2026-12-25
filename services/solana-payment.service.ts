@@ -48,7 +48,7 @@ export async function sendSolanaPayment(params: {
   const payerWallet = await getSolanaAddress();
   if (!payerWallet) {
     throw new Error(
-      _translateCopy("copy.ceae840b1f84", { defaultValue: "Solana wallet unavailable — this device does not hold your wallet key. Sign in again to restore it." }),
+      _translateCopy("copy.ceae840b1f84", { defaultValue: "Solana wallet unavailable. This device does not hold your wallet key. Sign in again to restore it." }),
     );
   }
 

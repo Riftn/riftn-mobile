@@ -380,11 +380,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
             <Text style={styles.errorText}>{claimState.error}</Text>
           )}
 
-          <Text style={styles.footerText}>
-            {claimState.auto
-              ? t(claimState.auto.ended ? "appTokens.bountyEnded" : "appTokens.bountyAutoPayViewer")
-              : t("drawers.bountyDescription")}
-          </Text>
+          {claimState.auto ? <Text style={styles.footerText}>{t(claimState.auto.ended ? "appTokens.bountyEnded" : "appTokens.bountyAutoPayViewer")}</Text> : null}
         </>
       )}
     </View>

@@ -49,7 +49,7 @@ const RadioMiniPlayer: React.FC = () => {
         )}
       </View>
 
-      <TouchableOpacity style={styles.info} onPress={() => setFullscreen(true)} accessibilityRole="button" accessibilityLabel={t("copy.8b2ae991573c", { defaultValue: "Now Playing" })}>
+      <TouchableOpacity style={styles.info} onPress={() => setFullscreen(true)} accessibilityRole="button" accessibilityLabel={t("copy.8b2ae991573c", { defaultValue: "Now playing" })}>
         <Text style={styles.name} numberOfLines={1}>
           {station.name?.trim() || t("music.radio")}
         </Text>
@@ -64,7 +64,7 @@ const RadioMiniPlayer: React.FC = () => {
         style={styles.closeBtn}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={t("copy.8b2ae991573c", { defaultValue: "Now Playing" })}
+        accessibilityLabel={t("copy.8b2ae991573c", { defaultValue: "Now playing" })}
       >
         <Icon name="Maximize2" size={15} color="rgba(255,255,255,0.6)" />
       </TouchableOpacity>

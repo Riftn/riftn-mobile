@@ -8,7 +8,7 @@
  * (customs.collectedVisibility, enforced by the API too).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import NftTile from "./NftTile";
@@ -250,6 +250,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey, me]);
   const canEdit = !!storageKey && visibility?.key === storageKey;
+  const editable = canEdit && !manage && items.length > 0;
   const hidden = new Set(canEdit ? visibility.hidden : []);
   const toggle = (id: string) => {
     const next = new Set(hidden);
@@ -324,18 +325,17 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           />
         </ChipRow>
       ) : null}
-      {canEdit && !manage && items.length > 0 ? (
-        <View style={styles.switchRow}>
-          <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")}</Text></Text>
-          <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} />
-        </View>
-      ) : null}
-      {split ? (
-        <ChipRow inset={horizontalInset}>
+      {split || editable ? (
+        <View style={styles.chipLine}>
+        <View style={styles.chipLineChips}>
+        {split ? <ChipRow inset={horizontalInset}>
           <MarketChip label={t("collected.all", { defaultValue: "All" })} count={nftCount + fractionCount} on={kind === "all"} onPress={() => setKind("all")} />
           <MarketChip label={t("collected.walletTitle", { defaultValue: "NFTs" })} count={nftCount} on={kind === "nfts"} onPress={() => setKind("nfts")} />
           <MarketChip label={t("fractions.title", { defaultValue: "Fractions" })} count={fractionCount} on={kind === "fractions"} onPress={() => setKind("fractions")} />
-        </ChipRow>
+        </ChipRow> : null}
+        </View>
+        {editable ? <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} /> : null}
+        </View>
       ) : null}
       {chainsHeld.length > 1 && !manage ? (
         <GlowTabs
@@ -507,6 +507,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: GAP },
   spacer: { flex: 1 },
   center: { paddingVertical: 40, alignItems: "center" },
+  chipLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  chipLineChips: { flex: 1, minWidth: 0, overflow: "hidden" },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   switchText: { flex: 1, minWidth: 0, gap: 2 },
   switchTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },

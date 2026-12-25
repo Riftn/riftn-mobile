@@ -123,9 +123,10 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
             </View>
           ) : null}
           <Text className="text-theme-neutrals-400" style={[styles.small, { flexShrink: 1 }]}>
-            {t("events.goingCount", { count: event.going_count || 0 }).replace(String(event.going_count), formatCount(event.going_count))}
-            {" · "}
-            {t("events.interestedCount", { count: event.interested_count || 0 }).replace(String(event.interested_count), formatCount(event.interested_count))}
+            {[
+              event.going_count > 0 && t("events.goingCount", { count: event.going_count }).replace(String(event.going_count), formatCount(event.going_count)),
+              event.interested_count > 0 && t("events.interestedCount", { count: event.interested_count }).replace(String(event.interested_count), formatCount(event.interested_count)),
+            ].filter(Boolean).join(" · ")}
           </Text>
         </View>
         {paid ? (

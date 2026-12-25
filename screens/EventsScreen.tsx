@@ -79,6 +79,10 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
   const titleTexts = useMemo(() => ({ title: event.title || "" }), [event.title]);
   const translation = useAutoTranslate(titleTexts, undefined, !event.is_private, !event.is_private, event.id, { showSuccessToast: false });
   const shownTitle = (translation.isTranslated && translation.translatedTexts.title) || event.title;
+  const counts = [
+    event.going_count > 0 && t("events.goingCount", { count: event.going_count }).replace(String(event.going_count), formatCount(event.going_count)),
+    event.interested_count > 0 && t("events.interestedCount", { count: event.interested_count }).replace(String(event.interested_count), formatCount(event.interested_count)),
+  ].filter(Boolean).join(" · ");
   return (
     <PageSection flush>
       <Pressable onPress={() => onOpen(event)} accessibilityRole="button" accessibilityLabel={event.title}>
@@ -115,12 +119,10 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
             )}
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaText}>{t("events.goingCount", { count: event.going_count || 0 }).replace(String(event.going_count), formatCount(event.going_count))}</Text>
-              <Text style={styles.metaDot}>·</Text>
-              <Text style={styles.metaText}>{t("events.interestedCount", { count: event.interested_count || 0 }).replace(String(event.interested_count), formatCount(event.interested_count))}</Text>
+              {counts !== '' && <Text style={styles.metaText}>{counts}</Text>}
               {(event.gate_fee ?? 0) > 0 && showPurchaseOffer && (
                 <>
-                  <Text style={styles.metaDot}>·</Text>
+                  {counts !== '' && <Text style={styles.metaDot}>·</Text>}
                   <Text style={styles.gateFee}>{event.gate_fee} <DhbCoin size={12} /></Text>
                 </>
               )}
@@ -269,7 +271,7 @@ export default function EventsScreen() {
 
   return (
     <View className="bg-theme-neutrals-900" style={styles.root}>
-      <ScreenHeader icon="events" title={t("nav.events")} subtitle={t("events.subtitle")}
+      <ScreenHeader icon="events" title={t("nav.events")}
         rightContent={
           <Pressable
             onPress={create}

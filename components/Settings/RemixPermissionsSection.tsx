@@ -42,24 +42,21 @@ export default function RemixPermissionsSection({ address }: { address?: string 
       : policy === "followers" ? t("duet.policyFollowers", { defaultValue: "Followers" })
         : t("duet.policyNobody", { defaultValue: "No one" });
 
-  const rows: Array<{ kind: RemixKind; icon: IconName; label: string; description: string }> = [
+  const rows: Array<{ kind: RemixKind; icon: IconName; label: string }> = [
     {
       kind: "duet",
       icon: "Film",
       label: t("duet.allowLabel", { defaultValue: "Allow duets" }),
-      description: t("duet.allowDescription", { defaultValue: "Who can record a duet next to your videos. You can change it on each post too." }),
     },
     {
       kind: "stitch",
       icon: "Scissors",
       label: t("remixLinks.stitch.allow", { defaultValue: "Allow stitches" }),
-      description: t("remixLinks.stitch.allowDesc", { defaultValue: "Who can use up to 5 seconds of your videos in their own. You can change it per post too." }),
     },
     {
       kind: "react",
       icon: "MonitorPlay",
-      label: t("reactions.allow", { defaultValue: "Allow reactions" }),
-      description: t("reactions.allowDescription", { defaultValue: "Let other creators react to your videos, recorded or live. You can still change it on each post." }),
+      label: t("reactions.allow", { defaultValue: "Allow reaction videos" }),
     },
   ];
 
@@ -92,7 +89,6 @@ export default function RemixPermissionsSection({ address }: { address?: string 
             <SettingsLinkRow
               icon={row.icon}
               label={row.label}
-              info={row.description}
               value={policyLabel(settings[row.kind])}
               onPress={() => { if (!saving) setPicking(row.kind); }}
             />
@@ -102,7 +98,7 @@ export default function RemixPermissionsSection({ address }: { address?: string 
 
       <GlassModal scrollable visible={!!open} onClose={() => setPicking(null)} presentation="bottom" maxHeight="50%" blurIntensity={30}>
         <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold uppercase tracking-widest">
+          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
             {open?.label}
           </Text>
           {POLICIES.map((policy) => (

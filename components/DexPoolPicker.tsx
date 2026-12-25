@@ -64,7 +64,7 @@ export default function DexPoolPicker({ current, rightContent }: { current: DexP
             {showHouse && <TouchableOpacity accessibilityRole="button" style={[s.item, !current && s.itemActive]} onPress={goHouse}>
               <DexPoolAvatar pool={null} size={28} /><View style={s.itemText}><Text style={s.itemTitle}>{tokenLabel()}{_copy("copy.3d1d43659027", { defaultValue: " / USD" })}</Text><Text style={s.muted}>{HOUSE_VENUE}</Text></View>
             </TouchableOpacity>}
-            {filtered.map((pool) => <TouchableOpacity accessibilityRole="button" key={pool.id} style={[s.item, current?.id === pool.id && s.itemActive]} onPress={() => goPool(pool)}>
+            {filtered.map((pool) => <TouchableOpacity accessibilityState={{ selected: current?.id === pool.id }} accessibilityRole="button" key={pool.id} style={[s.item, current?.id === pool.id && s.itemActive]} onPress={() => goPool(pool)}>
               <DexPoolAvatar pool={pool} size={28} /><View style={s.itemText}><Text style={s.itemTitle}>{pool.symbol}{_copy("copy.3d1d43659027", { defaultValue: " / USD" })}</Text><Text style={s.muted} numberOfLines={1}>{pool.name} · {POOL_CHAIN_INFO[pool.chain].name}</Text></View>
             </TouchableOpacity>)}
             {isLoading && <View style={s.note}><ActivityIndicator color="#20c997" /><Text style={s.muted}>{t('dex.pools.loading')}</Text></View>}

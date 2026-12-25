@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, minWidth: 0 },
   headerName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   headerDomain: { color: "#A1A1AA", fontSize: 11, fontFamily: "monospace" },
-  badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   badgeVerified: { backgroundColor: "rgba(14,165,233,0.15)" },
   badgeUnreviewed: { backgroundColor: "rgba(245,158,11,0.15)" },
   badgeDev: { backgroundColor: "rgba(139,92,246,0.15)" },
@@ -599,6 +599,6 @@ const styles = StyleSheet.create({
   splashIcon: { width: 80, height: 80, borderRadius: 18 },
   splashName: { color: "rgba(255,255,255,0.9)", fontSize: 14, fontWeight: "500" },
   missing: { color: "#A1A1AA", fontSize: 14, textAlign: "center", lineHeight: 20 },
-  missingButton: { marginTop: 4, borderRadius: 999, backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingVertical: 8 },
+  missingButton: { marginTop: 4, borderRadius: 8, backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingVertical: 8 },
   missingButtonLabel: { color: "#000", fontSize: 12, fontWeight: "600" },
 });

@@ -158,7 +158,7 @@ export default function GuideScreen() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title={t("nav.guide")} subtitle={t("screens.guideSubtitle")} />
+      <ScreenHeader title={t("nav.guide")} />
 
       {/* Search */}
       <ThemePanel style={styles.searchWrap}>

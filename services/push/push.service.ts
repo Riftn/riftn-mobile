@@ -418,7 +418,7 @@ async function setupAndroidChannels(): Promise<void> {
 
     // Engagement channel (likes, comments)
     await Notifications.setNotificationChannelAsync('engagement', {
-      name: _translateCopy("copy.81b99ac02943", { defaultValue: "Likes & Comments" }),
+      name: _translateCopy("copy.81b99ac02943", { defaultValue: "Likes & comments" }),
       description: _translateCopy("copy.fb73ee6bfbc2", { defaultValue: "Notifications for likes, comments, and replies" }),
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 200],
@@ -438,7 +438,7 @@ async function setupAndroidChannels(): Promise<void> {
 
     // Monetization channel (tips, subscriptions, purchases)
     await Notifications.setNotificationChannelAsync('monetization', {
-      name: _translateCopy("copy.2333bf767fe1", { defaultValue: "Tips & Earnings" }),
+      name: _translateCopy("copy.2333bf767fe1", { defaultValue: "Tips & earnings" }),
       description: _translateCopy("copy.ad4e2d9a4bde", { defaultValue: "Tips, subscriptions, and purchase notifications" }),
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 100, 250],
@@ -448,7 +448,7 @@ async function setupAndroidChannels(): Promise<void> {
 
     // Live streams channel
     await Notifications.setNotificationChannelAsync('livestream', {
-      name: _translateCopy("copy.213b402c329f", { defaultValue: "Live Streams" }),
+      name: _translateCopy("copy.213b402c329f", { defaultValue: "Live streams" }),
       description: _translateCopy("copy.465549460b2f", { defaultValue: "When creators you follow go live" }),
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 300, 100, 300],
@@ -488,7 +488,7 @@ async function setupAndroidChannels(): Promise<void> {
 
     // Content channel (milestones, moderation)
     await Notifications.setNotificationChannelAsync('content', {
-      name: _translateCopy("copy.d5e589f88a38", { defaultValue: "Content Updates" }),
+      name: _translateCopy("copy.d5e589f88a38", { defaultValue: "Content updates" }),
       description: _translateCopy("copy.a33bcd1bfeee", { defaultValue: "Milestones, content status, and moderation" }),
       importance: Notifications.AndroidImportance.DEFAULT,
       lightColor: '#000000',

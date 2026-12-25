@@ -608,7 +608,7 @@ export const RecordedStageCard: React.FC<{
         <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop, colourful && styles.recordedDetails]}>
           {!colourful && (
             <View style={styles.topRow}>
-              <Text style={styles.metaText}>{t("stages.ended")}</Text>
+              <Text style={[styles.metaText, { flexShrink: 1 }]} numberOfLines={1}>{meta}</Text>
               <View style={styles.topActions}>
                 {attendance}
                 <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />
@@ -622,15 +622,11 @@ export const RecordedStageCard: React.FC<{
 
           <HostRow space={space} compact={colourful} />
 
-          {colourful ? (
+          {colourful && (
             <View style={styles.metaRow}>
-              <Text style={styles.metaText} numberOfLines={1}>{meta || t("stages.ended")}</Text>
+              <Text style={styles.metaText} numberOfLines={1}>{meta}</Text>
               {attendance}
             </View>
-          ) : !!meta && (
-            <Text style={styles.metaText} numberOfLines={1}>
-              {meta}
-            </Text>
           )}
         </View>
       </TouchableOpacity>
@@ -844,7 +840,6 @@ const styles = StyleSheet.create({
     color: "#FDA4AF",
     fontSize: 11,
     fontWeight: "700",
-    letterSpacing: 0.6,
   },
   radioText: { color: "#7DD3FC" },
   liveChipTextLight: { color: "#BE123C" },

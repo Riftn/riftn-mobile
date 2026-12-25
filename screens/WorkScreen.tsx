@@ -60,6 +60,8 @@ const num = (n: number, max = 2) =>
 export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, onPress }) => {
   const { t } = useTranslation();
   const isBoosted = !!job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
+  const deadline = job.deadline ? parseDateOnly(job.deadline).toLocaleDateString(appLocale(), { day: "numeric", month: "short", year: "numeric" }) : "";
+  const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
 
   return (
     <PageSection flush>
@@ -75,7 +77,7 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
           </View>
           {!!job.platform && (
             <View style={styles.badgeDim}>
-              <Text style={styles.badgeDimText}>{job.platform.toUpperCase()}</Text>
+              <Text style={styles.badgeDimText}>{job.platform}</Text>
             </View>
           )}
           {isBoosted && (
@@ -104,35 +106,17 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
         {job.description}
       </Text>
 
-      <View style={styles.metaRow}>
-        <View style={styles.metaItem}>
-          <Icon name="Users" size={12} color="#808089" />
-          <Text style={styles.metaText}>
-            {t("work.applicationCount", { count: job.application_count })}
-          </Text>
-        </View>
-        <View style={styles.metaItem}>
-          <Icon name="Eye" size={12} color="#808089" />
-          <Text style={styles.metaText}>
-            {t("work.submissionCount", { count: job.submission_count })}
-          </Text>
-        </View>
-        <View style={styles.metaItem}>
-          <Icon name="Coins" size={12} color="#808089" />
-          <Text style={styles.metaText}>
-            {job.units_approved}/{job.max_units}
-          </Text>
-        </View>
-        {!!job.deadline && (
-          <View style={[styles.metaItem, { marginLeft: "auto" }]}>
-            <Icon name="Clock" size={12} color="#808089" />
-            <Text style={styles.metaText}>{parseDateOnly(job.deadline).toLocaleDateString(appLocale())}</Text>
-          </View>
-        )}
-      </View>
     </Pressable>
-      <View style={{ alignItems: "flex-end", marginTop: 8 }}>
-        <BountyShareButton job={job} />
+      <View style={styles.footRow}>
+      <Pressable onPress={onPress} style={[styles.metaRow, { flex: 1 }]}>
+        {job.application_count > 0 && <Text style={styles.metaText}>{t("work.applicationCount", { count: job.application_count })}</Text>}
+        {job.submission_count > 0 && <Text style={styles.metaText}>{t("work.submissionCount", { count: job.submission_count })}</Text>}
+        {job.max_units > 1 && <Text style={styles.metaText}>{t("work.unitsDone", { done: job.units_approved, max: job.max_units })}</Text>}
+        {!!job.deadline && (
+          <Text style={styles.metaText}>{ended ? deadline : t("work.endsOn", { date: deadline })}</Text>
+        )}
+      </Pressable>
+        <BountyShareButton job={job} iconOnly />
       </View>
     </View>
     </PageSection>
@@ -273,7 +257,7 @@ export default function WorkScreen() {
         contentContainerStyle={[styles.chipRow, { paddingHorizontal: 0 }]}
       >
         {CURRENCIES.map((currencyKey) => (
-          <Pressable
+          <Pressable accessibilityState={{ selected: currency === currencyKey }}
             key={currencyKey}
             onPress={() => setCurrency(currencyKey)}
             style={[styles.chip, currency === currencyKey && styles.chipActive]}
@@ -285,7 +269,7 @@ export default function WorkScreen() {
         ))}
         <View style={styles.chipDivider} />
         {SORTS.map((sortKey) => (
-          <Pressable
+          <Pressable accessibilityState={{ selected: sort === sortKey }}
             key={sortKey}
             onPress={() => setSort(sortKey)}
             style={[styles.chip, sort === sortKey && styles.chipActive]}
@@ -451,12 +435,11 @@ const styles = StyleSheet.create({
   perUnit: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
 
   cardTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
-  cardDesc: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 4, marginBottom: 12 },
+  cardDesc: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 4, marginBottom: 4 },
 
-  // Wraps so a long count line drops the deadline onto a second line (its
-  // marginLeft auto keeps it right-aligned) instead of running past the card.
+  footRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  // Wraps so a long count line never runs past the card.
   metaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 14, rowGap: 6 },
-  metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { color: "#A1A1AA", fontSize: 12 },
 
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },

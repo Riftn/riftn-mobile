@@ -9,7 +9,7 @@
  * been given an explicit value for yet. Local state carries the switch so it
  * moves under the thumb, and reverts if the write is refused.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import CustomSwitch from "../../ui/CustomSwitch";
@@ -25,19 +25,12 @@ import type { Community, CommunityMember, MemberRight } from "../../../types/com
 /** English fallbacks for the bare label/hint keys the rights table carries. */
 const RIGHT_COPY: Record<string, string> = {
   sendMessages: "Send messages",
-  sendMessagesHint: "Post text in the community chat.",
   sendMedia: "Send media",
-  sendMediaHint: "Attach images and video to a message.",
-  embedLinks: "Embed links",
-  embedLinksHint: "Post links that unfurl into a preview.",
+  embedLinks: "Show link previews",
   addMembers: "Add members",
-  addMembersHint: "Bring other people into this community.",
   createEvents: "Create events",
-  createEventsHint: "Schedule events on the community calendar.",
   pinMessages: "Pin messages",
-  pinMessagesHint: "Keep a message at the top of the chat.",
   changeInfo: "Change community info",
-  changeInfoMemberHint: "Edit the name, description, avatar and rules.",
 };
 
 const SLOW_MODE_COPY: Record<string, string> = {
@@ -130,9 +123,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
   const activeLabel = activeOption ? slowLabel(activeOption.labelKey) : `${slowSeconds}s`;
   const slowHelper =
     slowSeconds === 0
-      ? t("communities.manage.slowModeOffHint", {
-          defaultValue: "Members can send messages without a delay.",
-        })
+      ? null
       : t("communities.manage.slowModeOnHint", {
           label: activeLabel,
           defaultValue: "Members can send one message every {{label}}. Admins are exempt.",
@@ -175,11 +166,6 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
                     defaultValue: RIGHT_COPY[right.labelKey] ?? right.labelKey,
                   })}
                 </Text>
-                <Text className="text-zinc-400 text-xs mt-0.5">
-                  {t(`communities.manage.rights.${right.hintKey}`, {
-                    defaultValue: RIGHT_COPY[right.hintKey] ?? "",
-                  })}
-                </Text>
               </View>
               <CustomSwitch
                 value={permissions[right.key]}
@@ -199,7 +185,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
           {SLOW_MODE_OPTIONS.map((option) => {
             const isActive = option.seconds === slowSeconds;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: isActive }}
                 key={option.seconds}
                 onPress={() => selectSlowMode(option.seconds)}
                 disabled={!canEdit}
@@ -216,7 +202,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
             );
           })}
         </View>
-        <Text className="text-zinc-400 text-xs mt-3">{slowHelper}</Text>
+        {slowHelper ? <Text className="text-zinc-400 text-xs mt-3">{slowHelper}</Text> : null}
       </View>
     </ScrollView>
   );

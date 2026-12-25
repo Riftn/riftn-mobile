@@ -77,11 +77,8 @@ const UsernameVaultPanel: React.FC<Props> = ({ isAuthed, onSignIn, onSell }) => 
       contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 110 }]}
       showsVerticalScrollIndicator={false}
     >
-      {/* The rule, once, at the top. Nobody reading a list of two names guesses
-          that one of them cost money and the other evaporates. */}
-      <Text style={styles.explainer}>
-        {owned > 0 ? t('usernames.vaultExplainer') : t('usernames.vaultExplainerEmpty')}
-      </Text>
+      {/* The free one says for itself that switching gives it up. */}
+      {owned === 0 ? <Text style={styles.explainer}>{t('usernames.vaultExplainerEmpty')}</Text> : null}
 
       {names.map(holding => (
         <VaultRow key={holding.username} holding={holding} onSell={onSell} />
@@ -227,7 +224,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: 'rgba(255,255,255,0.10)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.20)',

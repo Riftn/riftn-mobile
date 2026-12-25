@@ -306,7 +306,7 @@ export default function WorkJobDetailScreen() {
               </View>
               {!!job.platform && (
                 <View style={styles.badgeDim}>
-                  <Text style={styles.badgeDimText}>{job.platform.toUpperCase()}</Text>
+                  <Text style={styles.badgeDimText}>{job.platform}</Text>
                 </View>
               )}
               <View style={[styles.badgeDim, { backgroundColor: st.bg }]}>
@@ -562,10 +562,10 @@ export default function WorkJobDetailScreen() {
                             ]}
                           >
                             {paid
-                              ? t("work.status.paid", { defaultValue: "paid" })
+                              ? t("work.status.paid", { defaultValue: "Paid" })
                               : awaitingPayment
                                 ? t("work.status.awaitingPayment", {
-                                    defaultValue: "awaiting payment",
+                                    defaultValue: "Awaiting payment",
                                   })
                                 : t(`work.status.${s.approval_status}`, {
                                     defaultValue: s.approval_status,

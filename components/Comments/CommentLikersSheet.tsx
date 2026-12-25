@@ -29,7 +29,6 @@ import {
   StyleSheet,
   Platform,
 } from "react-native";
-import SmartImage from "../common/SmartImage";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -315,12 +314,12 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
 
           {forChat && canView && filterKeys.length > 1 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
-              <Pressable onPress={() => setEmoji(null)} style={[glassStyles.filter, emoji === null && glassStyles.filterOn]}>
+              <Pressable accessibilityState={{ selected: emoji === null }} onPress={() => setEmoji(null)} style={[glassStyles.filter, emoji === null && glassStyles.filterOn]}>
                 <Text style={{ color: "#F9FBFF", fontSize: 13 }}>{t("filters.all")}</Text>
                 <Text style={glassStyles.filterCount}>{formatCount(totalCount)}</Text>
               </Pressable>
               {filterKeys.map((key) => (
-                <Pressable key={key} onPress={() => setEmoji(key)} style={[glassStyles.filter, emoji === key && glassStyles.filterOn]}>
+                <Pressable accessibilityState={{ selected: emoji === key }} key={key} onPress={() => setEmoji(key)} style={[glassStyles.filter, emoji === key && glassStyles.filterOn]}>
                   <InlineEmoji value={key} size={15} />
                   <Text style={glassStyles.filterCount}>{reactionCounts[key]}</Text>
                 </Pressable>

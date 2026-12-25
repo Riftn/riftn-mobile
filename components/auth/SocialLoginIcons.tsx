@@ -146,9 +146,9 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
       {openFlow === "wallet" && (
         <View style={{ gap: 10 }}>
           {onConnectWallet && isWalletConnectAvailable && (
-            <AuthButton icon="wallet" label={t("loginModal.connectWallet", "Connect Wallet")} onPress={onConnectWallet} disabled={disabled} loading={busyProvider === "wallet"} />
+            <AuthButton icon="wallet" label={t("loginModal.connectWallet", "Connect wallet")} onPress={onConnectWallet} disabled={disabled} loading={busyProvider === "wallet"} />
           )}
-          <AuthButton icon="key" label={t("auth.importWallet", "Import Wallet")} onPress={() => setImportVisible(true)} disabled={disabled} />
+          <AuthButton icon="key" label={t("auth.importWallet", "Import wallet")} onPress={() => setImportVisible(true)} disabled={disabled} />
         </View>
       )}
       {openFlow === "passkey" && passkeyReady && (

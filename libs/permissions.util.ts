@@ -38,14 +38,14 @@ const PERMISSION_COPY: Record<PermissionKind, PermissionCopyEntry> = {
   photos: {
     rationale: {
       icon: "images-outline",
-      get title() { return _translateCopy("copy.17327a8bbef2", { defaultValue: "Allow Photo & Video Access" }); },
+      get title() { return _translateCopy("copy.17327a8bbef2", { defaultValue: "Allow photo & video access" }); },
       get message() {
         return _translateCopy("copy.c8a13ba198f8", { defaultValue: "Riftn needs access to your photo library so you can share images and videos in your posts, messages, and profile." });
       },
     },
     denied: {
       icon: "images-outline",
-      get title() { return _translateCopy("copy.367fab14d80e", { defaultValue: "Photo Access Required" }); },
+      get title() { return _translateCopy("copy.367fab14d80e", { defaultValue: "Photo access required" }); },
       get message() {
         return Platform.OS === "ios"
           ? _translateCopy("copy.330a0c47b974", { defaultValue: "You've previously denied photo access. To share photos and videos, please enable it in Settings → Riftn → Photos." })
@@ -56,14 +56,14 @@ const PERMISSION_COPY: Record<PermissionKind, PermissionCopyEntry> = {
   camera: {
     rationale: {
       icon: "camera-outline",
-      get title() { return _translateCopy("copy.accbfc31a313", { defaultValue: "Allow Camera Access" }); },
+      get title() { return _translateCopy("copy.accbfc31a313", { defaultValue: "Allow camera access" }); },
       get message() {
         return _translateCopy("copy.1abdcc39af0b", { defaultValue: "Riftn needs camera access so you can stream live content to your audience." });
       },
     },
     denied: {
       icon: "camera-outline",
-      get title() { return _translateCopy("copy.579cddb816f2", { defaultValue: "Camera Access Required" }); },
+      get title() { return _translateCopy("copy.579cddb816f2", { defaultValue: "Camera access required" }); },
       get message() {
         return Platform.OS === "ios"
           ? _translateCopy("copy.1ce8f4323ac9", { defaultValue: "Camera access was denied. Please enable it in Settings → Riftn → Camera to go live." })
@@ -74,14 +74,14 @@ const PERMISSION_COPY: Record<PermissionKind, PermissionCopyEntry> = {
   microphone: {
     rationale: {
       icon: "mic-outline",
-      get title() { return _translateCopy("copy.9dbec93384a7", { defaultValue: "Allow Microphone Access" }); },
+      get title() { return _translateCopy("copy.9dbec93384a7", { defaultValue: "Allow microphone access" }); },
       get message() {
         return _translateCopy("copy.aff7721e2cff", { defaultValue: "Riftn needs microphone access for live streaming and voice notes." });
       },
     },
     denied: {
       icon: "mic-outline",
-      get title() { return _translateCopy("copy.0b6a294eb3ca", { defaultValue: "Microphone Access Required" }); },
+      get title() { return _translateCopy("copy.0b6a294eb3ca", { defaultValue: "Microphone access required" }); },
       get message() {
         return Platform.OS === "ios"
           ? _translateCopy("copy.28f7beb11d62", { defaultValue: "Microphone access was denied. Please enable it in Settings → Riftn → Microphone." })

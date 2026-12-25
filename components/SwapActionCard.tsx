@@ -120,7 +120,7 @@ export default function SwapActionCard({ action }: { action: AssistantSwapAction
     <View style={s.card}>
       <View style={s.head}>
         <Icon name="ArrowLeftRight" size={14} color="#20c997" />
-        <Text style={s.kicker}>{t('copy.c772e8fc6314', { defaultValue: 'Token Swap' })}</Text>
+        <Text style={s.kicker}>{t('copy.c772e8fc6314', { defaultValue: 'Token swap' })}</Text>
       </View>
       <Text style={s.title}>{title}</Text>
       <View style={s.pair}>
@@ -162,9 +162,9 @@ export default function SwapActionCard({ action }: { action: AssistantSwapAction
             <Text style={s.primaryText}>
               {status === 'quoting' ? t('copy.2eef6c9af0ae', { defaultValue: 'Getting quote...' })
                 : status === 'swapping' ? t('copy.24df132b16d3', { defaultValue: 'Swapping...' })
-                : status === 'quoted' ? t('copy.220277ae54c6', { defaultValue: 'Confirm Swap' })
-                : status === 'error' ? t('copy.df0fe9e00d35', { defaultValue: 'Try Again' })
-                : t('copy.85249a6f8dd5', { defaultValue: 'Get Quote' })}
+                : status === 'quoted' ? t('copy.220277ae54c6', { defaultValue: 'Confirm swap' })
+                : status === 'error' ? t('copy.df0fe9e00d35', { defaultValue: 'Try again' })
+                : t('copy.85249a6f8dd5', { defaultValue: 'Get quote' })}
             </Text>
           </TouchableOpacity>
         </View>
@@ -176,7 +176,7 @@ export default function SwapActionCard({ action }: { action: AssistantSwapAction
 const s = StyleSheet.create({
   card: { marginTop: 8, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(32,201,151,0.35)', backgroundColor: 'rgba(32,201,151,0.06)', padding: 12, gap: 8, alignSelf: 'stretch' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  kicker: { color: '#20c997', fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
+  kicker: { color: '#20c997', fontSize: 12, fontWeight: '700' },
   title: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
   pair: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   side: { flex: 1, borderRadius: 10, padding: 10, backgroundColor: 'rgba(255,255,255,0.05)' },

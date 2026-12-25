@@ -1,16 +1,6 @@
 import React, { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  Pressable,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Platform,
-} from "react-native";
+import { View, Text, TouchableOpacity, Modal, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { ChainId, chainIcons } from "../../config/constants";
@@ -166,7 +156,7 @@ const ChainSelectorComponent: React.FC<ChainSelectorProps> = ({
               const active = chain.id === selectedChainId;
               const isUnavailable = unavailable.has(chain.id);
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: active }}
                   key={chain.id}
                   onPress={() => handleSelect(chain.id)}
                   disabled={isUnavailable}
@@ -311,10 +301,8 @@ const styles = StyleSheet.create({
   },
   soonText: {
     color: "#71717A",
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
   },
 });
 

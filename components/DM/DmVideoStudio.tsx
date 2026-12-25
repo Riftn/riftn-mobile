@@ -997,7 +997,7 @@ function DmVideoStudio({
                 </ScrollView>
                 <Text style={{ color: MUTED, fontSize: 11, lineHeight: 15 }}>
                   {postTimer.value == null
-                    ? _copy("post.destruct.offBody", { defaultValue: "The post stays up." })
+                    ? null
                     : _copy("post.destruct.onBody", { defaultValue: "The post deletes itself {{value1}} after it goes up.", value1: postDestructLabel(postTimer.value) })}
                 </Text>
               </View>
@@ -1044,17 +1044,15 @@ function DmVideoStudio({
             {tab === "hide" && (
               <View style={{ flexDirection: "row", gap: 6 }}>
                 {[
-                  { on: options.hidden !== "reveal" && lockPrice == null, onPress: () => { set({ hidden: undefined }); onLockPriceChange?.(null); }, icon: "Eye" as IconName, title: _copy("dmVideo.showNormally", { defaultValue: "Show normally" }), body: _copy("dmVideo.showNormallyBody", { defaultValue: "They see it right away" }) },
-                  ...(isVideo ? [{ on: options.hidden === "reveal" && lockPrice == null, onPress: () => { set({ hidden: "reveal" }); onLockPriceChange?.(null); }, icon: "EyeOff" as IconName, title: _copy("dmVideo.hideUntilTap", { defaultValue: "Hide until tapped" }), body: _copy("dmVideo.hideUntilTapBody", { defaultValue: "Blurred until they tap it" }) }] : []),
+                  { on: options.hidden !== "reveal" && lockPrice == null, onPress: () => { set({ hidden: undefined }); onLockPriceChange?.(null); }, icon: "Eye" as IconName, title: _copy("dmVideo.showNormally", { defaultValue: "Show normally" }) },
+                  ...(isVideo ? [{ on: options.hidden === "reveal" && lockPrice == null, onPress: () => { set({ hidden: "reveal" }); onLockPriceChange?.(null); }, icon: "EyeOff" as IconName, title: _copy("dmVideo.hideUntilTap", { defaultValue: "Hide until tapped" }) }] : []),
                   {
                     on: lockPrice != null,
                     disabled: !onLockPriceChange,
                     onPress: () => { set({ hidden: undefined }); if (lockPrice == null) onLockPriceChange?.(LOCK_DEFAULT_USD); },
                     icon: "Lock" as IconName,
                     title: _copy("dmVideo.hidePrice", { defaultValue: "Hide behind a price" }),
-                    body: onLockPriceChange
-                      ? _copy("dmVideo.hidePriceBody", { defaultValue: "Blurred until they pay you" })
-                      : _copy("dmVideo.priceUnavailable", { defaultValue: "Not in this chat" }),
+                    body: onLockPriceChange ? undefined : _copy("dmVideo.priceUnavailable", { defaultValue: "Not in this chat" }),
                   },
                 ].map((o) => (
                   <Pressable key={o.title} onPress={o.onPress} disabled={o.disabled} accessibilityRole="button" accessibilityState={{ selected: o.on, disabled: !!o.disabled }}
@@ -1063,7 +1061,7 @@ function DmVideoStudio({
                       <Icon name={o.icon} size={13} color={WHITE} />
                       <Text style={{ color: WHITE, fontSize: 11, fontWeight: "600", flexShrink: 1 }} numberOfLines={2}>{o.title}</Text>
                     </View>
-                    <Text style={{ color: MUTED, fontSize: 10, lineHeight: 13 }}>{o.body}</Text>
+                    {o.body ? <Text style={{ color: MUTED, fontSize: 10, lineHeight: 13 }}>{o.body}</Text> : null}
                   </Pressable>
                 ))}
               </View>
@@ -1099,7 +1097,7 @@ function DmVideoStudio({
                 </ScrollView>
                 {/* Countdown that starts when they first open it, so it can't
                     run out before they have seen it. */}
-                <Text style={{ color: MUTED, fontSize: 11, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" }}>
+                <Text style={{ color: MUTED, fontSize: 12, fontWeight: "700" }}>
                   {_copy("dmVideo.timerOnOpen", { defaultValue: "Once they open it" })}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
@@ -1133,7 +1131,7 @@ function DmVideoStudio({
                 ) : null}
                 <Text style={{ color: MUTED, fontSize: 11, lineHeight: 15 }}>
                   {destruct == null
-                    ? _copy("dmVideo.timerOffBody", { defaultValue: "It stays in the chat." })
+                    ? null
                     : isOpenChoice(destruct)
                       ? _copy("dmVideo.timerOpenBody", { defaultValue: "Gone for both of you {{value1}} after they first open it.", value1: destructLabel(destruct) })
                     : destruct === "view"

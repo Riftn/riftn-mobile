@@ -1,4 +1,3 @@
-import React from "react";
 import { Pressable, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
@@ -94,43 +93,25 @@ function Stats() {
   );
 }
 
-function Perk({ title, body, lines, onPress }: { title: string; body?: string; lines?: string[]; onPress?: () => void }) {
-  const inner = (
-    <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Text style={{ fontSize: 15, fontWeight: "600", color: "#FFFFFF" }}>{title}</Text>
-        {onPress ? <Ionicons name="chevron-forward" size={14} color={FAINT} /> : null}
-      </View>
-      {body ? <Text style={{ fontSize: 13, lineHeight: 19, color: MUTED }}>{body}</Text> : null}
-      {lines?.map(line => <Text key={line} style={{ fontSize: 13, lineHeight: 19, color: MUTED }}>{"• " + line}</Text>)}
-    </View>
-  );
-  if (!onPress) return inner;
-  return (
-    <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      {inner}
-    </Pressable>
-  );
-}
+const PERKS = ["profitShareDesc", "trendingBoosts", "increasedLimitsDesc", "earlyAccessDesc", "enhancedExperienceDesc", "airdropsDesc"] as const;
 
 function WhyStake() {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   return (
-    <View style={{ gap: 20 }}>
-      <View style={{ gap: 4 }}>
-        <Text style={{ fontSize: 13, fontWeight: "600", letterSpacing: 0.8, color: "rgba(255,255,255,0.7)" }}>
-          {t("staking.whyStake").toUpperCase()}
-        </Text>
-        <Text style={{ fontSize: 12, color: FAINT }}>{t("staking.unlockBenefits")}</Text>
-      </View>
-      <Perk title={t("staking.profitShare")} body={t("staking.profitShareDesc")} />
-      <Perk title={t("staking.superPowers")} lines={[t("staking.trendingBoosts"), t("staking.timelineExposure")]}
-        onPress={() => navigation.navigate(ScreenNames.SuperPowers)} />
-      <Perk title={t("staking.increasedLimits")} body={t("staking.increasedLimitsDesc")} />
-      <Perk title={t("staking.earlyAccess")} body={t("staking.earlyAccessDesc")} />
-      <Perk title={t("staking.enhancedExperience")} body={t("staking.enhancedExperienceDesc")} />
-      <Perk title={t("staking.airdrops")} body={t("staking.airdropsDesc")} />
+    <View style={{ gap: 10 }}>
+      <Text style={{ fontSize: 15, fontWeight: "600", color: "#FFFFFF" }}>{t("staking.unlockBenefits")}</Text>
+      {PERKS.map((perk) => (
+        <View key={perk} style={{ flexDirection: "row", gap: 10 }}>
+          <Ionicons name="checkmark" size={16} color="#FFFFFF" style={{ marginTop: 2 }} />
+          <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: MUTED }}>{t(`staking.${perk}`)}</Text>
+        </View>
+      ))}
+      <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.SuperPowers)}
+        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", minHeight: 44, opacity: pressed ? 0.7 : 1 })}>
+        <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: "#FFFFFF" }}>{t("staking.superPowers")}</Text>
+        <Ionicons name="chevron-forward" size={16} color={FAINT} />
+      </Pressable>
     </View>
   );
 }

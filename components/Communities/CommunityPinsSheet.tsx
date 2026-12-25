@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: "700" },
   search: { height: 38, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, paddingHorizontal: 12, fontSize: 14 },
   filters: { flexDirection: "row", gap: 6 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  chip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5 },
   row: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingVertical: 8 },
   thumb: { width: 48, height: 48, borderRadius: 8 },
   name: { fontSize: 14, fontWeight: "600" },

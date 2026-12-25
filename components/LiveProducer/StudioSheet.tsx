@@ -59,7 +59,7 @@ function Chip({
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <Text className="text-white/50 text-[11px] font-semibold uppercase mb-2 mt-1">{children}</Text>;
+  return <Text className="text-white/50 text-xs font-semibold mb-2 mt-1">{children}</Text>;
 }
 
 /**
@@ -298,7 +298,6 @@ function SourcesPanel({ studio }: { studio: PhoneStudio }) {
       >
         <Text className="text-white text-sm font-semibold">{t("studioDeck.sources.addImage")}</Text>
       </TouchableOpacity>
-      <Text className="text-white/40 text-[11px] mt-3">{t("studioDeck.sources.hint")}</Text>
     </View>
   );
 }

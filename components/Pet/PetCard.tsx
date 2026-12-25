@@ -3,7 +3,7 @@
  * stage, how it feels, and how far it is from growing up. On the creator's
  * profile and in Live Studio.
  */
-import React, { useState } from "react";
+import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -53,19 +53,19 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
             {t("streamPet.snacks", { count: pet.food, formatted: formatCount(pet.food) })}
             {hours > 0 ? ` · ${t("streamPet.hoursStreamed", { count: hours, formatted: formatCount(hours) })}` : ""}
           </Text>
-          {post ? (
+          {own && post ? (
             <Text testID="stream-pet-post" className={`${post.fed ? "text-white/75" : "text-white/45"} text-[11px] mt-0.5`}>
               {t(post.key)}
             </Text>
           ) : null}
-          {requests ? (
+          {own && requests ? (
             <Text testID="stream-pet-requests" className="text-white/45 text-[11px] mt-0.5">
               {requests.count != null
                 ? t(requests.key, { count: requests.count, formatted: formatCount(requests.count) })
                 : t(requests.key)}
             </Text>
           ) : null}
-          {(own || pet.chatFoodToday > 0) && pet.mood !== "egg" ? (
+          {own && pet.mood !== "egg" ? (
             <Text testID="stream-pet-chat" className="text-white/45 text-[11px] mt-0.5">
               {t("streamPet.chatToday", { done: formatCount(pet.chatFoodToday), cap: formatCount(pet.chatSnacksPerDay) })}
             </Text>

@@ -186,7 +186,7 @@ const MultiPostPanel: React.FC = () => {
           />
           <View className="flex-row justify-between">
             {BUNDLE_STOPS.map((s) => (
-              <Text key={s} className="text-theme-neutrals-500" style={{ fontSize: 10 }}>{s >= 1000 ? `${s / 1000}k` : s}</Text>
+              <Text key={s} className="text-theme-neutrals-500" style={{ fontSize: 10 }}>{s >= 1000 ? `${s / 1000}K` : s}</Text>
             ))}
           </View>
           <View className="flex-row items-center justify-between mt-4">

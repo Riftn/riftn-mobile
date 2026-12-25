@@ -59,7 +59,7 @@ const HistoryItem = memo<{
   const { t } = useTranslation();
   const isPostChat = !!item.postId;
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityState={{ selected: isActive }}
       style={[s.item, isActive && s.itemActive]}
       onPress={() => onSelect(item)}
       activeOpacity={0.7}
@@ -291,14 +291,14 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
               )}
             </View>
             <View style={s.tabs}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: activeTab === 'chats' }}
                 style={[s.tab, activeTab === 'chats' && s.tabActive]}
                 onPress={() => setActiveTab('chats')}
                 activeOpacity={0.7}
               >
                 <Text style={[s.tabText, activeTab === 'chats' && s.tabTextActive]}>{t('assistant.chats')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: activeTab === 'media' }}
                 style={[s.tab, activeTab === 'media' && s.tabActive]}
                 onPress={() => setActiveTab('media')}
                 activeOpacity={0.7}

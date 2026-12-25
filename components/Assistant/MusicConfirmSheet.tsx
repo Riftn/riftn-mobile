@@ -94,10 +94,10 @@ function detectVoiceGender(prompt: string): 'male' | 'female' | 'auto' {
   return 'auto';
 }
 
-const GENDER_OPTIONS: { value: MusicParams['voiceGender']; labelKey: string; emoji: string }[] = [
-  { value: 'auto', labelKey: 'musicSheet.voiceAuto', emoji: '🎤' },
-  { value: 'male', labelKey: 'musicSheet.voiceMale', emoji: '🧑' },
-  { value: 'female', labelKey: 'musicSheet.voiceFemale', emoji: '👩' },
+const GENDER_OPTIONS: { value: MusicParams['voiceGender']; labelKey: string }[] = [
+  { value: 'auto', labelKey: 'musicSheet.voiceAuto' },
+  { value: 'male', labelKey: 'musicSheet.voiceMale' },
+  { value: 'female', labelKey: 'musicSheet.voiceFemale' },
 ];
 
 interface MusicConfirmSheetProps {
@@ -253,13 +253,12 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
               {GENDER_OPTIONS.map((option) => {
                 const selected = voiceGender === option.value;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityState={{ selected: selected }}
                     key={option.value}
                     style={[s.genderBtn, selected && s.genderBtnSelected]}
                     onPress={() => setVoiceGender(option.value)}
                     activeOpacity={0.75}
                   >
-                    <Text style={s.genderEmoji}>{option.emoji}</Text>
                     <Text style={[s.genderLabel, selected && { color: '#F9FBFF' }]}>
                       {t(option.labelKey)}
                     </Text>
@@ -370,7 +369,6 @@ const s = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.3)',
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
-  genderEmoji: { fontSize: 14 },
   genderLabel: { color: '#A6A9AC', fontSize: 13, fontWeight: '500' },
   lyricsHeader: {
     flexDirection: 'row',

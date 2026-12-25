@@ -28,11 +28,13 @@ jest.mock('../../components/common/LateArrival', () => ({ __esModule: true, defa
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/Premium/NameBadgePicker', () => ({ NameBadgePicker: () => null }));
 jest.mock('../../components/FanBadge/FanBadgeEntry', () => ({ FanBadgeEntry: () => null }));
+jest.mock('../../components/FanBadge/FanBadgeSheet', () => ({ __esModule: true, default: () => null, FanBadgeSheet: () => null }));
 jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => null, FlagArt: () => null }));
 jest.mock('../../context/ThemeContext', () => ({
   useAppTheme: () => ({ accent: [140, 76, 222], isLight: false, theme: 'hazy' }),
   useThemeRootStyle: () => null,
 }));
+jest.mock('@react-navigation/native', () => ({ NavigationContext: jest.requireActual('react').createContext(undefined) }));
 jest.mock('../../components/ui/GlassModal', () => 'GlassModal');
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('react-native-svg', () => ({

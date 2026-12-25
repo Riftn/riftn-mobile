@@ -31,7 +31,7 @@ export default function PhotoBackgroundControls({ project, selectedId, time, cur
     finally { if (request.current === token) setPending(false); }
   };
   return <View className="rounded-lg border border-white/10 p-3" style={{ gap: 8 }}>
-    <Text className="text-xs text-white/60">{t("editor.photoBackground.mobileHint", { defaultValue: "Select a photo to use behind this page. Double-tap the background to reframe it, or detach it as a movable layer." })}</Text>
+    <Text className="text-xs text-white/60">{t("editor.photoBackground.mobileHint", { defaultValue: "Select a photo to use behind this page." })}</Text>
     <Pressable accessibilityRole="button" disabled={!photo || photo.locked || pending} onPress={() => { void apply(); }} className="min-h-[40px] items-center justify-center rounded-lg border border-white/20 px-3" style={{ opacity: !photo || photo.locked || pending ? 0.35 : 1 }}><Text className="text-xs text-white">{t(photo?.isPageBackground ? "editor.photoBackground.detach" : "editor.photoBackground.use", { defaultValue: photo?.isPageBackground ? "Detach background as photo" : "Use selected photo as background" })}</Text></Pressable>
     {error && <Text accessibilityRole="alert" className="text-xs text-red-300">{error}</Text>}
   </View>;

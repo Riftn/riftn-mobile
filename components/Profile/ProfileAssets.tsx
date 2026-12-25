@@ -241,7 +241,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
                 ? "BNB Chain"
                 : t("copy.f68ce866a5b4", { defaultValue: "Chain {{value1}}", value1: chainId ?? "N/A" });
               const gasSym = isBase ? "ETH" : isBNB ? "BNB" : "ETH";
-              return t("assets.otherBalancesNote", {
+              return t("assets.otherBalancesOn", {
                 network: netName,
                 chainId: chainId ?? "N/A",
                 gas: gasSym,

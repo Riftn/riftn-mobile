@@ -205,7 +205,7 @@ interface TrackRowProps {
 const TrackRow = React.memo(function TrackRow({ item, isPlaying, isSelected, onPick, onPlay, t }: TrackRowProps) {
   const art = item.artwork ? outsideImage(item.artwork) : undefined;
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityState={{ selected: isSelected }}
       style={[styles.trackRow, isSelected && styles.trackRowSelected]}
       activeOpacity={0.7}
       onPress={() => onPick(item)}

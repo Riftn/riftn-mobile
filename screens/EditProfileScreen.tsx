@@ -639,7 +639,6 @@ const EditProfileScreen = () => {
             <View className="mt-2" testID="edit-profile-fields">
               <SettingsFieldLabel
                 label={t("profileFields.title")}
-                info={t("profileFields.descriptionPresets", { defaultValue: "Add a website, pronouns or anything else. Links show with your socials." })}
               />
               <ProfileFieldsEditor
                 rows={fieldRows}
@@ -667,7 +666,6 @@ const EditProfileScreen = () => {
               <SettingsToggleRow
                 icon="Clock"
                 label={t("profile.shareLocalTime", { defaultValue: "Show my local time" })}
-                info={t("profile.shareLocalTimeHint", { defaultValue: "Show your timezone and local time on your public profile and in chat." })}
                 value={!!selectedTimeZone}
                 disabled={!deviceTimeZone && !selectedTimeZone}
                 onValueChange={enabled => setPublicTimeZone(enabled ? deviceTimeZone || "" : "")}
@@ -682,13 +680,12 @@ const EditProfileScreen = () => {
               <SettingsLinkRow
                 icon="Image"
                 label={t("postBg.title", { defaultValue: "Post background" })}
-                info={t("postBg.editRow", { defaultValue: "Choose a background for your text posts" })}
                 onPress={() => openPostBgPicker()}
               />
             </View>
 
             <View className="mt-2">
-              <SettingsFieldLabel label={t("settings.socialLinks")} info={t("settings.socialFollowersHint")} />
+              <SettingsFieldLabel label={t("settings.socialLinks")} />
               <View className="gap-3">
                 {socialFields.map((field) => {
                   const hasError = !!socialErrors[field.key];

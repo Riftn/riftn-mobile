@@ -41,7 +41,7 @@ function Btn({ label, onPress, disabled, primary }: { label: string; onPress: ()
       style={{
         paddingHorizontal: 14,
         paddingVertical: 8,
-        borderRadius: 999,
+        borderRadius: 8,
         backgroundColor: primary ? "#fff" : "rgba(255,255,255,0.1)",
         opacity: disabled ? 0.4 : 1,
       }}
@@ -200,7 +200,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
             </>
           ) : (
             <>
-              <Text style={[dim, { marginBottom: 8 }]}>{t("builder.manage.publishHint")}</Text>
+              
               <View style={{ flexDirection: "row" }}>
                 <Btn
                   primary

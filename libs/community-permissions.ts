@@ -19,26 +19,26 @@ import type {
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 
-export const ADMIN_RIGHTS: { key: AdminRight; labelKey: string; hintKey: string }[] = [
-  { key: "change_info", labelKey: "changeInfo", hintKey: "changeInfoHint" },
-  { key: "delete_messages", labelKey: "deleteMessages", hintKey: "deleteMessagesHint" },
-  { key: "restrict_members", labelKey: "restrictMembers", hintKey: "restrictMembersHint" },
-  { key: "invite_users", labelKey: "inviteUsers", hintKey: "inviteUsersHint" },
-  { key: "pin_messages", labelKey: "pinMessages", hintKey: "pinMessagesHint" },
-  { key: "manage_events", labelKey: "manageEvents", hintKey: "manageEventsHint" },
+export const ADMIN_RIGHTS: { key: AdminRight; labelKey: string; hintKey?: string }[] = [
+  { key: "change_info", labelKey: "changeInfo" },
+  { key: "delete_messages", labelKey: "deleteMessages" },
+  { key: "restrict_members", labelKey: "restrictMembers" },
+  { key: "invite_users", labelKey: "inviteUsers" },
+  { key: "pin_messages", labelKey: "pinMessages" },
+  { key: "manage_events", labelKey: "manageEvents" },
   { key: "add_admins", labelKey: "addAdmins", hintKey: "addAdminsHint" },
   { key: "remain_anonymous", labelKey: "remainAnonymous", hintKey: "remainAnonymousHint" },
 ];
 
-export const MEMBER_RIGHTS: { key: MemberRight; labelKey: string; hintKey: string }[] = [
-  { key: "send_messages", labelKey: "sendMessages", hintKey: "sendMessagesHint" },
-  { key: "send_media", labelKey: "sendMedia", hintKey: "sendMediaHint" },
-  { key: "embed_links", labelKey: "embedLinks", hintKey: "embedLinksHint" },
-  { key: "add_members", labelKey: "addMembers", hintKey: "addMembersHint" },
-  { key: "create_events", labelKey: "createEvents", hintKey: "createEventsHint" },
-  { key: "pin_messages", labelKey: "pinMessages", hintKey: "pinMessagesHint" },
-  { key: "change_info", labelKey: "changeInfo", hintKey: "changeInfoMemberHint" },
-  { key: "start_calls", labelKey: "startCalls", hintKey: "startCallsHint" },
+export const MEMBER_RIGHTS: { key: MemberRight; labelKey: string }[] = [
+  { key: "send_messages", labelKey: "sendMessages" },
+  { key: "send_media", labelKey: "sendMedia" },
+  { key: "embed_links", labelKey: "embedLinks" },
+  { key: "add_members", labelKey: "addMembers" },
+  { key: "create_events", labelKey: "createEvents" },
+  { key: "pin_messages", labelKey: "pinMessages" },
+  { key: "change_info", labelKey: "changeInfo" },
+  { key: "start_calls", labelKey: "startCalls" },
 ];
 
 /** What a freshly promoted admin gets, matching Telegram's defaults. */

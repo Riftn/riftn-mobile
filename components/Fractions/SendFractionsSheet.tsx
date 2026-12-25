@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   loader: { paddingVertical: 20 },
   subtitle: { color: "#A1A1AA", fontSize: 13, marginTop: -8 },
   hint: { color: "#A1A1AA", fontSize: 13, lineHeight: 18 },
-  label: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 4 },
+  label: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginTop: 4 },
   search: {
     flexDirection: "row",
     alignItems: "center",

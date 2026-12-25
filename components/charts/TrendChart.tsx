@@ -68,9 +68,15 @@ export function ChartChange({ now, before, format = formatCount, size = 12 }: {
   if (c.pct == null) return now > 0 ? <Text style={muted}>{t("earnings.newThisPeriod")}</Text> : null;
   if (Math.abs(c.pct) < 0.05) return <Text style={muted}>{t("earnings.same")}</Text>;
   const up = c.abs > 0;
+  const abs = `${up ? "+" : "−"}${format(Math.abs(c.abs))}`;
+  const pct = pctText(c.pct);
   return (
-    <Text style={[styles.change, { fontSize: size, color: changeInk(up) }]} numberOfLines={1}>
-      {up ? "▲" : "▼"} {t("charts.change", { abs: `${up ? "+" : "−"}${format(Math.abs(c.abs))}`, pct: pctText(c.pct) })}
+    <Text
+      accessibilityLabel={t("charts.change", { abs, pct })}
+      style={[styles.change, { fontSize: size, color: changeInk(up) }]}
+      numberOfLines={1}
+    >
+      {up ? "▲" : "▼"} {abs} ({pct}%)
     </Text>
   );
 }

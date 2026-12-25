@@ -368,13 +368,13 @@ const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }
               <View style={styles.languageRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.languageName}>{item.nativeName}</Text>
-                  <Text style={styles.languageMeta}>
+                  {(fromCountry || fromPhone || item.name !== item.nativeName) && <Text style={styles.languageMeta}>
                     {fromCountry
                       ? t("onboarding.setup.language.fromCountry")
                       : fromPhone
                         ? t("onboarding.setup.language.fromPhone")
                         : item.name}
-                  </Text>
+                  </Text>}
                 </View>
                 <View style={{ opacity: active ? 1 : 0 }}>
                   <Icon name="Check" size={20} color={INK} />

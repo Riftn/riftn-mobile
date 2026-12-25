@@ -340,7 +340,7 @@ function PriceList({ status }: { status: SmsNotificationStatus }) {
 
   return (
     <View>
-      <Text className="text-theme-neutrals-500 text-[11px] uppercase tracking-widest font-semibold mb-2">
+      <Text className="text-theme-neutrals-500 text-xs font-semibold mb-2">
         {t('settings.smsPricesHeading')}
       </Text>
       {status.prices.map(band => (

@@ -431,7 +431,7 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
       title={data.title}
       subtitle={[when, time].filter(Boolean).join(' · ') || undefined}
       meta={[
-        t('events.goingCount', { count: Number(data.going_count) || 0 }),
+        Number(data.going_count) > 0 ? t('events.goingCount', { count: Number(data.going_count) }) : null,
         data.location ? String(data.location) : null,
       ]
         .filter(Boolean)
@@ -1269,7 +1269,7 @@ const styles = StyleSheet.create({
   cta: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: 'rgba(255,255,255,0.12)',
     flexShrink: 0,
   },
@@ -1316,7 +1316,7 @@ const styles = StyleSheet.create({
   },
   thumb: { width: '100%', height: '100%' },
   body: { flex: 1, minWidth: 0 },
-  eyebrow: { color: '#808089', fontSize: 10, fontWeight: '600', textTransform: 'uppercase' },
+  eyebrow: { color: '#808089', fontSize: 12, fontWeight: '600' },
   title: { color: '#fff', fontSize: 14, fontWeight: '600', marginTop: 1 },
   subtitle: { color: '#d4d4d8', fontSize: 12, marginTop: 2 },
   meta: { color: '#a1a1aa', fontSize: 12, marginTop: 3 },

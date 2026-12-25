@@ -74,19 +74,14 @@ export default function CollectorPanel({ tokenId }: { tokenId: number | string }
     return uploadUnlockableFile(tokenId, { uri: a.uri, name: a.name, mimeType: a.mimeType });
   });
 
+  const facts = [
+    supply == null ? null : supply === 1 ? t("collect.oneOfOne", { defaultValue: "1 of 1" }) : t("collect.copiesPill", { copies: formatCount(supply), defaultValue: "{{copies}} copies" }),
+    royaltyBps > 0 ? t("collect.royaltyPill", { pct: bpsLabel(royaltyBps), defaultValue: "{{pct}} to the creator on resales" }) : null,
+  ].filter(Boolean).join(" · ");
+
   return (
     <View style={styles.section} testID="collector-panel">
-      <View style={styles.pills}>
-        {supply != null ? (
-          <Text style={styles.pill}>
-            {supply === 1 ? t("collect.oneOfOne", { defaultValue: "1 of 1" }) : t("collect.copiesPill", { copies: formatCount(supply), defaultValue: "{{copies}} copies" })}
-          </Text>
-        ) : null}
-        {royaltyBps > 0 ? (
-          <Text style={styles.pill}>{t("collect.royaltyPill", { pct: bpsLabel(royaltyBps), defaultValue: "{{pct}} to the creator on resales" })}</Text>
-        ) : null}
-        {data?.has ? <Text style={[styles.pill, styles.pillGold]}>{t("collect.ownerExtrasPill", { defaultValue: "Owner extras" })}</Text> : null}
-      </View>
+      {facts ? <Text style={styles.muted}>{facts}</Text> : null}
 
       {showExtras && data ? (
         <View style={{ gap: 10 }}>
@@ -176,10 +171,7 @@ export default function CollectorPanel({ tokenId }: { tokenId: number | string }
 }
 
 const styles = StyleSheet.create({
-  section: { backgroundColor: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
-  pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pill: { color: "#FFFFFF", fontSize: 12, fontWeight: "500", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden" },
-  pillGold: { color: "#FDE68A", backgroundColor: "rgba(251,191,36,0.15)" },
+  section: { gap: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   title: { color: "rgba(255,255,255,0.8)", fontSize: 14, fontWeight: "600" },
   value: { color: "#FFFFFF", fontSize: 14 },

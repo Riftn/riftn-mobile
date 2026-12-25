@@ -582,7 +582,6 @@ export default function GovernanceProposalScreen() {
             {/* Discussion */}
             <View onLayout={(e) => { discussionY.current = e.nativeEvent.layout.y; }}>
             <PageSection title={t("governance.discussion.title")} style={styles.card}>
-              <Text style={styles.sectionIntro}>{t("governance.discussion.intro")}</Text>
 
               {threadsError && <CommentLoadError isFetching={threadsFetching} onRetry={() => { void refetchThreads(); }} />}
               {threadsLoading ? (
@@ -721,7 +720,6 @@ const styles = StyleSheet.create({
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#A1A1AA", fontSize: 12 },
 
-  sectionIntro: { color: "#808089", fontSize: 12, lineHeight: 17, marginTop: -10 },
   noComments: { color: "#808089", fontSize: 12, textAlign: "center", paddingVertical: 8 },
 
   commentRow: { flexDirection: "row", gap: 10, paddingVertical: 6, marginHorizontal: -14, paddingHorizontal: 14, borderRadius: 8 },

@@ -30,8 +30,9 @@ import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
 export type SettingInfo = string | string[];
 
 /**
- * The (i) beside a setting's name. Rows stay one short line and a control;
- * whatever needs explaining opens in a small card from here. Web's `SettingInfo`.
+ * The (i) beside a setting's name. Rare on purpose: only where someone could
+ * lose money, privacy or their account, or could not guess from the name. If a
+ * name needs explaining, fix the name. Web's `SettingInfo`.
  */
 export const SettingInfoButton: React.FC<{ label: string; info: SettingInfo }> = ({ label, info }) => {
   const { t } = useTranslation();
@@ -141,18 +142,9 @@ export const SettingsFieldLabel: React.FC<{ label: string; info?: SettingInfo }>
  * Web's section heading (`font-medium text-zinc-400 text-sm`). `icon` is
  * accepted so callers need not change, but web's headings carry none.
  */
-export const SectionLabel: React.FC<{ label: string; icon?: IconName; info?: SettingInfo }> = ({ label, icon, info }) => {
+export const SectionLabel: React.FC<{ label: string; icon?: IconName }> = ({ label, icon }) => {
   const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
-  const rtl = useRtlRows();
-  if (inBento && info) {
-    return (
-      <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center mb-2`} style={{ gap: 6 }}>
-        <Text className="text-theme-neutrals-400 text-sm font-medium flex-shrink">{label}</Text>
-        <SettingInfoButton label={label} info={info} />
-      </View>
-    );
-  }
   if (inBento) {
     return <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{label}</Text>;
   }
@@ -160,7 +152,7 @@ export const SectionLabel: React.FC<{ label: string; icon?: IconName; info?: Set
     <View className="flex-row items-center mb-2 ml-1">
       {icon ? <Icon name={icon} size={13} color={colors.neutrals[500]} /> : null}
       <Text
-        className={`text-theme-neutrals-500 text-[11px] uppercase tracking-widest font-semibold ${icon ? 'ml-1.5' : ''}`}
+        className={`text-theme-neutrals-500 text-xs font-semibold ${icon ? 'ml-1.5' : ''}`}
       >
         {label}
       </Text>
@@ -211,13 +203,11 @@ export const SettingsSection: React.FC<{
   label: string;
   icon?: IconName;
   note?: string;
-  /** Explains the whole group, behind an (i) beside its heading. */
-  info?: SettingInfo;
   children: React.ReactNode;
   className?: string;
   anchor?: string;
   collapsible?: boolean;
-}> = ({ label, icon, note, info, children, className, anchor, collapsible }) => {
+}> = ({ label, icon, note, children, className, anchor, collapsible }) => {
   const [open, setOpen] = React.useState(false);
   const expanded = !collapsible || open;
   const rtl = useRtlRows();
@@ -241,7 +231,7 @@ export const SettingsSection: React.FC<{
           </View>
         </TouchableOpacity>
       ) : (
-        <SectionLabel label={label} icon={icon} info={info} />
+        <SectionLabel label={label} icon={icon} />
       )}
       {expanded && <SectionCard>{children}</SectionCard>}
       {/* Small, so it reads as a footnote of the rows above and not as the
@@ -259,9 +249,9 @@ type BaseRowProps = {
   icon: IconName | React.ReactElement;
   iconColor?: string;
   label: string;
-  /** State worth reading at a glance (a handle, a count). Explanations go in `info`. */
+  /** State worth reading at a glance (a handle, a count), never what the label already says. */
   description?: React.ReactNode;
-  /** The explanation, behind an (i) beside the title. */
+  /** An (i) beside the title: money, privacy or account safety only. */
   info?: SettingInfo;
   disabled?: boolean;
   destructive?: boolean;
@@ -498,7 +488,7 @@ export const SettingsOptionModal: React.FC<{
       {/* Inline dark values on purpose: the colour pass (libs/jsx/tone.js)
           turns them for System Light, which class colours missed on Android
           (labels came out white on the pale sheet in Global Chat). */}
-      <Text className="text-xs text-center py-3 font-semibold uppercase tracking-widest" style={{ color: '#A1A1AA' }}>
+      <Text className="text-xs text-center py-3 font-semibold" style={{ color: '#A1A1AA' }}>
         {title}
       </Text>
       {options.map((opt) => (

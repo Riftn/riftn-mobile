@@ -90,7 +90,7 @@ const StageRadioNowPlaying: React.FC<{ spaceId?: string }> = ({ spaceId }) => {
         )}
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>
+        <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 12 }}>
           {isTrack ? t("stages.nowPlaying") : t("stages.onTheRadio")}
         </Text>
         <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "600" }} numberOfLines={1}>

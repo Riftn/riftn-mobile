@@ -29,7 +29,7 @@ interface Props {
   onToggleHidden?: (p: TradingCardData, hide: boolean) => void;
 }
 
-export const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; onPress: () => void; primary?: boolean; testID?: string }> = ({
+export const ActionRow: React.FC<{ icon: IconName; title: string; hint?: string; onPress: () => void; primary?: boolean; testID?: string }> = ({
   icon,
   title,
   hint,
@@ -50,7 +50,7 @@ export const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; 
     </View>
     <View style={styles.rowText}>
       <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
-      <Text style={styles.rowHint} numberOfLines={1}>{hint}</Text>
+      {!!hint && <Text style={styles.rowHint} numberOfLines={1}>{hint}</Text>}
     </View>
     <Icon name="ChevronRight" size={16} color="#71717A" />
   </Pressable>

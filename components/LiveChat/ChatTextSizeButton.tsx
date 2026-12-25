@@ -46,7 +46,7 @@ export function ChatTextSizePicker({ visible, onClose }: { visible: boolean; onC
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" blurIntensity={30}>
       <View style={[{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }, rootStyle]}>
         {/* Inline dark values: the tone pass (libs/jsx/tone.js) turns them for System Light. */}
-        <Text className="text-xs text-center py-3 font-semibold uppercase tracking-widest" style={{ color: "#A1A1AA" }}>
+        <Text className="text-xs text-center py-3 font-semibold" style={{ color: "#A1A1AA" }}>
           {t("settings.chatTextSize")}
         </Text>
         {/* Height fixed at the largest step, so the sheet never jumps while sliding. */}

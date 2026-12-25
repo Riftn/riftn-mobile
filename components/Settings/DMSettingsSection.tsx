@@ -266,9 +266,6 @@ const DMSettingsSection: React.FC = () => {
             </View>
             <View className="flex-1">
               <Text className="text-white text-base leading-5 font-medium">{t("settings.dmEnableLabel")}</Text>
-              <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                {t("settings.dmEnableDesc")}
-              </Text>
             </View>
           </View>
           <CustomSwitch
@@ -364,7 +361,6 @@ const DMSettingsSection: React.FC = () => {
         <SettingsLinkRow
           icon="BellRing"
           label={t("ringtone.title")}
-          info={t("ringtone.desc")}
           value={ringtoneName}
           onPress={() => setSheet("ringtone")}
         />
@@ -374,7 +370,7 @@ const DMSettingsSection: React.FC = () => {
               <Icon name="BellOff" size={20} color="#8B8D90" />
             </View>
             <View className="flex-1">
-              <SettingTitle label={t('settings.doNotDisturb')} info={t('settings.doNotDisturbDesc')} />
+              <SettingTitle label={t('settings.doNotDisturb')} />
             </View>
           </View>
           <CustomSwitch accessibilityLabel={t('settings.doNotDisturb')} disabled={dndDisabled} value={doNotDisturb} onValueChange={onToggleDnd} />

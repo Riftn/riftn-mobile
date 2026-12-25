@@ -77,7 +77,7 @@ export default function PublicChatQuoteCard({ quote, text, isMine, onLongPress, 
         <View style={{ height: 28, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: "hsla(0, 0%, 100%, 0.08)" }}>
           <Icon name="MessageCircle" size={14} color={isMine ? "hsla(0, 0%, 100%, 0.8)" : "#A6A9AC"} />
           <Text className={`text-[12px] font-medium ${isMine ? "text-white/80" : "text-theme-neutrals-300"}`}>
-            {t("publicQuote.from", { defaultValue: "From Public Chat" })}
+            {t("publicQuote.from", { defaultValue: "From public chat" })}
           </Text>
         </View>
       </Pressable>

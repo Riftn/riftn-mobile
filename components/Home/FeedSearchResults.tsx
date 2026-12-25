@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
   row: { flexDirection: "row", gap: GAP },
   rowFlip: { flexDirection: "row-reverse" },
-  section: { fontSize: 11, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase", paddingHorizontal: 2, paddingTop: 4, paddingBottom: 8 },
+  section: { fontSize: 12, fontWeight: "700", paddingHorizontal: 2, paddingTop: 4, paddingBottom: 8 },
   people: { gap: 12, paddingHorizontal: 2, paddingBottom: 10 },
   person: { width: 56, alignItems: "center", gap: 4 },
   avatar: { width: 48, height: 48, borderRadius: avatarRadius(48), overflow: "hidden", borderWidth: 1, backgroundColor: "rgba(255,255,255,0.08)" },

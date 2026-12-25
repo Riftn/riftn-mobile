@@ -213,16 +213,12 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
             </View>
             <Text className="text-theme-neutrals-100 text-[17px] font-semibold">{t("dm.preferences")}</Text>
           </View>
-          <Text className="text-theme-neutrals-400 text-[12px] mt-2">
-            {t("dm.prefsIntro")}
-          </Text>
         </View>
 
         <View className="px-5 mt-4">
           <ThemePanel className="bg-theme-neutrals-800 rounded-xl p-3 border border-theme-neutrals-700">
             <Row
               title={t("dm.enableDms")}
-              subtitle={t("dm.enableDmsSub")}
               right={rightSwitchDms}
             />
             <View className="h-[1px] bg-theme-neutrals-700/60" />

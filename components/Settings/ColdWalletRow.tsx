@@ -185,7 +185,7 @@ function WalletPicker({ onProvider, onOffline }: {
       <View style={s.loading} accessibilityLiveRegion="polite">
         <ActivityIndicator color="#9b9ba3" />
         <Text style={[s.body, s.center]}>{t('coldWallet.approve', 'Open your wallet and approve the request')}</Text>
-        <KitButton variant="quiet" label={t('profileOptions.openWallet', 'Open Wallet')} onPress={openOutsideWallet} />
+        <KitButton variant="quiet" label={t('profileOptions.openWallet', 'Open wallet')} onPress={openOutsideWallet} />
         <Quiet label={t('coldWallet.back', 'Back')} onPress={() => { attempt.current += 1; setStage('pick'); }} />
       </View>
     );

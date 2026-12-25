@@ -55,7 +55,7 @@ export default function ConnectedAppsSection() {
 
   return (
     <SettingsAnchor id="connected-apps">
-      <SettingsInfoRow icon="LayoutGrid" label={t('mastodonApps.connectedTitle')} info={t('mastodonApps.connectedDescription')} />
+      <SettingsInfoRow icon="LayoutGrid" label={t('mastodonApps.connectedTitle')} />
       {apps.map((app) => (
         <View
           key={app.clientId}

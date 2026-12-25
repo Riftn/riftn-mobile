@@ -546,7 +546,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
               onPress={onGiftPress}
               hitSlop={CHROME_HIT_SLOP}
               accessibilityRole="button"
-              accessibilityLabel={t("postOptions.sendTip", { defaultValue: "Send Tip" })}
+              accessibilityLabel={t("postOptions.sendTip", { defaultValue: "Send tip" })}
               style={styles.circle}
             >
               <View style={styles.circleFill} pointerEvents="none" />

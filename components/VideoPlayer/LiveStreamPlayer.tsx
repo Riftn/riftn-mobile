@@ -407,7 +407,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const resolvedTitle = (streamEntity?.title ||
     titleProp ||
     liveSeed(nftProp).title ||
-    t("copy.7975f2a611d0", { defaultValue: "Live Stream" })) as string;
+    t("copy.7975f2a611d0", { defaultValue: "Live stream" })) as string;
   const resolvedDescription = (streamEntity?.description ||
     descProp ||
     "") as string;

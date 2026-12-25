@@ -214,6 +214,20 @@ function darkControlStyle(style) {
   return result;
 }
 
+/**
+ * One material for every key hides which one is picked: its brighter fill was
+ * replaced along with the rest. A key that says it is selected or checked
+ * gets the theme's picked fill and an ink rim on top.
+ */
+function isPicked(props) {
+  const state = props.accessibilityState;
+  return !!state && (state.selected === true || state.checked === true);
+}
+
+function withPicked(style) {
+  return typeof style === 'function' ? (state) => [style(state), material.picked] : [style, material.picked];
+}
+
 function controlProps(props) {
   if (!material || !props || (typeof props.onPress !== 'function' && props.accessibilityRole !== 'button')) return props;
   // Picture controls own their dark fill as well as their white labels.
@@ -236,7 +250,8 @@ function controlProps(props) {
   const classFill = fill === undefined && typeof props.className === 'string'
     && props.className.includes('bg-') && NEUTRAL_FILL.test(props.className);
   if (!classFill && !ownMaterial && !neutral(fill)) return props;
-  const style = classFill ? [props.style, material.surface] : paintStyle(props.style);
+  const base = classFill ? [props.style, material.surface] : paintStyle(props.style);
+  const style = isPicked(props) && material.picked ? withPicked(base) : base;
   return { ...props, style, children: paintChildren(props.children) };
 }
 

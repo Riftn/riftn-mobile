@@ -581,7 +581,7 @@ export default function BookReaderScreen() {
       <BooksSheet visible={!!picked} onClose={() => setPicked(null)} title={tx("highlight")}>
         {picked ? (
           <>
-            <Text numberOfLines={4} style={[styles.quoteLine, { borderLeftColor: SWATCH.yellow }]}>{picked.text}</Text>
+            <Text numberOfLines={4} style={styles.quoteLine}>{picked.text}</Text>
             <View style={{ flexDirection: "row", gap: 12, marginTop: 14 }}>
               {COLORS.map((col) => (
                 <Pressable
@@ -729,7 +729,7 @@ export default function BookReaderScreen() {
         {snippet ? (
           <>
             <Text style={{ color: BOOK_INK, fontFamily: SERIF, fontSize: 16, lineHeight: 24 }}>{snippet.out ?? tx("translating")}</Text>
-            <Text style={[styles.quoteLine, { borderLeftColor: "hsla(258, 90%, 76%, 1)", marginTop: 12 }]}>{snippet.text}</Text>
+            <Text style={[styles.quoteLine, { marginTop: 12 }]}>{snippet.text}</Text>
             <Text style={[styles.small, { marginTop: 8 }]}>{tx("autoTranslated", { lang: bookLangName })}</Text>
           </>
         ) : null}
@@ -840,7 +840,9 @@ function NoteSheet({ target, onClose, onSaveNew, onUpdate, onRecolor, onDelete }
   const text = target?.h?.text || target?.pick?.text || "";
   return (
     <BooksSheet visible={!!target} onClose={onClose} title={tx("note")}>
-      <Text numberOfLines={8} style={[styles.quoteLine, { borderLeftColor: SWATCH[target?.h?.color || "yellow"] }]}>{text.slice(0, 400)}</Text>
+      <Text numberOfLines={8} style={styles.quoteLine}>
+        <Text style={{ backgroundColor: `${SWATCH[target?.h?.color || "yellow"]}4d` }}>{text.slice(0, 400)}</Text>
+      </Text>
       {target?.h ? (
         <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
           {COLORS.map((col) => (
@@ -1026,7 +1028,7 @@ const styles = StyleSheet.create({
   endCard: { marginTop: 40, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth },
   endGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   endCell: { flexGrow: 1, flexBasis: "47%" },
-  quoteLine: { color: "#D4D4D8", fontFamily: SERIF, fontStyle: "italic", fontSize: 14, lineHeight: 21, borderLeftWidth: 2, paddingLeft: 12 },
+  quoteLine: { color: "#D4D4D8", fontFamily: SERIF, fontStyle: "italic", fontSize: 14, lineHeight: 21 },
   menuGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 16 },
   menuRow: { height: 42, borderRadius: 10, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8, borderWidth: StyleSheet.hairlineWidth },
   settingLabel: { color: "#D4D4D8", fontSize: 13, fontWeight: "600" },

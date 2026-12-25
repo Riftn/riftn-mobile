@@ -160,7 +160,6 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
           <ActionRow
             icon="Check"
             title={t("fractions.ownSelect", { defaultValue: "Select" })}
-            hint={t("fractions.ownSelectHint", { defaultValue: "Hide, sell or delete several at once" })}
             onPress={() => {
               if (menu) select(menu);
               setMenu(null);

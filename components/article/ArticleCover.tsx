@@ -61,7 +61,7 @@ const s = StyleSheet.create({
   cover: { width: '100%', overflow: 'hidden', backgroundColor: '#111' },
   coverText: { position: 'absolute', left: 16, right: 16, bottom: 14 },
   panel: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 16, borderWidth: 1 },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' },
+  label: { fontSize: 12, fontWeight: '700' },
   title: { fontWeight: '700' },
   mono: { textTransform: 'uppercase', letterSpacing: 0.5 },
   meta: { fontSize: 13, marginTop: 6 },

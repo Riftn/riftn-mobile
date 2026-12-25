@@ -189,7 +189,7 @@ export default function BooksScreen() {
             <PeopleStack people={f.readers} size={16} />,
             i === home.friends.length - 1,
           ))
-        : home.classics.map((b, i) => bookRow(b, `${tx("freeClassic")} · ${tx("chaptersCount", { n: formatCount(b.chapterCount) })}`, undefined, i === home.classics.length - 1))}
+        : home.classics.map((b, i) => bookRow(b, [b.byline || b.author?.displayName, tx("chaptersCount", { n: formatCount(b.chapterCount) })].filter(Boolean).join(" · "), undefined, i === home.classics.length - 1))}
     </View>
   ) : null;
 

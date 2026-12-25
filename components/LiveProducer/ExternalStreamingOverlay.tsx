@@ -101,36 +101,26 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
         <View className="flex-row items-center gap-2 mb-3">
           <View className="w-2.5 h-2.5 rounded-full bg-white" />
           <Text className="text-white font-bold text-sm tracking-wider">
-            {t('goLive.externalLiveTitle', 'STREAMING FROM EXTERNAL DEVICE')}
+            {t('goLive.externalLiveTitle', 'Streaming from external device')}
           </Text>
         </View>
       ) : (
         <View className="flex-row items-center gap-2 mb-3">
           <Wifi color="#A6A9AC" size={16} />
           <Text className="text-white/80 font-semibold text-sm">
-            {t('goLive.externalTitle', 'External Streaming Mode')}
+            {t('goLive.externalTitle', 'External streaming mode')}
           </Text>
         </View>
       )}
 
-      <Text className="text-white/60 text-center text-[11px] leading-5 mb-4">
-        {isLive
-          ? t(
-              'goLive.externalLiveHint',
-              'Your stream is live via external software. The in-app camera is disabled.',
-            )
-          : t(
-              'goLive.externalHint',
-              'Connect your streaming software using the details below, then start broadcasting.',
-            )}
-      </Text>
+      
 
       {isLive ? <SlowKeyframeNotice streamId={streamId} /> : null}
 
       <View className="w-full max-w-xs">
         <View className="flex-row items-center mb-3 bg-white/5 rounded-xl px-3 py-2">
           <Text className="text-white/50 text-[11px] mr-2 w-20">
-            {t('goLive.streamKey', 'Stream Key')}
+            {t('goLive.streamKey', 'Stream key')}
           </Text>
           <TouchableOpacity
             onPress={encoderKey && serverUrl ? () => { void copySecretToClipboard(encoderKey).catch(() => {}); } : undefined}
@@ -167,7 +157,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
         <Text className="text-white/40 text-center text-[10px] leading-4 mt-3 max-w-xs">
           {t(
             'goLive.encoderPermanentHint',
-            'This key never changes. Set your encoder up once. Next time just press Start there and Riftn creates the post for you.',
+            'This key never changes. Next time, just press Start in your encoder.',
           )}
         </Text>
       ) : null}
@@ -177,7 +167,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
       <Text className="text-white/40 text-center text-[10px] leading-4 mt-2 max-w-xs">
         {t(
           'goLive.encoderSettingsTip',
-          'So your stream opens fast for viewers, set Keyframe Interval to 2 seconds in your encoder (OBS: Settings → Output), and B-frames to 0 if it has that setting. Left on auto, viewers can wait up to 8 seconds for the picture.',
+          'For a fast start, set Keyframe Interval to 2 seconds and B-frames to 0 in your encoder.',
         )}
       </Text>
 
@@ -215,7 +205,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
           activeOpacity={0.85}
         >
           <Text className="text-white/80 text-xs font-semibold">
-            {t('goLive.useInAppCamera', 'Use In-App Camera Instead')}
+            {t('goLive.useInAppCamera', 'Use in-app camera instead')}
           </Text>
         </TouchableOpacity>
       )}

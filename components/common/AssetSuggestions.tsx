@@ -82,7 +82,7 @@ const AssetSuggestionsComponent: React.FC<AssetSuggestionsProps> = ({
                 ${item.symbol}
               </Text>
               <View className="ml-1.5 px-1.5 py-0.5 rounded-md bg-white/10 border border-white/10">
-                <Text className="text-white/50 text-[9px] font-semibold uppercase leading-none">
+                <Text className="text-white/50 text-xs font-semibold leading-none">
                   {badge}
                 </Text>
               </View>
@@ -121,7 +121,7 @@ const AssetSuggestionsComponent: React.FC<AssetSuggestionsProps> = ({
       style={{ maxHeight: 240 }}
     >
       <View className="flex-row items-center justify-between px-4 pt-2.5 pb-1">
-        <Text className="text-white/40 text-[10px] font-semibold uppercase tracking-wider">
+        <Text className="text-white/55 text-xs font-semibold">
           {t("assets.tokensAndStocks")}
         </Text>
         {loading && <ActivityIndicator size="small" color="rgba(255,255,255,0.4)" />}

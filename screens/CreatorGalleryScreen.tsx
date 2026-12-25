@@ -49,7 +49,7 @@ function GalleryCard({ children, radius = 18, style }: { children: React.ReactNo
   </View>;
 }
 
-const compact = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n);
+const compact = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(n);
 
 function MosaicImage({ item, onPress }: { item: PublicGeneration; onPress: () => void }) {
   const [ratio, setRatio] = useState(item.width && item.height ? item.width / item.height : 1);

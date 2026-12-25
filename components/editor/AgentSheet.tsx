@@ -132,7 +132,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
                     <Text className="text-white text-sm">{s}</Text>
                   </Pressable>
                 ))}
-                <Text className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-white/40">{t("editor.agent.recipesTitle")}</Text>
+                <Text className="mt-2 text-xs font-semibold text-white/55">{t("editor.agent.recipesTitle")}</Text>
                 <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                   {AGENT_RECIPES.map((id) => (
                     <Pressable key={id} onPress={() => send(t(`editor.agent.recipe.${id}.prompt`))} accessibilityRole="button"

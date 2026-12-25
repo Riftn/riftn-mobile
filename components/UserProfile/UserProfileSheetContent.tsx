@@ -637,9 +637,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
               <View className="flex-1">
                 <Text className="text-white text-[15px] font-medium">{t("profileOptions.shareProfile")}</Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {t("profileOptions.shareProfileHint")}
-                </Text>
               </View>
             </TouchableOpacity>
 
@@ -655,9 +652,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
               <View className="flex-1">
                 <Text className="text-white text-[15px] font-medium">{t("profileOptions.copyProfileUrl")}</Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {t("profileOptions.copyLinkHint")}
-                </Text>
               </View>
             </TouchableOpacity>
 
@@ -699,7 +693,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                     <Text className="text-white text-[15px] font-medium">
                       {t("profileOptions.removeFollower")}
                     </Text>
-                    <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t("profileOptions.removeFollowerHint", { name: profileData?.displayName || t("profileOptions.thisUser") })}</Text>
                   </View>
                 </TouchableOpacity>
 
@@ -736,11 +729,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 <Text style={{ color: "#F4F4F5" }} className="text-[15px] font-medium">
                   {youBlocked ? t("profileOptions.unblock") : t("profileOptions.block")}
                 </Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {youBlocked
-                    ? t("profileOptions.allowInFeeds")
-                    : t("profileOptions.hideContent")}
-                </Text>
               </View>
             </TouchableOpacity>
 
@@ -756,9 +744,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
               <View className="flex-1">
                 <Text style={{ color: "#D4D4D8" }} className="text-[15px] font-medium">{t("postOptions.report")}
-                </Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {t("profileOptions.reportHint")}
                 </Text>
               </View>
             </TouchableOpacity>

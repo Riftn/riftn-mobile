@@ -30,7 +30,7 @@ import ThemePanel from '../components/ui/ThemePanel';
  * announces `bridge-ready` again, and is restarted from a fresh read of the
  * match — which also covers any moves missed while the socket was asleep.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -61,7 +61,7 @@ import { openInApp } from "../libs/links.utils";
 import { toastError } from "../libs";
 // The chess build is served from dehub.io (see config/arcade-games.ts).
 const WEBSITE_LINK = "https://dehub.io";
-import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../config/storefront";
+import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { colors } from "../theme/colors";
 import {
   useWorkProfile,
@@ -804,9 +804,6 @@ const ArcadeChessOnlineScreen = () => {
       >
         <Image source={{ uri: `${WEBSITE_LINK}/arcade/crownfall.svg` }} contentFit="cover"
           style={{ width: "100%", aspectRatio: 3, marginBottom: 16 }} />
-        <Text style={styles.intro}>
-          {DIGITAL_PURCHASES_ENABLED ? t("arcade.chessOnlineIntro") : t("arcade.chessOnline.intro")}
-        </Text>
         <Pressable
           onPress={() => navigation.navigate(ScreenNames.ArcadeGame, { slug: "kings-gambit" })}
           hitSlop={8}
@@ -838,7 +835,7 @@ const ArcadeChessOnlineScreen = () => {
               <Text style={styles.sectionTitle}>{t("arcade.chessOnline.openChallengeTitle")}</Text>
               <View style={styles.chips}>
                 {CLOCK_CHOICES.map((ms) => (
-                  <Pressable
+                  <Pressable accessibilityState={{ selected: clockMs === ms }}
                     key={ms}
                     onPress={() => setClockMs(ms)}
                     style={[styles.chip, clockMs === ms && styles.chipOn]}
@@ -848,7 +845,7 @@ const ArcadeChessOnlineScreen = () => {
                     </Text>
                   </Pressable>
                 ))}
-                <Pressable
+                <Pressable accessibilityState={{ selected: variant === "kings-gambit" }}
                   onPress={() => setVariant(variant === "kings-gambit" ? "standard" : "kings-gambit")}
                   style={[styles.chip, variant === "kings-gambit" && styles.chipOn]}
                 >
@@ -902,7 +899,6 @@ const ArcadeChessOnlineScreen = () => {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 12, paddingTop: 8, gap: 10 },
-  intro: { color: "#A1A1AA", fontSize: 12, lineHeight: 18, paddingHorizontal: 2 },
   link: { color: "#A1A1AA", fontSize: 12, textDecorationLine: "underline", paddingHorizontal: 2 },
   card: {
     borderRadius: 16,
@@ -1025,9 +1021,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   waitingText: { color: "#D4D4D8", fontSize: 12 },
-  pillButton: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#27272A" },
+  pillButton: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#27272A" },
   pillButtonLabel: { color: "#E4E4E7", fontSize: 12, fontWeight: "600" },
-  lobbyButton: { borderRadius: 999, paddingHorizontal: 20, paddingVertical: 9, backgroundColor: "#FFFFFF" },
+  lobbyButton: { borderRadius: 10, paddingHorizontal: 20, paddingVertical: 9, backgroundColor: "#FFFFFF" },
   lobbyButtonLabel: { color: "#000000", fontSize: 12, fontWeight: "600" },
 });
 

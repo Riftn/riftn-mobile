@@ -121,7 +121,7 @@ export default function UsernameReserve({ username, onSignUp, signedIn, onTaken,
     <View className="flex-1 items-center justify-center px-4 py-16" testID={`username-reserve-${state}`}>
       <View style={{ width: col, alignItems: "center" }}>
         <ThemeIcon icon={state === "held" ? "lock" : "usernames"} size={76} />
-        <Text className="text-zinc-400 text-xs font-semibold uppercase mt-3.5" style={{ letterSpacing: 1 }}>
+        <Text className="text-zinc-400 text-xs font-semibold mt-3.5">
           {eyebrow}
         </Text>
         <Text

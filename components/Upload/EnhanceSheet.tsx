@@ -150,8 +150,7 @@ export default function EnhanceSheet({
                 activeOpacity={0.7}
                 className="flex-row items-center px-4 py-3"
               >
-                <Text className="text-lg">{style.emoji}</Text>
-                <Text className="text-white text-sm ml-3">{t(`aiStyles.${style.id}`)}</Text>
+                <Text className="text-white text-sm">{t(`aiStyles.${style.id}`)}</Text>
               </TouchableOpacity>
             ))
           ) : (

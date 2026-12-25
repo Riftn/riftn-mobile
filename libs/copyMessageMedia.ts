@@ -24,7 +24,7 @@ export async function copyMessageMedia(url: string, kind: CopyMediaKind): Promis
     if (kind === "gif") rememberCopiedGif(url);
     toastSuccess(kind === "gif"
       ? _translateCopy("chatHold.gifCopied", { defaultValue: "GIF copied" })
-      : _translateCopy("chatHold.videoLinkCopied", { defaultValue: "Video link copied" }));
+      : _translateCopy("chatHold.videoLinkCopied", { defaultValue: "Link copied" }));
   } catch {
     toastError(_translateCopy("chatHold.copyFailed", { defaultValue: "Couldn't copy" }));
   }

@@ -74,7 +74,6 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
     <SettingsSection
       label={t('settings.profiles', 'Profiles')}
       icon="Users"
-      note={t('settings.profilesDesc', 'Accounts saved on this device')}
     >
       {profiles.map((profile, index) => {
         const isActive = profile.address.toLowerCase() === activeAddress;

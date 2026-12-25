@@ -1,5 +1,5 @@
 import { useSharedListing } from "../hooks/useSharedListing";
-import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
+import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
 /**
  * UsernamesScreen
@@ -26,7 +26,6 @@ import {
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -345,7 +344,7 @@ export function UsernamesBody({
             contentContainerStyle={styles.chipRow}
           >
             {USERNAME_SORTS.map((s) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: sort === s.value }}
                 key={s.value}
                 onPress={() => setSort(s.value)}
                 style={[styles.chip, sort === s.value && styles.chipActive]}
@@ -357,7 +356,7 @@ export function UsernamesBody({
             ))}
             <View style={styles.chipDivider} />
             {PRICE_BANDS.map((b) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: band === b.key }}
                 key={b.key}
                 // Tapping the active band clears it, so there is always a way
                 // back to "any price" without a separate Clear control.

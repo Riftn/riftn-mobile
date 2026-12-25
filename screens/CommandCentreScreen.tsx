@@ -15,44 +15,21 @@ import { tokenLabel } from '../libs/token-label';
  * on-chain transfer index on mobile).
  */
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-} from "react-native";
-import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import Svg, { Circle, Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../components/ui/Icon";
-import BadgeProgress from "../components/Badge/BadgeProgress";
-import { getAccountProfile } from "../services/user.service";
-import ScreenHeader from "../components/ScreenHeader";
 import { PageSection } from "../components/page/PageKit";
 import ProfileAssets from "../components/Profile/ProfileAssets";
-import { theme } from "../theme";
 import { formatCompactNumber } from "../libs";
-import { useUser, useAuthState } from "../context/AuthContext";
-import { useGateToHome } from "../hooks/useGateToHome";
-import { useAppTokens, useAppTokensConfig } from "../hooks/useAppTokens";
+import { useUser } from "../context/AuthContext";
 import { getMyAnalytics, type AnalyticsResponse } from "../services/nft.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { DhbCoin } from "../components/common/DhbCoin";
-import {
-  useTipsReceived,
-  usePpvSales,
-  useRecentActivity,
-  useSubscriptionsSummary,
-  rangeStart,
-  INCOME_SOURCES,
-  type IncomeRange,
-  type ActivityItem,
-} from "../hooks/useCommandCentre";
+import { useRecentActivity, useSubscriptionsSummary, type IncomeRange, type ActivityItem } from "../hooks/useCommandCentre";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 const INCOME_RANGES: IncomeRange[] = ["1h", "1d", "1w", "1m", "Max"];
@@ -95,7 +72,7 @@ const RangeRow: React.FC<{
   return (
   <View style={styles.rangeRow}>
     {items.map((r) => (
-      <Pressable
+      <Pressable accessibilityState={{ selected: active === r }}
         key={r}
         onPress={() => onSelect(r)}
         hitSlop={{ top: 10, bottom: 10 }}

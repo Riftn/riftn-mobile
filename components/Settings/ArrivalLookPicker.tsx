@@ -59,9 +59,6 @@ export default function ArrivalLookPicker() {
   const looks = AVAILABLE_ARRIVAL_LOOKS;
   return (
     <View>
-      <Text className="text-theme-neutrals-500 text-xs mb-3">
-        {t("settings.arrivalLook.desc", "What plays while your account loads, before your picture lands on the page. On this device.")}
-      </Text>
       <LookCarousel
         count={looks.length}
         activeIndex={Math.max(0, looks.indexOf(current))}

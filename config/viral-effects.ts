@@ -927,7 +927,7 @@ const ALL_VIRAL_EFFECTS: ViralEffect[] = [
     {
         "id":  "top-of-the-world",
         "name":  "Top of the World",
-        get displayName() { return _translateCopy("copy.b338b8768f1e", { defaultValue: "Top of the World" }); },
+        get displayName() { return _translateCopy("copy.b338b8768f1e", { defaultValue: "Top of the world" }); },
         "category":  "effects"
     },
     {

@@ -171,7 +171,7 @@ export function WhaleLocked({ whale }: { whale: WhaleChat }) {
         <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>
           {t("communities.memberCount", { count: formatCount(count) as unknown as number })}
         </Text>
-        <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>
+        <View style={{ borderRadius: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>
           <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("communities.holderGate.chip", { amount: "10M" })}</Text>
         </View>
       </View>

@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   desc: { color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 17, marginTop: 6 },
   statRow: { flexDirection: "row", gap: 8, marginTop: 12 },
   stat: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.05)" },
-  statLabel: { color: "rgba(255,255,255,0.5)", fontSize: 10, textTransform: "uppercase" },
+  statLabel: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   statValue: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", marginTop: 2 },
   panel: {
     borderRadius: 16,
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "rgba(255,255,255,0.10)",
   },
-  trendTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5 },
+  trendTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   trendHint: { color: "rgba(255,255,255,0.4)", fontSize: 10, flexShrink: 1 },
   trendChip: {
     flexDirection: "row",

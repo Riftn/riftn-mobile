@@ -730,7 +730,7 @@ async function processJob(job: UploadJob): Promise<void> {
       console.warn("[upload.processor] mint did not finish in time — keeping the post off-chain");
       await keepPostOffChain(mintParams.createdTokenId);
       toastSuccess(_translateCopy("copy.29cac0bde471", { defaultValue: "Posted, but not minted" }), {
-        description: _translateCopy("copy.e6c93b38fa24", { defaultValue: "The mint did not go through. Your post is live — mint it any time from the post menu." }),
+        description: _translateCopy("copy.e6c93b38fa24", { defaultValue: "The mint did not go through. Your post is live. Mint it any time from the post menu." }),
       });
     }
   } // end of the mint phase
@@ -794,7 +794,7 @@ async function processJob(job: UploadJob): Promise<void> {
         // The DHB has left the wallet. Never offer a retry here — the transfer
         // is the part that cannot be repeated safely, and the hash is stashed
         // and re-sent on its own.
-        toastSuccess(_translateCopy("copy.9b032dc30cbb", { defaultValue: "Payment sent — still confirming" }), {
+        toastSuccess(_translateCopy("copy.9b032dc30cbb", { defaultValue: "Payment sent, still confirming" }), {
           description: i18n.t("postQuota.transferredConfirming"),
         });
       } else {

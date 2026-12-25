@@ -119,7 +119,7 @@ export default function NftMarketProScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader
-        title={t("nftPro.title", { defaultValue: "NFT Market" })}
+        title={t("nftPro.title", { defaultValue: "NFT market" })}
         icon="nftmarket"
         onBackPress={slug && tab === "collections" ? () => setSlug("") : undefined}
         tabs={(

@@ -408,7 +408,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
           const ch = withTone(e, tone, maxV);
           const on = selectedSet.has(ch) || selectedSet.has(e.char);
           return (
-            <Pressable
+            <Pressable accessibilityState={{ selected: on }}
               key={e.i}
               onPress={() => choose(e)}
               onLongPress={() => {
@@ -474,7 +474,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
         {toneOpen && (
           <View style={styles.toneRow}>
             {SKIN_TONE_SWATCHES.map((swatch, i) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: tone === i }}
                 key={swatch}
                 onPress={() => {
                   const next = i as SkinTone;

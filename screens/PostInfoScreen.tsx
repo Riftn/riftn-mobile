@@ -457,11 +457,12 @@ export default function PostInfoScreen() {
               <Text style={styles.label}>{t("postInfo.tokenId")}</Text>
               <Text style={styles.tokenId}>#{post.tokenId}</Text>
             </View>
-            <View style={[styles.statusPill, isMinted && styles.statusMinted]}>
-              <Text style={[styles.statusText, isMinted && styles.statusMintedText]}>
-                {isUnminted ? t("postInfo.notMinted") : post.status}
-              </Text>
-            </View>
+            {/* "Minted on" below already says it, so only another state is marked. */}
+            {isMinted ? null : (
+              <View style={styles.statusPill}>
+                <Text style={styles.statusText}>{isUnminted ? t("postInfo.notMinted") : post.status}</Text>
+              </View>
+            )}
           </View>
           {isPlaceholderData && !post.mintTxHash && !isUnminted ? (
             <View style={styles.divider}>
@@ -484,8 +485,7 @@ export default function PostInfoScreen() {
               {created && (
                 <View style={styles.divider}>
                   <Text style={styles.label}>{t("postInfo.mintedOn")}</Text>
-                  <Text style={styles.value}>{formatPostDate(created, i18n.language, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</Text>
-                  <Text style={styles.muted}>{formatPostDate(created, i18n.language, { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short" })}</Text>
+                  <Text style={styles.value}>{formatPostDate(created, i18n.language, { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}</Text>
                 </View>
               )}
               {!!post.mintTxHash && (
@@ -497,14 +497,11 @@ export default function PostInfoScreen() {
                       <Icon name="Copy" size={18} color="rgba(255,255,255,0.6)" />
                     </Pressable>
                     {!!txUrl && (
-                      <Pressable onPress={() => openInApp(txUrl)} hitSlop={8}>
+                      <Pressable onPress={() => openInApp(txUrl)} hitSlop={8} accessibilityLabel={t("postInfo.viewOnExplorer", { explorer: EXPLORER_NAMES[chainId] || EXPLORER_NAMES[8453] })}>
                         <Icon name="ExternalLink" size={18} color="rgba(255,255,255,0.6)" />
                       </Pressable>
                     )}
                   </View>
-                  <Text style={styles.faint}>
-                    {t("postInfo.viewOnExplorer", { explorer: EXPLORER_NAMES[chainId] || EXPLORER_NAMES[8453] })}
-                  </Text>
                 </View>
               )}
             </>
@@ -560,7 +557,7 @@ export default function PostInfoScreen() {
             {([false, true] as const).map((hidden) => {
               const active = !!post.isHidden === hidden;
               return (
-                <Pressable key={String(hidden)} onPress={() => setHidden(hidden)} style={[styles.option, active && styles.optionActive]}>
+                <Pressable accessibilityState={{ selected: active }} key={String(hidden)} onPress={() => setHidden(hidden)} style={[styles.option, active && styles.optionActive]}>
                   <Icon name={hidden ? "Lock" : "Globe"} size={18} color="#FFFFFF" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.value}>{hidden ? t("postInfo.private") : t("postInfo.public")}</Text>
@@ -669,21 +666,17 @@ export default function PostInfoScreen() {
               <Text style={styles.buttonText}>{t("fractions.makeAnOffer")}</Text>
             </Pressable>
 
-            <View style={[styles.rowBetween, { marginTop: 12 }]}>
+            {(loadingHolders || holders.length > 0) && <View style={[styles.rowBetween, { marginTop: 12 }]}>
               <Text style={styles.label}>{t("postInfo.distribution")}</Text>
               {loadingHolders ? (
                 <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" />
               ) : (
                 <Text style={styles.value}>
-                  {holders.length > 0 ? (
-                    <>
-                      {/* The count is only shown when every fraction is accounted for. */}
-                      {coverage < 100 ? `${coverage}%` : t("postInfo.owner", { count: holders.length })}
-                    </>
-                  ) : t("postInfo.unavailable")}
+                  {/* The count is only shown when every fraction is accounted for. */}
+                  {coverage < 100 ? `${coverage}%` : t("postInfo.owner", { count: holders.length })}
                 </Text>
               )}
-            </View>
+            </View>}
             {loadingHolders ? null : holders.length === 0 ? (
               // A failed chain read, or no transfers in the scanned window, says
               // nothing about who owns it, so no "creator owns 100%" row here.
@@ -932,8 +925,6 @@ const styles = StyleSheet.create({
   },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.1)" },
   statusText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600" },
-  statusMinted: { backgroundColor: "rgba(34,197,94,0.2)" },
-  statusMintedText: { color: "#4ADE80" },
   button: {
     flexDirection: "row",
     alignItems: "center",

@@ -11,7 +11,6 @@ const FeedPostBgRow: React.FC = () => {
     <SettingsToggleRow
       icon="Images"
       label={t('feedPostBg.title', { defaultValue: 'Post backgrounds in feeds' })}
-      info={t('feedPostBg.desc', { defaultValue: 'Show the background a creator picked for their text posts on Home and other feeds, not just on their profile.' })}
       value={on}
       onValueChange={setFeedPostBgEnabled}
     />

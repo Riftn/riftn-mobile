@@ -136,7 +136,7 @@ export default function CreatorsScreen() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title={t("creators.title")} subtitle={t("creators.subtitle")} />
+      <ScreenHeader title={t("creators.title")} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + 32 }}
@@ -202,11 +202,6 @@ export default function CreatorsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   card: {
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 14,
     gap: 14,
     marginBottom: 16,
   },

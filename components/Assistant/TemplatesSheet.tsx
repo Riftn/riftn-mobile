@@ -50,20 +50,6 @@ interface TemplatesSheetProps {
 }
 
 /** One emoji per group, so the long list scans by shape as well as by text. */
-const GROUP_EMOJI: Record<string, string> = {
-  Abstract: '🌀',
-  Ads: '📣',
-  Brand: '🏷️',
-  Camera: '🎥',
-  Commercial: '🛍️',
-  Design: '✏️',
-  Effects: '💥',
-  Film: '🎞️',
-  'Image to video': '🖼️',
-  Portrait: '👤',
-  Social: '📱',
-};
-
 const TemplatesSheetComponent: React.FC<TemplatesSheetProps> = ({
   visible,
   onClose,
@@ -199,7 +185,6 @@ const TemplatesSheetComponent: React.FC<TemplatesSheetProps> = ({
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                 >
-                  <Text style={s.emoji}>{GROUP_EMOJI[tpl.group] ?? '✨'}</Text>
                   <View style={s.rowText}>
                     <Text style={s.group}>
                       {t(TEMPLATE_GROUP_KEYS[tpl.group] ?? tpl.group)}
@@ -257,14 +242,11 @@ const s = StyleSheet.create({
     paddingVertical: 13,
   },
   rowSelected: { backgroundColor: 'rgba(255,255,255,0.07)' },
-  emoji: { fontSize: 20 },
   rowText: { flex: 1 },
   group: {
     color: 'rgba(249,251,255,0.45)',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
   },
   label: { color: '#F9FBFF', fontSize: 15, fontWeight: '600', marginTop: 2 },
   hint: { color: 'rgba(249,251,255,0.55)', fontSize: 12, marginTop: 2 },
@@ -272,7 +254,7 @@ const s = StyleSheet.create({
   tab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
   },

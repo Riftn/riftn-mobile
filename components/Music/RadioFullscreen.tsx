@@ -133,7 +133,7 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
             )}
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.kicker}>{t("copy.8b2ae991573c", { defaultValue: "Now Playing" }).toUpperCase()}</Text>
+            <Text style={styles.kicker}>{t("copy.8b2ae991573c", { defaultValue: "Now playing" })}</Text>
             <Text style={styles.title} numberOfLines={1}>{station.name?.trim() || t("music.radio")}</Text>
             {!!tags && <Text style={styles.tags} numberOfLines={1}>{tags}</Text>}
           </View>
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000000", paddingHorizontal: 16, gap: 14 },
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
   logo: { width: 52, height: 52, borderRadius: 12, overflow: "hidden", backgroundColor: "#18181B", alignItems: "center", justifyContent: "center" },
-  kicker: { color: "#A1A1AA", fontSize: 11, letterSpacing: 1 },
+  kicker: { color: "#A1A1AA", fontSize: 12 },
   title: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
   tags: { color: "#71717A", fontSize: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },

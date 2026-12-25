@@ -54,7 +54,7 @@ const SectionHeader: React.FC<{
 }> = ({ icon, title, count, iconColor = "rgba(255,255,255,0.5)" }) => (
   <View className="flex-row items-center gap-2 px-4 pt-5 pb-2">
     <Ionicons name={icon} size={18} color={iconColor} />
-    <Text className="text-white/50 text-xs font-semibold uppercase tracking-wider">
+    <Text className="text-white/50 text-xs font-semibold">
       {title}
     </Text>
     {count != null && (

@@ -36,13 +36,13 @@ const MUTED = "#8B8D90";
 const HAIRLINE = "#27272A";
 
 /** The six switches web's notifications page carries, in web's order. */
-const ROWS: { key: NotificationPreferenceKey; icon: IconName; title: string; desc: string }[] = [
-  { key: "likes", icon: "Heart", title: "notifications.likes", desc: "notifications.likesDesc" },
-  { key: "comments", icon: "MessageSquareText", title: "notifications.comments", desc: "notifications.commentsDesc" },
-  { key: "newFollowers", icon: "UserPlus", title: "notifications.follows", desc: "notifications.followsDesc" },
-  { key: "tips", icon: "Gem", title: "notifications.tips", desc: "notifications.tipsDesc" },
-  { key: "subscriptions", icon: "Users", title: "notifications.subscriptions", desc: "notifications.subscriptionsDesc" },
-  { key: "livestreamStart", icon: "Zap", title: "notifications.livestreams", desc: "notifications.livestreamsDesc" },
+const ROWS: { key: NotificationPreferenceKey; icon: IconName; title: string }[] = [
+  { key: "likes", icon: "Heart", title: "notifications.likes" },
+  { key: "comments", icon: "MessageSquareText", title: "notifications.comments" },
+  { key: "newFollowers", icon: "UserPlus", title: "notifications.follows" },
+  { key: "tips", icon: "Gem", title: "notifications.tips" },
+  { key: "subscriptions", icon: "Users", title: "notifications.subscriptions" },
+  { key: "livestreamStart", icon: "Zap", title: "notifications.livestreams" },
 ];
 
 function readPrefs(user: unknown): NotificationPreferences {
@@ -151,7 +151,7 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
           />
         </View>
 
-        <Text style={{ fontSize: 12, fontWeight: "600", letterSpacing: 0.7, textTransform: "uppercase", marginBottom: 4, color: MUTED }}>
+        <Text style={{ fontSize: 12, fontWeight: "600", marginBottom: 4, color: MUTED }}>
           {t("notifications.notificationTypes")}
         </Text>
         {ROWS.map((row) => (
@@ -159,7 +159,6 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
             <Icon name={row.icon} size={19} color={FG} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 14.5, color: FG }}>{t(row.title)}</Text>
-              <Text style={{ fontSize: 12.5, color: MUTED }}>{t(row.desc)}</Text>
             </View>
             <CustomSwitch value={prefs.inApp[row.key] !== false} onValueChange={(v) => toggle(row.key, v)} />
           </View>

@@ -59,7 +59,7 @@ function storefrontTab(tab: WalletTab | undefined): WalletTab {
 
 const TABS: { key: WalletTab; label: string; labelKey?: string; icon: IconName }[] = [
   { key: "wallet", get label() { return _translateCopy("copy.d1c9a01d57e9", { defaultValue: "Wallet" }); }, labelKey: "wallet.title", icon: "Wallet" },
-  { key: "buy", get label() { return _translateCopy("copy.989bd871eac5", { defaultValue: "Buy Tokens" }); }, labelKey: "upload.buyTokens", icon: "CreditCard" },
+  { key: "buy", get label() { return _translateCopy("copy.989bd871eac5", { defaultValue: "Buy tokens" }); }, labelKey: "upload.buyTokens", icon: "CreditCard" },
   { key: "stake", get label() { return _translateCopy("copy.8939aea8419b", { defaultValue: "Stake" }); }, icon: "Lock" },
   { key: "bridge", get label() { return _translateCopy("copy.3892e10346fd", { defaultValue: "Bridge" }); }, icon: "ArrowLeftRight" },
   { key: "solana", label: "Solana", icon: "Coins" },

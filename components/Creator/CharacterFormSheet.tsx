@@ -97,8 +97,8 @@ export function CharacterFormSheet({ visible, onClose, editing, wallet, username
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <SheetScrollView style={rootStyle} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={styles.title}>{editing
-            ? t('copy.c2e08169f2db', { defaultValue: 'Edit Character' })
-            : t('copy.fd8c3b1965fd', { defaultValue: 'Create Character' })}</Text>
+            ? t('copy.c2e08169f2db', { defaultValue: 'Edit character' })
+            : t('copy.fd8c3b1965fd', { defaultValue: 'Create character' })}</Text>
 
           <View>
             {label(nameLabel)}
@@ -113,7 +113,7 @@ export function CharacterFormSheet({ visible, onClose, editing, wallet, username
           </View>
 
           <View>
-            {label(t('copy.a428fbbe6ad2', { defaultValue: 'Upload 1–6 clear photos: front view, side view, different expressions. More angles = better consistency.' }))}
+            {label(t('copy.a428fbbe6ad2', { defaultValue: 'Upload 1 to 6 clear photos from different angles.' }))}
             <View style={styles.photos}>
               {images.map(url => (
                 <View key={url} style={styles.photo}>

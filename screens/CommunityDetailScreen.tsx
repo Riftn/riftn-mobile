@@ -1130,7 +1130,7 @@ const CommunityDetailScreen: React.FC = () => {
             {HeaderBlock}
             {tab === "about" && (
               <View className="px-4 pt-2">
-                <Text className="text-zinc-400 text-xs uppercase mb-2">{t("communities.about")}</Text>
+                <Text className="text-zinc-400 text-xs mb-2">{t("communities.about")}</Text>
                 {community.description ? (
                   <CommunityDescription text={community.description} className="text-white text-sm leading-6" />
                 ) : (
@@ -1190,7 +1190,6 @@ const CommunityDetailScreen: React.FC = () => {
                     <View className="flex-row items-center justify-between gap-3">
                       <View className="flex-1">
                         <Text className="text-white text-sm font-medium">{t("communities.muteChat")}</Text>
-                        <Text className="text-zinc-400 text-xs mt-0.5">{muteHint}</Text>
                       </View>
                       <CustomSwitch value={chatMuted} onValueChange={toggleMute} />
                     </View>
@@ -1278,7 +1277,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.1)",
     backgroundColor: "rgba(255,255,255,0.05)",

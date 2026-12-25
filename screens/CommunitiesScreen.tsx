@@ -328,7 +328,7 @@ const CommunitiesScreen: React.FC = () => {
           return (
             <View>
               {showSection && (
-                <Text className="text-zinc-400 text-xs font-semibold uppercase mb-2 mt-2">
+                <Text className="text-zinc-400 text-xs font-semibold mb-2 mt-2">
                   {item._section}
                 </Text>
               )}

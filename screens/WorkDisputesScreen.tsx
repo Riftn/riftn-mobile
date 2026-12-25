@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   linkText: { flexShrink: 1, color: "#A1A1AA", fontSize: 12 },
   payingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
-  payingLabel: { color: "#808089", fontSize: 11, fontWeight: "600", textTransform: "uppercase" },
+  payingLabel: { color: "#808089", fontSize: 12, fontWeight: "600" },
 
   fieldLabel: { color: "#808089", fontSize: 11, fontWeight: "600", marginBottom: 5, marginTop: 10 },
   input: {

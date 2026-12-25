@@ -37,7 +37,7 @@ export const QuickControls = React.memo(function QuickControls({ overlay, queryK
 
   return (
     <View className="gap-3">
-      <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.controls.intro")}</Text>
+      
       {SWITCHES.map((key) => (
         <View key={key} className="flex-row items-center justify-between gap-4">
           <View className="flex-1">

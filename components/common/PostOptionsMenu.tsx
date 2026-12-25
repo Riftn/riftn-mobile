@@ -1050,9 +1050,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <Text style={{ color: "#F4F4F5" }} className="mx-6 mt-1 text-[17px] font-semibold">
               {t("whySeeing.title")}
             </Text>
-            <Text style={{ color: "#A1A1AA" }} className="mx-6 mt-1 mb-2 text-[13px]">
-              {t("whySeeing.subtitle")}
-            </Text>
             {whyList.map((r) => (
               <View key={r.key} className="mx-3 flex-row items-center px-3 py-2.5">
                 <View className="w-5 h-5 items-center justify-center mr-3">
@@ -1078,13 +1075,12 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               />
             )}
             {Number(tokenId) > 0 && (
-              <OptionRow icon="Minus" label={t("whySeeing.fewer")} sublabel={t("whySeeing.fewerHint")} onPress={whyFewer} />
+              <OptionRow icon="Minus" label={t("whySeeing.fewer")} onPress={whyFewer} />
             )}
             {Number(tokenId) > 0 && !!whyTopic && (
               <OptionRow
                 icon="VolumeX"
                 label={t("whySeeing.mute", { topic: `#${whyTopic}` })}
-                sublabel={t("whySeeing.muteHint")}
                 onPress={whyMute}
               />
             )}
@@ -1289,7 +1285,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Share2"
               label={t("postOptions.share")}
-              sublabel={t("postOptions.shareDesc")}
               onPress={handleShare}
             />
           )}
@@ -1299,7 +1294,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Send"
               label={t("postOptions.sendToDm")}
-              sublabel={t("postOptions.sendToDmDesc")}
               onPress={() => { onClose(); setTimeout(() => onSendToDm(), 300); }}
             />
           )}
@@ -1308,7 +1302,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="UserRound"
               label={t("photoTags.title")}
-              sublabel={t("photoTags.hint")}
               onPress={() => { onClose(); setTimeout(() => onTagPeople(), 300); }}
             />
           )}
@@ -1317,7 +1310,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Trophy"
               label={t("quiz.add")}
-              sublabel={t("quiz.editorHint")}
               onPress={() => { onClose(); setTimeout(() => onAddQuiz(), 300); }}
             />
           )}
@@ -1335,7 +1327,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Languages"
               label={t("postOptions.translatePost")}
-              sublabel={t("postOptions.translateDesc")}
               onPress={() => { onTranslatePress(); onClose(); }}
             />
           )}
@@ -1345,7 +1336,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Image"
               label={t("postOptions.translateImage")}
-              sublabel={t("postOptions.translateImageDesc")}
               onPress={() => { onClose(); setTimeout(() => onTranslateImagePress(), 300); }}
             />
           )}
@@ -1355,7 +1345,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Mic"
               label={t("dub.menuLabel")}
-              sublabel={dubOn ? t("dub.menuOn") : t("dub.menuDesc")}
+              sublabel={dubOn ? t("dub.menuOn") : undefined}
               color={dubOn ? "#FFFFFF" : undefined}
               onPress={() => { void handleDubToggle(); }}
             />
@@ -1367,7 +1357,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="FastForward"
               label={t("postOptions.skippableSections")}
-              sublabel={t("postOptions.skippableSectionsDesc")}
               onPress={() => openSubModal(() => setShowSegments(true))}
             />
           )}
@@ -1387,7 +1376,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               {numericTokenId != null && !Number.isNaN(numericTokenId) && numericTokenId > 0 && (
                 <OptionRow
                   icon="ChartNoAxesColumn"
-                  label={t("copy.b8e082c979d9", { defaultValue: " Create Poll" }).trim()}
+                  label={t("copy.b8e082c979d9", { defaultValue: " Create poll" }).trim()}
                   onPress={() => openSubModal(() => setShowPoll(true))}
                 />
               )}
@@ -1395,7 +1384,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                 <OptionRow
                   icon="Pencil"
                   label={t("postOptions.editPost")}
-                  sublabel={t("postOptions.editPostDesc")}
                   onPress={handleOpenEdit}
                 />
               )}
@@ -1416,7 +1404,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                 <OptionRow
                   icon="Zap"
                   label={t("feedCard.boostPost")}
-                  sublabel={t("postOptions.boostPostDesc")}
                   onPress={() => { onClose(); setTimeout(() => onBoostPress(), 300); }}
                 />
               )}
@@ -1434,11 +1421,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               <OptionRow
                 icon={isHidden ? "Eye" : "EyeOff"}
                 label={isHidden ? t("postOptions.showPost") : t("postOptions.hidePost")}
-                sublabel={
-                  isHidden
-                    ? t("postOptions.showPostDesc")
-                    : t("postOptions.hidePostDesc")
-                }
                 loading={visibilityLoading}
                 onPress={handleVisibilityToggle}
               />
@@ -1455,7 +1437,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                 <OptionRow
                   icon="Gift"
                   label={t("postOptions.giftBoost")}
-                  sublabel={t("postOptions.giftBoostDesc")}
                   onPress={() => { onClose(); setTimeout(() => onGiftBoostPress(), 300); }}
                 />
               )}
@@ -1463,7 +1444,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                 <OptionRow
                   icon="Flag"
                   label={t("postOptions.reportVideo")}
-                  sublabel={t("postOptions.reportVideoDesc")}
                   color="#D4D4D8"
                   onPress={handleOpenReportContent}
                 />
@@ -1471,7 +1451,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               <OptionRow
                 icon="UserMinus"
                 label={t("postOptions.reportUser")}
-                sublabel={t("postOptions.reportUserDesc", { name: creatorDisplayName })}
                 color="#D4D4D8"
                 onPress={handleOpenReportUser}
               />
@@ -1493,7 +1472,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                 <OptionRow
                   icon="EyeOff"
                   label={t("postOptions.notInterested")}
-                  sublabel={t("postOptions.notInterestedHint")}
                   loading={niLoading}
                   onPress={handleNotInterested}
                 />
@@ -1505,9 +1483,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                   label={isMuted
                     ? t("postOptions.unmuteUser", { name: creatorDisplayName, defaultValue: "Unmute {{name}}" })
                     : t("postOptions.muteUser", { name: creatorDisplayName })}
-                  sublabel={isMuted
-                    ? t("postOptions.unmuteDesc", { defaultValue: "See their posts again" })
-                    : t("postOptions.muteDesc")}
                   onPress={handleMute}
                 />
               )}
@@ -1515,7 +1490,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               <OptionRow
                 icon={isBlocked ? "LockOpen" : "Ban"}
                 label={isBlocked ? t("postOptions.unblockUser", { name: creatorDisplayName }) : t("postOptions.blockUser", { name: creatorDisplayName })}
-                sublabel={isBlocked ? t("postOptions.unblockDesc") : t("postOptions.blockDesc")}
                 color="#F4F4F5"
                 onPress={handleOpenBlock}
               />
@@ -1527,7 +1501,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             <OptionRow
               icon="Trash2"
               label={t("postOptions.deletePost")}
-              sublabel={t("postOptions.deletePostDesc")}
               color="#F4F4F5"
               onPress={handleOpenDelete}
             />

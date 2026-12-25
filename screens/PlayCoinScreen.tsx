@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   coinImage: { width: COIN, height: COIN, borderRadius: COIN / 2 },
   pick: { position: 'absolute', right: -8, top: -8, transform: [{ rotate: '12deg' }] },
   floater: { position: 'absolute', width: 120, textAlign: 'center', fontSize: 18, fontWeight: '800', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } },
-  hintPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: 'hsla(0, 0%, 0%, 0.45)' },
+  hintPill: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: 'hsla(0, 0%, 0%, 0.45)' },
   hint: { color: LILAC, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   madeBy: { color: FAINT, fontSize: 12, marginTop: 10 },
   signInBox: { marginTop: 14, marginHorizontal: 16, alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1 },

@@ -124,8 +124,8 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
         <View className="px-5 pt-5 pb-3">
           <Text className="text-white text-base font-semibold">{label}</Text>
         </View>
-        <View className="mx-4 mb-5 rounded-2xl bg-theme-neutrals-800/60 px-4">
-          {links.map((l, i) => (
+        <View className="mb-5 px-5">
+          {links.map((l) => (
             <TouchableOpacity
               key={l.key}
               onPress={() => {
@@ -135,13 +135,13 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
               activeOpacity={0.7}
               accessibilityRole="link"
               accessibilityLabel={l.label}
-              className={`flex-row items-center py-3${i > 0 ? " border-t border-white/10" : ""}`}
+              className="flex-row items-center py-2.5"
             >
-              <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">
+              <View className="mr-3 w-6 h-6 items-center justify-center">
                 {l.svg ? (
-                  <SvgXml xml={tint(l.svg)} width={18} height={18} />
+                  <SvgXml xml={tint(l.svg)} width={20} height={20} />
                 ) : (
-                  <Icon name={l.icon!} size={18} color={ICON_COLOR} />
+                  <Icon name={l.icon!} size={20} color={ICON_COLOR} />
                 )}
               </View>
               <View className="flex-1" style={{ minWidth: 0 }}>
@@ -157,7 +157,6 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
                   {l.key === "twitter" && xHandle(l.url) ? `@${xHandle(l.url)}` : displayUrl(l.url)}
                 </Text>
               </View>
-              <Icon name="ExternalLink" size={16} color={ICON_COLOR} />
             </TouchableOpacity>
           ))}
         </View>

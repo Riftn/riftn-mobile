@@ -25,11 +25,14 @@ export interface StoryRemixSource {
 }
 
 /** A picture made in the app (a page of the wrap up), ready to go out as a story. */
+/** A picture or a video made in the app. */
 export interface StoryPhoto {
   uri: string;
   mimeType: string;
   width: number;
   height: number;
+  /** How long a video runs. */
+  seconds?: number;
 }
 
 interface StoriesState {

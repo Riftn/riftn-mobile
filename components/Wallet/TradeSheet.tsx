@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { tokenLabel } from '../../libs/token-label';
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
@@ -322,14 +322,14 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
 
         {step === "price" && (
           <View>
-            <TouchableOpacity activeOpacity={0.7} onPress={() => { setMode("market"); setAiReply(""); }} className={`${row} mb-2 flex-row items-center ${mode === "market" ? selected : ""}`}>
+            <TouchableOpacity accessibilityState={{ selected: mode === "market" }} activeOpacity={0.7} onPress={() => { setMode("market"); setAiReply(""); }} className={`${row} mb-2 flex-row items-center ${mode === "market" ? selected : ""}`}>
               <View className="flex-1">
                 <Text className="text-white text-sm font-semibold">{t("easyTrade.marketRate")}</Text>
                 <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("easyTrade.marketRateHint", { price: formatPrice(marketRate), usdc: formatSize(quotedUsdc) })}</Text>
               </View>
               {mode === "market" && <Icon name="Check" size={18} color="#ffffff" />}
             </TouchableOpacity>
-            <TouchableOpacity activeOpacity={0.9} onPress={() => { if (mode !== "custom") setAiReply(""); setMode("custom"); }} className={`${row} mb-4 ${mode === "custom" ? selected : ""}`}>
+            <TouchableOpacity accessibilityState={{ selected: mode === "custom" }} activeOpacity={0.9} onPress={() => { if (mode !== "custom") setAiReply(""); setMode("custom"); }} className={`${row} mb-4 ${mode === "custom" ? selected : ""}`}>
               <View className="flex-row items-center">
                 <View className="flex-1">
                   <Text className="text-white text-sm font-semibold">{t("easyTrade.myPrice")}</Text>

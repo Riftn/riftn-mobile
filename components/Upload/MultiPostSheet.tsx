@@ -74,7 +74,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
 
   const label = (text: string, right?: string) => (
     <View className="flex-row items-center justify-between mb-2 mt-5">
-      <Text className="text-xs font-medium uppercase" style={{ color: colors.mutedForeground, letterSpacing: 0.6 }}>{text}</Text>
+      <Text className="text-xs font-medium" style={{ color: colors.mutedForeground }}>{text}</Text>
       {right ? <Text className="text-xs" style={{ color: colors.mutedForeground }}>{right}</Text> : null}
     </View>
   );
@@ -180,7 +180,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
               />
               <View className="flex-row justify-between">
                 {BUNDLE_STOPS.map((s) => (
-                  <Text key={s} style={{ fontSize: 10, color: colors.mutedForeground }}>{s >= 1000 ? `${s / 1000}k` : s}</Text>
+                  <Text key={s} style={{ fontSize: 10, color: colors.mutedForeground }}>{s >= 1000 ? `${s / 1000}K` : s}</Text>
                 ))}
               </View>
               <View className="flex-row items-center justify-between mt-4">

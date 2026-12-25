@@ -287,7 +287,6 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
               the chain the buyer is already on rather than offering a picker. */}
           {tokenPay.on && !!quote && !isOwn && (
             <TokenPayRows
-              cost={quote.priceDhb}
               balance={tokenPay.balance}
               style={[styles.panel, styles.payRows]}
               note={t(tokenPay.short ? "appTokens.errorInsufficient" : "tokenHold.account")}
@@ -369,11 +368,9 @@ const styles = StyleSheet.create({
   statText: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", flexShrink: 0 },
 
   panel: {
-    borderRadius: 14,
-    padding: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.10)",
     gap: 8,
   },
   panelLabel: { color: "#808089", fontSize: 11, fontWeight: "600" },

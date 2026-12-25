@@ -12,7 +12,7 @@ import { translateCopy as _translateCopy } from '../../../i18n/copy';
  * Entries are bounded — the service caps at 200 and this renders 100 at a time
  * behind a "Show more" step, because these sheets have no virtualisation.
  */
-import React, { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod } from "../../../libs/moderation-search";
 import { useTranslation } from "react-i18next";
@@ -357,7 +357,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
         {FILTERS.map((item) => {
           const active = filter === item.key;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityState={{ selected: active }}
               key={item.key}
               onPress={() => selectFilter(item.key)}
               style={[styles.filterChip, active && styles.filterChipActive]}
