@@ -40,14 +40,17 @@ bundle() {
   local label="$1" dir="$WORK/$1"
   rm -rf "$dir" && mkdir -p "$dir/app"
   cp index.ts "$WORK/index.ts.orig"
+  local first=""
+  [ "$label" = cost ] && first='import "./scripts/ios-nav/launch-cost";\n'
   # First import of all, so it sees every native module the app asks for.
-  { printf 'import "./scripts/ios-nav/native-load-probe";\n'; cat "$WORK/index.ts.orig"; printf '\nimport "./scripts/ios-nav/tour";\n'; } > index.ts
+  [ "$MODE" = speed ] && first="$first"'import "./scripts/ios-nav/seen-welcome";\n'
+  { printf "$first"; printf 'import "./scripts/ios-nav/native-load-probe";\n'; cat "$WORK/index.ts.orig"; printf '\nimport "./scripts/ios-nav/tour";\n'; } > index.ts
   local entry
   entry="$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" ios absolute | tail -n 1)"
   cat > "$WORK/bundle.sh" <<SH
 set -euo pipefail
 npx expo export:embed --platform ios --dev false --minify ${MINIFY:-true} --entry-file "$entry" \
-  --bundle-output "$dir/main.js" --assets-dest "$dir/app"
+  --bundle-output "$dir/main.js" --assets-dest "$dir/app" --sourcemap-output "$dir/main.map"
 SH
   # The app's config is inlined from the EAS production environment, as in the build.
   eas env:exec production "bash $WORK/bundle.sh" > "$OUT/logs/bundle-$label.log" 2>&1
@@ -73,6 +76,11 @@ echo "Patches only in this checkout: ${NEW_PATCHES:-none}"
 if [ "$MODE" = probe ]; then
   # One bundle, of this checkout, with its function names kept.
   MINIFY=false bundle after || exit 1
+elif [ "$MODE" = speed ] && [ "$ROUNDS" = 0 ]; then
+  # Only where the start spends its time, no before and after.
+  node scripts/ios-nav/launch-cost-patch.mjs || exit 1
+  MINIFY=false bundle cost || exit 1
+  node scripts/ios-nav/launch-cost-names.mjs "$WORK/cost" > "$OUT/logs/cost-modules.json"
 elif [ "$MODE" = touch ] || [ "$MODE" = keys ] || [ "$MODE" = player ] || [ "$MODE" = menu ] || [ "$MODE" = shells ] || [ "$MODE" = bones ] || [ "$MODE" = feedline ] || [ "$MODE" = moments ]; then
   bundle after || exit 1
 else
@@ -83,6 +91,13 @@ else
   for p in $NEW_PATCHES; do patch -p1 -s --no-backup-if-mismatch < "$p" || { echo "Cannot put $p back"; exit 1; }; done
   [ "$BEFORE_OK" = 0 ] || exit 1
   bundle after || exit 1
+  if [ "$MODE" = speed ]; then
+    # The same code once more with names, React's profiling renderer and a
+    # module loader that keeps time.
+    node scripts/ios-nav/launch-cost-patch.mjs || exit 1
+    MINIFY=false bundle cost || exit 1
+    node scripts/ios-nav/launch-cost-names.mjs "$WORK/cost" > "$OUT/logs/cost-modules.json"
+  fi
 fi
 
 # --- runs --------------------------------------------------------------------
@@ -684,17 +699,47 @@ if [ "$MODE" = wide ]; then
 fi
 
 if [ "$MODE" = speed ]; then
-  # Chats, typing, search and the busiest switches: main's code and this
-  # checkout's, alternating, after one unmeasured run that fills the caches.
-  run before speed-warmup "" speed
+  # Cold starts: main's code and this checkout's, in turn, after one tour that
+  # fills the caches. The first start after an install is not counted.
+  reveals() { grep -ac '\[launch\] reveal' "$OUT/logs/app.log" || true; }
+  start_once() {
+    local tag="$1" stay="${2:-3}" had
+    had="$(reveals)"
+    xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+    sleep 2
+    xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
+    for _ in $(seq 1 60); do sleep 0.5; [ "$(reveals)" -gt "$had" ] && break; done
+    sleep "$stay"
+    echo "$tag $(grep -a '\[launch\] reveal' "$OUT/logs/app.log" | tail -1 | sed 's/.*\[launch\]/[launch]/')" >> "$OUT/nav/launch.txt"
+  }
+  if [ "$ROUNDS" = 0 ]; then
+    use_bundle cost
+    storage set dehub.theme "$THEME"
+    start_once skip 9
+    start_once skip 14
+    xcrun simctl io "$UDID" screenshot "$OUT/nav/launch-warm.png" >/dev/null 2>&1
+  else
+  run before launch-warmup
+  storage drop dehub.perfTour
   for round in $(seq 1 "$ROUNDS"); do
-    run before "speed-before-$round" "" speed
-    run after "speed-after-$round" "" speed
+    for variant in before after; do
+      use_bundle "$variant"
+      storage set dehub.theme "$THEME"
+      start_once skip
+      for _ in 1 2 3 4; do start_once "$variant"; done
+      [ "$round" = 1 ] && xcrun simctl io "$UDID" screenshot "$OUT/nav/launch-$variant.png" >/dev/null 2>&1
+    done
   done
+  fi
+  use_bundle cost
+  start_once skip 9
+  start_once cost 11
+  start_once cost 11
+  start_once cost 11
+  xcrun simctl io "$UDID" screenshot "$OUT/nav/launch-cost.png" >/dev/null 2>&1
   kill "$LOG_PID" 2>/dev/null
-  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-600 > "$OUT/logs/tour.txt" || true
-  python3 scripts/ios-nav/speed-summary.py "$OUT/nav" | tee "$OUT/nav/summary.md"
-  [ -n "${GITHUB_STEP_SUMMARY:-}" ] && cat "$OUT/nav/summary.md" >> "$GITHUB_STEP_SUMMARY"
+  grep -a '\[launch-cost\]' "$OUT/logs/app.log" > "$OUT/logs/launch-cost.txt" || true
+  python3 scripts/ios-nav/launch-summary.py "$OUT/nav/launch.txt" | tee "$OUT/nav/summary.md"
   exit 0
 fi
 
