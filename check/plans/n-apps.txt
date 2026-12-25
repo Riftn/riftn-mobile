@@ -1,5 +1,5 @@
 -in | stop ; link https://riftn.com/apps ; wait 14
 -look | labels apps
 01-apps | link https://riftn.com/apps ; wait 6 ; all 14
--in2 | link https://riftn.com/arcade ; wait 8
-02-arcade | link https://riftn.com/arcade ; wait 7 ; all 12
+-in2 | link https://riftn.com/app/arcade ; wait 8
+02-arcade | link https://riftn.com/app/arcade ; wait 7 ; all 12

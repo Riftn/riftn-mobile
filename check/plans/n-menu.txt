@@ -3,7 +3,7 @@
 -look | labels menu
 02-explore | tap Explore ; wait 5 ; back ; wait 3
 -m1 | tap Open menu ; wait 3
-03-leader | tap Leaderboard ; wait 5 ; back ; wait 3
+03-leader | tap Discover ; wait 1.5 ; tap Leaderboard ; wait 5 ; back ; wait 3
 -m2 | tap Open menu ; wait 3
-04-notif | tap Notifications ; wait 5 ; back ; wait 3
+04-notif | tap Main ; wait 1.5 ; tap Notifications ; wait 5 ; back ; wait 3
 05-books | link https://riftn.com/app/books ; wait 7 ; all 8

@@ -1,4 +1,4 @@
--in | stop ; link https://riftn.com/usernames ; wait 14
-01-usernames | link https://riftn.com/usernames ; wait 7 ; all 10
-02-accounts | link https://riftn.com/accounts ; wait 7 ; all 7
+-in | stop ; link https://riftn.com/app/usernames ; wait 14
+01-usernames | link https://riftn.com/app/usernames ; wait 7 ; all 10
+02-accounts | link https://riftn.com/app/accounts ; wait 7 ; all 7
 03-features | link https://riftn.com/app/features ; wait 7 ; all 9
