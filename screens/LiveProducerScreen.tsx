@@ -122,6 +122,9 @@ const STARVED_KBPS = 150;
 const STARVED_SAMPLES = 2;
 const POST_LIKES_REFRESH_MS = 15_000;
 
+/** Quieter for the host: their microphone is open, and viewers hear the gift on their own phone. */
+const hostGiftVolume = () => 0.5;
+
 const LiveProducerScreen: React.FC = () => {
   const { t: _copy } = _useCopy();
   const navigation = useNavigation<any>();
@@ -1947,7 +1950,7 @@ const LiveProducerScreen: React.FC = () => {
           <ReactionOverlay flow={reactionFlow} />
 
           {/* Tip Animations Overlay */}
-          <GiftShowOverlay items={tipEffects} warm={stage === "live"} />
+          <GiftShowOverlay items={tipEffects} warm={stage === "live"} sound={hostGiftVolume} />
           <TipCoinFlight items={tipEffects} />
 
           {/* Stream paused overlay with countdown */}
