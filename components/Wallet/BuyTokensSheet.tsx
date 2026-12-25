@@ -79,14 +79,15 @@ export function useTokenStorePurchase(open: boolean, onCredited?: () => void) {
  * dial is one pack at the store's own local price; the balance updates once the server has
  * checked the store's receipt.
  */
-export default function BuyTokensSheet({ open, onClose, onCredited }: { open: boolean; onClose: () => void; onCredited?: () => void }) {
+export default function BuyTokensSheet({ open, onClose, onCredited, atLeast }: { open: boolean; onClose: () => void; onCredited?: () => void; atLeast?: number }) {
   const { t } = useTranslation();
   const balance = useAppTokens(open);
   const { catalogue, forSale, prices, loading, busy, message, buy } = useTokenStorePurchase(open, onCredited);
   const [picked, setPicked] = useState<number | null>(null);
   const [storeNote, setStoreNote] = useState(false);
   const packs = [...forSale].sort((a, b) => Number(a.tokens) - Number(b.tokens));
-  const selected = packs.find(pack => Number(pack.tokens) === picked) ?? packs.find(pack => Number(pack.tokens) === 10000) ?? packs[0];
+  const covers = atLeast ? packs.find(pack => Number(pack.tokens) >= atLeast) ?? packs[packs.length - 1] : undefined;
+  const selected = packs.find(pack => Number(pack.tokens) === picked) ?? covers ?? packs.find(pack => Number(pack.tokens) === 10000) ?? packs[0];
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="gap-1 p-5">

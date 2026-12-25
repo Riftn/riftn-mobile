@@ -17,12 +17,11 @@ import { formatCount } from "../../libs/format-count";
 import { getFollowList, type FollowListItem } from "../../services/user.service";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
 import Avatar from "../common/Avatar";
-import UserBadge from "../common/UserBadge";
-import { PremiumMark } from "../Premium/PremiumMark";
 import { getAvatarUrl } from "../../libs/misc";
 import { useKitColors } from "../page/PageKit";
 import ListBroadcastSheet from "./ListBroadcastSheet";
 import type { BroadcastKind } from "../../libs/list-broadcast";
+import NameBadge from "../common/NameBadge";
 
 const MUTED = "#A1A1AA";
 const DANGER = "#EF4444";
@@ -219,9 +218,7 @@ export default function NetworkLists({
         <View className="flex-1">
           <View className="flex-row items-center">
             <Text className="text-white text-[14px] font-semibold flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>{name}</Text>
-            <PremiumMark address={item.user.address} size={15} style={{ height: 20, marginLeft: 3 }}>
-              <UserBadge user={item.user} size={14} lineHeight={20} />
-            </PremiumMark>
+            <NameBadge user={item.user} size={14} lineHeight={20} />
           </View>
           {item.user.username ? <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{item.user.username.replace(/^@/, "")}</Text> : null}
         </View>

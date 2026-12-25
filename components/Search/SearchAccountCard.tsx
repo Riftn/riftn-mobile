@@ -1,6 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import React, { FC, useCallback } from "react";
 import { View, Text, TouchableOpacity} from "react-native";
 import SmartImage from "../common/SmartImage";
@@ -8,7 +6,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useUser } from "../../context/AuthContext";
 import { getAvatarUrl } from "../../libs/misc";
 import { formatCompactNumber } from "../../libs/numbers.util";
-import { getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
+import { getBadgeUrlFor } from "../../libs/misc";
 import { useSearchFollowState } from "../../hooks/useSearchFollowState";
 import Avatar from "../common/Avatar";
 import GlassFollowButton from "../ui/GlassFollowButton";
@@ -17,6 +15,7 @@ import type { SearchAccountResult } from "../../services/search.service";
 import { parseFollowLists } from "../../libs/profile-privacy";
 import type { FollowState } from "./SearchAccountChip";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 interface SearchAccountCardProps {
   account: SearchAccountResult;
@@ -98,15 +97,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
           >
             {displayName}
           </Text>
-          <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }}>
-            {badgeImg ? (
-              <BadgeArtwork
-                source={badgeImg}
-                style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
-                contentFit="contain"
-              />
-            ) : null}
-          </PremiumMark>
+          <NameBadge address={account.address} badge={badgeImg} size={14} lineHeight={20} />
         </View>
         {/* <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
           @{username}

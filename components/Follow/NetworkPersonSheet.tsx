@@ -9,13 +9,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Avatar from "../common/Avatar";
-import UserBadge from "../common/UserBadge";
-import { PremiumMark } from "../Premium/PremiumMark";
 import { getAvatarUrl } from "../../libs/misc";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
 import type { FollowListItem } from "../../services/user.service";
 import { personName } from "../../libs/person-name";
+import NameBadge from "../common/NameBadge";
 
 const DANGER = "#EF4444";
 const MUTED = "#A1A1AA";
@@ -131,9 +130,7 @@ export default function NetworkPersonSheet({
             <View className="flex-1 ml-3">
               <View className="flex-row items-center">
                 <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>{name}</Text>
-                <PremiumMark address={user.address} size={15} style={{ height: 20, marginLeft: 3 }}>
-                  <UserBadge user={user} size={15} lineHeight={20} />
-                </PremiumMark>
+                <NameBadge user={user} size={15} lineHeight={20} />
               </View>
               {user.username ? (
                 <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{user.username}</Text>

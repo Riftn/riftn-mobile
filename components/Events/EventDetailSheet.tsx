@@ -26,6 +26,7 @@ import TokenEntrySheet from "../common/TokenEntrySheet";
 import { useTokenCheckout } from "../../hooks/useTokenCheckout";
 import EventChat from "./EventChat";
 import EventFormSheet from "./EventFormSheet";
+import { RsvpButtons } from "./RsvpButtons";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -41,6 +42,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 import { ShareLinks } from "../../navigation/linking.config";
 import { getAccountSummaries } from "../../services/user.service";
+import { showRsvp } from "../../libs/rsvp-cache";
 import { holdPerson } from "../../libs/item-menu";
 import {
   deleteEvent,
@@ -129,8 +131,16 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
   const rsvpMutation = useMutation({
     mutationFn: (status: "going" | "interested" | "pending" | "remove") =>
       toggleRsvp(eventId!, status, wallet!),
+    // A private or paid event decides who gets in, so its answer waits for the save.
+    onMutate: (status) => {
+      if (!event || event.is_private || hasFee || status === "pending") return undefined;
+      return showRsvp(queryClient, { eventId: event.id, status, wallet: wallet! });
+    },
     onSuccess: refresh,
-    onError: () => toastError(t("events.rsvpFailed")),
+    onError: (_error, _status, putBack) => {
+      putBack?.();
+      toastError(t("events.rsvpFailed"));
+    },
   });
   const manageMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: "approved" | "denied" }) => manageRsvp(id, status, wallet!),
@@ -201,6 +211,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     if (isGated) return toastInfo(t("events.payFeeToJoin"));
     if (isPrivateBlocked) return toastInfo(t("events.needApproval"));
     if (holdsPrivatePlace) return toastInfo(t("events.youreApproved"));
+    if (rsvpMutation.isPending) return;
     rsvpMutation.mutate(status === next ? "remove" : next);
   };
 
@@ -417,28 +428,15 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
               </View>
             )}
 
-            <View style={styles.rsvpRow}>
-              {(["going", "interested"] as const).map((k) => {
-                const active = holdsPrivatePlace ? k === "going" : status === k;
-                return (
-                  <Pressable
-                    key={k}
-                    onPress={() => handleRsvp(k)}
-                    disabled={rsvpMutation.isPending}
-                    style={[styles.rsvpBtn, active && styles.rsvpBtnActive, !canInteract && { opacity: 0.5 }]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                  >
-                    <Icon name={k === "going" ? "CircleCheck" : "Flame"} size={15} color={active ? "#000" : "#fff"} />
-                    <Text style={[styles.rsvpText, active && { color: "#000" }]}>
-                      {k === "going"
-                        ? t("events.goingWithCount", { count: goingList.length })
-                        : t("events.interestedWithCount", { count: interestedList.length })}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <RsvpButtons
+              mine={holdsPrivatePlace || status === "going" ? "going" : status === "interested" ? "interested" : null}
+              labels={{
+                going: t("events.goingWithCount", { count: goingList.length }),
+                interested: t("events.interestedWithCount", { count: interestedList.length }),
+              }}
+              onAnswer={handleRsvp}
+              style={canInteract ? undefined : { opacity: 0.5 }}
+            />
 
             {!!event.description && (
               <View>
@@ -621,10 +619,6 @@ const styles = StyleSheet.create({
   quietBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
   quietText: { color: "#D4D4D8", fontSize: 13, fontWeight: "600" },
   smallIcon: { padding: 7, borderRadius: 10 },
-  rsvpRow: { flexDirection: "row", gap: 8 },
-  rsvpBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 21, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
-  rsvpBtnActive: { backgroundColor: "#fff", borderColor: "#fff" },
-  rsvpText: { color: "#fff", fontSize: 13, fontWeight: "600" },
   section: { color: "#fff", fontSize: 14, fontWeight: "600", marginBottom: 6 },
   desc: { color: "#A1A1AA", fontSize: 14, lineHeight: 20 },
   locked: { alignItems: "center", gap: 8, paddingVertical: 20 },

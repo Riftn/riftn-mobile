@@ -35,8 +35,10 @@ function drawBrandOutro(ctx, width, height, time, username, logo, artwork) {
   ctx.imageSmoothingQuality = "high";
   let size = Math.max(11, unit * 0.046);
   ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif";
-  // The holder badge follows the URL at letter height, and the pair is centred together.
-  const badgeEm = badge ? 0.26 + 1.05 * badge.width / badge.height : 0;
+  // The holder badge stands on the URL's line, 1.27 capitals tall as beside every name, and the pair is centred together.
+  const capital = () => { const h = ctx.measureText("H"); return h.actualBoundingBoxAscent + h.actualBoundingBoxDescent; };
+  const badgeScale = badge ? 1.27 * capital() / size / (badge.ink[1] - badge.ink[0]) : 0;
+  const badgeEm = badge ? 0.26 + badgeScale * badge.art.width : 0;
   let line = ctx.measureText(label).width + size * badgeEm;
   if (line > unit * 0.72) {
     const fit = unit * 0.72 / line;
@@ -101,8 +103,8 @@ function drawBrandOutro(ctx, width, height, time, username, logo, artwork) {
   const creditY = textY + (1 - credit) * size * 0.65;
   ctx.fillText(label, width / 2 - size * badgeEm / 2, creditY);
   if (badge) {
-    const h = size * 1.05, w = h * badge.width / badge.height;
-    ctx.drawImage(badge, width / 2 + line / 2 - w, creditY - h / 2, w, h);
+    const k = badgeScale * size, w = k * badge.art.width;
+    ctx.drawImage(badge.art, width / 2 + line / 2 - w, creditY + ctx.measureText("H").actualBoundingBoxDescent - badge.ink[1] * k, w, k * badge.art.height);
   }
   ctx.restore();
 }
@@ -183,7 +185,7 @@ function loadOutroAvatar(url, signal) {
 
 let artworkPromise;
 
-/** Draws a badge still and trims it to its artwork, so every tier sits at the same height. */
+/** Draws a badge still, trims it to its artwork and finds the rows it stands between: a lone claw or whisker does not count. */
 function loadOutroBadge(url, signal) {
   return new Promise(resolve => {
     const image = new Image();
@@ -218,12 +220,20 @@ function loadOutroBadge(url, signal) {
           if (y > bottom) bottom = y;
         }
         if (right < left) return finish();
-        const badge = document.createElement("canvas");
-        badge.width = right - left + 1; badge.height = bottom - top + 1;
-        const out = badge.getContext("2d");
+        const art = document.createElement("canvas");
+        art.width = right - left + 1; art.height = bottom - top + 1;
+        let first = top, last = bottom;
+        const solid = (y) => {
+          let on = 0;
+          for (let x = left; x <= right; x++) if (data[(y * w + x) * 4 + 3] > 16) on++;
+          return on >= art.width / 8;
+        };
+        while (first < last && !solid(first)) first++;
+        while (last > first && !solid(last)) last--;
+        const out = art.getContext("2d");
         if (!out) return finish();
         out.drawImage(full, -left, -top);
-        finish(badge);
+        finish({ art, ink: [first - top, last + 1 - top] });
       } catch { finish(); }
     };
     image.src = url;

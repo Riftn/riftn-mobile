@@ -1,19 +1,21 @@
 import React from 'react';
-import { Image, Text, View, type TextStyle } from 'react-native';
+import { Text, View, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getBadgeUrlFor } from '../../libs/misc';
+import NameBadge from './NameBadge';
 import { useAccountBadge } from '../../hooks/useAccountBadge';
 import { truncateAddress } from '../../libs/strings.util';
 import type { StoredProfile } from '../../libs/profiles';
 
-export default function SavedProfileName({ profile, rows, className, style, badgeSize = 14, alignEnd = false }: {
+export default function SavedProfileName({ profile, rows, className, style, fontSize = 14, alignEnd = false }: {
   profile: StoredProfile;
   /** Sit at the right end of the line (rows flipped for Arabic). */
   alignEnd?: boolean;
   rows: readonly StoredProfile[];
   className?: string;
   style?: TextStyle;
-  badgeSize?: number;
+  /** The name's font size. */
+  fontSize?: number;
 }) {
   const { t } = useTranslation();
   // Two Google accounts can carry the same saved name and handle. Keep
@@ -32,7 +34,7 @@ export default function SavedProfileName({ profile, rows, className, style, badg
       <Text className={className} style={[{ flexShrink: 1 }, style]} numberOfLines={1}>
         {label}
       </Text>
-      {badge ? <Image source={badge} style={{ width: badgeSize, height: badgeSize }} resizeMode="contain" /> : null}
+      <NameBadge address={address} badge={badge} size={fontSize} lineHeight={20} rowGap={4} />
       {ambiguous && (
         <Text className="text-xs text-theme-neutrals-500" numberOfLines={1}>{truncateAddress(address)}</Text>
       )}

@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import Avatar from '../common/Avatar';
 import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE } from '../Profile/useProfileCollapse';
 import BadgeArtwork from '../common/BadgeArtwork';
-import { getBadgeHoverOpticalStyle } from '../../libs/misc';
+import { getProfileBadgeStyle } from '../../libs/misc';
 import { openBadgeShowcase, tierForBadgeImage } from '../../libs/badgeShowcase';
 import type { ProfileIdentitySeed } from '../../hooks/useUserProfileData';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -92,11 +92,11 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
                 <Pressable
                   ref={badgeRef}
                   testID="profile-skeleton-badge"
-                  style={{ alignSelf: 'flex-end', height: 28, justifyContent: 'center' }}
+                  style={{ height: 30, justifyContent: 'center' }}
                   hitSlop={8}
                   onPress={() => openBadgeShowcase(tierForBadgeImage(seed.badgeImage), badgeRef.current)}
                 >
-                  <BadgeArtwork source={seed.badgeImage} style={[getBadgeHoverOpticalStyle(seed.badgeImage, 20), { marginLeft: 0 }]} contentFit="contain" />
+                  <BadgeArtwork source={seed.badgeImage} style={getProfileBadgeStyle(seed.badgeImage)} contentFit="contain" />
                 </Pressable>
               ) : null}
             </View>

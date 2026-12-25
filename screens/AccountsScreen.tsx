@@ -1,8 +1,6 @@
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { getBadgeHoverOpticalStyle } from "../libs/misc";
 /**
  * AccountsScreen
  * ==============
@@ -48,6 +46,7 @@ import type { AccountListing, AccountSort } from "../services/account-market.ser
 import { DhbCoin } from "../components/common/DhbCoin";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import NameBadge from "../components/common/NameBadge";
 
 const H_PADDING = 16;
 
@@ -111,11 +110,7 @@ const AccountCard: React.FC<{
             <Text style={styles.at}>@</Text>
             {listing.username}
           </Text>
-          {/* getBadgeUrl returns a bundled asset id, not a URL — `source` takes
-              it directly and `{ uri: … }` is a type error. */}
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 17)} contentFit="contain" />
-          )}
+          <NameBadge address={seller.address} badge={badgeImg} size={17} lineHeight={24} rowGap={6} />
         </View>
 
         <Text style={styles.facts}>{facts.join(" · ")}</Text>

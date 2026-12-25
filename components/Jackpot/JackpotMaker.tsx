@@ -5,11 +5,10 @@
  */
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { CardTag, TAG_HEIGHT, WORDS_OVER_FOOT, WORD_GAP } from "../Stories/CardWords";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
-import { getBadgeUrlFor } from "../../libs/misc";
+import NameBadge from "../common/NameBadge";
 
 /** @nickrookie. By wallet: a handle can change hands. */
 const MAKER = "0x737a2ef51dada6c163ea4a8a91a59b0c6bf91f47";
@@ -22,7 +21,6 @@ const ABOVE_FOOT = WORDS_OVER_FOOT + LINE_HEIGHT + WORD_GAP + PRIZE_HEIGHT + WOR
 export default function JackpotMaker({ bottom, onOpen }: { bottom: number; onOpen: (address: string) => void }) {
   const { t } = useTranslation();
   const account = useBadgeAccount(MAKER);
-  const badge = !account || account.hideBadgeAndBalance ? undefined : getBadgeUrlFor(account);
   const label = t("jackpotPage.by", { name: `@${account?.username}`, defaultValue: "by {{name}}" });
   return (
     <View style={[styles.row, { bottom: bottom + ABOVE_FOOT }]} pointerEvents="box-none">
@@ -30,7 +28,7 @@ export default function JackpotMaker({ bottom, onOpen }: { bottom: number; onOpe
       {account?.username ? (
         <Pressable onPress={() => onOpen(MAKER)} hitSlop={11} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => [styles.maker, pressed && styles.pressed]}>
           <Text style={styles.text} numberOfLines={1}>{label}</Text>
-          {badge != null ? <Image source={badge} style={styles.badge} contentFit="contain" /> : null}
+          <NameBadge address={MAKER} user={account} size={14} lineHeight={20} rowGap={6} />
         </Pressable>
       ) : null}
     </View>
@@ -41,6 +39,5 @@ const styles = StyleSheet.create({
   row: { position: "absolute", left: 16, right: 16, height: TAG_HEIGHT, flexDirection: "row", alignItems: "center", gap: 8 },
   maker: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 6 },
   text: { flexShrink: 1, color: "hsla(0,0%,100%,1)", fontSize: 14, fontWeight: "600" },
-  badge: { width: 20, height: 20 },
   pressed: { opacity: 0.85 },
 });

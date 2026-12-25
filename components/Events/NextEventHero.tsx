@@ -24,6 +24,7 @@ import { personHandle, someone } from "../../libs/person-name";
 import { getEventRsvps, type CommunityEvent, type RsvpStatus } from "../../services/events.service";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import GeneratedEventCover from "./GeneratedEventCover";
+import { RsvpButtons } from "./RsvpButtons";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 
@@ -60,7 +61,6 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
   onStarted: () => void;
 }) {
   const { t } = useTranslation();
-  const c = useKitColors();
   const { width } = useWindowDimensions();
   const { data: faces = [] } = useEventFaces(event.id);
   const titleTexts = useMemo(() => ({ title: event.title || "" }), [event.title]);
@@ -131,13 +131,9 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
         {paid ? (
           <KitButton label={t("events.details")} onPress={() => onOpen(event)} />
         ) : (
-          <View style={styles.answers}>
-            {(["going", "interested"] as const).map((status) => (
-              <KitButton key={status} style={{ flex: 1 }} variant={mine === status ? "primary" : "quiet"} label={t(`events.${status}`)}
-                icon={mine === status ? <Icon name="Check" size={15} color={c.primaryMaterial ? c.primaryInk : "#0B0B0C"} /> : undefined}
-                onPress={() => onRsvp(event, status)} />
-            ))}
-          </View>
+          <RsvpButtons mine={mine === "going" || mine === "interested" ? mine : null}
+            labels={{ going: t("events.going"), interested: t("events.interested") }}
+            onAnswer={(choice) => onRsvp(event, choice)} />
         )}
       </View>
     </PageSection>

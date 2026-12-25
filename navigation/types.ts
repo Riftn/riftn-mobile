@@ -382,7 +382,7 @@ export type AppStackParamList = {
   [ScreenNames.Top100]: undefined;
   [ScreenNames.Agents]: undefined;
   [ScreenNames.Advertise]: undefined;
-  [ScreenNames.Ads]: { budget?: string; audience?: string; cpm?: string } | undefined;
+  [ScreenNames.Ads]: { budget?: string } | undefined;
   [ScreenNames.Prompt]: undefined;
   /** `c`: the channel to open on, like riftn.com/tv?c=. */
   [ScreenNames.TV]: { c?: string } | undefined;

@@ -1,7 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { FC, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import SmartImage from "../common/SmartImage";
@@ -17,6 +14,7 @@ import type { SearchAccountResult } from "../../services/search.service";
 import { parseFollowLists } from "../../libs/profile-privacy";
 import { useAppTheme } from "../../context/ThemeContext";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 interface SearchAccountChipProps {
   account: SearchAccountResult;
@@ -85,15 +83,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
         >
           {displayName}
         </Text>
-        <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }}>
-          {badgeImage ? (
-            <BadgeArtwork
-              source={badgeImage}
-              style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 20)}
-              contentFit="contain"
-            />
-          ) : null}
-        </PremiumMark>
+        <NameBadge address={account.address} badge={badgeImage} size={14} lineHeight={20} />
       </View>
       <Text
         className="text-theme-neutrals-400 text-[10px] text-center"

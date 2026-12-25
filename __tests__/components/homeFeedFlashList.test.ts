@@ -115,7 +115,7 @@ describe('home feed on FlashList: module scope', () => {
 describe('home feed on FlashList: rows', () => {
   const { HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX } = moduleScope();
   const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false, viewMode = 'posts') =>
-    run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Ticks are skipped while hidden') + '\nlistData', {
+    run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Sponsored posts belong') + '\nlistData', {
       useMemo: (fn: () => unknown) => fn(),
       gridRows: new WeakMap(),
       feedItems,
@@ -342,7 +342,7 @@ describe('home feed on FlashList: visibility', () => {
 
   it('asks for a full tick when shown, when the rows change and after sign-in', () => {
     expect(feed).toMatch(
-      /useEffect\(\(\) => \{\s*if \(!active\) return;[\s\S]*?listRef\.current\?\.recomputeViewableItems\(\);[\s\S]*?\}, \[active, listData, onViewableItemsChanged\]\);/,
+      /useEffect\(\(\) => \{\s*if \(!active\) return;[\s\S]*?listRef\.current\?\.recomputeViewableItems\(\);[\s\S]*?\}, \[active, adRows, onViewableItemsChanged\]\);/,
     );
     const signIn = slice(feed, 'viewTrackersRef.current.forEach((tracker) => tracker.cleanup());', '}, [isSignedIn]);');
     expect(signIn).toContain('visibleTokensRef.current = new Map();');
@@ -448,7 +448,7 @@ describe('home feed on FlashList: pages off screen', () => {
   });
 
   it('wires the gate to the list and resets it whenever the list unmounts', () => {
-    expect(feed).toContain('const rows = rowsForList(listRowsRef.current, listData, active, laidOut);');
+    expect(feed).toContain('const rows = rowsForList(listRowsRef.current, adRows, active, laidOut);');
     expect(feed).toContain('listRowsRef.current = rows;');
     // Its own view, so a list mounted off screen reports its first layout.
     expect(feed).toContain(

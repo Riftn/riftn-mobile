@@ -50,7 +50,7 @@ export interface ScreenHeaderProps {
   /** Small inline content right after the title text (e.g. an online dot). */
   titleAccessory?: React.ReactNode;
   /** Staking badge for the person the title names, placed straight after the
-   *  title with no gap (size it with getBadgeOpticalStyle at TITLE_FONT_SIZE). */
+   *  title with no gap (NameBadge at TITLE_FONT_SIZE). */
   titleBadge?: React.ReactNode;
   onBackPress?: () => void;
   /** Immersive pages (a post whose media runs edge to edge at the top): no

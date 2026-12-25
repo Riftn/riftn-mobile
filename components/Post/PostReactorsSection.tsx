@@ -11,19 +11,18 @@ import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-nati
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import SocialAvatar from "../common/SocialAvatar";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import ReactionInfoSheet from "../Home/ReactionInfoSheet";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getPostLikers } from "../../services/nft.service";
 import { REACTION_LIST } from "../../libs/reactions";
 import { engagementWeight } from "../../libs/engagement-weight";
-import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { truncate } from "../../libs/strings.util";
 
 import { formatCount } from '../../libs/format-count';
 import { PhotoLikeBubbles } from "./PhotoLikeBubbles";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
@@ -78,9 +77,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Text style={[styles.name, { lineHeight: 20 }]} numberOfLines={1}>{displayName}</Text>
-                    <PremiumMark address={person.address} size={15} style={{ height: 20, marginLeft: 3 }}>
-                      {badge && <BadgeArtwork source={badge} style={getBadgeHoverOpticalStyle(badge, 14, 0, 20)} />}
-                    </PremiumMark>
+                    <NameBadge address={person.address} badge={badge} size={14} lineHeight={20} />
                   </View>
                   {!!person.username && (
                     <Text style={styles.handle} numberOfLines={1}>@{person.username.replace("@", "")}</Text>

@@ -27,7 +27,7 @@ export function AdResponse({ serve, advertiser, pause }: {
       <Text style={{ color: colors.foreground }}>{f.done.report ? copy.reported : copy.report}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" disabled={f.done.feedback} onPress={() => open('feedback')}
-      style={[s.link, s.pill, { borderColor: colors.foreground }]}>
+      style={[s.link, s.pill, { borderColor: colors.border }]}>
       <Ionicons name={f.done.feedback ? 'checkmark' : 'chatbubble-outline'} size={15} color={colors.foreground}/>
       <Text style={{ color: colors.foreground, fontWeight: '600' }}>{f.done.feedback ? copy.sent : copy.give}</Text>
     </Pressable>
@@ -67,9 +67,9 @@ export function AdResponse({ serve, advertiser, pause }: {
 }
 
 const s = StyleSheet.create({
-  actions: { paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', justifyContent: 'space-between' },
+  actions: { paddingTop: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', justifyContent: 'space-between' },
   link: { minHeight: 44, flexDirection: 'row', gap: 7, alignItems: 'center' },
-  pill: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, paddingHorizontal: 14 },
+  pill: { minHeight: 40, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '92%', backgroundColor: '#191a1f', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' },

@@ -1,6 +1,6 @@
 /**
  * Ads Manager (web twin: AdsPage, /app/ads). Opens simple: your running ads and
- * one Promote button. The Advanced switch adds campaigns, ad sets, ads, A/B
+ * one New ad button. The Advanced switch adds campaigns, ad sets, ads, A/B
  * tests, feedback and billing, and stays on once someone turns it on.
  */
 import React, { useCallback, useEffect, useState } from "react";
@@ -18,7 +18,7 @@ import { AdsEasyView } from "../components/ads/AdsEasyView";
 import { adStyles } from "../components/ads/AdsParts";
 import { CampaignSheet } from "../components/ads/CampaignSheet";
 import { NewCampaignSheet } from "../components/ads/NewCampaignSheet";
-import { PromoteSheet } from "../components/ads/PromoteSheet";
+import { PromoteSheet, type PromoteDraft } from "../components/ads/PromoteSheet";
 import { KitButton, useKitColors } from "../components/page/PageKit";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import { GlowTabs } from "../components/ui/GlowTabs";
@@ -26,9 +26,8 @@ import Icon from "../components/ui/Icon";
 import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthState } from "../context/AuthContext";
 import { useAdRevenue, useAdsData } from "../hooks/useAds";
-import { managerRates, useFeedAdRates } from "../hooks/useFeedAdRates";
 import { useGateToHome } from "../hooks/useGateToHome";
-import { parsePlan, type Plan } from "../libs/adPlan";
+import { budgetUsd } from "../libs/adPlan";
 import { useAdsMode } from "../libs/adsPrefs";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackScreenProps } from "../navigation/types";
@@ -48,6 +47,10 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
   const [tab, setTab] = useState<Tab>("campaigns");
   const [creating, setCreating] = useState(false);
   const [promoting, setPromoting] = useState(false);
+  // The sheet keeps its draft while it slides away too.
+  const [draft, setDraft] = useState<PromoteDraft>();
+  const [budget, setBudget] = useState<number>();
+  const promote = useCallback((from?: PromoteDraft, usd?: number) => { setDraft(from); setBudget(usd); setPromoting(true); }, []);
   // The sheet keeps its campaign while it slides away.
   const [openId, setOpenId] = useState<string | null>(null);
   const [detail, setDetail] = useState(false);
@@ -70,20 +73,14 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
   }, [queryClient]);
   const open = useCallback((id: string) => { setOpenId(id); setDetail(true); }, []);
 
-  // A budget worked out on the Advertise page opens the form filled in, once its price is confirmed.
+  // A budget picked on the Advertise page opens the ad maker with it filled in.
   const focused = useIsFocused();
-  const [prefill, setPrefill] = useState<Plan>();
-  const pending = !!route.params?.budget && !!route.params?.audience;
-  const rates = useFeedAdRates(pending);
+  const planned = budgetUsd(route.params?.budget);
   useEffect(() => {
-    if (!pending || !focused || !allowed || creating || !rates.data || rates.isError || rates.isFetching) return;
-    const plan = parsePlan(route.params!, managerRates, rates.data);
-    if (!plan) return;
-    setPrefill(plan);
-    setCreating(true);
-    navigation.setParams({ budget: undefined, audience: undefined, cpm: undefined });
-  }, [pending, focused, allowed, creating, navigation, route.params, rates.data, rates.isError, rates.isFetching]);
-  const unpriced = pending && !rates.isFetching && !(rates.data && parsePlan(route.params!, managerRates, rates.data));
+    if (!planned || !focused || !allowed) return;
+    if (TOKEN_SPENDING_ENABLED) promote(undefined, planned);
+    navigation.setParams({ budget: undefined });
+  }, [planned, focused, allowed, navigation, promote]);
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "campaigns", label: t("ads.tabs.campaigns") }, { id: "sets", label: t("ads.tabSets") }, { id: "ads", label: t("ads.tabAds") },
@@ -108,7 +105,7 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
           <View style={adStyles.inline}>
             {scroller ? null : modeSwitch}
             {advanced || TOKEN_SPENDING_ENABLED ? (
-              <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={advanced ? t("ads.newCampaign") : t("ads.promotePost")} onPress={() => (advanced ? setCreating(true) : setPromoting(true))}>
+              <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={advanced ? t("ads.newCampaign") : t("ads.newAd")} onPress={() => (advanced ? setCreating(true) : promote())}>
                 <Icon name="Plus" size={22} color="#FFFFFF" />
               </Pressable>
             ) : null}
@@ -123,8 +120,7 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
         {advanced ? <View style={styles.tabs}><GlowTabs value={tab} onChange={setTab} tabs={tabs} /></View> : null}
         {/* Scroller keeps its title in the middle, so the switch moves down here. */}
         {scroller ? <View style={[adStyles.between, styles.mode]}>{modeSwitch}</View> : null}
-        {unpriced ? <Text style={[adStyles.muted, styles.inset]}>{t("ads.priceUnavailable")}</Text> : null}
-        {!advanced ? <AdsEasyView data={data} onOpen={open} onPromote={() => setPromoting(true)} />
+        {!advanced ? <AdsEasyView data={data} onOpen={open} onPromote={promote} />
           : tab === "feedback" ? <AdDashboard campaign={feedbackFor} select={setFeedbackFor} />
             : tab === "billing" ? <AdsBilling />
               : <AdsAdvanced level={tab} data={data} onOpen={open} onNew={() => setCreating(true)} />}
@@ -135,11 +131,9 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
           </View>
         ) : null}
       </ScrollView>
-      <PromoteSheet visible={promoting} onClose={() => setPromoting(false)} />
+      <PromoteSheet visible={promoting} draft={draft} budget={budget} onClose={() => setPromoting(false)} />
       <CampaignSheet visible={detail} campaign={data.campaigns.find((campaign) => campaign.id === openId)} data={data} onClose={() => setDetail(false)} />
-      <NewCampaignSheet key={prefill ? "planned" : "standard"} plan={prefill} visible={creating}
-        onClose={() => { setCreating(false); setPrefill(undefined); }}
-        onCreated={(id) => { setCreating(false); setPrefill(undefined); open(id); }} />
+      <NewCampaignSheet visible={creating} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); open(id); }} />
       <DeHubRefreshMark refreshing={refreshing} />
     </View>
   );

@@ -3,7 +3,9 @@ export const BRAND_OUTRO_DURATION = 2.2;
 export const BRAND_OUTRO_SETTLED = 1.38;
 
 export type BrandOutroLogo = ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
-export interface BrandOutroArtwork { logo: BrandOutroLogo; avatar?: HTMLCanvasElement; badge?: HTMLCanvasElement }
+/** A trimmed badge and the rows it stands between. */
+export interface BrandOutroBadge { art: HTMLCanvasElement; ink: readonly [number, number] }
+export interface BrandOutroArtwork { logo: BrandOutroLogo; avatar?: HTMLCanvasElement; badge?: BrandOutroBadge }
 
 export function outroUsername(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -35,8 +37,10 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
   ctx.imageSmoothingQuality = "high";
   let size = Math.max(11, unit * 0.046);
   ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif";
-  // The holder badge follows the URL at letter height, and the pair is centred together.
-  const badgeEm = badge ? 0.26 + 1.05 * badge.width / badge.height : 0;
+  // The holder badge stands on the URL's line, 1.27 capitals tall as beside every name, and the pair is centred together.
+  const capital = () => { const h = ctx.measureText("H"); return h.actualBoundingBoxAscent + h.actualBoundingBoxDescent; };
+  const badgeScale = badge ? 1.27 * capital() / size / (badge.ink[1] - badge.ink[0]) : 0;
+  const badgeEm = badge ? 0.26 + badgeScale * badge.art.width : 0;
   let line = ctx.measureText(label).width + size * badgeEm;
   if (line > unit * 0.72) {
     const fit = unit * 0.72 / line;
@@ -101,8 +105,8 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
   const creditY = textY + (1 - credit) * size * 0.65;
   ctx.fillText(label, width / 2 - size * badgeEm / 2, creditY);
   if (badge) {
-    const h = size * 1.05, w = h * badge.width / badge.height;
-    ctx.drawImage(badge, width / 2 + line / 2 - w, creditY - h / 2, w, h);
+    const k = badgeScale * size, w = k * badge.art.width;
+    ctx.drawImage(badge.art, width / 2 + line / 2 - w, creditY + ctx.measureText("H").actualBoundingBoxDescent - badge.ink[1] * k, w, k * badge.art.height);
   }
   ctx.restore();
 }

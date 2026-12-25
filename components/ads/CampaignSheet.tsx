@@ -3,12 +3,15 @@ import React, { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAdAccount, useCreateCreative, useDeleteCampaign, useUpdateCampaign, type AdCampaign, type AdsData, type CampaignStatus } from "../../hooks/useAds";
-import { MIN_PAY_USD, adTotals, ctrText } from "../../libs/adsManager";
+import { AD_CPM_USD, adLink } from "../../libs/adPlan";
+import { adTotals, ctrText, stillOwed, type AdArt } from "../../libs/adsManager";
 import { formatCount } from "../../libs/format-count";
 import { KitButton } from "../page/PageKit";
 import { AbTestCard } from "./AbTestCard";
 import { adDate, whoSees } from "./AdsAdvanced";
 import { AdPay } from "./AdPay";
+import { shapeOf } from "../../libs/adShapes";
+import { AdSizes } from "./AdSizes";
 import { AdBar, AdField, AdMoney, AdPicture, AdSheet, adStyles } from "./AdsParts";
 import { useAdPicture } from "./useAdPicture";
 
@@ -43,7 +46,7 @@ function Detail({ campaign, data, onClose, onBusy }: { campaign: AdCampaign; dat
   ]);
 
   if (next) {
-    return <AdPay need={Math.max(MIN_PAY_USD, Math.ceil(Number(campaign.daily_budget_usd)))} onBusy={onBusy}
+    return <AdPay need={stillOwed(campaign, Number(account?.balance_usd ?? 0))} onBusy={onBusy}
       onPaid={() => { setStatus(next); setNext(null); }} onLater={() => setNext(null)} />;
   }
   const review = campaign.status === "draft" || campaign.status === "rejected";
@@ -70,7 +73,7 @@ function Detail({ campaign, data, onClose, onBusy }: { campaign: AdCampaign; dat
         <View key={creative.id} style={adStyles.row}>
           <AdPicture creative={creative} />
           <View style={adStyles.half}>
-            <Text style={adStyles.strong} numberOfLines={2}>{creative.headline}</Text>
+            <Text style={adStyles.strong} numberOfLines={2}>{creative.headline || creative.cta_url || campaign.name}</Text>
             {creative.status === "rejected" && creative.review_note ? <Text style={adStyles.muted}>{creative.review_note}</Text> : null}
           </View>
         </View>
@@ -78,6 +81,7 @@ function Detail({ campaign, data, onClose, onBusy }: { campaign: AdCampaign; dat
       {adding ? <AddAd campaign={campaign} onDone={() => setAdding(false)} />
         : <KitButton variant="quiet" label={t("ads.addAd")} onPress={() => setAdding(true)} />}
       {review && !creatives.length ? <Text style={adStyles.muted}>{t("ads.needsAd")}</Text> : null}
+      {review ? <Text style={adStyles.muted}>{t("ads.reviewNote", { amount: `$${AD_CPM_USD}` })}</Text> : null}
       {review ? <KitButton label={t("ads.submitForReview")} disabled={working || !creatives.length} onPress={() => start("pending_review")} /> : null}
       {campaign.status === "active" ? <KitButton variant="quiet" label={t("ads.pause")} disabled={working} onPress={() => setStatus("paused")} /> : null}
       {campaign.status === "paused" ? <KitButton label={t("ads.resume")} disabled={working} onPress={() => start("active")} /> : null}
@@ -90,25 +94,28 @@ function AddAd({ campaign, onDone }: { campaign: AdCampaign; onDone: () => void 
   const { t } = useTranslation();
   const [headline, setHeadline] = useState("");
   const [link, setLink] = useState(campaign.cta_url ?? "");
-  const [picture, setPicture] = useState<string | null>(null);
-  const { pick, uploading } = useAdPicture(setPicture);
+  const [art, setArt] = useState<AdArt | null>(null);
+  const { pick, uploading, editor, cropTo } = useAdPicture(setArt);
   const create = useCreateCreative();
-  const url = link.trim();
   const [tried, setTried] = useState(false);
-  const badLink = !!url && !/^https?:\/\/\S+\.\S+/i.test(url);
+  const url = adLink(link);
+  const noWords = !art && !headline.trim();
   const add = () => {
-    if (!headline.trim() || badLink) { setTried(true); return; }
+    if (noWords || !url) { setTried(true); return; }
     create.mutate({
-      campaign_id: campaign.id, kind: picture ? "image" : "text", media_url: picture, headline: headline.trim(), cta_url: url || null,
+      campaign_id: campaign.id, ...(art ?? { kind: "text" as const, media_url: null }), headline: headline.trim(), cta_url: url,
     }, { onSuccess: onDone });
   };
   return (
     <View style={adStyles.form}>
-      {picture ? <AdPicture creative={{ kind: "image", media_url: picture, thumbnail_url: null }} wide /> : null}
-      <KitButton variant="quiet" label={uploading ? t("common.loading") : picture ? t("ads.changePicture") : t("ads.addPicture")} disabled={uploading} onPress={pick} />
-      <AdField label={t("ads.adWords")} value={headline} maxLength={90} onChangeText={setHeadline} error={tried && !headline.trim() && t("ads.needHeadline")} />
-      <AdField label={t("ads.adLink")} value={link} placeholder="https://" autoCapitalize="none" keyboardType="url" onChangeText={setLink} error={tried && badLink && t("ads.badLink")} />
+      {art ? <AdPicture creative={art} wide /> : null}
+      <AdSizes value={shapeOf(art?.width, art?.height)} disabled={uploading} onPick={cropTo} />
+      {art ? null : <Text style={adStyles.muted}>{t("ads.sizesHint")}</Text>}
+      <KitButton variant="quiet" label={uploading ? t("ads.uploading") : art ? t("ads.changeArt") : t("ads.addArt")} disabled={uploading} onPress={pick} />
+      <AdField label={art ? t("ads.adWordsOptional") : t("ads.adWords")} value={headline} maxLength={90} onChangeText={setHeadline} error={tried && noWords && t("ads.needHeadline")} />
+      <AdField label={t("ads.linkField")} value={link} placeholder="https://" autoCapitalize="none" keyboardType="url" onChangeText={setLink} error={tried && !url && (url === null ? t("ads.needLink") : t("ads.badLink"))} />
       <KitButton label={t("ads.addAd")} disabled={uploading || create.isPending} onPress={add} />
+      {editor}
     </View>
   );
 }

@@ -16,9 +16,7 @@ import { StreamActivityType } from "../../services/enums/livestream.enum";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { PointsIcon } from "./PointsIcon";
 import Avatar from "../common/Avatar";
-import { getAvatarUrl, getBadgeUrlFor, getInlineBadgeOpticalStyle } from "../../libs/misc";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { renderLinkEmojis } from "../common/LinkEmoji";
 import { expandEmojiTokens } from "../common/EmojiText";
 import { TEXT_SHADOW } from "../common/ViewerChrome";
@@ -30,6 +28,7 @@ import { stripBold } from "../../libs/bold-markup";
 import { usePersonName } from "../../hooks/usePersonName";
 import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
 import { chatListWindow } from "../../libs/chatListWindow";
+import NameBadge from "../common/NameBadge";
 
 /**
  * Messages ride the picture, not a pill.
@@ -229,11 +228,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               onLongPress={onHold ? handleHold : undefined}
             >
               {displayName}
-              <PremiumMark address={a.user?.address || a.address} size={14} style={{ marginLeft: 3, transform: [{ translateY: 2 }] }}>
-                {badgeImg ? (
-                  <BadgeArtwork source={badgeImg} style={getInlineBadgeOpticalStyle(badgeImg, 15)} contentFit="contain" />
-                ) : null}
-              </PremiumMark>
+              <NameBadge address={a.user?.address || a.address} badge={badgeImg} size={15} inline />
               {creatorBadges ? <Text accessibilityLabel={creatorBadges.label} style={{ fontSize: 12 }}>{" "}{creatorBadges.emojis}</Text> : null}{" "}
             </Text>
             {!a.meta?.gifUrl ? <Text style={{ color: '#FFFFFF' }}>{expandEmojiTokens(renderLinkEmojis(translation.isTranslated ? translation.translatedTexts.content : a.meta?.content, { onLongPress: onHold ? handleHold : undefined }))}</Text> : null}

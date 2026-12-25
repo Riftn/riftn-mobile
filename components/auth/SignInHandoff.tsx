@@ -28,7 +28,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useAuthState, useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
-import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrlFor } from '../../libs/misc';
+import { getAvatarUrl, getBadgeUrlFor, getProfileBadgeStyle } from '../../libs/misc';
 import BadgeArtwork from '../common/BadgeArtwork';
 import { withAlpha } from '../ui/glow';
 import {
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     flexShrink: 1, fontSize: 24, lineHeight: 30, fontWeight: '700', textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10,
   },
-  nameBadge: { alignSelf: 'flex-end', height: 28, justifyContent: 'center' },
+  nameBadge: { height: 30, justifyContent: 'center' },
 });
 
 /** One speck drifting into the stroke, on its own loop. */
@@ -495,7 +495,7 @@ const ArrivalName: React.FC<{ name: string; badge?: number; color: string; style
     <Text numberOfLines={1} style={[styles.name, { color }]}>{name}</Text>
     {badge ? (
       <View style={styles.nameBadge}>
-        <BadgeArtwork source={badge} style={[getBadgeOpticalStyle(badge, 20), { marginLeft: 0 }]} contentFit="contain" />
+        <BadgeArtwork source={badge} style={getProfileBadgeStyle(badge)} contentFit="contain" />
       </View>
     ) : null}
   </Animated.View>

@@ -152,7 +152,7 @@ import {
   DEFAULT_BANNER_SENTINEL,
   getAvatarUrl,
   getBadgeUrlFor,
-  getBadgeOpticalStyle,
+  
   formatCompactNumber,
   toastError,
   toastSuccess,
@@ -173,8 +173,6 @@ import PostOptionsMenu from "../components/common/PostOptionsMenu";
 import BoostSheet from "../components/common/BoostSheet";
 import { useSuperpowers } from "../hooks/useSuperpowers";
 import Avatar from "../components/common/Avatar";
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { PremiumMark } from "../components/Premium/PremiumMark";
 import TranslateButton from "../components/ui/TranslateButton";
 import { useTranslation } from "../hooks/useTranslation";
 import {
@@ -273,6 +271,7 @@ import { applyVideoVolume } from "../libs/dub-mix";
 import { BoldText } from "../libs/bold-markup";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import { useSentTipTotal } from "../hooks/useSentTipTotal";
+import NameBadge from "../components/common/NameBadge";
 
 
 
@@ -3547,16 +3546,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
                     <Text numberOfLines={1} style={[styles.creatorName, styles.creatorNameText]}>
                       {scroller && !onFeedMenu && username ? `@${username}` : displayName}
                     </Text>
-                    <PremiumMark address={minterAddress} style={{ height: 20, marginLeft: 4 }}>
-                      {badgeImg ? (
-                        <BadgeArtwork
-                          source={badgeImg}
-                          style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 4 }]}
-                          resizeMode="contain"
-                          fadeDuration={0}
-                        />
-                      ) : null}
-                    </PremiumMark>
+                    <NameBadge address={minterAddress} badge={badgeImg} size={16} lineHeight={20} />
                   </View>
                   {(!scroller || (onFeedMenu && displayName !== username)) && username ? (
                     <Text numberOfLines={1} style={styles.creatorHandle}>

@@ -5,8 +5,6 @@ import MessageActionLayer from "../Chat/MessageActionLayer";
 import { formatClockTime } from "../../libs/date.util";
 import { useDraftState } from "../../hooks/useDraftState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 /**
  * TVChatPanel
  * ===========
@@ -39,7 +37,7 @@ import {
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
-import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrl, resolveBadgeBalance } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrl, resolveBadgeBalance } from "../../libs/misc";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useRoomChat, type ChatRoom, type TvChatMessage } from "../../hooks/useTvChat";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -55,6 +53,7 @@ import TranslateButton from "../ui/TranslateButton";
 import { MessageReportModal, type MessageReport } from "../common/MessageReportHost";
 import { stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
+import NameBadge from "../common/NameBadge";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -127,11 +126,7 @@ const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onToggleReaction
           >
             {displayName}
           </Text>
-          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }}>
-            {!!badgeImg && (
-              <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
-            )}
-          </PremiumMark>
+          <NameBadge address={message.wallet_address} badge={badgeImg} size={13} lineHeight={20} rowGap={6} />
           <Text className="text-white/60 text-xs ml-auto">
             {formatTime(message.created_at)}
           </Text>

@@ -3,6 +3,8 @@ import * as FileSystem from "expo-file-system/legacy";
 import { apiClient } from "../api.client";
 import { badgeHoverArt } from "../badgeHoverArt";
 import { getBadgeName, getBadgeUrlFor, resolveBadgeBalance, resolveBadgeLock, resolveBadgeUsername } from "../misc";
+import { getPremiumAmong } from "../../services/premium.service";
+import { PREMIUM_TICK_URL } from "../premiumTick";
 import { RIFTN_GOLD_BADGE } from "../riftnGoldBadge";
 import { outroUsername } from "./brandOutro";
 
@@ -18,7 +20,10 @@ export function outroBadgeArt(account: Record<string, any> | null | undefined): 
 
 async function load(username: string): Promise<string | undefined> {
   const res: any = await apiClient.get(`/account_info/${encodeURIComponent(username)}`, { isAuthRequired: false });
-  const source = outroBadgeArt(res?.data?.result ?? res?.result ?? res);
+  const account = res?.data?.result ?? res?.result ?? res;
+  // The blue tick takes the animal badge's place, and is not hidden with it.
+  if (account?.address && (await getPremiumAmong([account.address]).catch(() => [])).length) return PREMIUM_TICK_URL;
+  const source = outroBadgeArt(account);
   if (!source) return undefined;
   const asset = Asset.fromModule(source);
   await asset.downloadAsync();
