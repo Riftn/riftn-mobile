@@ -58,6 +58,7 @@ import type { TvChatMessage } from "../../hooks/useTvChat";
 
 import { formatCount } from '../../libs/format-count';
 import { personName, personHandle } from "../../libs/person-name";
+import { STAGE_REACTIONS } from "../../libs/stage-room-messages";
 import { stageRoomLabel } from "../../i18n/stage-room-copy";
 /**
  * Ceiling for a shared screen inside the sheet. A 16:9 box off the full width
@@ -66,9 +67,6 @@ import { stageRoomLabel } from "../../i18n/stage-room-copy";
  * live window height, so it follows rotation, split-screen and folds.
  */
 const screenShareMaxH = (windowHeight: number) => Math.round(windowHeight * 0.4);
-
-// Heart leads: it is the base reaction everywhere else in the app.
-const REACTIONS = ["❤️", "🔥", "👏", "🎉", "🚀", "🥶", "👍", "👎", "💩"];
 
 // ── FloatingEmoji ──────────────────────────────────────────────────────────
 
@@ -1086,7 +1084,10 @@ const LiveStageModal: React.FC = () => {
         <View style={{ paddingHorizontal: 12 }}>
         <StageCaptions
           spaceId={currentSpace.id}
-          speakerWallets={[currentSpace.host_wallet_address, ...speakers.map(p => p.wallet_address)]}
+          speakers={[
+            { wallet: currentSpace.host_wallet_address, name: currentSpace.host_username },
+            ...speakers.map(p => ({ wallet: p.wallet_address, name: p.username })),
+          ]}
           canSpeak={canSpeak}
         />
         </View>
@@ -1136,7 +1137,7 @@ const LiveStageModal: React.FC = () => {
               decelerationRate="fast"
               snapToInterval={STAGE_KEY + 8}
             >
-              {REACTIONS.map(emoji => (
+              {STAGE_REACTIONS.map(emoji => (
                 <TouchableOpacity
                   key={emoji}
                   onPress={() => sendReaction(emoji)}

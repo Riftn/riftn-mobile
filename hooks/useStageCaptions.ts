@@ -13,12 +13,14 @@
  * picking Turkish here is what gets Turkish translated.
  *
  * Broadcasts carry no verified sender, so a line is shown only when its wallet
- * is the host's or a speaker's (the room's current roster).
+ * is the host's or a speaker's (the room's current roster), and under the name
+ * on that seat.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { joinCaptionChannel, SOURCE_LANGUAGE } from "../libs/stage-caption-channel";
+import { readCaption, readCaptionTranslation } from "../libs/stage-room-messages";
 
 const FINAL_TTL_MS = 9000;
 const INTERIM_TTL_MS = 5000;
@@ -144,15 +146,25 @@ export function foldTranslation(
   return copy;
 }
 
+/** Somebody on stage: only they are subtitled, under this name. */
+export interface CaptionSeat {
+  wallet: string;
+  name?: string | null;
+}
+
 export function useStageCaptionFeed(
   spaceId: string | undefined,
-  speakerWallets: string[],
+  speakers: CaptionSeat[],
   enabled: boolean,
 ): StageCaptionLine[] {
   const [lines, setLines] = useState<StageCaptionLine[]>([]);
   const lang = useCaptionLanguage();
-  const allowedRef = useRef<Set<string>>(new Set());
-  allowedRef.current = new Set(speakerWallets.map((w) => w.toLowerCase()));
+  const allowedRef = useRef<Map<string, string>>(new Map());
+  allowedRef.current = new Map();
+  for (const { wallet, name } of speakers) {
+    const seat = wallet.toLowerCase();
+    allowedRef.current.set(seat, name || allowedRef.current.get(seat) || "");
+  }
   const langRef = useRef(lang);
   langRef.current = lang;
   const channelRef = useRef<ReturnType<typeof joinCaptionChannel> | null>(null);
@@ -164,24 +176,25 @@ export function useStageCaptionFeed(
     }
     const channel = joinCaptionChannel(spaceId, {
       onCaption: (payload) => {
-        if (!payload?.id || typeof payload.text !== "string") return;
-        const wallet = String(payload.wallet || "").toLowerCase();
-        if (!allowedRef.current.has(wallet)) return;
+        const message = readCaption(payload);
+        const seatName = message && allowedRef.current.get(message.wallet);
+        if (!message || seatName === undefined) return;
         setLines((prev) =>
           foldCaption(prev, {
-            id: String(payload.id),
-            wallet,
-            name: payload.name || "",
-            text: payload.text.slice(0, 500),
-            final: !!payload.final,
+            id: message.id,
+            wallet: message.wallet,
+            // An AI line is named after the voice or the sound, not the person who played it.
+            name: message.kind === "speech" && seatName ? seatName : message.name,
+            text: message.text,
+            final: message.final,
             // Sender clocks disagree; stamping on arrival keeps expiry honest.
             at: Date.now(),
           }),
         );
       },
       onTranslation: (payload) => {
-        if (!payload?.id || !payload.translations) return;
-        setLines((prev) => foldTranslation(prev, payload));
+        const translation = readCaptionTranslation(payload);
+        if (translation) setLines((prev) => foldTranslation(prev, translation));
       },
     });
     channel.read(langRef.current ?? SOURCE_LANGUAGE);

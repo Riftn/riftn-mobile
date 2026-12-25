@@ -21,6 +21,7 @@ import {
   useSendCaptions,
   useShowCaptions,
   useStageCaptionFeed,
+  type CaptionSeat,
 } from "../../hooks/useStageCaptions";
 import { useStageDubOffered } from "../../hooks/useStageDub";
 import { stopStageDub, useStageDub } from "../../libs/stage-dub";
@@ -28,12 +29,12 @@ import { StageDubSheet, StageDubStrip } from "./StageDub";
 
 const AS_SPOKEN = "source";
 
-const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[]; canSpeak?: boolean }> = ({ spaceId, speakerWallets, canSpeak = false }) => {
+const StageCaptions: React.FC<{ spaceId: string; speakers: CaptionSeat[]; canSpeak?: boolean }> = ({ spaceId, speakers, canSpeak = false }) => {
   const { t } = useTranslation();
   const show = useShowCaptions();
   const sending = useSendCaptions();
   const language = useCaptionLanguage();
-  const lines = useStageCaptionFeed(spaceId, speakerWallets, show);
+  const lines = useStageCaptionFeed(spaceId, speakers, show);
   const options = useMemo(
     () => [
       { label: t("stages.asSpoken"), value: AS_SPOKEN },
@@ -155,12 +156,12 @@ const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[]; canSp
 };
 
 // The room re-renders on every reaction and voice level and hands over a new
-// wallet array each time; only a change in who is on stage matters here.
+// list each time; only a change in who is on stage matters here.
 export default React.memo(
   StageCaptions,
   (a, b) =>
     a.spaceId === b.spaceId &&
     a.canSpeak === b.canSpeak &&
-    a.speakerWallets.length === b.speakerWallets.length &&
-    a.speakerWallets.every((wallet, i) => wallet === b.speakerWallets[i]),
+    a.speakers.length === b.speakers.length &&
+    a.speakers.every((seat, i) => seat.wallet === b.speakers[i].wallet && seat.name === b.speakers[i].name),
 );

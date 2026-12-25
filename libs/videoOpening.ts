@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { View } from 'react-native';
+import type { ImageRef } from 'expo-image';
 
 /**
  * Opening a feed video full screen, as one moving picture.
@@ -19,7 +20,7 @@ export interface CardPicture {
   bottom: number;
   /** The cover's shape, and the clip's own once a player is on it. */
   cover?: PictureShape;
-  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean };
+  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean; /** The clip's own box, to copy its frame from. */ view?: View | null; };
 }
 /** Upright width / height, and how it sits in the frame. */
 export interface PictureShape { aspect: number | null; fit: 'contain' | 'cover' }
@@ -100,26 +101,54 @@ export function openingFrame(amount: number, from: OpenFrom, clip: Rect, screenW
   };
 }
 
-/** Longest a card holds its last frame if the viewer never reports a picture. */
+/** Longest a card holds its last frame if the page never reports a picture. */
 const HOLD_MS = 2500;
 let heldUrl: string | null = null;
+let heldFrame: ImageRef | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
-const set = (url: string | null) => {
+const set = (url: string | null, frame: ImageRef | null = null) => {
   clearTimeout(timer);
   timer = url ? setTimeout(() => set(null), HOLD_MS) : undefined;
-  if (heldUrl === url) return;
+  if (heldUrl === url && heldFrame === frame) return;
   heldUrl = url;
+  heldFrame = frame;
   listeners.forEach(listener => listener());
 };
 
-/** The card playing `url` keeps its frame on screen while the viewer opens. */
-export const holdOpeningVideo = (url: string | null | undefined): void => { if (url) set(url); };
-/** The viewer's own picture covers the card now. */
-export const releaseOpeningVideo = (): void => set(null);
+/**
+ * The card playing `url` keeps its frame on screen while the page opens.
+ * `frame` is that same frame for the page to open on, in place of the cover.
+ */
+export const holdOpeningVideo = (url: string | null | undefined, frame?: ImageRef | null): void => { if (url) set(url, frame); };
+/** The page's own picture covers the card now. With a `url`, only if that clip is the one held. */
+export const releaseOpeningVideo = (url?: string | null): void => { if (!url || url === heldUrl) set(null); };
 
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export function useVideoIsOpening(url: string | null | undefined): boolean {
   const read = () => !!url && heldUrl === url;
   return useSyncExternalStore(subscribe, read, read);
+}
+
+/** What the card showed when the page was opened, until the page's own clip is up. */
+export function useOpeningFrame(url: string | null | undefined): ImageRef | null {
+  const read = () => (url && heldUrl === url ? heldFrame : null);
+  return useSyncExternalStore(subscribe, read, read);
+}
+
+/** Longest a tap waits for the copied frame. A later one still reaches the page. */
+const FRAME_WAIT_MS = 150;
+
+/**
+ * Open a page on the frame a card is showing. The clip plays on meanwhile:
+ * a card that was paused as its page opens does not start again on return.
+ * `copy` makes the picture; null opens on the cover.
+ */
+export async function openOnFrame(url: string, copy: () => Promise<ImageRef | null>, open: () => void): Promise<void> {
+  // A second tap while the page is on its way.
+  if (heldUrl === url) return;
+  holdOpeningVideo(url);
+  const attach = (frame: ImageRef | null) => { if (frame && heldUrl === url) set(url, frame); };
+  await Promise.race([copy().then(attach, () => {}), new Promise(done => setTimeout(done, FRAME_WAIT_MS))]);
+  open();
 }

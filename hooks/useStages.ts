@@ -40,6 +40,7 @@ import { useFrontRow } from './useSuperpowers';
 import { askToEndStage } from "../components/Stages/confirmEndStage";
 import { setStageLevel } from "../libs/stage-level";
 import { noteCrowdReaction } from "../libs/stage-crowd-energy";
+import { MAX_FLOATING_REACTIONS, readReaction } from "../libs/stage-room-messages";
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 import { personName } from "../libs/person-name";
 import { useStageCaptionPublisher } from "./useStageCaptionPublisher";
@@ -998,7 +999,10 @@ export function useStages(): UseStagesReturn {
     if (roomId) noteCrowdReaction(roomId, emoji);
     const id = ++reactionCounterRef.current;
     const x = 8 + Math.random() * 70; // 8–78% so emoji stays on screen
-    setFloatingReactions(prev => [...prev, { id, emoji, x, wallet: wallet ? wallet.toLowerCase() : undefined }]);
+    setFloatingReactions(prev => [
+      ...prev.slice(1 - MAX_FLOATING_REACTIONS),
+      { id, emoji, x, wallet: wallet ? wallet.toLowerCase() : undefined },
+    ]);
   }, []);
 
   const dismissFloatingReaction = useCallback((id: number) => {
@@ -1314,8 +1318,8 @@ export function useStages(): UseStagesReturn {
     const reactChan = supabase
       .channel(`stage-reactions:${spaceId}`)
       .on("broadcast", { event: "reaction" }, (payload: any) => {
-        const emoji = payload?.payload?.emoji;
-        if (emoji) spawnFloatingReaction(emoji, payload?.payload?.wallet);
+        const reaction = readReaction(payload?.payload);
+        if (reaction) spawnFloatingReaction(reaction.emoji, reaction.wallet);
       })
       .subscribe();
     reactionsChannelRef.current = reactChan;

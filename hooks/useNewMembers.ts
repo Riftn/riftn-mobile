@@ -15,7 +15,7 @@
  * Opting out is enforced by RLS, not here — an opted-out row is not selectable
  * by anyone but its owner, so every read below is already filtered.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
@@ -24,6 +24,7 @@ import { getAuthToken } from "../libs/auth.utils";
 import { useUser } from "../context/AuthContext";
 import { getAvatarUrl } from "../libs";
 import { createLogger } from "../libs/logger";
+import { onProfileSaved } from "../libs/profile-saved";
 import { getDiscoveryHidden } from "../services/user.service";
 
 const log = createLogger("useNewMembers");
@@ -235,7 +236,8 @@ export function useNewMemberSelf() {
 }
 
 /**
- * Put the signed-in account on the roster, once per app launch.
+ * Put the signed-in account on the roster, once per app launch, and again once
+ * a new name or picture is saved: chats and comments show the roster's copy.
  *
  * Nothing is passed to the function: it derives the wallet from the verified
  * Riftn token and re-reads the join date from the API, so there is nothing a
@@ -245,6 +247,12 @@ export function useRegisterNewMember() {
   const user = useUser() as { walletAddress?: string; address?: string } | null;
   const address = walletOf(user);
   const queryClient = useQueryClient();
+  const [saves, setSaves] = useState(0);
+
+  useEffect(() => onProfileSaved(() => {
+    registeredThisLaunch = null;
+    setSaves((count) => count + 1);
+  }), []);
 
   useEffect(() => {
     if (!address) return;
@@ -278,7 +286,7 @@ export function useRegisterNewMember() {
     return () => {
       cancelled = true;
     };
-  }, [address, queryClient]);
+  }, [address, saves, queryClient]);
 }
 
 /**
