@@ -3,6 +3,27 @@ name: App Store status
 on:
   workflow_dispatch:
     inputs:
+      store_listing:
+        description: 'Store listing text and pictures: inspect both stores, or fill one as a draft (never sent to review)'
+        type: choice
+        default: 'skip'
+        options:
+          - skip
+          - inspect
+          - apple
+          - play
+      listing_release:
+        description: 'Store listing: the id of the draft release that holds the pictures'
+        type: string
+        default: ''
+      listing_version:
+        description: 'Store listing: the App Store version to fill (made if not there yet)'
+        type: string
+        default: ''
+      listing_only:
+        description: 'Store listing: only these store languages, space separated (empty = all)'
+        type: string
+        default: ''
       rift_tip_pack:
         description: Inspect or prepare the RIFT tip pack in App Store Connect
         type: choice
@@ -79,12 +100,43 @@ permissions:
   actions: read
 
 concurrency:
-  group: app-store-status
+  group: app-store-status${{ inputs.store_listing != 'skip' && format('-listing-{0}', inputs.store_listing) || '' }}
   cancel-in-progress: false
 
 jobs:
+  listing:
+    name: Store listing
+    if: inputs.store_listing != 'skip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch the pictures
+        if: inputs.listing_release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.listing_release }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/listing" && cd "$RUNNER_TEMP/listing"
+          for page in 1 2; do gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE/assets?per_page=100&page=$page" --jq '.[]|"\(.id) \(.name)"'; done > ../assets
+          while read -r id name; do gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$name"; case "$name" in *.tar) tar xf "$name" && rm "$name";; esac; done < ../assets
+          ls | tr '\n' ' '
+      - name: Read or fill the listing
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          STORE_LISTING: ${{ inputs.store_listing }}
+          LISTING_DIR: ${{ runner.temp }}/listing
+          LISTING_VERSION: ${{ inputs.listing_version }}
+          LISTING_ONLY: ${{ inputs.listing_only }}
+        run: node scripts/store-listing.mjs
   status:
     name: Read App Store status
+    if: inputs.store_listing == 'skip'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
