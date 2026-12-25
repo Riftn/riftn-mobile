@@ -132,6 +132,7 @@ function ConverterSession() {
   const [reviewName, setReviewName] = useSurfaceDraft("screens/ConverterScreen.tsx:reviewName", '');
   const [reviewDescription, setReviewDescription] = useSurfaceDraft("screens/ConverterScreen.tsx:reviewDescription", '');
   const [reviewRotation, setReviewRotation] = useState<0 | 90 | 180 | 270>(0);
+  const [reviewMuted, setReviewMuted] = useState(false);
   const [reviewSource, setReviewSource] = useState<string | null>(null);
   const [reviewIsLive, setReviewIsLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -323,7 +324,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
+    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean }, retryId?: string) => {
       if (!mounted.current || submittingRef.current) return;
       submittingRef.current = true;
       setSubmitting(true);
@@ -339,6 +340,7 @@ function ConverterSession() {
           name: details?.name || undefined,
           description: details?.description || undefined,
           rotation: details?.rotation,
+          removeAudio: details?.removeAudio,
         });
         if (!mounted.current) return;
         if (retryId !== undefined && String(jobId) !== retryId) {
@@ -375,6 +377,7 @@ function ConverterSession() {
       setReviewName.complete(reviewName, '');
       setReviewDescription.complete(reviewDescription, '');
       setReviewRotation(0);
+      setReviewMuted(false);
       setReviewSource(null);
       setReviewIsLive(false);
       setReviewLoading(true);
@@ -565,7 +568,7 @@ function ConverterSession() {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: submitting }}
                 disabled={submitting}
-                onPress={() => void queueImport(job.url!, job.mediaKind, undefined, id)}
+                onPress={() => void queueImport(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio }, id)}
                 hitSlop={6}
                 className="mt-1.5"
               >
@@ -811,6 +814,16 @@ function ConverterSession() {
                 ))}
               </View>
             )}
+            {mediaKind === 'video' && (
+              <View className="flex-row items-center gap-2">
+                {([false, true] as const).map(muted => (
+                  <Pressable key={String(muted)} onPress={() => setReviewMuted(muted)} accessibilityRole="button" accessibilityState={{ selected: reviewMuted === muted }} className="flex-1 min-h-11 px-2 flex-row gap-2 rounded-xl items-center justify-center" style={{ backgroundColor: reviewMuted === muted ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
+                    <Icon name={muted ? "VolumeX" : "Volume2"} size={18} color="#a1a1aa" />
+                    <Text className="text-theme-neutrals-50 text-sm flex-shrink">{muted ? t('converter.removeSound') : t('converter.keepSound')}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             {reviewIsLive && (
               <Text className="text-xs" style={{ color: '#fbbf24' }}>
                 {t('converter.reviewLiveWarning')}
@@ -836,6 +849,7 @@ function ConverterSession() {
                       name: reviewName.trim(),
                       description: reviewDescription.trim(),
                       rotation: mediaKind === 'video' ? reviewRotation : 0,
+                      removeAudio: mediaKind === 'video' && reviewMuted,
                     });
                   }
                 }}

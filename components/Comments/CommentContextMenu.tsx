@@ -235,7 +235,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   if (isSignedIn && tokenId != null && Number.isSafeInteger(Number(tokenId))) tiles.push({
     key: "thread-notifications",
     icon: "Bell",
-    label: t("notifications.threadSettings", "Thread notifications"),
+    label: t("notifications.title"),
     onPress: () => run(() => setThreadTarget({ tokenId, commentId: comment.id })),
   });
   // Report: somebody else's comment only, the server refuses a self-report.

@@ -17,6 +17,7 @@ import FeedActionBar from "../Home/FeedActionBar";
 import { useUser } from "../../context/AuthContext";
 import { useSearchFollowState } from "../../hooks/useSearchFollowState";
 import type { PhotoViewerPost } from "../../libs/photoViewerPost";
+import { TextGlide, useTextGlide } from "./TextGlide";
 import { PostStyledText } from "./PostTextFormatting";
 
 const INK = "hsla(216,100%,99%,1)";
@@ -75,6 +76,7 @@ function PhotoViewerPostOverlay({
   const user = useUser();
   const signedIn = !!(user?.walletAddress || user?.address);
   const [expanded, setExpanded] = useState(false);
+  const glide = useTextGlide(setExpanded, [post.caption]);
 
   // Sheets live on the card under the viewer: close, then open them there.
   const thenOnCard = useCallback(
@@ -125,10 +127,12 @@ function PhotoViewerPostOverlay({
         </View>
 
         {post.caption ? (
-          <Pressable onPress={() => setExpanded((v) => !v)} accessibilityRole="text" style={styles.captionHit}>
+          <Pressable onPress={() => glide.toggle(!expanded)} accessibilityRole="text" style={styles.captionHit}>
+            <TextGlide glide={glide}>
             <Text style={styles.caption} numberOfLines={expanded ? 12 : 2}>
               <PostStyledText text={post.caption} />
             </Text>
+            </TextGlide>
           </Pressable>
         ) : null}
 

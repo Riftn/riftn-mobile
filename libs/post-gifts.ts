@@ -20,7 +20,7 @@ const PIECE: Partial<Record<TipTierKey, string>> = {
 
 /** A gift on its own, on a clear background. The same pictures as on riftn.com. */
 export const giftPicture = (key: TipTierKey): string =>
-  PIECE[key] ? `${ART}/art/${PIECE[key]}.webp?v=1` : `${ART}/small/${key}.webp?v=1`;
+  PIECE[key] ? `${ART}/art/${PIECE[key]}.webp?v=3` : `${ART}/small/${key}.webp?v=3`;
 
 const STORE = "post-gifts";
 const MOST_KEPT = 300;
