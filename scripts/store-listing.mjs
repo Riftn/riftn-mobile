@@ -55,7 +55,7 @@ async function pool(jobs, size) {
       try { await job(); } catch (e) { errors.push(e.message); console.log(`! ${e.message}`); }
     }
   }));
-  if (errors.length) throw new Error(`${errors.length} step(s) failed`);
+  if (errors.length) throw new Error(`${errors.length} step(s) failed: ${errors[0]}`);
 }
 
 // ---------------------------------------------------------------- App Store
@@ -263,6 +263,7 @@ async function playClient() {
   };
 }
 
+const BATCH = 9;
 const PLAY_PICTURES = [['phoneScreenshots', 'android'], ['sevenInchScreenshots', 'tablet'], ['tenInchScreenshots', 'tablet']];
 
 async function play(write) {
@@ -281,32 +282,59 @@ async function play(write) {
     return;
   }
 
-  const languages = Object.keys(listing.play).filter(wanted);
+  await api(edit, 'DELETE');
   const main = now.find(l => l.language === details.defaultLanguage);
+  const sets = lang => [...PLAY_PICTURES.map(([type, kind]) => [type, pictures(lang, kind)]), ['featureGraphic', [join(dir, lang, 'feature.jpg')]]];
+  const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+  const same = (images, files) => images.length === files.length && files.every((f, i) => images[i].sha256 === sha(f));
+  const languages = Object.keys(listing.play).filter(wanted);
   for (const language of languages) {
-    const t = listing.play[language];
-    await api(`${edit}/listings/${language}`, 'PUT', { language, title: main.title, shortDescription: t.short, fullDescription: t.full, ...(main.video ? { video: main.video } : {}) });
+    for (const [type, files] of sets(listing.play[language].lang)) if (!files.length) throw new Error(`${language}: no ${type}`);
   }
-  console.log(`- text in for ${languages.length} languages`);
-  // The regional copies of a language without pictures would show the main
-  // language's, so every language gets its own full set. One picture at a time
-  // per set keeps the order.
-  await pool(languages.map(language => async () => {
-    const lang = listing.play[language].lang;
-    for (const [type, kind] of PLAY_PICTURES) {
-      const files = pictures(lang, kind);
-      if (!files.length) throw new Error(`${language}: no ${kind} pictures`);
-      await api(`${edit}/listings/${language}/${type}`, 'DELETE');
-      for (const f of files) await api(`${edit}/listings/${language}/${type}?uploadType=media`, 'POST', readFileSync(f), 'image/jpeg');
+  // Google drops an open edit as soon as the same account opens another one, a
+  // release build included. Saving a few languages at a time keeps what is done,
+  // and a re-run skips every picture set that is already there.
+  const saved = [];
+  for (let n = 0; n < languages.length; n += BATCH) {
+    const batch = languages.slice(n, n + BATCH);
+    for (let tries = 0; ; tries++) {
+      try { await saveBatch(batch); break; } catch (e) {
+        if (tries > 2 || !/Edit has been deleted|edit.*(expired|conflict)/i.test(e.message)) throw e;
+        console.log('  another edit took over, trying these languages again');
+        await sleep(60_000);
+      }
     }
-    await api(`${edit}/listings/${language}/featureGraphic`, 'DELETE');
-    await api(`${edit}/listings/${language}/featureGraphic?uploadType=media`, 'POST', readFileSync(join(dir, lang, 'feature.jpg')), 'image/jpeg');
-    console.log(`- ${language}: pictures in`);
-  }), 1);
-  await api(`${edit}:validate`, 'POST');
-  // Saved in Play Console, held back until someone sends it for review there.
-  await api(`${edit}:commit?changesNotSentForReview=true`, 'POST');
-  console.log(`- saved for ${languages.length} languages, not sent for review`);
+    saved.push(...batch);
+    console.log(`- saved, not sent for review: ${batch.join(', ')} (${saved.length} of ${languages.length})`);
+  }
+
+  async function saveBatch(batch) {
+    const e = `/edits/${(await api('/edits', 'POST', {})).id}`;
+    const there = ((await api(`${e}/listings`)).listings ?? []).map(l => l.language);
+    const lost = saved.filter(l => !there.includes(l));
+    if (lost.length) throw new Error(`saved languages are missing from the new edit: ${lost.join(', ')}`);
+    for (const language of batch) {
+      const t = listing.play[language];
+      await api(`${e}/listings/${language}`, 'PUT', { language, title: main.title, shortDescription: t.short, fullDescription: t.full, ...(main.video ? { video: main.video } : {}) });
+    }
+    // One picture at a time per set keeps the order.
+    await pool(batch.flatMap(language => sets(listing.play[language].lang).map(([type, files]) => async () => {
+      const path = `${e}/listings/${language}/${type}`;
+      const read = async () => (await api(path)).images ?? [];
+      if (same(await read(), files)) return;
+      await api(path, 'DELETE');
+      for (const f of files) await api(`${path}?uploadType=media`, 'POST', readFileSync(f), 'image/jpeg');
+    })), 4);
+    for (const language of batch) {
+      for (const [type, files] of sets(listing.play[language].lang)) {
+        const count = ((await api(`${e}/listings/${language}/${type}`)).images ?? []).length;
+        if (count !== files.length) throw new Error(`${language} ${type}: ${count} of ${files.length} pictures`);
+      }
+    }
+    await api(`${e}:validate`, 'POST');
+    // Saved in Play Console, held back until someone sends it for review there.
+    await api(`${e}:commit?changesNotSentForReview=true`, 'POST');
+  }
 }
 
 if (mode === 'inspect') {
