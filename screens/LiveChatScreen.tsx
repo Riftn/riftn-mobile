@@ -64,6 +64,8 @@ import { copyToClipboard } from "../libs/clipboard.utils";
 import ChatBubbleColorSheet from "../components/DM/ChatBubbleColorSheet";
 import { PUBLIC_CHAT_BUBBLE_ID } from "../libs/chat-bubble-color";
 import type { TranslateToggle } from "../components/ui/TranslateButton";
+import ImageTranslationSheet from "../components/common/ImageTranslationSheet";
+import { useImageTranslation } from "../hooks/useImageTranslation";
 import type { MessageLayout } from "../components/LiveChat/LiveChatContextMenu";
 import PinnedMessagesBar from "../components/LiveChat/PinnedMessagesBar";
 import { useKeyboardRide } from "../hooks/useKeyboardRide";
@@ -1037,6 +1039,13 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     [showUserProfile]
   );
 
+  const { isLoading: imageTranslating, error: imageTranslateError, result: imageTranslateResult, translateImage, clearResult: clearImageTranslation } = useImageTranslation();
+  const [imageTranslationOpen, setImageTranslationOpen] = useState(false);
+  const handleTranslateImage = useCallback((imageUrl: string) => {
+    setImageTranslationOpen(true);
+    void translateImage(imageUrl);
+  }, [translateImage]);
+
   const handleLongPress = useCallback(
     (msg: LiveChatMessageData, layout: MessageLayout, translate?: TranslateToggle) => {
       if (msg.isDeleted) return;
@@ -1929,6 +1938,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
               onBan={handleContextBan}
               onUnban={handleContextUnban}
               translate={held?.translate}
+              onTranslateImage={handleTranslateImage}
               onShowReactors={setReactorsFor}
               onLift={handleHoldLift}
               onDownvote={held && downvoteFor(held.message) ? (msg) => handleDownvote(msg._id) : undefined}
@@ -1936,6 +1946,16 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           )}
         </MessageMenuHost>
       )}
+
+      {imageTranslationOpen ? (
+        <ImageTranslationSheet
+          visible
+          onClose={() => { setImageTranslationOpen(false); clearImageTranslation(); }}
+          isLoading={imageTranslating}
+          error={imageTranslateError}
+          result={imageTranslateResult}
+        />
+      ) : null}
 
       {searchOpen && searchView === "list" ? (
         <LiveChatSearch
