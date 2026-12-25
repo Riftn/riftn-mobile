@@ -173,7 +173,6 @@ export default function WorkScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("work.title")}
-        subtitle={t("work.subtitle")}
         icon="bounties"
         rightContent={
           <View style={styles.headerActions}>

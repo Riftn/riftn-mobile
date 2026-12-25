@@ -3,6 +3,7 @@ import {
   FEED_IMAGE_MAX_HEIGHT,
   FEED_BENTO_RADIUS,
   fitFeedImageWithin,
+  galleryStripSizes,
 } from "../../libs/feed-image-layout";
 
 describe("feed image layout", () => {
@@ -31,5 +32,23 @@ describe("feed image layout", () => {
       width: 360,
       height: 360 / FEED_IMAGE_FALLBACK_ASPECT,
     });
+  });
+});
+
+describe("several photos in one post", () => {
+  it("is as tall as its tallest photo, and a wide one fills the strip", () => {
+    const { height, widths } = galleryStripSizes(360, [16 / 9, 1], 500);
+    expect(height).toBe(360);
+    expect(widths).toEqual([360, 360]);
+  });
+
+  it("lets the next photo peek in beside a tall one", () => {
+    const { height, widths } = galleryStripSizes(360, [9 / 16, 9 / 16, 2], 400);
+    expect(height).toBe(400);
+    expect(widths).toEqual([225, 225, 360]);
+  });
+
+  it("borrows the tallest known shape for a photo not measured yet", () => {
+    expect(galleryStripSizes(360, [9 / 16, undefined], 400).widths).toEqual([225, 225]);
   });
 });

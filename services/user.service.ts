@@ -513,7 +513,7 @@ export async function getUserLiveVideos(userOrAddress: User | string, params?: U
     unit: params?.unit ?? 40,
     postType: 'live',
     sortMode: 'new',
-    // page: params?.page,
+    page: params?.page,
   };
   return getNFTs(searchParams);
 }

@@ -23,7 +23,11 @@ import MusicSearchShelves, { useMusicSearchShelves, type MusicSearchExtras } fro
 import { avatarRadius } from "../../libs/avatar-shape";
 import { personName, personHandle } from "../../libs/person-name";
 import { holdPerson } from "../../libs/item-menu";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
+import { nextFeedPage } from "../../libs/feed-pages";
+import { useAskAhead } from "../../hooks/useAskAhead";
+import { useWarmAhead } from "../../hooks/useWarmAhead";
+import { isTransformReachable } from "../../libs/cdnImage";
 
 /**
  * The grid the feed turns into while its pill is a search box, as on web:
@@ -34,6 +38,10 @@ import { PAGE_LEAD } from "../../libs/pageLead";
  */
 
 const PAGE_SIZE = 24;
+/** The biggest page: whole mosaic blocks, and under the hundred the server stops at. */
+const MOST = PAGE_SIZE * 4;
+/** Posts still to be drawn when the next page is asked for: a hard flick passes about sixty. */
+const POSTS_AHEAD = 72;
 const GAP = 4;
 const SIDE = 8;
 /** Fixed bar heights, so the waveform on audio covers is the same every render. */
@@ -103,6 +111,9 @@ const BLOCKS: Array<{ size: number; kind: "big" | "tall"; flip: boolean }> = [
   { size: 3, kind: "big", flip: true },
   { size: 5, kind: "tall", flip: true },
 ];
+/** Posts in one round of blocks, and which of them stand two tiles tall. */
+const MOSAIC_CYCLE = 16;
+const MOSAIC_LEADS = new Set([0, 3, 8, 11]);
 type MosaicRow = { key: string; kind: "big" | "tall"; flip: boolean; items: UnifiedFeedItem[]; start: number };
 function toMosaic(items: UnifiedFeedItem[]): MosaicRow[] {
   const rows: MosaicRow[] = [];
@@ -237,11 +248,14 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
   const searchParams = useMemo(() => ({ ...params, search: q }), [params, q]);
   const feed = useInfiniteQuery({
     queryKey: ["feed-search", searchParams],
-    queryFn: ({ pageParam }) => getUnifiedFeed({ ...searchParams, limit: PAGE_SIZE, page: pageParam }),
+    queryFn: ({ pageParam }) => {
+      const asked = growingPage(pageParam - 1, PAGE_SIZE, MOST);
+      return getUnifiedFeed({ ...searchParams, limit: asked.limit, page: asked.page + 1 });
+    },
     initialPageParam: 1,
     enabled: q.length > 0,
     getNextPageParam: (last, _all, lastParam) =>
-      (last.result?.length ?? 0) < PAGE_SIZE || !last.pagination?.hasMore ? undefined : lastParam + 1,
+      nextFeedPage(last, lastParam, growingPage(lastParam - 1, PAGE_SIZE, MOST).limit),
     staleTime: 60_000,
   });
   const people = useQuery({
@@ -264,18 +278,22 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
   const mosaic = layout === "images" || layout === "home";
   const rows = useMemo(() => (mosaic ? toMosaic(items) : []), [mosaic, items]);
   const total = Math.max(feed.data?.pages[0]?.pagination?.totalCount ?? 0, items.length);
-  // Each tile animates in once: scrolling back up shows it still, and a new
-  // page starts its own short wave instead of waiting behind the first.
+  // The first tiles animate in, once each: scrolling back up shows them still.
+  // Later pages are drawn as they are. A flick reached them mid-fade and saw
+  // empty squares.
   const seen = useRef(new Set<string>());
   const seenFor = useRef("");
+  const reading = useRef(false);
+  const startReading = useCallback(() => { reading.current = true; }, []);
   if (seenFor.current !== `${tab}|${q}`) {
     seenFor.current = `${tab}|${q}`;
     seen.current = new Set();
+    reading.current = false;
   }
   const enterFor = useCallback<EnterFor>((id, index) => {
-    if (seen.current.has(id)) return undefined;
+    if (index >= PAGE_SIZE || seen.current.has(id)) return undefined;
     seen.current.add(id);
-    return tileEntering(index % PAGE_SIZE, lens);
+    return tileEntering(index, lens);
   }, [lens]);
   const open = useCallback((item: UnifiedFeedItem) => navigation.navigate(ScreenNames.FeedDetail, { tokenId: item.tokenId }), [navigation]);
   // A short opens the swipe viewer on the matches, which keeps paging through them.
@@ -305,14 +323,35 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
   // Intl grouping is slow on Hermes; the count only changes with the results.
   const totalLabel = useMemo(() => total.toLocaleString(), [total]);
 
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
+  const onEnd = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage().catch(() => {});
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const postDrawn = useAskAhead(items.length, onEnd, POSTS_AHEAD);
+  const pictureAt = useCallback((index: number) => {
+    // While the resizer is unreachable these are full-size originals: too big to fetch early.
+    if (!isTransformReachable()) return null;
+    const wide = mosaic ? MOSAIC_LEADS.has(index % MOSAIC_CYCLE) : layout === "shorts";
+    return imageOf(items[index], Math.round(wide ? tile * 2 + (mosaic ? GAP : 0) : tile));
+  }, [items, mosaic, layout, tile]);
+  const pictureReached = useWarmAhead(items.length, pictureAt);
+  const drawn = useCallback((index: number) => {
+    // A search asks for what fills the screen. The rest once a finger moves it.
+    if (reading.current) postDrawn(index);
+    pictureReached(index);
+  }, [postDrawn, pictureReached]);
+
   // The list's render functions keep their identity while the box is typed
   // in, so the tiles on screen are not drawn again for every letter.
   const renderItem = useCallback(
-    ({ item, index }: { item: UnifiedFeedItem; index: number }) => (
-      <GridTile item={item} index={index} layout={layout} tile={tile} fg={fg} dim={dim} border={border}
-        onOpen={open} onOpenShort={openShort} enterFor={enterFor} />
-    ),
-    [layout, tile, fg, dim, border, open, openShort, enterFor],
+    ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
+      drawn(index);
+      return (
+        <GridTile item={item} index={index} layout={layout} tile={tile} fg={fg} dim={dim} border={border}
+          onOpen={open} onOpenShort={openShort} enterFor={enterFor} />
+      );
+    },
+    [layout, tile, fg, dim, border, open, openShort, enterFor, drawn],
   );
 
   const renderSquare = useCallback((item: UnifiedFeedItem, index: number, w: number, h: number) => {
@@ -340,6 +379,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
 
   const renderRow = useCallback(({ item: row }: { item: MosaicRow }) => {
     const big = tile * 2 + GAP;
+    drawn(row.start);
     const [lead, ...rest] = row.items;
     const at = (k: number) => row.start + k;
     const leadTile = renderSquare(lead, at(0), row.kind === "big" ? big : tile, big);
@@ -349,12 +389,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
       <View style={[styles.wrap, { width: big }]}>{rest.map((it, k) => renderSquare(it, at(k + 1), tile, tile))}</View>
     );
     return <View style={[styles.row, row.flip && styles.rowFlip]}>{leadTile}{side}</View>;
-  }, [tile, renderSquare]);
-
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
-  const onEnd = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) fetchNextPage().catch(() => {});
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [tile, renderSquare, drawn]);
 
   const extraCount = (extras?.stages.length ?? 0) + (extras?.stations.length ?? 0);
   const loading = extraCount === 0 && (feed.isLoading || (typing && items.length === 0) || (!!extras?.isLoading && items.length === 0));
@@ -472,6 +507,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
         contentContainerStyle={mosaicContent}
         ListHeaderComponent={header}
         renderItem={renderRow}
+        onScrollBeginDrag={startReading}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         onEndReachedThreshold={PAGE_LEAD}
@@ -491,6 +527,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
       contentContainerStyle={gridContent}
       ListHeaderComponent={header}
       renderItem={renderItem}
+      onScrollBeginDrag={startReading}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       onEndReachedThreshold={PAGE_LEAD}

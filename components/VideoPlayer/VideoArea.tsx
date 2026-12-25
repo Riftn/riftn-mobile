@@ -180,7 +180,8 @@ const VideoArea: React.FC<VideoAreaProps> = ({
 
   // Gate panels (sign in / PPV / locked / loading) fill the viewer when it is
   // fullscreen. As a fixed 16:9 box they sat jammed under the header with the
-  // rest of the screen empty.
+  // rest of the screen empty. Only their buttons take a tap: a swipe beside
+  // them still goes to the next live.
   const gatePlainClass = fullscreen
     ? "flex-1 dark-surface bg-black items-center justify-center"
     : "w-full aspect-video dark-surface bg-black items-center justify-center";
@@ -189,7 +190,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   // Transcoding state
   if (isTranscoding) {
     return (
-      <View className={gatePlainClass}>
+      <View pointerEvents="box-none" className={gatePlainClass}>
         <Ionicons name="videocam" size={48} color="#8B8D90" />
         <Text className="text-theme-neutrals-300 mt-2 text-sm">
           {t("player.transcoding")}
@@ -201,7 +202,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   // Live streams require sign in even if free
   if (isLive && !isSignedIn) {
     return (
-      <View className={gateClass}>
+      <View pointerEvents="box-none" className={gateClass}>
         <Ionicons name="log-in" size={46} color="#8B8D90" />
         <Text
           className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -224,7 +225,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
 
   if (!isFree && !isSignedIn) {
     return (
-      <View className={gateClass}>
+      <View pointerEvents="box-none" className={gateClass}>
         <Ionicons name="log-in" size={46} color="#8B8D90" />
         <Text
           className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -248,7 +249,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   // While awaiting locked NFT/access resolution
   if (isLockedOrPPV && lockedFetchLoading) {
     return (
-      <View className={gatePlainClass}>
+      <View pointerEvents="box-none" className={gatePlainClass}>
         <ActivityIndicator size="large" color="#fff" />
       </View>
     );
@@ -266,7 +267,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
     // (config/storefront, guideline 3.1.1), so it only says the post is locked.
     if (!DIGITAL_PURCHASES_ENABLED && (isLockedWithLockContent || (isLockedWithPPV && !ppvPaysInTokens))) {
       return (
-        <View className={gateClass}>
+        <View pointerEvents="box-none" className={gateClass}>
           <Ionicons name="lock-closed" size={46} color="#8B8D90" />
           <Text className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5" numberOfLines={3}>
             {t("storefront.unavailable")}
@@ -278,7 +279,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       const neededAmt = streamInfo?.lockContentAmount ?? "—";
       const neededSymbol = streamInfo?.lockContentTokenSymbol || "";
       return (
-        <View className={gateClass}>
+        <View pointerEvents="box-none" className={gateClass}>
           <Ionicons name="lock-closed" size={46} color="#8B8D90" />
           <Text
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -322,7 +323,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       // If the PPV network(s) are not supported by this app, inform the user and block unlock
       if (!ppvPaysInTokens && ppvChainIds.length > 0 && !hasSupportedPPVChain) {
         return (
-          <View className={gateClass}>
+          <View pointerEvents="box-none" className={gateClass}>
             <Ionicons name="warning" size={46} color="#8B8D90" />
             <Text
               className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -338,7 +339,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       }
       if (isWrongChainForPPV) {
         return (
-          <View className={gateClass}>
+          <View pointerEvents="box-none" className={gateClass}>
             <Ionicons name="swap-horizontal" size={46} color="#8B8D90" />
             <Text
               className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -360,7 +361,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
         );
       }
       return (
-        <View className={gateClass}>
+        <View pointerEvents="box-none" className={gateClass}>
           <Ionicons name="pricetag" size={46} color="#8B8D90" />
           <Text
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -401,7 +402,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
     // and sends them to the profile that sells the plans.
     if (isLockedWithSubscription) {
       return (
-        <View className={gateClass}>
+        <View pointerEvents="box-none" className={gateClass}>
           <Ionicons name="star" size={46} color="#8B8D90" />
           <Text
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
@@ -422,7 +423,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       );
     }
     return (
-      <View className={gateClass}>
+      <View pointerEvents="box-none" className={gateClass}>
         <Ionicons name="alert-circle" size={46} color="#8B8D90" />
         <Text
           className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"

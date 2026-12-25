@@ -199,7 +199,7 @@ export default function WorkEditScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("work.editTitle")}
-        subtitle={t("work.typeLockedNote", { type: t(`work.postTypes.${job.job_type}.label`) })}
+        subtitle={t(`work.postTypes.${job.job_type}.label`)}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView

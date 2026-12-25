@@ -19,10 +19,12 @@ import { resolveContentType } from "../Home/FeedCard";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { getNFT } from "../../services/nft.service";
 import { getUnifiedFeed, type FeedPostType, type UnifiedFeedItem } from "../../services/feed.unified.service";
+import { newRows, nextFeedPage } from "../../libs/feed-pages";
 import { formatCount } from "../../libs/format-count";
 import { openPostInFeedHost } from "../../libs/feedPostHost";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { seedPostDetail, warmRequest } from "../../libs/navPrefetch";
+import { growingPage, MOST_TILES } from "../../libs/pageLead";
 
 export const WALL_SIDE = 8;
 const WALL_GAP = 8;
@@ -52,27 +54,37 @@ export function wallRows(items: UnifiedFeedItem[]): UnifiedFeedItem[][] {
 
 export const wallRowKey = (row: UnifiedFeedItem[]) => row.map(idOf).join("-");
 
-/** Explore's wall: what is popular now, or the newest posts of one topic. */
-export function useScrollerWall(enabled: boolean, category: string | null, postType: FeedPostType) {
+/** Explore's wall: what is popular now, or the newest posts of one topic. Other themes draw a topic as `cards`. */
+export function useScrollerWall(enabled: boolean, category: string | null, postType: FeedPostType, cards = false) {
+  const most = cards ? undefined : MOST_TILES;
   const query = useInfiniteQuery({
-    queryKey: ["scroller-wall", postType, category],
-    queryFn: ({ pageParam }) => getUnifiedFeed({
-      postType,
-      category: category ?? undefined,
-      sortBy: category ? "createdAt" : "score",
-      sortOrder: "desc",
-      limit: PAGE,
-      page: pageParam,
-    }),
+    queryKey: ["scroller-wall", postType, category, cards],
+    queryFn: async ({ pageParam }) => {
+      const asked = growingPage(pageParam - 1, PAGE, most);
+      const page = await getUnifiedFeed({
+        postType,
+        category: category ?? undefined,
+        sortBy: category ? "createdAt" : "score",
+        sortOrder: "desc",
+        limit: asked.limit,
+        page: asked.page + 1,
+      });
+      if (page.status === false) throw new Error("Topic request failed");
+      return page;
+    },
     initialPageParam: 1,
-    getNextPageParam: (last, _all, page) => ((last.result?.length ?? 0) >= PAGE ? page + 1 : undefined),
+    getNextPageParam: (last, _all, page) => nextFeedPage(last, page, growingPage(page - 1, PAGE, most).limit),
     enabled,
     staleTime: 2 * 60 * 1000,
   });
-  const items = useMemo(
-    () => (query.data?.pages ?? []).flatMap((page) => spreadCreators(page.result ?? [], (item) => item.minter)),
-    [query.data],
-  );
+  const items = useMemo(() => {
+    const rows: UnifiedFeedItem[] = [];
+    for (const page of query.data?.pages ?? []) {
+      const landed = newRows(rows, page.result ?? [], idOf);
+      rows.push(...(cards ? landed : spreadCreators(landed, (item) => item.minter)));
+    }
+    return rows;
+  }, [query.data, cards]);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   const loadMore = useCallback(() => {
     if (enabled && hasNextPage && !isFetchingNextPage) void fetchNextPage();

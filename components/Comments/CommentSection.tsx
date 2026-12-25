@@ -60,6 +60,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
 
 // Minimal composer field and chips: an outline says "control", no fill.
 const MINIMAL_INPUT_LINE = "rgba(255,255,255,0.10)";
@@ -188,6 +189,8 @@ function draftReplyTarget(draft: CommentDraft | null): Comment | null {
 }
 
 const PAGE_SIZE = 50;
+/** Comments still to be drawn when the next page is asked for. */
+const COMMENTS_AHEAD = 24;
 
 const firstPageWarmKey = (tokenId: number | string, address?: string) =>
   `comments:${tokenId}:${address ?? ""}`;
@@ -1755,7 +1758,17 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     try { listRef.current?.scrollToOffset({ offset: 0, animated: true }); } catch {}
   }, [openTipId]);
 
-  const renderComment = useCallback(({ item: row }: { item: CommentRow }) => {
+  const drawn = useAskAhead(listRows.length, loadMore, COMMENTS_AHEAD);
+  const reading = useRef(false);
+  const closeMenu = commentMenu.menu.close;
+  const startReading = useCallback(() => {
+    reading.current = true;
+    closeMenu();
+  }, [closeMenu]);
+
+  const renderComment = useCallback(({ item: row, index }: { item: CommentRow; index: number }) => {
+    // Opening a thread asks for one page. The rest once a finger moves it.
+    if (reading.current) drawn(index);
     if ("activity" in row) return <PostActivityLine line={row.activity} onUserPress={handleUserPress} />;
     const item = row;
     const itemNumId = Number(item.id);
@@ -1917,7 +1930,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           disallowInterruption
           ref={listRef}
           scrollEnabled={!commentMenu.lifting}
-          onScrollBeginDrag={commentMenu.menu.close}
+          onScrollBeginDrag={startReading}
           data={listRows}
           renderItem={wallRows(renderComment, "comments")}
           onScrollToIndexFailed={({ index, averageItemLength }: { index: number; averageItemLength: number }) => {

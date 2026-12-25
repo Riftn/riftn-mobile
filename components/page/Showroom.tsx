@@ -152,17 +152,34 @@ export function ShowEmpty({ object, title, body, action, small }: { object: Cove
   const { height: tall } = useWindowDimensions();
   const inset = c.scroller || c.immersive ? SHOW_GAP : 0;
   const scene = themeScene(themeChoice);
+  const wash = useBannerWash();
+  // The backdrop, the object and the words come in as one, not one by one.
+  const [left, setLeft] = useState(2);
+  const ready = left <= 0;
+  const arrived = () => setLeft((n) => n - 1);
+  const seen = useSharedValue(0);
+  const seenStyle = useAnimatedStyle(() => ({ opacity: seen.value }));
+  useEffect(() => {
+    if (ready) {
+      seen.value = withTiming(1, { duration: 240 });
+      return;
+    }
+    const id = setTimeout(() => setLeft(0), PICTURE_WAIT_MS);
+    return () => clearTimeout(id);
+  }, [ready, seen]);
   return (
     <KeepDarkScope>
-      <View style={[styles.hero, { height: small ? 340 : heroHeight(tall), marginHorizontal: inset, borderRadius: inset }]}>
-        <ShowArtwork art={scene.art} tint={scene.tint} />
-        <Image source={{ uri: `https://riftn.com/brand-kit/icons/${object}-480.webp` }} style={styles.object} contentFit="contain" transition={200} />
-        <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
-        <View style={styles.words}>
-          <Text accessibilityRole="header" numberOfLines={3} style={[styles.heroTitle, small && { fontSize: 26, lineHeight: 30, letterSpacing: -0.8 }]}>{title}</Text>
-          {body ? <ShowHeroText>{body}</ShowHeroText> : null}
-          {action ?? null}
-        </View>
+      <View style={[styles.hero, { height: small ? 340 : heroHeight(tall), marginHorizontal: inset, borderRadius: inset, backgroundColor: wash }]}>
+        <Animated.View needsOffscreenAlphaCompositing pointerEvents={ready ? "box-none" : "none"} style={[StyleSheet.absoluteFill, seenStyle]}>
+          <ShowArtwork art={scene.art} tint={scene.tint} onReady={arrived} />
+          <Image source={{ uri: `https://riftn.com/brand-kit/icons/${object}-480.webp` }} style={styles.object} contentFit="contain" onLoad={arrived} onError={arrived} />
+          <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
+          <View style={styles.words}>
+            <Text accessibilityRole="header" numberOfLines={3} style={[styles.heroTitle, small && { fontSize: 26, lineHeight: 30, letterSpacing: -0.8 }]}>{title}</Text>
+            {body ? <ShowHeroText>{body}</ShowHeroText> : null}
+            {action ?? null}
+          </View>
+        </Animated.View>
       </View>
     </KeepDarkScope>
   );
@@ -178,10 +195,10 @@ export function ShowHeroWait() {
 }
 
 /** The smoky brand artwork, in a colour of its own when given one. */
-export function ShowArtwork({ art, tint }: { art: string; tint?: string }) {
+export function ShowArtwork({ art, tint, onReady }: { art: string; tint?: string; onReady?: () => void }) {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? "#0b0b0d" }]}>
-      <Image source={STAGE_BACKDROPS[`bg-${art}`]} style={[StyleSheet.absoluteFill, tint ? { opacity: 0.4 } : null]} contentFit="cover" />
+      <Image source={STAGE_BACKDROPS[`bg-${art}`]} style={[StyleSheet.absoluteFill, tint ? { opacity: 0.4 } : null]} contentFit="cover" onLoad={onReady} onError={onReady} />
     </View>
   );
 }

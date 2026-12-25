@@ -30,7 +30,8 @@ import ProfileEmptyState from "../Profile/ProfileEmptyState";
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
 import { PaneAnimatedFlatList } from "../Profile/profilePaneScroll";
 import { RouteBusyMark } from "../../context/RouteBusyContext";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, MOST_TILES, PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
 
 interface CompactVideoInfiniteListProps {
   address: string; // user address to fetch videos for
@@ -67,6 +68,8 @@ interface CompactVideoInfiniteListProps {
 interface VideoItem extends GetNFTsResult {}
 
 const DEFAULT_PAGE_SIZE = 40;
+/** Videos still to be drawn when the next page is asked for: a hard flick passes about forty. */
+const VIDEOS_AHEAD = 48;
 
 function CompactLiveRow({ store, rowKey, ...props }: React.ComponentProps<typeof CompactVideoCard> & {
   store: FeedVisibilityStore;
@@ -140,12 +143,10 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       loadingRef.current = true;
       if (targetPage === 0 && !replace) setLoading(true);
       try {
-        const res = await fetcher(address, {
-          page: targetPage,
-          unit: pageSize,
-        });
+        const asked = growingPage(targetPage, pageSize, MOST_TILES);
+        const res = await fetcher(address, { page: asked.page, unit: asked.limit });
         const newItems = res?.result || [];
-        setHasMore(newItems.length === pageSize);
+        setHasMore(newItems.length === asked.limit);
         setItems((prev) => (replace ? newItems : [...prev, ...newItems]));
         setPage(targetPage);
         if (targetPage === 0 && onLoadedFirstPage)
@@ -213,10 +214,16 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   const openMenu = useCallback((nft: VideoItem) => setHeld(nft), []);
   const heldMenu = useMemo(() => ({ onDone: () => setHeld(null) }), []);
 
+  const drawn = useAskAhead(items.length, onEndReached, VIDEOS_AHEAD);
+  const reading = useRef(false);
+  const startReading = useCallback(() => { reading.current = true; }, []);
+
   // Subscribe inside individual rows so viewability changes leave renderItem stable.
   const feedCards = cinematic && !grid;
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<VideoItem>) => {
+      // Opening the tab asks for what fills it. The rest once a finger moves it.
+      if (reading.current) drawn(index);
       if (feedCards) {
         const key = keyExtractor(item, index);
         return (
@@ -256,7 +263,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
         />
       );
     },
-    [variant, grid, tallGrid, tallColumns, openMenu, keyExtractor, feedCards, visibilityStore, resolvedEnablePreview, showCreator, onBeforeNavigate]
+    [variant, grid, tallGrid, tallColumns, openMenu, keyExtractor, feedCards, visibilityStore, resolvedEnablePreview, showCreator, onBeforeNavigate, drawn]
   );
 
   const ListFooter = useMemo(() => {
@@ -303,6 +310,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       onEndReached={onEndReached}
       onEndReachedThreshold={PAGE_LEAD}
       onScroll={onScroll}
+      onScrollBeginDrag={startReading}
       scrollEventThrottle={16}
       ListFooterComponent={ListFooter}
       initialNumToRender={10}

@@ -39,11 +39,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Icon from "../ui/Icon";
-import FeedCard from "./FeedCard";
+import FeedCard, { feedPhotoWidth } from "./FeedCard";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { useMatureCovered } from "./MatureTileCover";
 import { knownImageAspect } from "../../hooks/useImageAspect";
 import { photoOnHand } from "../../libs/photos-on-hand";
+import { galleryStripSizes } from "../../libs/feed-image-layout";
 import { buildFeedImageUrls, getImageUrl } from "../../libs/misc";
 import {
   createFeedVisibilityStore,
@@ -61,6 +62,7 @@ const PhotoPostSeparator = () => <View style={styles.postSeparator} />;
  */
 const OpeningPost = memo(function OpeningPost({ item }: { item: UnifiedFeedItem }) {
   const { width, height } = useWindowDimensions();
+  const { isMinimal } = useAppTheme();
   const covered = useMatureCovered(item.contentRating);
   const photo = useMemo(() => {
     const original = item.imageUrls?.length
@@ -68,11 +70,21 @@ const OpeningPost = memo(function OpeningPost({ item }: { item: UnifiedFeedItem 
       : getImageUrl(item.imageUrl || item.thumbnailUrl || "");
     // A tall photo stops at 55% of the screen, as it does in its post.
     const tallest = (width - 40) / (height * 0.55);
+    const urls = item.imageUrls && item.imageUrls.length > 1 ? buildFeedImageUrls(item.imageUrls, feedPhotoWidth(width)) : [];
+    // The strip's column: the card's own inside a card, the screen on Minimal,
+    // less the strip's thin frame.
+    const sizes = urls.length ? galleryStripSizes(width - (isMinimal ? 2 : 44), urls.map(knownImageAspect), height * 0.55) : undefined;
     return {
       uri: covered ? undefined : photoOnHand(original),
       ratio: Math.max(knownImageAspect(original) ?? 4 / 3, tallest),
+      strip: sizes && {
+        height: sizes.height,
+        // The next photo is asked for here already, so it is on its way while
+        // the card is being built.
+        photos: urls.slice(0, 2).map((url, i) => ({ uri: covered ? undefined : photoOnHand(url) ?? (i ? url : undefined), width: sizes.widths[i] })),
+      },
     };
-  }, [item, covered, width, height]);
+  }, [item, covered, width, height, isMinimal]);
   return <FeedCardSkeleton count={1} photo={photo} />;
 });
 

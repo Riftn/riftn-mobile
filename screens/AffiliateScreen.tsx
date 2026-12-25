@@ -453,7 +453,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScreenHeader
         title={t("nav.affiliate", "Affiliate")}
-        subtitle={t("affiliate.headline", { l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })}
       />
 
       <ScrollView

@@ -263,15 +263,7 @@ function ChartShelf<S extends string>({
                         repainted as the theme's control material (libs/jsx/controls). */}
                     {current && <View pointerEvents="none" style={styles.rowActive} />}
                     <Text style={styles.rank}>{index >= 0 ? String(index + 1).padStart(2, "0") : "–"}</Text>
-                    {thumbs !== "none" && !row.thumb && row.face ? (
-                      <Avatar {...row.face} size={thumbs === "square" ? 44 : 36} radius={8} />
-                    ) : thumbs !== "none" && (
-                      <View style={[styles.thumb, thumbs === "square" && styles.thumbSquare]}>
-                        {row.thumb
-                          ? <Image source={{ uri: row.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-                          : <Icon name="Play" size={16} color="#fff" />}
-                      </View>
-                    )}
+                    {thumbs !== "none" && <RowArt row={row} square={thumbs === "square"} />}
                     <View style={styles.rowText}>
                       <Text numberOfLines={1} style={styles.rowTitle}>{row.title}</Text>
                       {!!row.subtitle && <Text numberOfLines={1} style={styles.rowSubtitle}>{row.subtitle}</Text>}
@@ -306,6 +298,20 @@ const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Plat
     {children}
   </MaskedView>
 );
+
+/** A row's picture. A link that no longer opens left an empty square: whose it is stands there instead. */
+function RowArt({ row, square }: { row: ChartShelfRow; square: boolean }) {
+  const [failed, setFailed] = useState<string>();
+  const thumb = row.thumb !== failed ? row.thumb : undefined;
+  if (!thumb && row.face) return <Avatar {...row.face} size={square ? 44 : 36} radius={8} />;
+  return (
+    <View style={[styles.thumb, square && styles.thumbSquare]}>
+      {thumb
+        ? <Image source={{ uri: thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(thumb)} />
+        : <Icon name="Play" size={16} color="#fff" />}
+    </View>
+  );
+}
 
 // Web's `[data-listening-desk]` rules (audio-studio.css) at phone width.
 const styles = StyleSheet.create({

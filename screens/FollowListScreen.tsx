@@ -69,7 +69,9 @@ import { haptic } from "../libs/haptics";
 import { toastError, toastInfo, toastWithAction } from "../libs/toast";
 import { holdPerson } from "../libs/item-menu";
 import NameBadge from "../components/common/NameBadge";
-import { PAGE_LEAD } from "../libs/pageLead";
+import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
+import { newRows } from "../libs/feed-pages";
+import { useAskAhead } from "../hooks/useAskAhead";
 
 type RouteParams = {
   FollowList: {
@@ -113,6 +115,8 @@ const SORT_OPTIONS: { key: SortOption; labelKey: string; icon: string }[] = [
 ];
 
 const PAGE_LIMIT = 20;
+/** People still to be drawn when the next page is asked for: a hard flick passes about seventy. */
+const PEOPLE_AHEAD = 48;
 
 // Fallback only. The API stamps every row with isFollowing/followsYou for the
 // authenticated viewer; if it ever answers without them we page the viewer's
@@ -636,6 +640,10 @@ const FollowListScreen: React.FC = () => {
     [isOwnFollowingList, isOwnFollowersList, isOwnFriendsList]
   );
 
+  // Whether a finger has moved this list yet.
+  const reading = useRef(false);
+  const startReading = useCallback(() => { reading.current = true; }, []);
+
   const fetchData = useCallback(
     async (pageNum: number, isRefresh = false) => {
       if (!canViewList || activeTab === "requests" || activeTab === "lists") {
@@ -655,12 +663,13 @@ const FollowListScreen: React.FC = () => {
 
       try {
         const sortParams = getSortParams(sortOption);
+        const asked = growingPage(pageNum - 1, PAGE_LIMIT, MOST_TILES);
         const params: GetFollowListParams = {
           address,
           type: activeTab as "friends" | "following" | "followers",
           filter: listFilter === "all" ? undefined : listFilter,
-          page: pageNum,
-          limit: PAGE_LIMIT,
+          page: asked.page + 1,
+          limit: asked.limit,
           search: debouncedSearch || undefined,
           sortBy: sortParams.sortBy,
           sortOrder: sortParams.sortOrder,
@@ -672,9 +681,10 @@ const FollowListScreen: React.FC = () => {
         if (response.result?.items) {
           const items = response.result.items;
           if (pageNum === 1) {
+            reading.current = false;
             setData(items);
           } else {
-            setData((prev) => [...prev, ...items]);
+            setData((prev) => [...prev, ...newRows(prev, items, (entry) => lower(entry.user.address))]);
           }
           setHasMore(response.result.pagination.hasMore);
           setTotalCount(response.result.pagination.totalCount);
@@ -1327,8 +1337,11 @@ const FollowListScreen: React.FC = () => {
   const marksNew = isOwnFollowersList && (newCount > 0 || newUsernameSet.size > 0);
   const topRowsAreNew = marksNew && sortOption === "recent" && !debouncedSearch;
 
+  const personDrawn = useAskAhead(data.length, handleLoadMore, PEOPLE_AHEAD);
   const renderItem = useCallback(
     ({ item, index }: { item: FollowListItem; index: number }) => {
+      // Opening the list asks for what fills it. The rest once a finger moves it.
+      if (reading.current) personDrawn(index);
       const key = lower(item.user.address);
       const isNew = marksNew && (
         newUsernameSet.has(lower(item.user.username)) ||
@@ -1365,6 +1378,7 @@ const FollowListScreen: React.FC = () => {
       activeTab,
       relationships,
       viewerAddress,
+      personDrawn,
     ]
   );
 
@@ -1725,6 +1739,7 @@ const FollowListScreen: React.FC = () => {
               maxToRenderPerBatch={10}
               windowSize={9}
               removeClippedSubviews={false}
+              onScrollBeginDrag={startReading}
               onEndReached={handleLoadMore}
               onEndReachedThreshold={PAGE_LEAD}
               refreshControl={

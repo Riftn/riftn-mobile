@@ -76,6 +76,7 @@ import {
   type RadioGenreId,
   type RadioStation,
 } from "../../libs/radio-browser";
+import { stationLogo } from "../../libs/radio-logo";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { getImageUrl } from "../../libs/misc";
@@ -729,7 +730,7 @@ export const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) =
     title: station.name.trim(),
     // Web: "chillout, lofi · US".
     subtitle: [getPrimaryTags(station.tags).join(", "), station.countrycode].filter(Boolean).join(" · "),
-    thumb: station.favicon || undefined,
+    thumb: stationLogo(station) || undefined,
   });
   return (
     <ChartShelf

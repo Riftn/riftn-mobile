@@ -187,7 +187,6 @@ export default function UsernamesScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("screens.usernames")}
-        subtitle={t("usernames.subtitle")}
         icon="usernames"
         tabs={<PageTabs value={tab} onChange={setTab} tabs={tabs} />}
       />

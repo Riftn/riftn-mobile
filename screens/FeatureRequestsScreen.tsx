@@ -32,7 +32,7 @@ import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../hooks/useSearchFi
  * Post-info actions in the shared post ActionBar — none of them have a
  * feature-request row behind them, so they would ship as dead buttons.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -56,14 +56,17 @@ import { BuildActivity } from './BuildActivity';
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
 import { shareWithRef } from "../libs/shareRef";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
+import { skeletonFill } from "../libs/skeleton-fill";
+import { avatarRadius } from "../libs/avatar-shape";
+import { useRouteBusy } from "../context/RouteBusyContext";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../libs/videoAudioMixing";
 import * as ImagePicker from "expo-image-picker";
 import { captureVideoCover } from "../libs/videoCover";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAccountSummaries } from "../services/user.service";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "../components/ui/Icon";
@@ -230,6 +233,9 @@ const Attachments: React.FC<{ feature: FeatureRequest }> = ({ feature }) => {
   const urls = featureAttachments(feature);
   const { width } = useWindowDimensions();
   const navigation = useNavigation<any>();
+  const look = useAppTheme();
+  // Dark stays a dark well; on a light page that was a grey slab.
+  const well = look.isLight ? { backgroundColor: skeletonFill(look, "panel") } : null;
   if (urls.length === 0) return null;
 
   // Card is screen − 16 (page gutters) − 24 (card padding); two-up splits it.
@@ -248,13 +254,13 @@ const Attachments: React.FC<{ feature: FeatureRequest }> = ({ feature }) => {
     );
 
   if (urls.length === 1) {
-    return <View style={styles.mediaSingle}>{media(urls[0], "contain", 16)}</View>;
+    return <View style={[styles.mediaSingle, well]}>{media(urls[0], "contain", 16)}</View>;
   }
 
   return (
     <View style={styles.mediaGrid}>
       {urls.map((url) => (
-        <View key={url} style={[styles.mediaTile, { width: tile, height: tile * 0.5625 }]}>
+        <View key={url} style={[styles.mediaTile, well, { width: tile, height: tile * 0.5625 }]}>
           {media(url, "cover", 14)}
         </View>
       ))}
@@ -311,6 +317,36 @@ const PromptVideoPreview: React.FC<{ uri: string }> = ({ uri }) => {
   );
 };
 
+/** Requests on their way, in the shape of the cards that replace them. */
+const BoardSkeleton: React.FC<{ count?: number; below?: boolean }> = ({ count = 3, below = false }) => {
+  useRouteBusy(!below);
+  const { skin } = useAppTheme();
+  const flatCard = useFlatStyles().row;
+  return (
+    <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.boardSkeleton}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
+          <View style={styles.cardHead}>
+            <SkeletonBlock style={{ width: 36, height: 36, borderRadius: avatarRadius(36) }} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <SkeletonBlock style={{ width: "40%", height: 12 }} />
+              <SkeletonBlock style={{ width: "28%", height: 10 }} />
+            </View>
+          </View>
+          <View style={{ gap: 9, paddingTop: 10 }}>
+            <SkeletonBlock style={{ width: "70%", height: 12 }} />
+            <SkeletonBlock style={{ width: "92%", height: 12 }} />
+            <SkeletonBlock style={{ width: "56%", height: 12 }} />
+          </View>
+          <View style={[styles.actionRow, { paddingTop: 16 }]}>
+            {[32, 20, 32, 32].map((width, n) => <SkeletonBlock key={n} style={{ width, height: 16 }} />)}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+};
+
 // ── Card ────────────────────────────────────────────────────────────────────
 
 const ActionButton: React.FC<{
@@ -349,6 +385,8 @@ const ActionButton: React.FC<{
 const FeatureCard: React.FC<{
   feature: FeatureRequest;
   authorDisplayName?: string | null;
+  /** The name is still on its way: its line waits empty instead of showing the handle first. */
+  nameLoading?: boolean;
   myVote: number | undefined;
   onVote: (voteType: 1 | -1) => void;
   isAuthed: boolean;
@@ -361,7 +399,7 @@ const FeatureCard: React.FC<{
   onPostedMeasured?: (windowY: number, height: number) => void;
   /** On Options anyone may answer, so every card gets the button. */
   offerPick?: boolean;
-}> = ({ feature, authorDisplayName, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, onPostedMeasured, offerPick = false }) => {
+}> = ({ feature, authorDisplayName, nameLoading = false, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, onPostedMeasured, offerPick = false }) => {
   const { t } = useTranslation();
   const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
   const saved = isSaved(feature.id);
@@ -374,7 +412,7 @@ const FeatureCard: React.FC<{
   const { showUserProfile } = useUserProfileSheet();
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
   const [editing, setEditing] = useState(false);
-  const { tips, addTip } = useRequestTips(feature.id);
+  const { tips, waiting: tipsWaiting, addTip } = useRequestTips(feature.id, feature.author_wallet_address);
   const [tipOpen, setTipOpen] = useState(false);
   // Bumps on each tip sent from here, replaying the gem's swirl.
   const [tipBurst, setTipBurst] = useState(0);
@@ -568,10 +606,10 @@ const FeatureCard: React.FC<{
         </Pressable>
         <View style={styles.cardHeadText}>
           <Text style={[styles.authorName, { color: colors.cardForeground }]} numberOfLines={1}>
-            {displayName || handle}
+            {displayName || (nameLoading ? " " : handle)}
           </Text>
           <View style={styles.handleRow}>
-            {!!displayName && !!feature.author_username && (
+            {(!!displayName || nameLoading) && !!feature.author_username && (
               <>
                 <Text style={[styles.handle, { color: colors.mutedForeground }]} numberOfLines={1}>
                   {handle}
@@ -817,7 +855,7 @@ const FeatureCard: React.FC<{
 
           {/* Actions — tip · dislike · share · comment · like, spread edge to
               edge exactly as the feed's FeedActionBar does. */}
-          <View style={styles.actionRow}>
+          <View pointerEvents={tipsWaiting ? "none" : "auto"} style={[styles.actionRow, tipsWaiting && styles.actionRowWaiting]}>
             {tips?.open && (
               <Pressable
                 onPress={handleTip}
@@ -1365,7 +1403,7 @@ function FeatureRequestsBoard() {
     if (showLinked && focusedRequest) wallets.add(focusedRequest.author_wallet_address.toLowerCase());
     return [...wallets].sort();
   }, [items, privateRequests, showLinked, focusedRequest]);
-  const { data: authorDisplayNames } = useQuery({
+  const { data: authorDisplayNames, isFetching: namesFetching } = useQuery({
     queryKey: ["feature-request-author-names", authorWallets],
     queryFn: async () => {
       const accounts = await getAccountSummaries(authorWallets);
@@ -1374,7 +1412,11 @@ function FeatureRequestsBoard() {
     enabled: authorWallets.length > 0,
     staleTime: 5 * 60_000,
     retry: 1,
+    // Another tab or page asks for more people; the names already here stay.
+    placeholderData: keepPreviousData,
   });
+  const nameLoading = useCallback((wallet: string) => namesFetching && !(authorDisplayNames && wallet.toLowerCase() in authorDisplayNames),
+    [namesFetching, authorDisplayNames]);
 
   const openCount = (counts?.open ?? requestItems.length) + privateByStatus.requests.length;
   // While a search or category chip is on, Queued and Shipped count only what
@@ -1408,6 +1450,7 @@ function FeatureRequestsBoard() {
       <FeatureCard
         feature={item}
         authorDisplayName={authorDisplayNames?.[item.author_wallet_address.toLowerCase()]}
+        nameLoading={nameLoading(item.author_wallet_address)}
         myVote={votes?.[item.id]}
         onVote={(v) => handleVote(item, v)}
         isAuthed={isAuthed}
@@ -1415,7 +1458,7 @@ function FeatureRequestsBoard() {
         offerPick={tab === "options"}
       />
     ),
-    [votes, handleVote, isAuthed, authorDisplayNames, tab, showPostedComment],
+    [votes, handleVote, isAuthed, authorDisplayNames, nameLoading, tab, showPostedComment],
   );
 
   const keyExtractor = useCallback((f: FeatureRequest) => f.id, []);
@@ -1482,7 +1525,16 @@ function FeatureRequestsBoard() {
     }
   }, [composeRequest, navigation, openSheet]);
 
-  // Keep the label and count visible before making room for decorative icons.
+  // The open tab is always whole: its count can come in after the tap and push
+  // the end of it off the strip.
+  const tabScroll = useRef<ScrollView>(null);
+  const tabView = useRef(0);
+  const tabEnds = useRef<Partial<Record<PageTab, number>>>({});
+  const revealTab = useCallback((animated: boolean) => {
+    const end = tabEnds.current[tab];
+    if (end && tabView.current) tabScroll.current?.scrollTo({ x: Math.max(0, end - tabView.current), animated });
+  }, [tab]);
+  useEffect(() => { revealTab(true); }, [revealTab]);
 
   const TABS: { key: PageTab; label: string; count: number }[] = [
     { key: "requests", label: t("features.prompts", "Prompts"), count: openCount },
@@ -1751,7 +1803,8 @@ function FeatureRequestsBoard() {
         {/* Keep the row style static. An active-only class becomes a style
             callback that can lose its layout in the light theme. */}
         {!scroller && <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
+          <ScrollView ref={tabScroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}
+            onLayout={(e) => { tabView.current = e.nativeEvent.layout.width; revealTab(false); }}>
           {TABS.map((tabDef) => {
             const active = tab === tabDef.key;
             return (
@@ -1759,6 +1812,11 @@ function FeatureRequestsBoard() {
                 key={tabDef.key}
                 activeOpacity={0.7}
                 onPress={() => changeTab(tabDef.key)}
+                onLayout={(e) => {
+                  const { x, width } = e.nativeEvent.layout;
+                  tabEnds.current[tabDef.key] = x + width;
+                  if (active) revealTab(false);
+                }}
                 style={[
                   styles.tab,
                   active && styles.tabActive,
@@ -1927,13 +1985,13 @@ function FeatureRequestsBoard() {
                 </View>
                 {privateRequests.map((row) => (
                   <FeatureCard key={row.id} feature={row}
-                    authorDisplayName={authorDisplayNames?.[row.author_wallet_address.toLowerCase()]} myVote={votes?.[row.id]}
+                    authorDisplayName={authorDisplayNames?.[row.author_wallet_address.toLowerCase()]} nameLoading={nameLoading(row.author_wallet_address)} myVote={votes?.[row.id]}
                     onVote={v => handleVote(row, v)} isAuthed={isAuthed} onPostedMeasured={showPostedComment} />
                 ))}
               </View>
             )}
             {showLinked && focusedRequest && <FeatureCard feature={focusedRequest}
-              authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} myVote={votes?.[focusedRequest.id]}
+              authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} nameLoading={nameLoading(focusedRequest.author_wallet_address)} myVote={votes?.[focusedRequest.id]}
               onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} onPostedMeasured={showPostedComment} />}
           </>}
           showsVerticalScrollIndicator={false}
@@ -1951,10 +2009,10 @@ function FeatureRequestsBoard() {
           }}
           ListFooterComponent={
             paged && isFetchingNextPage ? (
-              <ActivityIndicator color="#808089" style={{ marginVertical: 16 }} />
+              <BoardSkeleton count={1} below />
             ) : null
           }
-          ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <View style={styles.center}><DeHubLoader size={56} /></View> : showListError ? (
+          ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <BoardSkeleton /> : showListError ? (
             <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
               <Text style={styles.emptyTitle}>{t("features.loadFailed")}</Text>
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
@@ -2100,6 +2158,7 @@ const styles = StyleSheet.create({
 
   // Tab strip — 48pt outer, three 40pt tabs.
   optionsIntro: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginBottom: 12 },
+  boardSkeleton: { gap: 12 },
   tabRow: { flexGrow: 1, gap: 4 },
   tabStrip: {
     flexDirection: "row",
@@ -2230,13 +2289,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingTop: 4,
   },
+  actionRowWaiting: { opacity: 0 },
   actionBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
   actionCount: { color: "#8B8D90", fontSize: 12 },
 
   // Comments.
 
   // Empty / error bento.
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   emptyBento: {
     backgroundColor: "#18181B",
     borderRadius: 16,

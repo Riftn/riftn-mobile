@@ -242,7 +242,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
    * screen needs one, so it leads the row in the same control material.
    */
   const headerBento = (
-    <ScreenHeader title={t("settings.title")} subtitle={t("settings.manageAccount")}
+    <ScreenHeader title={t("settings.title")}
       icon="" canGoBack={canPop}
       rightContent={canToggleMode ? (
         <Pressable

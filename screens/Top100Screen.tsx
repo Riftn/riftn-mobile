@@ -150,7 +150,6 @@ export default function Top100Screen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("top100.title")}
-        subtitle={t("top100.subtitle")}
         icon="stats"
       />
 

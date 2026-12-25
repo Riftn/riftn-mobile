@@ -8,6 +8,7 @@ import { themeIconUrl } from "../../theme/icons";
 import { FEED_PILL_RADIUS, FeedPillIndicator } from "../ui/FeedPillSurface";
 import { PILL_ROW_HEIGHT as ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import { useOpenPage } from "./openPage";
+import { formatCount } from "../../libs/format-count";
 import type { PageTab } from "./PageKit";
 
 /** Home's indicator: 35pt tall, 95% of its tab. */
@@ -155,7 +156,7 @@ export default function PillTabs<T extends string>({
                 </Text>
               )}
               {typeof tab.count === "number" && tab.count > 0 ? (
-                <Text style={[styles.count, { color: ink }]}>{tab.count > 99 ? "99+" : tab.count}</Text>
+                <Text style={[styles.count, { color: ink }]}>{formatCount(tab.count)}</Text>
               ) : null}
             </Pressable>
           );

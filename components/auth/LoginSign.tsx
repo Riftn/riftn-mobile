@@ -23,8 +23,7 @@ const FIT = 0.96;
 export default function LoginSign({ text, theme, isLight, onArrived }: { text: string; theme: string; isLight: boolean; onArrived?: () => void }) {
   const { t } = useTranslation();
   const ink = isLight ? "#0B0B0D" : theme === "hazy" ? "#EFE4FF" : theme === "osaka" ? "#FFE1F0" : "#FFFFFF";
-  const lip = isLight ? "rgba(0,0,0,0.22)" : theme === "hazy" ? "#B7B5C7" : theme === "osaka" ? "#BFB4C0" : "#BFC1C7";
-  const shadow = isLight ? 0.22 : 0.65;
+  const lip = theme === "hazy" ? "#B7B5C7" : theme === "osaka" ? "#BFB4C0" : "#BFC1C7";
   const [boxW, setBoxW] = useState(lastBoxW);
   const [natural, setNatural] = useState(() => widths.get(text) ?? 0);
   const fit = boxW > 2 && natural ? Math.min(1, (boxW * FIT) / natural) : 1;
@@ -51,8 +50,9 @@ export default function LoginSign({ text, theme, isLight, onArrived }: { text: s
     <KeepDarkScope>
       <Reanimated.View style={arrival}>
         <View style={styles.mark} pointerEvents="none" accessible accessibilityRole="image" accessibilityLabel={t("maintenance.brand")}>
-          <Image source={SHADE} fadeDuration={0} resizeMode="contain" style={[styles.shade, { opacity: shadow }]} {...hidden} />
-          <Image source={WORDMARK} fadeDuration={0} resizeMode="contain" style={[styles.markImg, { tintColor: lip, top: 1 }]} {...hidden} />
+          {/* The lip and the shade lift white letters off the pictures. Black ones on white stay flat. */}
+          {isLight ? null : <Image source={SHADE} fadeDuration={0} resizeMode="contain" style={styles.shade} {...hidden} />}
+          {isLight ? null : <Image source={WORDMARK} fadeDuration={0} resizeMode="contain" style={[styles.markImg, { tintColor: lip, top: 1 }]} {...hidden} />}
           <Image source={WORDMARK} fadeDuration={0} onLoad={() => setDrawn(true)} resizeMode="contain" style={[styles.markImg, { tintColor: ink }]} {...hidden} />
         </View>
         <View onLayout={(e) => { lastBoxW = Math.round(e.nativeEvent.layout.width); setBoxW(lastBoxW); }}>
@@ -63,7 +63,7 @@ export default function LoginSign({ text, theme, isLight, onArrived }: { text: s
               setNatural(wide);
             }}>{text}</Text>
           </View>
-          <Text style={[styles.text, size, styles.edge, { color: lip, textShadowColor: `rgba(0,0,0,${shadow})` }]} {...hidden}>{text}</Text>
+          {isLight ? null : <Text style={[styles.text, size, styles.edge, { color: lip }]} {...hidden}>{text}</Text>}
           <Text style={[styles.text, size, { color: ink }]}>{text}</Text>
         </View>
       </Reanimated.View>
@@ -75,13 +75,13 @@ const styles = StyleSheet.create({
   mark: { position: "absolute", alignSelf: "center", bottom: "100%", marginBottom: MARK_GAP, width: MARK_W, height: MARK_H },
   markImg: { position: "absolute", left: 0, top: 0, width: MARK_W, height: MARK_H },
   shade: {
-    position: "absolute", left: -SHADE_PAD, top: 6 - SHADE_PAD, tintColor: "#000000",
+    position: "absolute", left: -SHADE_PAD, top: 6 - SHADE_PAD, tintColor: "#000000", opacity: 0.65,
     width: MARK_W + SHADE_PAD * 2, height: MARK_H + SHADE_PAD * 2,
   },
   text: { fontSize: 30, lineHeight: 32, fontWeight: "800", textAlign: "center" },
   edge: {
     position: "absolute", left: 0, right: 0, top: -23, paddingVertical: 24,
-    textShadowOffset: { width: 0, height: 5 }, textShadowRadius: 14,
+    textShadowColor: "rgba(0,0,0,0.65)", textShadowOffset: { width: 0, height: 5 }, textShadowRadius: 14,
   },
   measure: { position: "absolute", left: 0, top: 0, width: 2000, opacity: 0, alignItems: "flex-start" },
 });

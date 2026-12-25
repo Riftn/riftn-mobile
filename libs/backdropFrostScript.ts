@@ -21,6 +21,11 @@
  * - Colours get the same lift web's card glass gives them (saturate), so the
  *   glass carries the wallpaper's colour instead of a grey smudge.
  * - It is saved as PNG: JPEG's 8x8 blocks became big squares once stretched.
+ *
+ * Nothing is posted until the scene can be seen. Jungle draws its trees one by
+ * one behind a transparent page and then fades in; a copy taken in that time is
+ * one flat sheet of its pale haze, which lay behind every card (grey icons on
+ * light green) for seconds, and for good on a phone that holds the scene still.
  */
 
 /** Width of the posted picture in pixels; the height follows the screen. */
@@ -29,11 +34,32 @@ export const FROST_WIDTH = 96;
 export const FROST_BLUR_PT = 30;
 /** Colour boost after the blur, like web's `saturate(200%)` on card glass. */
 export const FROST_SATURATE = 1.8;
+/** A scene that still shows one flat colour after this long is taken as it is. */
+export const FROST_WAIT_MS = 12000;
 
 export const FROST_SNAPSHOT_SCRIPT = `(function(){
   if (window.__dehubFrost) return;
-  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, want = false, lastSent = '';
-  var post = function(data){ try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ frost: data })); } catch (e) {} };
+  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, WAIT = ${FROST_WAIT_MS}, want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
+  var post = function(data){ try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ frost: data, drawn: drawn })); } catch (e) {} };
+  var again = function(){ setTimeout(function(){ want = true; }, 300); };
+  // Not shown yet: the scene keeps its page see-through until its first full
+  // frame, and sets it solid inside that frame. A scene that only draws once
+  // (reduced motion) is copied right there.
+  function unseen(){
+    var list = document.querySelectorAll('canvas, video');
+    for (var i = 0; i < list.length; i++) {
+      for (var p = list[i].parentElement; p; p = p.parentElement) if (p.style.opacity !== '' && parseFloat(p.style.opacity) < 0.99) return true;
+    }
+    return false;
+  }
+  function flat(d){
+    for (var ch = 0; ch < 3; ch++) {
+      var lo = 255, hi = 0;
+      for (var i = ch; i < d.length; i += 4) { if (d[i] < lo) lo = d[i]; if (d[i] > hi) hi = d[i]; }
+      if (hi - lo > 6) return false;
+    }
+    return true;
+  }
   var pool = [];
   function canvasAt(i, w, h){
     var c = pool[i] || (pool[i] = document.createElement('canvas'));
@@ -75,6 +101,9 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
     try {
       var vw = window.innerWidth, vh = window.innerHeight;
       if (!vw || !vh) return;
+      var waiting = !drawn && Date.now() - began < WAIT;
+      if (hidden) { want = true; return; }
+      var list = document.querySelectorAll('canvas, video');
       // Start at the first power-of-two multiple of W that covers the screen.
       var big = W; while (big < vw) big *= 2;
       var bigH = Math.max(1, Math.round(big * vh / vw));
@@ -82,7 +111,6 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
       ctx.globalAlpha = 1;
       ctx.fillStyle = getComputedStyle(document.body).backgroundColor || '#000';
       ctx.fillRect(0, 0, big, bigH);
-      var list = document.querySelectorAll('canvas, video');
       for (var i = 0; i < list.length; i++) {
         var el = list[i];
         if (pool.indexOf(el) >= 0) continue;
@@ -105,6 +133,9 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
       }
       var sctx = src.getContext('2d');
       var img = sctx.getImageData(0, 0, sw, sh);
+      var empty = flat(img.data);
+      if (empty && (drawn || waiting)) return again();
+      if (!empty) drawn = true;
       blur(img, sw, sh, BLUR * sw / vw);
       sctx.putImageData(img, 0, 0);
       var data = src.toDataURL('image/png');
@@ -113,7 +144,11 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
   }
   var raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function(cb){
-    return raf(function(t){ cb(t); if (want && !window.__dehubListMoving) { want = false; grab(); } });
+    return raf(function(t){
+      cb(t);
+      if (!drawn) { var before = hidden; hidden = unseen(); if (before && !hidden) want = true; }
+      if (want && !window.__dehubListMoving) { want = false; grab(); }
+    });
   };
   window.__dehubFrost = { grab: function(){ want = true; } };
   // First copy soon after the scene's first frames, then a slow refresh while

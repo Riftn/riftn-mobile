@@ -25,6 +25,7 @@ import { getCountryFlag, getPrimaryTags, type RadioStation } from "../../libs/ra
 import { shareWithRef } from "../../libs/shareRef";
 import { LinearGradient } from "expo-linear-gradient";
 import { SHARE_ORIGIN } from "../../libs/dehub-links";
+import { stationLogo } from "../../libs/radio-logo";
 import { RadioFavoriteButton } from "./RadioFavorites";
 
 const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?: () => void }> = ({ station, next, onNext }) => {
@@ -34,7 +35,7 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
 
   const isCurrent = current?.stationuuid === station.stationuuid;
   const onAir = isCurrent && isPlaying;
-  const artwork = getCustomLogo(station.name) || station.favicon || null;
+  const artwork = stationLogo(station);
   const logo = artwork && failedLogo !== artwork ? artwork : null;
   const tags = getPrimaryTags(station.tags, 3);
   const facts = [station.country ? `${getCountryFlag(station.countrycode)} ${station.country}` : "", ...tags].filter(Boolean).join(" · ");
@@ -102,33 +103,6 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
 };
 
 export default RadioStage;
-
-/**
- * Stations we ship our own artwork for, the same table as web's
- * RadioStationCard (served from dehub.io/radio/).
- */
-const CUSTOM_LOGOS: Record<string, string> = {
-  "reyfm": "reyfm-logo.jpg",
-  "rey fm": "reyfm-logo.jpg",
-  "lofi 24": "lofi247-logo.jpg",
-  "lofi girl": "lofi247-logo.jpg",
-  "lofi hip hop": "lofi247-logo.jpg",
-  "moe wifi": "moewifi-logo.jpg",
-  "moewifi": "moewifi-logo.jpg",
-  "moe lofi": "moewifi-logo.jpg",
-  "nia radio": "nia-lofi-logo.jpg",
-  "nia lofi": "nia-lofi-logo.jpg",
-  "nightwave plaza": "nightwave-plaza-logo.jpg",
-  "nightwave": "nightwave-plaza-logo.jpg",
-};
-
-export function getCustomLogo(stationName: string): string | null {
-  const name = stationName.toLowerCase();
-  for (const [pattern, file] of Object.entries(CUSTOM_LOGOS)) {
-    if (name.includes(pattern)) return `${SHARE_ORIGIN}/radio/${file}`;
-  }
-  return null;
-}
 
 const styles = StyleSheet.create({
   stage: { borderRadius: 16, overflow: "hidden", backgroundColor: "#0b0b10", padding: 16, gap: 16 },

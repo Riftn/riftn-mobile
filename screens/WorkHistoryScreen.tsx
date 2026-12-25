@@ -223,7 +223,7 @@ export default function WorkHistoryScreen() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title={t("work.myBounties")} subtitle={t("work.historySubtitle")} icon="bounties"
+      <ScreenHeader title={t("work.myBounties")} icon="bounties"
         tabs={isSignedIn ? (
           <PageTabs
             value={tab}

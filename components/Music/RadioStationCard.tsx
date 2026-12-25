@@ -22,6 +22,7 @@ import { Image } from "expo-image";
 
 import Icon from "../ui/Icon";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
+import { stationLogo } from "../../libs/radio-logo";
 import { RadioFavoriteButton } from "./RadioFavorites";
 import { useFlatPage } from "../page/PageKit";
 import {
@@ -54,7 +55,7 @@ const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = 
   const tags = getPrimaryTags(station.tags);
   const bitrate = formatBitrate(station.bitrate);
   const flag = getCountryFlag(station.countrycode);
-  const showLogo = !!station.favicon && failedLogoUri !== station.favicon;
+  const logo = stationLogo(station);
   const isCard = variant === "card";
 
   return (
@@ -67,13 +68,13 @@ const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = 
       accessibilityLabel={isThisPlaying ? _copy("copy.7a4ebea4b617", { defaultValue: "Pause {{value1}}", value1: station.name }) : _copy("copy.f2598220db3e", { defaultValue: "Play {{value1}}", value1: station.name })}
     >
       <View style={[styles.logoWrap, isCard && styles.logoWrapCard]}>
-        {showLogo ? (
+        {logo && failedLogoUri !== logo ? (
           <Image
-            source={{ uri: station.favicon }}
+            source={{ uri: logo }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
             transition={120}
-            onError={() => setFailedLogoUri(station.favicon)}
+            onError={() => setFailedLogoUri(logo)}
           />
         ) : (
           <Icon name="Radio" size={isCard ? 22 : 20} color="#808089" />

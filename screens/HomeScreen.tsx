@@ -38,6 +38,7 @@ import ImmersiveMusic from "../components/Music/ImmersiveMusic";
 import CinematicLive from "../components/Home/CinematicLive";
 import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinematicPhone";
 import HomeHeader from "../components/HomeHeader";
+import ScreenHeader from "../components/ScreenHeader";
 import { useChristmasDecor } from "../components/Christmas/XmasDecor";
 import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
 import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../components/Home/NewPostsBead";
@@ -383,6 +384,8 @@ function StandardHomeScreen() {
   usePerfProbe("HomeScreen");
   const [filterPanelVisible, setFilterPanelVisible] = useState(false);
   const [imageFeed, setImageFeed] = useState<ImageFeedRequest | null>(null);
+  const imageFeedRef = useRef(imageFeed);
+  imageFeedRef.current = imageFeed;
   // A text, image or audio post opened in place: Home's logo bar and pill stay
   // exactly where they are and the pill's filter slot becomes Back.
   const [feedPost, setFeedPost] = useState<string | null>(null);
@@ -623,8 +626,13 @@ function StandardHomeScreen() {
   // restart the same animation a frame later.
   const animatedToRef = useRef(activeIndex);
 
-  // With the commit: a tab pressed on top of the photo sheet closed the sheet
-  // first and showed an empty page until the turn began.
+  // 1 while a page turn takes the photo sheet with it: the pager beside it
+  // shows, and the sheet slides with the Images page.
+  const drawerSwipe = useSharedValue(0);
+  /** A tab was pressed over the photo sheet: it goes once it has slid away. */
+  const sheetLeavingRef = useRef(false);
+
+  // With the commit, so the highlight and the page never start apart.
   useLayoutEffect(() => {
     if (animatedToRef.current === activeIndex) return;
     const from = animatedToRef.current;
@@ -632,17 +640,27 @@ function StandardHomeScreen() {
     cancelAnimation(progress);
     // Jumping more than one tab lands immediately. Sliding four screens of feed
     // past the eye takes longer than the tap saved and reads as lag, not motion.
-    if (Math.abs(activeIndex - from) > 1) progress.value = activeIndex;
+    const jump = Math.abs(activeIndex - from) > 1;
+    if (sheetLeavingRef.current) {
+      sheetLeavingRef.current = false;
+      const gone = () => setImageFeed(null);
+      progress.value = withTiming(activeIndex, jump ? { duration: 0 } : PAGE_ANIM, () => { runOnJS(gone)(); });
+    } else if (jump) progress.value = activeIndex;
     else progress.value = withTiming(activeIndex, PAGE_ANIM);
   }, [activeIndex, progress]);
 
   const setPostType = useCallback((postType: PostTypeOption) => {
     setFilterPanelVisible(false);
-    // Changing tab is the one dismissal that skips the slide-out: the drawer is
-    // covering the page the tap is asking for, so it has to be gone this frame.
-    setImageFeed(null);
+    // The sheet covers the page the tap asks for, and taking it away first left
+    // an empty page until the turn began. It slides out with its own page.
+    const index = TAB_ORDER.indexOf(postType as TabKey);
+    if (imageFeedRef.current && index >= 0 && index !== animatedToRef.current) {
+      dragStart.value = animatedToRef.current;
+      drawerSwipe.value = 1;
+      sheetLeavingRef.current = true;
+    } else setImageFeed(null);
     setFilters((prev) => (prev.postType === postType ? prev : { ...prev, postType }));
-  }, []);
+  }, [TAB_ORDER, dragStart, drawerSwipe]);
 
   // The lit tab pressed again turns the pill into a search of that feed
   // (Home, Shorts, Images, Videos, Music), as on web. Live has no search.
@@ -777,6 +795,14 @@ function StandardHomeScreen() {
     if ((prev.profile && !next.profile) || (prev.post && !next.post) || (prev.photos && !next.photos)) revealNavChrome();
   }, [feedProfileVisible, feedPost, imageFeed]);
 
+  // Back on another feed goes to the feed Home opens on before it leaves the
+  // app. The callback never changes, so a layer opened over the feed (comments,
+  // the menu) has always registered later and takes the press first.
+  const switchFeedRef = useRef(handleNavPostTypeChange);
+  switchFeedRef.current = handleNavPostTypeChange;
+  const toHomeFeed = useCallback(() => switchFeedRef.current(getDefaultFeedTab()), []);
+  useBackPress(toHomeFeed, activeIndex !== indexForPostType(getDefaultFeedTab(), TAB_ORDER) && !feedPost && !imageFeed && !feedProfileVisible && !searchOpen && !filterPanelVisible);
+
   useBackPress(hideUserProfile, feedProfileVisible);
   useSwipeBackAction(closeSearch, searchOpen && !feedProfileVisible && !filterPanelVisible);
   useBackPress(closeSearch, searchOpen && !feedProfileVisible && !filterPanelVisible);
@@ -797,9 +823,6 @@ function StandardHomeScreen() {
     [setPostType, TAB_ORDER],
   );
 
-  // 1 while a page turn that started on the Images scroll view is in flight:
-  // the pager under it shows, and the sheet slides with the Images page.
-  const drawerSwipe = useSharedValue(0);
   const canOpenHomeMenu = isFocused && activeIndex === 0 && !searchOpen && !filterPanelVisible &&
     !feedProfileVisible && !feedPost && !imageFeed && !islandMenuOpen;
   const buildPageTurn = useCallback(
@@ -896,6 +919,9 @@ function StandardHomeScreen() {
   const drawerRevealStyle = useAnimatedStyle(() => ({
     opacity: imageFeedOpen.value ? Math.max(drawerSwipe.value, 1 - imageFeedCover.value) : 1,
   }));
+  // The grid under a sliding sheet stays put away: on the see-through sheets of
+  // the scene themes it showed behind the post.
+  const coveredGridStyle = useAnimatedStyle(() => ({ opacity: imageFeedOpen.value && drawerSwipe.value ? 0 : 1 }));
   const drawerSlideStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: drawerSwipe.value ? (dragStart.value - progress.value) * pageWidth : 0 }],
   }));
@@ -1677,7 +1703,9 @@ function StandardHomeScreen() {
                         isFocused && index === activeIndex && !feedProfileVisible && !feedPost && !imageFeed &&
                         !filterPanelVisible && !islandMenuOpen && !searchOpen ? scrollOffset : null
                       }>
-                        {renderPage(key, index)}
+                        {key === "feed-images"
+                          ? <Animated.View collapsable={false} style={[styles.coveredGrid, coveredGridStyle]}>{renderPage(key, index)}</Animated.View>
+                          : renderPage(key, index)}
                       </TodayBarScroll.Provider>
                     </HomePullRefreshContext.Provider>
                   </PagerPage>
@@ -1757,6 +1785,15 @@ function StandardHomeScreen() {
             does a feed covered by a post or profile opened in place; blurring
             those smeared hidden images through the pill. */}
         <FrostedBackground when={!glassNav || !!feedPost || feedProfileVisible}>
+        {/* Immersive has its tabs in the row above already: the pill put the
+            same tabs there twice. Its pages have an arrow and a name. */}
+        {island ? (
+          <ScreenHeader
+            title={feedProfileVisible ? t("nav.profile", "Profile") : t("screens.post", "Post")}
+            canGoBack
+            onBackPress={feedProfileVisible ? hideUserProfile : imageFeed ? handleImageFeedBack : closeFeedPost}
+          />
+        ) : (
         <FeedNavBar
           xmasStyle={xmasStyle}
           activeIndex={activeIndex}
@@ -1771,6 +1808,7 @@ function StandardHomeScreen() {
           backMode={feedProfileVisible || !!imageFeed || !!feedPost}
           onBackPress={feedProfileVisible ? hideUserProfile : imageFeed ? handleImageFeedBack : closeFeedPost}
         />
+        )}
         </FrostedBackground>
         </View>
         ) : null}
@@ -1898,6 +1936,7 @@ const styles = StyleSheet.create({
   // The row is six screens wide and slides under a clipped viewport, so the
   // five inactive pages are outside the visible bounds and cost no compositing.
   pagerViewport: { flex: 1, overflow: "hidden" },
+  coveredGrid: { flex: 1 },
   underSearch: { opacity: 0 },
   searchResults: { ...StyleSheet.absoluteFillObject },
   // ImageFeedDrawer's own layer (absolute fill, above the pager), carried here

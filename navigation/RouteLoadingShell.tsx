@@ -42,7 +42,7 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
 }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { pageColors, isLight, skin } = useAppTheme();
+  const { pageColors, isLight, skin, theme } = useAppTheme();
   // System Light's colour pass turns a plain white fill written here into
   // near-black: every page opened behind a black sheet, then turned white.
   // hsla() is the pass's own output, which it leaves alone.
@@ -54,7 +54,7 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
   const canBack = !!onBack || navigation.canGoBack?.();
   const post = !profile && !!route?.name && POST_ROUTES.has(route.name);
   const bare = !profile && isBareRoute(route?.name);
-  const bones = profile || bare ? undefined : screenBonesFor(route?.name, !!skin) ?? HEADER_ONLY_BONES;
+  const bones = profile || bare ? undefined : screenBonesFor(route?.name, skin ? 'scene' : theme === 'scroller' ? 'scroller' : 'plain') ?? HEADER_ONLY_BONES;
   if (post) {
     return (
       <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>

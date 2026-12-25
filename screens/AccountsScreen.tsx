@@ -161,7 +161,6 @@ export default function AccountsScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("screens.accounts")}
-        subtitle={t("accounts.subtitle")}
         icon="accounts"
         tabs={<PageTabs value={tab} onChange={setTab} tabs={tabs} />}
       />

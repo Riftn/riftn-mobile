@@ -140,6 +140,8 @@ export interface LoginStackHeadline {
 }
 
 const HEADLINE_OVERLAP = -32;
+/** How far above the lanes' lower edge the top of the logo stands. */
+const LOGO_TOP = 112;
 /** The headline's last real height, so the next opening starts in its place. */
 let lastSignH = 0;
 /** Before the first measure: its two lines. */
@@ -185,6 +187,12 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
   // screens. Keep enough height for the headline to overlap without clipping.
   const boxH = Math.floor(Math.max(signH, availableHeight - reservedHeight));
   const lanesH = boxH - signH - HEADLINE_OVERLAP;
+  // The dark looks fade the pictures out behind a white logo. Black ink needs
+  // them almost gone where it starts, or its top half is lost in a dark clip.
+  const at = (up: number) => Math.min(1, Math.max(0, (lanesH - up) / Math.max(1, lanesH)));
+  const fade = isLight
+    ? { colors: ["#000", "#000", "rgba(0,0,0,0.12)", "transparent"] as const, locations: [0, at(LOGO_TOP + 96), at(LOGO_TOP + 6), at(LOGO_TOP - 50)] as const }
+    : { colors: ["#000", "#000", "transparent"] as const, locations: [0, 0.58, 0.92] as const };
 
   return (
     <View style={[styles.root, { height: boxH }]}>
@@ -192,11 +200,7 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
         <MaskedView
           style={{ width: lanesW, marginHorizontal: SIDE - 24, flex: 1 }}
           maskElement={
-            <LinearGradient
-              colors={["#000", "#000", "transparent"]}
-              locations={[0, 0.58, 0.92]}
-              style={StyleSheet.absoluteFill}
-            />
+            <LinearGradient {...fade} style={StyleSheet.absoluteFill} />
           }
           pointerEvents="none"
           accessibilityElementsHidden

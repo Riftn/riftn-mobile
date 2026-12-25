@@ -263,7 +263,7 @@ export default function DePinScreen() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title={t("depin.title")} subtitle={t("depin.heroEyebrow")} />
+      <ScreenHeader title={t("depin.title")} />
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
         showsVerticalScrollIndicator={false}
