@@ -15,7 +15,11 @@ function personQuery(address: string | null | undefined, known?: PersonLike | nu
   };
 }
 
-function resolvedName(address: string | null | undefined, looked: LookedUpPerson | undefined, fallback?: string) {
+/** Holds the line while a name is on its way, so "Someone" never shows first. */
+const WAITING = "\u00A0";
+
+function resolvedName(address: string | null | undefined, looked: LookedUpPerson | undefined, waiting: boolean, fallback?: string) {
+  if (waiting) return WAITING;
   if (looked) return personName(looked, fallback);
   if (looked === null && address) return shortWallet(address);
   return personName(null, fallback);
@@ -24,7 +28,7 @@ function resolvedName(address: string | null | undefined, looked: LookedUpPerson
 /** Resolve a variable-length list with the same cache and labels as usePersonName. */
 export function useNamedRows<T extends { address: string }>(rows: readonly T[]) {
   const queries = useQueries({ queries: rows.map(row => personQuery(row.address)) });
-  return rows.map((row, i) => ({ ...row, name: resolvedName(row.address, queries[i].data) }));
+  return rows.map((row, i) => ({ ...row, name: resolvedName(row.address, queries[i].data, queries[i].isLoading) }));
 }
 
 /** The account behind `address`, looked up only when `known` carries no name. */
@@ -36,9 +40,9 @@ export function usePersonLookup(address: string | null | undefined, known?: Pers
 
 /** A person's name for screens that may only hold their address. */
 export function usePersonName(address: string | null | undefined, known?: PersonLike | null, fallback?: string): string {
-  const looked = usePersonLookup(address, known);
+  const { data, isLoading } = useQuery(personQuery(address, known));
   if (hasPersonName(known)) return personName(known);
-  return resolvedName(address, looked, fallback);
+  return resolvedName(address, data, isLoading, fallback);
 }
 
 /** "@username" for an address, resolved the same way. */

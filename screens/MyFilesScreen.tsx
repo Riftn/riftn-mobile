@@ -21,7 +21,7 @@ import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
-import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon, useKitColors, ScenePane } from "../components/page/PageKit";
 import { FILES_INK, FileBadge, FilesSheet, SheetRow, errorText, relativeChecked, useWhen } from "../components/files/FilesParts";
 import ShareSheet, { type ShareTarget } from "../components/files/ShareSheet";
 import { useAuthState } from "../context/AuthContext";
@@ -272,7 +272,7 @@ function MyFilesSignedIn() {
   const title = selectMode ? t("myFiles.selected", { n: formatCount(selected.size) }) : path.length ? path[path.length - 1].name : t("myFiles.title");
 
   const spaceBlock = quota ? (
-    <View style={styles.block}>
+    <ScenePane edge openStyle={{ paddingTop: 4 }}><View style={styles.block}>
       <View style={styles.spaceHead}>
         <Text style={styles.spaceUsed}>{t("myFiles.usedOf", { used: formatBytes(quota.usedBytes), limit: formatBytes(quota.limitBytes) })}</Text>
         <Pressable onPress={() => setSpaceOpen(true)} hitSlop={12} accessibilityRole="button" style={styles.textButton}>
@@ -292,7 +292,7 @@ function MyFilesSignedIn() {
               : t("myFiles.copiesLine", { n: formatCount(summary.copies.copies), when: relativeChecked(summary.copies.lastChecked, t) })}
         </Text>
       </View>
-    </View>
+    </View></ScenePane>
   ) : null;
 
   const fullBanner = full ? (
@@ -888,7 +888,7 @@ function DetailRow({ label, value, last }: { label: string; value: string; last?
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   pad: { paddingHorizontal: 12, marginTop: 12 },
-  block: { paddingHorizontal: 12, paddingTop: 4 },
+  block: { paddingHorizontal: 12 },
   headerButton: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   search: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 16 },
   spaceHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },

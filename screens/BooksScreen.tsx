@@ -10,7 +10,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
@@ -108,7 +108,7 @@ export default function BooksScreen() {
   const heroBook = current?.book || starter;
   const heroChapter = current?.progress?.chapterNo || 1;
   const hero = heroBook ? (
-    <View style={[styles.section, { marginTop: 16 }]}>
+    <ScenePane gutter={12} style={[styles.section, { marginTop: 16 }]}>
       <Text style={styles.sectionLabel}>{current ? tx("continueReading") : tx("startReading")}</Text>
       <View style={{ flexDirection: "row", gap: 16 }}>
         <Pressable onPress={() => openBook(heroBook)} onLongPress={() => holdBook(heroBook)} accessibilityRole="button" accessibilityLabel={heroBook.title}>
@@ -142,11 +142,11 @@ export default function BooksScreen() {
           </View>
         </View>
       </View>
-    </View>
+    </ScenePane>
   ) : null;
 
   const coverRow = (title: string, books: Book[], more?: () => void) => (books.length ? (
-    <View style={styles.section}>
+    <ScenePane gutter={12} style={styles.section}>
       <View style={styles.rowHead}>
         <Text numberOfLines={1} style={[styles.sectionLabel, { flexShrink: 1 }]}>{title}</Text>
         {more ? (
@@ -164,7 +164,7 @@ export default function BooksScreen() {
           </Pressable>
         ))}
       </ScrollView>
-    </View>
+    </ScenePane>
   ) : null);
 
   const bookRow = (b: Book, sub: string, people?: React.ReactNode, last = false) => (
@@ -182,7 +182,7 @@ export default function BooksScreen() {
   );
 
   const friendsBlock = home ? (
-    <View style={styles.section}>
+    <ScenePane gutter={12} style={styles.section}>
       <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>{home.friends.length ? tx("friendsReading") : tx("tabClassics")}</Text>
       {home.friends.length
         ? home.friends.map((f, i) => bookRow(
@@ -194,18 +194,18 @@ export default function BooksScreen() {
             i === home.friends.length - 1,
           ))
         : home.classics.map((b, i) => bookRow(b, [b.byline || b.author?.displayName, tx("chaptersCount", { n: formatCount(b.chapterCount) })].filter(Boolean).join(" · "), undefined, i === home.classics.length - 1))}
-    </View>
+    </ScenePane>
   ) : null;
 
   const listBlock = list === null ? <RowsSkeleton /> : list.length ? (
-    <View style={{ marginTop: 8 }}>
+    <ScenePane gutter={12} style={{ marginTop: 8 }}>
       {list.map(({ book: b, progress }) => bookRow(
         b,
         progress
           ? `${tx("chapterOf", { n: progress.chapterNo, total: formatCount(b.chapterCount) })} · ${Math.round(progress.overall * 100)}%`
           : `${bookByline(b)} · ${priceText(tx, b)}`,
       ))}
-    </View>
+    </ScenePane>
   ) : tab === "library" ? (
     <PageEmpty icon="books" title={tx("emptyLibraryTitle")} action={<KitButton label={tx("browseBooks")} onPress={() => setTab("foryou")} />} />
   ) : (
@@ -217,7 +217,7 @@ export default function BooksScreen() {
     body = <PageEmpty icon="books" title={tx("errGeneric")} action={<KitButton variant="quiet" label={tx("browseBooks")} onPress={refresh} />} />;
   } else if (found) {
     body = found.length
-      ? <View style={{ marginTop: 8 }}>{found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`))}</View>
+      ? <ScenePane gutter={12} style={{ marginTop: 8 }}>{found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`))}</ScenePane>
       : <PageEmpty icon="books" title={tx("nothingFound")} />;
   } else if (tab === "foryou") {
     body = home ? (
@@ -343,7 +343,7 @@ function ShelfSkeleton() {
 function RowsSkeleton() {
   const c = useBookColors();
   return (
-    <View style={{ marginTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <ScenePane gutter={12} style={{ marginTop: 8 }}>
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <View key={i} style={[styles.bookRow, { borderBottomColor: c.hairline }]}>
           <View style={{ width: 44, height: 66, borderRadius: 6, backgroundColor: c.chipBg }} />
@@ -354,7 +354,7 @@ function RowsSkeleton() {
           <View style={{ width: 68, height: 32, borderRadius: 8, backgroundColor: c.chipBg }} />
         </View>
       ))}
-    </View>
+    </ScenePane>
   );
 }
 

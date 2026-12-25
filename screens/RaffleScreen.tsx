@@ -18,6 +18,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { ScenePane } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
@@ -137,6 +138,7 @@ export default function RaffleScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
+        <ScenePane gutter={16}>
         <Text style={styles.heroTitle} accessibilityRole="header">
           {t("raffle.heroTitle")}
         </Text>
@@ -147,9 +149,10 @@ export default function RaffleScreen() {
           </Pressable>
         </View>
         <Text style={styles.finePrint}>{t("raffle.noPurchase")}</Text>
+        </ScenePane>
 
         {/* Anatomy */}
-        <View style={[styles.card, styles.anatomy]}>
+        <ScenePane gutter={16} openStyle={[styles.card, styles.anatomy]}>
           <Text style={styles.anatomyEyebrow}>{t("raffle.anatomyTitle")}</Text>
           {ANATOMY.map(([term, detail], i) => (
             <View key={term} style={[styles.anatomyRow, i === ANATOMY.length - 1 && styles.anatomyRowLast]}>
@@ -157,15 +160,18 @@ export default function RaffleScreen() {
               <Text style={styles.cardBody}>{t(detail)}</Text>
             </View>
           ))}
-        </View>
+        </ScenePane>
 
         {/* How it works */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.howTitle")} />
         {STEPS.map((card) => (
           <InfoCard key={card.titleKey} card={card} openLabel={t("raffle.open")} />
         ))}
+        </ScenePane>
 
         {/* Entries */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.entriesTitle")} body={t("raffle.entriesBody")} />
         {entryRoutes.map((card) => (
           <InfoCard
@@ -179,8 +185,10 @@ export default function RaffleScreen() {
             }
           />
         ))}
+        </ScenePane>
 
         {/* Fairness */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.fairnessTitle")} body={t("raffle.fairnessBody")} />
         {FAIRNESS.map((card) => (
           <InfoCard key={card.titleKey} card={card} openLabel={t("raffle.open")} />
@@ -189,8 +197,10 @@ export default function RaffleScreen() {
           <Text style={[styles.cardTitle, styles.flushTitle]}>{t("raffle.neverPayTitle")}</Text>
           <Text style={styles.cardBody}>{t("raffle.neverPayBody")}</Text>
         </View>
+        </ScenePane>
 
         {/* FAQ */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.faqTitle")} />
         {FAQ.map(([q, a]) => (
           <View key={q} style={styles.card}>
@@ -198,8 +208,10 @@ export default function RaffleScreen() {
             <Text style={styles.cardBody}>{t(a)}</Text>
           </View>
         ))}
+        </ScenePane>
 
         {/* Close */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.ctaTitle")} body={t("raffle.ctaBody")} />
         <View style={styles.ctaRow}>
           <Pressable accessibilityRole="button" style={styles.primaryBtn} onPress={goHome}>
@@ -215,6 +227,7 @@ export default function RaffleScreen() {
         </View>
 
         <Text style={[styles.finePrint, styles.legal]}>{t("raffle.legal")}</Text>
+        </ScenePane>
       </ScrollView>
     </View>
   );
@@ -264,7 +277,8 @@ const styles = StyleSheet.create({
   },
   anatomyRowLast: { borderBottomWidth: 0, paddingBottom: 0 },
   anatomyTerm: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", marginBottom: 2 },
-  sectionHead: { marginTop: 40, marginBottom: 16 },
+  group: { marginTop: 40 },
+  sectionHead: { marginBottom: 16 },
   sectionTitle: { color: "#FFFFFF", fontSize: 26, lineHeight: 30, fontWeight: "700", letterSpacing: -0.8 },
   sectionBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 22, marginTop: 10 },
   card: {

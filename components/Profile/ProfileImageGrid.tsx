@@ -1,5 +1,5 @@
 import { MenuViewport } from "../Chat/MenuViewport";
-import React, { memo, useCallback, useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Platform, View, TouchableOpacity, StyleSheet, useWindowDimensions, type LayoutChangeEvent, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import { hintedImageRatio } from "../../libs/image-size-hints";
 import { profilePhotoRows } from "../../libs/profile-photo-rows";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
 import { ProfilePostsLoading, ProfileTilesLoading } from "./ProfileTabNote";
 
 const imagePath = (post: ImagePost) => post.imageUrls?.[0] || post.imageUrl || post.thumbnailUrl || "";
@@ -32,6 +33,9 @@ function thumbnailUrl(path: string, width: number) {
   if (/^\/?images\/[^/?#]+$/.test(path)) return getImageUrl(path, width);
   return getImageUrlApiSimple(path);
 }
+
+/** Rows of tiles still to be drawn when the next page is asked for: more of them than posts, they are shorter. */
+const TILE_ROWS_AHEAD = 24;
 
 interface ProfileImageGridProps {
   images: ImagePost[];
@@ -117,10 +121,17 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
   }, [images, adaptive, gridWidth, padding, gap]);
   const imageKey = useCallback((item: ImagePost, index: number) => String(item.tokenId ?? item.id ?? index), []);
   const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(imageKey);
+  const ask = useCallback(() => onEndReached?.(), [onEndReached]);
+  const postDrawn = useAskAhead(images.length, ask);
+  const rowDrawn = useAskAhead(rows.length, ask, TILE_ROWS_AHEAD);
+  // Opening the tab asks for what fills it. That far ahead only once a finger moves it.
+  const reading = useRef(false);
+  const onDrag = useCallback(() => { reading.current = true; }, []);
 
   const renderRow = useCallback(
-    ({ item: row }: { item: (typeof rows)[number] }) => (
-      <View style={[s.row, { gap, marginBottom: gap }]}>
+    ({ item: row, index: place }: { item: (typeof rows)[number]; index: number }) => {
+      if (reading.current) rowDrawn(place);
+      return <View style={[s.row, { gap, marginBottom: gap }]}>
         {images.slice(row.start, row.start + row.count).map((post, column) => {
           const index = row.start + column;
           return (
@@ -136,9 +147,28 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
             />
           );
         })}
-      </View>
-    ),
-    [images, imageKey, gap, colors.card, radius, onImagePress],
+      </View>;
+    },
+    [images, imageKey, gap, colors.card, radius, onImagePress, rowDrawn],
+  );
+
+  const renderPost = useCallback(
+    ({ item, index }: { item: ImagePost; index: number }) => {
+      postDrawn(index);
+      return (
+        <View className="px-2">
+          <VisibleFeedCard
+            item={item}
+            cinematic={cinematic}
+            store={visibilityStore}
+            rowKey={imageKey(item, index)}
+            allowAutoplay={false}
+            onBeforeNavigate={onBeforeNavigate}
+          />
+        </View>
+      );
+    },
+    [postDrawn, cinematic, visibilityStore, imageKey, onBeforeNavigate],
   );
 
   const getItemLayout = useCallback(
@@ -162,18 +192,11 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
         keyExtractor={imageKey}
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
-        renderItem={({ item, index }) => (
-          <View className="px-2">
-            <VisibleFeedCard
-              item={item}
-              cinematic={cinematic}
-              store={visibilityStore}
-              rowKey={imageKey(item, index)}
-              allowAutoplay={false}
-              onBeforeNavigate={onBeforeNavigate}
-            />
-          </View>
-        )}
+        renderItem={renderPost}
+        // Whole post cards. The default keeps ten screens of them each way.
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={7}
         ListHeaderComponent={ListHeaderComponent}
         ListEmptyComponent={emptyComponent}
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
@@ -203,6 +226,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       initialNumToRender={6}
       maxToRenderPerBatch={6}
       windowSize={5}
+      onScrollBeginDrag={onDrag}
       removeClippedSubviews={false}
       scrollEnabled={scrollEnabled}
       onEndReached={onEndReached}

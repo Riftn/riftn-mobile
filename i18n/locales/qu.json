@@ -2589,7 +2589,6 @@
     "2eef6c9af0ae": "Cita chaskispa...",
     "2f41333ad013": "· {{value1}} mana acuerdopichu",
     "30f4d96b8d72": "Saltanapaq t’aqakuna",
-    "31a3711c4ab5": "Llapan qichuy ruwayniykikuna",
     "37bd766fa812": "Pipas mañakuyta atinmi. Yanapaqkunam chaskinku utaq mana chaskinkuchu paykunapa contribution weight nisqankuwan.",
     "3aefdd5f5915": "Qillqasqa kichasqa!",
     "3c42f559d757": "Yaykuy marcanaykipaq utaq votanaykipaq. Saltayqa iskaynin ñanpipas llamkan.",
@@ -2633,7 +2632,6 @@
     "6cf2865295e4": "Yupayniykita hinaspa chaninniykita churay",
     "6e929effed4e": "Qillqay qhawariyt…",
     "700f18a93687": "Rantiy chanin",
-    "701ef1840612": "Llapan stake ruwayniykikuna",
     "7082f2b3815d": "Churaykunaqa kashanmi kunan pacha",
     "721164f0dc70": "Transcripción",
     "72915d37182e": "uyakuy",
@@ -5520,7 +5518,6 @@
   },
   "cinema": {
     "title": "Cine",
-    "heroTitle": "Maypitaq imatapas qhawana",
     "heroBody": "Mayqin peliculatapas utaq serietapas maskay hinaspa qaway llapa legal ñankunata llaqtaykipi qawanaykipaq: imakunam stream nisqapi purin, ima qullqita alquilanapaq, hinaspa ima qullqita dueño kananpaq.",
     "openingSoon": "Pisi tiempollamantan kicharikunqa",
     "openingSoonBody": "Cine ruwasqa kachkan chaymanta suyachkan chaymanta datokuna yanapakuypi mayqinchus tarikuy chaymanta chaninkuna qun. Kaypi kawsaq rin chay rato chay tukuq.",
@@ -6179,7 +6176,6 @@
   "careers": {
     "title": "Llamkay Riftn-pi",
     "subtitle": "Aylluykuy kay huñuwan hamuq pacha mana chawpi social media rurasqanman",
-    "intro": "Mask'ashayku runakunata kusisqa kaykunata hamuq social media muyuynin kananpaq. Tukuy llamk'aykuna karuman llamk'ay kanku k'uyuy pachawan.",
     "fullyRemote": "tukuy karuman",
     "flexibleHours": "k'uyuy pacha",
     "open": "Kichay",
@@ -8596,8 +8592,6 @@
     "followerCount": "{{compact}} qatiqkuna",
     "countFollowers": "{{compact}} qatiqkuna",
     "countFollowing": "{{compact}} qatiqkuna",
-    "noMoreFollowers": "Manañataqmi qatiqkuna",
-    "noMoreFollowing": "Manañataqmi qatiqkuna",
     "noFollowersYet": "Manañataqmi qatiqkuna",
     "notFollowingAnyone": "Manañataqmi qatiqkuna",
     "noMatches": "Manañataqmi maskasqayki \"{{query}}\"",
@@ -8609,7 +8603,6 @@
     "decline": "Hapuy",
     "removeFollowerTitle": "Qatiqniykita pakuy?",
     "removeFollowerBody": "{{name}}qa manam yachachunmanñachu pakasqaykimanta.",
-    "removeFollowerHint": "Qatiyki pakaypaqqa hapuy.",
     "cancel": "Utqaylla",
     "remove": "Pakuy",
     "thisUser": "Kay ruraq",
@@ -10510,7 +10503,6 @@
     "clearHistoryBody": "Kayqa llapan kunan maskasqaykikunata qichunqa.",
     "removeFromHistory": "\"{{query}}\" ñawpa willakuymanta qichuy",
     "trendingThisWeek": "Kay Simanapi Tendencia",
-    "tryDifferentKeywords": "Huk niraq simikunata pruebay otaq ortografiaykita qhaway",
     "noTrendingThisWeek": "Mana kay semanapi contenido tendenciayuqchu",
     "open": "Maskay",
     "close": "Maskayta wichqay"
@@ -15615,7 +15607,6 @@
     "seePremiumPlans": "See Premium plans"
   },
   "connect": {
-    "title": "Riftn-ta AI yanapaqniykiwan t'inkiy",
     "subtitle": "ChatGPT-man utaq Claude-man Riftn-man yaykuyta quy — qillqasqakunata qhawayta, rimanakuy q'aytukunata ñawinchayta, maskayta, profilkunata qhawaytapas — kay urapi URL-ta yanapaqniykipa t'inkiq churanakunaman k'askachispa.",
     "serverUrl": "MCP servidorpa URL-nin",
     "urlCopied": "MCP URL-qa qillqasqañam",

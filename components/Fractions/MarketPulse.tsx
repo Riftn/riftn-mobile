@@ -8,7 +8,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../services/supabase";
-import { useKitColors } from "../page/PageKit";
+import { PageSection, useKitColors } from "../page/PageKit";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import { formatCount } from "../../libs/format-count";
 import {
   PULSE_PERIODS, marketPulse, type PulseListing, type PulsePeriod, type PulseTrade,
@@ -48,16 +49,24 @@ export default function MarketPulse() {
     // The six numbers keep their place while they load, so the list below stays put.
     if (!isLoading) return null;
     return (
-      <View style={styles.wrap} testID="market-pulse-loading">
-        <View style={styles.periods}><View style={styles.period} /></View>
-        <View style={styles.grid}>
-          {Array.from({ length: 6 }, (_, i) => <View key={i} style={[styles.card, styles.cardWait]} />)}
+      <PageSection>
+        <View style={styles.wrap} testID="market-pulse-loading">
+          <View style={styles.periods}><View style={styles.period} /></View>
+          <View style={styles.grid}>
+            {Array.from({ length: 6 }, (_, i) => (
+              <View key={i} style={styles.stat}>
+                <SkeletonBlock className="w-20 h-3 rounded" />
+                <SkeletonBlock className="w-12 h-5 rounded" />
+              </View>
+            ))}
+          </View>
         </View>
-      </View>
+      </PageSection>
     );
   }
 
   return (
+    <PageSection>
     <View style={styles.wrap} testID="market-pulse">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.periods}>
         {PULSE_PERIODS.map((p) => {
@@ -78,7 +87,7 @@ export default function MarketPulse() {
 
       <View style={styles.grid}>
         {stats.map((s) => (
-          <View key={s.key} style={styles.card}>
+          <View key={s.key} style={styles.stat}>
             <Text style={styles.label} numberOfLines={1}>{t(`fractions.pulse.${s.key}`)}</Text>
             <View style={styles.valueRow}>
               <Text style={styles.value}>{formatCount(s.value)}</Text>
@@ -94,26 +103,18 @@ export default function MarketPulse() {
         ))}
       </View>
     </View>
+    </PageSection>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 16, marginBottom: 12, gap: 10 },
+  wrap: { gap: 14 },
   periods: { gap: 6 },
   period: { height: 28, paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   periodText: { fontSize: 12, fontWeight: "600" },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  card: {
-    width: "48.5%",
-    padding: 12,
-    gap: 4,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  cardWait: { height: 63 },
-  label: { color: "#808089", fontSize: 12, fontWeight: "600" },
+  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
+  stat: { width: "50%", height: 43, gap: 4, paddingRight: 8 },
+  label: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
   valueRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   value: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", fontVariant: ["tabular-nums"] },
   change: { fontSize: 11, fontWeight: "600" },

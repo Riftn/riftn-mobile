@@ -235,7 +235,6 @@ export function usePublicChatAlerts() {
 
         const name = raw.sender?.displayName
           || (raw.sender?.username ? `@${raw.sender.username}` : '')
-          || (from ? `${from.slice(0, 6)}…` : '')
           || tr('digest.someone', 'Someone');
 
         totalRef.current += 1;

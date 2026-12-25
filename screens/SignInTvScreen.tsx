@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
+import { ScenePane } from "../components/page/PageKit";
 import NowOnTvCard from '../components/TV/NowOnTvCard';
 import Icon from '../components/ui/Icon';
 import GlassIndicator, { GLASS_SHADOW } from '../components/ui/GlassIndicator';
@@ -116,7 +117,7 @@ export default function SignInTvScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {phase === 'entry' && (
-          <View>
+          <ScenePane gutter={16}>
             <Text className="text-theme-neutrals-300 text-sm mb-4">
               {t('tv.pairIntro')}
             </Text>
@@ -168,7 +169,7 @@ export default function SignInTvScreen() {
                 </TouchableOpacity>
               </View>
             )}
-          </View>
+          </ScenePane>
         )}
 
         {phase === 'confirm' && !!target && (
@@ -226,14 +227,14 @@ export default function SignInTvScreen() {
         )}
 
         {phase === 'done' && (
-          <View className="items-center py-16">
+          <ScenePane gutter={16} style={{ alignItems: 'center' }} openStyle={{ paddingVertical: 64 }}>
             <Icon name="CircleCheck" size={44} color="#F4F4F5" />
             <Text className="text-white text-lg font-bold mt-4">{t('tv.pairDoneTitle')}</Text>
             <Text className="text-theme-neutrals-500 text-sm mt-2 text-center px-8">
               {t('tv.pairDoneBody')}
             </Text>
             <View className="self-stretch mt-8"><NowOnTvCard /></View>
-          </View>
+          </ScenePane>
         )}
       </ScrollView>
     </View>

@@ -68,10 +68,19 @@ interface OptionDiscProps {
   loading?: boolean;
   active?: boolean;
   renderIcon: (color: string, size: number) => React.ReactNode;
+  labelSize: number;
 }
 
+/**
+ * One size for the whole row, small enough for its longest name. Worked out
+ * here: with Android's own shrink-to-fit the names blinked off for a few
+ * frames as the page opened, and the page moved up and down with them.
+ */
+const labelSizeFor = (labels: string[]) =>
+  Math.max(9, Math.min(11, 92 / Math.max(...labels.map((l) => l.length))));
+
 /** A square provider button with its label underneath. */
-const OptionDisc: React.FC<OptionDiscProps> = ({ label, onPress, disabled, loading, active, renderIcon }) => (
+const OptionDisc: React.FC<OptionDiscProps> = ({ label, onPress, disabled, loading, active, renderIcon, labelSize }) => (
   <TouchableOpacity
     onPress={onPress}
     disabled={disabled || loading}
@@ -85,7 +94,7 @@ const OptionDisc: React.FC<OptionDiscProps> = ({ label, onPress, disabled, loadi
     <View style={[styles.disc, active && styles.discActive]}>
       {loading ? <ActivityIndicator size="small" color={authColors.label} /> : renderIcon(authColors.label, 22)}
     </View>
-    <Text style={styles.optionLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
+    <Text style={[styles.optionLabel, { fontSize: labelSize }]} numberOfLines={1}>{label}</Text>
   </TouchableOpacity>
 );
 
@@ -118,11 +127,20 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
   const [importUsed, setImportUsed] = useState(false);
   useEffect(() => { if (importVisible) setImportUsed(true); }, [importVisible]);
 
+  const names = {
+    phone: t("loginStack.phone", "Phone"),
+    bio: t("loginStack.fingerprint", "Bio"),
+    wallet: t("nav.wallet", "Wallet"),
+    email: t("loginStack.email", "Email"),
+  };
+  const labelSize = labelSizeFor([...Object.values(BRAND_NAMES), ...Object.values(names)]);
+
   // The open method's disc turns into Email, so the row keeps the same
   // shape and switching back is the same tap in the same place.
   const emailDisc = (
     <OptionDisc
-      label={t("loginStack.email", "Email")}
+      labelSize={labelSize}
+      label={names.email}
       onPress={() => { Keyboard.dismiss(); setOpenFlow(null); }}
       disabled={disabled}
       renderIcon={(c, sz) => <Ionicons name="mail" color={c} size={sz - 2} />}
@@ -164,6 +182,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
 
       <View style={styles.row}>
         <OptionDisc
+          labelSize={labelSize}
           label={BRAND_NAMES.google}
           onPress={onGoogle}
           disabled={disabled}
@@ -171,6 +190,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
           renderIcon={(_, sz) => <SvgXml xml={googleIcon} width={sz} height={sz} />}
         />
         <OptionDisc
+          labelSize={labelSize}
           label={BRAND_NAMES.apple}
           onPress={onApple}
           disabled={disabled}
@@ -179,7 +199,8 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
         />
         {openFlow === "phone" ? emailDisc : (
           <OptionDisc
-            label={t("loginStack.phone", "Phone")}
+            labelSize={labelSize}
+            label={names.phone}
             onPress={() => toggleFlow("phone")}
             disabled={disabled}
             loading={busyProvider === "phone"}
@@ -188,7 +209,8 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
         )}
         {passkeyReady && (openFlow === "passkey" ? emailDisc : (
           <OptionDisc
-            label={t("loginStack.fingerprint", "Bio")}
+            labelSize={labelSize}
+            label={names.bio}
             onPress={() => toggleFlow("passkey")}
             disabled={disabled}
             loading={busyProvider === "passkey-signin" || busyProvider === "passkey-signup"}
@@ -197,6 +219,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
         ))}
         {onTelegram && (
           <OptionDisc
+            labelSize={labelSize}
             label={BRAND_NAMES.telegram}
             onPress={onTelegram}
             disabled={disabled}
@@ -208,7 +231,8 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
             under this button. */}
         {openFlow === "wallet" ? emailDisc : (
           <OptionDisc
-            label={t("nav.wallet", "Wallet")}
+            labelSize={labelSize}
+            label={names.wallet}
             onPress={() => toggleFlow("wallet")}
             disabled={disabled}
             loading={busyProvider === "wallet"}
@@ -242,7 +266,7 @@ const styles = StyleSheet.create({
     borderColor: authColors.border,
   },
   discActive: { backgroundColor: authColors.surfacePressed, borderColor: authColors.label },
-  optionLabel: { color: authColors.label, fontSize: 11, fontWeight: "600" },
+  optionLabel: { alignSelf: "stretch", marginHorizontal: -4, textAlign: "center", color: authColors.label, lineHeight: 15, fontWeight: "600" },
 });
 
 export default SocialLoginIcons;

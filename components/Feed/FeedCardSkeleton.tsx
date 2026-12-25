@@ -12,9 +12,11 @@ interface FeedCardSkeletonProps {
   cinematic?: boolean;
   topChromeInset?: number;
   edgeInset?: number;
+  /** The feed of written posts: no picture in any of its rows. */
+  words?: boolean;
 }
 
-const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinematic = false, topChromeInset = 0, edgeInset = 0 }) => {
+const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinematic = false, topChromeInset = 0, edgeInset = 0, words = false }) => {
   // A page's main placeholder: its route keeps the opening shell over it.
   useRouteBusy();
   const { theme, isLight, isMinimal, skin } = useAppTheme();
@@ -24,7 +26,7 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
   return (
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {Array.from({ length: count }, (_, idx) => {
-        const variant = idx % 3;
+        const variant = words ? 2 : idx % 3;
         const media = variant !== 2;
         const firstMedia = edge && idx === 0 && topChromeInset > 0;
         const header = (
@@ -61,9 +63,10 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
               {!media && <SkeletonBlock style={{ width: "72%", height: 12 }} />}
               <SkeletonBlock style={{ width: 96, height: 10 }} />
             </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              {[32, 32, 48, 64].map((width, i) => (
-                <SkeletonBlock key={i} style={{ width, height: 32, borderRadius: shape, ...(i === 3 ? { marginLeft: "auto" } : {}) }} />
+            {/* The card's own row: four icons with a number, then save and info. */}
+            <View style={{ height: 25, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+              {[36, 36, 36, 36, 20, 20].map((width, i) => (
+                <SkeletonBlock key={i} style={{ width, height: 20, borderRadius: shape ? 6 : 0 }} />
               ))}
             </View>
           </View>

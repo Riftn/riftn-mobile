@@ -8,7 +8,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'android' } }));
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 32, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 32, bottom: 24, left: 0, right: 0 }) }));
 
 const stack = () => {
   const on: Record<string, any> = {};
@@ -26,7 +26,8 @@ const stack = () => {
 const page = (name: string, presentation?: string, navigation = stack()) => {
   let tree!: ReturnType<typeof create>;
   act(() => { tree = create(<MediaSteadyPage name={name} routeKey={`${name}-1`} presentation={presentation} navigation={navigation}>page</MediaSteadyPage>); });
-  return { top: () => tree.root.findByType('View' as any).props.style.paddingTop ?? 0, done: () => act(() => tree.unmount()) };
+  const box = () => tree.root.findAllByType('View' as any)[0].props.style;
+  return { top: () => box().paddingTop ?? 0, bottom: () => box().paddingBottom ?? 0, done: () => act(() => tree.unmount()) };
 };
 
 afterEach(() => { act(() => setEdgeToEdgeMedia(false)); Platform.OS = 'android'; });
@@ -41,6 +42,16 @@ it('holds a page under a viewer down by the status bar, and only that page', () 
   act(() => setEdgeToEdgeMedia(false));
   expect(post.top()).toBe(0);
   [post, live, tabs].forEach((p) => p.done());
+});
+
+it("keeps a viewer off Android's buttons from its first frame, and the page under it where it was", () => {
+  const post = page(ScreenNames.FeedDetail);
+  const short = page(ScreenNames.ShortsViewer);
+  const story = page(ScreenNames.StoryViewer);
+  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([0, 24, 0]);
+  act(() => setEdgeToEdgeMedia(true));
+  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([24, 24, 0]);
+  [post, short, story].forEach((p) => p.done());
 });
 
 it('leaves an iPhone window of its own alone', () => {

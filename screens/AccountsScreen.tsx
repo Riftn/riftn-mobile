@@ -43,7 +43,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useBrowseAccounts, ACCOUNT_SORTS } from "../hooks/useAccountMarket";
 import type { AccountListing, AccountSort } from "../services/account-market.service";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { KitButton, PageEmpty,  PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import NameBadge from "../components/common/NameBadge";
 
@@ -76,8 +76,9 @@ export function accountSince(createdAt: string | null): string | null {
 
 const AccountCard: React.FC<{
   listing: AccountListing;
+  last: boolean;
   onPress: () => void;
-}> = ({ listing, onPress }) => {
+}> = ({ listing, last, onPress }) => {
   const { t } = useTranslation();
   const seller = listing.seller;
   // `getBadgeUrlFor` rather than getBadgeUrl(resolveBadgeBalance(…)): it reads
@@ -92,7 +93,7 @@ const AccountCard: React.FC<{
   ].filter(Boolean);
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable style={[styles.card, last && { borderBottomWidth: 0 }]} onPress={onPress}>
       <Avatar
         uri={getAvatarUrl(seller.avatarUrl, 44)}
         size={44}
@@ -111,7 +112,7 @@ const AccountCard: React.FC<{
           <NameBadge address={seller.address} badge={badgeImg} size={17} lineHeight={24} rowGap={6} />
         </View>
 
-        <Text style={styles.facts}>{facts.join(" · ")}</Text>
+        <Text style={styles.facts} numberOfLines={1}>{facts.join(" · ")}</Text>
 
         {!!listing.description && (
           <Text style={styles.cardDesc} numberOfLines={1}>
@@ -277,12 +278,6 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
             ))}
           </ScrollView>
 
-          {!!data && (
-            <Text style={styles.count}>
-              {t("accounts.forSaleCount", { count: data.total })}
-            </Text>
-          )}
-
           {isLoading ? (
             <PageContentSkeleton count={6} />
           ) : isError ? (
@@ -296,8 +291,10 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
               data={listings}
               keyboardShouldPersistTaps="handled"
               keyExtractor={(l) => l.id}
-              renderItem={({ item }) => (
-                <AccountCard listing={item} onPress={() => openListing(item)} />
+              renderItem={({ item, index }) => (
+                <PaneRow first={index === 0} last={index === listings.length - 1}>
+                  <AccountCard listing={item} last={index === listings.length - 1} onPress={() => openListing(item)} />
+                </PaneRow>
               )}
               contentContainerStyle={{
                 paddingBottom: insets.bottom + 96,
@@ -380,13 +377,6 @@ const styles = StyleSheet.create({
   chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600", flexShrink: 0 },
   chipTextActive: { color: "#FFFFFF" },
   chipDivider: { width: 1, height: 18, backgroundColor: "rgba(255,255,255,0.14)" },
-  count: {
-    color: "#808089",
-    fontSize: 11,
-    textAlign: "right",
-    paddingHorizontal: H_PADDING,
-    paddingBottom: 8,
-  },
 
   card: {
     flexDirection: "row",

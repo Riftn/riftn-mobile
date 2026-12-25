@@ -1685,6 +1685,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     );
   }
 
+  // The feed of written posts waits on rows without pictures.
+  const words = params?.postType === "feed-simple";
   return (
     <View className="flex-1">
     {waiting || drawing ? (
@@ -1700,7 +1702,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         {/* Only the wait for posts holds the route's opening shell: a tab
             waiting off screen must not. */}
         <RouteBusyContext.Provider value={waiting ? routeBusy : null}>
-          <FeedCardSkeleton count={4} cinematic topChromeInset={headerFilled ? 0 : firstRowInset} edgeInset={8} />
+          <FeedCardSkeleton count={words ? 6 : 4} words={words} cinematic topChromeInset={headerFilled ? 0 : firstRowInset} edgeInset={8} />
         </RouteBusyContext.Provider>
       </View>
     ) : null}

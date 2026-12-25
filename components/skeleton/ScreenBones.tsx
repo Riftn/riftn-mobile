@@ -16,6 +16,17 @@ export type ScreenBonesEntry = [number, number, number, string];
 const BONES = require('../../navigation/screenBones.json') as Record<string, ScreenBonesEntry | undefined>;
 
 /**
+ * Today's pages, measured at 390 points wide from the top of the page: first
+ * on the themes with a live background (glass panes), then on the plain ones
+ * (no boxes at all). They come first. The files below hold the few pages this
+ * pass could not fill with content. Measure again when a page is redrawn: a
+ * shape the page does not have is a second layout to watch change.
+ */
+const PHONE = require('../../navigation/screenBonesPhone.json') as Record<string, [string, string] | undefined>;
+const PHONE_WIDTH = 390;
+const PHONE_HEIGHT = 844;
+
+/**
  * The layouts were measured on an iPhone, where some pages are a short
  * "continue on the website" notice. Those pages are full pages on Android, so
  * the notice's layout (the one many pages share) is not drawn for them there.
@@ -52,14 +63,19 @@ export const HEADER_ONLY_BONES: ScreenBonesEntry = [390, 844, 0, '21,8,959,36,0,
  */
 const BARE_ROUTES = new Set([
   'FullscreenVideo', 'ShortsViewer', 'VideoPlayer', 'LiveViewer', 'LiveProducer', 'ImageViewer', 'ArcadeGame',
-  'MiniApp', 'MiniAppDev', 'BuilderPreview', 'VideoRemix', 'PostResolver', 'PostResolverNewPost', 'PostResolverClip',
+  'MiniApp', 'MiniAppDev', 'BuilderPreview', 'VideoRemix', 'PostResolverClip',
 ]);
 export const isBareRoute = (routeName: string | undefined): boolean => !!routeName && BARE_ROUTES.has(routeName);
 
-export function screenBonesFor(routeName: string | undefined): ScreenBonesEntry | undefined {
+export function screenBonesFor(routeName: string | undefined, canvas = true): ScreenBonesEntry | undefined {
   if (!routeName) return undefined;
   const entry = BONES[routeName];
   const measured = Array.isArray(entry) && entry[3] ? entry : undefined;
+  const phone = PHONE[routeName];
+  // iPhone keeps the notice where that is all the page is there.
+  if (phone && !(Platform.OS === 'ios' && measured && measured[3] === iosOnlyNotice())) {
+    return [PHONE_WIDTH, PHONE_HEIGHT, 0, phone[canvas ? 0 : 1]];
+  }
   if (Platform.OS === 'ios') return measured ?? FULL.both[routeName];
   // Some pages leave parts out on iPhone, so a page measured on Android keeps that layout there.
   const android = FULL.android[routeName];

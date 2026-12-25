@@ -25,14 +25,17 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('@react-navigation/native', () => ({
   NavigationRouteContext: require('react').createContext(undefined), useNavigation: () => ({ navigate: mockNavigate }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('../../theme/sceneText', () => ({ useSceneText: () => undefined }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/LiquidGlass', () => 'LiquidGlass');
+jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../components/Premium/PremiumMark', () => ({ __esModule: true, default: () => null, PremiumMark: () => null, PremiumTick: () => null }));
 jest.mock('../../components/ScreenHeader', () => ({ __esModule: true, default: 'ScreenHeader', SCREEN_HEADER_HEIGHT: 108 }));
 jest.mock('../../components/page/PageKit', () => {
   const h = require('react').createElement;
   return {
     PageSection: ({ children }: any) => h('View', null, children),
+    ScenePane: ({ children }: any) => h('View', null, children),
     PageEmpty: ({ title, body, action }: any) => h('View', null, h('Text', null, title), body ? h('Text', null, body) : null, action),
     KitButton: ({ label, onPress, disabled }: any) => h('Pressable', { onPress, disabled, accessibilityRole: 'button' }, h('Text', null, label)),
     PageTabs: () => null,

@@ -116,6 +116,12 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
     : tallCrop
       ? { width: availableWidth, height: fitted.height }
       : fitted;
+  // One photo across its column is sized by the layout itself. Sized from a
+  // guess of the column, it came in 12pt too wide in lists with wider sides
+  // (Explore, search), then shrank, moved every post under it and was decoded
+  // a second time.
+  const ownColumn = width === undefined && !compact && !postPage && !fills;
+  const flows = ownColumn && !tallCrop;
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
     if (width !== undefined) return;
@@ -130,7 +136,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
       onLayout={handleLayout}
       style={{
         width: compact ? dimensions.width : (width ?? "100%"),
-        height: dimensions.height,
+        ...(flows ? { aspectRatio } : { height: dimensions.height }),
         // A tall photo can hit its height limit before filling the page width.
         alignItems: postPage ? "center" : "flex-start",
         // A measured image may mount a few points wider than its column
@@ -144,8 +150,8 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           Clip in a plain View using the exact radius the card uses instead. */}
       <View
         style={{
-          width: dimensions.width,
-          height: dimensions.height,
+          width: ownColumn ? "100%" : dimensions.width,
+          height: flows ? "100%" : dimensions.height,
           borderRadius: edgeToEdge || postPage ? 0 : FEED_BENTO_RADIUS,
           overflow: "hidden",
           backgroundColor: 'rgba(128,128,128,0.08)',

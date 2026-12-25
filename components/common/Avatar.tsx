@@ -64,9 +64,11 @@ function rememberFace(uri: string) {
 
 function getInitial(name?: string): string {
   if (!name) return "?";
-  const trimmed = name.trim();
+  // "@handle" stood as "@" on every face without a picture, and half an emoji
+  // draws as a broken box.
+  const trimmed = name.trim().replace(/^@+/, "");
   if (trimmed.startsWith("0x") && trimmed.length > 4) return trimmed.slice(2, 4).toUpperCase();
-  return trimmed.charAt(0).toUpperCase();
+  return (Array.from(trimmed)[0] ?? "?").toUpperCase();
 }
 
 // Web renders every avatar as a rounded square -- its Avatar primitive is

@@ -1,4 +1,4 @@
-import { growingPage, pagesHolding } from '../../libs/pageLead';
+import { growingPage, MOST_TILES, pagesHolding } from '../../libs/pageLead';
 
 /** Which rows of the whole list each of the first pages brings. */
 const rows = (size: number, pages: number) => Array.from({ length: pages }, (_, page) => {
@@ -19,6 +19,17 @@ describe('growingPage', () => {
       expect(from).toBe(next);
       next = to;
     }
+  });
+
+  it('goes up to a bigger page for small tiles', () => {
+    let next = 0;
+    const limits = Array.from({ length: 6 }, (_, page) => {
+      const ask = growingPage(page, 20, MOST_TILES);
+      expect(ask.page * ask.limit).toBe(next);
+      next += ask.limit;
+      return ask.limit;
+    });
+    expect(limits).toEqual([20, 20, 40, 80, 80, 80]);
   });
 
   it('never asks for more than the server hands out', () => {

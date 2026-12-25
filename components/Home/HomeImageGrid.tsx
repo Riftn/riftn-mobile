@@ -576,7 +576,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
           ) : null
         }
         ListEmptyComponent={
-          !initialLoading ? (
+          !initialLoading && !loadingMore ? (
             <View className="flex-1 items-center justify-center py-20">
               <Icon name="Image" size={48} color="#555" />
               <Text className="text-theme-neutrals-400 text-sm mt-4">{t("feed.noImagesFound")}</Text>

@@ -1,6 +1,5 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
-import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import { useCoAuthorState } from "../libs/coAuthors";
 import { CoAuthorInviteCard } from "../components/common/CoAuthorSheet";
 import { RouteBusyMark } from '../context/RouteBusyContext';
@@ -95,16 +94,13 @@ import { useStageBack } from "../components/Home/PostStage";
 import FrostedPill from "../components/ui/FrostedPill";
 import { androidFrostSupported, FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
-import { avatarRadius } from "../libs/avatar-shape";
+import { POST_STAGE_MAX_WIDTH, PostCreatorPlaceholder, usePostPageLogo } from "../components/Home/PostPageOpening";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { focusWithKeys } from "../libs/focusWithKeys";
 import { formatVideoTime, useVideoTimeTag } from "../libs/videoTimeTag";
 import { commentTime } from "../libs/video-comment-time";
 import { PAGE_LEAD } from "../libs/pageLead";
 import { wallRows } from "../components/common/RowWall";
-
-/** The post page's phone layout ("Stage") applies below web's sm breakpoint. */
-export const POST_STAGE_MAX_WIDTH = 640;
 
 // Minimal composer field: still reads as an input, but by outline alone.
 const MINIMAL_INPUT_LINE = "rgba(255,255,255,0.10)";
@@ -189,15 +185,25 @@ export default function FeedDetailScreen() {
   const user = useUser();
   const route = useRoute<any>();
   const content = <FeedDetailContent key={`${user?.walletAddress || user?.address || 'guest'}:${route.params?.tokenId ?? route.params?.id ?? route.params?.postId ?? route.params?.videoId ?? route.params?.nft?.tokenId ?? route.params?.nft?.id}`} />;
+  const arrived = route.params?.inPlace ? <ArrivedInPlace /> : null;
   if (Platform.OS === "ios" && route.params?.overDrawer) {
-    return <OverDrawerProfileOpen>{content}</OverDrawerProfileOpen>;
+    return <OverDrawerProfileOpen>{arrived}{content}</OverDrawerProfileOpen>;
   }
   return (
     <>
+      {arrived}
       {Platform.OS === "ios" && (route.params?.profileAfterDrawer?.id || route.params?.menuAfterDrawer) && <OpenProfileAfterDrawer />}
       {content}
     </>
   );
+}
+
+/** The post is up: leaving it moves like leaving any other page again. */
+function ArrivedInPlace() {
+  const navigation = useNavigation<any>();
+  const settled = useTransitionSettled();
+  useEffect(() => { if (settled) navigation.setParams({ inPlace: undefined }); }, [settled, navigation]);
+  return null;
 }
 
 function OpenProfileAfterDrawer() {
@@ -344,10 +350,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const embedded = embeddedTokenId != null;
   const { t } = useTranslation();
   const { isMinimal, isLight, skin, theme: themeName } = useAppTheme();
-  // Immersive draws its feed bar as one capsule; the logo bar is not there to keep.
   const island = themeName === "immersive" && !skin;
   const { width: windowWidth } = useWindowDimensions();
   const stageLayout = windowWidth < POST_STAGE_MAX_WIDTH;
+  const withLogo = usePostPageLogo();
   const route = useRoute<any>();
   // A pushed post page has the app-wide bottom bar floating over it, so the
   // comment box and the list's end sit above the bar the same way they do
@@ -1941,13 +1947,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           true,
         )
       ) : loading ? (
-        <View className="px-4 pt-4">
+        <View>
           <RouteBusyMark />
-          {/* The post can be any shape. Only reserve the creator row. */}
-          <View className="flex-row items-center">
-            <SkeletonBlock className="w-9 h-9" style={{ borderRadius: avatarRadius(36) }} />
-            <SkeletonBlock className="ml-3 w-24 h-3.5 rounded" />
-          </View>
+          <PostCreatorPlaceholder />
         </View>
       ) : privateError ? (
         <View className="items-center justify-center px-6 py-16">
@@ -2124,7 +2126,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           are on the feed, Back in the pill's filter slot, whatever opened it
           (a notification, a profile, a link). Inside Home those are Home's
           own, so nothing is drawn here. */}
-      {embedded || watchPage ? null : <PostFeedNav onBack={handlePostBack} withLogo={stage && !island} />}
+      {embedded || watchPage ? null : <PostFeedNav onBack={handlePostBack} withLogo={withLogo} />}
       <View style={{ flex: 1 }}>
       <MenuViewport>
       <FrostedContent>

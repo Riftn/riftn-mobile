@@ -24,7 +24,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { toolCopy } from "../libs/community-tools";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors } from "../components/page/PageKit";
 import { useBackPress } from "../hooks/useBackPress";
 import { typingLine, useRoomTypers } from "../libs/community-typing";
 import CommunityFeedRoute from "../components/Communities/CommunityFeedRoute";
@@ -110,6 +110,7 @@ const MEMBERS_PAGE = 30;
 type Tab = "posts" | "chat" | "events" | "members" | "about";
 
 const CommunityDetailScreen: React.FC = () => {
+  const { flat } = useKitColors();
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t, i18n } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
@@ -719,6 +720,7 @@ const CommunityDetailScreen: React.FC = () => {
         </View>
       </View>
 
+      <ScenePane style={flat ? undefined : styles.words}>
       <View className="px-4 pt-12 pb-3">
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1">
@@ -901,6 +903,7 @@ const CommunityDetailScreen: React.FC = () => {
 
       <EarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} style={styles.earnStrip} />
       {TabBar}
+      </ScenePane>
       {tab==='posts' && walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
         <View className="px-4"><AddExistingPost communityId={community.id} wallet={walletAddress} /></View>
       )}
@@ -1024,7 +1027,7 @@ const CommunityDetailScreen: React.FC = () => {
         </View>
       ) : tab === "chat" ? (
         <View className="flex-1">
-          {TabBar}
+          <ScenePane pinned>{TabBar}</ScenePane>
           <View className="flex-1">
             <ChatBackgroundLayer background={chatPrefs.get(roomChatId(community.id))?.background} />
             <CommunityChatPanel
@@ -1066,13 +1069,13 @@ const CommunityDetailScreen: React.FC = () => {
           ListEmptyComponent={
             <Text className="text-zinc-400 text-center py-8">{t("communities.noMembers")}</Text>
           }
-          renderItem={({ item: m }) => {
+          renderItem={({ item: m, index }) => {
             const muted = !!m.muted_until && new Date(m.muted_until).getTime() > Date.now();
             const profile = memberProfiles[m.wallet_address.toLowerCase()];
             const name = personName(profile);
             const avatar = getAvatarUrl(profile?.avatarImageUrl || "");
             return (
-              <TouchableOpacity
+              <PaneRow first={index === 0} last={index === pagedMembers.length - 1}><TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() =>
                   showUserProfile(profile?.username || m.wallet_address, { source: "community-members" })
@@ -1111,7 +1114,7 @@ const CommunityDetailScreen: React.FC = () => {
                 <Text className="text-zinc-500 text-xs capitalize">
                   {m.custom_title || t(`communities.roles.${m.role}`, { defaultValue: m.role })}
                 </Text>
-              </TouchableOpacity>
+              </TouchableOpacity></PaneRow>
             );
           }}
           showsVerticalScrollIndicator={false}
@@ -1134,14 +1137,7 @@ const CommunityDetailScreen: React.FC = () => {
           >
             {HeaderBlock}
             {tab === "about" && (
-              <View className="px-4 pt-2">
-                <Text className="text-zinc-400 text-xs mb-2">{t("communities.about")}</Text>
-                {community.description ? (
-                  <CommunityDescription text={community.description} className="text-white text-sm leading-6" />
-                ) : (
-                  <Text className="text-white text-sm leading-6">{t("communities.noDescription")}</Text>
-                )}
-
+              <ScenePane><View className="px-4 pt-2">
                 <TopHolders community={community} />
 
                 {abilities.can("change_info") ? (
@@ -1200,7 +1196,7 @@ const CommunityDetailScreen: React.FC = () => {
                     </View>
                   </View>
                 )}
-              </View>
+              </View></ScenePane>
             )}
           </ScrollView>
         </KeyboardAvoidingView>
@@ -1287,7 +1283,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     backgroundColor: "rgba(255,255,255,0.05)",
   },
-  bannerWrap: { height: 140, position: "relative" },
+  // Above the words' pane, which the picture hangs over.
+  bannerWrap: { height: 140, position: "relative", zIndex: 1 },
+  words: { marginTop: 8 },
   banner: { width: "100%", height: "100%" },
   bannerEditBadge: { position: "absolute", right: 12, bottom: 12, width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" },
   avatarEditBadge: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },

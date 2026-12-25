@@ -37,6 +37,7 @@ jest.mock('../../components/page/PageKit', () => {
   const h = require('react').createElement;
   return {
     PageSection: ({ children }: any) => h('View', null, children),
+    ScenePane: ({ children }: any) => h('View', null, children),
     PageEmpty: ({ title, body, action }: any) => h('View', null, h('Text', null, title), body ? h('Text', null, body) : null, action),
     KitButton: ({ label, onPress, disabled }: any) => h('Pressable', { onPress, disabled, accessibilityRole: 'button' }, h('Text', null, label)),
     PageTabs: () => null,

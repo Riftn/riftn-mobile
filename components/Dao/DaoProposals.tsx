@@ -32,6 +32,7 @@ import {
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { ConfirmTick } from "../ui/ConfirmTick";
 import { haptic } from "../../libs/haptics";
+import { PersonName } from "../common/PersonName";
 
 // Intl constructors are slow on Hermes and every card formats several
 // numbers, so each formatter is built once per locale.
@@ -159,7 +160,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
           <Text style={styles.title}>{proposal.title}</Text>
           <Text style={styles.faint}>
             {t("copy.9155f2107df0", { defaultValue: "by " })}
-            {proposal.proposer_username ? `@${proposal.proposer_username}` : short(proposal.proposer_address)}
+            <PersonName address={proposal.proposer_address} person={{ username: proposal.proposer_username }} handle />
           </Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>

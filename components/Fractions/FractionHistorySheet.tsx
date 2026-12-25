@@ -5,7 +5,7 @@
  * Port of web's FractionHistoryDrawer.
  */
 import React, { useMemo } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
 import { formatCount } from "../../libs/format-count";
 import { getFractionHistory, type FractionHistoryNode, type FractionMove } from "../../services/fraction-history.service";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const nameOf = (n: FractionHistoryNode) => personName(n, short(n.address));
@@ -114,7 +115,7 @@ export default function FractionHistorySheet({ tokenId, visible, onClose }: { to
           <Text style={styles.sub}>{t("fractionHistory.hint")}</Text>
         </View>
         {isLoading ? (
-          <ActivityIndicator color="#A1A1AA" style={{ paddingVertical: 28 }} />
+          <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : isError || !data || !root ? (
           <Text style={[styles.sub, { textAlign: "center", paddingVertical: 20 }]}>{t("fractionHistory.unavailable")}</Text>
         ) : (

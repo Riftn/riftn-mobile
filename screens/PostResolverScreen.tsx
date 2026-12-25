@@ -8,7 +8,7 @@
  */
 import React, { useEffect, useCallback } from "react";
 import { View } from "react-native";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PostPageOpening from "../components/Home/PostPageOpening";
 import { CommonActions, useRoute, useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getNFT, resolveArticleSlug, resolveHandlePostLink, resolveNewPost } from "../services/nft.service";
@@ -59,7 +59,7 @@ const PostResolverScreen: React.FC = () => {
     // From a Moment the post stays presented over the Moments viewer.
     const overStory = route.params?.fromStory ? { overDrawer: true } : {};
     if (focusComment) {
-      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, commentId: focusComment, ...overStory });
+      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, commentId: focusComment, inPlace: true, ...overStory });
       return;
     }
     let post: any = null;
@@ -79,7 +79,7 @@ const PostResolverScreen: React.FC = () => {
       viewerParams = postVideoViewerParams(post, target);
     }
     if (!viewerParams) {
-      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, ...overStory });
+      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, inPlace: true, ...overStory });
       return;
     }
     logger.info("Opening shared video in the Shorts viewer", { tokenId: target });
@@ -163,8 +163,9 @@ const PostResolverScreen: React.FC = () => {
   }, [resolve]);
 
   return (
-    <View className="flex-1 bg-theme-background items-center justify-center">
-      <DeHubLoader size={56} />
+    <View className="flex-1 bg-theme-background">
+      {/* A clip opens on its player, which has none of a post's bars. */}
+      {clipId && !tokenId ? null : <PostPageOpening onBack={goHome} params={route.params} />}
     </View>
   );
 };

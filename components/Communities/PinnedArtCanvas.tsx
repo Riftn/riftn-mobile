@@ -7,8 +7,22 @@
  * Mirrors web's pinned-community-stage.css: same blur strengths, boxes and
  * eased (smoothstep) fades, so the two look the same.
  */
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Blur, Canvas, ColorMatrix, Group, Image, LinearGradient, Mask, Rect, useImage, vec, type SkImage } from "@shopify/react-native-skia";
+
+/** The last pictures drawn here. Every profile tab draws its own copy of the
+ *  header; loading the art again left it bare for a moment on each new tab. */
+const seen = new Map<string, SkImage>();
+function useSeenImage(uri: string): SkImage | null {
+  const known = seen.get(uri);
+  const loaded = useImage(known ? undefined : uri);
+  useEffect(() => {
+    if (!loaded || known) return;
+    seen.set(uri, loaded);
+    if (seen.size > 4) seen.delete(seen.keys().next().value!);
+  }, [loaded, known, uri]);
+  return known ?? loaded;
+}
 
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -100,7 +114,7 @@ export function WashArt({ image, width, height, opacity }: { image: SkImage; wid
 }
 
 export function PinnedWashCanvas({ uri, width, height, opacity }: { uri: string; width: number; height: number; opacity: number }) {
-  const image = useImage(uri);
+  const image = useSeenImage(uri);
   if (!image || width <= 0 || height <= 0) return null;
   return (
     <Canvas style={{ position: "absolute", left: 0, top: 0, width, height }} pointerEvents="none">
@@ -158,7 +172,7 @@ export function DissolveArt({ image, width }: { image: SkImage; width: number })
 }
 
 export function PinnedDissolveCanvas({ uri, width }: { uri: string; width: number }) {
-  const image = useImage(uri);
+  const image = useSeenImage(uri);
   if (!image || width <= 0) return null;
   return (
     <Canvas style={{ position: "absolute", left: 0, bottom: 0, width, height: DISSOLVE_HEIGHT }} pointerEvents="none">

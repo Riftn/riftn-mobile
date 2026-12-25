@@ -18,11 +18,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable, FlatList, ScrollView, Alert, TextInput, useWindowDimensions } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../theme/sceneText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
@@ -115,6 +116,7 @@ export default function NftMarketScreen() {
 export function NftMarketView({ embedded = false, initialOpen }: { embedded?: boolean; /** An NFT to open on arrival (a tile on the Fractions main view). */ initialOpen?: NftTarget }) {
   const linkOut = useWebPurchaseLinkAllowed();
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
   const route = useRoute<any>();
@@ -522,8 +524,8 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       </ChipRow>
       <ChainChips value={chains} onChange={setChains} />
       {floor ? (
-        <Text style={[styles.floorLine, { color: metaGrey }]}>
-          {t("fractions.listingsFloor", { count: rows.length })} <Text style={styles.floorValue}>{floor}</Text>
+        <Text style={[styles.floorLine, { color: metaGrey }, onScene]}>
+          {t("fractions.listingsFloor", { count: rows.length })} <Text style={[styles.floorValue, onScene]}>{floor}</Text>
         </Text>
       ) : null}
     </View>
@@ -534,10 +536,10 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     showExtras && !cartMode && gridMints.length && (!coll || !listedItems.length) ? (
       <View style={styles.showcase}>
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>
+          <Text style={[styles.sectionTitle, onScene]}>
             {coll ? t("nftMarket.openToOffers", { defaultValue: "Open to offers" }) : t("nftMarket.latestMints", { defaultValue: "Latest mints" })}
           </Text>
-          {canTrade ? <Text style={styles.sectionHint}>{t("nftMarket.tapToOffer", { defaultValue: "Tap one to make an offer" })}</Text> : null}
+          {canTrade ? <Text style={[styles.sectionHint, onScene]}>{t("nftMarket.tapToOffer", { defaultValue: "Tap one to make an offer" })}</Text> : null}
         </View>
         {Array.from({ length: Math.ceil(gridMints.length / 3) }, (_, r) => (
           <View key={r} style={[styles.gridRowTight, { flexDirection: "row" }]}>
@@ -670,11 +672,12 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           <ChainChips value={chains} onChange={setChains} />
         </View>
       }
-      contentContainerStyle={[styles.content, { gap: 0, paddingBottom: insets.bottom + 96 }]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}
       showsVerticalScrollIndicator={false}
       refreshControl={<DeHubRefreshControl refreshing={activity.isRefetching} onRefresh={activity.refetch} tintColor="#fff" />}
-      renderItem={({ item: { type, at, o } }) => (
-        <Pressable onPress={() => setOpen(fromOrder(o))} style={({ pressed }) => [styles.actRow, pressed && { opacity: 0.8 }]} accessibilityRole="button">
+      renderItem={({ item: { type, at, o }, index }) => (
+        <PaneRow first={index === 0} last={index === activityRows.length - 1}>
+        <Pressable onPress={() => setOpen(fromOrder(o))} style={({ pressed }) => [styles.actRow, index === activityRows.length - 1 && styles.actLast, pressed && { opacity: 0.8 }]} accessibilityRole="button">
           <NftArt uri={o.nftImage} postTokenId={listingPostTokenId(o)} style={styles.actArt} width={44} />
           <View style={styles.actMid}>
             <Text numberOfLines={1} style={styles.actName}>{o.isCollection ? o.collectionName || t("nftMarket.anyInCollection", { defaultValue: "Any in collection" }) : titleOf(o.nftName, o.tokenId)}</Text>
@@ -696,6 +699,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
             <Text style={styles.actAgo}>{ago(at)}</Text>
           </View>
         </Pressable>
+        </PaneRow>
       )}
       ListEmptyComponent={activity.isLoading ? loading : (
         <PageEmpty icon="stats" title={activity.isError ? t("nftMarket.loadFailed", { defaultValue: "Couldn't load the market. Pull to retry." }) : t("nftMarket.noActivity", { defaultValue: "Nothing here yet" })} />
@@ -716,7 +720,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       numColumns={2}
       columnWrapperStyle={styles.gridRow}
       ListHeaderComponent={
-        <Text style={styles.hint}>
+        <Text style={[styles.hint, onScene]}>
           {t("nftMarket.walletOn", { chain: CHAIN_LABEL[walletChain] ?? walletChain, defaultValue: "NFTs in your wallet on {{chain}}" })}
         </Text>
       }
@@ -758,9 +762,9 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   return (
     <View style={styles.root}>
       {embedded ? (
-        <View style={styles.embeddedBar}>
+        <ScenePane pinned style={styles.embeddedBar}>
           <View style={styles.embeddedTabs}>{subTabs}</View>
-        </View>
+        </ScenePane>
       ) : (
         <ScreenHeader
           title={t("nftMarket.shortTitle", { defaultValue: "NFTs" })}
@@ -819,7 +823,7 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   sectionHint: { color: "#808089", fontSize: 11.5 },
   headerStack: { gap: 10 },
-  activityFilters: { gap: 10, paddingBottom: 6 },
+  activityFilters: { gap: 10, paddingHorizontal: 16, paddingBottom: 6 },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -840,7 +844,8 @@ const styles = StyleSheet.create({
   statCta: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   statLabel: { color: "#808089", fontSize: 11, marginTop: 3 },
   showcase: { gap: 6, paddingTop: 4 },
-  actRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
+  actLast: { borderBottomWidth: 0 },
+  actRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
   actArt: { width: 44, height: 44, borderRadius: 8, overflow: "hidden" },
   actMid: { flex: 1, minWidth: 0 },
   actName: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "600" },

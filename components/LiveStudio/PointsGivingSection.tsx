@@ -6,7 +6,7 @@
  * what.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +15,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { toastError, toastSuccess } from "../../libs";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import { formatCount } from "../../libs/format-count";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
   GIVING_CAP_MAX,
   getMyGifts,
@@ -52,7 +53,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
     refetchInterval: 15_000,
   });
 
-  if (saved.isLoading || !saved.data || !draft) return <ActivityIndicator color="#a1a1aa" />;
+  if (saved.isLoading || !saved.data || !draft) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
   const capValid = draft.dailyCap >= 1 && draft.dailyCap <= GIVING_CAP_MAX;
   const capDirty = saved.data.dailyCap !== draft.dailyCap;
   const savedCap = saved.data.dailyCap;
@@ -100,7 +101,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
         <>
           <Text className="text-white text-sm font-semibold mt-1">{t("livePoints.give.studio.log")}</Text>
           {gifts.isLoading ? (
-            <ActivityIndicator color="#a1a1aa" />
+            <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
           ) : !gifts.data?.length ? (
             <Text className="text-theme-neutrals-500 text-sm">{t("livePoints.give.studio.logEmpty")}</Text>
           ) : (

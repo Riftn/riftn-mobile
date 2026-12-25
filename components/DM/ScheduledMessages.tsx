@@ -20,6 +20,7 @@ import { useWebSocketApi } from "../../context/WebSocketContext";
 import { DMSocketEvent } from "../../services/enums/dm-socket-events.enum";
 import { decryptFromPeer, prepareOutgoing } from "../../libs/dm-e2ee/keys";
 import { isEncryptedContent } from "../../libs/dm-e2ee/crypto";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
   cancelScheduledDm,
   listScheduledDms,
@@ -217,7 +218,7 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
         </View>
 
         <SheetScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
-          {isLoading ? <ActivityIndicator color="#FFFFFF" style={{ paddingVertical: 40 }} /> : null}
+          {isLoading ? <PageContentSkeleton section style={{ paddingHorizontal: 0 }} /> : null}
 
           {!isLoading && items.length === 0 ? (
             <View style={styles.empty}>

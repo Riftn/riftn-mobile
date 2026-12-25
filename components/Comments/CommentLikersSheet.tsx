@@ -59,6 +59,7 @@ import ItemMenuHost from "../common/ItemMenuHost";
 import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 const SHEET_FRACTION = 0.6;
 const PAGE_LIMIT = 50;
 
@@ -329,9 +330,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           ) : null}
 
           {loading ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <ActivityIndicator color="#8B8D90" />
-            </View>
+            <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} />
           ) : !canView ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
               <Text style={{ color: "#6F7174", fontSize: 14, textAlign: "center" }}>

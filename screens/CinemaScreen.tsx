@@ -35,6 +35,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { useRouteBusy } from "../context/RouteBusyContext";
+import { PageEmpty, PageSection } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import TitleCard from "../components/Cinema/TitleCard";
 import OfferPanel from "../components/Cinema/OfferPanel";
@@ -175,6 +177,10 @@ export default function CinemaScreen() {
     search.error instanceof JustWatchNotConfiguredError ||
     offers.error instanceof JustWatchNotConfiguredError;
 
+  // Whether the catalogue is open yet is known in a moment: the page waits for
+  // that instead of showing a search box and swapping it for "opening soon".
+  useRouteBusy(!localeReady || providers.isPending);
+
   const current = localeLabel(locale);
   const countryName = t(countryKey(current));
   const openTitle = offers.data?.title ?? null;
@@ -210,12 +216,7 @@ export default function CinemaScreen() {
     </Pressable>
   );
 
-  const openingSoon = (
-    <View style={styles.soon}>
-      <Text style={styles.soonTitle}>{t("cinema.openingSoon")}</Text>
-      <Text style={styles.body}>{t("cinema.openingSoonBody")}</Text>
-    </View>
-  );
+  const openingSoon = <PageEmpty title={t("cinema.openingSoon")} body={t("cinema.openingSoonBody")} />;
 
   const picker = (
     <CountryPicker visible={pickerOpen} selected={locale} onSelect={pickLocale} onClose={() => setPickerOpen(false)} />
@@ -234,13 +235,13 @@ export default function CinemaScreen() {
           }
         />
         <ScrollView
-          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
           {notConfigured ? (
             openingSoon
           ) : (
-            <>
+            <PageSection>
               <View style={{ marginBottom: 16 }}>{countryButton}</View>
               {offers.isError ? (
                 <Text style={styles.body}>{t("cinema.titleUnavailable")}</Text>
@@ -253,7 +254,7 @@ export default function CinemaScreen() {
                 />
               )}
               <FilmReviews justwatchId={filmId} objectType={openObjectType} title={openTitle} />
-            </>
+            </PageSection>
           )}
         </ScrollView>
         {picker}
@@ -262,16 +263,8 @@ export default function CinemaScreen() {
   }
 
   // ── Search hub ──
-  const header = (
-    <View>
-      <Text style={styles.heroTitle} accessibilityRole="header">
-        {t("cinema.heroTitle")}
-      </Text>
-
-      {notConfigured ? (
-        <View style={{ marginTop: 24 }}>{openingSoon}</View>
-      ) : (
-        <View style={{ marginTop: 24, gap: 10 }}>
+  const header = notConfigured ? openingSoon : (
+        <PageSection style={{ gap: 10 }}>
           <View style={styles.searchBox}>
             <Icon name="Search" size={16} color="#52525B" />
             <TextInput
@@ -322,9 +315,7 @@ export default function CinemaScreen() {
               <Text style={styles.body}>{t("cinema.nothingFound", { query: debounced })}</Text>
             ) : null}
           </View>
-        </View>
-      )}
-    </View>
+        </PageSection>
   );
 
   return (
@@ -334,8 +325,8 @@ export default function CinemaScreen() {
         data={notConfigured || search.isFetching ? [] : results}
         keyExtractor={(item) => `${item.justwatchId}-${item.title}`}
         numColumns={2}
-        columnWrapperStyle={{ gap: 12 }}
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 32 }}
+        columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 32 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
@@ -360,12 +351,9 @@ export default function CinemaScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  heroTitle: { color: "#FFFFFF", fontSize: 32, lineHeight: 36, fontWeight: "700", letterSpacing: -1.2, marginTop: 12 },
   body: { color: "#A1A1AA", fontSize: 15, lineHeight: 23 },
   small: { color: "#71717A", fontSize: 12, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  soon: {},
-  soonTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", marginBottom: 8 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",

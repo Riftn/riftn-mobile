@@ -36,7 +36,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageSection, PageTabs } from '../components/page/PageKit';
+import { PageSection, PageTabs, ScenePane } from '../components/page/PageKit';
 import Icon from '../components/ui/Icon';
 import { SignInPrompt } from '../components/auth/SignInGate';
 import { useAuthState, useUser } from '../context/AuthContext';
@@ -586,7 +586,7 @@ function ConverterSession() {
 
   const header = (
     <View className="gap-4 pb-4">
-      <Text className="text-theme-neutrals-400 text-sm px-4">{t('converter.subtitle')}</Text>
+      <ScenePane edge><Text className="text-theme-neutrals-400 text-sm px-4">{t('converter.subtitle')}</Text></ScenePane>
 
       <PageTabs
         value={intake}
@@ -708,7 +708,7 @@ function ConverterSession() {
       )}
 
       {visible.length > 0 && (
-        <View className="flex-row items-baseline justify-between px-4">
+        <ScenePane edge><View className="flex-row items-baseline justify-between px-4">
           <Text className="text-theme-neutrals-50 text-sm font-semibold">
             {t('converter.queueHeading')}
           </Text>
@@ -718,7 +718,7 @@ function ConverterSession() {
           <Text className="text-theme-neutrals-500 text-xs flex-1 text-right ml-3">
             {queued > 0 ? t('converter.queueRunning', { n: queued }) : t('converter.queueIdle')}
           </Text>
-        </View>
+        </View></ScenePane>
       )}
     </View>
   );

@@ -15,6 +15,7 @@ import type { DesignPdfLink } from "../libs/editor/designLinks";
 import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
+import { useSceneText } from '../theme/sceneText';
 import { cloudDraftHistoryEditor } from "../libs/editor/cloudDraftHistoryEditor";
 import { EditorControlGestureContext } from "../components/editor/EditorControlGesture";
 import { projectTask } from "../libs/editor/projectTask";
@@ -75,6 +76,7 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { useTilePane } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import EditorCanvas, { type EditorCanvasHandle, type CaptionProgress } from "../components/editor/EditorCanvas";
 import { captionLayers, type CaptionStyle } from "../libs/editor/captionLayout";
@@ -241,6 +243,8 @@ function MediaEditorForAccount() {
 
 function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; onCreate: (p: ProjectSnapshot) => void; onNewVideo: () => void }) {
   const { t } = useTranslation();
+  const onScene = useSceneText();
+  const pane = useTilePane();
   const recoveryScope = useAccountDraftKey('editor:recovery') ?? 'guest|editor:recovery';
   const [projects, setProjects] = useState<ProjectSnapshot[] | null>(null);
   const [templateBusy, setTemplateBusy] = useState<string | null>(null);
@@ -292,7 +296,7 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
         contentContainerStyle={{ padding: 16, gap: 10 }}
         ListHeaderComponent={
           <View style={{ gap: 10 }} className="mb-4">
-            <Pressable accessibilityRole="button" onPress={() => setCloudOpen(true)} className="flex-row items-center rounded-2xl border border-white/10 px-4 py-3" style={{ gap: 12 }}>
+            <Pressable accessibilityRole="button" onPress={() => setCloudOpen(true)} className="flex-row items-center rounded-2xl border border-white/10 px-4 py-3" style={[{ gap: 12 }, pane]}>
               <Icon name="CloudUpload" size={22} color="#fff" /><Text className="text-white font-semibold">{t("editor.cloud.title")}</Text>
             </Pressable>
             <Pressable
@@ -306,7 +310,7 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
               <View className="flex-1" />
               <Icon name="Plus" size={20} color="#000" />
             </Pressable>
-            <Text className="text-white text-lg font-semibold mt-2">{t("editor.app.newDesign")}</Text>
+            <Text className="text-white text-lg font-semibold mt-2" style={onScene}>{t("editor.app.newDesign")}</Text>
             <View className="flex-row flex-wrap" style={{ gap: 10 }}>
               {ASPECTS.map((a) => {
                 const d = aspectToDims(a.id);
@@ -328,25 +332,25 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
                 );
               })}
             </View>
-            <Text className="text-white text-lg font-semibold mt-4">{t("editor.videoTemplates.heading")}</Text>
+            <Text className="text-white text-lg font-semibold mt-4" style={onScene}>{t("editor.videoTemplates.heading")}</Text>
             <AspectPanel value={templateAspect} onPick={setTemplateAspect} />
             <TemplateTiles
               templates={TEMPLATES.filter(x => x.kind === "video").map(x => ({ id: x.id, aspect: templateAspect, preview: x.preview, title: t(x.titleKey), detail: t("editor.videoTemplates.duration", { seconds: x.duration }), ops: x.ops(t, templateAspect) }))}
               busyId={templateBusy}
               onPick={(id) => { void startFromTemplate(id); }}
             />
-            <Text className="text-white text-lg font-semibold mt-4">{t("editor.templates.heading")}</Text>
+            <Text className="text-white text-lg font-semibold mt-4" style={onScene}>{t("editor.templates.heading")}</Text>
             <TemplateTiles
               templates={TEMPLATES.filter(x => x.kind !== "video").map(x => ({ id: x.id, aspect: x.aspect, preview: x.preview, title: t(x.titleKey), ops: x.ops(t) }))}
               busyId={templateBusy}
               onPick={(id) => { void startFromTemplate(id); }}
             />
             {templateBusy && <DeHubLoader size={32} />}
-            <Text className="text-white text-lg font-semibold mt-4">{t("editor.app.yourDesigns")}</Text>
+            <Text className="text-white text-lg font-semibold mt-4" style={onScene}>{t("editor.app.yourDesigns")}</Text>
             {projects === null && <DeHubLoader />}
           </View>
         }
-        ListEmptyComponent={projects ? <Text className="text-theme-neutrals-400">{t("editor.app.noDesigns")}</Text> : null}
+        ListEmptyComponent={projects ? <Text className="text-theme-neutrals-400" style={onScene}>{t("editor.app.noDesigns")}</Text> : null}
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"

@@ -28,6 +28,7 @@ import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScrol
 import ProfilePagingFooter from "./ProfilePagingFooter";
 import { ProfileHeaderBleed } from "./profileHeaderBleed";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /**
  * Playlists tab — the profile's public bookmark folders.
@@ -313,7 +314,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
           <View style={styles.openPad}>
             {openHeader}
             {itemsLoading ? (
-              <View style={styles.center}><ActivityIndicator color="#fff" /></View>
+              <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} />
             ) : (
               <ProfileEmptyState
                 kind="playlists"
@@ -467,7 +468,6 @@ const styles = StyleSheet.create({
   nameInput: { color: "#fff", fontSize: 16, padding: 12, borderWidth: 1, borderRadius: 12, borderColor: "rgba(255,255,255,0.3)" },
   removeRow: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 6, paddingHorizontal: 10, paddingVertical: 6, marginTop: -4, marginBottom: 8 },
   removeText: { color: "#A1A1AA", fontSize: 12, fontWeight: "500" },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 40 },
   row: { gap: 12, marginBottom: 12 },
   card: {
     flex: 1,

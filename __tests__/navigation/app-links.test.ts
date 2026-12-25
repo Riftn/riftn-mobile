@@ -194,6 +194,29 @@ describe('/app routes', () => {
     expect(openBrowser).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['music', 'Music'], ['glossary', 'Glossary'], ['guide', 'Guide'], ['stats', 'Stats'], ['top-100', 'Top100'], ['tv', 'TV'],
+    ['editor', 'MediaEditor'], ['files', 'MyFiles'], ['work', 'Work'], ['bookmarks', 'SavedPosts'], ['settings', 'AccountSettings'],
+    ['events', 'Events'], ['careers', 'Careers'], ['jobs', 'Careers'],
+  ])('opens %s in the app, with or without /app, never the website', async (path, screen) => {
+    openBrowser.mockClear();
+    expect(appStack(resolve(`/app/${path}`))).toEqual(['Root', screen]);
+    expect(appStack(resolve(`/${path}`))).toEqual(['Root', screen]);
+    await flush();
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+
+  it('keeps one event, one company and binary metal on their own screens', () => {
+    expect(target(resolve('/app/events/7')).params).toEqual({ eventNumber: '7' });
+    expect(target(resolve('/careers/riftn')).params).toMatchObject({ slug: 'riftn' });
+    expect(target(resolve('/music/binary-metal')).name).toBe('BinaryMetal');
+  });
+
+  it('opens images on Home and a search over it', () => {
+    expect(target(resolve('/app/images')).state.routes[0].params).toEqual({ feedTab: 'feed-images' });
+    expect(target(resolve('/app/search?q=cat'))).toMatchObject({ name: 'Search', params: { query: 'cat' } });
+  });
+
   it('sends the developer page to the Apps store rather than the player', () => {
     expect(target(resolve('/apps/dev')).name).toBe('Apps');
   });
@@ -208,9 +231,9 @@ describe('an /app link with no screen', () => {
   });
 
   it('also catches the /app forms that are rewritten before matching', async () => {
-    expect(resolve('/app/work')).toBeUndefined();
+    expect(resolve('/app/work/unmapped')).toBeUndefined();
     await flush();
-    expect(openBrowser).toHaveBeenCalledWith('https://riftn.com/app/work', expect.anything());
+    expect(openBrowser).toHaveBeenCalledWith('https://riftn.com/app/work/unmapped', expect.anything());
   });
 
   it('opens the planner and preserves the price, tier and budget on campaign links', () => {
@@ -293,8 +316,8 @@ describe('an /app link with no screen', () => {
   });
 
   it('does not reopen a link that comes straight back', async () => {
-    resolve('/app/settings');
-    resolve('/app/settings');
+    resolve('/app/unmapped-again');
+    resolve('/app/unmapped-again');
     await flush();
     expect(openBrowser).toHaveBeenCalledTimes(1);
   });

@@ -46,6 +46,7 @@ import { appLocale, formatShortAgo } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { localizeSuperPower } from "../../i18n/superpower-copy";
+import PageContentSkeleton from "./PageContentSkeleton";
 
 export interface BoostSheetProps {
   visible: boolean;
@@ -199,9 +200,7 @@ export default function BoostSheet({
         </View>
 
         {isLoading ? (
-          <View className="py-10">
-            <ActivityIndicator color="#fff" />
-          </View>
+          <PageContentSkeleton section shape="controls" style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : isError ? (
           // A failed request is not the same as no badge. Telling a Megalodon to
           // go and stake because the API blipped is worse than saying nothing.

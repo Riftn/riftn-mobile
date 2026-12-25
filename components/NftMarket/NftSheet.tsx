@@ -45,6 +45,7 @@ import {
 import { NATIVE, buildListing, buildOffer, currentPrice, feeOf, royaltyPaid, sellerProceeds } from "../../libs/market/seaport";
 import { GlowTabButton } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
+import { PersonName } from "../common/PersonName";
 
 const DAYS = [7, 30, 90] as const;
 
@@ -61,7 +62,6 @@ interface Props {
   collectionOffer?: boolean;
 }
 
-const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 function parseAmount(value: string, decimals: number): bigint | null {
   if (!value || !/^\d*\.?\d*$/.test(value)) return null;
@@ -317,7 +317,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             </Text>
           ) : null}
           <PanelRow label={t("nftMarket.seller", { defaultValue: "Seller" })}>
-            <Text style={sheetStyles.value}>{best.makerProfile?.username ? `@${best.makerProfile.username}` : shortAddress(best.maker)}</Text>
+            <Text style={sheetStyles.value}><PersonName address={best.maker} person={best.makerProfile} handle /></Text>
           </PanelRow>
           {!isBuyable(best) ? (
             <Note text={t("nftMarket.dhbPausedNote", { coin: listCurrencies[0]?.symbol ?? "ETH", defaultValue: "Priced in old DHB, which can't be sent right now, so nobody can buy it. Cancel and relist in {{coin}}." })} />
@@ -375,7 +375,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
                 <View style={{ flex: 1 }}>
                   <Text style={sheetStyles.value}>{formatPrice(o.price, o.currencyDecimals)} <TokenWord symbol={o.currencySymbol} /></Text>
                   <Text style={styles.offerMeta}>
-                    {o.makerProfile?.username ? `@${o.makerProfile.username}` : shortAddress(o.maker)}
+                    <PersonName address={o.maker} person={o.makerProfile} handle />
                     {o.isCollection ? ` · ${t("nftMarket.anyInCollection", { defaultValue: "Any in collection" })}` : ""}
                   </Text>
                 </View>

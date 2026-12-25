@@ -26,6 +26,7 @@ import { getAvatarUrl } from "../libs";
 import { createLogger } from "../libs/logger";
 import { onProfileSaved } from "../libs/profile-saved";
 import { getDiscoveryHidden } from "../services/user.service";
+import { personName } from "../libs/person-name";
 
 const log = createLogger("useNewMembers");
 
@@ -63,9 +64,7 @@ function toNewMember(row: NewMemberRow): NewMember {
     address: row.wallet_address,
     username: row.username,
     displayName:
-      row.display_name ||
-      row.username ||
-      `${row.wallet_address.slice(0, 6)}…${row.wallet_address.slice(-4)}`,
+      personName(row),
     avatarUrl: avatar && avatar !== "default-avatar" ? avatar : undefined,
     badgeBalance: row.badge_balance ?? 0,
     joinedAt: row.joined_at,

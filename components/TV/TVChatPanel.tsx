@@ -1,4 +1,5 @@
 import ReplyTarget from "../Chat/ReplyTarget";
+import { useSceneText } from "../../theme/sceneText";
 import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import MessageActionLayer from "../Chat/MessageActionLayer";
@@ -54,6 +55,7 @@ import { MessageReportModal, type MessageReport } from "../common/MessageReportH
 import { stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
+import { ChatLinesSkeleton } from "../LiveChat/ChatLinesSkeleton";
 import { wallRows } from "../common/RowWall";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
@@ -299,6 +301,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   onMessages,
 }) => {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const user = useUser();
   const { requireAuth } = useAuthActions();
   const { showUserProfile } = useUserProfileSheet();
@@ -427,10 +430,10 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
     () => (
       <View style={styles.center}>
         <Icon name="MessageEnvelope" size={26} color="#3F3F46" />
-        <Text style={styles.dim}>{emptyLabel}</Text>
+        <Text style={[styles.dim, transparent && onScene]}>{emptyLabel}</Text>
       </View>
     ),
-    [emptyLabel]
+    [emptyLabel, transparent, onScene]
   );
 
   // Same props between renders, so an open picker sits out the panel's
@@ -456,13 +459,11 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
     <View style={[styles.root, transparent && { backgroundColor: "transparent" }]}>
       <View style={styles.header}>
         <Icon name="MessageEnvelope" size={13} color="#A1A1AA" />
-        <Text style={styles.headerText}>{labels?.title ?? t("tv.liveChat")}</Text>
+        <Text style={[styles.headerText, transparent && onScene]}>{labels?.title ?? t("tv.liveChat")}</Text>
       </View>
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color="#FFFFFF" />
-        </View>
+        <View style={styles.waiting}><ChatLinesSkeleton /></View>
       ) : (
         <ReactionArrivalScope style={{ flex: 1, minHeight: 0 }}>
         <FlatList
@@ -627,6 +628,7 @@ const styles = StyleSheet.create({
   headerText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
 
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  waiting: { flex: 1, minHeight: 0 },
   dim: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
 
   reactionPill: {

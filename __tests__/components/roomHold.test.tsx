@@ -36,6 +36,9 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock("../../libs/jsx/surface", () => ({ SolidSurfaceScope: "SolidSurfaceScope" }));
 jest.mock("../../components/DM/MessageSurface", () => "MessageSurface");
 jest.mock("../../components/common/MessageReportHost", () => ({ MessageReportModal: () => null }));
+jest.mock("../../theme/sceneText", () => ({ useSceneText: () => undefined }));
+jest.mock("../../components/common/PageContentSkeleton", () => "PageContentSkeleton");
+jest.mock("../../components/LiveChat/ChatLinesSkeleton", () => ({ ChatLinesSkeleton: "ChatLinesSkeleton" }));
 jest.mock("../../components/common/Avatar", () => "Avatar");
 jest.mock("../../components/common/SmartImage", () => "SmartImage");
 jest.mock("../../components/common/BadgeArtwork", () => "BadgeArtwork");

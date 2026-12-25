@@ -1,4 +1,5 @@
 import React, { memo } from "react";
+import { useSceneText } from "../../theme/sceneText";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -50,6 +51,7 @@ function CommentTabRowComponent({
   onReposts,
 }: CommentTabRowProps) {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const { isMinimal } = useAppTheme();
   const searchMaterial = useSearchFieldMaterial();
   const idle = isMinimal ? MINIMAL_TAB_TEXT : "#6F7174";
@@ -87,7 +89,7 @@ function CommentTabRowComponent({
           accessibilityLabel={t(COMMENT_SORT_A11Y[sort])}
         >
           <Icon name="ListFilter" size={16} color={idle} />
-          <Text style={[tabStyles.sortText, { color: idle }]}>{t(COMMENT_SORT_LABEL[sort])}</Text>
+          <Text style={[tabStyles.sortText, { color: idle }, onScene]}>{t(COMMENT_SORT_LABEL[sort])}</Text>
         </Pressable>
       </View>
       {searchOpen && (

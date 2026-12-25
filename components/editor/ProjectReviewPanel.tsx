@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { useCloudProjects } from "../../libs/editor/useCloudProjects";
 import { projectReviewIsErased, projectReviewTime, type ProjectReviewComment, type ProjectReviewRole } from "../../libs/editor/cloudProjectReview";
 import Icon from "../ui/Icon";
+import { PersonName } from "../common/PersonName";
 
 export function ProjectReviewPanel({cloud,wallet}: {cloud:ReturnType<typeof useCloudProjects>;wallet:string}) {
   const {t}=useTranslation(), review=cloud.review;
@@ -17,7 +18,6 @@ export function ProjectReviewPanel({cloud,wallet}: {cloud:ReturnType<typeof useC
   const [role,setRole]=useState<ProjectReviewRole>("commenter");
   if(!review) return null;
   const owner=review.ownerWallet===wallet, canComment=review.role!=="viewer", pending=cloud.busy || !cloud.available;
-  const short=(value:string)=>`${value.slice(0,6)}…${value.slice(-4)}`;
   const roots=cloud.comments.filter(comment=>!comment.parentId);
   const button=(label:string,onPress:()=>void,disabled=pending)=><Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} className="rounded-xl border border-white/15 px-3 py-2" style={{opacity:disabled?0.4:1}}><Text className="text-white">{label}</Text></Pressable>;
   return <View style={{gap:12}}>
@@ -28,15 +28,15 @@ export function ProjectReviewPanel({cloud,wallet}: {cloud:ReturnType<typeof useC
       <Text className="text-white font-semibold">{t("postOptions.share")}</Text>
       <TextInput value={recipient} onChangeText={setRecipient} editable={!pending} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t("dpay.walletAddress")} placeholder={t("dpay.walletAddress")} placeholderTextColor="rgba(255,255,255,0.5)" className="rounded-xl border border-white/15 px-3 py-3 text-white" style={{backgroundColor:"rgba(255,255,255,0.05)"}} />
       <View className="flex-row flex-wrap" style={{gap:8}}>{(["viewer","commenter","editor"] as const).map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:role===value}} disabled={pending} onPress={()=>setRole(value)} className="rounded-xl border border-white/15 px-3 py-2" style={{backgroundColor:role===value?"rgba(255,255,255,0.15)":"transparent"}}><Text className="text-white">{value==="editor"?t("common.edit"):value==="viewer"?t("depin.viewer"):t("settings.comments")}</Text></Pressable>)}{button(t("postOptions.share"),()=>{void cloud.shareReview(recipient,role,()=>setRecipient.complete(recipient,""));},pending || !recipient.trim())}</View>
-      {cloud.members.filter(member=>!member.revoked).map(member=><View key={member.memberWallet} className="flex-row items-center" style={{gap:6}}><Text className="flex-1 text-white text-xs">{short(member.memberWallet)}{" · "}{member.role==="editor"?t("common.edit"):member.role==="viewer"?t("depin.viewer"):t("settings.comments")}{" · "}{member.accepted?"✓":"…"}</Text>{button(t("communities.manage.revoke"),()=>{void cloud.shareReview(member.memberWallet,"none");})}</View>)}
+      {cloud.members.filter(member=>!member.revoked).map(member=><View key={member.memberWallet} className="flex-row items-center" style={{gap:6}}><Text className="flex-1 text-white text-xs"><PersonName address={member.memberWallet} />{" · "}{member.role==="editor"?t("common.edit"):member.role==="viewer"?t("depin.viewer"):t("settings.comments")}{" · "}{member.accepted?"✓":"…"}</Text>{button(t("communities.manage.revoke"),()=>{void cloud.shareReview(member.memberWallet,"none");})}</View>)}
     </View>}
     <Text className="text-white font-semibold">{t("settings.comments")}</Text>
     {!roots.length && <Text className="text-theme-neutrals-400">{t("common.noResults")}</Text>}
     {roots.map(comment=><View key={comment.id} className="border-t border-white/10 py-3" style={{gap:8,opacity:comment.resolved?0.6:1}}>
-      <View className="flex-row flex-wrap items-center" style={{gap:8}}>{button(`${comment.revision} · ${projectReviewTime(comment.atSeconds)}`,()=>{void cloud.openReview(comment.revision,comment.atSeconds);})}<Text className="text-theme-neutrals-400 text-xs">{projectReviewIsErased(comment) ? t("common.anonymous") : short(comment.authorWallet)}{comment.resolved?` · ${t("support.status.resolved")}`:""}</Text></View>
+      <View className="flex-row flex-wrap items-center" style={{gap:8}}>{button(`${comment.revision} · ${projectReviewTime(comment.atSeconds)}`,()=>{void cloud.openReview(comment.revision,comment.atSeconds);})}<Text className="text-theme-neutrals-400 text-xs">{projectReviewIsErased(comment) ? t("common.anonymous") : <PersonName address={comment.authorWallet} />}{comment.resolved?` · ${t("support.status.resolved")}`:""}</Text></View>
       <Text className="text-white">{projectReviewIsErased(comment) ? t("profile.replyThread.commentUnavailable") : comment.body}</Text>
-      {!!comment.assigneeWallet && <Text className="text-theme-neutrals-400 text-xs">{t("editor.review.assign")}{" · "}{short(comment.assigneeWallet)}</Text>}
-      {cloud.comments.filter(child=>child.parentId===comment.id).map(child=><View key={child.id} className="border-l border-white/20 pl-3" style={{gap:4}}><Text className="text-theme-neutrals-400 text-xs">{projectReviewIsErased(child) ? t("common.anonymous") : short(child.authorWallet)}</Text><Text className="text-white">{projectReviewIsErased(child) ? t("profile.replyThread.commentUnavailable") : child.body}</Text></View>)}
+      {!!comment.assigneeWallet && <Text className="text-theme-neutrals-400 text-xs">{t("editor.review.assign")}{" · "}<PersonName address={comment.assigneeWallet} /></Text>}
+      {cloud.comments.filter(child=>child.parentId===comment.id).map(child=><View key={child.id} className="border-l border-white/20 pl-3" style={{gap:4}}><Text className="text-theme-neutrals-400 text-xs">{projectReviewIsErased(child) ? t("common.anonymous") : <PersonName address={child.authorWallet} />}</Text><Text className="text-white">{projectReviewIsErased(child) ? t("profile.replyThread.commentUnavailable") : child.body}</Text></View>)}
       {canComment && <View className="flex-row flex-wrap" style={{gap:8}}>{button(t("tv.reply"),()=>setReply(comment))}{(owner || comment.authorWallet===wallet || comment.assigneeWallet===wallet) && button(comment.resolved?t("support.status.open"):t("work.resolve"),()=>{void cloud.resolveReviewComment(comment);})}</View>}
     </View>)}
     {canComment && <View className="border-t border-white/10 py-3" style={{gap:10}}>

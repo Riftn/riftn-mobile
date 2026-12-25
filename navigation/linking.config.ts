@@ -55,7 +55,10 @@ const homeState = (sharedMedia?: SharedMediaLink, feedTab?: PostTypeOption) =>
   }) as any;
 
 /** Feed pages that are a tab of Home in the app. */
-const FEED_LINK_TABS: Record<string, PostTypeOption | undefined> = { shorts: 'short', videos: 'video' };
+const FEED_LINK_TABS: Record<string, PostTypeOption | undefined> = { shorts: 'short', videos: 'video', images: 'feed-images' };
+
+/** Other addresses of a page that is declared once below. */
+const SAME_PAGE: Record<string, string> = { careers: '/app/jobs' };
 
 /** Explore on its own tab, or a search open over Home. */
 const exploreState = (query?: string) =>
@@ -307,6 +310,21 @@ export const DeepLinkPaths = {
   // redirects it, so a link from before the rename lands here too.
   CONVERTER: 'converter',
   MIGRATE: 'migrate-youtube',
+
+  // Pages with one address and no parts. Declared bare; the /app form is
+  // tried without its prefix below. The signed-in ones ask a guest to sign in
+  // first (AppNavigator's guest group).
+  MUSIC: 'music',
+  GLOSSARY: 'glossary',
+  GUIDE: 'guide',
+  STATS: 'stats',
+  TOP_100: 'top-100',
+  TV: 'tv',
+  EDITOR: 'editor',
+  FILES: 'files',
+  WORK: 'work',
+  BOOKMARKS: 'bookmarks',
+  SETTINGS: 'settings',
 
   // Handle marketplace. Web canonicalises /app/usernames onto the bare path and
   // shares the bare form, so that is the one declared here. `?handle=` on a
@@ -626,7 +644,19 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
 
           [ScreenNames.Agents]: DeepLinkPaths.AGENTS,
 
-          [ScreenNames.Events]: DeepLinkPaths.EVENT,
+          [ScreenNames.Events]: { path: DeepLinkPaths.EVENT, alias: ['app/events'] },
+
+          [ScreenNames.Music]: DeepLinkPaths.MUSIC,
+          [ScreenNames.Glossary]: DeepLinkPaths.GLOSSARY,
+          [ScreenNames.Guide]: DeepLinkPaths.GUIDE,
+          [ScreenNames.Stats]: DeepLinkPaths.STATS,
+          [ScreenNames.Top100]: DeepLinkPaths.TOP_100,
+          [ScreenNames.TV]: DeepLinkPaths.TV,
+          [ScreenNames.MediaEditor]: DeepLinkPaths.EDITOR,
+          [ScreenNames.MyFiles]: DeepLinkPaths.FILES,
+          [ScreenNames.Work]: DeepLinkPaths.WORK,
+          [ScreenNames.SavedPosts]: DeepLinkPaths.BOOKMARKS,
+          [ScreenNames.AccountSettings]: DeepLinkPaths.SETTINGS,
 
           [ScreenNames.ArcadeChessOnline]: DeepLinkPaths.ARCADE_CHESS_ONLINE,
 
@@ -847,8 +877,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       return homeState(undefined, FEED_LINK_TABS[appSegs[0]]);
     }
     // riftn.com/explore is the search tab; ?q= opens the search itself.
-    if (appSegs[0] === 'explore' && appSegs.length === 1) {
+    if ((appSegs[0] === 'explore' || appSegs[0] === 'search') && appSegs.length === 1) {
       return exploreState(mediaQuery.get('q')?.trim() || undefined);
+    }
+    if (appSegs.length === 1 && SAME_PAGE[appSegs[0]]) {
+      return getStateFromPath(`${SAME_PAGE[appSegs[0]]}${queryString ? `?${queryString}` : ''}`, options);
     }
     if (segments[0] === 'app' && appSegs[0] === 'clip' && appSegs.length === 2 && /^[0-9]+$/.test(appSegs[1])) {
       return getStateFromPath(`/clip/${appSegs[1]}?${queryString}`, options);

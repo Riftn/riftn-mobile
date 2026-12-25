@@ -17,7 +17,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors, ScenePane } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -837,13 +837,13 @@ export default function EarningsScreen() {
           </View>
         ) : null}
         {data?.previousRange || data?.range.all ? (
-          <View style={styles.toolbar}>
+          <ScenePane edge><View style={styles.toolbar}>
             <Text style={[styles.rowMeta, { flex: 1 }]} numberOfLines={2}>
               {data?.previousRange
                 ? t("earnings.comparedWith", { from: shortDay(data.previousRange.from), to: shortDay(data.previousRange.to), defaultValue: "Compared with {{from}} – {{to}}" })
                 : t("earnings.sinceStart", { defaultValue: "Everything since your first payment" })}
             </Text>
-          </View>
+          </View></ScenePane>
         ) : null}
         {isLoading ? (
           <PageContentSkeleton shape="figures" count={6} />

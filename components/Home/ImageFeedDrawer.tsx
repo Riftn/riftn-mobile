@@ -63,6 +63,8 @@ const VisibleImageCard = memo(function VisibleImageCard({
   return <FeedCard item={item} isVisible={isVisible} enablePreview immersive={fullscreen} />;
 });
 import { useAppTheme } from "../../context/ThemeContext";
+import { useAskAhead } from "../../hooks/useAskAhead";
+import { PAGE_LEAD } from "../../libs/pageLead";
 import { minimalPage } from "../../theme/minimal";
 import { getUnifiedFeed } from "../../services/feed.unified.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -189,7 +191,8 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   const [noMore, setNoMore] = useState(false);
 
   // Whatever the grid had already paged in is page 1..n; carry on from there
-  // rather than re-requesting pages the caller handed us.
+  // rather than re-requesting pages the caller handed us. Counted in pages of
+  // `pageSize`, also when two of them came at once.
   const pageRef = useRef(Math.max(1, Math.ceil(initialItems.length / pageSize)));
   const exhaustedRef = useRef(false);
   const inFlightRef = useRef(false);
@@ -315,12 +318,15 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
     if (exhaustedRef.current || inFlightRef.current) return;
     inFlightRef.current = true;
     try {
-      const nextPage = pageRef.current + 1;
+      // On a profile two pages at once, where they start on a double page.
+      // Elsewhere the order can depend on the page size.
+      const held = pageRef.current;
+      const pages = feedParams?.minter && held % 2 === 0 ? 2 : 1;
       const res = await getUnifiedFeed({
         ...(feedParams || {}),
         postType: "feed-images",
-        page: nextPage,
-        limit: pageSize,
+        page: held / pages + 1,
+        limit: pageSize * pages,
       });
       const incoming = res.result || [];
 
@@ -328,7 +334,7 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
         exhaustedRef.current = true;
         setNoMore(true);
       }
-      pageRef.current = nextPage;
+      pageRef.current = held + pages;
 
       setItems((prev) => {
         const seen = new Set(prev.map((i) => i.tokenId ?? i.id));
@@ -378,11 +384,13 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
 
+  const drawn = useAskAhead(orderedItems.length, loadMore);
   const renderItem = useCallback(
-    ({ item, index }: { item: UnifiedFeedItem; index: number }) => (
-      <VisibleImageCard item={item} rowKey={keyExtractor(item, index)} store={visibilityStore} fullscreen={fullscreen} />
-    ),
-    [keyExtractor, visibilityStore, fullscreen],
+    ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
+      drawn(index);
+      return <VisibleImageCard item={item} rowKey={keyExtractor(item, index)} store={visibilityStore} fullscreen={fullscreen} />;
+    },
+    [keyExtractor, visibilityStore, fullscreen, drawn],
   );
 
   const contentContainerStyle = useMemo(
@@ -431,7 +439,7 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
                 onViewableItemsChanged={onViewableItemsChanged}
                 viewabilityConfig={viewabilityConfig}
                 onEndReached={loadMore}
-                onEndReachedThreshold={2}
+                onEndReachedThreshold={PAGE_LEAD}
                 ListFooterComponent={renderFooter}
                 // Deliberately not removeClippedSubviews, unlike the feeds: on
                 // Android it clips against the parent's *untransformed* bounds,

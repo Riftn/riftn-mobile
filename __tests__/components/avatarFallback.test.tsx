@@ -48,6 +48,11 @@ describe('Avatar fallback ladder', () => {
   });
 });
 
+it('shows the first letter of a handle, and a whole emoji', () => {
+  expect(render(<Avatar name="@ilyriftn" />).getByText('I')).toBeTruthy();
+  expect(render(<Avatar name="🐸 pepe" />).getByText('🐸')).toBeTruthy();
+});
+
 it('follows the configured avatar shape only while the user is live', () => {
   const view = render(<Avatar size={36} radius={12} name="Jesse" liveOrbit />);
   const rings = () => view.UNSAFE_root.findAll((node) => (node.type as unknown) === 'LiveAvatarOrbit');

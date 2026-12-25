@@ -4,6 +4,7 @@ import React from "react";
 import { Keyboard, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../../theme/sceneText";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
@@ -100,6 +101,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   const { t } = useTranslation();
   const [isSearchOpen, setIsSearchOpen] = React.useState(Boolean(search));
   const [isSortOpen, setIsSortOpen] = React.useState(false);
+  const onScene = useSceneText();
   // Written dark; System Light's tone pass turns these to ink on white.
   const { isMinimal, theme } = useAppTheme();
   const ink = "#FFFFFF";
@@ -241,7 +243,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
             accessibilityValue={{ text: t(current.labelKey, current.fallback) }}
             style={styles.sortTrigger}
           >
-            <Text className="text-white text-sm font-semibold" numberOfLines={1}>{t(current.labelKey, current.fallback)}</Text>
+            <Text className="text-white text-sm font-semibold" style={onScene} numberOfLines={1}>{t(current.labelKey, current.fallback)}</Text>
             <Icon name="ChevronDown" size={15} color={ink} />
           </Pressable>
           <View style={{ flex: 1 }} />

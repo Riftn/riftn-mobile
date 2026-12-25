@@ -44,6 +44,7 @@ import {
 } from "../../hooks/useUsernameOffers";
 import type { UsernameOffer } from "../../services/username-offers.service";
 import type { UsernameListing } from "../../services/username-market.service";
+import { personName, personUsername } from "../../libs/person-name";
 import BuyUsernameSheet from "./BuyUsernameSheet";
 
 interface Props {
@@ -101,10 +102,8 @@ function relative(iso: string): string {
 }
 
 function who(offer: UsernameOffer): string {
-  const name = offer.counterparty?.username || offer.counterparty?.displayName;
-  if (name) return `@${name}`;
-  const address = offer.counterparty?.address || "";
-  return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "";
+  const username = personUsername(offer.counterparty);
+  return username ? `@${username}` : personName(offer.counterparty);
 }
 
 function Money({ offer }: { offer: UsernameOffer }) {

@@ -79,6 +79,7 @@ import { peekPostDetailSeed, takeWarmRequest } from "../libs/navPrefetch";
 
 import { formatCount } from '../libs/format-count';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { personName, personHandle } from "../libs/person-name";
 import { PersonName } from "../components/common/PersonName";
 import { useNamedRows } from "../hooks/usePersonName";
@@ -476,7 +477,8 @@ export default function PostInfoScreen() {
           </View>
           {isPlaceholderData && !post.mintTxHash && !isUnminted ? (
             <View style={styles.divider}>
-              <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" style={{ alignSelf: "flex-start" }} />
+              <SkeletonBlock style={{ width: "46%", height: 12 }} />
+              <SkeletonBlock style={{ width: "32%", height: 12, marginTop: 12 }} />
             </View>
           ) : isUnminted ? (
             <View style={[styles.divider, styles.placeholder]}>
@@ -645,9 +647,9 @@ export default function PostInfoScreen() {
               </>
             )}
             <Text style={[styles.label, { marginTop: 8 }]}>{t("postInfo.forSale")}</Text>
-            {fromOffer && asks.isFetching && !asks.isFetchedAfterMount ? (
-              <ActivityIndicator color="#A1A1AA" size="small" />
-            ) : fromOffer && asks.isError ? (
+            {asks.isLoading || (fromOffer && asks.isFetching && !asks.isFetchedAfterMount) ? (
+              <SkeletonBlock style={styles.waitingRow} />
+            ) : asks.isError && listings.length === 0 ? (
               <Text style={styles.muted}>{t("postInfo.unavailable")}</Text>
             ) : listings.length === 0 ? (
               <Text style={styles.muted}>{t("fractions.noneForSale")}</Text>
@@ -677,16 +679,16 @@ export default function PostInfoScreen() {
 
             {(loadingHolders || holders.length > 0) && <View style={[styles.rowBetween, { marginTop: 12 }]}>
               <Text style={styles.label}>{t("postInfo.distribution")}</Text>
-              {loadingHolders ? (
-                <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" />
-              ) : (
+              {loadingHolders ? null : (
                 <Text style={styles.value}>
                   {/* The count is only shown when every fraction is accounted for. */}
                   {coverage < 100 ? `${coverage}%` : t("postInfo.owner", { count: holders.length })}
                 </Text>
               )}
             </View>}
-            {loadingHolders ? null : holders.length === 0 ? (
+            {loadingHolders ? (
+              <SkeletonBlock style={styles.waitingRow} />
+            ) : holders.length === 0 ? (
               // A failed chain read, or no transfers in the scanned window, says
               // nothing about who owns it, so no "creator owns 100%" row here.
               <Text style={styles.muted}>{t("postInfo.ownersUnavailable")}</Text>
@@ -904,6 +906,7 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 10,
   },
+  waitingRow: { height: 44, borderRadius: 8, marginTop: 6 },
   distributionBar: { flexDirection: "row", height: 8, marginTop: 6, borderRadius: 4, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.1)" },
   ownerMarker: { width: 10, height: 10, borderRadius: 5 },
   holderRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },

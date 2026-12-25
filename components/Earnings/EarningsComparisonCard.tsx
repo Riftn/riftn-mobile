@@ -9,7 +9,6 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  ActivityIndicator,
 } from "react-native";
 import Icon from "../ui/Icon";
 import { useUser } from "../../context/AuthContext";
@@ -20,6 +19,7 @@ import { getMyPosts } from "../../services/user.service";
 import { getDHBPrice } from "../../services/ai.service";
 
 import { formatCount } from '../../libs/format-count';
+import PageContentSkeleton from "../common/PageContentSkeleton";
 /**
  * Side-by-side: what this creator actually earned on Riftn, against what the
  * same view count would have paid on YouTube, Twitch, TikTok or Reels.
@@ -170,9 +170,7 @@ const EarningsComparisonCard: React.FC = () => {
       
 
       {loading ? (
-        <View style={styles.loadingBox}>
-          <ActivityIndicator size="small" color="#D4D4D8" />
-        </View>
+        <PageContentSkeleton section shape="figures" style={{ paddingHorizontal: 0 }} />
       ) : (
         <>
           {/* Your actual numbers */}
@@ -283,7 +281,6 @@ const EarningsComparisonCard: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  loadingBox: { alignItems: "center", paddingVertical: 24 },
   tilesRow: { flexDirection: "row", gap: 6, marginBottom: 12 },
   tile: {
     flex: 1,

@@ -18,7 +18,8 @@ describe('Build status tabs', () => {
 
   it('keeps the count beside a single-line label and announces the full tab', () => {
     expect(tabs.match(/numberOfLines=\{1\}/g)).toHaveLength(2);
-    expect(tabs).toContain('adjustsFontSizeToFit');
+    expect(tabs).not.toContain('adjustsFontSizeToFit');
+    expect(tabs).toContain('<ScrollView horizontal');
     expect(style('tabBadge')).toContain('flexShrink: 0');
     expect(tabs).toContain('accessibilityRole="tab"');
     expect(tabs).toContain('accessibilityState={{ selected: active }}');

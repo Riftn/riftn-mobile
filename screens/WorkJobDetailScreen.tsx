@@ -34,14 +34,12 @@ import Icon from "../components/ui/Icon";
 import TranslateButton from "../components/ui/TranslateButton";
 import { useTranslation as useTextTranslation } from "../hooks/useTranslation";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, PageSection, useKitColors } from "../components/page/PageKit";
 import { theme } from "../theme";
 import { openInApp } from "../libs/links.utils";
 import { toastError } from "../libs/toast";
 import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
-import { useAppTheme } from "../context/ThemeContext";
-import { minimalFlat, minimalRow } from "../theme/minimal";
 import WorkUser from "../components/Work/WorkUser";
 import BountyShareButton from "../components/Work/BountyShareButton";
 import ApplicationComments from "../components/Work/ApplicationComments";
@@ -67,6 +65,7 @@ import {
   type WorkSubmission,
 } from "../hooks/useWork";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import { PersonName } from "../components/common/PersonName";
 
 const num = (n: number, max = 4) =>
   (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: max });
@@ -84,13 +83,6 @@ const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <View style={{ flex: 1 }}>
     <Text style={styles.statLabel}>{label}</Text>
     <Text style={styles.statValue}>{value}</Text>
-  </View>
-);
-
-const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <View style={styles.section}>
-    <Text style={styles.sectionTitle}>{title}</Text>
-    {children}
   </View>
 );
 
@@ -115,11 +107,9 @@ const Stars: React.FC<{ value: number; size?: number; onPick?: (n: number) => vo
 
 export default function WorkJobDetailScreen() {
   const { t } = useTranslation();
-  // Minimal: a 16pt gutter, and the header card plus application/submission/
-  // review cards become edge-to-edge hairline rows. Inputs, pills and buttons
-  // keep their fill.
-  const { isMinimal } = useAppTheme();
-  const rowStyle = [styles.row, isMinimal && styles.minimalRow];
+  // Rows inside a section are split by a line, never a box each.
+  const { hairline } = useKitColors();
+  const rowStyle = (i: number) => [styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: hairline }];
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.WorkJobDetail>>();
@@ -283,7 +273,7 @@ export default function WorkJobDetailScreen() {
 
       <View style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: isMinimal ? 16 : 12, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           refreshControl={
@@ -295,7 +285,7 @@ export default function WorkJobDetailScreen() {
           }
         >
           {/* Header card */}
-          <View style={[styles.card, isMinimal && styles.minimalCard]}>
+          <PageSection>
             <View style={styles.badgeRow}>
               <View style={styles.badge}>
                 <Icon name="Briefcase" size={11} color="#D4D4D8" />
@@ -358,11 +348,11 @@ export default function WorkJobDetailScreen() {
               <Text style={styles.postedBy}>{t("work.detail.postedBy")}</Text>
               <WorkUser address={job.poster_address} />
             </View>
-          </View>
+          </PageSection>
 
           {/* Applications — contract jobs only */}
           {job.job_type === "contract" && (
-            <Section title={t("work.detail.applicants", { count: applications.length })}>
+            <PageSection title={t("work.detail.applicants", { count: applications.length })}>
               {applicationComments.isError && (
                 <View style={{ marginBottom: 12, gap: 6 }}>
                   <Text accessibilityRole="alert" style={styles.dim}>{t("comments.loadFailed")}</Text>
@@ -403,8 +393,8 @@ export default function WorkJobDetailScreen() {
               {applications.length === 0 ? (
                 <Text style={styles.dim}>{t("work.detail.noApplicants")}</Text>
               ) : (
-                applications.map((a) => (
-                  <View key={a.id} style={rowStyle}>
+                applications.map((a, i) => (
+                  <View key={a.id} style={rowStyle(i)}>
                     <View style={styles.rowHead}>
                       <WorkUser address={a.applicant_address} />
                       <View
@@ -444,12 +434,12 @@ export default function WorkJobDetailScreen() {
                   </View>
                 ))
               )}
-            </Section>
+            </PageSection>
           )}
 
           {/* Submissions */}
           {showSubmissions && (
-            <Section title={t("work.detail.submissions", { count: submissions.length })}>
+            <PageSection title={t("work.detail.submissions", { count: submissions.length })}>
               {canSubmitProof && (
                 <View style={{ marginBottom: 14, gap: 8 }}>
                   <TextInput
@@ -500,7 +490,7 @@ export default function WorkJobDetailScreen() {
               {submissions.length === 0 ? (
                 <Text style={styles.dim}>{t("work.detail.noSubmissions")}</Text>
               ) : (
-                submissions.map((s) => {
+                submissions.map((s, i) => {
                   // Approved is not paid. Only a payout_tx_hash proves money
                   // moved — treating the two as one status is what showed a
                   // green "Paid" over work nobody had been sent anything for.
@@ -537,7 +527,7 @@ export default function WorkJobDetailScreen() {
                   // only an unpaid row is blocked once the budget is spent.
                   const budgetSpent = gross > remaining || (!s.payout_amount && remaining <= 0);
                   return (
-                    <View key={s.id} style={rowStyle}>
+                    <View key={s.id} style={rowStyle(i)}>
                       <View style={styles.rowHead}>
                         {/* Address under the name: this is the wallet the
                             transfer goes to, so the poster can check it. */}
@@ -725,18 +715,18 @@ export default function WorkJobDetailScreen() {
                   );
                 })
               )}
-            </Section>
+            </PageSection>
           )}
 
           {/* Reviews */}
-          <Section title={t("work.detail.reviews", { count: reviews.length })}>
+          {(canReview || reviews.length > 0) && <PageSection title={t("work.detail.reviews", { count: reviews.length })}>
             {canReview && (
               <View style={{ marginBottom: 14, gap: 10 }}>
                 <Text style={styles.dim}>{t('work.integrity.reviewHelp')}</Text>
                 {isPoster && reviewTargets.length>1 && <View style={{gap:6}}>
                   <Text style={styles.dim}>{t('work.integrity.reviewWorker')}</Text>
                   {reviewTargets.map(address=><Pressable key={address} onPress={()=>setReviewTarget(address)} accessibilityRole="radio" accessibilityState={{selected:reviewee===address}} style={[styles.secondaryBtn,reviewee===address&&styles.primaryBtn]}>
-                    <Text style={reviewee===address?styles.primaryBtnText:styles.dim}>{address}</Text>
+                    <Text style={reviewee===address?styles.primaryBtnText:styles.dim}><PersonName address={address} /></Text>
                   </Pressable>)}
                 </View>}
                 <Stars value={rating} size={26} onPick={setRating} />
@@ -772,20 +762,16 @@ export default function WorkJobDetailScreen() {
               </View>
             )}
 
-            {reviews.length === 0 ? (
-              <Text style={styles.dim}>{t("work.detail.noReviews")}</Text>
-            ) : (
-              reviews.map((r) => (
-                <View key={r.id} style={rowStyle}>
+            {reviews.map((r, i) => (
+                <View key={r.id} style={rowStyle(i)}>
                   <View style={styles.rowHead}>
                     <WorkUser address={r.reviewer_address} />
                     <Stars value={r.rating} size={13} />
                   </View>
                   {!!r.comment && <Text style={styles.rowBody}>{r.comment}</Text>}
                 </View>
-              ))
-            )}
-          </Section>
+            ))}
+          </PageSection>}
 
           {/* Actions */}
           <View style={styles.actions}>
@@ -805,7 +791,7 @@ export default function WorkJobDetailScreen() {
           </View>
 
           {showDispute && (
-            <View style={[styles.disputeBox, isMinimal && styles.minimalFlatBox]}>
+            <View style={styles.disputeBox}>
               <TextInput
                 value={disputeReason}
                 onChangeText={setDisputeReason}
@@ -898,19 +884,6 @@ const styles = StyleSheet.create({
   editBtnText: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "600" },
   root: { flex: 1, backgroundColor: "#010305" },
 
-  card: {
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    padding: 16,
-    marginBottom: 14,
-  },
-  // -16 cancels the gutter so the hairline runs edge to edge; the 16pt padding
-  // puts the text back where the gutter had it.
-  minimalRow: { ...minimalRow, marginHorizontal: -16, paddingHorizontal: 16, marginBottom: 0 },
-  minimalCard: { ...minimalRow, marginHorizontal: -16, paddingHorizontal: 16, marginBottom: 16 },
-  minimalFlatBox:{ ...minimalFlat, paddingHorizontal: 0 },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 10 },
   badge: {
     flexDirection: "row",
@@ -956,17 +929,7 @@ const styles = StyleSheet.create({
   postedBy: { color: "#A1A1AA", fontSize: 11 },
   postedByRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
 
-  section: { marginBottom: 18 },
-  sectionTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", marginBottom: 10 },
-
-  row: {
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    marginBottom: 8,
-  },
+  row: { paddingVertical: 12 },
   rowHead: {
     flexDirection: "row",
     alignItems: "center",
@@ -1054,7 +1017,7 @@ const styles = StyleSheet.create({
   },
   rejectText: { color: "#F4F4F5", fontSize: 12, fontWeight: "700" },
 
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14, paddingHorizontal: 16 },
   disputeBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -1065,15 +1028,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.20)",
   },
   disputeBtnText: { color: "#D4D4D8", fontSize: 13.5, fontWeight: "600" },
-  disputeBox: {
-    marginTop: 14,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.20)",
-    gap: 10,
-  },
+  disputeBox: { marginTop: 14, paddingHorizontal: 16, gap: 10 },
   disputeSubmit: {
     borderRadius: 12,
     backgroundColor: "rgba(255,255,255,0.30)",

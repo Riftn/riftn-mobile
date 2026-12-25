@@ -66,6 +66,7 @@ import { isLightToneOn } from "../../libs/jsx/tone";
 
 import { formatCount } from '../../libs/format-count';
 import { avatarRadius } from "../../libs/avatar-shape";
+import { personName } from "../../libs/person-name";
 const log = createLogger("SetProfileScreen");
 
 type Step = "about" | "name" | "username" | "photo" | "interests" | "people" | "done";
@@ -618,7 +619,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
           {people?.map((person) => {
             const on = followed.has(person.address);
             const avatarPath = (person as any).avatarImageUrl || (person as any).avatarUrl;
-            const label = person.displayName || person.username || `${person.address.slice(0, 6)}…`;
+            const label = personName(person);
             return (
               <View key={person.address} style={s.row}>
                 {avatarPath

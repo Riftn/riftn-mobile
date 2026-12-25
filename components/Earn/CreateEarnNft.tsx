@@ -23,6 +23,7 @@ import { resolvePostTarget as postIdFrom } from '../../libs/resolve-post-target'
 import { useWalletAddress } from "../../hooks/useCommunityAdmin";
 import { earnNfts, MAX_EARN_COPIES, type EarnAction, type EarnNft } from "../../services/earn.service";
 import { EarnNftRow, earnHowLine } from "./EarnNft";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const RESALE_CHOICES = [0, 250, 500, 1000];
@@ -236,7 +237,7 @@ export default function CreateEarnNft({ onBack, onDone, onSignIn, bottomInset = 
             ) : (
               <View style={{ marginTop: 8 }} accessibilityRole="radiogroup">
                 {targetsLoading ? (
-                  <View style={{ paddingVertical: 16, alignItems: "center" }}><ActivityIndicator color="rgba(255,255,255,0.5)" /></View>
+                  <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
                 ) : targets.length ? targets.map((g) => {
                   const on = target?.id === g.id;
                   return (

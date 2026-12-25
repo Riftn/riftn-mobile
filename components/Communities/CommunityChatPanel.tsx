@@ -11,6 +11,7 @@ import { formatClockTime } from "../../libs/date.util";
 import { openMessageReport } from "../common/MessageReportHost";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
+import { useListLanding } from "../../hooks/useListLanding";
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 import { useDraftState } from '../../hooks/useDraftState';
 import ChatPetBadge from "../Pet/ChatPetBadge";
@@ -905,6 +906,24 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const readTrackingRef = useRef(false);
   const unreadPlacedRef = useRef(false);
   const [jumpCount] = useState(createUnreadJumpCount);
+  // Seen only once it stands on the newest line, or on the first unread one.
+  const { landed, moved: listMoved, land: showList } = useListLanding(
+    !isLoading && (messages.length === 0 || readDecided),
+    () => {
+      if (!atBottomRef.current || fromBottomRef.current <= 12) return true;
+      holdAtBottom();
+      return false;
+    },
+  );
+  const landedRef = useRef(landed);
+  landedRef.current = landed;
+  useEffect(() => {
+    if (landed) setShowJump(fromBottomRef.current > 40);
+  }, [landed]);
+  const holdWhileLanding = useCallback(() => {
+    holdAtBottom();
+    listMoved();
+  }, [holdAtBottom, listMoved]);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   useEffect(() => {
@@ -1393,6 +1412,11 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     fromBottomRef.current = fromBottom;
     viewportHRef.current = layoutMeasurement.height;
     contentHRef.current = contentSize.height;
+    // On the way to its opening spot it is not the reader who scrolled up.
+    if (!landedRef.current) {
+      listMoved();
+      return;
+    }
     if (reading.current && contentOffset.y < layoutMeasurement.height * FEED_PAGE_LEAD) loadAhead.current();
     if (fromBottom > 12 && Date.now() < liftGuardUntilRef.current) return;
     const wasAtBottom = atBottomRef.current;
@@ -1403,16 +1427,17 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       pendingUnread.current.clear();
       jumpCount.set(0);
     }
-  }, [jumpCount, refreshUnreadJump]);
+  }, [jumpCount, refreshUnreadJump, listMoved]);
   const takeScrollControl = useCallback(() => {
     messageMenu.close();
+    showList();
     landing.current = null;
     liftGuardUntilRef.current = 0;
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
     setReadDecided(true);
     reading.current = true;
-  }, [messageMenu]);
+  }, [messageMenu, showList]);
   const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active);
   const handleScrollToIndexFailed = useCallback((info: { index: number; averageItemLength: number }) => {
     // The row is not drawn yet: hop near it, then land on it once it is.
@@ -1542,20 +1567,24 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           onScroll={handleListScroll}
           {...panelEvents}
           scrollEventThrottle={16}
-          onContentSizeChange={holdAtBottom}
+          onContentSizeChange={holdWhileLanding}
           // The keyboard shrinks the list from below. A list that is not
           // inverted keeps its top in place, so the newest messages slid
           // under the reply box; hold the reader on the latest one instead.
-          onLayout={holdAtBottom}
+          onLayout={holdWhileLanding}
+          style={landed ? undefined : styles.landing}
           onScrollToIndexFailed={handleScrollToIndexFailed}
           ListHeaderComponent={listHeader}
           ListEmptyComponent={listEmpty}
         />
+        {landed || messages.length === 0 ? null : (
+          <View style={StyleSheet.absoluteFill} pointerEvents="none"><ChatLinesSkeleton /></View>
+        )}
         {(() => {
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const show = up || showJump || isHistoryWindow;
+          const show = landed && (up || showJump || isHistoryWindow);
           return (
             <View style={styles.jumpWrap} pointerEvents="box-none">
               <ThreadJumpButton
@@ -2198,6 +2227,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
   listEmpty: { flex: 1 },
   listContent: { paddingVertical: 6 },
+  landing: { opacity: 0 },
   dim: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
 
   flash: {

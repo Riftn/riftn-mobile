@@ -13,7 +13,7 @@ import { useUser } from "../../context/AuthContext";
 import { TAB_LIST_FRESH_MS } from "../../libs/tab-list-cache";
 import { createFeedPageReader } from "../../libs/feed-pages";
 import { isPostDeletedSync, useDeletedPostsVersion } from "../../libs/deleted-posts-store";
-import { growingPage } from "../../libs/pageLead";
+import { growingPage, MOST_TILES } from "../../libs/pageLead";
 
 // Match the image viewer, which derives its next page from the initial count
 // (bigger later pages are still whole pages of these).
@@ -79,7 +79,7 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
     staleTime: TAB_LIST_FRESH_MS,
     initialPageParam: 1,
     queryFn: ({ pageParam }) => {
-      const ask = growingPage(pageParam - 1, PAGE_SIZE);
+      const ask = growingPage(pageParam - 1, PAGE_SIZE, MOST_TILES);
       return getUnifiedFeed({ ...feedParams, status: "all", page: ask.page + 1, limit: ask.limit });
     },
     getNextPageParam: (last, _, page) =>

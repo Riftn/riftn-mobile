@@ -20,6 +20,7 @@ import {
 } from "../../services/live-rewards.service";
 
 import { formatCount } from '../../libs/format-count';
+import PageContentSkeleton from "../common/PageContentSkeleton";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -79,7 +80,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
         </View>
 
         {loading ? (
-          <View className="py-6 items-center"><ActivityIndicator color="#A1A1AA" /></View>
+          <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : rewards.length === 0 ? (
           <Text className="text-theme-neutrals-400 text-sm text-center py-4">{t("livePoints.noRewards")}</Text>
         ) : (

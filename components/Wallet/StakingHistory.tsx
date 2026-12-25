@@ -13,6 +13,7 @@ import { supabase } from "../../services/supabase";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 type Kind = "stake" | "unstake";
 interface StakingRecord {
@@ -90,12 +91,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
 
       {!!open && (
         <View className="mt-3">
-          <View className="flex-row items-center justify-between mb-2">
-            <Text className="text-white/40 text-xs flex-1">
-              {open === "stake"
-                ? t("copy.701ef1840612", { defaultValue: "All your stake transactions" })
-                : t("copy.31a3711c4ab5", { defaultValue: "All your withdrawal transactions" })}
-            </Text>
+          <View className="flex-row justify-end">
             {open === "stake" && (
               <TouchableOpacity
                 onPress={sync}
@@ -113,9 +109,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
           </View>
 
           {isLoading ? (
-            <View className="py-6 items-center">
-              <ActivityIndicator size="small" color="#ffffff66" />
-            </View>
+            <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : records.length === 0 ? (
             <View className="py-6 items-center">
               <Text className="text-white/70 text-sm font-semibold">

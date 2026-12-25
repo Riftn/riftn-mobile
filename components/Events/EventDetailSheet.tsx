@@ -53,6 +53,8 @@ import {
   type CommunityEvent,
   type EventRsvp,
 } from "../../services/events.service";
+import { usePersonName } from "../../hooks/usePersonName";
+import { personName } from "../../libs/person-name";
 
 
 interface Props {
@@ -69,8 +71,15 @@ const GUESTS_SLOP = { top: 10, bottom: 10, left: 8, right: 8 } as const;
 const FOOTER_BTN_SLOP = { top: 7, bottom: 7 } as const;
 const COPY_LINK_SLOP = { top: 8, bottom: 12, left: 12, right: 12 } as const;
 
-function short(addr: string) {
-  return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
+/** Somebody waiting to be let in: the request itself only carries a wallet. */
+function PendingGuest({ address }: { address: string }) {
+  const name = usePersonName(address);
+  return (
+    <>
+      <Avatar size={26} name={name} />
+      <Text style={styles.meta} numberOfLines={1}>{name}</Text>
+    </>
+  );
 }
 
 export default function EventDetailSheet({ event, visible, onClose }: Props) {
@@ -179,6 +188,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     () => ({ title: event?.title || "", description: event?.description || "" }),
     [event?.title, event?.description],
   );
+  const creatorName = usePersonName(event?.creator_wallet_address, { username: event?.creator_username });
   const translation = useAutoTranslate(translationTexts, undefined, !event?.is_private, !event?.is_private, eventId);
   const shownTitle = (translation.isTranslated && translation.translatedTexts.title) || event?.title || "";
   const shownDescription = (translation.isTranslated && translation.translatedTexts.description) || event?.description || "";
@@ -245,7 +255,6 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
       toastError(error);
     }
   };
-  const creatorName = event.creator_username || short(event.creator_wallet_address);
 
   const share = () => {
     Share.share({ message: `${event.title}\n${link}` }).catch(() => {});
@@ -398,8 +407,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   <View key={r.id} style={[styles.cardRow, { paddingVertical: 6 }]}>
                     <Pressable style={[styles.rowGap, { flex: 1 }]} onPress={() => showUserProfile(r.wallet_address, { source: "event" })}
                       onLongPress={() => holdPerson({ address: r.wallet_address }, () => showUserProfile(r.wallet_address, { source: "event" }))}>
-                      <Avatar size={26} name={r.wallet_address.slice(2, 4)} />
-                      <Text style={styles.meta}>{short(r.wallet_address)}</Text>
+                      <PendingGuest address={r.wallet_address} />
                     </Pressable>
                     <Pressable
                       style={[styles.smallIcon, { backgroundColor: "rgba(34,197,94,0.12)" }]}
@@ -461,7 +469,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                     ) : (
                       guestAddrs.slice(0, 100).map((addr) => {
                         const p = profileById.get(addr.toLowerCase());
-                        const name = p?.displayName || p?.username || short(addr);
+                        const name = personName(p);
                         return (
                           <Pressable
                             key={addr}

@@ -79,3 +79,11 @@ draws the top screen; and a page kept under must not be re-rendered while
 idle. JavaScript only (`lib/module`, the copy Metro bundles), so it ships in an
 update. Recreate it
 when @react-navigation/bottom-tabs is upgraded.
+
+`react-native-screens+4.23.0.patch` keeps a page's content in view while it
+leaves on Android. A closed page has to be marked as leaving before its views
+are removed; the library posted that mark to the main thread, and whenever
+anything was animating (a loading shape, a playing post) the removal ran first.
+The page went empty at once and Back showed a blank screen until the page
+underneath arrived. It is the library's own fix from 4.31.0. Native, so it
+needs a store build. Drop it when react-native-screens reaches 4.31.

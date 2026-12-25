@@ -1,4 +1,5 @@
 import React, { memo, useState } from 'react';
+import { useSceneText } from '../../theme/sceneText';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,7 @@ const ORB_MODE: Record<VoiceStatus, LiquidOrbMode> = {
  */
 function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, active, onOrbPress, onSkip, onStop, onAction }: AssistantStageProps) {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   // Which "what's on your mind" line greets this visit; a new one each time, as on web.
   const [greetingIndex] = useState(() => Math.floor(Math.random() * 8));
   const greetings = [
@@ -92,8 +94,8 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
       ) : (
         <>
           <View style={s.text}>
-            <Text style={s.title}>{greetings[greetingIndex]}</Text>
-            <Text style={s.hint}>{t('copy.1607715e45ed', { defaultValue: 'Tap the ball to talk, or type below' })}</Text>
+            <Text style={[s.title, onScene]}>{greetings[greetingIndex]}</Text>
+            <Text style={[s.hint, onScene]}>{t('copy.1607715e45ed', { defaultValue: 'Tap the ball to talk, or type below' })}</Text>
           </View>
           <View style={s.tiles}>
             {tiles.map(tile => (

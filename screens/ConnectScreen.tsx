@@ -55,24 +55,22 @@ export default function ConnectScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.intro}>
-          <Text style={styles.title}>{t("connect.title")}</Text>
-          <Text style={styles.subtitle}>{t("connect.subtitleAccount")}</Text>
-        </View>
-
-        <View style={styles.urlRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.urlLabel}>{t("connect.serverUrl")}</Text>
-            <Text selectable style={styles.urlText}>{MCP_URL}</Text>
+        <PageSection>
+          <Text style={styles.lead}>{t("connect.subtitleAccount")}</Text>
+          <View style={styles.urlRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.urlLabel}>{t("connect.serverUrl")}</Text>
+              <Text selectable style={styles.urlText}>{MCP_URL}</Text>
+            </View>
+            <KitButton label={t("common.copy")} onPress={copyUrl} />
           </View>
-          <KitButton label={t("common.copy")} onPress={copyUrl} />
-        </View>
+          <Text style={styles.note}>{t("connect.otherClients")}</Text>
+        </PageSection>
 
-        <View style={styles.agents}>
-          <Text style={styles.agentTitle}>{t("connect.agentsTitle")}</Text>
-          <Text style={styles.agentBody}>{t("connect.agentsBody")}</Text>
+        <PageSection title={t("connect.agentsTitle")}>
+          <Text style={styles.sectionBody}>{t("connect.agentsBody")}</Text>
           <PageRow label={t("agents.createAgent")} onPress={() => navigation.navigate(ScreenNames.Agents)} />
-        </View>
+        </PageSection>
 
         <PageSection title={chatgpt.name}>
           <Steps
@@ -125,8 +123,6 @@ export default function ConnectScreen() {
             external
           />
         </PageSection>
-
-        <Text style={styles.footer}>{t("connect.otherClients")}</Text>
       </ScrollView>
     </View>
   );
@@ -134,19 +130,14 @@ export default function ConnectScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  intro: { paddingHorizontal: 16, paddingTop: 8 },
-  title: { color: "#FFFFFF", fontSize: 26, fontWeight: "700", letterSpacing: -0.4 },
-  subtitle: { color: "#A1A1AA", fontSize: 15, lineHeight: 22, marginTop: 8 },
-  urlRow: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 16, marginTop: 20 },
+  lead: { color: "#D4D4D8", fontSize: 14, lineHeight: 21 },
+  urlRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
   urlLabel: { color: "#A1A1AA", fontSize: 13 },
   urlText: { color: "#FFFFFF", fontSize: 14, fontFamily: "monospace", marginTop: 2, lineHeight: 19 },
-  agents: { marginHorizontal: 16, marginTop: 20, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
-  agentTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
-  agentBody: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 6 },
+  note: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 12 },
   steps: { paddingBottom: 8, gap: 10 },
   stepRow: { flexDirection: "row", gap: 8 },
   stepNum: { color: "#71717A", fontSize: 14, fontWeight: "700", minWidth: 18 },
   stepText: { flex: 1, color: "#D4D4D8", fontSize: 14, lineHeight: 20 },
-  footer: { color: "#71717A", fontSize: 13, lineHeight: 19, marginHorizontal: 20, marginTop: 20 },
   sectionBody: { color: "#D4D4D8", fontSize: 14, lineHeight: 20, paddingBottom: 8 },
 });

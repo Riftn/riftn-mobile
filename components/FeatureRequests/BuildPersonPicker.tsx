@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { formatCount } from "../../libs/format-count";
 import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
 import { personHandle, someone } from "../../libs/person-name";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 type Person = { wallet: string; username: string | null };
 
@@ -57,7 +58,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
             </Pressable>
           )}
           ListEmptyComponent={isLoading ? (
-            <ActivityIndicator color="#A1A1AA" style={{ marginVertical: 12 }} />
+            <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : isError ? (
             <Pressable accessibilityRole="button" onPress={() => void refetch()}>
               <Text className="py-3 text-sm text-theme-neutrals-100">{t("features.loadFailed")} · {t("common.retry")}</Text>

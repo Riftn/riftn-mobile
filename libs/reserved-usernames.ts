@@ -90,6 +90,7 @@ export const RESERVED_LINK_SEGMENTS = new Set<string>([
   "welcome",
   "debates",
   "nftmarket",
+  "files",
   "auth-callback",
   "github-connected",
   "dpay",

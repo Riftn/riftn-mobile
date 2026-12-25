@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, ScenePane } from "../components/page/PageKit";
 import { PageRow } from "../components/page/PageRow";
 import { useUser } from "../context/AuthContext";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -378,6 +378,7 @@ export default function AgentsScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("agents.title")} icon="assistant" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScenePane edge style={styles.top}>
         <Text style={styles.intro}>{t("agents.description")}</Text>
         <View style={styles.links}>
           <Pressable onPress={() => navigation.navigate(ScreenNames.Connect)} style={styles.link} accessibilityRole="link">
@@ -389,10 +390,11 @@ export default function AgentsScreen() {
             <Text style={styles.linkText}>{t("agents.apiDocs")}</Text>
           </Pressable>
         </View>
+        </ScenePane>
 
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={agents ?? []} team={team} />
-        {agentAllowance && <Text style={[styles.agentDesc, { paddingHorizontal: 16 }]}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` · ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text>}
+        {agentAllowance && <ScenePane edge><Text style={[styles.agentDesc, { paddingHorizontal: 16 }]}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` · ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text></ScenePane>}
         {isCreating ? (
           <PageSection>
             <View style={styles.cardInner}>
@@ -490,6 +492,7 @@ export default function AgentsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   content: { paddingTop: 4, paddingBottom: 48, gap: 12 },
+  top: { gap: 12 },
   intro: { color: "#E4E4E7", fontSize: 14, lineHeight: 21, paddingHorizontal: 16 },
   links: { flexDirection: "row", flexWrap: "wrap", gap: 16, paddingHorizontal: 16 },
   link: { flexDirection: "row", alignItems: "center", gap: 6 },

@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, ScenePane } from '../components/page/PageKit';
 import { WEBSITE_LINK } from '../config/links';
 import { useUser } from '../context/AuthContext';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -355,7 +355,7 @@ export default function SpendScreen() {
       <ScreenHeader title={t('games.spend.title')} icon="arcade" />
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-          <Text className="text-theme-neutrals-400" style={styles.disclaimer}>{t('games.spend.disclaimer')}</Text>
+          <ScenePane edge><Text className="text-theme-neutrals-400" style={styles.disclaimer}>{t('games.spend.disclaimer')}</Text></ScenePane>
           {gameId ? <Game key={gameId + ':' + (wallet ?? '')} id={gameId} wallet={wallet} signIn={signIn} /> : (
             <>
               <Board />
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   choice: { justifyContent: 'center', minHeight: 44, borderRadius: 22, paddingHorizontal: 12 },
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   rules: { fontSize: 14, lineHeight: 20 },
-  disclaimer: { marginHorizontal: 16, marginVertical: 10, fontSize: 13 },
+  disclaimer: { marginHorizontal: 16, fontSize: 13 },
   rulesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   gameRow: { minHeight: 44, justifyContent: 'center', gap: 3, paddingVertical: 8 },
   board: { direction: 'ltr', position: 'relative', aspectRatio: 6 / 5, overflow: 'hidden', borderRadius: 18, marginHorizontal: 16, marginBottom: 12, backgroundColor: '#13663b', borderWidth: 1, borderColor: '#13663b' },

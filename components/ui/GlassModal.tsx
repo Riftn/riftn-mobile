@@ -22,6 +22,7 @@ import DraggableSheet, { SheetScrollView } from "./DraggableSheet";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import SwipeBackBoundary from '../common/SwipeBackBoundary';
 import SheetGlass from "./SheetGlass";
+import { OnPaneContext } from "../page/openPage";
 import SheetBackdrop, { useSheetBackdrop } from "./SheetBackdrop";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
@@ -117,6 +118,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
 }) => {
   usePerfProbe("GlassModal");
   const insets = useSafeAreaInsets();
+  const content = <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>;
   const yielded = useYieldToWalletUnlock(visible, yieldToWalletUnlock);
   const { isMinimal, isLight, skin, theme } = useAppTheme();
   // A sheet is its own themed surface. Opened from a `dark-surface` header
@@ -425,12 +427,12 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                     bounces={false}
                     scrollEventThrottle={16}
                   >
-                    {children}
+                    {content}
                   </ContentScroll>
-                ) : children}
+                ) : content}
               </Panel>
             ) : (
-              children
+              content
             )}
           </KeyboardAvoidingView>
         </View>

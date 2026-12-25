@@ -7,7 +7,7 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { AppStackParamList } from '../navigation/types';
 import { ScreenNames } from '../navigation/ScreenNames';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageEmpty, PageSection, PageTabs } from '../components/page/PageKit';
+import { PageEmpty, PageSection, PageTabs, ScenePane, PaneRow } from '../components/page/PageKit';
 import Icon from '../components/ui/Icon';
 import { useAppTheme } from '../context/ThemeContext';
 import { openExternalLink } from '../libs/links.utils';
@@ -109,17 +109,19 @@ export default function CompareScreen() {
             </View>)}
           </View>
         </PageSection>
+        <ScenePane edge>
         <PageTabs<ComparisonView> tabs={[{ id: 'all', label: copy('viewAll', 'All features') }, { id: 'social', label: copy('viewSocial', 'Social only') }, { id: 'lacks', label: copy('viewLacks', 'What Riftn lacks') }]} value={view} onChange={setView} />
         <PageTabs<string> tabs={[{ id: 'all', label: copy('allCategories', 'All categories') }, ...CATEGORIES.map(c => ({ id: c, label: categoryName(c) }))]} value={category} onChange={setCategory} />
         <Text style={[styles.count, { color: colors.mutedForeground }]}>{copy('sortBy', 'Sort by')}</Text>
         <PageTabs<ComparisonSort> tabs={sortOptions} value={sort} onChange={setSort} />
         <Text accessibilityLiveRegion="polite" style={[styles.count, { color: colors.mutedForeground }]}>{filtered.length} {copy('matching', 'matching features')}</Text>
+        </ScenePane>
       </>}
-      renderItem={({ item }) => {
+      renderItem={({ item, index }) => {
         const shown = expandedId === item.id;
         const rows = [{ name: 'Riftn', value: item.dehub }, ...peers.map(peer => ({ name: peer.name, value: entryFor(item, peer.id) }))];
         const missing = rows.filter(row => !known(row.value)).map(row => row.name);
-        return <View style={[styles.featureRow, { borderColor: colors.border }]}>
+        return <PaneRow first={index === 0} last={index === filtered.length - 1}><View style={[styles.featureRow, { borderColor: colors.border }]}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: shown }} onPress={() => setExpandedId(shown ? null : item.id)} style={styles.row}>
             <Text style={[styles.feature, { color: colors.foreground }]}>{featureName(item)}</Text>
             {platform === 'all'
@@ -131,7 +133,7 @@ export default function CompareScreen() {
             {rows.filter(row => known(row.value)).map(row => entry(row.value, row.name, row.name === 'Riftn' && item.iosRestricted))}
             {missing.length > 0 && <Text style={[styles.body, { color: colors.mutedForeground, marginTop: 14 }]}>{copy('markUnknown', 'Not found in their docs')}: {missing.join(', ')}</Text>}
           </>}
-        </View>;
+        </View></PaneRow>;
       }}
       ListEmptyComponent={<PageEmpty title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another phrase or clear the category filter.')} action={<Pressable accessibilityRole="button" onPress={() => { setPlatform('all'); setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
     />

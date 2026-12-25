@@ -23,6 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { ScenePane } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState, useUser } from "../context/AuthContext";
@@ -217,7 +218,7 @@ function FaqItem({ stem }: { stem: string }) {
   const [open, setOpen] = useState(false);
   return (
     <Pressable
-      style={[styles.faqItem, open && styles.faqItemOpen]}
+      style={styles.faqItem}
       onPress={() => setOpen((o) => !o)}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
@@ -269,8 +270,10 @@ export default function DePinScreen() {
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
         {/* Hero */}
+        <ScenePane gutter={16}>
         <Text style={styles.heroTitle}>{t("depin.heroTitle")}</Text>
         <Text style={styles.heroBlurb}>{t("depin.heroBlurb")}</Text>
+        </ScenePane>
         <View style={styles.heroFigure}>
           <Image
             source={EDGE_NETWORK_IMAGE}
@@ -283,13 +286,16 @@ export default function DePinScreen() {
         </View>
 
         {/* Early access */}
+        <ScenePane gutter={16} style={styles.early}>
         <Text style={styles.panelBody}>{t("depin.earlyAccessBody")}</Text>
 
         {/* Network + your node */}
         <StatsStrip data={statsQuery.data} loading={statsQuery.isLoading} />
+        </ScenePane>
         <NodePanel me={meQuery.data} />
 
         {/* Three jobs */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("depin.threeJobsTitle")} body={t("depin.threeJobsBody")} />
         <ThemePanel style={styles.transcodeCard}>
           <Image
@@ -312,8 +318,10 @@ export default function DePinScreen() {
             <Text style={styles.cardBody}>{t(`depin.${job.key}Body`)}</Text>
           </View>
         ))}
+        </ScenePane>
 
         {/* Fallback path */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("depin.nodesLeaveTitle")} body={t("depin.nodesLeaveBody")} />
         <View style={styles.flow} accessibilityLabel={t("depin.fallbackFigureAria")}>
           {FALLBACK_STEPS.map((step, i) => (
@@ -351,10 +359,10 @@ export default function DePinScreen() {
           ))}
         </View>
 
+        </ScenePane>
+
         {/* Privacy */}
-        <View style={styles.privacyHead}>
-          <Icon name="Lock" size={28} color="#FFFFFF" />
-        </View>
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("depin.privacyTitle")} body={t("depin.privacyBody")} />
         {PRIVACY_ITEMS.map((item) => (
           <View key={item.key} style={styles.card}>
@@ -363,8 +371,10 @@ export default function DePinScreen() {
             <Text style={styles.cardBody}>{t(`depin.${item.key}Body`)}</Text>
           </View>
         ))}
+        </ScenePane>
 
         {/* Verified work */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("depin.verifiedWorkTitle")} body={t("depin.verifiedWorkBody")} />
         {VERIFICATION_ITEMS.map((item) => (
           <View key={item.key} style={styles.ruleRow}>
@@ -380,7 +390,10 @@ export default function DePinScreen() {
           <Text style={[styles.cardBody, { marginTop: 10 }]}>{t("depin.runningCosts")}</Text>
         </View>
 
+        </ScenePane>
+
         {/* Roadmap */}
+        <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("depin.safestWorkloadTitle")} body={t("depin.safestWorkloadBody")} />
         {ROADMAP_KEYS.map((key) => (
           <View key={key} style={styles.card}>
@@ -388,23 +401,26 @@ export default function DePinScreen() {
             <Text style={styles.cardBody}>{t(`depin.${key}Body`)}</Text>
           </View>
         ))}
+        </ScenePane>
 
         {/* FAQ */}
-        <Text style={[styles.sectionTitle, { marginTop: 36, marginBottom: 14 }]}>{t("depin.faqHeading")}</Text>
+        <ScenePane gutter={16} openStyle={styles.group}>
+        <Text style={[styles.sectionTitle, { marginBottom: 6 }]}>{t("depin.faqHeading")}</Text>
         {FAQ_KEYS.map((stem) => (
           <FaqItem key={stem} stem={stem} />
         ))}
+        </ScenePane>
 
         {/* Closing */}
-        <View style={styles.cta}>
+        <ScenePane gutter={16} style={styles.cta} openStyle={styles.group}>
           <Text style={styles.ctaTitle}>{t("depin.ctaTitle")}</Text>
           <Text style={[styles.sectionBody, { textAlign: "center" }]}>{t("depin.ctaBody")}</Text>
           <Pressable style={styles.secondaryBtn} onPress={() => openInApp(DEPIN_DOCS_URL)} accessibilityRole="link">
             <Text style={styles.secondaryBtnText}>{t("depin.readTheDocs")}</Text>
             <Icon name="ArrowRight" size={15} color="#FFFFFF" />
           </Pressable>
-        </View>
-        <Text style={styles.footerNote}>{t("depin.footerNote")}</Text>
+          <Text style={styles.footerNote}>{t("depin.footerNote")}</Text>
+        </ScenePane>
       </ScrollView>
       <DeHubRefreshMark refreshing={refreshing} />
     </View>
@@ -504,7 +520,9 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   secondaryBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  sectionHeading: { marginTop: 40, marginBottom: 16 },
+  early: { marginTop: 12 },
+  group: { marginTop: 40 },
+  sectionHeading: { marginBottom: 16 },
   sectionTitle: { color: "#FFFFFF", fontSize: 26, lineHeight: 31, fontWeight: "700", letterSpacing: -0.6 },
   sectionBody: { color: "#A1A1AA", fontSize: 15, lineHeight: 23, marginTop: 12 },
   card: { paddingVertical: 20, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)" },
@@ -523,13 +541,7 @@ const styles = StyleSheet.create({
   },
   transcodeShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(9,9,11,0.55)" },
   transcodeBody: { padding: 18 },
-  flow: {
-    padding: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "#09090B",
-  },
+  flow: { paddingBottom: 4 },
   flowArrow: { alignItems: "center", paddingVertical: 6 },
   flowStep: {
     padding: 14,
@@ -547,7 +559,6 @@ const styles = StyleSheet.create({
   textDark: { color: "#09090B" },
   textDarkSoft: { color: "#52525B" },
   textMuted: { color: "#D4D4D8" },
-  privacyHead: { marginTop: 40, marginBottom: -24 },
   ruleRow: {
     flexDirection: "row",
     gap: 14,
@@ -556,19 +567,11 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(255,255,255,0.15)",
   },
   disclaimer: { color: "#D4D4D8", fontSize: 15, lineHeight: 23 },
-  faqItem: {
-    marginBottom: 8,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "#09090B",
-  },
-  faqItemOpen: { borderColor: "rgba(255,255,255,0.20)" },
+  faqItem: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)" },
   faqHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   faqQuestion: { flex: 1, color: "#FFFFFF", fontSize: 15, fontWeight: "600", lineHeight: 21 },
   faqAnswer: { color: "#A1A1AA", fontSize: 14, lineHeight: 21, marginTop: 10 },
-  cta: { alignItems: "center", marginTop: 44 },
+  cta: { alignItems: "center" },
   ctaTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 33, fontWeight: "700", letterSpacing: -0.8, textAlign: "center" },
-  footerNote: { color: "#71717A", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 32 },
+  footerNote: { color: "#71717A", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 24 },
 });

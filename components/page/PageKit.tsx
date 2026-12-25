@@ -22,8 +22,8 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import { themeIconUrl } from "../../theme/icons";
 import { PageHeaderContext } from './PageHeaderContext';
-import { OnPageContext, useOpenPage } from './openPage';
-import { CardFrost, useCardFrost } from "../theme/CardFrost";
+import { OnPageContext, OnPaneContext, useOpenPage } from './openPage';
+import { CardFrost, useCardFrost, type FrostPlacer } from "../theme/CardFrost";
 
 import { formatCount } from '../../libs/format-count';
 type Rgb = [number, number, number];
@@ -107,6 +107,10 @@ export function PageTabs<T extends string>({
 }) {
   const c = useKitColors();
   const open = useOpenPage();
+  // Straight on a painted scene the chips carry the pane's own fill: the light
+  // wash they have on a panel leaves the words on the picture.
+  const onPane = React.useContext(OnPaneContext);
+  const chipBg = !onPane && !c.flat && !c.scroller && c.cardMaterial ? c.cardMaterial.backgroundColor : c.chipBg;
   const inHeader = React.useContext(PageHeaderContext);
   const height = size === "sm" ? 30 : 34;
   // Scroller: the page's own tabs are words over a line; a smaller row beside
@@ -144,7 +148,7 @@ export function PageTabs<T extends string>({
                   {
                     ...(c.immersive ? { minHeight: 36, paddingVertical: 6 } : pills ? { height: 34, borderRadius: 8 } : c.scroller ? { minHeight: 42, paddingVertical: 6, borderRadius: 0 } : { height }),
                     paddingHorizontal: chipPad,
-                    backgroundColor: pills ? (active ? (c.primaryMaterial?.backgroundColor ?? "#FFFFFF") : c.chipBg) : c.scroller || open ? "transparent" : active ? c.activeBg : c.chipBg,
+                    backgroundColor: pills ? (active ? (c.primaryMaterial?.backgroundColor ?? "#FFFFFF") : c.chipBg) : c.scroller || open ? "transparent" : active ? c.activeBg : chipBg,
                     borderWidth: c.isMinimal && !active ? 1 : 0,
                     borderColor: c.hairline,
                   },
@@ -209,14 +213,15 @@ export function PageSection({
   // instead of its tint over the sharp moving scene.
   const flat = c.flat;
   const frosted = useCardFrost() && !flat && !!c.cardMaterial;
+  const frost = React.useRef<FrostPlacer>(null);
   const frame: ViewStyle = flat
     ? { backgroundColor: 'transparent', borderRadius: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderBottomWidth: 1, borderBottomColor: c.hairline, paddingVertical: flush ? 0 : 18, paddingHorizontal: flush ? 0 : 16 }
     : { backgroundColor: c.card, borderRadius: 12, marginHorizontal: 8, marginBottom: 10, padding: flush ? 0 : 16, overflow: "hidden" };
   // Scroller: a plain rounded card, 12pt from the sides and from the next one.
   const scrollerCard: ViewStyle | false = c.scroller && { borderRadius: 16, marginHorizontal: 12, marginBottom: 12, padding: flush ? 0 : 14 };
   return (
-    <View style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }, scrollerCard]}>
-      {frosted ? <CardFrost radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
+    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }, scrollerCard]}>
+      {frosted ? <CardFrost page placer={frost} radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
       {title || eyebrow || action ? (
         <View style={[styles.sectionHead, c.immersive && { flexWrap: "wrap" }, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
           <View style={{ flexShrink: 1 }}>
@@ -226,7 +231,7 @@ export function PageSection({
           <OnPageContext.Provider value>{action ?? null}</OnPageContext.Provider>
         </View>
       ) : null}
-      <OnPageContext.Provider value>{children}</OnPageContext.Provider>
+      <OnPageContext.Provider value><OnPaneContext.Provider value>{children}</OnPaneContext.Provider></OnPageContext.Provider>
     </View>
   );
 }
@@ -257,9 +262,43 @@ export function PaneRow({ first, last, children }: { first: boolean; last: boole
         borderBottomRightRadius: last ? radius : 0,
       }}
     >
-      {children}
+      <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
     </View>
   );
+}
+
+/**
+ * Any block that draws its own words: a pane over a painted scene, nothing on
+ * the open page. `pinned` is for tabs and sort words that stay under the title
+ * while rows pass behind them: tighter, and the rows don't show through.
+ * `gutter` is the side padding of the list it sits in, so the pane lines up
+ * with the others and the words stay where they were. `edge` is for rows that
+ * bring their own side padding. `openStyle` counts on the open page only.
+ */
+export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children }: { style?: StyleProp<ViewStyle>; openStyle?: StyleProp<ViewStyle>; pinned?: boolean; edge?: boolean; gutter?: number; children?: React.ReactNode }) {
+  const c = useKitColors();
+  const pane = c.flat ? undefined : c.cardMaterial;
+  const frosted = useCardFrost() && !!pane;
+  const frost = React.useRef<FrostPlacer>(null);
+  if (!pane) return <View style={openStyle ? [style, openStyle] : style}>{children}</View>;
+  return (
+    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={[style, pinned ? styles.pinned : styles.pane, edge && { paddingHorizontal: 0 }, gutter > 0 && { marginHorizontal: 8 - gutter, paddingHorizontal: Math.max(4, gutter - 8) }, pane, frosted && { backgroundColor: "transparent" }]}>
+      {frosted ? <CardFrost page placer={frost} radius={Number(pane.borderRadius ?? 12)} tint={pane.backgroundColor} /> : null}
+      <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
+    </View>
+  );
+}
+
+/**
+ * A tile's own fill over a painted scene, where its words were lost in the
+ * picture. Nothing on the open page, or for a tile already on a pane.
+ */
+export function useTilePane(): ViewStyle | undefined {
+  const { flat, cardMaterial } = useKitColors();
+  const onPane = React.useContext(OnPaneContext);
+  if (flat || onPane || !cardMaterial) return undefined;
+  const { backgroundColor, borderColor, borderWidth } = cardMaterial;
+  return { backgroundColor, borderColor, borderWidth };
 }
 
 export function PageEmpty({
@@ -273,8 +312,9 @@ export function PageEmpty({
   body?: string;
   action?: React.ReactNode;
 }) {
-  const { immersive } = useKitColors();
-  return (
+  const { immersive, flat, cardMaterial } = useKitColors();
+  const onPane = React.useContext(OnPaneContext);
+  const empty = (
     <View style={styles.empty}>
       {typeof icon === "string" ? <ThemeIcon icon={icon} size={56} style={{ marginBottom: 16 }} /> : icon ?? null}
       <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{title}</Text>
@@ -282,6 +322,8 @@ export function PageEmpty({
       {action ? <View style={{ marginTop: 20 }}><OnPageContext.Provider value>{action}</OnPageContext.Provider></View> : null}
     </View>
   );
+  // Straight on a painted scene the words were lost in it.
+  return flat || !cardMaterial || onPane ? empty : <ScenePane style={styles.emptyPane}>{empty}</ScenePane>;
 }
 
 export function KitButton({
@@ -361,6 +403,9 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.55)" },
   heading: { fontSize: 18, lineHeight: 23 },
   sectionTitle: { fontSize: 15, fontWeight: "600" },
+  pane: { marginHorizontal: 8, marginBottom: 10, paddingVertical: 12, paddingHorizontal: 4, overflow: "hidden" },
+  pinned: { marginHorizontal: 8, marginTop: 6, marginBottom: 8, paddingVertical: 6, overflow: "hidden" },
+  emptyPane: { marginTop: 8 },
   empty: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 56 },
   emptyTitle: { fontSize: 15, fontWeight: "600", textAlign: "center" },
   emptyBody: { fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center", maxWidth: 300 },

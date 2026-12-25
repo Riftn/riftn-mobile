@@ -20,6 +20,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ScenePane, useFlatPage } from "../page/PageKit";
 import { TopicWord } from "./TopicWord";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -126,6 +127,7 @@ export const ExploreCategoryWords = memo(function ExploreCategoryWords({
 }) {
   const { t } = useTranslation();
   const pills = useAppTheme().theme === "scroller";
+  const flat = useFlatPage();
   const forYou = pills ? t("explore.all") : t("filters.forYou", { defaultValue: "For You" });
   const items = useMemo<CategoryWordItem[]>(
     () => [{ id: null, name: forYou }, ...categories.map((c) => ({ id: c, name: c }))],
@@ -138,7 +140,7 @@ export const ExploreCategoryWords = memo(function ExploreCategoryWords({
     [value, onChange],
   );
   return (
-    <View style={styles.wordsWrap}>
+    <ScenePane pinned style={styles.wordsWrap}>
       <FlatList
         horizontal
         data={items}
@@ -150,8 +152,8 @@ export const ExploreCategoryWords = memo(function ExploreCategoryWords({
         maxToRenderPerBatch={12}
         windowSize={5}
       />
-      {pills ? null : <View className="bg-theme-neutrals-800" style={styles.wordsHairline} />}
-    </View>
+      {pills || !flat ? null : <View className="bg-theme-neutrals-800" style={styles.wordsHairline} />}
+    </ScenePane>
   );
 });
 

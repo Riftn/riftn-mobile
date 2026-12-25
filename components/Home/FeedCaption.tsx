@@ -14,6 +14,7 @@ import { reportPostEvent } from "../../services/post-stats.service";
 import { hasValidTLD } from "../../libs/tlds";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { stripSoundtrackTag } from "../../libs/parseSoundtrack";
+import { needsMoreLines } from "../../libs/caption-lines";
 import { openCategoryFeed } from "../../libs/openCategoryFeed";
 import { expandEmojiTokens } from "../common/EmojiText";
 import { postRunStyle } from "../common/PostTextFormatting";
@@ -185,12 +186,13 @@ interface FeedCaptionProps {
 // then grows the card — under maintainVisibleContentPosition every growth
 // above the viewport becomes a scroll correction, so a feed whose cards
 // remount as they scroll back into the render window jiggled mid-scroll.
-// Remounts hit this cache and render their final height in the first frame;
-// only a caption's first-ever mount can still grow, and that happens off-
-// screen below the viewport in the common scroll-down case. Keyed on text
-// rather than post id so an edited caption re-measures naturally.
+// Remounts hit this cache and render their final height in the first frame; a
+// caption's first mount goes by needsMoreLines until its text is laid out.
+// Keyed on text rather than post id so an edited caption re-measures naturally.
 const seeMoreVerdicts = new Map<string, boolean>();
 const SEE_MORE_CACHE_MAX = 500;
+/** What a post card keeps free beside its text, both sides together. */
+const CARD_SIDES = 44;
 
 /**
  * Lines that show something. Blank lines at the end (a caption ending in a
@@ -227,19 +229,40 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   const verdictKey = JSON.stringify([variant, lineLimit, width, fontScale, !!mono, variant === "media" ? title : null, description]);
   // A recycled post, edit, translation or change of text metrics needs a fresh verdict.
   const [expanded, setExpanded] = useRecyclingState(fullContent, [resetKey, fullContent, verdictKey]);
-  const [showSeeMore, setShowSeeMore] = useRecyclingState(
-    () => !fullContent && (seeMoreVerdicts.get(verdictKey) ?? false),
+  const [measured, setMeasured] = useRecyclingState<boolean | null>(
+    () => fullContent ? false : seeMoreVerdicts.get(verdictKey) ?? null,
     [resetKey, fullContent, verdictKey],
   );
   const [needsProbe, setNeedsProbe] = useCellState(false, [resetKey, fullContent, verdictKey]);
   const { showUserProfile } = useUserProfileSheet();
   const boxMax = Math.min(Math.round(windowHeight * 0.36), 260);
 
+  // Strip soundtrack tag from description before display. Windows line breaks
+  // (\r\n, from text pasted on a PC) become plain ones; nothing else changes.
+  const cleanDescription = useMemo(() => stripSoundtrackTag(description).replace(/\r\n?/g, "\n"), [description]);
+  const descriptionRuns = useMemo(() => postTextRuns(cleanDescription), [cleanDescription]);
+  const plainDescription = stripPostAcronyms(stripPostLinks(descriptionRuns.map(run => run.text).join("")));
+  const displayTitle = displayPostTitle(title, plainDescription);
+
+  // Parse links in title & description
+  const titleSegments = useMemo(() => parseTextToSegments(displayTitle || ""), [displayTitle]);
+  const descRuns = useMemo(() => descriptionRuns.map(run => ({
+    styles: run.styles,
+    segments: parseTextToSegments(run.text),
+  })), [descriptionRuns]);
+  // Until the text is laid out, the row is there or not by the look of the
+  // words: added afterwards, it pushed everything under the card down.
+  const guessed = useMemo(() => variant !== "media" && needsMoreLines(
+    descRuns.map(run => run.segments.map(segment => segment.value).join("")).join(""),
+    lineLimit, width - CARD_SIDES, (variant === "large" ? 19 : 15.75) * fontScale,
+  ), [descRuns, lineLimit, width, fontScale, variant]);
+  const showSeeMore = measured ?? guessed;
+
   const recordOverflow = useCallback((overflows: boolean) => {
     if (seeMoreVerdicts.size >= SEE_MORE_CACHE_MAX) seeMoreVerdicts.clear();
     seeMoreVerdicts.set(verdictKey, overflows);
-    if (showSeeMore !== overflows) setShowSeeMore(overflows);
-  }, [verdictKey, showSeeMore, setShowSeeMore]);
+    if (measured !== overflows) setMeasured(overflows, showSeeMore === overflows);
+  }, [verdictKey, measured, showSeeMore, setMeasured]);
 
   const handleTextLayout = useCallback((e: NativeSyntheticEvent<TextLayoutEventData>) => {
     if (fullContent || expanded) return;
@@ -316,20 +339,6 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   const handleHashtagPress = useCallback((tag: string) => {
     openCategoryFeed(tag);
   }, []);
-
-  // Strip soundtrack tag from description before display. Windows line breaks
-  // (\r\n, from text pasted on a PC) become plain ones; nothing else changes.
-  const cleanDescription = useMemo(() => stripSoundtrackTag(description).replace(/\r\n?/g, "\n"), [description]);
-  const descriptionRuns = useMemo(() => postTextRuns(cleanDescription), [cleanDescription]);
-  const plainDescription = stripPostAcronyms(stripPostLinks(descriptionRuns.map(run => run.text).join("")));
-  const displayTitle = displayPostTitle(title, plainDescription);
-
-  // Parse links in title & description
-  const titleSegments = useMemo(() => parseTextToSegments(displayTitle || ""), [displayTitle]);
-  const descRuns = useMemo(() => descriptionRuns.map(run => ({
-    styles: run.styles,
-    segments: parseTextToSegments(run.text),
-  })), [descriptionRuns]);
 
   // System Light drew the title and hashtags' class colour near-white on
   // white while the description beside them was ink; an explicit ink holds.

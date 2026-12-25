@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../theme/sceneText";
 import ScreenHeader from "../components/ScreenHeader";
 import { useKitColors } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
@@ -59,6 +60,7 @@ export default function BuilderScreen() {
   const { requireAuth } = useAuthActions();
   const [prompt, setPrompt] = useSurfaceDraft("screens/BuilderScreen.tsx:prompt", "");
   const inputRef = useRef<TextInput>(null);
+  const onScene = useSceneText();
   const { isSignedIn } = useAuthState();
   const queryClient = useQueryClient();
   const [tier, setTier] = useSurfaceDraft<string>("screens/BuilderScreen.tsx:tier", "anthropic/claude-sonnet-5.5");
@@ -116,8 +118,8 @@ export default function BuilderScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.title}>{t("builder.landerTitle")}</Text>
-          <Text style={styles.subtitle}>{t("builder.landerSubtitle")}</Text>
+          <Text style={[styles.title, onScene]}>{t("builder.landerTitle")}</Text>
+          <Text style={[styles.subtitle, onScene]}>{t("builder.landerSubtitle")}</Text>
 
           <LiquidGlass className="rounded-3xl" style={{ marginTop: 22 }}>
             <View style={styles.composer}>
@@ -185,9 +187,9 @@ export default function BuilderScreen() {
           {!!showcase?.length && (
             <View style={{ marginTop: 32 }}>
               <View style={styles.showcaseHeader}>
-                <Text style={styles.showcaseTitle}>{t("builder.builtThisWeek")}</Text>
+                <Text style={[styles.showcaseTitle, onScene]}>{t("builder.builtThisWeek")}</Text>
                 <Pressable accessibilityRole="link" onPress={() => nav.navigate(ScreenNames.Apps)} hitSlop={8}>
-                  <Text style={styles.seeAll}>{t("builder.seeAllApps")}</Text>
+                  <Text style={[styles.seeAll, onScene]}>{t("builder.seeAllApps")}</Text>
                 </Pressable>
               </View>
               <View style={styles.grid}>

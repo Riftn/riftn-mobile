@@ -11,7 +11,8 @@ import { ProfilePostsLoading, ProfileTabError } from "./ProfileTabNote";
 import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
 
 interface DislikesRouteProps {
   address?: string;
@@ -45,14 +46,16 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   const [error, setError] = useState<string | null>(null);
   const pageRef = useRef(1);
   const endRef = useRef(false);
+  const busyRef = useRef(false);
 
   const [isPrivate, setIsPrivate] = useState(false);
 
   const fetchPage = useCallback(async (page: number) => {
     if (!address) return;
+    const ask = growingPage(page - 1, PAGE_SIZE);
     const res = await apiClient.get<{ result: any[]; pagination?: any }>(
       endpoint,
-      { params: { address: address.toLowerCase(), page, limit: PAGE_SIZE } },
+      { params: { address: address.toLowerCase(), page: ask.page + 1, limit: ask.limit } },
     );
     const mapped: UnifiedFeedItem[] = res?.result || [];
     if (page === 1) {
@@ -60,7 +63,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     } else {
       setItems((prev) => [...prev, ...mapped]);
     }
-    if (mapped.length < PAGE_SIZE || !res?.pagination?.hasMore) {
+    if (mapped.length < ask.limit || !res?.pagination?.hasMore) {
       endRef.current = true;
     }
   }, [address, endpoint]);
@@ -85,12 +88,14 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   }, [load]);
 
   const handleLoadMore = useCallback(async () => {
-    if (loadingMore || endRef.current || loading) return;
+    if (busyRef.current || endRef.current || loading) return;
+    busyRef.current = true;
     setLoadingMore(true);
     pageRef.current += 1;
     await fetchPage(pageRef.current).catch(() => { pageRef.current -= 1; });
+    busyRef.current = false;
     setLoadingMore(false);
-  }, [loadingMore, loading, fetchPage]);
+  }, [loading, fetchPage]);
 
   const keyExtractor = useCallback(
     (item: UnifiedFeedItem, idx: number) => `${item.tokenId ?? idx}`,
@@ -98,19 +103,24 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   );
   const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
 
+  const drawn = useAskAhead(items.length, handleLoadMore);
+
   // Held still between renders, so the rows are only redrawn when what they
   // show changes, not each time the profile around the list re-renders.
-  const renderItem = useCallback(({ item, index }: { item: UnifiedFeedItem; index: number }) => (
-    <View style={cinematic ? CINEMATIC_ROW : undefined}>
-      <VisibleFeedCard
-        cinematic={cinematic}
-        item={item}
-        store={visibilityStore}
-        rowKey={keyExtractor(item, index)}
-        onBeforeNavigate={onBeforeNavigate}
-      />
-    </View>
-  ), [cinematic, visibilityStore, keyExtractor, onBeforeNavigate]);
+  const renderItem = useCallback(({ item, index }: { item: UnifiedFeedItem; index: number }) => {
+    drawn(index);
+    return (
+      <View style={cinematic ? CINEMATIC_ROW : undefined}>
+        <VisibleFeedCard
+          cinematic={cinematic}
+          item={item}
+          store={visibilityStore}
+          rowKey={keyExtractor(item, index)}
+          onBeforeNavigate={onBeforeNavigate}
+        />
+      </View>
+    );
+  }, [cinematic, visibilityStore, keyExtractor, onBeforeNavigate, drawn]);
   const contentContainerStyle = useMemo(
     () => ({ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8 }),
     [cinematic],

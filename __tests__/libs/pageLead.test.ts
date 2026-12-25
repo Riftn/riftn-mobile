@@ -6,7 +6,6 @@ const ROOT = join(__dirname, '../..');
 /** Lists that ask late on purpose. */
 const LATE: Record<string, string> = {
   'components/Home/SuggestedAccountsSection.tsx': 'runs sideways',
-  'components/Home/ImageFeedDrawer.tsx': 'keeps only two screens drawn below the reader',
   'screens/NotificationScreen.tsx': 'close to the end until the first drag, then FEED_PAGE_LEAD',
   'screens/ShortsViewerScreen.tsx': 'one short a screen, asks by position as well',
   'screens/ChatScreen.tsx': 'close to the end until the first drag, then FEED_PAGE_LEAD',

@@ -3,7 +3,7 @@
  * a point for every minute watched and one per 100 DHB paid.
  */
 import React from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import PersonAvatar from "../common/PersonAvatar";
@@ -12,6 +12,7 @@ import { getPointsBoard } from "../../services/live.service";
 
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 // Memoised: the studio screen re-renders on every drag frame and key typed in
 // its overlay editor, and this section's props do not change with those.
@@ -27,7 +28,7 @@ export const PointsSection = React.memo(function PointsSection({ address }: { ad
     <View className="gap-3">
       <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.points.intro")}</Text>
       {isLoading ? (
-        <ActivityIndicator color="#a1a1aa" />
+        <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
       ) : !data?.length ? (
         <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.points.empty")}</Text>
       ) : (

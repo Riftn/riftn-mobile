@@ -10,6 +10,7 @@ import { formatCompactNumber } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
 import { minimalTab, minimalTabActive, minimalTabStrip } from "../../theme/minimal";
 import { resolveEdgeFadeMask } from "../../libs/edgeFadeMask";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import { CF_CARD, CF_RIM, GradientFill, useColourful } from "../DM/ColourfulChat";
 
 export interface ProfileTabItem<Key extends string = string> {
@@ -131,7 +132,11 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   };
   const tabButtons = items.map((item, index) => {
     const focused = item.key === activeKey;
-    const held = settling && index > 0;
+    // The numbers decide which tabs come and in what order: until they are in,
+    // each place holds a mark, so the bar never looks like it has one tab.
+    if (settling && index > 0) return (
+      <View key={item.key} style={[styles.tab, { width: named ? 88 : tabWidth }]}><SkeletonBlock style={named ? styles.waitingName : styles.waiting} /></View>
+    );
     if (media) {
       return (
         <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={item.label}
@@ -139,8 +144,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
             if (railSelection) railSelection.current = { key: item.key, x: offsetRef.current };
             press(item);
           }}
-          disabled={held}
-          style={[styles.tab, { width: tabWidth }, held && styles.held]}>
+          style={[styles.tab, { width: tabWidth }]}>
           {theme === "immersive"
             ? <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text>
             : <Icon name={item.key === "home" ? "LayoutGrid" : item.icon} size={22} color="#fff" strokeWidth={2} />}
@@ -163,8 +167,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
             if (!was || was.width !== width || was.x !== x) redraw();
           }}
           activeOpacity={0.72}
-          disabled={held}
-          style={[styles.namedTab, held && styles.held]}
+          style={styles.namedTab}
         >
           {focused && (
             <View pointerEvents="none" style={styles.namedBeam}>
@@ -187,8 +190,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
         accessibilityState={{ selected: focused }}
         onPress={() => press(item)}
         activeOpacity={0.72}
-        disabled={held}
-        style={[styles.tab, { width: tabWidth }, isMinimal && minimalTab, isMinimal && focused && minimalTabActive, held && styles.held]}
+        style={[styles.tab, { width: tabWidth }, isMinimal && minimalTab, isMinimal && focused && minimalTabActive]}
       >
         {/* "Beam": a short glowing line under the selected tab, in the tab's
             own ink, instead of a box behind it. Minimal keeps its folder tab. */}
@@ -253,7 +255,8 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
 }
 
 const styles = StyleSheet.create({
-  held: { opacity: 0 },
+  waiting: { width: 18, height: 18, borderRadius: 6 },
+  waitingName: { width: 64, height: 14, borderRadius: 6 },
   mediaLine: { position: "absolute", bottom: 0, left: 10, right: 10, height: 2, backgroundColor: "#fff" },
   outerWrap: { width: "100%", paddingHorizontal: 8, paddingTop: PROFILE_TABS_TOP_GAP, paddingBottom: 16 },
   pinnedOuterWrap: { paddingTop: 0, paddingBottom: 4 },

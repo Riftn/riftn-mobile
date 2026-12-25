@@ -6,7 +6,7 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useKitColors } from "../page/PageKit";
+import { useKitColors, useTilePane } from "../page/PageKit";
 import { CHAIN_DOT, CHAIN_ORDER } from "../../libs/market/chain-dot";
 import { formatCount } from "../../libs/format-count";
 import { CHAIN_LABEL } from "../../services/nft-market.service";
@@ -24,6 +24,8 @@ export function MarketChip({ on, label, dot, count: total, onPress, testID }: {
   testID?: string;
 }) {
   const c = useKitColors();
+  // Straight on a painted scene the light wash alone lost the word.
+  const pane = useTilePane();
   const ink = on ? c.activeInk : c.chipInk;
   return (
     <Pressable
@@ -34,7 +36,7 @@ export function MarketChip({ on, label, dot, count: total, onPress, testID }: {
       testID={testID}
       style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
     >
-      <View style={[styles.chip, { backgroundColor: on ? c.activeBg : c.chipBg, borderColor: on ? "transparent" : c.hairline }]}>
+      <View style={[styles.chip, { backgroundColor: on ? c.activeBg : c.chipBg, borderColor: on ? "transparent" : c.hairline }, !on && pane]}>
         {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
         <Text numberOfLines={1} style={[styles.label, { color: ink }]}>{label}</Text>
         {total ? <Text style={[styles.label, styles.total, { color: ink }]}>{formatCount(total)}</Text> : null}

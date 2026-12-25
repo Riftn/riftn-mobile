@@ -43,6 +43,7 @@ import { FIELD_TEXT } from "../../theme/inputs";
 import { appLocale } from "../../libs/date.util";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { useFlatStyles } from "../page/openPage";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const DHB_BASE = "0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c";
 // Unified transfer-based staking target (same address on Base + BNB)
@@ -127,7 +128,7 @@ function StakingTab() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
   if (!TOKEN_SPENDING_ENABLED) return <LegacyStakingTab />;
-  if (config.isPending) return <ActivityIndicator color="#fff" />;
+  if (config.isPending) return <PageContentSkeleton section shape="figures" style={{ paddingHorizontal: 0 }} />;
   if (config.isError && !config.data) {
     return <KitButton label={t("staking.retryConfig", "Retry loading staking")} onPress={() => void config.refetch()} />;
   }

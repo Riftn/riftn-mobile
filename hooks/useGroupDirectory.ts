@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { isPublicChatCommunity, RIFTN_COMMUNITY_ID } from "../libs/community-kinds";
@@ -11,6 +11,8 @@ import type { Community } from "../types/community";
 
 export type GroupSort = "trending" | "new" | "favorites";
 const HOUR = 3_600_000;
+/** How long the list may wait for this hour's counts before it shows without them. */
+const COUNTS_WAIT = 2_500;
 
 // Global chat lives on the live-chat service rather than in community_chat_messages.
 async function globalMessagesSince(since: number, signal: AbortSignal) {
@@ -85,7 +87,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
   const ids = useMemo(() => (directory.data ?? []).map(group => group.id).sort(), [directory.data]);
   const trending = active && mode === "trending" && ids.length > 0;
   const online = useOnlineMembers(trending);
-  const { data: messages } = useQuery({
+  const hourly = useQuery({
     queryKey: ["group-hourly-messages", wallet, ids],
     enabled: trending,
     refetchInterval: trending ? 60_000 : false,
@@ -108,7 +110,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
       return counts;
     },
   });
-  const { data: globalCount } = useQuery({
+  const global = useQuery({
     queryKey: ["group-hourly-global", wallet],
     enabled: trending && ids.includes(RIFTN_COMMUNITY_ID),
     refetchInterval: trending ? 60_000 : false,
@@ -117,7 +119,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
   });
   // Fetch only the memberships that can contribute to the visible count.
   const present = useMemo(() => [...online].sort(), [online]);
-  const { data: members } = useQuery({
+  const memberships = useQuery({
     queryKey: ["group-online-members", wallet, ids, present],
     enabled: trending && online.size > 0,
     staleTime: 60_000,
@@ -140,7 +142,20 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
       return rows;
     },
   });
-  const groups = useMemo(() => {
+  const { data: messages } = hourly;
+  const { data: globalCount } = global;
+  const { data: members } = memberships;
+  // Shown before its counts, the list came up by date and then swapped every
+  // row around. It waits for them, but not for long.
+  const counting = trending && (hourly.isLoading || global.isLoading || memberships.isLoading);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!counting) return setWaited(false);
+    const timer = setTimeout(() => setWaited(true), COUNTS_WAIT);
+    return () => clearTimeout(timer);
+  }, [counting]);
+  const settling = counting && !waited;
+  const ranked = useMemo(() => {
     const term = search.trim().toLowerCase();
     const rows = (directory.data ?? []).filter(group => group.name.toLowerCase().includes(term));
     if (mode === "new") return rows.filter(group => Date.parse(group.created_at) >= Date.now() - 168 * HOUR);
@@ -153,5 +168,22 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
     }
     return rows.sort((a, b) => (score[b.id] ?? 0) - (score[a.id] ?? 0));
   }, [directory.data, directory.dataUpdatedAt, search, mode, favorites, messages, globalCount, members, online]);
-  return { groups, favorites, toggle, directory };
+  // The counts refresh every minute. The order is picked once a visit, and
+  // again on a pull to refresh, so a row never moves away under a finger.
+  const [order, setOrder] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!trending) setOrder(null);
+    else if (!settling && !order && !search.trim()) setOrder(ranked.map(group => group.id));
+  }, [trending, settling, order, search, ranked]);
+  const groups = useMemo(() => {
+    if (!order || mode !== "trending") return ranked;
+    const place = new Map(order.map((id, index) => [id, index]));
+    const at = (id: string) => place.get(id) ?? order.length;
+    return [...ranked].sort((a, b) => at(a.id) - at(b.id));
+  }, [ranked, order, mode]);
+  const refresh = async () => {
+    await Promise.all([directory.refetch(), ...(trending ? [hourly.refetch(), global.refetch()] : [])]);
+    setOrder(null);
+  };
+  return { groups, favorites, toggle, directory, settling, refresh };
 }

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { getDefaultChainId } from '../../libs/defaultChain';
-import { AppState, Linking, ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, Linking, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CommandSections } from '../../screens/CommandCentreScreen';
 import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
 import { useTranslation } from 'react-i18next';
+import { useSceneText } from "../../theme/sceneText";
 import { useNavigation } from '@react-navigation/native';
 import { ethers } from 'ethers';
 import Svg, { Path } from 'react-native-svg';
@@ -12,7 +13,7 @@ import ScreenHeader from '../ScreenHeader';
 import GlassModal from '../ui/GlassModal';
 import ChromeSurface from '../ui/ChromeSurface';
 import Icon, { type IconName } from '../ui/Icon';
-import { KitButton, PageSection, PageTabs } from '../page/PageKit';
+import { KitButton, PageSection, PageTabs, ScenePane } from '../page/PageKit';
 import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import { useAuthActions, useProvider, useUser } from '../../context/AuthContext';
 import { useBannedAccount } from '../../hooks/useBannedAccount';
@@ -39,6 +40,7 @@ import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hoo
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import { tokenLabel, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 const format = (value: number) => value > 0 && value < 0.01 ? '<0.01' : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const networkName = (chainId: number) => WALLET_CHAINS.find(chain => chain.id === chainId)?.name || String(chainId);
@@ -80,6 +82,7 @@ const BASE_USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 
 export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; onStake: () => void }) {
   const [riftCreditsOpen, setRiftCreditsOpen] = useState(false);
+  const onScene = useSceneText();
   const riftCredits = useRiftTipCreditSummary(DIGITAL_PURCHASES_ENABLED).data;
   const webCheckoutAllowed = useWebPurchaseLinkAllowed();
   const { t } = useTranslation();
@@ -213,7 +216,8 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Text style={s.muted}>{t('common.failedToLoad')}: {wallet.failedChains.map(chain => chain.name).join(', ')}</Text>
           <KitButton label={t('common.retry')} variant="quiet" onPress={() => { void wallet.refresh(); }} />
         </View>}
-        {wallet.loading && wallet.tokens.length === 0 ? <ActivityIndicator style={s.loading} color="#aaa" /> : null}
+        <ScenePane gutter={16}>
+        {wallet.loading && wallet.tokens.length === 0 ? <PageContentSkeleton section count={4} style={s.loading} /> : null}
         {showAppTokens && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <Pressable accessibilityRole="button" accessibilityLabel={`${appTokenLabel}, ${format(appDhb)}`} onPress={() => setAppHistory(true)} style={s.tokenRow}>
           <TokenIcon symbol="DHB" />
           <View style={s.tokenName}><Text style={[s.label, { textTransform: 'capitalize' }]}>{appTokenLabel}</Text><Text numberOfLines={1} style={s.muted}>{t('appTokens.rowHint')}</Text></View>
@@ -230,10 +234,11 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {!!credits?.tokens && (!query || t('credits.subscriptionTokens').toLowerCase().includes(query)) && <Pressable style={s.tokenRow} onPress={() => toastInfo(t('credits.untradableTokens'))}>
           <TokenIcon symbol="DHB" /><View style={s.tokenName}><Text style={s.label}>{t('credits.subscriptionTokens')}</Text><Text style={s.muted}>{t('credits.subscriptionTokensOnly')}</Text></View><Text style={s.label}>{format(credits.tokens)}</Text>
         </Pressable>}
+        </ScenePane>
         <KitButton label={t('wallet.importCustomToken')} variant="quiet" icon={<Icon name="Plus" size={18} color="#fff" />} onPress={() => setImporting(true)} />
         {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
         {!!walletAddress && <View style={s.sectionGap}>
-          <Text style={s.nftTitle}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
+          <Text style={[s.nftTitle, onScene]}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
           <CollectedGrid address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} horizontalInset={16} />
         </View>}
         {/* Moved from the old Command screen so nothing is lost. */}
@@ -380,7 +385,7 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, color: '#fff', minHeight: 44, fontSize: 14, paddingVertical: 8 },
   tokenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 }, tokenIcon: { width: 32, height: 32, borderRadius: 16 }, unknownIcon: { backgroundColor: '#303034', alignItems: 'center', justifyContent: 'center' },
   tokenName: { flex: 1, gap: 3 }, tokenValue: { alignItems: 'flex-end', maxWidth: '40%', gap: 3 }, empty: { color: '#aaa', textAlign: 'center', paddingVertical: 30 },
-  loading: { padding: 30 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
+  loading: { maxWidth: undefined, paddingHorizontal: 0, paddingVertical: 12, gap: 24 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingHorizontal: 14 },
   address: { color: '#fff', textAlign: 'center', fontSize: 13, lineHeight: 20 }, qr: { alignSelf: 'center', backgroundColor: '#fff', padding: 8, borderRadius: 12 }, error: { color: '#fca5a5', fontSize: 13 },
 });

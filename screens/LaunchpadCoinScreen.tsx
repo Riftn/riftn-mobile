@@ -187,7 +187,6 @@ export default function LaunchpadCoinScreen() {
   } else if (tokenQuery.isError || !token) {
     body = (
       <PageEmpty
-        icon="launchpad"
         title={tokenQuery.isError ? t("launchpad.coinLoadFailed") : t("launchpad.coinNotFound")}
         action={tokenQuery.isError ? <KitButton label={t("launchpad.retry")} onPress={() => void tokenQuery.refetch()} /> : undefined}
       />

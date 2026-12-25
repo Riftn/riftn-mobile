@@ -38,7 +38,7 @@
 import { openExternalLink } from "../../libs/links.utils";
 import React, { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, Modal, ScrollView, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, Modal, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SmartImage from "./SmartImage";
 import { storageImage } from "../../libs/cdnImage";
@@ -47,6 +47,7 @@ import { useStreamProducts, effectivePrice } from "../../hooks/useStreamShopping
 import type { StreamProduct } from "../../hooks/useStreamShopping";
 import type { ShopLink } from "../../services/nft.service";
 import { CheckoutSheet } from "../LiveViewer/StreamShopOverlay";
+import PageContentSkeleton from "./PageContentSkeleton";
 
 interface ShopBoardProps {
   /** The post's tokenId — what `stream_products` is keyed on. */
@@ -202,9 +203,7 @@ export default memo(function ShopBoard({
               contentContainerStyle={{ paddingBottom: Math.max(24, insets.bottom + 16) }}
             >
               {claimedListings > 0 && isLoading ? (
-                <View className="py-4 items-center">
-                  <ActivityIndicator color="#808089" />
-                </View>
+                <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
               ) : null}
 
               {sellable.map((product) => (

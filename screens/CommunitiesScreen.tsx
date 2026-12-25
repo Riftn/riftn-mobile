@@ -24,7 +24,7 @@ import CommunityCard from "../components/Communities/CommunityCard";
 import { CommunityTile, CommunityTilesLoading } from "../components/Communities/CommunityTile";
 import CreateCommunitySheet from "../components/Communities/CreateCommunitySheet";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
 import { theme } from "../theme";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import {
@@ -57,7 +57,7 @@ const CommunitiesScreen: React.FC = () => {
   const searchMaterial = useSearchFieldMaterial(true);
   const { openRow } = useFlatStyles();
   const { t } = useTranslation();
-  const { headerProps, listProps, refreshOffset } = useCollapsibleScreen();
+  const { headerProps, listProps, refreshOffset } = useCollapsibleScreen('communities');
   const navigation = useNavigation<any>();
   const user = useUser() as any;
   const { isSignedIn } = useAuthState();
@@ -70,7 +70,7 @@ const CommunitiesScreen: React.FC = () => {
   const appTheme = useAppTheme();
   const colourful = appTheme.themeChoice === "colourful";
   const showGroups = section === "groups";
-  const { groups, favorites, toggle, directory } = useGroupDirectory(showGroups, walletAddress, groupSort, search);
+  const { groups, favorites, toggle, directory, settling, refresh } = useGroupDirectory(showGroups, walletAddress, groupSort, search);
   const [sortMode, setSortMode] = useState<SortMode>("top");
   const [userRows, setUserRows] = useState<UserCommunityRow[]>(() => shownFor(walletAddress)?.mine ?? []);
   const [allCommunities, setAllCommunities] = useState<Community[]>(() => shownFor(walletAddress)?.discover ?? []);
@@ -189,7 +189,7 @@ const CommunitiesScreen: React.FC = () => {
     return out;
   }, [tiles, listed]);
   const filling = !showGroups && rows.length === 0 && flatData.length > 0;
-  const listLoading = showGroups ? directory.isLoading : loading || filling;
+  const listLoading = showGroups ? directory.isLoading || settling : loading || filling;
   useRouteBusy(listLoading);
   const listError = showGroups ? directory.isError : loadError;
 
@@ -236,7 +236,7 @@ const CommunitiesScreen: React.FC = () => {
       <Animated.FlatList
         key={section}
         {...listProps({ paddingHorizontal: tiles ? 8 : 16 })}
-        data={rows}
+        data={listLoading ? NO_ROWS : rows}
         keyExtractor={(item) => item.id}
         initialNumToRender={8}
         maxToRenderPerBatch={6}
@@ -251,7 +251,7 @@ const CommunitiesScreen: React.FC = () => {
             onRefresh={() => {
               setRefreshing(true);
               if (showGroups) {
-                void directory.refetch().finally(() => setRefreshing(false));
+                void refresh().finally(() => setRefreshing(false));
               } else {
                 load();
               }
@@ -375,7 +375,7 @@ const CommunitiesScreen: React.FC = () => {
           {headerControls}
         </ScreenHeader>
         {/* Sort words sit under the pill, always in view, as on web. */}
-        <View className="bg-theme-neutrals-900" style={{ paddingTop: 2 }}>
+        <ScenePane pinned><View className="bg-theme-neutrals-900" style={{ paddingTop: 2 }}>
           {showGroups ? (
             <CleanWords<GroupSort>
               value={groupSort}
@@ -393,7 +393,7 @@ const CommunitiesScreen: React.FC = () => {
               items={(["top", "new", "hot"] as SortMode[]).map((mode) => ({ id: mode, label: mode === "hot" ? t("explorePage.trending") : t(`communities.sort.${mode}`) }))}
             />
           )}
-        </View>
+        </View></ScenePane>
       </CollapsibleHeader>
       <CreateCommunitySheet
         visible={createOpen}

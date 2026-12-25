@@ -15,6 +15,7 @@ import type { TFunction } from "i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import { GlossaryContent } from "./GlossaryScreen";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty, ScenePane } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { useRoute } from "@react-navigation/native";
 
@@ -178,10 +179,10 @@ export default function GuideScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {filtered.length > 0 ? (
-          filtered.map((section) => {
+          <ScenePane gutter={12}>{filtered.map((section) => {
             const isOpen = expanded.has(section.id) || tokens.length > 0;
             return (
-              <View key={section.id} style={styles.section}>
+              <View key={section.id} style={[styles.section, section === filtered[filtered.length - 1] && styles.sectionLast]}>
                 <Pressable
                   style={styles.sectionHeader}
                   onPress={() => toggle(section.id)}
@@ -223,12 +224,9 @@ export default function GuideScreen() {
                 )}
               </View>
             );
-          })
+          })}</ScenePane>
         ) : (
-          <View style={styles.empty}>
-            <Icon name="Search" size={28} color="#52525B" />
-            <Text style={styles.emptyText}>{t("screens.noResultsFor", { query })}</Text>
-          </View>
+          <PageEmpty title={t("screens.noResultsFor", { query })} />
         )}
       </ScrollView>
     </View>
@@ -252,6 +250,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   section: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
+  sectionLast: { borderBottomWidth: 0 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
   sectionIcon: { width: 24, alignItems: "center" },
   sectionTitle: { flex: 1, color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
@@ -278,6 +277,4 @@ const styles = StyleSheet.create({
   },
   tipRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   tipText: { flex: 1, color: "#D4D4D8", fontSize: 12, lineHeight: 17 },
-  empty: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
-  emptyText: { color: "#808089", fontSize: 13, marginTop: 12 },
 });

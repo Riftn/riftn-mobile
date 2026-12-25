@@ -41,6 +41,9 @@ function collect(node: Bundle, suffixes: string[], patch: Bundle): void {
     const base = key.slice(0, -OTHER.length);
     for (const suffix of suffixes) {
       if (typeof node[base + suffix] === 'string') continue;
+      // `owner` + `owner_other`: the bare key is the singular, and t() already
+      // falls back to it. Filled from _other it read "1 owners".
+      if (suffix === '_one' && typeof node[base] === 'string') continue;
       patch[base + suffix] = value;
     }
   }

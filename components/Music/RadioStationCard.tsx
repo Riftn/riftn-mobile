@@ -23,6 +23,7 @@ import { Image } from "expo-image";
 import Icon from "../ui/Icon";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { RadioFavoriteButton } from "./RadioFavorites";
+import { useFlatPage } from "../page/PageKit";
 import {
   formatBitrate,
   getCountryFlag,
@@ -39,6 +40,7 @@ export interface RadioStationCardProps {
 
 const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = "row", wide = false }) => {
   const { theme } = useAppTheme();
+  const flat = useFlatPage();
   const { t: _copy } = _useCopy();
   const { station: current, isPlaying, isLoading } = useRadioPlayer();
   const [failedLogoUri, setFailedLogoUri] = useState<string | null>(null);
@@ -59,7 +61,7 @@ const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = 
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.85}
-      style={[styles.base, isCard ? styles.card : styles.row, wide && { width: "100%" }, isCurrent && styles.current]}
+      style={[styles.base, isCard ? styles.card : styles.row, !isCard && flat && styles.open, wide && { width: "100%" }, isCurrent && styles.current]}
       accessibilityRole="button"
       accessibilityState={{ selected: isCurrent }}
       accessibilityLabel={isThisPlaying ? _copy("copy.7a4ebea4b617", { defaultValue: "Pause {{value1}}", value1: station.name }) : _copy("copy.f2598220db3e", { defaultValue: "Play {{value1}}", value1: station.name })}
@@ -132,6 +134,13 @@ const styles = StyleSheet.create({
   },
   row: {
     marginBottom: 8,
+  },
+  // On an open page a list row stands on the page, not in a box of its own.
+  open: {
+    marginBottom: 0,
+    paddingHorizontal: 0,
+    borderColor: "transparent",
+    backgroundColor: "transparent",
   },
   current: {
     borderColor: "rgba(255,255,255,0.22)",

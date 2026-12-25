@@ -11,7 +11,7 @@ import { useSquareNow } from "../../hooks/useSquareNow";
 import { getAuthToken } from "../../libs/auth.utils";
 import { formatCount } from "../../libs/format-count";
 import { isKidsModeLocked } from "../../libs/kids-mode-lock";
-import { KitButton } from "../page/PageKit";
+import { KitButton, ScenePane } from "../page/PageKit";
 
 const PAGE = "https://riftn.com/square?app=1";
 const NIGHT = "#0a1126";
@@ -76,6 +76,7 @@ export function SquareDoor() {
   const data = useSquareNow(!kids && !open);
   if (kids) return null;
   return (
+    <ScenePane pinned edge>
     <View style={styles.row}>
       <Image source={{ uri: "https://riftn.com/square/door.webp" }} style={styles.picture} contentFit="cover" accessible={false} />
       <View style={styles.words}>
@@ -86,6 +87,7 @@ export function SquareDoor() {
       <KitButton label={t("square.enter")} onPress={() => setOpen(true)} />
       {open && <SquareWorld onLeave={() => setOpen(false)} />}
     </View>
+    </ScenePane>
   );
 }
 

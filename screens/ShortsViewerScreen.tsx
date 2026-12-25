@@ -4362,6 +4362,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const backScrimStyle = useAnimatedStyle(() => ({
     opacity: backDrag.value > 0 ? 0.3 * (1 - swipeBackProgress(backDrag.value, SCREEN_WIDTH)) : 0,
   }));
+  const { bottom: buttonsInset } = useSafeAreaInsets();
+  const underButtonsStyle = useAnimatedStyle(() => ({
+    opacity: Math.max(0, grow.value) * (1 - Math.max(miniReveal.value, 0.7 * Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)))),
+    transform: [{ translateX: backDrag.value }],
+  }), [SCREEN_HEIGHT]);
   // The bottom bar leaves with the page: aside on a back swipe, down on a drag
   // to close, and out of sight while the video shrinks into the mini player.
   const barStyle = useAnimatedStyle(() => ({
@@ -5362,6 +5367,10 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   return (
     <View ref={pageRef} collapsable={false} style={[styles.container, (home || overBar) && { paddingBottom: TAB_BAR_PILL_HEIGHT }]}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, backScrimStyle]} />
+      {/* Behind Android's buttons: the scenery showed there in a bright strip under the video. */}
+      {Platform.OS === "android" && !home && buttonsInset > 0 ? (
+        <Reanimated.View pointerEvents="none" style={[styles.underButtons, { bottom: -buttonsInset, height: buttonsInset }, underButtonsStyle]} />
+      ) : null}
       <Reanimated.View style={[styles.container, backPageStyle]} onLayout={handleContainerLayout}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, viewerBackdrop]} />
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
@@ -5727,6 +5736,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "transparent",
   },
+  underButtons: { position: "absolute", left: 0, right: 0, backgroundColor: "#000000" },
   pullSpinner: {
     position: "absolute", alignSelf: "center", width: 40, height: 40, borderRadius: 20, zIndex: 16,
     backgroundColor: "#1c1c1e", alignItems: "center", justifyContent: "center",

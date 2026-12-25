@@ -806,6 +806,9 @@ export default function StoryViewer({
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
+          {/* Their face, already here from the row, until the picture is: never a black page. */}
+          <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.around} contentFit="cover" blurRadius={40} pointerEvents="none" />
+          <View style={[StyleSheet.absoluteFill, styles.aroundShade]} pointerEvents="none" />
           {item.activity ? (
             <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : null}
@@ -864,11 +867,12 @@ export default function StoryViewer({
           )}
           {linkedPostId != null && overlay}
           {words && !boxed ? <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" fade={linkedPostId == null ? "soft" : "picture"} /> : null}
-          {words ? (
+          {/* All of them at once: a title that came later pushed the label up. */}
+          {words && (item.caption || linkedPostId == null || !linkedPost.isPending) ? (
             <CardWords kind="moment"
               title={item.caption
                 ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} style={captionSize(item.caption)} />
-                : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || (linkedPost.isPending ? undefined : linkedPost.data?.authorName || item.postAuthorName) : nameOf(entry.author)}
+                : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || linkedPost.data?.authorName || item.postAuthorName : nameOf(entry.author)}
               faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : avatarOf(entry.author, 24)]}
               line={wordsLine}>
               {credits}

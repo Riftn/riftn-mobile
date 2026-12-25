@@ -4,7 +4,8 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton } from "../components/page/PageKit";
+import Icon from '../components/ui/Icon';
+import { KitButton, PageSection } from "../components/page/PageKit";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useUser } from '../context/AuthContext';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -24,24 +25,36 @@ export default function CreatorLearningScreen() {
   const passed = progress.includes(lesson.id), answer = answers?.[lesson.id];
   return <View className="flex-1 bg-theme-neutrals-900">
     <ScreenHeader title={t('creator.learn.title')} />
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
-      <Text className="text-xs text-theme-neutrals-400">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</Text>
-      <View className="my-5 gap-3">{CREATOR_LESSONS.map((item, index) => <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: item.id === lesson.id }} onPress={() => setSelection(item.id)} className={`rounded-xl border px-4 py-3 ${item.id === lesson.id ? 'border-theme-neutrals-100' : 'border-theme-neutrals-600'}`}><Text className="text-sm text-theme-neutrals-100">{index + 1}. {t(lessonKey(item.id, 'title'))}{progress.includes(item.id) ? ' ✓' : ''}</Text></Pressable>)}</View>
-      <View className="border-t border-theme-neutrals-700 pt-5">
-        <Text className="text-xl font-semibold text-theme-neutrals-100">{t(lessonKey(lesson.id, 'title'))}</Text>
-        {[1, 2, 3].map(index => <Text key={index} className="mt-4 leading-6 text-theme-neutrals-300">{t(lessonKey(lesson.id, `body${index}`))}</Text>)}
-        <Text className="mt-7 font-semibold text-theme-neutrals-100">{t(lessonKey(lesson.id, 'question'))}</Text>
-        {[0, 1, 2].map(index => <Pressable key={index} accessibilityRole="radio" accessibilityState={{ checked: answer === index }} onPress={() => { setAnswers({ ...answers, [lesson.id]: index }); setChecked({ ...checked, [lesson.id]: false }); }} className="border-b border-theme-neutrals-700 py-3.5"><Text className="text-sm text-theme-neutrals-100">{answer === index ? '● ' : '○ '}{t(lessonKey(lesson.id, `answer${index}`))}</Text></Pressable>)}
+    <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: 48 }}>
+      <PageSection>
+        <Text className="text-xs text-theme-neutrals-400">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</Text>
+        <View className="mt-1">{CREATOR_LESSONS.map((item, index) => {
+          const selected = item.id === lesson.id;
+          return <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setSelection(item.id)} className={`min-h-[44px] flex-row items-center gap-3 py-2 ${index > 0 ? 'border-t border-theme-neutrals-700' : ''}`}>
+            <Text className={`flex-1 text-sm ${selected ? 'font-semibold text-theme-neutrals-100' : 'text-theme-neutrals-400'}`}>{index + 1}. {t(lessonKey(item.id, 'title'))}</Text>
+            {progress.includes(item.id) ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}
+          </Pressable>;
+        })}</View>
+      </PageSection>
+      <PageSection title={t(lessonKey(lesson.id, 'title'))}>
+        {[1, 2, 3].map(index => <Text key={index} className="mb-4 leading-6 text-theme-neutrals-300">{t(lessonKey(lesson.id, `body${index}`))}</Text>)}
+      </PageSection>
+      <PageSection title={t(lessonKey(lesson.id, 'question'))}>
+        {[0, 1, 2].map(index => { const picked = answer === index; return <Pressable key={index} accessibilityRole="radio" accessibilityState={{ checked: picked }} onPress={() => { setAnswers({ ...answers, [lesson.id]: index }); setChecked({ ...checked, [lesson.id]: false }); }} className={`min-h-[44px] flex-row items-center gap-3 py-2 ${index > 0 ? 'border-t border-theme-neutrals-700' : ''}`}>
+          <Icon name={picked ? 'CircleCheck' : 'Circle'} size={18} color={picked ? '#FFFFFF' : '#A1A1AA'} />
+          <Text className="flex-1 text-sm text-theme-neutrals-100">{t(lessonKey(lesson.id, `answer${index}`))}</Text>
+        </Pressable>; })}
         <View className="mt-4"><KitButton label={t('creator.learn.check')} disabled={!Number.isInteger(answer)} onPress={() => { const correct = gradeLearningAnswer(lesson.id, answer); setSaved(correct ? learningProgress([...progress, lesson.id]) : progress.filter(id => id !== lesson.id)); setChecked({ ...checked, [lesson.id]: true }); }} /></View>
         {checked?.[lesson.id] && <Text accessibilityLiveRegion="polite" className="mt-3 text-sm text-theme-neutrals-200">{t(passed ? 'creator.learn.correct' : 'creator.learn.retry')}</Text>}
-        <Text className="mt-7 font-semibold text-theme-neutrals-100">{t('creator.learn.exerciseTitle')}</Text>
-        <Text className="mt-2 text-sm text-theme-neutrals-300">{t('creator.learn.exerciseHint')}</Text>
+      </PageSection>
+      <PageSection title={t('creator.learn.exerciseTitle')}>
+        <Text className="text-sm text-theme-neutrals-300">{t('creator.learn.exerciseHint')}</Text>
         <Text className="my-3 text-sm text-theme-neutrals-200">{t(lessonKey(lesson.id, 'exercise'))}</Text>
         <KitButton variant="quiet" label={t('creator.learn.openExercise')} onPress={() => {
           const draft = learningExerciseDraft(lesson.id, key => t(key), user?.address ?? null);
           if (draft) navigation.navigate(ScreenNames.CreatorStudio, { mode: draft.kind === 'video' ? 'video' : 'image', editorDraft: draft, marketingHandoff: undefined, initialPrompt: undefined, workflow: undefined, clip: undefined, effect: undefined });
         }} />
-      </View>
+      </PageSection>
     </ScrollView>
   </View>;
 }

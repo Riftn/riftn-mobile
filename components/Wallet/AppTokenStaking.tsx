@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import {
 } from "../../services/app-tokens.service";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { KitButton, useKitColors } from "../page/PageKit";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /** `unstakeOnly`: a banned account may take its tokens out, not put more in. */
 export function AppTokenStaking({ unstakeOnly = false }: { unstakeOnly?: boolean }) {
@@ -157,7 +158,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
     }
   }
 
-  if (isPending && !pending) return <ActivityIndicator color="#fff" />;
+  if (isPending && !pending) return <PageContentSkeleton section shape="figures" style={{ paddingHorizontal: 0 }} />;
   if (isError && !data && !pending) {
     return <KitButton label={t("staking.retryBalance", "Retry loading balances")} onPress={() => void refetch()} />;
   }

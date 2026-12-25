@@ -29,11 +29,12 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../theme/sceneText";
 import { useBadgeTierLabel } from "../i18n/badge-tier-label";
 import { localizeSuperPower } from "../i18n/superpower-copy";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, ThemeIcon } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, ThemeIcon, ScenePane } from "../components/page/PageKit";
 import { badgeImage } from "../libs";
 import { BadgeProgress } from "../components/Badge/BadgeProgress";
 import {
@@ -67,6 +68,7 @@ function formatMinutes(total: number): string {
 export default function SuperPowersScreen() {
   const { t, i18n } = useTranslation();
   const badgeLabel = useBadgeTierLabel();
+  const onScene = useSceneText();
   const {
     data: status,
     isLoading: loadingStatus,
@@ -160,7 +162,7 @@ export default function SuperPowersScreen() {
 
       <ScrollView contentContainerStyle={styles.content}>
         {DIGITAL_PURCHASES_ENABLED ? (
-          <Text style={styles.intro}>{t("superpowers.intro")}</Text>
+          <ScenePane edge><Text style={styles.intro}>{t("superpowers.intro")}</Text></ScenePane>
         ) : null}
 
         {teamUp ? (
@@ -181,11 +183,11 @@ export default function SuperPowersScreen() {
                 {badgeImage(status.tier) ? (
                   <Image source={badgeImage(status.tier)} style={{ width: orbitSize * 0.2, height: orbitSize * 0.2 }} resizeMode="contain" />
                 ) : null}
-                <Text style={styles.coreTier} numberOfLines={1}>{badgeLabel(status.tier)}</Text>
-                <Text style={styles.coreBig} numberOfLines={1} adjustsFontSizeToFit>
+                <Text style={[styles.coreTier, onScene]} numberOfLines={1}>{badgeLabel(status.tier)}</Text>
+                <Text style={[styles.coreBig, onScene]} numberOfLines={1} adjustsFontSizeToFit>
                   {status.boostsLeft}
                 </Text>
-                <Text style={styles.coreSub} numberOfLines={2}>
+                <Text style={[styles.coreSub, onScene]} numberOfLines={2}>
                   {t("superpowers.boostsLeftOf", { left: status.boostsLeft, total: status.boostsPerCycle })}
                   {refillsOn ? ` · ${t("superpowers.refillsShort", { date: refillsOn })}` : ""}
                 </Text>
@@ -193,7 +195,7 @@ export default function SuperPowersScreen() {
             ) : (
               <>
                 <ThemeIcon icon="superpowers" size={orbitSize * 0.17} />
-                <Text style={styles.coreCount} numberOfLines={1}>{t("superpowers.twelvePowers")}</Text>
+                <Text style={[styles.coreCount, onScene]} numberOfLines={1}>{t("superpowers.twelvePowers")}</Text>
               </>
             )
           }

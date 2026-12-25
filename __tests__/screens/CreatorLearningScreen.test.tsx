@@ -10,6 +10,7 @@ let mockDraftUser: { address: string } | null = { address: 'alice' };
 jest.mock('../../context/AuthContext', () => ({ useUser: () => mockDraftUser }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ScreenHeader', () => ({ __esModule: true, default: () => null }));
+jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/page/PageKit', () => {
   const h = require('react').createElement;
   return {
@@ -28,10 +29,10 @@ afterEach(cleanup);
 it('grades and persists learning progress separately by account and prepares an owned studio exercise without starting generation', () => {
   const ui = render(<CreatorLearningScreen />);
   expect(mockNavigate).not.toHaveBeenCalled();
-  fireEvent.press(ui.getByText('○ creator.learn.brief.answer2'));
+  fireEvent.press(ui.getByText('creator.learn.brief.answer2'));
   fireEvent.press(ui.getByText('creator.learn.check'));
   expect(ui.getByText('creator.learn.retry')).toBeTruthy();
-  fireEvent.press(ui.getByText('○ creator.learn.brief.answer0'));
+  fireEvent.press(ui.getByText('creator.learn.brief.answer0'));
   fireEvent.press(ui.getByText('creator.learn.check'));
   expect(ui.getByText('creator.learn.correct')).toBeTruthy();
   fireEvent.press(ui.getByText('creator.learn.openExercise'));

@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { ScenePane } from "../components/page/PageKit";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { supabase } from "../services/supabase";
 import { toastError, toastSuccess } from "../libs";
@@ -143,7 +144,7 @@ export default function CreatorsScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.card}>
+          <ScenePane gutter={12} style={styles.card}>
             <Field label={t("creators.xUsername")} value={form.x_username} onChangeText={set("x_username")} placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} />
             <Field label={t("creators.youtubeUsername")} value={form.youtube_username} onChangeText={set("youtube_username")} placeholder={_copy("copy.1a00975a0ac1", { defaultValue: "@channel" })} />
             <Field label={t("creators.twitchUsername")} value={form.twitch_username} onChangeText={set("twitch_username")} placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} />
@@ -172,7 +173,7 @@ export default function CreatorsScreen() {
               onChangeText={set("expected_compensation")}
               placeholder={t("creators.compensationPlaceholder")}
             />
-          </View>
+          </ScenePane>
 
           <Pressable
             accessibilityRole="button"

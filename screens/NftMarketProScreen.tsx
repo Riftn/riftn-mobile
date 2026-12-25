@@ -19,7 +19,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Slider from "@react-native-community/slider";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageTabs, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageTabs, useKitColors, PaneRow } from "../components/page/PageKit";
 import { NftArt } from "../components/NftMarket/NftTile";
 import NftSheet from "../components/NftMarket/NftSheet";
 import { useAppTheme } from "../context/ThemeContext";
@@ -221,7 +221,7 @@ function Rankings({
       />
       <Chips<ProPeriod> value={period} onChange={setPeriod} items={periods.map((p) => [p, p === "24h" ? "1D" : p.toUpperCase()])} />
       {showRiftn ? (
-        <Row
+        <PaneRow first last><Row
           rank="·"
           name={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })}
           image={riftn.image}
@@ -231,7 +231,7 @@ function Rankings({
           price={`${priceText(riftn.floor)} ${riftn.unit}`}
           change={null}
           onPress={() => onOpen(RIFTN)}
-        />
+        /></PaneRow>
       ) : null}
     </View>
   );
@@ -249,7 +249,7 @@ function Rankings({
       refreshing={refreshing}
       onRefresh={board === "saved" ? undefined : refresh}
       renderItem={({ item: r, index }) => (
-        <Row
+        <PaneRow first={index === 0} last={index === rows.length - 1}><Row
           rank={String(index + 1)}
           name={r.name}
           image={r.image}
@@ -262,7 +262,7 @@ function Rankings({
           change={r.change ?? null}
           onPress={() => r.slug && onOpen(r.slug)}
           star={r.slug ? { on: watch.has(r), toggle: () => watch.toggle(r) } : undefined}
-        />
+        /></PaneRow>
       )}
       ListEmptyComponent={loading ? (
         <View>{Array.from({ length: 8 }, (_, i) => <View key={i} style={[styles.row, { borderTopColor: c.hairline }]}><View style={[styles.thumb, { backgroundColor: c.wash }]} /><View style={[styles.skel, { width: 140, backgroundColor: c.wash }]} /></View>)}</View>
@@ -583,8 +583,8 @@ function Tape({ active }: { active: boolean }) {
           ]}
         />
       )}
-      renderItem={({ item: { e, k } }) => (
-        <Pressable
+      renderItem={({ item: { e, k }, index }) => (
+        <PaneRow first={index === 0} last={index === rows.length - 1}><Pressable
           accessibilityRole="button"
           onPress={() => e.item.postId && navigation.navigate("PostInfo", { postId: e.item.postId })}
           style={({ pressed }) => [styles.tapeRow, { borderTopColor: c.hairline, opacity: pressed ? 0.85 : 1 }]}
@@ -604,7 +604,7 @@ function Tape({ active }: { active: boolean }) {
             </Text>
             <Text style={[styles.sub, { color: c.muted2 }]}>{ago(e.at, t)}</Text>
           </View>
-        </Pressable>
+        </Pressable></PaneRow>
       )}
       ListEmptyComponent={tape.isLoading ? null : <Text style={[styles.empty, { color: c.muted }]}>{t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })}</Text>}
     />

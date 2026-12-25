@@ -45,7 +45,8 @@ import ReportModal from "../components/common/ReportModal";
 import NetworkPersonSheet, { type NetworkPersonAction } from "../components/Follow/NetworkPersonSheet";
 import NetworkLists, { type NetworkSort } from "../components/Follow/NetworkLists";
 import { useFollowGroups, FAVORITES_GROUP_ID, type FollowGroup } from "../libs/follow-groups";
-import { PageTabs } from "../components/page/PageKit";
+import { PageTabs, PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
+import { useSceneText } from "../theme/sceneText";
 import { formatCount } from "../libs/format-count";
 import { getAvatarUrl } from "../libs/misc";
 import { truncate } from "../libs/strings.util";
@@ -349,6 +350,7 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
 const HiddenFollowersMessage: React.FC<{ username?: string }> = ({ username }) => {
   const { t } = useTranslation();
   const { tile } = useFlatStyles();
+  const sceneText = useSceneText();
   return (
     <View className="flex-1 items-center justify-center px-8">
       <ThemePanel className="bg-theme-neutrals-800/50 rounded-2xl p-6 mb-6" style={tile}>
@@ -408,6 +410,7 @@ const FollowListScreen: React.FC = () => {
   const [searchQuery, setSearchQuery] = useSurfaceDraft("screens/FollowListScreen.tsx:searchQuery", "");
   const searchMaterial = useSearchFieldMaterial(true);
   const { tile } = useFlatStyles();
+  const sceneText = useSceneText();
   const isOfficialAccount = lower(address) === OFFICIAL_ACCOUNT_ADDRESS;
   const [sortOption, setSortOption] = useState<SortOption>(
     isOfficialAccount && activeTab === "followers" ? "oldest" : "recent"
@@ -1332,7 +1335,7 @@ const FollowListScreen: React.FC = () => {
         (topRowsAreNew && index < newCount)
       );
       return (
-        <FollowUserRow
+        <PaneRow first={index === 0} last={index === data.length - 1}><FollowUserRow
           item={item}
           relationship={relationships[key]}
           isSelf={!!viewerAddress && key === lower(viewerAddress)}
@@ -1344,10 +1347,11 @@ const FollowListScreen: React.FC = () => {
           isNew={isNew}
           showFollowsYou={!isOwner || activeTab === "following"}
           onMore={viewerAddress ? handleMore : undefined}
-        />
+        /></PaneRow>
       );
     },
     [
+      data.length,
       handleMore,
       marksNew,
       newUsernameSet,
@@ -1400,15 +1404,17 @@ const FollowListScreen: React.FC = () => {
   }, []);
 
   const renderRequestItem = useCallback(
-    ({ item }: { item: FollowRequestItem }) => (
-      <FollowRequestRow
-        item={item}
-        onAccept={handleAcceptRequest}
-        onReject={handleRejectRequest}
-        onPress={handleUserPress}
-      />
+    ({ item, index }: { item: FollowRequestItem; index: number }) => (
+      <PaneRow first={index === 0} last={index === requestsData.length - 1}>
+        <FollowRequestRow
+          item={item}
+          onAccept={handleAcceptRequest}
+          onReject={handleRejectRequest}
+          onPress={handleUserPress}
+        />
+      </PaneRow>
     ),
-    [handleAcceptRequest, handleRejectRequest, handleUserPress]
+    [requestsData.length, handleAcceptRequest, handleRejectRequest, handleUserPress]
   );
 
   const keyExtractor = useCallback((item: FollowListItem) => item.user.address, []);
@@ -1416,11 +1422,13 @@ const FollowListScreen: React.FC = () => {
 
   // Minimal: full-width hairline instead of a rule indented past the avatar.
   const ItemSeparatorComponent = useCallback(() => (
-    isMinimal ? (
-      <View style={{ height: 1, backgroundColor: MINIMAL_HAIRLINE }} />
-    ) : (
-      <View className="h-[1px] bg-theme-neutrals-800/50 ml-[96px]" />
-    )
+    <PaneRow first={false} last={false}>
+      {isMinimal ? (
+        <View style={{ height: 1, backgroundColor: MINIMAL_HAIRLINE }} />
+      ) : (
+        <View className="h-[1px] bg-theme-neutrals-800/50 ml-[96px]" />
+      )}
+    </PaneRow>
   ), [isMinimal]);
 
   const ListFooterComponent = useMemo(() => {
@@ -1431,21 +1439,8 @@ const FollowListScreen: React.FC = () => {
         </View>
       );
     }
-    if (!hasMore && data.length > 0) {
-      return (
-        <View className="py-6 items-center">
-          <Text className="text-zinc-400 text-sm">
-            {activeTab === "followers"
-              ? t("follow.noMoreFollowers")
-              : activeTab === "following"
-                ? t("follow.noMoreFollowing")
-                : null}
-          </Text>
-        </View>
-      );
-    }
     return <View className="h-6" />;
-  }, [loadingMore, hasMore, data.length, activeTab, t]);
+  }, [loadingMore]);
 
   const ListEmptyComponent = useMemo(() => {
     if (loading) return null;
@@ -1463,15 +1458,8 @@ const FollowListScreen: React.FC = () => {
             : activeTab === "followers"
               ? t("follow.noFollowersYet")
               : t("follow.notFollowingAnyone");
-    return (
-      <View className="flex-1 items-center justify-center py-16">
-        <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
-          <Ionicons name="people-outline" size={40} color="#A1A1AA" />
-        </ThemePanel>
-        <Text className="text-gray-400 text-base text-center px-8">{message}</Text>
-      </View>
-    );
-  }, [loading, loadError, fetchData, debouncedSearch, activeTab, listFilter, t, tile]);
+    return <PageEmpty icon="communities" title={message} />;
+  }, [loading, loadError, fetchData, debouncedSearch, activeTab, listFilter, t]);
 
   // Same name as the menu tile that opens it.
   const headerTitle = isOwner
@@ -1498,6 +1486,7 @@ const FollowListScreen: React.FC = () => {
       {/* Header */}
       <ScreenHeader title={headerTitle} />
 
+      <ScenePane pinned>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -1549,6 +1538,7 @@ const FollowListScreen: React.FC = () => {
           );
         })}
       </ScrollView>
+      </ScenePane>
 
       {/* Content */}
       {activeTab === "lists" && isOwner && viewerAddress ? (
@@ -1603,14 +1593,7 @@ const FollowListScreen: React.FC = () => {
               ) : null
             }
             ListEmptyComponent={
-              <View className="flex-1 items-center justify-center py-16">
-                <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
-                  <Icon name="UserPlus" size={40} color="#A1A1AA" />
-                </ThemePanel>
-                <Text className="text-gray-400 text-base text-center px-8">
-                  {t("follow.noRequests")}
-                </Text>
-              </View>
+              <PageEmpty icon="communities" title={t("follow.noRequests")} />
             }
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ flexGrow: 1 }}
@@ -1722,20 +1705,12 @@ const FollowListScreen: React.FC = () => {
             </View>
           )}
 
-          {/* Count indicator, plus how to get rid of a follower now that the
-              row's button carries the follow state instead. */}
-          {(loading || totalCount > 0) && (
-            <View className="px-4 pb-2">
-              <Text className="text-gray-500 text-sm font-medium">
-                {loading ? "\u00a0" : t("network.peopleCount", { count: totalCount, n: formatCount(totalCount) })}
-              </Text>
-              {isOwnFollowersList && (
-                <Text className="text-theme-neutrals-600 text-xs mt-0.5">
-                  {t("follow.removeFollowerHint")}
-                </Text>
-              )}
-            </View>
-          )}
+          {/* The tab above already counts everyone; a search counts its matches. */}
+          {!loading && !!debouncedSearch && totalCount > 0 ? (
+            <Text className="px-4 pb-2 text-gray-500 text-sm font-medium" style={sceneText}>
+              {t("network.peopleCount", { count: totalCount, n: formatCount(totalCount) })}
+            </Text>
+          ) : null}
 
           {/* List */}
           {loading ? (

@@ -537,7 +537,6 @@ const CorrespondenceChessScreen = () => {
     <View className="bg-theme-background" style={{ flex: 1 }}>
       <ScreenHeader title={t('games.chess.title')} icon="arcade" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        {!gameId ? <Text style={styles.intro}>{t('games.chess.intro')}</Text> : null}
         {gameId ? (
           <GameView id={gameId} wallet={wallet} />
         ) : wallet ? (
@@ -546,6 +545,7 @@ const CorrespondenceChessScreen = () => {
           <PageEmpty
             icon={<Icon name="Crown" size={40} color={SOFT} />}
             title={t('games.signInToPlay')}
+            body={t('games.chess.intro')}
             action={<KitButton label={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
           />
         )}
@@ -555,7 +555,6 @@ const CorrespondenceChessScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   chipActive: { backgroundColor: 'hsla(0, 0%, 100%, 0.1)', borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.25)' },
   chipName: { flex: 1, minWidth: 0, color: 'hsla(0, 0%, 100%, 1)', fontSize: 14, fontWeight: '600' },

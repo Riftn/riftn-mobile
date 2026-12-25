@@ -15,6 +15,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { useUser } from "../../context/AuthContext";
 import { useBannedAccount } from "../../hooks/useBannedAccount";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
   findAppTokenRecipient, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
@@ -322,7 +323,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
         <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
         <Text className="text-[11px] uppercase tracking-wide text-white/50">{t("appTokens.history")}</Text>
-        {isLoading ? <ActivityIndicator color="#aaa" /> : data?.entries?.length ? (
+        {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>
             {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
           </ScrollView>

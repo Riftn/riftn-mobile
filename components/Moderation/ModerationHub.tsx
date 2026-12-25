@@ -15,7 +15,8 @@ import Animated from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import FeedCard from "../Home/FeedCard";
-import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors, PaneRow, ScenePane } from "../page/PageKit";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -451,17 +452,15 @@ export function ModerationList({
       ) : null}
       {/* Who can vote, said once above the list instead of on every card. */}
       {tab === "appeals" && which === "open" && rows.length > 0 && !IS_APP_STORE_BUILD && (!user || ov?.me) ? (
-        <Text style={[styles.small, { paddingHorizontal: 12 }]}>
+        <ScenePane edge><Text style={[styles.small, { paddingHorizontal: 16 }]}>
           {!user ? tx("signInToVote") : ov?.me?.canVote ? tx("yourVote", { count: ov.me.weight }) : tx("needBadge")}
-        </Text>
+        </Text></ScenePane>
       ) : null}
     </View>
   );
 
   const empty = q.isLoading ? (
-    <View style={{ paddingVertical: 48, alignItems: "center" }}>
-      <ActivityIndicator color={INK} />
-    </View>
+    <PageContentSkeleton count={6} />
   ) : q.isError ? (
     <PageEmpty title={tx("loadFailed")} action={<KitButton variant="quiet" label={tx("retry")} onPress={() => void q.refetch()} />} />
   ) : tab === "appeals" ? (
@@ -487,15 +486,15 @@ export function ModerationList({
       testID={page ? "moderation-screen-list" : "moderate-feed"}
       data={rows}
       keyExtractor={(r: ListRow) => r.key}
-      renderItem={({ item }: { item: ListRow }) =>
+      renderItem={({ item, index }: { item: ListRow; index: number }) =>
         item.kind === "appeal" ? (
-          <View style={styles.cell}><AppealCard appeal={item.appeal} overview={ov} /></View>
+          <PaneRow first={index === 0} last={index === rows.length - 1}><View style={styles.cell}><AppealCard appeal={item.appeal} overview={ov} /></View></PaneRow>
         ) : item.kind === "post" ? (
           <View style={styles.postCell}><FeedCard item={item.post as unknown as UnifiedFeedItem} /></View>
         ) : item.kind === "chat" ? (
-          <View style={styles.cell}><ChatLineRow line={item.line} /></View>
+          <PaneRow first={index === 0} last={index === rows.length - 1}><View style={styles.cell}><ChatLineRow line={item.line} /></View></PaneRow>
         ) : (
-          <View style={styles.cell}><BannedRow account={item.account} /></View>
+          <PaneRow first={index === 0} last={index === rows.length - 1}><View style={styles.cell}><BannedRow account={item.account} /></View></PaneRow>
         )
       }
       ListHeaderComponent={listHeader}
@@ -518,7 +517,7 @@ export function ModerationList({
 }
 
 const styles = StyleSheet.create({
-  cell: { paddingHorizontal: 12, paddingBottom: 12 },
+  cell: { paddingHorizontal: 12 },
   postCell: { paddingBottom: 12 },
   row: { paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth },
   person: { flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },
