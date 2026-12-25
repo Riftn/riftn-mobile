@@ -8,6 +8,10 @@ import "@ethersproject/shims";
 import "react-native-gesture-handler";
 import "react-native-worklets";
 
+// Before the app's own code: the first screen waits for these fonts, and they
+// load beside everything below instead of after it.
+import "./libs/launchFonts";
+
 import "./globals";
 import "./i18n";
 
