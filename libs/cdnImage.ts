@@ -43,7 +43,7 @@
  * That is the same trade web already took, and `setHighQualityImages(true)` is
  * a per-device escape hatch back to plain CDN URLs.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { AppState, PixelRatio } from "react-native";
 import env from "../config/env";
 import { storage } from "./storage";
@@ -160,10 +160,7 @@ export function onHighQualityImagesChange(listener: () => void): () => void {
  * which is what the listener set is for.
  */
 export function useHighQualityImages(): boolean {
-  const [, force] = useState(0);
-  const onChange = useCallback(() => force((n) => n + 1), []);
-  useEffect(() => onHighQualityImagesChange(onChange), [onChange]);
-  return isHighQualityImages();
+  return useSyncExternalStore(onHighQualityImagesChange, isHighQualityImages, isHighQualityImages);
 }
 
 // ── Transform reachability ──────────────────────────────────────────────────
@@ -234,10 +231,7 @@ export function onTransformReachabilityChange(listener: () => void): () => void 
 
 /** Re-renders the caller when dehub.io becomes reachable or unreachable. */
 export function useTransformReachable(): boolean {
-  const [, force] = useState(0);
-  const onChange = useCallback(() => force((n) => n + 1), []);
-  useEffect(() => onTransformReachabilityChange(onChange), [onChange]);
-  return isTransformReachable();
+  return useSyncExternalStore(onTransformReachabilityChange, isTransformReachable, isTransformReachable);
 }
 
 let probing: Promise<void> | null = null;
@@ -310,17 +304,16 @@ export function markMediaCdnReachable(): void {
   setMediaCdnReachable(true);
 }
 
+function onMediaCdnReachabilityChange(listener: () => void): () => void {
+  mediaCdnListeners.add(listener);
+  return () => {
+    mediaCdnListeners.delete(listener);
+  };
+}
+
 /** Re-renders the caller when the CDN host becomes reachable or unreachable. */
 export function useMediaCdnReachable(): boolean {
-  const [, force] = useState(0);
-  const onChange = useCallback(() => force((n) => n + 1), []);
-  useEffect(() => {
-    mediaCdnListeners.add(onChange);
-    return () => {
-      mediaCdnListeners.delete(onChange);
-    };
-  }, [onChange]);
-  return mediaCdnReachable;
+  return useSyncExternalStore(onMediaCdnReachabilityChange, isMediaCdnReachable, isMediaCdnReachable);
 }
 
 /** The CDN host behind a URL: a CDN file, or a transform of one. */
