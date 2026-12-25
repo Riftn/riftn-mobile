@@ -30,6 +30,7 @@ import StageCoverArt from "../Stages/StageCoverArt";
 
 import { formatCount } from '../../libs/format-count';
 import { someone } from "../../libs/person-name";
+import { wallRows } from "../common/RowWall";
 export const StageCard: React.FC<{ space: AudioSpace; onPress: () => void; wide?: boolean }> = ({ space, onPress, wide = false }) => {
   const { t } = useTranslation();
   const heads = Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0));
@@ -133,7 +134,7 @@ const StagesCarousel: React.FC = () => {
       <FlatList
         data={liveSpaces}
         keyExtractor={stageKey}
-        renderItem={renderItem}
+        renderItem={wallRows(renderItem, "stages-rail")}
         horizontal
         showsHorizontalScrollIndicator={false}
         nestedScrollEnabled

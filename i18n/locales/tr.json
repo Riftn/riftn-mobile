@@ -350,6 +350,15 @@
     "size": "{{received}} / {{total}} MB"
   },
   "chatBubble": {
+    "publicTitle": "Genel Sohbet'te renkler",
+    "publicHint": "Sohbeti nasıl gördüğün. Renkli tema Baloncuklar ile, diğer temalar Kapalı ile başlar.",
+    "modeOff": "Kapalı",
+    "modeNames": "Adlar",
+    "modeBubbles": "Baloncuklar",
+    "yourColour": "Senin rengin",
+    "yourColourHint": "Senin için bir renk seçeriz. İstediğin zaman değiştir, renkleri kullananlar görür.",
+    "automatic": "Otomatik",
+    "saveFailed": "Rengin kaydedilmedi. Tekrar dene.",
     "light": "Açık",
     "allTitle": "Tüm sohbetler için balon rengi",
     "allHint": "Her sohbette kendi mesajlarını renklendirir. Bir sohbetin kendi rengi yine önceliklidir.",

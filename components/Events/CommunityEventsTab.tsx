@@ -22,6 +22,7 @@ import EventDetailSheet from "./EventDetailSheet";
 import EventFormSheet from "./EventFormSheet";
 import { useAuthActions } from "../../context/AuthContext";
 import { getCommunityEvents, type CommunityEvent } from "../../services/events.service";
+import { wallRows } from "../common/RowWall";
 
 type Row = { kind: "head"; label: string } | { kind: "event"; event: CommunityEvent };
 
@@ -106,7 +107,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
         style={{ flex: 1 }}
         data={rows}
         keyExtractor={keyExtractor}
-        renderItem={renderItem}
+        renderItem={wallRows(renderItem, "community-events")}
         refreshControl={refreshControl}
         contentContainerStyle={styles.content}
         ListHeaderComponent={

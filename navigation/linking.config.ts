@@ -3,7 +3,7 @@ import * as Linking from 'expo-linking';
 import { parseChatMessageLink, setPendingChatLink } from '../libs/chatMessageLink';
 import { LinkingOptions, getStateFromPath as stateFromPath } from '@react-navigation/native';
 import { ScreenNames } from './ScreenNames';
-import { keepLinkParams } from './linkParams';
+import { keepLinkParams, readableLink } from './linkParams';
 import type { RootStackParamList } from './types';
 import { createLogger } from '../libs/logger';
 import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../libs/deeplink.events';
@@ -646,10 +646,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.FractionEarnings]: DeepLinkPaths.FRACTION_EARNINGS,
           [ScreenNames.Books]: DeepLinkPaths.BOOKS,
           [ScreenNames.BookPublish]: { path: DeepLinkPaths.BOOK_PUBLISH, parse: { edit: (edit: string) => edit } },
-          [ScreenNames.Book]: { path: DeepLinkPaths.BOOK, parse: { slug: (slug: string) => decodeURIComponent(slug) } },
+          [ScreenNames.Book]: DeepLinkPaths.BOOK,
           [ScreenNames.BookReader]: {
             path: DeepLinkPaths.BOOK_READER,
-            parse: { slug: (slug: string) => decodeURIComponent(slug), no: (no: string) => Math.max(1, parseInt(no, 10) || 1) },
+            parse: { no: (no: string) => Math.max(1, parseInt(no, 10) || 1) },
           },
           [ScreenNames.PlayCoin]: {
             path: DeepLinkPaths.ARCADE_PLAYCOIN,
@@ -755,8 +755,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
    * Custom state resolution for complex deep link scenarios
    * This runs BEFORE the default path matching
    */
-  getStateFromPath: (path, options) => {
-    logger.info('Processing deep link', { path: withoutFragment(path) });
+  getStateFromPath: (link, options) => {
+    logger.info('Processing deep link', { path: withoutFragment(link) });
+    const path = readableLink(link);
+    if (path === null) return undefined;
 
     // OAuth redirects (dehub://auth-callback#access_token=...&refresh_token=...)
     // carry their payload as a URL FRAGMENT. That fragment is already consumed

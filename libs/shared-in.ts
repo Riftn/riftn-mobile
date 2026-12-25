@@ -1,3 +1,5 @@
+import { decodePart } from "./decode-part";
+
 /**
  * What another app shared into Riftn (photos, videos, files, text or a link
  * from the phone's share menu), held from the moment it arrives until the chat
@@ -53,7 +55,7 @@ const MAX_TEXT = 5000;
 export function readSharedIn(raw: RawShare | null | undefined): SharedIn | null {
   if (!raw?.id) return null;
   const files = (raw.files ?? []).filter((f): f is RawFile & { uri: string } => !!f?.uri).map((f) => {
-    const name = f.name || decodeURIComponent(f.uri.split("/").pop() || "file");
+    const name = f.name || decodePart(f.uri.split("/").pop() || "file");
     return {
       uri: f.uri,
       name,

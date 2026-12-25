@@ -139,6 +139,7 @@ import { openMomentById } from '../libs/open-moment';
 import { avatarRadius } from "../libs/avatar-shape";
 import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
 import NameBadge from "../components/common/NameBadge";
+import { wallRows } from "../components/common/RowWall";
 
 type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
@@ -3141,7 +3142,7 @@ const NotificationScreen = () => {
         <FlatList
           data={filteredNotifications}
           keyExtractor={keyExtractor}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "notifications")}
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           renderScrollComponent={renderDrawerScroll}
           onScroll={rowTap.noteScroll}
@@ -3154,7 +3155,7 @@ const NotificationScreen = () => {
         <FlashList
           data={filteredNotifications}
           keyExtractor={keyExtractor}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "notifications")}
           // Rows with a day heading above them are taller; keep them in their own pool.
           getItemType={rowTypeOf}
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}

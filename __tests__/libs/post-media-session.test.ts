@@ -1,4 +1,4 @@
-import { claimPostMedia, hasPostVideoSession, ownsPostMedia, postMediaIsTransferring, postMediaSession, preparePostMediaNavigation } from '../../libs/post-media-session';
+import { claimPostMedia, hasPostVideoSession, ownsPostMedia, postMediaIsTransferring, postMediaSession, preparePostMediaNavigation, takeReleasedPlaying } from '../../libs/post-media-session';
 
 describe('post media sessions', () => {
   beforeEach(() => jest.useFakeTimers());
@@ -147,5 +147,20 @@ describe('post media sessions', () => {
     jest.advanceTimersByTime(2000);
     expect(dispose).toHaveBeenCalledWith(player);
     expect(old.value).toBeNull();
+  });
+
+  it('tells the next screen, once, that the clip was let go while playing', () => {
+    const session = postMediaSession<any>('video:back', jest.fn());
+    session.value = { playing: true, pause: jest.fn(() => { session.value.playing = false; }) };
+    const releasePost = claimPostMedia('video:back', session, {});
+    expect(takeReleasedPlaying(session)).toBe(false);
+    releasePost();
+    expect(session.value.playing).toBe(false);
+    const releaseCard = claimPostMedia('video:back', session, {});
+    expect([takeReleasedPlaying(session), takeReleasedPlaying(session)]).toEqual([true, false]);
+    session.value.playing = true;
+    session.userPaused = true;
+    releaseCard();
+    expect(takeReleasedPlaying(session)).toBe(false);
   });
 });

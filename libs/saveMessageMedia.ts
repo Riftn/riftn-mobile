@@ -13,6 +13,7 @@ import { t } from 'i18next';
 import { saveToLibrary } from './assistantMedia';
 import { toastError, toastSuccess } from './toast';
 import { createLogger } from './logger';
+import { decodePart } from './decode-part';
 
 const log = createLogger('saveMessageMedia');
 
@@ -20,7 +21,7 @@ const cacheRoot = (): string => FileSystem.cacheDirectory ?? FileSystem.document
 
 /** A name safe for a file system, keeping the extension. */
 export function safeFileName(name: string | undefined, url: string): string {
-  const fromUrl = decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() || '');
+  const fromUrl = decodePart(url.split(/[?#]/)[0].split('/').pop() || '');
   const raw = (name || fromUrl || 'file').trim();
   const cleaned = raw.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').slice(0, 120);
   return cleaned || 'file';

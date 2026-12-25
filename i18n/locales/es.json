@@ -350,6 +350,15 @@
     "size": "{{received}} de {{total}} MB"
   },
   "chatBubble": {
+    "publicTitle": "Colores en el Chat público",
+    "publicHint": "Cómo ves el chat. El tema Colorido empieza en Burbujas y los demás en Desactivado.",
+    "modeOff": "Desactivado",
+    "modeNames": "Nombres",
+    "modeBubbles": "Burbujas",
+    "yourColour": "Tu color",
+    "yourColourHint": "Elegimos uno por ti. Cámbialo cuando quieras; lo ven quienes usan colores.",
+    "automatic": "Automático",
+    "saveFailed": "No se guardó tu color. Inténtalo de nuevo.",
     "light": "Claro",
     "allTitle": "Color de burbuja para todos los chats",
     "allHint": "Colorea tus propios mensajes en todos los chats. El color propio de un chat sigue teniendo prioridad.",

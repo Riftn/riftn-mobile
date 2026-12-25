@@ -93,6 +93,7 @@ import { ChatGroupsSwitch, ChatTabActions, ChatTabBar, ChatTabEditor, ChatTabsMa
 import { PUBLIC_CHAT_TAB_ID } from "../services/dm/dm.api";
 import { getAvatarUrl } from "../libs/misc";
 import { personName } from "../libs/person-name";
+import { wallRows } from "../components/common/RowWall";
 const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollView>) => <PullRefreshScrollView {...props} />;
 
 // Cards sit apart; no divider lines (design B).
@@ -1090,7 +1091,7 @@ const DirectMessagesInner: React.FC = () => {
         <FlatList
           data={rows}
           keyExtractor={keyExtractor}
-          renderItem={renderRow}
+          renderItem={wallRows(renderRow, "inbox")}
           keyboardShouldPersistTaps="handled"
           {...inboxMotion}
           contentContainerStyle={{ paddingHorizontal: chatSpacing.inset, paddingTop: 6, paddingBottom: picking ? 150 : 80 }}

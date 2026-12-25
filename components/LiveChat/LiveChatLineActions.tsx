@@ -34,7 +34,7 @@ function LineButton({ id, label, onPress, onLongPress, children }: {
  * A button only shows when its action applies, and a tipped line keeps its
  * total beside the gem (on your own lines too, where there is no Tip).
  */
-function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated, onMore, hidden = false, textScale = 1 }: {
+function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated, onMore, hidden = false, textScale = 1, ink = INK }: {
   onReply?: () => void;
   onTip?: () => void;
   /** Tokens the line has received. */
@@ -45,6 +45,8 @@ function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated
   /** While lines are being picked: the row goes but keeps its room, so nothing moves. */
   hidden?: boolean;
   textScale?: number;
+  /** Icon colour, for a line on a coloured bubble. */
+  ink?: string;
 }) {
   const { t } = useTranslation();
   // The gem swirls when a tip lands while the line is on screen, not on load.
@@ -58,9 +60,9 @@ function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated
   const tipLabel = t("comments.tip");
   const tipFace = (
     <>
-      <TipGemIcon tipped={tips > 0} burstKey={burst} size={SIZE} color={INK} quiet counted />
+      <TipGemIcon tipped={tips > 0} burstKey={burst} size={SIZE} color={ink} quiet counted />
       {tips > 0 ? (
-        <Text testID="line-tips" style={{ fontSize: 11 * textScale, color: INK, fontVariant: ["tabular-nums"] }}>{formatCount(tips)}</Text>
+        <Text testID="line-tips" style={{ fontSize: 11 * textScale, color: ink, fontVariant: ["tabular-nums"] }}>{formatCount(tips)}</Text>
       ) : null}
     </>
   );
@@ -74,7 +76,7 @@ function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated
     >
       {onReply ? (
         <LineButton id="reply" label={t("liveChat.reply")} onPress={onReply} onLongPress={onMore}>
-          <Icon name="Reply" size={SIZE} color={INK} />
+          <Icon name="Reply" size={SIZE} color={ink} />
         </LineButton>
       ) : null}
       {onTip ? (
@@ -86,11 +88,11 @@ function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated
       ) : null}
       {onTranslate ? (
         <LineButton id="translate" label={translated ? t("common.showOriginal") : t("common.translate")} onPress={onTranslate} onLongPress={onMore}>
-          <Icon name="Languages" size={SIZE} color={INK} />
+          <Icon name="Languages" size={SIZE} color={ink} />
         </LineButton>
       ) : null}
       <LineButton id="more" label={t("player.moreOptions")} onPress={onMore}>
-        <Icon name="MoreHorizontal" size={SIZE} color={INK} />
+        <Icon name="MoreHorizontal" size={SIZE} color={ink} />
       </LineButton>
     </View>
   );

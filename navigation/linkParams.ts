@@ -31,6 +31,32 @@ function keepRoute(route: LinkRoute): LinkRoute {
   return { ...route, params, ...(state ? { state } : {}) };
 }
 
+/** Whether it can be decoded as it stands: a stray % can't. */
+const reads = (text: string): boolean => {
+  try {
+    decodeURIComponent(text);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * A link somebody typed or cut short can carry a stray percent sign
+ * ("?q=100%"). The router stops on one in the address and spends seconds on a
+ * long one after the `?`. So a word that can't be read is left out, and an
+ * address that can't be read leads nowhere (null).
+ */
+export function readableLink(path: string): string | null {
+  if (reads(path)) return path;
+  const hash = path.indexOf('#');
+  const end = hash >= 0 ? path.slice(hash) : '';
+  const [address, ...query] = (hash >= 0 ? path.slice(0, hash) : path).split('?');
+  if (!reads(address)) return null;
+  const words = query.join('?').split('&').filter(reads).join('&');
+  return `${address}${words ? `?${words}` : ''}${reads(end) ? end : ''}`;
+}
+
 /** The state a link resolved to, with only what a link may set. */
 export function keepLinkParams<T extends LinkState>(state: T): T {
   return { ...state, routes: state.routes.map(keepRoute) };

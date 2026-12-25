@@ -35,6 +35,7 @@ import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
 import { usePersonName } from "../../hooks/usePersonName";
 import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
 import { chatListWindow } from "../../libs/chatListWindow";
+import { wallRows } from "../common/RowWall";
 
 const CHAT_MAX_LENGTH = 240;
 
@@ -293,7 +294,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
         <FlatList
           ref={listRef}
           data={dataReversed}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "producer-chat")}
           keyExtractor={keyExtractor}
           inverted
           showsVerticalScrollIndicator={false}

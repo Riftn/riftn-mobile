@@ -117,6 +117,7 @@ import KeywordFilterGate from "../Home/KeywordFilterGate";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { focusWithKeys } from "../../libs/focusWithKeys";
 import { dropReplyMention } from "../../libs/reply-mention";
+import { wallRows } from "../common/RowWall";
 
 // Extended comment type for flat list with reply info
 const EMPTY_TIP_WALL: Comment[] = [];
@@ -1918,7 +1919,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           scrollEnabled={!commentMenu.lifting}
           onScrollBeginDrag={commentMenu.menu.close}
           data={listRows}
-          renderItem={renderComment}
+          renderItem={wallRows(renderComment, "comments")}
           onScrollToIndexFailed={({ index, averageItemLength }: { index: number; averageItemLength: number }) => {
             try { listRef.current?.scrollToOffset({ offset: Math.max(0, index * averageItemLength - 120), animated: true }); } catch {}
           }}

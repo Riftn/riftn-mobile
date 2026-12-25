@@ -1,6 +1,9 @@
 import { saveWithCare } from "../../libs/file-safety";
 import { ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { CHAT_BUBBLE_HEX, PUBLIC_CHAT_BUBBLE_ID, useChatBubbleColor } from "../../libs/chat-bubble-color";
+import { ASSISTANT_CHAT_COLOUR, personBubble, personChatColour, personNameColour, useMyChatColourPick } from "../../libs/chat-people-colours";
+import { useChatColourMode } from "../DM/ChatColourModeSwitch";
+import { useColourful } from "../DM/ColourfulChat";
 import { formatClockTime } from "../../libs/date.util";
 import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
 import { Haptics } from "../../libs/haptics";
@@ -59,6 +62,9 @@ import NameBadge from "../common/NameBadge";
 const attachmentName = (path: string) => (path.split("/").pop() ?? "").replace(/^\d+-[a-z0-9]+-/, "");
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
+
+/** Themes with a flat page; the rest draw a scene behind the chat, so a bubble there is deeper. */
+const PLAIN_THEMES = new Set<string>(["system", "minimal", "scroller", "immersive"]);
 
 interface LiveChatMessageProps {
   message: LiveChatMessageData;
@@ -206,11 +212,23 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   const bubbleColor = useChatBubbleColor(isMe ? PUBLIC_CHAT_BUBBLE_ID : null);
   const bubbleHex = bubbleColor ? CHAT_BUBBLE_HEX[bubbleColor] : null;
   const ownBubblePref = useAppPrefs().chatOwnBubble;
-  const ownBubble = isMe && (ownBubblePref || !!bubbleHex);
+  const colourMode = useChatColourMode();
+  const inBubble = colourMode === "bubbles";
+  const ownBubble = isMe && !inBubble && (ownBubblePref || !!bubbleHex);
   const isSystem = message.messageType === "system";
   // The @assistant bot posts as a real account, so its reply arrives here like
   // any other message — it wears the gold badge and an AI tag.
   const isAssistant = isAssistantAddress(message.senderAddress);
+  // Everyone in a colour of their own (libs/chat-people-colours): the name, or the whole line.
+  const colourful = useColourful();
+  const { isLight, theme } = useAppTheme();
+  const myColour = useMyChatColourPick();
+  const person = isAssistant
+    ? ASSISTANT_CHAT_COLOUR
+    : personChatColour(message.senderAddress, sender?.chatColor, isMe ? { pick: myColour, onDevice: bubbleColor } : null);
+  const scene = isLight ? "light" : colourful ? "colourful" : PLAIN_THEMES.has(theme) ? "dark" : "picture";
+  const bubble = inBubble ? personBubble(person, scene) : null;
+  const nameColour = colourMode === "names" ? personNameColour(person, scene) : null;
   const avatarUrl = getAvatarUrl(sender?.avatarUrl || "");
   const displayName = isAssistant
     ? ASSISTANT_USERNAME
@@ -351,13 +369,23 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
         <Avatar uri={avatarUrl} size={36} name={displayName} />
       </TouchableOpacity>
 
-      <View className="flex-1 ml-2.5">
+      <View
+        className={bubble ? "ml-2.5" : "flex-1 ml-2.5"}
+        style={bubble ? {
+          flexShrink: 1, minWidth: 0, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingTop: 7, paddingBottom: 8,
+          backgroundColor: bubble.fill, borderColor: bubble.ring,
+        } : undefined}
+      >
         <View className="flex-row items-baseline gap-1.5 mb-0.5 flex-wrap">
           {/* A touch more air before the badge than elsewhere: at chat size it read as stuck to the last letter. */}
           <View style={{ flexDirection: "row", alignItems: "center", minHeight: nameLine, flexShrink: 1, minWidth: 0 }}>
             <Text
               className={`font-bold text-white`}
-              style={{ fontSize: nameSize, lineHeight: nameLine, includeFontPadding: false, flexShrink: 1 }}
+              style={{
+                fontSize: nameSize, lineHeight: nameLine, includeFontPadding: false, flexShrink: 1,
+                ...(nameColour ? { color: nameColour } : null),
+                ...(nameColour && scene === "picture" ? { textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } } : null),
+              }}
               numberOfLines={1}
             >
               {displayName}
@@ -394,7 +422,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
               </View>
             );
           })() : null}
-          <Text className={`text-white/50 ${(message.downvotes ?? 0) > 0 ? "" : "ml-auto"}`} style={{ fontSize: 11 * textScale }}>
+          <Text className={`${bubble ? "text-white/80" : "text-white/50"} ${(message.downvotes ?? 0) > 0 ? "" : "ml-auto"}`} style={{ fontSize: 11 * textScale }}>
             {formatTime(message.createdAt)}
           </Text>
         </View>
@@ -423,7 +451,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
                   message.replyTo?.sender?.username ||
                   _copy("copy.04f8996da763", { defaultValue: "user" })}
               </Text>
-              <Text className="text-white/50" style={{ fontSize: 12.5 * textScale, lineHeight: Math.round(17 * textScale) }} numberOfLines={2}>
+              <Text className={bubble ? "text-white/80" : "text-white/50"} style={{ fontSize: 12.5 * textScale, lineHeight: Math.round(17 * textScale) }} numberOfLines={2}>
                 {stripBold(replyQuoteText(message, t))}
               </Text>
             </View>
@@ -441,7 +469,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
               // so does one whose words or size changed after it was first drawn.
               <Text
                 key={`${isTranslated ? `tr-${(translatedTexts.content || "").length}` : `orig-${shownBody.length}`}-${bodySize}`}
-                className="text-white/80"
+                className={bubble ? "text-white" : "text-white/80"}
                 style={{ fontSize: bodySize, lineHeight: Math.round(bodySize * 1.42), flexShrink: 1, alignSelf: "stretch" }}
               >
                 {renderLinkedText(
@@ -546,6 +574,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             onMore={handleLongPress}
             hidden={picking}
             textScale={textScale}
+            ink={bubble ? "rgba(255,255,255,0.8)" : undefined}
           />
         ) : null}
 

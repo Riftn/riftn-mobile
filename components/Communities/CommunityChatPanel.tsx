@@ -146,6 +146,7 @@ import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/Del
 import { stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
+import { wallRows } from "../common/RowWall";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -1508,7 +1509,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           maintainVisibleContentPosition={KEEP_POSITION}
           data={listItems}
           keyExtractor={messageKey}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "community-chat")}
           contentContainerStyle={listItems.length === 0 ? styles.listEmpty : styles.listContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

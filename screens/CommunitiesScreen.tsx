@@ -34,6 +34,7 @@ import {
 } from "../services/communities.service";
 import type { Community, UserCommunityRow } from "../types/community";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { wallRows } from "../components/common/RowWall";
 
 type SortMode = "top" | "new" | "hot";
 
@@ -293,7 +294,7 @@ const CommunitiesScreen: React.FC = () => {
             <PageEmpty icon="communities" title={showGroups ? t("filters.noMatches") : t("communities.noCommunities")} />
           )
         }
-        renderItem={({ item, index }) => {
+        renderItem={wallRows(({ item, index }) => {
           if (showGroups) {
             const starred = favorites.includes(item.id);
             return (
@@ -351,7 +352,7 @@ const CommunitiesScreen: React.FC = () => {
               )}
             </View>
           );
-        }}
+        }, "communities")}
       />
       {/* After the list, not before it: the header floats over the content and
           Android decides draw order by sibling order. */}

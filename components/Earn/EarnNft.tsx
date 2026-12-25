@@ -15,6 +15,7 @@ import { AuthActionsContext } from "../../context/AuthContext";
 import { useWalletAddress } from "../../hooks/useCommunityAdmin";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { earnNfts, type EarnAction, type EarnNft } from "../../services/earn.service";
+import { decodePart } from "../../libs/decode-part";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 
@@ -53,9 +54,9 @@ function useOpenTarget() {
     const post = path.match(/\/app\/post\/([^/]+)/);
     if (post) return navigation.navigate(ScreenNames.FeedDetail, { tokenId: post[1] });
     const group = path.match(/\/app\/communities\/([^/]+)/);
-    if (group) return navigation.navigate(ScreenNames.CommunityDetail, { slug: decodeURIComponent(group[1]) });
+    if (group) return navigation.navigate(ScreenNames.CommunityDetail, { slug: decodePart(group[1]) });
     const listing = link.match(/[?&]listing=([^&#]+)/);
-    if (listing) return navigation.navigate(ScreenNames.ListingDetail, { listingId: decodeURIComponent(listing[1]) });
+    if (listing) return navigation.navigate(ScreenNames.ListingDetail, { listingId: decodePart(listing[1]) });
   };
 }
 

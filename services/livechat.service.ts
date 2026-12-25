@@ -20,6 +20,8 @@ export interface LiveChatUser {
   badgeBalance?: number;
   /** Grandfathered tier; most holders' badge comes from this, not the balance. */
   badgeLock?: { tier: string; requirement: number } | null;
+  /** The Public Chat colour they picked (libs/chat-people-colours). */
+  chatColor?: string | null;
   accountCreatedAt?: string;
   /** In a stream's chat: badges earned from that creator, and watch-time / chat milestones. */
   creatorBadges?: ChatCreatorBadge[];

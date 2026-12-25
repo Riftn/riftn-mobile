@@ -186,6 +186,7 @@ import CommentLikersSheet from "../components/Comments/CommentLikersSheet";
 import { avatarRadius } from "../libs/avatar-shape";
 import { personName } from "../libs/person-name";
 import NameBadge from "../components/common/NameBadge";
+import { wallRows } from "../components/common/RowWall";
 
 /** Safely extract a plain string ID from either a raw string or a populated Mongoose document. */
 function resolveConvId(...vals: unknown[]): string {
@@ -2908,7 +2909,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               inverted
               data={messageList}
               keyExtractor={keyExtractor}
-              renderItem={renderMessage}
+              renderItem={wallRows(renderMessage, "dm")}
               // The list is inverted, so "flex-end" here is the top of the
               // screen: a chat with a few messages starts under the header
               // and reads down, instead of stranding them on the composer

@@ -22,6 +22,7 @@ import { formatRelativeFromNow } from "../../libs/date.util";
 import { MessageReportModal, type MessageReport } from "../common/MessageReportHost";
 import { BoldText, stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
+import { RowWall } from "../common/RowWall";
 
 const QUICK_REACTIONS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -263,20 +264,21 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
           visible.map((m) => {
             markReactionHost(m.id);
             return (
-              <EventChatRow
-                key={m.id}
-                m={m}
-                me={me}
-                ago={formatRelativeFromNow(m.created_at)}
-                isSignedIn={isSignedIn}
-                reportLabel={reportLabel}
-                onHold={menu.open}
-                onReact={toggleReaction}
-                onReply={startReply}
-                onEdit={startEdit}
-                onReport={startReport}
-                onProfile={openProfile}
-              />
+              <RowWall key={m.id} item={m} scope="event-chat">
+                <EventChatRow
+                  m={m}
+                  me={me}
+                  ago={formatRelativeFromNow(m.created_at)}
+                  isSignedIn={isSignedIn}
+                  reportLabel={reportLabel}
+                  onHold={menu.open}
+                  onReact={toggleReaction}
+                  onReply={startReply}
+                  onEdit={startEdit}
+                  onReport={startReport}
+                  onProfile={openProfile}
+                />
+              </RowWall>
             );
           })
         )}

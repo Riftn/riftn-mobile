@@ -29,6 +29,7 @@ import { usePersonName } from "../../hooks/usePersonName";
 import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
 import { chatListWindow } from "../../libs/chatListWindow";
 import NameBadge from "../common/NameBadge";
+import { wallRows } from "../common/RowWall";
 
 /**
  * Messages ride the picture, not a pill.
@@ -651,7 +652,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
       <FlatList
         ref={listRef}
         data={reversed}
-        renderItem={renderItem}
+        renderItem={wallRows(renderItem, "live-viewer-chat")}
         keyExtractor={keyExtractor}
         className="px-4"
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 4 }}
