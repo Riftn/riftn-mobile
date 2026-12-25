@@ -1,5 +1,6 @@
 import { confirmChatDelivery, liveTextConfirmation, roomMessageMatches, waitForChatRoom } from '../libs/chat-delivery';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useOlderRetry } from "./useOlderRetry";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { io, Socket } from "socket.io-client";
 import { AppState, AppStateStatus } from "react-native";
@@ -81,6 +82,8 @@ const EVENTS = {
  */
 /** Lines read around a message opened from search. */
 const CHAT_AROUND_SIZE = 40;
+/** Older messages come in bigger pages: one hard flick goes further than 20 lines. */
+const OLDER_PAGE = 60;
 
 export interface UseLiveChatReturn {
   connected: boolean;
@@ -765,15 +768,18 @@ export const useLiveChat = (
   const loadingMoreRef = useRef(false);
   loadingMoreRef.current = loadingMore;
 
+  const loadMoreRef = useRef(async () => {});
+  const olderRetry = useOlderRetry(() => loadMoreRef.current());
   const loadMoreMessages = useCallback(async () => {
     if (loadingMoreRef.current || !hasMoreRef.current || messagesRef.current.length === 0) return;
+    if (olderRetry.waiting()) return;
     setLoadingMore(true);
     try {
       const oldest = messagesRef.current[0];
       // Scoped to this room, or the page comes back full of global chat.
       const res = await getLiveChatMessages({
         before: oldest._id,
-        limit: CHAT_PAGE_SIZE,
+        limit: OLDER_PAGE,
         roomId: roomIdRef.current,
       });
       if (res.messages.length > 0) {
@@ -789,12 +795,15 @@ export const useLiveChat = (
         });
       }
       setHasMore(res.hasMore);
+      olderRetry.loaded();
     } catch (e) {
       log.debug("Failed to load more messages:", e);
+      olderRetry.failed();
     } finally {
       setLoadingMore(false);
     }
-  }, [stillVisible]);
+  }, [stillVisible, olderRetry]);
+  loadMoreRef.current = loadMoreMessages;
 
   const jumpToMessage = useCallback(async (messageId: string, accept?: (row: LiveChatMessageData) => boolean): Promise<boolean> => {
     const deleted = deletedIds.current;

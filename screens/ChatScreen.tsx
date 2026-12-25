@@ -1,5 +1,7 @@
 import { createUnreadJumpCount } from "../libs/unreadJumpCount";
 import { chatListWindow } from "../libs/chatListWindow";
+import { FEED_PAGE_LEAD } from "../libs/pageLead";
+import { useOlderRetry } from "../hooks/useOlderRetry";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
 import { usePerfProbe } from "../libs/perfTrace";
@@ -218,6 +220,8 @@ export type ChatScreenProps = {
 
 
 const PAGE_SIZE = 30;
+/** Older messages come in bigger pages: one hard flick goes further than 30 lines. */
+const OLDER_PAGE = 60;
 /** History pages a chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 /** How long an edit may go unacknowledged before the old words are put back. */
@@ -818,7 +822,14 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     });
   }, [navigation, takeScrollControl]);
 
-  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, isChatFocused);
+  // Older messages are read well ahead once a finger drags the list. Until then
+  // the old distance: opening a chat asks for one page.
+  const [reading, setReading] = useState(false);
+  const onDrag = useCallback(() => {
+    takeScrollControl();
+    setReading(true);
+  }, [takeScrollControl]);
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: onDrag }, isChatFocused);
   const onScroll = useCallback((e: any) => {
     const { contentOffset, layoutMeasurement } = e.nativeEvent || {};
     scrollYRef.current = contentOffset?.y || 0;
@@ -1330,14 +1341,16 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   useDmHeadRecovery(recoverHead, allow && !!currentConvId && !!address);
 
 
+  const olderRetry = useOlderRetry(() => linkStateRef.current.loadMore());
   const loadMore = useCallback(async () => {
     if (!currentConvId || !address || loadingMore || !hasMore) return;
+    if (olderRetry.waiting()) return;
     setLoadingMore(true);
     try {
       const resp = await getMessages(currentConvId, {
         address,
         skip: storeMessages.length,
-        limit: PAGE_SIZE,
+        limit: OLDER_PAGE,
       });
       const msgs = resp?.messages || [];
       if (msgs.length) {
@@ -1346,13 +1359,15 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
           await decryptIncoming(currentConvId, address, msgs.map((m: any) => normalizeAuthor(m))),
         );
       }
-      if (msgs.length < PAGE_SIZE) setHasMore(false);
+      if (msgs.length < OLDER_PAGE) setHasMore(false);
+      olderRetry.loaded();
     } catch (e) {
       log.error("loadMore", e);
+      olderRetry.failed();
     } finally {
       setLoadingMore(false);
     }
-  }, [currentConvId, address, storeMessages.length, loadingMore, hasMore]);
+  }, [currentConvId, address, storeMessages.length, loadingMore, hasMore, olderRetry]);
   linkStateRef.current = { messageList, hasMore, loadingMore, loadMore, highlightAndScroll };
 
   // Decide once where the chat opens from the saved spot: pull in older pages
@@ -2921,7 +2936,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               {...panelEvents}
               scrollEventThrottle={16}
               onEndReached={loadMore}
-              onEndReachedThreshold={0.3}
+              onEndReachedThreshold={reading ? FEED_PAGE_LEAD : 0.3}
               // Fewer offscreen screens and smaller batches: the JS thread
               // stays free for the scroll in a long thread.
               {...chatListWindow}
