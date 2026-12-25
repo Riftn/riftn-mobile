@@ -1,0 +1,46 @@
+name: Back fix build
+
+# Builds the Android app from main with the native Back fix on top, to prove it
+# compiles and to film it. Runs only from the checks/back-fix branch.
+
+on:
+  push:
+    branches: [checks/back-fix]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: app }
+      - uses: actions/checkout@v4
+        with: { path: fix }
+      - run: cp fix/*.patch app/patches/
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Install
+        working-directory: app
+        run: npm ci --legacy-peer-deps && npx patch-package --error-on-fail
+      - name: Compile the navigation library
+        working-directory: app/android
+        run: chmod +x gradlew && ./gradlew :react-native-screens:compileReleaseKotlin -PreactNativeArchitectures=arm64-v8a
+      - name: Build the app
+        working-directory: app/android
+        run: |
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a \
+            -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
+            -PDEHUB_UPLOAD_STORE_FILE="$PWD/app/debug.keystore" -PDEHUB_UPLOAD_STORE_PASSWORD=android \
+            -PDEHUB_UPLOAD_KEY_ALIAS=androiddebugkey -PDEHUB_UPLOAD_KEY_PASSWORD=android
+          find app/build/outputs/apk -name '*.apk' -exec ls -la {} +
+      - uses: actions/upload-artifact@v4
+        with:
+          name: back-fix-apk
+          path: app/android/app/build/outputs/apk/release/*arm64*.apk
+          retention-days: 5
