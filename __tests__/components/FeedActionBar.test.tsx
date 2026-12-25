@@ -30,6 +30,9 @@ jest.mock('../../hooks/useAppPrefs', () => ({ useAppPrefs: () => mockPrefs }));
 jest.mock('../../libs/haptics', () => ({ haptic: { tap: jest.fn(), press: jest.fn() } }));
 jest.mock('../../libs/reaction-tip', () => ({ maybeShowReactionTip: jest.fn(), markReactionTipSeen: jest.fn() }));
 jest.mock('../../hooks/useViewerTippedPost', () => ({ useViewerTippedPost: () => false }));
+const mockTopGifts: { list: string[] } = { list: [] };
+jest.mock('../../hooks/usePostTopGifts', () => ({ usePostTopGifts: () => mockTopGifts.list }));
+jest.mock('../../components/Home/TipTopGifts', () => ({ TipTopGifts: 'TipTopGifts' }));
 jest.mock('../../components/Home/TipGemIcon', () => ({ TipGemIcon: () => null }));
 jest.mock('../../components/Home/CommentedIcon', () => ({ CommentedIcon: () => null }));
 jest.mock('../../components/ui/DistributeIcon', () => ({ DistributeIcon: () => null }));
@@ -175,4 +178,15 @@ it('uses the preferred heart over the crowd reaction and undoes a previous like 
   } finally {
     mockPrefs.postHeart = true;
   }
+});
+
+it('shows the gifts a post was given after its tip count, and nothing when there are none', () => {
+  mockTopGifts.list = ['bouquet', 'heart', 'rose'];
+  const view = render(<FeedActionBar {...props()} tokenId={41} tipCount={26100} onTip={jest.fn()} />);
+  expect(view.UNSAFE_getByType('TipTopGifts' as any).props.gifts).toEqual(['bouquet', 'heart', 'rose']);
+  view.unmount();
+  mockTopGifts.list = [];
+  const bare = render(<FeedActionBar {...props()} tokenId={42} onTip={jest.fn()} />);
+  expect(bare.UNSAFE_queryByType('TipTopGifts' as any)).toBeNull();
+  bare.unmount();
 });

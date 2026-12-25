@@ -10,6 +10,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
+import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
 import Avatar from "../common/Avatar";
 import Icon from "../ui/Icon";
 import SkeletonBlock from "../Feed/SkeletonBlock";
@@ -101,6 +102,7 @@ const Tile = memo(function Tile({ item, width, onOpen, onHold }: {
   const { t } = useTranslation();
   const face = useMemo(() => faceOf(item, "", width), [item, width]);
   const locked = !!(item as { isLocked?: boolean; isUnlocked?: boolean }).isLocked && !(item as { isUnlocked?: boolean }).isUnlocked;
+  const covered = useMatureCovered(item.contentRating);
   const open = useCallback(() => onOpen(item), [onOpen, item]);
   const hold = useCallback(() => onHold(item), [onHold, item]);
   return (
@@ -112,7 +114,7 @@ const Tile = memo(function Tile({ item, width, onOpen, onHold }: {
       style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}
     >
       <View style={[styles.art, { height: Math.round((width * 4) / 3) }]}>
-        {face.cover ? (
+        {covered ? <MatureTileCover /> : face.cover ? (
           <SmartImage source={{ uri: face.cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={face.cover} transition={0} blurRadius={locked ? 24 : 0} />
         ) : face.poster ? (
           <Text style={styles.poster} numberOfLines={7}>{face.poster}</Text>
@@ -120,7 +122,7 @@ const Tile = memo(function Tile({ item, width, onOpen, onHold }: {
         {!face.cover && face.audio ? <View style={styles.middle}><Icon name="Music" size={36} color="#A7A7AE" /></View> : null}
         <KeepDarkScope>
           <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)"]} style={styles.shade} />
-          {locked ? <View style={styles.middle}><Icon name="Lock" size={26} color="#FFFFFF" /></View> : null}
+          {locked && !covered ? <View style={styles.middle}><Icon name="Lock" size={26} color="#FFFFFF" /></View> : null}
           {face.live ? <View style={styles.live}><Text style={styles.liveText}>{t("feedView.live", "LIVE")}</Text></View> : null}
           <View style={styles.views}>
             <Icon name="Play" size={13} color="#FFFFFF" />

@@ -26,6 +26,7 @@ import { maybeShowReactionTip } from "../../libs/reaction-tip";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { subscribePostTipped } from "../../libs/tip-events";
 import { TipGemIcon } from "./TipGemIcon";
+import { TipTopGifts } from "./TipTopGifts";
 import { measureGem, openPostGem, usePostGift } from "../../libs/post-gifts";
 import { CommentedIcon } from "./CommentedIcon";
 import { useViewerCommentedPost } from "../../hooks/useViewerCommentedPost";
@@ -35,6 +36,7 @@ import { useMetaGrey } from "../../theme/metaGrey";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
 import { useViewerTippedPost } from "../../hooks/useViewerTippedPost";
+import { usePostTopGifts } from "../../hooks/usePostTopGifts";
 import { useCellState } from "../../hooks/useCellState";
 
 import { formatCount as formatShortCount } from '../../libs/format-count';
@@ -137,6 +139,8 @@ interface AnimatedActionButtonProps {
   glyphPlaying?: boolean;
   /** Renders in place of the icon — a custom, self-animating one. */
   iconNode?: React.ReactNode;
+  /** Sits after the count: the gifts a post was given. */
+  trailing?: React.ReactNode;
   /** The icon is your own 👍 / 👎: it nods once every 5 seconds. */
   nod?: "up" | "down";
   accessibilityLabel?: string;
@@ -157,7 +161,7 @@ interface AnimatedActionButtonProps {
 const MINE_COUNT = { fontWeight: "700" as const };
 const claimTouch = () => true;
 
-const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel, tapWhileScrolling, buttonRef }: AnimatedActionButtonProps) {
+const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, trailing, nod, accessibilityLabel, tapWhileScrolling, buttonRef }: AnimatedActionButtonProps) {
   // The skin and the theme colour passes are read while rendering, so a
   // memoised button has to hear a theme switch itself.
   useAppTheme();
@@ -253,6 +257,7 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
           {formatCompactNumber(count)}
         </Text>
       )}
+      {trailing}
     </>
   );
 
@@ -421,6 +426,12 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
     () => (tipIconLit || postGift ? <TipGemIcon tipped counted gift={postGift} burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={ICON_ACTIVE} /> : undefined),
     [tipIconLit, tipBurst, postGift, grey, themeValue],
   );
+  // The biggest gifts this post was given, for everyone. Their own already sits in the diamond's place.
+  const topGifts = usePostTopGifts(canTip ? tokenId : null, tipCount > 0);
+  const topGiftsNode = useMemo(() => {
+    const shown = topGifts.filter((key) => key !== postGift);
+    return shown.length ? <TipTopGifts gifts={shown} /> : undefined;
+  }, [topGifts, postGift]);
   const commentIconNode = useMemo(
     () => (viewerCommented && tokenId != null ? <CommentedIcon size={FEED_ICON_SIZE.comment} color={ICON_ACTIVE} playKey={commentBurst} postId={String(tokenId)} /> : undefined),
     [viewerCommented, commentBurst, tokenId, themeValue],
@@ -471,6 +482,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           iconName="Gem"
           iconSize={FEED_ICON_SIZE.tip}
           iconNode={tipIconNode}
+          trailing={topGiftsNode}
           inactiveColor={grey}
           countColor={grey}
           count={tipCount}

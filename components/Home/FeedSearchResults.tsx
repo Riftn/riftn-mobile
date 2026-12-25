@@ -10,6 +10,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon, { type IconName } from "../ui/Icon";
 import { getUnifiedFeed, type UnifiedFeedItem, type UnifiedFeedParams } from "../../services/feed.unified.service";
 import { searchAccounts } from "../../services/search.service";
+import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { buildFeedImageUrls, getAvatarUrl, getImageUrl } from "../../libs/misc";
 import { secondsToHMMSS } from "../../libs/date.util";
 import { flattenFeedPages } from "../../libs/feed-pages";
@@ -65,9 +66,9 @@ const titleOf = (item: UnifiedFeedItem) => (item as any).name || item.descriptio
 const handleOf = (item: UnifiedFeedItem) => (item as any).minterUsername || (item as any).mintername || (item as any).minterDisplayName || "";
 
 /** A picture fades in over its tile once it has loaded, never popping in. */
-const Pic = ({ uri, style }: { uri: string; style?: any }) => (
-  <Image source={{ uri }} style={style ?? StyleSheet.absoluteFill} contentFit="cover" transition={{ duration: 420, effect: "cross-dissolve", timing: "ease-out" }} />
-);
+const Pic = ({ uri, rating }: { uri: string; rating?: string }) => (useMatureCovered(rating) ? <MatureTileCover /> : (
+  <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={{ duration: 420, effect: "cross-dissolve", timing: "ease-out" }} />
+));
 
 /** Placeholder tile: a soft light sweeps across it, as on web. */
 const ShimmerTile = ({ width, height, radius = 8, delay = 0, lens }: { width: number; height: number; radius?: number; delay?: number; lens?: boolean }) => {
@@ -153,7 +154,7 @@ const GridTile = memo(function GridTile({ item, index, layout, tile, fg, dim, bo
     return (
       <Animated.View entering={enterFor(String(item.tokenId), index)}>
         <Pressable onPress={() => onOpenShort(index)} style={[styles.short, { width: tile, height: tile * 16 / 9 }]}>
-          {thumb ? <Pic uri={thumb} /> : null}
+          {thumb ? <Pic uri={thumb} rating={item.contentRating} /> : null}
           <LinearGradient colors={["transparent", "rgba(0,0,0,0.7)"]} style={styles.shortShade} pointerEvents="none" />
           <Text numberOfLines={1} style={styles.shortBy}>@{handleOf(item)}</Text>
         </Pressable>
@@ -167,7 +168,7 @@ const GridTile = memo(function GridTile({ item, index, layout, tile, fg, dim, bo
       <Animated.View entering={enterFor(String(item.tokenId), index)}>
         <Pressable onPress={() => onOpen(item)} style={{ width: tile }}>
           <View style={[styles.videoThumb, { height: tile * 0.625 }]}>
-            {thumb ? <Pic uri={thumb} /> : null}
+            {thumb ? <Pic uri={thumb} rating={item.contentRating} /> : null}
             {duration ? <Text className="dark-surface" style={styles.duration}>{duration}</Text> : null}
           </View>
           <Text numberOfLines={1} style={[styles.title, { color: fg }]}>{titleOf(item)}</Text>
@@ -182,7 +183,7 @@ const GridTile = memo(function GridTile({ item, index, layout, tile, fg, dim, bo
       <Animated.View entering={enterFor(String(item.tokenId), index)}>
       <Pressable onPress={() => onOpen(item)} style={[styles.audioCard, { width: tile, borderColor: border }]}>
         <View style={{ width: tile, height: tile, backgroundColor: cover.tint }}>
-          {cover.uri ? <Pic uri={cover.uri} /> : null}
+          {cover.uri ? <Pic uri={cover.uri} rating={item.contentRating} /> : null}
           <View style={styles.coverShade} />
           <Wave />
           <View style={styles.play}><Icon name="Play" size={11} color="#000000" /></View>
@@ -323,7 +324,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
         {audio ? (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: audioCover(item, Math.round(tile)).tint }]}><Wave /></View>
         ) : uri ? (
-          <Pic uri={uri} />
+          <Pic uri={uri} rating={item.contentRating} />
         ) : (
           <View style={styles.textTile}>
             <Text numberOfLines={1} style={[styles.by, { color: dim }]}>@{handleOf(item)}</Text>

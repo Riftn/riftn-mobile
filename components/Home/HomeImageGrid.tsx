@@ -19,6 +19,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshContr
 import Animated from "react-native-reanimated";
 import { Image } from "expo-image";
 import SmartImage from "../common/SmartImage";
+import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { isTransformReachable } from "../../libs/cdnImage";
 import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import Icon from "../ui/Icon";
@@ -128,6 +129,7 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
   );
 
   const hasMultiple = (item.imageUrls?.length ?? 0) > 1;
+  const covered = useMatureCovered(item.contentRating);
   const handlePress = useCallback(() => onPress(index), [onPress, index]);
   const { isMinimal } = useAppTheme();
   const [animatedUri, setAnimatedUri] = useState<string | null>(null);
@@ -150,7 +152,7 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
           staying blank. A bare Image left tiles empty for over a minute (the
           resized requests timed out) while the same photo opened at once on
           tap. It also starts and stops GIFs with `autoplay`. */}
-      <SmartImage
+      {covered ? <MatureTileCover /> : <SmartImage
         autoplay={settled}
         source={imageUri}
         style={StyleSheet.absoluteFill}
@@ -161,7 +163,7 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
         cachePolicy="memory-disk"
         transition={android ? 0 : 150}
         onLoad={android ? event => setAnimatedUri(event.source.isAnimated === false ? null : imageUri) : undefined}
-      />
+      />}
       {hasMultiple && (
         <View style={styles.multipleImagesIcon}>
           <Icon name="Copy" size={16} color="#FFFFFF" />

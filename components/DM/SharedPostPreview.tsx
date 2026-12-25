@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useState } from "react";
 import { t } from "i18next";
 import { View, Text, TouchableOpacity, ActivityIndicator, useWindowDimensions } from "react-native";
+import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { getNFT } from "../../services/nft.service";
@@ -21,6 +22,7 @@ interface PostMeta {
   creator: string;
   creatorAvatar: string | null;
   isArticle: boolean;
+  contentRating?: string;
 }
 
 // Module-level cache so the same shared post isn't re-fetched for every render
@@ -66,6 +68,7 @@ const resolveMeta = (raw: any, tokenId: string): PostMeta => {
     creator,
     creatorAvatar: rawAvatar ? getAvatarUrl(rawAvatar) : null,
     isArticle: !!r.articleBody,
+    contentRating: r.contentRating,
   };
 };
 
@@ -90,6 +93,7 @@ const SharedPostPreviewComponent: React.FC<SharedPostPreviewProps> = ({
     metaCache.has(tokenId) ? metaCache.get(tokenId)! : null,
   );
   const [loading, setLoading] = useState(!metaCache.has(tokenId));
+  const covered = useMatureCovered(meta?.contentRating);
 
   useEffect(() => {
     if (metaCache.has(tokenId)) {
@@ -149,6 +153,8 @@ const SharedPostPreviewComponent: React.FC<SharedPostPreviewProps> = ({
         <View className="h-32 items-center justify-center dark-surface bg-black/20">
           <ActivityIndicator size="small" color={isMine ? "#fff" : "#888"} />
         </View>
+      ) : meta?.thumbnail && covered ? (
+        <View style={{ height: 132 }}><MatureTileCover /></View>
       ) : meta?.thumbnail ? (
         <SmartImage
           source={{ uri: meta.thumbnail }}

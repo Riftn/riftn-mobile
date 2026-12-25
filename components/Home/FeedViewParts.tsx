@@ -11,6 +11,7 @@
 import React, { memo, useCallback, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import SmartImage from "../common/SmartImage";
+import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -105,6 +106,7 @@ function FeedListRowImpl({ item, thumbnailWidth, onOpen, onHold }: {
     face.views > 0 ? t("feedView.views", "{{views}} views", { views: formatCount(face.views) }) : "",
     face.age,
   ].filter(Boolean).join(" · ");
+  const covered = useMatureCovered(item.contentRating);
   const open = useCallback(() => onOpen(item), [onOpen, item]);
   const hold = useCallback(() => onHold(item), [onHold, item]);
   const frame = c.flat ? styles.flatFrame : [styles.cardFrame, { backgroundColor: c.card }, c.cardMaterial as object];
@@ -113,7 +115,7 @@ function FeedListRowImpl({ item, thumbnailWidth, onOpen, onHold }: {
     <View style={frame}>
       <Pressable onPress={open} onLongPress={hold} accessibilityRole="button" accessibilityLabel={face.title} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <View style={c.flat ? [styles.thumb, styles.thumbBleed] : styles.thumb}>
-          {face.cover ? (
+          {covered ? <MatureTileCover /> : face.cover ? (
             <SmartImage source={{ uri: face.cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={face.cover} transition={0} />
           ) : face.poster ? (
             <View style={styles.poster}>
