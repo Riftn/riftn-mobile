@@ -465,8 +465,8 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.03)", padding: 14 },
-  cardFocused: { borderColor: "rgba(255,255,255,0.4)", backgroundColor: "rgba(255,255,255,0.07)" },
+  card: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.14)", paddingVertical: 14 },
+  cardFocused: { backgroundColor: "rgba(255,255,255,0.07)" },
   cardTop: { flexDirection: "row", gap: 10 },
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
   kind: { color: "#A1A1AA", fontSize: 12 },

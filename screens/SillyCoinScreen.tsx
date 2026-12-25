@@ -67,7 +67,7 @@ const LILAC = 'hsla(277, 100%, 89%, 1)';
 const DIM = 'hsla(268, 43%, 72%, 1)';
 const FAINT = 'hsla(266, 30%, 58%, 1)';
 /** Text outside the game card follows the theme (the tone pass flips this grey). */
-const SOFT = 'hsla(240, 5%, 65%, 1)';
+const SOFT = '#A1A1AA';
 const MUTED = FAINT;
 const INK = PINK_INK;
 const PANEL = ['hsla(264, 69%, 19%, 0.97)', 'hsla(263, 84%, 10%, 0.97)'] as const;
@@ -635,9 +635,7 @@ const SillyCoinScreen = () => {
         ) : (
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} />
         )}
-        <View style={styles.disclaimer}>
-          <Text style={styles.disclaimerText}>{t('games.sillycoin.disclaimer')}</Text>
-        </View>
+        <Text style={styles.disclaimer}>{t('games.sillycoin.disclaimer')}</Text>
       </ScrollView>
       <ArcadeShareSheet open={shareOpen} onClose={() => setShareOpen(false)} slug="sillycoin" title={t('games.sillycoin.title')} />
     </View>
@@ -689,8 +687,7 @@ const styles = StyleSheet.create({
   rank: { width: 20, textAlign: 'center', color: FAINT, fontSize: 12, fontWeight: '700' },
   boardName: { flex: 1, minWidth: 0, color: WHITE, fontSize: 14 },
   boardCoins: { color: SUNNY, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  disclaimer: { marginHorizontal: 8, marginTop: 4, borderRadius: 12, padding: 12, backgroundColor: 'hsla(266, 80%, 12%, 1)', borderWidth: 1, borderColor: 'hsla(280, 100%, 50%, 0.4)' },
-  disclaimerText: { color: LILAC, fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  disclaimer: { color: SOFT, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 20, paddingTop: 12 },
 });
 
 export default SillyCoinScreen;

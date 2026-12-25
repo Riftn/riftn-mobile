@@ -40,7 +40,7 @@ import ShareLinkButton from "../components/common/ShareLinkButton";
 import { ShareLinks } from "../navigation/linking.config";
 import Avatar from "../components/common/Avatar";
 import { theme } from "../theme";
-import { useKitColors } from "../components/page/PageKit";
+import { useKitColors, PageEmpty } from "../components/page/PageKit";
 import { getAvatarUrl } from "../libs/misc";
 import { toastError } from "../libs/toast";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -214,10 +214,7 @@ export default function ListingDetailScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("stores.detail.listing")} />
-        <View style={styles.center}>
-          <Icon name="Package" size={40} color="#3F3F46" />
-          <Text style={styles.emptyText}>{t("stores.detail.unavailable")}</Text>
-        </View>
+        <PageEmpty icon="stores" title={t("stores.detail.unavailable")} />
       </View>
     );
   }

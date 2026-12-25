@@ -170,7 +170,7 @@ const MISSION_ICONS: Record<MissionKey, string> = {
 };
 
 /**
- * One open mission as its own raised card: theme icon tile, title, the
+ * One open mission: theme icon, title, the
  * percent, and the bar to the next rung. The whole ladder sits under it.
  * The figures always show their real value; only the bar moves.
  */
@@ -183,16 +183,12 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
   const title = t("insights.goal", { target: formatCount(mission.target), label: t(MISSION_LABELS[mission.key]) });
   const accentColor = `rgb(${accent[0]},${accent[1]},${accent[2]})`;
   const percent = Math.min(100, mission.percent ?? 0);
-  const complete = mission.done || (mission.value != null && mission.value >= mission.target);
   return (
     <PageSection>
-      <View style={[styles.missionCard, {
-        backgroundColor: isLight ? "hsla(240,8%,7%,0.04)" : "hsla(0,0%,100%,0.06)",
-        borderColor: complete ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.45)` : colors.border,
-      }]}>
+      <View>
         <View style={styles.missionHead}>
-          <View style={[styles.missionTile, { backgroundColor: isLight ? "hsla(240,8%,7%,0.06)" : "hsla(0,0%,100%,0.08)" }]}>
-            <ThemeIcon icon={MISSION_ICONS[mission.key]} size={28} />
+          <View style={styles.missionTile}>
+            <ThemeIcon icon={MISSION_ICONS[mission.key]} size={32} />
           </View>
           <View style={styles.missionText}>
             <Text style={[styles.missionTitle, ink]}>{title}</Text>
@@ -454,9 +450,8 @@ const styles = StyleSheet.create({
   barCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
   fill: { height: 6, borderRadius: 3 },
   ladder: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
-  missionCard: { borderRadius: 16, borderWidth: 1, padding: 12 },
   missionHead: { flexDirection: "row", alignItems: "center", gap: 12 },
-  missionTile: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  missionTile: { width: 40, height: 40, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   missionText: { flex: 1, minWidth: 0 },
   missionTitle: { fontSize: 15, fontWeight: "600", lineHeight: 20 },
   missionSub: { fontSize: 12, lineHeight: 17, marginTop: 2 },

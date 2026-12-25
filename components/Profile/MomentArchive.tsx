@@ -193,7 +193,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
           </Pressable>
         );
       })}
-      {archive.isLoading && <ActivityIndicator accessibilityLabel={t('common.loading')} style={{ alignSelf: 'center' }} />}
+      {archive.isLoading && <ActivityIndicator color="#A1A1AA" accessibilityLabel={t('common.loading')} style={{ alignSelf: 'center' }} />}
       {!items.length && archive.isSuccess && <Text style={{ color: textColor, alignSelf: 'center' }}>{t('nftMarket.noActivity')}</Text>}
       {(archive.isError || archive.hasNextPage) && (
         <Pressable accessibilityRole="button" disabled={archive.isFetching} className="px-3 py-2" style={{ alignSelf: 'center' }}

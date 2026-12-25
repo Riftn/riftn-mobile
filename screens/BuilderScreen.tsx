@@ -17,6 +17,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { useKitColors } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import LiquidGlass from "../components/ui/LiquidGlass";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -105,6 +106,7 @@ export default function BuilderScreen() {
   };
 
   const canSend = !!prompt.trim();
+  const kit = useKitColors();
 
   return (
     <View className="bg-theme-background" style={styles.screen}>
@@ -114,9 +116,6 @@ export default function BuilderScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.liveChipRow}>
-            <Text style={styles.liveChip}>{t("builder.liveChip")}</Text>
-          </View>
           <Text style={styles.title}>{t("builder.landerTitle")}</Text>
           <Text style={styles.subtitle}>{t("builder.landerSubtitle")}</Text>
 
@@ -142,9 +141,9 @@ export default function BuilderScreen() {
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
                         onPress={() => setTier(model)}
-                        style={[styles.dialStop, on && styles.dialStopOn]}
+                        style={[styles.dialStop, on && { backgroundColor: kit.activeBg }]}
                       >
-                        <Text style={[styles.dialText, on && styles.dialTextOn]}>{t(key)}</Text>
+                        <Text style={[styles.dialText, on && { color: kit.activeInk }]}>{t(key)}</Text>
                       </Pressable>
                     );
                   })}
@@ -200,7 +199,7 @@ export default function BuilderScreen() {
                     style={({ pressed }) => [styles.tile, pressed && { opacity: 0.7 }]}
                   >
                     <LiquidGlass className="rounded-2xl">
-                      <View style={[styles.tileArt, { backgroundColor: app.splash_background_color ?? "#3b2a8a" }]}>
+                      <View style={[styles.tileArt, { backgroundColor: app.splash_background_color ?? "rgba(255,255,255,0.08)" }]}>
                         {app.icon_url ? <Image source={{ uri: app.icon_url }} style={styles.tileIcon} /> : null}
                       </View>
                       <View style={{ padding: 10 }}>
@@ -250,31 +249,17 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   chipText: { color: "#e8e8ea", fontSize: 14 },
-  liveChipRow: { alignItems: "center", marginBottom: 16 },
-  liveChip: {
-    color: "#c7b8ff",
-    fontSize: 13,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
-    backgroundColor: "rgba(10,10,12,0.55)",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    overflow: "hidden",
-  },
   dialRow: { flexDirection: "row", marginTop: 10 },
   dial: {
     flexDirection: "row",
-    borderRadius: 999,
+    borderRadius: 11,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.09)",
     backgroundColor: "rgba(255,255,255,0.04)",
     padding: 3,
   },
   dialStop: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
-  dialStopOn: { backgroundColor: "#7c5cff" },
   dialText: { color: "#949499", fontSize: 13, fontWeight: "500" },
-  dialTextOn: { color: "#fff" },
   quote: { color: "#949499", fontSize: 12, marginTop: 6, fontVariant: ["tabular-nums"] },
   showcaseHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   showcaseTitle: { color: "#fff", fontSize: 18, fontWeight: "700" },

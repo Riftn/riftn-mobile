@@ -46,6 +46,7 @@ import { useCollapsibleHeader } from "../hooks/useCollapsibleHeader";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { tabPressIntentOf } from "../navigation/tabPressIntent";
 import { RouteBusyMark } from "../context/RouteBusyContext";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 const fallbackCategories = ["All"];
 
@@ -653,7 +654,7 @@ const FeedScreen = () => {
               <DeHubRefreshControl refreshing={feedRefreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
             }
             onEndReached={handleEndReached}
-            onEndReachedThreshold={0.8}
+            onEndReachedThreshold={PAGE_LEAD}
             ListFooterComponent={
               feedData.length > 0 ? (
                 <View className="h-20 px-4 items-center justify-center">
@@ -705,7 +706,7 @@ const FeedScreen = () => {
           onMomentumScrollEnd={gridMotion.momentumEnd}
           scrollEventThrottle={16}
           onEndReached={handleEndReached}
-          onEndReachedThreshold={1.5}
+          onEndReachedThreshold={PAGE_LEAD}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={GridFooter}
           ListEmptyComponent={

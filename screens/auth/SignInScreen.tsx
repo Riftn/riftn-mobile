@@ -4,7 +4,8 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { View, Text, StyleSheet, Platform, Modal, Switch, type TextStyle } from "react-native";
+import { View, Text, StyleSheet, Platform, Modal, type TextStyle } from "react-native";
+import CustomSwitch from "../../components/ui/CustomSwitch";
 import { usePhoneCheck } from "../../components/auth/usePhoneCheck";
 import { toastInfo, toastSuccess } from "../../libs";
 import { GestureDetector, GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
@@ -994,7 +995,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   <Text style={[authText.body, { flex: 1 }]}>
                     {t("loginModal.phonePasskey", "Use a passkey next time instead of a text")}
                   </Text>
-                  <Switch
+                  <CustomSwitch
                     accessibilityLabel={t("loginModal.phonePasskey", "Use a passkey next time instead of a text")}
                     value={addPhonePasskey}
                     disabled={isLoading}

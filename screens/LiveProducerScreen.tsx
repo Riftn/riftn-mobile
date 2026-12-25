@@ -1934,7 +1934,6 @@ const LiveProducerScreen: React.FC = () => {
                             level: streamerProgress.level + 1,
                           })}
                         </Text>
-                        <Text className="text-zinc-400 text-[10px] mt-0.5">{t("live.progress.rule")}</Text>
                       </View>
                     ) : null}
                     <ProducerBottomBar {...bottomBarProps} />

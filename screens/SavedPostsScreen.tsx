@@ -443,7 +443,7 @@ const SavedPostsScreen: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel={t("savedPosts.collectionOptions")}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="items-center justify-center bg-theme-neutrals-800 active:opacity-70"
+              className="items-center justify-center active:opacity-70"
               style={{ width: 36, height: 36, borderRadius: 10 }}
             >
               <Icon name="EllipsisVertical" size={18} color="#E5E7EB" />
@@ -593,7 +593,6 @@ const SavedPostsScreen: React.FC = () => {
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={t("library.clearHistoryTitle")}
-              className="bg-theme-neutrals-800"
               style={styles.headerBtn}
             >
               <Icon name="Trash2" size={18} color="#F4F4F5" />

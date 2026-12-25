@@ -39,6 +39,7 @@ import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { captureScrollStopTouch } from "../../libs/scrollActivity";
 import { RouteBusyMark } from "../../context/RouteBusyContext";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 // Minimal: tiles sit on black while their image loads, and an empty tile or a
 // skeleton cell is a faint lift off black rather than a grey square.
@@ -545,7 +546,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
         windowSize={9}
         removeClippedSubviews={false}
         onEndReached={loadMore}
-        onEndReachedThreshold={2.5}
+        onEndReachedThreshold={PAGE_LEAD}
         onScroll={scrollHandler ?? handleScroll}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}

@@ -123,11 +123,6 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
                   ? t("copy.4574472bb474", { defaultValue: "No deposits yet" })
                   : t("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })}
               </Text>
-              <Text className="text-white/40 text-xs mt-1 text-center">
-                {open === "stake"
-                  ? t("copy.cbfc01a6c13a", { defaultValue: "Completed staking deposits will appear here." })
-                  : t("copy.50b2bdd7a1e5", { defaultValue: "Completed staking withdrawals will appear here." })}
-              </Text>
             </View>
           ) : (
             records.map((rec, i) => {

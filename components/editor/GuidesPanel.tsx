@@ -1,7 +1,8 @@
 import { designPrintDpi } from "../../libs/editor/documentDimensions";
 import GuideGridControls from "./GuideGridControls";
 import React, { useState } from "react";
-import { Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { DesignDraftInput as TextInput } from "./DesignDraftInput";
 import { changeDesignGuides, getDesignGuides, type DesignGuides } from "../../libs/editor/designGuides";
@@ -16,10 +17,10 @@ export default function GuidesPanel({ project, current, commit }: { project: Pro
   return <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 260 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 12 }}>
     <Text className="text-xs text-white/60">{t("editor.guides.hint", { defaultValue: "Drag from a ruler to add a guide. Guides don’t show in downloads." })}</Text>
     <View className="flex-row flex-wrap items-center" style={{ gap: 8 }}>
-      <Switch accessibilityLabel={t("editor.guides.visible", { defaultValue: "Show guides" })} value={guides.visible} onValueChange={visible => apply({ visible })} /><Text className="text-xs text-white/70">{t("editor.guides.visible", { defaultValue: "Show guides" })}</Text>
-      <Switch accessibilityLabel={t("editor.guides.smartSpacing", { defaultValue: "Snap equal spacing" })} value={guides.spacing} onValueChange={spacing => apply({ spacing })} /><Text className="text-xs text-white/70">{t("editor.guides.smartSpacing", { defaultValue: "Snap equal spacing" })}</Text>
-      <Switch accessibilityLabel={t("editor.guides.rulers", { defaultValue: "Show rulers" })} value={guides.rulers} onValueChange={rulers => apply({ rulers })} /><Text className="text-xs text-white/70">{t("editor.guides.rulers", { defaultValue: "Show rulers" })}</Text>
-      <Switch accessibilityLabel={t("editor.guides.snap", { defaultValue: "Snap to guides" })} value={guides.snap} onValueChange={snap => apply({ snap })} /><Text className="text-xs text-white/70">{t("editor.guides.snap", { defaultValue: "Snap to guides" })}</Text>
+      <CustomSwitch accessibilityLabel={t("editor.guides.visible", { defaultValue: "Show guides" })} value={guides.visible} onValueChange={visible => apply({ visible })} /><Text className="text-xs text-white/70">{t("editor.guides.visible", { defaultValue: "Show guides" })}</Text>
+      <CustomSwitch accessibilityLabel={t("editor.guides.smartSpacing", { defaultValue: "Snap equal spacing" })} value={guides.spacing} onValueChange={spacing => apply({ spacing })} /><Text className="text-xs text-white/70">{t("editor.guides.smartSpacing", { defaultValue: "Snap equal spacing" })}</Text>
+      <CustomSwitch accessibilityLabel={t("editor.guides.rulers", { defaultValue: "Show rulers" })} value={guides.rulers} onValueChange={rulers => apply({ rulers })} /><Text className="text-xs text-white/70">{t("editor.guides.rulers", { defaultValue: "Show rulers" })}</Text>
+      <CustomSwitch accessibilityLabel={t("editor.guides.snap", { defaultValue: "Snap to guides" })} value={guides.snap} onValueChange={snap => apply({ snap })} /><Text className="text-xs text-white/70">{t("editor.guides.snap", { defaultValue: "Snap to guides" })}</Text>
     </View>
     <View className="flex-row flex-wrap" style={{ gap: 8 }}>
       {button(t("editor.guides.centre", { defaultValue: "Centre" }), () => apply({ vertical: [0.5], horizontal: [0.5], visible: true }))}

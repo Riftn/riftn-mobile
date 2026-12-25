@@ -87,7 +87,7 @@ describe("community page back navigation and load errors", () => {
     expect(branch).toContain('t("common.somethingWentWrong")');
     expect(branch).toContain('t("common.retry")');
     expect(branch).toContain("setReloadKey((k) => k + 1)");
-    expect(branch).toContain("onPress={goToCommunities}");
+    expect(branch).toContain("<ScreenHeader");
   });
 
   it("only uses strings that already exist", () => {

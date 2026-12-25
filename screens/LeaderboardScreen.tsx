@@ -196,7 +196,7 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
               disabled={refreshDisabled}
               activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8 }}
-              className={`flex-row items-center px-3 py-1.5 rounded-lg border border-theme-neutrals-600 ${
+              className={`flex-row items-center ${
                 refreshDisabled ? "opacity-50" : ""
               }`}
               accessibilityRole="button"

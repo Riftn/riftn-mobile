@@ -36,7 +36,7 @@ it('shows saved Turkish on cold start before a locale pack loads and keeps Retry
   let finishRetry!: () => void;
   const onRetry = jest.fn(() => new Promise<void>(resolve => { finishRetry = resolve; }));
   const view = render(<NoInternetScreen onRetry={onRetry} />);
-  expect(view.queryByText('No Internet Connection')).toBeNull();
+  expect(view.queryByText(bundledCopy.en.noInternetTitle)).toBeNull();
   expect(await view.findByText('İnternet Bağlantısı Yok')).toBeTruthy();
   expect(view.getByText(bundledCopy.tr.noInternetHint.replace('{{action}}', bundledCopy.tr.tryAgain))).toBeTruthy();
 

@@ -201,7 +201,6 @@ const NAV_ITEMS: DrawerItem[] = [
   // Downvoted posts, bans and ban appeals. Votes are left out of the App
   // Store build inside the screen, so the page itself stays.
   { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
-  { icon: "Gift", labelKey: "nav.jackpot", screen: ScreenNames.Jackpot },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao, storefrontHidden: true },
   { icon: "Target", labelKey: "screens.work", screen: ScreenNames.Work, storefrontHidden: true },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
@@ -271,7 +270,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
   "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "myFiles.title": "files", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
-  "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.jackpot": "jackpot", "nav.dao": "dao",
+  "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
   "ads.advertiseTitle": "ads", "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary", "nav.bridge": "bridge",
@@ -1469,8 +1468,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // Colourful draws Wallet with the wallet artwork (the default key is a bag).
   const iconUrlFor = (labelKey: string) => {
     const key = colourful && labelKey === "nav.wallet" ? "wallet" : ICON_KEYS[labelKey];
-    // Winter's blue gift matches the Riftn group in Colourful.
-    if (colourful && key === "jackpot") return themeIconUrl("winter", key);
     return key ? themeIconUrl(themeName, key) : undefined;
   };
   const groupTint = (item: DrawerItem): string | undefined => {

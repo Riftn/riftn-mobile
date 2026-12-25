@@ -12,6 +12,7 @@ import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 interface DislikesRouteProps {
   address?: string;
@@ -180,7 +181,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
       onEndReached={endRef.current ? undefined : handleLoadMore}
-      onEndReachedThreshold={0.6}
+      onEndReachedThreshold={PAGE_LEAD}
       ListFooterComponent={<ProfilePagingFooter loading={loadingMore} />}
       showsVerticalScrollIndicator={false}
     />

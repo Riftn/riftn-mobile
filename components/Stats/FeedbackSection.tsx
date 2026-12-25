@@ -14,6 +14,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { KitButton, PageSection } from "../page/PageKit";
 import Avatar from "../common/Avatar";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getAccountSummariesByUsernames, type AccountSummary } from "../../services/user.service";
 import { getAvatarUrl } from "../../libs/misc";
@@ -243,30 +244,25 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
         )}
       </PageSection>
 
-        <PageSection
+        {feedback.isSuccess && approved.length === 0 ? null : <PageSection
           title={t("stats.feedback.wallTitle", "What people say")}
-          action={<Text style={styles.cardHint}>{t("stats.feedback.wallNote", "published with permission")}</Text>}
           style={styles.card}
         >
-          <Text style={styles.intro} accessibilityLiveRegion="polite">
-            {feedback.isPending ? t('common.loading') : null}
-            {!feedback.isPending && !feedback.isError && approved.length === 0 ? t('common.noResults') : null}
-            {feedback.isError ? t('common.failedToLoad') : null}
-          </Text>
+          {feedback.isPending ? <PageContentSkeleton /> : null}
+          {feedback.isError ? <Text style={styles.intro} accessibilityLiveRegion="polite">{t('common.failedToLoad')}</Text> : null}
           {wall}
           {(feedback.isError || feedback.hasNextPage) ? (
             <KitButton variant="quiet" disabled={feedback.isFetching}
               label={t(feedback.isFetching ? 'common.loading' : feedback.isError ? 'common.retry' : 'common.loadMore')}
               onPress={() => { void (feedback.isError ? (approved.length ? feedback.fetchNextPage() : feedback.refetch()) : feedback.fetchNextPage()); }} />
           ) : null}
-        </PageSection>
+        </PageSection>}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   card: { gap: 10 },
-  cardHint: { color: "#8B8D90", fontSize: 11 },
   intro: { color: "#A6A9AC", fontSize: 12, lineHeight: 18 },
   input: {
     backgroundColor: "#111111",
@@ -301,7 +297,7 @@ const styles = StyleSheet.create({
   counter: { color: "#6F7174", fontSize: 11 },
   done: { gap: 8 },
   link: { color: "#F4F4F5", fontSize: 12, textDecorationLine: "underline" },
-  quote: { backgroundColor: "#111111", borderColor: "#333333", borderWidth: 1, borderRadius: 12, padding: 12 },
+  quote: { borderColor: "rgba(255,255,255,0.1)", borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 12 },
   quoteBody: { color: "#D4D4D8", fontSize: 12, lineHeight: 18 },
   quoteHead: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8, alignSelf: "flex-start", maxWidth: "100%" },
   quoteWho: { flexShrink: 1 },

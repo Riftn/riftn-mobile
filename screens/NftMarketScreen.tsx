@@ -1,3 +1,4 @@
+import { formatCount } from "../libs/format-count";
 import { ppvTokenLabel } from '../libs/token-label';
 /**
  * NftMarketScreen
@@ -733,7 +734,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
             chainId={walletChain}
             price={listed ? { amount: listed.price, decimals: listed.currencyDecimals, symbol: listed.currencySymbol } : offerOn.get(`${item.contract.toLowerCase()}:${item.tokenId}`) ?? null}
             priceLabel={listed ? t("nftMarket.listedAt", { defaultValue: "Listed" }) : offerOn.has(`${item.contract.toLowerCase()}:${item.tokenId}`) ? t("nftMarket.bestOffer", { defaultValue: "Best offer" }) : undefined}
-            badge={item.standard === "erc1155" && item.balance !== "1" ? `×${item.balance}` : null}
+            badge={item.standard === "erc1155" && item.balance !== "1" ? `×${formatCount(Number(item.balance))}` : null}
             onPress={() => setOpen({ chainId: walletChain, contract: item.contract, tokenId: item.tokenId, standard: item.standard, name: item.name, image: item.image, collectionName: item.collectionName })}
           />
         );

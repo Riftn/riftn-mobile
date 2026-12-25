@@ -34,6 +34,7 @@ import { applyShortOrder, shuffledShortIds, shortsContinuation } from "../../lib
 import { flattenFeedPages } from "../../libs/feed-pages";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 export interface ShortsGridHandle {
   scrollToTopAndRefresh: () => void;
@@ -518,7 +519,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
         windowSize={9}
         removeClippedSubviews={false}
         onEndReached={loadMore}
-        onEndReachedThreshold={2.5}
+        onEndReachedThreshold={PAGE_LEAD}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onScroll={scrollHandler ?? handleScroll}

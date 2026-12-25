@@ -39,6 +39,7 @@ import { PaneAnimatedFlashList } from "./profilePaneFlashList";
 import { resolveContentType } from "../Home/FeedCard";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const noopScroll = () => {};
 
@@ -407,7 +408,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
           />
         }
         onEndReached={loadMorePosts}
-        onEndReachedThreshold={0.4}
+        onEndReachedThreshold={PAGE_LEAD}
         ListFooterComponent={
           <ProfilePagingFooter loading={loadingMore} color={theme.colors.accent} inset={TAB_BAR_CONTENT_INSET} />
         }

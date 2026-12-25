@@ -39,8 +39,8 @@ import { personHandle } from "../libs/person-name";
 const PAGE_URL = `${WEBSITE_LINK}/arcade/okey`;
 const OPEN_POINTS = 101;
 const OPEN_PAIRS = 5;
-const MUTED = 'hsla(240, 4%, 46%, 1)';
-const SOFT = 'hsla(240, 5%, 65%, 1)';
+const MUTED = '#A1A1AA';
+const SOFT = '#A1A1AA';
 const WHITE = 'hsla(0, 0%, 100%, 1)';
 const FELT_INK = 'hsla(150, 60%, 90%, 0.8)';
 const AMBER = 'hsla(43, 96%, 56%, 1)';
@@ -491,7 +491,7 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
   const tables = data?.tables ?? [];
   return (
     <View>
-      <Pressable disabled={busy} onPress={() => void create(true)} accessibilityRole="button" style={({ pressed }) => ({ opacity: busy ? 0.6 : pressed ? 0.9 : 1, marginHorizontal: 8, marginBottom: 10 })}>
+      <Pressable disabled={busy} onPress={() => void create(true)} accessibilityRole="button" style={({ pressed }) => ({ opacity: busy ? 0.6 : pressed ? 0.9 : 1, marginHorizontal: 12, marginBottom: 10 })}>
         <LinearGradient colors={['hsla(155, 55%, 27%, 1)', 'hsla(155, 61%, 13%, 1)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quick}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Icon name="Bot" size={16} color={WHITE} />
@@ -503,8 +503,8 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
 
       <PageSection title={t('games.okey.newTable')}>
         <View style={{ gap: 8 }}>
-          <TextInput value={name} onChangeText={setName} maxLength={40} placeholder={t('games.okey.tableName')} placeholderTextColor={MUTED} style={styles.input} />
-          <TextInput value={password} onChangeText={setPassword} maxLength={40} secureTextEntry placeholder={t('games.okey.lockPassword')} placeholderTextColor={MUTED} style={styles.input} />
+          <TextInput value={name} onChangeText={setName} maxLength={40} placeholder={t('games.okey.tableName')} placeholderTextColor="#82828a" className="bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.field} />
+          <TextInput value={password} onChangeText={setPassword} maxLength={40} secureTextEntry placeholder={t('games.okey.lockPassword')} placeholderTextColor="#82828a" className="bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.field} />
           <KitButton disabled={busy} onPress={() => void create(false)} label={password.trim() ? t('games.okey.openLocked') : t('games.okey.openTable')} />
         </View>
       </PageSection>
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
   seatActive: { backgroundColor: 'hsla(43, 96%, 56%, 0.15)', borderWidth: 1, borderColor: 'hsla(43, 96%, 56%, 0.6)' },
   botAvatar: { width: 26, height: 26, borderRadius: avatarRadius(26), alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
   seatName: { color: WHITE, fontSize: 11, fontWeight: '600' },
-  seatBot: { color: SOFT, fontSize: 9, fontWeight: '400' },
+  seatBot: { color: 'hsla(240, 5%, 78%, 1)', fontSize: 9, fontWeight: '400' },
   seatMeta: { color: 'hsla(240, 5%, 84%, 1)', fontSize: 9.5 },
   melds: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   meld: { flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: 8, padding: 3, backgroundColor: 'hsla(0, 0%, 0%, 0.2)' },
@@ -579,9 +579,10 @@ const styles = StyleSheet.create({
   panel: { gap: 8, borderRadius: 16, padding: 12, backgroundColor: 'hsla(240, 6%, 10%, 1)', borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.06)' },
   panelTitle: { color: WHITE, fontSize: 14, fontWeight: '600' },
   panelText: { color: 'hsla(240, 5%, 84%, 1)', fontSize: 12 },
-  panelMuted: { color: SOFT, fontSize: 12 },
+  panelMuted: { color: 'hsla(240, 5%, 78%, 1)', fontSize: 12 },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stagedFoot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  field: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: WHITE, backgroundColor: 'hsla(240, 4%, 16%, 1)' },
   rack: { borderRadius: 16, padding: 8, paddingTop: 12 },
   rackTiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },

@@ -218,7 +218,7 @@ export function FractionEarnings({ me, onOpenPost }: { me: string; onOpenPost: (
       <Text style={styles.heading}>{t("fractions.earnEvery", { defaultValue: "Every transaction" })}</Text>
       {ledger.rows.map((row) => <LedgerLine key={row.id} row={row} onOpenPost={onOpenPost} />)}
       {!ledger.rows.length && !ledger.next.length ? (
-        <Text style={[styles.hint, styles.none]}>{t("fractions.earnNone", { defaultValue: "Nothing yet. Shares of tips and unlocks, and your sales, show up here." })}</Text>
+        <Text style={[styles.hint, styles.none]}>{t("fractions.earnNone", { defaultValue: "Nothing yet." })}</Text>
       ) : null}
       {ledger.next.length ? (
         <View style={styles.more}>

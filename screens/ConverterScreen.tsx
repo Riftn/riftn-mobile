@@ -544,7 +544,7 @@ function ConverterSession() {
                 onPress={() => void handleCancel(job)}
                 className="self-start flex-row items-center gap-2 min-h-11"
               >
-                {busy && <ActivityIndicator size="small" />}
+                {busy && <ActivityIndicator color="#A1A1AA" size="small" />}
                 <Text className="text-theme-neutrals-50 text-sm underline">{t('common.cancel')}</Text>
               </Pressable>
             )}
@@ -587,7 +587,6 @@ function ConverterSession() {
   const header = (
     <View className="gap-4 pb-4">
       <Text className="text-theme-neutrals-400 text-sm px-4">{t('converter.subtitle')}</Text>
-      <FeedbackLink source="converter" />
 
       <PageTabs
         value={intake}
@@ -677,21 +676,10 @@ function ConverterSession() {
           <Text className="text-theme-neutrals-500 text-xs">{t('converter.audioToMusic')}</Text>
         )}
 
-        {/* The list of sources, spelled out rather than described. "Paste a
-            link from a supported platform" makes a creator guess and then
-            test; twenty-one names answer it at a glance, and this is the one
-            place the answer belongs. */}
-        <View className="flex-row flex-wrap gap-1.5">
-          {CONVERTER_SOURCES.map(source => (
-            <View
-              key={source.id}
-              className="rounded-md px-2 py-0.5"
-              style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
-            >
-              <Text className="text-theme-neutrals-400 text-[11px]">{source.label}</Text>
-            </View>
-          ))}
-        </View>
+        {/* The sources by name: "a supported platform" would make a creator guess. */}
+        <Text className="text-theme-neutrals-400 text-xs leading-[18px]">
+          {CONVERTER_SOURCES.map(source => source.label).join(' · ')}
+        </Text>
 
         {/* No rights tick (owner 2026-12-21): imports are covered by the
             copyright policy and its takedown route instead. */}
@@ -871,6 +859,7 @@ function ConverterSession() {
         keyExtractor={job => String(job.jobId)}
         renderItem={renderTile}
         ListHeaderComponent={header}
+        ListFooterComponent={<FeedbackLink source="converter" />}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingTop: 4,

@@ -1,4 +1,3 @@
-import ThemePanel from '../components/ui/ThemePanel';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,19 +46,15 @@ export default function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
     <View className="absolute inset-0 bg-theme-neutrals-900">
       {copy && <SafeAreaView className="flex-1">
         <ScrollView contentContainerClassName="grow justify-center items-center px-6 py-4" alwaysBounceVertical={false}>
-          <ThemePanel className="bg-theme-neutrals-800 rounded-2xl p-6 mb-6 relative">
-            <Icon
-              name="WifiOff"
-              size={64}
-              color={colors.neutrals[400]}
-            />
-          </ThemePanel>
+          <View className="mb-5">
+            <Icon name="WifiOff" size={48} color={colors.neutrals[400]} />
+          </View>
 
-          <Text accessibilityRole="header" accessibilityLiveRegion="polite" className="text-theme-neutrals-100 text-2xl font-bold text-center mb-3">
+          <Text accessibilityRole="header" accessibilityLiveRegion="polite" className="text-theme-neutrals-100 text-lg font-bold text-center mb-2">
             {copy.noInternetTitle}
           </Text>
 
-          <Text className="text-theme-neutrals-300 text-base text-center mb-8 leading-6 max-w-sm">
+          <Text className="text-theme-neutrals-300 text-sm text-center mb-6 leading-5 max-w-sm">
             {copy.noInternetHint.replace('{{action}}', () => copy.tryAgain)}
           </Text>
 

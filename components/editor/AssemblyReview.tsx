@@ -18,7 +18,7 @@ export default function AssemblyReview({ state, session, changed, names, onPrevi
   const label = (id: string) => { const c = [...state.media, ...state.sounds].find(c => c.id === id); return c ? names[c.mediaId] || t(c.kind === "image" ? "editor.app.photo" : c.kind === "audio" ? "editor.video.sound" : "editor.video.video") : id; };
   const errors = { selectMedia: "editor.video.emptyTimeline", limit: "editor.shots.hint", changed: "editor.agent.failed", failed: "common.somethingWentWrong", noMatch: "editor.assembly.noMatch", matchLimit: "editor.assembly.matchLimit", matchDuration: "editor.assembly.matchDuration", matchFailed: "editor.assembly.matchFailed" };
   const button = (text: string, action: () => void, blocked = disabled, identity = text) => <Pressable key={identity} accessibilityRole="button" accessibilityLabel={text} disabled={blocked} onPress={() => { if (!blocked) action(); }} className="rounded-lg border border-white/20 px-2 py-1" style={{ opacity: blocked ? 0.4 : 1 }}><Text className="text-white text-xs">{text}</Text></Pressable>;
-  return <View className="rounded-xl border border-white/15 p-3" style={{ gap: 10 }}>
+  return <View className="border-t border-white/10 py-3" style={{ gap: 10 }}>
     <Text className="text-white text-sm font-medium">{t("easyTrade.reviewTitle")} · {t("editor.video.video")}</Text>
     <Text className="text-theme-neutrals-300 text-xs">{t("editor.export.duration", { value: Number.isFinite(assemblyDuration(state)) ? assemblyDuration(state).toFixed(2) : "—" })}</Text>
     {(changed || state.error) && <Text accessibilityLiveRegion="polite" className="text-theme-neutrals-300 text-xs">{t(changed ? "editor.agent.failed" : errors[state.error!])}</Text>}

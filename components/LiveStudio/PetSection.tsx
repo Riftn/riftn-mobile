@@ -5,7 +5,8 @@
  * channel points, and who fed it most.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Avatar from "../common/Avatar";
@@ -58,7 +59,7 @@ function Toggle({ label, value, onChange, disabled }: { label: string; value: bo
   return (
     <View className="flex-row items-center justify-between gap-3">
       <Text className="text-white text-sm flex-1">{label}</Text>
-      <Switch value={value} disabled={disabled} onValueChange={onChange} accessibilityLabel={label} />
+      <CustomSwitch value={value} disabled={disabled} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 }

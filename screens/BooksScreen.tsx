@@ -203,9 +203,9 @@ export default function BooksScreen() {
       ))}
     </View>
   ) : tab === "library" ? (
-    <PageEmpty icon="books" title={tx("emptyLibraryTitle")} body={tx("emptyLibraryBody")} action={<KitButton label={tx("browseBooks")} onPress={() => setTab("foryou")} />} />
+    <PageEmpty icon="books" title={tx("emptyLibraryTitle")} action={<KitButton label={tx("browseBooks")} onPress={() => setTab("foryou")} />} />
   ) : (
-    <PageEmpty icon="books" title={tx("emptyShelfTitle")} body={tx("emptyShelfBody")} action={<KitButton label={tx("publish")} onPress={publish} />} />
+    <PageEmpty icon="books" title={tx("emptyShelfTitle")} action={<KitButton label={tx("publish")} onPress={publish} />} />
   );
 
   let body: React.ReactNode;

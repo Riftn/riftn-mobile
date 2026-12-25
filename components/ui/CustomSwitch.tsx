@@ -34,7 +34,7 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
   // Animated styles bypass the JSX colour pass, so use the resolved palette.
   const { theme, pageColors, isLight } = useAppTheme();
   const isSystem = theme === 'system';
-  const offTrack = pageColors.neutrals[isLight ? 400 : isSystem ? 600 : 800];
+  const offTrack = pageColors.neutrals[isLight ? 400 : isSystem ? 600 : 700];
   const onTrack = pageColors.accent;
   const onThumb = pageColors.accentForeground;
   // Light themes take a white knob on the grey track. Immersive Light and

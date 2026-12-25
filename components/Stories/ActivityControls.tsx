@@ -26,7 +26,6 @@ import { personName } from "../../libs/person-name";
 import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
 
-const JackpotControl = lazy(() => import("../Jackpot/JackpotControl"));
 const GlassTipSheet = lazy(() => import("../Tip/GlassTipSheet"));
 
 /** What the reader is doing at the foot of an activity page. The viewer stops its clock for all of them. */
@@ -56,7 +55,6 @@ export function ActivityControls({ play, author, face, own, accent, following, o
     case "lobby": return <LobbyControl show={show} play={play} face={face} />;
     case "replay": if (play.heart) return <PostControl play={play} tokenId={play.heart} giftTo={own ? undefined : author} accent={accent} onFocus={onFocus} />; break;
     case "mint": return <MintControl price={show.price} play={play} />;
-    case "jackpot": return <Suspense fallback={<View style={styles.fill} />}><JackpotControl onPress={play.main.run} label={play.main.label} /></Suspense>;
     case "post": if (play.heart) return <PostControl play={play} tokenId={play.heart} accent={accent} onFocus={onFocus} />;
   }
   if (play.toggle?.type === "rsvp") return <EventControl play={play} eventId={play.toggle.eventId} onFocus={onFocus} />;

@@ -135,7 +135,6 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
             <PageEmpty
               icon="events"
               title={t("copy.de54ef8dc9c2", { defaultValue: "No events yet" })}
-              body={t("copy.008ad4d946bb", { defaultValue: "Community events will appear here." })}
             />
           )
         }
@@ -153,7 +152,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
 
 const styles = StyleSheet.create({
   content: { paddingBottom: 80 },
-  head: { color: "#71717A", fontSize: 11, fontWeight: "600", letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
+  head: { color: "#A1A1AA", fontSize: 13, fontWeight: "600", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   create: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginHorizontal: 16, marginTop: 12, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
   createText: { color: "#fff", fontSize: 13, fontWeight: "600" },
 });

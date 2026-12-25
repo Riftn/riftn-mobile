@@ -41,7 +41,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import { useOpenPage } from "../components/page/openPage";
 import { 
   getNotifications, 
@@ -2968,24 +2968,14 @@ const NotificationScreen = () => {
     </>
   ), [loadingMore, renderItem, walletAddress, showFiltered]);
 
-  // Minimal: the empty-state icon sits bare on black, no tile behind it.
-  const emptyIconTile = isMinimal
-    ? "w-16 h-16 items-center justify-center mb-4"
-    : "w-16 h-16 rounded-2xl bg-theme-neutrals-800 items-center justify-center mb-4";
   const ListEmpty = useMemo(() => {
     if (loadError) {
       return (
-        <View className="flex-1 items-center justify-center py-20">
-          <View className={emptyIconTile}>
-            <Icon name="BellOff" size={32} color="#A1A1AA" />
-          </View>
-          <Text className="text-theme-neutrals-400 text-base font-medium mb-1">
-            {t("notifications.loadFailed")}
-          </Text>
-          <TouchableOpacity onPress={onRefresh} className="mt-3 px-5 py-2 rounded-xl bg-theme-neutrals-800">
-            <Text className="text-theme-neutrals-100 text-sm font-medium">{t("common.tryAgain")}</Text>
-          </TouchableOpacity>
-        </View>
+        <PageEmpty
+          icon="notifications"
+          title={t("notifications.loadFailed")}
+          action={<KitButton variant="quiet" label={t("common.tryAgain")} onPress={onRefresh} />}
+        />
       );
     }
     if (searchQuery) {
@@ -2996,25 +2986,18 @@ const NotificationScreen = () => {
       );
     }
     return (
-      <View className="flex-1 items-center justify-center py-20">
-        <View className="w-16 h-16 rounded-2xl bg-theme-neutrals-800 items-center justify-center mb-4">
-          <Icon name="BellOff" size={32} color="#A1A1AA" />
-        </View>
-        <Text className="text-theme-neutrals-400 text-base font-medium mb-1">
-          {t('notifications.noNotificationsYet')}
-        </Text>
-        <Text className="text-theme-neutrals-500 text-sm text-center px-8">
-          {selectedFilter === 'all'
-            ? t('notifications.noNotificationsDesc')
-            : t('notifications.noneForFilter', {
-                filter: t(
-                  TYPE_TABS.find((tab) => tab.key === selectedFilter)?.label || selectedFilter,
-                ).toLowerCase(),
-              })}
-        </Text>
-      </View>
+      <PageEmpty
+        icon="notifications"
+        title={selectedFilter === "all"
+          ? t("notifications.noNotificationsYet")
+          : t("notifications.noneForFilter", {
+              filter: t(
+                TYPE_TABS.find((tab) => tab.key === selectedFilter)?.label || selectedFilter,
+              ).toLowerCase(),
+            })}
+      />
     );
-  }, [loadError, selectedFilter, onRefresh, t, emptyIconTile, searchQuery]);
+  }, [loadError, selectedFilter, onRefresh, t, searchQuery]);
 
   // Opened cold from a push there may be nothing under the drawer to return to.
   const closeDrawer = useCallback(() => {

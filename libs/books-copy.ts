@@ -212,7 +212,7 @@ export const BOOKS_COPY = {
   editTitle: 'Edit book',
   next: 'Next',
   back: 'Back',
-  dropManuscript: 'Drop your manuscript',
+  dropManuscript: 'Choose your manuscript',
   dropHint: 'EPUB, DOCX, Markdown or text',
   readingFile: 'Reading your file…',
   pickFile: 'Pick a file',

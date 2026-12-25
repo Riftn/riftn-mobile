@@ -314,7 +314,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
       <Text className="text-white font-semibold">{t("common.retry", { defaultValue: "Retry" })}</Text>
     </TouchableOpacity>
   ) : loadingMore || failures > 0 || !visibleAccounts.length ? (
-    <ActivityIndicator style={{ minWidth: 72, flex: 1 }} />
+    <ActivityIndicator color="#A1A1AA" style={{ minWidth: 72, flex: 1 }} />
   ) : null;
 
   if (layout === "rows") {

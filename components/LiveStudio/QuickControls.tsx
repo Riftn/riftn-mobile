@@ -4,7 +4,8 @@
  * stays as set until flipped back. The twin of dehubweb's QuickControls.
  */
 import React from "react";
-import { Switch, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toastError } from "../../libs";
@@ -44,7 +45,7 @@ export const QuickControls = React.memo(function QuickControls({ overlay, queryK
             <Text className="text-white text-sm font-medium">{t(`liveStudio.controls.${key}`)}</Text>
             <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t(`liveStudio.controls.${key}Hint`)}</Text>
           </View>
-          <Switch
+          <CustomSwitch
             value={controls[key]}
             disabled={flip.isPending}
             onValueChange={(on) => flip.mutate({ [key]: on })}

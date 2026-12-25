@@ -81,23 +81,12 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
             @{peer.username}
           </Text>
         ) : null}
-        {peer.username ? (
-          <Text className="text-theme-neutrals-500 text-[11px] mt-1">
-            @{peer.username}
-          </Text>
-        ) : null}
       </View>
 
-      <View className="bg-theme-neutrals-800/50 rounded-xl px-4 py-3 w-full max-w-[300px]">
-        {/* DM status */}
-        {policy.dmEnabled ? (
-          <InfoRow
-            icon="chatbubble-ellipses-outline"
-            iconColor="#F4F4F5"
-            text={t("dm.dmsOpen")}
-            subtext={t("dm.canSendMessages")}
-          />
-        ) : (
+      {/* Said only when something is in the way or costs money: a free, open
+          chat needs no list of things that are fine. */}
+      <View className="w-full max-w-[300px]">
+        {policy.dmEnabled ? null : (
           <InfoRow
             icon="chatbubble-ellipses-outline"
             iconColor="#F4F4F5"
@@ -136,23 +125,7 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
             subtext={t("dm.unblockToSend")}
           />
         )}
-
-        {/* Free to message (no fee, enabled, not blocked) */}
-        {policy.dmEnabled &&
-          !policy.isBlocked &&
-          policy.perMessageFee <= 0 && (
-            <InfoRow
-              icon="checkmark-circle-outline"
-              iconColor="#F4F4F5"
-              text={t("dm.freeToMessage")}
-              subtext={t("dm.noFees")}
-            />
-          )}
       </View>
-
-      <Text className="text-theme-neutrals-400 text-[12px] text-center mt-4 px-4">
-        {t("dm.sendFirstMessage")}
-      </Text>
     </Animated.View>
   );
 };

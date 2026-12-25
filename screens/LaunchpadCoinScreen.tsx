@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import Icon from "../components/ui/Icon";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DhbCoin } from "../components/common/DhbCoin";
@@ -186,17 +186,11 @@ export default function LaunchpadCoinScreen() {
     );
   } else if (tokenQuery.isError || !token) {
     body = (
-      <View style={styles.center}>
-        <Icon name="Search" size={44} color="#3F3F46" />
-        <Text style={styles.emptyText}>
-          {tokenQuery.isError ? t("launchpad.coinLoadFailed") : t("launchpad.coinNotFound")}
-        </Text>
-        {tokenQuery.isError && (
-          <Pressable onPress={() => tokenQuery.refetch()} style={styles.retry} accessibilityRole="button">
-            <Text style={styles.retryText}>{t("launchpad.retry")}</Text>
-          </Pressable>
-        )}
-      </View>
+      <PageEmpty
+        icon="launchpad"
+        title={tokenQuery.isError ? t("launchpad.coinLoadFailed") : t("launchpad.coinNotFound")}
+        action={tokenQuery.isError ? <KitButton label={t("launchpad.retry")} onPress={() => void tokenQuery.refetch()} /> : undefined}
+      />
     );
   } else {
     const target = Number(token.graduation_target_usd) || 42000;
@@ -305,16 +299,6 @@ export default function LaunchpadCoinScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 72, gap: 12 },
-  emptyText: { color: "rgba(255,255,255,0.6)", fontSize: 14, textAlign: "center" },
-  retry: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   panel: {
     borderRadius: 16,
     borderWidth: 1,

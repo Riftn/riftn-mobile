@@ -182,7 +182,7 @@ export default function GuideScreen() {
           filtered.map((section) => {
             const isOpen = expanded.has(section.id) || tokens.length > 0;
             return (
-              <ThemePanel key={section.id} style={styles.section}>
+              <View key={section.id} style={styles.section}>
                 <Pressable
                   style={styles.sectionHeader}
                   onPress={() => toggle(section.id)}
@@ -222,7 +222,7 @@ export default function GuideScreen() {
                     )}
                   </View>
                 )}
-              </ThemePanel>
+              </View>
             );
           })
         ) : (
@@ -252,22 +252,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
-  section: {
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-    overflow: "hidden",
-  },
+  section: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
-  sectionIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
+  sectionIcon: { width: 24, alignItems: "center" },
   sectionTitle: { flex: 1, color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   sectionBody: { paddingHorizontal: 12, paddingBottom: 14, gap: 10 },
   intro: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
@@ -285,10 +272,8 @@ const styles = StyleSheet.create({
   stepText: { flex: 1, color: "#D4D4D8", fontSize: 13, lineHeight: 19 },
   tipsBox: {
     marginTop: 2,
-    padding: 10,
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.14)",
     gap: 6,
   },

@@ -14,7 +14,6 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
@@ -46,23 +45,8 @@ interface RouteParams {
 
 /* ─── Section Header ────────────────────────────────────────── */
 
-const SectionHeader: React.FC<{
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  count?: number;
-  iconColor?: string;
-}> = ({ icon, title, count, iconColor = "rgba(255,255,255,0.5)" }) => (
-  <View className="flex-row items-center gap-2 px-4 pt-5 pb-2">
-    <Ionicons name={icon} size={18} color={iconColor} />
-    <Text className="text-white/50 text-xs font-semibold">
-      {title}
-    </Text>
-    {count != null && (
-      <View className="bg-white/10 rounded-full px-2 py-0.5 ml-auto">
-        <Text className="text-white/40 text-[11px]">{formatCount(count)}</Text>
-      </View>
-    )}
-  </View>
+const SectionHeader: React.FC<{ title: string }> = ({ title }) => (
+  <Text className="text-white text-base font-semibold px-4 pt-6 pb-1">{title}</Text>
 );
 
 /* ─── User Row ─────────────────────────────────────────────── */
@@ -108,19 +92,10 @@ const UserRow: React.FC<{
 
 /* ─── Info Row ─────────────────────────────────────────────── */
 
-const InfoRow: React.FC<{
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  value: React.ReactNode;
-}> = ({ icon, label, value }) => (
-  <View className="flex-row items-center px-4 py-3 gap-3">
-    <View className="w-8 h-8 bg-white/5 rounded-lg items-center justify-center">
-      <Ionicons name={icon} size={16} color="rgba(255,255,255,0.4)" />
-    </View>
-    <View className="flex-1">
-      <Text className="text-white/40 text-[11px]">{label}</Text>
-      <Text className="text-white text-sm">{value}</Text>
-    </View>
+const InfoRow: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
+  <View className="flex-row items-center justify-between px-4 gap-3" style={{ minHeight: 44 }}>
+    <Text className="text-theme-neutrals-400 text-sm">{label}</Text>
+    <Text className="text-white text-sm font-medium">{value}</Text>
   </View>
 );
 
@@ -137,7 +112,6 @@ const LiveChatInfoScreen: React.FC = () => {
   const passedRoom = params.room;
   const passedIsMod = params.isModerator ?? false;
   const passedOnlineCount = params.onlineCount ?? 0;
-  const passedParticipants = params.participants ?? [];
 
   const [room, setRoom] = useState<LiveChatRoom | null>(passedRoom || null);
   const [loading, setLoading] = useState(!passedRoom);
@@ -280,6 +254,8 @@ const LiveChatInfoScreen: React.FC = () => {
     [showUserProfile],
   );
 
+  const online = passedOnlineCount || room?.onlineCount || 0;
+
   if (loading) {
     return (
       <View className="flex-1 bg-theme-background">
@@ -301,55 +277,31 @@ const LiveChatInfoScreen: React.FC = () => {
           <DeHubRefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
         }
       >
-        <View className="items-center pt-6 pb-4 px-4">
-          <View className="w-16 h-16 bg-blue-500/20 rounded-2xl items-center justify-center mb-3">
-            <Ionicons name="chatbubbles" size={28} color="#F4F4F5" />
-          </View>
-          <Text className="text-white text-lg font-bold">{room?.name || t("publicChat.title")}</Text>
+        <View className="px-4 pt-4 pb-2">
+          <Text className="text-white text-lg font-semibold">{room?.name || t("publicChat.title")}</Text>
           {room?.description ? (
-            <Text className="text-white/40 text-sm text-center mt-1">{room.description}</Text>
+            <Text className="text-theme-neutrals-400 text-sm mt-1">{room.description}</Text>
           ) : null}
         </View>
 
-        <View className="mx-4 bg-white/5 rounded-xl overflow-hidden mb-2">
+        {online > 0 && <InfoRow label={t("liveChat.onlineLabel")} value={formatCount(online)} />}
+        {!!room?.messageCount && <InfoRow label={t("liveChat.totalMessages")} value={formatCount(room.messageCount)} />}
+        <InfoRow
+          label={t("liveChat.slowMode")}
+          value={room?.slowMode ? t("liveChat.cooldownSeconds", { seconds: room.slowModeSeconds }) : t("subtitles.off")}
+        />
+        {/* A token stake that unlocks the room: not shown in the App Store build. */}
+        {!IS_APP_STORE_BUILD && !!room?.minStakeRequired && room.minStakeRequired > 0 && (
           <InfoRow
-            icon="people-outline"
-            label={t("liveChat.onlineLabel")}
-            value={t("liveChat.usersCount", { count: passedOnlineCount || room?.onlineCount || 0 })}
+            label={t("liveChat.minStakeRequired")}
+            value={<>{room.minStakeRequired.toLocaleString()} <DhbCoin size={14} /></>}
           />
-          <View className="h-px bg-white/5 mx-4" />
-          <InfoRow
-            icon="chatbubble-outline"
-            label={t("liveChat.totalMessages")}
-            value={`${formatCount(room?.messageCount) || "0"}`}
-          />
-          <View className="h-px bg-white/5 mx-4" />
-          <InfoRow
-            icon="time-outline"
-            label={t("liveChat.slowMode")}
-            value={room?.slowMode ? t("liveChat.cooldownSeconds", { seconds: room.slowModeSeconds }) : t("subtitles.off")}
-          />
-          {/* A token stake that unlocks the room: not shown in the App Store build. */}
-          {!IS_APP_STORE_BUILD && !!room?.minStakeRequired && room.minStakeRequired > 0 && (
-            <>
-              <View className="h-px bg-white/5 mx-4" />
-              <InfoRow
-                icon="lock-closed-outline"
-                label={t("liveChat.minStakeRequired")}
-                value={<>{room.minStakeRequired.toLocaleString()} <DhbCoin size={14} /></>}
-              />
-            </>
-          )}
-        </View>
+        )}
 
         {room?.pinnedMessages && room.pinnedMessages.length > 0 && (
           <>
-            <SectionHeader
-              icon="pin-outline"
-              title={t("screens.pinnedMessages")}
-              count={room.pinnedMessages.length}
-            />
-            <View className="mx-4 bg-white/5 rounded-xl overflow-hidden">
+            <SectionHeader title={t("screens.pinnedMessages")} />
+            <View>
               {room.pinnedMessages.map((msg, idx) => (
                 <React.Fragment key={msg._id || (msg as any).id || `pin-${idx}`}>
                   {idx > 0 && <View className="h-px bg-white/5 mx-4" />}
@@ -375,42 +327,15 @@ const LiveChatInfoScreen: React.FC = () => {
           </>
         )}
 
-        {/* TODO: Participants section — revisit later
-        <SectionHeader
-          icon="people-outline"
-          title={t("screens.participants")}
-          count={passedParticipants.length}
-        />
-        <View className="mx-4 bg-white/5 rounded-xl overflow-hidden">
-          {passedParticipants.length === 0 ? (
-            <View className="items-center py-6">
-              <Text className="text-white/30 text-sm">{t("liveChat.noParticipants")}</Text>
-            </View>
-          ) : (
-            passedParticipants.map((u, idx) => (
-              <React.Fragment key={u.address || `part-${idx}`}>
-                {idx > 0 && <View className="h-px bg-white/5 mx-4" />}
-                <UserRow user={u} onPress={() => handleUserPress(u.address)} />
-              </React.Fragment>
-            ))
-          )}
-        </View>
-        */}
-
-        <SectionHeader
-          icon="shield-checkmark-outline"
-          title={t("screens.moderators")}
-          count={room?.moderators?.length || 0}
-          iconColor="#D4D4D8"
-        />
-        <View className="mx-4 bg-white/5 rounded-xl overflow-hidden">
+        <SectionHeader title={t("screens.moderators")} />
+        <View>
           {profilesLoading && modProfiles.length === 0 ? (
             <View className="items-center py-6">
               <ActivityIndicator size="small" color="rgba(255,255,255,0.3)" />
             </View>
           ) : modProfiles.length === 0 ? (
-            <View className="items-center py-6">
-              <Text className="text-white/30 text-sm">{t("liveChat.noModerators")}</Text>
+            <View className="px-4 py-3">
+              <Text className="text-theme-neutrals-400 text-sm">{t("liveChat.noModerators")}</Text>
             </View>
           ) : (
             modProfiles.map((u, idx) => (
@@ -424,20 +349,15 @@ const LiveChatInfoScreen: React.FC = () => {
 
         {passedIsMod && (
           <>
-            <SectionHeader
-              icon="ban-outline"
-              title={t("screens.bannedUsers")}
-              count={room?.bannedUsers?.length || 0}
-              iconColor="#F4F4F5"
-            />
-            <View className="mx-4 bg-white/5 rounded-xl overflow-hidden mb-8">
+            <SectionHeader title={t("screens.bannedUsers")} />
+            <View className="mb-8">
               {profilesLoading && bannedProfiles.length === 0 ? (
                 <View className="items-center py-6">
                   <ActivityIndicator size="small" color="rgba(255,255,255,0.3)" />
                 </View>
               ) : bannedProfiles.length === 0 ? (
-                <View className="items-center py-6">
-                  <Text className="text-white/30 text-sm">{t("liveChat.noBannedUsers")}</Text>
+                <View className="px-4 py-3">
+                  <Text className="text-theme-neutrals-400 text-sm">{t("liveChat.noBannedUsers")}</Text>
                 </View>
               ) : (
                 bannedProfiles.map((u, idx) => (

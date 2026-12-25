@@ -38,8 +38,8 @@ const DAY_CHOICES = [1, 2, 3, 5, 7];
 const LEVELS: ChessLevel[] = ['easy', 'normal', 'strong'];
 const COMPUTER = 'computer';
 const PICKED = 'hsla(160, 84%, 30%, 1)';
-const MUTED = 'hsla(240, 4%, 46%, 1)';
-const SOFT = 'hsla(240, 5%, 65%, 1)';
+const MUTED = '#A1A1AA';
+const SOFT = '#A1A1AA';
 
 const nameOf = (p: GamePlayer | null | undefined) => (p ? personName(p) : '');
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));

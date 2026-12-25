@@ -10,7 +10,7 @@
  * ticket card and the staking route are hidden there. Every draw carries a
  * free entry route, so nothing a reader needs is lost.
  */
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -89,13 +89,13 @@ const FAQ = [
 const linkAllowed = (card: Card) =>
   DIGITAL_PURCHASES_ENABLED || !card.paid;
 
-function SectionHeading({ title, body }: { title: string; body: string }) {
+function SectionHeading({ title, body }: { title: string; body?: string }) {
   return (
     <View style={styles.sectionHead}>
       <Text style={styles.sectionTitle} accessibilityRole="header">
         {title}
       </Text>
-      <Text style={styles.sectionBody}>{body}</Text>
+      {!!body && <Text style={styles.sectionBody}>{body}</Text>}
     </View>
   );
 }
@@ -122,8 +122,6 @@ export default function RaffleScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<Nav>();
   const { requireAuth } = useAuthActions();
-  const scrollRef = useRef<ScrollView>(null);
-  const howY = useRef(0);
 
   const goHome = useCallback(() => {
     navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true });
@@ -135,7 +133,6 @@ export default function RaffleScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("raffle.title")} />
       <ScrollView
-        ref={scrollRef}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
         showsVerticalScrollIndicator={false}
       >
@@ -145,17 +142,8 @@ export default function RaffleScreen() {
         </Text>
         <Text style={styles.heroBody}>{t("raffle.heroBody")}</Text>
         <View style={styles.ctaRow}>
-          <Pressable
-            accessibilityRole="button"
-            style={styles.primaryBtn}
-            onPress={() => scrollRef.current?.scrollTo({ y: howY.current, animated: true })}
-          >
-            <Text style={styles.primaryText}>{t("raffle.seeHowItWorks")}</Text>
-            <Icon name="ArrowDown" size={15} color="#09090B" />
-          </Pressable>
-          <Pressable accessibilityRole="button" style={styles.secondaryBtn} onPress={goHome}>
-            <Text style={styles.secondaryText}>{t("raffle.findLiveDraw")}</Text>
-            <Icon name="ArrowRight" size={15} color="#FFFFFF" />
+          <Pressable accessibilityRole="button" style={styles.primaryBtn} onPress={goHome}>
+            <Text style={styles.primaryText}>{t("raffle.findLiveDraw")}</Text>
           </Pressable>
         </View>
         <Text style={styles.finePrint}>{t("raffle.noPurchase")}</Text>
@@ -172,9 +160,7 @@ export default function RaffleScreen() {
         </View>
 
         {/* How it works */}
-        <View onLayout={(e) => (howY.current = e.nativeEvent.layout.y)}>
-          <SectionHeading title={t("raffle.howTitle")} body={t("raffle.howBody")} />
-        </View>
+        <SectionHeading title={t("raffle.howTitle")} />
         {STEPS.map((card) => (
           <InfoCard key={card.titleKey} card={card} openLabel={t("raffle.open")} />
         ))}
@@ -205,7 +191,7 @@ export default function RaffleScreen() {
         </View>
 
         {/* FAQ */}
-        <SectionHeading title={t("raffle.faqTitle")} body={t("raffle.faqBody")} />
+        <SectionHeading title={t("raffle.faqTitle")} />
         {FAQ.map(([q, a]) => (
           <View key={q} style={styles.card}>
             <Text style={styles.faqQ}>{t(q)}</Text>
@@ -218,7 +204,6 @@ export default function RaffleScreen() {
         <View style={styles.ctaRow}>
           <Pressable accessibilityRole="button" style={styles.primaryBtn} onPress={goHome}>
             <Text style={styles.primaryText}>{t("raffle.goToFeed")}</Text>
-            <Icon name="ArrowRight" size={15} color="#09090B" />
           </Pressable>
           <Pressable
             accessibilityRole="link"
@@ -267,11 +252,9 @@ const styles = StyleSheet.create({
   finePrint: { color: "#71717A", fontSize: 13, lineHeight: 20, marginTop: 16 },
   anatomy: { marginTop: 24 },
   anatomyEyebrow: {
-    color: "#71717A",
-    fontSize: 11,
+    color: "#FFFFFF",
+    fontSize: 16,
     fontWeight: "600",
-    letterSpacing: 2,
-    textTransform: "uppercase",
     marginBottom: 6,
   },
   anatomyRow: {
@@ -285,12 +268,9 @@ const styles = StyleSheet.create({
   sectionTitle: { color: "#FFFFFF", fontSize: 26, lineHeight: 30, fontWeight: "700", letterSpacing: -0.8 },
   sectionBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 22, marginTop: 10 },
   card: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-    padding: 18,
-    marginBottom: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.14)",
+    paddingVertical: 16,
   },
   cardTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", marginTop: 14, letterSpacing: -0.3 },
   flushTitle: { marginTop: 0 },

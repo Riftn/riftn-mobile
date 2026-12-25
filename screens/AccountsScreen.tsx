@@ -43,7 +43,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useBrowseAccounts, ACCOUNT_SORTS } from "../hooks/useAccountMarket";
 import type { AccountListing, AccountSort } from "../services/account-market.service";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty,  PageTabs } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import NameBadge from "../components/common/NameBadge";
 
@@ -92,7 +92,6 @@ const AccountCard: React.FC<{
   ].filter(Boolean);
 
   return (
-    <PageSection flush>
     <Pressable style={styles.card} onPress={onPress}>
       <Avatar
         uri={getAvatarUrl(seller.avatarUrl, 44)}
@@ -123,13 +122,12 @@ const AccountCard: React.FC<{
 
       {/* Right: right-aligned so a column of rows lines up on the digits. */}
       <View style={styles.cardPriceCol}>
+        <DhbCoin size={14} />
         <Text style={styles.cardPrice} numberOfLines={1}>
           {listing.priceDhb.toLocaleString(appLocale())}
         </Text>
-        <Text style={styles.cardPriceUnit}><DhbCoin size={11} /></Text>
       </View>
     </Pressable>
-    </PageSection>
   );
 };
 
@@ -396,13 +394,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingHorizontal: 14,
+    marginHorizontal: H_PADDING,
     paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.12)",
   },
   // minWidth: 0 lets this shrink so the price stays on the row. Without it the
   // flex child keeps its intrinsic width and pushes the price off the edge.
   cardMain: { flex: 1, minWidth: 0, gap: 6 },
-  cardPriceCol: { flexShrink: 0, alignItems: "flex-end" },
+  cardPriceCol: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 5 },
   handleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   handle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 1 },
   at: { color: "#808089" },
@@ -411,7 +411,6 @@ const styles = StyleSheet.create({
   cardDesc: { color: "#A1A1AA", fontSize: 11, lineHeight: 15 },
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },
-  cardPriceUnit: { color: "#808089", fontSize: 10, fontWeight: "500", flexShrink: 0 },
 
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 12 },
   emptyText: { color: "#808089", fontSize: 13, textAlign: "center" },

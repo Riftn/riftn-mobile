@@ -100,7 +100,7 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
       <ProfileEmptyState
         kind={emptyKind}
         title={emptyTitle ?? _copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })}
-        subtitle={emptySubtitle ?? _copy("copy.0ff0f3e32eca", { defaultValue: "Audio tracks will appear here" })}
+        subtitle={emptySubtitle}
       />
     ),
     [emptyKind, emptyTitle, emptySubtitle, _copy],

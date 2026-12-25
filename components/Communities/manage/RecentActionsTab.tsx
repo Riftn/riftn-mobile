@@ -380,7 +380,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
           <Icon name="History" size={24} color="#3f3f46" />
           <Text className="text-zinc-400 text-sm text-center">
             {t("communities.manage.log.empty", {
-              defaultValue: "Nothing here yet. Moderation actions will show up as they happen.",
+              defaultValue: "Nothing here yet.",
             })}
           </Text>
         </View>
@@ -401,7 +401,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
           )}
           {remaining <= 0 && hasOlder && (
             <TouchableOpacity style={styles.showMore} disabled={loadingOlder} onPress={() => void loadOlder()}>
-              {loadingOlder ? <ActivityIndicator size="small" /> : <Text style={styles.showMoreText}>{copy.older}</Text>}
+              {loadingOlder ? <ActivityIndicator color="#A1A1AA" size="small" /> : <Text style={styles.showMoreText}>{copy.older}</Text>}
             </TouchableOpacity>
           )}
         </View>

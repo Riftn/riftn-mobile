@@ -121,7 +121,7 @@ export function PrivateLiveList({ streamId, data, failed, onRetry }: { streamId:
       ) : people.length ? people.map((person) => row(person, tab)) : (
         <Text className="py-5 text-[13px] leading-5 text-theme-neutrals-300">
           {tab === "waiting"
-            ? t("privateLive.nobodyWaiting", { defaultValue: "Nobody is waiting. People who ask to join show up here." })
+            ? t("privateLive.nobodyWaiting", { defaultValue: "Nobody is waiting." })
             : t("privateLive.nobodyWatching", { defaultValue: "Nobody is in yet. Let someone in from Waiting." })}
         </Text>
       )}

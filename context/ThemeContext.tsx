@@ -19,14 +19,14 @@ import {
 import { getThemeSkin, type ThemeSkin } from '../theme/skins';
 import { canvasPageBackground } from '../theme/pageBackground';
 import { isMonoAccent, onAccent, scrollerColor } from '../theme/scrollerColors';
-import { themeAccent, tintSkin, type Rgb } from '../theme/themeColor';
+import { sceneGreys, themeAccent, tintSkin, type Rgb } from '../theme/themeColor';
 import { setNavigationBarDarkIcons } from '../modules/system-bars';
 import ThemeCurtain, { isSwitchingTheme, switchBehindCurtain } from '../components/ThemeCurtain';
 import { HALLOWEEN_THEME, isHalloweenDay, msUntilLocalMidnight } from '../libs/halloweenOverride';
 // Plain JS shared with the JSX runtime, which loads before any of this.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { setThemePass } = require('../libs/jsx/shape') as {
-  setThemePass: (square: boolean, page: string | null, classes?: boolean, surface?: string) => void;
+  setThemePass: (square: boolean, page: string | null, classes?: boolean, surface?: string, wells?: [string, string]) => void;
 };
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { setControlMaterial } = require('../libs/jsx/controls');
@@ -263,11 +263,12 @@ function hexTriplet(hex: string): string {
  */
 const SKIN_ROOT_VARS = new Map<string, ReturnType<typeof vars>>();
 function skinRootVars(theme: AppThemeName, skin: ThemeSkin) {
-  const key = `${theme}:${skin.page}:${skin.tabIconActive}`;
+  const key = `${theme}:${skin.page}:${skin.tabIconActive}:${String(skin.card.backgroundColor)}`;
   let v = SKIN_ROOT_VARS.get(key);
   if (!v) {
     const page = hexTriplet(skin.page);
     const r = skin.square;
+    const greys = sceneGreys(skin);
     v = vars({
       ...DARK_COLOR_VARS,
       '--radius-sm': r ? 0 : 4,
@@ -287,7 +288,12 @@ function skinRootVars(theme: AppThemeName, skin: ThemeSkin) {
         '--color-theme-accent': hexTriplet(skin.tabIconActive),
         '--color-theme-accent-secondary': hexTriplet(skin.tabIconActive),
         '--color-theme-accent-foreground': '0 0 0',
-      } : {}),
+      } : {
+        // Wells and boxes in the scene's own shade, like the inline ones
+        // (setThemePass below).
+        '--color-theme-neutrals-800': hexTriplet(greys.well),
+        '--color-theme-neutrals-700': hexTriplet(greys.raised),
+      }),
       '--color-theme-background': page,
       '--color-theme-neutrals-900': page,
       '--color-zinc-950': page,
@@ -328,21 +334,6 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // one value the colour pass keeps, so its pages would stay black.
   const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && (theme === 'scroller' || theme === 'immersive' || theme === 'minimal') ? 'system' : theme);
   const picked = theme === 'scroller' ? scrollerColor(themeHues.scroller).hex : null;
-  // Labels on the accent take black or white from its brightness. Written
-  // for the dark palette: in Scroller Light the colour pass and its accent
-  // fill rule (libs/jsx/tone.js) carry it over.
-  const colors = useMemo(() => picked
-    ? { ...baseColors, accent: picked, accentSecondary: picked, accentForeground: onAccent(picked) }
-    : baseColors, [baseColors, picked]);
-  const lightPage = getThemeColors(themeChoice);
-  const pageColors = useMemo(() => {
-    if (!picked) return lightPage;
-    // Scroller Light: the status bar and window are white, with the picked accent.
-    if (!isLight) return colors;
-    // Black and white is ink on the white page.
-    const fill = isMonoAccent(picked) ? '#0B0B0D' : picked;
-    return { ...lightPage, accent: fill, accentSecondary: fill, accentForeground: onAccent(fill) };
-  }, [picked, isLight, lightPage, colors]);
   const accent = useMemo(() => themeAccent(theme, themeHues, brandColors), [theme, themeHues, brandColors]);
   const accentKey = accent.join(',');
   const baseSkin = getThemeSkin(themeChoice === SCROLLER_LIGHT ? themeChoice : theme);
@@ -362,6 +353,24 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [baseSkin, accentKey, isLight, theme]);
+
+  const greys = useMemo(() => skin && !isLight && theme !== 'scroller' ? sceneGreys(skin) : null, [skin, isLight, theme]);
+  // Labels on the accent take black or white from its brightness. Written
+  // for the dark palette: in Scroller Light the colour pass and its accent
+  // fill rule (libs/jsx/tone.js) carry it over.
+  const colors = useMemo(() => picked
+    ? { ...baseColors, accent: picked, accentSecondary: picked, accentForeground: onAccent(picked) }
+    : greys ? { ...baseColors, muted: greys.raised, neutrals: { ...baseColors.neutrals, 700: greys.raised, 800: greys.well } }
+    : baseColors, [baseColors, picked, greys]);
+  const lightPage = getThemeColors(themeChoice);
+  const pageColors = useMemo(() => {
+    if (!picked) return greys ? colors : lightPage;
+    // Scroller Light: the status bar and window are white, with the picked accent.
+    if (!isLight) return colors;
+    // Black and white is ink on the white page.
+    const fill = isMonoAccent(picked) ? '#0B0B0D' : picked;
+    return { ...lightPage, accent: fill, accentSecondary: fill, accentForeground: onAccent(fill) };
+  }, [picked, greys, isLight, lightPage, colors]);
 
   const controlMaterial = useMemo(() => skin ? {
     surface: theme === 'scroller' ? skin.strip : skin.centre,
@@ -413,7 +422,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // modal surfaces retain their solid fill (libs/jsx/surface.js).
   // Scroller Light pages fill like System Light's: the light variables and
   // the colour pass paint them, not Scroller's black page.
-  else if (skin && !isLight) setThemePass(skin.square, theme === 'winter' || skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page);
+  else if (skin && !isLight) setThemePass(skin.square, theme === 'winter' || skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page, greys ? [greys.well, greys.raised] : undefined);
   // Colourful: near-black page fills and page classes become midnight indigo.
   else if (themeChoice === COLOURFUL) setThemePass(false, COLOURFUL_PAGE, true);
   else setThemePass(false, null);

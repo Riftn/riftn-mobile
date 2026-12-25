@@ -3,7 +3,8 @@ import { designTextSnippet } from "../../libs/editor/designTextMatching";
 import { designTextResultTime, designTextScopeIds, nextDesignTextMatch, type DesignTextScope } from "../../libs/editor/textSearchScope";
 import { DesignDraftInput as TextInput } from "./DesignDraftInput";
 import React, { useState } from "react";
-import { Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { findDesignText, replaceDesignText, replaceFirstDesignText } from "../../libs/editor/designTools";
 import type { ProjectSnapshot } from "../../libs/editor/types";
@@ -32,9 +33,9 @@ export default function DesignTextSearch({ project, apply, seek, time, selectedI
       <TextInput accessibilityLabel={t("editor.designTools.replaceWith", { defaultValue: "Replace with" })} placeholder={t("editor.designTools.replaceWith", { defaultValue: "Replace with" })} placeholderTextColor="#888" value={replacement} maxLength={10000} onChangeText={setReplacement} autoCapitalize="none" className={field} />
     </View>
     <View className="flex-row flex-wrap" style={{ gap: 8 }}>{(["all", "page", "selection"] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: scope === value }} onPress={() => { setScope(value); setOffset(0); }} className={`min-h-[40px] justify-center rounded-lg border px-3 ${scope === value ? "border-cyan-300 bg-cyan-300/10" : "border-white/20"}`}><Text className="text-xs text-white/75">{t(`editor.textSearch.scope.${value}`, { defaultValue: ({ all: "Whole design", page: "Current page", selection: "Selection" })[value] })}</Text></Pressable>)}</View>
-    <View className="flex-row items-center" style={{ gap: 8 }}><Switch value={wholeWords} onValueChange={value => { setWholeWords(value); setOffset(0); }} accessibilityLabel={t("editor.textSearch.wholeWords", { defaultValue: "Whole words" })} /><Text className="text-xs text-white/60">{t("editor.textSearch.wholeWords", { defaultValue: "Whole words" })}</Text></View>
+    <View className="flex-row items-center" style={{ gap: 8 }}><CustomSwitch value={wholeWords} onValueChange={value => { setWholeWords(value); setOffset(0); }} accessibilityLabel={t("editor.textSearch.wholeWords", { defaultValue: "Whole words" })} /><Text className="text-xs text-white/60">{t("editor.textSearch.wholeWords", { defaultValue: "Whole words" })}</Text></View>
     <View className="flex-row items-center" style={{ gap: 8 }}>
-      <Switch accessibilityLabel={t("editor.designTools.matchCase", { defaultValue: "Match case" })} value={matchCase} onValueChange={setMatchCase} />
+      <CustomSwitch accessibilityLabel={t("editor.designTools.matchCase", { defaultValue: "Match case" })} value={matchCase} onValueChange={setMatchCase} />
       <Text className="flex-1 text-xs text-white/60">{t("editor.designTools.matchCase", { defaultValue: "Match case" })}</Text>
       <Pressable accessibilityRole="button" disabled={!results.some(c => !c.locked)} onPress={() => apply(p => replaceDesignText(p, query, replacement, matchCase, designTextScopeIds(p, time, scope, selectedId ? [selectedId] : []), wholeWords))} className="min-h-[40px] justify-center rounded-lg bg-white px-3" style={{ opacity: results.some(c => !c.locked) ? 1 : 0.35 }}><Text className="text-xs font-semibold text-black">{t("editor.designTools.replaceAll", { defaultValue: "Replace all" })}</Text></Pressable>
     </View>

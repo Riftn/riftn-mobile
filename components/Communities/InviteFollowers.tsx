@@ -40,7 +40,7 @@ export default function InviteFollowers({open,onClose,communityId,slug,wallet}:{
   </View>
   <View style={{flexDirection:'row',gap:8}}>{button(t('communities.followerInvites.selectAll'),()=>setSelected(rows.map(row=>row.address.toLowerCase())),busy||followers.isFetching)}{button(t('communities.followerInvites.clear'),()=>setSelected([]),busy)}</View>
   <SheetScrollView style={{maxHeight:280}} showsVerticalScrollIndicator={false}>
-   {followers.isLoading?<ActivityIndicator/>:followers.isError?button(t('common.retry'),()=>{followers.refetch();}):rows.length===0?<Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.empty')}</Text>:rows.map(row=>{
+   {followers.isLoading?<ActivityIndicator color="#A1A1AA"/>:followers.isError?button(t('common.retry'),()=>{followers.refetch();}):rows.length===0?<Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.empty')}</Text>:rows.map(row=>{
     const address=row.address.toLowerCase(),checked=selected.includes(address);
     return <TouchableOpacity key={address} disabled={busy} accessibilityRole="checkbox" accessibilityState={{checked,disabled:busy}} onPress={()=>setSelected(value=>checked?value.filter(item=>item!==address):[...value,address])} style={{paddingVertical:10,flexDirection:'row',gap:10}}><Text style={{color:'white'}}>{checked?'☑':'☐'}</Text><Text style={{color:'white',flex:1}} numberOfLines={1}>{row.displayName||row.username||address}</Text></TouchableOpacity>;
    })}

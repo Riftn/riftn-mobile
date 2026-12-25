@@ -121,7 +121,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
         </View>
 
         {loading ? (
-          <View className="items-center py-6"><ActivityIndicator /></View>
+          <View className="items-center py-6"><ActivityIndicator color="#A1A1AA" /></View>
         ) : failedQuery ? (
           <View className="items-center gap-2 py-6">
             <Text className="text-theme-neutrals-400 text-sm">{t('common.failedToLoad', 'Failed to load')}</Text>
@@ -168,7 +168,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
                       disabled={!owner || changeAccess.isPending}
                       className="min-h-9 min-w-16 items-center justify-center rounded-full border border-theme-neutrals-600 px-3"
                     >
-                      {busy ? <ActivityIndicator size="small" /> : (
+                      {busy ? <ActivityIndicator color="#A1A1AA" size="small" /> : (
                         <Text className="text-white text-xs font-semibold">
                           {searching ? t('settings.freeDmSelect', 'Select') : t('common.remove', 'Remove')}
                         </Text>

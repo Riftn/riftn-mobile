@@ -279,7 +279,7 @@ export default function BoostSheet({
                   return (
                     <View
                       key={booking.id}
-                      className="flex-row items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5"
+                      className="flex-row items-center gap-3 px-1 py-2"
                     >
                       <SuperPowerIcon power={booking.power} style={{ width: 24, height: 24 }} />
                       <Text className="min-w-0 flex-1 text-[13px] leading-snug text-white">{line}</Text>

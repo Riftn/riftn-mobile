@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { theme } from "../theme";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty,  PageTabs } from "../components/page/PageKit";
 import { appLocale, parseDateOnly } from "../libs/date.util";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useUser } from "../context/AuthContext";
@@ -64,22 +64,14 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
   const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
 
   return (
-    <PageSection flush>
     <View style={styles.card}>
     <Pressable onPress={onPress}>
       <View style={styles.cardTop}>
         <View style={styles.badgeRow}>
-          <View style={styles.badge}>
-            <Icon name="Hammer" size={11} color="#D4D4D8" />
-            <Text style={styles.badgeText}>
-              {t(`work.types.${job.job_type}`, { defaultValue: WORK_TYPE_LABEL[job.job_type] })}
-            </Text>
-          </View>
-          {!!job.platform && (
-            <View style={styles.badgeDim}>
-              <Text style={styles.badgeDimText}>{job.platform}</Text>
-            </View>
-          )}
+          <Text style={styles.kind} numberOfLines={1}>
+            {t(`work.types.${job.job_type}`, { defaultValue: WORK_TYPE_LABEL[job.job_type] })}
+            {job.platform ? ` · ${job.platform}` : ""}
+          </Text>
           {isBoosted && (
             <View style={styles.badgeBoost}>
               <Text style={styles.badgeBoostText}>{t("work.boosted")}</Text>
@@ -103,7 +95,7 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
         {job.title}
       </Text>
       <Text style={styles.cardDesc} numberOfLines={2}>
-        {job.description}
+        {(job.description ?? "").replace(/\s+/g, " ").trim()}
       </Text>
 
     </Pressable>
@@ -119,7 +111,6 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
         <BountyShareButton job={job} iconOnly />
       </View>
     </View>
-    </PageSection>
   );
 };
 
@@ -206,11 +197,11 @@ export default function WorkScreen() {
             <Pressable
               onPress={goPost}
               hitSlop={10}
-              style={styles.addBtn}
+              style={styles.iconBtn}
               accessibilityRole="button"
               accessibilityLabel={t("work.postBounty")}
             >
-              <Icon name="Plus" size={20} color="#000000" />
+              <Icon name="Plus" size={18} color="#FFFFFF" />
             </Pressable>
           </View>
         }
@@ -347,15 +338,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.07)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -403,26 +385,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 2,
   },
 
-  card: { padding: 16 },
-  cardTop: { flexDirection: "row", justifyContent: "space-between", gap: 10, marginBottom: 10 },
-  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, flex: 1 },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  badgeText: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
-  badgeDim: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  badgeDimText: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
+  card: { marginHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.12)" },
+  cardTop: { flexDirection: "row", justifyContent: "space-between", gap: 10, marginBottom: 6 },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, flex: 1 },
+  kind: { color: "#A1A1AA", fontSize: 12, lineHeight: 18, flexShrink: 1 },
   badgeBoost: {
     paddingHorizontal: 7,
     paddingVertical: 2,

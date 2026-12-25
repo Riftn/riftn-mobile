@@ -475,10 +475,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   typeIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    width: 28,
     alignItems: "center",
     justifyContent: "center",
   },

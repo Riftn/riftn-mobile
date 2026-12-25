@@ -93,6 +93,7 @@ function ChartShelf<S extends string>({
   const { theme } = useAppTheme();
   const searchLabel = t("common.search", { defaultValue: "Search" });
   const searchField = useSearchFieldMaterial();
+  const [searching, setSearching] = useState(!!search);
   const scrollGuard = useHorizontalScrollGuard();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const listRef = useRef<ScrollView>(null);
@@ -152,7 +153,7 @@ function ChartShelf<S extends string>({
       style={styles.pills}
     />
   ) : (
-    <View style={styles.chips}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsRow} contentContainerStyle={styles.chips}>
       {sorts.map(option => {
         const current = option.value === sort;
         return (
@@ -169,15 +170,21 @@ function ChartShelf<S extends string>({
           </TouchableOpacity>
         );
       })}
-    </View>
+    </ScrollView>
   );
 
   return (
     <View style={styles.section}>
-      <SectionHeader icon={icon} title={title} count={count} />
-      {onSearchChange && (
+      <SectionHeader
+        icon={icon}
+        title={title}
+        count={count}
+        onSearch={onSearchChange ? () => { setSearching(!searching); onSearchChange(""); } : undefined}
+      />
+      {onSearchChange && searching && (
         <View style={[styles.search, searchField.surface]}>
           <TextInput
+            autoFocus
             value={search}
             onChangeText={onSearchChange}
             onFocus={searchField.onFocus}
@@ -293,7 +300,8 @@ const styles = StyleSheet.create({
   search: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: FEED_SIDE, marginBottom: 12, paddingHorizontal: 12, height: 40, borderRadius: 6 },
   searchInput: { flex: 1, color: "#fff", fontSize: 16, padding: 0 },
   // `[data-audio-chart-sort]`: wraps, gap 2, margin -4 0 14 -10.
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 2, marginTop: -4, marginBottom: 14, marginLeft: FEED_SIDE - 10, marginRight: FEED_SIDE },
+  chipsRow: { flexGrow: 0, marginTop: -4, marginBottom: 14 },
+  chips: { gap: 2, paddingLeft: FEED_SIDE - 10, paddingRight: FEED_SIDE },
   pills: { gap: 8, marginBottom: 8, paddingHorizontal: FEED_SIDE },
   chip: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 11 },
   chipIdle: { opacity: 0.6 },

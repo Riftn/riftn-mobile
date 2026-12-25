@@ -57,7 +57,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
             </Pressable>
           )}
           ListEmptyComponent={isLoading ? (
-            <ActivityIndicator style={{ marginVertical: 12 }} />
+            <ActivityIndicator color="#A1A1AA" style={{ marginVertical: 12 }} />
           ) : isError ? (
             <Pressable accessibilityRole="button" onPress={() => void refetch()}>
               <Text className="py-3 text-sm text-theme-neutrals-100">{t("features.loadFailed")} · {t("common.retry")}</Text>

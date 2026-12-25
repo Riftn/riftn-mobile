@@ -11,6 +11,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
+import { PageEmpty } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
 import GlassIndicator, { GLASS_SHADOW } from '../components/ui/GlassIndicator';
 import GlassTipSheet from '../components/Tip/GlassTipSheet';
@@ -149,14 +150,7 @@ export default function TvRequestsScreen() {
               <PageContentSkeleton />
             </View>
           ) : (
-            <View className="flex-1 items-center justify-center py-24 px-8">
-              <Icon name="Tv" size={40} color="#383A3D" />
-              <Text className="text-white text-base font-semibold mt-4">{t('tv.nothingWaiting')}</Text>
-              <Text className="text-theme-neutrals-500 text-sm mt-2 text-center">
-                {t('tv.nothingWaitingBody')}{' '}
-                {t('tv.nowOnHint', { defaultValue: 'Play something on your TV and you can tip it from here too.' })}
-              </Text>
-            </View>
+            <PageEmpty icon="tv" title={t('tv.nothingWaiting')} body={t('tv.nothingWaitingBody')} />
           )
         }
         renderItem={({ item }) => (

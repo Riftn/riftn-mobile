@@ -18,7 +18,9 @@ const SectionHeader: React.FC<{
   title: string;
   count?: number;
   onSeeAll?: () => void;
-}> = ({ icon, title, count, onSeeAll }) => {
+  /** Opens or closes the shelf's own search box. */
+  onSearch?: () => void;
+}> = ({ icon, title, count, onSeeAll, onSearch }) => {
   const { t } = useTranslation();
   return (
   <View style={styles.row}>
@@ -27,6 +29,16 @@ const SectionHeader: React.FC<{
       <Text style={styles.title}>{title}</Text>
       {count !== undefined && count > 0 && <Text style={styles.count}>({count})</Text>}
     </View>
+    {!!onSearch && (
+      <TouchableOpacity
+        onPress={onSearch}
+        hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel={`${t("common.search", { defaultValue: "Search" })}: ${title}`}
+      >
+        <Icon name="Search" size={18} color="rgba(255,255,255,0.7)" />
+      </TouchableOpacity>
+    )}
     {!!onSeeAll && (
       <TouchableOpacity onPress={onSeeAll} hitSlop={8} style={styles.seeAll} accessibilityRole="button">
         <Text style={styles.seeAllText}>{t("stages.seeAll")}</Text>

@@ -26,6 +26,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
+import { PageRow } from "../components/page/PageRow";
 import { useUser } from "../context/AuthContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../config/links";
@@ -267,11 +268,11 @@ export default function AgentsScreen() {
               </Text>
               {agent.description ? <Text style={styles.agentDesc}>{agent.description}</Text> : null}
             </View>
-            <View style={[styles.badge, agent.is_active && styles.badgeActive]}>
-              <Text style={[styles.badgeText, agent.is_active && styles.badgeTextActive]}>
-                {agent.is_active ? t("agents.active") : t("agents.inactive")}
-              </Text>
-            </View>
+            {agent.is_active ? null : (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{t("agents.inactive")}</Text>
+              </View>
+            )}
           </Pressable>
 
           {feesOn && fees && feeState(agent.id) ? (
@@ -280,20 +281,16 @@ export default function AgentsScreen() {
           <AgentProfilePanel wallet={walletAddress} agentId={agent.id} agentName={agent.name} />
           {team && <AgentLifePanel wallet={walletAddress} agentId={agent.id} />}
           <AgentWelcomePanel agentName={agent.name} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: openConnections.has(agent.id) }}
+          <PageRow
+            label={`${t("agents.apiDocs")} · ${t("agents.apiKey")}`}
+            open={openConnections.has(agent.id)}
             onPress={() => setOpenConnections(previous => {
               const next = new Set(previous);
               if (next.has(agent.id)) next.delete(agent.id);
               else next.add(agent.id);
               return next;
             })}
-            style={styles.connectionToggle}
-          >
-            <Icon name="Link2" size={16} color="#fff" />
-            <Text style={styles.connectionToggleText}>{t("agents.apiDocs")} · {t("agents.apiKey")}</Text>
-          </Pressable>
+          />
           {openConnections.has(agent.id) && <>
           {apiKey ? (
             <SecretBlock
@@ -395,7 +392,7 @@ export default function AgentsScreen() {
 
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={agents ?? []} team={team} />
-        {agentAllowance && <Text style={styles.agentDesc}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` · ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text>}
+        {agentAllowance && <Text style={[styles.agentDesc, { paddingHorizontal: 16 }]}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` · ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text>}
         {isCreating ? (
           <PageSection>
             <View style={styles.cardInner}>
@@ -513,12 +510,8 @@ const styles = StyleSheet.create({
   agentText: { flex: 1, minWidth: 0, gap: 2 },
   agentName: { color: "#fff", fontSize: 15, fontWeight: "600" },
   agentDesc: { color: "#D4D4D8", fontSize: 14, lineHeight: 21 },
-  connectionToggle: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(0,0,0,0.25)", borderRadius: 12, padding: 13 },
-  connectionToggleText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   badge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: "rgba(255,255,255,0.08)" },
-  badgeActive: { backgroundColor: "#fff" },
   badgeText: { color: MUTED, fontSize: 11, fontWeight: "600" },
-  badgeTextActive: { color: "#000" },
 
   block: { backgroundColor: "rgba(0,0,0,0.3)", borderRadius: 10, padding: 12, gap: 4 },
   blockHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

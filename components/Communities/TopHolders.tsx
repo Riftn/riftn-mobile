@@ -47,7 +47,7 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
         <Text className="text-zinc-500 text-xs mt-2">…</Text>
       ) : shown.length === 0 ? (
         <Text className="text-zinc-500 text-xs mt-1">
-          {t("communities.holderGate.noHolders", { defaultValue: "Holders appear here once they join." })}
+          {t("communities.holderGate.noHolders", { defaultValue: "Nothing yet" })}
         </Text>
       ) : (
         <View className="mt-2">

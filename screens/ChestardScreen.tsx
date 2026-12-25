@@ -56,8 +56,8 @@ const GREEN = '#39ed80';
 const BRIGHT = '#93ffad';
 const DISPLAY_KEY = 'chestard.display';
 const SCREEN = 'hsla(0, 0%, 2%, 1)';
-const SOFT = 'hsla(240, 5%, 65%, 1)';
-const MUTED = 'hsla(240, 4%, 46%, 1)';
+const SOFT = '#A1A1AA';
+const MUTED = '#A1A1AA';
 const PIXEL = 'PressStart2P';
 const TUMBLE_MS = 420;
 const CLEAR_MS = 300;
@@ -474,7 +474,7 @@ function ChestardGame({ wallet, data, snapshotRef, handle }: { wallet: string | 
                 <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && styles.boardMine]}>
                   <Text style={styles.rank}>{row.rank}</Text>
                   <Avatar uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
-                  <Text style={styles.boardName} numberOfLines={1}>{nameOf(row.player)}</Text>
+                  <Text className="text-theme-neutrals-100" style={styles.boardName} numberOfLines={1}>{nameOf(row.player)}</Text>
                   <Text style={styles.boardLines}>{t('games.chestard.linesShort', { count: row.lines })}</Text>
                   <Text style={styles.boardScore}>{formatCount(row.best)}</Text>
                 </View>
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
   boardRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10 },
   boardMine: { backgroundColor: 'hsla(300, 100%, 67%, 0.1)', borderWidth: 1, borderColor: 'hsla(300, 100%, 67%, 0.4)' },
   rank: { width: 20, textAlign: 'center', color: MUTED, fontSize: 12, fontWeight: '700' },
-  boardName: { flex: 1, minWidth: 0, color: WHITE, fontSize: 14 },
+  boardName: { flex: 1, minWidth: 0, fontSize: 14 },
   boardLines: { color: MUTED, fontSize: 12 },
   boardScore: { width: 48, textAlign: 'right', color: MAGENTA, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });

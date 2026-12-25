@@ -254,9 +254,6 @@ export default function PromptScreen() {
         >
           {stage === "input" && (
             <>
-              <View style={styles.wandWrap}>
-                <Icon name="Wand" size={30} color="#FFFFFF" />
-              </View>
               <Text style={styles.title}>{t("promptFeed.headline")}</Text>
               <Text style={styles.subtitle}>
                 {t("promptFeed.subheadline")}
@@ -293,7 +290,6 @@ export default function PromptScreen() {
                       style={[styles.suggestion, isMinimal && minimalRow]}
                       onPress={() => submit(label)}
                     >
-                      <Icon name="Sparkles" size={13} color="#A1A1AA" />
                       <Text style={styles.suggestionText}>{label}</Text>
                     </Pressable>
                   );
@@ -403,15 +399,6 @@ const styles = StyleSheet.create({
   headerTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
 
   body: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 40, alignItems: "center" },
-  wandWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 18,
-  },
   title: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", textAlign: "center" },
   subtitle: {
     color: "#A1A1AA",

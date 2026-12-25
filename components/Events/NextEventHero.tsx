@@ -12,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import PersonAvatar from "../common/PersonAvatar";
 import Icon from "../ui/Icon";
 import TranslateButton from "../ui/TranslateButton";
-import { KitButton, PageSection, useKitColors } from "../page/PageKit";
+import { KitButton, PageSection } from "../page/PageKit";
 import { useTranslation as useAutoTranslate } from "../../hooks/useTranslation";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { storageImageSource } from "../../libs/cdnImage";
@@ -144,7 +144,6 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
 /** Its own component, so the tick redraws four numbers and nothing else. */
 function Countdown({ until, onDone }: { until: number; onDone: () => void }) {
   const { t } = useTranslation();
-  const c = useKitColors();
   const [now, setNow] = useState(() => Date.now());
   const done = useRef(onDone);
   useEffect(() => { done.current = onDone; });
@@ -156,13 +155,15 @@ function Countdown({ until, onDone }: { until: number; onDone: () => void }) {
     return () => clearInterval(id);
   }, [until]);
   const left = timeLeft(until, now);
-  const parts: [number, string][] = [
+  const all: [number, string][] = [
     [left.days, t("events.days")], [left.hours, t("events.hours")], [left.minutes, t("events.minutes")], [left.seconds, t("events.seconds")],
   ];
+  // Seconds only mean something on the day itself.
+  const parts = left.days > 0 ? all.slice(0, 3) : all.slice(1);
   return (
     <View accessibilityRole="timer" style={styles.answers}>
       {parts.map(([value, label]) => (
-        <View key={label} style={[styles.part, { borderColor: c.hairline }]}>
+        <View key={label} style={styles.part}>
           <Text className="text-theme-neutrals-100" style={styles.number}>{value}</Text>
           <Text className="text-theme-neutrals-400" style={styles.small}>{label}</Text>
         </View>
@@ -179,8 +180,8 @@ const styles = StyleSheet.create({
   place: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
   body: { padding: 16, gap: 12 },
   people: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 12 },
-  answers: { flexDirection: "row", gap: 8 },
-  part: { flex: 1, alignItems: "center", borderRadius: 10, borderWidth: 1, paddingVertical: 8 },
+  answers: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
+  part: { flexDirection: "row", alignItems: "baseline", gap: 4 },
   number: { fontSize: 22, lineHeight: 27, fontWeight: "700", fontVariant: ["tabular-nums"] },
   small: { fontSize: 12, lineHeight: 16 },
 });

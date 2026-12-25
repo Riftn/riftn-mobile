@@ -122,7 +122,7 @@ describe("Icon glyphs on Android", () => {
     afterEach(() => { mockCutFontReady = false; });
 
     it("draws a feed card's cut icons as one CutIcons glyph each", () => {
-      for (const name of ["ThumbsUp", "ThumbsDown", "MessageSquare", "Share2", "Gem", "Bookmark", "Info", "Zap", "EllipsisVertical", "TimeAgo", "ChartColumn", "Lock"]) {
+      for (const name of ["ThumbsUp", "ThumbsDown", "MessageSquare", "Share2", "Gem", "Bookmark", "Zap", "EllipsisVertical", "TimeAgo", "ChartColumn", "Lock"]) {
         const tree = render(<Icon name={name} size={20} color="#a1a1aa" />).toJSON() as any;
         expect(tree.type).toBe("Text");
         expect(tree.children).toEqual([cutIconGlyphs[name].o]);

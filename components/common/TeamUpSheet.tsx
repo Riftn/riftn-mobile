@@ -6,11 +6,11 @@ import {
   Alert,
   Pressable,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import CustomSwitch from '../ui/CustomSwitch';
 import {
   useApproveTeamUpRequest,
   useCancelTeamUpRequest,
@@ -87,12 +87,10 @@ function PrivacyToggle({
         <Text style={styles.toggleLabel}>{t('teamUp.privateLabel')}</Text>
         <Text style={styles.muted}>{t('teamUp.privateHint')}</Text>
       </View>
-      <Switch
+      <CustomSwitch
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={SWITCH_TRACK}
-        thumbColor="#F4F4F5"
       />
     </View>
   );

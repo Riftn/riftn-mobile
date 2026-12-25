@@ -54,7 +54,11 @@ function useTopTickers() {
         .order("search_count", { ascending: false })
         .limit(TOKENS_EXPANDED);
       if (error || !data) return [] as { symbol: string; search_count: number }[];
-      return data as { symbol: string; search_count: number }[];
+      // Searches for the old name count under RIFT, so it is listed once.
+      const seen = new Set<string>();
+      return (data as { symbol: string; search_count: number }[])
+        .map((row) => (isDhbSymbol(row.symbol) ? { ...row, symbol: "RIFT" } : row))
+        .filter((row) => !seen.has(row.symbol) && !!seen.add(row.symbol));
     },
     staleTime: 120_000,
   });
@@ -348,10 +352,9 @@ function ExploreCleanList({
           chevron={!tokensOpen}
         >
           <View style={styles.tokenGrid}>
-            {shownTokens.map((tk, i) => {
-              const symbol = isDhbSymbol(tk.symbol) ? "RIFT" : tk.symbol;
+            {shownTokens.map(({ symbol }, i) => {
               return (
-                <Pressable key={tk.symbol} onPress={() => onSearch(`$${symbol}`)} style={styles.token}>
+                <Pressable key={symbol} onPress={() => onSearch(`$${symbol}`)} style={styles.token}>
                   <Text className="text-theme-neutrals-500" style={styles.tokenRank}>{i + 1}</Text>
                   <TickerLogo symbol={symbol} size={22} />
                   <Text className="text-white" style={[row.name, row.flex]} numberOfLines={1}>${symbol}</Text>
