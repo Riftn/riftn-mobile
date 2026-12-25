@@ -259,6 +259,16 @@ export function useVoteOnProposal() {
       if (!wallet) throw new Error(t("governance.discussion.signInToComment"));
       return castVote(proposalId, voteType, wallet, optionIndex);
     },
+    // The side picked shows on the tap; the tallies wait for the server, which alone knows the weight.
+    onMutate: async ({ proposalId, voteType, optionIndex }) => {
+      const twoSided = optionIndex === undefined;
+      const queryKey = [twoSided ? "governance-my-vote" : "governance-my-option", proposalId, wallet?.toLowerCase()];
+      await queryClient.cancelQueries({ queryKey });
+      const before = queryClient.getQueryData(queryKey) ?? null;
+      const answer = twoSided ? voteType : optionIndex;
+      queryClient.setQueryData(queryKey, before === answer ? (twoSided ? 0 : null) : answer);
+      return { queryKey, answer: before };
+    },
     onSuccess: (result, { proposalId, voteType, optionIndex }) => {
       queryClient.setQueryData(
         ["governance-my-vote", proposalId, wallet?.toLowerCase()],
@@ -271,7 +281,8 @@ export function useVoteOnProposal() {
         );
       }
     },
-    onError: (error) => {
+    onError: (error, _vote, undo) => {
+      if (undo) queryClient.setQueryData(undo.queryKey, undo.answer);
       // A missing or lent badge is explained by the screen, with a way to buy.
       if (needsOwnBadge(error)) return;
       log.error("Vote failed:", error);

@@ -7,6 +7,7 @@ let mockWidth = 390;
 jest.mock('react-native', () => ({ View: 'View', Text: 'Text', TouchableOpacity: 'Button', ActivityIndicator: 'Spinner', useWindowDimensions: () => ({ width: mockWidth }), StyleSheet: { create: (styles: unknown) => styles } }));
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/ConfirmTick', () => ({ ConfirmTick: 'Tick' }));
 jest.mock('../../components/ui/NavPillSurface', () => 'NavGlass');
 jest.mock('react-native-reanimated', () => ({ useSharedValue: () => ({ value: 0 }) }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ colors: { foreground: '#fff' } }) }));
@@ -29,6 +30,7 @@ it('keeps profile identity, Back and follow actions available beside the rail', 
   expect(onBackPress).toHaveBeenCalledTimes(1);
   expect(onFollow).toHaveBeenCalledTimes(1);
   act(() => { tree.update(<ProfilePinnedBar {...props} isFollowing><React.Fragment /></ProfilePinnedBar>); });
+  expect(tree.root.findByType('Tick' as any).props.cheer).toBe(1);
   act(() => tree.root.findByProps({ accessibilityLabel: 'filters.following' }).props.onPress());
   expect(onOpenUnfollow).toHaveBeenCalledTimes(1);
   act(() => { tree.update(<ProfilePinnedBar {...props} isPending followLoading><React.Fragment /></ProfilePinnedBar>); });

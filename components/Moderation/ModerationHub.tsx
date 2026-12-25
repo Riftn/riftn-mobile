@@ -44,6 +44,8 @@ import {
   type ModerationOverview,
   type ModerationPerson,
 } from "../../libs/moderation";
+import { ConfirmTick } from "../ui/ConfirmTick";
+import { haptic } from "../../libs/haptics";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -145,7 +147,7 @@ function TallyBar({ appeal }: { appeal: BanAppeal }) {
   );
 }
 
-function VoteChip({ label, active, disabled, onPress }: { label: string; active: boolean; disabled?: boolean; onPress: () => void }) {
+function VoteChip({ label, active, cheer, disabled, onPress }: { label: string; active: boolean; cheer: number; disabled?: boolean; onPress: () => void }) {
   const c = useKitColors();
   return (
     <Pressable
@@ -156,6 +158,7 @@ function VoteChip({ label, active, disabled, onPress }: { label: string; active:
       style={({ pressed }) => ({ flex: 1, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
     >
       <View style={[styles.voteChip, { backgroundColor: active ? c.activeBg : c.chipBg, borderColor: c.hairline, borderWidth: active ? 0 : 1 }]}>
+        {active ? <ConfirmTick cheer={cheer} sparks={false} color={c.activeInk} /> : null}
         <Text numberOfLines={1} style={[styles.voteLabel, { color: active ? c.activeInk : c.chipInk }]}>{label}</Text>
       </View>
     </Pressable>
@@ -167,7 +170,8 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
   const user = useUser();
   const { requireAuth } = useAuthActions();
   const vote = useAppealVote();
-  const [mine, setMine] = useState<AppealChoice | null>(appeal.myVote);
+  const mine = appeal.myVote;
+  const [cheer, setCheer] = useState(0);
   const me = overview?.me ?? null;
   const rules = overview?.rules ?? DEFAULT_RULES;
   const isOpen = appeal.status === "open";
@@ -178,15 +182,15 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
       requireAuth(() => undefined);
       return;
     }
+    if (vote.isPending) return;
+    haptic.tap();
+    setCheer((taps) => taps + 1);
     const next = mine === choice ? null : choice;
-    const before = mine;
-    setMine(next);
     vote.mutate(
-      { id: appeal.id, choice: next },
+      { id: appeal.id, choice: next, weight: me?.weight ?? 1 },
       {
         onSuccess: () => toastSuccess(next ? tx("voteSaved") : tx("voteRemoved")),
         onError: (err) => {
-          setMine(before);
           toastError(errorText(err, tx("voteFailed")));
         },
       },
@@ -220,7 +224,8 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
                 key={choice}
                 label={tx(choice)}
                 active={mine === choice}
-                disabled={vote.isPending || (!!user && !!me && !me.canVote)}
+                cheer={cheer}
+                disabled={!!user && !!me && !me.canVote}
                 onPress={() => cast(choice)}
               />
             ))}
@@ -418,7 +423,7 @@ export function ModerationList({
 
   const rows = useMemo<ListRow[]>(() => {
     const items = (q.data?.pages ?? []).flatMap((p) => p.items as unknown[]);
-    if (tab === "appeals") return (items as BanAppeal[]).map((a) => ({ kind: "appeal", key: `a-${a.id}-${a.myVote ?? ""}`, appeal: a }));
+    if (tab === "appeals") return (items as BanAppeal[]).map((a) => ({ kind: "appeal", key: `a-${a.id}`, appeal: a }));
     if (tab === "posts") return (items as Record<string, unknown>[]).map((p) => ({ kind: "post", key: `p-${String(p.tokenId ?? p._id ?? "")}`, post: p }));
     if (tab === "chat") return (items as HiddenChatLine[]).map((l) => ({ kind: "chat", key: `c-${l.id}`, line: l }));
     return (items as BannedAccount[]).map((b) => ({ kind: "banned", key: `b-${b.address}`, account: b }));
@@ -545,7 +550,7 @@ const styles = StyleSheet.create({
   smallStrong: { fontWeight: "600", color: INK },
   track: { height: 8, borderRadius: 4, overflow: "hidden", flexDirection: "row" },
   tallyRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: 6 },
-  voteChip: { height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+  voteChip: { height: 40, flexDirection: "row", gap: 6, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   voteLabel: { fontSize: 14, fontWeight: "600" },
   statusChip: { borderRadius: 8, paddingHorizontal: 10, height: 28, justifyContent: "center", flexShrink: 0 },
   statusLabel: { fontSize: 12, fontWeight: "600" },

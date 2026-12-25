@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { KitButton } from "../page/PageKit";
 import { haptic } from "../../libs/haptics";
-import { RsvpTick } from "./RsvpTick";
+import { ConfirmTick } from "../ui/ConfirmTick";
 
 type Choice = "going" | "interested";
 
@@ -20,7 +20,7 @@ export function RsvpButtons({ mine, labels, onAnswer, style }: {
         const on = mine === choice;
         return (
           <KitButton key={choice} style={styles.half} selected={on} label={labels[choice]}
-            icon={on ? <RsvpTick cheer={choice === "going" ? cheer : 0} /> : undefined}
+            icon={on ? <ConfirmTick cheer={choice === "going" ? cheer : 0} /> : undefined}
             onPress={() => {
               haptic.tap();
               if (choice === "going" && !on) setCheer((taps) => taps + 1);

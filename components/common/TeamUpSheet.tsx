@@ -35,6 +35,8 @@ import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
 import SuperPowerIcon from './SuperPowerIcon';
 import { personName, personHandle } from "../../libs/person-name";
+import { ConfirmTick } from '../ui/ConfirmTick';
+import { haptic } from '../../libs/haptics';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -158,6 +160,10 @@ export default function TeamUpSheet({
     setEditPrivate(team?.isPrivate ?? false);
     setEditing(true);
   };
+
+  // Once the team is on screen the search row is done saying so.
+  const { reset: resetJoin } = join;
+  useEffect(() => { if (team?.id) resetJoin(); }, [team?.id, resetJoin]);
 
   const sendJoin = (target: TeamUpTeam, message?: string) => join.mutate(
     { teamId: target.id, message },
@@ -516,6 +522,7 @@ export default function TeamUpSheet({
               const full = candidate.memberCount >= candidate.maxMembers;
               const pending = !team && candidate.myRequestPending === true;
               const composing = !team && requesting === candidate.id;
+              const joined = !team && !candidate.isPrivate && join.variables?.teamId === candidate.id && (join.isPending || join.isSuccess);
               return (
                 <View key={candidate.id} style={styles.teamCard}>
                   <View style={styles.teamRow}>
@@ -526,14 +533,19 @@ export default function TeamUpSheet({
                       </View>
                       <Text style={styles.muted} numberOfLines={1}>
                         {t('teamUp.teamMeta', {
-                          count: candidate.memberCount,
+                          count: candidate.memberCount + Number(joined),
                           max: candidate.maxMembers,
                           tier: tierLabel(candidate.tier),
                           amount: formatPooled(candidate.pooledBadgeBalance),
                         })}
                       </Text>
                     </View>
-                    {full ? (
+                    {joined ? (
+                      <View style={[styles.joinButton, styles.joinedButton]} accessibilityRole="text">
+                        <ConfirmTick cheer={1} color="#0B0B0C" size={13} />
+                        <Text style={[styles.joinButtonText, styles.joinedText]}>{t('communities.joined')}</Text>
+                      </View>
+                    ) : full ? (
                       <View style={[styles.joinButton, styles.disabled]}>
                         <Text style={styles.joinButtonText}>{t('teamUp.full')}</Text>
                       </View>
@@ -560,7 +572,7 @@ export default function TeamUpSheet({
                       <Pressable
                         disabled={busy}
                         style={[styles.joinButton, busy && styles.disabled]}
-                        onPress={() => sendJoin(candidate)}
+                        onPress={() => { haptic.tap(); sendJoin(candidate); }}
                       >
                         <Text style={styles.joinButtonText}>{t('teamUp.joinAction')}</Text>
                       </Pressable>
@@ -675,6 +687,8 @@ const styles = StyleSheet.create({
   teamCard: { gap: 6, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, padding: 11 },
   teamRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   joinButton: { minHeight: 34, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 9, paddingHorizontal: 13 },
+  joinedButton: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
+  joinedText: { color: '#0B0B0C' },
   joinButtonText: { color: '#F4F4F5', fontSize: 12, fontWeight: '600' },
   disabled: { opacity: 0.4 },
 });

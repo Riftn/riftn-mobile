@@ -17,7 +17,7 @@ import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '../../i18n/stag
  */
 
 import { countdownParts, useMinuteTick } from "../../libs/countdown";
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -60,6 +60,8 @@ import { isRadioShow } from '../../libs/stage-radio-show';
 import { supabase } from '../../services/supabase';
 import { personHandle, someone } from "../../libs/person-name";
 import { holdPage, holdPerson } from "../../libs/item-menu";
+import { ConfirmTick } from "../ui/ConfirmTick";
+import { haptic } from "../../libs/haptics";
 /** How long the stage ran, from its own timestamps. Mirrors web's row. */
 export function stageDuration(space: AudioSpace, clock = false): string | null {
   if (!space.started_at || !space.ended_at) return null;
@@ -136,24 +138,32 @@ const hostHandle = (space: AudioSpace, fallback: string) =>
 export const StageReminderBell: React.FC<{ spaceId: string }> = ({ spaceId }) => {
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
-  const { hasReminder, canRemind, toggleReminder, isToggling } = useStageReminder(spaceId);
+  const { hasReminder, canRemind, toggleReminder } = useStageReminder(spaceId);
+  const [cheer, setCheer] = useState(0);
   if (!canRemind) return null;
   const label = hasReminder ? t("stages.removeReminder") : t("stages.remindMe");
   return (
     <TouchableOpacity
-      onPress={toggleReminder}
-      disabled={isToggling}
+      onPress={() => {
+        haptic.tap();
+        if (!hasReminder) setCheer((taps) => taps + 1);
+        toggleReminder();
+      }}
       hitSlop={8}
       style={[styles.iconBtn, isMinimal && m.outline]}
       accessibilityRole="button"
-      accessibilityState={{ selected: hasReminder, disabled: isToggling }}
+      accessibilityState={{ selected: hasReminder }}
       accessibilityLabel={label}
     >
-      <Icon
-        name={hasReminder ? "BellRing" : "Bell"}
-        size={15}
-        color={hasReminder ? "#FAFAFA" : "rgba(255,255,255,0.6)"}
-      />
+      {hasReminder && cheer > 0 ? (
+        <ConfirmTick cheer={cheer} color="#FAFAFA" />
+      ) : (
+        <Icon
+          name={hasReminder ? "BellRing" : "Bell"}
+          size={15}
+          color={hasReminder ? "#FAFAFA" : "rgba(255,255,255,0.6)"}
+        />
+      )}
     </TouchableOpacity>
   );
 };

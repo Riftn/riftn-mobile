@@ -542,38 +542,44 @@ export const useUserProfileData = (
       const acct = (authUser?.address || "").toLowerCase();
       const target = (data?.address || profileData.address).toLowerCase();
 
-      if (!acct || !target) return;
+      if (!acct || !target || followInFlight.current) return;
 
-      setFollowLoading(true);
       const wasPending = isFollowRequestPending;
-
-      try {
-        await unfollowUser(acct, target);
-
-        if (wasPending) {
-          // Cancelled a pending request
-          setIsFollowRequestPending(false);
-        } else {
-          // Actually unfollowed
-          setIsFollowing(false);
-
-          // Optimistic update: decrement follower count
+      const requestedProfile = lastRequestedRef.current;
+      const sameViewer = () => viewerRef.current?.toLowerCase() === acct;
+      // Shows at once; a failed save puts it back.
+      const show = (following: boolean) => {
+        const delta = following ? 1 : -1;
+        if (isMountedRef.current && lastRequestedRef.current === requestedProfile && sameViewer()) {
+          if (wasPending) {
+            setIsFollowRequestPending(following);
+            return;
+          }
+          setIsFollowing(following);
           setData((prev) => {
             if (!prev) return prev;
             const currentCount = resolveCount(prev.followers, (prev as any).follower_count);
-            return { ...prev, followers: Math.max(0, currentCount - 1) };
-          });
-
-          // Update auth user's following count
-          patchUser?.((u: any) => {
-            const currentCount = resolveCount(u.followings, u.following_count);
-            return { followings: Math.max(0, currentCount - 1) };
+            return { ...prev, followers: Math.max(0, currentCount + delta) };
           });
         }
+        if (!wasPending && sameViewer()) {
+          patchUser?.((u: any) => {
+            const currentCount = resolveCount(u.followings, u.following_count);
+            return { followings: Math.max(0, currentCount + delta) };
+          });
+        }
+      };
+
+      followInFlight.current = true;
+      haptic.tap();
+      show(false);
+      try {
+        await unfollowUser(acct, target);
       } catch (e) {
+        show(true);
         toastError(wasPending ? _copy("copy.00b3a926f704", { defaultValue: "Failed to cancel request" }) : _copy("copy.c8450665a9ad", { defaultValue: "Failed to unfollow user" }));
       } finally {
-        setFollowLoading(false);
+        followInFlight.current = false;
       }
     });
   }, [
