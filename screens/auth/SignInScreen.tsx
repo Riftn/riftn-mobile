@@ -4,7 +4,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { View, Text, StyleSheet, Platform, Modal, type TextStyle } from "react-native";
+import { View, Text, StyleSheet, Platform, Modal, useWindowDimensions, type TextStyle } from "react-native";
 import CustomSwitch from "../../components/ui/CustomSwitch";
 import { usePhoneCheck } from "../../components/auth/usePhoneCheck";
 import { toastInfo, toastSuccess } from "../../libs";
@@ -13,7 +13,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { useComposerSheet } from "../../hooks/useComposerSheet";
 import { Trans, useTranslation } from "react-i18next";
 import { AuthErrorNotice, authColors, authText } from "../../components/auth/AuthControls";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { ChainId } from "../../config/constants";
@@ -75,6 +75,7 @@ import { setupAAProvider } from "../../libs/wallet-core/smart-account";
 import { useWalletAuth } from "../../hooks/useWalletAuth";
 import { useScrollFieldIntoView } from "../../hooks/useScrollFieldIntoView";
 import { steadyHeight } from "../../libs/steady-height";
+import PageSafeArea from "../../components/common/PageSafeArea";
 import { noteSignInPageClosed } from "../../libs/signInPage";
 
 
@@ -84,7 +85,11 @@ import { noteSignInPageClosed } from "../../libs/signInPage";
  * code replaces the previous one.
  */
 /** Height of the sign-in options as last drawn, held open for them on the next opening so nothing moves when they land. */
-let lastFormHeight = 265;
+let lastFormHeight = 246;
+/** The room above the legal line as last measured, for the same reason. */
+let lastViewport: { window: number; height: number } | null = null;
+/** The legal line on one row, with its padding: the first guess at that room. */
+const LEGAL_H = 41;
 let lastEmailCode: { email: string; resendAt: number } | null = null;
 
 /** One text per minute and a half, and other ways in are offered after half a minute. */
@@ -134,7 +139,10 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [passkeySuggestCreate, setPasskeySuggestCreate] = useState(false);
   const [authStep, setAuthStep] = useState<"main" | "email-code" | "phone-code">("main");
-  const [loginViewportHeight, setLoginViewportHeight] = useState<number>();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [loginViewportHeight, setLoginViewportHeight] = useState<number | undefined>(() =>
+    lastViewport?.window === windowHeight ? lastViewport.height : windowHeight - insets.top - insets.bottom - LEGAL_H);
   const [loginFormHeight, setLoginFormHeight] = useState(lastFormHeight);
   // Email/Phone expand a field mid-stack and autoFocus it; without this the
   // keyboard opens over the field that was just revealed.
@@ -931,7 +939,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
 
   const showLoader = (sessionWait || isWalletLoading) && !needsUsername;
   const content = onClose && needsUsername && provisionalUser ? (
-    <SafeAreaView className="flex-1 bg-theme-background">
+    <PageSafeArea above={!!onClose} className="bg-theme-background">
       <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={keyboardOffset} style={{ flex: 1 }}>
         <ScrollView {...scrollViewProps} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
           <UsernameRequiredForm
@@ -942,9 +950,9 @@ function SignInFlow({ navigation, isFocused, onClose }: {
           />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </PageSafeArea>
   ) : (
-    <SafeAreaView className="flex-1 bg-theme-background">
+    <PageSafeArea above={!!onClose} className="bg-theme-background">
       {showLoader && (
         <SignInWaitVeil atRoot={!onClose} label={t("copy.afc99407f777", { defaultValue: "Signing you in…" })} />
       )}
@@ -976,7 +984,9 @@ function SignInFlow({ navigation, isFocused, onClose }: {
             onLayout={(event) => {
               scrollViewProps.onLayout(event);
               if (!Keyboard.isVisible()) {
-                setLoginViewportHeight(steadyHeight(event.nativeEvent.layout.height));
+                const { height } = event.nativeEvent.layout;
+                lastViewport = { window: windowHeight, height };
+                setLoginViewportHeight(steadyHeight(height));
               }
             }}
             // LoginShortsStack counts on exactly 24 here. `px-6` is 21 on a phone
@@ -1120,7 +1130,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
             </Text>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </PageSafeArea>
   );
 
   if (!asSheet) return content;

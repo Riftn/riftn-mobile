@@ -23,6 +23,7 @@ jest.mock('../../components/ui/CustomSwitch', () => ({ __esModule: true, default
 jest.mock('../../components/auth/TwoFactorPromptHost', () => ({ useScreenTwoFactorPrompt: () => null }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
+  useWindowDimensions: () => ({ width: 360, height: 800 }),
   View: 'View', Text: 'Text', Modal: 'NativeSheet', KeyboardAvoidingView: 'KeyboardAvoidingView', Platform: { OS: 'android' },
   StyleSheet: { create: (styles: unknown) => styles },
 }));
@@ -31,7 +32,7 @@ jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: 'GestureDetector', GestureHandlerRootView: 'GestureRoot', ScrollView: 'ScrollView',
 }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'AnimatedView' }, FadeIn: { duration: () => undefined } }));
-jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }));
+jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@react-navigation/native', () => ({}));
 jest.mock('../../hooks/useComposerSheet', () => ({ useComposerSheet: () => ({}) }));
 jest.mock('../../hooks/useKeyboardLayout', () => ({ useKeyboardOffset: () => 0 }));

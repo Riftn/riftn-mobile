@@ -32,7 +32,7 @@ describe("cinematic Music and Live tabs (System theme, phones)", () => {
     expect(music).toContain("const song = picked ?? songChart[0];");
     expect(music).toContain("(index + by + rows.length) % rows.length");
     // Hidden, not unmounted: a playing song survives the other tabs.
-    expect(music).toContain("<View style={!onSongs && styles.hidden}>");
+    expect(music).toContain("<View collapsable={false} style={!onSongs && PUT_AWAY}>");
   });
 
   it("draws the record from the same file as web, wherever the hand is tested", () => {

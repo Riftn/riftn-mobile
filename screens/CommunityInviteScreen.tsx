@@ -32,7 +32,7 @@ import { useWalletAddress } from "../hooks/useCommunityAdmin";
 import { previewCommunityInvite, joinCommunityViaInvite } from "../services/communities.service";
 import { communityErrorMessage } from "../libs/community-permissions";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { formatCompactNumber } from "../libs/numbers.util";
+import { memberCountLabel } from "../libs/member-count";
 import { toastError, toastSuccess } from "../libs/toast";
 import type { CommunityInvitePreview } from "../types/community";
 import CommunityDescription from "../components/Communities/CommunityDescription";
@@ -210,7 +210,7 @@ const CommunityInviteScreen: React.FC = () => {
             {preview.name || t("communities.title")}
           </Text>
           <Text className="text-zinc-500 text-sm mt-1">
-            {formatCompactNumber(preview.member_count)} {t("communities.membersLabel")}
+            {memberCountLabel(t, preview.member_count)}
           </Text>
 
           {!!preview.description && (

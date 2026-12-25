@@ -47,7 +47,7 @@ describe('post media presentation', () => {
     expect(drawer).toContain('fullscreen ? skin.page : "transparent"');
     expect(staticStyles).not.toMatch(/(?:backgroundColor|color):\s*colors\./);
     expect(home).toContain('style={[styles.pagerViewport, feedClipStyle, drawerRevealStyle]}');
-    expect(home).toContain('opacity: imageFeedOpen.value ? drawerSwipe.value : 1');
+    expect(home).toContain('opacity: imageFeedOpen.value ? Math.max(drawerSwipe.value, 1 - imageFeedCover.value) : 1');
     expect(home).toContain('importantForAccessibility={imageFeed ? "no-hide-descendants" : "auto"}');
   });
 

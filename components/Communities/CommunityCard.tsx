@@ -5,7 +5,7 @@ import EntityCover from "../covers/EntityCover";
 import { storageImageSource } from "../../libs/cdnImage";
 import Icon from "../ui/Icon";
 import type { Community } from "../../types/community";
-import { formatCompactNumber } from "../../libs/numbers.util";
+import { memberCountLabel } from "../../libs/member-count";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_INSET, minimalRow } from "../../theme/minimal";
@@ -77,7 +77,7 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
           <Text style={styles.joined}>{t("communities.joined", { defaultValue: "Joined" })}</Text>
         )}
         <Text style={styles.members}>
-          {t("communities.memberCount", { count: formatCompactNumber(community.member_count) })}
+          {memberCountLabel(t, community.member_count)}
         </Text>
       </View>
     </TouchableOpacity>

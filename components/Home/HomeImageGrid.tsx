@@ -20,6 +20,7 @@ import Animated from "react-native-reanimated";
 import { Image } from "expo-image";
 import SmartImage from "../common/SmartImage";
 import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
+import { rememberPhoto } from "../../libs/photos-on-hand";
 import { isTransformReachable } from "../../libs/cdnImage";
 import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import Icon from "../ui/Icon";
@@ -163,7 +164,10 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
         // reversing a scroll does not decode them again from disk.
         cachePolicy="memory-disk"
         transition={android ? 0 : 150}
-        onLoad={android ? event => setAnimatedUri(event.source.isAnimated === false ? null : imageUri) : undefined}
+        onLoad={event => {
+          rememberPhoto(imageUri);
+          if (android) setAnimatedUri(event.source.isAnimated === false ? null : imageUri);
+        }}
       />}
       {hasMultiple && (
         <View style={styles.multipleImagesIcon}>

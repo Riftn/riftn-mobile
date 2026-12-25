@@ -170,7 +170,12 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   }, []);
   /** The close has finished: forget the open profile, park it if it can be. */
   const clearProfile = useCallback(() => {
+    if (Platform.OS === 'ios') setWindowShown(false);
     const closed = identifierRef.current;
+    // Both the end of the fade and its backstop say so. On a busy phone the
+    // backstop came first, and the second word threw the parked profile away:
+    // Back from a post then built the whole page again behind its grey shape.
+    if (!closed) return;
     if (keptTimerRef.current) clearTimeout(keptTimerRef.current);
     keptTimerRef.current = null;
     if (Platform.OS === 'android' && closed && presentationRef.current === 'modal') {
@@ -181,7 +186,6 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     }
     setIdentifier(null);
     setOptions(null);
-    if (Platform.OS === 'ios') setWindowShown(false);
   }, []);
   const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The covered page comes back the moment the profile has slid away: the old
@@ -332,8 +336,15 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       const back = returnFor(key);
       if (!back) {
         // On a tab with nothing open over it: whatever waited on another page
-        // was left behind, not gone back to.
-        try { if (nav.getRootState?.()?.index === 0) returnsRef.current = []; } catch {}
+        // was left behind, not gone back to. The pages are the stack inside the
+        // root's App route: the root itself always stands at 0, and reading that
+        // one forgot the profile as soon as the page opened from it changed its
+        // own params (a post does, once it has settled).
+        try {
+          const root = nav.getRootState?.();
+          const pages = root?.routes?.[root.index]?.state;
+          if (pages?.index === 0) returnsRef.current = [];
+        } catch {}
         return;
       }
       if (!visibleRef.current) {

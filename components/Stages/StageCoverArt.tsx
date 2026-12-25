@@ -24,10 +24,12 @@ import { translateCopy as _translateCopy } from '../../i18n/copy';
  * @module components/Stages/StageCoverArt
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { Dimensions, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
+import { useAppTheme } from "../../context/ThemeContext";
 import { storageImageSource } from "../../libs/cdnImage";
+import { skeletonFill } from "../../libs/skeleton-fill";
 import type { StageCoverSource } from "../../libs/stage-cover";
 import GeneratedStageCover from "./GeneratedStageCover";
 
@@ -41,15 +43,20 @@ export interface StageCoverArtProps {
 }
 
 const StageCoverArt: React.FC<StageCoverArtProps> = ({ uri, title, stage, style }) => {
+  const look = useAppTheme();
+  // The black bed is for the borders of a loaded picture. Before that it was
+  // a black slab on the page, so the frame waits in the placeholder's colour.
+  const [loaded, setLoaded] = useState<string | null>(null);
   if (!uri) return stage ? <GeneratedStageCover stage={stage} style={style} /> : null;
   return (
-  <View style={[styles.frame, style]}>
+  <View style={[styles.frame, loaded === uri ? null : { backgroundColor: skeletonFill(look) }, style]}>
     <Image
       // Every placement is a full-width card, so the window bounds the frame.
       source={storageImageSource(uri, Dimensions.get("window").width)}
       style={StyleSheet.absoluteFill}
       contentFit="contain"
       transition={180}
+      onLoad={() => setLoaded(uri)}
       accessible={!!title}
       accessibilityLabel={title ? _translateCopy("copy.99ca327a47b5", { defaultValue: "Cover graphic for {{value1}}", value1: title }) : undefined}
     />

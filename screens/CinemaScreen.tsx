@@ -32,7 +32,7 @@ import { shareWithRef } from "../libs/shareRef";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import { useRouteBusy } from "../context/RouteBusyContext";
@@ -164,6 +164,8 @@ export default function CinemaScreen() {
     enabled: localeReady && !filmId && debounced.length >= 2,
     ...shared,
     staleTime: 10 * 60 * 1000,
+    // The next letter keeps the last films up until the new ones are in.
+    placeholderData: keepPreviousData,
   });
   const offers = useQuery({
     queryKey: ["justwatch", "offers", locale, openObjectType, filmId],
@@ -184,7 +186,7 @@ export default function CinemaScreen() {
   const current = localeLabel(locale);
   const countryName = t(countryKey(current));
   const openTitle = offers.data?.title ?? null;
-  const results = search.data?.results ?? [];
+  const results = debounced.length < 2 ? [] : search.data?.results ?? [];
 
   const pickLocale = useCallback((l: string) => {
     setLocale(l);
@@ -300,7 +302,7 @@ export default function CinemaScreen() {
           <Text style={styles.small}>{t("cinema.pricesFor", { country: countryName })}</Text>
 
           <View style={{ marginTop: 8, marginBottom: 12 }}>
-            {search.isFetching ? (
+            {search.isLoading ? (
               <View style={styles.row}>
                 <ActivityIndicator size="small" color="#71717A" />
                 <Text style={styles.small}>{t("cinema.searching")}</Text>
@@ -322,7 +324,7 @@ export default function CinemaScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("cinema.title")} />
       <FlatList
-        data={notConfigured || search.isFetching ? [] : results}
+        data={notConfigured ? [] : results}
         keyExtractor={(item) => `${item.justwatchId}-${item.title}`}
         numColumns={2}
         columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}

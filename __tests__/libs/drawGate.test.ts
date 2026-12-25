@@ -36,7 +36,7 @@ describe("pages that keep what they built", () => {
     const bar = readSource("navigation/AppWideTabBar.tsx");
     expect(bar).toContain("if (!standDown) built.current = true;");
     expect(bar).toContain("if (!built.current) return null;");
-    expect(bar).toContain('display: "none"');
+    expect(bar).toContain('...PUT_AWAY');
     expect(bar).toContain('pointerEvents={standDown ? "none" : "box-none"}');
   });
 

@@ -9,7 +9,7 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import PageSafeArea from "../../components/common/PageSafeArea";
 import * as Clipboard from "expo-clipboard";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
 import { deriveAddressFromPrivateKey } from "../../libs/wallet.utils";
@@ -259,7 +259,7 @@ const ImportWalletScreen: React.FC<ImportWalletScreenProps> = ({
   }, []);
 
   return (
-    <SafeAreaView className="flex-1 bg-theme-neutrals-900">
+    <PageSafeArea className="bg-theme-neutrals-900">
       <ScreenHeader title={t("auth.importWallet")} onBackPress={handleGoBack} />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -375,7 +375,7 @@ const ImportWalletScreen: React.FC<ImportWalletScreenProps> = ({
           <View className="flex-1 min-h-[20px]" />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </PageSafeArea>
   );
 };
 

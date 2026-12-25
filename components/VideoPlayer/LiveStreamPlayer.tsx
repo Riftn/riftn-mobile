@@ -167,6 +167,7 @@ import EmojiSheet from "../Upload/EmojiSheet";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
 import { personName, someone } from "../../libs/person-name";
+import { PUT_AWAY } from "../../libs/put-away";
 import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
 
 /** One shared opening line, so the chat never sees it as new. */
@@ -3222,7 +3223,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         )}
 
         <Animated.View
-          style={[StyleSheet.absoluteFill, chromeStyle, roomPreview && { display: "none" }]}
+          style={[StyleSheet.absoluteFill, chromeStyle, roomPreview && PUT_AWAY]}
           pointerEvents={chromeHidden || roomPreview ? "none" : "box-none"}
         >
           {/* Top gradient for readability */}

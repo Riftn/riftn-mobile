@@ -9,10 +9,11 @@ import { Image, type ImageProps } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import { useReducedMotion } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../../context/ThemeContext";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import type { CoverHero } from "../../libs/cover-art";
+import { skeletonFill } from "../../libs/skeleton-fill";
 import { themeScene } from "../../libs/theme-scene";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { STAGE_BACKDROPS } from "../Stages/GeneratedStageCover";
@@ -26,6 +27,8 @@ export const SHOW_TILE = 158;
 export const SHOW_TILE_WIDE = 250;
 
 const SLIDE_MS = 6000;
+/** The words wait this long for a slow first picture, then come in without it. */
+const PICTURE_WAIT_MS = 2500;
 const heroHeight = (screen: number) => Math.round(Math.max(340, Math.min(430, screen * 0.55)));
 
 export interface ShowSlide {
@@ -37,6 +40,12 @@ export interface ShowSlide {
 }
 
 /** The large picture. With more than one slide it moves on by itself until touched. */
+/** The banner before its picture: the same wash as in the page's own loading shape. */
+const useBannerWash = () => {
+  const { isLight, isMinimal, skin, accent } = useAppTheme();
+  return skeletonFill({ isLight, isMinimal, skin, accent }, "panel");
+};
+
 export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; label: string; onBroken?: (id: string) => void }) {
   const c = useKitColors();
   const { width: screen, height: tall } = useWindowDimensions();
@@ -51,6 +60,20 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   const height = heroHeight(tall);
   const total = slides.length;
   const index = Math.min(at, total - 1);
+  // The words come in with the first picture: one that turns out broken is
+  // skipped (onBroken), and its name must not have been on screen by then.
+  const [shown, setShown] = useState(!slides[0]?.picture);
+  const wash = useBannerWash();
+  const words = useSharedValue(shown ? 1 : 0);
+  const wordsStyle = useAnimatedStyle(() => ({ opacity: words.value }));
+  useEffect(() => {
+    if (shown) {
+      words.value = withTiming(1, { duration: 200 });
+      return;
+    }
+    const id = setTimeout(() => setShown(true), PICTURE_WAIT_MS);
+    return () => clearTimeout(id);
+  }, [shown, words]);
 
   useEffect(() => {
     if (held || still || !focused || total < 2) return;
@@ -64,7 +87,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
 
   return (
     <KeepDarkScope>
-      <View accessibilityLabel={label} style={[styles.hero, { height, marginHorizontal: inset, borderRadius: inset }]}>
+      <View accessibilityLabel={label} style={[styles.hero, { height, marginHorizontal: inset, borderRadius: inset }, shown ? null : { backgroundColor: wash }]}>
         <ScrollView
           ref={pager}
           horizontal
@@ -75,18 +98,20 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
           onScrollBeginDrag={() => setHeld(true)}
           onMomentumScrollEnd={(event) => setAt(Math.round(event.nativeEvent.contentOffset.x / width))}
         >
-          {slides.map((slide) => (
+          {slides.map((slide, spot) => (
             <View key={slide.id} style={{ width, height }}>
               {slide.cover ? <View style={StyleSheet.absoluteFill}>{slide.cover}</View> : null}
               {slide.picture ? (
-                <Image source={slide.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "50%", top: "35%" }} transition={200} onError={() => onBroken?.(slide.id)} />
+                <Image source={slide.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "50%", top: "35%" }} transition={200} onLoad={spot ? undefined : () => setShown(true)} onError={() => onBroken?.(slide.id)} />
               ) : null}
-              <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
-              <View style={styles.words}>{slide.content}</View>
+              <Animated.View needsOffscreenAlphaCompositing pointerEvents={shown ? "box-none" : "none"} style={[StyleSheet.absoluteFill, wordsStyle]}>
+                <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
+                <View style={styles.words}>{slide.content}</View>
+              </Animated.View>
             </View>
           ))}
         </ScrollView>
-        {total > 1 ? (
+        {total > 1 && shown ? (
           <View pointerEvents="none" style={styles.dots}>
             {slides.map((slide, spot) => <View key={slide.id} style={[styles.dot, spot === index && styles.dotOn]} />)}
           </View>
@@ -146,9 +171,10 @@ export function ShowEmpty({ object, title, body, action, small }: { object: Cove
 /** Holds the large picture's space while it loads, so the page below stays put. */
 export function ShowHeroWait() {
   const c = useKitColors();
+  const wash = useBannerWash();
   const { height: tall } = useWindowDimensions();
   const inset = c.scroller || c.immersive ? SHOW_GAP : 0;
-  return <View testID="show-hero-wait" style={{ height: heroHeight(tall), marginHorizontal: inset, borderRadius: inset, backgroundColor: c.chipBg }} />;
+  return <View testID="show-hero-wait" style={{ height: heroHeight(tall), marginHorizontal: inset, borderRadius: inset, backgroundColor: wash }} />;
 }
 
 /** The smoky brand artwork, in a colour of its own when given one. */

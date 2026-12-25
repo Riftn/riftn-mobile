@@ -13,7 +13,7 @@
  * `useDataSaver` stays in its own module: it also listens to NetInfo, which
  * none of these need.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isAppThemeName, type AppThemeName } from '../theme/colors';
 import { isPostLandingStyle, type PostLandingStyle } from '../libs/postLandingStyle';
@@ -426,17 +426,20 @@ export function setAppPref<K extends AppPrefKey>(key: K, value: AppPrefs[K]) {
   AsyncStorage.setItem(KEYS[key], serialised).catch(() => { /* best effort */ });
 }
 
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+const read = () => cache;
+
+/**
+ * The stored values can land between the first drawing and the moment this
+ * starts to listen. The store hook looks again right after subscribing; a
+ * listener added in an effect kept the default theme for the whole session.
+ */
 export function useAppPrefs(): AppPrefs {
   init();
-  const [, force] = useState(0);
-  const onChange = useCallback(() => force((n) => n + 1), []);
-
-  useEffect(() => {
-    listeners.add(onChange);
-    return () => { listeners.delete(onChange); };
-  }, [onChange]);
-
-  return cache;
+  return useSyncExternalStore(subscribe, read, read);
 }
 
 /** Multiplier for chat text (1 = default). Re-renders when the reader changes it. */

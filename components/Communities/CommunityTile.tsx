@@ -11,7 +11,7 @@ import Icon from "../ui/Icon";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import CommunityDescription from "./CommunityDescription";
 import { storageImageSource } from "../../libs/cdnImage";
-import { formatCompactNumber } from "../../libs/numbers.util";
+import { memberCountLabel } from "../../libs/member-count";
 import type { Community } from "../../types/community";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
@@ -46,7 +46,7 @@ export const CommunityTile = memo(function CommunityTile({ community, role, onPr
             ? <CommunityDescription text={community.description} style={styles.about} singleLine />
             : null}
           <Text style={styles.about} numberOfLines={1}>
-            {t("communities.memberCount", { count: formatCompactNumber(community.member_count) })}
+            {memberCountLabel(t, community.member_count)}
             {role === "owner" ? ` · ${t("communities.owner")}` : ""}
           </Text>
         </View>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
@@ -35,6 +35,9 @@ const GAP = 8;
 const SIDE = 10;
 /** Match web's eight seconds per tile, even with shorter tablet lanes. */
 const TILE_MS = 8000;
+const MAX_LANES = 3;
+/** The gap between one lane's clips starting and the next. */
+const LANE_START_MS = 250;
 
 /**
  * Mounted only once its tile has come into view, so opening the screen builds
@@ -139,8 +142,8 @@ export interface LoginStackHeadline {
 const HEADLINE_OVERLAP = -32;
 /** The headline's last real height, so the next opening starts in its place. */
 let lastSignH = 0;
-/** Before the first measure: three lines on a narrow phone, two on a wider one. */
-const guessSignH = (width: number) => lastSignH || (width < 380 ? 96 : 64);
+/** Before the first measure: its two lines. */
+const guessSignH = () => lastSignH || 64;
 
 export default function LoginShortsStack({ active = true, viewportHeight, reservedHeight = 360, headline }: { active?: boolean; viewportHeight?: number; reservedHeight?: number; headline?: LoginStackHeadline }) {
   const { t } = useTranslation();
@@ -150,14 +153,17 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
   const { width, height: screenH } = useWindowDimensions();
   const [lanes] = useState(() => loginClipLanes(Object.keys(CLIPS) as ClipName[]));
   const insets = useSafeAreaInsets();
-  // The screen slides up with empty tiles; clips start building the frame
-  // after it has drawn, so opening sign-in never waits on video players.
-  const [armed, setArmed] = useState(false);
+  // The tiles open on their stills. The clips wait until the logo and headline
+  // are in, then start a lane at a time: building four video players at once
+  // held the headline half faded for a moment.
+  const [signShown, setSignShown] = useState(false);
+  const [armedLanes, setArmedLanes] = useState(0);
+  const onArrived = useCallback(() => setSignShown(true), []);
   useEffect(() => {
-    let second = 0;
-    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => setArmed(true)); });
-    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
-  }, []);
+    if (!signShown || armedLanes >= MAX_LANES) return;
+    const id = setTimeout(() => setArmedLanes((n) => n + 1), armedLanes ? LANE_START_MS : 0);
+    return () => clearTimeout(id);
+  }, [signShown, armedLanes]);
 
   const headlineText = `${headline?.top ?? t("loginStack.headlineTop", "You will own everything")}\n${headline?.accent ?? t("loginStack.headlineAccent", "and be happy.")}`;
   const line = isLight ? "rgba(11,11,13,0.08)" : theme === "osaka" ? "rgba(80,200,255,0.4)" : "rgba(255,255,255,0.10)";
@@ -170,21 +176,21 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
   // Native navigation can give the sheet less space than the window reports.
   // Budget against the actual scroll frame, reserving room for the form.
   const availableHeight = viewportHeight ?? screenH - insets.top - insets.bottom;
-  // The headline sits under the lanes (pulled up 32 into their fade) and
-  // wraps to three lines in some languages (Turkish, German), so the lanes
-  // give up whatever it really takes. Reserving only the form's height left
-  // the sign-in options cut off under the legal line.
-  const [signH, setSignH] = useState(() => guessSignH(width));
-  const headlineExtra = Math.max(0, signH + HEADLINE_OVERLAP);
+  // The headline sits under the lanes (pulled up 32 into their fade), and the
+  // lanes give up whatever it really takes. The two share one box of a set
+  // height, so a headline that takes another size moves the lanes' lower edge
+  // and never the sign-in options under it.
+  const [signH, setSignH] = useState(guessSignH);
   // Let decorative clips give up their space to the sign-in options on short
   // screens. Keep enough height for the headline to overlap without clipping.
-  const lanesH = Math.floor(Math.max(-HEADLINE_OVERLAP, availableHeight - reservedHeight - headlineExtra));
+  const boxH = Math.floor(Math.max(signH, availableHeight - reservedHeight));
+  const lanesH = boxH - signH - HEADLINE_OVERLAP;
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { height: boxH }]}>
       <KeepDarkScope>
         <MaskedView
-          style={{ width: lanesW, marginHorizontal: SIDE - 24, height: lanesH }}
+          style={{ width: lanesW, marginHorizontal: SIDE - 24, flex: 1 }}
           maskElement={
             <LinearGradient
               colors={["#000", "#000", "transparent"]}
@@ -196,13 +202,13 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <View style={[styles.lanes, { height: lanesH }]}>
-            {columns.map((clips, index) => <Lane key={index} clips={clips} down={index % 2 === 1} tileW={tileW} height={lanesH} still={still} line={line} armed={armed} />)}
+          <View style={styles.lanes}>
+            {columns.map((clips, index) => <Lane key={index} clips={clips} down={index % 2 === 1} tileW={tileW} height={lanesH} still={still} line={line} armed={index < armedLanes} />)}
           </View>
         </MaskedView>
       </KeepDarkScope>
       <View style={styles.headline} onLayout={(e) => { lastSignH = e.nativeEvent.layout.height; setSignH(steadyHeight(lastSignH)); }}>
-        <LoginSign text={headlineText} theme={theme} isLight={isLight} />
+        <LoginSign text={headlineText} theme={theme} isLight={isLight} onArrived={onArrived} />
       </View>
     </View>
   );
@@ -210,7 +216,7 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
 
 const styles = StyleSheet.create({
   root: { alignItems: "stretch" },
-  lanes: { flexDirection: "row", gap: GAP, overflow: "hidden" },
+  lanes: { flex: 1, flexDirection: "row", gap: GAP, overflow: "hidden" },
   tile: { borderRadius: 18, borderWidth: 1, overflow: "hidden", backgroundColor: "#111" },
   // The headline is two lines (each fits on one), so the sign sits a line lower
   // than when the first line used to break in two.

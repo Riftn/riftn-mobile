@@ -260,6 +260,16 @@
       "exclude": [
         "@shopify/flash-list"
       ]
+    },
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-audio",
+          "expo-blur",
+          "expo-image",
+          "expo-video"
+        ]
+      }
     }
   }
 }
