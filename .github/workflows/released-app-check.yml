@@ -23,14 +23,15 @@ jobs:
       matrix:
         include:
           - { theme: winter, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
-          - { theme: hazy, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
           - { theme: system-light, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
+          - { theme: osaka, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
+          - { theme: cosmic, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: z-profile, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: n-discover, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: n-look, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: n-look, part: 0, parts: 1, ours: 1 }
-          - { theme: osaka, mode: film, plan: n-menu, part: 0, parts: 1, ours: 1 }
+          - { theme: war, mode: film, plan: n-menu, part: 0, parts: 1, ours: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

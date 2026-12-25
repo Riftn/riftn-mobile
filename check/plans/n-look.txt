@@ -1,9 +1,9 @@
 -in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 8
 01-search | tap Search ; wait 5 ; back ; wait 3
-02-search-page | link https://riftn.com/app/search ; wait 6 ; back ; wait 3
--music | link https://riftn.com/app/music ; wait 8
+02-search-page | link dehub://app/explore?q=riftn ; wait 6 ; back ; wait 3
+-music | link dehub://app/music ; wait 8
 03-music | all 8
--arcade | link https://riftn.com/app/arcade ; wait 8
+-arcade | link dehub://arcade ; wait 8
 04-arcade | all 8
--stages | link https://riftn.com/app/stages ; wait 8
+-stages | link dehub://stages ; wait 8
 05-stages | all 5

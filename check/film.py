@@ -77,7 +77,12 @@ class Film:
 
 def act(a, plan={}):
     k, _, v = a.strip().partition(" "); v = v.strip()
-    if k == "link": sh(f"am start -a android.intent.action.VIEW -p {PKG} -d '{v}'")
+    if k == "link":
+        said = sh(f"am start -a android.intent.action.VIEW -p {PKG} -d '{v}' 2>&1")
+        # Web links only claim some paths; the app's own scheme opens every page.
+        if "unable to resolve" in said.lower() or "error" in said.lower():
+            own = re.sub("https?://[^/]+/", "dehub://", v)
+            sh(f"am start -a android.intent.action.VIEW -p {PKG} -d '{own}'")
     elif k == "start": sh(f"am force-stop {PKG}"); time.sleep(1); sh(f"am start -n {PKG}/.MainActivity")
     elif k == "stop": sh(f"am force-stop {PKG}")
     elif k == "back": sh("input keyevent 4")
@@ -114,6 +119,9 @@ def step(line):
             key = (n["words"], n["box"][0] // 20, n["box"][1] // 20)
             if key in seen or i >= int(m[0].split()[1]): continue
             seen.add(key); i += 1; word = re.sub(r"[^a-z0-9]+", "-", n["words"].lower())[:34].strip("-") or f"at-{n['x']}-{n['y']}"
+            if front() != PKG:
+                for a in base: act(a)
+                if front() != PKG: print("   !! can't get back into the app"); break
             print("   ", i, n["words"], n["x"], n["y"], flush=True)
             with Film(f"{name}-{i:02d}-{word}"):
                 sh(f"input tap {n['x']} {n['y']}"); time.sleep(3)

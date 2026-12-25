@@ -43,10 +43,11 @@ $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | tail -5
 # Film our own build instead of the published update: same app, newer code.
 if [ -f check/try.xz ] && [ "${OURS:-1}" = 1 ]; then
   xz -dk check/try.xz -c > try.hbc
-  F=$($A "ls -S /data/data/$PKG/files/.expo-internal | head -1" | tr -d '\r'); echo "file $F"
+  D=/data/data/$PKG/files/.expo-internal
   $A am force-stop $PKG
   adb push try.hbc /data/local/tmp/try.hbc | tail -1
-  $A "cat /data/local/tmp/try.hbc > /data/data/$PKG/files/.expo-internal/$F"
+  # Every app-code file (the only ones this big): the biggest is not always the one that runs.
+  for F in $($A "find $D -type f -size +20000k" | tr -d '\r'); do echo "file $F"; $A "cat /data/local/tmp/try.hbc > $F"; done
   $A svc wifi enable; open dehub://app; sleep 25; shot 02-ours
   $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | cut -c1-400 | tail -5
 fi
