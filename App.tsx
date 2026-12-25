@@ -48,14 +48,6 @@ import {
 } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as ExpoSplashScreen from "expo-splash-screen";
-import {
-  useFonts,
-  Manrope_400Regular,
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-  Manrope_800ExtraBold,
-} from "@expo-google-fonts/manrope";
 import { FeedSuperpowersProvider } from "./context/FeedSuperpowersContext";
 import { AuthProvider, useAuthState, useUser } from "./context/AuthContext";
 import { recordScreenView, setScreenViewAddress } from "./services/pageView.service";
@@ -90,6 +82,7 @@ import { useNavigationPersistence } from "./hooks/useNavigationPersistence";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { I18nextProvider } from "react-i18next";
 import i18n, { isLanguageReady, languageReady, refreshActiveLanguage } from "./i18n";
+import { useLaunchStaged } from "./hooks/useLaunchStaged";
 import { useAppLifecycle } from "./hooks/useAppLifecycle";
 import { checkForOtaUpdate } from "./libs/otaUpdates";
 import { createLogger } from "./libs/logger";
@@ -141,7 +134,6 @@ import ArticleTilePickerHost from "./components/Profile/ArticleTile";
 import WinterDefaultToastHost from "./components/theme/WinterDefaultToastHost";
 import HalloweenGhostHost from "./components/Halloween/HalloweenGhostHost";
 import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
-import { loadIconFont } from "./libs/iconFont";
 import { watchTransformOrigin } from "./libs/cdnImage";
 import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
 import { useBottomEdgeFree } from "./libs/bottomEdgeFree";
@@ -171,11 +163,6 @@ ExpoSplashScreen.preventAutoHideAsync().catch(() => {
   // Ignore errors - splash screen might already be hidden
 });
 
-// Started before the first render so it runs alongside the app font and auth. The feed
-// waits on it (below) so its icons are glyphs from their first frame instead
-// of SVGs that swap once the font lands.
-const iconFontLoad = loadIconFont();
-
 function RestoredQueries({ children }: { children: React.ReactNode }) {
   const [restoring, setRestoring] = useState(true);
   const restore = useRef<Promise<void> | null>(null);
@@ -197,7 +184,18 @@ function RestoredQueries({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+/**
+ * The account layer. It reads the network here, not in App: the signal is
+ * reported two or three times while the app opens, and each report used to
+ * draw everything under the root again.
+ */
+function Accounts({ children }: { children: React.ReactNode }) {
+  const { hasInternet } = useNetworkStatus();
+  return <AuthProvider hasInternet={hasInternet}>{children}</AuthProvider>;
+}
+
+/** The offline pill, and a fresh look for new words whenever the signal is back. */
+function OfflineNotice() {
   const { hasInternet } = useNetworkStatus();
   const [languageSettled, setLanguageSettled] = useState(isLanguageReady);
   useEffect(() => {
@@ -208,44 +206,13 @@ export default function App() {
   useEffect(() => {
     if (languageSettled && hasInternet === true) refreshActiveLanguage();
   }, [hasInternet, languageSettled]);
+  return <OfflinePill visible={languageSettled && hasInternet === false} />;
+}
 
-  // Manrope is the app's global typeface. These are bundled TTFs, not a network fetch, so the wait is negligible —
-  // and `fontError` is treated as "done" so a font failure degrades to the
-  // system font instead of holding the splash forever.
-  const [fontsLoaded, fontError] = useFonts({
-    Manrope_400Regular,
-    Manrope_500Medium,
-    Manrope_600SemiBold,
-    Manrope_700Bold,
-    Manrope_800ExtraBold,
-  });
-  const [fontDeadlineReached, setFontDeadlineReached] = useState(false);
-  useEffect(() => {
-    if (fontsLoaded || fontError) return;
-    const timer = setTimeout(() => setFontDeadlineReached(true), 1000);
-    return () => clearTimeout(timer);
-  }, [fontsLoaded, fontError]);
-  const fontsSettled = fontsLoaded || !!fontError || fontDeadlineReached;
+/** Holds no state of its own: a change here draws the whole app again. */
+export default function App() {
   // Sized images go through dehub.io; fall back to originals on networks that block it.
   useEffect(() => watchTransformOrigin(), []);
-  // Capped: a stuck load must never hold the splash. Icons just stay SVG.
-  const [iconFontSettled, setIconFontSettled] = useState(false);
-  useEffect(() => {
-    let live = true;
-    const settle = () => {
-      if (live) setIconFontSettled(true);
-    };
-    const cap = setTimeout(settle, 1000);
-    void iconFontLoad.then(settle);
-    return () => {
-      live = false;
-      clearTimeout(cap);
-    };
-  }, []);
-
-  // Manrope itself is installed over the JSX runtime from index.ts, before any
-  // element exists; all that is left here is holding the splash until the TTFs
-  // have actually registered, so nothing paints in the fallback face first.
 
   // Complete any pending browser auth sessions (Supabase Google OAuth). In an
   // effect, not the render body: it was running on every re-render of the
@@ -286,18 +253,6 @@ export default function App() {
     loadHueState().catch(() => { });
   }, []);
 
-  // Everything the preloader waits on before the navigator may mount. Fonts
-  // and network resolve in parallel with the provider tree, which now mounts
-  // immediately and does its boot work hidden behind the preloader instead of
-  // serialised ahead of it.
-  // Reachability is advisory. A stalled native probe must not prevent cached
-  // content and navigation from opening; confirmed offline still shows below.
-  const staged = fontsSettled && iconFontSettled && languageSettled;
-  // Which of the three held the launch: fontsReady alone cannot say.
-  useEffect(() => { if (languageSettled) markLaunchPhase('languageReady'); }, [languageSettled]);
-  useEffect(() => { if (fontsSettled) markLaunchPhase('appFontsReady'); }, [fontsSettled]);
-  useEffect(() => { if (iconFontSettled) markLaunchPhase('iconFontReady'); }, [iconFontSettled]);
-
   return (
     <AppThemeProvider>
       <I18nextProvider i18n={i18n}>
@@ -307,7 +262,7 @@ export default function App() {
           <SafeAreaProvider initialMetrics={initialSafeAreaMetrics} className="flex-1 select-none">
             <ThemeVarsLayer>
             <MaintenanceGate>
-            <AuthProvider hasInternet={hasInternet}>
+            <Accounts>
               <TokenPurchaseRecovery />
               <FeedSuperpowersProvider>
               <WebSocketProvider>
@@ -318,7 +273,7 @@ export default function App() {
                       and above the navigator so the home card and the settings
                       row read one copy of the progress row. */}
                   <OnboardingChecklistProvider>
-                    <BootGate staged={staged} />
+                    <BootGate />
                   </OnboardingChecklistProvider>
                 </DMProvider>
               </WebSocketProvider>
@@ -372,7 +327,7 @@ export default function App() {
               {/* Pushes arrive in the language the app is showing. */}
               <AccountLanguageSync />
               </FeedSuperpowersProvider>
-            </AuthProvider>
+            </Accounts>
             {/* Outside AuthProvider: badges draw for signed-out viewers too,
                 and every one of them resolves against this scale. */}
             <BadgeLadderSync />
@@ -405,7 +360,7 @@ export default function App() {
                 and pick up again by themselves when the network is back.
                 Strictly `false`, never falsy: `null` is "NetInfo has not
                 answered yet", and the preloader is covering that window. */}
-            <OfflinePill visible={languageSettled && hasInternet === false} />
+            <OfflineNotice />
             </MaintenanceGate>
             </ThemeVarsLayer>
           </SafeAreaProvider>
@@ -527,8 +482,15 @@ function MediaSafeArea({ children }: { children: React.ReactNode }) {
   );
 }
 
-const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
-  const { colors, pageColors, isLight, theme } = useAppTheme();
+const BootGate: React.FC = () => {
+  const appTheme = useAppTheme();
+  const { colors, pageColors, isLight, theme } = appTheme;
+  // Everything the preloader waits on before the navigator may mount. Fonts
+  // and words load in parallel with the provider tree, which mounts at once
+  // and does its boot work hidden behind the preloader instead of serialised
+  // ahead of it. Reachability is not on the list: a stalled native probe must
+  // not prevent cached content and navigation from opening.
+  const staged = useLaunchStaged();
   const { isBootLoading, isSignedIn, needsUsername } = useAuthState();
   const bootStartedAt = useRef(Date.now()).current;
   const openingLaunch = useRef(!bootRevealed).current;
@@ -758,6 +720,57 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
     return () => clearTimeout(timer);
   }, [settled, beginReveal]);
 
+  // Kept between renders: this gate renders again for every step of the launch
+  // (ready, reveal, cover gone) and every account update, and new elements here
+  // drew the navigator and all the hosts beside it again each time, the last
+  // times while the logo was flying. The theme passes colour elements as they
+  // are made, so a theme change makes new ones.
+  const screens = useMemo(() => (
+    <PushNotificationsProvider>
+      <StageProvider>
+        <UserProfileSheetProvider>
+          <MessagingProvider>
+            <CallProvider>
+              <VideoDownloadProvider>
+              <QuickActionsHost getScreen={() => bugScreenLabel(navigationRef.getCurrentRoute())}>
+              <KeyboardPanView>
+                <RootNavigator />
+              </KeyboardPanView>
+              <PictureInPictureHost />
+              <InAppVideoMiniPlayerHost />
+              <LiveMiniPlayerHost />
+              <NewMemberRegistrar />
+              <ShippedFeatureNotice />
+              <OnlinePresenceHost />
+              <ListeningHost />
+              <GuestRoomHost />
+              <CallModalsHost />
+              <CallMiniPlayer />
+              {/* New messages while the app is open: pull down to reply. */}
+              <MessageBannerHost />
+              <SharedInHost navigationRef={navigationRef} />
+              <StagesModalsHost />
+              <StoriesHost />
+              <SentGiftHost />
+              <PostGiftHost />
+              <StageNavFallback navigationRef={navigationRef} />
+              <StageRecordingMiniPlayer />
+              <RadioMiniPlayer />
+              <AudioPostMiniPlayer />
+              <PostReader />
+              <SpotifyMiniPlayer />
+              </QuickActionsHost>
+              {/* Video saves in progress, under the top nav on every screen. */}
+              <DownloadBar />
+              </VideoDownloadProvider>
+            </CallProvider>
+          </MessagingProvider>
+        </UserProfileSheetProvider>
+      </StageProvider>
+    </PushNotificationsProvider>
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [appTheme]);
+
   return (
     <>
       <DarkRoomStrips />
@@ -788,48 +801,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                 syncMediaInsets();
               }}
             >
-              <PushNotificationsProvider>
-                <StageProvider>
-                  <UserProfileSheetProvider>
-                    <MessagingProvider>
-                      <CallProvider>
-                        <VideoDownloadProvider>
-                        <QuickActionsHost getScreen={() => bugScreenLabel(navigationRef.getCurrentRoute())}>
-                        <KeyboardPanView>
-                          <RootNavigator />
-                        </KeyboardPanView>
-                        <PictureInPictureHost />
-                        <InAppVideoMiniPlayerHost />
-                        <LiveMiniPlayerHost />
-                        <NewMemberRegistrar />
-                        <ShippedFeatureNotice />
-                        <OnlinePresenceHost />
-                        <ListeningHost />
-                        <GuestRoomHost />
-                        <CallModalsHost />
-                        <CallMiniPlayer />
-                        {/* New messages while the app is open: pull down to reply. */}
-                        <MessageBannerHost />
-                        <SharedInHost navigationRef={navigationRef} />
-                        <StagesModalsHost />
-                        <StoriesHost />
-                        <SentGiftHost />
-                        <PostGiftHost />
-                        <StageNavFallback navigationRef={navigationRef} />
-                        <StageRecordingMiniPlayer />
-                        <RadioMiniPlayer />
-                        <AudioPostMiniPlayer />
-                        <PostReader />
-                        <SpotifyMiniPlayer />
-                        </QuickActionsHost>
-                        {/* Video saves in progress, under the top nav on every screen. */}
-                        <DownloadBar />
-                        </VideoDownloadProvider>
-                      </CallProvider>
-                    </MessagingProvider>
-                  </UserProfileSheetProvider>
-                </StageProvider>
-              </PushNotificationsProvider>
+              {screens}
             </NavigationContainer>
           </ErrorBoundary>
         </MediaSafeArea>
