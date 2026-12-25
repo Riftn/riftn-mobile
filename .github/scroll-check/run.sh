@@ -91,6 +91,7 @@ measure_ends() { # <build> <round>
     sleep 2.5
     $A logcat -d -s ReactNativeJS:W | grep -o 'SCROLLEND.*' > "shots/$1-$2-$n.txt"
     echo "$1 $2 $n: end hit $(grep -c hit "shots/$1-$2-$n.txt") times, went $(grep pos "shots/$1-$2-$n.txt" | awk '{if($3>m)m=$3}END{print m}')"
+    echo "   $1 $2 $n: $(grep -c stall "shots/$1-$2-$n.txt") stalls, $(grep pos "shots/$1-$2-$n.txt" | tail -1)"
     [ "$2" = 1 ] && shot "$1-$n-ends"
     alive "$1 $2 $n"
   done

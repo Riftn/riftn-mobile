@@ -21,10 +21,10 @@ index 034920b..825e5a4 100644
              if (visibleLength <= 0) {
                  return;
              }
-+            if (!isHorizontal) { const G = global.__ends || (global.__ends = {t: 0, hit: false}); const left = contentLength - lastScrollOffset - visibleLength; const off = lastScrollOffset; const now = Date.now();
++            if (!isHorizontal) { const G = global.__ends || (global.__ends = {t: 0, hit: false}); if (!global.__hb) { const H = global.__hb = {last: Date.now(), busy: 0, worst: 0}; setInterval(() => { const n = Date.now(); const g = n - H.last - 50; H.last = n; if (g > 25) { H.busy += g; if (g > H.worst) H.worst = g; if (g > 300) console.warn('SCROLLEND stall ' + g + ' clock ' + (n % 1000000) + ' rows ' + (global.__rows || 0)); } }, 50); } const left = contentLength - lastScrollOffset - visibleLength; const off = lastScrollOffset; const now = Date.now();
 +if (left < 4 && off > 200) { if (!G.hit) { G.hit = true; G.at = now; console.warn('SCROLLEND hit ' + Math.round(off) + ' flash'); } }
 +else if (G.hit && left > 40) { G.hit = false; console.warn('SCROLLEND free ' + Math.round(off) + ' after ' + (now - G.at)); }
-+if (now - G.t > 250) { G.t = now; console.warn('SCROLLEND pos ' + Math.round(off) + ' left ' + Math.round(left) + ' flash'); } }
++if (now - G.t > 250) { G.t = now; console.warn('SCROLLEND pos ' + Math.round(off) + ' left ' + Math.round(left) + ' clock ' + (now % 1000000) + ' busy ' + global.__hb.busy + ' worst ' + global.__hb.worst + ' flash'); } }
              // Check if we're near the end of the list
              if (onEndReached) {
                  const onEndReachedThreshold = onEndReachedThresholdProp !== null && onEndReachedThresholdProp !== void 0 ? onEndReachedThresholdProp : 0.5;
