@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { Image, Platform } from 'react-native';
 import { makeMutable } from 'react-native-reanimated';
+import { afterListsQuiet } from './scrollActivity';
 
 /**
  * The frosted copy of the theme wallpaper that feed cards paint behind
@@ -37,7 +39,34 @@ export function readFrostClock(): () => void {
   };
 }
 
+let shown = 0;
+let cancelShow: (() => void) | undefined;
+
+/**
+ * A new copy of the same wallpaper, for every card on screen.
+ *
+ * Android empties a picture's view the moment its source changes and fills it
+ * once the new one is decoded, so all cards blinked together with every copy.
+ * Asking for its size decodes it into the picture cache first, and the cards
+ * then take it in one frame. They never do so while a list moves.
+ */
+export function showBackdropFrost(uri: string): void {
+  const turn = ++shown;
+  cancelShow?.();
+  const show = () => {
+    if (turn !== shown) return;
+    if (!frost) return setBackdropFrost(uri);
+    cancelShow = afterListsQuiet(() => setBackdropFrost(uri));
+  };
+  if (Platform.OS === 'android') Image.getSize(uri, show, show);
+  else show();
+}
+
 export function setBackdropFrost(uri: string | null, fit?: FrostFit): void {
+  // A theme that leaves or sets its own picture also drops a copy still on its way.
+  shown++;
+  cancelShow?.();
+  cancelShow = undefined;
   const next: Frost = FROST_ENABLED && uri && size.width > 0 ? { uri, ...size, ...(fit ? { fit } : {}) } : null;
   if (next?.uri === frost?.uri && next?.width === frost?.width && next?.height === frost?.height && next?.fit === frost?.fit) return;
   frost = next;

@@ -26,6 +26,12 @@
  * one behind a transparent page and then fades in; a copy taken in that time is
  * one flat sheet of its pale haze, which lay behind every card (grey icons on
  * light green) for seconds, and for good on a phone that holds the scene still.
+ *
+ * A new copy repaints every card at once. It used to be due every 4 seconds by
+ * the clock, so it nearly always landed in the frame a scroll came to rest, or
+ * on the next flick. Now only the time the scene really moved counts (a held
+ * scene still looks like its last copy), and lists must have been still for a
+ * moment first.
  */
 
 /** Width of the posted picture in pixels; the height follows the screen. */
@@ -36,10 +42,14 @@ export const FROST_BLUR_PT = 30;
 export const FROST_SATURATE = 1.8;
 /** A scene that still shows one flat colour after this long is taken as it is. */
 export const FROST_WAIT_MS = 12000;
+/** The scene moves this long before its next copy. */
+export const FROST_EVERY_MS = 4000;
+/** Lists have been still this long before a copy may repaint the cards. */
+export const FROST_REST_MS = 1200;
 
 export const FROST_SNAPSHOT_SCRIPT = `(function(){
   if (window.__dehubFrost) return;
-  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, WAIT = ${FROST_WAIT_MS}, want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
+  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
   var post = function(data){ try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ frost: data, drawn: drawn })); } catch (e) {} };
   var again = function(){ setTimeout(function(){ want = true; }, 300); };
   // Not shown yet: the scene keeps its page see-through until its first full
@@ -147,12 +157,19 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
     return raf(function(t){
       cb(t);
       if (!drawn) { var before = hidden; hidden = unseen(); if (before && !hidden) want = true; }
-      if (want && !window.__dehubListMoving) { want = false; grab(); }
+      // A gap longer than a slow phone's frame is a hold, not movement.
+      var now = Date.now(), step = now - seen;
+      seen = now;
+      ran += Math.min(250, step);
+      if (ran >= EVERY) want = true;
+      // Someone who never stops for that long still gets one now and then.
+      var rest = ran >= EVERY * 3 ? REST / 3 : REST;
+      var still = !window.__dehubListMoving && (!drawn || now - (window.__dehubListsRestedAt || 0) >= rest);
+      if (want && still) { want = false; ran = 0; grab(); }
     });
   };
   window.__dehubFrost = { grab: function(){ want = true; } };
   // First copy soon after the scene's first frames, then a slow refresh while
   // it runs (a paused scene draws no frames, so nothing is copied then).
   setTimeout(function(){ want = true; }, 900);
-  setInterval(function(){ want = true; }, 4000);
 })();true;`;

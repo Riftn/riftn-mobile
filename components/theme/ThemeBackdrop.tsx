@@ -13,7 +13,7 @@ import GlassBackdrop from './GlassBackdrop';
 import WinterBackdrop from './WinterBackdrop';
 import { useFrameCallback } from "react-native-reanimated";
 import type { WebViewMessageEvent } from "react-native-webview";
-import { FROST_ENABLED, frostClock, getBackdropFrost, isFrostClockRead, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
+import { FROST_ENABLED, frostClock, getBackdropFrost, isFrostClockRead, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from "../../libs/backdropFrost";
 import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
 
 const log = createLogger("ThemeBackdrop");
@@ -152,7 +152,7 @@ const ThemeBackdrop: React.FC = () => {
     const moving = sceneHeld();
     const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && (MOVES_ON_SCROLL || !moving);
     webRef.current?.injectJavaScript(
-      `window.__dehubListMoving=${moving};window.dehubBackdrop&&window.dehubBackdrop.pause(${running ? "false" : "true"});true;`,
+      `if(window.__dehubListMoving&&${!moving})window.__dehubListsRestedAt=Date.now();window.__dehubListMoving=${moving};window.dehubBackdrop&&window.dehubBackdrop.pause(${running ? "false" : "true"});true;`,
     );
   }, []);
 
@@ -214,7 +214,7 @@ const ThemeBackdrop: React.FC = () => {
     try {
       const msg = JSON.parse(e.nativeEvent.data);
       if (typeof msg?.frost !== "string" || !msg.frost.startsWith("data:image/")) return;
-      setBackdropFrost(msg.frost);
+      showBackdropFrost(msg.frost);
       if (STILL_SCENE && msg.drawn && !stillRef.current) holdIn(STILL_AFTER_MS);
     } catch {
       // Not ours.
