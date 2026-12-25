@@ -107,8 +107,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: chat, theme: system, mode: chat }
-          - { name: chat2, theme: system, mode: chat }
+          - { name: system, theme: system }
+          - { name: system2, theme: system }
+          - { name: winter, theme: winter }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

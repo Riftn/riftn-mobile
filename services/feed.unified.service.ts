@@ -321,13 +321,14 @@ export async function getUnifiedFeedSignal(params?: UnifiedFeedParams, visibleTo
   return { status: res.status ?? true, result: res.result || [], visibleResult: res.visibleResult ?? [] };
 }
 
-export async function getUnifiedFeed(params?: UnifiedFeedParams): Promise<UnifiedFeedResponse> {
+export async function getUnifiedFeed(params?: UnifiedFeedParams, options: { sideRow?: boolean } = {}): Promise<UnifiedFeedResponse> {
   const url = `/feed${feedQuery(params)}`;
 
   try {
     const res = await apiClient.get<UnifiedFeedResponse>(url, {
       isAuthRequired: true,
       timeoutMs: 8000,
+      ...options,
     });
 
     // Handle response

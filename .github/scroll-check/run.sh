@@ -59,11 +59,12 @@ trace_stop() {
 
 measure() { # <build> <round>
   local n
-  for n in fast slow stop natural; do
+  for n in long fast; do
     # Home again, so whatever the last swipes opened is undone.
     $A am start -W -a android.intent.action.VIEW -d dehub://app $PKG >/dev/null; sleep 1.5
     trace_start
     case $n in
+      long) for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do fling 90; sleep 1.5; done;;
       fast) for _ in 1 2 3 4 5 6; do fling 90; sleep 0.35; done; sleep 1.5;;
       slow) for _ in 1 2 3; do fling 1500; sleep 0.3; done;;
       stop) for _ in 1 2 3 4; do fling 90; sleep 0.25; $A input swipe $X $((H/2)) $X $((H/2)) 60; sleep 0.5; done;;
