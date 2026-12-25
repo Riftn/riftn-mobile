@@ -27,3 +27,10 @@ export function growingPage(page: number, size: number): { page: number; limit: 
   if (page === 2 || most === 2) return { page: page - 1, limit: size * 2 };
   return { page: page - 2, limit: size * 4 };
 }
+
+/** How many of those pages a list that already has `rows` rows is made of. */
+export function pagesHolding(rows: number, size: number): number {
+  let pages = 1;
+  for (let held = size; held < rows; pages += 1) held += growingPage(pages, size).limit;
+  return pages;
+}

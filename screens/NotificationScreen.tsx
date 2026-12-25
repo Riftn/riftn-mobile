@@ -8,6 +8,7 @@ import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRo
 import { deleteNotificationIds } from "../libs/delete-notifications";
 import { formatCount } from "../libs/format-count";
 import { haptic } from "../libs/haptics";
+import { FEED_PAGE_LEAD, growingPage, pagesHolding } from "../libs/pageLead";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import { RouteBusyMark } from '../context/RouteBusyContext';
 import { openChatMention } from "../libs/openChatMention";
@@ -1463,11 +1464,13 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
 
 const log = createLogger("NotificationScreen");
 
-/**
- * Rows per page. 15 paints the first screen with half the work it used to,
- * and the next 15 load as the reader nears the end (onEndReachedThreshold).
- */
+/** Rows on the first page: 15 paints the first screen with half the work it used to. */
 const PAGE_SIZE = 15;
+/** What to ask for as the list's nth page, from 1: 15 rows, 15, 30, then 60 at a time. */
+const askFor = (nth: number) => {
+  const { page, limit } = growingPage(nth - 1, PAGE_SIZE);
+  return { page: page + 1, limit };
+};
 
 type TabCacheEntry = { rows: NotificationItem[]; page: number; hasMore: boolean };
 /** A tab fetched this recently is shown as it is; older, it is shown and refreshed behind. */
@@ -1575,9 +1578,7 @@ const NotificationScreen = () => {
   // Unfiltered snapshot kept alongside the (now server-filtered) list purely so
   // the tab badges and the app badge keep seeing every type.
   const [countsSource, setCountsSource] = useState<NotificationItem[]>(() => cached?.countsSource ?? []);
-  const pageRef = useRef(cachedAll?.page ?? Math.max(1,
-    Math.ceil(((cached?.notifications.length ?? 0) - customRowsRef.current.length) / PAGE_SIZE),
-  ));
+  const pageRef = useRef(cachedAll?.page ?? pagesHolding((cached?.notifications.length ?? 0) - customRowsRef.current.length, PAGE_SIZE));
   const [hasMore, setHasMore] = useState(cachedAll?.hasMore ?? true);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -2270,8 +2271,8 @@ const NotificationScreen = () => {
         const isRequestsTab = filter === 'features';
         const types = apiTypesForFilter(filter);
         const fetchPage = (page: number, before?: NotificationItem) => isRequestsTab
-          ? fetchRequestNotificationPage(wallet, FILTER_TYPE_MAP.features, PAGE_SIZE, before).then((result) => ({ result }))
-          : getNotifications({ unreadOnly: false, types, page, limit: PAGE_SIZE });
+          ? fetchRequestNotificationPage(wallet, FILTER_TYPE_MAP.features, askFor(page).limit, before).then((result) => ({ result }))
+          : getNotifications({ unreadOnly: false, types, ...askFor(page) });
 
         // Ask for this tab's types rather than paging through everything and
         // narrowing in memory — that left a tab empty whenever its rows sat
@@ -2305,7 +2306,7 @@ const NotificationScreen = () => {
         const res: any = await listRequest.catch((e) => {
           // A failed shared warm-up falls back to the screen's own request.
           if (shared) {
-            return getNotifications({ unreadOnly: false, types, page: targetPage, limit: PAGE_SIZE });
+            return getNotifications({ unreadOnly: false, types, ...askFor(targetPage) });
           }
           throw e;
         });
@@ -2317,7 +2318,7 @@ const NotificationScreen = () => {
       }
       const firstApiPage: NotificationItem[] = res?.data?.result || res?.result || [];
         let lastPage = targetPage;
-        let hasMoreApi = firstApiPage.length >= PAGE_SIZE;
+        let hasMoreApi = firstApiPage.length >= askFor(targetPage).limit;
         const apiRows = [...firstApiPage];
         // A live update at the top restarts pagination from the fresh first
       // page. Explicit refreshes preserve the reader's loaded window.
@@ -2337,7 +2338,7 @@ const NotificationScreen = () => {
               apiRows.push(row);
             }
             lastPage = page;
-            hasMoreApi = rows.length >= PAGE_SIZE;
+            hasMoreApi = rows.length >= askFor(page).limit;
           }
         }
         const apiPayload = applyMarkedAllRead(walletAddressRef.current, apiRows);
@@ -2624,7 +2625,13 @@ const NotificationScreen = () => {
     fetchNotificationsRef.current(false);
   }, [hasMore]);
 
+  // Far ahead only once the reader scrolls: the first page is one screen, and
+  // asking from the start would load several each time the drawer opens.
+  const [reading, setReading] = useState(false);
+  const startReading = useCallback(() => setReading(true), []);
+
   const handleFilterChange = useCallback((filter: NotificationTypeFilter) => {
+    setReading(false);
     setSelectedFilter(filter);
   }, []);
 
@@ -3158,10 +3165,9 @@ const NotificationScreen = () => {
           keyboardShouldPersistTaps="handled"
           onEndReached={onLoadMore}
           onViewableItemsChanged={trackVisibleRows}
-                drawDistance={250}
-                // Pages are one screen here, so asking further ahead would load
-                // several of them each time the drawer opens.
-                onEndReachedThreshold={1.5}
+          onScrollBeginDrag={startReading}
+          drawDistance={250}
+          onEndReachedThreshold={reading ? FEED_PAGE_LEAD : 1.5}
           // A FlatList here mounted a fresh batch of rows on most frames of a
           // fling and kept nine screens of them alive, so about 1 in 3 frames
           // missed on a Galaxy S24+. FlashList reuses the rows it already has.
