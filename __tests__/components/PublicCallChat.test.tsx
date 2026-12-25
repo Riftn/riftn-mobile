@@ -50,6 +50,8 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock("../../context/AuthContext", () => ({ useAuthActions: () => ({ requireAuth: (run: () => void) => run() }), useUser: () => ({ walletAddress: "Me" }) }));
 jest.mock("../../context/UserProfileSheetContext", () => ({ useUserProfileSheet: () => ({}) }));
 jest.mock("../../hooks/useLiveChat", () => ({ useLiveChat: (room?: string) => mockLiveChat(room) }));
+jest.mock("../../components/common/ImageTranslationSheet", () => "ImageTranslationSheet");
+jest.mock("../../hooks/useImageTranslation", () => ({ useImageTranslation: () => ({}) }));
 jest.mock("../../components/Tip/GlassTipSheet", () => () => null);
 jest.mock("../../hooks/useKeyboardRide", () => ({ useKeyboardRide: () => ({ lift: { value: 0 } }) }));
 jest.mock("../../hooks/useFeedScrollLifecycle", () => ({ usePanelScrollEvents: () => ({}) }));

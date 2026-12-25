@@ -18,7 +18,7 @@ const GRADIENT_COLORS: [string, string, string] = [
 const GlassIndicator: React.FC<GlassIndicatorProps> = ({
   borderRadius = 12,
 }) => {
-  const { isMinimal, skin, isLight } = useAppTheme();
+  const { isMinimal, skin, isLight, theme } = useAppTheme();
   // System Light: web's active tab, a white chip lifted off the pale pill.
   if (isLight && !skin && !isMinimal) {
     return (
@@ -38,10 +38,13 @@ const GlassIndicator: React.FC<GlassIndicatorProps> = ({
     );
   }
   if (skin) {
+    // Labels on this fill are written white. Scroller's centre key is its
+    // solid bright accent, where they vanished, so it takes the quiet tile.
+    const fill = theme === "scroller" ? skin.strip : skin.centre;
     return (
       <View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, skin.centre, { borderRadius: skin.square ? 0 : borderRadius }]}
+        style={[StyleSheet.absoluteFill, fill, { borderRadius: skin.square ? 0 : borderRadius }]}
       />
     );
   }
