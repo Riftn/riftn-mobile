@@ -117,7 +117,7 @@ def step(line):
             return front() == PKG and len(want & got) >= .6 * max(1, len(want))
         for n in every:
             key = (n["words"], n["box"][0] // 20, n["box"][1] // 20)
-            if key in seen or i >= int(m[0].split()[1]): continue
+            if key in seen or i >= int(m[0].split()[1]) or re.search(r'log ?out|sign out|restart|add account', n['words'], re.I): continue
             seen.add(key); i += 1; word = re.sub(r"[^a-z0-9]+", "-", n["words"].lower())[:34].strip("-") or f"at-{n['x']}-{n['y']}"
             if front() != PKG:
                 for a in base: act(a)

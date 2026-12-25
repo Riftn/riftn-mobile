@@ -1,0 +1,10 @@
+-in | stop ; link https://riftn.com/app ; wait 25 ; labels 00-home
+-m | tap Open menu ; wait 4 ; labels 01-menu ; back ; wait 2
+-p | link dehub://harborlight ; wait 8 ; labels 02-own-profile
+-d | link dehub://app/messages ; wait 8 ; labels 03-messages ; tap Ada ; wait 6 ; labels 04-chat
+-n | link dehub://app/notifications ; wait 8 ; labels 05-notifications
+-s | link dehub://settings ; wait 8 ; labels 06-settings
+-w | link dehub://app/public-chat ; wait 8 ; labels 07-public-chat
+-c | link https://riftn.com/app ; wait 6 ; labels 08-home-again ; tap Create ; wait 4 ; labels 09-create
+-o | link https://riftn.com/app/post/10215 ; wait 8 ; labels 10-post
+-f | link dehub://files ; wait 8 ; labels 11-files
