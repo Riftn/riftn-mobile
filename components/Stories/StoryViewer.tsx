@@ -92,7 +92,6 @@ import MomentCaption from "./MomentCaption";
 import type { ImageTranslateResponse } from "../../services/translation.service";
 import { MomentComment, MomentHeart } from "./MomentIcons";
 import { FloatHearts, TEXT_SHADOW } from "./StoryRoom";
-import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
 import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
 import { useOwnEdgeSwipe } from "../../hooks/useSwipeBack";
 import { setMutedState, useMediaMuted } from "../../libs/videoMutedState";
@@ -974,13 +973,6 @@ export default function StoryViewer({
           style={[styles.status, { top: insets.top + 66 }]}
           contentContainerStyle={styles.statusRow}
         >
-          {!item.activity && !words ? (
-            <View style={styles.pill}>
-              <View style={[styles.tag, { backgroundColor: accent }]}>
-                <Text style={styles.tagText}>{t("stories.momentTag", { defaultValue: "STORY" })}</Text>
-              </View>
-            </View>
-          ) : null}
           {own && !item.activity ? (
             <Pressable style={styles.pill} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
               <ShadowedIcon name="Eye" size={14} />
@@ -1290,15 +1282,14 @@ function ViewerSheet({
 
   return (
     <View style={styles.sheetBack}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
-      <View style={[styles.sheet, { paddingBottom: bottom + 16 }]} accessibilityViewIsModal>
+      <Pressable testID="story-sheet-back" style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
+      <View style={[styles.sheet, { paddingBottom: bottom + 16 }]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
         {kind === "share" ? (
           <>
             {onShareToDm && <SheetRow icon="Send" label={t("feedCard.sendInMessage")} onPress={onShareToDm} />}
             {onCopyLink && <SheetRow icon="Link2" label={t("postOptions.copyLink", { defaultValue: "Copy link" })} onPress={onCopyLink} />}
             {onShareOutside && <SheetRow icon="Share2" label={t("stories.share", { defaultValue: "Share" })} onPress={onShareOutside} />}
             {onRemix && <SheetRow icon="Repeat2" label={t("stories.addToMoment", { defaultValue: "Add to your Story" })} onPress={onRemix} />}
-            <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
         ) : null}
         {kind === "more" && activityOnly ? (
@@ -1309,7 +1300,6 @@ function ViewerSheet({
             {onHideBar ? <SheetRow icon="EyeOff" label={t("stories.activity.hideBar", { defaultValue: "Hide activity bar" })} onPress={onHideBar} /> : null}
             {!own && onMute ? <SheetRow icon="VolumeX" label={t("stories.play.muteCreator", { defaultValue: "Mute creator" })} onPress={onMute} /> : null}
             {!own && onBlock ? <SheetRow icon="Ban" label={t("stories.play.blockCreator", { defaultValue: "Block creator" })} danger onPress={onBlock} /> : null}
-            <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
         ) : null}
         {kind === "more" && !activityOnly ? (
@@ -1333,7 +1323,6 @@ function ViewerSheet({
                 {canModerate ? <SheetRow icon="Trash2" label={t("stories.delete", { defaultValue: "Delete story" })} danger onPress={() => onPick("delete")} /> : null}
               </>
             )}
-            <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
         ) : null}
         {kind === "delete" ? (
@@ -1480,8 +1469,6 @@ const styles = StyleSheet.create({
   statusRow: { paddingHorizontal: 8, gap: 8, alignItems: "center" },
   pill: { height: 28, paddingHorizontal: 4, flexDirection: "row", alignItems: "center", gap: 6 },
   pillText: { color: "rgba(255,255,255,0.9)", fontSize: 11, fontWeight: "600", ...TEXT_SHADOW },
-  tag: { borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1 },
-  tagText: { color: "#0b0b0c", fontSize: 9.5, fontWeight: "900", letterSpacing: 0.6 },
   key: {
     width: 48,
     height: 48,

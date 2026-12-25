@@ -38,13 +38,13 @@ import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 
 type Kind = "moment" | "post" | "nft" | "live" | "stage" | "status";
 
-const ALL_OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; hint: string; labelKey?: string; hintKey?: string }> = [
-  { kind: "moment", icon: "Camera", label: "Story", hint: "Photo or video for 24 hours" },
-  { kind: "post", icon: "PenLine", label: "Post", hint: "Words, photos or video on your feed" },
-  { kind: "nft", icon: "Gem", label: "Create NFT", hint: "An NFT or fractions, posted only if you want", labelKey: "nftCreate.kindTitle", hintKey: "nftCreate.menuHint" },
-  { kind: "live", icon: "Radio", label: "Live", hint: "Go live with video right now" },
-  { kind: "stage", icon: "Mic", label: "Stage", hint: "Talk live with voices" },
-  { kind: "status", icon: "MessagesSquare", label: "Status", hint: "A short note your followers see" },
+const ALL_OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; labelKey?: string }> = [
+  { kind: "moment", icon: "Camera", label: "Story" },
+  { kind: "post", icon: "PenLine", label: "Post" },
+  { kind: "nft", icon: "Gem", label: "Create NFT", labelKey: "nftCreate.kindTitle" },
+  { kind: "live", icon: "Radio", label: "Live" },
+  { kind: "stage", icon: "Mic", label: "Stage" },
+  { kind: "status", icon: "MessagesSquare", label: "Status" },
 ];
 const OPTIONS = ALL_OPTIONS.filter((o) => o.kind !== "nft" || DIGITAL_PURCHASES_ENABLED);
 
@@ -281,7 +281,7 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
           <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
           <View style={styles.grabWrap}><View style={[styles.grab, { backgroundColor: c.grab }]} /></View>
           <Text style={[styles.title, { color: c.ink }]}>{t("stories.ask.create", { defaultValue: "Create" })}</Text>
-          {OPTIONS.map(({ kind, icon, label, hint, labelKey, hintKey }) => (
+          {OPTIONS.map(({ kind, icon, label, labelKey }) => (
             <TouchableOpacity key={kind} style={styles.row} activeOpacity={0.85} onPress={() => onPick(kind)}
               accessibilityRole="menuitem" testID={`story-create-${kind}`}>
               <View style={[styles.rowIcon, { borderColor: c.line }]}>
@@ -289,7 +289,7 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
               </View>
               <View style={styles.rowText}>
                 <Text style={[styles.rowLabel, { color: c.ink }]}>{t(labelKey ?? `stories.ask.${kind}`, { defaultValue: label })}</Text>
-                <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={kind === "post" && postHint ? 2 : 1}>{kind === "post" && postHint ? postHint : t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
+                {kind === "post" && postHint ? <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={2}>{postHint}</Text> : null}
               </View>
             </TouchableOpacity>
           ))}

@@ -22,10 +22,10 @@ import {
 
 /** Render order: cheapest to the viewer first. */
 const SECTIONS = [
-  { key: "flatrate", labelKey: "cinema.stream", hintKey: "cinema.streamHint", paid: false },
-  { key: "free", labelKey: "cinema.free", hintKey: "cinema.freeHint", paid: false },
-  { key: "rent", labelKey: "cinema.rent", hintKey: "cinema.rentHint", paid: true },
-  { key: "buy", labelKey: "cinema.buy", hintKey: "cinema.buyHint", paid: true },
+  { key: "flatrate", labelKey: "cinema.stream", paid: false },
+  { key: "free", labelKey: "cinema.free", paid: false },
+  { key: "rent", labelKey: "cinema.rent", paid: true },
+  { key: "buy", labelKey: "cinema.buy", paid: true },
 ] as const;
 
 /** The partner's brand, shown as-is in every language. */
@@ -131,7 +131,6 @@ export default function OfferPanel({
         <View key={section.key} style={{ gap: 8 }}>
           <View style={styles.sectionHead}>
             <Text style={styles.sectionLabel}>{t(section.labelKey)}</Text>
-            <Text style={styles.small}>{t(section.hintKey)}</Text>
           </View>
           <View style={styles.list}>
             {section.offers.map((offer, i) => {

@@ -73,6 +73,13 @@ describe('wrap up links', () => {
     expect(readWrapUpMessage('hello')).toBeNull();
   });
 
+  it('takes a video in pieces, and only an MP4', () => {
+    const piece = (m: object) => readWrapUpMessage(JSON.stringify({ type: 'riftn-year', do: 'video', what: 'story', id: '17', part: 0, parts: 3, seconds: 24, data: 'AAAAIGZ0eXBpc29t', ...m }));
+    expect(piece({})).toEqual({ do: 'video', what: 'story', id: '17', part: 0, parts: 3, seconds: 24, data: 'AAAAIGZ0eXBpc29t' });
+    expect(piece({ part: 1, data: 'AAAA' })).toMatchObject({ part: 1 });
+    for (const bad of [{ data: 'PGh0bWw+' }, { id: '../x' }, { what: 'share' }, { part: 3 }, { parts: 900 }, { part: 0.5 }]) expect(piece(bad)).toBeNull();
+  });
+
   it('shows the button until the end of January', () => {
     expect(wrapUpInSeason(Date.UTC(WRAP_YEAR, 11, 25))).toBe(true);
     expect(wrapUpInSeason(Date.UTC(WRAP_YEAR + 1, 1, 2))).toBe(false);

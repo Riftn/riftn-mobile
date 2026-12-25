@@ -178,10 +178,7 @@ const ThemeColorPicker: React.FC<{ theme: string }> = ({ theme }) => {
           <Icon name="Palette" size={20} color="#A1A1AA" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: '500' }}>{t('settings.themeColor', 'Theme Color')}</Text>
-          <Text style={{ color: '#8B8D90', fontSize: 14, marginTop: 2 }}>
-            {t('settings.themeColorDesc', 'Pick a custom color for this theme')}
-          </Text>
+          <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: '500' }}>{t('settings.themeColor', 'Theme color')}</Text>
         </View>
         {value !== defaultValue ? (
           <Pressable
@@ -241,7 +238,7 @@ const ThemeColorPicker: React.FC<{ theme: string }> = ({ theme }) => {
           minimumTrackTintColor={special ? '#ffffff' : hueToHex(sliderHue)}
           maximumTrackTintColor="rgba(255,255,255,0.2)"
           thumbTintColor="#ffffff"
-          accessibilityLabel={t('settings.themeColor', 'Theme Color')}
+          accessibilityLabel={t('settings.themeColor', 'Theme color')}
         />
         <TextInput
           value={hexValue}

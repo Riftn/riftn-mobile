@@ -82,7 +82,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
     if (!visible || !checked || checking || closedRef.current) return;
     if (!locked) {
       closedRef.current = true;
-      toastSuccess(t("copy.3aefdd5f5915", { defaultValue: "Content unlocked! 🎉" }));
+      toastSuccess(t("copy.3aefdd5f5915", { defaultValue: "Content unlocked!" }));
       onClose();
     }
   }, [visible, checked, checking, locked, onClose, t]);
@@ -148,7 +148,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
         )}
 
         <Text className="text-white/60 text-sm" style={{ textAlign: "center" }}>
-          {t("drawers.gatedDescription", { defaultValue: "Hold the required tokens in your wallet to unlock this content." })}
+          {t("drawers.gatedDescription", { defaultValue: "Hold the required tokens to view this." })}
         </Text>
 
         <Pressable
@@ -161,7 +161,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
           <Text className="text-white text-sm font-semibold">
             {checking
               ? t("copy.48201f5584e2", { defaultValue: "Checking your balance…" })
-              : t("copy.ff701a069af2", { defaultValue: "Verify & Unlock" })}
+              : t("copy.ff701a069af2", { defaultValue: "Verify & unlock" })}
           </Text>
         </Pressable>
 

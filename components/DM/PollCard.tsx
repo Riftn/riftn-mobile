@@ -281,7 +281,7 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
 
 // The Shorts slide look: big question, 52pt vote buttons, quiet footer.
 const SHORTS = {
-  kicker: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "700", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 10 },
+  kicker: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "700", marginBottom: 10 },
   question: { fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -0.4, color: "#fff", marginRight: 8 },
   option: { minHeight: 52, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", marginBottom: 10 },
   optionWash: { backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 0 },

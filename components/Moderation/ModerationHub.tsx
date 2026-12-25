@@ -129,11 +129,13 @@ function TallyBar({ appeal }: { appeal: BanAppeal }) {
   const c = useKitColors();
   const { unbanWeight, keepWeight, unbanVoters, keepVoters } = appeal.tally;
   const total = unbanWeight + keepWeight;
-  const pct = total ? Math.round((unbanWeight / total) * 100) : 0;
+  // No votes yet: an empty bar with "0 votes, 0 people" twice says nothing.
+  if (!total) return null;
+  const pct = Math.round((unbanWeight / total) * 100);
   return (
     <View style={{ marginTop: 12 }} testID="appeal-tally">
       <View style={[styles.track, { backgroundColor: c.hairline }]}>
-        {total ? <View style={{ width: `${pct}%`, height: "100%", backgroundColor: c.flat ? INK : c.activeBg }} /> : null}
+        <View style={{ width: `${pct}%`, height: "100%", backgroundColor: c.flat ? INK : c.activeBg }} />
       </View>
       <View style={styles.tallyRow}>
         <Text style={styles.small}>
@@ -189,7 +191,6 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
     vote.mutate(
       { id: appeal.id, choice: next, weight: me?.weight ?? 1 },
       {
-        onSuccess: () => toastSuccess(next ? tx("voteSaved") : tx("voteRemoved")),
         onError: (err) => {
           toastError(errorText(err, tx("voteFailed")));
         },
@@ -230,9 +231,6 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
               />
             ))}
           </View>
-          <Text style={[styles.small, { marginTop: 8 }]}>
-            {!user ? tx("signInToVote") : me?.canVote ? tx("yourVote", { count: me.weight }) : tx("needBadge")}
-          </Text>
         </View>
       ) : null}
     </Row>
@@ -473,6 +471,12 @@ export function ModerationList({
             { id: "closed", label: tx("closed") },
           ]}
         />
+      ) : null}
+      {/* Who can vote, said once above the list instead of on every card. */}
+      {tab === "appeals" && which === "open" && rows.length > 0 && !IS_APP_STORE_BUILD && (!user || ov?.me) ? (
+        <Text style={[styles.small, { paddingHorizontal: 12 }]}>
+          {!user ? tx("signInToVote") : ov?.me?.canVote ? tx("yourVote", { count: ov.me.weight }) : tx("needBadge")}
+        </Text>
       ) : null}
     </View>
   );

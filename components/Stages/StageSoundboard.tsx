@@ -208,17 +208,15 @@ const StageSoundboard: React.FC = () => {
           style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 24 }}
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
-          accessibilityLabel={_copy("copy.02a867e195e5", { defaultValue: "🎛️ Soundboard" })}
+          accessibilityLabel={_copy("copy.02a867e195e5", { defaultValue: "Soundboard" })}
         >
           <Text
             style={{
               color: "rgba(255,255,255,0.4)",
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: "600",
-              textTransform: "uppercase",
-              letterSpacing: 1,
             }}
-          >{_copy("copy.02a867e195e5", { defaultValue: "🎛️ Soundboard" })}</Text>
+          >{_copy("copy.02a867e195e5", { defaultValue: "Soundboard" })}</Text>
           <Icon name={open ? "ChevronUp" : "ChevronDown"} size={14} color="rgba(255,255,255,0.5)" />
         </TouchableOpacity>
         {!!playingSoundId && (

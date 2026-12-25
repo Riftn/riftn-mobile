@@ -221,7 +221,7 @@ function ArticleTilePicker({ sample }: { sample: ArticleTileSample }) {
           {option("cover", t("articleTile.cover", "Cover"))}
           {option("dropcap", t("articleTile.dropcap", "Drop cap"))}
         </View>
-        <Text style={styles.hint}>{t("articleTile.hint", "How your articles look on your profile grid. Only you can change this.")}</Text>
+        
       </View>
     </Modal>
   );
@@ -242,5 +242,4 @@ const styles = StyleSheet.create({
   tileClip: { flex: 1, borderRadius: 9, overflow: "hidden" },
   optionText: { color: "rgba(255,255,255,0.6)", fontSize: 14, fontWeight: "800" },
   optionTextOn: { color: "#FFFFFF" },
-  hint: { color: "rgba(255,255,255,0.55)", fontSize: 12, textAlign: "center" },
 });

@@ -37,30 +37,24 @@ import type { AdminRight, Community, CommunityMember } from "../../../types/comm
 const MAX_TITLE_LENGTH = 16;
 
 /** English fallbacks for the bare label/hint keys the permissions lib exposes. */
-const RIGHT_COPY: Record<AdminRight, { label: string; hint: string }> = {
+const RIGHT_COPY: Record<AdminRight, { label: string; hint?: string }> = {
   change_info: {
     get label() { return _translateCopy("copy.e1cf4fb834a7", { defaultValue: "Change community info" }); },
-    hint: "Edit the name, description, avatar and banner",
   },
   delete_messages: {
     get label() { return _translateCopy("copy.708b60941566", { defaultValue: "Delete messages" }); },
-    hint: "Remove any message from the community chat",
   },
   restrict_members: {
-    get label() { return _translateCopy("copy.6e0921c6c48a", { defaultValue: "Ban users" }); },
-    hint: "Mute, remove and ban members",
+    get label() { return _translateCopy("copy.6e0921c6c48a", { defaultValue: "Mute and ban members" }); },
   },
   invite_users: {
-    get label() { return _translateCopy("copy.32bb1a843217", { defaultValue: "Invite users via link" }); },
-    hint: "Create and revoke invite links",
+    get label() { return _translateCopy("copy.32bb1a843217", { defaultValue: "Invite people" }); },
   },
   pin_messages: {
     get label() { return _translateCopy("copy.d25966790478", { defaultValue: "Pin messages" }); },
-    hint: "Pin a message to the top of the chat",
   },
   manage_events: {
     get label() { return _translateCopy("copy.9d0aa070ff87", { defaultValue: "Manage events" }); },
-    hint: "Create and edit community events",
   },
   add_admins: {
     get label() { return _translateCopy("copy.58287b1ebe9e", { defaultValue: "Add new admins" }); },
@@ -206,7 +200,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
           </View>
 
           <View>
-            <Text className="text-zinc-400 text-xs uppercase mb-1">
+            <Text className="text-zinc-400 text-xs mb-1">
               {t("communities.manage.whatCanTheyDo", { defaultValue: "What can this admin do?" })}
             </Text>
 
@@ -229,15 +223,17 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
                         defaultValue: RIGHT_COPY[right.key].label,
                       })}
                     </Text>
-                    <Text className="text-zinc-400 text-xs mt-0.5">
-                      {locked
-                        ? t("communities.manage.rightNotHeld", {
-                            defaultValue: "You do not have this right yourself",
-                          })
-                        : t(`communities.manage.rights.${right.hintKey}`, {
-                            defaultValue: RIGHT_COPY[right.key].hint,
-                          })}
-                    </Text>
+                    {locked || right.hintKey ? (
+                      <Text className="text-zinc-400 text-xs mt-0.5">
+                        {locked
+                          ? t("communities.manage.rightNotHeld", {
+                              defaultValue: "You do not have this right yourself",
+                            })
+                          : t(`communities.manage.rights.${right.hintKey}`, {
+                              defaultValue: RIGHT_COPY[right.key].hint,
+                            })}
+                      </Text>
+                    ) : null}
                   </View>
                   <CustomSwitch
                     value={locked ? false : permissions[right.key] === true}
@@ -254,7 +250,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
               );
             })}
 
-            <Text className="text-zinc-400 text-xs uppercase mt-5 mb-2">
+            <Text className="text-zinc-400 text-xs mt-5 mb-2">
               {t("communities.manage.customTitle", { defaultValue: "Custom title" })}
             </Text>
             <TextInput
@@ -269,11 +265,6 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
               editable={!busy}
               autoCapitalize="none"
             />
-            <Text className="text-zinc-400 text-xs mt-2">
-              {t("communities.manage.customTitleHint", {
-                defaultValue: "Shown instead of the default Admin badge.",
-              })}
-            </Text>
 
             <TouchableOpacity
               style={[styles.primaryBtn, busy && { opacity: 0.6 }]}

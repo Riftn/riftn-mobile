@@ -193,7 +193,7 @@ export const PetSection = React.memo(function PetSection() {
               </View>
             ) : null}
             <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.rules")}</Text>
-            <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.requests")}</Text>
+            
             <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.chat")}</Text>
           </View>
           {data?.feeders.length ? (

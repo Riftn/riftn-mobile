@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   subtitle: { color: "#A1A1AA", fontSize: 15, lineHeight: 22, marginTop: 8 },
   urlCard: { marginHorizontal: 16, marginTop: 20, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   urlInner: { padding: 16 },
-  urlLabel: { color: "#71717A", fontSize: 11, fontWeight: "600", letterSpacing: 1.2, textTransform: "uppercase" },
+  urlLabel: { color: "#71717A", fontSize: 12, fontWeight: "600" },
   urlText: { color: "#FFFFFF", fontSize: 13, fontFamily: "monospace", marginTop: 8, lineHeight: 19 },
   copyBtn: {
     marginTop: 14,

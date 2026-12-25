@@ -220,7 +220,7 @@ export function PageSection({
       {title || eyebrow || action ? (
         <View style={[styles.sectionHead, c.immersive && { flexWrap: "wrap" }, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
           <View style={{ flexShrink: 1 }}>
-            {eyebrow ? <Text style={[styles.eyebrow, c.immersive && { fontSize: 12, color: c.chipInk }]}>{eyebrow.toUpperCase()}</Text> : null}
+            {eyebrow ? <Text style={[styles.eyebrow, c.immersive && { fontSize: 12, color: c.chipInk }]}>{eyebrow}</Text> : null}
             {title ? <Text numberOfLines={c.immersive ? 2 : 1} className="text-theme-neutrals-100" style={[styles.sectionTitle, c.immersive && styles.heading]}>{title}</Text> : null}
           </View>
           <OnPageContext.Provider value>{action ?? null}</OnPageContext.Provider>
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   // Icon chips stretch across the row, so their line keeps to the icon.
   iconLine: { left: "50%", width: 20, marginLeft: -10 },
   sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, marginBottom: 12 },
-  eyebrow: { fontSize: 10.5, fontWeight: "600", letterSpacing: 1.4, color: "rgba(255,255,255,0.45)" },
+  eyebrow: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.55)" },
   heading: { fontSize: 18, lineHeight: 23 },
   sectionTitle: { fontSize: 15, fontWeight: "600" },
   empty: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 56 },

@@ -167,7 +167,7 @@ const EarningsComparisonCard: React.FC = () => {
 
   return (
     <PageSection title={t("earningsVs.title")}>
-      <Text style={styles.cardSubtitle}>{t("earningsVs.subtitle")}</Text>
+      
 
       {loading ? (
         <View style={styles.loadingBox}>
@@ -283,7 +283,6 @@ const EarningsComparisonCard: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  cardSubtitle: { color: "#A6A9AC", fontSize: 12, marginTop: -8, marginBottom: 14 },
   loadingBox: { alignItems: "center", paddingVertical: 24 },
   tilesRow: { flexDirection: "row", gap: 6, marginBottom: 12 },
   tile: {

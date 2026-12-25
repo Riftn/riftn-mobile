@@ -80,11 +80,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
             ? t("onboarding.checklist.finishedTitle")
             : t("onboarding.checklist.title")}
         </Text>
-        <Text className="text-theme-neutrals-400 text-sm mt-1">
-          {complete
-            ? t("onboarding.checklist.finishedBody")
-            : t("onboarding.checklist.subtitle")}
-        </Text>
+        {complete ? <Text className="text-theme-neutrals-400 text-sm mt-1">{t("onboarding.checklist.finishedBody")}</Text> : null}
 
         <View className="h-1.5 rounded-full bg-theme-neutrals-800 overflow-hidden mt-4">
           <View

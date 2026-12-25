@@ -474,14 +474,14 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
     ({ item }: { item: Row }) => {
       if (item.kind === "header") {
         return (
-          <Text className="text-theme-neutrals-500 text-[12px] font-semibold uppercase px-4 pt-3 pb-1">
+          <Text className="text-theme-neutrals-500 text-[12px] font-semibold px-4 pt-3 pb-1">
             {t("explore.people")}
           </Text>
         );
       }
       if (item.kind === "groupsHeader") {
         return (
-          <Text className="text-theme-neutrals-500 text-[12px] font-semibold uppercase px-4 pt-1 pb-1">
+          <Text className="text-theme-neutrals-500 text-[12px] font-semibold px-4 pt-1 pb-1">
             {t("dm.shareGroups")}
           </Text>
         );
@@ -501,7 +501,6 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
               <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{newPostName}</Text>
-              <Text className="text-[12px] text-theme-neutrals-400" numberOfLines={1}>{t("shareIn.newPostHint")}</Text>
             </View>
             <Ionicons name={rowIcon} size={18} color="#D4D4D8" />
           </TouchableOpacity>
@@ -523,7 +522,6 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
               <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{publicChatName}</Text>
-              <Text className="text-[12px] text-theme-neutrals-400" numberOfLines={1}>{t("publicChat.subtitle")}</Text>
             </View>
             <Ionicons name="chatbubbles-outline" size={18} color="#D4D4D8" />
           </TouchableOpacity>

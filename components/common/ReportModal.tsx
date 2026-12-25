@@ -310,7 +310,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
           {reasons.map((reason) => {
             const isSelected = selectedReason === reason.id;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: isSelected }}
                 key={reason.id}
                 onPress={() => setSelectedReason(reason.id)}
                 activeOpacity={0.7}
@@ -349,7 +349,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         {/* Additional details */}
         {selectedReason && (
           <View className="mb-4" onLayout={(e) => { detailsY.current = e.nativeEvent.layout.y; }}>
-            <Text className="text-theme-neutrals-400 text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <Text className="text-theme-neutrals-400 text-xs font-semibold mb-1.5">
               {t("report.additionalDetails")}
             </Text>
             <TextInput

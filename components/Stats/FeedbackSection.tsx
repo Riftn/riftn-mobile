@@ -170,19 +170,12 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
   return (
     <>
       <PageSection title={titled ? t("stats.feedback.title", "Feedback") : undefined} style={styles.card}>
-        <Text style={styles.intro}>
-          {t(
-            "stats.feedback.intro",
-            "Been using Riftn for a while? Tell us what it has been like. Good, bad or specific, all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.",
-          )}
-        </Text>
-
         {submitted ? (
           <View style={styles.done}>
             <Text style={styles.intro}>
               {t(
                 "stats.feedback.thanks",
-                "Got it, thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.",
+                "Thank you. A person checks every quote before we use it.",
               )}
             </Text>
             <Pressable onPress={() => setSubmitted(false)}>
@@ -221,7 +214,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
               <Text style={styles.consentText}>
                 {t(
                   "stats.feedback.consentPromo",
-                  "I authorise Riftn to quote this feedback in marketing and promotional materials.",
+                  "Riftn can quote this in its marketing",
                 )}
               </Text>
             </Pressable>
@@ -232,7 +225,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
                 <Text style={styles.consentText}>
                   {t(
                     "stats.feedback.consentName",
-                    "You can show my username alongside it. Leave this unticked to be quoted anonymously.",
+                    "Show my username with it",
                   )}
                 </Text>
               </Pressable>
@@ -302,7 +295,6 @@ const styles = StyleSheet.create({
   boxChecked: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
   boxTick: { color: "#09090B", fontSize: 12, fontWeight: "700", lineHeight: 14 },
   submitRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  submit: { backgroundColor: "#F4F4F5", borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
   submitDisabled: { backgroundColor: "#2A2A2A" },
   submitText: { color: "#09090B", fontWeight: "700", fontSize: 13 },
   submitTextDisabled: { color: "#6F7174" },

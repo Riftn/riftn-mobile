@@ -136,7 +136,7 @@ const PermissionModalProvider: React.FC = memo(() => {
             onPress={isSettings ? handleOpenSettings : handleContinue}
           >
             <Text className="text-white font-semibold text-[15px]">
-              {isSettings ? _copy("copy.3f940108cb1e", { defaultValue: "Open Settings" }) : _copy("copy.31fbef162594", { defaultValue: "Continue" })}
+              {isSettings ? _copy("copy.3f940108cb1e", { defaultValue: "Open settings" }) : _copy("copy.31fbef162594", { defaultValue: "Continue" })}
             </Text>
           </TouchableOpacity>
         </AccentButtonGradient>
@@ -147,7 +147,7 @@ const PermissionModalProvider: React.FC = memo(() => {
           onPress={dismiss}
         >
           <Text className="text-theme-neutrals-400 text-sm font-medium">
-            {isSettings ? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" }) : _copy("copy.ccb4c324f516", { defaultValue: "Not Now" })}
+            {isSettings ? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" }) : _copy("copy.ccb4c324f516", { defaultValue: "Not now" })}
           </Text>
         </TouchableOpacity>
       </View>

@@ -18,7 +18,7 @@ export default function PhotoGridPanel({ project, current, commit, select, time,
   return <View className="px-3" style={{ gap: 10 }}>
     <PhotoArrangementPanel project={project} current={current} commit={commit} time={time} selectedId={selectedId} />
     <MockupFrameControls project={project} current={current} commit={commit} select={select} time={time} selectedId={selectedId} />
-    <Text className="text-xs text-white/60">{t("editor.grids.mobileHint", { defaultValue: "Insert a photo layout. Tap a frame and choose Replace selected layer to fill it with a photo or video." })}</Text>
+    <Text className="text-xs text-white/60">{t("editor.grids.mobileHint", { defaultValue: "Tap a frame, then Replace selected layer to fill it." })}</Text>
     <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{PHOTO_GRIDS.map(preset => <Pressable key={preset.id} accessibilityRole="button" accessibilityState={{ selected: grid === preset.id }} onPress={() => setGrid(preset.id)} className={`rounded-lg border p-3 ${grid === preset.id ? "border-white bg-white/10" : "border-white/15"}`} style={{ gap: 8 }}>
       <View style={{ width: 72, height: 48 }}>{[...preset.cells].map(([column, row, columns, rows], index) => <Svg key={index} viewBox="0 0 100 100" preserveAspectRatio="none" width={columns * 72 / preset.columns - 2} height={rows * 48 / preset.rows - 2} style={{ position: "absolute", left: column * 72 / preset.columns + 1, top: row * 48 / preset.rows + 1 }}><Path d={mediaFramePreview(frame)} fill="#94a3b8" /></Svg>)}</View>
       <Text className="text-xs text-white">{t(`editor.grids.layout.${preset.id}`, { defaultValue: preset.label })}</Text>

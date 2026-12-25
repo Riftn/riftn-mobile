@@ -30,7 +30,7 @@ function NotesDraft({ project, current, commit, index, start }: Props & { index:
     <TextInput accessibilityLabel={t("editor.notes.presenter", { defaultValue: "Presenter notes" })} multiline value={notes} onChangeText={value => { setNotes(value); setMessage(""); }} maxLength={10000} textAlignVertical="top" className="min-h-[88px] rounded-lg border border-white/20 px-3 py-2 text-white" />
     <Pressable accessibilityRole="button" onPress={save} className="min-h-[40px] items-center justify-center rounded-lg bg-white px-3"><Text className="text-xs font-semibold text-black">{t("editor.notes.save", { defaultValue: "Save page notes" })}</Text></Pressable>
     {!!message && <Text accessibilityLiveRegion="polite" className="text-xs text-white/60">{message}</Text>}
-    <Text className="text-xs text-white/45">{t("editor.notes.hint", { defaultValue: "Names and notes are saved with this design. They do not appear in image, video, or PDF exports." })}</Text>
+    <Text className="text-xs text-white/45">{t("editor.notes.hint", { defaultValue: "Notes are not in your exports." })}</Text>
   </View>;
 }
 export default function PageNotesPanel(props: Props) {

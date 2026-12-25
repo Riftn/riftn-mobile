@@ -79,7 +79,7 @@ export function SignInSavedProfiles({ disabled }: SignInSavedProfilesProps) {
 
   return (
     <View style={{ marginBottom: 24 }}>
-      <Text className="text-theme-neutrals-500 text-xs uppercase mb-2 px-1">
+      <Text className="text-theme-neutrals-500 text-xs mb-2 px-1">
         {t('signInSheet.continueAs')}
       </Text>
       {restorable.map((profile) => (

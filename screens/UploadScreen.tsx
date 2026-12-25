@@ -3545,7 +3545,7 @@ export default function UploadScreen() {
                 {composerSchedule
                   ? t("upload.liveTiming.laterHint", { defaultValue: "Followers get a reminder before you start." })
                   : isStageMode
-                    ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
+                    ? ""
                     : liveGame && !liveSettings.useEncoder
                       ? t("live.screenShare.anyApp")
                       : !liveSettings.cameraOn

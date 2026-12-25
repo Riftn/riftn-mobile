@@ -274,7 +274,7 @@ function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Parti
         {rule.actions.map((action, i) => (
           <View key={i} className="rounded-lg bg-theme-neutrals-800/60 p-3 gap-2">
             <View className="flex-row items-center justify-between">
-              <Text className="text-theme-neutrals-400 text-[11px] font-semibold uppercase">{t(`liveStudio.rules.actionTypes.${action.type}`)}</Text>
+              <Text className="text-theme-neutrals-400 text-xs font-semibold">{t(`liveStudio.rules.actionTypes.${action.type}`)}</Text>
               <TouchableOpacity
                 onPress={() => onChange({ actions: rule.actions.filter((_, j) => j !== i) })}
                 accessibilityLabel={t("liveStudio.rules.removeAction")}

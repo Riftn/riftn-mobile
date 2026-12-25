@@ -77,8 +77,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
       const groupStart = index === 0 || (suggestions[index - 1]?.kind ?? "user") !== kind;
       const heading = mixed && groupStart ? (
         <Text
-          className="text-theme-neutrals-500 text-[11px] font-semibold uppercase px-4 pt-2.5 pb-0.5"
-          style={{ letterSpacing: 0.6 }}
+          className="text-theme-neutrals-500 text-xs font-semibold px-4 pt-2.5 pb-0.5"
         >
           {kind === "community"
             ? t("mentionLinks.communities", { defaultValue: "Communities" })

@@ -81,10 +81,6 @@ export default function LaunchpadScreen() {
     <View style={{ marginBottom: 14 }}>
       {/* Hero */}
       <PageSection>
-        <View style={styles.badgeRow}>
-          <Icon name="Rocket" size={13} color="rgba(255,255,255,0.6)" />
-          <Text style={styles.badge}>{t("launchpad.phaseBadge")}</Text>
-        </View>
         <Text style={styles.heroTitle}>{t("launchpad.heroTitle")}</Text>
         <Text style={styles.heroSub}>{t("launchpad.heroSubtitle")}</Text>
         {DIGITAL_PURCHASES_ENABLED && (
@@ -198,8 +194,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.07)",
   },
-  badgeRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  badge: { color: "rgba(255,255,255,0.6)", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.6 },
   heroTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800", marginTop: 6 },
   heroSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 19, marginTop: 4 },
   createBtn: {

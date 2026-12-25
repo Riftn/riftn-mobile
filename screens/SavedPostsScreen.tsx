@@ -428,7 +428,7 @@ const SavedPostsScreen: React.FC = () => {
         <ScreenHeader
           icon="bookmarks"
           title={selectedFolder.name}
-          subtitle={selectedFolder.description || t("savedPosts.collectionSubtitle")}
+          subtitle={selectedFolder.description || undefined}
           canGoBack
           onBackPress={() => {
             setSelectedFolder(null);

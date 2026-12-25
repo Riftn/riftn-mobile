@@ -92,15 +92,14 @@ export default function ChatSearchDiscover({ query, myAddress, knownAddresses, o
   const nothingAnywhere = ready && !loadingPeople && !loadingCommunities && !users.length && !communities.length;
   const shown = query.trim();
 
-  const section = (label: string) => <Text style={styles.section}>{label.toUpperCase()}</Text>;
+  const section = (label: string) => <Text style={styles.section}>{label}</Text>;
 
-  const actions: { icon: IconName; label: string; sub: string; onPress: () => void }[] = [
-    { icon: "Mail", label: t("dm.searchDiscover.newChat"), sub: t("dm.searchDiscover.newChatSub"), onPress: onNewChat },
-    { icon: "Users", label: t("dm.searchDiscover.newGroup"), sub: t("dm.searchDiscover.newGroupSub"), onPress: onNewGroup },
+  const actions: { icon: IconName; label: string; onPress: () => void }[] = [
+    { icon: "Mail", label: t("dm.searchDiscover.newChat"), onPress: onNewChat },
+    { icon: "Users", label: t("dm.searchDiscover.newGroup"), onPress: onNewGroup },
     {
       icon: "Share",
       label: t("dm.searchDiscover.invite"),
-      sub: t("dm.searchDiscover.inviteSub"),
       onPress: () => { Share.share({ message: t("dm.searchDiscover.inviteMessage", { url: "https://riftn.com" }) }).catch(() => {}); },
     },
   ];
@@ -187,7 +186,6 @@ export default function ChatSearchDiscover({ query, myAddress, knownAddresses, o
           <TouchableOpacity key={a.icon} style={[styles.glass, styles.action]} activeOpacity={0.75} onPress={a.onPress} accessibilityRole="button">
             <View style={styles.actionIcon}><Icon name={a.icon} size={15} color="#FFFFFF" /></View>
             <Text numberOfLines={1} style={styles.actionLabel}>{a.label}</Text>
-            <Text numberOfLines={1} style={styles.sub}>{a.sub}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -201,7 +199,6 @@ export default function ChatSearchDiscover({ query, myAddress, knownAddresses, o
         <View style={[styles.actionIcon, { marginBottom: 0 }]}><Icon name="Search" size={15} color="#FFFFFF" /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={styles.actionLabel}>{t("dm.searchDiscover.searchAll", { q: shown })}</Text>
-          <Text numberOfLines={1} style={styles.sub}>{t("dm.searchDiscover.searchAllSub")}</Text>
         </View>
         <Icon name="ChevronRight" size={16} color="#71717A" />
       </TouchableOpacity>
@@ -214,7 +211,7 @@ const styles = StyleSheet.create({
   hintRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 2 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#71717A" },
   hint: { flex: 1, color: "#A1A1AA", fontSize: 13 },
-  section: { color: "#71717A", fontSize: 11, fontWeight: "600", letterSpacing: 1.5, marginTop: 20, marginBottom: 10, paddingHorizontal: 2 },
+  section: { color: "#71717A", fontSize: 12, fontWeight: "600", marginTop: 20, marginBottom: 10, paddingHorizontal: 2 },
   bubbles: { gap: 12, paddingHorizontal: 2 },
   bubble: { width: 64, alignItems: "center" },
   ring: { borderRadius: 32, padding: 2, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },

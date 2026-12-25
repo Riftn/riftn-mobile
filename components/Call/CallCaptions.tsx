@@ -143,5 +143,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingVertical: 12 },
   check: { width: 28 },
   rowText: { fontSize: 15, fontWeight: "500" },
-  heading: { fontSize: 12, fontWeight: "600", paddingHorizontal: 20, paddingTop: 14, paddingBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 },
+  heading: { fontSize: 12, fontWeight: "600", paddingHorizontal: 20, paddingTop: 14, paddingBottom: 4 },
 });

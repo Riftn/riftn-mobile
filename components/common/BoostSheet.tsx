@@ -24,9 +24,9 @@ import BadgeArtwork from "./BadgeArtwork";
  * **The copy never promises the top spot outright.** The slot rotates, weighted
  * by tier — what is bought is a window plus a share of voice inside it.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, Pressable, ActivityIndicator, Image, TextInput } from "react-native";
+import { View, Text, Pressable, ActivityIndicator, TextInput } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
@@ -259,7 +259,7 @@ export default function BoostSheet({
               </View>
               <View className="items-end">
                 <Text className="text-lg font-semibold text-white">{status.minutesPerBoost}</Text>
-                <Text className="text-[10px] uppercase tracking-wider text-zinc-500">{t("superpowers.minutesUnit")}</Text>
+                <Text className="text-xs text-zinc-500">{t("superpowers.minutesUnit")}</Text>
               </View>
             </View>
 
@@ -299,7 +299,7 @@ export default function BoostSheet({
               {powers.map(power => {
                 const isChosen = power.key === chosen;
                 return (
-                  <Pressable
+                  <Pressable accessibilityState={{ selected: isChosen }}
                     key={power.key}
                     onPress={() => power.enabled && setChosen(power.key)}
                     disabled={!power.enabled}
@@ -346,7 +346,7 @@ export default function BoostSheet({
                   {tierNames.map(name => {
                     const picked = targetTiers.includes(name);
                     return (
-                      <Pressable
+                      <Pressable accessibilityState={{ selected: picked }}
                         key={name}
                         onPress={() =>
                           setTargetTiers(prev =>

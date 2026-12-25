@@ -46,7 +46,6 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsLinkRow
           icon="Images"
           label={t('chatMedia.title', 'Chat media')}
-          info={t('chatMedia.settingDesc', 'Photos, GIFs and voice notes from your group and community chats')}
           onPress={() => navigation.navigate(ScreenNames.ChatMedia)}
         />
       </SettingsSection>
@@ -59,7 +58,6 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsLinkRow
           icon="Gift"
           label={t('screens.freeDmAccessList')}
-          info={t('screens.freeDmAccessSubtitle')}
           onPress={onOpenFreeAccessList}
         />
       </SettingsSection>
@@ -75,10 +73,6 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsToggleRow
           icon="WandSparkles"
           label={t('settings.smartReplies', 'Suggested replies')}
-          info={t(
-            'settings.smartRepliesDesc',
-            'Draft two replies you can tap in a chat. The × on the suggestions turns this off.',
-          )}
           value={smartReplies}
           onValueChange={async (v) => {
             // Suggestions send the chat to third-party AI, so turning them on
@@ -91,7 +85,6 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsInfoRow
           icon="Lock"
           label={t('settings.e2eEncryption')}
-          info={t('settings.e2eEncryptionDesc')}
           right={
             <Text className="text-theme-neutrals-300 text-xs font-medium">
               {t('settings.e2eAutomatic')}

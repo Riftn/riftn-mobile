@@ -333,7 +333,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             <>
               <Icon name="UserPlus" size={14} color={scroller ? colors.accentForeground : immersive ? KEY_INK : "#fff"} />
               <Text style={[s.glassBtnLabel, scroller && { color: colors.accentForeground }, immersive && s.solidKeyLabel]}>
-                {followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow Back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
+                {followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
               </Text>
             </>
           )}

@@ -124,7 +124,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
 
             {grantableTiers.length > 1 ? (
               <View className="mb-3">
-                <Text className="text-theme-neutrals-500 text-[10px] uppercase tracking-wide mb-2">
+                <Text className="text-theme-neutrals-500 text-xs mb-2">
                   {t('settings.badgeDelegationPickTier')}
                 </Text>
                 <View className="flex-row flex-wrap">
@@ -132,7 +132,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
                     const selected = name === tier;
                     const tierSource = badgeImageFor(name);
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityState={{ selected: selected }}
                         key={name}
                         onPress={() => setTier(name)}
                         disabled={!canGrant || grant.isPending}

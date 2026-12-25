@@ -7,7 +7,7 @@ import { tokenLabel } from '../../../libs/token-label';
  * only stores the rule. Mirrors dehubweb manage/HoldersTab.tsx.
  */
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, Image } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -104,7 +104,7 @@ export function HoldersTab({ community, onSaved }: { community: Community; membe
               {HOLDER_GATE_CHAINS.map((chain) => {
                 const active = chain.id === chainId;
                 return (
-                  <TouchableOpacity key={chain.id} onPress={() => setChainId(chain.id)} style={[styles.choice, active && styles.choiceActive]}>
+                  <TouchableOpacity accessibilityState={{ selected: active }} key={chain.id} onPress={() => setChainId(chain.id)} style={[styles.choice, active && styles.choiceActive]}>
                     <Text style={[styles.choiceText, active && styles.choiceTextActive]}>{chain.label}</Text>
                   </TouchableOpacity>
                 );

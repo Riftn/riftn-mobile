@@ -121,7 +121,7 @@ function RemixChips({ tokenId, overlay = false, onNavigate, style, info }: Omit<
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  chip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, maxWidth: "100%" },
+  chip: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, maxWidth: "100%" },
   overlayHit: { maxWidth: "100%" },
   chipOverlay: { backgroundColor: "rgba(0,0,0,0.5)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.25)" },
   inner: { flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },

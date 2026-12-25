@@ -214,8 +214,8 @@ const SmartReplyTrayComponent: React.FC<SmartReplyTrayProps> = ({
                   {s ? (
                     <>
                       <Text
-                        className="text-[9px] uppercase leading-4 text-theme-neutrals-500"
-                        style={{ width: "100%", letterSpacing: 0.9, textAlign: "center" }}
+                        className="text-xs leading-4 text-theme-neutrals-500"
+                        style={{ width: "100%", textAlign: "center" }}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                       >

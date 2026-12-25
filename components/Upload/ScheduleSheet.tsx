@@ -241,7 +241,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
               <Icon name="Hourglass" size={16} color="#FFFFFF" />
               <View style={styles.whenOnlineText}>
                 <Text style={[styles.pickTitle, ink(false)]}>{t("dmSchedule.whenOnline", { defaultValue: "When they're next online" })}</Text>
-                <Text style={[styles.pickSub, ink(false)]}>{t("dmSchedule.whenOnlineHint", { defaultValue: "Shows as sent now. It reaches them the next time they open Riftn, and the tick turns double when they read it." })}</Text>
+                <Text style={[styles.pickSub, ink(false)]}>{t("dmSchedule.whenOnlineHint", { defaultValue: "They get it the next time they open Riftn." })}</Text>
               </View>
             </View>
           </Pressable>
@@ -323,7 +323,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
                           const past = at.getTime() <= earliest;
                           const picked = sameDay(at, day) && minutes === hour * 60;
                           return (
-                            <Pressable
+                            <Pressable accessibilityState={{ selected: picked }}
                               key={hour}
                               disabled={past}
                               onPress={() => choose(at)}
@@ -348,7 +348,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
                   </View>
                   <Text style={styles.fansBasis}>
                     {fans.data?.basis === "followers"
-                      ? t("whenSheet.fansBasis", { defaultValue: "Brighter means more of your followers were watching, last {{count}} days.", count: fans.data.days })
+                      ? t("whenSheet.fansBasis", { defaultValue: "Brighter means more followers were watching, last {{count}} days.", count: fans.data.days })
                       : t("whenSheet.everyoneBasis", { defaultValue: "Not enough follower activity yet, so this is everyone on Riftn." })}
                   </Text>
                 </View>
@@ -357,7 +357,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
           </View>
         ) : null}
 
-        <Text style={styles.eyebrow}>{t("whenSheet.orPickDay", { defaultValue: "Or pick a day" }).toUpperCase()}</Text>
+        <Text style={styles.eyebrow}>{t("whenSheet.orPickDay", { defaultValue: "Or pick a day" })}</Text>
         <ScrollView ref={stripRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
           {days.map((d, i) => {
             const active = i === dayIndex;
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   pickSub: { fontSize: 12, fontWeight: "500", opacity: 0.7 },
   whenOnline: { flexDirection: "row", alignItems: "center", gap: 12 },
   whenOnlineText: { flex: 1, gap: 2 },
-  eyebrow: { color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: "600", letterSpacing: 1.3, marginBottom: -6 },
+  eyebrow: { color: "rgba(255,255,255,0.5)", fontSize: 12, fontWeight: "600", marginBottom: -6 },
   strip: { gap: 4 },
   day: { width: DAY_WIDTH - 4, alignItems: "center", paddingTop: 6, paddingBottom: 10, gap: 2 },
   dayName: { color: "#FFFFFF", fontSize: 11, fontWeight: "500" },

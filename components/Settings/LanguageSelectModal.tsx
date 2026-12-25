@@ -1,5 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo } from "react";
 import { View, Text, TouchableOpacity, TextInput, DevSettings } from "react-native";
 import * as Updates from "expo-updates";
 import { useTranslation } from "react-i18next";
@@ -100,9 +100,9 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
             </View>
           )}
         </View>
-        {subtitle !== "" ? (
+        {subtitle ? (
           <Text className="text-theme-neutrals-500 text-xs mt-1">
-            {subtitle ?? t("settings.languageDesc")}
+            {subtitle}
           </Text>
         ) : null}
       </View>
@@ -147,7 +147,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
               const isLast = idx === filtered.length - 1;
 
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: isActive }}
                   key={lang.code}
                   onPress={() => handleSelect(lang.code)}
                   activeOpacity={0.7}
@@ -163,9 +163,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
                     >
                       {lang.nativeName}
                     </Text>
-                    <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                      {lang.name} · {lang.code}
-                    </Text>
+                    {lang.name !== lang.nativeName && <Text className="text-theme-neutrals-500 text-xs mt-0.5">{lang.name}</Text>}
                   </View>
                   {isActive && (
                     <View className="w-5 h-5 rounded-full bg-white/10 items-center justify-center">

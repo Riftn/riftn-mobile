@@ -36,7 +36,7 @@ export default function FilmProjectPanel({ project, current, commit, onGenerate 
     commit({ ...latest, settings: { ...latest.settings, filmProject: next } }); setIssue(false);
   };
   const action = (label: string, press: () => void, disabled = false) => <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={press} className="rounded-xl border border-theme-neutrals-700 px-3 py-3" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-xs text-theme-neutrals-100">{label}</Text></Pressable>;
-  if (!film) return <View className="p-3"><Text className="font-semibold text-theme-neutrals-100">{t('editor.film.title')}</Text><Text className="my-2 text-xs text-theme-neutrals-400">{t('editor.film.intro')}</Text>{action(t('editor.film.create'), () => update({ version: 1, title: '', brief: '', referenceMediaIds: [], shots: [] }))}</View>;
+  if (!film) return <View className="p-3"><Text className="font-semibold text-theme-neutrals-100">{t('editor.film.title')}</Text>{action(t('editor.film.create'), () => update({ version: 1, title: '', brief: '', referenceMediaIds: [], shots: [] }))}</View>;
   const shot = film.shots.find(value => value.id === selected) ?? film.shots[0];
   const missing = new Set(filmProjectMediaIds(film).filter(id => !media.some(item => item.id === id)));
   const changeShot = (patch: Partial<FilmShot>) => update({ ...film, shots: film.shots.map(value => value.id === shot?.id ? { ...value, ...patch } : value) });
@@ -60,7 +60,6 @@ export default function FilmProjectPanel({ project, current, commit, onGenerate 
   };
   return <View className="p-3">
     <Text className="font-semibold text-theme-neutrals-100">{t('editor.film.title')}</Text>
-    <Text className="mt-2 text-xs text-theme-neutrals-400">{t('editor.film.intro')}</Text>
     {mediaLoaded && missing.size > 0 && action(t('editor.film.repairRefs'), () => { const clean = removeFilmProjectMedia(film, missing); if (clean) update(clean); })}
     {field(t('editor.film.name'), film.title, title => update({ ...film, title }), 200)}
     {field(t('editor.film.brief'), film.brief, brief => update({ ...film, brief }), 3000, true)}
@@ -92,7 +91,7 @@ export default function FilmProjectPanel({ project, current, commit, onGenerate 
         }finally{await FileSystem.deleteAsync(file,{idempotent:true}).catch(()=>{});}
       }}/>
       <View className="mt-3 flex-row flex-wrap gap-2">{action(t('editor.film.frame'), () => { void prepare('image'); }, preparing || !shot.prompt.trim() || !onGenerate)}{action(t('editor.film.video'), () => { void prepare('video'); }, preparing || !shot.prompt.trim() || !onGenerate)}</View>
-      <Text className="mt-2 text-xs text-theme-neutrals-400">{t('editor.film.review')}</Text>
+      
       {choices(t('editor.film.result'), shot.resultMediaId ? [shot.resultMediaId] : [], ids => changeShot({ resultMediaId: ids[0] }), true)}
       {media.find(item => item.id === shot.resultMediaId)?.kind === 'image' && <Image accessibilityLabel={t('editor.film.result')} source={{ uri: media.find(item => item.id === shot.resultMediaId)!.url }} resizeMode="contain" style={{ width: '100%', height: 140, marginTop: 12 }} />}
       <Text className="mt-2 text-xs text-theme-neutrals-400">{t('editor.film.resultHint')}</Text>

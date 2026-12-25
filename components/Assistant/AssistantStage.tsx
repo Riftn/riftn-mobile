@@ -84,7 +84,7 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={onStop} style={s.voiceButton} accessibilityRole="button">
-              <Text style={s.voiceButtonText}>{t('copy.dd2108f1cda8', { defaultValue: 'Stop Voice Chat' })}</Text>
+              <Text style={s.voiceButtonText}>{t('copy.dd2108f1cda8', { defaultValue: 'Stop voice chat' })}</Text>
             </TouchableOpacity>
           </View>
           {exchangesLeft !== undefined && <Text style={s.left}>{exchangesLeft}{t('copy.bce319cfa7b7', { defaultValue: ' left' })}</Text>}
@@ -156,7 +156,7 @@ const s = StyleSheet.create({
   voiceButton: {
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 999,
+    borderRadius: 10,
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.14)',

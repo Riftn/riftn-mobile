@@ -65,7 +65,7 @@ export function HypeTrainBody({ train }: { train: HypeTrain }) {
     ? train.completed > 0
       ? t("liveHype.train.endedLevel", { level: train.completed, defaultValue: "Hype Train finished level {{level}}!" })
       : t("liveHype.train.ended", { defaultValue: "Hype Train ended" })
-    : t("liveHype.train.level", { level: train.level, defaultValue: "Hype Train · Level {{level}}" });
+    : t("liveHype.train.level", { level: train.level, defaultValue: "Hype train · Level {{level}}" });
   const detail = train.ended
     ? t("liveHype.train.thanks", { count: train.contributors, defaultValue: "Thanks to {{count}} supporters" })
     : mmss(left);

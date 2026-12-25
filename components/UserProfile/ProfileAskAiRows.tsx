@@ -24,9 +24,6 @@ export function AskAiMenuRow({ onPress }: { onPress: () => void }) {
           </View>
           <View className="flex-1">
             <Text className="text-white text-[15px] font-semibold">{t('profileAskAi.row', { defaultValue: 'Ask AI' })}</Text>
-            <Text className="text-theme-neutrals-500 text-xs mt-0.5" numberOfLines={1}>
-              {t('profileAskAi.rowSub', { defaultValue: 'Follow, like everything, catch up' })}
-            </Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
         </View>
@@ -55,15 +52,13 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
       key: 'followLikeAll',
       icon: <Ionicons name="add" size={18} color="#fff" />,
       title: t('profileAskAi.followLikeAll', { defaultValue: 'Follow and like everything' }),
-      sub: t('profileAskAi.followLikeAllSub', { handle, defaultValue: 'Follows {{handle}}, reacts to every post' }),
       prompt: t('profileAskAi.promptFollowLikeAll', { handle, defaultValue: 'Follow {{handle}} and react to all of their posts' }),
       count,
     },
     {
       key: 'likeAll',
-      icon: <Text style={{ fontSize: 15 }}>❤️</Text>,
+      icon: <Ionicons name="heart-outline" size={17} color="#fff" />,
       title: t('profileAskAi.likeAll', { defaultValue: 'Like all their posts' }),
-      sub: t('profileAskAi.likeAllSub', { defaultValue: 'Skips ones you already reacted to' }),
       prompt: t('profileAskAi.promptLikeAll', { handle, defaultValue: 'React to all of the posts by {{handle}}' }),
       count,
     },
@@ -71,7 +66,6 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
       key: 'catchUp',
       icon: <Ionicons name="flash" size={16} color="#fff" />,
       title: t('profileAskAi.catchUp', { defaultValue: 'Catch me up' }),
-      sub: t('profileAskAi.catchUpSub', { handle, defaultValue: 'What {{handle}} posted lately, in short' }),
       prompt: t('profileAskAi.promptCatchUp', { handle, defaultValue: 'Catch me up on what {{handle}} has posted lately' }),
       count: null,
     },
@@ -79,11 +73,10 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
       key: 'message',
       icon: <Ionicons name="create-outline" size={16} color="#fff" />,
       title: t('profileAskAi.message', { defaultValue: 'Write them a message' }),
-      sub: t('profileAskAi.messageSub', { defaultValue: 'Drafts a message, you send it' }),
       prompt: t('profileAskAi.promptMessage', { handle, defaultValue: 'Help me write a message to {{handle}}' }),
       count: null,
     },
-  ].filter(Boolean) as { key: string; icon: React.ReactNode; title: string; sub: string; prompt: string; count: number | null }[];
+  ].filter(Boolean) as { key: string; icon: React.ReactNode; title: string; prompt: string; count: number | null }[];
 
   const submit = () => {
     const q = question.trim();
@@ -136,9 +129,6 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
             </View>
             <View className="flex-1">
               <Text style={{ color: primary ? '#000' : '#fff' }} className="text-[15px] font-semibold">{a.title}</Text>
-              <Text style={{ color: primary ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.5)' }} className="text-xs mt-0.5" numberOfLines={1}>
-                {a.sub}
-              </Text>
             </View>
             {a.count != null && (
               <View className="ml-2 px-2 py-0.5 rounded-full" style={{ backgroundColor: primary ? '#000' : 'rgba(255,255,255,0.1)' }}>

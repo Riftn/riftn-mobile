@@ -139,7 +139,6 @@ const AssistantStyleSheetComponent: React.FC<AssistantStyleSheetProps> = ({
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                 >
-                  <Text style={s.emoji}>{style.emoji}</Text>
                   <Text style={s.label}>{t(`aiStyles.${style.id}`)}</Text>
                   {selected && <Icon name="Check" size={16} color="#F9FBFF" />}
                 </TouchableOpacity>
@@ -189,7 +188,6 @@ const s = StyleSheet.create({
     paddingVertical: 13,
   },
   rowSelected: { backgroundColor: 'rgba(255,255,255,0.07)' },
-  emoji: { fontSize: 20 },
   label: { color: '#F9FBFF', fontSize: 15, flex: 1 },
 });
 

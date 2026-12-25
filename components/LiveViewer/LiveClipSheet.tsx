@@ -341,7 +341,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
             copyToClipboard(liveClipLink(clip));
             toastSuccess(t("liveClips.linkCopied", { defaultValue: "Link copied" }));
           }, false, true)}
-          {clip.postTokenId != null && button(t("liveClips.viewShort", { defaultValue: "View Short" }), () => {
+          {clip.postTokenId != null && button(t("liveClips.viewShort", { defaultValue: "View short" }), () => {
             onClose();
             navigation.push(ScreenNames.PostResolver, { tokenId: String(clip.postTokenId) });
           })}

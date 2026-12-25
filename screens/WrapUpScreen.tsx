@@ -39,6 +39,7 @@ const logger = createLogger('WrapUp');
 const DIR = `${FileSystem.cacheDirectory ?? ''}wrap-up/`;
 /** A page's picture is always this size (web's year-card). */
 const PICTURE = { width: 1080, height: 1350 };
+const FILM = { width: 1080, height: 1920, mimeType: 'video/mp4' };
 /** Shown anyway after this long, so a page that never says it is ready is still reachable. */
 const COVER_MS = 15_000;
 
@@ -48,6 +49,27 @@ async function keepPicture(picture: string): Promise<{ uri: string; mimeType: st
   const uri = `${DIR}my-${WRAP_YEAR}-${Date.now()}.${png ? 'png' : 'jpg'}`;
   await FileSystem.writeAsStringAsync(uri, picture, { encoding: FileSystem.EncodingType.Base64 });
   return { uri, mimeType: png ? 'image/png' : 'image/jpeg' };
+}
+
+type VideoPart = Extract<WrapUpMessage, { do: 'video' }>;
+
+/** Adds a piece to the video's file. The file once the last one is in, null before that. */
+async function keepVideoPart({ id, part, parts, data }: VideoPart, held: { id: string; next: number }): Promise<string | null> {
+  const uri = `${DIR}my-${WRAP_YEAR}-${id}.mp4`;
+  if (part === 0) {
+    await FileSystem.makeDirectoryAsync(DIR, { intermediates: true });
+    // A video is tens of MB. One from the last hour may still be uploading; older ones go. Its id is when it was made.
+    for (const name of await FileSystem.readDirectoryAsync(DIR)) {
+      const made = Number(name.match(/-(\d+)\.mp4$/)?.[1]);
+      if (made && Number(id) - made > 3_600_000) await FileSystem.deleteAsync(DIR + name, { idempotent: true }).catch(() => undefined);
+    }
+    Object.assign(held, { id, next: 0 });
+  }
+  if (held.id !== id) return null;
+  if (held.next !== part) throw new Error('A piece of the video is missing');
+  await FileSystem.writeAsStringAsync(uri, data, { encoding: FileSystem.EncodingType.Base64, append: part > 0 });
+  held.next = part + 1;
+  return held.next === parts ? uri : null;
 }
 
 export default function WrapUpScreen() {
@@ -114,6 +136,31 @@ export default function WrapUpScreen() {
     else navigation.navigate(ScreenNames.Root as never);
   }, [navigation]);
 
+  const film = useRef({ id: '', next: 0 });
+  const parts = useRef(Promise.resolve());
+  const handleVideo = useCallback((message: VideoPart) => {
+    parts.current = parts.current.then(async () => {
+      try {
+        const uri = await keepVideoPart(message, film.current);
+        if (!uri) return;
+        if (message.what === 'save') await saveToLibrary(uri, 'video');
+        else if (message.what === 'story') openPhotoMoment({ uri, ...FILM, seconds: message.seconds });
+        else {
+          navigation.navigate(ScreenNames.Upload, {
+            tab: 'feed',
+            initialText: t('wrapUp.postText', { year: WRAP_YEAR, defaultValue: 'My {{year}} on Riftn' }),
+            video: { uri, ...FILM, duration: message.seconds * 1000, fileName: `riftn-${WRAP_YEAR}.mp4` },
+          });
+        }
+      } catch (error) {
+        // Said once: the pieces still on their way belong to a video that is gone.
+        film.current = { id: '', next: 0 };
+        logger.warn('Wrap up video failed', { what: message.what, error });
+        toastError(t('wrapUp.videoFailed', { defaultValue: "Couldn't make your video. Try again." }));
+      }
+    });
+  }, [navigation, t]);
+
   const busy = useRef(false);
   const handle = useCallback(async (message: WrapUpMessage) => {
     if (message.do === 'ready') return setReady(true);
@@ -123,6 +170,7 @@ export default function WrapUpScreen() {
       await Clipboard.setStringAsync(message.text);
       return toastSuccess(t('wrapUp.linkCopied', { defaultValue: 'Link copied' }));
     }
+    if (message.do === 'video') return handleVideo(message);
     if (busy.current) return;
     busy.current = true;
     try {
@@ -144,7 +192,7 @@ export default function WrapUpScreen() {
     } finally {
       busy.current = false;
     }
-  }, [close, navigation, t]);
+  }, [close, handleVideo, navigation, t]);
 
   const title = t('wrapUp.title', { year: WRAP_YEAR, defaultValue: 'Your {{year}}' });
   const again = () => { setFailed(false); setAttempt((n) => n + 1); };

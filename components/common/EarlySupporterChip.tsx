@@ -89,7 +89,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
             {myPlace >= 0 ? `${label} · ${placeLabel(myPlace)}` : label}
           </Text>
           <Text style={{ fontSize: 13, fontWeight: "700", letterSpacing: 0.4, color: sub, paddingHorizontal: 4, paddingBottom: 4 }}>
-            {t("features.earlySupporter.top", { defaultValue: "Top supporters" }).toUpperCase()}
+            {t("features.earlySupporter.top", { defaultValue: "Top supporters" })}
           </Text>
           {(top.data ?? [null, null, null]).map((row, i) => {
             const mine = !!row && row.key === me;

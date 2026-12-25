@@ -110,16 +110,16 @@ export function isPromotion(from: string | null | undefined, to: string | null |
   return ai >= 0 && bi > ai;
 }
 
-/** `10k`, `1m`, `50m` — the threshold beside the coin. */
+/** `10K`, `1M`, `50M` — the threshold beside the coin. */
 export function shortDhb(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return "0";
   if (value >= 1_000_000) {
     const m = value / 1_000_000;
-    return `${Number.isInteger(m) ? m : Number(m.toFixed(1))}m`;
+    return `${Number.isInteger(m) ? m : Number(m.toFixed(1))}M`;
   }
   if (value >= 1_000) {
     const k = value / 1_000;
-    return `${Number.isInteger(k) ? k : Number(k.toFixed(1))}k`;
+    return `${Number.isInteger(k) ? k : Number(k.toFixed(1))}K`;
   }
   return String(Math.round(value));
 }

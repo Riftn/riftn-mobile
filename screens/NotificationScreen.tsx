@@ -947,7 +947,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     {!!groupLabel && (
       <Text
         className="text-theme-neutrals-500"
-        style={{ paddingHorizontal: 18, paddingTop: groupFirst ? 6 : 16, paddingBottom: 4, fontSize: 12, fontWeight: '600', letterSpacing: 0.7, textTransform: 'uppercase' }}
+        style={{ paddingHorizontal: 18, paddingTop: groupFirst ? 6 : 16, paddingBottom: 4, fontSize: 12, fontWeight: '600' }}
       >
         {groupLabel}
       </Text>
@@ -1098,7 +1098,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                 alignSelf: 'flex-start',
                 paddingHorizontal: 10,
                 paddingVertical: 5,
-                borderRadius: 999,
+                borderRadius: 8,
                 borderWidth: 1,
                 borderColor: 'rgba(255,255,255,0.16)',
               }}

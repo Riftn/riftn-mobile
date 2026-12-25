@@ -35,7 +35,7 @@ const GettingStartedRow: React.FC = () => {
                 done: onboarding.settled,
                 total: onboarding.total,
               })
-            : t("onboarding.checklist.subtitle")
+            : undefined
         }
         onPress={() => {
           onboarding.reopen();

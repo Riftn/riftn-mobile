@@ -169,7 +169,7 @@ export async function payPostQuota(
 
   const txHash: string | undefined = receipt?.transactionHash || receipt?.hash || tx.hash;
   if (!txHash) {
-    throw new Error(_translateCopy("copy.19193d550a1f", { defaultValue: "The transfer went through but its hash is unknown — contact support." }));
+    throw new Error(_translateCopy("copy.19193d550a1f", { defaultValue: "The transfer went through but its hash is unknown. Contact support." }));
   }
 
   if (txHash !== tx.hash) onBroadcast?.({ txHash, chainId: payable.chainId });

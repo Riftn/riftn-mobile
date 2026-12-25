@@ -62,7 +62,6 @@ export default function ProfileSongSection() {
     <View className="mt-2" testID="edit-profile-song">
       <SettingsFieldLabel
         label={t("profileSong.title", { defaultValue: "Profile song" })}
-        info={t("profileSong.hint", { defaultValue: "A song under your bio. People tap it to listen." })}
       />
 
       {song ? (
@@ -93,7 +92,6 @@ export default function ProfileSongSection() {
             <SettingsToggleRow
               icon="Volume2"
               label={t("profileSong.autoplay", { defaultValue: "Play when people visit" })}
-              info={t("profileSong.autoplayHint", { defaultValue: "Fades in softly when someone opens your profile. They can stop it with one tap." })}
               value={song.autoplay}
               busy={saving}
               onValueChange={(on) => void save({ ...song, autoplay: on })}

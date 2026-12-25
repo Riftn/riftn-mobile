@@ -395,12 +395,11 @@ export default function AgentsScreen() {
 
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={agents ?? []} team={team} />
-        {agentAllowance && <Text style={styles.agentDesc}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text>}
+        {agentAllowance && <Text style={styles.agentDesc}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` · ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text>}
         {isCreating ? (
           <PageSection>
             <View style={styles.cardInner}>
               <Text style={styles.formTitle}>{t("agents.newAgent")}</Text>
-              <Text style={styles.agentDesc}>{t("agents.createDescription")}</Text>
               <Text style={styles.fieldLabel}>{t("agents.agentUsername")}</Text>
               <LiquidGlass style={{ borderRadius: 12 }}><TextInput
                 value={name}
@@ -516,7 +515,7 @@ const styles = StyleSheet.create({
   agentDesc: { color: "#D4D4D8", fontSize: 14, lineHeight: 21 },
   connectionToggle: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(0,0,0,0.25)", borderRadius: 12, padding: 13 },
   connectionToggleText: { color: "#fff", fontSize: 14, fontWeight: "600" },
-  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: "rgba(255,255,255,0.08)" },
+  badge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: "rgba(255,255,255,0.08)" },
   badgeActive: { backgroundColor: "#fff" },
   badgeText: { color: MUTED, fontSize: 11, fontWeight: "600" },
   badgeTextActive: { color: "#000" },

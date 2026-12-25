@@ -290,7 +290,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
           </TouchableOpacity>
         ) : null}
       </View>
-      <Text style={styles.hint}>{t("madeFilters.frameHint", { defaultValue: "A tall PNG with a see-through middle works best, like a border with your event or brand name." })}</Text>
+      <Text style={styles.hint}>{t("madeFilters.frameHint", { defaultValue: "A tall PNG with a see-through middle works best." })}</Text>
       <Text style={styles.hint}>{t("madeFilters.publicNote", { defaultValue: "Saved filters are public. Anyone can use and share them, and anyone can report one." })}</Text>
       <View style={{ flexDirection: "row", gap: 8 }}>
         <TouchableOpacity onPress={onCancel} style={[styles.chip, styles.glass]} accessibilityRole="button">

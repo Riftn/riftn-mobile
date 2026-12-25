@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import GlassModal from "../ui/GlassModal";
@@ -54,7 +54,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
         <Text className="text-white/60 text-xs mb-4">{t("superpowers.holdToUnlock")}</Text>
         <View className="flex-row gap-2 mb-4">
           {(["card", "crypto"] as const).map(option => (
-            <TouchableOpacity key={option} onPress={() => setMethod(option)}
+            <TouchableOpacity accessibilityState={{ selected: method === option }} key={option} onPress={() => setMethod(option)}
               className={`flex-1 h-11 rounded-xl border items-center justify-center ${method === option ? "bg-white/20 border-white/40" : "bg-white/5 border-white/10"}`}>
               <Text className="font-semibold" style={{ color: '#fff' }}>{option === "card" ? _copy("copy.be3702e3f1af", { defaultValue: "Card" }) : _copy("copy.df12b8f89b61", { defaultValue: "Crypto" })}</Text>
             </TouchableOpacity>

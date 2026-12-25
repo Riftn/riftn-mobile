@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AppState, Appearance, Platform } from 'react-native';
+import { AppState, Appearance, Platform, type ColorValue } from 'react-native';
 import * as SystemUI from 'expo-system-ui';
 import { colorScheme, vars } from 'nativewind';
 import { getAppPrefs, setAppPref, useAppPrefs } from '../hooks/useAppPrefs';
@@ -76,6 +76,14 @@ const SYSTEM_CONTROL_SURFACE = {
   borderTopColor: 'rgba(255,255,255,0.45)',
   borderRadius: 12,
 };
+
+/** What a picked key adds to its theme's key: a raised fill and an ink rim. */
+const pickedKey = (fill: ColorValue | undefined, ink: string) => ({ backgroundColor: fill, borderColor: ink, borderTopColor: ink });
+
+/** The same see-through colour, two and a half times as strong. */
+const raised = (fill: ColorValue | undefined) => typeof fill === 'string'
+  ? fill.replace(/,\s*([\d.]+)\)$/, (_, alpha: string) => `, ${Math.min(0.6, Number(alpha) * 2.5).toFixed(2)})`)
+  : fill;
 
 /**
  * Minimal squares off everything, same as web's
@@ -358,6 +366,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const controlMaterial = useMemo(() => skin ? {
     surface: theme === 'scroller' ? skin.strip : skin.centre,
     foreground: theme === 'scroller' ? skin.tabIcon : skin.centreIcon,
+    picked: pickedKey(theme === 'scroller' ? skin.stripActive.backgroundColor : raised(skin.centre.backgroundColor), theme === 'scroller' ? skin.tabIcon : skin.centreIcon),
     ownedSurfaces: [skin.card, skin.strip, skin.stripActive, skin.barFill, skin.barBorder],
   } : isLight ? {
     // Written dark like everything else and turned around by the tone pass:
@@ -371,6 +380,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       borderRadius: 12,
     },
     foreground: '#FFFFFF',
+    picked: pickedKey('rgba(255,255,255,0.14)', '#FFFFFF'),
     ownedSurfaces: [],
     // Buttons in a dark room (the live viewer) keep System's glass.
     dark: SYSTEM_CONTROL_SURFACE,
@@ -383,6 +393,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       borderRadius: 0,
     } : SYSTEM_CONTROL_SURFACE,
     foreground: '#FFFFFF',
+    picked: pickedKey(theme === 'minimal' ? '#262626' : 'rgba(255,255,255,0.28)', '#FFFFFF'),
     ownedSurfaces: [],
   }, [skin, theme, isLight]);
   setControlMaterial(controlMaterial);

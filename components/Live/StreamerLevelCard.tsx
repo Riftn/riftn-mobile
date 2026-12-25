@@ -96,7 +96,7 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
               </Pressable>
             ) : (
               <>
-                <Text className="w-full text-center text-white/40 text-[9px] leading-3 uppercase tracking-wider">{t("live.progress.title")}</Text>
+                <Text className="w-full text-center text-white/55 text-xs leading-3">{t("live.progress.title")}</Text>
                 <Text className="text-white text-xl font-bold">{data.level}</Text>
               </>
             )}
@@ -273,7 +273,7 @@ const CardGrid: React.FC<{
                   // The badge in use takes itself off on a second tap (Requests d4aa3b51).
                   onPress={() => onSelect(selected ? null : id)}
                   accessibilityRole="button"
-                  accessibilityState={{ disabled: saving }}
+                  accessibilityState={{ selected: selected, disabled: saving }}
                   className="mt-2 w-full rounded-lg px-2 py-2 items-center"
                   style={{
                     borderColor: material.edge,
@@ -298,7 +298,7 @@ const RecentList: React.FC<{ progress: StreamerProgress; locale: string }> = ({ 
   const { t } = useTranslation();
   return (
     <View className="px-4 pb-4">
-      <Text className="text-white/40 text-[10px] uppercase tracking-wider mb-1.5">{t("live.progress.recentTitle")}</Text>
+      <Text className="text-white/55 text-xs mb-1.5">{t("live.progress.recentTitle")}</Text>
       {progress.recent.length === 0 ? (
         <Text className="text-white/50 text-xs">{t("live.progress.noStreams")}</Text>
       ) : (

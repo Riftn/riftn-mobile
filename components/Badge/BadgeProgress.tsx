@@ -98,7 +98,7 @@ export function BadgeProgress({ balance, lock, username, compact = false }: Badg
               resizeMode="contain"
             />
           ) : (
-            <Text numberOfLines={1} adjustsFontSizeToFit className="text-[9px] uppercase tracking-wider text-white/30">
+            <Text numberOfLines={1} adjustsFontSizeToFit className="text-xs text-white/55">
               {t("badgeAscension.none")}
             </Text>
           )}
@@ -117,7 +117,7 @@ export function BadgeProgress({ balance, lock, username, compact = false }: Badg
         <View className="items-end">
           {standing.nextTier ? (
             <>
-              <Text className="text-[10px] uppercase tracking-wider text-white/30">
+              <Text className="text-xs text-white/55">
                 {t("badgeAscension.next")}
               </Text>
               <Text numberOfLines={1} className="text-sm font-medium text-white/80">
@@ -125,7 +125,7 @@ export function BadgeProgress({ balance, lock, username, compact = false }: Badg
               </Text>
             </>
           ) : (
-            <Text className="text-[10px] uppercase tracking-wider text-white/40">
+            <Text className="text-xs text-white/55">
               {t("badgeAscension.topTier")}
             </Text>
           )}

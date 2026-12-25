@@ -388,7 +388,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("filters.duration")}</Text>
             <View className="flex-row flex-wrap gap-2">
               {DURATION_OPTIONS.map(opt => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: duration === opt.months }}
                   key={opt.months}
                   onPress={() => setDuration(opt.months)}
                   activeOpacity={0.7}

@@ -32,11 +32,11 @@ export default function CallAccessSheet({ visible, onClose, value, onPick }: {
     queryFn: getCallList,
     enabled: visible && Boolean(owner) && value === "chosen",
   });
-  const options: { value: WhoCanCall; label: string; help: string }[] = [
-    { value: "everyone", label: t("settings.callsEveryone", { defaultValue: "Everyone" }), help: t("settings.callsEveryoneHelp", { defaultValue: "Anyone can call you" }) },
-    { value: "following", label: t("settings.callsFollowing", { defaultValue: "People I follow" }), help: t("settings.callsFollowingHelp", { defaultValue: "Only people you follow can call you" }) },
-    { value: "chosen", label: t("callList.chosen"), help: list.data?.length ? t("callList.total", { total: list.data.length }) : t("callList.chosenHelp") },
-    { value: "nobody", label: t("settings.callsNobody", { defaultValue: "Nobody" }), help: t("settings.callsNobodyHelp", { defaultValue: "Nobody can call you" }) },
+  const options: { value: WhoCanCall; label: string; help?: string }[] = [
+    { value: "everyone", label: t("settings.callsEveryone", { defaultValue: "Everyone" }) },
+    { value: "following", label: t("settings.callsFollowing", { defaultValue: "People I follow" }) },
+    { value: "chosen", label: t("callList.chosen"), help: list.data?.length ? t("callList.total", { total: list.data.length }) : undefined },
+    { value: "nobody", label: t("settings.callsNobody", { defaultValue: "Nobody" }) },
   ];
   const row = rtl ? styles.rowRtl : styles.row;
 
@@ -52,11 +52,11 @@ export default function CallAccessSheet({ visible, onClose, value, onPick }: {
         <View accessibilityRole="radiogroup">
           {options.map((option, i) => (
             <Pressable key={option.value} onPress={() => onPick(option.value)} accessibilityRole="radio"
-              accessibilityState={{ checked: option.value === value }} accessibilityLabel={`${option.label}. ${option.help}`} testID={`who-can-call-${option.value}`}>
+              accessibilityState={{ checked: option.value === value }} accessibilityLabel={[option.label, option.help].filter(Boolean).join(". ")} testID={`who-can-call-${option.value}`}>
               <View style={[row, styles.line, i > 0 && styles.hairline]}>
                 <View style={styles.words}>
                   <Text style={[styles.name, rtl && RTL_ALIGN]}>{option.label}</Text>
-                  <Text style={[styles.help, rtl && RTL_ALIGN]}>{option.help}</Text>
+                  {option.help ? <Text style={[styles.help, rtl && RTL_ALIGN]}>{option.help}</Text> : null}
                 </View>
                 <ChoiceDot on={option.value === value} />
               </View>

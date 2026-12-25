@@ -176,7 +176,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={DIGITAL_PURCHASES_ENABLED ? onBuy : () => setBuyTokens(true)} />
           )}
           {!appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
-            <Action label={t('tokenStore.title', { defaultValue: 'Buy Tokens' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
+            <Action label={t('tokenStore.title', { defaultValue: 'Buy tokens' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
           {!DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />

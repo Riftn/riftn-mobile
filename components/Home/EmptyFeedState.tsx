@@ -34,7 +34,7 @@ const EmptyFeedState: React.FC<EmptyFeedStateProps> = ({
           className={isMinimal ? "mt-6 px-5 py-2 border active:opacity-80" : "mt-6 px-5 py-2 rounded-md bg-theme-neutrals-700 active:opacity-80"}
           style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : skin?.material === 'glass' ? skin.centre : undefined}
         >
-          <Text className="text-sm font-medium" style={{ color: theme.colors.neutrals[100] }}>{clearLabel ?? _copy("copy.5776503c1a52", { defaultValue: "Clear Filters" })}</Text>
+          <Text className="text-sm font-medium" style={{ color: theme.colors.neutrals[100] }}>{clearLabel ?? _copy("copy.5776503c1a52", { defaultValue: "Clear filters" })}</Text>
         </Pressable>
       )}
     </View>

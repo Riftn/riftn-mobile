@@ -64,6 +64,7 @@ export function wrapUpScript(session: WrapUpSession): string {
   return `(function(){
 if(location.origin!==${JSON.stringify(ORIGIN)}||window.__riftnYearApp)return;
 window.__riftnYearApp=true;
+window.__riftnYearVideo=true;
 var held=${data};
 var p=Storage.prototype,get=p.getItem,set=p.setItem,del=p.removeItem;
 var ours=function(s,k){return s===window.localStorage&&/^dehub_(token|refresh_token|wallet|user|connection_source|supabase_uid|last_session|rq_cache|profiles)/.test(String(k));};
@@ -75,6 +76,8 @@ p.removeItem=function(k){if(ours(this,k))delete held[k];else del.call(this,k);};
 
 export type WrapUpMessage =
   | { do: 'post' | 'story' | 'save' | 'share'; name: string; picture: string }
+  /** One piece of a video, sent in order. */
+  | { do: 'video'; what: 'post' | 'story' | 'save'; id: string; part: number; parts: number; seconds: number; data: string }
   | { do: 'open'; path: string }
   | { do: 'copy'; text: string }
   | { do: 'ready' }
@@ -98,6 +101,15 @@ export function readWrapUpMessage(raw: string): WrapUpMessage | null {
       return typeof m.picture === 'string' && m.picture.length < 30_000_000 && /^(iVBORw0KGgo|\/9j\/)/.test(m.picture)
         ? { do: m.do, name: String(m.name ?? ''), picture: m.picture }
         : null;
+    case 'video': {
+      const { what, id, part, parts, seconds, data } = m;
+      if (what !== 'post' && what !== 'story' && what !== 'save') return null;
+      if (typeof id !== 'string' || !/^\d{1,20}$/.test(id) || typeof data !== 'string' || !data || data.length > 1_500_000) return null;
+      if (!Number.isInteger(part) || !Number.isInteger(parts) || Number(part) < 0 || Number(part) >= Number(parts) || Number(parts) > 200) return null;
+      // An MP4 names itself right after its first four bytes.
+      if (part === 0 && !/^AAAA..Z0eXBp/.test(data)) return null;
+      return { do: 'video', what, id, part: Number(part), parts: Number(parts), seconds: Math.min(60, Math.max(0, Number(seconds) || 0)), data };
+    }
     case 'open':
       return typeof m.path === 'string' && /^\/(?!\/)/.test(m.path) ? { do: 'open', path: m.path } : null;
     case 'copy':

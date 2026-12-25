@@ -891,7 +891,6 @@ export default function EarningsScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("earnings.title", { defaultValue: "Earnings" })}
-        subtitle={t("earnings.subtitle", { defaultValue: "Money you earned" })}
         icon="stats"
         tabs={isSignedIn ? <PageTabs value={tab} onChange={setTab} tabs={tabs} /> : undefined}
       />

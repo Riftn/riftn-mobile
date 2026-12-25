@@ -314,7 +314,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
             <Text className="text-white font-semibold">{t("assets.send")}</Text>
           </TouchableOpacity>
         )}
-        <Text className="text-[11px] uppercase tracking-wide text-white/50">{t("appTokens.history")}</Text>
+        <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <ActivityIndicator color="#aaa" /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>
             {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}

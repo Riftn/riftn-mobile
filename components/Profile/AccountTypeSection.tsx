@@ -177,13 +177,13 @@ export default function AccountTypeSection({ settingsRow }: { settingsRow?: bool
   );
   return settingsRow ? (
     <View>
-      <SettingsInfoRow icon="Briefcase" label={t("accountType.title")} info={t("accountType.hint")} right={status} />
+      <SettingsInfoRow icon="Briefcase" label={t("accountType.title")} right={status} />
       {body}
     </View>
   ) : (
     <View className="mt-2">
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <SettingsFieldLabel label={t("accountType.title")} info={t("accountType.hint")} />
+        <SettingsFieldLabel label={t("accountType.title")} />
         {status}
       </View>
       {body}

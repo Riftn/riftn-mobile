@@ -65,12 +65,11 @@ const PREVIEW_STATS = { totalTips: 0, followers: 0 };
 const GROUPS = ["stream", "overlay", "viewers", "chat", "replays"] as const;
 type GroupId = (typeof GROUPS)[number];
 
-function Group({ id, title, hint, onY, children }: { id: GroupId; title: string; hint: string; onY: (id: GroupId, y: number) => void; children: React.ReactNode }) {
+function Group({ id, title, onY, children }: { id: GroupId; title: string; onY: (id: GroupId, y: number) => void; children: React.ReactNode }) {
   return (
     <View onLayout={(e) => onY(id, e.nativeEvent.layout.y)} style={{ gap: 12 }}>
       <View style={{ paddingTop: 8, paddingHorizontal: 4 }}>
         <Text className="text-white text-[20px] font-bold">{title}</Text>
-        <Text className="text-theme-neutrals-400 text-[13px] leading-[18px] mt-1">{hint}</Text>
       </View>
       {children}
     </View>
@@ -308,7 +307,6 @@ export default function LiveStudioScreen() {
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader
         title={t("liveStudio.title")}
-        subtitle={t("liveStudio.subtitle")}
         canGoBack
         tabs={<PageTabs<GroupId> tabs={groupTabs} value={group} onChange={jumpTo} />}
       />
@@ -326,7 +324,7 @@ export default function LiveStudioScreen() {
           </Section>
         ) : null}
 
-        <Group id="stream" title={t("liveStudio.groups.stream")} hint={t("liveStudio.groups.streamHint")} onY={onGroupY}>
+        <Group id="stream" title={t("liveStudio.groups.stream")} onY={onGroupY}>
           <Section title={t("liveStudio.controls.title")}>
             <QuickControls overlay={data} queryKey={MY_OVERLAY_KEY} />
           </Section>
@@ -360,9 +358,6 @@ export default function LiveStudioScreen() {
               >
                 <Text className="text-white text-sm font-medium">
                   {option === "app" ? t("liveStudio.obs.inApp") : t("liveStudio.obs.inVideo")}
-                </Text>
-                <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                  {option === "app" ? t("liveStudio.obs.inAppHint") : t("liveStudio.obs.inVideoHint")}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -418,7 +413,7 @@ export default function LiveStudioScreen() {
           </Section>
         </Group>
 
-        <Group id="overlay" title={t("liveStudio.groups.overlay")} hint={t("liveStudio.intro")} onY={onGroupY}>
+        <Group id="overlay" title={t("liveStudio.groups.overlay")} onY={onGroupY}>
           <Section
             title={t("liveStudio.preview")}
           >
@@ -518,7 +513,7 @@ export default function LiveStudioScreen() {
           </Section>
         </Group>
 
-        <Group id="viewers" title={t("liveStudio.groups.viewers")} hint={t("liveStudio.groups.viewersHint")} onY={onGroupY}>
+        <Group id="viewers" title={t("liveStudio.groups.viewers")} onY={onGroupY}>
           <Section title={t("liveStudio.polls.title")}>
             <PollEditor poll={poll} onPoll={setPoll} />
           </Section>
@@ -540,7 +535,7 @@ export default function LiveStudioScreen() {
           </Section>
         </Group>
 
-        <Group id="chat" title={t("liveStudio.groups.chat")} hint={t("liveStudio.groups.chatHint")} onY={onGroupY}>
+        <Group id="chat" title={t("liveStudio.groups.chat")} onY={onGroupY}>
           <Section title={t("liveStudio.bot.title")}>
             <StreamBotEditor />
           </Section>
@@ -552,7 +547,7 @@ export default function LiveStudioScreen() {
 
         {/* Right after a stream its recap sits at the top, so this group has nothing left to show. */}
         {!justEnded ? (
-          <Group id="replays" title={t("liveStudio.groups.replays")} hint={t("liveStudio.groups.replaysHint")} onY={onGroupY}>
+          <Group id="replays" title={t("liveStudio.groups.replays")} onY={onGroupY}>
             <Section title={t("liveRecap.lastStream")}>
               <RecapSection address={myAddress} />
             </Section>

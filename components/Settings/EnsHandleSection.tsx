@@ -273,10 +273,6 @@ export function EnsHandleSection() {
       <SettingsInfoRow
         icon="Globe"
         label={t('settings.ensHandle', 'ENS name')}
-        info={t(
-          'settings.ensHandleDesc',
-          'Prove you hold a .eth name to also be reachable at riftn.com/yourname.eth. Your username does not change.',
-        )}
         description={link ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', { name: link.name }) : undefined}
         right={loading ? (
           <ActivityIndicator size="small" color="#8B8D90" />

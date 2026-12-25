@@ -153,7 +153,6 @@ const StagesCarousel: React.FC = () => {
           </View>
           <View style={styles.emptyText}>
             <Text style={styles.emptyTitle}>{t("stages.noLiveStages")}</Text>
-            <Text style={styles.emptySub}>{t("stages.startStageHint")}</Text>
           </View>
         </TouchableOpacity>
       ) : scrollGuard ? (
@@ -279,11 +278,6 @@ export const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 13,
     fontWeight: "500",
-  },
-  emptySub: {
-    color: "rgba(255,255,255,0.4)",
-    fontSize: 11,
-    marginTop: 2,
   },
 });
 

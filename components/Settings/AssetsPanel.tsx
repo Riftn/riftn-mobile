@@ -259,12 +259,16 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
           </View>
           <Icon name={onwardChevron(rtl)} size={18} color="#6b7280" />
         </TouchableOpacity>
-        <Divider />
-        <SettingsInfoRow
-          icon="Fuel"
-          label={t('settings.gasSponsorship')}
-          description={gasSponsored ? t('settings.gasSponsoredDesc') : t('settings.gasImportedDesc')}
-        />
+        {!gasSponsored && (
+          <>
+            <Divider />
+            <SettingsInfoRow
+              icon="Fuel"
+              label={t('settings.gasSponsorship')}
+              description={t('settings.gasImportedDesc')}
+            />
+          </>
+        )}
         <Divider />
         <SettingsLinkRow
           icon="KeyRound"

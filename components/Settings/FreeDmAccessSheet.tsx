@@ -119,9 +119,6 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
             </TouchableOpacity>
           ) : null}
         </View>
-        <Text className="text-theme-neutrals-400 text-xs px-5 pt-3 pb-1">
-          {t('screens.freeDmAccessModalDesc')}
-        </Text>
 
         {loading ? (
           <View className="items-center py-6"><ActivityIndicator /></View>

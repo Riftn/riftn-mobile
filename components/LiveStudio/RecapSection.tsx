@@ -115,7 +115,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
 
       {r.topTippers.length ? (
         <View className="gap-2">
-          <Text className="text-theme-neutrals-400 text-xs font-semibold uppercase">{t("liveRecap.topSupporters")}</Text>
+          <Text className="text-theme-neutrals-400 text-xs font-semibold">{t("liveRecap.topSupporters")}</Text>
           {r.topTippers.map((p, i) => (
             <View key={p.address} className="flex-row items-center gap-3">
               <Text className="text-theme-neutrals-500 text-sm w-4 text-center">{i + 1}</Text>
@@ -131,7 +131,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
 
       {r.polls.length ? (
         <View className="gap-2">
-          <Text className="text-theme-neutrals-400 text-xs font-semibold uppercase">{t("liveRecap.polls")}</Text>
+          <Text className="text-theme-neutrals-400 text-xs font-semibold">{t("liveRecap.polls")}</Text>
           {r.polls.map((p, i) => {
             const top = Math.max(0, ...p.options.map((o) => o.votes));
             const winner = top > 0 ? p.options.find((o) => o.votes === top)?.text : undefined;

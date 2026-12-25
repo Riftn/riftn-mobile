@@ -7,7 +7,6 @@ import { PageSection, KitButton } from '../components/page/PageKit';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { agentTaskRequest, type AIAgent, type AgentTask, type AgentTaskAction } from '../services/agents.service';
 import { openInApp } from '../libs/links.utils';
-import { SettingInfoButton } from '../components/Settings/SettingsPrimitives';
 import { useTranslation } from 'react-i18next';
 import LiquidGlass from '../components/ui/LiquidGlass';
 import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windowRange, type WindowAction, type WindowPreset } from '../libs/agent-task-window';
@@ -66,7 +65,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
   const renderTask = (task: AgentTask) => <View key={task.id} style={styles.card}>
       <Text style={styles.title}>{task.plan.summary}</Text>
       {task.swarm_id && <Text style={styles.muted}>{t('agents.tasks.swarmMember', { index: (task.swarm_index ?? 0) + 1, total: task.swarm_size })}</Text>}
-      <Text style={styles.muted}>{t('agents.tasks.meta', { agent: agents.find(agent => agent.id === task.agent_id)?.name || 'agent', status: task.status, total: task.completed_actions })}</Text>
+      <Text style={styles.muted}>{t('agents.tasks.meta', { agent: agents.find(agent => agent.id === task.agent_id)?.name || 'agent', status: t(`agents.tasks.status.${task.status}`, { defaultValue: task.status }), total: task.completed_actions })}</Text>
       {task.message && <Text style={styles.text}>{task.message}</Text>}
       {task.status === 'queued' && <Text style={styles.muted}>{t('agents.tasks.next', { time: new Date(task.next_run_at).toLocaleString() })}</Text>}
       {['queued', 'running'].includes(task.status) && <KitButton variant="quiet" label={t('agents.tasks.pause')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: 'pause' })} />}
@@ -76,7 +75,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
         {history.error && <Text style={styles.error}>{history.error.message}</Text>}
         {history.isLoading && <Text style={styles.muted}>{t('agents.tasks.loadingActivity')}</Text>}
         {history.data?.actions.map(action => <View key={action.id} style={styles.card}>
-          <Text style={styles.text}>{t(actionNames[action.tool] || 'agents.tasks.action')} · {action.status}</Text>
+          <Text style={styles.text}>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })}</Text>
           <Text style={styles.muted}>{new Date(action.created_at).toLocaleString()}</Text>
           {action.target !== 'single' && <Text selectable style={styles.muted}>{action.target}</Text>}
           {action.result?.content && <Text style={styles.text}>{action.result.content}</Text>}
@@ -91,7 +90,6 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
   return <PageSection><View style={styles.panel}>
     <View style={styles.name}>
       <Text style={styles.title}>{t('agents.tasks.title')}</Text>
-      <SettingInfoButton label={t('agents.tasks.title')} info={[t('agents.tasks.description'), t('agents.tasks.pacing.independent', { defaultValue: 'Prompted tasks run independently of Sentient mode. Asking for likes does not turn on autonomous posting.' })]} />
     </View>
     {active.length ? <>
       {team && active.length > 1 && <View style={styles.row}>
@@ -118,14 +116,13 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
             onPress={() => { setSpreadMinutes(minutes); if (minutes > 0) { setWindowMode(true); setWindowActions(['like']); if (preset === 'today' || preset === 'next7d') setPreset('last24h'); } changed(); }} style={[styles.chip, spreadMinutes === minutes && styles.selected]}>
             <Text style={styles.text}>{minutes === 0 ? t('agents.tasks.pacing.now', { defaultValue: 'Immediately' }) : t('agents.tasks.pacing.hours', { defaultValue: 'Over {{count}} hours', count: minutes / 60 })}</Text>
           </Pressable>)}</View>
-          <Text style={styles.muted}>{t('agents.tasks.pacing.help', { defaultValue: 'Starts automatically with Sentient off. Pacing supports one like or dislike action on a fixed post window: each agent reacts to every matching post, one turn at a time. The first turn starts now; service limits can extend the finish time.' })}</Text>
         </>}
       </>}
       {team && <View style={styles.row} accessibilityLabel={t('agents.tasks.window.mode')}>
         <KitButton variant={windowMode ? 'quiet' : 'primary'} label={t('agents.tasks.window.write')} onPress={() => { setWindowMode(false); changed(); }} />
         <KitButton selected={windowMode} label={t('agents.tasks.window.title')} onPress={() => { setWindowMode(true); changed(); }} />
       </View>}
-      {windowMode ? <View style={styles.card}>
+      {windowMode ? <View style={styles.group}>
         <Text style={styles.text}>{t('agents.tasks.window.period')}</Text>
         <View style={styles.row}>{WINDOW_PRESETS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: preset === value }} disabled={create.isPending}
           onPress={() => { setPreset(value); changed(); }} style={[styles.chip, preset === value && styles.selected]}><Text style={styles.text}>{t(`agents.tasks.window.${value}`)}</Text></Pressable>)}</View>
@@ -136,16 +133,14 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
               onChangeText={value => { setCustom(current => ({ ...current, [field]: value })); changed(); }} /></LiquidGlass></View>)}
         </View>}
         {preset === 'custom' && !!custom.from && !!custom.to && !range && <Text accessibilityRole="alert" style={styles.error}>{t('agents.tasks.window.invalid')}</Text>}
-        {(['author', 'category'] as const).map(field => <View key={field} style={styles.card}>
+        {(['author', 'category'] as const).map(field => <View key={field} style={styles.group}>
           <Text style={styles.text}>{t(`agents.tasks.window.${field}`)}</Text>
           <View style={styles.row}>{([false, true] as const).map(specific => <Pressable key={String(specific)} accessibilityRole="button" accessibilityState={{ selected: filterModes[field] === specific }} disabled={create.isPending}
             onPress={() => { setFilterModes(current => ({ ...current, [field]: specific })); changed(); }} style={[styles.chip, filterModes[field] === specific && styles.selected]}><Text style={styles.text}>{t(`agents.tasks.window.${field}${specific ? 'Choose' : 'All'}`)}</Text></Pressable>)}</View>
           {filterModes[field] && <LiquidGlass style={{ borderRadius: 10 }}><TextInput accessibilityLabel={t(`agents.tasks.window.${field}`)} value={filters[field]} editable={!create.isPending}
             maxLength={field === 'author' ? 50 : 1000} autoCapitalize="none" autoCorrect={false} placeholder={t(`agents.tasks.window.${field}Placeholder`)} placeholderTextColor="#A1A1AA" style={styles.dateInput}
             onChangeText={value => { setFilters(current => ({ ...current, [field]: value })); changed(); }} /></LiquidGlass>}
-          {field === 'category' && filterModes.category && <Text style={styles.muted}>{t('agents.tasks.window.categoryHint')}</Text>}
         </View>)}
-        <Text style={styles.muted}>{t('agents.tasks.window.filterHelp')}</Text>
         <Text style={styles.text}>{t('agents.tasks.window.actions')}</Text>
         <View style={styles.row}>{WINDOW_ACTIONS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: windowActions.includes(value) }} disabled={create.isPending || (swarm && distribution === 'each' && spreadMinutes > 0 && (value === 'view' || value === 'reply'))}
           onPress={() => { setWindowActions(list => toggleWindowAction(list, value)); changed(); }}
@@ -194,5 +189,5 @@ const styles = StyleSheet.create({
   chip: { padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#333' }, selected: { borderColor: '#fff' },
   dateField: { flexGrow: 1, flexBasis: 140, gap: 6 }, dateInput: { color: '#fff', backgroundColor: 'rgba(0,0,0,0.2)', paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
   input: { minHeight: 148, color: '#fff', backgroundColor: 'rgba(0,0,0,0.2)', padding: 16, fontSize: 15, lineHeight: 22, textAlignVertical: 'top' },
-  card: { gap: 10, backgroundColor: 'rgba(0,0,0,0.28)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 14, padding: 16 },
+  card: { gap: 10, borderTopColor: 'rgba(255,255,255,0.1)', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14 }, group: { gap: 10 },
 });

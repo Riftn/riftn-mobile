@@ -272,7 +272,7 @@ const FeedViewFilterRow = memo(function FeedViewFilterRow({ tab, chipRadius, ina
     { id: "grid", label: t("feedView.grid", "Grid") },
   ];
   return (
-    <GlassFilterRow title={t("feedView.label", "View").toUpperCase()}>
+    <GlassFilterRow title={t("feedView.label", "View")}>
       {options.map((option) => (
         <GlassPill
           radius={chipRadius}
@@ -293,10 +293,8 @@ const sectionStyles = StyleSheet.create({
     gap: 8,
   },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#808089",
-    textTransform: "uppercase",
-    letterSpacing: 1.5,
     fontWeight: "600",
   },
   // The row bleeds through the panel padding to the card edge, so pills scroll
@@ -457,7 +455,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
       >
         {topSlot}
         {!hideSort && (
-          <GlassFilterRow title={t("filters.sort").toUpperCase()}>
+          <GlassFilterRow title={t("filters.sort")}>
             {SORT_OPTIONS.map((option) => (
               <GlassPill
                 radius={chipRadius}
@@ -473,7 +471,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
 
         {categories.length > 0 && (
           <View style={sectionStyles.section}>
-            <Text style={sectionStyles.label}>{t("filters.category").toUpperCase()}</Text>
+            <Text style={sectionStyles.label}>{t("filters.category")}</Text>
             <TextInput
               value={categorySearch}
               onChangeText={setCategorySearch}
@@ -510,7 +508,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
           </View>
         )}
 
-        <GlassFilterRow title={t("filters.uploadDate").toUpperCase()}>
+        <GlassFilterRow title={t("filters.uploadDate")}>
           {DATE_RANGE_OPTIONS.map((option) => (
             <GlassPill
               radius={chipRadius}
@@ -524,7 +522,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
         </GlassFilterRow>
 
         {!hidePostType && (
-          <GlassFilterRow title={t("filters.postType").toUpperCase()}>
+          <GlassFilterRow title={t("filters.postType")}>
             {POST_TYPE_OPTIONS.map((option) => (
               <GlassPill
                 radius={chipRadius}
@@ -546,7 +544,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
             App Store build (config/storefront). */}
         {!hideContentAccess && DIGITAL_PURCHASES_ENABLED && (
           <View style={[sectionStyles.section, { marginBottom: 0 }]}>
-            <Text style={sectionStyles.label}>{t("filters.contentAccess").toUpperCase()}</Text>
+            <Text style={sectionStyles.label}>{t("filters.contentAccess")}</Text>
             <FadeEdgeRow>
               {CONTENT_ACCESS_OPTIONS.map((option) => (
                 <GlassPill

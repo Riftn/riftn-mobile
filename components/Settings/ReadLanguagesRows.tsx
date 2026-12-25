@@ -30,8 +30,7 @@ const ReadLanguagesRows: React.FC = () => {
     <View testID="read-languages">
       <SettingsLinkRow
         icon="Languages"
-        label={t('readLanguages.title', { defaultValue: 'Languages I read' })}
-        info={t('readLanguages.desc', { defaultValue: 'Posts, comments and chats in these stay as written. Up to 5.' })}
+        label={t('readLanguages.title', { defaultValue: 'Don\'t translate these languages' })}
         value={t('readLanguages.add', { defaultValue: 'Add' })}
         onPress={() => {
           if (full) toastError(t('readLanguages.full', { defaultValue: 'You can pick up to 5 languages. Remove one in Settings > Language.' }));

@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
-  statLabel: { color: "#808089", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.4 },
+  statLabel: { color: "#808089", fontSize: 12, fontWeight: "600" },
   statValue: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", flexShrink: 0 },
   statSub: { color: "#808089", fontSize: 10 },
   rowWrap: { paddingHorizontal: 16 },

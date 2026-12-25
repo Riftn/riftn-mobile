@@ -23,7 +23,7 @@ function NewChip() {
   const { t } = useTranslation();
   return (
     <View style={{ backgroundColor: "#FFFFFF", borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, alignSelf: "center" }}>
-      <Text style={{ color: "#000000", fontSize: 9, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.4 }}>{t("postStats.new")}</Text>
+      <Text style={{ color: "#000000", fontSize: 12, fontWeight: "800" }}>{t("postStats.new")}</Text>
     </View>
   );
 }

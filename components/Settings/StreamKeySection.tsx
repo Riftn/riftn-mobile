@@ -150,10 +150,6 @@ export function StreamKeySection() {
       icon="Radio"
       label={heading}
       anchor="stream-key"
-      info={t(
-        'settings.streamKey.blurb',
-        'Paste these into OBS, your capture app or your console once. They never change. Press Start in your encoder and Riftn creates the live post for you.',
-      )}
     >
       <View>
         <SettingsFieldLabel label={t('settings.streamKey.server', 'Server')} />
@@ -197,10 +193,6 @@ export function StreamKeySection() {
       <View>
         <SettingsFieldLabel
           label={t('settings.streamKey.defaultTitle', 'Default stream title')}
-          info={t(
-            'settings.streamKey.defaultTitleHint',
-            'Used when you go live from an encoder without setting a post up first.',
-          )}
         />
         {/* Saves when you leave the field, like the rest of the profile. */}
         <TextInput

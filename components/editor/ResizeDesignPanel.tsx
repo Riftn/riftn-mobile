@@ -47,7 +47,7 @@ export default function ResizeDesignPanel({ project, current, commit }: {
     <View className="flex-row flex-wrap" style={{ gap: 8 }}>{button(t("editor.resize.lockAspect", { defaultValue: "Lock aspect ratio" }), toggleLock, locked)}{button(t("editor.resize.swap", { defaultValue: "Swap dimensions" }), swap)}</View>
     <Text className="text-xs text-white/65">{t("editor.resize.dpi", { defaultValue: "Print resolution (pixels/inch)" })}</Text><TextInput editable={!busy} value={dpi} onChangeText={setDpi} keyboardType="number-pad" maxLength={3} accessibilityLabel={t("editor.resize.dpi", { defaultValue: "Print resolution (pixels/inch)" })} className="min-h-[40px] rounded-lg border border-white/20 px-3 text-white" />
     <Text className="text-xs text-white/45">{valid ? `${pixels.width} × ${pixels.height} px · ${dimensionDisplay(pixels.width, "mm", Number(dpi))} × ${dimensionDisplay(pixels.height, "mm", Number(dpi))} mm` : t("editor.resize.range", { defaultValue: "Each side must resolve to 64–8,192 pixels. Print resolution must be 72–600." })}</Text>
-    <Text className="text-xs text-white/45">{t("editor.resize.printHint", { defaultValue: "Print resolution sets the physical page size in PDF downloads. Existing measurements scale with the canvas." })}</Text>
+    
     {button(t("editor.designTools.applySize", { defaultValue: "Apply size" }), () => apply(pixels.width, pixels.height, Number(dpi)), false, !valid)}
     {busy && <Text accessibilityLiveRegion="polite" className="text-xs text-white/55">{t("editor.resize.preparing", { defaultValue: "Preparing artwork dimensions…" })}</Text>}
     {error && <Text accessibilityRole="alert" className="text-xs text-red-300">{error}</Text>}

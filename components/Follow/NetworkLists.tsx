@@ -227,7 +227,7 @@ export default function NetworkLists({
   }, [renderPerson, selectMode, selected, toggleSelected, kit.activeBg, kit.activeInk]);
 
   const actionChip = (key: string, icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void, active?: boolean) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityState={{ selected: active }}
       key={key}
       onPress={onPress}
       accessibilityRole="button"

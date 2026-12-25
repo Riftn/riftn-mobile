@@ -25,7 +25,7 @@ export default function DocumentFonts({ project, apply }: { project: ProjectSnap
       <TextInput value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t("editor.fonts.target", { defaultValue: "Replacement font" })} placeholder={t("editor.fonts.search", { defaultValue: "Search fonts" })} placeholderTextColor="#888" className="min-h-[40px] rounded-lg border border-white/20 px-3 text-xs text-white" />
       <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>{GOOGLE_FONTS.filter(font => font.family.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, 20).map(font => <Pressable key={font.family} accessibilityRole="button" accessibilityState={{ selected: to === font.family }} onPress={() => setTo(font.family)} className={`min-h-[40px] justify-center rounded-lg border px-3 ${to === font.family ? "border-white bg-white/15" : "border-white/15"}`}><Text className="text-xs text-white">{font.family}</Text></Pressable>)}</ScrollView>
       <Pressable accessibilityRole="button" disabled={!source || !target || source.family === target.family} onPress={() => { if (!source || !target) return; apply(p => replaceDesignFont(p, source.css, target)); setFrom(target.family); }} className="min-h-[40px] items-center justify-center rounded-lg bg-white px-3"><Text className="text-xs font-semibold text-black">{t("editor.designTools.changeAll", { defaultValue: "Change all" })} → {to}</Text></Pressable>
-      <Text className="text-xs text-white/45">{t("editor.fonts.graphicCoverage", { defaultValue: "Includes text layers, charts and tables. Locked layers keep their fonts." })}</Text>
+      
     </>}
   </View>;
 }

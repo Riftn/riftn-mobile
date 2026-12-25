@@ -95,9 +95,6 @@ function formatMoney(cents: number, currency = "USD"): string {
   }
 }
 
-const truncateAddress = (address: string) =>
-  address.length <= 10 ? address : `${address.slice(0, 6)}…${address.slice(-4)}`;
-
 function formatReferralDate(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -181,18 +178,6 @@ const StatCard: React.FC<{
     </View>
   );
 };
-
-const Step: React.FC<{ n: number; title: string; body: string }> = ({ n, title, body }) => (
-  <View style={styles.step}>
-    <View style={styles.stepNum}>
-      <Text style={styles.stepNumText}>{n}</Text>
-    </View>
-    <View style={{ flex: 1 }}>
-      <Text style={styles.stepTitle}>{title}</Text>
-      <Text style={styles.stepBody}>{body}</Text>
-    </View>
-  </View>
-);
 
 /**
  * One referred account. Resolves its own profile so the list paints instantly
@@ -298,7 +283,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
   };
   const [showQr, setShowQr] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [showEarnings, setShowEarnings] = useState(false);
   const [imgVersion, setImgVersion] = useState("1");
   const [loadedImage, setLoadedImage] = useState("");
   const [failedImage, setFailedImage] = useState("");
@@ -468,7 +452,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScreenHeader
         title={t("nav.affiliate", "Affiliate")}
-        subtitle={t("affiliate.subtitle", "Earn from everyone you invite, forever")}
+        subtitle={t("affiliate.headline", { l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })}
       />
 
       <ScrollView
@@ -600,13 +584,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
               </View>
             </>
           ) : null}
-          <Pressable style={styles.earnings} accessibilityRole="button" accessibilityState={{ expanded: showEarnings }}
-            onPress={() => setShowEarnings((value) => !value)}>
-            <Text style={styles.earningsLabel}>
-              {t("affiliate.headline", { l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })}
-            </Text>
-            {showEarnings && <Text style={styles.intro}>{t("affiliate.intro")}</Text>}
-          </Pressable>
+          <Text style={styles.intro}>{t("affiliate.step2Body")}</Text>
         </PageSection>
         <PageSection>
           <InviteCodeClaimCard style={{ marginTop: 16 }} />
@@ -669,25 +647,17 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             hint={
               loading || !stats
                 ? undefined
-                : `T1 ${formatMoney(stats.l1EarnedCents, stats.currency || "USD")} · T2 ${formatMoney(
+                : `${t("affiliate.direct")} ${formatMoney(stats.l1EarnedCents, stats.currency || "USD")} · ${t("affiliate.secondary")} ${formatMoney(
                     stats.l2EarnedCents,
                     stats.currency || "USD",
                   )}`
             }
           />
-          <StatCard
-            icon="Sparkles"
-            label={t("affiliate.commission", "Commission")}
-            value={`${AFFILIATE_L1_COMMISSION_PCT}% + ${AFFILIATE_L2_COMMISSION_PCT}%`}
-            hint={t("affiliate.residual", "residual · perpetual")}
-          />
         </View>
-        <Text style={styles.statNote}>{t("affiliate.selfVisitsExcluded")}</Text>
         </PageSection>
 
         <View onLayout={(event) => { editorY.current = event.nativeEvent.layout.y; }} />
         <PageSection title={t("affiliate.customizeTitle")}>
-          <Text style={[styles.cardSub, styles.sectionSub]}>{t("affiliate.customizeSub")}</Text>
 
           <Text style={styles.fieldLabel}>
             {t("affiliate.fieldHeadline", { count: landing.headline.length })}
@@ -735,7 +705,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           <Text style={styles.fieldLabel}>
             {t("affiliateLanding.extraTitle", { count: landingCtas.length, max: MAX_AFFILIATE_LANDING_CTAS })}
           </Text>
-          <Text style={styles.cardSub}>{t("affiliateLanding.extraHint")}</Text>
           {landingCtas.map((cta, i) => (
             <View key={i} style={styles.ctaRow}>
               <TextInput
@@ -802,9 +771,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
 
         {/* Your affiliates */}
         <PageSection title={t("affiliate.yourAffiliates", "Your affiliates")}>
-          <Text style={[styles.cardSub, styles.sectionSub]}>
-            {t("affiliate.yourAffiliatesSub", "The accounts you've referred to Riftn.")}
-          </Text>
 
           {hasSecondary && (
             <PageTabs
@@ -864,56 +830,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           )}
         </PageSection>
 
-        {/* How it works */}
-        <PageSection title={t("affiliate.howItWorks", "How it works")}>
-          <Step
-            n={1}
-            title={t("affiliate.step1Title", "Share your link")}
-            body={t(
-              "affiliate.step1Body",
-              "Drop your invite link into Discord, X, YouTube, your stream, anywhere.",
-            )}
-          />
-          <Step
-            n={2}
-            title={t("affiliate.step2Title", "They join Riftn")}
-            body={t(
-              "affiliate.step2Body",
-              "Anyone who lands via your link is permanently attributed to you (first-touch wins, 90-day cookie).",
-            )}
-          />
-          <Step
-            n={3}
-            title={t("affiliate.step3Title", {
-              defaultValue: "Earn {{l1}}% direct",
-              l1: AFFILIATE_L1_COMMISSION_PCT,
-            })}
-            body={t("affiliate.step3Body", {
-              defaultValue:
-                "You receive {{l1}}% of every dollar of revenue your invites ever generate on Riftn.",
-              l1: AFFILIATE_L1_COMMISSION_PCT,
-            })}
-          />
-          <Step
-            n={4}
-            title={t("affiliate.step4Title", {
-              defaultValue: "Earn {{l2}}% secondary",
-              l2: AFFILIATE_L2_COMMISSION_PCT,
-            })}
-            body={t("affiliate.step4Body", {
-              defaultValue:
-                "When your invites invite their friends, you also earn {{l2}}% of their revenue. Recurring, lifetime.",
-              l2: AFFILIATE_L2_COMMISSION_PCT,
-            })}
-          />
-        </PageSection>
-
-        {wallet ? (
-          <Text style={styles.footer}>
-            {t("affiliate.wallet", "Affiliate wallet")}: {truncateAddress(wallet)}
-            {displayName ? ` · ${displayName}` : ""}
-          </Text>
-        ) : null}
       </ScrollView>
       <DeHubRefreshMark refreshing={refreshing} />
     </KeyboardAvoidingView>
@@ -930,7 +846,6 @@ export function DeepLinkBuilder({ inviteLink }: { inviteLink: string }) {
   return (
     <View style={styles.deepLink}>
       <Text style={styles.sectionTitleSmall}>{t("copy.fc036ea0e9f0", { defaultValue: "Link to a specific page" })}</Text>
-      <Text style={styles.cardSub}>{t("copy.ae4410aa9943", { defaultValue: "Paste any Riftn page: a docs section, a bounty, your profile. The link below still attributes the visit to you, then takes them straight there." })}</Text>
       <TextInput
         value={target}
         onChangeText={setTarget}
@@ -988,8 +903,6 @@ const styles = StyleSheet.create({
   passLabel: { textAlign: "center", fontSize: 11, fontWeight: "600", color: "#fff", marginTop: 6 },
   formatRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", marginVertical: 4 },
   shortLink: { textAlign: "center", color: "#D4D4D8", fontSize: 14, fontWeight: "500", paddingVertical: 8 },
-  earnings: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.15)", marginTop: 16, paddingTop: 12 },
-  earningsLabel: { color: "#E4E4E7", fontSize: 13, fontWeight: "600", lineHeight: 19 },
   square: { aspectRatio: 1, maxWidth: 440 },
   story: { aspectRatio: 9 / 16, maxWidth: 248 },
   expandedQr: { aspectRatio: 1, maxWidth: 320 },
@@ -1009,7 +922,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 44, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 10, backgroundColor: "#18181B", color: "#FFFFFF", paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   messageInput: { minHeight: 104 },
   preview: { marginTop: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", borderRadius: 16, backgroundColor: "#000000", padding: 20, alignItems: "center" },
-  previewLabel: { color: "#71717A", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
+  previewLabel: { color: "#71717A", fontSize: 12 },
   previewHeadline: { color: "#FFFFFF", fontSize: 22, lineHeight: 28, fontWeight: "700", textAlign: "center", marginTop: 12 },
   previewMessage: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 8 },
   previewButton: { backgroundColor: "#FFFFFF", borderRadius: 8, paddingHorizontal: 18, paddingVertical: 10, marginTop: 16 },
@@ -1030,12 +943,9 @@ const styles = StyleSheet.create({
     color: "#A1A1AA",
     fontSize: 12,
     fontWeight: "600",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
   },
   statValue: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", marginTop: 8 },
   statHint: { color: "#A1A1AA", fontSize: 12, marginTop: 4 },
-  statNote: { color: "#71717A", fontSize: 12, lineHeight: 17 },
   statSkeleton: {
     height: 26,
     width: 80,
@@ -1046,7 +956,6 @@ const styles = StyleSheet.create({
 
   cardSub: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 4 },
   // Directly under the section title, which already carries the gap.
-  sectionSub: { marginTop: -6 },
 
   linkSkeleton: {
     height: 44,
@@ -1071,7 +980,7 @@ const styles = StyleSheet.create({
   ctaInput: { flex: 1 },
   ctaRemove: { padding: 6 },
   ctaChips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10, justifyContent: "center" },
-  ctaChip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  ctaChip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
   ctaChipText: { color: "#E4E4E7", fontSize: 12, fontWeight: "600" },
   ctaStats: { marginTop: 14 },
   ctaStatRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)" },
@@ -1118,18 +1027,5 @@ const styles = StyleSheet.create({
   showMore: { alignItems: "center", paddingVertical: 12, marginTop: 4 },
   showMoreText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
 
-  step: { flexDirection: "row", gap: 12, marginTop: 14 },
-  stepNum: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepNumText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
-  stepTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  stepBody: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 3 },
 
-  footer: { color: "#808089", fontSize: 12, textAlign: "center", marginTop: 8, paddingHorizontal: 16 },
 });

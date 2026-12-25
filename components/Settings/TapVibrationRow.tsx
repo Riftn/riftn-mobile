@@ -14,7 +14,6 @@ const TapVibrationRow: React.FC = () => {
     <SettingsToggleRow
       icon="Smartphone"
       label={t('settings.tapVibration')}
-      info={t('settings.tapVibrationDesc')}
       value={on}
       onValueChange={setTapVibrationEnabled}
     />

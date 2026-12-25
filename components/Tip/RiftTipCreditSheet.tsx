@@ -109,7 +109,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
               <KitButton label={t("riftTipCredits.send", { defaultValue: "Send tip" })} disabled={!canTip || busy} onPress={tip} />
             </>}
             {price.data && <KitButton disabled={busy} onPress={buy} label={t("riftTipCredits.buy", {
-              defaultValue: "Buy {{amount}} Tokens · {{price}}",
+              defaultValue: "Buy {{amount}} tokens · {{price}}",
               amount: data.pack.credits.toLocaleString(), price: price.data,
             })} />}
             {!price.data && (price.isError || price.isSuccess) && (

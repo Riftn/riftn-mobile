@@ -80,7 +80,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
         <Text className="text-theme-neutrals-500 text-xs" style={{ marginBottom: 12 }}>
           {t("copy.b5f85f952b0b", {
             defaultValue:
-              "Mark a sponsor read or intro and everyone with skipping on jumps past it. Let the video run. Tap Start when it begins and End when it stops.",
+              "Tap Start when the sponsor bit begins and End when it stops.",
           })}
         </Text>
 

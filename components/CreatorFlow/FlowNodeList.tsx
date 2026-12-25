@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   outputText: { gap: 4 },
-  outputLabel: { color: "#71717A", fontSize: 11, textTransform: "uppercase", letterSpacing: 1 },
+  outputLabel: { color: "#71717A", fontSize: 12 },
   empty: { color: "#71717A", fontSize: 13 },
   player: { flex: 1, backgroundColor: "#000000", justifyContent: "center" },
   closeBtn: { position: "absolute", right: 16, zIndex: 10, padding: 6 },

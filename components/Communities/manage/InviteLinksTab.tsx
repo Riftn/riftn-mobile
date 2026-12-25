@@ -332,7 +332,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           {EXPIRY_OPTIONS.map((option) => {
             const active = option.key === expiryKey;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: active }}
                 key={option.key}
                 style={[styles.choice, active && styles.choiceActive]}
                 onPress={() => setExpiryKey(option.key)}
@@ -353,7 +353,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           {LIMIT_OPTIONS.map((option) => {
             const active = option.key === limitKey;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: active }}
                 key={option.key}
                 style={[styles.choice, active && styles.choiceActive]}
                 onPress={() => setLimitKey(option.key)}

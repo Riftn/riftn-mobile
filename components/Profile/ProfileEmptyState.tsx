@@ -36,7 +36,7 @@ const ICONS: Record<ProfileEmptyStateKind, ImageSourcePropType> = {
 interface ProfileEmptyStateProps {
   kind: ProfileEmptyStateKind;
   title: string;
-  subtitle: string;
+  subtitle?: string;
 }
 
 const ProfileEmptyState: React.FC<ProfileEmptyStateProps> = ({
@@ -55,7 +55,7 @@ const ProfileEmptyState: React.FC<ProfileEmptyStateProps> = ({
       style={{ width: 64, height: 64, marginBottom: 12 }}
     />}
     <Text className="text-white text-lg font-medium text-center">{title}</Text>
-    <Text className="text-white/70 text-sm mt-1 text-center">{subtitle}</Text>
+    {subtitle ? <Text className="text-white/70 text-sm mt-1 text-center">{subtitle}</Text> : null}
   </View>
   );
 };

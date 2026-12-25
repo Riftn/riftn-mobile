@@ -60,7 +60,7 @@ export function ShapesPanel({ onAdd }: { onAdd: (preset: ElementPreset) => void 
     <View style={{ gap: 14 }}>
       {ELEMENT_CATEGORIES.map((category) => (
         <View key={category} style={{ gap: 8 }}>
-          <Text className="text-white/60 text-[11px] font-semibold uppercase">{categories[category]}</Text>
+          <Text className="text-white/60 text-xs font-semibold">{categories[category]}</Text>
           <View className="flex-row flex-wrap" style={{ gap: 8 }}>
             {elementPresetsIn(category).map((preset) => (
               <Pressable
@@ -301,7 +301,6 @@ export function BrandPanel(props: {
           <ChipRow>
             <Chip icon="WandSparkles" label={t("editor.brand.dehubApply", { defaultValue: "Use the Riftn brand" })} active onPress={props.onUseDehubBrand} />
           </ChipRow>
-          <Text className="text-theme-neutrals-400 text-xs">{t("editor.brand.dehubHint", { defaultValue: "Official Riftn colours, Exo and Inter fonts, and the Riftn logo, in one click." })}</Text>
         </View>
       )}
       <BrandPresetLibrary value={kit} onLoad={styles => props.onChange({ ...kit, ...styles })} />

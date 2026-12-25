@@ -25,13 +25,11 @@ const HiddenAccountsModal: React.FC<Props> = ({ visible, onClose, onPick, blocke
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
       <View className="px-5 pt-4 pb-3 border-b border-white/10">
         <Text className="text-white font-bold text-base">{t('hiddenAccounts.title')}</Text>
-        <Text className="text-theme-neutrals-400 text-xs mt-1">{t('hiddenAccounts.desc')}</Text>
       </View>
       <View className="px-4 pt-2 pb-6">
         <SettingsLinkRow
           icon="VolumeX"
           label={t('settings.mutedAccounts')}
-          description={t('settings.mutedAccountsRowDesc')}
           onPress={() => onPick('muted')}
         />
         <Divider />

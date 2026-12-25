@@ -111,7 +111,7 @@ const OptionRow = memo<{
 }>(({ options, value, onChange, label }) => (
   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.optionScroll}>
     {options.map((option) => (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityState={{ selected: value === option }}
         key={option}
         onPress={() => onChange(option)}
         activeOpacity={0.7}
@@ -230,9 +230,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
         </TouchableOpacity>
         <View style={s.headerText}>
           <Text style={s.title}>{composing ? t('support.newTicket') : t('support.title')}</Text>
-          <Text style={s.subtitle}>
-            {composing ? t('support.newTicketHint') : t('support.subtitle')}
-          </Text>
+          {composing ? <Text style={s.subtitle}>{t('support.newTicketHint')}</Text> : null}
         </View>
       </View>
 
@@ -385,9 +383,7 @@ const s = StyleSheet.create({
   empty: { color: '#6F7174', fontSize: 13, textAlign: 'center', marginVertical: 28 },
   sectionHeading: {
     color: '#6F7174',
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 12,
     marginTop: 12,
     marginBottom: 8,
   },

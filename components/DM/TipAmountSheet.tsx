@@ -185,7 +185,7 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
             <View style={styles.content}>
               <View style={styles.headerRow}>
                 <Icon name="Gem" size={18} color="#F4F4F5" />
-                <Text style={styles.headerTitle}>{t("tip.addTip", "Add a Tip")}</Text>
+                <Text style={styles.headerTitle}>{t("tip.addTip", "Add a tip")}</Text>
               </View>
               <Text style={styles.recipientText}>
                 {t(
@@ -279,7 +279,7 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
                     activeOpacity={0.7}
                   >
                     <Text style={styles.removeBtnText}>
-                      {t("tip.removeTip", "Remove Tip")}
+                      {t("tip.removeTip", "Remove tip")}
                     </Text>
                   </TouchableOpacity>
                 )}

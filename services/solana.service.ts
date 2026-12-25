@@ -73,7 +73,7 @@ export async function getSolanaKeypair(): Promise<Keypair> {
   });
   if (!evmPrivateKey) {
     throw new Error(
-      _translateCopy("copy.db111615735d", { defaultValue: "Solana wallet unavailable — this device does not hold the key for your wallet." }),
+      _translateCopy("copy.db111615735d", { defaultValue: "Solana wallet unavailable. This device does not hold the key for your wallet." }),
     );
   }
 

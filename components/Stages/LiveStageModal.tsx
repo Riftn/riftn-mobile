@@ -734,10 +734,8 @@ const LiveStageModal: React.FC = () => {
             <Text
               style={{
                 color: "rgba(255,255,255,0.45)",
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: "600",
-                textTransform: "uppercase",
-                letterSpacing: 1,
                 marginBottom: 8,
                 marginLeft: 4,
               }}
@@ -872,10 +870,8 @@ const LiveStageModal: React.FC = () => {
               <Text
                 style={{
                   color: "rgba(255,255,255,0.45)",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: "600",
-                  textTransform: "uppercase",
-                  letterSpacing: 1,
                   marginTop: 4,
                   marginBottom: 12,
                   marginLeft: 4,
@@ -937,12 +933,12 @@ const LiveStageModal: React.FC = () => {
               paddingTop: 10,
             }}
           >
-            <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
+            <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, fontWeight: "600", marginBottom: 8 }}>
               {t("stages.voiceEffect")}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 2 }}>
               {VOICE_EFFECTS.map(effect => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: voiceEffect === effect.id }}
                   key={effect.id}
                   onPress={() => applyVoiceEffect(effect.id)}
                   style={{
@@ -958,7 +954,6 @@ const LiveStageModal: React.FC = () => {
                   }}
                   activeOpacity={0.7}
                 >
-                  <Text style={{ fontSize: 13 }}>{effect.emoji}</Text>
                   <Text style={{ color: voiceEffect === effect.id ? "#fff" : "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" }}>
                     {t(`stages.voiceEffects.${effect.id}`)}
                   </Text>
@@ -995,7 +990,7 @@ const LiveStageModal: React.FC = () => {
               accessibilityState={{ expanded: ttsOpen }}
               accessibilityLabel={t("stages.textToSpeech")}
             >
-              <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 1 }}>
+              <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, fontWeight: "600" }}>
                 {t("stages.textToSpeech")}
               </Text>
               <Icon name={ttsOpen ? "ChevronUp" : "ChevronDown"} size={14} color="rgba(255,255,255,0.5)" />
@@ -1020,7 +1015,7 @@ const LiveStageModal: React.FC = () => {
                 {ttsVoices.map(v => {
                   const label = [v.labels?.descriptive, v.labels?.accent, v.labels?.gender].filter(Boolean).join(" · ");
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityState={{ selected: selectedVoiceId === v.voice_id }}
                       key={v.voice_id}
                       onPress={() => setSelectedVoiceId(v.voice_id)}
                       style={{

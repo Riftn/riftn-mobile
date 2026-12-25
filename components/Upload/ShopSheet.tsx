@@ -26,7 +26,7 @@ import { useDraftState } from '../../hooks/useDraftState';
  * it: half-typed URLs must not reach the draft the composer autosaves.
  */
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -144,16 +144,12 @@ export default function ShopSheet({
       </View>
 
       <SheetScrollView className="px-4" keyboardShouldPersistTaps="handled">
-        <View className="flex-row p-3 rounded-xl bg-white/[0.04] border border-white/10 mb-3">
-          <Icon name="Info" size={14} color="#808089" />
-          <Text className="text-theme-neutrals-500 text-xs ml-2 flex-1 leading-4">
-            {t("upload.shopIntro")}
-            {/* How badge tiers raise the allowance: not in the App Store build. */}
-            {IS_APP_STORE_BUILD
-              ? null
-              : ` ${tier ? t("upload.shopAllowanceTier", { tier, allowance }) : t("upload.shopAllowanceBase", { allowance })}`}
+        {/* How badge tiers raise the allowance: not in the App Store build. */}
+        {IS_APP_STORE_BUILD ? null : (
+          <Text className="text-theme-neutrals-500 text-xs mb-3 leading-4">
+            {tier ? t("upload.shopAllowanceTier", { tier, allowance }) : t("upload.shopAllowanceBase", { allowance })}
           </Text>
-        </View>
+        )}
 
         {/* Own listings first: they check out in-app and the money is the
             creator's, which is worth more to both sides than a referral. */}
@@ -171,7 +167,7 @@ export default function ShopSheet({
             const picked = listingIds.includes(listing.id);
             const full = !picked && remaining <= 0;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityState={{ selected: picked }}
                 key={listing.id}
                 disabled={full}
                 onPress={() => toggleListing(listing.id)}
@@ -211,10 +207,6 @@ export default function ShopSheet({
         )}
 
         <Text className="text-white/70 text-sm mt-3 mb-1">{t("upload.shopLinks")}</Text>
-        <Text className="text-theme-neutrals-500 text-xs mb-2">
-          {t("upload.shopAffiliateHint")}
-        </Text>
-
         {rows.map((row, index) => {
           const invalid = row.url.trim().length > 0 && !looksLikeUrl(row.url);
           return (

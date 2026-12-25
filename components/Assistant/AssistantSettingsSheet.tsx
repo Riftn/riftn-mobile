@@ -63,14 +63,13 @@ interface AssistantSettingsSheetProps {
 }
 
 interface RowProps {
-  emoji: string;
   name: string;
   description?: string;
   selected: boolean;
   onPress: () => void;
 }
 
-const OptionRow: React.FC<RowProps> = ({ emoji, name, description, selected, onPress }) => (
+const OptionRow: React.FC<RowProps> = ({ name, description, selected, onPress }) => (
   <TouchableOpacity
     style={[s.row, selected && s.rowSelected]}
     onPress={onPress}
@@ -78,7 +77,6 @@ const OptionRow: React.FC<RowProps> = ({ emoji, name, description, selected, onP
     accessibilityRole="button"
     accessibilityState={{ selected }}
   >
-    <Text style={s.rowEmoji}>{emoji}</Text>
     <View style={{ flex: 1 }}>
       <Text style={s.rowName}>{name}</Text>
       {!!description && <Text style={s.rowDesc}>{description}</Text>}
@@ -197,7 +195,6 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
             {CHAT_MODEL_OPTIONS.map((model) => (
               <OptionRow
                 key={model.id}
-                emoji={model.emoji}
                 name={model.name}
                 description={model.description}
                 selected={settings.chatModel === model.id}
@@ -210,7 +207,6 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
             {IMAGE_MODEL_OPTIONS.map((model) => (
               <OptionRow
                 key={model.id}
-                emoji={model.emoji}
                 name={model.name}
                 description={model.description}
                 selected={settings.imageModel === model.id}
@@ -226,7 +222,6 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
                 {group.models.map((model) => (
                   <OptionRow
                     key={model.id}
-                    emoji={model.emoji}
                     name={model.name}
                     description={model.description}
                     selected={settings.videoModel === model.id}
@@ -241,7 +236,6 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
             {VOICE_PREFERENCE_OPTIONS.map((voice) => (
               <OptionRow
                 key={voice.id}
-                emoji={voice.emoji}
                 name={voice.name}
                 description={voice.description}
                 selected={settings.voice === voice.id}
@@ -252,7 +246,6 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
             <View style={s.toggleRow}>
               <View style={{ flex: 1 }}>
                 <Text style={s.rowName}>{t('assistant.alwaysSpeakReplies')}</Text>
-                <Text style={s.rowDesc}>{t('assistant.alwaysSpeakRepliesDesc')}</Text>
               </View>
               <Switch
                 value={settings.alwaysSpeakReplies}
@@ -314,9 +307,7 @@ const s = StyleSheet.create({
   },
   tierLabel: {
     color: '#6F7174',
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 12,
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 2,
@@ -329,7 +320,6 @@ const s = StyleSheet.create({
     paddingVertical: 12,
   },
   rowSelected: { backgroundColor: 'rgba(255,255,255,0.07)' },
-  rowEmoji: { fontSize: 18 },
   rowName: { color: '#F9FBFF', fontSize: 14, fontWeight: '500' },
   rowDesc: { color: '#6F7174', fontSize: 11, marginTop: 2 },
   toggleRow: {

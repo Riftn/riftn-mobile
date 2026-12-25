@@ -16,10 +16,10 @@ export function LiveProjectSession({ projectId,editor }: { projectId: string;edi
   return <View className="border-b border-white/10 px-3 py-1" style={{ gap: 4 }}>
     <View className="flex-row flex-wrap items-center" style={{ gap: 8 }}>
       <Pressable accessibilityRole="button" disabled={waiting} onPress={() => joined ? live.leave() : void live.join()} className="rounded-lg border border-white/15 px-2 py-1"><Text className="text-white text-xs">{t(waiting ? "editor.live.joining" : joined ? "editor.live.leave" : "editor.live.join")}</Text></Pressable>
-      <Text accessibilityLiveRegion="polite" className="text-white/70 text-xs">{joined ? t("editor.live.connected", { count: live.participants.length, revision: live.revision }) : t(live.status === "disconnected" ? "editor.live.disconnected" : "editor.live.hint")}</Text>
+      <Text accessibilityLiveRegion="polite" className="text-white/70 text-xs">{joined ? t("editor.live.connected", { count: live.participants.length, revision: live.revision }) : live.status === "disconnected" ? t("editor.live.disconnected") : null}</Text>
       {joined && <Pressable accessibilityRole="button" onPress={live.refresh}><Text className="text-white text-xs underline">{t("common.refresh")}</Text></Pressable>}
     </View>
-    {joined && <Text className="text-white/50 text-[10px]" numberOfLines={2}>{live.participants.map(p => `${p.wallet.slice(0, 6)}…${p.wallet.slice(-4)}${p.connections > 1 ? ` (${p.connections})` : ""}`).join(", ")}{" · "}{t("editor.live.privateHint",{defaultValue:"Presence alone shares no edits. Share edits live uploads new sources privately."})}</Text>}
+    {joined && <Text className="text-white/50 text-[10px]" numberOfLines={2}>{live.participants.map(p => `${p.wallet.slice(0, 6)}…${p.wallet.slice(-4)}${p.connections > 1 ? ` (${p.connections})` : ""}`).join(", ")}{" · "}{t("editor.live.privateHint",{defaultValue:"Save to cloud to keep a permanent version."})}</Text>}
     {joined && <View className="flex-row flex-wrap items-center" style={{gap:8}}>
       {edits.mode ? <Pressable accessibilityRole="button" onPress={edits.stop}><Text className="text-white text-xs underline">{t("editor.live.stopEdits",{defaultValue:"Stop live edits"})}</Text></Pressable> : <>
         <Pressable accessibilityRole="button" onPress={edits.startReceiving}><Text className="text-white text-xs underline">{t("editor.live.receiveEdits",{defaultValue:"Receive live edits"})}</Text></Pressable>

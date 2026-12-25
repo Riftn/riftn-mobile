@@ -72,7 +72,6 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
       <SettingsInfoRow
         icon={<SvgXml xml={GITHUB_ICON_XML} width={20} height={20} />}
         label={GITHUB_BRAND}
-        info={t("githubLink.hint")}
         description={status.isPending ? t("common.loading") : connected ? (
           <Text
             accessibilityRole="link"

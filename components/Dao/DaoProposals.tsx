@@ -202,8 +202,8 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
         </Text>
       </View>
       <Text style={styles.faint}>
-        {num(quorumPct)}
-        {t("copy.895bc4b96601", { defaultValue: "% participation · 10% quorum · contribution-weighted snapshot" })}
+        {Math.round(quorumPct * 10) / 10}
+        {t("copy.895bc4b96601", { defaultValue: "% voted, 10% needed" })}
       </Text>
 
       {isOpen && (
@@ -469,8 +469,8 @@ const styles = StyleSheet.create({
   cardFocused: { borderColor: "rgba(255,255,255,0.4)", backgroundColor: "rgba(255,255,255,0.07)" },
   cardTop: { flexDirection: "row", gap: 10 },
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
-  kind: { color: "#A1A1AA", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.6 },
-  pill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  kind: { color: "#A1A1AA", fontSize: 12 },
+  pill: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   pillText: { fontSize: 11, fontWeight: "600" },
   title: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", marginTop: 6 },
   amount: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

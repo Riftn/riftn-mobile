@@ -157,21 +157,21 @@ export default function CreatorScreen() {
 
   const header = useMemo(() => {
   const mediums = [
-    { key: 'image', icon: 'images', label: t('creator.navImage'), note: t('creator.doorImageNote'), open: () => openStudio('image') },
-    { key: 'video', icon: 'videos', label: t('creator.navVideo'), note: t('creator.doorVideoNote'), open: () => openStudio('video') },
-    { key: 'audio', icon: 'audio', label: t('creator.navAudio'), note: t('creator.doorAudioNote'), open: () => openStudio('audio') },
-    { key: '3d', icon: 'fractions', label: t('creator.door3d'), note: t('creator.door3dNote'), open: () => openStudio('3d') },
+    { key: 'image', icon: 'images', label: t('creator.navImage'), open: () => openStudio('image') },
+    { key: 'video', icon: 'videos', label: t('creator.navVideo'), open: () => openStudio('video') },
+    { key: 'audio', icon: 'audio', label: t('creator.navAudio'), open: () => openStudio('audio') },
+    { key: '3d', icon: 'fractions', label: t('creator.door3d'), open: () => openStudio('3d') },
   ];
   const tools = [
-    ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'remake', icon: 'videos', label: t('creator.toolRemake'), note: t('creator.toolMaboroshiDesc'), open: () => nav.navigate(ScreenNames.CreatorRemake) }] : []),
-    { key: 'agents', icon: 'assistant', label: t('creator.navAgents'), note: t('creator.doorAgentsNote'), open: () => nav.navigate(ScreenNames.Root, { screen: ScreenNames.AIChat }) },
-    { key: 'editor', icon: 'tv', label: t('creator.editor'), note: t('creator.editorNote'), open: () => nav.navigate(ScreenNames.MediaEditor) },
-    { key: 'flow', icon: 'command', label: t('creator.flow'), note: t('creator.flowNote'), open: () => nav.navigate(ScreenNames.CreatorFlow) },
-    ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'builder', icon: 'stores', label: t('creator.toolBuilder'), note: t('creator.builderNote'), open: () => nav.navigate(ScreenNames.Builder) }] : []),
-    { key: 'learn', icon: 'features', label: t('creator.learn.title'), note: t('creator.learn.intro'), open: () => nav.navigate(ScreenNames.CreatorLearning) },
+    ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'remake', icon: 'videos', label: t('creator.toolRemake'), open: () => nav.navigate(ScreenNames.CreatorRemake) }] : []),
+    { key: 'agents', icon: 'assistant', label: t('creator.navAgents'), open: () => nav.navigate(ScreenNames.Root, { screen: ScreenNames.AIChat }) },
+    { key: 'editor', icon: 'tv', label: t('creator.editor'), open: () => nav.navigate(ScreenNames.MediaEditor) },
+    { key: 'flow', icon: 'command', label: t('creator.flow'), open: () => nav.navigate(ScreenNames.CreatorFlow) },
+    ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'builder', icon: 'stores', label: t('creator.toolBuilder'), open: () => nav.navigate(ScreenNames.Builder) }] : []),
+    { key: 'learn', icon: 'features', label: t('creator.learn.title'), open: () => nav.navigate(ScreenNames.CreatorLearning) },
   ];
 
-  const tile = (item: { key: string; icon: string; label: string; note: string; open: () => void }) => {
+  const tile = (item: { key: string; icon: string; label: string; open: () => void }) => {
     const iconUrl = themeIconUrl(themeName, item.icon);
     return (
       <Pressable
@@ -180,15 +180,12 @@ export default function CreatorScreen() {
         accessibilityLabel={item.label}
         onPress={item.open}
         className="border border-white/10 bg-theme-neutrals-800 p-3.5"
-        style={[glass && appTheme.skin?.card, { width: half, minHeight: 128, borderRadius: 16, gap: 12, justifyContent: 'space-between' }]}
+        style={[glass && appTheme.skin?.card, { width: half, minHeight: 112, borderRadius: 16, gap: 12, justifyContent: 'space-between' }]}
       >
         {iconUrl ? (
           <SmartImage source={{ uri: iconUrl }} recyclingKey={iconUrl} style={{ width: 40, height: 40 }} contentFit="contain" />
         ) : <View style={{ width: 40, height: 40 }} />}
-        <View>
-          <Text className="text-[15px] font-bold text-theme-neutrals-100">{item.label}</Text>
-          <Text className="mt-1 text-[13px] leading-[18px] text-theme-neutrals-400" numberOfLines={3}>{item.note}</Text>
-        </View>
+        <Text className="text-[15px] font-bold text-theme-neutrals-100">{item.label}</Text>
       </Pressable>
     );
   };
@@ -209,7 +206,7 @@ export default function CreatorScreen() {
   if (tab === 'library') return (
     <View className="pt-3">
       {heading(t('creator.yourGenerations'))}
-      <Text className="-mt-2 px-4 pb-3 text-[13px] text-theme-neutrals-400">{t('creator.libraryHint')}</Text>
+      
       <KitButton style={{ marginHorizontal: PAD, marginBottom: 12 }} variant="quiet" label={t('creator.gallery.browse')} onPress={() => nav.navigate(ScreenNames.CreatorGallery)} />
       <CreatorLibraryManager wallet={wallet} />
       {query.isLoading && <PageContentSkeleton />}

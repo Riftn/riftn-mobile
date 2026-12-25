@@ -27,14 +27,14 @@ interface Chip {
 }
 
 const CHIPS: Chip[] = [
-  { get label() { return _translateCopy("copy.f4b92103156d", { defaultValue: "📰 What's new?" }); }, action: { kind: 'prompt', get text() { return _translateCopy("copy.fcb915eabe62", { defaultValue: "What's new on Riftn?" }); } } },
+  { get label() { return _translateCopy("copy.f4b92103156d", { defaultValue: "What's new?" }); }, action: { kind: 'prompt', get text() { return _translateCopy("copy.fcb915eabe62", { defaultValue: "What's new on Riftn?" }); } } },
   { label: '✨', labelKey: 'creator.presets', action: { kind: 'templates' } },
-  { get label() { return _translateCopy("copy.9d5c64ebd6a0", { defaultValue: "🎨 Make Riftn Poster" }); }, action: { kind: 'poster' } },
-  { get label() { return _translateCopy("copy.768e8893617f", { defaultValue: "🖼️ Generate image" }); }, action: { kind: 'prompt', text: 'Generate an image of ' } },
-  { get label() { return _translateCopy("copy.816013054aa7", { defaultValue: "✏️ Edit image" }); }, action: { kind: 'edit-image' } },
-  { get label() { return _translateCopy("copy.f1bed1726a8b", { defaultValue: "🎥 Generate video" }); }, action: { kind: 'prompt', text: 'Generate a video of ' } },
-  { get label() { return _translateCopy("copy.68845e302faf", { defaultValue: "🎵 Create a song" }); }, action: { kind: 'song' } },
-  { get label() { return _translateCopy("copy.c72a1f046be5", { defaultValue: "🧱 Build something" }); }, action: { kind: 'builder' } },
+  { get label() { return _translateCopy("copy.9d5c64ebd6a0", { defaultValue: "Make Riftn Poster" }); }, action: { kind: 'poster' } },
+  { get label() { return _translateCopy("copy.768e8893617f", { defaultValue: "Generate image" }); }, action: { kind: 'prompt', text: 'Generate an image of ' } },
+  { get label() { return _translateCopy("copy.816013054aa7", { defaultValue: "Edit image" }); }, action: { kind: 'edit-image' } },
+  { get label() { return _translateCopy("copy.f1bed1726a8b", { defaultValue: "Generate video" }); }, action: { kind: 'prompt', text: 'Generate a video of ' } },
+  { get label() { return _translateCopy("copy.68845e302faf", { defaultValue: "Create a song" }); }, action: { kind: 'song' } },
+  { get label() { return _translateCopy("copy.c72a1f046be5", { defaultValue: "Build something" }); }, action: { kind: 'builder' } },
 ];
 
 interface QuickActionChipsProps {

@@ -1225,7 +1225,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           return;
         }
 
-        const content = `${toolModel?.emoji || '⏳'} ${_copy("copy.a93f007481e7", { defaultValue: "Processing with {{value1}}…", value1: `**${toolModel?.name || toolId}**` })}\n\n_${_copy("copy.0dbd749f0550", { defaultValue: "This may take a minute" })}_`;
+        const content = `${_copy("copy.a93f007481e7", { defaultValue: "Processing with {{value1}}…", value1: `**${toolModel?.name || toolId}**` })}\n\n_${_copy("copy.0dbd749f0550", { defaultValue: "This may take a minute" })}_`;
         const messageId = newTurnId();
         await saveMessage([
           ...history,
@@ -2091,7 +2091,6 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       id: model.id,
       name: model.name,
       description: model.description,
-      emoji: model.emoji,
       baseCostUsd: model.baseCostUsd,
       // Flagged here rather than after payment: these models have no edit
       // endpoint at all, so generate-image rejects the request.
@@ -2106,7 +2105,6 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         id: model.id,
         name: model.name,
         description: model.description,
-        emoji: model.emoji,
         // Per-second models are priced for the 5s clip this screen requests, so
         // the row figure matches what the server then quotes.
         baseCostUsd: videoBaseCostUsd(model, pendingStudio?.durationSeconds ?? VIDEO_DURATION_SECONDS),
@@ -2127,7 +2125,6 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         id: tool.id,
         name: tool.name,
         description: tool.description,
-        emoji: tool.emoji,
         baseCostUsd: tool.baseCostUsd,
       })),
     [toolCategory, pendingStudio],
@@ -2200,7 +2197,6 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         onStylePress={openStyle}
         onSupportPress={openSupport}
         openTicketCount={supportTickets?.openCount ?? 0}
-        styleEmoji={currentStyle.emoji}
         styleLabel={currentStyle.label}
         hasMessages={!isEmpty}
       />}

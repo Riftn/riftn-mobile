@@ -446,7 +446,7 @@ export function stripDehubLinks(text?: string | null): string {
 
 /** Human label for a link kind — used by share sheets and fallback chips. */
 export function dehubLinkLabel(kind: DehubLinkKind): string {
-  if (kind === 'skill') return i18n.t('copy.b3b61e24c8f8', { defaultValue: 'User Skills' });
+  if (kind === 'skill') return i18n.t('copy.b3b61e24c8f8', { defaultValue: 'User skills' });
   return i18n.t(`dehubLinks.kind.${kind}`, { defaultValue: i18n.t('dehubLinks.kind.link') });
 }
 

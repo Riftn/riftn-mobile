@@ -131,7 +131,6 @@ const BadgeDelegationSection: React.FC = () => {
       <SettingsToggleRow
         icon="Award"
         label={t('settings.badgeDelegationAccept')}
-        info={t('settings.badgeDelegationAcceptHint')}
         value={data.acceptsDelegations}
         onValueChange={next => acceptance.mutate(next)}
         disabled={acceptance.isPending}
@@ -160,7 +159,7 @@ const BadgeDelegationSection: React.FC = () => {
         <>
           <Divider />
           <View className="px-4 pt-3 pb-1">
-            <Text className="text-theme-neutrals-500 text-[10px] uppercase tracking-wide mb-2">
+            <Text className="text-theme-neutrals-500 text-xs mb-2">
               {t('settings.badgeDelegationPickTier')}
             </Text>
             <View className="flex-row flex-wrap" accessibilityRole="radiogroup">

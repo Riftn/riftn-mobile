@@ -200,7 +200,7 @@ export default function VideoTrimSheet({ uri, duration, initial, onClose, onAppl
             onPress={apply}
             // Literal colours: the editor is black on every theme, and theme
             // classes would recolour a bg-white pill.
-            style={{ paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999, backgroundColor: "#fff" }}
+            style={{ paddingHorizontal: 16, paddingVertical: 6, borderRadius: 8, backgroundColor: "#fff" }}
             accessibilityRole="button"
             accessibilityLabel={t("common.done")}
           >

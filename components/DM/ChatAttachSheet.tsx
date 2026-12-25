@@ -68,7 +68,7 @@ const ChatAttachSheet: React.FC<ChatAttachSheetProps> = ({ visible, onClose, opt
       blurIntensity={30}
     >
       <View className="pb-4 pt-2">
-        <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold uppercase tracking-widest">
+        <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
           {t("liveChat.attachTitle")}
         </Text>
 

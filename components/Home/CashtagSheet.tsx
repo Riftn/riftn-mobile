@@ -280,7 +280,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
                 </View>
 
                 {/* Network badge */}
-                <Text style={styles.network}>{pair.chainId.toUpperCase()} · {pair.dexId}</Text>
+                <Text style={styles.network}>{pair.chainId} · {pair.dexId}</Text>
 
                 {!!tradeToken && !DIGITAL_PURCHASES_ENABLED && (
                   <WebPurchaseLink path={`/dex/${pair.chainId}/${pair.pairAddress}`} />
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   price: { color: "#F9FBFF", fontSize: 28, fontWeight: "700" },
   changeBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
   changeText: { fontSize: 13, fontWeight: "600" },
-  network: { color: "#6F7174", fontSize: 11, marginTop: 4, textTransform: "uppercase", letterSpacing: 0.5 },
+  network: { color: "#6F7174", fontSize: 12, marginTop: 4 },
   statsContainer: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.07)",

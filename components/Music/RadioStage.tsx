@@ -22,7 +22,6 @@ import Icon from "../ui/Icon";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { toggleRadioStation, playRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { getCountryFlag, getPrimaryTags, type RadioStation } from "../../libs/radio-browser";
-import { formatCompactNumber } from "../../libs/numbers.util";
 import { shareWithRef } from "../../libs/shareRef";
 import { LinearGradient } from "expo-linear-gradient";
 import { SHARE_ORIGIN } from "../../libs/dehub-links";
@@ -38,14 +37,7 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
   const artwork = getCustomLogo(station.name) || station.favicon || null;
   const logo = artwork && failedLogo !== artwork ? artwork : null;
   const tags = getPrimaryTags(station.tags, 3);
-  const quality = [station.bitrate > 0 ? `${station.bitrate} kbps` : "", station.codec].filter(Boolean).join(" · ");
-
-  const facts = [
-    { label: t("cinema.country", { defaultValue: "Country" }), value: station.country ? `${getCountryFlag(station.countrycode)} ${station.country}` : "" },
-    { label: t("music.quality", { defaultValue: "Quality" }), value: quality },
-    { label: t("music.votes", { defaultValue: "Votes" }), value: station.votes ? formatCompactNumber(station.votes) : "" },
-    { label: t("music.plays", { defaultValue: "Plays" }), value: station.clickcount ? formatCompactNumber(station.clickcount) : "" },
-  ].filter(fact => fact.value);
+  const facts = [station.country ? `${getCountryFlag(station.countrycode)} ${station.country}` : "", ...tags].filter(Boolean).join(" · ");
 
   // Skipping while this station plays moves the music along with the chart.
   const skip = useCallback(() => {
@@ -79,23 +71,9 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
               <Text style={styles.airText}>{onAir ? t("liveShop.onAir", { defaultValue: "On air" }) : t("music.liveRadio", { defaultValue: "Live radio" })}</Text>
             </View>
             <Text numberOfLines={2} style={styles.name}>{station.name.trim()}</Text>
-            {tags.length > 0 && (
-              <View style={styles.tags}>
-                {tags.map(tag => <Text key={tag} style={styles.tag}>{tag}</Text>)}
-              </View>
-            )}
+            {facts ? <Text numberOfLines={2} style={styles.facts}>{facts}</Text> : null}
           </View>
         </View>
-        {facts.length > 0 && (
-          <View style={styles.facts}>
-            {facts.map(fact => (
-              <View key={fact.label} style={styles.fact}>
-                <Text style={styles.factLabel}>{fact.label}</Text>
-                <Text numberOfLines={1} style={styles.factValue}>{fact.value}</Text>
-              </View>
-            ))}
-          </View>
-        )}
         <View style={styles.actions}>
           <TouchableOpacity className="dark-surface" style={styles.listen} activeOpacity={0.85} onPress={() => toggleRadioStation(station)} accessibilityRole="button">
             {isCurrent && isLoading
@@ -157,17 +135,12 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
   logo: { width: 112, height: 112, borderRadius: 16, overflow: "hidden", backgroundColor: "#1c1c22", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,.18)" },
   title: { flex: 1, minWidth: 0, gap: 10 },
-  air: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99, backgroundColor: "rgba(0,0,0,.45)" },
+  air: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(0,0,0,.45)" },
   airDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "rgba(255,255,255,.7)" },
   airDotLive: { backgroundColor: "#ff3b3b" },
-  airText: { color: "#fff", fontSize: 11, fontWeight: "700", letterSpacing: 1.2, textTransform: "uppercase" },
+  airText: { color: "#fff", fontSize: 12, fontWeight: "700" },
   name: { color: "#fff", fontSize: 22, fontWeight: "800", lineHeight: 23 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  tag: { color: "#fff", fontSize: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, borderWidth: 1, borderColor: "rgba(255,255,255,.28)", overflow: "hidden" },
-  facts: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  fact: { width: "48.5%", paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,.08)" },
-  factLabel: { color: "rgba(255,255,255,.8)", fontSize: 11 },
-  factValue: { color: "#fff", fontSize: 14, fontWeight: "600", marginTop: 2 },
+  facts: { color: "rgba(255,255,255,.85)", fontSize: 13, lineHeight: 18 },
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
   listen: { flex: 1, height: 52, borderRadius: 99, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   listenText: { color: "#000", fontSize: 15, fontWeight: "700" },

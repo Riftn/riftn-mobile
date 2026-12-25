@@ -148,7 +148,7 @@ const SolanaTab: React.FC = () => {
       {/* Balance */}
       <View className="bg-white/5 border border-white/10 rounded-xl p-4 mb-4" style={mRow}>
         <View className="flex-row items-center justify-between mb-1">
-          <Text className="text-white/50 text-xs uppercase tracking-wider">
+          <Text className="text-white/50 text-xs">
             {t("commandCentre.balance")}
           </Text>
           <TouchableOpacity
@@ -177,7 +177,7 @@ const SolanaTab: React.FC = () => {
 
       {/* Address */}
       <View className="bg-white/5 border border-white/10 rounded-xl p-4 mb-4" style={mRow}>
-        <Text className="text-white/50 text-xs uppercase tracking-wider mb-2">
+        <Text className="text-white/50 text-xs mb-2">
           {t("solana.yourAddress")}
         </Text>
         <Text className="text-white text-sm font-mono mb-3" selectable>

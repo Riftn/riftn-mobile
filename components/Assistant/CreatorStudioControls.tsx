@@ -186,7 +186,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
               instead of pushing past it. */}
           <View className="max-h-[70%] rounded-t-3xl bg-theme-neutrals-900 px-4 pb-8 pt-4">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text accessibilityRole="header" className="text-[11px] font-semibold uppercase tracking-[1.6px] text-theme-neutrals-400">
+              <Text accessibilityRole="header" className="text-xs font-semibold text-theme-neutrals-400">
                 {picker === 'model' ? t('creatorFlow.model') : picker === 'aspect' ? t('creatorFlow.aspectRatio') : picker === 'resolution' ? t('creatorFlow.resolution') : ''}
               </Text>
               <Pressable onPress={() => setPicker(null)} className="p-2" accessibilityRole="button">

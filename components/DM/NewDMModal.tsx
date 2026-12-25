@@ -350,8 +350,8 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           <SheetScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
             {recents.length > 0 ? (
               <>
-                <Text className="text-theme-neutrals-500 text-[11px] font-bold px-4 pt-4 pb-2" style={{ letterSpacing: 1 }}>
-                  {t("dm.newDrawer.recent", { defaultValue: "RECENT" })}
+                <Text className="text-theme-neutrals-500 text-xs font-bold px-4 pt-4 pb-2">
+                  {t("dm.newDrawer.recent", { defaultValue: "Recent" })}
                 </Text>
                 <SheetScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
                   {recents.map((u) => (
@@ -365,10 +365,10 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             ) : null}
             {suggested.length > 0 ? (
               <>
-                <Text className="text-theme-neutrals-500 text-[11px] font-bold px-4 pt-4 pb-1" style={{ letterSpacing: 1 }}>
+                <Text className="text-theme-neutrals-500 text-xs font-bold px-4 pt-4 pb-1">
                   {recents.length > 0
-                    ? t("dm.newDrawer.suggested", { defaultValue: "SUGGESTED" })
-                    : t("dm.newDrawer.youFollow", { defaultValue: "PEOPLE YOU FOLLOW" })}
+                    ? t("dm.newDrawer.suggested", { defaultValue: "Suggested" })
+                    : t("dm.newDrawer.youFollow", { defaultValue: "People you follow" })}
                 </Text>
                 <View className="px-3">
                   {suggested.map((u) => <PersonRow key={addrOf(u)} item={u} sub={sub(u)} onPress={pick} />)}

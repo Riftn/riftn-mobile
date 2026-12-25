@@ -592,7 +592,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
                 </View>
                 <View className="flex-1 ml-2">
                   <PrimaryButton
-                    title={loadingCheckout ? _copy("copy.f40a853e58a1", { defaultValue: "Processing..." }) : _copy("copy.f47bd0deae98", { defaultValue: "Confirm & Pay" })}
+                    title={loadingCheckout ? _copy("copy.f40a853e58a1", { defaultValue: "Processing..." }) : _copy("copy.f47bd0deae98", { defaultValue: "Confirm & pay" })}
                     onPress={onConfirmCheckout}
                     disabled={loadingCheckout}
                   />

@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   tags: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 8 },
   actions: { alignSelf: "stretch", gap: 8, marginTop: 16 },
   description: { color: "#D4D4D8", fontSize: 15, lineHeight: 23, marginTop: 20 },
-  eyebrow: { color: BOOK_MUTED, fontSize: 11, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase" },
+  eyebrow: { color: BOOK_MUTED, fontSize: 13, fontWeight: "500" },
   toolGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   tool: { flexGrow: 1, flexBasis: "45%" },
   panelTitle: { color: BOOK_INK, fontSize: 15, fontWeight: "600" },

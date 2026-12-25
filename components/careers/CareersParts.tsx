@@ -1,7 +1,6 @@
 /** The small pieces every Careers screen shares. */
 import React from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -57,34 +56,6 @@ export function VerifiedTick() {
     <View accessible accessibilityLabel={t("careers.verified")}>
       <Icon name="CircleCheck" size={16} color="hsla(199, 89%, 48%, 1)" />
     </View>
-  );
-}
-
-/** The same note behind a small info button, for the large picture on Careers. */
-export function InterviewInfo({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = React.useState(false);
-  return (
-    <>
-      {open ? (
-        <Animated.View entering={FadeIn.duration(180)} accessibilityLiveRegion="polite" style={{ gap: 2 }}>
-          <Text style={styles.infoTitle}>{t("careers.interviewTitle")}</Text>
-          <Text style={styles.infoBody}>{t("careers.interviewBody")}</Text>
-        </Animated.View>
-      ) : null}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-        {children}
-        <Pressable
-          onPress={() => setOpen((was) => !was)}
-          accessibilityRole="button"
-          accessibilityLabel={t("careers.interviewTitle")}
-          accessibilityState={{ expanded: open }}
-          style={styles.infoButton}
-        >
-          <Icon name="Info" size={20} color="#FFFFFF" />
-        </Pressable>
-      </View>
-    </>
   );
 }
 
@@ -203,9 +174,6 @@ const styles = StyleSheet.create({
   letter: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
   riftn: { width: 48, height: 48, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "#000000" },
   note: { flexDirection: "row", alignItems: "center", gap: 12 },
-  infoButton: { width: 44, height: 44, marginTop: 6, alignItems: "center", justifyContent: "center" },
-  infoTitle: { color: "hsla(0, 0%, 100%, 1)", fontSize: 14, fontWeight: "600" },
-  infoBody: { color: "hsla(0, 0%, 100%, 0.9)", fontSize: 13, lineHeight: 18 },
   noteTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   input: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, color: "#FFFFFF", fontSize: 16 },
   multiline: { minHeight: 130, textAlignVertical: "top" },

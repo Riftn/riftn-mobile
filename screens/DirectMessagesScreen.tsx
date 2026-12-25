@@ -797,7 +797,6 @@ const DirectMessagesInner: React.FC = () => {
         id: c._id,
         name: personName(other, t("settings.unknown")),
         avatar: avatar && avatar !== "default-avatar" ? avatar : undefined,
-        kind: t("chatTabs.kindDirect", { defaultValue: "Direct" }),
         round: true,
       };
     }),

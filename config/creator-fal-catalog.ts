@@ -81,7 +81,7 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
   'pixverse-effects': {
     ...video({
       id: 'pixverse-effects', name: 'PixVerse Effects', vendor: 'PixVerse', emoji: '🎬', tier: 'standard',
-      get description() { return _translateCopy('viralTemplates.intro', { defaultValue: 'Watch an example. Pick an effect or character. Add your photo and make it yours.' }); },
+      get description() { return _translateCopy('viralTemplates.intro', { defaultValue: 'Pick an effect or character, then add your photo.' }); },
       family: 'pixverseeffects', falTextModel: 'fal-ai/pixverse/v5.5/effects', falImageModel: 'fal-ai/pixverse/v5.5/effects',
       minDuration: 5, maxDuration: 5, defaultDuration: 5, allowedDurations: [5], perSecondCostUsd: 0.0534,
       resolutions: ['720p'], aspectRatios: ['16:9', '9:16', '1:1'],

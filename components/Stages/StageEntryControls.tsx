@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   badge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   badgeText: { color: "#111114", fontSize: 11, fontWeight: "700" },
   panel: { gap: 10, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)", padding: 12 },
-  label: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.8 },
+  label: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: "600" },
   text: { color: "#fff", fontSize: 13 },
   muted: { color: "rgba(255,255,255,0.6)", fontSize: 12, lineHeight: 17 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },

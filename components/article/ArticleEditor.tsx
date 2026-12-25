@@ -240,7 +240,7 @@ const s = StyleSheet.create({
   thumb: { width: 56, height: 56 },
   captionInput: { flex: 1, fontSize: 15, paddingVertical: 6 },
   sep: { height: StyleSheet.hairlineWidth },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase' },
+  label: { fontSize: 12, fontWeight: '700' },
   summary: { borderWidth: 1, padding: 12, fontSize: 15, lineHeight: 22, minHeight: 90, textAlignVertical: 'top' },
   share: { borderWidth: 1, overflow: 'hidden' },
   noCover: { aspectRatio: 1.91, alignItems: 'center', justifyContent: 'center', padding: 20 },
