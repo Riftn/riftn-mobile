@@ -3662,6 +3662,7 @@
     "messageWallNote": "Shows on the tip wall once the tip goes through.",
     "sendWithMessage": "Send with message",
     "otherAmount": "Other amount",
+    "sendsGift": "Sends {{tier}}",
     "skipNote": "Skip",
     "addNote": "Add a note",
     "payAmount": "Send {{amount}} {{unit}}",
@@ -12576,6 +12577,15 @@
     "plays": "Plays {{tier}} on the stream",
     "you": "You",
     "tier": {
+      "rose": "Roses",
+      "wave": "Waves",
+      "star": "Stars",
+      "maple": "Maple Leaves",
+      "earth": "Earth",
+      "planet": "Planets",
+      "clover": "Clovers",
+      "posy": "Bouquet",
+      "rocket": "Rockets",
       "heart": "Love Heart",
       "chocolate": "Box of Chocolate",
       "bouquet": "Bouquet of Flowers",
@@ -12593,6 +12603,7 @@
       "ultimate": "Ultimate Celebration"
     },
     "tierDesc": {
+      "small": "Flies up from the heart button.",
       "heart": "Hearts drift up the corner of the stream.",
       "chocolate": "A box of chocolates tumbles up the screen.",
       "bouquet": "A bouquet bursts open across the corner.",

@@ -8,7 +8,8 @@
  * a gift looks the same on the site and in the app. The layer is made the
  * first time a gift lands, never with the screen.
  *
- * One plays at a time, in the order they arrive. Nothing here takes a tap off
+ * One plays at a time, in the order they arrive. The small gifts (100 to 900)
+ * don't wait: each is one icon that climbs the hearts' path, many at once. Nothing here takes a tap off
  * the player or the chat. A gift plays in full for everyone, also on a phone
  * set to show less motion: with nothing on screen a paid gift reads as broken.
  *
@@ -20,16 +21,21 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { InteractionManager, Platform, StyleSheet, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tierByKey, type TipTierKey } from "../../config/gift-tiers";
+import { REACTION_LANE_WIDTH } from "../../libs/live-reaction-flow";
 import { reportError } from "../../libs/errorReporter";
 import { freshGiftJobs, GIFT_LAYER_RETRY_MS, GIFT_LAYER_READY_MS, type GiftJob } from "../../libs/gift-layer";
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
-export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=2";
+export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=3";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
 /** A live's screen brings the layer up this long after it opens, once the picture has had its start. */
 const WARM_AFTER_MS = 1500;
+/** Where the hearts start, from the right and the foot of a live's own screen (ReactionOverlay). */
+const HEARTS = { right: 4 + 30, bottom: 104 };
+const LANE_FITS = REACTION_LANE_WIDTH * 2;
 
 export function GiftShowOverlay({ items, onIdle, warm = false }: {
   items: TipAnimationItem[];
@@ -43,6 +49,7 @@ export function GiftShowOverlay({ items, onIdle, warm = false }: {
   const seen = useRef(new Set<string>());
   const waiting = useRef<GiftJob[]>([]);
   const ready = useRef(false);
+  const size = useRef({ width: 0, height: 0 });
   /** Tries since the layer last came up. */
   const tries = useRef(0);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,8 +67,11 @@ export function GiftShowOverlay({ items, onIdle, warm = false }: {
 
   const play = useCallback((job: GiftJob) => {
     const opts = { name: job.name, target: { x: 34, y: top + 40 } };
+    // On a live's own screen a small gift leaves from where the hearts do. A card in the feed has no hearts.
+    const from = tierByKey(job.key as TipTierKey).small && size.current.width >= LANE_FITS && size.current.height > 500
+      ? { x: size.current.width - HEARTS.right, y: size.current.height - HEARTS.bottom } : undefined;
     web.current?.injectJavaScript(
-      `window.riftnGift && window.riftnGift(${JSON.stringify(job.key)}, ${JSON.stringify(opts)}); true;`,
+      `window.riftnGift && window.riftnGift(${JSON.stringify(job.key)}, ${JSON.stringify({ ...opts, from })}); true;`,
     );
   }, [top]);
 
@@ -156,7 +166,8 @@ export function GiftShowOverlay({ items, onIdle, warm = false }: {
   // No web view on the web build; the site draws its own.
   if (Platform.OS === "web" || !showing) return null;
   return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}
+      onLayout={(event) => { size.current = event.nativeEvent.layout; }}>
       <WebView
         key={attempt}
         ref={web}

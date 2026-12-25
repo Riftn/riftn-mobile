@@ -90,7 +90,8 @@ export function recordGiftWithRetry(streamId: string, payload: Parameters<typeof
 export const giftTiers = GIFT_TIERS;
 
 /** English fallbacks for the picker's one-liners. Translations live in i18n. */
-const TIER_DESCRIPTION: Record<(typeof giftTiers)[number]["key"], string> = {
+const SMALL_DESCRIPTION = "Flies up from the heart button.";
+const TIER_DESCRIPTION: Partial<Record<(typeof giftTiers)[number]["key"], string>> = {
   ultimate: "Every celebration at once — gold, confetti, coins and a trophy.",
   gold10: "The screen turns gold and coins rain down.",
   nice: "A neon NICE sign lights up and kisses land all over the screen.",
@@ -511,8 +512,8 @@ const GiftModal: React.FC<GiftModalProps> = ({
             </View>
             {selectedTier ? (
               <Text className="text-white/70 text-[11px] mt-1">
-                {t(`liveGift.tierDesc.${selectedTier.key}`, {
-                  defaultValue: TIER_DESCRIPTION[selectedTier.key],
+                {t(`liveGift.tierDesc.${selectedTier.small ? "small" : selectedTier.key}`, {
+                  defaultValue: TIER_DESCRIPTION[selectedTier.key] ?? SMALL_DESCRIPTION,
                 }) as string}
               </Text>
             ) : null}

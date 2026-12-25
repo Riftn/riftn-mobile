@@ -4342,6 +4342,7 @@
     "messageWallNote": "Bahşiş onaylanınca bahşiş duvarında görünür.",
     "sendWithMessage": "Mesajla gönder",
     "otherAmount": "Başka tutar",
+    "sendsGift": "{{tier}} gönderir",
     "skipNote": "Geç",
     "addNote": "Not ekle",
     "payAmount": "{{amount}} {{unit}} gönder",
@@ -12751,6 +12752,15 @@
     "plays": "Yayında {{tier}} oynat",
     "you": "Siz",
     "tier": {
+      "rose": "Güller",
+      "wave": "Dalgalar",
+      "star": "Yıldızlar",
+      "maple": "Akçaağaç Yaprakları",
+      "earth": "Dünya",
+      "planet": "Gezegenler",
+      "clover": "Yoncalar",
+      "posy": "Küçük Buket",
+      "rocket": "Roketler",
       "heart": "Sevgi Kalbi",
       "chocolate": "Çikolata Kutusu",
       "bouquet": "Çiçek Buketi",
@@ -12768,6 +12778,7 @@
       "ultimate": "Nihai Kutlama"
     },
     "tierDesc": {
+      "small": "Kalp düğmesinden yukarı uçar.",
       "heart": "Kalpler yayının köşesinden yukarı doğru süzülür.",
       "chocolate": "Bir kutu çikolata ekranın yukarısından yuvarlanır.",
       "bouquet": "Bir buket yayının köşesinde patlar.",

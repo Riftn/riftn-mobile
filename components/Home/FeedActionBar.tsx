@@ -3,7 +3,7 @@ import { FEED_ICON_SIZE, FEED_BOOKMARK_STYLE } from './feed-icon-size';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, View, Pressable, Text } from "react-native";
+import { Animated, I18nManager, View, Pressable, Text } from "react-native";
 import { Pressable as NativeTapPressable } from "react-native-gesture-handler";
 import { feedTooFastToTap } from "../../libs/scrollActivity";
 import Icon from "../ui/Icon";
@@ -26,6 +26,7 @@ import { maybeShowReactionTip } from "../../libs/reaction-tip";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { subscribePostTipped } from "../../libs/tip-events";
 import { TipGemIcon } from "./TipGemIcon";
+import { measureGem, openPostGem, usePostGift } from "../../libs/post-gifts";
 import { CommentedIcon } from "./CommentedIcon";
 import { useViewerCommentedPost } from "../../hooks/useViewerCommentedPost";
 import { DistributeIcon } from "../ui/DistributeIcon";
@@ -146,6 +147,8 @@ interface AnimatedActionButtonProps {
    * moving fast only stops it, as everywhere else in the feed.
    */
   tapWhileScrolling?: boolean;
+  /** The button itself, for measuring where it is. */
+  buttonRef?: React.RefObject<View | null>;
 }
 
 // Memoised: the bar re-renders each time its card scrolls on or off screen
@@ -154,7 +157,7 @@ interface AnimatedActionButtonProps {
 const MINE_COUNT = { fontWeight: "700" as const };
 const claimTouch = () => true;
 
-const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel, tapWhileScrolling }: AnimatedActionButtonProps) {
+const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel, tapWhileScrolling, buttonRef }: AnimatedActionButtonProps) {
   // The skin and the theme colour passes are read while rendering, so a
   // memoised button has to hear a theme switch itself.
   useAppTheme();
@@ -283,6 +286,7 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
 
   return (
     <AnimatedPressable
+      ref={buttonRef as React.Ref<React.ComponentRef<typeof AnimatedPressable>>}
       onPress={handlePress}
       onPressIn={onPressIn}
       onLongPress={onLongPress ? () => { haptic.press(); onLongPress(); } : undefined}
@@ -394,9 +398,28 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
     else onLike();
   }, [heartTap, onReact, trayOpen, setTrayOpen, liked, disliked, reactionsEnabled, viewerAddress, onLike]);
   const tipIconLit = viewerTipped || tipBurst > 0;
+  // The gift they sent sits in the diamond's place, and the next one lands there.
+  const postGift = usePostGift(tokenId);
+  const tipButton = useRef<View | null>(null);
+  const { isLight } = useAppTheme();
+  const canTip = !!onTip;
+  useEffect(() => {
+    if (tokenId == null || !canTip) return;
+    // The icon leads the button, so its box is read off the button's: no extra view on every card.
+    const icon = FEED_ICON_SIZE.tip;
+    return openPostGem(String(tokenId), {
+      light: isLight,
+      measure: measureGem(() => tipButton.current, (box) => ({
+        x: I18nManager.isRTL ? box.x + box.width - icon : box.x,
+        y: box.y + (box.height - icon) / 2,
+        width: icon,
+        height: icon,
+      })),
+    });
+  }, [tokenId, canTip, isLight]);
   const tipIconNode = useMemo(
-    () => (tipIconLit ? <TipGemIcon tipped counted burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={ICON_ACTIVE} /> : undefined),
-    [tipIconLit, tipBurst, grey, themeValue],
+    () => (tipIconLit || postGift ? <TipGemIcon tipped counted gift={postGift} burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={ICON_ACTIVE} /> : undefined),
+    [tipIconLit, tipBurst, postGift, grey, themeValue],
   );
   const commentIconNode = useMemo(
     () => (viewerCommented && tokenId != null ? <CommentedIcon size={FEED_ICON_SIZE.comment} color={ICON_ACTIVE} playKey={commentBurst} postId={String(tokenId)} /> : undefined),
@@ -442,6 +465,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
       className={`${leftHanded ? "flex-row-reverse" : "flex-row"} items-center justify-between pt-2`}>
       {onTip ? (
         <AnimatedActionButton
+          buttonRef={tipButton}
           onPress={onTip}
           accessibilityLabel={t("comments.tip")}
           iconName="Gem"

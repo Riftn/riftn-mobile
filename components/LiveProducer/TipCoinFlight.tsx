@@ -6,12 +6,16 @@
  * and the coins are small. A bigger tip sends more coins, counts its amount up
  * and wears a bright edge. It never takes over the screen.
  *
+ * A small gift (100 to 900) gets one quiet line, its icon beside the amount, and
+ * no coins: the icon flying up from the heart button is the show.
+ *
  * The card and every coin run on Reanimated shared values, so a tip cannot
  * make the video under it stutter. Nothing here takes a tap off the player or
  * the chat, and anyone who asked for less motion gets the card with a fade and
  * no coins.
  */
 import React, { memo, useEffect, useRef, useState } from "react";
+import { Image } from "expo-image";
 import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,6 +34,7 @@ import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 import { tierByKey } from "../../config/gift-tiers";
 import { COIN_FLIGHT_ENTER_MS, COIN_FLIGHT_LEAVE_MS, coinFlightPlan, coinPose, type CoinFlightPlan } from "../../libs/coin-flight";
 import { tipperHasName } from "../../libs/gift-layer";
+import { giftPicture } from "../../libs/post-gifts";
 import { getAvatarUrl, getWalletAvatarUrl } from "../../libs/misc";
 import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
@@ -101,11 +106,12 @@ const Amount = memo(({ amount, big, still }: { amount: number; big: boolean; sti
  * Who sent the tip: their own picture, or their letter when they have none.
  * The coin is only for a tip with no name on it.
  */
-export const TipperFace = ({ item }: { item: TipAnimationItem }) => {
+export const TipperFace = ({ item, size = 32 }: { item: TipAnimationItem; size?: number }) => {
+  const place = size < 32 ? styles.markSmall : styles.mark;
   const uri = item.avatarImageUrl ? getAvatarUrl(item.avatarImageUrl, 32) : null;
   const fallbackUri = getWalletAvatarUrl(item.address, 32, item.avatarImageUrl);
-  if (!uri && !tipperHasName(item.username)) return <DhbCoin size={32} label="" style={styles.mark} />;
-  return <Avatar uri={uri} fallbackUri={fallbackUri} size={32} name={item.username} style={styles.mark} />;
+  if (!uri && !tipperHasName(item.username)) return <DhbCoin size={size} label="" style={place} />;
+  return <Avatar uri={uri} fallbackUri={fallbackUri} size={size} name={item.username} style={place} />;
 };
 
 const Flight = memo(({ item, slot, still, lift, height, to }: {
@@ -139,25 +145,36 @@ const Flight = memo(({ item, slot, still, lift, height, to }: {
     from.value = { x: MARK_X, y: height - bottom - e.nativeEvent.layout.height + MARK_Y };
   };
 
-  const gift = `${tier.emoji} ${t(`liveGift.tier.${tier.key}`, tier.name)}`;
+  const name = t(`liveGift.tier.${tier.key}`, tier.name);
+  const gift = tier.small ? name : `${tier.emoji} ${name}`;
   return (
     <>
       <Animated.View
         onLayout={onCardLayout}
-        style={[styles.card, plan.big && styles.cardBig, { bottom }, cardStyle]}
+        style={[styles.card, tier.small && styles.cardSmall, plan.big && styles.cardBig, { bottom }, cardStyle]}
       >
-        <TipperFace item={item} />
+        <TipperFace item={item} size={tier.small ? 28 : 32} />
         <View style={styles.words}>
+          {tier.small ? (
+            <View style={styles.line}>
+              <Text allowFontScaling={false} numberOfLines={1} style={styles.lineWho}>
+                {item.username ? `${item.username} · ` : ""}{gift}
+              </Text>
+              <Image source={{ uri: giftPicture(tier.key) }} style={styles.lineGift} contentFit="contain" />
+              <Text allowFontScaling={false} numberOfLines={1} style={styles.lineAmount}>{item.amount.toLocaleString()}</Text>
+            </View>
+          ) : <>
           <Text allowFontScaling={false} numberOfLines={1} style={styles.who}>
             {item.username ? `${item.username} · ` : ""}{gift}
           </Text>
           <Amount amount={item.amount} big={plan.big} still={still} />
+          </>}
           {item.message ? (
             <Text allowFontScaling={false} numberOfLines={2} style={styles.message}>{item.message}</Text>
           ) : null}
         </View>
       </Animated.View>
-      {still ? null : Array.from({ length: plan.coins }, (_, i) => (
+      {still || tier.small ? null : Array.from({ length: plan.coins }, (_, i) => (
         <Coin key={i} index={i} plan={plan} from={from} to={to} />
       ))}
     </>
@@ -226,6 +243,12 @@ const styles = StyleSheet.create({
     borderColor: "hsla(0, 0%, 100%, 0.78)",
     backgroundColor: "hsla(240, 14%, 6%, 0.78)",
   },
+  cardSmall: { paddingVertical: 8, paddingLeft: 8 },
+  markSmall: { flexShrink: 0 },
+  line: { height: 28, flexDirection: "row", alignItems: "center", gap: 6 },
+  lineWho: { color: "hsla(0, 0%, 100%, 1)", fontSize: 13, lineHeight: 17, fontWeight: "600", flexShrink: 1 },
+  lineGift: { width: 28, height: 28 },
+  lineAmount: { color: "hsla(0, 0%, 100%, 1)", fontSize: 13, lineHeight: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
   mark: { marginTop: 2, flexShrink: 0 },
   words: { marginLeft: 10, flexShrink: 1, minWidth: 0 },
   who: { color: "hsla(0, 0%, 100%, 0.75)", fontSize: 12, lineHeight: 16, fontWeight: "600" },

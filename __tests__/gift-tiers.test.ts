@@ -31,6 +31,15 @@ const WEB_LADDER: Array<[string, number, string]> = [
   ["bouquet", 25_000, "Bouquet of Flowers"],
   ["chocolate", 10_000, "Box of Chocolate"],
   ["heart", 1_000, "Love Heart"],
+  ["rocket", 900, "Rockets"],
+  ["posy", 800, "Bouquet"],
+  ["clover", 700, "Clovers"],
+  ["planet", 600, "Planets"],
+  ["earth", 500, "Earth"],
+  ["maple", 400, "Maple Leaves"],
+  ["star", 300, "Stars"],
+  ["wave", 200, "Waves"],
+  ["rose", 100, "Roses"],
 ];
 
 describe("gift tiers", () => {
@@ -52,8 +61,16 @@ describe("gift tiers", () => {
   });
 
   it("still celebrates a gift below the bottom rung", () => {
-    expect(tierFromAmount(1).key).toBe("heart");
-    expect(tierFromAmount(0).key).toBe("heart");
+    expect(tierFromAmount(1).key).toBe("rose");
+    expect(tierFromAmount(0).key).toBe("rose");
+  });
+
+  it("flies one icon for each step from 100 to 900", () => {
+    expect(GIFT_TIERS.filter((t) => t.small).map((t) => t.min)).toEqual([900, 800, 700, 600, 500, 400, 300, 200, 100]);
+    expect(tierFromAmount(999).key).toBe("rocket");
+    // Two bouquets: the name on the wire tells them apart.
+    expect(tierFromGift({ selectedTier: "Bouquet" }).key).toBe("posy");
+    expect(tierFromGift({ selectedTier: "Bouquet of Flowers" }).key).toBe("bouquet");
   });
 
   it("trusts the tier the sender paid for over the amount", () => {
@@ -77,7 +94,7 @@ describe("gift tiers", () => {
   it("falls back to the amount when the record carries no tier", () => {
     expect(tierFromGift({ amount: 300_000 }).key).toBe("party");
     expect(tierFromGift({ amount: 60_000, selectedTier: "Nonsense" }).key).toBe("crown");
-    expect(tierFromGift(undefined).key).toBe("heart");
+    expect(tierFromGift(undefined).key).toBe("rose");
   });
 
   it("gives every tier an emoji and a non-zero duration", () => {

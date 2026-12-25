@@ -61,6 +61,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { noteSentGift, sentGiftComing } from "../../libs/sent-gifts";
+import { flyGiftToPost, gemOnScreen, postGiftComing } from "../../libs/post-gifts";
 import { GIFT_DHB_USD, giftSizeInDhb } from "../../libs/gift-layer";
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from "../../services/app-tokens.service";
 import { limitTip, supportedTokens } from "../../config/constants";
@@ -250,7 +251,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   onSuccess,
 }) => {
   const insets = useSafeAreaInsets();
-  const { height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   // How wide the rows of options are, to know how many show at once.
   const [rowWidth, setRowWidth] = useState(0);
   // Tall enough for two rows of gifts on a short phone, so no step has to scroll.
@@ -319,8 +320,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   useEffect(() => {
     if (visible && giftTiers && giftOnStage) sentGiftComing(toAddress);
   }, [visible, giftTiers, giftOnStage, toAddress]);
+  /** The gift is on its way into the post's diamond, which this sheet covers. */
+  const [flying, setFlying] = useState(false);
+  useEffect(() => { if (visible) setFlying(false); }, [visible]);
   // A gift plays the moment it is paid, on the screen this sheet covers.
-  const giftPaid = !!giftTiers && visible && phase === "sent";
+  const giftPaid = (!!giftTiers || flying) && visible && phase === "sent";
   useEffect(() => {
     if (giftPaid) closeSheet();
   }, [giftPaid, closeSheet]);
@@ -427,6 +431,18 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     user.walletAddress?.toLowerCase() === toAddress?.toLowerCase();
   const isBusy = phase === "funding" || phase === "approving" || phase === "sending";
   const canMessage = commentId == null && tokenId > 0 && !isSolanaTip && !isLocked;
+  /** A tip on a post that is not on air: the same gifts, and the one sent flies into the post's diamond. */
+  const postGift = canMessage && !giftTiers && tipContext === "content" && requestId == null && chatMessageId == null;
+  const gifts = giftTiers || postGift;
+  useEffect(() => { if (visible && postGift) postGiftComing(); }, [visible, postGift]);
+  /** Tells the post it was tipped: as the gift lands when its diamond is on screen, else straight away. */
+  const tellPost = async (amountPaid: number, size: number) => {
+    const told = () => emitPostTipped(tokenId, amountPaid || undefined);
+    const gem = postGift ? await gemOnScreen(String(tokenId), { width: screenWidth, height: screenHeight }) : null;
+    if (!gem) return told();
+    setFlying(true);
+    flyGiftToPost(String(tokenId), tierFromAmount(size).key, gem, told);
+  };
   const messageText = canMessage ? message.trim() : "";
   const messageTooLong = Math.max(messageText.length, TIP_MESSAGE_MAX_LENGTH) !== TIP_MESSAGE_MAX_LENGTH;
   // The room hears the recording, so it only goes with a public line on a Tokens gift.
@@ -627,7 +643,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           // The server wrote the tip's record with the tip itself; the
           // post's tip figure on screen moves by what was paid right now.
           if (commentId != null) emitPostTipped(commentTipKey(commentId));
-          else if (tokenId) emitPostTipped(tokenId, Number(res.amount) || numericAmount);
+          else if (tokenId) void tellPost(Number(res.amount) || numericAmount, Number(res.amount) || numericAmount);
           const sentMessage = tipMessage.current;
           tipMessage.current = null;
           if (sentMessage) {
@@ -839,7 +855,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             } catch {}
 
             if (commentId != null) emitPostTipped(commentTipKey(commentId));
-            else if (tokenId) emitPostTipped(tokenId, directToken ? undefined : numericAmount);
+            else if (tokenId) void tellPost(directToken ? 0 : numericAmount, giftSizeInDhb(numericAmount, !!directToken));
             const sentMessage = tipMessage.current;
             tipMessage.current = null;
             if (sentMessage) {
@@ -922,10 +938,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const shownAmount = !isSolanaTip && !directToken && amount ? Number(amount).toLocaleString() : amount;
   const quickAmounts: readonly number[] = directToken ? DIRECT_QUICK_AMOUNTS : QUICK_AMOUNTS;
   const maxAmount = directBalance != null ? Math.floor(directBalance * 100) / 100 : Math.min(Math.floor(balance), limitTip);
-  // On a live the gifts are the quick amounts. A coin from the wallet is counted in dollars, so it gets plain amounts.
-  const showGifts = !!giftTiers && !isSolanaTip && !isLocked && !directToken;
+  // The gifts are the quick amounts, on a live and on a post. A coin from the wallet is counted in dollars, so it gets plain amounts.
+  const showGifts = gifts && !isSolanaTip && !isLocked && !directToken;
   const showChips = !isSolanaTip && !isLocked && !showGifts;
-  const playsTier = giftTiers && !isSolanaTip && numericAmount > 0 ? tierFromAmount(giftSizeInDhb(numericAmount, !!directToken)) : null;
+  const playsTier = gifts && !isSolanaTip && numericAmount > 0 ? tierFromAmount(giftSizeInDhb(numericAmount, !!directToken)) : null;
   const offerAd = visible && tipContext === 'content' && tokenId > 0 && !commentId && !isLocked && !isSelf && !isSolanaTip && !isBusy && !recipientPrivate && !privacyChecking;
 
   // A tip waiting on its receipt reopens on the confirmation, whatever step it was left on.
@@ -940,9 +956,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   };
   const playsLine = playsTier ? (
     <Text style={styles.playsText} numberOfLines={1}>
-      {t("liveGift.plays", "Plays {{tier}} on the stream", {
-        tier: t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string,
-      })}
+      {giftTiers
+        ? t("liveGift.plays", "Plays {{tier}} on the stream", { tier: t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string })
+        : t("tip.sendsGift", "Sends {{tier}}", { tier: t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string })}
     </Text>
   ) : null;
   const amountErrors = (
@@ -966,7 +982,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
       )}
     </>
   );
-  // A live gift: one picture per celebration, cheapest first. The last tile types another amount.
+  // One picture per gift, cheapest first. The last tile types another amount.
   const giftTiles = showGifts ? [
     ...GIFT_LADDER.map((tier) => {
       const isSelected = selectedPreset === tier.min;
@@ -1247,13 +1263,13 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                     <>
                       {/* The pick read back, and room to write a line with it. */}
                       <View style={styles.pickedRow}>
-                        {playsTier && giftTiers ? (
+                        {playsTier ? (
                           <Image source={{ uri: `${GIFT_PICTURES}/${playsTier.key}.webp` }} style={styles.pickedArt} resizeMode="cover" />
                         ) : !isSolanaTip ? (
                           <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
                         ) : null}
                         <Text style={styles.pickedText} numberOfLines={1}>
-                          {playsTier && giftTiers ? (
+                          {playsTier ? (
                             <Text style={styles.pickedName}>
                               {t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string}{" · "}
                             </Text>
@@ -1327,7 +1343,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                         {isLocked ? (
                           <Text style={styles.headSub}>{t("tip.amountRequested", "Amount requested")}</Text>
                         ) : null}
-                        {playsTier && giftTiers ? (
+                        {playsTier ? (
                           <Image source={{ uri: `${GIFT_PICTURES}/${playsTier.key}.webp` }} style={[styles.confirmArt, giftTileWidth < 160 && { width: 88, height: 66 }]} resizeMode="cover" />
                         ) : null}
                         <Text testID="tip-confirm-amount" style={styles.confirmAmount} numberOfLines={1} adjustsFontSizeToFit>
