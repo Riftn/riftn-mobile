@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
@@ -282,7 +283,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
           placeholderTextColor="#71717A"
           style={{ flex: 1, color: "#fff", fontSize: 16, fontWeight: "600" }}
         />
-        <Text style={{ color: "#71717A", fontSize: 12 }}>{`${[...name].length}/${MAX_CHAT_TAB_NAME}`}</Text>
+        <CharCount style={{ color: "#71717A", fontSize: 12 }} length={[...name].length} max={MAX_CHAT_TAB_NAME} />
       </View>
       {emojiOpen && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 }}>

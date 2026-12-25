@@ -468,7 +468,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScreenHeader
         title={t("nav.affiliate", "Affiliate")}
-        subtitle={t("affiliate.subtitle", "Earn from everyone you invite — forever")}
+        subtitle={t("affiliate.subtitle", "Earn from everyone you invite, forever")}
       />
 
       <ScrollView
@@ -833,7 +833,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                 tab === "direct"
                   ? t(
                       "affiliate.emptyDirectBody",
-                      "Share your invite link — everyone who joins through it shows up here.",
+                      "Share your invite link. Everyone who joins through it shows up here.",
                     )
                   : t(
                       "affiliate.emptySecondaryBody",
@@ -871,7 +871,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             title={t("affiliate.step1Title", "Share your link")}
             body={t(
               "affiliate.step1Body",
-              "Drop your invite link into Discord, X, YouTube, your stream — anywhere.",
+              "Drop your invite link into Discord, X, YouTube, your stream, anywhere.",
             )}
           />
           <Step
@@ -930,7 +930,7 @@ export function DeepLinkBuilder({ inviteLink }: { inviteLink: string }) {
   return (
     <View style={styles.deepLink}>
       <Text style={styles.sectionTitleSmall}>{t("copy.fc036ea0e9f0", { defaultValue: "Link to a specific page" })}</Text>
-      <Text style={styles.cardSub}>{t("copy.ae4410aa9943", { defaultValue: "Paste any Riftn page — a docs section, a bounty, your profile. The link below still attributes the visit to you, then takes them straight there." })}</Text>
+      <Text style={styles.cardSub}>{t("copy.ae4410aa9943", { defaultValue: "Paste any Riftn page: a docs section, a bounty, your profile. The link below still attributes the visit to you, then takes them straight there." })}</Text>
       <TextInput
         value={target}
         onChangeText={setTarget}

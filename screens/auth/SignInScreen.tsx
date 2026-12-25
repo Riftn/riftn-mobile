@@ -611,7 +611,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     const { wallet, failed } = await fetchWalletReliably(supabaseUserId);
     if (failed) {
       throw new Error(
-        t("copy.dd8476cbf099", { defaultValue: "Couldn't reach your wallet record. Check your connection and try again — nothing has been changed." })
+        t("copy.dd8476cbf099", { defaultValue: "Couldn't reach your wallet record. Check your connection and try again. Nothing has been changed." })
       );
     }
     if (!wallet?.ethAddress) {
@@ -621,7 +621,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     }
     if (wallet.ethAddress.toLowerCase() !== address.toLowerCase()) {
       throw new Error(
-        t("copy.041dc898c488", { defaultValue: "This account's wallet changed while this screen was open. Close this and sign in again — you may not need to start over." })
+        t("copy.041dc898c488", { defaultValue: "This account's wallet changed while this screen was open. Close this and sign in again. You may not need to start over." })
       );
     }
     // A changed password backup may restore access on another device. An

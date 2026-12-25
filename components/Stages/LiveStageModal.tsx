@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { useTranslation as _useCopy } from 'react-i18next';
 import StageEntryControls from "./StageEntryControls";
@@ -1060,9 +1061,7 @@ const LiveStageModal: React.FC = () => {
                     maxHeight: 80,
                   }}
                 />
-                <Text style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, marginTop: 2, alignSelf: "flex-end" }}>
-                  {ttsText.length}/500
-                </Text>
+                <CharCount style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, marginTop: 2, alignSelf: "flex-end" }} length={ttsText.length} max={500} />
               </View>
               <TouchableOpacity
                 onPress={sendSpeech}

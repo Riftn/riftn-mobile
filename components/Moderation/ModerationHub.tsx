@@ -8,6 +8,7 @@
  * the tallies but leaves the vote buttons out (guideline 3.1.1), as it does
  * for Governance.
  */
+import { CharCount } from "../ui/CharCount";
 import React, { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -311,7 +312,7 @@ function YourBan({ overview }: { overview: ModerationOverview }) {
             style={[styles.input, { backgroundColor: c.chipBg, borderColor: c.hairline }]}
           />
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, gap: 12 }}>
-            <Text style={styles.small}>{text.trim().length}/{rules.maxChars}</Text>
+            <CharCount style={styles.small} length={text.trim().length} max={rules.maxChars} />
             <KitButton label={tx("appealSend")} onPress={send} disabled={file.isPending || tooShort} />
           </View>
         </View>

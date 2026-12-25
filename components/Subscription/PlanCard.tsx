@@ -203,7 +203,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
         !intent.treasuryAddress ||
         !intent.dhbAmountWei
       ) {
-        throw new Error(t("subscriptions.tokenCheckoutNotReady", { defaultValue: "The token subscription checkout is not ready — please try again shortly" }));
+        throw new Error(t("subscriptions.tokenCheckoutNotReady", { defaultValue: "The token subscription checkout is not ready. Please try again shortly" }));
       }
 
       // Paying with another token: Riftn Pay (or Uniswap as the fallback)

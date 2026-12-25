@@ -302,7 +302,7 @@ export class PaidButUnconfirmedError extends Error {
 
   constructor(txHash: string, reason: string) {
     super(
-      _translateCopy("copy.02b7d8c44a67", { defaultValue: "{{value1}}. Your payment went through — do not pay again. Reference: {{value2}}", value1: reason, value2: txHash }),
+      _translateCopy("copy.02b7d8c44a67", { defaultValue: "{{value1}}. Your payment went through. Do not pay again. Reference: {{value2}}", value1: reason, value2: txHash }),
     );
     this.name = "PaidButUnconfirmedError";
     this.txHash = txHash;

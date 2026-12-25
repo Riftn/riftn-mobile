@@ -622,12 +622,12 @@ export default function WorkJobDetailScreen() {
                             ? t("work.detail.awaitingPaymentPoster", {
                                 amount: due,
                                 currency: tokenLabel(job.currency),
-                                defaultValue: "Accepted, not paid — {{amount}} {{currency}} outstanding.",
+                                defaultValue: "Accepted, not paid: {{amount}} {{currency}} outstanding.",
                               })
                             : t("work.detail.awaitingPaymentWorker", {
                                 amount: due,
                                 currency: tokenLabel(job.currency),
-                                defaultValue: "Accepted — {{amount}} {{currency}} has not been sent yet.",
+                                defaultValue: "Accepted. {{amount}} {{currency}} has not been sent yet.",
                               })}
                         </Text>
                       )}

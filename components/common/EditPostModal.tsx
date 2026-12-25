@@ -560,7 +560,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       ) : null}
 
       {initialTitle || alwaysShowTitle ? (
-        <Field label={t("work.fields.title")} count={`${title.length}/140`}>
+        <Field label={t("work.fields.title")} count={title.length >= 112 ? `${title.length}/140` : undefined}>
           <TextInput
             ref={titleRef}
             onFocus={revealEditField}
@@ -592,7 +592,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       {/* A titled post (an import, a video) can get a description later,
           even when it was published without one. */}
       {initialDescription || initialTitle || alwaysShowTitle ? (
-        <Field label={t("work.fields.description")} count={`${formatCharCount(description.length)}/${formatCharCount(descriptionMax)}`}>
+        <Field label={t("work.fields.description")} count={description.length >= descriptionMax * 0.8 ? `${formatCharCount(description.length)}/${formatCharCount(descriptionMax)}` : undefined}>
           <TextInput
             ref={descriptionRef}
             onFocus={revealEditField}

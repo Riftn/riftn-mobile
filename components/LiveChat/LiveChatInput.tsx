@@ -532,8 +532,10 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
           </View>
 
         <View className="flex-row items-center justify-between px-2 pb-2 pt-1">
-          {!disabled && (
+          {/* In place before the room connects, so the buttons beside it never move. */}
+          {!typingLocked && (
             <TouchableOpacity
+              disabled={disabled}
               onPress={() => keyboardSwap.swapTo(() => setAttachOpen(true))}
               className="items-center justify-center"
               hitSlop={4}

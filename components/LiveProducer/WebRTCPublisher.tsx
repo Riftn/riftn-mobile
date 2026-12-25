@@ -712,7 +712,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         if (!streamKey) {
           dbe('start(): aborted, streamKey is empty');
           startingRef.current = false;
-          onErrorRef.current?.(new Error(_translateCopy("copy.4ee92509d2e0", { defaultValue: "Stream key missing — cannot publish" })));
+          onErrorRef.current?.(new Error(_translateCopy("copy.4ee92509d2e0", { defaultValue: "Stream key missing. Cannot publish" })));
           return;
         }
         dbg('resolving WHIP endpoint', { gen: myGen });

@@ -137,7 +137,7 @@ it('wears the viewer\'s 👎 on the thumbs-up, and a tap takes it back', () => {
   const view = render(
     <FeedActionBar {...handlers} disliked myReaction="dislike" reactionCounts={{ like: 3, dislike: 1 }} />,
   );
-  const thumb = view.getByLabelText(/Dislike — hold to change your reaction, 1/);
+  const thumb = view.getByLabelText(/Dislike: hold to change your reaction, 1/);
   expect(thumb.props.accessibilityState).toEqual({ selected: true });
   // Your own 👎 is the plain thumbs-down icon, nodding — not the emoji.
   expect(view.UNSAFE_queryAllByType('ReactionEmoji' as any)).toHaveLength(0);

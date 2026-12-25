@@ -225,7 +225,7 @@ export function AdministratorsTab({ community, membership }: Props) {
               {matches.truncated && (
                 <Text className="text-zinc-400 text-xs text-center py-3">
                   {t("communities.manage.searchTruncated", {
-                    defaultValue: "Showing the first {{limit}} — keep typing to narrow it down.",
+                    defaultValue: "Showing the first {{limit}}. Keep typing to narrow it down.",
                     limit: SEARCH_LIMIT,
                   })}
                 </Text>

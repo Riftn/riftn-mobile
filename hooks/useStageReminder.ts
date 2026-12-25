@@ -84,7 +84,7 @@ export function useStageReminder(spaceId: string | undefined) {
     },
     onSuccess: (nowSet) => {
       void queryClient.invalidateQueries({ queryKey: stageReminderKeys.all });
-      if (nowSet === true) toastSuccess(_copy("copy.f0199bd77184", { defaultValue: "Reminder set — you'll be told when it starts" }));
+      if (nowSet === true) toastSuccess(_copy("copy.f0199bd77184", { defaultValue: "Reminder set. You'll be told when it starts" }));
       if (nowSet === false) toastSuccess(_copy("copy.b2afd441461d", { defaultValue: "Reminder removed" }));
     },
     onError: (err) => {

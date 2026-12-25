@@ -256,7 +256,8 @@ export function PageEmpty({
 export function KitButton({
   label,
   onPress,
-  variant = "primary",
+  selected,
+  variant = selected === false ? "quiet" : "primary",
   disabled,
   icon,
   gradient,
@@ -266,6 +267,8 @@ export function KitButton({
   label: string;
   onPress?: () => void;
   variant?: "primary" | "quiet";
+  /** For one choice in a set: the picked one is filled, or underlined where buttons are bare words. */
+  selected?: boolean;
   disabled?: boolean;
   icon?: React.ReactNode;
   gradient?: readonly [string, string];
@@ -278,24 +281,27 @@ export function KitButton({
   const openPage = useOpenPage();
   // On the open page a button is its word (or icon and word), not a block.
   const bare = React.useContext(OnPageContext) && openPage && !gradient;
+  // Scene themes give every button one glass, so the picked one takes the accent.
+  const picked = selected && !bare && !gradient && !c.scroller && !!c.primaryMaterial;
   // Over a painted backdrop a faded button vanishes: keep the block, dim the word.
   const heldFill = disabled && !bare && !gradient ? c.cardMaterial : undefined;
-  const ink = gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
+  const ink = picked ? c.activeInk : gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!disabled, selected }}
       style={({ pressed }) => [{ opacity: disabled && !heldFill ? 0.45 : pressed ? 0.85 : 1 }, style as object]}
     >
       <View
         style={[
           styles.button,
-          bare ? styles.bareButton : primary
+          bare ? [styles.bareButton, selected !== undefined && { borderBottomWidth: 2, borderBottomColor: selected ? ink : 'transparent' }] : primary
             ? c.primaryMaterial ?? { backgroundColor: '#FFFFFF' }
             : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
           !c.flat && (!c.scroller || primary) && c.primaryMaterial,
+          picked && { backgroundColor: c.activeBg },
           heldFill,
           (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
           fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },

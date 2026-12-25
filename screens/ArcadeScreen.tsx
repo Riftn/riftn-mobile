@@ -32,6 +32,7 @@ import { getArcadeListings, setArcadeListing, type ArcadeListingState } from "..
 import { toastError } from "../libs/toast";
 import { WEBSITE_LINK } from "../config/links";
 import { colors } from "../theme/colors";
+import { useSceneText } from "../theme/sceneText";
 import { useAppTheme } from '../context/ThemeContext';
 import { useRouteBusy } from '../context/RouteBusyContext';
 
@@ -83,7 +84,7 @@ const GameCard = ({
         transition={200}
       />
       {/* Keeps the title legible over whatever the capture happens to be. */}
-      {!game.brand && <>
+      {!game.brand && !game.artTitled && <>
         <View style={styles.artScrim} pointerEvents="none" />
         <Text style={styles.artTitle} numberOfLines={1}>
           {game.title}
@@ -169,6 +170,7 @@ const CREATOR_GROUPS = groupArcadeGames([...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
 const ArcadeScreen = () => {
+  const onScene = useSceneText();
   const scroller = useAppTheme().theme === 'scroller';
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
@@ -294,7 +296,7 @@ const ArcadeScreen = () => {
           const identity = (
             <>
               <Avatar uri={avatarUrl === "default-avatar" ? undefined : avatarUrl} name={name.replace(/^@/, "")} size={32} />
-              <Text className="text-theme-neutrals-100" style={styles.creatorName} numberOfLines={1}>{name}</Text>
+              <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>{name}</Text>
             </>
           );
 
@@ -313,7 +315,7 @@ const ArcadeScreen = () => {
                 ) : (
                   <View style={styles.creatorIdentity}>{identity}</View>
                 )}
-                <Text className="text-theme-neutrals-400" style={styles.gameCount}>
+                <Text className="text-theme-neutrals-400" style={[styles.gameCount, onScene]}>
                   {t("arcade.gameCount", { count: games.length })}
                 </Text>
               </View>
@@ -385,10 +387,10 @@ const ArcadeScreen = () => {
         {builds.length > 0 && (
           <View style={styles.creatorShelf} testID="arcade-builder-shelf">
             <View style={styles.creatorHeader}>
-              <Text className="text-theme-neutrals-100" style={styles.creatorName} numberOfLines={1}>
+              <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>
                 {t("builderSpace.shelfTitle", "Made with Builder")}
               </Text>
-              <Text className="text-theme-neutrals-400" style={styles.gameCount}>
+              <Text className="text-theme-neutrals-400" style={[styles.gameCount, onScene]}>
                 {t("arcade.gameCount", { count: builds.length })}
               </Text>
             </View>

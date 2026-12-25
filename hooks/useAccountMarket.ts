@@ -190,7 +190,7 @@ async function runClaimLoop(input: {
   }
 
   throw new Error(
-    _translateCopy("copy.662d445e61e0", { defaultValue: "{{value1}}. Your payment went through — reopen this listing in a minute to finish claiming it (transaction {{value2}}).", value1: lastError, value2: input.txHash }),
+    _translateCopy("copy.662d445e61e0", { defaultValue: "{{value1}}. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value2}}).", value1: lastError, value2: input.txHash }),
   );
 }
 
@@ -248,7 +248,7 @@ export function useBuyAccount(withTokens = false) {
       if (!canPayHere) {
         throw new Error(_copy("copy.01865a3dfdca", { defaultValue: "Switch to Base or BNB Chain in Settings to buy an account." }));
       }
-      if (!tokenContract) throw new Error(_copy("copy.652a874aec99", { defaultValue: "Your wallet is not ready yet — try again in a moment." }));
+      if (!tokenContract) throw new Error(_copy("copy.652a874aec99", { defaultValue: "Your wallet is not ready yet. Try again in a moment." }));
       if (!quote.chains.some((c) => c.chainId === activeChainId)) {
         throw new Error(_copy("copy.d37ad7829165", { defaultValue: "Tokens cannot be sent on this network." }));
       }
@@ -302,7 +302,7 @@ export function useBuyAccount(withTokens = false) {
     onSuccess: async (result) => {
       setStage('idle');
 
-      toastSuccess(_copy("copy.c98b19605efc", { defaultValue: "@{{value1}} is yours — delivered to {{value2}}", value1: result.username, value2: shortAddress(result.receiveAddress) }));
+      toastSuccess(_copy("copy.c98b19605efc", { defaultValue: "@{{value1}} is yours, delivered to {{value2}}", value1: result.username, value2: shortAddress(result.receiveAddress) }));
 
       // If delivery went to the wallet signed in here, this session's identity
       // just changed wholesale — refresh it and drop every profile-shaped

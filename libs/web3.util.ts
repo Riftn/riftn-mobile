@@ -139,7 +139,7 @@ export function parseTxError(err: any, context: TxContext): string {
     ) {
       return err.message;
     }
-    return rememberWalletLockedMessage(_translateCopy("copy.d811b664fd99", { defaultValue: "Your wallet is locked — unlock it to continue" }));
+    return rememberWalletLockedMessage(_translateCopy("copy.d811b664fd99", { defaultValue: "Your wallet is locked. Unlock it to continue" }));
   }
   // User rejection
   if (

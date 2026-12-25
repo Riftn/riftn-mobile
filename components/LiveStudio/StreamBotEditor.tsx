@@ -4,6 +4,7 @@
  * answers questions from what the creator writes here, catches late joiners
  * up and wakes a quiet chat. Off until switched on.
  */
+import { CharCount } from "../ui/CharCount";
 import React, { useEffect, useState } from "react";
 import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -97,9 +98,10 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
             onChangeText={(about) => change({ about })}
             style={{ minHeight: 96, textAlignVertical: "top" }}
           />
-          <Text className="text-theme-neutrals-500 text-xs mt-1.5">
-            {t("liveStudio.bot.aboutHint")} · {settings.about.length}/{STREAM_BOT_ABOUT_MAX}
-          </Text>
+          <View className="flex-row justify-between mt-1.5" style={{ gap: 8 }}>
+            <Text className="flex-1 text-theme-neutrals-500 text-xs">{t("liveStudio.bot.aboutHint")}</Text>
+            <CharCount className="text-theme-neutrals-500 text-xs" length={settings.about.length} max={STREAM_BOT_ABOUT_MAX} />
+          </View>
         </View>
         <View>
           <Label>{t("liveStudio.bot.personality")}</Label>

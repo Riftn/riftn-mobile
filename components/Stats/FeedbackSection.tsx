@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /** Feedback submissions and the paginated, consent-approved public wall. */
 
@@ -122,7 +123,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
       setSubmitted(true);
       setBody.complete(body, "");
       setTimeUsing.complete(timeUsing, "");
-      toastSuccess(t("stats.feedback.toastSent", "Thanks — your feedback is with us"));
+      toastSuccess(t("stats.feedback.toastSent", "Thanks. Your feedback is with us"));
     } catch (err) {
       console.error("[Feedback] Submit error:", err);
       toastError(t("stats.feedback.toastFailed", "Could not send that, try again"));
@@ -172,7 +173,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
         <Text style={styles.intro}>
           {t(
             "stats.feedback.intro",
-            "Been using Riftn for a while? Tell us what it has been like. Good, bad or specific — all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.",
+            "Been using Riftn for a while? Tell us what it has been like. Good, bad or specific, all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.",
           )}
         </Text>
 
@@ -181,7 +182,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
             <Text style={styles.intro}>
               {t(
                 "stats.feedback.thanks",
-                "Got it — thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.",
+                "Got it, thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.",
               )}
             </Text>
             <Pressable onPress={() => setSubmitted(false)}>
@@ -243,7 +244,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
                 onPress={isSignedIn ? handleSubmit : () => openSignIn()}
                 label={isSignedIn ? t(submitting ? 'stats.feedback.sending' : 'stats.feedback.submit') : t("stats.feedback.signedOut", "Sign in to leave feedback")}
               />
-              {isSignedIn ? <Text style={styles.counter}>{`${trimmed.length}/${bodyLimit}`}</Text> : null}
+              {isSignedIn ? <CharCount style={styles.counter} length={trimmed.length} max={bodyLimit} /> : null}
             </View>
           </>
         )}

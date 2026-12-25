@@ -28,6 +28,8 @@ import { useTranslation as useI18n } from "react-i18next";
 import TranslateButton, { type TranslateToggle } from "../ui/TranslateButton";
 import { stripBold } from "../../libs/bold-markup";
 import { usePersonName } from "../../hooks/usePersonName";
+import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
+import { chatListWindow } from "../../libs/chatListWindow";
 
 /**
  * Messages ride the picture, not a pill.
@@ -441,13 +443,18 @@ function chatLineKey(a: ChatActivity): string {
  * A line that arrives while the chat is open glides up into place; a tip also
  * glows for a beat, the same landing a tip message gets under a post.
  */
-const LandIn = memo(function LandIn({ glow, children }: { glow: boolean; children: React.ReactNode }) {
-  const rise = useSharedValue(0);
-  const shine = useSharedValue(glow ? 1 : 0);
+const LandIn = memo(function LandIn({ lineKey, landed, glow, children }: { lineKey: string; landed: Set<string>; glow: boolean; children: React.ReactNode }) {
+  // Once each. Rows leave and rejoin the list as it scrolls, and fading in
+  // again every time made the chat flicker under the finger.
+  const again = useRef(landed.has(lineKey)).current;
+  const rise = useSharedValue(again ? 1 : 0);
+  const shine = useSharedValue(glow && !again ? 1 : 0);
   useEffect(() => {
+    if (again) return;
+    landed.add(lineKey);
     rise.value = withSpring(1, { damping: 18, stiffness: 200 });
     if (glow) shine.value = withDelay(200, withTiming(0, { duration: 1600 }));
-  }, [glow, rise, shine]);
+  }, [again, glow, landed, lineKey, rise, shine]);
   // Fades in where it lands. No slide: a line still sliding was drawn over
   // the line above it.
   const style = useAnimatedStyle(() => ({
@@ -467,7 +474,7 @@ const LandIn = memo(function LandIn({ glow, children }: { glow: boolean; childre
  */
 const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flight; children: React.ReactNode }) {
   const ref = useRef<View>(null);
-  const shown = useSharedValue(0);
+  const shown = useSharedValue(currentFlight()?.id === flight.id ? 0 : 1);
   useEffect(() => {
     const reveal = () => { shown.value = 1; };
     const unsub = subscribeFlight((f) => { if (!f || f.id !== flight.id || f.done) reveal(); });
@@ -487,8 +494,34 @@ const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flig
   );
 });
 
+interface ChatRowProps extends ChatBubbleProps {
+  lineKey: string;
+  /** Already there when the chat opened. */
+  settled: boolean;
+  landed: Set<string>;
+  flight?: Flight;
+  highlighted: boolean;
+  onReply?: (activity: ChatActivity) => void;
+  holding: boolean;
+}
+
+/** One row of the list. A new line redraws only itself, not every row around it. */
+const ChatRow = memo(function ChatRow({ a, lineKey, settled, landed, flight, highlighted, onUserPress, onHold, onReply, holding, onShowReactors, me }: ChatRowProps) {
+  const plain = <ChatBubble a={a} onUserPress={onUserPress} onHold={onHold} onShowReactors={onShowReactors} me={me} />;
+  const lit = highlighted
+    ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10 }}>{plain}</View>
+    : plain;
+  const bubble = onReply && a.status === StreamActivityType.MESSAGE && a.id && !a.optimistic
+    ? <SwipeToReply onReply={onReply} payload={a} enabled={!holding}>{lit}</SwipeToReply>
+    : lit;
+  if (settled) return bubble;
+  if (flight) return <FlightLand flight={flight}>{bubble}</FlightLand>;
+  return <LandIn lineKey={lineKey} landed={landed} glow={a.status === StreamActivityType.TIP}>{bubble}</LandIn>;
+});
+
 const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onReply, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220 }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
+  const holdPlace = useHoldChatPlace();
   // A short chat is only as tall as its lines: the empty space above them
   // belongs to the picture, so a swipe there moves to the next live.
   const [linesHeight, setLinesHeight] = useState<number | null>(null);
@@ -537,6 +570,8 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   const seen = useRef<Set<string> | null>(null);
   if (seen.current == null) seen.current = new Set(reversed.map((a) => keyExtractor(a)));
 
+  const landed = useRef(new Set<string>());
+
   // Your sent line that a flight from the box lands on (claimed once, by key).
   const flights = useRef(new Map<string, Flight>());
 
@@ -555,22 +590,29 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   const renderItem = useCallback(
     ({ item }: { item: ChatActivity }) => {
       const mine = !!myAddress && String(item.user?.address || item.address || "").toLowerCase() === myAddress;
-      const plain = <ChatBubble a={item} onUserPress={handleUserPress} onHold={onHold} onShowReactors={mine ? onShowReactors : undefined} me={myAddress} />;
-      const highlighted = highlightId && item.id === highlightId
-        ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10 }}>{plain}</View>
-        : plain;
-      const bubble = onReply && item.status === StreamActivityType.MESSAGE && item.id && !item.optimistic
-        ? <SwipeToReply onReply={onReply} payload={item} enabled={!holding}>{highlighted}</SwipeToReply>
-        : highlighted;
       const key = keyExtractor(item);
-      if (seen.current!.has(key)) return bubble;
+      const settled = seen.current!.has(key);
       let flight = flights.current.get(key);
-      if (!flight && mine && item.status === StreamActivityType.MESSAGE && !item.meta?.gifUrl) {
+      if (!settled && !flight && mine && item.status === StreamActivityType.MESSAGE && !item.meta?.gifUrl) {
         const claimed = claimFlight(String(item.meta?.content || ""));
         if (claimed) { flight = claimed; flights.current.set(key, claimed); }
       }
-      if (flight) return <FlightLand flight={flight}>{bubble}</FlightLand>;
-      return <LandIn glow={item.status === StreamActivityType.TIP}>{bubble}</LandIn>;
+      return (
+        <ChatRow
+          a={item}
+          lineKey={key}
+          settled={settled}
+          landed={landed.current}
+          flight={flight}
+          highlighted={!!highlightId && item.id === highlightId}
+          onUserPress={handleUserPress}
+          onHold={onHold}
+          onReply={onReply}
+          holding={holding}
+          onShowReactors={mine ? onShowReactors : undefined}
+          me={myAddress}
+        />
+      );
     },
     [handleUserPress, onHold, onReply, holding, keyExtractor, myAddress, onShowReactors, highlightId]
   );
@@ -619,8 +661,8 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
         className="px-4"
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 4 }}
         initialNumToRender={15}
-        maxToRenderPerBatch={20}
-        windowSize={5}
+        {...chatListWindow}
+        {...holdPlace}
         removeClippedSubviews={false}
         inverted
         onScrollToIndexFailed={() => {}}

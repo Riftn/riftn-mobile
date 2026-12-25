@@ -1,3 +1,4 @@
+import { displayPostTitle } from "../../libs/post-caption";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -315,7 +316,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   const cleanDescription = useMemo(() => stripSoundtrackTag(description).replace(/\r\n?/g, "\n"), [description]);
   const descriptionRuns = useMemo(() => postTextRuns(cleanDescription), [cleanDescription]);
   const plainDescription = stripPostAcronyms(stripPostLinks(descriptionRuns.map(run => run.text).join("")));
-  const displayTitle = title?.trim() && plainDescription.trim().startsWith(title.trim()) ? "" : title;
+  const displayTitle = displayPostTitle(title, plainDescription);
 
   // Parse links in title & description
   const titleSegments = useMemo(() => parseTextToSegments(displayTitle || ""), [displayTitle]);

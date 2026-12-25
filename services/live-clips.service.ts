@@ -44,8 +44,12 @@ export const CLIP_LENGTH_SLACK = 1e-6;
 
 /** No single request may hang the sheet: one that has not answered by now counts as dropped. */
 export const CLIP_REQUEST_TIMEOUT_MS = 20_000;
-/** How long the sheet waits on the grab and on the cut before it offers Retry. */
-export const CLIP_WAIT_MS: Partial<Record<LiveClipStatus, number>> = { capturing: 45_000, rendering: 120_000 };
+/**
+ * How long the sheet waits on the grab and on the cut before it offers Retry.
+ * The cut gets as long as the server gives it: asking sooner called a clip
+ * failed while it was still being made.
+ */
+export const CLIP_WAIT_MS: Partial<Record<LiveClipStatus, number>> = { capturing: 45_000, rendering: 300_000 };
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * Riftn's own ratings and reviews for one title. Mirrors web's FilmReviews:
@@ -174,9 +175,7 @@ export default function FilmReviews({
                 style={styles.input}
               />
               <View style={styles.actions}>
-                <Text style={styles.small}>
-                  {body.length}/{MAX_BODY}
-                </Text>
+                <CharCount style={styles.small} length={body.length} max={MAX_BODY} />
                 <View style={styles.actionButtons}>
                   {mine && (
                     <Pressable

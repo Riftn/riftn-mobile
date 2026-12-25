@@ -12,6 +12,7 @@
  * straight to the cache folder. So the app and the site sound the same and
  * nothing is uploaded unless the person posts it.
  */
+import { CharCount } from '../components/ui/CharCount';
 import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -390,7 +391,7 @@ const BinaryMetalScreen = () => {
               accessibilityLabel={t('binaryMetal.typeLabel')}
             />
           </View>
-          <Text style={styles.count}>{`${Array.from(text).length}/${MAX_CHARS}`}</Text>
+          <CharCount style={styles.count} length={Array.from(text).length} max={MAX_CHARS} />
         </PageSection>
 
         {bytes.length ? (

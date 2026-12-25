@@ -167,7 +167,7 @@ export function useUploadLive() {
       lines.push(
         p.shouldMint || p.monetization.bountyEnabled
           ? _copy("copy.61149180f885", { defaultValue: "This livestream will be minted on-chain. Please make sure everything is correct before proceeding." })
-          : _copy("copy.eff5d3de4d84", { defaultValue: "This livestream will be published off-chain — no wallet, no gas. Please make sure everything is correct before proceeding." }),
+          : _copy("copy.eff5d3de4d84", { defaultValue: "This livestream will be published off-chain, no wallet, no gas. Please make sure everything is correct before proceeding." }),
       );
 
       if (p.settings.scheduleEnabled && p.settings.scheduledDate) {
@@ -334,7 +334,7 @@ export function useUploadLive() {
             ({ failed }) => {
               if (failed > 0) {
                 toastError(
-                  _copy("copy.0fdce7c55021", { count: failed, defaultValue_one: "{{count}} shop item could not be attached — add them from the shop panel.", defaultValue: "{{count}} shop items could not be attached — add them from the shop panel." }),
+                  _copy("copy.0fdce7c55021", { count: failed, defaultValue_one: "{{count}} shop item could not be attached. Add them from the shop panel.", defaultValue: "{{count}} shop items could not be attached. Add them from the shop panel." }),
                 );
               }
             },

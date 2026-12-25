@@ -866,7 +866,7 @@ export function useSubmitFeatureRequest() {
         if (retry.error) throw retry.error;
         if (imageUrls.length > 1) {
           toastWarning(
-            "Only the first attachment was saved — attachments are still rolling out",
+            "Only the first attachment was saved. Attachments are still rolling out",
           );
         }
         attachDeviceInfo((retry.data as any)?.id, addr, deviceInput);

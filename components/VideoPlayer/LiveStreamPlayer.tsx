@@ -168,6 +168,9 @@ import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
 import { personName, someone } from "../../libs/person-name";
 import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
 
+/** One shared opening line, so the chat never sees it as new. */
+const STREAM_START_LINE = { status: StreamActivityType.START, createdAt: 0 };
+
 /** Swipe-to-clear distances, the shorts viewer's numbers. */
 /** A tip stays for as long as its coins take to reach the streamer. */
 const LIVE_DRAG_CLAIM = 16;
@@ -473,6 +476,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     user?: import("../LiveViewer/LiveViewerChat").UserReference;
     meta?: any;
     optimistic?: boolean;
+    replyTo?: ChatActivity["replyTo"];
+    reactions?: ChatActivity["reactions"];
   };
   const [activities, setActivities] = useState<Activity[]>([]);
 
@@ -2635,6 +2640,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // system moments the livestream socket still carries.
   // Lines this viewer removed with "Delete for me", as in Public Chat.
   const hiddenLines = useHiddenLines(String(user?.walletAddress || user?.address || "").toLowerCase() || null);
+  const messageLines = useRef(new WeakMap<object, Activity>());
   const chatActivities = useMemo<Activity[]>(() => {
     // One "joined" per viewer, and it is the FIRST one. The socket re-emits
     // JoinStream on every reconnect and every background/foreground, and
@@ -2653,40 +2659,49 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       return true;
     });
     if ((isLiveEffective || isEndedEffective) && !moments.some((a) => a.status === StreamActivityType.START)) {
-      moments.unshift({ status: StreamActivityType.START, createdAt: 0 });
+      moments.unshift(STREAM_START_LINE);
     }
-    const messages: Activity[] = liveChat.messages.filter((m) => !hiddenLines.has(m._id)).map((m) => ({
-      id: m._id,
-      status: StreamActivityType.MESSAGE,
-      address: (m.senderAddress || m.sender?.address || "").toLowerCase(),
-      createdAt: m.createdAt ? Date.parse(m.createdAt) : Date.now(),
-      user: m.sender
-        ? {
-            address: m.sender.address,
-            username: m.sender.username,
-            displayName: m.sender.displayName,
-            avatarImageUrl: m.sender.avatarUrl,
-            badgeBalance: m.sender.badgeBalance,
-            badgeLock: m.sender.badgeLock,
-            creatorBadges: m.sender.creatorBadges,
-            followers: m.sender.followers,
-            followings: m.sender.followings,
-          }
-        : undefined,
-      meta: {
-        username: m.sender?.displayName || m.sender?.username,
-        content: m.content,
-        gifUrl: m.messageType === "gif" ? (m.media?.[0]?.url || m.gif?.url || m.content) : undefined,
-        avatarImageUrl: m.sender?.avatarUrl,
-      },
-      replyTo: m.replyTo || m.replyToContent
-        ? {
-            name: personName({ displayName: m.replyTo?.sender?.displayName, username: m.replyTo?.sender?.username || m.replyTo?.senderUsername }),
-            content: m.replyTo?.content || m.replyToContent || "",
-          }
-        : undefined,
-      reactions: m.reactions,
-    }));
+    // Each message keeps one activity for as long as it is unchanged. A fresh
+    // copy of every line on each arrival redrew the whole chat mid-scroll.
+    const lineFor = (m: (typeof liveChat.messages)[number]): Activity => {
+      const made = messageLines.current.get(m);
+      if (made) return made;
+      const line: Activity = {
+        id: m._id,
+        status: StreamActivityType.MESSAGE,
+        address: (m.senderAddress || m.sender?.address || "").toLowerCase(),
+        createdAt: m.createdAt ? Date.parse(m.createdAt) : Date.now(),
+        user: m.sender
+          ? {
+              address: m.sender.address,
+              username: m.sender.username,
+              displayName: m.sender.displayName,
+              avatarImageUrl: m.sender.avatarUrl,
+              badgeBalance: m.sender.badgeBalance,
+              badgeLock: m.sender.badgeLock,
+              creatorBadges: m.sender.creatorBadges,
+              followers: m.sender.followers,
+              followings: m.sender.followings,
+            }
+          : undefined,
+        meta: {
+          username: m.sender?.displayName || m.sender?.username,
+          content: m.content,
+          gifUrl: m.messageType === "gif" ? (m.media?.[0]?.url || m.gif?.url || m.content) : undefined,
+          avatarImageUrl: m.sender?.avatarUrl,
+        },
+        replyTo: m.replyTo || m.replyToContent
+          ? {
+              name: personName({ displayName: m.replyTo?.sender?.displayName, username: m.replyTo?.sender?.username || m.replyTo?.senderUsername }),
+              content: m.replyTo?.content || m.replyToContent || "",
+            }
+          : undefined,
+        reactions: m.reactions,
+      };
+      messageLines.current.set(m, line);
+      return line;
+    };
+    const messages = liveChat.messages.filter((m) => !hiddenLines.has(m._id)).map(lineFor);
     return [...moments, ...messages].sort((a, b) => {
       if (a.status === StreamActivityType.START) return b.status === StreamActivityType.START ? 0 : -1;
       if (b.status === StreamActivityType.START) return 1;

@@ -65,6 +65,7 @@ import { theme } from "../theme";
 import { matchesStageSearch, STAGE_TOPICS, type StageTopic } from "../libs/stage-topics";
 import { COLOURFUL } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
+import { useSceneText } from "../theme/sceneText";
 import { MINIMAL_INSET } from "../theme/minimal";
 
 type StagesTab = "live" | "upcoming" | "recorded" | "hosting";
@@ -106,6 +107,7 @@ export default function StagesScreen() {
   const scheduledId = (useRoute().params as { scheduledId?: string } | undefined)?.scheduledId;
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
+  const onScene = useSceneText();
   const appTheme = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: unknown };
   const { isMinimal } = appTheme;
   const colourful = appTheme.themeChoice === COLOURFUL;
@@ -509,7 +511,7 @@ export default function StagesScreen() {
           return (
             <View style={[styles.sectionHeader, isMinimal && styles.minimalSectionHeader]}>
               {recent && <Icon name="History" size={17} color="#A78BFA" />}
-              <Text style={[styles.sectionTitle, recent && styles.recentTitle]}>{item.label}</Text>
+              <Text style={[styles.sectionTitle, recent && styles.recentTitle, onScene]}>{item.label}</Text>
               {!!item.actionLabel && (
                 <TouchableOpacity
                   onPress={item.onAction}
@@ -517,7 +519,7 @@ export default function StagesScreen() {
                   accessibilityRole="button"
                   style={recent && styles.recentAction}
                 >
-                  <Text style={[styles.sectionAction, recent && styles.recentActionLabel]}>{item.actionLabel}</Text>
+                  <Text style={[styles.sectionAction, recent && styles.recentActionLabel, onScene]}>{item.actionLabel}</Text>
                   {recent && <Icon name="ChevronRight" size={14} color="#A1A1AA" />}
                 </TouchableOpacity>
               )}

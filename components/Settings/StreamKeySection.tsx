@@ -152,7 +152,7 @@ export function StreamKeySection() {
       anchor="stream-key"
       info={t(
         'settings.streamKey.blurb',
-        'Paste these into OBS, your capture app or your console once. They never change — press Start in your encoder and Riftn creates the live post for you.',
+        'Paste these into OBS, your capture app or your console once. They never change. Press Start in your encoder and Riftn creates the live post for you.',
       )}
     >
       <View>

@@ -3,6 +3,7 @@
  * then planned Stages and events by day, then the events that just finished.
  * Same as web's EventTimeline.
  */
+import { useSceneText } from "../../theme/sceneText";
 import React, { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -35,6 +36,7 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
   now: number;
   onOpenEvent: (event: CommunityEvent) => void;
 }) {
+  const onScene = useSceneText();
   const { t } = useTranslation();
   const c = useKitColors();
   const navigation = useNavigation<any>();
@@ -78,7 +80,7 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
             {i < groups.length - 1 ? <View style={[styles.line, { backgroundColor: c.hairline }]} /> : null}
             <View style={styles.head}>
               <View className={on ? "bg-theme-neutrals-100" : undefined} style={[styles.dot, { borderColor: "#A1A1AA" }, on && { borderWidth: 0 }]} />
-              <Text className="text-theme-neutrals-100" style={styles.day}>
+              <Text className="text-theme-neutrals-100" style={[styles.day, onScene]}>
                 {on ? t("events.now") : dayName(group.day as number, now, words, appLocale())}
               </Text>
             </View>

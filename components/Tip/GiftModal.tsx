@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import { TokenWord } from "../common/TokenAmount";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { DhbCoin } from "../common/DhbCoin";
@@ -92,7 +93,7 @@ export const giftTiers = GIFT_TIERS;
 /** English fallbacks for the picker's one-liners. Translations live in i18n. */
 const SMALL_DESCRIPTION = "Flies up from the heart button.";
 const TIER_DESCRIPTION: Partial<Record<(typeof giftTiers)[number]["key"], string>> = {
-  ultimate: "Every celebration at once — gold, confetti, coins and a trophy.",
+  ultimate: "Every celebration at once: gold, confetti, coins and a trophy.",
   gold10: "The screen turns gold and coins rain down.",
   nice: "A neon NICE sign lights up and kisses land all over the screen.",
   iceOut: "The screen freezes over and diamonds are thrown at it.",
@@ -591,9 +592,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   <Text className="text-[11px] text-white/60 flex-1 pr-2">
                     {t("liveGift.ttsHint", { defaultValue: "Read aloud to everyone watching when your gift lands." }) as string}
                   </Text>
-                  <Text className="text-[11px] text-white/40">
-                    {message.length}/{MAX_TTS_CHARS}
-                  </Text>
+                  <CharCount className="text-[11px] text-white/40" length={message.length} max={MAX_TTS_CHARS} />
                 </View>
               </View>
 

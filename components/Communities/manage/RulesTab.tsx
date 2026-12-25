@@ -1,3 +1,4 @@
+import { CharCount } from "../../ui/CharCount";
 import { useDraftState } from '../../../hooks/useDraftState';
 /**
  * RulesTab
@@ -147,7 +148,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
         {rules.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
             {t("communities.manage.rulesEmpty", {
-              defaultValue: "No rules yet — add the first one below.",
+              defaultValue: "No rules yet. Add the first one below.",
             })}
           </Text>
         ) : (
@@ -169,9 +170,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
                 />
               </View>
               <View className="flex-row items-center justify-between mt-2">
-                <Text className="text-zinc-400 text-xs">
-                  {rule.length}/{MAX_RULE_LENGTH}
-                </Text>
+                <CharCount className="text-zinc-400 text-xs" length={rule.length} max={MAX_RULE_LENGTH} />
                 <View className="flex-row items-center gap-1">
                   <TouchableOpacity
                     style={styles.iconBtn}

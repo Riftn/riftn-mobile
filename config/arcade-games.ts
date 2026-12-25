@@ -87,6 +87,8 @@ export interface ArcadeGame {
   action: string;
   /** Card art: a real capture from the game, not marketing material. */
   art: string;
+  /** The art already carries the game's name, so the card does not print it again. */
+  artTitled?: boolean;
   /** Alt text for the art. */
   artAlt: string;
   /** Bundled logo and wordmark for the arcade card and loading screen. */
@@ -238,6 +240,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
     art: `${WEBSITE_LINK}/arcade/riftoff.webp`,
+    artTitled: true,
     get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
     credit: {
       name: 'Claude of Duty',

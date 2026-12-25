@@ -295,8 +295,8 @@ export function communityErrorMessage(error: unknown, fallback: string): string 
   if (slow) {
     const seconds = Number(slow[1]);
     return seconds >= 60
-      ? _translateCopy("copy.014892720459", { defaultValue: "Slow mode is on — one message every {{value1}} min", value1: Math.round(seconds / 60) })
-      : _translateCopy("copy.52c789c095cf", { defaultValue: "Slow mode is on — one message every {{value1}}s", value1: seconds });
+      ? _translateCopy("copy.014892720459", { defaultValue: "Slow mode is on: one message every {{value1}} min", value1: Math.round(seconds / 60) })
+      : _translateCopy("copy.52c789c095cf", { defaultValue: "Slow mode is on. One message every {{value1}}s", value1: seconds });
   }
 
   for (const [code, copy] of Object.entries(ERROR_COPY)) {

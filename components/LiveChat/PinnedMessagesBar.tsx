@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import ConfirmModal from "../common/ConfirmModal";
 import { resolveChatGif, gifCaption } from "../../libs/chat-gif";
+import { linkWords } from "../../libs/link-words";
 import type { LiveChatMessageData } from "../../services/livechat.service";
 
 import { formatCount } from '../../libs/format-count';
@@ -62,16 +63,12 @@ const PinnedMessagesBar: React.FC<PinnedMessagesBarProps> = ({
     if (!current) return "";
     const gif = resolveChatGif(current);
     return (
-      gifCaption(current, gif) ||
+      linkWords(gifCaption(current, gif)) ||
       (gif ? "GIF" : current.media?.length ? t("liveChat.photo") : t("liveChat.message"))
     );
   }, [current, t]);
 
   if (!current) return null;
-
-  // Segment heights for the multi-pin indicator (Telegram style)
-  const segmentHeight = count > 1 ? Math.max(4, Math.min(16, 40 / count)) : 0;
-  const segmentGap = 2;
 
   return (<>
     <TouchableOpacity
@@ -79,39 +76,11 @@ const PinnedMessagesBar: React.FC<PinnedMessagesBarProps> = ({
       activeOpacity={0.7}
       className="flex-row items-center bg-theme-neutrals-900/95 border-b border-white/5 px-3 py-2.5"
     >
-      {/* Left indicator — segmented line for multiple pins */}
-      {count > 1 ? (
-        <View className="mr-3" style={{ height: count * (segmentHeight + segmentGap) - segmentGap }}>
-          {pinnedMessages.map((_, i) => (
-            <View
-              key={i}
-              style={{
-                width: 2.5,
-                height: segmentHeight,
-                marginBottom: i < count - 1 ? segmentGap : 0,
-                borderRadius: 1.5,
-                backgroundColor: i === safeIndex ? "#F4F4F5" : "rgba(255,255,255,0.15)",
-              }}
-            />
-          ))}
-        </View>
-      ) : (
-        <View className="mr-3">
-          <View
-            style={{
-              width: 2.5,
-              height: 28,
-              borderRadius: 1.5,
-              backgroundColor: "#F4F4F5",
-            }}
-          />
-        </View>
-      )}
+      <Icon name="Pin" size={15} color="#A1A1AA" />
 
       {/* Content */}
-      <View className="flex-1 mr-2">
+      <View className="flex-1 ml-3 mr-2">
         <View className="flex-row items-center gap-1.5">
-          <Icon name="Pin" size={13} color="#F4F4F5" />
           <Text className="text-blue-400 text-[11px] font-semibold">
             {count > 1 ? t("liveChat.pinnedMessageN", { n: safeIndex + 1 }) : t("liveChat.pinnedMessage")}
           </Text>

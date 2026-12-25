@@ -11,7 +11,7 @@ describe('libs/live-upload-error', () => {
 
     for (const stage of MINT_STAGES) {
       expect(liveUploadErrorMessage(stage, locked)).toBe(
-        'Your wallet is locked — unlock it to continue',
+        'Your wallet is locked. Unlock it to continue',
       );
     }
   });

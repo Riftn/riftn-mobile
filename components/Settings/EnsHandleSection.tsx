@@ -181,7 +181,7 @@ export function EnsHandleSection() {
         setPreview(null);
         setSignature('');
         toastSuccess(
-          t('settings.ensLinked', 'Linked — your profile is also at {{url}}', {
+          t('settings.ensLinked', 'Linked. Your profile is also at {{url}}', {
             url: result.url,
           }),
         );
@@ -231,7 +231,7 @@ export function EnsHandleSection() {
   const copyMessage = useCallback(() => {
     if (!challenge) return;
     copyToClipboard(challenge.message);
-    toastSuccess(t('settings.ensCopied', 'Message copied — sign it with the wallet that holds the name'));
+    toastSuccess(t('settings.ensCopied', 'Message copied. Sign it with the wallet that holds the name'));
   }, [challenge, t]);
 
   const remove = useCallback(() => {
@@ -239,7 +239,7 @@ export function EnsHandleSection() {
       t('settings.ensRemoveTitle', 'Remove your ENS name?'),
       t(
         'settings.ensRemoveBody',
-        'riftn.com/{{name}} stops resolving to you. Your username does not change, and you can prove the name again later — but that needs another signature from the wallet that holds it.',
+        'riftn.com/{{name}} stops resolving to you. Your username does not change, and you can prove the name again later. But that needs another signature from the wallet that holds it.',
         { name: link?.name ?? '' },
       ),
       [
@@ -254,7 +254,7 @@ export function EnsHandleSection() {
               await patchUser({ ensName: null });
               if (!alive.current) return;
               setLink(null);
-              toastSuccess(t('settings.ensUnlinked', 'Removed — your username is unchanged'));
+              toastSuccess(t('settings.ensUnlinked', 'Removed. Your username is unchanged'));
             } catch (e) {
               toastError(e, t('settings.ensUnlinkFailed', 'Could not remove it. Try again.'));
             } finally {
@@ -371,7 +371,7 @@ export function EnsHandleSection() {
                 <Text className="text-theme-neutrals-400 text-xs leading-5">
                   {t(
                     'settings.ensSignWith',
-                    'Sign this with the wallet {{address}} holds — not necessarily the one you are signed in with. It moves no funds.',
+                    'Sign this with the wallet {{address}} holds, not necessarily the one you are signed in with. It moves no funds.',
                     { address: shortAddress(challenge.ensAddress) },
                   )}
                 </Text>

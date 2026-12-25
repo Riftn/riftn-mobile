@@ -96,7 +96,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     {active.length ? <>
       {team && active.length > 1 && <View style={styles.row}>
         <KitButton variant={swarm ? 'quiet' : 'primary'} label={t('agents.tasks.oneAgent')} onPress={() => { setSwarm(false); setRequestId(randomUUID()); create.reset(); }} />
-        <KitButton variant={swarm ? 'primary' : 'quiet'} label={t('agents.tasks.swarm')} onPress={() => { setSwarm(true); setSelected(active.map(agent => agent.id)); setRequestId(randomUUID()); create.reset(); }} />
+        <KitButton selected={swarm} label={t('agents.tasks.swarm')} onPress={() => { setSwarm(true); setSelected(active.map(agent => agent.id)); setRequestId(randomUUID()); create.reset(); }} />
       </View>}
       {swarm && <Text style={styles.text}>{t('agents.tasks.swarmChoose')}</Text>}
       <View style={styles.row}>{active.map(agent => <Pressable key={agent.id} accessibilityRole="button" accessibilityState={{ selected: swarm ? selected.includes(agent.id) : agentId === agent.id }} disabled={create.isPending}
@@ -108,7 +108,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
           <KitButton variant="quiet" label={t('agents.tasks.clearSelection', { defaultValue: 'Clear selection' })} disabled={create.isPending} onPress={() => { setSelected([]); changed(); }} />
         </View>
         <View style={styles.row} accessibilityLabel={t('agents.tasks.distribution', { defaultValue: 'Distribution' })}>
-          {(['each', 'shared'] as const).map(mode => <KitButton key={mode} variant={distribution === mode ? 'primary' : 'quiet'} disabled={create.isPending}
+          {(['each', 'shared'] as const).map(mode => <KitButton key={mode} selected={distribution === mode} disabled={create.isPending}
             label={t(`agents.tasks.${mode}Mode`, { defaultValue: mode === 'each' ? 'Each agent' : 'Shared work' })} onPress={() => { setDistribution(mode); changed(); }} />)}
         </View>
         <Text style={styles.muted}>{t(distribution === 'each' ? 'agents.tasks.eachHelp' : 'agents.tasks.swarmHelp', { defaultValue: distribution === 'each' ? 'Each selected agent performs the full task.' : 'Divide the work between selected agents.' })}</Text>
@@ -123,7 +123,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       </>}
       {team && <View style={styles.row} accessibilityLabel={t('agents.tasks.window.mode')}>
         <KitButton variant={windowMode ? 'quiet' : 'primary'} label={t('agents.tasks.window.write')} onPress={() => { setWindowMode(false); changed(); }} />
-        <KitButton variant={windowMode ? 'primary' : 'quiet'} label={t('agents.tasks.window.title')} onPress={() => { setWindowMode(true); changed(); }} />
+        <KitButton selected={windowMode} label={t('agents.tasks.window.title')} onPress={() => { setWindowMode(true); changed(); }} />
       </View>}
       {windowMode ? <View style={styles.card}>
         <Text style={styles.text}>{t('agents.tasks.window.period')}</Text>

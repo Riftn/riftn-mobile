@@ -3107,6 +3107,7 @@ export default function UploadScreen() {
   const inlineOptions = isLiveMode || articleOptionsInline;
   const charCounter = (
     <Text
+      style={{ opacity: bodyText.length >= DESCRIPTION_MAX * 0.8 ? 1 : 0 }}
       className={`text-xs ${
         bodyText.length >= DESCRIPTION_MAX
           ? "text-white/80"

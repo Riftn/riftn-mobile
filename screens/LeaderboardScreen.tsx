@@ -670,7 +670,7 @@ const LeaderboardScreen = () => {
           Explore header does — they are chrome, not list content. Rendered
           after the list so it draws over it on Android. */}
       <CollapsibleHeader {...headerProps}>
-        <ScreenHeader title={t("nav.leaderboard")} subtitle={t("leaderboard.subtitle")} icon="trophy" />
+        <ScreenHeader title={t("nav.leaderboard")} icon="trophy" />
         <View className="bg-theme-neutrals-900">{renderListHeader()}</View>
       </CollapsibleHeader>
       <DeHubRefreshMark refreshing={refreshing} topInset={refreshOffset} />

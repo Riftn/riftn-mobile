@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import { useDraftState } from '../../hooks/useDraftState';
 /**
  * CommunityInfoEditor
@@ -97,9 +98,7 @@ export function CommunityInfoEditor({ community, onSaved }: CommunityInfoEditorP
         multiline
         editable={!saving}
       />
-      <Text className="text-zinc-400 text-xs mt-1 text-right">
-        {description.length}/{DESCRIPTION_MAX}
-      </Text>
+      <CharCount className="text-zinc-400 text-xs mt-1 text-right" length={description.length} max={DESCRIPTION_MAX} />
 
       <View className="flex-row items-center justify-end gap-2 mt-3">
         <TouchableOpacity

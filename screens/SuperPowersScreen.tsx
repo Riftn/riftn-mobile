@@ -199,8 +199,7 @@ export default function SuperPowersScreen() {
             ) : (
               <>
                 <ThemeIcon icon="superpowers" size={orbitSize * 0.17} />
-                <Text style={styles.coreBig} numberOfLines={1}>12</Text>
-                <Text style={styles.coreSub} numberOfLines={1}>{t("superpowers.twelvePowers")}</Text>
+                <Text style={styles.coreCount} numberOfLines={1}>{t("superpowers.twelvePowers")}</Text>
               </>
             )
           }
@@ -483,6 +482,7 @@ const styles = StyleSheet.create({
 
   coreTier: { color: systemColors.foreground, fontSize: 17, fontWeight: "800", marginTop: 4 },
   coreBig: { color: systemColors.foreground, fontSize: 32, fontWeight: "800", letterSpacing: -1, marginTop: 2 },
+  coreCount: { color: systemColors.foreground, fontSize: 18, fontWeight: "700", marginTop: 4 },
   coreSub: { color: systemColors.mutedForeground, fontSize: 11, textAlign: "center", marginTop: 4, lineHeight: 14 },
 
   detail: {

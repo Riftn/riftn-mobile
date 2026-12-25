@@ -116,7 +116,7 @@ const SmartReplyTrayComponent: React.FC<SmartReplyTrayProps> = ({
   // again. A dead band and a working one must never be confusable.
   const notice =
     status === "empty"
-      ? _copy("copy.11e44bb305b1", { defaultValue: "Nothing to draft from yet — send a message to get started." })
+      ? _copy("copy.11e44bb305b1", { defaultValue: "Nothing to draft from yet. Send a message to get started." })
       : status === "error"
         ? error || _copy("copy.c242c60db16c", { defaultValue: "Could not draft replies" })
         : null;
