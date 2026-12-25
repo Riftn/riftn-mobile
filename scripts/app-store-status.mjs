@@ -363,9 +363,11 @@ if (submitVersion) {
 
     const locs = await get(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations?limit=50`);
     if (locs.error) return fail(locs.error);
+    // One text per language when the file has it, the typed text otherwise.
+    const words = JSON.parse(readFileSync(new URL('../store-listing/whats-new.json', import.meta.url), 'utf8'));
     for (const l of locs.data) {
       const done = await get(`/v1/appStoreVersionLocalizations/${l.id}`, 'PATCH', {
-        data: { type: 'appStoreVersionLocalizations', id: l.id, attributes: { whatsNew } },
+        data: { type: 'appStoreVersionLocalizations', id: l.id, attributes: { whatsNew: words[l.attributes.locale] ?? whatsNew } },
       });
       if (done.error) return fail(`What's New for ${l.attributes.locale}: ${done.error}`);
     }
