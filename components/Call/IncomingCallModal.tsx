@@ -1,0 +1,41 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
+import { useCall } from "../../context/CallContext";
+import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallRow } from "./CallChrome";
+import type { PeerIdentity } from "./usePeerIdentity";
+
+const IncomingCallModal: React.FC<{ peer: PeerIdentity }> = ({ peer }) => {
+  const { isIncoming, currentCall, acceptCall, rejectCall, isMuted, isSpeakerOn, toggleMute, toggleSpeaker } = useCall();
+  const { t } = useTranslation();
+
+  // Back must not decline the call; Accept and Decline are the only exits.
+  const ignoreBack = () => {};
+
+  if (!isIncoming) return null;
+
+  const isVideo = currentCall?.call_type === "video";
+
+  return (
+    <CallStage peer={peer} onRequestClose={ignoreBack}>
+      <CallIdentity
+        kindIcon={isVideo ? "Video" : "Phone"}
+        kindLabel={isVideo ? t("calls.incomingVideo") : t("calls.incoming")}
+        peer={peer}
+        ringing
+        direct
+      />
+      <CallFoot ringing>
+        {!currentCall?.group_id ? <CallDock direct>
+          <CallControl direct icon={isSpeakerOn ? "Volume2" : "Volume1"} label={t("calls.speaker")} onPress={toggleSpeaker} active={isSpeakerOn} />
+          <CallControl direct icon={isMuted ? "MicOff" : "Mic"} label={t(isMuted ? "calls.unmute" : "calls.mute")} onPress={toggleMute} active={isMuted} />
+        </CallDock> : null}
+        <CallRow ringing>
+          <CallControl large direct icon="PhoneOff" label={t("calls.decline")} onPress={rejectCall} />
+          <CallControl large direct icon={isVideo ? "Video" : "Phone"} label={t("calls.accept")} onPress={acceptCall} primary />
+        </CallRow>
+      </CallFoot>
+    </CallStage>
+  );
+};
+
+export default IncomingCallModal;
