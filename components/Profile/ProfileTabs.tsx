@@ -5,6 +5,7 @@ import { getCoverUrl, getDefaultBanner } from '../../libs/misc';
 import ProfileStickyOverlay from "./ProfileStickyOverlay";
 import ProfilePinnedBar from './ProfilePinnedBar';
 import { ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from './profilePaneScroll';
+import { usePaneHandover } from './usePaneHandover';
 import { runOnUISync } from 'react-native-worklets';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -50,7 +51,7 @@ import {
   useProfileContentFilters,
 } from "./useProfileContentFilters";
 import { useUser } from "../../context/AuthContext";
-import { useProfileContentCounts } from "./useProfileContentCounts";
+import { useProfileContentCounts, useSteadyTabs } from "./useProfileContentCounts";
 import { likesReceivedOf, useProfileDislikesCount, useProfileLikesCount } from "./useProfileDislikesCount";
 import { useTabBarScrollHide } from "../../hooks/useTabBarScrollHide";
 import { getDefaultProfileTab } from "../../libs/profile-default-tab";
@@ -142,6 +143,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const paneKeys = keptKeys.address === address
     ? keptKeys.keys.includes(activeKey) ? keptKeys.keys : [...keptKeys.keys, activeKey]
     : [activeKey];
+  const { shown: shownKey, onArt } = usePaneHandover(address, activeKey, paneKeys);
   const activeKeyShared = useSharedValue(activeKey);
   const tabOffsets = useSharedValue<Record<string, number>>({});
   useEffect(() => {
@@ -228,7 +230,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     ];
   }, [counts, t, _copy]);
 
-  const tabItems = useMemo<ProfileTabItem[]>(
+  const orderedItems = useMemo<ProfileTabItem[]>(
     () =>
       routes.map((route) => ({
         key: route.key,
@@ -238,6 +240,8 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       })),
     [counts, routes, dislikesCount, likesCount, user, draftsCount, scheduledCount],
   );
+  const settling = !counts.settled;
+  const tabItems = useSteadyTabs(orderedItems, !settling, address);
 
   // A timer can land in the middle of the first fling. On Android only
   // mount a tab when selected, then retain it for the same fast return.
@@ -325,9 +329,10 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         activeKey={activeKey}
         onChange={handleTabChange}
         railSelection={railSelection}
+        settling={settling}
       />
     </>
-  ), [expandedHeaderStyle, headerHeight, address, collapse.onIdentityBottom, collapse.onActionsBottom, tabItems, activeKey, handleTabChange]);
+  ), [expandedHeaderStyle, headerHeight, address, collapse.onIdentityBottom, collapse.onActionsBottom, tabItems, activeKey, handleTabChange, settling]);
   const plainListHeader = useMemo(() => <View>{headerTop}</View>, [headerTop]);
   const contentListHeader = useMemo(() => (
     <View>
@@ -388,7 +393,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     <ProfilePullFrame pull={pull} cover={pullCover}>
     <ProfileScrollViewport {...collapse}>
       {paneKeys.map((key) => (
-        <ProfilePane key={`${address}:${key}`} active={key === activeKey} tab={key} scroll={paneScroll(key)} onScrollY={driveProfile}>
+        <ProfilePane key={`${address}:${key}`} active={key === activeKey} shown={key === shownKey} tab={key} onArt={onArt} scroll={paneScroll(key)} onScrollY={driveProfile}>
           {(handlers) => renderScene(key, handlers)}
         </ProfilePane>
       ))}
@@ -405,7 +410,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     </ProfilePullFrame>
     <ProfileStickyOverlay pinned={tabsStuck}>
       <ProfilePinnedBar showIdentity={false} canGoBack={canGoBack} onBackPress={onBackPress}>
-        <ProfileTabBar items={tabItems} activeKey={activeKey} onChange={handleTabChange} railSelection={railSelection} pinned embedded />
+        <ProfileTabBar items={tabItems} activeKey={activeKey} onChange={handleTabChange} railSelection={railSelection} settling={settling} pinned embedded />
       </ProfilePinnedBar>
     </ProfileStickyOverlay>
     <CollapsingProfileHeader {...collapse} name={user?.displayName} handle={user?.username}

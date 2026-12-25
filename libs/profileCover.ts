@@ -1,10 +1,10 @@
 /**
- * Android: a live or a video opened from a profile comes up under it. The
- * profile is drawn over the navigator, and it used to fade at the tap, while
- * the page it had been opened over was all there was behind it: that page
- * flashed until the live had slid up. The profile now stays solid until the
- * live is in place, and only then fades off it. The live arrives without a
- * slide of its own meanwhile, since nobody can see one.
+ * Android: whatever a profile opens (a page, a live, a video) comes up under
+ * it. The profile is drawn over the navigator, and it used to fade at the tap,
+ * while the page it had been opened over was all there was behind it: that
+ * page, usually Home, flashed until the new one was up. The profile now stays
+ * solid until the new page is in place, and only then fades off it. That page
+ * arrives without a move of its own meanwhile, since nobody can see one.
  */
 let covering = false;
 const listeners = new Set<() => void>();
@@ -28,8 +28,8 @@ export function onProfileCoverEnd(listener: () => void) {
 }
 
 /**
- * Android: a viewer opened from a profile is about to go. The profile covers it
- * first and the viewer is taken away underneath, out of sight. Letting it leave
+ * Android: what a profile opened is about to go. The profile covers it first
+ * and the page or viewer is taken away underneath, out of sight. Letting it leave
  * while the profile came in left the page under both showing: the navigator
  * drops the viewer before the profile has got to the bottom.
  */

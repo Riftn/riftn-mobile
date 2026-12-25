@@ -28,7 +28,7 @@ import {
 import { useBackPress } from "../hooks/useBackPress";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -307,6 +307,7 @@ const SearchScreen: React.FC = () => {
   const {
     headerHeight,
     onHeaderLayout,
+    headerRef,
     scrollHandler,
     showHeader,
   } = useCollapsibleHeader();
@@ -1086,9 +1087,7 @@ const SearchScreen: React.FC = () => {
     // Loading
     if (loading) {
       return (
-        <View className="flex-1 items-center justify-center" style={{ paddingTop: headerHeight }}>
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={8} style={{ paddingTop: headerHeight + 16 }} />
       );
     }
 
@@ -1442,7 +1441,7 @@ const SearchScreen: React.FC = () => {
 
       {/* Declared after the content on purpose: it is positioned over the
           lists, and on Android sibling order decides what draws on top. */}
-      <View style={styles.header} onLayout={onHeaderLayout}>
+      <View ref={headerRef} style={styles.header} onLayout={onHeaderLayout}>
         {/* Web's Explore island: title, icon tabs, then the search box and its
             filter square, all in one capsule that stays pinned while the
             results scroll underneath. */}

@@ -1,12 +1,12 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
-import Backdrop from '../../components/theme/ThemeBackdrop';
+import Backdrop, { SCENE_RETRY_MS } from '../../components/theme/ThemeBackdrop';
 import { setBackdropFrost, getBackdropFrost } from '../../libs/backdropFrost';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ Platform: { OS: 'android', Version: 36 }, View: 'View', StyleSheet: { absoluteFill: {}, create: (s: unknown) => s } }));
 jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
-jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ downloadAsync: async () => ({ localUri: 'file://scene.html' }) }) } }));
+jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ localUri: 'file://scene.html', downloadAsync: async () => undefined }) } }));
 jest.mock('expo-file-system/legacy', () => ({ readAsStringAsync: async () => '<html><head></head></html>' }));
 jest.mock('react-native-reanimated', () => ({ useFrameCallback: () => ({ setActive: () => {} }) }));
 jest.mock('../../libs/deviceTier', () => ({ deviceTier: () => 'high', sceneMovesOnScroll: () => false }));
@@ -59,4 +59,25 @@ it('drops Scroller frost when switching from Scroller to Scroller Light', async 
   act(() => { tree.update(<ThemeBackdrop />); });
   expect(getBackdropFrost()).toBeNull();
   expect(tree.toJSON()).toBeNull();
+});
+
+it('brings the scene back after the system took it away, and stops asking on a phone that keeps doing so', async () => {
+  let tree!: ReturnType<typeof create>;
+  mockTheme = scroller();
+  act(() => { tree = create(<ThemeBackdrop />); });
+  await act(async () => { jest.advanceTimersByTime(1000); });
+  for (let i = 0; i < 10; i++) await act(async () => { await Promise.resolve(); });
+  const scenes = () => tree.root.findAll((n) => (n.type as unknown) === 'WebView');
+  for (const wait of SCENE_RETRY_MS) {
+    expect(scenes()).toHaveLength(1);
+    act(() => scenes()[0].props.onRenderProcessGone());
+    expect(scenes()).toHaveLength(0);
+    act(() => { jest.advanceTimersByTime(wait - 1); });
+    expect(scenes()).toHaveLength(0);
+    act(() => { jest.advanceTimersByTime(1); });
+  }
+  act(() => scenes()[0].props.onRenderProcessGone());
+  act(() => { jest.advanceTimersByTime(600_000); });
+  expect(scenes()).toHaveLength(0);
+  act(() => tree.unmount());
 });

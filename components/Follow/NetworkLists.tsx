@@ -10,7 +10,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import ThemePanel from "../ui/ThemePanel";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { formatCount } from "../../libs/format-count";
@@ -295,7 +295,7 @@ export default function NetworkLists({
             </View>
           </View>
           {loading ? (
-            <View className="flex-1 items-center justify-center"><DeHubLoader size={56} /></View>
+            <PageContentSkeleton section count={6} />
           ) : error ? (
             <LoadErrorState message={t("network.actionFailed")} onRetry={() => setReloadKey((k) => k + 1)} />
           ) : (

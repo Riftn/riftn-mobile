@@ -268,7 +268,7 @@
     "days": "Gün",
     "hours": "Saat"
   },
-  "netError": {"friendly": "Bağlantı sorunu. Lütfen internetinizi kontrol edip tekrar deneyin."},
+  "netError": {"friendly": "Bağlantı sorunu. Lütfen internetinizi kontrol edip tekrar deneyin.", "busy": "Riftn şu anda çok yoğun. Birazdan tekrar deneyin."},
   "buildSaved": {"save": "İsteği kaydet", "unsave": "Kaydedilenlerden kaldır", "chip": "Kaydedilenler", "empty": "Henüz kaydedilen bir şey yok", "emptyHint": "Bir isteği burada tutmak için yer imine dokunun."},
   "feedRepost": {"byName": "{{name}} yeniden paylaştı"},
   "hq": {
@@ -7566,6 +7566,7 @@
   },
   "profileOptions": {
     "bioTagRemoved": "Artık bu biyografide etiketli değilsin",
+    "lendBadge": "Rozetini ödünç ver",
     "removeBioTagHint": "Adın kalır, etiket kalkar",
     "removeBioTag": "Beni biyografisinden çıkar",
     "copyRssFeed": "RSS akışı bağlantısını kopyala",
@@ -9168,6 +9169,7 @@
   },
   "arcade": {
     "lobbyLabel": "Lobi",
+    "leaveTitle": "{{title}} oyunundan çıkılsın mı?",
     "manageGames": "Oyunlarımı yönet",
     "pricePerStart": "Oyun başına uygulama içi RIFT",
     "voice": {
@@ -9404,7 +9406,6 @@
       "hint": "Kendi şarkılarını ya da bir listeyi çal, istediğinde konuş.",
       "row": "Radyo",
       "start": "Yayın başlat",
-      "empty": "Şu an radyo yayını yok. Bir tane başlat: mikrofonun ve kendi müziğinle canlı yayına geç.",
       "listening_one": "{{formatted}} dinliyor",
       "listening_other": "{{formatted}} dinliyor",
       "onAir": "Yayında",
@@ -19166,7 +19167,6 @@
     "8275b5d75713": "Kedi Noel Kutusu",
     "82abafabe468": "Kod gönderilemedi. Lütfen tekrar dene.",
     "834667ba954f": "Rüyalı Bulut",
-    "843aa2e9103e": "(JSON yerine HTML alındı - uç nokta URL'sini / sunucuyu / proxy'yi / CORS'u kontrol et)",
     "84b7e19c6085": "Sunucudan gelen Solana basım verileri eksik. Lütfen tekrar dene.",
     "84df5adcc903": "Bu istek zaman aşımına uğradı. Tekrar dene.",
     "84e927fbd5fe": "Ödemen gerçekleşti ancak kullanıcı adı hâlâ onaylanıyor. Talebi tamamlamak için bu ilanı bir dakika sonra yeniden aç (işlem {{value1}}).",

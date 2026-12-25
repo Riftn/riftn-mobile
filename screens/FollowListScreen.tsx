@@ -14,7 +14,7 @@ import {
   Keyboard,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
@@ -1574,9 +1574,7 @@ const FollowListScreen: React.FC = () => {
       ) : activeTab === "requests" ? (
         /* Requests Tab Content */
         requestsLoading ? (
-          <View className="flex-1 items-center justify-center">
-            <DeHubLoader size={56} />
-          </View>
+          <PageContentSkeleton count={8} />
         ) : (
           <FlatList
             data={requestsData}
@@ -1726,10 +1724,10 @@ const FollowListScreen: React.FC = () => {
 
           {/* Count indicator, plus how to get rid of a follower now that the
               row's button carries the follow state instead. */}
-          {!loading && totalCount > 0 && (
+          {(loading || totalCount > 0) && (
             <View className="px-4 pb-2">
               <Text className="text-gray-500 text-sm font-medium">
-                {t("network.peopleCount", { count: totalCount, n: formatCount(totalCount) })}
+                {loading ? "\u00a0" : t("network.peopleCount", { count: totalCount, n: formatCount(totalCount) })}
               </Text>
               {isOwnFollowersList && (
                 <Text className="text-theme-neutrals-600 text-xs mt-0.5">
@@ -1741,9 +1739,7 @@ const FollowListScreen: React.FC = () => {
 
           {/* List */}
           {loading ? (
-            <View className="flex-1 items-center justify-center">
-              <DeHubLoader size={56} />
-            </View>
+            <PageContentSkeleton count={10} />
           ) : (
             <FlatList
               data={data}

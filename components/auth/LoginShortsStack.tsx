@@ -137,14 +137,18 @@ export interface LoginStackHeadline {
 }
 
 const HEADLINE_OVERLAP = -32;
+/** The headline's last real height, so the next opening starts in its place. */
+let lastSignH = 0;
+/** Before the first measure: three lines on a narrow phone, two on a wider one. */
+const guessSignH = (width: number) => lastSignH || (width < 380 ? 96 : 64);
 
 export default function LoginShortsStack({ active = true, viewportHeight, reservedHeight = 360, headline }: { active?: boolean; viewportHeight?: number; reservedHeight?: number; headline?: LoginStackHeadline }) {
   const { t } = useTranslation();
   const { theme, isLight } = useAppTheme();
   const foreground = useAppForeground();
   const still = useReducedMotion() || !active || !foreground;
-  const [lanes] = useState(() => loginClipLanes(Object.keys(CLIPS) as ClipName[]));
   const { width, height: screenH } = useWindowDimensions();
+  const [lanes] = useState(() => loginClipLanes(Object.keys(CLIPS) as ClipName[]));
   const insets = useSafeAreaInsets();
   // The screen slides up with empty tiles; clips start building the frame
   // after it has drawn, so opening sign-in never waits on video players.
@@ -170,7 +174,7 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
   // wraps to three lines in some languages (Turkish, German), so the lanes
   // give up whatever it really takes. Reserving only the form's height left
   // the sign-in options cut off under the legal line.
-  const [signH, setSignH] = useState(0);
+  const [signH, setSignH] = useState(() => guessSignH(width));
   const headlineExtra = Math.max(0, signH + HEADLINE_OVERLAP);
   // Let decorative clips give up their space to the sign-in options on short
   // screens. Keep enough height for the headline to overlap without clipping.
@@ -197,7 +201,7 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
           </View>
         </MaskedView>
       </KeepDarkScope>
-      <View style={styles.headline} onLayout={(e) => setSignH(steadyHeight(e.nativeEvent.layout.height))}>
+      <View style={styles.headline} onLayout={(e) => { lastSignH = e.nativeEvent.layout.height; setSignH(steadyHeight(lastSignH)); }}>
         <LoginSign text={headlineText} theme={theme} isLight={isLight} />
       </View>
     </View>

@@ -51,12 +51,12 @@ describe("profile sheet clears the nav pill", () => {
 
 describe("profile posts tab load failure", () => {
   it("shows a retry instead of the empty state when the load failed", () => {
-    const failedBranch = posts.indexOf("if (loadFailed && merged.length === 0)");
-    const emptyBranch = posts.indexOf("if (merged.length === 0)");
+    const failedBranch = posts.indexOf(") : loadFailed ? (");
+    const emptyBranch = posts.indexOf('<ProfileEmptyState kind="posts"');
     expect(failedBranch).toBeGreaterThan(-1);
     expect(failedBranch).toBeLessThan(emptyBranch);
-    expect(posts).toContain('t("common.failedToLoad")');
-    expect(posts).toContain("onPress={() => loadAll()}");
+    expect(read("components/Profile/ProfileTabNote.tsx")).toContain('t("common.failedToLoad")');
+    expect(posts).toContain("<ProfileTabError onRetry={() => loadAll()} />");
     expect(posts.match(/setLoadFailed\(true\)/g)).toHaveLength(2);
     expect(posts).toContain("setLoadFailed(false)");
   });

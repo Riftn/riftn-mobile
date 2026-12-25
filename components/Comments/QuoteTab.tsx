@@ -6,7 +6,7 @@ import {
   FlatList,
   ActivityIndicator,
 } from "react-native";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import { getQuotePosts } from "../../services/repost.service";
 import FeedCard from "../Home/FeedCard";
@@ -120,9 +120,7 @@ const QuoteTabComponent: React.FC<QuoteTabProps> = ({ tokenId, nested = false })
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton section count={6} />
     );
   }
 

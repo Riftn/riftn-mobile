@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicPlaylists, type PublicPlaylist } from "../../services/bookmark.service";
 import { apiClient } from "../../libs";
@@ -19,7 +19,18 @@ export interface ProfileContentCounts {
   fractions?: number;
   /** True once /profile_counts answered for this address (badges stay blank until then, never a false 0). */
   loaded?: boolean;
+  /**
+   * The numbers that order the tabs are in, or have had their time. Until then
+   * the bar holds its tabs back, so they land once, in place, instead of
+   * swapping under the finger as each count arrives.
+   */
+  settled?: boolean;
 }
+
+/** After the main counts, how long the cards count may still hold the tabs. */
+const CARDS_GRACE_MS = 400;
+/** The longest a slow connection holds the tabs back. */
+const SETTLE_CAP_MS = 2500;
 
 /**
  * Loads per-tab content counts for a profile so the tab bar can show
@@ -78,11 +89,37 @@ export function useProfileContentCounts(address?: string): ProfileContentCounts 
   const fractions = binder
     ? binder.cards.length
     : typeof quickCount?.count === "number" ? quickCount.count : undefined;
+  const [settledFor, setSettledFor] = useState<string | undefined>(undefined);
+  const complete = !!counts.loaded && fractions !== undefined;
+  useEffect(() => {
+    if (!address) return;
+    if (complete) { setSettledFor(address); return; }
+    const timer = setTimeout(() => setSettledFor(address), counts.loaded ? CARDS_GRACE_MS : SETTLE_CAP_MS);
+    return () => clearTimeout(timer);
+  }, [address, complete, counts.loaded]);
+  const settled = complete || (!!address && settledFor === address);
   return useMemo(() => {
     let out = counts;
     if (pinned !== undefined) out = { ...out, pinned };
     if (playlists) out = { ...out, playlists: playlists.length };
     if (fractions !== undefined) out = { ...out, fractions };
-    return out;
-  }, [counts, pinned, fractions, playlists]);
+    return settled ? { ...out, settled } : out;
+  }, [counts, pinned, fractions, playlists, settled]);
+}
+
+/**
+ * Keep a profile's tabs where they first landed. The order comes from the
+ * counts; a count that arrives or changes later (a new post, the cards list)
+ * updates its number without moving any tab. A tab that appears later goes
+ * after the ones already there.
+ */
+export function useSteadyTabs<T extends { key: string }>(tabs: T[], settled: boolean, address?: string): T[] {
+  const landed = useRef<{ address?: string; order: string[] }>({ order: [] });
+  return useMemo(() => {
+    if (!settled) return tabs;
+    if (landed.current.address !== address) landed.current = { address, order: tabs.map((tab) => tab.key) };
+    const { order } = landed.current;
+    for (const tab of tabs) if (!order.includes(tab.key)) order.push(tab.key);
+    return [...tabs].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  }, [tabs, settled, address]);
 }

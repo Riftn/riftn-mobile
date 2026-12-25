@@ -20,10 +20,10 @@ import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
-import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
 import ProfileEmptyState from "./ProfileEmptyState";
+import { ProfileTabError, ProfileTilesLoading } from "./ProfileTabNote";
 import SellFractionsSheet, { type SellTarget } from "../Fractions/SellFractionsSheet";
 import SendFractionsSheet, { type SendTarget } from "../Fractions/SendFractionsSheet";
 import FractionActionsSheet from "../Fractions/FractionActionsSheet";
@@ -40,7 +40,7 @@ import TradingCard, { faceOf, personName } from "../Cards/TradingCard";
 import CardTradeSheet from "../Cards/CardTradeSheet";
 import CardTradesList from "../Cards/CardTradesList";
 import type { CardBinder, CardSetData, CardTrade, TradingCardData } from "../../services/cards.service";
-import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { PaneAnimatedFlatList } from "./profilePaneScroll";
 
 interface FractionsRouteProps {
   address?: string;
@@ -91,6 +91,8 @@ const SetRow: React.FC<{ set: CardSetData; active: boolean; onPick: () => void }
     </Pressable>
   );
 };
+
+const NO_CELLS: (Cell | null)[] = [];
 
 const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwnProfile, profileName, listHeader, onScroll, preview }) => {
   const { t } = useTranslation();
@@ -170,54 +172,25 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     });
   }, []);
 
-  if (isLoading) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (isError) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={styles.center}>
-          <Icon name="CircleAlert" size={40} color="#4B5563" />
-          <Text style={styles.errorText}>{t("fractions.loadFailed")}</Text>
-          <TouchableOpacity onPress={() => refetch()} style={styles.retryBtn}>
-            <Text style={styles.retryText}>{t("common.retry")}</Text>
-          </TouchableOpacity>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (!address || everything.length === 0) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        {isOwnProfile && (
-          <View style={styles.pad}>
-            <CardTradesList preview={preview?.trades} canAct={canWallet} />
-          </View>
-        )}
-        <ProfileEmptyState
-          kind="fractions"
-          title={t("cards.emptyTitle", { defaultValue: "No cards yet" })}
-          subtitle={isOwnProfile ? t("cards.emptyOwn", { defaultValue: "Every fraction you hold becomes a trading card. Buy one on the market to start your collection." }) : undefined}
-        />
-        {isOwnProfile && (
-          <TouchableOpacity onPress={openMarket} style={styles.marketBtn}>
-            <Text style={styles.retryText}>{t("fractions.browseTheMarket")}</Text>
-          </TouchableOpacity>
-        )}
-      </PaneAnimatedScrollView>
-    );
-  }
+  const noCards = isLoading || isError || !address || everything.length === 0;
+  const emptyComponent = isLoading ? (
+    <View style={styles.underTabs}><ProfileTilesLoading columns={2} count={4} ratio={5 / 7} gap={12} radius={12} /></View>
+  ) : isError ? (
+    <ProfileTabError message={t("fractions.loadFailed")} onRetry={() => refetch()} />
+  ) : noCards ? (
+    <>
+      <ProfileEmptyState
+        kind="fractions"
+        title={t("cards.emptyTitle", { defaultValue: "No cards yet" })}
+        subtitle={isOwnProfile ? t("cards.emptyOwn", { defaultValue: "Every fraction you hold becomes a trading card. Buy one on the market to start your collection." }) : undefined}
+      />
+      {isOwnProfile && (
+        <TouchableOpacity onPress={openMarket} style={styles.marketBtn}>
+          <Text style={styles.retryText}>{t("fractions.browseTheMarket")}</Text>
+        </TouchableOpacity>
+      )}
+    </>
+  ) : null;
 
   const header = (
     <>
@@ -225,7 +198,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
           it sits at the same spot on every tab, so switching tabs never
           shifts it sideways or down. */}
       {listHeader ? <View style={styles.headerBleed}>{listHeader}</View> : null}
-      <View style={styles.summary}>
+      {!noCards && <View style={styles.summary}>
         <Text style={styles.count}>
           {t("cards.cardCount", { count: everything.length, value: formatCount(everything.length), defaultValue: "{{value}} cards" })}
           {sets.length > 0
@@ -242,11 +215,15 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
             ))}
           </View>
         )}
-      </View>
+      </View>}
 
-      {isOwnProfile && <CardTradesList preview={preview?.trades} canAct={canWallet} />}
+      {isOwnProfile && !isLoading && !isError && (
+        <View style={noCards ? styles.underTabs : undefined}>
+          <CardTradesList preview={preview?.trades} canAct={canWallet} />
+        </View>
+      )}
 
-      {sets.length > 0 && (
+      {!noCards && sets.length > 0 && (
         <View style={styles.sets} testID="card-sets">
           <Text style={styles.heading}>{t("cards.setsTitle", { defaultValue: "Sets" })}</Text>
           {sets.slice(0, 6).map((s) => {
@@ -337,7 +314,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
         ref={listRef}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        data={padGrid(cells)}
+        data={noCards ? NO_CELLS : padGrid(cells)}
         keyExtractor={(c: Cell | null, i: number) =>
           !c ? `spacer-${i}` : c.kind === "card" ? `${c.card.chainId}-${c.card.tokenId}` : `missing-${c.item.tokenId}`
         }
@@ -346,6 +323,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.grid}
         ListHeaderComponent={header}
+        ListEmptyComponent={emptyComponent}
         refreshControl={preview ? undefined : <DeHubRefreshControl refreshing={live.isRefetching} onRefresh={refetch} tintColor="#fff" />}
         showsVerticalScrollIndicator={false}
       />
@@ -363,7 +341,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
           onToggleHidden={(c, hide) => { setActing(null); void setHidden(c, hide); }}
         />
       )}
-      {!isOwnProfile && (
+      {!isOwnProfile && !!address && (
         <CardTradeSheet want={trading} owner={address} ownerName={profileName} onClose={() => setTrading(null)} />
       )}
     </View>
@@ -373,8 +351,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
 const styles = StyleSheet.create({
   removedToggle: { alignSelf: "flex-start", marginBottom: 12 },
   removedToggleText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-  pad: { paddingHorizontal: 16, paddingTop: 16 },
+  underTabs: { paddingTop: 12 },
   grid: { padding: 16, paddingBottom: 80, gap: 12 },
   headerBleed: { marginHorizontal: -16, marginTop: -16 },
   row: { gap: 12 },
@@ -427,8 +404,6 @@ const styles = StyleSheet.create({
   actionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
   actions: { flexDirection: "row", gap: 6 },
   actionHalf: { flex: 1, minWidth: 0, paddingHorizontal: 6 },
-  errorText: { color: "#8B8D90", fontSize: 14, textAlign: "center" },
-  retryBtn: { backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
   marketBtn: {
     alignSelf: "center",
     backgroundColor: "rgba(255,255,255,0.10)",

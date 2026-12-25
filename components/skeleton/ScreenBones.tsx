@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../context/ThemeContext';
+import { skeletonFill } from '../../libs/skeleton-fill';
 
 /**
  * [measured width, height, top inset, "x,y,w,h,radius,kind;…"]: a page's real
@@ -100,11 +101,9 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [insets.top]);
   const shift = insets.top - measuredTop - originY;
-  // White under System Light too: its colour pass turns this wash to ink, and
-  // an ink value written here was turned back to white (no shapes on white).
-  const ink = !isLight && skin && accent ? accent.join(',') : '255,255,255';
-  const fill = `rgba(${ink},${isLight ? 0.18 : isMinimal ? 0.10 : 0.15})`;
-  const panel = `rgba(${ink},${isLight ? 0.07 : 0.055})`;
+  const look = { isLight, isMinimal, skin, accent };
+  const fill = skeletonFill(look);
+  const panel = skeletonFill(look, 'panel');
   const square = !!skin?.square || isMinimal;
   return (
     <View ref={box} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"

@@ -4,7 +4,7 @@ import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } f
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import { PremiumMark } from "../Premium/PremiumMark";
-import React, { useCallback, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions, Linking } from "react-native";
 import { readContactEmail } from "../../libs/account-type";
 import Animated from "react-native-reanimated";
@@ -12,6 +12,7 @@ import { openBadgeShowcase } from "../../libs/badgeShowcase";
 import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
 import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "../Profile/ProfilePullRefresh";
+import { useProfilePaneArt } from "../Profile/usePaneHandover";
 import { LinearGradient } from "expo-linear-gradient";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
@@ -27,6 +28,7 @@ import MutualFollowers from "./MutualFollowers";
 import StreamerLevelCard from "../Live/StreamerLevelCard";
 import ProfilePetCard from "../Pet/PetCard";
 import StreamerBadge from "../Live/StreamerBadge";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
@@ -188,6 +190,9 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   React.useEffect(() => setExpanded(false), [theme, address]);
   const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
+  const paneArt = useProfilePaneArt();
+  const hasFace = !!avatarUrl && avatarUrl !== "default-avatar";
+  useEffect(() => { if (!hasFace) paneArt?.("avatar"); }, [hasFace, paneArt]);
   const avatarPop = useProfileAvatarPop();
   const cinematicPhone = useCinematicPhone();
   const { width: windowWidth } = useWindowDimensions();
@@ -360,6 +365,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             liveOrbit="flush"
             onPress={lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
             onLongPress={() => imageMenu.open("avatar")}
+            onLoad={paneArt ? () => paneArt("avatar") : undefined}
           />
           {lobby.details}
           {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
@@ -510,6 +516,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               decodes it at banner size where ImageBackground decoded every pixel.
               A cover in Supabase Storage is fetched at banner width as well. */}
           <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
+          {/* The same wash as the opening placeholder, until the cover is in. */}
+          <SkeletonBlock style={[StyleSheet.absoluteFill, { borderRadius: 0 }]} />
           <SmartImage
             source={
               coverUrl === "default-banner"
@@ -519,6 +527,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             recyclingKey={coverUrl}
             style={{ width: "100%", height: "100%" }}
             contentFit="cover"
+            onLoad={paneArt ? () => paneArt("cover") : undefined}
           />
           </Animated.View>
         </View>

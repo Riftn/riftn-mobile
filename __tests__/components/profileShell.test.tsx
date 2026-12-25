@@ -3,6 +3,9 @@ import { act, create } from 'react-test-renderer';
 import UserProfileBottomSheet from '../../components/UserProfile/UserProfileBottomSheet';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => false }));
+jest.mock('../../navigation/ShellCover', () => 'ShellCover');
+jest.mock('../../navigation/UnderShell', () => ({ __esModule: true, default: (props: any) => require('react').createElement('UnderShell', props, props.children) }));
 jest.mock('../../navigation/RouteLoadingShell', () => 'LoadingShell');
 jest.mock('../../navigation/StandaloneTabBar', () => 'StandaloneTabBar');
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'ios' }, StyleSheet: { absoluteFill: {} } }));
@@ -32,7 +35,12 @@ it('opens a light Back-capable shell and mounts the real profile only after UI-t
   expect(tree.root.findAllByType('StandaloneTabBar' as any)).toHaveLength(1);
   act(() => tree.root.findByType('ProfileSurface' as any).props.onOpenComplete());
   expect(tree.root.findAllByType('ProfileBody' as any)).toHaveLength(1);
-  // The built page brings its own bar, so the held one steps aside.
+  // The opening placeholder stays over the page while it settles, bar included.
+  expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(1);
+  expect(tree.root.findAllByType('StandaloneTabBar' as any)).toHaveLength(1);
+  // Then the built page brings its own bar, and the held one steps aside.
+  act(() => jest.advanceTimersByTime(400));
+  expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   expect(tree.root.findAllByType('StandaloneTabBar' as any)).toHaveLength(0);
   expect(complete).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());

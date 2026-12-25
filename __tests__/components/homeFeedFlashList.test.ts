@@ -45,6 +45,7 @@ function moduleScope(os = 'android') {
       FlashList,
       Platform: { OS: os },
       React: {},
+      StyleSheet: { create: (styles: unknown) => styles },
       resolveContentType,
       TAB_BAR_CONTENT_INSET: 0,
       MAINTAIN_POSITION: { autoscrollToTopThreshold: 100 },
@@ -379,7 +380,7 @@ describe('home feed on FlashList: list props', () => {
       'refreshControl={refreshControl}',
       'ListFooterComponent={listFooter}',
       'ListHeaderComponent={listHeader}',
-      'ListEmptyComponent={unshown ? null : listEmpty}',
+      'ListEmptyComponent={listEmpty}',
     ]) {
       expect(list).toContain(prop);
     }
@@ -452,17 +453,20 @@ describe('home feed on FlashList: pages off screen', () => {
     expect(feed).toContain('listRowsRef.current = rows;');
     // Its own view, so a list mounted off screen reports its first layout.
     expect(feed).toContain(
-      '<View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>',
+      '<View key="feed-list" className="flex-1" style={drawing ? styles.undrawn : undefined} onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>',
     );
+    // Until then there is no list at all, and the placeholder stays until its first rows are drawn.
+    expect(feed).toContain('{unshown ? null : (');
+    expect(feed).toContain('const drawing = !waiting && !painted && (unshown || rows.length > 0);');
     expect(slice(feed, 'const handleListLayout = useCallback(', '}, [placeFrost]);')).toContain(
       'if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);',
     );
     // listMounted mirrors the two early returns that replace the list.
     expect(feed).toContain('const listMounted = !holdForBoost && (cappedItems.length > 0 || (!initialLoading && !error));');
-    expect(feed).toContain('if (holdForBoost || (initialLoading && cappedItems.length === 0)) {');
+    expect(feed).toContain('const waiting = holdForBoost || (initialLoading && cappedItems.length === 0);');
     expect(feed).toContain('if (error && cappedItems.length === 0) {');
     expect(feed).toMatch(
-      /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?setLaidOut\(false\);\s*\}, \[listMounted\]\);/,
+      /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?setLaidOut\(false\);\s*setPainted\(false\);\s*\}, \[listMounted\]\);/,
     );
   });
 

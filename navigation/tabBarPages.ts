@@ -57,3 +57,13 @@ export const NO_TAB_BAR = new Set<string>([
   ScreenNames.WorkEdit,
   ScreenNames.LaunchpadCreate,
 ]);
+
+/** The tabs, which draw the real bar themselves. */
+export const TAB_PAGES = new Set<string>([
+  ScreenNames.Root,
+  ScreenNames.Home,
+  ScreenNames.DM,
+  ScreenNames.AIChat,
+  ScreenNames.Explore,
+  ScreenNames.ProfileTab,
+]);

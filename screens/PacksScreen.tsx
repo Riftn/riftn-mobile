@@ -269,7 +269,7 @@ export default function PacksScreen() {
         <PageSection title={t("creatorPacks.popular")}>
           <View style={{ gap: 8 }}>
             {popular.isLoading ? (
-              <PageContentSkeleton section />
+              <PageContentSkeleton section count={7} />
             ) : popular.data?.length ? (
               popular.data.map((pack) => (
                 <PackCard

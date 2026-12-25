@@ -37,7 +37,7 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
       <Text numberOfLines={1} style={styles.label}>{tx("profileBooks")}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }}>
         {books.map((b) => (
-          <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug })}
+          <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug, title: b.title })}
             onLongPress={() => holdPage({ title: b.title, sub: b.byline, image: BOOK_COVER_URL(b.slug), url: BOOK_PAGE_URL(b.slug), open: () => navigation.navigate(ScreenNames.Book, { slug: b.slug }) })}
             accessibilityRole="button" accessibilityLabel={b.title} style={[styles.card, { width: cardWidth }]}>
             <BookCover book={b} width={44} rounded={5} />

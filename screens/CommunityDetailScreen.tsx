@@ -93,7 +93,8 @@ import { writeContractAA } from "../libs/aa.write";
 import { supportedTokens } from "../config/constants";
 import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
-import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import CommunityPageSkeleton from "../components/Communities/CommunityPageSkeleton";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { personName, personHandle } from "../libs/person-name";
 import { holdPerson } from "../libs/item-menu";
@@ -135,6 +136,7 @@ const CommunityDetailScreen: React.FC = () => {
   const [membership, setMembership] = useState<CommunityMember | null | undefined>(undefined);
   const [isPinned, setIsPinned] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [headerDrawn, setHeaderDrawn] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   // Says "Joined" where Join was, for a moment, with the reader counted in.
@@ -567,9 +569,7 @@ const CommunityDetailScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <View className="flex-1 items-center justify-center">
-          <PageContentSkeleton />
-        </View>
+        <CommunityPageSkeleton />
       </View>
     );
   }
@@ -655,8 +655,9 @@ const CommunityDetailScreen: React.FC = () => {
           accessibilityRole="tab"
           accessibilityState={{ selected: tab === item.key }}
         >
-          {/* Five equal cells on one line; a long translation shrinks to fit
-              instead of pushing the last tab off a 360dp screen. */}
+          {/* Five cells on one line, each as wide as its word needs. A long
+              translation shrinks to fit instead of pushing the last tab off a
+              360dp screen; equal cells shrank "Members" on its own. */}
           <Text
             style={[styles.tabText, tab === item.key && styles.tabTextActive]}
             numberOfLines={1}
@@ -671,7 +672,7 @@ const CommunityDetailScreen: React.FC = () => {
   );
 
   const HeaderBlock = (
-    <View>
+    <View onLayout={headerDrawn ? undefined : () => requestAnimationFrame(() => setHeaderDrawn(true))}>
       <View style={styles.bannerWrap}>
         <TouchableOpacity
           activeOpacity={canEditBranding ? 0.8 : 1}
@@ -682,7 +683,10 @@ const CommunityDetailScreen: React.FC = () => {
           style={styles.banner}
         >
           {community.banner_url ? (
-            <Image source={storageImageSource(community.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
+            <>
+              <SkeletonBlock style={[StyleSheet.absoluteFillObject, { borderRadius: 0 }]} />
+              <Image source={storageImageSource(community.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
+            </>
           ) : (
             <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />
           )}
@@ -1014,6 +1018,9 @@ const CommunityDetailScreen: React.FC = () => {
             isMember={isMember}
             listHeader={HeaderBlock}
           />}
+          {/* A list draws nothing until it has measured itself, so the page went
+              blank between its placeholder and its header. */}
+          {!headerDrawn && <View pointerEvents="none" style={StyleSheet.absoluteFill}><CommunityPageSkeleton /></View>}
         </View>
       ) : tab === "chat" ? (
         <View className="flex-1">
@@ -1349,7 +1356,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   tab: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     alignItems: "center",
     paddingHorizontal: 4,
     paddingVertical: 12,

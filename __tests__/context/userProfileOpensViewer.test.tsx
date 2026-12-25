@@ -10,13 +10,15 @@ jest.mock('react-native', () => ({
   View: 'View', Image: 'Image', Platform: { OS: 'android' },
   StyleSheet: { absoluteFill: { position: 'absolute' } },
 }));
-jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'hazy' }) }));
+let mockTheme: any = { theme: 'hazy' };
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => mockTheme }));
 jest.mock('../../hooks/useUserProfileData', () => ({ prefetchUserProfile: jest.fn() }));
 jest.mock('../../components/UserProfile/UserProfileBottomSheet', () => {
   const element = require('react').createElement;
   return function Profile(props: object) { return element('Profile', props); };
 });
 jest.mock('../../components/UserProfile/ProfileSurface', () => ({ PROFILE_CLOSE_MS: 120, PROFILE_WIPE_AWAY_MS: 240 }));
+jest.mock('../../components/UserProfile/UnderProfile', () => ({ __esModule: true, default: (props: any) => require('react').createElement('UnderProfile', props, props.children) }));
 jest.mock('../../libs/deeplink.events', () => ({ setProfileDeepLinkHandler: jest.fn(), setProfileSheetCloser: jest.fn() }));
 jest.mock('../../libs/visualActivity', () => ({ FeedPlaybackActiveContext: require('react').createContext(true) }));
 jest.mock('../../libs/profile-presentation', () => ({ resolveProfilePresentation: () => 'modal' }));
@@ -40,9 +42,10 @@ function open() {
     );
   });
   const sheet = () => tree.root.findByType('Profile' as any).props;
+  const under = () => tree.root.findByType('UnderProfile' as any).props;
   act(() => profile.showUserProfile('member'));
   act(() => sheet().onOpenComplete());
-  return { sheet, profile: () => profile, go: (next: any) => { route = next; listeners.forEach((fn) => fn()); }, done: () => act(() => tree.unmount()) };
+  return { sheet, under, profile: () => profile, go: (next: any) => { route = next; listeners.forEach((fn) => fn()); }, done: () => act(() => tree.unmount()) };
 }
 
 beforeEach(() => jest.useFakeTimers());
@@ -67,11 +70,26 @@ it('goes anyway when the replay never says it has arrived', () => {
   at.done();
 });
 
-it('does not wait for a page, for nothing, or for Back', () => {
+it('stays up over a page too, and fades off it instead of being wiped', () => {
   const page = open();
-  act(() => { page.profile().hideUserProfile(); page.go({ key: 'next', name: ScreenNames.FeedDetail }); });
+  act(() => { page.profile().hideUserProfile(); page.go({ key: 'next', name: ScreenNames.FollowList }); });
+  expect(page.sheet()).toMatchObject({ visible: false, held: true, wipe: false });
+  act(() => { jest.advanceTimersByTime(100); });
+  expect(page.sheet().held).toBe(true);
+  act(() => endProfileCover());
   expect(page.sheet().held).toBe(false);
+  // Back: the profile comes up over the page, which only goes once covered.
+  act(() => { jest.advanceTimersByTime(2000); });
+  const leave = jest.fn();
+  act(() => { notifyViewerLeaving('next', leave); });
+  expect(page.sheet()).toMatchObject({ visible: true, wipe: false, usernameOrAddress: 'member' });
+  expect(leave).not.toHaveBeenCalled();
+  act(() => page.sheet().onOpenComplete());
+  expect(leave).toHaveBeenCalledTimes(1);
   page.done();
+});
+
+it('does not wait for nothing, or for Back', () => {
   const nothing = open();
   act(() => nothing.profile().hideUserProfile());
   act(() => { jest.advanceTimersByTime(32); });
@@ -118,4 +136,40 @@ it('a profile opened inside the replay does not lose the one it was opened from'
   act(() => at.go({ key: 'post', name: ScreenNames.FeedDetail }));
   expect(at.sheet().visible).toBe(false);
   at.done();
+});
+
+describe('on a theme with a live wallpaper', () => {
+  beforeEach(() => { mockTheme = { theme: 'winter', skin: { page: '#0A0714' }, isLight: false }; });
+  afterEach(() => { mockTheme = { theme: 'hazy' }; });
+
+  it('fades the page under the profile away, and back as it closes, with nothing solid between', () => {
+    const at = open();
+    expect(at.sheet().seeThrough).toBe(true);
+    expect(at.under().away).toBe(true);
+    act(() => at.sheet().onDismiss());
+    expect(at.under()).toMatchObject({ away: false, atOnce: false });
+    at.done();
+  });
+
+  it('keeps it away until a page opened from the profile is in place', () => {
+    const at = open();
+    act(() => { at.profile().hideUserProfile(); at.go({ key: 'next', name: ScreenNames.FollowList }); });
+    expect(at.sheet()).toMatchObject({ held: true, seeThrough: true });
+    expect(at.under().away).toBe(true);
+    act(() => endProfileCover());
+    expect(at.under()).toMatchObject({ away: false, atOnce: false });
+    at.done();
+  });
+
+  it('stands solid over a video, with the video in view under it at once', () => {
+    const at = open();
+    act(() => { at.profile().hideUserProfile(); at.go({ key: 'clip', name: ScreenNames.ShortsViewer }); });
+    expect(at.sheet()).toMatchObject({ held: true, wipe: true, seeThrough: false });
+    expect(at.under()).toMatchObject({ away: false, atOnce: true });
+    act(() => { jest.advanceTimersByTime(2000); });
+    act(() => { notifyViewerLeaving('clip', () => {}); });
+    expect(at.sheet()).toMatchObject({ visible: true, wipe: true, seeThrough: false });
+    expect(at.under().away).toBe(false);
+    at.done();
+  });
 });

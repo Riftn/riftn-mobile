@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 
+let mockOS = 'ios';
 jest.mock('react-native', () => {
   class Value {
     get: () => number;
@@ -16,7 +17,7 @@ jest.mock('react-native', () => {
     }
   }
   return {
-    View: 'View', Text: 'Text',
+    View: 'View', Text: 'Text', Platform: { get OS() { return mockOS; } },
     Easing: { out: (f: any) => f, quad: () => 0 },
     StyleSheet: { create: (s: any) => s, absoluteFill: {}, flatten: (s: any) => Object.assign({}, ...[s].flat()) },
     Animated: {
@@ -86,4 +87,31 @@ it("keeps a page that is still covered out of sight", () => {
   page.send("transitionEnd", true);
   act(() => { jest.advanceTimersByTime(1000); });
   expect(page.opacity()).toBe(0);
+});
+
+describe("on Android, where the pages lie on top of each other", () => {
+  beforeAll(() => { mockOS = "android"; });
+  afterAll(() => { mockOS = "ios"; });
+
+  it("wakes up out of sight, so Back never shows it in full over the page still leaving", () => {
+    const page = mount();
+    page.send("transitionEnd", false);
+    page.send("transitionStart", true);
+    // Only the native side ever hears how the push went; React still has 1.
+    page.send("blur");
+    page.send("transitionEnd", true);
+    expect(page.opacity()).toBe(0);
+    act(() => mockValues.progress.setValue(1));
+    expect(page.opacity()).toBe(1);
+  });
+
+  it("is never left out of sight", () => {
+    const page = mount();
+    page.send("transitionStart", true);
+    page.send("transitionEnd", true);
+    page.focus();
+    expect(page.opacity()).toBe(0);
+    act(() => { jest.advanceTimersByTime(1000); });
+    expect(page.opacity()).toBe(1);
+  });
 });

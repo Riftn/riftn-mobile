@@ -10,7 +10,7 @@ import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { usePurchaseOfferVisible } from "../config/storefront";
 import { View, Text, StyleSheet, Pressable, FlatList, useWindowDimensions } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -294,9 +294,7 @@ export default function EventsScreen() {
       />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={6} />
       ) : isError ? (
         <PageEmpty
           title={t("events.loadFailed")}
@@ -342,7 +340,6 @@ export default function EventsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   hostBody: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   cover: { width: "100%", height: 150, backgroundColor: "#18181B" },
   cardBody: { padding: 16 },
   cardText: { flex: 1, minWidth: 0, gap: 6 },

@@ -1,4 +1,5 @@
 import { useAppTheme } from "../context/ThemeContext";
+import { useRouteBusy } from "../context/RouteBusyContext";
 import { useFlatStyles } from "../components/page/openPage";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
@@ -188,6 +189,7 @@ const CommunitiesScreen: React.FC = () => {
   }, [tiles, listed]);
   const filling = !showGroups && rows.length === 0 && flatData.length > 0;
   const listLoading = showGroups ? directory.isLoading : loading || filling;
+  useRouteBusy(listLoading);
   const listError = showGroups ? directory.isError : loadError;
 
   const openCommunity = (slug: string) => {

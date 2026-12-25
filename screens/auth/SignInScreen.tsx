@@ -9,7 +9,7 @@ import CustomSwitch from "../../components/ui/CustomSwitch";
 import { usePhoneCheck } from "../../components/auth/usePhoneCheck";
 import { toastInfo, toastSuccess } from "../../libs";
 import { GestureDetector, GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
-import Animated from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useComposerSheet } from "../../hooks/useComposerSheet";
 import { Trans, useTranslation } from "react-i18next";
 import { AuthErrorNotice, authColors, authText } from "../../components/auth/AuthControls";
@@ -83,6 +83,8 @@ import { noteSignInPageClosed } from "../../libs/signInPage";
  * Back and leaving the screen cannot quietly send a second code: every new
  * code replaces the previous one.
  */
+/** Height of the sign-in options as last drawn, held open for them on the next opening so nothing moves when they land. */
+let lastFormHeight = 265;
 let lastEmailCode: { email: string; resendAt: number } | null = null;
 
 /** One text per minute and a half, and other ways in are offered after half a minute. */
@@ -133,7 +135,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const [passkeySuggestCreate, setPasskeySuggestCreate] = useState(false);
   const [authStep, setAuthStep] = useState<"main" | "email-code" | "phone-code">("main");
   const [loginViewportHeight, setLoginViewportHeight] = useState<number>();
-  const [loginFormHeight, setLoginFormHeight] = useState(244);
+  const [loginFormHeight, setLoginFormHeight] = useState(lastFormHeight);
   // Email/Phone expand a field mid-stack and autoFocus it; without this the
   // keyboard opens over the field that was just revealed.
   const { scrollViewProps, scrollIntoView } = useScrollFieldIntoView();
@@ -984,7 +986,11 @@ function SignInFlow({ navigation, isFocused, onClose }: {
             <View style={{ marginBottom: 20 }}>
               <LoginShortsStack active={isFocused && !showLoader} viewportHeight={loginViewportHeight} reservedHeight={loginFormHeight + 20} />
             </View>
-            <View onLayout={(event) => setLoginFormHeight(steadyHeight(event.nativeEvent.layout.height))}>
+            <View onLayout={(event) => {
+              const { height } = event.nativeEvent.layout;
+              if (built && authStep === "main" && !inlineError) lastFormHeight = height;
+              setLoginFormHeight(steadyHeight(height));
+            }}>
               <AuthErrorNotice
                 message={inlineError ?? (authStep === "main" && isSignupBlocked ? t("auth.walletSignupBlocked") : null)}
                 style={{ marginBottom: 16 }}
@@ -1016,7 +1022,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 {/* Accounts still saved on this phone (logging out of one keeps
                     the others), same rows as the sign-in sheet. */}
                 {built ? <SignInSavedProfiles disabled={isLoading} /> : null}
-                {!built ? <View style={{ height: loginFormHeight }} /> : <SocialLoginIcons
+                {!built ? <View style={{ height: loginFormHeight }} /> : <Animated.View entering={asSheet ? FadeIn.duration(180) : undefined}><SocialLoginIcons
                   onGoogle={handleGoogleLogin}
                   onApple={handleAppleLogin}
                   onTelegram={handleTelegramLogin}
@@ -1030,7 +1036,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   busyProvider={isLocalLoading ? currentProvider : isWalletLoading ? "wallet" : undefined}
                   disabled={isLoading}
                   onFieldExpand={scrollIntoView}
-                />}
+                /></Animated.View>}
                 </>
               ) : authStep === "email-code" ? (
                 <EmailCodeEntry

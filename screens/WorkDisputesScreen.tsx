@@ -30,7 +30,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import WorkUser from "../components/Work/WorkUser";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { PageEmpty, PageSection } from "../components/page/PageKit";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useUser } from "../context/AuthContext";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
@@ -253,9 +253,7 @@ export default function WorkDisputesScreen() {
         {escrowed ? t("work.disputesIntroEscrowed") : t("work.integrity.disputesReputation")}
           </Text>
           {isLoading ? (
-            <View style={styles.center}>
-              <DeHubLoader size={56} />
-            </View>
+            <PageContentSkeleton count={5} />
           ) : isError ? (
             <LoadErrorState message={t("work.loadFailed")} onRetry={() => refetch()} />
           ) : disputes.length === 0 ? (
@@ -325,7 +323,6 @@ const styles = StyleSheet.create({
   primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.4 },
 
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   emptyBlock: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 24 },
   adminTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: 12 },
 });

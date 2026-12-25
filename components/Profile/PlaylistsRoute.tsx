@@ -11,6 +11,7 @@ import Icon from "../ui/Icon";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import ProfileEmptyState from "./ProfileEmptyState";
+import { ProfileTabError, ProfileTilesLoading } from "./ProfileTabNote";
 import { createFolder, deleteFolder, removeItemFromFolder } from "../../services/bookmark.service";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { getImageUrl } from "../../libs/misc";
@@ -49,6 +50,7 @@ interface PlaylistsRouteProps {
 
 const PAGE_SIZE = 20;
 const COVER_WIDTH = 220;
+const NO_PLAYLISTS: PublicPlaylist[] = [];
 
 const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylistId, isOwnProfile = false, listRef, onScroll, listHeader, onBeforeNavigate }) => {
   const { t } = useTranslation();
@@ -384,34 +386,12 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   }
 
   // ── Playlist grid ──────────────────────────────────────────────────────
-  if (loading || (pendingId && !error)) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={styles.center}><ActivityIndicator color="#fff" /></View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (error) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={[styles.center, { paddingHorizontal: 24, gap: 12 }]}>
-          <Icon name="WifiOff" size={48} color="#808089" />
-          <Text style={styles.errorText}>{error.message || t("savedPosts.fetchFoldersFailed")}</Text>
-          <Pressable onPress={() => void load()} hitSlop={8} style={styles.retryBtn} accessibilityRole="button">
-            <Text style={styles.retryText}>{t("common.retry")}</Text>
-          </Pressable>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
+  const reading = loading || (!!pendingId && !error);
 
   const gridHeader = (
     <View>
       <ProfileHeaderBleed side={8} top={8}>{listHeader}</ProfileHeaderBleed>
-      {isOwnProfile && (
+      {isOwnProfile && !reading && !error && (
         <View style={styles.createRow}>
           {editing ? (
             <>
@@ -444,37 +424,35 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
     </View>
   );
 
-  if (playlists.length === 0) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.openPad}>
-        {gridHeader}
-        {isOwnProfile && !editing && (
-          <Pressable
-            onPress={() => {
-              onBeforeNavigate?.();
-              navigation.navigate(ScreenNames.MyLibrary, { initialTab: "folders" });
-            }}
-            accessibilityRole="button"
-            style={styles.createRow}
-          >
-            <Text style={styles.errorText}>{t("bookmarks.playlist.openBookmarks")}</Text>
-          </Pressable>
-        )}
-        {!isOwnProfile && <ProfileEmptyState kind="playlists" title={t("profile.tabPlaylists")} subtitle={t("bookmarks.playlist.emptyVisitor")} />}
-      </PaneAnimatedScrollView>
-    );
-  }
+  const emptyComponent = reading ? (
+    <ProfileTilesLoading columns={2} count={4} ratio={16 / 13} gap={12} radius={14} />
+  ) : error ? (
+    <ProfileTabError message={error.message || t("savedPosts.fetchFoldersFailed")} onRetry={() => void load()} />
+  ) : !isOwnProfile ? (
+    <ProfileEmptyState kind="playlists" title={t("profile.tabPlaylists")} subtitle={t("bookmarks.playlist.emptyVisitor")} />
+  ) : editing ? null : (
+    <Pressable
+      onPress={() => {
+        onBeforeNavigate?.();
+        navigation.navigate(ScreenNames.MyLibrary, { initialTab: "folders" });
+      }}
+      accessibilityRole="button"
+      style={styles.createRow}
+    >
+      <Text style={styles.errorText}>{t("bookmarks.playlist.openBookmarks")}</Text>
+    </Pressable>
+  );
 
   return (
     <PaneAnimatedFlatList
       ref={listRef}
-      data={playlists}
+      data={reading || error ? NO_PLAYLISTS : playlists}
       keyExtractor={(item) => item.id}
       renderItem={renderPlaylistCard}
       numColumns={2}
       columnWrapperStyle={styles.row}
       ListHeaderComponent={gridHeader}
+      ListEmptyComponent={emptyComponent}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 80 }}
       onScroll={onScroll}

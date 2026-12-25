@@ -17,10 +17,23 @@ export interface RouteBusy {
 
 export const RouteBusyContext = createContext<RouteBusy | null>(null);
 
-/** Mark the surrounding route busy for as long as the caller is mounted. */
-export function useRouteBusy(active = true): void {
+/**
+ * How long a row that arrives after the page (pinned community, badges) may
+ * keep the shell up. It pushes what is under it down, so it is worth a moment,
+ * but not a wait for the whole page.
+ */
+export const LATE_ROW_HOLD_MS = 700;
+
+/** Mark the surrounding route busy while the caller is mounted, at most `maxMs`. */
+export function useRouteBusy(active = true, maxMs?: number): void {
   const busy = useContext(RouteBusyContext);
-  useEffect(() => (active && busy ? busy.hold() : undefined), [active, busy]);
+  useEffect(() => {
+    if (!active || !busy) return;
+    const release = busy.hold();
+    if (maxMs == null) return release;
+    const timer = setTimeout(release, maxMs);
+    return () => { clearTimeout(timer); release(); };
+  }, [active, busy, maxMs]);
 }
 
 /** Drop inside a page's own main placeholder: holds the route while it is mounted. */

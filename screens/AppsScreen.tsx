@@ -54,13 +54,13 @@ type WallApp = {
   open: () => void;
 };
 
-function Cover({ app }: { app: WallApp }) {
+function Cover({ app, width }: { app: WallApp; width: number }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={app.name}
       onPress={app.open}
-      style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+      style={({ pressed }) => [{ width }, pressed && styles.pressed]}
     >
       <View style={styles.cover}>
         {app.art ? (
@@ -89,19 +89,21 @@ function Cover({ app }: { app: WallApp }) {
   );
 }
 
-/** Rows of equal covers: two across on a phone, three on a tablet. */
+const WALL_GAP = 12;
+
+/**
+ * Equal covers: two across on a phone, three on a tablet. One wrapping list,
+ * not rows: built in rows, every tap on a tab took all the covers down and
+ * loaded their pictures again.
+ */
 function CoverWall({ apps }: { apps: WallApp[] }) {
-  const { width } = useWindowDimensions();
-  const across = width >= 700 ? 3 : 2;
-  const rows = Array.from({ length: Math.ceil(apps.length / across) }, (_, i) => apps.slice(i * across, (i + 1) * across));
+  const { width: windowWidth } = useWindowDimensions();
+  const [wall, setWall] = useState(0);
+  const across = windowWidth >= 700 ? 3 : 2;
+  const cell = wall ? Math.floor((wall - WALL_GAP * (across - 1)) / across) : 0;
   return (
-    <View style={styles.wall}>
-      {rows.map((row) => (
-        <View key={row[0].key} style={styles.wallRow}>
-          {row.map((app) => <Cover key={app.key} app={app} />)}
-          {Array.from({ length: across - row.length }, (_, i) => <View key={`gap-${i}`} style={styles.cell} />)}
-        </View>
-      ))}
+    <View style={styles.wall} onLayout={(event) => setWall(event.nativeEvent.layout.width)}>
+      {cell ? apps.map((app) => <Cover key={app.key} app={app} width={cell} />) : null}
     </View>
   );
 }
@@ -174,28 +176,18 @@ export default function AppsScreen() {
     ],
     [navigation, t],
   );
-  // The built-in apps answer to search and the category tabs like any other app.
-  const visibleBuiltIn = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return builtInApps.filter((a) => (category === "all" || a.category === category) && (!q || a.search.includes(q)));
-  }, [builtInApps, query, category]);
+  const q = query.trim().toLowerCase();
+  const inTab = (kind?: string | null) => category === "all" || kind === category;
   const categories = useMemo(
     () =>
       [...new Set([...builtInApps, ...(apps ?? [])].map((a) => a.category).filter((c): c is string => Boolean(c)))].sort(),
     [apps, builtInApps],
   );
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const ranked = useMemo(() => {
     // Ranked by the published nightly score; unscored (new) apps follow by name.
     const rankOf = (id: string) => scores.get(id)?.rank ?? Number.MAX_SAFE_INTEGER;
-    return (apps ?? [])
-      .filter(
-        (a) =>
-          (category === "all" || a.category === category) &&
-          (!q || [a.name, a.subtitle, a.description, a.domain].some((v) => v?.toLowerCase().includes(q))),
-      )
-      .sort((a, b) => rankOf(a.id) - rankOf(b.id) || a.name.localeCompare(b.name));
-  }, [apps, query, category, scores]);
+    return [...(apps ?? [])].sort((a, b) => rankOf(a.id) - rankOf(b.id) || a.name.localeCompare(b.name));
+  }, [apps, scores]);
   const rising = useMemo(() => (apps ?? []).filter((a) => scores.get(a.id)?.is_new), [apps, scores]);
 
   // A failed read keeps whatever is already listed; only an empty store turns
@@ -240,8 +232,13 @@ export default function AppsScreen() {
     open: () => open(app.slug),
   });
   const wall: WallApp[] = [
-    ...visibleBuiltIn.map((a) => ({ key: a.slug, name: a.title, blurb: a.tagline, art: a.art, wide: true, open: a.open })),
-    ...visible.map(listed),
+    // The built-in apps answer to search and the category tabs like any other app.
+    ...builtInApps
+      .filter((a) => inTab(a.category) && (!q || a.search.includes(q)))
+      .map((a) => ({ key: a.slug, name: a.title, blurb: a.tagline, art: a.art, wide: true, open: a.open })),
+    ...ranked
+      .filter((a) => inTab(a.category) && (!q || [a.name, a.subtitle, a.description, a.domain].some((v) => v?.toLowerCase().includes(q))))
+      .map(listed),
   ];
   const build = () => openInApp(`${WEBSITE_LINK}/apps/dev`);
   return (
@@ -382,9 +379,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   icon: { width: 52, height: 52, borderRadius: 12 },
   tabs: { marginHorizontal: 4 },
-  wall: { gap: 20 },
-  wallRow: { flexDirection: "row", gap: 12 },
-  cell: { flex: 1, minWidth: 0 },
+  wall: { flexDirection: "row", flexWrap: "wrap", columnGap: WALL_GAP, rowGap: 20 },
   cover: { aspectRatio: 16 / 9, borderRadius: 16, overflow: "hidden", backgroundColor: "#18181B", alignItems: "center", justifyContent: "center" },
   coverDim: { backgroundColor: "rgba(0,0,0,0.5)" },
   coverIcon: { width: 56, height: 56, borderRadius: 14 },

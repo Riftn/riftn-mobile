@@ -231,6 +231,37 @@ export function PageSection({
   );
 }
 
+/**
+ * One row of a long list. Over a painted scene the rows join into one pane, so
+ * no name sits straight on the scenery; on the open page it adds nothing.
+ */
+export function PaneRow({ first, last, children }: { first: boolean; last: boolean; children?: React.ReactNode }) {
+  const c = useKitColors();
+  const pane = c.flat ? undefined : c.cardMaterial;
+  if (!pane) return <>{children}</>;
+  const radius = Number(pane.borderRadius ?? 12);
+  return (
+    <View
+      style={{
+        marginHorizontal: 8,
+        overflow: "hidden",
+        backgroundColor: pane.backgroundColor,
+        borderColor: pane.borderColor,
+        borderLeftWidth: pane.borderWidth,
+        borderRightWidth: pane.borderWidth,
+        borderTopWidth: first ? pane.borderWidth : 0,
+        borderBottomWidth: last ? pane.borderWidth : 0,
+        borderTopLeftRadius: first ? radius : 0,
+        borderTopRightRadius: first ? radius : 0,
+        borderBottomLeftRadius: last ? radius : 0,
+        borderBottomRightRadius: last ? radius : 0,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 export function PageEmpty({
   icon,
   title,

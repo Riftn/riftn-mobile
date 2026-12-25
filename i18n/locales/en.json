@@ -159,7 +159,7 @@
     "days": "Days",
     "hours": "Hours"
   },
-  "netError": {"friendly": "Connection problem. Please check your internet and try again."},
+  "netError": {"friendly": "Connection problem. Please check your internet and try again.", "busy": "Riftn is busy right now. Try again in a moment."},
   "buildSaved": {"save": "Save request", "unsave": "Remove from saved", "chip": "Saved", "empty": "Nothing saved yet", "emptyHint": "Tap the bookmark on a request to keep it here."},
   "feedRepost": {"byName": "{{name}} reposted"},
   "hq": {
@@ -6900,6 +6900,7 @@
   },
   "profileOptions": {
     "bioTagRemoved": "You're no longer tagged in this bio",
+    "lendBadge": "Lend your badge",
     "removeBioTagHint": "Your name stays, without the tag",
     "removeBioTag": "Remove me from their bio",
     "copyRssFeed": "Copy RSS feed link",
@@ -8502,6 +8503,7 @@
   },
   "arcade": {
     "lobbyLabel": "Lobby",
+    "leaveTitle": "Leave {{title}}?",
     "pricePerStart": "In-app RIFT per start",
     "manageGames": "Manage my games",
     "voice": {
@@ -8738,7 +8740,6 @@
       "hint": "Play your own songs or a playlist and talk when you like.",
       "row": "Radio",
       "start": "Start a show",
-      "empty": "No radio shows on right now. Start one: go live with your mic and your own music.",
       "listening_one": "{{formatted}} listening",
       "listening_other": "{{formatted}} listening",
       "onAir": "On air",
@@ -19021,7 +19022,6 @@
     "8275b5d75713": "Cat Christmas Box",
     "82abafabe468": "Could not send code. Please retry.",
     "834667ba954f": "Dreamlike Cloud",
-    "843aa2e9103e": "(Received HTML instead of JSON - check endpoint URL / server / proxy / CORS)",
     "84b7e19c6085": "Solana mint data incomplete from server. Please try again.",
     "84df5adcc903": "That request timed out. Try again.",
     "84e927fbd5fe": "Your payment went through but the handle is still confirming. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).",

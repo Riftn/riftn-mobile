@@ -27,8 +27,11 @@ interface Props {
   preview?: { state: ReserveState; secondsLeft?: number };
 }
 
+/** The server's clock can run a second ahead of the phone's: never show 1:01. */
+const HOLD_MS = 60_000;
+
 const fmt = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
+  const s = Math.max(0, Math.ceil(Math.min(ms, HOLD_MS) / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
@@ -114,7 +117,7 @@ export default function UsernameReserve({ username, onSignUp, signedIn, onTaken,
   }[state];
 
   // Long names shrink to one line instead of wrapping a lone letter.
-  const col = Math.min(width - 32, 400);
+  const col = Math.min(width - 48, 400);
   const nameSize = Math.min(64, col / ((name.length + 1) * 0.62));
 
   return (

@@ -17,7 +17,7 @@ import {
   TextInput,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -274,9 +274,7 @@ export default function WorkScreen() {
       </ScreenHeader>
 
       {isLoading ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={7} />
       ) : (
         <FlatList
           data={jobs}
@@ -408,7 +406,6 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 14, rowGap: 6 },
   metaText: { color: "#A1A1AA", fontSize: 12 },
 
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   emptyBlock: { alignItems: "center", paddingVertical: 48 },
   emptyText: {
     color: "#A1A1AA",

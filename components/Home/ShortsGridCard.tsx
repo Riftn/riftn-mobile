@@ -247,10 +247,13 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
 
   return (
     // Minimal: the cell behind a loading poster is black, not a grey box.
-    // Brick tiles: no fill behind the picture. System Light's colour pass
-    // turned the dark grey pale, and it showed as a thin light rim round
-    // every video.
+    // Brick tiles: no fill of their own. Any fill behind the picture's rounded
+    // corners shows as a thin rim, so the loading tile below stops a point
+    // short of the edge.
     <Pressable onPress={handlePress} style={[styles.card, { width: CARD_WIDTH, height: CARD_HEIGHT }, !frame && styles.tall, isMinimal && styles.minimalCard, frame && styles.brickCard]}>
+      {/* While the poster loads the tile is a dark block, so the tab opens as
+          a grid of tiles and not as names floating on an empty page. */}
+      {frame && !covered ? <View style={[styles.loadingTile, isMinimal && styles.loadingTileMinimal]} pointerEvents="none" /> : null}
       {/* Thumbnail base layer — always rendered. SmartImage so a resize that
           stalls or times out falls back to the original poster; with a bare
           Image that timeout counted as broken media and dropped the video
@@ -378,6 +381,9 @@ const styles = StyleSheet.create({
   tall: { aspectRatio: 9 / 16 },
   minimalCard: { backgroundColor: "#000" },
   brickCard: { backgroundColor: "transparent" },
+  // hsla: stays dark on System Light, where the names on it are white too.
+  loadingTile: { position: "absolute", top: 1, left: 1, right: 1, bottom: 1, borderRadius: 11, backgroundColor: "hsla(240, 4%, 14%, 1)" },
+  loadingTileMinimal: { backgroundColor: "hsla(0, 0%, 6%, 1)" },
   minimalAvatar: { backgroundColor: "rgba(255,255,255,0.04)" },
   overlay: {
     ...StyleSheet.absoluteFillObject,

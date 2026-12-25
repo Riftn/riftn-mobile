@@ -12,7 +12,7 @@ import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { PageEmpty } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { ChainChips, ChipRow, MarketChip } from "../NftMarket/MarketChips";
@@ -202,9 +202,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#fff" />}
       ListEmptyComponent={
         isLoading ? (
-          <View style={styles.center}>
-            <DeHubLoader size={56} />
-          </View>
+          <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
         ) : (
           <PageEmpty
             icon="fractions"
@@ -246,7 +244,6 @@ const styles = StyleSheet.create({
   price: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", flexShrink: 0 },
   unit: { color: "#808089", fontSize: 10, flexShrink: 0 },
   meta: { color: "#808089", fontSize: 10, lineHeight: 14 },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 10 },
   emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
   emptyHint: { color: "#808089", fontSize: 12, textAlign: "center", paddingHorizontal: 24 },
 });

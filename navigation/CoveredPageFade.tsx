@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { Animated, StyleSheet } from "react-native";
+import { Animated, Platform, StyleSheet } from "react-native";
 import { useTransitionProgress } from "react-native-screens";
 import { useAppTheme } from "../context/ThemeContext";
 
@@ -8,17 +8,30 @@ type Listenable = {
 };
 
 /** Longer than any slide; this only matters if the page's "arrived" never comes. */
-const ARRIVE_BACKSTOP_MS = 900;
+const ARRIVE_BACKSTOP_MS = Platform.OS === "android" ? 450 : 900;
 
 /**
- * iPhone, canvas themes: the page a push covers fades out under the new one,
- * and fades back in as that page leaves (Back or the edge swipe).
+ * How far into a push the covered page is gone, and how far into a pop it
+ * starts to come back. On iPhone the pages slide apart. On Android they lie
+ * on top of each other, so there the old page is out of the way before the
+ * new one can be read: about 55ms into the 220ms entrance, and back in the
+ * last third of the 120ms exit: any sooner and the words of both were readable.
+ */
+const GONE_BY = Platform.OS === "android" ? 0.15 : 0.7;
+const BACK_FROM = Platform.OS === "android" ? 0.65 : 0.3;
+
+/**
+ * Canvas themes: the page a push covers fades out under the new one, and fades
+ * back in as that page leaves (Back or the edge swipe).
  *
  * On a canvas theme every page is see-through over the live backdrop (see
- * contentStyle in AppNavigator), so during the sideways slide the page
- * underneath showed through the one coming in: Home and Post Info, Public
- * Chat and the rest looked blended for the length of the slide. System,
- * System Light and Minimal pages are solid and do not need this.
+ * contentStyle in AppNavigator), so during the move the page underneath
+ * showed through the one coming in: Home and Post Info, Public Chat and the
+ * rest looked blended for the length of it. System, System Light and Minimal
+ * pages are solid and do not need this.
+ *
+ * Android used to make the moving page solid instead. The words stayed apart,
+ * but the wallpaper went dark and came back on every open and every Back.
  *
  * It follows the native transition's own progress (react-native-screens),
  * so the fade tracks the finger during a swipe back and settles back when
@@ -61,7 +74,16 @@ export default function CoveredPageFade({ navigation, children }: { navigation: 
       progress.setValue(1);
     };
     const offs = [
-      navigation.addListener("transitionEnd", (e) => { if (!e?.data?.closing) inView(); }),
+      navigation.addListener("transitionEnd", (e) => {
+        if (!e?.data?.closing) { inView(); return; }
+        // Covered. The native side alone knows that, and Back wakes the page
+        // up with what React knows: for one frame it stood there in full over
+        // the page still leaving. Leave it as a Back finds it, about to fade in.
+        if (Platform.OS !== "android") return;
+        closing.setValue(0);
+        goingForward.setValue(0);
+        progress.setValue(0);
+      }),
       navigation.addListener("focus", () => {
         clearTimeout(timer);
         timer = setTimeout(inView, ARRIVE_BACKSTOP_MS);
@@ -72,17 +94,17 @@ export default function CoveredPageFade({ navigation, children }: { navigation: 
   }, [navigation, closing, goingForward, progress]);
 
   const opacity = useMemo(() => {
-    // Covered by a push: closing 1, goingForward 1. Gone by 70% of the slide.
+    // Covered by a push: closing 1, goingForward 1.
     const covered = Animated.multiply(
       Animated.multiply(closing, goingForward),
-      progress.interpolate({ inputRange: [0, 0.7], outputRange: [0, 1], extrapolate: "clamp" }),
+      progress.interpolate({ inputRange: [0, GONE_BY], outputRange: [0, 1], extrapolate: "clamp" }),
     );
-    // Shown again by a pop: closing 0, goingForward 0. In from 30% on.
+    // Shown again by a pop: closing 0, goingForward 0.
     const notClosing = closing.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
     const notForward = goingForward.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
     const revealed = Animated.multiply(
       Animated.multiply(armed, Animated.multiply(notClosing, notForward)),
-      progress.interpolate({ inputRange: [0.3, 1], outputRange: [1, 0], extrapolate: "clamp" }),
+      progress.interpolate({ inputRange: [BACK_FROM, 1], outputRange: [1, 0], extrapolate: "clamp" }),
     );
     return Animated.subtract(1, Animated.multiply(themed, Animated.add(covered, revealed)))
       .interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" });

@@ -15,7 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { FractionArt } from "../components/Fractions/FractionTile";
 import { useAuthState } from "../context/AuthContext";
@@ -160,7 +160,7 @@ export default function FractionEarningsScreen() {
       />
     );
   } else if (query.isLoading) {
-    body = <>{tabs}<View style={styles.center}><DeHubLoader size={56} /></View></>;
+    body = <>{tabs}<PageContentSkeleton shape="figures" count={5} /></>;
   } else if (query.isError || !first) {
     body = (
       <>
@@ -253,7 +253,6 @@ export default function FractionEarningsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   totals: { flexDirection: "row", gap: 12 },
   total: { flex: 1, minWidth: 0, gap: 2 },
   totalLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },

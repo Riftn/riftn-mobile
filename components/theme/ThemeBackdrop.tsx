@@ -68,6 +68,12 @@ function loadPage(): Promise<string> {
 const TIER = deviceTier();
 const STILL_SCENE = TIER === "low";
 const NO_SCENE = TIER === "veryLow";
+/**
+ * The system can take the scene's renderer away (a busy phone, or the app left
+ * in the background). It comes back after the first of these, then the next;
+ * a phone that keeps taking it away keeps the plain page colour.
+ */
+export const SCENE_RETRY_MS = [1500, 10_000, 60_000];
 /** Long enough for the scene's first frames to draw before it is held. */
 const STILL_AFTER_MS = 1500;
 
@@ -84,12 +90,14 @@ const ThemeBackdrop: React.FC = () => {
   colorsRef.current = { themeHues, brandColors };
   const [html, setHtml] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const retries = useRef(0);
   const webRef = useRef<WebView>(null);
   // One object per page: a new `source` identity reloads the WebView.
   const source = useMemo(() => (html ? { html, baseUrl: "https://dehub.io/" } : null), [html]);
 
   useEffect(() => {
     setFailed(false);
+    retries.current = 0;
     // A new theme draws a new wallpaper: cards drop the old frost until the
     // new scene posts its own. Winter's backdrop sets its own still frost.
     if (theme !== 'winter') setBackdropFrost(null);
@@ -175,12 +183,26 @@ const ThemeBackdrop: React.FC = () => {
 
   // The renderer can be killed under memory pressure; without a handler that
   // takes the app down with it on Android. Drop the backdrop instead — the
-  // page colour underneath still reads as the theme.
+  // page colour underneath still reads as the theme — and bring it back a
+  // little later, once someone is looking.
   const onGone = useCallback(() => {
     log.warn("Theme backdrop renderer went away");
     setBackdropFrost(null);
     setFailed(true);
   }, []);
+  useEffect(() => {
+    const wait = SCENE_RETRY_MS[retries.current];
+    if (!failed || wait === undefined) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      clearTimeout(timer);
+      if (!visualActivity.isVisualActive()) return;
+      timer = setTimeout(() => { retries.current += 1; setFailed(false); }, wait);
+    };
+    const off = visualActivity.subscribe(arm);
+    arm();
+    return () => { clearTimeout(timer); off(); };
+  }, [failed]);
 
   const onMessage = useCallback((e: WebViewMessageEvent) => {
     try {

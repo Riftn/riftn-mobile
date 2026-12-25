@@ -100,6 +100,7 @@ import { forceFlushBatchViews } from "./services/view.service";
 import PermissionModalProvider from "./components/ui/PermissionModal";
 import UpdateGate from "./components/UpdateGate";
 import MessageReportHost from "./components/common/MessageReportHost";
+import AppAlertHost from "./components/common/AppAlertHost";
 import TranslateToHost from "./components/DM/TranslateToHost";
 import EnsCardHost from "./components/common/EnsCardHost";
 import MaintenanceGate from './components/MaintenanceGate';
@@ -357,6 +358,8 @@ export default function App() {
                   Inside AuthProvider: the sheet keeps an unsent report as an
                   account draft, which reads the signed-in user. */}
               <MessageReportHost />
+              {/* Android: every system question in the app's own look. */}
+              <AppAlertHost />
               <TranslateToHost />
               {/* A .eth name tapped in any chat, DM or comment opens its card here. */}
               <EnsCardHost />

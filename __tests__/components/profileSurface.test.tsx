@@ -62,6 +62,19 @@ it('slides Android profiles inside the activity window and handles the back butt
   act(() => tree.unmount());
 });
 
+it.each(['android', 'ios'])('never says it has closed when it was never open (%s)', (os) => {
+  const previousOS = Platform.OS;
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
+  const closed = jest.fn();
+  const fades = finishSlide.length;
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<ProfileSurface visible={false} onClose={jest.fn()} onCloseComplete={closed}>profile</ProfileSurface>); });
+  act(() => { finishSlide.slice(fades).forEach((done) => done(true)); });
+  expect(closed).not.toHaveBeenCalled();
+  act(() => tree.unmount());
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: previousOS });
+});
+
 it('stays solid while what was opened from it arrives, then fades', () => {
   let tree!: ReturnType<typeof create>;
   const at = (visible: boolean, held: boolean) => <ProfileSurface visible={visible} held={held} onClose={jest.fn()}>profile</ProfileSurface>;

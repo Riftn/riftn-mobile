@@ -433,9 +433,17 @@ interface ItemProps {
   ctx: ReorderCtx;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /**
+   * False while this item sits on a page that can't be rearranged right now (a
+   * menu page beside the one on show). It keeps the same views either way, so
+   * turning the page never rebuilds what is drawn on it.
+   */
+  live?: boolean;
+  /** How it glides when others move it, while it isn't live. */
+  restLayout?: React.ComponentProps<typeof Animated.View>["layout"];
 }
 
-export function ReorderItem({ id, ctx, children, style }: ItemProps) {
+export function ReorderItem({ id, ctx, children, style, live = true, restLayout }: ItemProps) {
   const {
     disabled, horizontal, packed, liftScale, followX, frozen, carryDrop, draggingId, resetIndex, layouts, order, rendered, slots, active, startIndex, tx, ty, absX, absY,
     scroll, scrollStart, dropX, dropY, dropping, begin, hitTest, settle, pending, end,
@@ -447,7 +455,7 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
   const carried = useSharedValue(false);
 
   const gesture = useMemo(() => Gesture.Pan()
-    .enabled(!disabled)
+    .enabled(live && !disabled)
     .activateAfterLongPress(HOLD_MS)
     // Only the hold lifts an item. Without a distance of its own, iOS let the
     // pan start on the first few points of any drag, so a sideways swipe
@@ -529,9 +537,11 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
       }
       active.value = "";
       runOnJS(end)(ord, success, id, e.absoluteX, e.absoluteY);
-    }), [disabled, horizontal, packed, liftScale, id, scale, carried, frozen, carryDrop, active, order, layouts, slots, startIndex, scroll, scrollStart, tx, ty, absX, absY, dropX, dropY, dropping, begin, hitTest, settle, pending, end]);
+    }), [live, disabled, horizontal, packed, liftScale, id, scale, carried, frozen, carryDrop, active, order, layouts, slots, startIndex, scroll, scrollStart, tx, ty, absX, absY, dropX, dropY, dropping, begin, hitTest, settle, pending, end]);
 
   const lifted = useAnimatedStyle(() => {
+    // The same page can sit on two menu pages (a favourite and its own group).
+    if (!live) return { zIndex: 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
     if (active.value !== id) {
       if (dropping.value === id && carried.value) {
         // Gliding into a gap on the page that slid in: its own page is still
@@ -566,26 +576,37 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
     };
   });
 
-  const onLayout = useCallback((e: { nativeEvent: { layout: { x: number; y: number; width: number; height: number } } }) => {
-    const { x, y, width, height } = e.nativeEvent.layout;
+  const rect = useRef<Rect | null>(null);
+  const record = useCallback(({ x, y, w, h }: Rect) => {
     // On the UI thread, in place: every item lays out in the same frame, and
     // a JS-side `{ ...layouts.value }` read each other's writes before they
     // landed, so only the last item kept its rect and nothing could be hit.
     layouts.modify(<T extends Record<string, Rect>>(all: T): T => {
       "worklet";
-      (all as Record<string, Rect>)[id] = { x, y, w: width, h: height };
+      (all as Record<string, Rect>)[id] = { x, y, w, h };
       return all;
     // A packed row (the menu's tabs) tells its readers, so the tab pill moves
     // when a word changes width or place; a grid stays quiet on purpose.
     }, packed);
   }, [id, layouts, packed]);
+  const onLayout = useCallback((e: { nativeEvent: { layout: { x: number; y: number; width: number; height: number } } }) => {
+    const { x, y, width, height } = e.nativeEvent.layout;
+    rect.current = { x, y, w: width, h: height };
+    if (live) record(rect.current);
+  }, [live, record]);
+  // Its page came on show: nothing is laid out again, so hand its place over.
+  const wasLive = useRef(live);
+  useLayoutEffect(() => {
+    if (live && !wasLive.current && rect.current) record(rect.current);
+    wasLive.current = live;
+  }, [live, record]);
 
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View
         onLayout={onLayout}
         layout={
-          draggingId && draggingId !== id
+          !live ? restLayout : draggingId && draggingId !== id
             ? SLIDE
             : resetIndex
               ? RESET_SLIDES[resetIndex.get(id) ?? RESET_SLIDES.length - 1]

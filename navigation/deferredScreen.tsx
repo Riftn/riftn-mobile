@@ -1,21 +1,15 @@
-import React, { startTransition, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import React, { startTransition, useEffect, useState, type ComponentType } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { RouteTransitionReadyContext } from '../context/RouteTransitionReadyContext';
 import { useTransitionSettled } from '../hooks/useTransitionSettled';
-import { RouteBusyContext, type RouteBusy } from '../context/RouteBusyContext';
+import { RouteBusyContext } from '../context/RouteBusyContext';
 import RouteLoadingShell from './RouteLoadingShell';
 import ShellCover from './ShellCover';
+import UnderShell from './UnderShell';
+import { SHELL_REVEAL_MS, useShellCover } from './useShellCover';
 
-/** The dissolve from a page's shell into the page. */
-export const SHELL_REVEAL_MS = 220;
-/**
- * Longest the shell stays over a page that is still showing its own main
- * placeholder. Swapping one grey page for another reads as a second load, so
- * the shell stays until the page has its content; only a page stuck loading
- * this long is shown anyway.
- */
-export const SHELL_HOLD_CAP_MS = 2500;
+export { SHELL_HOLD_CAP_MS, SHELL_REVEAL_MS } from './useShellCover';
 
 const screens = new Map<string, ComponentType<any>>();
 const readyRoutes = new Map<string, ComponentType<any>>();
@@ -85,67 +79,17 @@ export function deferredScreen(
         startTransition(() => setContent(() => component));
       }
     }, [Content, focused, settled, routeKey]);
-    // The shell that was on screen stays over the page it hands to: while the
-    // page still shows its own loader (capped), then it dissolves away.
-    const [cover, setCover] = useState<'none' | 'hold' | 'fade'>('none');
-    const shellShown = useRef(!Content);
-    const holds = useRef(0);
-    const release = useRef<() => void>(() => undefined);
-    const busy = useMemo<RouteBusy>(() => ({
-      hold() {
-        holds.current += 1;
-        let held = true;
-        return () => {
-          if (!held) return;
-          held = false;
-          holds.current -= 1;
-          if (holds.current === 0) release.current();
-        };
-      },
-    }), []);
-    useEffect(() => {
-      if (!Content || !shellShown.current) return;
-      shellShown.current = false;
-      // A shell-first page (a chat) draws its own header as its shell and
-      // swaps on the next frame: nothing to dissolve.
-      if (options.shellFirst) return;
-      setCover('hold');
-      let done = false;
-      let frame = 0;
-      let timer: ReturnType<typeof setTimeout>;
-      const start = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        cancelAnimationFrame(frame);
-        // Reduced motion: still one placeholder, cut to the page, no dissolve.
-        if (reducedMotion || holds.current > 0) { setCover('none'); return; }
-        setCover('fade');
-        timer = setTimeout(() => setCover('none'), SHELL_REVEAL_MS + 30);
-      };
-      // A page often hands over from one loader to the next in the same
-      // frame (its skeleton goes, a row under it starts loading). Look again
-      // a frame later, so the cover does not leave in the gap between the two.
-      const check = () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => { if (holds.current === 0) start(); });
-      };
-      release.current = check;
-      // The page's first frame shows whether it has anything to wait for.
-      check();
-      timer = setTimeout(start, SHELL_HOLD_CAP_MS);
-      return () => { done = true; clearTimeout(timer); cancelAnimationFrame(frame); release.current = () => undefined; };
-    }, [Content, reducedMotion]);
-    // The frame that brings the page in already carries the cover. The cover's
-    // state is set an effect later, and for that one frame the half-built page
-    // showed between the shell and its cover: a flash on every page open.
-    const covered = cover !== 'none' || (!!Content && shellShown.current && !options.shellFirst);
+    // A shell-first page (a chat) draws its own header as its shell and swaps
+    // on the next frame: nothing to dissolve.
+    const { busy, covered, fading } = useShellCover(!!Content, { reducedMotion, off: options.shellFirst });
     // Once mounted, retain the real page and its scroll/draft state on blur.
     return Content ? <RouteTransitionReadyContext.Provider value={settled || readyRoutes.has(routeKey) ? props.route.key : null}>
       <RouteBusyContext.Provider value={busy}>
-        <Content {...props} />
+        <UnderShell covered={covered} fading={fading} duration={SHELL_REVEAL_MS}>
+          <Content {...props} />
+        </UnderShell>
       </RouteBusyContext.Provider>
-      {covered ? <ShellCover fading={cover === 'fade'} duration={SHELL_REVEAL_MS}>
+      {covered ? <ShellCover fading={fading} duration={SHELL_REVEAL_MS}>
         <LoadingShell {...props} />
       </ShellCover> : null}
     </RouteTransitionReadyContext.Provider> : <LoadingShell {...props} />;

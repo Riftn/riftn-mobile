@@ -28,7 +28,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useUser } from "../context/AuthContext";
 import { appLocale, parseDateOnly } from "../libs/date.util";
@@ -118,9 +118,7 @@ export default function WorkEditScreen() {
 
   if (isLoading && !job) {
     return (
-      <View style={[styles.root, styles.center]}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton shape="article" count={3} />
     );
   }
 
@@ -388,7 +386,6 @@ export default function WorkEditScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
 
   blocked: { padding: 16 },
   blockedText: { color: "#A1A1AA", fontSize: 14, lineHeight: 20 },

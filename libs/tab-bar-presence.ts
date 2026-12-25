@@ -44,3 +44,37 @@ export function useRegisterOwnTabBar(enabled = true): void {
     return () => { offFocus(); offBlur(); set(false); };
   }, [enabled, navigation]);
 }
+
+/*
+ * The page in front, told by the stack in the very commit that brings it
+ * (see FrontRoute in AppNavigator). The navigation container's own "state"
+ * event comes after the new page has built, and the bar was missing for that
+ * long on every page opened from a tab.
+ */
+type Route = { name: string; state?: unknown };
+type RouteState = { index?: number; routes: readonly Route[] };
+
+/** The page a stack shows: the front route, and the front page of any stack inside it. */
+export function frontRouteName(state: RouteState): string {
+  let at: RouteState = state;
+  for (;;) {
+    const route = at.routes[at.index ?? at.routes.length - 1];
+    const inner = route.state as RouteState | undefined;
+    if (!inner?.routes?.length) return route.name;
+    at = inner;
+  }
+}
+
+let frontRoute: string | undefined;
+const frontListeners = new Set<(name: string) => void>();
+
+export function noteFrontRoute(name: string): void {
+  if (name === frontRoute) return;
+  frontRoute = name;
+  frontListeners.forEach((l) => l(name));
+}
+
+export function onFrontRoute(listener: (name: string) => void): () => void {
+  frontListeners.add(listener);
+  return () => { frontListeners.delete(listener); };
+}

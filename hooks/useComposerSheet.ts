@@ -9,6 +9,7 @@ import {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { isProfileCovering } from "../libs/profileCover";
 import { MOTION, SNAP_SPRING } from "../theme/motion";
 
 /**
@@ -70,7 +71,10 @@ type Options = {
 export function useComposerSheet({ navigation, enabled, onDismiss, willPrompt, onDragStart, onSettleOpen, active: activeOpt, grabZone = GRAB_ZONE }: Options) {
   const { height } = useWindowDimensions();
   const [active] = useState(COMPOSER_SHEET && (activeOpt ?? true));
-  const y = useSharedValue(active ? height : 0);
+  // Opened from a profile: that stays over this screen until it is in place,
+  // so there is no slide to see, only one to wait for.
+  const [slidesIn] = useState(() => active && !isProfileCovering());
+  const y = useSharedValue(slidesIn ? height : 0);
   const scrollY = useSharedValue(0);
   const holdDrag = useSharedValue(false);
   const startX = useSharedValue(0);
@@ -98,7 +102,7 @@ export function useComposerSheet({ navigation, enabled, onDismiss, willPrompt, o
   // Layout effect: starts the slide before the screen's other effects run.
   useLayoutEffect(() => {
     if (!active) return;
-    y.value = withTiming(0, OPEN);
+    if (slidesIn) y.value = withTiming(0, OPEN);
     const timer = setTimeout(() => startTransition(() => setExtrasReady(true)), OPEN.duration + 60);
     return () => clearTimeout(timer);
     // Mount-only: the sheet slides up once.

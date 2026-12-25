@@ -11,6 +11,7 @@ import { getDeviceHeaders } from './device';
 import { isKidsModeLocked } from './kids-mode-lock';
 import { createLogger } from './logger';
 import { translateCopy as _translateCopy } from '../i18n/copy';
+import { isServerBusyMessage, serverBusyText } from './friendly-error';
 import {
   TWO_FACTOR_LOGIN_ENDPOINTS,
   TWO_FACTOR_REQUIRED_CODE,
@@ -340,7 +341,8 @@ export const apiClient = {
               // Preserve the final response: a rate limit or server failure
               // after refreshing credentials is not another auth failure.
               const retryData = await retryResponse.json().catch(() => ({}));
-              throw Object.assign(new Error(retryData?.message || retryData?.error || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'API request failed' })), {
+              const retrySaid = retryData?.message || retryData?.error;
+              throw Object.assign(new Error(isServerBusyMessage(retrySaid) ? serverBusyText() : retrySaid || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'API request failed' })), {
                 status: retryResponse.status,
                 ...(retryData?.code ? { code: retryData.code } : {}),
               });
@@ -354,13 +356,14 @@ export const apiClient = {
         }
 
         // Prefer API provided message
-        const message = data?.message || data?.error || (typeof data === 'string' ? data : undefined) || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'API request failed' });
-        // Add hint if we got HTML
-        const htmlHint = rawBody && rawBody.trim().startsWith('<') ? ` ${_translateCopy('copy.843aa2e9103e', { defaultValue: '(Received HTML instead of JSON - check endpoint URL / server / proxy / CORS)' })}` : '';
+        const said = data?.message || data?.error || (typeof data === 'string' ? data : undefined);
+        const message = isServerBusyMessage(said) || rawBody?.trim().startsWith('<')
+          ? serverBusyText()
+          : said || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'API request failed' });
         // Attach status/code so callers that need to branch on the specific
         // failure (e.g. 409 WALLET_NOT_LINKED) don't have to re-parse the message.
         const err: any = new Error(
-          data?.code === ACCOUNT_DELETED_CODE ? deletedAccountMessage(data?.signupAfter) : message + htmlHint,
+          data?.code === ACCOUNT_DELETED_CODE ? deletedAccountMessage(data?.signupAfter) : message,
         );
         err.status = status;
         if (data?.code) err.code = data.code;

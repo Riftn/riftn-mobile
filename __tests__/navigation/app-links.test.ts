@@ -187,6 +187,13 @@ describe('/app routes', () => {
     expect(target(resolve('/app/packs/neon')).params).toEqual({ slug: 'neon' });
   });
 
+  it.each([['arcade', 'Arcade'], ['arcade/okey', 'Okey'], ['stages', 'Root'], ['cinema', 'Cinema']])('opens /app/%s on the same screen as the bare address', async (path, screen) => {
+    expect(appStack(resolve(`/app/${path}`)).at(-1)).toBe(screen);
+    expect(appStack(resolve(`/${path}`)).at(-1)).toBe(screen);
+    await flush();
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+
   it('sends the developer page to the Apps store rather than the player', () => {
     expect(target(resolve('/apps/dev')).name).toBe('Apps');
   });

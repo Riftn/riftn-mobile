@@ -1,15 +1,14 @@
 import { MenuViewport } from "../Chat/MenuViewport";
-import Animated from "react-native-reanimated";
 import React, { useCallback } from "react";
-import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { useTranslation } from "react-i18next";
-import Icon from "../ui/Icon";
 import { useProfilePins } from "../../hooks/usePinnedPosts";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
-import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { ProfilePostsLoading, ProfileTabError } from "./ProfileTabNote";
+import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 
 interface PinnedRouteProps {
@@ -19,6 +18,8 @@ interface PinnedRouteProps {
   listHeader?: React.ReactElement | null;
   onBeforeNavigate?: () => void;
 }
+
+const NO_ITEMS: UnifiedFeedItem[] = [];
 
 const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, listHeader, onBeforeNavigate }) => {
   const { t } = useTranslation();
@@ -37,53 +38,19 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
   );
   const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
 
-  if (loading) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40 }}>
-          <ActivityIndicator color="#fff" />
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (error) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-          <Icon name="WifiOff" size={48} color="#808089" />
-          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{error}</Text>
-          <Pressable
-            onPress={load}
-            hitSlop={8}
-            style={{ height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.30)", borderRadius: 12, paddingHorizontal: 16, justifyContent: "center", alignItems: "center" }}
-          >
-            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "500" }}>{t("common.retry")}</Text>
-          </Pressable>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (items.length === 0) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <ProfileEmptyState
-          kind="pinned"
-          title={t("profile.noPinnedPosts")}
-        />
-      </PaneAnimatedScrollView>
-    );
-  }
+  const emptyComponent = loading ? (
+    <ProfilePostsLoading cinematic={cinematic} inset={cinematic ? 8 : 0} />
+  ) : error ? (
+    <ProfileTabError message={error} onRetry={load} />
+  ) : (
+    <ProfileEmptyState kind="pinned" title={t("profile.noPinnedPosts")} />
+  );
 
   return (
     <MenuViewport>
     <PaneAnimatedFlatList
       ref={listRef}
-      data={items}
+      data={error ? NO_ITEMS : items}
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => (
         <View style={cinematic ? { paddingHorizontal: 8 } : undefined}>
@@ -97,6 +64,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
         </View>
       )}
       ListHeaderComponent={listHeader}
+      ListEmptyComponent={emptyComponent}
       ListHeaderComponentStyle={profileHeaderBleed(cinematic ? 0 : 16, cinematic ? 0 : 8)}
       contentContainerStyle={{ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }}
       windowSize={7}

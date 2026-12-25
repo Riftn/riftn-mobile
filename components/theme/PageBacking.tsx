@@ -4,10 +4,10 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../../theme/colors";
 
 /** How long the live wallpaper takes to come up behind a page that has arrived. */
-export const BACKING_CLEAR_MS = 160;
+const BACKING_CLEAR_MS = 160;
 
 /** The solid colour of a page in the current theme. */
-export function usePageFill(): string {
+function usePageFill(): string {
   const { pageColors, isLight } = useAppTheme();
   return isLight ? LIGHT_PAGE_FILL : pageColors.background;
 }

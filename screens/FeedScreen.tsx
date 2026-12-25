@@ -275,6 +275,7 @@ const FeedScreen = () => {
   const {
     headerAnimatedStyle,
     onHeaderLayout,
+    headerRef,
     scrollHandler,
     showHeader,
   } = useCollapsibleHeader();
@@ -592,7 +593,7 @@ const FeedScreen = () => {
   return (
     <View className="flex-1 bg-theme-neutrals-900">
       <View style={styles.headerClip}>
-        <Animated.View style={headerAnimatedStyle} onLayout={onHeaderLayout}>
+        <Animated.View ref={headerRef} style={headerAnimatedStyle} onLayout={onHeaderLayout}>
           <ScreenHeader
             title={t("nav.explore")}
             canGoBack={!isGridView}

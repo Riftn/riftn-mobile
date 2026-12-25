@@ -31,7 +31,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
 } from "react-native";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -105,9 +105,7 @@ const SellUsernamePanel: React.FC<Props> = ({
 
   if (isLoading) {
     return (
-      <View style={styles.center}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
     );
   }
 
@@ -345,7 +343,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: {},
 
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 14 },
   emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingHorizontal: 32 },
 
   form: { gap: 16 },

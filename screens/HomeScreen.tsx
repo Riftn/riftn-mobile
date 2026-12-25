@@ -1,6 +1,6 @@
 import { namedFeedLabel } from '../i18n/named-feed-label';
 import React, { useState, useMemo, useCallback, useRef, useEffect, useDeferredValue } from "react";
-import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import { completesHomeMenuSwipe } from '../libs/swipe-back';
 import { useBackPress } from "../hooks/useBackPress";
@@ -20,8 +20,6 @@ import Animated, {
   withSpring,
   withTiming,
   Easing,
-  FadeInUp,
-  FadeOutDown,
   type SharedValue,
 } from "react-native-reanimated";
 import { Gesture, GestureDetector, type GestureType } from "react-native-gesture-handler";
@@ -113,6 +111,43 @@ function FeedPostSurface(props: { tokenId: string; onClose: () => void; bottomIn
   FeedDetailEmbeddedImpl ??= require("./FeedDetailScreen").FeedDetailEmbedded;
   const Impl = FeedDetailEmbeddedImpl!;
   return <Impl {...props} />;
+}
+/**
+ * The post page over the feed. Rises in the way a pushed page does and sinks
+ * back out on Back. The page stays mounted until it has gone: removed first,
+ * its posts vanished at once and left a black page to fade over the feed.
+ */
+function FeedPostLayer({ tokenId, onClose, style }: { tokenId: string | null; onClose: () => void; style: StyleProp<ViewStyle> }) {
+  const [held, setHeld] = useState(tokenId);
+  if (tokenId && tokenId !== held) setHeld(tokenId);
+  const gone = useSharedValue(1);
+  useEffect(() => {
+    if (tokenId) {
+      gone.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
+      return;
+    }
+    gone.value = withTiming(1, { duration: 160 }, (finished) => {
+      'worklet';
+      if (finished) runOnJS(setHeld)(null);
+    });
+  }, [tokenId, gone]);
+  const motion = useAnimatedStyle(() => ({
+    opacity: 1 - gone.value,
+    transform: [{ translateY: 25 * gone.value }],
+  }));
+  const shown = tokenId ?? held;
+  if (!shown) return null;
+  return (
+    <Animated.View
+      pointerEvents={tokenId ? "auto" : "none"}
+      style={[style, motion]}
+      accessibilityViewIsModal={!!tokenId}
+      importantForAccessibility={tokenId ? "auto" : "no-hide-descendants"}
+      testID="home-feed-post"
+    >
+      <FeedPostSurface key={shown} tokenId={shown} onClose={onClose} bottomInset={TAB_BAR_CONTENT_INSET} />
+    </Animated.View>
+  );
 }
 /** Phones only, the width the post page uses its phone layout under. */
 const FEED_POST_MAX_WIDTH = 640;
@@ -1026,12 +1061,12 @@ function StandardHomeScreen() {
   useEffect(() => {
     const requested = homeRoute.params?.feedTab;
     if (!requested) return;
-    const next = TAB_ORDER.includes(requested as TabKey) ? requested : "all";
+    const next = TAB_ORDER.includes(requested as TabKey) || isHomeSlotFilter(requested) ? requested : "all";
     handleNavPostTypeChange(next);
     setFilterPanelVisible(!!homeRoute.params?.openFeedFilters);
     showHeader();
     tabNavigation.setParams({ feedTab: undefined, openFeedFilters: undefined });
-  }, [homeRoute.params?.feedTab, homeRoute.params?.openFeedFilters, TAB_ORDER, handleNavPostTypeChange, showHeader, tabNavigation]);
+  }, [homeRoute.params?.feedTab, homeRoute.params?.openFeedFilters, TAB_ORDER, isHomeSlotFilter, handleNavPostTypeChange, showHeader, tabNavigation]);
 
   // Each pager page mounts on its first visit. Gesture handlers select the
   // intended page before the animation commits; hidden screens do no boot work.
@@ -1788,19 +1823,11 @@ function StandardHomeScreen() {
       {/* Under the header like the profile below, so the logo bar and pill do
           not move or redraw. A profile opened from the post sits on top of it
           and Back returns to the post. */}
-      {feedPost ? (
-        // Rises in over the feed the way a pushed page does (Android's
-        // fade_from_bottom), and sinks back out on Back.
-        <Animated.View
-          entering={FadeInUp.duration(220).easing(Easing.out(Easing.cubic))}
-          exiting={FadeOutDown.duration(160)}
-          style={[styles.profileSurface, { top: postSurfaceTop, paddingTop: headerHeight - postSurfaceTop }, skin ? { backgroundColor: skin.page } : null]}
-          accessibilityViewIsModal
-          testID="home-feed-post"
-        >
-          <FeedPostSurface key={feedPost} tokenId={feedPost} onClose={closeFeedPost} bottomInset={TAB_BAR_CONTENT_INSET} />
-        </Animated.View>
-      ) : null}
+      <FeedPostLayer
+        tokenId={feedPost}
+        onClose={closeFeedPost}
+        style={[styles.profileSurface, { top: postSurfaceTop, paddingTop: headerHeight - postSurfaceTop }, skin ? { backgroundColor: skin.page } : null]}
+      />
 
       {feedProfileVisible ? (
         <View

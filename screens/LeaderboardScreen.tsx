@@ -17,7 +17,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow } from "../components/page/PageKit";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import LeaderboardCategoryPills, {
@@ -520,7 +520,7 @@ const LeaderboardScreen = () => {
     ? personal(data.filter(row => row.account.toLowerCase() === wallet.toLowerCase()), metric) : "";
 
   const renderItem: ListRenderItem<LBRow & AudienceFields> = useCallback(
-    ({ item }) => sortCategory === "likes" ? (
+    ({ item, index }) => <PaneRow first={index === 0} last={index === filteredData.length - 1}>{sortCategory === "likes" ? (
       <TouchableOpacity style={{height: ROW_HEIGHT}} className="flex-row items-center px-4"
         onPress={() => {
           if (item.streamId && item.tokenId != null) {
@@ -553,8 +553,8 @@ const LeaderboardScreen = () => {
         liveMetric={liveMetric}
         onPress={handlePressRow}
       />
-    ),
-    [sortCategory, period, liveMetric, handlePressRow, metric]
+    )}</PaneRow>,
+    [sortCategory, period, liveMetric, handlePressRow, metric, filteredData.length]
   );
 
   const getItemLayout = useCallback(
@@ -630,7 +630,7 @@ const LeaderboardScreen = () => {
     <View className="flex-1 bg-theme-neutrals-900">
       {(loading && !refreshing) || switching ? (
         <View style={{ paddingTop: headerHeight }}>
-          <LeaderboardSkeleton />
+          <PaneRow first last><LeaderboardSkeleton /></PaneRow>
         </View>
       ) : error ? (
         <View className="flex-1 justify-center" style={{ paddingTop: headerHeight }}>

@@ -30,7 +30,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import { KitButton, PageEmpty, PageSection } from '../page/PageKit';
 import { DhbCoin } from '../common/DhbCoin';
-import { DeHubLoader } from '../DeHubLoader';
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { UsernameSwapSection } from './UsernameSwapSection';
 import {
   useActivateUsernameHolding,
@@ -63,9 +63,7 @@ const UsernameVaultPanel: React.FC<Props> = ({ isAuthed, onSignIn, onSell }) => 
 
   if (isLoading) {
     return (
-      <View style={styles.center}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} />
     );
   }
 
@@ -197,7 +195,6 @@ const VaultRow: React.FC<{ holding: UsernameHolding; onSell: (username: string) 
 const styles = StyleSheet.create({
   scroll: {},
 
-  center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 56, gap: 14 },
   emptyText: { color: '#A1A1AA', fontSize: 13, textAlign: 'center', paddingHorizontal: 32 },
   primaryBtn: {
     paddingHorizontal: 18,

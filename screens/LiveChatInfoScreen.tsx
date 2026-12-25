@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
@@ -260,9 +260,7 @@ const LiveChatInfoScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-background">
         <ScreenHeader appearance="island" title={t("screens.chatInfo")} />
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={6} />
       </View>
     );
   }

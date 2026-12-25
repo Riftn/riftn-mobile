@@ -75,7 +75,9 @@ const normalizeImageUri = (item: any): string => {
  * feed already has decoded. The preview is shown underneath until the original
  * has loaded, so the viewer opens on something instantly rather than on a
  * black screen while several megabytes arrive — and what you pinch into is the
- * original, not a card-width re-encode of it.
+ * original, not a card-width re-encode of it. A cover has no sized copy, so the
+ * same file goes underneath at screen size: decoding every pixel of it for the
+ * zoom left about a second of black.
  */
 const ZoomableImage = memo(
   ({
@@ -97,7 +99,7 @@ const ZoomableImage = memo(
     onDismiss?: () => void;
   }) => {
     const [loaded, setLoaded] = useState(false);
-    const showPreview = !loaded && !!preview && preview !== uri;
+    const showPreview = !loaded && !!preview;
     const scale = useSharedValue(1);
     const savedScale = useSharedValue(1);
     const offsetX = useSharedValue(0);

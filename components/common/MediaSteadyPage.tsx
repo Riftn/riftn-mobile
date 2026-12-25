@@ -31,25 +31,33 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
   const ownWindow = Platform.OS === "ios" && !!presentation && presentation !== "card";
   const pads = edgeToEdge && !viewer && !ownWindow && name !== ScreenNames.Root;
 
+  // Opened from a profile, which stays up until this page is in place.
   useEffect(() => {
-    if (!viewer || !isProfileCovering()) return;
-    const offArrived = navigation.addListener("transitionEnd", (event) => {
-      if (!event?.data?.closing) endProfileCover();
-    });
-    // Reads the route's options again, so Back slides the viewer away as usual.
+    if (!isProfileCovering()) return;
+    let frame = 0;
+    let offArrived = () => {};
+    if (viewer) {
+      offArrived = navigation.addListener("transitionEnd", (event) => {
+        if (!event?.data?.closing) endProfileCover();
+      });
+    } else {
+      // A page without an entrance is on screen a frame after it is attached.
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(endProfileCover); });
+    }
+    // Reads the route's options again, so Back moves the page away as usual.
     const offEnd = onProfileCoverEnd(() => navigation.setOptions({}));
-    return () => { offArrived(); offEnd(); };
-  }, [viewer, navigation]);
+    return () => { cancelAnimationFrame(frame); offArrived(); offEnd(); };
+  }, [viewer, name, navigation]);
 
   useEffect(() => {
-    if (!viewer || Platform.OS !== "android") return;
+    if (Platform.OS !== "android") return;
     let covered = false;
     return navigation.addListener("beforeRemove", (event) => {
       const action = event?.data?.action;
       if (covered || event?.defaultPrevented || (action?.type !== "GO_BACK" && action?.type !== "POP")) return;
       if (notifyViewerLeaving(routeKey, () => { covered = true; navigation.dispatch(action); })) event.preventDefault();
     });
-  }, [viewer, navigation, routeKey]);
+  }, [navigation, routeKey]);
 
   return <View style={pads ? { flex: 1, paddingTop: top } : FILL}>{children}</View>;
 }

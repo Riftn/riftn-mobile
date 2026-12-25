@@ -1,21 +1,22 @@
 import React, { useCallback, useMemo, useRef } from "react";
-import { View, type FlatList, ActivityIndicator, Pressable, Text, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { type FlatList, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { useTranslation } from "react-i18next";
-import Icon from "../ui/Icon";
 import ProfileImageGrid from "./ProfileImageGrid";
 import { getUnifiedFeed, type FeedRange, type FeedSortBy, type UnifiedFeedItem, type UnifiedFeedParams } from "../../services/feed.unified.service";
 import { profileEventNumber } from "../../libs/profileEvent";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import ProfileEmptyState from "./ProfileEmptyState";
+import { ProfileTabError } from "./ProfileTabNote";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useUser } from "../../context/AuthContext";
 import { TAB_LIST_FRESH_MS } from "../../libs/tab-list-cache";
 import { createFeedPageReader } from "../../libs/feed-pages";
 import { isPostDeletedSync, useDeletedPostsVersion } from "../../libs/deleted-posts-store";
-import { PaneAnimatedScrollView } from "./profilePaneScroll";
+import { growingPage } from "../../libs/pageLead";
 
-// Match the image viewer, which derives its next page from the initial count.
+// Match the image viewer, which derives its next page from the initial count
+// (bigger later pages are still whole pages of these).
 const PAGE_SIZE = 20;
 
 interface ImagesRouteProps {
@@ -77,9 +78,10 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
     enabled: !!address,
     staleTime: TAB_LIST_FRESH_MS,
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => getUnifiedFeed({
-      ...feedParams, status: "all", page: pageParam, limit: PAGE_SIZE,
-    }),
+    queryFn: ({ pageParam }) => {
+      const ask = growingPage(pageParam - 1, PAGE_SIZE);
+      return getUnifiedFeed({ ...feedParams, status: "all", page: ask.page + 1, limit: ask.limit });
+    },
     getNextPageParam: (last, _, page) =>
       last.pagination.hasMore && last.result.length ? page + 1 : undefined,
   });
@@ -109,47 +111,11 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
     if (hasNextPage) void fetchNextPage({ cancelRefetch: false });
   }, [hasNextPage, fetchNextPage]);
 
-  if (isLoading) {
-    return (
-      <PaneAnimatedScrollView scrollEnabled={scrollEnabled} onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40 }}>
-          <ActivityIndicator color="#fff" />
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (isError && !images.length) {
-    return (
-      <PaneAnimatedScrollView scrollEnabled={scrollEnabled} onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-          <Icon name="WifiOff" size={48} color="#808089" />
-          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{t("common.failedToLoad")}</Text>
-          <Pressable
-            onPress={() => void refetch()}
-            hitSlop={8}
-            style={{ height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.30)", borderRadius: 12, paddingHorizontal: 16, justifyContent: "center", alignItems: "center" }}
-          >
-            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "500" }}>{t("common.retry")}</Text>
-          </Pressable>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (images.length === 0) {
-    return (
-      <PaneAnimatedScrollView scrollEnabled={scrollEnabled} onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <ProfileEmptyState
-          kind="images"
-          title={t("profile.noImages")}
-        />
-      </PaneAnimatedScrollView>
-    );
-  }
+  const emptyComponent = isError ? (
+    <ProfileTabError onRetry={() => void refetch()} />
+  ) : (
+    <ProfileEmptyState kind="images" title={t("profile.noImages")} />
+  );
 
   return (
     <ProfileImageGrid
@@ -161,6 +127,8 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
       onScroll={onScroll}
       onEndReached={handleLoadMore}
       ListHeaderComponent={listHeader}
+      ListEmptyComponent={emptyComponent}
+      loading={isLoading}
     />
   );
 };
