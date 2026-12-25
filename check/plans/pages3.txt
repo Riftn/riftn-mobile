@@ -1,0 +1,5 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14
+01-premium | link https://riftn.com/premium ; wait 8 ; all 8
+02-superpowers | link https://riftn.com/superpowers ; wait 8 ; all 10
+03-build | link https://riftn.com/build ; wait 8 ; all 10
+04-glossary | link https://riftn.com/glossary ; wait 8 ; all 8

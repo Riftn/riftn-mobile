@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14
+01-leaderboard | link https://riftn.com/app/leaderboard ; wait 8 ; all 14
+02-stats | link https://riftn.com/stats ; wait 8 ; all 10
+03-governance | link https://riftn.com/app/governance ; wait 8 ; all 10

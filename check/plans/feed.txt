@@ -1,0 +1,11 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+-look | labels feed
+01-shorts | tap Shorts ; wait 7
+02-swipe | swipe 360 1200 360 300 200 ; wait 4 ; swipe 360 1200 360 300 200 ; wait 4 ; swipe 360 300 360 1200 200 ; wait 4
+-look2 | labels shorts
+03-images | tap Images ; wait 6
+04-text | tap Text ; wait 5
+05-music | tap Music ; wait 6
+06-live | tap Live ; wait 5
+07-home | tap Home ; wait 5
+08-home | link https://riftn.com/app ; wait 7 ; all 20

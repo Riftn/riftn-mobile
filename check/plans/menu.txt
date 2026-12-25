@@ -1,0 +1,11 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+01-menu | tap Open menu ; wait 4
+02-create | tap Create ; wait 2
+03-discover | tap Discover ; wait 2
+04-money | tap Money ; wait 2
+05-riftn | tap Riftn ; wait 2
+06-main | tap Main ; wait 2
+07-explore | tap Explore ; wait 5
+-b | back ; wait 3 ; tap Open menu ; wait 3
+08-communities | tap Communities ; wait 5
+09-communities | link https://riftn.com/app/communities ; wait 8 ; all 18

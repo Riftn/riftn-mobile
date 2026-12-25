@@ -1,0 +1,3 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14
+01-open | link https://riftn.com/@maldoteth ; wait 9
+02-profile | link https://riftn.com/@maldoteth ; wait 9 ; all 26

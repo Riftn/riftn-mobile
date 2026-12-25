@@ -104,8 +104,12 @@ def step(line):
     if m:
         base = [a for a in acts if not a.startswith("all ")]
         for a in base: act(a)
-        labels(name); every = [n for n in nodes(ui()) if n["click"] and 60 < n["y"] < 1500]
+        labels(name); every = [n for n in nodes(ui()) if n["click"] and 60 < n["y"] < 1500 and n["box"][3] - n["box"][1] < 1200]
         seen = set(); i = 0
+        want = {n["words"] for n in every if n["words"]}
+        def there():
+            got = {n["words"] for n in nodes(ui()) if n["click"]}
+            return front() == PKG and len(want & got) >= .6 * max(1, len(want))
         for n in every:
             key = (n["words"], n["box"][0] // 20, n["box"][1] // 20)
             if key in seen or i >= int(m[0].split()[1]): continue
@@ -115,7 +119,9 @@ def step(line):
                 sh(f"input tap {n['x']} {n['y']}"); time.sleep(3)
                 if front() != PKG: print("      left the app to", front())
                 sh("input keyevent 4"); time.sleep(2)
-            if front() != PKG or i % 6 == 0:
+            for again in (0, 1):
+                if there(): break
+                if again: act("stop"); time.sleep(1)
                 for a in base: act(a)
         return
     # Look up the words before filming, so the film holds only the tap.

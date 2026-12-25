@@ -8,6 +8,7 @@ mkdir -p shots
 adb root >/dev/null; sleep 3; adb wait-for-device
 $A wm density 320 >/dev/null
 $A settings put system screen_off_timeout 1800000
+$A settings put global hide_error_dialogs 1
 $A svc power stayon true
 $A getprop ro.product.cpu.abilist
 

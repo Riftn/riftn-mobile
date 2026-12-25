@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14
+01-arcade | link https://riftn.com/arcade ; wait 8 ; all 14
+02-music | link https://riftn.com/music ; wait 8 ; all 12
+03-apps | link https://riftn.com/apps ; wait 8 ; all 8
