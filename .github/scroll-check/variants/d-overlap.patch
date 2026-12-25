@@ -1,0 +1,69 @@
+diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
+index 776abd84..ff9cc0dd 100644
+--- a/components/Home/FeedVideoPlayer.tsx
++++ b/components/Home/FeedVideoPlayer.tsx
+@@ -897,6 +897,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+   }, [playbackPhase, endStarting, onPlaybackFailed, videoUrl]);
+   const stopPlayback = useCallback(() => {
+     if (!ownsPlayerRef.current() || postMediaIsTransferring(videoSession) || (isPictureInPicturePlayer(playerRef.current) && !visualActivity.isCallBusy())) return;
++    console.warn('VPSTATE STOP ' + (postPage ? 'POST' : 'CARD') + String(new Error().stack).split('\\n').slice(1, 4).join('|').slice(0, 200));
+     playbackAllowedRef.current = false;
+     recovery.stop();
+     pendingPlayRef.current = false;
+@@ -1001,6 +1002,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+         player.addListener("playingChange", ({ isPlaying: playing }) => {
+           if (!ownsPlayerRef.current()) return;
+           // Native readiness can arrive after another card claimed playback.
++          console.warn('VPSTATE CHANGE ' + playing + ' allowed=' + playbackAllowedRef.current + ' ' + (postPage ? 'POST' : 'CARD') + ' playing=' + player.playing + ' st=' + player.status + ' t=' + player.currentTime.toFixed(2));
+           if (playing && !playbackAllowedRef.current && !isPictureInPicturePlayer(player)) {
+             try { player.pause(); } catch {}
+             return;
+@@ -1160,6 +1162,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+       frame.measureInWindow((_x, y, _w, h) => {
+         if (!(h > 0)) return;
+         const shown = Math.max(0, Math.min(y + h, screenHeight) - Math.max(y, 0)) / h;
++        if (isPlayingRef.current) console.warn('VIDEOBOX ' + tokenId + ' ' + Math.round(y) + ' ' + Math.round(h) + ' ' + Math.round(playerRef.current?.duration || 0));
+         if (isPlayingRef.current && shown < OFFSCREEN_PAUSE_SHARE) {
+           if (isPictureInPicturePlayer(playerRef.current)) return;
+           offscreenPausedRef.current = true;
+@@ -1421,6 +1424,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+   useLayoutEffect(() => {
+     if (!ownsVideo) return;
+     const playing = player.playing;
++    console.warn('VPSTATE CLAIM ' + (postPage ? 'POST' : 'CARD') + ' playing=' + player.playing + ' st=' + player.status + ' t=' + player.currentTime.toFixed(2));
+     playerRef.current = player;
+     playbackAllowedRef.current = playing;
+     isPlayingRef.current = playing;
+@@ -2744,6 +2748,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+   // session leaves the player mounted without its clip: both count as leaving.
+   const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
+   const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
++  if (mountPlayer || isVisible) console.warn('VPSTATE ' + Date.now() % 1e6 + ' ' + postKey + ' vis=' + +isVisible + ' auto=' + +isAutoplayActive + ' allowed=' + +playbackAllowed + ' mount=' + +mountPlayer + ' showing=' + +showing);
+   const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
+   const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
+   const activePlayer = playerMounted ? (
+diff --git a/libs/post-media-session.ts b/libs/post-media-session.ts
+index d295e4da..b1be1843 100644
+--- a/libs/post-media-session.ts
++++ b/libs/post-media-session.ts
+@@ -86,6 +86,7 @@ export function claimPostMedia<T>(key: string, session: PostMediaSession<T>, tok
+     if (index >= 0) session.claims.splice(index, 1);
+     if (session.priorityOwner === token) session.priorityOwner = undefined;
+     session.listeners.forEach(fn => fn());
++    console.warn('VPSTATE RELEASE left=' + session.claims.length + ' playing=' + (session.value as any)?.playing + ' moving=' + postMediaIsTransferring(session));
+     if (session.claims.length) return;
+     session.releasedAt = ++releases;
+     try { session.releasedPlaying = !!(session.value as { playing?: boolean } | null)?.playing; } catch { session.releasedPlaying = false; }
+diff --git a/navigation/CoveredPageFade.tsx b/navigation/CoveredPageFade.tsx
+index 342453a7..51d1e096 100644
+--- a/navigation/CoveredPageFade.tsx
++++ b/navigation/CoveredPageFade.tsx
+@@ -97,7 +97,7 @@ export default function CoveredPageFade({ navigation, children }: { navigation:
+     // Covered by a push: closing 1, goingForward 1.
+     const covered = Animated.multiply(
+       Animated.multiply(closing, goingForward),
+-      progress.interpolate({ inputRange: [0, GONE_BY], outputRange: [0, 1], extrapolate: "clamp" }),
++      progress.interpolate({ inputRange: [0.1, 0.45], outputRange: [0, 1], extrapolate: "clamp" }),
+     );
+     // Shown again by a pop: closing 0, goingForward 0.
+     const notClosing = closing.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
