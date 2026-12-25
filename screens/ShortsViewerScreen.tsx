@@ -171,6 +171,7 @@ import BoostSheet from "../components/common/BoostSheet";
 import { useSuperpowers } from "../hooks/useSuperpowers";
 import Avatar from "../components/common/Avatar";
 import BadgeArtwork from "../components/common/BadgeArtwork";
+import { PremiumMark } from "../components/Premium/PremiumMark";
 import TranslateButton from "../components/ui/TranslateButton";
 import { useTranslation } from "../hooks/useTranslation";
 import {
@@ -3534,6 +3535,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
                         fadeDuration={0}
                       />
                     ) : null}
+                    <PremiumMark address={minterAddress} style={{ height: 20, marginLeft: 4 }} />
                   </View>
                   {(!scroller || (onFeedMenu && displayName !== username)) && username ? (
                     <Text numberOfLines={1} style={styles.creatorHandle}>

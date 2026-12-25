@@ -8,6 +8,7 @@
  */
 import Icon from "../ui/Icon";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -74,6 +75,7 @@ const PersonRow = memo(function PersonRow({ item, sub, onPress }: { item: Person
           {badgeImg ? (
             <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
           ) : null}
+          <PremiumMark address={addrOf(item)} size={15} style={{ height: 21 }} />
         </View>
         {sub ? (
           <Text className="text-theme-neutrals-400 text-[12px] mt-0.5" numberOfLines={1}>{sub}</Text>

@@ -18,6 +18,7 @@ import { PointsIcon } from "./PointsIcon";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor, getInlineBadgeOpticalStyle } from "../../libs/misc";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { renderLinkEmojis } from "../common/LinkEmoji";
 import { expandEmojiTokens } from "../common/EmojiText";
 import { TEXT_SHADOW } from "../common/ViewerChrome";
@@ -229,6 +230,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               {badgeImg ? (
                 <BadgeArtwork source={badgeImg} style={getInlineBadgeOpticalStyle(badgeImg, 15)} contentFit="contain" />
               ) : null}
+              <PremiumMark address={a.user?.address || a.address} size={14} style={{ marginLeft: 3, transform: [{ translateY: 2 }] }} />
               {creatorBadges ? <Text accessibilityLabel={creatorBadges.label} style={{ fontSize: 12 }}>{" "}{creatorBadges.emojis}</Text> : null}{" "}
             </Text>
             {!a.meta?.gifUrl ? <Text style={{ color: '#FFFFFF' }}>{expandEmojiTokens(renderLinkEmojis(translation.isTranslated ? translation.translatedTexts.content : a.meta?.content, { onLongPress: onHold ? handleHold : undefined }))}</Text> : null}

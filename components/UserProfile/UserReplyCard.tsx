@@ -2,6 +2,7 @@ import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -103,6 +104,7 @@ interface AuthorDisplay {
   badgeImg?: number;
   /** What the profile sheet opens on — the username, else the address. */
   profileId?: string;
+  address?: string;
 }
 
 /**
@@ -119,6 +121,7 @@ function describeAuthor(author: UserReplyAuthor | null | undefined, fallbackAddr
     avatarUri: avatarUriFor(author?.avatarImageUrl),
     badgeImg: author?.hideBadgeAndBalance ? undefined : getBadgeUrlFor(author),
     profileId: author?.username || author?.address || fallbackAddress || undefined,
+    address: author?.address || fallbackAddress || undefined,
   };
 }
 
@@ -145,6 +148,7 @@ const AuthorHeader: React.FC<AuthorDisplay & { time?: string; onPress?: () => vo
   handle,
   avatarUri,
   badgeImg,
+  address,
   time,
   onPress,
 }) => (
@@ -170,6 +174,7 @@ const AuthorHeader: React.FC<AuthorDisplay & { time?: string; onPress?: () => vo
             contentFit="contain"
           />
         ) : null}
+        <PremiumMark address={address} size={14} style={{ height: 20, marginLeft: 3 }} />
       </View>
       {handle || time ? (
         <View className="flex-row items-center">

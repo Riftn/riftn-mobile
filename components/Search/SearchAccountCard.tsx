@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import React, { FC, useCallback } from "react";
 import { View, Text, TouchableOpacity} from "react-native";
 import SmartImage from "../common/SmartImage";
@@ -104,6 +105,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
               contentFit="contain"
             />
           ) : null}
+          <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }} />
         </View>
         {/* <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
           @{username}

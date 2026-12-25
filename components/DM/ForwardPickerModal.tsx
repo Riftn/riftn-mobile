@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, TextInput} from "react-native";
@@ -86,6 +87,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
             {badgeImg ? (
               <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
             ) : null}
+            <PremiumMark address={other?.address} size={15} style={{ height: 21 }} />
           </View>
           <Ionicons name="arrow-redo" size={18} color="#A6A9AC" />
         </TouchableOpacity>

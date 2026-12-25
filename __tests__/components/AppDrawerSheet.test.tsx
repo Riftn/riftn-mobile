@@ -15,6 +15,7 @@ const SHEET_HEIGHT = 844 * 0.85;
 
 const mockHandlers: Record<string, (e: Record<string, number>) => void> = {};
 let mockTheme: AppThemeName = 'system';
+jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null }));
 jest.mock('../../libs/haptics', () => { const f = jest.fn(async () => {}); return { Haptics: { impactAsync: f, selectionAsync: f, notificationAsync: f, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' }, NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' } }, haptic: { tap: jest.fn(), press: jest.fn(), select: jest.fn(), success: jest.fn(), error: jest.fn() }, tapVibrationEnabled: () => true, setTapVibrationEnabled: jest.fn(), subscribeTapVibration: () => () => {} }; });
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('../../libs/profiles', () => ({ currentProfileId: jest.fn(() => null), listProfiles: jest.fn(async () => []) }));

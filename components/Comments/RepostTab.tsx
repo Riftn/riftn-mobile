@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useCallback, useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -71,6 +72,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => 
               contentFit="contain"
             />
           )}
+          <PremiumMark address={item.address} size={15} style={{ height: 20 }} />
           <NewMemberChip address={item.address} />
         </View>
         {hasUsername && (

@@ -16888,6 +16888,8 @@
   },
   "premiumPlan": {
     "member": "Membre Premium",
+    "tickAbout": "La coche bleue est incluse avec Riftn Premium.",
+    "tickMore": "Voir ce que Premium inclut",
     "failed": "Ça n'a pas marché. Réessaie.",
     "current": "Ton plan",
     "soon": "Bientôt",

@@ -17134,6 +17134,8 @@
   },
   "premiumPlan": {
     "member": "Premium-lid",
+    "tickAbout": "Het blauwe vinkje hoort bij Riftn Premium.",
+    "tickMore": "Bekijk wat Premium bevat",
     "failed": "Dat lukte niet. Probeer het opnieuw.",
     "current": "Jouw plan",
     "soon": "Binnenkort",

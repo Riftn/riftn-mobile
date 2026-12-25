@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../components/common/BadgeArtwork";
+import { PremiumMark } from "../components/Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../libs/misc";
 import SmartImage from "../components/common/SmartImage";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -92,6 +93,7 @@ const UserRow: React.FC<{
           {!!badgeImg && (
             <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
           )}
+          <PremiumMark address={user.address} size={14} style={{ height: 20 }} />
           {user.isModerator && (
             <View className="bg-white/10 rounded px-1.5 py-0.5">
               <Text className="text-theme-neutrals-200 text-[10px] font-bold">{t("liveChat.modBadge")}</Text>

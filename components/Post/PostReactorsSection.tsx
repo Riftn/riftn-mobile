@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import SocialAvatar from "../common/SocialAvatar";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import ReactionInfoSheet from "../Home/ReactionInfoSheet";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getPostLikers } from "../../services/nft.service";
@@ -78,6 +79,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Text style={[styles.name, { lineHeight: 20 }]} numberOfLines={1}>{displayName}</Text>
                     {badge && <BadgeArtwork source={badge} style={getBadgeHoverOpticalStyle(badge, 14, 0, 20)} />}
+                    <PremiumMark address={person.address} size={15} style={{ height: 20, marginLeft: 3 }} />
                   </View>
                   {!!person.username && (
                     <Text style={styles.handle} numberOfLines={1}>@{person.username.replace("@", "")}</Text>

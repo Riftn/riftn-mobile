@@ -51,6 +51,7 @@ import { getAvatarUrl } from "../libs/misc";
 import { truncate } from "../libs/strings.util";
 import Avatar from "../components/common/Avatar";
 import UserBadge from "../components/common/UserBadge";
+import { PremiumMark } from "../components/Premium/PremiumMark";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import ScreenHeader from "../components/ScreenHeader";
 import GlassFollowButton from "../components/ui/GlassFollowButton";
@@ -220,6 +221,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
               {displayName}
             </Text>
             <UserBadge user={user} size={15} lineHeight={20} />
+            <PremiumMark address={user.address} size={15} style={{ height: 20, marginLeft: 3 }} />
           </View>
           <View className="flex-row items-center mt-0.5">
             {isNew && (
@@ -313,6 +315,7 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
               {displayName}
             </Text>
             <UserBadge user={item.user} size={15} lineHeight={20} />
+            <PremiumMark address={item.user.address} size={15} style={{ height: 20, marginLeft: 3 }} />
           </View>
           {item.user.username && (
             <Text className="text-theme-neutrals-400 text-[13px] mt-0.5" numberOfLines={1}>

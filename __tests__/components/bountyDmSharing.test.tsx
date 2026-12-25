@@ -11,6 +11,7 @@ const mockDelivery = jest.fn(async () => true);
 const mockStatus = jest.fn(async () => ({ perMessageFee: 0, freeAccessUsers: [] as string[] }));
 const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
+jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null }));
 jest.mock('../../context/WebSocketContext', () => ({ useWebSocketApi: () => ({}) }));
 jest.mock('../../services/dm/dm.api', () => ({ getDmUserStatus: (...args: unknown[]) => (mockStatus as any)(...args) , roomChatId: (id: string) => `room:${id}` }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: [] }) }));

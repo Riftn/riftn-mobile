@@ -5,6 +5,7 @@ import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
 import { Haptics } from "../../libs/haptics";
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import ChatPetBadge from "../Pet/ChatPetBadge";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import env from "../../config/env";
@@ -368,6 +369,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             {!!badgeImg && (
               <BadgeArtwork source={badgeImg} style={badgeStyle} contentFit="contain" />
             )}
+            <PremiumMark address={message.senderAddress} size={nameSize} style={{ height: nameLine, marginLeft: 3 }} />
             {!isAssistant ? <ChatPetBadge address={message.senderAddress} fontSize={nameSize} lineHeight={nameLine} /> : null}
           </View>
           {message.isPinned && (

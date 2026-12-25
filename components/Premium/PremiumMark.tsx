@@ -1,5 +1,5 @@
-import React from "react";
-import { View, type StyleProp, type ViewStyle } from "react-native";
+import React, { useState } from "react";
+import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import Svg, { Path } from "react-native-svg";
 import { useIsPremium } from "../../hooks/usePremiumStatus";
@@ -14,13 +14,32 @@ export function PremiumTick({ size = 16 }: { size?: number }) {
   );
 }
 
-/** The blue tick beside a Premium member's name. Draws nothing for everyone else. */
+interface NoteProps { open: boolean; onClose: () => void }
+
+/** Loaded on the first tap: names are everywhere, the note almost never. */
+function PremiumNote(props: NoteProps) {
+  const Note = require("./PremiumNote").default as React.ComponentType<NoteProps>;
+  return <Note {...props} />;
+}
+
+/** The blue tick beside a Premium member's name; a tap says what it is. Draws nothing for everyone else. */
 export function PremiumMark({ address, size, style }: { address?: string | null; size?: number; style?: StyleProp<ViewStyle> }) {
   const { t } = useTranslation();
+  // The note only mounts once the tick has been tapped: a chat draws hundreds of these.
+  const [open, setOpen] = useState<boolean | null>(null);
   if (!useIsPremium(address)) return null;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={t("premiumPlan.member")} style={[{ flexShrink: 0, justifyContent: "center" }, style]}>
-      <PremiumTick size={size} />
+    <View style={[{ flexShrink: 0, justifyContent: "center" }, style]}>
+      <Pressable
+        onPress={(event) => { event.stopPropagation(); setOpen(true); }}
+        hitSlop={6}
+        accessibilityRole="button"
+        accessibilityLabel={t("premiumPlan.member")}
+        testID="premium-mark"
+      >
+        <PremiumTick size={size} />
+      </Pressable>
+      {open !== null && <PremiumNote open={open} onClose={() => setOpen(false)} />}
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { FC, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
@@ -91,6 +92,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
             contentFit="contain"
           />
         ) : null}
+        <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }} />
       </View>
       <Text
         className="text-theme-neutrals-400 text-[10px] text-center"

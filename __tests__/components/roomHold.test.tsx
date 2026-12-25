@@ -15,6 +15,7 @@ const mockRoom = jest.fn(() => ({
   isLoading: false, isHost: false, addReaction: mockAdd, removeReaction: mockRemove,
 }));
 
+jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null }));
 jest.mock('../../hooks/useComposeTranslate', () => ({ useComposeTranslate: () => ({ busy: false, lang: 'en', pickerOpen: false }) }));
 jest.mock('../../components/Settings/LanguageSelectModal', () => 'LanguageSelectModal');
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
