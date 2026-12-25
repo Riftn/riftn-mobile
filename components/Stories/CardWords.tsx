@@ -5,10 +5,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
+import { ROW_HEIGHT, footGap } from "./CardFoot";
 import { colors, tagFills, tagWord, type ActivityKind } from "./activity";
 
-/** How far above the bottom of the screen the words end; the foot sits under them. */
-export const WORDS_BOTTOM = 84;
+/** How far above the bottom of the foot row the words end. */
+export const WORDS_OVER_FOOT = ROW_HEIGHT + 20;
 export const WORD_GAP = 10;
 export const TAG_HEIGHT = 22;
 
@@ -55,7 +56,7 @@ export function CardTag({ kind }: { kind: ActivityKind }) {
  * The words of a preview card, in one place on every kind: the word tag, a big
  * title and one line of facts, just above the foot. Same as web CardWords.tsx.
  */
-export function CardWords({ kind, title, size, line, faces, tag, children }: {
+export function CardWords({ kind, title, size, line, faces, tag, lift = 0, children }: {
   kind: ActivityKind;
   title?: React.ReactNode;
   size?: "medium" | "text";
@@ -64,13 +65,15 @@ export function CardWords({ kind, title, size, line, faces, tag, children }: {
   faces?: (string | null | undefined)[];
   /** In place of the word tag. */
   tag?: React.ReactNode;
+  /** Room for the quick reactions, where the foot has them. */
+  lift?: number;
   children?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const [broken, setBroken] = useState<string[]>([]);
   const pictures = (faces ?? []).filter((src): src is string => !!src && !broken.includes(src));
   return (
-    <View style={[styles.words, { bottom: insets.bottom + WORDS_BOTTOM }]} pointerEvents="box-none">
+    <View style={[styles.words, { bottom: footGap(insets.bottom) + WORDS_OVER_FOOT + lift }]} pointerEvents="box-none">
       {children}
       <View pointerEvents="none">{tag ?? <CardTag kind={kind} />}</View>
       {typeof title === "string"

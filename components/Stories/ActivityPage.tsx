@@ -7,11 +7,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useIsFocused } from "@react-navigation/native";
 import type { TFunction } from "i18next";
 import type { ActivityPlay, ActivityShow } from "./activity-play";
 import { colors, timeLeft } from "./activity";
 import { useTopTv } from "./useShelfTv";
 import { CardMelt, CardWords } from "./CardWords";
+import { REACTIONS_HEIGHT } from "./CardFoot";
 import { storedAvatarSources } from "../../libs/misc";
 import { supabase } from "../../services/supabase";
 import { getLiveChatMessages } from "../../services/livechat.service";
@@ -235,7 +237,7 @@ function CountdownSlide({ at, spaceId, play, cover, onReady }: { at: string; spa
   );
 }
 
-/** The replay itself plays; its timeline is at the foot of the page. */
+/** A preview of the replay; Watch opens the whole of it. */
 function ReplaySlide({ url, views, play, cover, paused, muted, onReady }: { url: string; views?: number | null; play: ActivityPlay; cover: string | null; paused: boolean; muted: boolean; onReady: () => void }) {
   const { t } = useTranslation();
   useEffect(() => { onReady(); }, [onReady]);
@@ -245,7 +247,7 @@ function ReplaySlide({ url, views, play, cover, paused, muted, onReady }: { url:
         <LiveFeedPreview inStory replay sound={!muted} url={url} thumbnail={cover ?? undefined} active paused={paused} />
       </Suspense>
       <CardMelt src={cover} kind={play.kind} />
-      <CardWords kind={play.kind} title={play.title} line={viewsLine(views, t) ?? play.detail} />
+      <CardWords lift={play.heart ? REACTIONS_HEIGHT : 0} kind={play.kind} title={play.title} line={viewsLine(views, t) ?? play.detail} />
     </>
   );
 }
@@ -265,6 +267,9 @@ function TvSlide({ url, play, cover, paused, muted, onReady }: { url: string; pl
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   useEffect(() => { onReady(); }, [onReady]);
+  // Let go of the channel while its page is open over this card, so it never
+  // plays twice, and Back opens it live again with its sound.
+  const focused = useIsFocused();
   // The channel shows its own number in the picture, so this one keeps up with it.
   const tv = useTopTv(true);
   const watching = tv?.streamUrl === url && tv.watching;
@@ -275,7 +280,7 @@ function TvSlide({ url, play, cover, paused, muted, onReady }: { url: string; pl
       <View style={[styles.whole, { top: insets.top + 66, bottom: "30%", justifyContent: "center" }]}>
         <View style={styles.tv}>
           <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
-            <LiveFeedPreview inStory sound={!muted} url={url} thumbnail={cover ?? undefined} active paused={paused} />
+            <LiveFeedPreview inStory sound={!muted} url={url} thumbnail={cover ?? undefined} active={focused} paused={paused} />
           </Suspense>
         </View>
       </View>
@@ -373,7 +378,7 @@ function PostSlide({ text, video, views, play, cover, face, paused, onReady }: {
         </>
       )}
       {pictured ? <CardMelt src={cover} kind={play.kind} /> : null}
-      <CardWords kind={play.kind} title={play.title || text} size={play.title && pictured ? undefined : "text"} line={viewsLine(views, t) ?? play.detail} />
+      <CardWords lift={play.heart ? REACTIONS_HEIGHT : 0} kind={play.kind} title={play.title || text} size={play.title && pictured ? undefined : "text"} line={viewsLine(views, t) ?? play.detail} />
     </>
   );
 }

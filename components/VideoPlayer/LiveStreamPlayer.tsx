@@ -3394,7 +3394,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           />
         ) : null}
         {streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === "app" && streamId && isPlayingReplay ? (
-          <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} />
+          <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} onGift={playGift} />
         ) : null}
 
         {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}

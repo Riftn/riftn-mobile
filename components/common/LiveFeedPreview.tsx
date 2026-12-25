@@ -113,6 +113,15 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
     void measure(player.videoTrack?.size ?? player.availableVideoTracks[0]?.size);
     return () => { active = false; source.remove(); track.remove(); };
   }, [player, url, onStreamAspect, replay, streamId]);
+  // A story lets go of its player when a page opens over it. The player lives on
+  // for a moment in case someone takes it over; it must not be heard meanwhile.
+  useEffect(() => {
+    if (!inStory) return;
+    return () => {
+      if (liveMiniOwnsPlayer(url) || sharedLivePlayerHolders(url) > 0) return;
+      try { player.pause(); } catch { /* Already released. */ }
+    };
+  }, [inStory, player, url]);
   const inMini = useSyncExternalStore(subscribeLiveMini, () => liveMiniOwnsPlayer(url));
   const focused = useScreenFocused();
   const playbackAllowed = useFeedPlaybackAllowed(inStory);

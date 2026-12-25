@@ -32,4 +32,12 @@ describe("Live TV layout", () => {
   it("lifts the player by the raw keyboard height only once", () => {
     expect(source).toContain("marginBottom: kbVisible ? kbHeight : 0");
   });
+
+  // Opened on one channel, the page used to start the first channel of the list
+  // and then swap, and the row under the picture grew with the phone's height.
+  it("opens in one layout, on the channel that was asked for", () => {
+    expect(source).toContain("const waiting = opening || channels.isPending;");
+    expect(source).toContain("const channel = waiting ? null : list[index] ?? null;");
+    expect(source).not.toMatch(/minHeight: Math\.max\(68/);
+  });
 });

@@ -42,10 +42,10 @@ export function entryPriceOf(community: Partial<Community> | null | undefined): 
 export function chatsFromMemberships(
   rows: UserCommunityRow[] | undefined,
   isListed: (communityId: string) => boolean = () => false,
-): Community[] {
+): (Community & { joined_at?: string | null })[] {
   return (rows ?? [])
-    .map((row: any) => row.communities as Community | null)
-    .filter((c): c is Community => !!c && !isPublicChatCommunity(c.id) && (communityKindOf(c) !== "community" || isListed(c.id)))
+    .map((row: any) => (row.communities as Community | null) && { ...(row.communities as Community), joined_at: row.joined_at as string | null | undefined })
+    .filter((c): c is Community & { joined_at: string | null | undefined } => !!c && !isPublicChatCommunity(c.id) && (communityKindOf(c) !== "community" || isListed(c.id)))
     .sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")));
 }
 

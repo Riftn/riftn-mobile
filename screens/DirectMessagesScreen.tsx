@@ -25,12 +25,13 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import NewDMModal from "../components/DM/NewDMModal";
 import ChatSearchDiscover from "../components/DM/ChatSearchDiscover";
+import { chatTime, sortChats, type ChatOrder } from "../libs/chat-list-order";
 import GroupChatRow from "../components/DM/GroupChatRow";
 import { CHAT_ROW_MIN_HEIGHT, CHAT_ROW_PHOTO, CHAT_ROW_RADIUS, ChatCard, useChatListSpacing } from "../components/DM/ChatCard";
 import { ChatListSkeleton } from "../components/DM/ChatListSkeleton";
 import UnreadCountChip from "../components/DM/UnreadCountChip";
 import DeleteMessageSheet, { type DeleteRequest, type DeleteScope } from "../components/DM/DeleteMessageSheet";
-import { usePublicChatLastLine, useRoomChatSummaries } from "../hooks/useRoomChatSummaries";
+import { chatTimes, publicChatAt, usePublicChatLastLine, useRoomChatSummaries } from "../hooks/useRoomChatSummaries";
 import { roomPreviewLine } from "../libs/room-chat-read";
 import { formatShortAgo } from "../libs/date.util";
 import ReactionAlertBadge, { reactionAlertLine } from "../components/DM/ReactionAlertBadge";
@@ -100,6 +101,13 @@ const LIGHT_TOOL = { backgroundColor: "rgba(0,0,0,0.08)" } as const;
 const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" } as const;
 const BARE_TOOL = { backgroundColor: "transparent" } as const;
 const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
+
+/** One row of the list: a private chat, a group (channel, community) or Public Chat. */
+type ChatListRow = ChatOrder & { id: string } & (
+  | { kind: "dm"; conv: DmConversation }
+  | { kind: "room"; room: ReturnType<typeof chatsFromMemberships>[number] }
+  | { kind: "public" }
+);
 
 const DirectMessagesInner: React.FC = () => {
   usePerfProbe("DirectMessages");
@@ -262,7 +270,7 @@ const DirectMessagesInner: React.FC = () => {
   ), [chatPrefs]);
   const archivedRoom = useCallback((c: { id: string }) => isPrefArchived(chatPrefs.get(roomChatId(c.id))), [chatPrefs]);
 
-  // Filtered & sorted conversations
+  // Filtered conversations (the list below puts them in order)
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = q
@@ -285,15 +293,9 @@ const DirectMessagesInner: React.FC = () => {
     return scoped
       .filter(c => q || requestsMode || archivedDm(c) === showingArchive)
       .filter((c) => !pendingDeletes.has(c._id))
-      .filter((c) => !isAuthorBlocked(getOtherParticipant(c, myUserId, myAddress)?.address))
-      .sort(
-        (a, b) =>
-          pinnedAt(chatPrefs.get(b._id)) - pinnedAt(chatPrefs.get(a._id)) ||
-          +new Date(b.updatedAt || b.lastMessageAt || 0) -
-          +new Date(a.updatedAt || a.lastMessageAt || 0),
-      );
+      .filter((c) => !isAuthorBlocked(getOtherParticipant(c, myUserId, myAddress)?.address));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversations, query, myUserId, myAddress, pendingDeletes, blockedVersion, requestsMode, archivedDm, showingArchive, chatPrefs]);
+  }, [conversations, query, myUserId, myAddress, pendingDeletes, blockedVersion, requestsMode, archivedDm, showingArchive]);
 
   const convHasUnread = useCallback(
     (c: DmConversation) => (c.unreadCount || 0) > 0 || !!chatPrefs.get(c._id)?.markedUnread || !!chatPrefs.get(c._id)?.reactions,
@@ -307,10 +309,7 @@ const DirectMessagesInner: React.FC = () => {
   const roomSummaries = useRoomChatSummaries(groupChats.map((c) => c.id), isSignedIn ? myAddress : null);
   const publicLastLine = usePublicChatLastLine(!!isSignedIn);
   const shownGroups = useMemo(
-    () => (tabFilter === "unread" ? groupChats.filter((c) => !!chatPrefs.get(roomChatId(c.id))?.markedUnread || !!chatPrefs.get(roomChatId(c.id))?.reactions || (roomSummaries[c.id]?.unread ?? 0) > 0) : groupChats).filter(roomInTab).filter(c => query.trim() || archivedRoom(c) === showingArchive)
-      // Pinned groups and communities go first, newest pin on top.
-      .map((c, i) => ({ c, i, at: pinnedAt(chatPrefs.get(roomChatId(c.id))) }))
-      .sort((a, b) => b.at - a.at || a.i - b.i).map(({ c }) => c),
+    () => (tabFilter === "unread" ? groupChats.filter((c) => !!chatPrefs.get(roomChatId(c.id))?.markedUnread || !!chatPrefs.get(roomChatId(c.id))?.reactions || (roomSummaries[c.id]?.unread ?? 0) > 0) : groupChats).filter(roomInTab).filter(c => query.trim() || archivedRoom(c) === showingArchive),
     [groupChats, tabFilter, chatPrefs, roomInTab, roomSummaries, archivedRoom, showingArchive, query],
   );
   const roomsUnread = groupChats.filter(c => !archivedRoom(c)).reduce((n, c) => n + (roomSummaries[c.id]?.unread ?? 0), 0);
@@ -746,7 +745,7 @@ const DirectMessagesInner: React.FC = () => {
   );
 
   const keyExtractor = useCallback(
-    (item: DmConversation) => item._id,
+    (item: ChatListRow) => item.id,
     [],
   );
 
@@ -862,25 +861,9 @@ const DirectMessagesInner: React.FC = () => {
   const chatSpacing = useChatListSpacing();
   const SEPARATOR = useMemo(() => ({ height: chatSpacing.gap }), [chatSpacing.gap]);
 
-  const publicChatItem = useMemo(
+  // Public Chat's own row in the list.
+  const publicRow = useMemo(
     () => (
-      <>
-      <View style={SEPARATOR} />
-      {inRequests ? (
-        <>
-          <Text className="text-theme-neutrals-400 text-[13px] px-4" style={{ lineHeight: 18 }}>
-            {t("dmRequests.hint", { defaultValue: "Messages from people you don't follow. Accept one, reply or follow them and the chat moves to your inbox." })}
-          </Text>
-          <View style={SEPARATOR} />
-        </>
-      ) : (
-      <>
-      {/* Statuses from people you follow, Instagram style, above the chat cards. */}
-      {!!myAddress && !showingArchive && !query.trim() && (
-        <StatusRow me={statusMe} onOpen={openNotes} bottomSpacing={SEPARATOR.height} />
-      )}
-      {(tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions))) && publicInTab && (
-      <>
       <ChatCard unread={publicUnread > 0 || !!publicReactions}>
       <TouchableOpacity
         onPress={handleOpenLiveChat}
@@ -935,27 +918,67 @@ const DirectMessagesInner: React.FC = () => {
         </View>
       </TouchableOpacity>
       </ChatCard>
+    ),
+    [handleOpenLiveChat, publicUnread, publicReactions, publicLastLine, myAddress, t],
+  );
+
+  // One list: pinned chats first, then newest message first. Private chats,
+  // groups and Public Chat all share it (libs/chat-list-order). The first load
+  // waits for the private chats, so rows never shuffle into place.
+  const publicShown = !inRequests && publicInTab && (tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions)));
+  const firstLoad = !!contactsLoading && !hasConversations && !contactsError && !query.trim();
+  const rows = useMemo<ChatListRow[]>(() => (firstLoad ? [] : sortChats<ChatListRow>([
+    ...(publicShown ? [{ kind: "public" as const, id: PUBLIC_CHAT_PREF_ID, pinnedAt: 0, lastAt: publicChatAt(publicLastLine?.created_at) }] : []),
+    ...(inRequests ? [] : shownGroups).map((c) => ({
+      kind: "room" as const, id: roomChatId(c.id), room: c,
+      pinnedAt: pinnedAt(chatPrefs.get(roomChatId(c.id))),
+      lastAt: chatTime(roomSummaries[c.id]?.last?.created_at) || chatTimes.get(myAddress, c.id) || chatTime(c.joined_at, c.created_at),
+    })),
+    ...shown.map((c) => ({
+      kind: "dm" as const, id: c._id, conv: c,
+      pinnedAt: pinnedAt(chatPrefs.get(c._id)),
+      lastAt: chatTime(c.messages?.[0]?.createdAt, c.lastMessageAt, c.updatedAt),
+    })),
+  ])), [firstLoad, publicShown, publicLastLine, inRequests, shownGroups, shown, chatPrefs, roomSummaries, myAddress]);
+
+  const renderRow = useCallback(({ item }: { item: ChatListRow }) => {
+    if (item.kind === "public") return publicRow;
+    if (item.kind === "dm") return renderItem({ item: item.conv });
+    const c = item.room;
+    return (
+      <GroupChatRow
+        community={c}
+        onPress={() => (picking ? toggleBulk(roomChatId(c.id)) : openGroupChat(c))}
+        onLongPress={() => (picking ? toggleBulk(roomChatId(c.id)) : setBulkIds(new Set([roomChatId(c.id)])))}
+        selecting={picking}
+        checked={!!bulkIds?.has(roomChatId(c.id))}
+        markedUnread={!!chatPrefs.get(roomChatId(c.id))?.markedUnread}
+        markedUnreadCount={chatPrefs.get(roomChatId(c.id))?.markedUnreadCount ?? 0}
+        pinned={pinnedAt(chatPrefs.get(roomChatId(c.id))) > 0}
+        reactions={chatPrefs.get(roomChatId(c.id))?.reactions}
+        summary={roomSummaries[c.id]}
+        me={myAddress}
+      />
+    );
+  }, [publicRow, renderItem, picking, toggleBulk, openGroupChat, bulkIds, chatPrefs, roomSummaries, myAddress]);
+
+  const listHeader = useMemo(
+    () => (
+      <>
       <View style={SEPARATOR} />
-      </>
-      )}
-      {shownGroups.map((c) => (
-        <React.Fragment key={c.id}>
-          <GroupChatRow
-            community={c}
-            onPress={() => (picking ? toggleBulk(roomChatId(c.id)) : openGroupChat(c))}
-            onLongPress={() => (picking ? toggleBulk(roomChatId(c.id)) : setBulkIds(new Set([roomChatId(c.id)])))}
-            selecting={picking}
-            checked={!!bulkIds?.has(roomChatId(c.id))}
-            markedUnread={!!chatPrefs.get(roomChatId(c.id))?.markedUnread}
-            markedUnreadCount={chatPrefs.get(roomChatId(c.id))?.markedUnreadCount ?? 0}
-            pinned={pinnedAt(chatPrefs.get(roomChatId(c.id))) > 0}
-            reactions={chatPrefs.get(roomChatId(c.id))?.reactions}
-            summary={roomSummaries[c.id]}
-            me={myAddress}
-          />
+      {inRequests ? (
+        <>
+          <Text className="text-theme-neutrals-400 text-[13px] px-4" style={{ lineHeight: 18 }}>
+            {t("dmRequests.hint", { defaultValue: "Messages from people you don't follow. Accept one, reply or follow them and the chat moves to your inbox." })}
+          </Text>
           <View style={SEPARATOR} />
-        </React.Fragment>
-      ))}
+        </>
+      ) : (
+      <>
+      {/* Statuses from people you follow, Instagram style, above the chat cards. */}
+      {!!myAddress && !showingArchive && !query.trim() && (
+        <StatusRow me={statusMe} onOpen={openNotes} bottomSpacing={SEPARATOR.height} />
+      )}
       {!showingArchive && requestChats.length > 0 && !query.trim() && tabFilter === "all" && !customTab && activeTab !== "direct" && (!tabsOn || !requestsTabShown) && (
         <>
           <ChatCard unread={requestUnread > 0}>
@@ -991,7 +1014,7 @@ const DirectMessagesInner: React.FC = () => {
       )}
       </>
     ),
-    [tabCandidates, navigation, handleOpenLiveChat, publicUnread, publicLastLine, roomSummaries, myAddress, t, shownGroups, openGroupChat, inRequests, requestChats.length, requestUnread, query, picking, bulkIds, chatPrefs, toggleBulk, tabsOn, tabRowTabs, activeTab, tabUnread, tabFilter, publicInTab, customTab, showingArchive, requestsTabShown, SEPARATOR, openNotes, statusMe],
+    [myAddress, t, inRequests, requestChats.length, requestUnread, query, tabsOn, activeTab, tabFilter, customTab, showingArchive, requestsTabShown, SEPARATOR, openNotes, statusMe],
   );
 
   const itemSeparator = useCallback(() => <View style={SEPARATOR} />, [SEPARATOR]);
@@ -1068,18 +1091,19 @@ const DirectMessagesInner: React.FC = () => {
         <ReactionArrivalScope style={{ flex: 1 }}>
         <PullRefreshArea refreshing={!!contactsLoading} onRefresh={refreshContacts}>
         <FlatList
-          data={shown}
+          data={rows}
           keyExtractor={keyExtractor}
-          renderItem={renderItem}
+          renderItem={renderRow}
           keyboardShouldPersistTaps="handled"
           {...inboxMotion}
           contentContainerStyle={{ paddingHorizontal: chatSpacing.inset, paddingTop: 6, paddingBottom: picking ? 150 : 80 }}
           extraData={bulkIds}
           className="flex-1"
-          ListHeaderComponent={publicChatItem}
+          ListHeaderComponent={listHeader}
           renderScrollComponent={renderPullScroll}
-          ListEmptyComponent={
-            showingArchive && shownGroups.length ? null : query.trim().length >= 2 && groupChats.length === 0 ? (
+          // Under the rows, so a new account with only Public Chat still gets Start a chat.
+          ListFooterComponent={
+            shown.length > 0 ? null : firstLoad ? <ChatListSkeleton /> : showingArchive && shownGroups.length ? null : query.trim().length >= 2 && groupChats.length === 0 ? (
               <ChatSearchDiscover
                 query={query}
                 myAddress={myAddress}
@@ -1103,11 +1127,11 @@ const DirectMessagesInner: React.FC = () => {
                   </TouchableOpacity>
                 </View>
               ) : null
-            ) : hasConversations ? (
+            ) : hasConversations ? (rows.length ? null : (
               <View className="items-center mt-10">
                 <Text className="text-theme-neutrals-400">{t("dm.noConversationsFound")}</Text>
               </View>
-            ) : contactsError ? (
+            )) : contactsError ? (
               <LoadErrorState message={t("messages.failedToLoad")} onRetry={refreshContacts} />
             ) : contactsLoading ? (
               <ChatListSkeleton />

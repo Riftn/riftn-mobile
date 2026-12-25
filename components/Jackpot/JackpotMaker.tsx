@@ -7,7 +7,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { CardTag, TAG_HEIGHT, WORDS_BOTTOM, WORD_GAP } from "../Stories/CardWords";
+import { CardTag, TAG_HEIGHT, WORDS_OVER_FOOT, WORD_GAP } from "../Stories/CardWords";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getBadgeUrlFor } from "../../libs/misc";
 
@@ -16,7 +16,7 @@ const MAKER = "0x737a2ef51dada6c163ea4a8a91a59b0c6bf91f47";
 /** The prize and the line under it keep these heights, so the row above them is always in one place. */
 export const PRIZE_HEIGHT = 68;
 export const LINE_HEIGHT = 24;
-const ABOVE_FOOT = WORDS_BOTTOM + LINE_HEIGHT + WORD_GAP + PRIZE_HEIGHT + WORD_GAP;
+const ABOVE_FOOT = WORDS_OVER_FOOT + LINE_HEIGHT + WORD_GAP + PRIZE_HEIGHT + WORD_GAP;
 
 /** Beside the word tag. Drawn over the page's tap areas, so it opens their profile and not the jackpot. */
 export default function JackpotMaker({ bottom, onOpen }: { bottom: number; onOpen: (address: string) => void }) {

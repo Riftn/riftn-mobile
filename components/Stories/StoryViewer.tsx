@@ -84,7 +84,7 @@ import type { ActivityFocus } from "./ActivityControls";
 import { markActivityViewed } from "../../libs/activity-viewed";
 import { hideLabel, viewedKey, type ActivityPlay } from "./activity-play";
 import { captionSize, CardMelt, CardWords } from "./CardWords";
-import { BarGlass, WhiteKey, footStyles } from "./CardFoot";
+import { BarGlass, WhiteKey, footStyles, footGap } from "./CardFoot";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
@@ -847,7 +847,7 @@ export default function StoryViewer({
               kind={linkedKind}
               ratio={ratio}
               fill={item.postFill === true}
-              chipBottom={insets.bottom + 132}
+              chipBottom={footGap(insets.bottom) + 116}
               chip={!words}
               plain={words}
               details={linkedPost.data}
@@ -913,7 +913,7 @@ export default function StoryViewer({
 
         {/* Over the tap areas, so it opens their profile and not the jackpot. */}
         {item.activity?.show?.type === "jackpot" ? (
-          <React.Suspense fallback={null}><JackpotMaker bottom={insets.bottom} onOpen={onOpenProfile} /></React.Suspense>
+          <React.Suspense fallback={null}><JackpotMaker bottom={footGap(insets.bottom)} onOpen={onOpenProfile} /></React.Suspense>
         ) : null}
 
         {/* Who posted it, straight on the picture like the live player: the
@@ -1013,7 +1013,7 @@ export default function StoryViewer({
           accessibilityElementsHidden={!!sheet}
           importantForAccessibility={sheet ? "no-hide-descendants" : "auto"}
         >
-          <View style={[styles.bottomInner, { paddingBottom: typing || focus === "typing" ? 10 : insets.bottom + 16 }]} pointerEvents="box-none">
+          <View style={[styles.bottomInner, { paddingBottom: typing || focus === "typing" ? 10 : footGap(insets.bottom) }]} pointerEvents="box-none">
           {!item.activity && !words && (item.caption || credits) ? (
             <View style={styles.captionWrap} pointerEvents="box-none">
               {credits}
@@ -1116,7 +1116,7 @@ export default function StoryViewer({
           </View>
           )}
           </View>
-          <FloatHearts bursts={bursts} right={own ? 12 : 116} bottom={insets.bottom + 64} />
+          <FloatHearts bursts={bursts} right={own ? 12 : 116} bottom={footGap(insets.bottom) + 48} />
         </KeyboardAvoidingView>
 
         {!own && tipUsed ? (
