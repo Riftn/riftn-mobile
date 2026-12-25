@@ -7,7 +7,7 @@ HERE=.github/scroll-check
 mkdir -p shots
 A="adb shell"
 adb root >/dev/null; sleep 3; adb wait-for-device
-$A wm size; $A wm density 320 >/dev/null
+$A wm size; $A wm density 160 >/dev/null
 $A settings put global window_animation_scale 1
 $A settings put system screen_off_timeout 1800000
 $A svc power stayon true
@@ -63,13 +63,13 @@ measure() { # <build> <round>
     case $n in
       fast) for _ in 1 2 3 4 5 6; do fling 90; sleep 0.35; done; sleep 1.5;;
       slow) for _ in 1 2 3; do fling 1500; sleep 0.3; done;;
-      stop) for _ in 1 2 3 4; do fling 90; sleep 0.25; $A input tap $X $((H/2)) ; sleep 0.5; done;;
+      stop) for _ in 1 2 3 4; do fling 90; sleep 0.25; $A input swipe $X $((H/2)) $X $((H/2)) 60; sleep 0.5; done;;
       natural) for _ in 1 2 3; do fling 90; sleep 3; done;;
     esac
     trace_stop "$1-$2-$n"
     alive "$1 $2 $n"
     [ "$2" = 1 ] && shot "$1-$n"
-    # Back up a little so every gesture has feed left to run on.
+    # Same page again, so a gesture that opened something is undone.
     $A am start -W -a android.intent.action.VIEW -d dehub://app $PKG >/dev/null; sleep 1
   done
 }

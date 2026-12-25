@@ -52,15 +52,45 @@ jobs:
         run: |
           eas env:exec production "cd android && chmod +x gradlew && ./gradlew :app:assembleNonMinifiedRelease -Pdehub.generateProfiles=true -PreactNativeArchitectures=x86_64 --build-cache --no-daemon --max-workers=4 -q"
           mkdir -p out && cp "$(find android/app/build/outputs/apk -name '*.apk' | head -1)" out/base.apk
-      - name: Build the app with the change
-        if: hashFiles('.github/scroll-check/variant.patch') != ''
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base
+          path: out/
+          retention-days: 3
+          compression-level: 0
+
+  repack:
+    needs: build
+    if: ${{ always() && needs.build.result != 'failure' && needs.build.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx patch-package --error-on-fail
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Which base app
+        id: apps
         run: |
-          git apply .github/scroll-check/variant.patch
-          npx patch-package --error-on-fail
-          rm -rf android/app/build/generated/assets
-          eas env:exec production "cd android && ./gradlew :app:assembleNonMinifiedRelease -Pdehub.generateProfiles=true -PreactNativeArchitectures=x86_64 --build-cache --no-daemon --max-workers=4 -q"
-          cp "$(find android/app/build/outputs/apk -name '*.apk' | head -1)" out/new.apk
-          sha256sum out/*.apk
+          read -r RUN NAME < .github/scroll-check/use-run || true
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"; echo "name=${NAME:-base}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.result == 'skipped' && steps.apps.outputs.name || 'base' }}
+          path: base
+          run-id: ${{ needs.build.result == 'skipped' && steps.apps.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Put each change's JavaScript into the base app
+        run: |
+          mkdir -p out && cp base/base.apk out/base.apk
+          eas env:exec production "bash .github/scroll-check/repack.sh base/base.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: apps
@@ -69,29 +99,23 @@ jobs:
           compression-level: 0
 
   scroll:
-    needs: build
-    if: ${{ always() && needs.build.result != 'failure' && needs.build.result != 'cancelled' }}
+    needs: repack
+    if: ${{ always() && needs.repack.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: a, theme: winter, api: 34, gpu: swiftshader_indirect }
-          - { name: b, theme: winter, api: 34, gpu: swangle_indirect }
-          - { name: c, theme: winter, api: 33, gpu: swiftshader_indirect }
-          - { name: d, theme: winter, api: 35, gpu: swiftshader_indirect }
+          - { name: winter, theme: winter }
+          - { name: system, theme: system }
+          - { name: winter2, theme: winter }
     steps:
       - uses: actions/checkout@v4
-      - name: Which apps
-        id: apps
-        run: echo "run=$(cat .github/scroll-check/use-run 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: apps
           path: out
-          run-id: ${{ needs.build.result == 'skipped' && steps.apps.outputs.run || github.run_id }}
-          github-token: ${{ github.token }}
       - name: Use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -101,14 +125,14 @@ jobs:
       - run: pip install -q perfetto
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 34
           target: google_apis
           arch: x86_64
           cores: 4
           ram-size: 4096M
           disk-size: 6G
           disable-linux-hw-accel: false
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 360x780
           disable-animations: false
           script: bash .github/scroll-check/run.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
