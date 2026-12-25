@@ -1,0 +1,11 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 10
+01-flick | swipe 360 900 360 300 160 ; wait 3 ; swipe 360 900 360 300 160 ; wait 3 ; swipe 360 500 360 1200 160 ; wait 3 ; swipe 360 500 360 1200 160 ; wait 3
+02-images | tap Images ; wait 5 ; xy 480 900 ; wait 4 ; back ; wait 3
+03-phototab | xy 480 900 ; wait 4 ; tap Music ; wait 5 ; tap Images ; wait 4
+04-drag | xy 480 900 ; wait 4 ; swipe 360 400 360 1300 260 ; wait 3
+05-build | link https://riftn.com/app/features ; wait 7 ; tap Shipped ; wait 3 ; back ; wait 3
+06-stages | link https://riftn.com/app/stages ; wait 7 ; swipe 360 1100 360 500 300 ; wait 3 ; back ; wait 3
+07-work | link https://riftn.com/app/work ; wait 7 ; back ; wait 3
+08-photos | link https://riftn.com/@dailymovement ; wait 8 ; tap Images ; wait 5 ; xy 120 1250 ; wait 5 ; back ; wait 3
+09-music | tap Home ; wait 4 ; tap Music ; wait 6 ; swipe 360 1100 360 300 200 ; wait 2 ; swipe 360 1100 360 300 200 ; wait 4
+10-signin | link https://riftn.com/app ; wait 6 ; tap Sign in ; wait 6 ; back ; wait 3

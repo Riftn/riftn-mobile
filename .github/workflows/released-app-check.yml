@@ -24,9 +24,9 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, mode: film, plan: r10-check, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: r11-check, part: 0, parts: 1, ours: 1 }
+          - { theme: system-light, mode: film, plan: r11-check, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: r9-back, part: 0, parts: 1, ours: 1, apk: fix }
-          - { theme: system-light, mode: film, plan: r9-back, part: 0, parts: 1, ours: 1, apk: fix }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -42,7 +42,7 @@ jobs:
         if: matrix.apk == 'fix'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 51835253439 -R ${{ github.repository }} -n back-fix-apk -D fix && mv "$(find fix -name '*.apk' | head -1)" app.apk && ls -la app.apk
+        run: gh run download 51835253439 -R ${{ github.repository }} -n back-fix-apk -D fix && mv "$(find fix -name '*.apk' | head -1)" app.apk && xz -dkc check/try.xz > /tmp/code.hbc && python3 check/embed.py app.apk /tmp/code.hbc && ls -la app.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
