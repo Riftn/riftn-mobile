@@ -477,7 +477,8 @@ export default function StoryViewer({
       // is worked out from where the finger is now and how far it has come.
       const canDrag = (g: { moveY: number; dy: number }) => {
         const startY = g.moveY - g.dy;
-        return !sheet && !typing && focus !== "typing" && !openingOriginal
+        // "sheet": a tip sheet is up, and its sideways scroll must not turn the story.
+        return !sheet && !typing && focus !== "typing" && focus !== "sheet" && !openingOriginal
           && startY > edgeTop && startY < Dimensions.get("window").height - edgeBottom;
       };
       return PanResponder.create({

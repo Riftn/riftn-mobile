@@ -104,6 +104,9 @@ import { isShortsPhoto, shortsPhotoMedia } from "../libs/shortsPhotos";
 import { ShortsAudioStage } from "../components/Post/ShortsAudioStage";
 import { ShortsPhotoPager } from "../components/Post/ShortsPhotoPager";
 import { useAppTheme } from "../context/ThemeContext";
+import { TipGemIcon } from "../components/Home/TipGemIcon";
+import { measureGem, openPostGem, usePostGift } from "../libs/post-gifts";
+import { subscribePostTipped } from "../libs/tip-events";
 import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { useSettledVideoSource } from "../hooks/useSettledVideoSource";
 import { useSettledPagerIndex } from "../hooks/useSettledPagerIndex";
@@ -390,6 +393,8 @@ const SHORTS_LAYOUT = "shorts-button-position";
 const IMMERSIVE_SHORTS_LAYOUT = "shorts-button-position-immersive";
 
 interface ActionButtonProps {
+  /** The icon itself, for measuring where it is. */
+  iconRef?: React.RefObject<View | null>;
   side: boolean;
   circular?: boolean;
   icon: IconName;
@@ -434,6 +439,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   onLongPress,
   accessibilityLabel,
   pagerGesture,
+  iconRef,
 }) => {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -491,7 +497,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // taps. If that minHeight ever goes, this needs slop instead.
       style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}
     >
-      <Animated.View style={[circular && styles.actionCircle, { transform: [{ scale }] }]}>
+      <Animated.View ref={iconRef} collapsable={iconRef ? false : undefined} style={[circular && styles.actionCircle, { transform: [{ scale }] }]}>
         {iconNode ? iconNode : glyph ? (
           <ReactionEmoji reaction={glyph} animate={glyphAnimated} playing={glyphPlaying} size={22} textStyle={styles.actionGlyph} />
         ) : (
@@ -664,6 +670,18 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const playbackAllowed = feedPlaybackAllowed || ((sheetOpen || menuHold) && surfaceActive);
   const pipPlayer = React.useSyncExternalStore(subscribePictureInPicture, getPictureInPicturePlayer, getPictureInPicturePlayer);
   const tokenId = item.tokenId ?? item.id;
+  // The gift this viewer sent sits in the diamond's place, and the next one lands there.
+  const postGift = usePostGift(tokenId);
+  const tipIcon = useRef<View | null>(null);
+  const [tipBurst, setTipBurst] = useState(0);
+  useEffect(() => {
+    if (tokenId == null) return;
+    const id = String(tokenId);
+    setTipBurst(0);
+    const leave = openPostGem(id, { light: false, measure: measureGem(() => tipIcon.current) });
+    const quiet = subscribePostTipped((tipped) => { if (tipped === id) setTipBurst((n) => n + 1); });
+    return () => { leave(); quiet(); };
+  }, [tokenId]);
   // Profile reel: a post that is not a video or a photo (text, comic, article,
   // a paid post) is a still slide; nothing plays under it.
   const reelStill = useMemo(() => reelStillOf(item), [item]);
@@ -3016,6 +3034,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       <ActionButton
         side={side} circular={side && railGap != null}
         icon="Gem"
+        iconRef={tipIcon}
+        iconNode={postGift ? <TipGemIcon tipped gift={postGift} burstKey={tipBurst} size={scroller && side ? SCROLLER_RAIL_ICON : side ? 25 : 20} color={ICON_COLOR} /> : undefined}
         label={formatCompactNumber(tipCount)}
         onPress={handleTip}
         onLongPress={onFeedMenu}

@@ -101,6 +101,7 @@ import Disc3Icon from "lucide-react-native/dist/esm/icons/disc-3";
 import DollarSignIcon from "lucide-react-native/dist/esm/icons/dollar-sign";
 import DonutIcon from "lucide-react-native/dist/esm/icons/donut";
 import DownloadIcon from "lucide-react-native/dist/esm/icons/download";
+import EarthIcon from "lucide-react-native/dist/esm/icons/earth";
 import EllipsisIcon from "lucide-react-native/dist/esm/icons/ellipsis";
 import EllipsisVerticalIcon from "lucide-react-native/dist/esm/icons/ellipsis-vertical";
 import EraserIcon from "lucide-react-native/dist/esm/icons/eraser";
@@ -124,6 +125,7 @@ import FolderInputIcon from "lucide-react-native/dist/esm/icons/folder-input";
 import FolderPlusIcon from "lucide-react-native/dist/esm/icons/folder-plus";
 import ForwardIcon from "lucide-react-native/dist/esm/icons/forward";
 import FuelIcon from "lucide-react-native/dist/esm/icons/fuel";
+import FullscreenIcon from "lucide-react-native/dist/esm/icons/fullscreen";
 import FunnelIcon from "lucide-react-native/dist/esm/icons/funnel";
 import Gamepad2Icon from "lucide-react-native/dist/esm/icons/gamepad-2";
 import GaugeIcon from "lucide-react-native/dist/esm/icons/gauge";
@@ -150,7 +152,6 @@ import HourglassIcon from "lucide-react-native/dist/esm/icons/hourglass";
 import HouseIcon from "lucide-react-native/dist/esm/icons/house";
 import IdCardIcon from "lucide-react-native/dist/esm/icons/id-card";
 import ImageIcon from "lucide-react-native/dist/esm/icons/image";
-import ImageDownIcon from "lucide-react-native/dist/esm/icons/image-down";
 import ImagePlusIcon from "lucide-react-native/dist/esm/icons/image-plus";
 import ImagesIcon from "lucide-react-native/dist/esm/icons/images";
 import ImportIcon from "lucide-react-native/dist/esm/icons/import";
@@ -448,6 +449,7 @@ export const iconRegistry = {
   DollarSign: DollarSignIcon,
   Donut: DonutIcon,
   Download: DownloadIcon,
+  Earth: EarthIcon,
   Ellipsis: EllipsisIcon,
   EllipsisVertical: EllipsisVerticalIcon,
   Eraser: EraserIcon,
@@ -471,6 +473,7 @@ export const iconRegistry = {
   FolderPlus: FolderPlusIcon,
   Forward: ForwardIcon,
   Fuel: FuelIcon,
+  Fullscreen: FullscreenIcon,
   Funnel: FunnelIcon,
   Gamepad2: Gamepad2Icon,
   Gauge: GaugeIcon,
@@ -497,7 +500,6 @@ export const iconRegistry = {
   House: HouseIcon,
   IdCard: IdCardIcon,
   Image: ImageIcon,
-  ImageDown: ImageDownIcon,
   ImagePlus: ImagePlusIcon,
   Images: ImagesIcon,
   Import: ImportIcon,

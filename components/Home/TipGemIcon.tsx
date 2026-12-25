@@ -5,11 +5,15 @@
  * the same acknowledgement a reaction gets, so a tip never lands silently.
  * `quiet` (the strip under a post) keeps it in the strip's grey: a tipped gem
  * fills in, the way a liked thumb does, and still swirls on a fresh tip.
+ * With `gift`, the gift this viewer sent sits in the diamond's place and takes a
+ * small bounce as it lands.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { Image } from "expo-image";
 import { AccessibilityInfo, Animated, Easing, View } from "react-native";
 import Icon from "../ui/Icon";
+import { giftPicture } from "../../libs/post-gifts";
+import type { TipTierKey } from "../../config/gift-tiers";
 
 const GEM_FILL = "#22D3EE";
 const GEM_STROKE = "#A5F3FC";
@@ -20,11 +24,23 @@ const SPARKLES = [0, 60, 120, 180, 240, 300].map((angle, i) => {
   return { x: Math.cos(r) * d, y: Math.sin(r) * d, size: i % 2 ? 7 : 9 };
 });
 
-export function TipGemIcon({ tipped, burstKey, size, color, quiet = false, counted = false }: { tipped: boolean; burstKey: number; size: number; color: string; quiet?: boolean; counted?: boolean }) {
+export function TipGemIcon({ tipped, burstKey, size, color, quiet = false, counted = false, gift }: { gift?: TipTierKey; tipped: boolean; burstKey: number; size: number; color: string; quiet?: boolean; counted?: boolean }) {
   const spin = useRef(new Animated.Value(1)).current;
   const burst = useRef(new Animated.Value(1)).current;
   const [failed, setFailed] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const settle = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!burstKey || !gift || reduceMotion) return;
+    const bounce = Animated.sequence([
+      Animated.timing(settle, { toValue: 1.28, duration: 130, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(settle, { toValue: 1, duration: 230, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+    ]);
+    bounce.start();
+    return () => bounce.stop();
+    // Only a fresh tip bounces it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [burstKey, gift]);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion); }, []);
 
   useEffect(() => {
@@ -41,6 +57,20 @@ export function TipGemIcon({ tipped, burstKey, size, color, quiet = false, count
     });
     return () => { cancelled = true; };
   }, [burstKey, spin, burst]);
+
+  if (gift && !failed) {
+    return (
+      <Animated.View testID={`tip-gift-${gift}`} style={{ width: size, height: size, alignItems: "center", justifyContent: "center", transform: [{ scale: settle }] }}>
+        <Image
+          source={{ uri: giftPicture(gift) }}
+          style={{ width: size * 1.3, height: size * 1.3 }}
+          contentFit="contain"
+          accessible={false}
+          onError={() => setFailed(true)}
+        />
+      </Animated.View>
+    );
+  }
 
   if (!tipped) return <Icon name="Gem" size={size} color={color} />;
 

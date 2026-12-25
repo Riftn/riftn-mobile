@@ -366,7 +366,7 @@ const Petal = memo(({ index }: { index: number }) => {
  * ------------------------------------------------------------------ */
 
 /** How many corner emoji a tier is worth. */
-const FLOAT_COUNT: Record<TipTierKey, number> = {
+const FLOAT_COUNT: Partial<Record<TipTierKey, number>> = {
   heart: 8,
   chocolate: 9,
   bouquet: 8,

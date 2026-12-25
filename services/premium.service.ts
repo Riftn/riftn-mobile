@@ -48,8 +48,8 @@ export const getMyPremium = () => apiClient.fetch<PremiumMe>("/premium/me", { qu
 export const getPremiumInsights = () => apiClient.fetch<PremiumInsightsData>("/premium/insights", { quiet: true });
 export const getPremiumAmong = (wallets: string[]) =>
   apiClient
-    .fetch<{ premium: string[] }>("/premium/status", { params: { wallets: wallets.join(",") }, isAuthRequired: false, quiet: true })
-    .then((r) => r?.premium ?? []);
+    .fetch<{ tick?: string[] }>("/premium/status", { params: { wallets: wallets.join(",") }, isAuthRequired: false, quiet: true })
+    .then((r) => r?.tick ?? []);
 
 export const subscribePremium = (plan: PremiumPlanId): Promise<PremiumMe> => apiClient.post("/premium/subscribe", { plan });
 export const cancelPremium = (): Promise<PremiumMe> => apiClient.post("/premium/cancel", {});

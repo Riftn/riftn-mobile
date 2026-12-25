@@ -3674,6 +3674,7 @@
     "messageWallNote": "Verschijnt op de fooienmuur zodra de fooi rond is.",
     "sendWithMessage": "Versturen met bericht",
     "otherAmount": "Ander bedrag",
+    "sendsGift": "Stuurt {{tier}}",
     "skipNote": "Overslaan",
     "addNote": "Voeg een bericht toe",
     "payAmount": "{{amount}} {{unit}} versturen",
@@ -12030,6 +12031,15 @@
     "plays": "Speelt {{tier}} op de stream",
     "you": "Jij",
     "tier": {
+      "rose": "Rozen",
+      "wave": "Golven",
+      "star": "Sterren",
+      "maple": "Esdoornbladeren",
+      "earth": "De Aarde",
+      "planet": "Planeten",
+      "clover": "Klavertjes",
+      "posy": "Boeketje",
+      "rocket": "Raketten",
       "heart": "Liefdeshart",
       "chocolate": "Doos chocolade",
       "bouquet": "Bloemenboeket",
@@ -12047,6 +12057,7 @@
       "ultimate": "Ultieme viering"
     },
     "tierDesc": {
+      "small": "Vliegt omhoog vanaf de hartknop.",
       "heart": "Harten zweven omhoog in de hoek van de stream.",
       "chocolate": "Een doos chocolade tuimelt omhoog op het scherm.",
       "bouquet": "Een boeket barst open in de hoek.",

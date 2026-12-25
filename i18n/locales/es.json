@@ -3487,6 +3487,7 @@
     "messageWallNote": "Aparece en el muro de propinas cuando la propina se confirma.",
     "sendWithMessage": "Enviar con mensaje",
     "otherAmount": "Otra cantidad",
+    "sendsGift": "Envía {{tier}}",
     "skipNote": "Omitir",
     "addNote": "Añade una nota",
     "payAmount": "Enviar {{amount}} {{unit}}",
@@ -11893,6 +11894,15 @@
     "plays": "Reproduce {{tier}} en el stream",
     "you": "Tú",
     "tier": {
+      "rose": "Rosas",
+      "wave": "Olas",
+      "star": "Estrellas",
+      "maple": "Hojas de arce",
+      "earth": "La Tierra",
+      "planet": "Planetas",
+      "clover": "Tréboles",
+      "posy": "Ramillete",
+      "rocket": "Cohetes",
       "heart": "Corazón de Amor",
       "chocolate": "Caja de Chocolates",
       "bouquet": "Ramo de Flores",
@@ -11910,6 +11920,7 @@
       "ultimate": "Celebración Definitiva"
     },
     "tierDesc": {
+      "small": "Sube volando desde el botón del corazón.",
       "heart": "Los corazones flotan hacia la esquina del stream.",
       "chocolate": "Una caja de chocolates cae por la pantalla.",
       "bouquet": "Un ramo de flores estalla en la esquina.",

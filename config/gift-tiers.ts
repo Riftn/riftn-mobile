@@ -7,13 +7,17 @@
  * `name` is the wire value: GiftModal writes it into the gift record as
  * `selectedTier`, the backend broadcasts it on `streamer.tip`, and both this
  * app and dehubweb read it back to decide which celebration to play. Changing
- * a name silently downgrades every cross-platform gift to a Love Heart, so
+ * a name silently downgrades every cross-platform gift to its amount, so
  * these strings match src/lib/live/gift-tiers.ts on web exactly.
  *
  * The display copy in components/Tip/GiftModal.tsx (description)
  * hangs off the same mins and names — keep the two in step.
  */
+/** The small gifts, 100 to 900: an icon that flies up from the heart button instead of a show on the screen. */
+export type SmallGiftKey = "rose" | "wave" | "star" | "maple" | "earth" | "planet" | "clover" | "posy" | "rocket";
+
 export type TipTierKey =
+  | SmallGiftKey
   | "ultimate"
   | "gold10"
   | "nice"
@@ -40,7 +44,12 @@ export interface GiftTierSpec {
   emoji: string;
   /** How long the celebration holds the screen. */
   durationMs: number;
+  /** One icon that climbs from the heart button. Never takes the screen, never waits for another gift. */
+  small?: boolean;
 }
+
+const small = (key: SmallGiftKey, min: number, name: string, emoji: string, durationMs = 3780): GiftTierSpec =>
+  ({ key, min, name, emoji, durationMs, small: true });
 
 /** Richest first, so the first match on an amount is the right tier. */
 export const GIFT_TIERS: readonly GiftTierSpec[] = [
@@ -59,6 +68,16 @@ export const GIFT_TIERS: readonly GiftTierSpec[] = [
   { key: "bouquet", min: 25_000, name: "Bouquet of Flowers", emoji: "💐", durationMs: 3000 },
   { key: "chocolate", min: 10_000, name: "Box of Chocolate", emoji: "🍫", durationMs: 2800 },
   { key: "heart", min: 1_000, name: "Love Heart", emoji: "❤️", durationMs: 2400 },
+  small("rocket", 900, "Rockets", "🚀", 2800),
+  // Not "Bouquet of Flowers", which is the 25,000 one.
+  small("posy", 800, "Bouquet", "💐"),
+  small("clover", 700, "Clovers", "🍀"),
+  small("planet", 600, "Planets", "🪐"),
+  small("earth", 500, "Earth", "🌍"),
+  small("maple", 400, "Maple Leaves", "🍁"),
+  small("star", 300, "Stars", "⭐"),
+  small("wave", 200, "Waves", "🌊"),
+  small("rose", 100, "Roses", "🌹"),
 ] as const;
 
 /** The floor: a gift below the ladder still plays something. */

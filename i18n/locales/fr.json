@@ -3487,6 +3487,7 @@
     "messageWallNote": "Apparaît sur le mur des pourboires une fois le pourboire confirmé.",
     "sendWithMessage": "Envoyer avec un message",
     "otherAmount": "Autre montant",
+    "sendsGift": "Envoie {{tier}}",
     "skipNote": "Passer",
     "addNote": "Ajouter un mot",
     "payAmount": "Envoyer {{amount}} {{unit}}",
@@ -11897,6 +11898,15 @@
     "plays": "Joue {{tier}} sur le stream",
     "you": "Vous",
     "tier": {
+      "rose": "Roses",
+      "wave": "Vagues",
+      "star": "Étoiles",
+      "maple": "Feuilles d'érable",
+      "earth": "La Terre",
+      "planet": "Planètes",
+      "clover": "Trèfles",
+      "posy": "Petit bouquet",
+      "rocket": "Fusées",
       "heart": "Cœur d'amour",
       "chocolate": "Boîte de chocolats",
       "bouquet": "Bouquet de fleurs",
@@ -11914,6 +11924,7 @@
       "ultimate": "Célébration ultime"
     },
     "tierDesc": {
+      "small": "S'envole depuis le bouton cœur.",
       "heart": "Des cœurs flottent dans le coin du stream.",
       "chocolate": "Une boîte de chocolats dégringole sur l'écran.",
       "bouquet": "Un bouquet éclate dans le coin.",
