@@ -19,43 +19,56 @@ export function selectRange(order: readonly number[], selected: ReadonlySet<numb
   return next;
 }
 
-export interface BulkDeleteResult {
-  deleted: number[];
-  /** People own fractions of these, so they stay. */
+export interface BulkResult {
+  done: number[];
+  /** People own fractions of these, so they can only be hidden. */
   held: number[];
   failed: number[];
 }
 
-/** How many deletes run side by side. */
+/** How many posts are worked on side by side. */
 const LANES = 3;
 
 /**
- * Delete posts one by one, a few side by side. One that can't be deleted never
- * stops the rest.
+ * Hide, show or delete posts one by one, a few side by side. One that fails
+ * never stops the rest.
  */
-export async function deletePosts(
+export async function runOnPosts(
   ids: readonly number[],
-  remove: (id: number) => Promise<unknown>,
-  isHeld: (error: unknown) => boolean,
+  run: (id: number) => Promise<unknown>,
+  isHeld: (error: unknown) => boolean = () => false,
   onProgress?: (done: number) => void,
-): Promise<BulkDeleteResult> {
-  const result: BulkDeleteResult = { deleted: [], held: [], failed: [] };
+): Promise<BulkResult> {
+  const result: BulkResult = { done: [], held: [], failed: [] };
   let next = 0;
-  let done = 0;
+  let finished = 0;
   const lane = async () => {
     while (next < ids.length) {
       const id = ids[next];
       next += 1;
       try {
-        await remove(id);
-        result.deleted.push(id);
+        await run(id);
+        result.done.push(id);
       } catch (error) {
         (isHeld(error) ? result.held : result.failed).push(id);
       }
-      done += 1;
-      onProgress?.(done);
+      finished += 1;
+      onProgress?.(finished);
     }
   };
   await Promise.all(Array.from({ length: Math.min(LANES, ids.length) }, lane));
   return result;
+}
+
+/**
+ * What the Hide button does to the ticked posts: hide the ones still showing,
+ * or show them all again when every one of them is hidden already.
+ */
+export function visibilityChange(
+  rows: readonly { tokenId: number; hidden?: boolean }[],
+  selected: ReadonlySet<number>,
+): { hide: boolean; ids: number[] } {
+  const ticked = rows.filter((row) => selected.has(row.tokenId));
+  const hide = ticked.length === 0 || ticked.some((row) => !row.hidden);
+  return { hide, ids: ticked.filter((row) => !!row.hidden !== hide).map((row) => row.tokenId) };
 }

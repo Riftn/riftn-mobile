@@ -454,7 +454,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
             <SettingsLinkRow
               icon="Star"
               label={t("settings.rateReview")}
-              description={t("settings.rateReviewDesc")}
               onPress={() => setReviewModalVisible(true)}
             />
             <Divider />
@@ -463,7 +462,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Bug"
           label={t("settings.reportBug")}
-          description={t("settings.reportBugDesc")}
           onPress={() => navigation.navigate(ScreenNames.FeatureRequests, { composeRequest: "bug" })}
         />
         <Divider />

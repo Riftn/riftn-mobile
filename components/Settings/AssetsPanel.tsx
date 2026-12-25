@@ -264,17 +264,6 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
           icon="Fuel"
           label={t('settings.gasSponsorship')}
           description={gasSponsored ? t('settings.gasSponsoredDesc') : t('settings.gasImportedDesc')}
-          right={
-            <View
-              className={`px-2.5 py-1 rounded-full ${gasSponsored ? 'bg-white/15' : 'bg-theme-neutrals-700/40'}`}
-            >
-              <Text
-                className={`text-[10px] font-semibold ${gasSponsored ? 'text-white/80' : 'text-theme-neutrals-400'}`}
-              >
-                {gasSponsored ? t('settings.gasActive') : t('settings.gasOff')}
-              </Text>
-            </View>
-          }
         />
         <Divider />
         <SettingsLinkRow
@@ -321,7 +310,6 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
             <SettingsLinkRow
               icon="TrendingUp"
               label={t('settings.earnings')}
-              description={t('settings.earningsDesc')}
               onPress={() => navigation.navigate(ScreenNames.Earnings)}
             />
           </>

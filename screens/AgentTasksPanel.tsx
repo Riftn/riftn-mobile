@@ -7,6 +7,7 @@ import { PageSection, KitButton } from '../components/page/PageKit';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { agentTaskRequest, type AIAgent, type AgentTask, type AgentTaskAction } from '../services/agents.service';
 import { openInApp } from '../libs/links.utils';
+import { SettingInfoButton } from '../components/Settings/SettingsPrimitives';
 import { useTranslation } from 'react-i18next';
 import LiquidGlass from '../components/ui/LiquidGlass';
 import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windowRange, type WindowAction, type WindowPreset } from '../libs/agent-task-window';
@@ -88,8 +89,10 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       </>}
     </View>;
   return <PageSection><View style={styles.panel}>
-    <Text style={styles.title}>{t('agents.tasks.title')}</Text>
-    <Text style={styles.muted}>{t('agents.tasks.description')}</Text>
+    <View style={styles.name}>
+      <Text style={styles.title}>{t('agents.tasks.title')}</Text>
+      <SettingInfoButton label={t('agents.tasks.title')} info={[t('agents.tasks.description'), t('agents.tasks.pacing.independent', { defaultValue: 'Prompted tasks run independently of Sentient mode. Asking for likes does not turn on autonomous posting.' })]} />
+    </View>
     {active.length ? <>
       {team && active.length > 1 && <View style={styles.row}>
         <KitButton variant={swarm ? 'quiet' : 'primary'} label={t('agents.tasks.oneAgent')} onPress={() => { setSwarm(false); setRequestId(randomUUID()); create.reset(); }} />
@@ -157,7 +160,6 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       <Text style={styles.muted}>{t('agents.tasks.limits')}</Text>
     </> : <Text style={styles.muted}>{t('agents.tasks.createFirst')}</Text>}
     {create.error && <Text accessibilityRole="alert" style={styles.error}>{create.error.message}</Text>}
-    <Text style={styles.muted}>{t('agents.tasks.pacing.independent', { defaultValue: 'Prompted tasks run independently of Sentient mode. Asking for likes does not turn on autonomous posting.' })}</Text>
     {control.error && <Text accessibilityRole="alert" style={styles.error}>{control.error.message}</Text>}
     {create.isSuccess && <Text accessibilityRole="alert" style={styles.text}>{t('agents.tasks.queued')}</Text>}
     <View style={styles.row}><Text style={styles.title}>{t('agents.tasks.list')}</Text><KitButton variant="quiet" label={t('agents.tasks.refresh')} disabled={tasks.isFetching} onPress={refresh} /></View>
@@ -186,7 +188,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
   </View></PageSection>;
 }
 const styles = StyleSheet.create({
-  panel: { gap: 16 }, title: { color: '#fff', fontSize: 16, lineHeight: 22, fontWeight: '600' }, text: { color: '#fff', fontSize: 14, lineHeight: 21 },
+  panel: { gap: 16 }, name: { flexDirection: 'row', alignItems: 'center', gap: 6 }, title: { color: '#fff', fontSize: 16, lineHeight: 22, fontWeight: '600' }, text: { color: '#fff', fontSize: 14, lineHeight: 21 },
   muted: { color: '#D4D4D8', fontSize: 13, lineHeight: 20 }, error: { color: '#fca5a5', fontSize: 13 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   chip: { padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#333' }, selected: { borderColor: '#fff' },

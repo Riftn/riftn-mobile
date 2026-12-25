@@ -5847,7 +5847,16 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
-    "select": {"button": "Gönderi seç", "title": "Gönderilerin", "hint": "Silmek istediğin gönderilere dokun.", "hintRange": "Silmek istediğin gönderilere tıkla. Shift ile tıklama bir aralık seçer.", "chosen": "{{total}} seçildi", "all": "Tümünü seç", "none": "Seçimi temizle", "empty": "Henüz gönderin yok.", "confirm": "Seçilen gönderiler silinsin mi? Bu işlem geri alınamaz.", "keep": "Kalsınlar", "delete": "{{total}} gönderiyi sil", "deleting": "{{done}} / {{total}} siliniyor", "done": "Gönderiler silindi", "held": "Bazı gönderilerin paylarına sahip kişiler var, bu yüzden silinemez.", "failed": "Bazı gönderiler silinemedi. Lütfen tekrar dene."},
+    "select": {"button": "Gönderi seç", "title": "Gönderilerin", "hint": "Gizlemek veya silmek istediğin gönderilere dokun.", "hintRange": "Gizlemek veya silmek istediğin gönderilere tıkla. Shift ile tıklama bir aralık seçer.", "chosen": "{{total}} seçildi", "all": "Tümünü seç", "none": "Seçimi temizle", "empty": "Henüz gönderin yok.", "confirm": "Seçilen gönderiler silinsin mi? Bu işlem geri alınamaz.", "keep": "Kalsınlar", "delete": "{{total}} gönderiyi sil", "deleting": "{{done}} / {{total}} siliniyor", "done": "Gönderiler silindi", "held": "Bazı gönderilerin payları başkalarında, bu yüzden silinemez. Bunun yerine gizleyebilirsin.", "failed": "Bazı gönderiler silinemedi. Lütfen tekrar dene.",
+      "hide": "Gizle",
+      "hideCount": "{{total}} gizle",
+      "showCount": "{{total}} göster",
+      "hiding": "{{done}} / {{total}} gizleniyor",
+      "showing": "{{done}} / {{total}} gösteriliyor",
+      "hidden": "Gönderiler gizlendi. Artık yalnızca sen görebilirsin.",
+      "shown": "Bu gönderileri yeniden herkes görebilir",
+      "hiddenTag": "Gizli",
+      "changeFailed": "Bazı gönderiler değiştirilemedi. Lütfen tekrar dene."},
     "bell": {
       "label": "Gönderi bildirimleri",
       "all": "Tüm gönderiler ve canlılar",
@@ -17783,8 +17792,8 @@
     "readyText": "Token bakiyenden ödenir. İstediğin zaman iptal et.",
     "lookingForTokens": "Yalnızca AI için Token mı lazım?",
     "seeTokens": "AI fiyatlarına bak",
-    "markLabel": "Premium rozeti",
-    "markDetail": "Riftn'in her yerinde hareketli taç ve geçişli isim",
+    "markLabel": "Mavi tik",
+    "markDetail": "Riftn'in her yerinde adının yanında mavi tik",
     "visitorsLabel": "Profil ziyaretçileri",
     "visitorsDetail": "Her gün profilini kaç kişinin açtığı ve izin verenlerin adları",
     "engagersLabel": "En çok etkileşen takipçiler",

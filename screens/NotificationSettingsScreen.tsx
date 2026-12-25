@@ -59,7 +59,7 @@ import {
   usePublicChatAlertsEnabled,
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
-import { SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
+import { SettingInfoButton, SettingTitle, SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
 import { revealSetting } from '../libs/settings-search';
 import { useRtlRows } from '../libs/rtl-rows';
 
@@ -80,7 +80,8 @@ const formatHour = (h: number) => `${String(h).padStart(2, '0')}:00`;
 type NotificationTypeConfig = {
   key: NotificationPreferenceKey;
   label: string;
-  description: string;
+  /** What the name alone does not say. */
+  info?: string;
   icon: IconName;
   iconColor: string;
   category: 'engagement' | 'social' | 'monetization' | 'content';
@@ -109,9 +110,9 @@ const TypeRow: React.FC<TypeRowProps> = ({
         <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
           <Icon name={config.icon} size={16} color={config.iconColor} />
         </View>
-        <View className="flex-1">
-          <Text className="text-sm font-medium text-white">{config.label}</Text>
-          <Text className="text-xs text-theme-neutrals-500">{config.description}</Text>
+        <View className="flex-1 flex-row items-center" style={{ gap: 6 }}>
+          <Text className="flex-shrink text-sm font-medium text-white">{config.label}</Text>
+          {config.info ? <SettingInfoButton label={config.label} info={config.info} /> : null}
         </View>
       </View>
       <View className="flex-row justify-end items-center ml-11 gap-5">
@@ -184,18 +185,18 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   });
 
   const NOTIFICATION_TYPES: NotificationTypeConfig[] = useMemo(() => [
-    { key: 'likes', label: t('settings.likes'), description: t('settings.notifLikesDesc'), icon: 'Heart', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'comments', label: t('settings.comments'), description: t('settings.notifCommentsDesc'), icon: 'MessageCircle', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'commentReplies', label: t('settings.notifReplies'), description: t('settings.notifRepliesDesc'), icon: 'MessageSquare', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'mentions', label: t('settings.notifMentions'), description: t('settings.notifMentionsDesc'), icon: 'AtSign', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'newFollowers', label: t('settings.newFollowers'), description: t('settings.notifNewFollowersDesc'), icon: 'UserPlus', iconColor: '#9ca3af', category: 'social' },
-    { key: 'livestreamStart', label: t('settings.notifLiveStreams'), description: t('settings.notifLiveStreamsDesc'), icon: 'Radio', iconColor: '#9ca3af', category: 'social' },
-    { key: 'tips', label: t('settings.notifTips'), description: t('settings.notifTipsDesc'), icon: 'Banknote', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'subscriptions', label: t('settings.notifSubscriptions'), description: t('settings.notifSubscriptionsDesc'), icon: 'CircleCheck', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'ppvPurchases', label: t('settings.notifPurchases'), description: t('settings.notifPurchasesDesc'), icon: 'LockOpen', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'milestones', label: t('settings.notifMilestones'), description: t('settings.notifMilestonesDesc'), icon: 'Trophy', iconColor: '#9ca3af', category: 'content' },
-    { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), description: t('settings.notifAccountAlertsDesc'), icon: 'ShieldCheck', iconColor: '#9ca3af', category: 'content' },
-    { key: 'announcements', label: t('settings.notifAnnouncements'), description: t('settings.notifAnnouncementsDesc'), icon: 'Megaphone', iconColor: '#9ca3af', category: 'content' },
+    { key: 'likes', label: t('settings.likes'), icon: 'Heart', iconColor: '#9ca3af', category: 'engagement' },
+    { key: 'comments', label: t('settings.comments'), icon: 'MessageCircle', iconColor: '#9ca3af', category: 'engagement' },
+    { key: 'commentReplies', label: t('settings.notifReplies'), icon: 'MessageSquare', iconColor: '#9ca3af', category: 'engagement' },
+    { key: 'mentions', label: t('settings.notifMentions'), icon: 'AtSign', iconColor: '#9ca3af', category: 'engagement' },
+    { key: 'newFollowers', label: t('settings.newFollowers'), icon: 'UserPlus', iconColor: '#9ca3af', category: 'social' },
+    { key: 'livestreamStart', label: t('settings.notifLiveStreams'), info: t('settings.notifLiveStreamsDesc'), icon: 'Radio', iconColor: '#9ca3af', category: 'social' },
+    { key: 'tips', label: t('settings.notifTips'), icon: 'Banknote', iconColor: '#9ca3af', category: 'monetization' },
+    { key: 'subscriptions', label: t('settings.notifSubscriptions'), icon: 'CircleCheck', iconColor: '#9ca3af', category: 'monetization' },
+    { key: 'ppvPurchases', label: t('settings.notifPurchases'), icon: 'LockOpen', iconColor: '#9ca3af', category: 'monetization' },
+    { key: 'milestones', label: t('settings.notifMilestones'), info: t('settings.notifMilestonesDesc'), icon: 'Trophy', iconColor: '#9ca3af', category: 'content' },
+    { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), info: t('settings.notifAccountAlertsDesc'), icon: 'ShieldCheck', iconColor: '#9ca3af', category: 'content' },
+    { key: 'announcements', label: t('settings.notifAnnouncements'), icon: 'Megaphone', iconColor: '#9ca3af', category: 'content' },
   ], [t]);
 
   const CATEGORIES: { key: string; label: string; icon: IconName }[] = useMemo(() => [
@@ -492,7 +493,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.inAppNotificationsLabel')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('settings.inAppNotificationsDesc')}</Text>
                   </View>
                 </View>
                 <CustomSwitch value={prefs.inAppEnabled} onValueChange={(v) => updatePrefs({ inAppEnabled: v })} />
@@ -505,7 +505,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.pushNotifications')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('settings.pushNotificationsDeviceDesc')}</Text>
                   </View>
                 </View>
                 <CustomSwitch
@@ -663,13 +662,14 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                       <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
                         <Icon name="Mail" size={16} color="#9ca3af" />
                       </View>
-                      <View className="flex-1 pr-3">
-                        <Text className="text-sm font-medium text-white">
+                      <View className="flex-1 flex-row items-center pr-3" style={{ gap: 6 }}>
+                        <Text className="flex-shrink text-sm font-medium text-white">
                           {t('settings.privateMessagePushOnly', 'Private messages: push only')}
                         </Text>
-                        <Text className="text-xs text-theme-neutrals-500">
-                          {t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
-                        </Text>
+                        <SettingInfoButton
+                          label={t('settings.privateMessagePushOnly', 'Private messages: push only')}
+                          info={t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
+                        />
                       </View>
                       <CustomSwitch
                         value={privateMessagePreference?.address === userAddress && privateMessagePreference.enabled}
@@ -721,8 +721,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     className="px-4 py-2 flex-row items-center justify-between"
                   >
                     <View className="flex-1 pr-3">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.publicChatAlertsRate')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('settings.publicChatAlertsRateHint')}</Text>
+                      <SettingTitle label={t('settings.publicChatAlertsRate')} info={t('settings.publicChatAlertsRateHint')} />
                     </View>
                     <View className="bg-theme-neutrals-700 px-4 py-2.5 rounded-xl">
                       <Text className="text-white text-sm">
@@ -803,8 +802,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     <Icon name="Moon" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.enableQuietHours')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('settings.quietHoursPauseDesc')}</Text>
+                    <SettingTitle label={t('settings.enableQuietHours')} info={t('settings.quietHoursPauseDesc')} />
                   </View>
                 </View>
                 <CustomSwitch

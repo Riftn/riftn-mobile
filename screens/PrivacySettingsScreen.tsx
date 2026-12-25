@@ -61,6 +61,7 @@ import {
   SettingsSection,
   SettingsLinkRow,
   SettingsToggleRow,
+  SettingTitle,
   Divider,
 } from '../components/Settings/SettingsPrimitives';
 import { useNewMemberSelf } from '../hooks/useNewMembers';
@@ -616,10 +617,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <Icon name="Lock" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <Text className={`text-sm font-medium ${saving ? 'text-theme-neutrals-500' : 'text-theme-neutrals-100'}`}>
-                      {t('settings.privateAccount')}
-                    </Text>
-                    <Text className={`text-xs mt-0.5 ${saving ? 'text-theme-neutrals-600' : 'text-theme-neutrals-500'}`}>
+                    <SettingTitle label={t('settings.privateAccount')} info={t('settings.privateAccountNote')} />
+                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
                       {t('settings.privateAccountOnlyFollowers')}
                     </Text>
                   </View>
@@ -659,10 +658,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="Radio" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showOnline')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showOnlineDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showOnline')} info={t('settings.showOnlineDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showOnline} onValueChange={handleToggleShowOnline} disabled={saving} />
@@ -675,10 +671,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="History" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showLastSeen')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showLastSeenDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showLastSeen')} info={t('settings.showLastSeenDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showLastSeen} onValueChange={handleToggleShowLastSeen} disabled={saving} />
@@ -691,10 +684,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="Music" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showListening')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showListeningDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showListening')} info={t('settings.showListeningDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showListening} onValueChange={handleToggleShowListening} disabled={saving} />
@@ -707,10 +697,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="ListVideo" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.autoChapters')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.autoChaptersDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.autoChapters')} info={t('settings.autoChaptersDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={autoChapters} onValueChange={handleToggleAutoChapters} disabled={saving} />
@@ -723,10 +710,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="Heart" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showLikes')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showLikesDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showLikes')} info={t('settings.showLikesDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showLikes} onValueChange={handleToggleShowLikes} disabled={saving} />
@@ -739,10 +723,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="Coins" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showTipName')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showTipNameDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showTipName')} info={t('settings.showTipNameDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showTipName} onValueChange={handleToggleShowTipName} disabled={saving} />
@@ -755,10 +736,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="ThumbsDown" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showDislikes')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showDislikesDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showDislikes')} info={t('settings.showDislikesDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showDislikes} onValueChange={handleToggleShowDislikes} disabled={saving} />
@@ -771,10 +749,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="Reply" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showReplies')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showRepliesDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showReplies')} info={t('settings.showRepliesDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showReplies} onValueChange={handleToggleShowReplies} disabled={saving} />
@@ -787,10 +762,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <Icon name="Eye" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showVisits')}</Text>
-                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                        {t('settings.showVisitsDesc')}
-                      </Text>
+                      <SettingTitle label={t('settings.showVisits')} info={t('settings.showVisitsDesc')} />
                     </View>
                   </View>
                   <CustomSwitch value={showVisits} onValueChange={handleToggleShowVisits} disabled={saving} />
@@ -820,9 +792,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </>
               )}
             </View>
-            <Text className="text-theme-neutrals-500 text-xs mt-2 mx-1">
-              {t('settings.privateAccountNote')}
-            </Text>
             <View className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
               <Text className="text-theme-neutrals-200 text-xs leading-5">
                 {t('settings.onChainPublicWarning')}
@@ -849,9 +818,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
                 <View className="flex-1 mr-2">
                   <Text className="text-white text-base leading-5 font-medium">{t('settings.defaultPostVisibility')}</Text>
-                  <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                    {t('settings.newPostsDefaultDesc', { visibility: postVisLabel[defaultPostVisibility].toLowerCase() })}
-                  </Text>
                 </View>
                 <View className="flex-row items-center">
                   <Text className="text-theme-neutrals-400 text-xs mr-2">{postVisLabel[defaultPostVisibility]}</Text>
@@ -869,8 +835,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   <Icon name="CreativeCommons" size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
-                  <Text className="text-white text-base leading-5 font-medium">{t('postLicense.default')}</Text>
-                  <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('postLicense.defaultDesc')}</Text>
+                  <SettingTitle label={t('postLicense.default')} info={t('postLicense.defaultDesc')} />
                 </View>
                 <View className="flex-row items-center">
                   <Text className="text-theme-neutrals-400 text-xs mr-2">
@@ -900,10 +865,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   <Icon name="LayoutGrid" size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
-                  <Text className="text-white text-base leading-5 font-medium">{t('settings.defaultProfileTab')}</Text>
-                  <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                    {t('settings.defaultProfileTabDesc')}
-                  </Text>
+                  <SettingTitle label={t('settings.defaultProfileTab')} info={t('settings.defaultProfileTabDesc')} />
                 </View>
                 <View className="flex-row items-center">
                   <Text className="text-theme-neutrals-400 text-xs mr-2">
@@ -923,10 +885,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   <Icon name={defaultProfileView === 'list' ? 'List' : 'LayoutGrid'} size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
-                  <Text className="text-white text-base leading-5 font-medium">{t('settings.defaultProfileView')}</Text>
-                  <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                    {t('settings.defaultProfileViewDesc')}
-                  </Text>
+                  <SettingTitle label={t('settings.defaultProfileView')} info={t('settings.defaultProfileViewDesc')} />
                 </View>
                 <View className="flex-row items-center">
                   <Text className="text-theme-neutrals-400 text-xs mr-2">
@@ -947,10 +906,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   <Icon name={readerProfileView === 'list' ? 'List' : 'LayoutGrid'} size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
-                  <Text className="text-white text-base leading-5 font-medium">{t('settings.readerProfileView')}</Text>
-                  <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                    {t('settings.readerProfileViewDesc')}
-                  </Text>
+                  <SettingTitle label={t('settings.readerProfileView')} info={t('settings.readerProfileViewDesc')} />
                 </View>
                 <View className="flex-row items-center">
                   <Text className="text-theme-neutrals-400 text-xs mr-2">
@@ -1002,10 +958,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <Icon name="Users" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.showFollowersList')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {t('settings.showFollowersListDesc')}
-                    </Text>
+                    <SettingTitle label={t('settings.showFollowersList')} info={t('settings.showFollowersListDesc')} />
                   </View>
                 </View>
                 <CustomSwitch value={followLists.followers} onValueChange={(v: boolean) => handleFollowListToggle('followers', v)} disabled={saving} />
@@ -1016,10 +969,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <Icon name="UserCheck" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.showFollowingList')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {t('settings.showFollowingListDesc')}
-                    </Text>
+                    <SettingTitle label={t('settings.showFollowingList')} info={t('settings.showFollowingListDesc')} />
                   </View>
                 </View>
                 <CustomSwitch value={followLists.following} onValueChange={(v: boolean) => handleFollowListToggle('following', v)} disabled={saving} />
@@ -1030,18 +980,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <Icon name="Hash" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.showFollowCounts')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {t('settings.showFollowCountsDesc')}
-                    </Text>
+                    <SettingTitle label={t('settings.showFollowCounts')} info={t('settings.showFollowCountsDesc')} />
                   </View>
                 </View>
                 <CustomSwitch value={followLists.counts} onValueChange={(v: boolean) => handleFollowListToggle('counts', v)} disabled={saving} />
               </View>
             </View>
-            <Text className="text-theme-neutrals-500 text-xs mt-2 mx-1">
-              {t('settings.followerVisibilityNote')}
-            </Text>
           </View>
         </SettingsAnchor>
 
@@ -1067,7 +1011,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               <SettingsToggleRow
                 icon="Sparkles"
                 label={t('settings.showAsNewMember', 'Show me as a new member')}
-                description={t(
+                info={t(
                   'settings.showAsNewMemberDesc',
                   'Lets other members see you just joined so they can welcome you. Ends automatically 30 days after you signed up.',
                 )}
@@ -1102,7 +1046,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <SettingsLinkRow
             icon="Smartphone"
             label={t('settings.activeSessions')}
-            description={t('settings.activeSessionsDesc')}
             onPress={() => navigation?.navigate(ScreenNames.ActiveSessions)}
           />
           <Divider />
@@ -1111,21 +1054,21 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <SettingsLinkRow
             icon="Tv"
             label={t('settings.signInTv')}
-            description={t('settings.signInTvDesc')}
+            info={t('settings.signInTvDesc')}
             onPress={() => navigation?.navigate(ScreenNames.SignInTv)}
           />
           <Divider />
           <SettingsLinkRow
             icon="Tv"
             label={t('settings.tvApp')}
-            description={t('settings.tvAppDesc')}
+            info={t('settings.tvAppDesc')}
             onPress={() => { void openExternalLink(TV_APP_URL); }}
           />
           <Divider />
           <SettingsLinkRow
             icon="Tv"
             label={t('settings.tvRequests')}
-            description={t('settings.tvRequestsDesc')}
+            info={t('settings.tvRequestsDesc')}
             onPress={() => navigation?.navigate(ScreenNames.TvRequests)}
           />
           <Divider />
@@ -1133,7 +1076,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
             <SettingsToggleRow
               icon="Tv"
               label={t('settings.tvTips')}
-              description={t('settings.tvTipsDesc')}
+              info={t('settings.tvTipsDesc')}
               value={tvTips}
               onValueChange={handleToggleTvTips}
               disabled={saving}
@@ -1150,7 +1093,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <SettingsLinkRow
             icon="Funnel"
             label={t('keywordFilters.title')}
-            description={t('keywordFilters.description')}
+            info={t('keywordFilters.description')}
             onPress={() => setMutedWordsVisible(true)}
           />
         </SettingsSection>
@@ -1548,10 +1491,7 @@ function ActivityPrivacyToggle({ address }: { address: string }) {
         <Icon name="EyeOff" size={20} color="#8B8D90" />
       </View>
       <View className="flex-1 pr-3">
-        <Text className="text-white text-base leading-5 font-medium">{title}</Text>
-        <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-          {t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
-        </Text>
+        <SettingTitle label={title} info={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')} />
       </View>
       <CustomSwitch
         value={preference.data.hidden}

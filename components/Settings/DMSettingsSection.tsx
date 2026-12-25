@@ -8,7 +8,7 @@ import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
 import CallAccessSheet from "./CallAccessSheet";
 import RingtoneSheet, { useRingtoneName } from "./RingtoneSheet";
-import { SettingsLinkRow } from "./SettingsPrimitives";
+import { SettingsLinkRow, SettingTitle } from "./SettingsPrimitives";
 import {
   DmAction,
   DmDisableStatus,
@@ -355,7 +355,6 @@ const DMSettingsSection: React.FC = () => {
         <SettingsLinkRow
           icon="Phone"
           label={t("settings.whoCanCall", { defaultValue: "Who can call me" })}
-          description={t("settings.whoCanCallDesc", { defaultValue: "Choose who can ring you for voice and video calls" })}
           value={callsFrom === "everyone" ? t("settings.callsEveryone", { defaultValue: "Everyone" })
             : callsFrom === "following" ? t("settings.callsFollowing", { defaultValue: "People I follow" })
               : callsFrom === "chosen" ? t("callList.heading")
@@ -365,7 +364,7 @@ const DMSettingsSection: React.FC = () => {
         <SettingsLinkRow
           icon="BellRing"
           label={t("ringtone.title")}
-          description={t("ringtone.desc")}
+          info={t("ringtone.desc")}
           value={ringtoneName}
           onPress={() => setSheet("ringtone")}
         />
@@ -375,10 +374,7 @@ const DMSettingsSection: React.FC = () => {
               <Icon name="BellOff" size={20} color="#8B8D90" />
             </View>
             <View className="flex-1">
-              <Text className="text-white text-base leading-5 font-medium">{t('settings.doNotDisturb')}</Text>
-              <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                {t('settings.doNotDisturbDesc')}
-              </Text>
+              <SettingTitle label={t('settings.doNotDisturb')} info={t('settings.doNotDisturbDesc')} />
             </View>
           </View>
           <CustomSwitch accessibilityLabel={t('settings.doNotDisturb')} disabled={dndDisabled} value={doNotDisturb} onValueChange={onToggleDnd} />

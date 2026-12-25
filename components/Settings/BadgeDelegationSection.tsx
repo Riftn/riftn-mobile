@@ -131,7 +131,7 @@ const BadgeDelegationSection: React.FC = () => {
       <SettingsToggleRow
         icon="Award"
         label={t('settings.badgeDelegationAccept')}
-        description={t('settings.badgeDelegationAcceptHint')}
+        info={t('settings.badgeDelegationAcceptHint')}
         value={data.acceptsDelegations}
         onValueChange={next => acceptance.mutate(next)}
         disabled={acceptance.isPending}

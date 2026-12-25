@@ -39,10 +39,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
   const textChanged = text.trim() !== (agent.text || '').trim();
 
   return <View style={styles.panel}>
-    <View style={styles.copy}>
-      <Text style={styles.title}>{t('agents.welcome.title')}</Text>
-      <Text style={styles.muted}>{t('agents.welcome.help')}</Text>
-    </View>
+    <Text style={styles.title}>{t('agents.welcome.title')}</Text>
     <View style={styles.row}>
       <Text style={styles.text}>{t('agents.welcome.follow')}</Text>
       <Switch value={follow} disabled={save.isPending} accessibilityLabel={t('agents.welcome.follow')} onValueChange={value => save.mutate({ follow: value })} />
@@ -92,7 +89,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
 const styles = StyleSheet.create({
   input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 72, textAlignVertical: 'top' },
   panel: { gap: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 12, padding: 12 },
-  copy: { gap: 2 }, row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },
   muted: { color: '#A1A1AA', fontSize: 12 }, link: { textDecorationLine: 'underline' },
   error: { color: '#fca5a5', fontSize: 13 }, events: { gap: 6 },

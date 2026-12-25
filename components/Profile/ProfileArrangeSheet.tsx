@@ -27,6 +27,8 @@ interface ArrangeRow {
   tokenId: number;
   title: string;
   image: string;
+  /** Hidden by the creator: nobody else sees it. */
+  hidden?: boolean;
 }
 
 const COLUMNS = 3;
@@ -53,7 +55,7 @@ function rowOf(item: UnifiedFeedItem): ArrangeRow | null {
       image = resolved === DEFAULT_BANNER_SENTINEL ? "" : resolved;
     }
   }
-  return { tokenId, title: plain(any.title || any.name || any.description), image };
+  return { tokenId, title: plain(any.title || any.name || any.description), image, ...(any.isHidden ? { hidden: true } : {}) };
 }
 
 interface LoadRowsOptions {

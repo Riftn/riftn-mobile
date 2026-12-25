@@ -231,7 +231,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Lamp"
           label={t('settings.dimLights')}
-          description={t('settings.dimLightsDesc')}
+          info={t('settings.dimLightsDesc')}
           value={prefs.dimLights}
           onValueChange={(v) => setAppPref('dimLights', v)}
         />
@@ -265,7 +265,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsLinkRow
           icon="Globe"
           label={t('settings.language')}
-          description={t('settings.languageDesc')}
           value={languageName}
           onPress={() => {
             setCurrentLang(i18nInstance.language);
@@ -288,7 +287,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="LayoutGrid"
             label={t('settings.menuLayout', 'Menu layout')}
-            description={t('settings.menuLayoutDesc', 'How the menu groups its pages')}
+            info={t('settings.menuLayoutDesc', 'How the menu groups its pages')}
             value={menuLayoutLabel(prefs.menuLayout)}
             onPress={() => setMenuLayoutModalVisible(true)}
           />
@@ -301,7 +300,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsLinkRow
           icon="House"
           label={t('settings.defaultFeed', 'Default feed')}
-          description={t('settings.defaultFeedDesc', 'Choose which feed opens every time you open Riftn')}
+          info={t('settings.defaultFeedDesc', 'Choose which feed opens every time you open Riftn')}
           value={feedLabel(defaultFeed)}
           onPress={() => setFeedModalVisible(true)}
         />
@@ -310,7 +309,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Filter"
             label={t('settings.feedToggles', 'Reset feed toggles')}
-            description={t('settings.feedTogglesDesc', 'Filters you turn on in a feed stay on as your defaults until you reset them')}
+            info={t('settings.feedTogglesDesc', 'Filters you turn on in a feed stay on as your defaults until you reset them')}
             value={savedToggles ? t('settings.reset', 'Reset') : undefined}
             disabled={!savedToggles}
             onPress={() => {
@@ -341,7 +340,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Heart"
             label={t('settings.doubleTapReaction')}
-            description={t('settings.doubleTapReactionDesc')}
+            info={t('settings.doubleTapReactionDesc')}
             value={doubleTapOptions.find((o) => o.value === prefs.doubleTapReaction)?.label}
             onPress={() => setDoubleTapModalVisible(true)}
           />
@@ -354,7 +353,7 @@ const AppearancePanel: React.FC = () => {
               <SettingsToggleRow
                 icon="Snowflake"
                 label={t('settings.christmasIntro')}
-                description={t('settings.christmasIntroDesc')}
+                info={t('settings.christmasIntroDesc')}
                 value={prefs.christmasIntro}
                 onValueChange={(v) => setAppPref('christmasIntro', v)}
               />
@@ -372,7 +371,7 @@ const AppearancePanel: React.FC = () => {
               <SettingsToggleRow
                 icon="Gift"
                 label={t('settings.christmasDecor')}
-                description={t('settings.christmasDecorDesc')}
+                info={t('settings.christmasDecorDesc')}
                 value={prefs.christmasDecor}
                 onValueChange={(v) => setAppPref('christmasDecor', v)}
               />
@@ -385,7 +384,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Share2"
             label={t('settings.shareIcon', 'Share icon')}
-            description={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
+            info={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
             value={shareIconOptions.find((o) => o.value === prefs.shareIconStyle)?.label}
             onPress={() => setShareIconModalVisible(true)}
           />
@@ -395,7 +394,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Palette"
             label={t('settings.navBarColour', 'Bottom bar colour')}
-            description={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
+            info={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
             value={navColourOptions.find((o) => o.value === prefs.navBarColour)?.label}
             onPress={() => setNavColourModalVisible(true)}
           />
@@ -407,7 +406,7 @@ const AppearancePanel: React.FC = () => {
               <SettingsToggleRow
                 icon="House"
                 label={t('settings.navShrink', 'Shrink bottom bar on scroll')}
-                description={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
+                info={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
                 value={prefs.navShrink}
                 onValueChange={(v) => setAppPref('navShrink', v)}
               />
@@ -422,7 +421,7 @@ const AppearancePanel: React.FC = () => {
                 style={{ width: 16, height: 20, tintColor: colors.foreground }} />
             ) : navCentre === 'camera' ? 'Camera' : 'Plus'}
             label={t('settings.navCentre', 'Middle button')}
-            description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
+            info={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
             value={navCentreOptions.find((o) => o.value === navCentre)?.label}
             onPress={() => setNavCentreModalVisible(true)}
           />
@@ -433,7 +432,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="WandSparkles"
             label={t('settings.postLanding', 'After you post')}
-            description={t('settings.postLandingDesc', 'How your new post lands in your feed')}
+            info={t('settings.postLandingDesc', 'How your new post lands in your feed')}
             value={landingLabel(prefs.postLanding)}
             onPress={() => setLandingModalVisible(true)}
           />
@@ -444,7 +443,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="MessageCircle"
             label={t('settings.chatTextSize', 'Chat text size')}
-            description={t('settings.chatTextSizeDesc', 'Bigger or smaller messages in every chat. Adds to your phone text size.')}
+            info={t('settings.chatTextSizeDesc', 'Bigger or smaller messages in every chat. Adds to your phone text size.')}
             value={chatTextLabels[prefs.chatTextSize]}
             onPress={() => setChatTextModalVisible(true)}
           />
@@ -455,7 +454,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsToggleRow
             icon="MessageSquare"
             label={t('settings.chatOwnBubble', 'Bubbles for my messages in Public Chat')}
-            description={t('settings.chatOwnBubbleDesc', 'Your own messages sit in a bubble, like in private chats')}
+            info={t('settings.chatOwnBubbleDesc', 'Your own messages sit in a bubble, like in private chats')}
             value={prefs.chatOwnBubble}
             onValueChange={(v) => setAppPref('chatOwnBubble', v)}
           />
@@ -466,7 +465,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsToggleRow
             icon="MessageCircle"
             label={t('settings.messagesPills', 'Pill tabs in Messages')}
-            description={t('settings.messagesPillsDesc', 'The open tab is a filled pill and unread counts are round')}
+            info={t('settings.messagesPillsDesc', 'The open tab is a filled pill and unread counts are round')}
             value={prefs.messagesPills}
             onValueChange={(v) => setAppPref('messagesPills', v)}
           />
@@ -478,7 +477,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="Trash2"
             label={t('settings.chatDeleteChoice', 'When you delete a message')}
-            description={t('settings.chatDeleteChoiceDesc', 'Ask every time, or always delete for you only or for everyone in the chat.')}
+            info={t('settings.chatDeleteChoiceDesc', 'Ask every time, or always delete for you only or for everyone in the chat.')}
             value={deleteChoiceOptions.find((o) => o.value === prefs.chatDeleteChoice)?.label}
             onPress={() => setDeleteChoiceVisible(true)}
           />
@@ -489,7 +488,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsLinkRow
             icon="SmilePlus"
             label={t('settings.chatReactionStyle', 'Reactions in chat')}
-            description={t('settings.chatReactionStyleDesc', 'How a reaction moves when it lands in a chat, yours or someone else’s.')}
+            info={t('settings.chatReactionStyleDesc', 'How a reaction moves when it lands in a chat, yours or someone else’s.')}
             value={reactionStyleOptions.find((o) => o.value === prefs.chatReactionStyle)?.label}
             onPress={() => setReactionStyleVisible(true)}
           />
@@ -500,7 +499,6 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Play"
           label={t('settings.autoPlay')}
-          description={t('settings.autoPlayDesc')}
           value={prefs.autoplay}
           onValueChange={(v) => setAppPref('autoplay', v)}
         />
@@ -510,7 +508,7 @@ const AppearancePanel: React.FC = () => {
             <SettingsToggleRow
               icon="VolumeX"
               label={t('settings.autoPlayMuted')}
-              description={t('settings.autoPlayMutedDesc')}
+              info={t('settings.autoPlayMutedDesc')}
               value={prefs.autoplayMuted}
               onValueChange={(v) => setAppPref('autoplayMuted', v)}
             />
@@ -520,7 +518,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Gauge"
           label={t('settings.dataSaver')}
-          description={t('settings.dataSaverDesc')}
+          info={t('settings.dataSaverDesc')}
           value={dataSaverPref === 'on'}
           onValueChange={(v) => setDataSaverPref(v ? 'on' : 'auto')}
         />
@@ -532,7 +530,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Image"
           label={t('settings.highQualityImages')}
-          description={t('settings.highQualityImagesDesc')}
+          info={t('settings.highQualityImagesDesc')}
           value={highQuality}
           onValueChange={setHighQualityImages}
         />
@@ -543,7 +541,7 @@ const AppearancePanel: React.FC = () => {
           <SettingsToggleRow
             icon="Shorts"
             label={t('settings.shortsEnabled', 'Shorts')}
-            description={t('settings.shortsEnabledDesc', 'Show the Shorts feed tab and Shorts carousels on Home.')}
+            info={t('settings.shortsEnabledDesc', 'Show the Shorts feed tab and Shorts carousels on Home.')}
             value={shortsEnabled}
             onValueChange={(v) => void setShortsEnabled(v)}
             disabled={savingShorts}
@@ -553,7 +551,7 @@ const AppearancePanel: React.FC = () => {
         <SettingsToggleRow
           icon="Hand"
           label={t('settings.leftHanded')}
-          description={t('settings.leftHandedDesc')}
+          info={t('settings.leftHandedDesc')}
           value={prefs.leftHanded}
           onValueChange={(v) => setAppPref('leftHanded', v)}
         />

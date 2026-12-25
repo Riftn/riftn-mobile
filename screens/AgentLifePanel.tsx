@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { agentTaskRequest } from '../services/agents.service';
+import { SettingInfoButton } from '../components/Settings/SettingsPrimitives';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { randomUUID } from 'expo-crypto';
 
@@ -47,9 +48,9 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
   const state = data?.sentient && data.home ? t(data.status === 'asleep' ? 'agents.life.asleep' : 'agents.life.awake', { home: data.home }) : null;
   return <View style={styles.panel}>
     <View style={styles.header}>
-      <View style={styles.copy}>
+      <View style={styles.name}>
         <Text style={styles.title}>{t('agents.life.title')}</Text>
-        <Text style={styles.muted}>{t('agents.life.help')}</Text>
+        <SettingInfoButton label={t('agents.life.title')} info={t('agents.life.help')} />
       </View>
       <Switch value={alive} disabled={life.isLoading || toggle.isPending} accessibilityLabel={t('agents.life.title')}
         onValueChange={value => toggle.mutate(value)} />
@@ -57,7 +58,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
     {toggle.isPending && toggle.variables && !data?.has_persona && <Text style={styles.text}>{t('agents.life.starting')}</Text>}
     {toggle.error && <Text accessibilityRole="alert" style={styles.error}>{toggle.error.message}</Text>}
     {data?.sentient && data.daily && <Text style={styles.text}>{t('agents.life.daily', { defaultValue: 'Posts today: {{posts}} · Daily target: {{target}}', ...data.daily })}</Text>}
-    <Pressable accessibilityRole="button" onPress={() => setComposing(!composing)}><Text style={styles.text}>{t('agents.life.compose', { defaultValue: 'Post as this agent' })}</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => setComposing(!composing)}><Text style={[styles.text, styles.link]}>{t('agents.life.compose', { defaultValue: 'Post as this agent' })}</Text></Pressable>
     {composing && <View style={styles.events}>
       <TextInput accessibilityLabel={t('agents.life.postText', { defaultValue: 'Post text' })} multiline maxLength={500} value={post} editable={!publish.isPending} style={styles.input}
         onChangeText={value => { setPost(value); setRequestId(randomUUID()); publish.reset(); }} />
@@ -100,7 +101,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
 const styles = StyleSheet.create({
   input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 80, textAlignVertical: 'top' },
   panel: { gap: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 12, padding: 12 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 }, copy: { flex: 1, gap: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }, link: { textDecorationLine: 'underline' },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },
   muted: { color: '#A1A1AA', fontSize: 12 }, label: { color: '#A1A1AA', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 },
   error: { color: '#fca5a5', fontSize: 13 }, events: { gap: 6 },

@@ -68,6 +68,17 @@ export const SettingInfoButton: React.FC<{ label: string; info: SettingInfo }> =
   );
 };
 
+/** A hand-drawn row's title with its (i), the same line RowShell draws. */
+export const SettingTitle: React.FC<{ label: string; info?: SettingInfo }> = ({ label, info }) => {
+  const rtl = useRtlRows();
+  return (
+    <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`} style={{ gap: 6 }}>
+      <Text className="flex-shrink text-white text-base leading-5 font-medium" style={rtl ? RTL_ALIGN : undefined}>{label}</Text>
+      {info ? <SettingInfoButton label={label} info={info} /> : null}
+    </View>
+  );
+};
+
 /** The one small button a settings row carries (Connect, Copy, Remove). */
 export const SettingsButton: React.FC<{
   label: string;

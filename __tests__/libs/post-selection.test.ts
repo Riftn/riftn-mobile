@@ -1,4 +1,4 @@
-import { deletePosts, selectRange, togglePost } from '../../libs/post-selection';
+import { runOnPosts, selectRange, togglePost, visibilityChange } from '../../libs/post-selection';
 
 describe('post selection', () => {
   it('ticks and unticks one post', () => {
@@ -23,11 +23,18 @@ describe('post selection', () => {
       if (id === 3) throw new Error('offline');
     });
     const progress = jest.fn();
-    const result = await deletePosts([1, 2, 3, 4, 5], remove, (e) => (e as { code?: string }).code === 'FRACTION_HOLDERS', progress);
-    expect(result.deleted.sort()).toEqual([1, 4, 5]);
+    const result = await runOnPosts([1, 2, 3, 4, 5], remove, (e) => (e as { code?: string }).code === 'FRACTION_HOLDERS', progress);
+    expect(result.done.sort()).toEqual([1, 4, 5]);
     expect(result.held).toEqual([2]);
     expect(result.failed).toEqual([3]);
     expect(progress).toHaveBeenLastCalledWith(5);
     expect(remove).toHaveBeenCalledTimes(5);
+  });
+
+  it('hides what still shows, and shows again only when all of it is hidden', () => {
+    const rows = [{ tokenId: 1 }, { tokenId: 2, hidden: true }, { tokenId: 3, hidden: true }];
+    expect(visibilityChange(rows, new Set())).toEqual({ hide: true, ids: [] });
+    expect(visibilityChange(rows, new Set([1, 2]))).toEqual({ hide: true, ids: [1] });
+    expect(visibilityChange(rows, new Set([2, 3]))).toEqual({ hide: false, ids: [2, 3] });
   });
 });

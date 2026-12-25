@@ -16,7 +16,7 @@ const AutoTranslateRow: React.FC = () => {
     <SettingsToggleRow
       icon="Languages"
       label={t('autoTranslate.title', { defaultValue: 'Auto-translate' })}
-      description={t('autoTranslate.desc', { defaultValue: 'Translate posts, comments and chats into your language by themselves. When off, tap Translate on any one you want.' })}
+      info={t('autoTranslate.desc', { defaultValue: 'Translate posts, comments and chats into your language by themselves. When off, tap Translate on any one you want.' })}
       value={on}
       onValueChange={(next) => { void switchAutoTranslate(next); }}
     />

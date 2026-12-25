@@ -1,7 +1,7 @@
 import { profileAvatarRadius } from "../../libs/avatar-shape";
 import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from './useProfileCollapse';
 import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark, PremiumName } from "../Premium/PremiumMark";
+import { PremiumMark } from "../Premium/PremiumMark";
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
@@ -551,10 +551,10 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     <>
           <View className="flex-row flex-wrap items-end gap-x-1.5" style={scroller ? { justifyContent: "center" } : undefined}>
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 22 : 24, lineHeight: scroller ? 28 : 30, textAlign: scroller ? "center" : "left" }}>
-              <PremiumName name={displayName} address={address} />
+              {displayName}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
-              <PremiumMark address={address} size={20} style={{ height: 30 }} />
+              <PremiumMark address={address} size={22} style={{ height: 30 }} />
               {badgeLayout.beside.map(nameBadge)}
             </View>
           </View>
