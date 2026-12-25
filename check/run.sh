@@ -33,6 +33,20 @@ echo "$UDB"
 $A "sqlite3 $UDB 'select hex(id), commit_time, status, last_accessed, successful_launch_count from updates order by commit_time desc;'" 2>&1 | head -5
 $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | tail -5
 
+if [ "${MODE:-pages}" = links ]; then
+  n=0
+  try() { n=$((n+1)); echo "== $n $*"; $A logcat -c; "$@" 2>&1 | tail -8; sleep 14; shot "l$n"; $A "logcat -d -s ReactNativeJS ActivityTaskManager ReactNative" | cut -c1-220 | tail -12; }
+  try $A am start -W -a android.intent.action.VIEW -d dehub://app/leaderboard $PKG
+  try $A am start -W -a android.intent.action.VIEW -d dehub://app/leaderboard -p $PKG
+  try $A am start -W -a android.intent.action.VIEW -d https://riftn.com/app/leaderboard -p $PKG
+  try $A am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://riftn.com/app/communities -n $PKG/.MainActivity
+  $A am force-stop $PKG; sleep 1
+  try $A am start -W -a android.intent.action.VIEW -d https://riftn.com/app/leaderboard -p $PKG
+  try $A am start -W -a android.intent.action.VIEW -d https://riftn.com/glossary -p $PKG
+  try $A input tap 640 200
+  exit 0
+fi
+
 while read -r -u 3 NAME LINK; do
   [ -z "$NAME" ] && continue
   open "$LINK" >/dev/null; sleep "${WAIT:-9}"

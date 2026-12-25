@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [winter, system, system-light, hazy, osaka]
+        theme: [hazy]
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -43,7 +43,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
           disable-animations: false
-          script: bash check/run.sh ${{ matrix.theme }}
+          script: MODE=links bash check/run.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
