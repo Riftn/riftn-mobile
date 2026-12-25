@@ -268,7 +268,7 @@
     "days": "Jours",
     "hours": "Heures"
   },
-  "netError": {"friendly": "Problème de connexion. Vérifiez votre connexion internet et réessayez."},
+  "netError": {"friendly": "Problème de connexion. Vérifiez votre connexion internet et réessayez.", "busy": "Riftn est très sollicité en ce moment. Réessayez dans un instant."},
   "buildSaved": {"save": "Enregistrer la demande", "unsave": "Retirer des enregistrements", "chip": "Enregistrées", "empty": "Rien d'enregistré pour l'instant", "emptyHint": "Touchez le signet d'une demande pour la garder ici."},
   "feedRepost": {"byName": "{{name}} a republié"},
   "hq": {
@@ -6711,6 +6711,7 @@
   },
   "profileOptions": {
     "bioTagRemoved": "Vous n'êtes plus identifié dans cette bio",
+    "lendBadge": "Prêter votre badge",
     "removeBioTagHint": "Votre nom reste, sans l'identification",
     "removeBioTag": "Me retirer de sa bio",
     "copyRssFeed": "Copier le lien du flux RSS",
@@ -8314,6 +8315,7 @@
   },
   "arcade": {
     "lobbyLabel": "Salon",
+    "leaveTitle": "Quitter {{title}} ?",
     "manageGames": "Gérer mes jeux",
     "pricePerStart": "RIFT dans l’application par partie",
     "voice": {
@@ -8550,7 +8552,6 @@
       "hint": "Passez vos morceaux ou une playlist et parlez quand vous voulez.",
       "row": "Radio",
       "start": "Lancer une émission",
-      "empty": "Aucune émission de radio en ce moment. Lance la tienne : passe en direct avec ton micro et ta musique.",
       "listening_one": "{{formatted}} à l'écoute",
       "listening_other": "{{formatted}} à l'écoute",
       "onAir": "À l'antenne",
@@ -18320,7 +18321,6 @@
     "8275b5d75713": "Boîte de Noël pour chat",
     "82abafabe468": "Impossible d'envoyer le code. Réessaie.",
     "834667ba954f": "Nuage onirique",
-    "843aa2e9103e": "(HTML reçu au lieu de JSON - vérifie l'URL de l'endpoint / le serveur / le proxy / CORS)",
     "84b7e19c6085": "Données de frappe Solana incomplètes reçues du serveur. Réessaie.",
     "84df5adcc903": "Cette demande a expiré. Réessaie.",
     "84e927fbd5fe": "Ton paiement a été effectué mais le pseudo est toujours en cours de confirmation. Rouvre cette annonce dans une minute pour finir de le réclamer (transaction {{value1}}).",

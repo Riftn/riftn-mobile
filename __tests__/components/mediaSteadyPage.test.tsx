@@ -63,6 +63,37 @@ it('lets the profile go once the viewer under it has arrived, and gives it its s
   live.done();
 });
 
+it('lets the profile go once a page or a sheet is on screen', () => {
+  jest.useFakeTimers();
+  const nav = stack();
+  beginProfileCover();
+  const list = page(ScreenNames.FollowList, 'card', nav);
+  expect(isProfileCovering()).toBe(true);
+  act(() => { jest.advanceTimersByTime(40); });
+  expect(isProfileCovering()).toBe(false);
+  expect(nav.setOptions).toHaveBeenCalledTimes(1);
+  list.done();
+  beginProfileCover();
+  const signIn = page(ScreenNames.SignIn, 'transparentModal');
+  // Sign in does not slide up under a profile (useComposerSheet): no wait.
+  expect(isProfileCovering()).toBe(true);
+  act(() => { jest.advanceTimersByTime(40); });
+  expect(isProfileCovering()).toBe(false);
+  signIn.done();
+  jest.useRealTimers();
+});
+
+it('a page opened from a profile waits for the profile to cover it too', () => {
+  const nav = stack();
+  const off = onViewerLeaving(() => true);
+  const list = page(ScreenNames.FollowList, 'card', nav);
+  expect(nav.leave('GO_BACK')).toBe(true);
+  viewerCovered();
+  expect(nav.dispatch).toHaveBeenCalledTimes(1);
+  off();
+  list.done();
+});
+
 it('a viewer opened from a profile waits for the profile to cover it, then goes', () => {
   const nav = stack();
   const told = jest.fn(() => true);

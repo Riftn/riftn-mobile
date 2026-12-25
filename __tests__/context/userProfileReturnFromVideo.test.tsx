@@ -16,6 +16,7 @@ jest.mock('../../components/UserProfile/UserProfileBottomSheet', () => {
   return function Profile(props: { visible: boolean }) { return element('Profile', props); };
 });
 jest.mock('../../components/UserProfile/ProfileSurface', () => ({ PROFILE_CLOSE_MS: 180 }));
+jest.mock('../../components/UserProfile/UnderProfile', () => ({ __esModule: true, default: (props: any) => require('react').createElement('UnderProfile', props, props.children) }));
 jest.mock('../../libs/deeplink.events', () => ({ setProfileDeepLinkHandler: jest.fn(), setProfileSheetCloser: jest.fn() }));
 jest.mock('../../libs/visualActivity', () => ({ FeedPlaybackActiveContext: require('react').createContext(true) }));
 jest.mock('../../libs/profile-presentation', () => ({ resolveProfilePresentation: () => 'modal' }));

@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -169,9 +169,7 @@ export default function StoreDetailScreen() {
       />
 
       {storeLoading || (isLoading && listings.length === 0) ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton shape="tiles" count={6} />
       ) : storeError && !store ? (
         <PageEmpty
           icon="stores"
@@ -226,7 +224,6 @@ export default function StoreDetailScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 60 },
 
   hero: { marginHorizontal: -H_PADDING, marginBottom: 4 },
   share: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },

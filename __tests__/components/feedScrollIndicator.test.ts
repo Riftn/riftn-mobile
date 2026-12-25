@@ -3,8 +3,7 @@ import { resolve } from 'node:path';
 
 const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
 
-// Every vertical feed or content list, plus the header-carrying scroll views a
-// profile tab shows while it loads, fails or is empty. Web hides scrollbars
+// Every vertical feed or content list. Web hides scrollbars
 // everywhere, so the bar showing on some of these and not others made it blink
 // in and out as people switched tabs.
 const FEED_FILES = [
@@ -17,7 +16,6 @@ const FEED_FILES = [
   'components/Profile/PinnedRoute.tsx',
   'components/Profile/PlaylistsRoute.tsx',
   'components/Profile/FractionsRoute.tsx',
-  'components/Profile/ImagesRoute.tsx',
   'components/Profile/SubscribersRoute.tsx',
   'components/Profile/ProfileImageGrid.tsx',
   'components/UserProfile/UserProfileBottomContentTabs.tsx',
@@ -36,7 +34,7 @@ const FEED_FILES = [
 // useRef<FlatList<Item>>(null), where the name follows an identifier, and the
 // lookahead drops longer names such as FlashListRef.
 const LIST_TAG =
-  /(?<![\w$.])<(Animated\.FlatList|AnimatedFlatList|AnimatedFlashList|Animated\.ScrollView|FlatList|FlashList|ScrollView|PaneAnimatedFlatList|PaneFlatList|PaneAnimatedScrollView|PaneScrollView)(?=[\s>])/g;
+  /(?<![\w$.])<(Animated\.FlatList|AnimatedFlatList|AnimatedFlashList|PaneAnimatedFlashList|Animated\.ScrollView|FlatList|FlashList|ScrollView|PaneAnimatedFlatList|PaneFlatList|PaneAnimatedScrollView|PaneScrollView)(?=[\s>])/g;
 
 const HORIZONTAL = /\shorizontal(?=[\s=/>])/;
 

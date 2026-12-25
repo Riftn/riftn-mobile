@@ -11,7 +11,7 @@ import { appLocale } from "../libs/date.util";
 import { formatRelativeTime } from "../i18n/date-locale";
 import { View, Text, StyleSheet, Pressable, FlatList } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -163,7 +163,7 @@ export default function GovernanceScreen() {
       />
 
       {isLoading ? (
-        <View style={styles.center}><DeHubLoader size={56} /></View>
+        <PageContentSkeleton count={6} />
       ) : isError ? (
         <PageEmpty
           icon="governance"
@@ -188,7 +188,6 @@ export default function GovernanceScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   card: { gap: 8 },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   authorNameRow: { flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 },

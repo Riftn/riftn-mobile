@@ -6,6 +6,8 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from "react"
 import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "./ProfilePullRefresh";
+import { useProfilePaneArt } from "./usePaneHandover";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import SmartImage from "../common/SmartImage";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
@@ -114,6 +116,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const [expanded, setExpanded] = React.useState(false);
   const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
+  const paneArt = useProfilePaneArt();
   const avatarPop = useProfileAvatarPop();
   const cinematicPhone = useCinematicPhone();
   // The cover is full-bleed, so it is fetched at the window's own (live) width.
@@ -153,6 +156,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   // Explicit sizes: this avatar renders at 88pt, well above the 48pt default
   // getAvatarUrl assumes for feed and comment rows, and the cover is full-bleed.
   const avatarUrl = getAvatarUrl(user?.avatarImageUrl, PROFILE_AVATAR_SIZE);
+  const hasFace = !!localAvatarUri || (!!avatarUrl && avatarUrl !== "default-avatar");
+  useEffect(() => { if (!hasFace) paneArt?.("avatar"); }, [hasFace, paneArt]);
   const coverUrl = getCoverUrl(user?.coverImageUrl, COVER_WIDTH_PT);
   // Both are tappable and open the pinch-zoom viewer, which has to be handed the
   // original — the sized versions above are for the 88pt/140pt boxes on screen,
@@ -253,6 +258,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
 
   // In place, as on other people's profiles, rather than a pushed screen.
   const [viewerImages, setViewerImages] = useState<string[] | null>(null);
+  // Handed the sized copies on screen; the viewer finds the originals itself.
   const openViewer = useCallback((uri?: string) => {
     if (uri) setViewerImages([uri]);
   }, []);
@@ -388,9 +394,10 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 moment
                   ? imageMenu.open("avatar", true)
                   : openViewer(
-                      localAvatarUri || (avatarFullUrl === "default-avatar" ? undefined : avatarFullUrl)
+                      localAvatarUri || (avatarUrl === "default-avatar" ? undefined : avatarUrl)
                     ))
               }
+              onLoad={paneArt ? () => paneArt("avatar") : undefined}
             />
             {lobby.details}
             {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
@@ -601,7 +608,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         onPress={() =>
           openViewer(
             localCoverUri ||
-              (coverFullUrl !== "default-banner" ? coverFullUrl : undefined)
+              (coverUrl !== "default-banner" ? coverUrl : undefined)
           )
         }
       >
@@ -613,6 +620,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             style={immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }}
         >
           <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
+          {/* The same wash as the opening placeholder, until the cover is in. */}
+          <SkeletonBlock style={[StyleSheet.absoluteFill, { borderRadius: 0 }]} />
           <SmartImage
             source={
               localCoverUri
@@ -623,8 +632,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             }
             contentFit="cover"
             cachePolicy="memory-disk"
-            transition={150}
             style={{ width: "100%", height: "100%", opacity: uploadingCover ? 0.6 : 1 }}
+            onLoad={paneArt ? () => paneArt("cover") : undefined}
           />
           </Animated.View>
           <TouchableOpacity
@@ -745,8 +754,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         canEdit
         onMoment={moment ? () => void openMoments() : undefined}
         onView={moment ? (kind) => openViewer(kind === "avatar"
-          ? localAvatarUri || (avatarFullUrl !== "default-avatar" ? avatarFullUrl : undefined)
-          : localCoverUri || (coverFullUrl !== "default-banner" ? coverFullUrl : undefined)) : undefined}
+          ? localAvatarUri || (avatarUrl !== "default-avatar" ? avatarUrl : undefined)
+          : localCoverUri || (coverUrl !== "default-banner" ? coverUrl : undefined)) : undefined}
         imageUrl={(kind) =>
           kind === "avatar"
             ? localAvatarUri || (avatarFullUrl !== "default-avatar" ? avatarFullUrl : undefined)

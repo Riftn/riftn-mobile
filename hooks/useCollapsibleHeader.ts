@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   useSharedValue,
   useAnimatedStyle,
@@ -73,8 +73,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
     transform: [{ translateY: translateY.value }],
   }));
 
-  const onHeaderLayout = useCallback((e: LayoutChangeEvent) => {
-    const h = e.nativeEvent.layout.height;
+  const takeHeight = useCallback((h: number) => {
     // Repeated identical layout events must not invalidate every list cell.
     if (h > 0 && h !== heightRef.current) {
       heightRef.current = h;
@@ -82,6 +81,16 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
       setHeaderHeight(h);
     }
   }, [headerHeightSV]);
+  const onHeaderLayout = useCallback((e: LayoutChangeEvent) => takeHeight(e.nativeEvent.layout.height), [takeHeight]);
+
+  // The layout event comes a moment after the first frame. Until then the list
+  // had no room left for the header, drew its rows under it and then jumped
+  // down (Leaderboard, Communities). Measured here, the first frame is right.
+  const headerRef = useRef<any>(null);
+  useLayoutEffect(() => {
+    const header = headerRef.current as { getBoundingClientRect?: () => { height: number } } | null;
+    takeHeight(header?.getBoundingClientRect?.().height ?? 0);
+  }, [takeHeight]);
 
   const animateTo = (target: number) => {
     'worklet';
@@ -255,6 +264,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
     handleScrollOffset,
     handleScrollEnd,
     onHeaderLayout,
+    headerRef,
     showHeader,
     driveWorklet,
     rebaseWorklet,

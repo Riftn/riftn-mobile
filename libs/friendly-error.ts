@@ -9,8 +9,10 @@
  *
  * Every error and warning toast passes its text through here. A dropped or
  * timed-out connection becomes one translated line; a leaked programming error
- * ("undefined is not an object") becomes the generic failure line; anything
- * else keeps its words but loses a leading "Error:" / "TypeError:" label.
+ * ("undefined is not an object") becomes the generic failure line; a server
+ * that is overloaded or down ("ThrottlerException: Too Many Requests", a
+ * gateway's HTML page) says it is busy; anything else keeps its words but
+ * loses a leading "Error:" / "TypeError:" label.
  *
  * @module libs/friendly-error
  */
@@ -26,6 +28,13 @@ const NETWORK_NAMES = new Set(['AbortError', 'TimeoutError', 'NetworkError']);
 /** A leaked runtime error, which means nothing to the person reading it. */
 const RUNTIME_ERROR =
   /^(?:uncaught\s+)?(?:TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError)\b|undefined is not (?:an object|a function)|null is not an object|cannot read propert(?:y|ies) of|is not a function|is not defined\b|unexpected token/i;
+
+/**
+ * What a framework or gateway answers by itself when it is overloaded or down.
+ * Only the stock phrase: a limit the API explains in its own words stays.
+ */
+const SERVER_BUSY =
+  /^(?:\[?[a-z]*(?:exception|error)\s*:\s*)?(?:(?:error\s*)?(?:429|50[0234])\s*:?\s*)?(?:too many requests|internal server error|bad gateway|service (?:temporarily )?unavailable|gateway time-?out)[.!\]]*$|^\s*<(?:!doctype|html)\b/i;
 
 /** A refusal in one bare word, which every server sends when the sign-in has run out. */
 const SIGNED_OUT = /^(?:(?:401|error)[:\s]+)?unauthori[sz]ed[.!]?$/i;
@@ -60,6 +69,16 @@ export function networkFriendlyText(): string {
   });
 }
 
+/** The one line shown when the server is overloaded or down, in the reader's language. */
+export function serverBusyText(): string {
+  return translateCopy('netError.busy', { defaultValue: 'Riftn is busy right now. Try again in a moment.' });
+}
+
+/** True for a stock "too many requests" / 5xx answer that says nothing useful to a person. */
+export function isServerBusyMessage(message: unknown): boolean {
+  return typeof message === 'string' && SERVER_BUSY.test(message.trim());
+}
+
 function genericFailureText(): string {
   return translateCopy('copy.ab827e3fe17d', { defaultValue: 'Something went wrong' });
 }
@@ -72,6 +91,7 @@ function genericFailureText(): string {
 export function friendlyErrorText(message: string): string {
   if (typeof message !== 'string' || !message) return message;
   if (NETWORK_MESSAGE.test(message)) return networkFriendlyText();
+  if (isServerBusyMessage(message)) return serverBusyText();
   if (RUNTIME_ERROR.test(message)) return genericFailureText();
   const trimmed = message.trim();
   if (SIGNED_OUT.test(trimmed)) {

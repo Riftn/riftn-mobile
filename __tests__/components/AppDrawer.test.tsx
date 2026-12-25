@@ -89,7 +89,7 @@ jest.mock('../../components/Home/MenuFrost', () => {
   };
 });
 jest.mock('../../components/common/Avatar', () => 'Avatar');
-jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('expo-image', () => ({ Image: Object.assign(() => null, { prefetch: async () => true }) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/Search/SearchRequestPrompt', () => 'SearchRequestPrompt');
 jest.mock('../../components/ui/FrostedPill', () => 'FrostedPill');
@@ -366,6 +366,19 @@ describe('tabs layout (the default)', () => {
     fireEvent.press(view.getByText('nav.groups.riftn'));
     expect(view.queryByLabelText('nav.dao', shown)).not.toBeNull();
     expect(view.queryByLabelText('nav.profile', shown)).toBeNull();
+  });
+
+  it('keeps every page\'s icons drawn when the tab changes', () => {
+    const view = render(<AppDrawer visible onClose={jest.fn()} />);
+    const all = { includeHiddenElements: true };
+    const own = view.getAllByLabelText('nav.profile', all);
+    fireEvent.press(view.getByText('nav.groups.create'));
+    const next = view.getAllByLabelText('nav.stages', all);
+    // The page left behind and the one arrived at are the same views, not new ones.
+    expect(view.getAllByLabelText('nav.profile', all)).toEqual(own);
+    view.getAllByLabelText('nav.profile', all).forEach((tile, i) => expect(tile).toBe(own[i]));
+    fireEvent.press(view.getByText('nav.groups.main'));
+    view.getAllByLabelText('nav.stages', all).forEach((tile, i) => expect(tile).toBe(next[i]));
   });
 
   it('shows Stages in Create and keeps it searchable by voice rooms', () => {

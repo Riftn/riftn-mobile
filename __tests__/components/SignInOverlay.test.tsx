@@ -18,7 +18,7 @@ jest.mock('../../context/AuthContext', () => ({ useAuthActions: jest.fn(), useAu
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: 'GestureDetector', GestureHandlerRootView: 'GestureRoot', ScrollView: 'ScrollView',
 }));
-jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'AnimatedView' } }));
+jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'AnimatedView' }, FadeIn: { duration: () => undefined } }));
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }));
 jest.mock('@react-navigation/native', () => ({}));
 jest.mock('../../hooks/useComposerSheet', () => ({ useComposerSheet: () => ({}) }));

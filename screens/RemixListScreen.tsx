@@ -10,7 +10,7 @@ import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import FeedCard from "../components/Home/FeedCard";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { getNFT } from "../services/nft.service";
 import { listRemixLinks, type RemixKind } from "../services/remix-links.service";
@@ -124,7 +124,7 @@ export default function RemixListScreen() {
         })}
       </View>
       {loading ? (
-        <View className="flex-1 items-center justify-center"><DeHubLoader size={56} /></View>
+        <PageContentSkeleton count={8} />
       ) : (
         <MenuViewport>
         <FlatList

@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import * as DocumentPicker from "expo-document-picker";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon, useKitColors } from "../components/page/PageKit";
 import { FILES_INK, FileBadge, FilesSheet, SheetRow, errorText, relativeChecked, useWhen } from "../components/files/FilesParts";
@@ -537,7 +537,7 @@ function MyFilesSignedIn() {
             <PageTabs tabs={filters} value={filter} onChange={(id) => go(id)} />
             {breadcrumb}
             {trashHead}
-            {loading && !listing && filter !== "with-me" ? <DeHubLoader size={56} style={{ alignSelf: "center", marginTop: 40 }} /> : null}
+            {loading && !listing && filter !== "with-me" ? <PageContentSkeleton count={6} /> : null}
             {failed ? (
               <PageEmpty title={t("myFiles.errGeneric")} action={<KitButton label={t("myFiles.retry")} variant="quiet" onPress={() => { setLoading(true); void load(); }} />} />
             ) : null}

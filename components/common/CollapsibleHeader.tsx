@@ -7,6 +7,8 @@ interface CollapsibleHeaderProps {
   style: StyleProp<ViewStyle>;
   /** From `useCollapsibleScreen().headerProps`. */
   onLayout: (e: LayoutChangeEvent) => void;
+  /** From `useCollapsibleScreen().headerProps`: measured before the first frame. */
+  headerRef: React.RefObject<any>;
   children: React.ReactNode;
 }
 
@@ -21,9 +23,9 @@ interface CollapsibleHeaderProps {
  * Render it AFTER the scroller in JSX. React Native has no implicit z-order, so
  * on Android sibling order is what decides which draws on top.
  */
-export function CollapsibleHeader({ style, onLayout, children }: CollapsibleHeaderProps) {
+export function CollapsibleHeader({ style, onLayout, headerRef, children }: CollapsibleHeaderProps) {
   return (
-    <Animated.View style={[styles.header, style]} onLayout={onLayout}>
+    <Animated.View ref={headerRef} style={[styles.header, style]} onLayout={onLayout}>
       {children}
     </Animated.View>
   );

@@ -69,21 +69,20 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
           ) : (
             <SkeletonBlock
               className="animate-pulse"
-              style={{ width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE, borderRadius: PROFILE_AVATAR_RADIUS, borderWidth: 1.5, borderColor: '#18181b' }}
+              style={{ width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE, borderRadius: PROFILE_AVATAR_RADIUS }}
             />
           )}
-          {/* Minimal's header button is a 44pt hairline outline, not a slab. */}
-          {isMinimal ? (
-            <View
-              className={`w-24 self-start mt-12 animate-pulse ${cinematicPhone ? '-mr-3' : '-mr-4'}`}
-              style={{ height: 44, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }}
-            />
-          ) : (
-            <SkeletonBlock className={`h-9 w-24 rounded-xl self-start mt-12 animate-pulse ${cinematicPhone ? '-mr-3' : '-mr-4'}`} />
-          )}
+          {/* Follow, message and more. Minimal's are 44pt hairline outlines, not slabs. */}
+          <View className={`flex-row items-center gap-2 self-start mt-12 ${cinematicPhone ? '-mr-3' : '-mr-4'}`} style={{ paddingTop: 12 }}>
+            {[92, 36, 36].map((width, i) => isMinimal ? (
+              <View key={i} className="animate-pulse" style={{ width: Math.max(width, 44), height: 44, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }} />
+            ) : (
+              <SkeletonBlock key={i} className="rounded-xl animate-pulse" style={{ width, height: 36 }} />
+            ))}
+          </View>
         </View>
 
-        {/* Name + social icons row */}
+        {/* Name */}
         <View className="mt-2 flex-row items-center justify-between">
           {seed?.displayName ? (
             <View className="flex-row items-center gap-1.5" style={{ flexShrink: 1 }}>
@@ -103,30 +102,25 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
           ) : (
             <SkeletonBlock className="h-6 w-36 rounded animate-pulse" />
           )}
-          <View className="flex-row gap-1">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <SkeletonBlock key={i} className="w-8 h-8 rounded-xl animate-pulse" />
-            ))}
-          </View>
         </View>
 
         {/* @username */}
         <SkeletonBlock className="mt-1.5 h-4 w-24 rounded animate-pulse" />
 
-        {/* Bio */}
-        <View className="mt-3 space-y-1.5">
-          <SkeletonBlock className="h-3.5 w-full rounded animate-pulse" />
-          <SkeletonBlock className="h-3.5 w-3/4 rounded animate-pulse" />
-        </View>
-
-        {/* Joined date */}
-        <SkeletonBlock className="mt-3 h-3.5 w-28 rounded animate-pulse" />
-
-        {/* Following / Followers */}
+        {/* Following / Followers, then the joined date */}
         <View className="flex-row items-center gap-4 mt-3">
           <SkeletonBlock className="h-4 w-20 rounded animate-pulse" />
           <SkeletonBlock className="h-4 w-20 rounded animate-pulse" />
         </View>
+        <SkeletonBlock className="mt-3 h-3.5 w-28 rounded animate-pulse" />
+      </View>
+
+      {/* The tab row, then the first posts three across, as every profile opens. */}
+      <View className="flex-row items-center justify-around animate-pulse" style={{ height: 49, marginTop: 28, marginHorizontal: 9 }}>
+        {Array.from({ length: 6 }).map((_, i) => <SkeletonBlock key={i} style={{ width: 20, height: 20, borderRadius: isMinimal ? 0 : 6 }} />)}
+      </View>
+      <View className="flex-row animate-pulse" style={{ marginTop: 64, marginHorizontal: 1, gap: 1 }}>
+        {Array.from({ length: 3 }).map((_, i) => <SkeletonBlock key={i} style={{ flex: 1, aspectRatio: 3 / 4 }} />)}
       </View>
     </View>
   );

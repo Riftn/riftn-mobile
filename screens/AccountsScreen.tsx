@@ -24,7 +24,7 @@ import {
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -284,9 +284,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
           )}
 
           {isLoading ? (
-            <View style={styles.center}>
-              <DeHubLoader size={56} />
-            </View>
+            <PageContentSkeleton count={6} />
           ) : isError ? (
             <PageEmpty
               icon="accounts"
@@ -412,7 +410,6 @@ const styles = StyleSheet.create({
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },
 
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 12 },
   emptyText: { color: "#808089", fontSize: 13, textAlign: "center" },
   retryBtn: {
     paddingHorizontal: 16,

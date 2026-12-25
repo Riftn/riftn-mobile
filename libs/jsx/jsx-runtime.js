@@ -48,9 +48,15 @@ function wrap(fn) {
   };
 }
 
+// Looked up on every call, never kept: libs/globalFont puts the app typeface on
+// NativeWind's runtime when the app starts, and a dependency compiled with this
+// runtime can load it before that. Keeping the first one left every dark theme
+// in the phone's own font.
+const late = (name) => (type, props, key) => base[name](type, props, key);
+
 module.exports = {
   ...base,
-  jsx: wrap(base.jsx),
-  jsxs: wrap(base.jsxs),
+  jsx: wrap(late("jsx")),
+  jsxs: wrap(late("jsxs")),
   Fragment: base.Fragment,
 };

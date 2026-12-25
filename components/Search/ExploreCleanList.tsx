@@ -245,9 +245,10 @@ function ExploreCleanList({
 
       {/* First visit, nothing saved yet: the section is there from the start
           with empty rows the size of the real ones, so the sections under it
-          are not pushed down when the list arrives. */}
+          are not pushed down when the list arrives. The same key as the real
+          section: its heading stays, and only the rows change. */}
       {topics.length === 0 && (weekLoading || allLoading) && (
-        <ExploreSection first={isFirst()} icon="stats" title={t("explorePage.trending", { defaultValue: "Trending" })}>
+        <ExploreSection key="trending" first={isFirst()} icon="stats" title={t("explorePage.trending", { defaultValue: "Trending" })}>
           {Array.from({ length: TOPICS_COLLAPSED }, (_, i) => (
             <View key={i} style={row.row} accessible={false}>
               <Text style={row.rank}> </Text>
@@ -266,6 +267,7 @@ function ExploreCleanList({
 
       {topics.length > 0 && (
         <ExploreSection
+          key="trending"
           first={isFirst()}
           icon="stats"
           title={t("explorePage.trending", { defaultValue: "Trending" })}
@@ -324,7 +326,7 @@ function ExploreCleanList({
       <ExploreRadioShows first={isFirst()} />
 
       {tickers.length === 0 && tickersLoading && (
-        <ExploreSection first={isFirst()} icon="buy" title={t("copy.a039dfb9628b", { defaultValue: "Tokens" })}>
+        <ExploreSection key="tokens" first={isFirst()} icon="buy" title={t("copy.a039dfb9628b", { defaultValue: "Tokens" })}>
           <View style={styles.tokenGrid}>
             {Array.from({ length: TOKENS_COLLAPSED }, (_, i) => (
               <View key={i} style={styles.token} accessible={false}>
@@ -344,6 +346,7 @@ function ExploreCleanList({
 
       {tickers.length > 0 && (
         <ExploreSection
+          key="tokens"
           first={isFirst()}
           icon="buy"
           title={t("copy.a039dfb9628b", { defaultValue: "Tokens" })}

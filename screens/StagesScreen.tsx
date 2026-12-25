@@ -39,7 +39,7 @@ import {
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useQueryClient } from "@tanstack/react-query";
@@ -622,9 +622,7 @@ export default function StagesScreen() {
       />
 
       {showFirstLoad ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={6} />
       ) : (
         <FlatList
           data={rows}
@@ -701,7 +699,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",

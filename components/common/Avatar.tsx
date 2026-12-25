@@ -11,6 +11,7 @@ import LiveRipple from "./LiveRipple";
 import { FLUSH_ORBIT, LiveAvatarOrbit } from "./LiveAvatarOrbit";
 import { isLightToneOn, KeepDark } from "../../libs/jsx/tone";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { cdnImageSource } from "../../libs/cdnImage";
 
 interface AvatarProps {
   uri?: string | null;
@@ -37,6 +38,7 @@ interface AvatarProps {
   liveOrbit?: boolean | "flush";
   /** An animated avatar (GIF/WebP) plays; false holds its first frame. */
   animate?: boolean;
+  onLoad?: () => void;
 }
 
 const INITIAL_BG = "#2A2C2E";
@@ -47,6 +49,18 @@ const INITIAL_COLOR = "#A6A9AC";
 // pass turns them around: #161618 -> #f4f4f6 and white at 16% -> ink at 16%.
 const LIGHT_INITIAL_BG = "#161618";
 const LIGHT_INITIAL_EDGE = "rgba(255,255,255,0.16)";
+
+// The size of each picture that is already loaded. A bigger copy of the same
+// face (a profile opened from a row) starts from it, not from an empty tile.
+const loadedFaces = new Map<string, string>();
+const LOADED_FACES_LIMIT = 300;
+
+function rememberFace(uri: string) {
+  const picture = cdnImageSource(uri);
+  loadedFaces.delete(picture);
+  loadedFaces.set(picture, uri);
+  if (loadedFaces.size > LOADED_FACES_LIMIT) loadedFaces.delete(loadedFaces.keys().next().value as string);
+}
 
 function getInitial(name?: string): string {
   if (!name) return "?";
@@ -75,6 +89,7 @@ const Avatar: React.FC<AvatarProps> = ({
   live = false,
   liveOrbit = false,
   animate,
+  onLoad,
 }) => {
   // There used to be a `loaded` flag set from the Image's onLoad, purely to
   // decide whether to show the initial behind it. That was a guaranteed extra
@@ -98,6 +113,12 @@ const Avatar: React.FC<AvatarProps> = ({
   const [load, setLoad] = useState({ key, step: 0 });
   if (load.key !== key) setLoad({ key, step: 0 });
   const current = load.key === key ? sources[load.step] : sources[0];
+
+  // Read once per picture: a placeholder that changes makes the image load again.
+  const placeholder = useMemo(() => {
+    const loaded = current ? loadedFaces.get(cdnImageSource(current)) : undefined;
+    return loaded && loaded !== current ? { uri: loaded } : undefined;
+  }, [current]);
 
   const radius = radiusProp ?? avatarRadius(size);
   const showImage = !!current;
@@ -172,12 +193,15 @@ const Avatar: React.FC<AvatarProps> = ({
             position: "absolute",
           }}
           contentFit="cover"
+          placeholder={placeholder}
+          placeholderContentFit="cover"
           // Same avatar across many rows is the common case, so the memory half
           // of the cache does most of the work here; the recycling key keeps a
           // reused row from flashing the previous user's face.
           recyclingKey={current}
           autoplay={animate}
           transition={0}
+          onLoad={() => { rememberFace(current); onLoad?.(); }}
           onError={() => setLoad((s) => (s.key === key ? { ...s, step: s.step + 1 } : s))}
         />
       )}

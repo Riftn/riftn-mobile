@@ -13,7 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -250,10 +250,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
                 {DIGITAL_PURCHASES_ENABLED ? <DhbListingSoon showSymbol={false} /> : null}
               </SheetScrollView>
             ) : loading ? (
-              <View style={styles.center}>
-                <DeHubLoader size={56} />
-                <Text style={styles.loadingText}>{t("cashtag.fetching")}</Text>
-              </View>
+              <PageContentSkeleton section shape="figures" count={3} />
             ) : error ? (
               <View style={styles.center}>
                 <Icon name="CircleAlert" size={40} color="#4B5563" />
@@ -365,7 +362,6 @@ const styles = StyleSheet.create({
   },
   symbol: { color: "#F9FBFF", fontSize: 20, fontWeight: "700" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
-  loadingText: { color: "#8B8D90", fontSize: 13, marginTop: 8 },
   errorText: { color: "#8B8D90", fontSize: 14, textAlign: "center", paddingHorizontal: 32 },
   retryBtn: { marginTop: 4, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
   retryText: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },

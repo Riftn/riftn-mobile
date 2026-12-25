@@ -25,7 +25,7 @@ import {
   TextInput,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -369,9 +369,7 @@ export function UsernamesBody({
           )}
 
           {isLoading ? (
-            <View style={styles.center}>
-              <DeHubLoader size={56} />
-            </View>
+            <PageContentSkeleton count={7} />
           ) : isError ? (
             <PageEmpty
               icon="usernames"
@@ -549,7 +547,6 @@ const styles = StyleSheet.create({
   sellerName: { flexShrink: 1, color: "#A1A1AA", fontSize: 11 },
   sellerBadge: { width: 11, height: 11 },
 
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 12 },
   emptyText: { color: "#808089", fontSize: 13, textAlign: "center" },
   retryBtn: {
     paddingHorizontal: 16,

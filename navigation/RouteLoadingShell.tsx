@@ -35,11 +35,14 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
 }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { pageColors, isLight } = useAppTheme();
+  const { pageColors, isLight, skin } = useAppTheme();
   // System Light's colour pass turns a plain white fill written here into
   // near-black: every page opened behind a black sheet, then turned white.
   // hsla() is the pass's own output, which it leaves alone.
-  const fill = isLight ? LIGHT_PAGE_FILL : pageColors.background;
+  // On a canvas theme this near-black is what every page wrapper is written in
+  // and the pass makes see-through (solid over a modal), so the live wallpaper
+  // stays put from the tap to the finished page.
+  const fill = isLight ? LIGHT_PAGE_FILL : skin ? '#010305' : pageColors.background;
   const { t } = useTranslation();
   const canBack = !!onBack || navigation.canGoBack?.();
   const bare = !profile && isBareRoute(route?.name);
@@ -47,7 +50,7 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
   return (
     <View testID="route-loading-shell" style={{ flex: 1, paddingTop: insets.top, backgroundColor: fill }}>
       {bones ? <ScreenBones entry={bones} /> : bare ? null : (
-        <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, padding: 8 }}>
+        <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, paddingHorizontal: 1 }}>
           <ProfileOpening who={who} />
         </View>
       )}

@@ -6,7 +6,7 @@ import {
   FlatList,
   TouchableOpacity,
 } from "react-native";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
@@ -154,9 +154,7 @@ const DraftsScreen: React.FC = () => {
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader title={t("screens.drafts")} />
       {loading ? (
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={6} />
       ) : (
         <FlatList
           data={drafts}

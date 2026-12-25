@@ -39,7 +39,7 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
 import CommunityDescription from "./CommunityDescription";
-import { useRouteBusy } from "../../context/RouteBusyContext";
+import { LATE_ROW_HOLD_MS, useRouteBusy } from "../../context/RouteBusyContext";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 
@@ -102,7 +102,7 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   const [loading, setLoading] = useState(() => !pinsCache.has(walletAddress));
   // The pins sit above the tabs: a profile opened as a page keeps its opening
   // placeholder until they are in, so the row never arrives after the page.
-  useRouteBusy(loading);
+  useRouteBusy(loading, LATE_ROW_HOLD_MS);
 
   const loadPins = useCallback(async () => {
     if (!walletAddress) {

@@ -27,6 +27,7 @@ import {
   authorName, bookByline, bookInputStyle, booksStyles, genreLabel, useAhead, useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
+import { RouteBusyMark } from "../context/RouteBusyContext";
 import { holdPerson } from "../libs/item-menu";
 
 function daysUntil(iso: string | null): number {
@@ -221,10 +222,19 @@ export default function BookScreen() {
       </View>
     </View>
   ) : (
-    <View style={{ alignItems: "center", gap: 12 }}>
+    // The page's first placeholder stays until the book is here.
+    <View style={{ alignItems: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <RouteBusyMark />
       <View style={{ width: 132, height: 198, borderRadius: 8, backgroundColor: c.chipBg }} />
-      <View style={{ width: "60%", height: 22, borderRadius: 4, backgroundColor: c.chipBg }} />
-      <View style={{ width: "35%", height: 14, borderRadius: 4, backgroundColor: c.chipBg }} />
+      <View style={{ width: "60%", height: 22, borderRadius: 4, backgroundColor: c.chipBg, marginTop: 20 }} />
+      <View style={{ width: "35%", height: 12, borderRadius: 4, backgroundColor: c.chipBg, marginTop: 12 }} />
+      <View style={{ width: "50%", height: 12, borderRadius: 4, backgroundColor: c.chipBg, marginTop: 8 }} />
+      <View style={styles.actions}>
+        {[0, 1].map((i) => <View key={i} style={{ height: 42, borderRadius: 10, backgroundColor: c.chipBg }} />)}
+      </View>
+      <View style={{ alignSelf: "stretch", gap: 10, marginTop: 24 }}>
+        {["100%", "96%", "100%", "62%"].map((width, i) => <View key={i} style={{ width: width as `${number}%`, height: 13, borderRadius: 4, backgroundColor: c.chipBg }} />)}
+      </View>
     </View>
   );
 
@@ -308,7 +318,7 @@ export default function BookScreen() {
   return (
     <View className="bg-theme-background" style={styles.root}>
       <ScreenHeader
-        title={book?.title || tx("title")}
+        title={book?.title || params?.title || tx("title")}
         icon="books"
         rightContent={<HeaderButton label={tx("share")} onPress={share} icon={<Icon name="Share2" size={18} color={BOOK_INK} />} />}
       />

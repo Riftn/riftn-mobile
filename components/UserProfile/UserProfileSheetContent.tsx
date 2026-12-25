@@ -484,7 +484,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
 
   if (loading || !data) {
     return (
-      <View className="flex-1 p-2">
+      <View className="flex-1" style={{ paddingHorizontal: 1 }}>
         <UserProfileSkeleton seed={identitySeed} />
       </View>
     );
@@ -579,9 +579,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
               <View className="flex-1">
                 <Text className="text-white text-[15px] font-medium">{t("profileOptions.message")}</Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {t("profileOptions.sendDm")}
-                </Text>
               </View>
             </TouchableOpacity>
 
@@ -599,9 +596,10 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
               <View className="flex-1">
                 <Text className="text-white text-[15px] font-medium">{paymentsHidden ? t("profileOptions.tipsDisabled") : t("profileOptions.sendTip")}</Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {paymentsHidden ? t("profileOptions.privateBalanceMode") : t("profileOptions.sendTipTo", { name: profileData?.displayName || t("profileOptions.thisUser") })}
-                </Text>
+                {/* Said only when it is off: why the row does nothing. */}
+                {paymentsHidden ? (
+                  <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t("profileOptions.privateBalanceMode")}</Text>
+                ) : null}
               </View>
             </TouchableOpacity>
             )}
@@ -618,10 +616,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 <Icon name="Award" size={18} color="#fff" />
               </View>
               <View className="flex-1">
-                <Text className="text-white text-[15px] font-medium">{t("settings.badgeDelegation")}</Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                  {t("settings.badgeDelegationNoteAny")}
-                </Text>
+                <Text className="text-white text-[15px] font-medium">{t("profileOptions.lendBadge")}</Text>
               </View>
             </TouchableOpacity>
 
@@ -669,9 +664,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-[15px] font-medium">{t("profileOptions.copyRssFeed")}</Text>
-                    <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-                      {t("profileOptions.copyRssFeedHint")}
-                    </Text>
                   </View>
                 </TouchableOpacity>
 

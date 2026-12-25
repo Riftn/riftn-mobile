@@ -1,4 +1,5 @@
 import { ScreenNames } from "../navigation/ScreenNames";
+import { closeProfileSheetForLink } from "./deeplink.events";
 
 /**
  * Guests sign in on the full sign-in page (the one log out lands on), opened
@@ -22,6 +23,10 @@ export function openSignInPage(): boolean {
   // Signed-out stack (first-run setup, username): not the app's page stack.
   const rootRoute = navigationRef.getRootState?.()?.routes?.[navigationRef.getRootState?.()?.index ?? 0]?.name;
   if (rootRoute && rootRoute !== ScreenNames.App) return false;
+  // A profile is drawn over the pages: Follow or Message on one opened this
+  // page underneath it, and the tap looked like it did nothing. It comes back
+  // when this page closes.
+  closeProfileSheetForLink();
   navigationRef.navigate(ScreenNames.App, { screen: ScreenNames.SignIn });
   return true;
 }

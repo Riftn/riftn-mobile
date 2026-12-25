@@ -13,7 +13,6 @@ import React, {
   useState,
 } from "react";
 import {
-  ActivityIndicator,
   Platform,
   Dimensions,
   Text,
@@ -52,7 +51,9 @@ import ProfileScrollViewport from "../Profile/ProfileScrollViewport";
 import ProfileStickyOverlay from "../Profile/ProfileStickyOverlay";
 import ProfilePinnedBar, { type ProfilePinnedIdentity } from "../Profile/ProfilePinnedBar";
 import ProfileEmptyState from "../Profile/ProfileEmptyState";
-import { PaneAnimatedFlatList, PaneAnimatedScrollView, ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from "../Profile/profilePaneScroll";
+import { PlansLoading, ProfileTabError } from "../Profile/ProfileTabNote";
+import { PaneAnimatedFlatList, ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from "../Profile/profilePaneScroll";
+import { usePaneHandover } from "../Profile/usePaneHandover";
 import { runOnUISync } from "react-native-worklets";
 import ProfileContentToolbar from "../Profile/ProfileContentToolbar";
 import ProfileBooksRow from "../Books/ProfileBooksRow";
@@ -63,7 +64,7 @@ import {
   CONTENT_BACKED_TABS,
   useProfileContentFilters,
 } from "../Profile/useProfileContentFilters";
-import { useProfileContentCounts } from "../Profile/useProfileContentCounts";
+import { useProfileContentCounts, useSteadyTabs } from "../Profile/useProfileContentCounts";
 import { useProfileDislikesCount, useProfileLikesCount } from "../Profile/useProfileDislikesCount";
 import { getPlans, type SubscriptionPlan } from "../../services/subscription.service";
 import { useTranslation } from "react-i18next";
@@ -258,6 +259,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   const paneTabs = keptTabs.address === address
     ? keptTabs.tabs.includes(activeTab) ? keptTabs.tabs : [...keptTabs.tabs, activeTab]
     : [activeTab];
+  const { shown: shownTab, onArt } = usePaneHandover(address, activeTab, paneTabs, isFullScreen);
 
   // Open each profile on the tab its owner picked. Applied once per address:
   // one sheet instance is reused for every profile, and a visitor's own tab
@@ -298,7 +300,7 @@ const UserProfileBottomContentTabsInner: React.FC<
     toolbar.onSortChange(custom ? "custom" : "newest");
   }, [toolbar]);
 
-  const tabItems = useMemo<ProfileTabItem<ContentTab>[]>(() => {
+  const orderedItems = useMemo<ProfileTabItem<ContentTab>[]>(() => {
     const withCounts = BASE_TAB_ITEMS.map((item) => ({
       ...item,
       label: item.key === "playlists" ? t("profile.tabPlaylists") : item.key === "articles" ? t("profile.tabArticles") : item.label,
@@ -323,6 +325,8 @@ const UserProfileBottomContentTabsInner: React.FC<
       : [];
     return [home, ...rest, ...likes, ...dislikes];
   }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, showCollectedTab, likesCount, likesReceived, subsHidden]);
+  const settling = !counts.settled;
+  const tabItems = useSteadyTabs(orderedItems, !settling, address);
 
   // A timer can land in the middle of the first fling. On Android only
   // mount a tab when selected, then retain it for the same fast return.
@@ -379,27 +383,18 @@ const UserProfileBottomContentTabsInner: React.FC<
     isFullScreenShared.value = isFullScreen;
   }, [isFullScreen, isFullScreenShared]);
 
-  // Subscribers tab state
-  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
-  const [plansLoading, setPlansLoading] = useState(false);
-  const [plansLoaded, setPlansLoaded] = useState(false);
-
-  // Fetch plans when subscribers tab is first visited
+  // The Subs tab's plans, read when it is first opened. Kept with whose they
+  // are: one sheet is reused for every profile.
+  const [loadedPlans, setLoadedPlans] = useState<{ address: string; plans: SubscriptionPlan[]; failed: boolean } | null>(null);
+  const plansRead = loadedPlans?.address === address ? loadedPlans : null;
   useEffect(() => {
-    if (!plansLoaded && activeTab === "subscribers") {
-      setPlansLoading(true);
-      (async () => {
-        try {
-          const result = await getPlans(address);
-          setPlans(result);
-        } catch {}
-        finally {
-          setPlansLoading(false);
-          setPlansLoaded(true);
-        }
-      })();
-    }
-  }, [activeTab, plansLoaded, address]);
+    if (plansRead || activeTab !== "subscribers" || !address) return;
+    let stale = false;
+    getPlans(address)
+      .then((plans) => { if (!stale) setLoadedPlans({ address, plans, failed: false }); })
+      .catch(() => { if (!stale) setLoadedPlans({ address, plans: [], failed: true }); });
+    return () => { stale = true; };
+  }, [activeTab, plansRead, address]);
 
   // Reset sticky state when switching between fullscreen and collapsed
   useEffect(() => {
@@ -539,9 +534,10 @@ const UserProfileBottomContentTabsInner: React.FC<
         onChange={handleTabChange}
         onEmptyPress={onEmptyTab}
         railSelection={railSelection}
+        settling={settling}
       />
     ),
-    [activeTab, handleTabChange, tabItems, onEmptyTab],
+    [activeTab, handleTabChange, tabItems, onEmptyTab, settling],
   );
 
   // Empty state for Reposts tab
@@ -772,34 +768,21 @@ const UserProfileBottomContentTabsInner: React.FC<
       case "subscribers":
         return (
           <View style={{ flex: 1, marginTop: mt }}>
-            {plansLoading ? (
-              <PaneAnimatedScrollView onScroll={scrollHandler} scrollEventThrottle={16} scrollEnabled={scrollEnabled} showsVerticalScrollIndicator={false}>
-                {isFullScreen && fullScreenListHeader}
-                <View style={{ alignItems: "center", paddingVertical: 40 }}><ActivityIndicator color="#fff" /></View>
-              </PaneAnimatedScrollView>
-            ) : plans.length === 0 ? (
-              <PaneAnimatedScrollView onScroll={scrollHandler} scrollEventThrottle={16} scrollEnabled={scrollEnabled} showsVerticalScrollIndicator={false}>
-                {isFullScreen && fullScreenListHeader}
-              <ProfileEmptyState
-                kind="subscribers"
-                title={t("profile.noPlans")}
-                subtitle={t("profile.noPlansSub")}
-              />
-              </PaneAnimatedScrollView>
-            ) : (
-              <PaneAnimatedFlatList
-                ref={listRefFor(tab)}
-                ListHeaderComponent={isFullScreen ? fullScreenListHeader : undefined}
-                data={plans}
-                keyExtractor={planKey}
-                renderItem={renderPlan}
-                scrollEnabled={scrollEnabled}
-                onScroll={scrollHandler}
-                scrollEventThrottle={16}
-                contentContainerStyle={isFullScreen ? LIST_CONTENT_STYLE : LIST_CONTENT_STYLE_COLLAPSED}
-                showsVerticalScrollIndicator={false}
-              />
-            )}
+            <PaneAnimatedFlatList
+              ref={listRefFor(tab)}
+              ListHeaderComponent={isFullScreen ? fullScreenListHeader : undefined}
+              data={plansRead?.plans}
+              keyExtractor={planKey}
+              renderItem={renderPlan}
+              ListEmptyComponent={!plansRead ? <View style={PLAN_ROW_STYLE}><PlansLoading /></View>
+                : plansRead.failed ? <ProfileTabError onRetry={() => setLoadedPlans(null)} />
+                : <ProfileEmptyState kind="subscribers" title={t("profile.noPlans")} subtitle={t("profile.noPlansSub")} />}
+              scrollEnabled={scrollEnabled}
+              onScroll={scrollHandler}
+              scrollEventThrottle={16}
+              contentContainerStyle={isFullScreen ? LIST_CONTENT_STYLE : LIST_CONTENT_STYLE_COLLAPSED}
+              showsVerticalScrollIndicator={false}
+            />
           </View>
         );
       case "videos":
@@ -889,7 +872,7 @@ const UserProfileBottomContentTabsInner: React.FC<
     >
       {!isFullScreen && TabBar}
       {renderScrollViewport(paneTabs.map((tab) => (
-        <ProfilePane key={`${address}:${tab}`} active={tab === activeTab} tab={tab} scroll={isFullScreen ? paneScroll(tab) : null} onScrollY={driveProfile}>
+        <ProfilePane key={`${address}:${tab}`} active={tab === activeTab} shown={tab === shownTab} tab={tab} onArt={onArt} scroll={isFullScreen ? paneScroll(tab) : null} onScrollY={driveProfile}>
           {(handlers) => renderTabContent(tab, handlers)}
         </ProfilePane>
       )))}
@@ -898,7 +881,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       {isFullScreen && (
         <ProfileStickyOverlay pinned={stickyVisibleShared} height={PROFILE_BAR_HEIGHT}>
           <ProfilePinnedBar {...pinnedIdentity} onBackPress={onBack}>
-            <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} onEmptyPress={onEmptyTab} railSelection={railSelection} pinned embedded />
+            <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} onEmptyPress={onEmptyTab} railSelection={railSelection} settling={settling} pinned embedded />
           </ProfilePinnedBar>
         </ProfileStickyOverlay>
       )}

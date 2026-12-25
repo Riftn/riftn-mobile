@@ -27,6 +27,7 @@ import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import ProfileEmptyState from "./ProfileEmptyState";
+import { ProfilePostsLoading, ProfileTabError } from "./ProfileTabNote";
 import { gridTileKind } from "./ProfileGridTile";
 import { openPostBgPicker } from "./PostBgPicker";
 import Icon from "../ui/Icon";
@@ -34,12 +35,11 @@ import { isPostDeletedSync, useDeletedPostsVersion } from "../../libs/deleted-po
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
-import { PaneAnimatedScrollView } from "./profilePaneScroll";
 import { PaneAnimatedFlashList } from "./profilePaneFlashList";
 import { resolveContentType } from "../Home/FeedCard";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
 
 const noopScroll = () => {};
 
@@ -143,14 +143,15 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
 
   const loadPostsPage = useCallback(
     async (profileAddress: string, page: number, append: boolean) => {
+      const ask = growingPage(page, PAGE_SIZE);
       if (isOwnProfile) {
-        const response = await getMyPosts({ page, unit: PAGE_SIZE });
+        const response = await getMyPosts({ page: ask.page, unit: ask.limit });
         const batch = (response.result || []).filter(
           (item: any) => item.postType === "feed-simple",
         ) as unknown as UnifiedFeedItem[];
         setPosts((previous) => (append ? [...previous, ...batch] : batch));
         postPageRef.current = page;
-        postEndRef.current = response.hasMore === false || (response.result || []).length < PAGE_SIZE;
+        postEndRef.current = response.hasMore === false || (response.result || []).length < ask.limit;
         return;
       }
       const response = await getUnifiedFeed({
@@ -161,13 +162,13 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         // 'all' resolves to minted+signed server-side; 'minted' alone hides
         // off-chain (mint-opt-out) posts from their own author's profile.
         status: "all",
-        page: page + 1,
-        limit: PAGE_SIZE,
+        page: ask.page + 1,
+        limit: ask.limit,
       });
       const batch = response.result || [];
       setPosts((previous) => (append ? [...previous, ...batch] : batch));
       postPageRef.current = page;
-      postEndRef.current = batch.length < PAGE_SIZE;
+      postEndRef.current = batch.length < ask.limit;
     },
     [isOwnProfile],
   );
@@ -325,50 +326,15 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   // time a row scrolls into view.
   const headerElement = useMemo(() => (listHeader ? <>{listHeader}</> : undefined), [listHeader]);
 
-  if (loading) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View className="items-center justify-center py-10">
-          <ActivityIndicator color={theme.colors.accent} />
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
   // A failed load with nothing to show is not an empty profile: say so and
   // offer a retry, instead of "No posts or replies yet" with no way out.
-  if (loadFailed && merged.length === 0) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-          <Icon name="WifiOff" size={48} color="#808089" />
-          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{t("common.failedToLoad")}</Text>
-          <Pressable
-            onPress={() => loadAll()}
-            hitSlop={8}
-            accessibilityRole="button"
-            style={{ height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.30)", borderRadius: 12, paddingHorizontal: 16, justifyContent: "center", alignItems: "center" }}
-          >
-            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "500" }}>{t("common.retry")}</Text>
-          </Pressable>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (merged.length === 0) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <ProfileEmptyState
-          kind="posts"
-          title={t("profile.noPostsOrReplies")}
-        />
-      </PaneAnimatedScrollView>
-    );
-  }
+  const emptyComponent = loading ? (
+    <ProfilePostsLoading cinematic={cinematic} inset={8} />
+  ) : loadFailed ? (
+    <ProfileTabError onRetry={() => loadAll()} />
+  ) : (
+    <ProfileEmptyState kind="posts" title={t("profile.noPostsOrReplies")} />
+  );
 
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
@@ -383,6 +349,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         drawDistance={drawDistance}
         maxItemsInRecyclePool={10}
         ListHeaderComponent={headerElement}
+        ListEmptyComponent={emptyComponent}
         ListHeaderComponentStyle={profileHeaderBleed(0, cinematic ? 0 : 8)}
         scrollEnabled={scrollEnabled}
         renderItem={renderRow}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useUser } from "../context/AuthContext";
 import { getAvatarUrl } from "../libs/misc";
 import { warmFeedImage } from "../components/common/SmartImage";
@@ -20,6 +20,7 @@ import { minimalPage } from "../theme/minimal";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
 import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
+import { frontRouteName, noteFrontRoute } from "../libs/tab-bar-presence";
 import { useBannedAccount } from "../hooks/useBannedAccount";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
@@ -29,7 +30,6 @@ import { isProfileCovering } from "../libs/profileCover";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
-import PushedPageBacking from "./PushedPageBacking";
 import StoryViewerRoute from "../components/Stories/StoryViewerRoute";
 
 /**
@@ -138,15 +138,12 @@ const UPLOAD_OPTIONS = Platform.OS === 'android'
 
 /**
  * Every page of the main stack. On a canvas theme the page under a moving one
- * must not show through it: on iPhone the covered page fades out
- * (CoveredPageFade), on Android the moving page is solid until it has arrived
- * (PushedPageBacking). Sheets and modals keep withSolidScreenBoundary.
+ * must not show through it, so it fades out of the way (CoveredPageFade).
+ * Sheets and modals keep withSolidScreenBoundary.
  */
-const withPageLayout: typeof withScreenBoundary = (args) => Platform.OS === "ios"
-  ? <CoveredPageFade navigation={args.navigation}>{withScreenBoundary(args)}</CoveredPageFade>
-  : Platform.OS === "android"
-  ? <PushedPageBacking navigation={args.navigation} first={args.navigation.getState().routes[0]?.key === args.route.key}>{withScreenBoundary(args)}</PushedPageBacking>
-  : withScreenBoundary(args);
+const withPageLayout: typeof withScreenBoundary = (args) => Platform.OS === "web"
+  ? withScreenBoundary(args)
+  : <CoveredPageFade navigation={args.navigation}>{withScreenBoundary(args)}</CoveredPageFade>;
 
 /**
  * Load the pages a tap opens, one per idle moment, a few seconds after the
@@ -189,6 +186,10 @@ function opensDrawerOverRoot(state: { routes: { name: string }[] }): boolean {
   const above = state.routes[1];
   return !!above && DRAWER_ROUTES.has(above.name);
 }
+
+/** Opened on a link: when Home starts drawing under that page, and for how long. */
+const HOME_WARM_AFTER_MS = 1500;
+const HOME_WARM_FOR_MS = 5000;
 
 const SIGN_IN_KEY = '../screens/auth/SignInScreen#default';
 const loadSignIn = () => require("../screens/auth/SignInScreen").default;
@@ -234,6 +235,16 @@ function AppNavigatorContent() {
     }, 3000);
     return () => { clearTimeout(timer); task?.cancel(); };
   }, [isAuthed]);
+  // Opened on a shared link, Home waits frozen under that page and had never
+  // drawn a post, so the first Back showed an empty page. Once the linked page
+  // has had its start, Home gets a few seconds to draw itself.
+  const homeShown = useRef(false);
+  const [homeWarming, setHomeWarming] = useState(false);
+  useEffect(() => {
+    const start = setTimeout(() => { if (!homeShown.current) setHomeWarming(true); }, HOME_WARM_AFTER_MS);
+    const stop = setTimeout(() => setHomeWarming(false), HOME_WARM_AFTER_MS + HOME_WARM_FOR_MS);
+    return () => { clearTimeout(start); clearTimeout(stop); };
+  }, []);
   const { isMinimal, isLight, skin } = useAppTheme();
   const overDrawerFill = isMinimal ? minimalPage(isLight) : isLight ? LIGHT_PAGE_FILL : skin ? skin.page : '#010305';
 
@@ -242,9 +253,10 @@ function AppNavigatorContent() {
       {isAuthed ? <WarmOwnProfile /> : null}
       <Stack.Navigator
         initialRouteName={ScreenNames.Root}
+        layout={withFrontRoute}
         screenLayout={withPageLayout}
         screenListeners={MENU_TRIP_LISTENERS}
-        screenOptions={{
+        screenOptions={() => ({
           headerShown: false,
           // App resources give this native transition the same centre
           // expansion as profiles, independent of the theme or JS workload.
@@ -256,7 +268,8 @@ function AppNavigatorContent() {
           // (animationMatchesGesture), or it would pop the page at once
           // instead of following the finger.
           animation: Platform.OS === 'android'
-            ? reducedMotion ? 'none' : 'fade_from_bottom'
+            // Under a profile that is still up: no entrance to see.
+            ? reducedMotion || isProfileCovering() ? 'none' : 'fade_from_bottom'
             : reducedMotion ? 'default' : 'simple_push',
           animationDuration: IOS_PAGE_OPEN_MS,
           animationMatchesGesture: Platform.OS === 'ios' && !reducedMotion,
@@ -280,12 +293,13 @@ function AppNavigatorContent() {
           // context change. freezeOnBlur suspends the blurred subtree's
           // rendering; native views and their playback are untouched.
           freezeOnBlur: true,
-        }}
+        })}
       >
       <Stack.Screen
         name={ScreenNames.Root}
         component={BottomTabNavigator}
-        options={({ navigation }) => ({ freezeOnBlur: !opensDrawerOverRoot(navigation.getState()) })}
+        listeners={{ focus: () => { homeShown.current = true; } }}
+        options={({ navigation }) => ({ freezeOnBlur: !homeWarming && !opensDrawerOverRoot(navigation.getState()) })}
       />
 
       <Stack.Group>
@@ -1053,6 +1067,18 @@ function AppNavigatorContent() {
 // Cosmic, Winter's snow) holds its frame for that long, so the slide gets the
 // whole frame budget; it carries on from where it stopped.
 const PAGE_SLIDE_HOLD_MS = 700;
+
+/** Says which page is in front as the stack brings it, for the app-wide bar. */
+function FrontRoute({ name }: { name: string }) {
+  useLayoutEffect(() => noteFrontRoute(name), [name]);
+  return null;
+}
+const withFrontRoute = ({ state, children }: { state: Parameters<typeof frontRouteName>[0]; children: React.ReactNode }) => (
+  <>
+    <FrontRoute name={frontRouteName(state)} />
+    {children}
+  </>
+);
 
 const MENU_TRIP_LISTENERS = ({ route }: { route: { key: string } }) => ({
   transitionStart: (e: { data?: { closing?: boolean } }) => {

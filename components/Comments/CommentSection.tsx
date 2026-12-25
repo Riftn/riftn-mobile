@@ -16,7 +16,7 @@ import {
   Alert,
 } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
 import { COMPOSER } from "./composerLayout";
@@ -1908,9 +1908,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     <View style={{ flex: 1 }}>
 
       {loading ? (
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} />
       ) : (
         <Animated.View ref={holdLift.ref} collapsable={false} style={[{ flex: 1 }, holdLift.style]}>
         <FlatList

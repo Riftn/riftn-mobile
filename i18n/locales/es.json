@@ -268,7 +268,7 @@
     "days": "Días",
     "hours": "Horas"
   },
-  "netError": {"friendly": "Problema de conexión. Comprueba tu conexión a internet e inténtalo de nuevo."},
+  "netError": {"friendly": "Problema de conexión. Comprueba tu conexión a internet e inténtalo de nuevo.", "busy": "Riftn está saturado ahora mismo. Inténtalo de nuevo en un momento."},
   "buildSaved": {"save": "Guardar solicitud", "unsave": "Quitar de guardados", "chip": "Guardados", "empty": "Aún no hay nada guardado", "emptyHint": "Toca el marcador de una solicitud para guardarla aquí."},
   "feedRepost": {"byName": "{{name}} reposteó"},
   "hq": {
@@ -6707,6 +6707,7 @@
   },
   "profileOptions": {
     "bioTagRemoved": "Ya no estás etiquetado en esta biografía",
+    "lendBadge": "Prestar tu insignia",
     "removeBioTagHint": "Tu nombre se queda, sin la etiqueta",
     "removeBioTag": "Quitarme de su biografía",
     "copyRssFeed": "Copiar enlace del feed RSS",
@@ -8310,6 +8311,7 @@
   },
   "arcade": {
     "lobbyLabel": "Sala",
+    "leaveTitle": "¿Salir de {{title}}?",
     "pricePerStart": "RIFT de la aplicación por partida",
     "manageGames": "Gestionar mis juegos",
     "voice": {
@@ -8546,7 +8548,6 @@
       "hint": "Pon tus canciones o una lista y habla cuando quieras.",
       "row": "Radio",
       "start": "Empezar un programa",
-      "empty": "No hay programas de radio ahora. Empieza uno: sal en vivo con tu micrófono y tu propia música.",
       "listening_one": "{{formatted}} escuchando",
       "listening_other": "{{formatted}} escuchando",
       "onAir": "Al aire",
@@ -18316,7 +18317,6 @@
     "8275b5d75713": "Caja navideña con gato",
     "82abafabe468": "No se pudo enviar el código. Vuelve a intentarlo.",
     "834667ba954f": "Nube de ensueño",
-    "843aa2e9103e": "(Se recibió HTML en lugar de JSON - verificar la URL del endpoint / servidor / proxy / CORS)",
     "84b7e19c6085": "El servidor devolvió datos de acuñación de Solana incompletos. Inténtalo de nuevo.",
     "84df5adcc903": "Se agotó el tiempo de espera de esa solicitud. Inténtalo de nuevo.",
     "84e927fbd5fe": "Tu pago se realizó, pero el nombre de usuario aún se está confirmando. Vuelve a abrir este anuncio en un minuto para terminar de reclamarlo (transacción {{value1}}).",

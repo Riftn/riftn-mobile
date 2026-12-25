@@ -21,7 +21,9 @@ it("keeps non-video posts on Home and gives Immersive watch pages their own navi
   expect(home).toContain("backMode={feedProfileVisible || !!imageFeed || !!feedPost}");
   expect(home).toContain('testID="home-feed-post"');
   expect(home).toContain("useSwipeBackAction(closeFeedPost, !!feedPost && !feedProfileVisible);");
-  expect(home).toContain("entering={FadeInUp.duration(220)");
+  // It opens and leaves with motion, and keeps its post on screen while it goes.
+  expect(home).toContain("<FeedPostLayer");
+  expect(home).toMatch(/const shown = tokenId \?\? held;/);
   const detail = read("screens/FeedDetailScreen.tsx");
   expect(detail).toContain("const watchPage = island && stage && !embedded && !!item &&");
   expect(detail).toContain("opensWatchPage(themeName, resolveContentType(item), storedVideoAspect(item.videoInfo))");

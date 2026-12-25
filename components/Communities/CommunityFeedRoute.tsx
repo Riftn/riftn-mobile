@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ActivityIndicator, TouchableOpacity } from "react-native";
+import React, { useCallback, useMemo } from "react";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useQueryClient } from '@tanstack/react-query';
 import { getNFT } from '../../services/nft.service';
 import { listCommunityPostShares, removeCommunityPost } from '../../services/community-posts.service';
@@ -12,6 +12,9 @@ import type { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service"
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useAuthState } from "../../context/AuthContext";
 import { useTranslation } from "react-i18next";
+
+/** Posts keep a margin; the community's banner and tabs above them run edge to edge, as on every other tab. */
+const GUTTER = 16;
 
 interface Props {
   communityId: string;
@@ -39,12 +42,6 @@ const CommunityFeedRoute: React.FC<Props> = ({
   const { isSignedIn } = useAuthState();
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [memberFilterReady, setMemberFilterReady] = useState(false);
-
-  useEffect(() => {
-    setMemberFilterReady(true);
-  }, [memberAddresses]);
-
   const fetchPage = useCallback(
     async (page: number, unit: number): Promise<GetNFTsResponse> => {
       const [res,shares] = await Promise.all([getFeedNFTs({
@@ -89,9 +86,7 @@ const CommunityFeedRoute: React.FC<Props> = ({
 
   // Stable identity: InfiniteFeed's own renderItem useCallback lists this in
   // its deps, so a fresh arrow per render invalidated it and re-rendered every
-  // cell in the window on any re-render of this route. Declared above the
-  // memberFilterReady early return — it is a hook, so it has to run on every
-  // render of this component.
+  // cell in the window on any re-render of this route.
   const renderItem = useCallback(
     ({ item, isVisible, isAutoplayActive }: InfiniteFeedRenderItemInfo) => (
       <View>
@@ -113,16 +108,8 @@ const CommunityFeedRoute: React.FC<Props> = ({
     [communityId,wallet,canModerate,qc,t],
   );
 
-  if (!memberFilterReady) {
-    return (
-      <View className="py-12 items-center">
-        <ActivityIndicator color="#F4F4F5" />
-      </View>
-    );
-  }
-
   return (
-    <View className="flex-1 px-4">
+    <View className="flex-1">
       <InfiniteFeed
         insideNavigatorScreen={false}
         // memberAddresses is applied as a client-side filter inside fetchPage,
@@ -132,9 +119,9 @@ const CommunityFeedRoute: React.FC<Props> = ({
         fetchPage={fetchPage}
         pageSize={20}
         isSignedIn={isSignedIn}
-        contentContainerStyle={{ paddingBottom: 80, paddingTop: 8 }}
+        contentContainerStyle={{ paddingBottom: 80, paddingHorizontal: GUTTER }}
         enableBackToTop={false}
-        headerComponent={listHeader}
+        headerComponent={listHeader ? <View style={{ marginHorizontal: -GUTTER, marginBottom: 8 }}>{listHeader}</View> : undefined}
         emptyComponent={emptyComponent}
         // isVisible must be forwarded or FeedCard falls back to its own
         // `true` default and every windowed row attaches a video player.

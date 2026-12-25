@@ -156,7 +156,9 @@ describe('own profile scroll handler', () => {
     }
     for (const route of ['ImagesRoute', 'SubscribersRoute']) {
       const source = read('components/Profile/' + route + '.tsx');
-      expect(source).toContain('<PaneAnimatedScrollView');
+      // One list for loading, error, empty and rows, so the profile's top is drawn once.
+      expect(source).toMatch(/<(PaneAnimatedFlatList|ProfileImageGrid)/);
+      expect(source).toContain('ListEmptyComponent=');
       expect(source).not.toMatch(/<Pane(ScrollView|FlatList)/);
     }
     expect(read('components/Profile/profilePaneScroll.tsx')).not.toContain('runOnUI(onScrollY)');

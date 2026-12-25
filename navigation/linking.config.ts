@@ -16,6 +16,7 @@ import { handleScrollTuneLink } from '../libs/scrollTuneLink';
 import { handleEarlyDockLink } from '../libs/earlyDock';
 import { isSharedInLink } from '../libs/shared-in';
 import { isWrapUpPath } from '../libs/year-wrap';
+import type { PostTypeOption } from '../components/Home/FeedFilterPanel';
 
 const logger = createLogger('DeepLink');
 
@@ -27,7 +28,8 @@ const logger = createLogger('DeepLink');
  * happened to be showing, and the modal itself is raised through
  * libs/deeplink.events.
  */
-const homeState = (sharedMedia?: { kind: 'station' | 'moment'; id: string; reply?: boolean }) =>
+type SharedMediaLink = { kind: 'station' | 'moment'; id: string; reply?: boolean };
+const homeState = (sharedMedia?: SharedMediaLink, feedTab?: PostTypeOption) =>
   ({
     routes: [
       {
@@ -37,10 +39,28 @@ const homeState = (sharedMedia?: { kind: 'station' | 'moment'; id: string; reply
             {
               name: ScreenNames.Root,
               state: {
-                routes: [{ name: ScreenNames.Home, ...(sharedMedia ? { params: { sharedMedia } } : {}) }],
+                routes: [{ name: ScreenNames.Home, ...(sharedMedia || feedTab ? { params: { ...(sharedMedia ? { sharedMedia } : {}), ...(feedTab ? { feedTab } : {}) } } : {}) }],
               },
             },
           ],
+        },
+      },
+    ],
+  }) as any;
+
+/** Feed pages that are a tab of Home in the app. */
+const FEED_LINK_TABS: Record<string, PostTypeOption | undefined> = { shorts: 'short', videos: 'video' };
+
+/** Explore on its own tab, or a search open over Home. */
+const exploreState = (query?: string) =>
+  ({
+    routes: [
+      {
+        name: ScreenNames.App,
+        state: {
+          routes: query
+            ? [{ name: ScreenNames.Root }, { name: ScreenNames.Search, params: { query } }]
+            : [{ name: ScreenNames.Root, state: { routes: [{ name: ScreenNames.Home }, { name: ScreenNames.Explore }], index: 1 } }],
         },
       },
     ],
@@ -526,6 +546,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
             parse: { code: (code: string) => code },
           },
 
+          [ScreenNames.Communities]: 'app/communities',
+
           [ScreenNames.CommunityDetail]: {
             path: DeepLinkPaths.COMMUNITY,
             parse: { slug: (slug: string) => slug },
@@ -811,6 +833,15 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     if (appSegs[0] === 'music' && appSegs.length === 1 && station && /^[a-f0-9-]{36}$/i.test(station)) {
       return homeState({ kind: 'station', id: station });
     }
+    // riftn.com/shorts and /videos, with or without /app: the Home feed on
+    // that tab. They used to leave the app for the web page.
+    if (appSegs.length === 1 && FEED_LINK_TABS[appSegs[0]]) {
+      return homeState(undefined, FEED_LINK_TABS[appSegs[0]]);
+    }
+    // riftn.com/explore is the search tab; ?q= opens the search itself.
+    if (appSegs[0] === 'explore' && appSegs.length === 1) {
+      return exploreState(mediaQuery.get('q')?.trim() || undefined);
+    }
     if (segments[0] === 'app' && appSegs[0] === 'clip' && appSegs.length === 2 && /^[0-9]+$/.test(appSegs[1])) {
       return getStateFromPath(`/clip/${appSegs[1]}?${queryString}`, options);
     }
@@ -1059,6 +1090,13 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
         routes: state.routes?.map(r => r.name) 
       });
     } else {
+      // Web's address bar also carries /app in front of pages whose screen is
+      // declared bare (/app/arcade, /app/stages, /app/cinema): those opened
+      // the website inside the app instead of the screen.
+      if (segments[0] === 'app' && segments.length > 1 && RESERVED_PREFIXES.has(segments[1])) {
+        const bare = linkingConfig.getStateFromPath?.(`/${segments.slice(1).join('/')}${queryString ? `?${queryString}` : ''}`, options);
+        if (bare) return bare;
+      }
       logger.warn('Deep link could not be resolved', { path });
     }
     

@@ -387,7 +387,7 @@ const ArcadeGameScreen = () => {
     return navigation.addListener("beforeRemove", (e: any) => {
       if (leavingForLiveRef.current) return;
       e.preventDefault();
-      Alert.alert(gameTitle, undefined, [
+      Alert.alert(t("arcade.leaveTitle", { title: gameTitle }), undefined, [
         { text: t("common.cancel"), style: "cancel" },
         { text: t("communities.leave"), style: "destructive", onPress: () => navigation.dispatch(e.data.action) },
       ]);

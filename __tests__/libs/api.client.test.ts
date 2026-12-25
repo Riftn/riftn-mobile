@@ -160,7 +160,7 @@ describe('libs/api.client', () => {
       ).rejects.toThrow('Bad request');
     });
 
-    it('adds HTML hint when response is HTML', async () => {
+    it('says the server is busy when the answer is a web page', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 502,
@@ -170,7 +170,7 @@ describe('libs/api.client', () => {
 
       await expect(
         apiClient.get('/fail', { isAuthRequired: false })
-      ).rejects.toThrow(/HTML/);
+      ).rejects.toMatchObject({ status: 502, message: expect.stringMatching(/busy right now/) });
     });
 
     it('handles 204 No Content', async () => {

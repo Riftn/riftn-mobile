@@ -26,6 +26,7 @@ import Icon, { type IconName } from '../components/ui/Icon';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuthActions, useUser } from '../context/AuthContext';
 import { useStages } from '../context/StageContext';
+import { useRouteBusy } from '../context/RouteBusyContext';
 import { emitStageDeepLink } from '../libs/deeplink.events';
 import { toastError, toastSuccess } from '../libs/toast';
 import { shareWithRef } from '../libs/shareRef';
@@ -444,6 +445,7 @@ export default function DebatesScreen() {
     queryFn: () => loadDebateBoard(single),
     refetchInterval: 20_000,
   });
+  useRouteBusy(query.isLoading);
   const board = query.data;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['debates'] });
 

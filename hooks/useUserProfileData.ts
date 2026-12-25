@@ -629,12 +629,13 @@ export const useUserProfileData = (
   const [viewerImages, setViewerImages] = useState<string[] | null>(null);
   const handleOpenImage = useCallback(
     (type: "avatar" | "cover") => {
-      // The avatar row renders a 48pt copy; fullscreen wants the original.
-      const imgUrl = type === "avatar" ? getAvatarUrl(data?.avatarImageUrl, 0) : coverUrl;
+      // The sized copy the header already drew: the viewer shows it at once and
+      // loads the original behind it.
+      const imgUrl = type === "avatar" ? avatarUrl : coverUrl;
       if (!imgUrl || imgUrl.startsWith("default")) return;
       setViewerImages([imgUrl]);
     },
-    [data?.avatarImageUrl, coverUrl]
+    [avatarUrl, coverUrl]
   );
   const closeImage = useCallback(() => setViewerImages(null), []);
   useEffect(() => {

@@ -36,7 +36,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import PersonAvatar from "../components/common/PersonAvatar";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { getAvatarUrl } from "../libs/misc";
 import AccountBadge from "../components/common/AccountBadge";
 import FocusAnchor from "../components/common/FocusAnchor";
@@ -458,7 +458,7 @@ export default function GovernanceProposalScreen() {
       />
 
       {isLoading ? (
-        <View style={styles.center}><DeHubLoader size={56} /></View>
+        <PageContentSkeleton shape="article" count={4} />
       ) : isError || !proposal ? (
         <PageEmpty
           icon="governance"
@@ -679,7 +679,6 @@ const THREAD_X = 14 + 14;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   card: { gap: 8 },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   authorNameRow: { flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 },

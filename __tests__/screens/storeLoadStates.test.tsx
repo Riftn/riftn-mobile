@@ -87,6 +87,7 @@ jest.mock('../../theme/minimal', () => ({
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false, colors: { foreground: '#fff', border: '#777' } }) }));
 jest.mock('../../components/theme/CardFrost', () => ({ CardFrost: () => null, useCardFrost: () => false }));
 jest.mock('../../components/DeHubLoader', () => ({ DeHubLoader: 'DeHubLoader' }));
+jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({
   DeHubRefreshControl: 'DeHubRefreshControl',
   DeHubRefreshMark: 'DeHubRefreshMark',
@@ -208,11 +209,11 @@ describe('store detail load states', () => {
     expect(mockListings.refetch).toHaveBeenCalled();
   });
 
-  it('keeps the loader up while listings are still loading after the store arrives', () => {
+  it('keeps the placeholder up while listings are still loading after the store arrives', () => {
     mockStore = query({ data: STORE });
     mockListings = query({ isLoading: true });
     const tree = render(<StoreDetailScreen />);
-    expect(tree.root.findAll((n) => n.type === 'DeHubLoader')).toHaveLength(1);
+    expect(tree.root.findAll((n) => n.type === 'PageContentSkeleton')).toHaveLength(1);
     expect(texts(tree)).not.toContain('stores.noActiveListings');
   });
 });

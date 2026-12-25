@@ -17,6 +17,7 @@ import { hintedImageRatio } from "../../libs/image-size-hints";
 import { profilePhotoRows } from "../../libs/profile-photo-rows";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import { ProfilePostsLoading, ProfileTilesLoading } from "./ProfileTabNote";
 
 const imagePath = (post: ImagePost) => post.imageUrls?.[0] || post.imageUrl || post.thumbnailUrl || "";
 
@@ -42,6 +43,9 @@ interface ProfileImageGridProps {
   /** Either a plain callback, or a Reanimated worklet scroll handler. */
   onScroll?: ((e: NativeSyntheticEvent<NativeScrollEvent>) => void) | any;
   ListHeaderComponent?: React.ReactElement | null;
+  ListEmptyComponent?: React.ReactElement | null;
+  /** The first page is on its way: empty tiles where the photos will be. */
+  loading?: boolean;
 }
 
 // Takes the grid's own press handler and its place in the grid: a closure made
@@ -86,7 +90,7 @@ const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, rad
   );
 });
 
-const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, onImagePress, onBeforeNavigate, onEndReached, scrollEnabled = true, onScroll, ListHeaderComponent }) => {
+const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, onImagePress, onBeforeNavigate, onEndReached, scrollEnabled = true, onScroll, ListHeaderComponent, ListEmptyComponent, loading }) => {
   const viewMode = useProfileViewMode();
   const { theme, isMinimal, colors } = useAppTheme();
   const cinematicPhone = useCinematicPhone();
@@ -142,7 +146,11 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
     [rows, gap],
   );
 
-  if (images.length === 0) return ListHeaderComponent ?? null;
+  const emptyComponent = !loading ? ListEmptyComponent
+    : viewMode === "list" ? <ProfilePostsLoading cinematic={cinematic} inset={8} />
+    : <ProfileTilesLoading columns={3} count={9} ratio={1} gap={gap} radius={radius} />;
+
+  if (images.length === 0 && !emptyComponent) return ListHeaderComponent ?? null;
 
   if (viewMode === "list") {
     return (
@@ -167,6 +175,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
           </View>
         )}
         ListHeaderComponent={ListHeaderComponent}
+        ListEmptyComponent={emptyComponent}
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
         scrollEnabled={scrollEnabled}
         onEndReached={onEndReached}
@@ -200,6 +209,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       onEndReachedThreshold={PAGE_LEAD}
       onScroll={onScroll}
       ListHeaderComponent={ListHeaderComponent}
+      ListEmptyComponent={emptyComponent}
       scrollEventThrottle={16}
     />
   );

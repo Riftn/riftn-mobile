@@ -50,6 +50,7 @@ type SmartImageProps = {
   recyclingKey?: string | null;
   priority?: "low" | "normal" | "high";
   placeholder?: ImageProps["placeholder"];
+  placeholderContentFit?: ImageProps["placeholderContentFit"];
   /** Locked-post previews blur their thumbnail; expo-image does this on the GPU. */
   blurRadius?: number;
   /** Recolours every opaque pixel, like RN Image's tintColor — for monochrome icons. */
@@ -96,6 +97,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   recyclingKey,
   priority,
   placeholder,
+  placeholderContentFit,
   blurRadius,
   tintColor,
   allowDownscaling,
@@ -196,6 +198,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
       recyclingKey={recyclingKey}
       priority={priority}
       placeholder={placeholder}
+      placeholderContentFit={placeholderContentFit}
       blurRadius={blurRadius}
       tintColor={tintColor}
       allowDownscaling={allowDownscaling}

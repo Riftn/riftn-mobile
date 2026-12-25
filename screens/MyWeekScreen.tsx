@@ -18,6 +18,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
@@ -216,7 +217,7 @@ export default function MyWeekScreen() {
   } else if (tab === "insights") {
     body = <InsightsTab tz={tz} />;
   } else if (isLoading) {
-    body = <View style={styles.center}><DeHubLoader size={56} /></View>;
+    body = <PageContentSkeleton shape="figures" count={5} />;
   } else if (!data) {
     body = (
       <PageEmpty
@@ -320,7 +321,6 @@ export default function MyWeekScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   totals: { flexDirection: "row", gap: 12 },
   total: { flex: 1, minWidth: 0 },
   underline: { height: 2, marginTop: 8, backgroundColor: "#FFFFFF" },

@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Avatar from "../common/Avatar";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../page/PageKit";
 import { useUser } from "../../context/AuthContext";
@@ -226,7 +226,7 @@ export function SupportersTab() {
             ]}
             style={{ paddingHorizontal: 0 }}
           />
-          {isLoading ? <View style={styles.center}><DeHubLoader size={56} /></View> : !data ? (
+          {isLoading ? <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} /> : !data ? (
             <PageEmpty
               icon="stats"
               title={t("supporters.loadFailed", { defaultValue: "Couldn't load your supporters" })}
@@ -267,7 +267,6 @@ export function SupportersTab() {
 }
 
 const styles = StyleSheet.create({
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
   reverse: { flexDirection: "row-reverse" },
   main: { flex: 1, minWidth: 0, gap: 2 },
   title: { color: INK, fontSize: 14, fontWeight: "600", lineHeight: 19 },
