@@ -12,6 +12,8 @@
  * Until a font has registered, or if it never does, its icons stay on SVG.
  */
 
+import { startFont } from "./startFont";
+
 export const ICON_FONT_FAMILY = "LucideIcons";
 export const CUT_ICON_FONT_FAMILY = "CutIcons";
 
@@ -36,11 +38,8 @@ export function isCutIconFontReady(): boolean {
 export function loadIconFont(): Promise<void> {
   if (!ENABLED) return Promise.resolve();
   if (!pending) {
-    // Required here, not imported: <Icon> reads this module everywhere, and
-    // only the boot path needs expo-font.
-    const { loadAsync } = require("expo-font") as typeof import("expo-font");
     const load = (family: string, asset: number, done: () => void) =>
-      loadAsync(family, asset).then(done, (error) => {
+      startFont(family, asset).then(done, (error) => {
         if (__DEV__) console.warn(`[iconFont] ${family} failed to load; its icons stay on SVG`, error);
       });
     pending = Promise.all([
