@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { tipWeek, type TipPace } from "./creator-tip";
 
@@ -28,17 +28,18 @@ function write(wallet: string, change: Partial<TipPrefs>) {
   listeners.forEach((listener) => listener());
 }
 
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+
 /** `prefs` is null until the phone's saved choice has been read. */
 export function useCreatorTipPrefs(address: string | null | undefined) {
   const wallet = address?.toLowerCase() ?? "";
-  const [, redraw] = useState(0);
-  useEffect(() => {
-    const listener = () => redraw((n) => n + 1);
-    listeners.add(listener);
-    if (wallet && !cache.has(wallet)) void load(wallet);
-    return () => { listeners.delete(listener); };
-  }, [wallet]);
+  const read = () => (wallet ? cache.get(wallet) ?? null : null);
+  const prefs = useSyncExternalStore(subscribe, read, read);
+  useEffect(() => { if (wallet && !cache.has(wallet)) void load(wallet); }, [wallet]);
   const close = useCallback(() => { if (wallet) write(wallet, { closedWeek: tipWeek(Date.now()) }); }, [wallet]);
   const setPace = useCallback((pace: TipPace) => { if (wallet) write(wallet, { pace }); }, [wallet]);
-  return { prefs: wallet ? cache.get(wallet) ?? null : null, close, setPace };
+  return { prefs, close, setPace };
 }

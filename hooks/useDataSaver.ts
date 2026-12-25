@@ -12,7 +12,7 @@
  *
  * `liteMode` currently gates feed video autoplay (components/Home/FeedVideoPlayer).
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 
@@ -75,16 +75,15 @@ export function isLiteMode(): boolean {
   return cachedPref === 'on' ? true : cachedPref === 'off' ? false : cachedAutoSlow;
 }
 
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+const readPref = () => cachedPref;
+
 export function useDataSaver(): { liteMode: boolean; pref: DataSaverPref } {
   init();
-  const [, force] = useState(0);
-
-  const onChange = useCallback(() => force((n) => n + 1), []);
-
-  useEffect(() => {
-    listeners.add(onChange);
-    return () => { listeners.delete(onChange); };
-  }, [onChange]);
-
-  return { liteMode: isLiteMode(), pref: cachedPref };
+  const liteMode = useSyncExternalStore(subscribe, isLiteMode, isLiteMode);
+  const pref = useSyncExternalStore(subscribe, readPref, readPref);
+  return { liteMode, pref };
 }
