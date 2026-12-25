@@ -1,0 +1,107 @@
+name: Scroll timing check
+
+# Builds the real app for an emulator, scrolls Home the ways people do (slow,
+# fast, start and stop, letting it stop) and prints how long each frame took.
+# Runs only from the checks/scroll-lab branch.
+
+on:
+  push:
+    branches: [checks/scroll-lab]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scroll-check
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx patch-package --error-on-fail
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/app/.cxx
+            android/app/build/intermediates/cxx
+          key: scroll-native-${{ hashFiles('package-lock.json', 'patches/**', 'android/**/*.gradle', 'android/gradle.properties') }}
+          restore-keys: scroll-native-
+      - name: Build the app as it is on main
+        run: |
+          eas env:exec production "cd android && chmod +x gradlew && ./gradlew :app:assembleNonMinifiedRelease -Pdehub.generateProfiles=true -PreactNativeArchitectures=x86_64 --build-cache --no-daemon --max-workers=4 -q"
+          mkdir -p out && cp "$(find android/app/build/outputs/apk -name '*.apk' | head -1)" out/base.apk
+      - name: Build the app with the change
+        if: hashFiles('.github/scroll-check/variant.patch') != ''
+        run: |
+          git apply .github/scroll-check/variant.patch
+          npx patch-package --error-on-fail
+          rm -rf android/app/build/generated/assets
+          eas env:exec production "cd android && ./gradlew :app:assembleNonMinifiedRelease -Pdehub.generateProfiles=true -PreactNativeArchitectures=x86_64 --build-cache --no-daemon --max-workers=4 -q"
+          cp "$(find android/app/build/outputs/apk -name '*.apk' | head -1)" out/new.apk
+          sha256sum out/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps
+          path: out/
+          retention-days: 3
+          compression-level: 0
+
+  scroll:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [winter, system]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apps
+          path: out
+      - name: Use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --settle --name-match=kvm
+          sudo chmod 0666 /dev/kvm
+      - run: pip install -q perfetto
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
+          disable-animations: false
+          script: bash .github/scroll-check/run.sh ${{ matrix.theme }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scroll-${{ matrix.theme }}
+          path: shots/
+          retention-days: 5
