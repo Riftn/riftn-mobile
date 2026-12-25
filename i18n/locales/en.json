@@ -17578,6 +17578,7 @@
     "website": "Website"
   },
   "premiumPlan": {
+    "nameBadge": "Badge by your name",
     "member": "Premium member",
     "tickAbout": "The blue tick comes with Riftn Premium.",
     "tickMore": "See what Premium includes",
@@ -17621,7 +17622,7 @@
     "familyHas": "Everything in Extra, for you and up to 5 people you add.",
     "xlHas": "Everything in Extra, for you and up to 20 people you add, with more boosts and AI for you.",
     "xlFor": "For studios, teams and people who post a lot.",
-    "stakeText": "The top 7 staking tiers get Riftn Extra free, the top 4 get Family and the top 2 get Extra Large. The monthly AI Tokens come with paid plans only.",
+    "stakeText": "The top 7 staking tiers get Riftn Extra free, the top 4 get Family and the top 2 get Extra Large. The blue tick and the monthly AI Tokens come with paid plans only.",
     "readyText": "Paid from your Token balance. Cancel any time.",
     "lookingForTokens": "Only need Tokens for AI?",
     "seeTokens": "See AI prices",

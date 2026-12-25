@@ -16896,6 +16896,7 @@
     "twitter": "X / Twitter"
   },
   "premiumPlan": {
+    "nameBadge": "Insignia junto a tu nombre",
     "member": "Miembro Premium",
     "tickAbout": "La marca azul viene con Riftn Premium.",
     "tickMore": "Ver qué incluye Premium",
@@ -16939,7 +16940,7 @@
     "familyHas": "Todo lo de Extra, para ti y hasta 5 personas que añadas.",
     "xlHas": "Todo lo de Extra, para ti y hasta 20 personas que añadas, con más impulsos e IA para ti.",
     "xlFor": "Para estudios, equipos y quienes publican mucho.",
-    "stakeText": "Los 7 niveles de staking más altos tienen Riftn Extra gratis, los 4 primeros Family y los 2 primeros Extra Large. Los Tokens de IA mensuales son solo de los planes de pago.",
+    "stakeText": "Los 7 niveles de staking más altos tienen Riftn Extra gratis, los 4 primeros Family y los 2 primeros Extra Large. La marca azul y los Tokens de IA mensuales son solo de los planes de pago.",
     "readyText": "Se paga con tu saldo de Tokens. Cancela cuando quieras.",
     "lookingForTokens": "¿Solo necesitas Tokens para IA?",
     "seeTokens": "Ver precios de IA",

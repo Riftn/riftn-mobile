@@ -28,6 +28,8 @@ export interface PremiumMe {
     nextPlan: PremiumPlanId | null;
   };
   seats: { limit: number; people: PremiumPerson[] };
+  /** The blue tick of a paid base plan. `canPick`: an animal badge can show instead. */
+  tick?: null | { worn: boolean; canPick: boolean };
 }
 
 export interface PremiumInsightsData {
@@ -52,6 +54,7 @@ export const getPremiumAmong = (wallets: string[]) =>
     .then((r) => r?.tick ?? []);
 
 export const subscribePremium = (plan: PremiumPlanId): Promise<PremiumMe> => apiClient.post("/premium/subscribe", { plan });
+export const wearBlueTick = (on: boolean): Promise<PremiumMe> => apiClient.post("/premium/tick", { on });
 export const cancelPremium = (): Promise<PremiumMe> => apiClient.post("/premium/cancel", {});
 export const addPremiumSeat = (who: string): Promise<PremiumMe> => apiClient.post("/premium/seats", { who });
 export const removePremiumSeat = (address: string): Promise<PremiumMe> => apiClient.post("/premium/seats/remove", { address });

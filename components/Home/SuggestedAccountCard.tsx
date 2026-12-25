@@ -305,14 +305,15 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
           <Text style={[styles.name, { color: ink.ink }, textMono]} numberOfLines={1}>
             {displayName}
           </Text>
-          {badgeImage ? (
-            <BadgeArtwork
-              source={badgeImage}
-              style={getBadgeHoverOpticalStyle(badgeImage, 15, 0, 20)}
-              contentFit="contain"
-            />
-          ) : null}
-          <PremiumMark address={account.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+          <PremiumMark address={account.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+            {badgeImage ? (
+              <BadgeArtwork
+                source={badgeImage}
+                style={getBadgeHoverOpticalStyle(badgeImage, 15, 0, 20)}
+                contentFit="contain"
+              />
+            ) : null}
+          </PremiumMark>
         </View>
         <Text style={[styles.handle, { color: ink.muted }, textMono]} numberOfLines={1}>
           @{username}

@@ -344,16 +344,17 @@ function NameWithBadge({ item }: { item: LiveNowItem }) {
       <Text style={[styles.sub, styles.subName]} numberOfLines={1}>
         {item.displayName || handleOf(item)}
       </Text>
-      {item.badge != null ? (
-        <BadgeArtwork
-          source={item.badge}
-          style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, 0, SUB_LINE), { marginLeft: 3 }]}
-          contentFit="contain"
-        />
-      ) : item.kind === "stage" ? (
-        <AccountBadge lookupId={item.username || item.wallet} size={BADGE_SIZE} lineHeight={SUB_LINE} />
-      ) : null}
-      <PremiumMark address={item.wallet} size={BADGE_SIZE} style={{ height: SUB_LINE, marginLeft: 3 }} />
+      <PremiumMark address={item.wallet} size={BADGE_SIZE} style={{ height: SUB_LINE, marginLeft: 3 }}>
+        {item.badge != null ? (
+          <BadgeArtwork
+            source={item.badge}
+            style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, 0, SUB_LINE), { marginLeft: 3 }]}
+            contentFit="contain"
+          />
+        ) : item.kind === "stage" ? (
+          <AccountBadge lookupId={item.username || item.wallet} size={BADGE_SIZE} lineHeight={SUB_LINE} />
+        ) : null}
+      </PremiumMark>
     </View>
   );
 }

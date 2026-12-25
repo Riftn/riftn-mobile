@@ -2774,14 +2774,15 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         subtitle={peerSubtitle || undefined}
         titleBadge={
           <>
-            {(peer as any).badgeImg ? (
-              <BadgeArtwork
-                source={(peer as any).badgeImg}
-                style={getBadgeHoverOpticalStyle((peer as any).badgeImg, SCREEN_HEADER_TITLE_FONT_SIZE, 0, 23)}
-                contentFit="contain"
-              />
-            ) : null}
-            <PremiumMark address={peer.address} style={{ height: 23, marginLeft: 4 }} />
+            <PremiumMark address={peer.address} style={{ height: 23, marginLeft: 4 }}>
+              {(peer as any).badgeImg ? (
+                <BadgeArtwork
+                  source={(peer as any).badgeImg}
+                  style={getBadgeHoverOpticalStyle((peer as any).badgeImg, SCREEN_HEADER_TITLE_FONT_SIZE, 0, 23)}
+                  contentFit="contain"
+                />
+              ) : null}
+            </PremiumMark>
           </>
         }
         titleAccessory={<OnlineDot address={peer.address} />}

@@ -19,6 +19,12 @@ describe("PremiumMark", () => {
     expect(render(<PremiumMark address="0xother" />).toJSON()).toBeNull();
   });
 
+  it("shows the animal badge unless the tick replaces it", () => {
+    const { Text } = require("react-native");
+    expect(render(<PremiumMark address="0xother"><Text>animal</Text></PremiumMark>).queryByText("animal")).toBeTruthy();
+    expect(render(<PremiumMark address="0xpaid"><Text>animal</Text></PremiumMark>).queryByText("animal")).toBeNull();
+  });
+
   it("explains itself on a tap and leads to the Premium page", () => {
     const screen = render(<PremiumMark address="0xpaid" />);
     expect(screen.queryByTestId("premium-note")).toBeNull();

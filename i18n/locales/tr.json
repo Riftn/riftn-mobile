@@ -17760,6 +17760,7 @@
     "twitter": "X / Twitter"
   },
   "premiumPlan": {
+    "nameBadge": "Adınızın yanındaki rozet",
     "member": "Premium üye",
     "tickAbout": "Mavi tik, Riftn Premium ile gelir.",
     "tickMore": "Premium'da neler var, gör",
@@ -17803,7 +17804,7 @@
     "familyHas": "Extra'daki her şey, sen ve ekleyeceğin 5 kişiye kadar.",
     "xlHas": "Extra'daki her şey, sen ve ekleyeceğin 20 kişiye kadar; sana daha çok öne çıkarma ve AI.",
     "xlFor": "Stüdyolar, ekipler ve çok paylaşanlar için.",
-    "stakeText": "En üst 7 stake seviyesi Riftn Extra'yı, ilk 4'ü Family'yi, ilk 2'si Extra Large'ı ücretsiz alır. Aylık AI Token'ları yalnızca ücretli planlardadır.",
+    "stakeText": "En üst 7 stake seviyesi Riftn Extra'yı, ilk 4'ü Family'yi, ilk 2'si Extra Large'ı ücretsiz alır. Mavi tik ve aylık AI Token'ları yalnızca ücretli planlardadır.",
     "readyText": "Token bakiyenden ödenir. İstediğin zaman iptal et.",
     "lookingForTokens": "Yalnızca AI için Token mı lazım?",
     "seeTokens": "AI fiyatlarına bak",

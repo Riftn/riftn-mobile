@@ -17146,6 +17146,7 @@
     "website": "Website"
   },
   "premiumPlan": {
+    "nameBadge": "Badge naast je naam",
     "member": "Premium-lid",
     "tickAbout": "Het blauwe vinkje hoort bij Riftn Premium.",
     "tickMore": "Bekijk wat Premium bevat",
@@ -17189,7 +17190,7 @@
     "familyHas": "Alles van Extra, voor jou en maximaal 5 mensen die je toevoegt.",
     "xlHas": "Alles van Extra, voor jou en maximaal 20 mensen die je toevoegt, met meer boosts en AI voor jou.",
     "xlFor": "Voor studio's, teams en mensen die veel posten.",
-    "stakeText": "De top 7 stakingniveaus krijgen Riftn Extra gratis, de top 4 Family en de top 2 Extra Large. De maandelijkse AI-Tokens horen alleen bij betaalde plannen.",
+    "stakeText": "De top 7 stakingniveaus krijgen Riftn Extra gratis, de top 4 Family en de top 2 Extra Large. Het blauwe vinkje en de maandelijkse AI-Tokens horen alleen bij betaalde plannen.",
     "readyText": "Betaald uit je Token-saldo. Altijd opzegbaar.",
     "lookingForTokens": "Alleen Tokens voor AI nodig?",
     "seeTokens": "Bekijk AI-prijzen",

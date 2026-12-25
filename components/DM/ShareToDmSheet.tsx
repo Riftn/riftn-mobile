@@ -418,10 +418,11 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               <Text className="text-[15px] text-white font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {name}
               </Text>
-              {badgeImg ? (
-                <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-              ) : null}
-              <PremiumMark address={addrOf(person)} size={15} style={{ height: 21 }} />
+              <PremiumMark address={addrOf(person)} size={15} style={{ height: 21 }}>
+                {badgeImg ? (
+                  <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
+                ) : null}
+              </PremiumMark>
             </View>
             {person.username ? (
               <Text className="text-theme-neutrals-500 text-[12px]" numberOfLines={1}>@{person.username}</Text>

@@ -309,10 +309,11 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
                 >
                   {displayName}
                 </Text>
-                {badgeImg && (
-                  <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
-                )}
-                <PremiumMark address={other?.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+                <PremiumMark address={other?.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+                  {badgeImg && (
+                    <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
+                  )}
+                </PremiumMark>
               </View>
               <OnlineDot address={other?.address} />
               <NewMemberChip address={other?.address} />

@@ -167,14 +167,15 @@ const AuthorHeader: React.FC<AuthorDisplay & { time?: string; onPress?: () => vo
         <Text className="text-sm font-semibold text-white" numberOfLines={1} style={{ flexShrink: 1 }}>
           {name}
         </Text>
-        {badgeImg ? (
-          <BadgeArtwork
-            source={badgeImg}
-            style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
-            contentFit="contain"
-          />
-        ) : null}
-        <PremiumMark address={address} size={14} style={{ height: 20, marginLeft: 3 }} />
+        <PremiumMark address={address} size={14} style={{ height: 20, marginLeft: 3 }}>
+          {badgeImg ? (
+            <BadgeArtwork
+              source={badgeImg}
+              style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
+              contentFit="contain"
+            />
+          ) : null}
+        </PremiumMark>
       </View>
       {handle || time ? (
         <View className="flex-row items-center">

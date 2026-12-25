@@ -176,23 +176,26 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const nameBadge = (id: NameBadgeId) => {
     switch (id) {
       case "nft":
-        return badge && badgeImage ? (
-          <Pressable
-            key={id}
-            ref={badgeSlotRef}
-            collapsable={false}
-            style={{ height: 30, justifyContent: "center" }}
-            hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
-            onPress={() => openBadgeShowcase(badge, badgeSlotRef.current, address || username)}
-          >
-            <BadgeArtwork
-              source={badgeImage as any}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-              style={getProfileBadgeStyle(badgeImage as number)}
-            />
-          </Pressable>
-        ) : null;
+        return (
+          <PremiumMark key={id} address={address} size={22} style={{ height: 30 }}>
+            {badge && badgeImage ? (
+              <Pressable
+                ref={badgeSlotRef}
+                collapsable={false}
+                style={{ height: 30, justifyContent: "center" }}
+                hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
+                onPress={() => openBadgeShowcase(badge, badgeSlotRef.current, address || username)}
+              >
+                <BadgeArtwork
+                  source={badgeImage as any}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                  style={getProfileBadgeStyle(badgeImage as number)}
+                />
+              </Pressable>
+            ) : null}
+          </PremiumMark>
+        );
       case "streamer":
         return <StreamerBadge key={id} address={address} canSelect />;
       case "early":
@@ -555,7 +558,6 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
               {badgeLayout.beside.map(nameBadge)}
-              <PremiumMark address={address} size={22} style={{ height: 30 }} />
             </View>
           </View>
 

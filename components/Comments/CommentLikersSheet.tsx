@@ -100,14 +100,15 @@ const PersonRow: React.FC<{ item: Person; onPress: (address: string) => void }> 
             <Text style={{ color: "#F9FBFF", fontWeight: "600", fontSize: 14, flexShrink: 1 }} numberOfLines={1}>
               {displayName}
             </Text>
-            {badgeImg ? (
-              <BadgeArtwork
-                source={badgeImg}
-                style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
-                contentFit="contain"
-              />
-            ) : null}
-            <PremiumMark address={item.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+            <PremiumMark address={item.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+              {badgeImg ? (
+                <BadgeArtwork
+                  source={badgeImg}
+                  style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
+                  contentFit="contain"
+                />
+              ) : null}
+            </PremiumMark>
           </View>
           {!!item.username && (
             <Text style={{ color: "#8B8D90", fontSize: 13, marginTop: 1 }} numberOfLines={1}>

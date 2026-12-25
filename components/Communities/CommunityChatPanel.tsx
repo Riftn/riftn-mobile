@@ -330,10 +330,11 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           >
             {displayName}
           </Text>
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
-          )}
-          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }} />
+          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }}>
+            {!!badgeImg && (
+              <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
+            )}
+          </PremiumMark>
           <ChatPetBadge address={message.wallet_address} fontSize={13} marginLeft={0} />
           {!!message.pinned_at && <Icon name="Pin" size={10} color="#A1A1AA" />}
           <Text className="text-white/60 text-xs">

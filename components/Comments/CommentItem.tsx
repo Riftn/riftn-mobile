@@ -720,21 +720,22 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               >
                 {displayName}
               </Animated.Text>
-              {badgeImg && (
-                <Pressable
-                  ref={badgeRef}
-                  onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImg), badgeRef.current)}
-                  style={{ flexShrink: 0, height: 20, marginLeft: 2, justifyContent: "center" }}
-                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                >
-                  <BadgeArtwork
-                    source={badgeImg}
-                    style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 0 }]}
-                    contentFit="contain"
-                  />
-                </Pressable>
-              )}
-              <PremiumMark address={user?.address || comment.address} style={{ height: 20, marginLeft: 3 }} />
+              <PremiumMark address={user?.address || comment.address} style={{ height: 20, marginLeft: 3 }}>
+                {badgeImg && (
+                  <Pressable
+                    ref={badgeRef}
+                    onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImg), badgeRef.current)}
+                    style={{ flexShrink: 0, height: 20, marginLeft: 2, justifyContent: "center" }}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  >
+                    <BadgeArtwork
+                      source={badgeImg}
+                      style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 0 }]}
+                      contentFit="contain"
+                    />
+                  </Pressable>
+                )}
+              </PremiumMark>
             </View>
             {/* Creator on one side, name-wearer on the other. Both answer the
                 same question a reader is asking — is this really them — so

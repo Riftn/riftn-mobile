@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { usePremium } from "../../hooks/usePremium";
 import { PREMIUM_PLANS } from "../../libs/premium-plans";
 import { addPremiumSeat, cancelPremium, leavePremiumSeat, removePremiumSeat, subscribePremium, type PremiumMe } from "../../services/premium.service";
+import { NameBadgePicker } from "./NameBadgePicker";
 import { PersonName } from "../common/PersonName";
 import { DhbCoin } from "../common/DhbCoin";
 import { KitButton, PageSection } from "../page/PageKit";
@@ -60,6 +61,8 @@ export function PremiumMembership({ me }: { me: PremiumMe }) {
         <KitButton style={s.action} variant="quiet" onPress={() => setStopping(true)} label={t("premiumPlan.cancel")} />
       )}
 
+      <NameBadgePicker style={s.picker} />
+
       {seats.limit > 0 ? (
         <View style={s.seats}>
           <View style={s.head}>
@@ -100,6 +103,7 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   grow: { flex: 1 },
   seats: { marginTop: 16, paddingTop: 14, gap: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.14)" },
+  picker: { marginTop: 16 },
   seatsTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   person: { flexDirection: "row", alignItems: "center", gap: 12 },
   personName: { flex: 1, color: "#FFFFFF", fontSize: 14 },

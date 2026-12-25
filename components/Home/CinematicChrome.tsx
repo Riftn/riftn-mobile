@@ -87,22 +87,23 @@ export const CinematicAuthorChip = memo(function CinematicAuthorChip({
               {displayName}
             </Text>
           </View>
-          {badgeImage ? (
-            <Pressable
-              ref={badgeRef}
-              hitSlop={6}
-              onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImage), badgeRef.current)}
-              style={{ marginLeft: 3, height: 17, justifyContent: "center" }}
-            >
-              <BadgeArtwork
-                source={badgeImage}
-                style={[getBadgeOpticalStyle(badgeImage, 14, 0, 17), { marginLeft: 0 }]}
-                resizeMode="contain"
-                fadeDuration={0}
-              />
-            </Pressable>
-          ) : null}
-          <PremiumMark address={address} size={14} style={{ height: 17, marginLeft: 4 }} />
+          <PremiumMark address={address} size={14} style={{ height: 17, marginLeft: 4 }}>
+            {badgeImage ? (
+              <Pressable
+                ref={badgeRef}
+                hitSlop={6}
+                onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImage), badgeRef.current)}
+                style={{ marginLeft: 3, height: 17, justifyContent: "center" }}
+              >
+                <BadgeArtwork
+                  source={badgeImage}
+                  style={[getBadgeOpticalStyle(badgeImage, 14, 0, 17), { marginLeft: 0 }]}
+                  resizeMode="contain"
+                  fadeDuration={0}
+                />
+              </Pressable>
+            ) : null}
+          </PremiumMark>
           <View style={{ marginLeft: 5 }}>
             <NewMemberChip address={address} overMedia={!lightRow} />
           </View>

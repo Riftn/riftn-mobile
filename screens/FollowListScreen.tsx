@@ -220,8 +220,9 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
             <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>
               {displayName}
             </Text>
-            <UserBadge user={user} size={15} lineHeight={20} />
-            <PremiumMark address={user.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+            <PremiumMark address={user.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+              <UserBadge user={user} size={15} lineHeight={20} />
+            </PremiumMark>
           </View>
           <View className="flex-row items-center mt-0.5">
             {isNew && (
@@ -314,8 +315,9 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
             <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={2}>
               {displayName}
             </Text>
-            <UserBadge user={item.user} size={15} lineHeight={20} />
-            <PremiumMark address={item.user.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+            <PremiumMark address={item.user.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+              <UserBadge user={item.user} size={15} lineHeight={20} />
+            </PremiumMark>
           </View>
           {item.user.username && (
             <Text className="text-theme-neutrals-400 text-[13px] mt-0.5" numberOfLines={1}>

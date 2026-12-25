@@ -85,14 +85,15 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
         >
           {displayName}
         </Text>
-        {badgeImage ? (
-          <BadgeArtwork
-            source={badgeImage}
-            style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 20)}
-            contentFit="contain"
-          />
-        ) : null}
-        <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }} />
+        <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }}>
+          {badgeImage ? (
+            <BadgeArtwork
+              source={badgeImage}
+              style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 20)}
+              contentFit="contain"
+            />
+          ) : null}
+        </PremiumMark>
       </View>
       <Text
         className="text-theme-neutrals-400 text-[10px] text-center"

@@ -366,10 +366,11 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             >
               {displayName}
             </Text>
-            {!!badgeImg && (
-              <BadgeArtwork source={badgeImg} style={badgeStyle} contentFit="contain" />
-            )}
-            <PremiumMark address={message.senderAddress} size={nameSize} style={{ height: nameLine, marginLeft: 3 }} />
+            <PremiumMark address={message.senderAddress} size={nameSize} style={{ height: nameLine, marginLeft: 3 }}>
+              {!!badgeImg && (
+                <BadgeArtwork source={badgeImg} style={badgeStyle} contentFit="contain" />
+              )}
+            </PremiumMark>
             {!isAssistant ? <ChatPetBadge address={message.senderAddress} fontSize={nameSize} lineHeight={nameLine} /> : null}
           </View>
           {message.isPinned && (

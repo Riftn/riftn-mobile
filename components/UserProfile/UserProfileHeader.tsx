@@ -207,11 +207,15 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const nameBadge = (id: NameBadgeId) => {
     switch (id) {
       case "nft":
-        return badge && badgeImage ? (
-          <Pressable key={id} ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current, address || username)}>
-            <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
-          </Pressable>
-        ) : null;
+        return (
+          <PremiumMark key={id} address={address} size={22} style={{ height: 30 }}>
+            {badge && badgeImage ? (
+              <Pressable ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current, address || username)}>
+                <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
+              </Pressable>
+            ) : null}
+          </PremiumMark>
+        );
       case "streamer":
         return <StreamerBadge key={id} address={address} canSelect={isOwnProfile} />;
       case "early":
@@ -455,7 +459,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 22 : 24, lineHeight: scroller ? 28 : 30, textAlign: scroller ? "center" : "left" }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
               {badgeLayout.beside.map(nameBadge)}
-              <PremiumMark address={address} size={22} style={{ height: 30 }} />
             </View>
           </View>
 
