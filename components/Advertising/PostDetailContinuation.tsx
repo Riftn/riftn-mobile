@@ -1,5 +1,5 @@
-import React, { startTransition, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ActivityIndicator, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSceneText } from "../../theme/sceneText";
@@ -15,14 +15,25 @@ import {
   type ProfileFeedOrigin,
 } from "../../libs/profileFeedOrigin";
 import { ALWAYS_OPEN, type DrawGate } from "../../libs/drawGate";
+import { growingPage } from "../../libs/pageLead";
+import { createSectionPlace, type SectionPlace } from "../../libs/sectionPlace";
 
 const HOUSE_AD_POST_ID = "2008";
-const POSTS_PER_PAGE = 6;
-const PROFILE_POSTS_PER_PAGE = 10;
+/** On the first pages; later ones are bigger. Fewer than ten and the first flick ran out of them. */
+const POSTS_PER_PAGE = 10;
 /** Posts drawn as soon as the list arrives; the rest follow one at a time. */
 const FIRST_POSTS = 1;
 /** Gap between two posts being drawn, so taps and scrolls get a turn. */
 const NEXT_POST_AFTER_MS = 50;
+/** Posts still to be drawn when a scrolling reader's next page is asked for. */
+const POSTS_AHEAD = 12;
+const RETRY_AFTER_MS = 3000;
+const MOST_RETRIES = 5;
+/** Screens over and under the reader that keep their cards. Under is further than cards are drawn ahead. */
+const KEPT_ABOVE = 3;
+const KEPT_BELOW = 6;
+const UNPLACED = createSectionPlace();
+const NOT_READING: DrawGate = { get: () => false, set: () => {}, subscribe: () => () => {} };
 /** Pages read while looking for the opened post in its profile list. */
 const MAX_SEARCH_PAGES = 5;
 
@@ -43,10 +54,46 @@ interface PostDetailContinuationProps {
    * the posts far below the screen wait until the reader scrolls toward them.
    */
   drawGate?: DrawGate;
+  /** Where the reader is in this list. When given, cards far from them are put away. */
+  place?: SectionPlace;
+  /** Whether the reader has started down the page: then pages are asked for ahead of them. */
+  reading?: DrawGate;
 }
 
+/**
+ * One post under the opened one. This list lives in another list's footer, so
+ * nothing takes its cards away: a long read kept every post and picture it had
+ * passed. Far from the reader a card gives way to a space of its own height.
+ */
+const ContinuationPost = memo(function ContinuationPost({ post, flush, place }: {
+  post: UnifiedFeedItem;
+  flush: boolean;
+  place: SectionPlace;
+}) {
+  const box = useRef<{ y: number; height: number } | null>(null);
+  const putAwayAt = useRef<number | undefined>(undefined);
+  const near = useCallback(
+    () => !box.current || place.near(box.current.y, box.current.height, KEPT_ABOVE, KEPT_BELOW),
+    [place],
+  );
+  const drawn = useSyncExternalStore(place.subscribe, near, near);
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    const { y, height } = event.nativeEvent.layout;
+    box.current = { y, height };
+  }, []);
+  if (!drawn) putAwayAt.current = box.current?.height;
+  // Back again, it holds at least the height it had, so nothing under it moves.
+  const held = drawn ? { minHeight: putAwayAt.current } : { height: putAwayAt.current };
+  return (
+    // Minimal: FeedCards draw their own hairline, so no vertical gap between them.
+    <View onLayout={onLayout} className={flush ? "px-4" : "px-4 py-2"} style={held}>
+      {drawn ? <FeedCard item={post} isAutoplayActive={false} /> : null}
+    </View>
+  );
+});
+
 /** An explicitly paginated continuation of recent posts (no ad on post pages). */
-function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, drawGate = ALWAYS_OPEN }: PostDetailContinuationProps) {
+function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, drawGate = ALWAYS_OPEN, place = UNPLACED, reading = NOT_READING }: PostDetailContinuationProps) {
   const { t } = useTranslation();
   const onScene = useSceneText();
   const { isMinimal } = useAppTheme();
@@ -61,21 +108,26 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
+    errorUpdateCount,
     isLoading: postsLoading,
   } = useInfiniteQuery({
-    queryKey: fromProfile ? ["post-detail-profile-feed", currentPostId, profileFeed] : ["post-detail-more-posts", currentPostId],
+    queryKey: fromProfile ? ["post-detail-profile-feed", currentPostId, profileFeed] : ["post-detail-more-posts", currentPostId, POSTS_PER_PAGE],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => fromProfile && profileFeed
-      ? getUnifiedFeed(profileFeedParams(profileFeed, pageParam, PROFILE_POSTS_PER_PAGE))
-      : getUnifiedFeed({
-        page: pageParam,
-        limit: POSTS_PER_PAGE,
-        sortBy: "createdAt",
-        sortOrder: "desc",
-        status: "all",
-      }),
-    getNextPageParam: (lastPage) =>
-      lastPage.pagination.hasMore ? lastPage.pagination.page + 1 : undefined,
+    queryFn: ({ pageParam }) => {
+      const asked = growingPage(pageParam - 1, POSTS_PER_PAGE);
+      return fromProfile && profileFeed
+        ? getUnifiedFeed(profileFeedParams(profileFeed, asked.page + 1, asked.limit))
+        : getUnifiedFeed({
+          page: asked.page + 1,
+          limit: asked.limit,
+          sortBy: "createdAt",
+          sortOrder: "desc",
+          status: "all",
+        });
+    },
+    getNextPageParam: (lastPage, _pages, lastPageParam) =>
+      lastPage.pagination.hasMore ? lastPageParam + 1 : undefined,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -132,6 +184,24 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadMoreSignal]);
 
+  // A reader on the way down is served ahead: waiting for the last card meant
+  // every flick ran out of posts.
+  const onTheWay = useSyncExternalStore(reading.subscribe, reading.get, reading.get);
+  const fewLeft = posts.length - drawn < POSTS_AHEAD;
+  useEffect(() => {
+    if (!autoLoad || !onTheWay || !gateOpen || !fewLeft || !hasNextPage || isFetchingNextPage || isFetchNextPageError || searching) return;
+    void fetchNextPage();
+    // posts.length: a page that lands at once never shows as being fetched.
+  }, [autoLoad, onTheWay, gateOpen, fewLeft, posts.length, hasNextPage, isFetchingNextPage, isFetchNextPageError, searching, fetchNextPage]);
+
+  // A page that failed is asked for again after a pause, a few times in a row.
+  // After that it waits for the next signal.
+  useEffect(() => {
+    if (!onTheWay || !isFetchNextPageError || errorUpdateCount % MOST_RETRIES === 0) return;
+    const timer = setTimeout(() => void fetchNextPage(), RETRY_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [onTheWay, isFetchNextPageError, errorUpdateCount, fetchNextPage]);
+
   const waiting = postsLoading || searching;
   // Nothing more to read: no heading over an empty space.
   if (!posts.length && !waiting && !hasNextPage) return null;
@@ -152,13 +222,10 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
           so none of them may autoplay: a video here would start below the fold
           and take playback focus from the post being viewed. Tap to play. */}
       {posts.slice(0, drawn).map((post) => (
-        // Minimal: FeedCards draw their own hairline, so no vertical gap between them.
-        <View key={String(post.tokenId ?? post.id)} className={isMinimal ? "px-4" : "px-4 py-2"}>
-          <FeedCard item={post} isAutoplayActive={false} />
-        </View>
+        <ContinuationPost key={String(post.tokenId ?? post.id)} post={post} flush={isMinimal} place={place} />
       ))}
 
-      {(waiting && !posts.length) || (autoLoad && isFetchingNextPage) ? nextCard : null}
+      {(waiting && !posts.length) || (autoLoad && (isFetchingNextPage || (drawing && gateOpen))) ? nextCard : null}
 
       {hasNextPage && !autoLoad && !drawing && (
         <TouchableOpacity

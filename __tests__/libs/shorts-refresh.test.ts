@@ -27,6 +27,6 @@ it('keeps the refreshed prefix, uses fresh records and appends overlap only once
 it('continues the same shuffle through pagination and resets on a new first page', () => {
   expect(shortsContinuation([{}, {}], 'requested')).toEqual({ initialPage: 2, shuffleSeed: 'requested' });
   expect(shortsContinuation([{ shuffleSeed: 'server' }, {}, { shuffleSeed: 'later' }], 'requested'))
-    .toEqual({ initialPage: 3, shuffleSeed: 'server' });
+    .toEqual({ initialPage: 4, shuffleSeed: 'server' }); // 20 rows, 20, then 40: four plain pages
   expect(shortsContinuation([{}], 'refresh')).toEqual({ initialPage: 1, shuffleSeed: 'refresh' });
 });

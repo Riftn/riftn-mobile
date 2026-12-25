@@ -1,3 +1,5 @@
+import { plainPagesIn } from './pageLead';
+
 // Shuffle a snapshot once. Later pages keep their server order after this prefix.
 export function shuffledShortIds(ids: readonly string[], previousFirst?: string): string[] {
   const order = [...new Set(ids)];
@@ -24,6 +26,7 @@ export function applyShortOrder<T>(items: T[], order: string[], idOf: (item: T) 
 
 // The viewer continues from the last loaded page, even when mixed photos
 // and duplicate rows make the number of visible tiles an unreliable offset.
-export function shortsContinuation(pages: readonly { shuffleSeed?: string }[], requestedSeed?: string) {
-  return { initialPage: pages.length, shuffleSeed: pages[0]?.shuffleSeed ?? requestedSeed };
+// It asks for plain pages of `size`, so the grid's bigger ones count as several.
+export function shortsContinuation(pages: readonly { shuffleSeed?: string }[], requestedSeed?: string, size = 20) {
+  return { initialPage: plainPagesIn(pages.length, size), shuffleSeed: pages[0]?.shuffleSeed ?? requestedSeed };
 }

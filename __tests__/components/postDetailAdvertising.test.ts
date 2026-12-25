@@ -13,7 +13,7 @@ describe("post detail advertising continuation", () => {
   it("places the continuation after the detail screen's comments", () => {
     expect(detail).toContain("{showAllCommentsRow}");
     expect(detail).toContain("const continuationLoadSignal = autoMorePosts ? morePostsSignal : undefined;");
-    expect(detail).toContain('<PostDetailContinuation currentPostId={String(tokenId)} profileFeed={profileFeed} loadMoreSignal={continuationLoadSignal} drawGate={morePostsGate} />');
+    expect(detail).toContain('<PostDetailContinuation currentPostId={String(tokenId)} profileFeed={profileFeed} loadMoreSignal={continuationLoadSignal} drawGate={morePostsGate} place={morePostsPlace} reading={readingDown} />');
     expect(detail).toContain("ListFooterComponent={listFooter}");
     expect(detail.indexOf("{showAllCommentsRow}")).toBeLessThan(detail.indexOf("<PostDetailContinuation"));
   });
@@ -34,7 +34,8 @@ describe("post detail advertising continuation", () => {
 
   it("draws the posts far below only as the reader nears them", () => {
     expect(continuation).toContain("if (!drawing || !gateOpen) return;");
-    expect(detail).toContain("morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + MORE_POSTS_AHEAD));");
+    expect(detail).toContain("const ahead = readingDown.get() ? MORE_POSTS_AHEAD_MOVING : MORE_POSTS_AHEAD;");
+    expect(detail).toContain("morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + ahead));");
   });
 
   it("uses the same served-ad and tracking endpoints as web", () => {
