@@ -2,6 +2,7 @@
 # run.sh <theme>: installs each app build in out/, scrolls Home, prints frame times.
 set -u
 THEME=${1:-winter}
+MODE=${2:-feed}
 PKG=io.dehub.mobile
 HERE=.github/scroll-check
 mkdir -p shots
@@ -74,12 +75,31 @@ measure() { # <build> <round>
   done
 }
 
+# The pretend live chat (variants/chat*.patch): a new line lands every half second.
+drag() { $A input swipe $X "$1" $X "$2" "$3"; }
+measure_chat() { # <build> <round>
+  local n UP=$((H*58/100)) DOWN=$((H*84/100))
+  for n in follow slowback flingback reading return; do
+    trace_start
+    case $n in
+      follow) sleep 4;;
+      slowback) for _ in 1 2 3; do drag $UP $DOWN 1200; sleep 0.4; done;;
+      flingback) for _ in 1 2 3; do drag $UP $DOWN 90; sleep 1.6; done;;
+      reading) shot "$1-$2-read-a"; sleep 3; shot "$1-$2-read-b";;
+      return) for _ in 1 2 3 4 5 6 7 8; do drag $DOWN $UP 90; sleep 0.5; done; sleep 2; shot "$1-$2-back";;
+    esac
+    trace_stop "$1-$2-$n"
+    alive "$1 $2 $n"
+  done
+}
+
 BUILDS=$(cd out && ls *.apk | sed 's/\.apk//' | sort)
 for R in 1 2 3; do
   for B in $BUILDS; do
     echo "== $B round $R"
     [ "$R" = 1 ] || true
     prepare "$B"
+    if [ "$MODE" = chat ]; then measure_chat "$B" "$R"; continue; fi
     # Once down and back, so both builds measure pictures that are already here.
     alive "opened $B"
     for I in 1 2 3 4 5 6 7 8; do fling 110; sleep 1.2; [ -n "${EACH:-}" ] && shot "$B-warm-$I"; done

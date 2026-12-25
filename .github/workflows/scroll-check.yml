@@ -107,9 +107,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: winter, theme: winter }
-          - { name: system, theme: system }
-          - { name: winter2, theme: winter }
+          - { name: chat, theme: system, mode: chat }
+          - { name: chat2, theme: system, mode: chat }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -134,7 +133,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 360x780
           disable-animations: false
-          script: bash .github/scroll-check/run.sh ${{ matrix.theme }}
+          script: bash .github/scroll-check/run.sh ${{ matrix.theme }} ${{ matrix.mode }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
