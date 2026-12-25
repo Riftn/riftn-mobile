@@ -28,7 +28,7 @@ import { openInApp } from '../libs/links.utils';
 import { createLogger } from '../libs/logger';
 import { toastError, toastSuccess } from '../libs/toast';
 import { tokenRefreshManager } from '../libs/token-refresh';
-import { WRAP_YEAR, isWrapUpPage, readWrapUpMessage, wrapUpScript, wrapUpUrl, type WrapUpMessage } from '../libs/year-wrap';
+import { WRAP_YEAR, isWrapUpPage, readWrapUpMessage, wrapUpAppUrl, wrapUpScript, type WrapUpMessage } from '../libs/year-wrap';
 import { canSharePicture, sharePicture } from '../modules/media-bridge';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList } from '../navigation/types';
@@ -157,7 +157,7 @@ export default function WrapUpScreen() {
         <WebView
           key={`${wallet}:${attempt}`}
           ref={web}
-          source={{ uri: wrapUpUrl(wallet) }}
+          source={{ uri: wrapUpAppUrl(wallet) }}
           style={styles.web}
           containerStyle={styles.web}
           injectedJavaScriptBeforeContentLoaded={script}

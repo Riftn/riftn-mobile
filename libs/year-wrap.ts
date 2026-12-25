@@ -15,6 +15,13 @@ export const wrapUpInSeason = (now = Date.now()) => now < LAST_DAY;
 
 export const wrapUpUrl = (name: string) => `${ORIGIN}/${encodeURIComponent(name.replace(/^@+/, ''))}/${WRAP_YEAR}wrapup`;
 
+/**
+ * What the wrap up screen loads. riftn.com once sent these to the profile with
+ * a permanent redirect, which phones keep for good; the extra part makes it a
+ * new address, so the kept redirect is never used.
+ */
+export const wrapUpAppUrl = (name: string) => `${wrapUpUrl(name)}?from=app`;
+
 /** `/<name>/2026wrapup`, as path segments. */
 export const isWrapUpPath = (segments: string[]) => segments.length === 2 && segments[1].toLowerCase() === `${WRAP_YEAR}wrapup`;
 

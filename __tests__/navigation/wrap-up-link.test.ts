@@ -18,7 +18,7 @@ jest.mock('@react-navigation/native', () => {
 import linking from '../../navigation/linking.config';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { inAppDehubUrl } from '../../libs/in-app-dehub-url';
-import { WRAP_YEAR, isWrapUpPage, readWrapUpMessage, wrapUpInSeason, wrapUpScript, wrapUpUrl } from '../../libs/year-wrap';
+import { WRAP_YEAR, isWrapUpPage, readWrapUpMessage, wrapUpAppUrl, wrapUpInSeason, wrapUpScript, wrapUpUrl } from '../../libs/year-wrap';
 
 const names = (state: any): string[] => (state?.routes ?? []).flatMap((r: any) => [r.name, ...names(r.state)]);
 const stateOf = (path: string) => linking.getStateFromPath!(path, linking.config as any);
@@ -37,6 +37,8 @@ describe('wrap up links', () => {
 
   it('hands the session to the wrap up page and nothing else', () => {
     expect(isWrapUpPage(wrapUpUrl('@ada'))).toBe(true);
+    expect(isWrapUpPage(wrapUpAppUrl('0xabc'))).toBe(true);
+    expect(wrapUpAppUrl('0xabc')).toBe(`${wrapUpUrl('0xabc')}?from=app`);
     for (const url of ['https://riftn.com/ada', 'http://riftn.com/ada/2026wrapup', 'https://riftn.com.evil.io/ada/2026wrapup', 'https://a@riftn.com/ada/2026wrapup']) {
       expect(isWrapUpPage(url)).toBe(false);
     }
