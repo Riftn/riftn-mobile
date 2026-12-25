@@ -94,7 +94,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
   const openEvent = useCallback((e: CommunityEvent) => setOpen(e), []);
   const renderItem = useCallback<ListRenderItem<Row>>(({ item }) =>
     item.kind === "head" ? (
-      <Text style={styles.head}>{item.label.toUpperCase()}</Text>
+      <Text style={styles.head}>{item.label}</Text>
     ) : (
       // RSVP happens in the sheet here, where privacy and fees are handled.
       <EventCard event={item.event} onOpen={setOpen} onRsvp={openEvent} />
@@ -121,7 +121,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
             {canCreate && (
               <Pressable style={styles.create} onPress={() => requireAuth(() => setCreateOpen(true))} accessibilityRole="button">
                 <Icon name="Plus" size={15} color="#fff" />
-                <Text style={styles.createText}>{t("copy.7a9f7d429145", { defaultValue: "Create Event" })}</Text>
+                <Text style={styles.createText}>{t("copy.7a9f7d429145", { defaultValue: "Create event" })}</Text>
               </Pressable>
             )}
           </>

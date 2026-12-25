@@ -74,7 +74,6 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
         <ProfileEmptyState
           kind="pinned"
           title={t("profile.noPinnedPosts")}
-          subtitle={t("profile.noPinnedPostsSub")}
         />
       </PaneAnimatedScrollView>
     );

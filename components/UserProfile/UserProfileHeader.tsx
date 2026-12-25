@@ -18,7 +18,7 @@ import Avatar from "../common/Avatar";
 import ProfileImageMenu, { useProfileImageMenu } from "../Profile/ProfileImageMenu";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import Icon from "../ui/Icon";
-import { copyToClipboard, getProfileBadgeStyle } from "../../libs";
+import { copyToClipboard, getProfileBadgeStyle, PROFILE_BADGE_SIZE } from "../../libs";
 import { toastSuccess } from "../../libs/toast";
 import { ensProfileUrl } from "../../libs/ens-handle";
 import { useTranslation } from "../../hooks/useTranslation";
@@ -208,7 +208,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
     switch (id) {
       case "nft":
         return (
-          <PremiumMark key={id} address={address} size={22} style={{ height: 30 }}>
+          <PremiumMark key={id} address={address} size={PROFILE_BADGE_SIZE} style={{ height: 30 }}>
             {badge && badgeImage ? (
               <Pressable ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current, address || username)}>
                 <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
@@ -333,7 +333,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             <>
               <Icon name="UserPlus" size={14} color={scroller ? colors.accentForeground : immersive ? KEY_INK : "#fff"} />
               <Text style={[s.glassBtnLabel, scroller && { color: colors.accentForeground }, immersive && s.solidKeyLabel]}>
-                {followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow Back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
+                {followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
               </Text>
             </>
           )}

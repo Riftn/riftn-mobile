@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { tokenLabel } from '../libs/token-label';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
@@ -110,7 +110,7 @@ export default function DexInstantDhbTrade({ address, disabled, onDone, token }:
         <Text style={side === 'sell' ? s.darkText : s.sellText}>⚡ {t('dex.pool.instantSell')}</Text></TouchableOpacity>
     </View>
     {!!side && <View>
-      {side === 'buy' && <><Text style={[s.muted, s.label]}>{t('dex.payWith')}</Text><View style={s.row}>{(['USDC', 'ETH'] as const).map((value) => <TouchableOpacity key={value} disabled={locked} style={[s.chip, pay === value && s.chipActive]} onPress={() => setPay(value)}>
+      {side === 'buy' && <><Text style={[s.muted, s.label]}>{t('dex.payWith')}</Text><View style={s.row}>{(['USDC', 'ETH'] as const).map((value) => <TouchableOpacity accessibilityState={{ selected: pay === value }} key={value} disabled={locked} style={[s.chip, pay === value && s.chipActive]} onPress={() => setPay(value)}>
         <Text style={pay === value ? s.white : s.muted}>{value} · {balances ? formatSize(value === 'ETH' ? balances.eth : balances.usdc) : '—'}</Text></TouchableOpacity>)}</View></>}
       <Text style={[s.muted, s.label]}>{t(side === 'buy' ? 'dex.spend' : 'dex.sellAmount')}</Text>
       <View style={s.inputWrap}><TextInput editable={!locked} accessibilityLabel={t('dex.amountToken', { token: tokenLabel(spend.symbol) })} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor="#596675" value={amount} onChangeText={(v) => setAmount(v.replace(',', '.').trim())} style={s.input} /><Text style={s.unit}>{tokenLabel(spend.symbol)}</Text></View>

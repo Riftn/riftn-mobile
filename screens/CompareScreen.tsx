@@ -8,9 +8,10 @@ import type { AppStackParamList } from '../navigation/types';
 import { ScreenNames } from '../navigation/ScreenNames';
 import ScreenHeader from '../components/ScreenHeader';
 import { PageEmpty, PageSection, PageTabs } from '../components/page/PageKit';
+import Icon from '../components/ui/Icon';
 import { useAppTheme } from '../context/ThemeContext';
 import { openExternalLink } from '../libs/links.utils';
-import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, type PlatformId, type ComparisonEntry } from '../libs/platform-comparison';
+import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, isReviewNote, markFor, type PlatformId, type ComparisonEntry } from '../libs/platform-comparison';
 import { comparisonPlatform, inComparisonView, type ComparisonView } from '../libs/platform-comparison-views';
 import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 
@@ -63,25 +64,21 @@ export default function CompareScreen() {
   const sorted = useMemo(() => sortFeatures(filtered, sort, featureName, locale), [filtered, sort, featureName, locale]);
   const peers = PLATFORMS.filter(item => platform === 'all' || item.id === platform);
   const totals = useMemo(() => featureTotals(filtered), [filtered]);
-  const note = (value: ComparisonEntry) => {
-    if (value.note === COMPARISON_FALLBACK_NOTES.unavailable) return copy('unavailableOnRiftn', value.note);
-    if (value.note === COMPARISON_FALLBACK_NOTES.unverified) return copy('equivalentUnverified', value.note);
-    return value.note;
+  const known = (value: ComparisonEntry) => markFor(value) !== 'unknown';
+  const mark = (value: ComparisonEntry) => {
+    const state = markFor(value);
+    return <Icon name={state === 'yes' ? 'Check' : state === 'partial' ? 'CircleMinus' : 'X'} size={16} color={state === 'yes' ? '#10b981' : state === 'partial' ? '#f59e0b' : '#f43f5e'} />;
   };
-  const summary = (value: ComparisonEntry, name: string) => (
-    <View key={name} style={styles.entryHeading}>
-      <Text style={[styles.name, { color: colors.foreground }]}>{name}</Text>
-      <Text style={{ color: colors.mutedForeground, flexShrink: 1 }}>{copy(`status.${value.status}`, STATUS_LABELS[value.status])}</Text>
+  const entry = (value: ComparisonEntry, name: string, restricted = false) => <View key={name} style={styles.entry}>
+    <View style={styles.entryHeading}>
+      <Text style={[styles.name, { color: colors.foreground }]}>{name}</Text>{mark(value)}
+      {markFor(value) !== 'yes' && <Text style={{ color: colors.mutedForeground, flexShrink: 1 }}>{copy(`status.${value.status}`, STATUS_LABELS[value.status])}</Text>}
     </View>
-  );
-  const entry = (value: ComparisonEntry, name: string, restricted = false) => <View style={styles.entry}>
-    <View style={styles.entryHeading}><Text style={[styles.name, { color: colors.foreground }]}>{name}</Text><Text style={{ color: colors.mutedForeground }}>{copy(`status.${value.status}`, STATUS_LABELS[value.status])}</Text></View>
-    <Text style={[styles.body, { color: colors.mutedForeground }]}>{note(value)}</Text>
+    {!isReviewNote(value.note) && <Text style={[styles.body, { color: colors.mutedForeground }]}>{value.note === COMPARISON_FALLBACK_NOTES.unavailable ? copy('unavailableOnRiftn', value.note) : value.note}</Text>}
     {restricted && <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('ios', 'Purchase and reward actions are unavailable in the iOS app.')}</Text>}
     {linkedSource(value.source) && <Pressable accessibilityRole="link" onPress={() => { void openExternalLink(SOURCES[value.source!].url); }} style={styles.link}>
       <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{SOURCES[value.source].title}</Text>
     </Pressable>}
-    {value.relatedSources?.map(source => linkedSource(source) && <Pressable key={source} accessibilityRole="link" onPress={() => { void openExternalLink(SOURCES[source].url); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{SOURCES[source].title}</Text></Pressable>)}
   </View>;
   return <View style={styles.root}>
     <ScreenHeader title={t('comparison.title')} icon="glossary" tabs={<PageTabs<PlatformId | 'all'> tabs={[{ id: 'all', label: copy('allPlatforms', 'All platforms') }, ...PLATFORMS.map(p => ({ id: p.id, label: p.name }))]} value={platform} onChange={setPlatform} />}>
@@ -90,39 +87,6 @@ export default function CompareScreen() {
     <FlatList data={sorted} keyExtractor={item => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} initialNumToRender={8}
       ListHeaderComponent={<>
         <PageSection>
-          <Text style={{ color: colors.mutedForeground }}>{copy('edition', 'English research edition')} · {COMPETITOR_REVIEWED_ON}</Text>
-          {(platform === 'bluesky' || platform === 'all') && !query.trim() && category === 'all' && view === 'all' && (
-            <View style={{ gap: 6 }}>
-              <Text accessibilityRole="header" style={[styles.name, { color: colors.foreground }]}>{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</Text>
-              <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveChoiceBody', 'Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.')}</Text>
-              <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveFundingBody', 'A first viewer can tip where available. A 100-unit tip leaves the host 90 at the standard tier or 99 at Megalodon before other costs. A funded bounty pays eligible viewers separately.')}</Text>
-              <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveCommunityBody', 'Plan in Discord roles, announce in a Telegram channel or publish a signed update through Nostr relays. On Riftn, Following shows newer posts first and the host moderates live chat.')}</Text>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('creatorGuide', 'Compare feeds and creator income')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('rewardsGuide', 'Compare creator rewards on Riftn, Hive Blog and 3Speak')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/social-networks-with-chronological-feeds-2026'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('timelineGuide', 'Find a chronological feed')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/how-monetization-works-on-social-media-apps'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('paymentGuide', 'Compare fees on tips and subscriptions')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/protect-your-live-community'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('protectGuide', 'Check why a stream disappeared')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/best-watch-to-earn-platforms-2026'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('bountyGuide', 'Set a viewer reward budget')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/riftn-vs-discord-vs-telegram'); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('groupGuide', 'Compare community tools')}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink(SOURCES.bsky2026.url); }} style={styles.link}>
-                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{SOURCES.bsky2026.title}</Text>
-              </Pressable>
-            </View>
-          )}
           <Text style={[styles.headline, { color: colors.foreground }]}>{copy('headline', 'Find your fit, feature by feature.')}</Text>
           <Text style={[styles.body, { color: colors.mutedForeground }]}>{FEATURES.length} {copy('features', 'features')} · {CATEGORIES.length} {copy('categories', 'categories')} · {PLATFORMS.length} {copy('platforms', 'other platforms')}</Text>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: method }} onPress={() => setMethod(value => !value)} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('method', 'How to read this comparison')}</Text></Pressable>
@@ -142,26 +106,24 @@ export default function CompareScreen() {
         <PageTabs<ComparisonSort> tabs={sortOptions} value={sort} onChange={setSort} />
         <Text accessibilityLiveRegion="polite" style={[styles.count, { color: colors.mutedForeground }]}>{filtered.length} {copy('matching', 'matching features')}</Text>
       </>}
-      renderItem={({ item }) => <PageSection>
-        <Text style={{ color: colors.mutedForeground }}>{categoryName(item.category)}{(sort === 'most' || sort === 'fewest') && `  \u00b7  ${supportCount(item)}/${PLATFORMS.length + 1}`}</Text>
-        <Text style={[styles.feature, { color: colors.foreground }]}>{featureName(item)}</Text>
-        {platform === 'all' && (
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandedId === item.id }}
-            onPress={() => setExpandedId(id => id === item.id ? null : item.id)} style={styles.link}>
-            <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>
-              {expandedId === item.id ? copy('hideDetails', 'Hide details') : copy('showDetails', 'Details and sources')}
-            </Text>
+      renderItem={({ item }) => {
+        const shown = expandedId === item.id;
+        const rows = [{ name: 'Riftn', value: item.dehub }, ...peers.map(peer => ({ name: peer.name, value: entryFor(item, peer.id) }))];
+        const missing = rows.filter(row => !known(row.value)).map(row => row.name);
+        return <PageSection>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: shown }} onPress={() => setExpandedId(shown ? null : item.id)} style={styles.row}>
+            <Text style={[styles.feature, { color: colors.foreground }]}>{featureName(item)}</Text>
+            {platform === 'all'
+              ? <Text style={{ color: colors.mutedForeground, fontVariant: ['tabular-nums'] }}>{supportCount(item)}/{PLATFORMS.length + 1}</Text>
+              : known(rows[1].value) ? mark(rows[1].value) : null}
+            <Icon name={shown ? 'ChevronUp' : 'ChevronDown'} size={18} color={colors.mutedForeground} />
           </Pressable>
-        )}
-        {platform === 'all' && expandedId !== item.id ? <>
-          {summary(item.dehub, 'Riftn')}
-          {item.iosRestricted && <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('ios', 'Purchase and reward actions are unavailable in the iOS app.')}</Text>}
-          {peers.map(peer => summary(entryFor(item, peer.id), peer.name))}
-        </> : <>
-        {entry(item.dehub, 'Riftn', item.iosRestricted)}
-        {peers.map(peer => <View key={peer.id}>{entry(entryFor(item, peer.id), peer.name)}</View>)}
-        </>}
-      </PageSection>}
+          {shown && <>
+            {rows.filter(row => known(row.value)).map(row => entry(row.value, row.name, row.name === 'Riftn' && item.iosRestricted))}
+            {missing.length > 0 && <Text style={[styles.body, { color: colors.mutedForeground, marginTop: 14 }]}>{copy('markUnknown', 'Not found in their docs')}: {missing.join(', ')}</Text>}
+          </>}
+        </PageSection>;
+      }}
       ListEmptyComponent={<PageEmpty title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another phrase or clear the category filter.')} action={<Pressable accessibilityRole="button" onPress={() => { setPlatform('all'); setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
     />
   </View>;
@@ -172,9 +134,10 @@ const styles = StyleSheet.create({
   headline: { fontSize: 27, fontWeight: '700', marginVertical: 12 },
   body: { fontSize: 14, lineHeight: 21 },
   count: { paddingHorizontal: 16, paddingVertical: 12, fontSize: 13 },
-  feature: { fontSize: 18, fontWeight: '700', marginTop: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  feature: { flex: 1, fontSize: 15, fontWeight: '600' },
   entry: { gap: 6, marginTop: 18 },
-  entryHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
+  entryHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   name: { fontSize: 15, fontWeight: '600' },
   link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

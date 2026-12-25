@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   chromePillFull: { alignSelf: "stretch", height: 44, borderRadius: 10 },
   chromePillText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   article: { backgroundColor: "#0a0a0d", justifyContent: "center", paddingHorizontal: EDGE, paddingTop: TOP, paddingBottom: FOOT },
-  kicker: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: "600", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 8 },
+  kicker: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: "600", marginBottom: 8 },
   articleTitle: { color: "#fff", fontSize: 24, lineHeight: 29, fontWeight: "700" },
   articleText: { color: "rgba(255,255,255,0.75)", fontSize: 15, lineHeight: 22, marginTop: 12 },
   center: { alignItems: "center", justifyContent: "center" },

@@ -1,8 +1,5 @@
 import { haptic } from "../../libs/haptics";
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 /**
  * SuggestedAccountCard – a "cover card" for the who-to-follow rows.
  *
@@ -40,6 +37,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MONO_TEXT } from "../../theme/skins";
 import { parseFollowLists } from "../../libs/profile-privacy";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 export const COVER_CARD_WIDTH = 232;
 const COVER_H = 76;
@@ -305,15 +303,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
           <Text style={[styles.name, { color: ink.ink }, textMono]} numberOfLines={1}>
             {displayName}
           </Text>
-          <PremiumMark address={account.address} size={15} style={{ height: 20, marginLeft: 3 }}>
-            {badgeImage ? (
-              <BadgeArtwork
-                source={badgeImage}
-                style={getBadgeHoverOpticalStyle(badgeImage, 15, 0, 20)}
-                contentFit="contain"
-              />
-            ) : null}
-          </PremiumMark>
+          <NameBadge address={account.address} badge={badgeImage} size={15} lineHeight={20} />
         </View>
         <Text style={[styles.handle, { color: ink.muted }, textMono]} numberOfLines={1}>
           @{username}

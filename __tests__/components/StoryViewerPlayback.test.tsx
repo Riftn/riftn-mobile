@@ -123,7 +123,7 @@ it('waits for the photo to load and honours its selected duration while the menu
   fireEvent.press(viewer.getByLabelText('Story options'));
   act(() => jest.advanceTimersByTime(40_000));
   expect(onClose).not.toHaveBeenCalled();
-  fireEvent.press(viewer.getByText('Cancel'));
+  fireEvent.press(viewer.getByTestId('story-sheet-back', { includeHiddenElements: true }));
   act(() => jest.advanceTimersByTime(16_950));
   expect(onClose).not.toHaveBeenCalled();
   act(() => jest.advanceTimersByTime(50));

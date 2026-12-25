@@ -1511,8 +1511,6 @@ const styles = StyleSheet.create({
     color: authColors.label,
     fontSize: 13,
     fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
     marginBottom: 8,
   },
   resetPoint: {

@@ -129,7 +129,7 @@ const GiftTierTile = React.memo(function GiftTierTile({
 }) {
   const { t } = useTranslation();
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityState={{ selected: selected }}
       onPress={() => onSelect(item.min)}
       activeOpacity={0.9}
       className={`mb-2 w-[48%] p-2 rounded-xl border ${

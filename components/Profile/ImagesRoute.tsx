@@ -146,7 +146,6 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
         <ProfileEmptyState
           kind="images"
           title={t("profile.noImages")}
-          subtitle={t("profile.noImagesSub")}
         />
       </PaneAnimatedScrollView>
     );

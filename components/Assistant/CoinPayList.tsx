@@ -82,7 +82,7 @@ const CoinPayList: React.FC<{
           const held = balances[key];
           const isPicked = key === picked;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityState={{ selected: isPicked }}
               key={key}
               activeOpacity={0.8}
               disabled={!ok || disabled}

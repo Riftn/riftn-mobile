@@ -294,7 +294,7 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
     case "subathon_timer":
       body = (
         <>
-          <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.subathon.widgetHint")}</Text>
+          
           <View>
             <Label>{t("liveStudio.fields.label")}</Label>
             {text("label", 30, t("liveOverlay.subathon"))}
@@ -391,7 +391,7 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
     case "poll":
       body = (
         <>
-          <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.polls.widgetHint", { command: "!vote" })}</Text>
+          
           {accentRow}
         </>
       );

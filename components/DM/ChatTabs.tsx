@@ -217,7 +217,8 @@ export interface TabCandidate {
   avatar?: string;
   /** A bundled image (Public Chat's logo). */
   source?: number;
-  kind: string;
+  /** Group, channel, community or public. A person's own chat has none. */
+  kind?: string;
   round?: boolean;
 }
 
@@ -288,7 +289,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
       {emojiOpen && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
           {EMOJIS.map((e) => (
-            <TouchableOpacity key={e} onPress={() => { setEmoji(e); setEmojiOpen(false); }}
+            <TouchableOpacity accessibilityState={{ selected: emoji === e }} key={e} onPress={() => { setEmoji(e); setEmojiOpen(false); }}
               style={{ width: 38, height: 38, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: emoji === e ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.05)", borderWidth: emoji === e ? 1.5 : 0, borderColor: "#fff" }}>
               <Text style={{ fontSize: 18 }}>{e}</Text>
             </TouchableOpacity>
@@ -309,7 +310,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
         </View>
       )}
       <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20, marginBottom: 8 }}>
-        <Text style={{ color: "#71717A", fontSize: 11, fontWeight: "700", letterSpacing: 1.5 }}>{t("chatTabs.chatsInTab", { defaultValue: "Chats in this tab" }).toUpperCase()}</Text>
+        <Text style={{ color: "#71717A", fontSize: 11, fontWeight: "700" }}>{t("chatTabs.chatsInTab", { defaultValue: "Chats in this tab" })}</Text>
         <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("chatTabs.picked", { defaultValue: "{{n}} picked", n: chats.length })}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 40, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.05)" }}>
@@ -329,7 +330,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: "#fff", fontSize: 15, fontWeight: "600" }} numberOfLines={1}>{c.name}</Text>
-                <Text style={{ color: "#71717A", fontSize: 12.5 }}>{c.kind}</Text>
+                {!!c.kind && <Text style={{ color: "#71717A", fontSize: 12.5 }}>{c.kind}</Text>}
               </View>
               <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#F4F4F5" : "transparent", borderWidth: on ? 0 : 1.5, borderColor: "#52525B" }}>
                 {on && <Icon name="Check" size={13} color="#000" />}
@@ -366,16 +367,14 @@ export function ChatTabsManager({ visible, tabs, canAdd, onReorder, onHide, onEd
       footer={<Btn kind="white" label={t("common.done", { defaultValue: "Done" })} onPress={onClose} />}>
       <Text style={{ color: "#71717A", fontSize: 13, marginBottom: 12 }}>{t("chatTabs.editHintApp", { defaultValue: "Use the arrows to reorder. Hidden tabs keep their chats." })}</Text>
       {tabs.map((tab, i) => (
-        <View key={tab.id} testID={`chat-tab-row-${tab.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 6, paddingVertical: 8, paddingLeft: 12, paddingRight: 4, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.03)", borderWidth: 1, borderColor: "rgba(255,255,255,0.06)", opacity: tab.hidden ? 0.6 : 1 }}>
+        <View key={tab.id} testID={`chat-tab-row-${tab.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 48, paddingVertical: 8, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: "rgba(255,255,255,0.14)", opacity: tab.hidden ? 0.6 : 1 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontSize: 14.5, fontWeight: "600" }} numberOfLines={1}>{tab.emoji ? `${tab.emoji} ${tab.name}` : tab.name}</Text>
-            <Text style={{ color: "#71717A", fontSize: 12 }}>
-              {tab.builtin ? t("chatTabs.builtIn", { defaultValue: "Built in" }) : t("chatTabs.chatCount", { defaultValue: "{{n}} chats", n: tab.chats.length })}
-            </Text>
+            {tab.builtin ? null : (
+              <Text style={{ color: "#71717A", fontSize: 12 }}>{t("chatTabs.chatCount", { defaultValue: "{{n}} chats", n: tab.chats.length })}</Text>
+            )}
           </View>
-          {i === 0 ? (
-            <Text style={{ color: "#52525B", fontSize: 10.5, fontWeight: "700", letterSpacing: 1, paddingHorizontal: 8 }}>{t("chatTabs.alwaysOn", { defaultValue: "Always on" }).toUpperCase()}</Text>
-          ) : (
+          {i === 0 ? null : (
             <>
               <TouchableOpacity onPress={() => move(tab.id, i - 1)} disabled={i <= 1} style={{ padding: 8, opacity: i <= 1 ? 0.25 : 1 }} accessibilityLabel={t("chatTabs.moveUp", { defaultValue: "Move up" })}><Icon name="ArrowUp" size={16} color="#A1A1AA" /></TouchableOpacity>
               <TouchableOpacity onPress={() => move(tab.id, i + 1)} disabled={i >= tabs.length - 1} style={{ padding: 8, opacity: i >= tabs.length - 1 ? 0.25 : 1 }} accessibilityLabel={t("chatTabs.moveDown", { defaultValue: "Move down" })}><Icon name="ArrowDown" size={16} color="#A1A1AA" /></TouchableOpacity>

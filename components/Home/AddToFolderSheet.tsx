@@ -340,7 +340,6 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
             <View style={styles.header}>
               <View style={styles.headerCopy}>
                 <Text style={styles.title}>{t("addToFolder.title")}</Text>
-                <Text style={styles.subtitle}>{t("addToFolder.subtitle")}</Text>
               </View>
               <TouchableOpacity
                 onPress={closeSheet}
@@ -519,12 +518,6 @@ const styles = StyleSheet.create({
     color: "#F9FBFF",
     fontSize: 18,
     fontWeight: "700",
-  },
-  subtitle: {
-    color: "#8B8D90",
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 3,
   },
   closeButton: {
     width: 40,

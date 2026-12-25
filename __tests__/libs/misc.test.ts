@@ -4,9 +4,10 @@ import {
   getImageUrl, getExtension, buildImageUrl, getImageUrlApi,
   getImageUrlApiSimple, getAudioUrl, getBadgeName, getBadgeUrl,
   resolveBadgeBalance, getDefaultBanner, resolveBadgeUsername, getBadgeUrlFor,
-  getProfileBadgeStyle, getBadgeOpticalStyle, BADGE_CAP_SCALE, badgeImageFor, getWalletAvatarUrl, storedAvatarSources,
+  getProfileBadgeStyle, getBadgeOpticalStyle, badgeImageFor, getWalletAvatarUrl, storedAvatarSources,
   getPlaybackUrl,
 } from '../../libs/misc';
+import { BADGE_CAP_SCALE } from "../../libs/nameBadgeLayout";
 import { markHlsFailed } from '../../libs/hls-fallback';
 import { Image } from 'react-native';
 import { ASSISTANT_ADDRESS } from '../../libs/assistant';
@@ -555,7 +556,7 @@ describe('libs/misc', () => {
       expect(pixels * (Number(inkBottom) - Number(inkTop)) / 128).toBeCloseTo(16 * 0.72 * BADGE_CAP_SCALE);
       const lastRow = -style.height / 2 + style.padding + pixels * Number(inkBottom) / 128 + style.transform[0].translateY;
       expect(lastRow).toBeCloseTo(16 * 0.383);
-      expect(style.marginLeft + style.padding + pixels * Number(left) / 128).toBeCloseTo(3);
+      expect(style.marginLeft + style.padding + pixels * Number(left) / 128).toBeCloseTo(0);
       expect(style.height + style.marginTop + style.marginBottom).toBeLessThanOrEqual(20);
     });
   });

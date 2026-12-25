@@ -27,10 +27,13 @@ import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { theme } from "../theme";
 import { toastError } from "../libs";
+import { formatCount } from "../libs/format-count";
+import { showRsvp } from "../libs/rsvp-cache";
 import { DhbCoin } from "../components/common/DhbCoin";
 import GeneratedEventCover from "../components/Events/GeneratedEventCover";
 import { EventPlanner } from "../components/Events/EventPlanner";
 import NextEventHero from "../components/Events/NextEventHero";
+import { RsvpButtons } from "../components/Events/RsvpButtons";
 import EventTimeline from "../components/Events/EventTimeline";
 import EventDetailSheet from "../components/Events/EventDetailSheet";
 import EventFormSheet from "../components/Events/EventFormSheet";
@@ -70,12 +73,16 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
-  const going = rsvp === "going";
+  const going = rsvp === "going" || rsvp === "approved";
   const interested = rsvp === "interested";
   // The title reads in the reader's language, the same way a post's does.
   const titleTexts = useMemo(() => ({ title: event.title || "" }), [event.title]);
   const translation = useAutoTranslate(titleTexts, undefined, !event.is_private, !event.is_private, event.id, { showSuccessToast: false });
   const shownTitle = (translation.isTranslated && translation.translatedTexts.title) || event.title;
+  const counts = [
+    event.going_count > 0 && t("events.goingCount", { count: event.going_count }).replace(String(event.going_count), formatCount(event.going_count)),
+    event.interested_count > 0 && t("events.interestedCount", { count: event.interested_count }).replace(String(event.interested_count), formatCount(event.interested_count)),
+  ].filter(Boolean).join(" · ");
   return (
     <PageSection flush>
       <Pressable onPress={() => onOpen(event)} accessibilityRole="button" accessibilityLabel={event.title}>
@@ -112,12 +119,10 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
             )}
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaText}>{t("events.goingCount", { count: event.going_count || 0 })}</Text>
-              <Text style={styles.metaDot}>·</Text>
-              <Text style={styles.metaText}>{t("events.interestedCount", { count: event.interested_count || 0 })}</Text>
+              {counts !== '' && <Text style={styles.metaText}>{counts}</Text>}
               {(event.gate_fee ?? 0) > 0 && showPurchaseOffer && (
                 <>
-                  <Text style={styles.metaDot}>·</Text>
+                  {counts !== '' && <Text style={styles.metaDot}>·</Text>}
                   <Text style={styles.gateFee}>{event.gate_fee} <DhbCoin size={12} /></Text>
                 </>
               )}
@@ -127,26 +132,9 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
       </Pressable>
 
       <View style={styles.actionsWrap}>
-        <View style={styles.actions}>
-          <Pressable
-            style={[styles.rsvpBtn, going && styles.rsvpBtnActive]}
-            onPress={() => onRsvp(event, "going")}
-            accessibilityRole="button"
-            accessibilityState={{ selected: going }}
-          >
-            <Icon name="Check" size={14} color={going ? "#000000" : "#FFFFFF"} />
-            <Text style={[styles.rsvpText, going && styles.rsvpTextActive]}>{t("events.going")}</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.rsvpBtn, interested && styles.rsvpBtnActive]}
-            onPress={() => onRsvp(event, "interested")}
-            accessibilityRole="button"
-            accessibilityState={{ selected: interested }}
-          >
-            <Icon name="Star" size={14} color={interested ? "#000000" : "#FFFFFF"} />
-            <Text style={[styles.rsvpText, interested && styles.rsvpTextActive]}>{t("events.interested")}</Text>
-          </Pressable>
-        </View>
+        <RsvpButtons mine={going ? "going" : interested ? "interested" : null}
+          labels={{ going: t("events.going"), interested: t("events.interested") }}
+          onAnswer={(choice) => onRsvp(event, choice)} />
       </View>
     </PageSection>
   );
@@ -225,39 +213,17 @@ export default function EventsScreen() {
 
   const pendingRsvps = useRef(new Set<string>());
   const rsvpMutation = useMutation({
-    onMutate: async ({ eventId, status }) => {
-      await Promise.all([queryClient.cancelQueries({ queryKey: ["my-rsvps", wallet] }), queryClient.cancelQueries({ queryKey: ["events"] })]);
-      const previous = queryClient.getQueryData<Record<string, RsvpStatus>>(["my-rsvps", wallet]);
-      const event = events.find(row => row.id === eventId);
-      if (!previous || !event) return;
-      const counts = {
-        going_count: Math.max(0, event.going_count + Number(status === "going") - Number(previous[eventId] === "going" || previous[eventId] === "approved")),
-        interested_count: Math.max(0, event.interested_count + Number(status === "interested") - Number(previous[eventId] === "interested")),
-      };
-      queryClient.setQueryData<Record<string, RsvpStatus>>(["my-rsvps", wallet], old => {
-        const next = { ...old };
-        if (status === "remove") delete next[eventId]; else next[eventId] = status;
-        return next;
-      });
-      queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ["events"] }, rows => rows?.map(row => row.id === eventId ? { ...row, ...counts } : row));
-      return { previous: previous[eventId], event };
-    },
+    onMutate: ({ eventId, status }) => showRsvp(queryClient, { eventId, status, wallet: wallet as string }),
     mutationFn: ({ eventId, status }: { eventId: string; status: "going" | "interested" | "remove" }) =>
       toggleRsvp(eventId, status, wallet as string),
     onSettled: (_data, _error, { eventId }) => {
       pendingRsvps.current.delete(eventId);
       queryClient.invalidateQueries({ queryKey: ["my-rsvps", wallet] });
+      queryClient.invalidateQueries({ queryKey: ["event-rsvps", eventId] });
       queryClient.invalidateQueries({ queryKey: ["events"], refetchType: "none" });
     },
-    onError: (_error, { eventId }, context) => {
-      if (context) {
-        queryClient.setQueryData<Record<string, RsvpStatus>>(["my-rsvps", wallet], old => {
-          const next = { ...old };
-          if (context.previous === undefined) delete next[eventId]; else next[eventId] = context.previous;
-          return next;
-        });
-        queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ["events"] }, rows => rows?.map(row => row.id === eventId ? { ...row, going_count: context.event.going_count, interested_count: context.event.interested_count } : row));
-      }
+    onError: (_error, _variables, putBack) => {
+      putBack?.();
       toastError(t("events.rsvpFailed"));
     },
   });
@@ -305,7 +271,7 @@ export default function EventsScreen() {
 
   return (
     <View className="bg-theme-neutrals-900" style={styles.root}>
-      <ScreenHeader icon="events" title={t("nav.events")} subtitle={t("events.subtitle")}
+      <ScreenHeader icon="events" title={t("nav.events")}
         rightContent={
           <Pressable
             onPress={create}
@@ -389,21 +355,5 @@ const styles = StyleSheet.create({
   metaDot: { color: "#52525B", fontSize: 12 },
   gateFee: { color: theme.colors.accent, fontSize: 12, fontWeight: "600" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  actionsWrap: { paddingHorizontal: 16, paddingBottom: 16, marginTop: -8 },
-  actions: { flexDirection: "row", gap: 8, marginTop: 8 },
-  rsvpBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  rsvpBtnActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  rsvpText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
-  rsvpTextActive: { color: "#000000" },
+  actionsWrap: { paddingHorizontal: 16, paddingBottom: 16 },
 });

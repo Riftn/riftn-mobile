@@ -832,7 +832,6 @@ const UserProfileBottomContentTabsInner: React.FC<
               postType="article"
               emptyKind="posts"
               emptyTitle={t("profile.articlesEmptyTitle")}
-              emptySubtitle={t("profile.articlesEmptySubtitle")}
               onBeforeNavigate={onClose}
             />
           </View>

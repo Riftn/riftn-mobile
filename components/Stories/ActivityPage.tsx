@@ -330,7 +330,9 @@ function EventSlide({ eventId, at, place, going, play, cover, onReady }: { event
   const { t, i18n } = useTranslation();
   const rsvps = useQuery({ queryKey: ["event-rsvps", eventId], queryFn: () => getEventRsvps(eventId), retry: false });
   const goingList = (rsvps.data ?? []).filter(r => r.status === "going" || r.status === "approved");
-  const people = Math.max(going ?? 0, goingList.length);
+  // The guest list moves the moment you answer; the event's own number stands in until it is here,
+  // or when there are more guests than one page of it holds.
+  const people = rsvps.data && rsvps.data.length < 1000 ? goingList.length : Math.max(going ?? 0, goingList.length);
   useEffect(() => { if (!cover) onReady(); }, [cover, onReady]);
   const date = at && Number.isFinite(Date.parse(at))
     ? new Date(at).toLocaleString(i18n?.language, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })

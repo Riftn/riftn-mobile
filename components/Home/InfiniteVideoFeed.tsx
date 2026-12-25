@@ -4,6 +4,8 @@ import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useFlingSettle } from "../../hooks/useFlingSettle";
+import { useFrostFollow } from "../../hooks/useFrostFollow";
+import { FrostFollowContext } from "../theme/CardFrost";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -85,6 +87,9 @@ import { useLiveStreams } from "../../hooks/useLiveStreams";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { tabPressIntentOf } from "../../navigation/tabPressIntent";
 import SuggestedAccountsSection from "./SuggestedAccountsSection";
+import FeedAd from "./FeedAd";
+import type { ServedAd } from "../../hooks/useAds";
+import { useFeedAds } from "../../hooks/useFeedAds";
 import ShortsCarousel, { ShortsRailSeat, useHomeShortsCarousel } from "./ShortsCarousel";
 import { shortsBatchIndex } from '../../libs/shortsRotation';
 import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -217,7 +222,7 @@ const LANDING_SWAP = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 
-type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow"; __gridItems?: FeedRow[] };
+type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow" | "ad"; __ad?: ServedAd; __gridItems?: FeedRow[] };
 
 // Reanimated's wrapper, created once. It attaches the header worklet through
 // FlashList's getScrollableNode and gives FlashList a no-op onScroll; FlashList
@@ -441,6 +446,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const listRef = useRef<FlashListRef<FeedRow>>(null);
   // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
   const flingSettle = useFlingSettle(listRef);
+  // Each card's frosted back travels with the list itself (hooks/useFrostFollow).
+  const frost = useFrostFollow(listRef);
   // Posts (not videos) currently reported to their view tracker, by list key.
   const visibleTokensRef = useRef<Map<string, TokenId>>(new Map());
   const prevYRef = useRef(0);
@@ -1150,6 +1157,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     return rows;
   }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode, gridRows]);
 
+  // Sponsored posts belong to Home's main feed, and only where posts are drawn whole.
+  const adRows = useFeedAds(listData, { shown: showShortsCarousel && viewMode === "posts", active });
+
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
   // swap can leave the wrong card playing. Ask for a full tick when the page
@@ -1158,12 +1168,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // go here instead.
   useEffect(() => {
     if (!active) return;
-    if (listData.length === 0) {
+    if (adRows.length === 0) {
       onViewableItemsChanged({ viewableItems: [], changed: [] });
       return;
     }
     try { listRef.current?.recomputeViewableItems(); } catch {}
-  }, [active, listData, onViewableItemsChanged]);
+  }, [active, adRows, onViewableItemsChanged]);
 
   // How far ahead FlashList renders: 1.5 screens, or 1 for gallery-heavy feeds
   // (bitmaps stay resident on the GPU while their row is mounted).
@@ -1185,7 +1195,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const visibility = params?.followingOnly ? null : publicPost;
   const previousVisibility = useRef(visibility);
   if (previousVisibility.current !== visibility) listRowsRef.current = NO_ROWS;
-  const rows = rowsForList(listRowsRef.current, listData, active, laidOut);
+  const rows = rowsForList(listRowsRef.current, adRows, active, laidOut);
   previousVisibility.current = visibility;
   listRowsRef.current = rows;
   // Mirrors the early returns below: the skeleton and the error screen
@@ -1199,9 +1209,11 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   }, [listMounted]);
   // A hidden page is first laid out when a swipe reveals it. The page on
   // screen has its rows already and needs no render for this.
+  const placeFrost = frost.place;
   const handleListLayout = useCallback((e: LayoutChangeEvent) => {
+    placeFrost();
     if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);
-  }, []);
+  }, [placeFrost]);
 
   useEffect(() => {
     if (endReached) onEndReachedAll?.();
@@ -1513,6 +1525,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (item.__synthetic === "header") return headerBlock;
       if (item.__synthetic === "gridrow") return <FeedGridRow tileWidth={Math.ceil(screenWidth / 3)} rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
+      if (item.__synthetic === "ad" && item.__ad) return <FeedAd ad={item.__ad} />;
       if (item.__synthetic === "pending") {
         return landing ? (
           <PendingPostCard jobId={landing.jobId} style={landing.style} realItem={pendingRealItem} topInset={firstCardInset} />
@@ -1667,6 +1680,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     // off screen gets a view of its own and its first layout is reported.
     <View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>
       <MenuViewport>
+      <FrostFollowContext.Provider value={frost.follow}>
       <AnimatedFlashList
         ref={listRef}
         showsVerticalScrollIndicator={false}
@@ -1707,7 +1721,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
         // Standalone lists use the less frequent JS offset callback.
         // A settling fling reads every offset back (hooks/useFlingSettle).
-        scrollEventThrottle={scrollHandler || flingSettle.active ? 16 : 24}
+        scrollEventThrottle={scrollHandler || flingSettle.active || frost.follow ? 16 : 24}
         decelerationRate={flingSettle.rate}
         // Visibility, autoplay and view tracking for feed posts
         viewabilityConfig={viewabilityConfig}
@@ -1715,7 +1729,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         refreshControl={refreshControl}
         ListFooterComponent={listFooter}
         ListEmptyComponent={unshown ? null : listEmpty}
+        onCommitLayoutEffect={frost.follow ? frost.place : undefined}
       />
+      </FrostFollowContext.Provider>
       </MenuViewport>
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
       <HeldPostMenu menu={postMenu} />

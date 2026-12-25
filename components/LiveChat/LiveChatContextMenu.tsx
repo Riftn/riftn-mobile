@@ -55,6 +55,8 @@ interface LiveChatContextMenuProps {
   onUnban?: (msg: LiveChatMessageData) => void;
   /** Translate / Show original — set only when the line is in another language. */
   translate?: TranslateToggle;
+  /** Read the words in a photo and translate them, the same as on posts. */
+  onTranslateImage?: (imageUrl: string) => void;
   /** How far the screen should slide its list up so the held line clears the sheet (0 to settle back). */
   onLift?: (px: number) => void;
   /** Open the list of who reacted to this line. */
@@ -93,6 +95,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   onBan,
   onUnban,
   translate,
+  onTranslateImage,
   onLift,
   onShowReactors,
   onDownvote,
@@ -210,6 +213,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   if (mediaUrl && /^https?:/.test(mediaUrl)) {
     const kind = message.messageType === "gif" || firstMedia?.type === "gif" || firstMedia?.mimeType === "image/gif" ? "gif" as const : "image" as const;
     tiles.push({ key: "copy-media", icon: "Images", label: t("dm.copyMedia", { defaultValue: "Copy media" }), onPress: () => { onClose(); void copyMessageMedia(mediaUrl, kind); } });
+    if (kind === "image" && onTranslateImage) tiles.push({ key: "translate-image", icon: "Image", label: t("postOptions.translateImage"), onPress: () => run(() => onTranslateImage(mediaUrl)) });
     const saveGif = kind === "gif" ? saveGifAction(mediaUrl) : null;
     if (saveGif) tiles.push({ key: "save-gif", icon: saveGif.icon, label: saveGif.label, onPress: () => { onClose(); saveGif.onPress(); } });
   }

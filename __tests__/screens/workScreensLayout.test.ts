@@ -15,9 +15,8 @@ describe("Work board layout", () => {
     expect(header).toContain('style={styles.strip}');
   });
 
-  it("wraps the card's meta line so the deadline drops to a right-aligned second line", () => {
+  it("wraps the card's facts line so a long deadline drops to a second line", () => {
     expect(board).toMatch(/metaRow: \{[^}]*flexWrap: "wrap"[^}]*columnGap: 14, rowGap: 6 \}/);
-    expect(board).toMatch(/styles\.metaItem, \{ marginLeft: "auto" \}/);
   });
 });
 

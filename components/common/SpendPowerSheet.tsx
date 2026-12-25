@@ -30,7 +30,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * that is mostly never picked.
  */
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -307,7 +307,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               {categories.map(name => {
                 const picked = category === name;
                 return (
-                  <Pressable
+                  <Pressable accessibilityState={{ selected: picked }}
                     key={name}
                     onPress={() => setCategory(picked ? "" : name)}
                     className={`rounded-full border px-3 py-1.5 ${
@@ -425,7 +425,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               <Text className="text-xs text-zinc-500">
                 {t("superpowers.anchorNeedsTheirThread", {
                   defaultValue:
-                    "An Anchor holds your comment at the top of somebody else's thread — on your own post a pin is already free.",
+                    "Pins your comment to the top of someone else's thread. On your own post it's free.",
                 })}
               </Text>
               {loadingComments ? (
@@ -523,7 +523,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                 {tierNames.map(name => {
                   const picked = targetTiers.includes(name);
                   return (
-                    <Pressable
+                    <Pressable accessibilityState={{ selected: picked }}
                       key={name}
                       onPress={() =>
                         setTargetTiers(prev =>

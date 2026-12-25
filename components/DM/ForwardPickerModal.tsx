@@ -1,8 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, TextInput} from "react-native";
 import SmartImage from "../common/SmartImage";
@@ -14,6 +11,7 @@ import { SheetScrollView } from "../ui/DraggableSheet";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import type { DmConversation, DmUser, ID } from "../../services/dm/dm.types";
 import { getOtherParticipant } from "../../services/dm/dm.types";
+import NameBadge from "../common/NameBadge";
 
 interface ForwardPickerModalProps {
   onSave?: () => Promise<void>;
@@ -84,11 +82,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
             <Text className="text-[15px] text-white font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {name}
             </Text>
-            <PremiumMark address={other?.address} size={15} style={{ height: 21 }}>
-              {badgeImg ? (
-                <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-              ) : null}
-            </PremiumMark>
+            <NameBadge address={other?.address} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
           </View>
           <Ionicons name="arrow-redo" size={18} color="#A6A9AC" />
         </TouchableOpacity>

@@ -1,7 +1,7 @@
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import DocumentImageQualityControls from "./DocumentImageQualityControls";
-import { documentImageScale, type DocumentImageProfile } from "../../libs/editor/documentImageProfile";
+import { type DocumentImageProfile } from "../../libs/editor/documentImageProfile";
 import JpegQualityControl from "./JpegQualityControl";
 import SectionExportPicker from "./SectionExportPicker";
 import type { DesignPageSection } from "../../libs/editor/pageDetails";
@@ -12,8 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { Chip } from "./EditorPanels";
-import { BRAND_OUTRO_DURATION } from "../../libs/editor/brandOutro";
-import { GIF_CONTENT_LIMIT, gifPlan } from "../../libs/editor/gif";
+import { GIF_CONTENT_LIMIT } from "../../libs/editor/gif";
 import type { ExportScope } from "../../libs/editor/exportRanges";
 import { parsePageExportOrder, type PageExportScope } from "../../libs/editor/pageExports";
 
@@ -57,8 +56,6 @@ export default function ExportSheet(props: {
   const isNotes = format === "notes";
   const isPptx = format === "pptx";
   const isNle = format === "nle";
-  const slideScale = documentImageScale(props.width, props.height, 1, documentQuality);
-  const gifOutput = gifPlan(props.width, props.height, 1, BRAND_OUTRO_DURATION, props.timeline.fps);
   useEffect(() => { if (props.visible) { setFilenamePattern(""); setFormat(props.video ? "mp4" : "png"); setScope("timeline"); setPageScope("all"); } }, [props.visible, !!props.video]);
   const ranges = scope === "selection" ? props.ranges.selected : props.ranges.all;
   let selectedPages: number[] = [], pageError = "";
@@ -70,7 +67,6 @@ export default function ExportSheet(props: {
   const pageArchive = !isVideo && !isGif && !isPdf && !isPptx && !isNotes && !isNle && props.pageCount > 1 && (pageScope === "all" || ((pageScope === "custom" && selectedPages.length > 1) || (pageScope === "section" && (chosenSection?.indexes.length ?? 0) > 1)));
   const separate = (isVideo || isGif) && scope !== "timeline";
   const gifTooLong = isGif && (separate ? ranges.some(r => r.end - r.start > GIF_CONTENT_LIMIT) : props.timeline.duration > GIF_CONTENT_LIMIT);
-  const k = quality === "1080" ? 1 : Math.min(1, 720 / Math.min(props.width, props.height));
   const go = (target: "photos" | "post") => {
     if (props.busy || gifTooLong || invalidPages || (separate && !ranges.length)) return;
     if (isNle) props.onExportNle?.();
@@ -102,16 +98,16 @@ export default function ExportSheet(props: {
             {props.onExportNle && <Chip label={t("editor.export.nle")} active={isNle} onPress={() => setFormat("nle")} />}
           </View>
         </View>
-        {isPdf && <View style={{ gap: 8 }}><View className="flex-row items-center" style={{ gap: 8 }}><Switch value={cropMarks} onValueChange={setCropMarks} accessibilityLabel={t("editor.export.cropMarks", { defaultValue: "Crop marks and print margins" })} /><Text className="flex-1 text-xs text-white/75">{t("editor.export.cropMarks", { defaultValue: "Crop marks and print margins" })}</Text></View>{cropMarks && <Text className="text-xs text-white/45">{t("editor.export.cropMarkHint", { defaultValue: "Adds cutting marks outside the artwork. The saved print resolution sets the finished page size." })}</Text>}</View>}
+        {isPdf && <View style={{ gap: 8 }}><View className="flex-row items-center" style={{ gap: 8 }}><Switch value={cropMarks} onValueChange={setCropMarks} accessibilityLabel={t("editor.export.cropMarks", { defaultValue: "Crop marks and print margins" })} /><Text className="flex-1 text-xs text-white/75">{t("editor.export.cropMarks", { defaultValue: "Crop marks and print margins" })}</Text></View></View>}
         {isPdf && props.pageCount > 1 && <View className="flex-row items-center" style={{ gap: 8 }}><Switch value={bookmarks} onValueChange={setBookmarks} accessibilityLabel={t("editor.export.pageBookmarks", { defaultValue: "Page-name bookmarks" })} /><Text className="flex-1 text-xs text-white/75">{t("editor.export.pageBookmarks", { defaultValue: "Page-name bookmarks" })}</Text></View>}
         {(isPdf || isPptx) && <DocumentImageQualityControls value={documentQuality} onChange={setDocumentQuality} />}
         {format === "jpeg" && <JpegQualityControl value={jpegQuality} onChange={setJpegQuality} />}
-        {(format === "png" || format === "jpeg") && <View style={{ gap: 8 }}><Text className="text-xs text-white/65">{t("editor.export.filenamePattern", { defaultValue: "Page filename pattern" })}</Text><TextInput value={filenamePattern} onChangeText={setFilenamePattern} maxLength={160} autoCorrect={false} autoCapitalize="none" placeholder="{title}-{page:2}-{name}" placeholderTextColor="#888" accessibilityLabel={t("editor.export.filenamePattern", { defaultValue: "Page filename pattern" })} className="min-h-[40px] rounded-lg border border-white/20 px-3 text-xs text-white" /><View className="flex-row flex-wrap" style={{ gap: 8 }}>{[["", "Default"], ["{title}-{page:2}", "Title and number"], ["{page:2}-{name}", "Page names"]].map(([pattern, label]) => <Chip key={label} label={t(`editor.export.filenamePreset.${label}`, { defaultValue: label })} active={filenamePattern === pattern} onPress={() => setFilenamePattern(pattern)} />)}</View><Text className="text-[10px] text-white/45">{t("editor.export.filenameHint", { defaultValue: "Leave blank for default names. Use {title}, {name}, {section}, {page}, or {page:3}. Add a prefix as plain text. Duplicate names receive a page-number suffix." })}</Text>{!!filenameError && <Text accessibilityRole="alert" className="text-xs text-red-300">{filenameError}</Text>}</View>}
-        {!isVideo && !isGif && pageScope === "custom" && <Text className="text-[10px] text-white/45">{t("editor.export.pageOrderHint", { defaultValue: "Pages follow the order entered. Use 3,1-2 to start with page 3, or 5-1 to reverse a range. Repeated page numbers appear once." })}</Text>}
+        {(format === "png" || format === "jpeg") && <View style={{ gap: 8 }}><Text className="text-xs text-white/65">{t("editor.export.filenamePattern", { defaultValue: "Page filename pattern" })}</Text><TextInput value={filenamePattern} onChangeText={setFilenamePattern} maxLength={160} autoCorrect={false} autoCapitalize="none" placeholder="{title}-{page:2}-{name}" placeholderTextColor="#888" accessibilityLabel={t("editor.export.filenamePattern", { defaultValue: "Page filename pattern" })} className="min-h-[40px] rounded-lg border border-white/20 px-3 text-xs text-white" /><View className="flex-row flex-wrap" style={{ gap: 8 }}>{[["", "Default"], ["{title}-{page:2}", "Title and number"], ["{page:2}-{name}", "Page names"]].map(([pattern, label]) => <Chip key={label} label={t(`editor.export.filenamePreset.${label}`, { defaultValue: label })} active={filenamePattern === pattern} onPress={() => setFilenamePattern(pattern)} />)}</View><Text className="text-[10px] text-white/45">{t("editor.export.filenameHint", { defaultValue: "Use {title}, {name}, {section}, {page} or {page:3}." })}</Text>{!!filenameError && <Text accessibilityRole="alert" className="text-xs text-red-300">{filenameError}</Text>}</View>}
+        {!isVideo && !isGif && pageScope === "custom" && <Text className="text-[10px] text-white/45">{t("editor.export.pageOrderHint", { defaultValue: "3,1-2 starts with page 3. 5-1 goes backwards." })}</Text>}
         {!isVideo && !isGif && pageScope === "section" && <SectionExportPicker sections={sections} value={chosenSection?.name ?? ""} onChange={setSectionName} />}
         {format === "png" && <View className="flex-row items-center" style={{ gap: 8 }}><Switch value={transparent} onValueChange={setTransparent} accessibilityLabel={t("editor.export.transparent", { defaultValue: "Transparent background" })} /><Text className="text-xs text-white/75">{t("editor.export.transparent", { defaultValue: "Transparent background" })}</Text></View>}
         {isNle && <Text className="text-xs text-white/55">{t("editor.export.nleHint")}</Text>}
-        {isPptx && <Text className="text-xs text-white/55">{t("editor.export.pptxHint", { defaultValue: "Each page becomes one slide image, with presenter notes and links. Edit individual text and elements in the original design." })}</Text>}
+        {isPptx && <Text className="text-xs text-white/55">{t("editor.export.pptxHint", { defaultValue: "Each page becomes one slide image." })}</Text>}
         {(isVideo || isGif) && props.ranges.all.length > 0 && <View>
           <Text className="text-theme-neutrals-300 text-xs mb-2">{t("editor.export.scope")}</Text>
           <View style={{ gap: 8 }}>
@@ -138,11 +134,7 @@ export default function ExportSheet(props: {
             </View>
           </View>
         )}
-        <Text className="text-theme-neutrals-400 text-xs">
-          {isNle ? "" : isNotes ? t("editor.export.notesTextHint", { defaultValue: "Downloads section headings, original page numbers, page names, and presenter notes as a text file." }) : separate ? t("editor.export.rangeHint") : isGif ? `${t("editor.export.outputVideo", { width: gifOutput.width, height: gifOutput.height, fps: gifOutput.fps })} · ${t("editor.export.duration", { value: (props.timeline.duration + BRAND_OUTRO_DURATION).toFixed(2) })}` : isVideo
-            ? `${t("editor.export.outputVideo", { width: Math.round(props.width * k) & ~1, height: Math.round(props.height * k) & ~1, fps: props.video!.fps })} · ${t("editor.export.duration", { value: props.video!.duration.toFixed(1) })}`
-            : format === "mp4" ? "" : t("editor.export.outputStill", { width: Math.round(props.width * (isPptx || isPdf ? slideScale : 1)), height: Math.round(props.height * (isPptx || isPdf ? slideScale : 1)) })}
-        </Text>
+        
         {isVideo && <Text className="text-theme-neutrals-400 text-xs">{t("editor.video.exportHint")}</Text>}
         {isGif && <Text className="text-theme-neutrals-400 text-xs">{t(gifTooLong ? "editor.export.gifTooLong" : "editor.export.gifHint")}</Text>}
         <Pressable

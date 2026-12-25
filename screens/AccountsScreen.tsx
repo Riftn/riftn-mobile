@@ -1,8 +1,6 @@
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
-import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { getBadgeHoverOpticalStyle } from "../libs/misc";
+import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * AccountsScreen
  * ==============
@@ -27,7 +25,6 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -48,6 +45,7 @@ import type { AccountListing, AccountSort } from "../services/account-market.ser
 import { DhbCoin } from "../components/common/DhbCoin";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import NameBadge from "../components/common/NameBadge";
 
 const H_PADDING = 16;
 
@@ -65,7 +63,7 @@ const PRICE_BANDS: { key: string; min?: number; max?: number }[] = [
 /** 1234567 → "1.2M" — card space is too tight for full thousands separators. */
 export function compactCount(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
   return String(value);
 }
 
@@ -111,11 +109,7 @@ const AccountCard: React.FC<{
             <Text style={styles.at}>@</Text>
             {listing.username}
           </Text>
-          {/* getBadgeUrl returns a bundled asset id, not a URL — `source` takes
-              it directly and `{ uri: … }` is a type error. */}
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 17)} contentFit="contain" />
-          )}
+          <NameBadge address={seller.address} badge={badgeImg} size={17} lineHeight={24} rowGap={6} />
         </View>
 
         <Text style={styles.facts}>{facts.join(" · ")}</Text>
@@ -259,7 +253,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
             contentContainerStyle={styles.chipRow}
           >
             {ACCOUNT_SORTS.map((s) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: sort === s.value }}
                 key={s.value}
                 onPress={() => setSort(s.value)}
                 style={[styles.chip, sort === s.value && styles.chipActive]}
@@ -271,7 +265,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
             ))}
             <View style={styles.chipDivider} />
             {PRICE_BANDS.map((b) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: band === b.key }}
                 key={b.key}
                 // Tapping the active band clears it, so there is always a way
                 // back to "any price" without a separate Clear control.

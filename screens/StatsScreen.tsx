@@ -275,7 +275,6 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
   return (
     <>
       <PageSection title={t("insights.boardTitle")}>
-        <Text style={[styles.caption, muted]}>{t("insights.boardIntro")}</Text>
         <View style={[styles.actions, styles.gapTop]}>
           <KitButton variant="quiet" label={t("insights.share")} onPress={share} />
           <KitButton label={t("insights.invite")} onPress={() => {
@@ -285,7 +284,6 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
       </PageSection>
       {missions.map((mission, order) => <MissionCard key={mission.key} mission={mission} order={order} />)}
       <PageSection title={t("insights.finishedTitle")}>
-        <Text style={[styles.caption, muted]}>{t("insights.finishedNote")}</Text>
         {finished.length === 0 ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.finishedEmpty")}</Text> : finished.map((item, index) => (
           <View key={item.key + item.target} style={[styles.finishedRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
             <Icon name="Check" size={16} color={colors.mutedForeground} />
@@ -296,7 +294,6 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
           </View>
         ))}
       </PageSection>
-      <Text style={[styles.source, styles.note, muted]}>{t("insights.moreMissions")}</Text>
       <Text style={[styles.source, styles.note, muted]}>{t("insights.date", { time })}</Text>
     </>
   );
@@ -343,7 +340,7 @@ export default function StatsScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
-      <ScreenHeader title={t("insights.title")} subtitle={t("insights.subtitle")} icon="stats"
+      <ScreenHeader title={t("insights.title")} icon="stats"
         tabs={
           <PageTabs
             value={section}
@@ -438,7 +435,6 @@ export default function StatsScreen() {
             action={<Text style={styles.cardHint}>{shownRange === "custom" ? t("postStats.rangeTitleCustom", { from: membersDay(custom.from), to: membersDay(custom.to) }) : optionDays == null ? t("leaderboard.allTime") : t("stats.lastDays", { count: rows.length })}</Text>}
           >
             <MembersChart rows={rows} />
-            <Text style={styles.source}>{t("stats.source")}</Text>
           </PageSection>
           )}
           {section === "finance" && <FinanceSection days={optionDays} />}
@@ -479,7 +475,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET },
   metric: { flex: 1, minWidth: 96, backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderRadius: 10, padding: 12 },
-  metricLabel: { color: "#8B8D90", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5 },
+  metricLabel: { color: "#8B8D90", fontSize: 12 },
   metricValue: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", marginTop: 3 },
   metricHint: { color: "#8B8D90", fontSize: 11, marginTop: 3 },
   sectionTitle: { color: "#F4F4F5", fontSize: 15, fontWeight: "600" },

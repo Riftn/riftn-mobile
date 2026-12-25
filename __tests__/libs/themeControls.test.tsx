@@ -159,3 +159,15 @@ it('keeps the label of an inner chip that paints its own solid fill', () => {
   expect(keptChip.props.children.props.style.color).toBe('#09090B');
   expect(keptBadge.props.children.props.className).toBe('text-black');
 });
+
+it('shows which key is picked when every key shares one material', () => {
+  const surface = { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.3)', borderRadius: 12 };
+  const picked = { backgroundColor: 'rgba(255,255,255,0.28)', borderColor: '#FFFFFF' };
+  setControlMaterial({ surface, picked, foreground: '#FFFFFF' });
+  const key = (accessibilityState?: object) => flatten(controlProps({ onPress: jest.fn(), className: 'bg-white/10', accessibilityState,
+    children: createElement('Text', {}, '1080p') }).style);
+  expect(key({ selected: false })).toMatchObject(surface);
+  expect(key({ selected: true })).toMatchObject(picked);
+  expect(key({ checked: true })).toMatchObject(picked);
+  expect(key()).toMatchObject(surface);
+});

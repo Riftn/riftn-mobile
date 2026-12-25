@@ -38,7 +38,6 @@ export default function GroupsPanel({ project, selectedId, current, commit, sele
     if (next !== latest) { commit(next); const id = picked.find(value => next.clips.some(c => c.id === value)); if (id) select(id); }
   };
   return <View className="px-3" style={{ gap: 10 }}>
-    <Text className="text-xs text-white/60">{t("editor.groups.hint", { defaultValue: "Select layers to move, resize, rotate, and duplicate together." })}</Text>
     <SimilarSelectionControls project={project} ids={picked} time={time} current={current} onChange={setPicked} />
     <TextInput value={query} onChangeText={value => { setQuery(value); setOffset(0); }} accessibilityLabel={t("editor.groups.findLayers", { defaultValue: "Find layers to select" })} placeholder={t("editor.groups.findLayers", { defaultValue: "Find layers to select" })} placeholderTextColor="#777" autoCorrect={false} className="min-h-[40px] rounded-lg border border-white/20 px-3 text-xs text-white" />
     <Pressable accessibilityRole="button" disabled={!matches.length} onPress={() => { const allowed = new Set(selectablePageLayers(project, time).map(clip => clip.id)); setPicked(groupedSelection(project.clips, matches.filter(clip => allowed.has(clip.id)).map(clip => clip.id), time).filter(id => allowed.has(id))); }} className="min-h-[40px] justify-center rounded-lg border border-white/20 px-3"><Text className="text-xs text-white/75">{t("editor.groups.selectMatches", { defaultValue: "Select matching layers" })}</Text></Pressable>

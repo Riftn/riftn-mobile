@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
@@ -9,9 +9,9 @@ import { useIsFocused } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthActions, useAuthState } from '../context/AuthContext';
-import { tierLabel } from '../hooks/useAds';
-import { useFeedAdRates } from '../hooks/useFeedAdRates';
-import { budgetUsd, maximum, planParams } from '../libs/adPlan';
+import { AD_CPM_USD, budgetUsd, viewsFor } from '../libs/adPlan';
+import { AD_SHAPES } from '../libs/adShapes';
+import { formatCount } from '../libs/format-count';
 import { plannerCopy } from '../i18n/adPlanner';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackScreenProps } from '../navigation/types';
@@ -19,8 +19,6 @@ import { TAB_BAR_CONTENT_INSET } from '../navigation/tabBarLayout';
 
 const site = 'https://riftn.com';
 const globe = site + '/brand-kit/icons/globe-480.webp';
-const badge = (name: string) => name === 'none' ? globe :
-  site + '/brand/share-badges/' + name.toLowerCase().replace(/ /g, '-') + '.png';
 const dollars = (amount: number) => '$' + amount.toLocaleString();
 const logo = { uri: site + '/brand/riftn-wordmark-white.png' };
 
@@ -40,40 +38,32 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
   const focused = useIsFocused();
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
-  const scroll = useRef<ScrollView>(null);
-  const rateY = useRef(0);
   const [amount, setAmount] = useState('100');
   const [bound, setBound] = useState(500);
-  const [tier, setTier] = useState('none');
   const [image, setImage] = useState(true);
   const [faq, setFaq] = useState<number | null>(0);
-  const rates = useFeedAdRates();
   const stats = useQuery({
     queryKey: ['advertise', 'recorded-users'], queryFn: audienceStats,
     enabled: focused, staleTime: 60_000, refetchInterval: focused ? 60_000 : false, retry: 1,
   });
-  const rows = rates.isError ? undefined : rates.data;
-  const rate = rows?.find(row => row.name === tier);
   const budget = budgetUsd(amount);
-  const cap = rate && budget ? maximum(budget, rate.cpmUsd) : null;
-  const showRates = () => scroll.current?.scrollTo({ y: rateY.current });
-  const top = () => scroll.current?.scrollTo({ y: 0 });
+  const price = { amount: '$' + AD_CPM_USD };
+  const shapes = { square: t('ads.shapeSquare'), tall: t('ads.shapeTall'), wide: t('ads.shapeWide'), upright: t('ads.shapeUpright') };
   const start = () => {
-    if (!rate || !budget || !cap) return;
-    const params = planParams({ tier, budget, cpm: rate.cpmUsd });
-    const open = () => navigation.navigate(ScreenNames.Ads, params);
+    if (!budget) return;
+    const open = () => navigation.navigate(ScreenNames.Ads, { budget: String(budget) });
     if (!isSignedIn || needsUsername) requireAuth(open);
     else open();
   };
-  const action = <Pressable accessibilityRole="button" disabled={!cap} onPress={start}
-    style={[s.action, !cap && { opacity: 0.55 }]}>
+  const action = <Pressable accessibilityRole="button" disabled={!budget} onPress={start}
+    style={[s.action, !budget && { opacity: 0.55 }]}>
     <Text style={s.actionText}>{copy.manager} ↗{"\uFE0E"}</Text>
   </Pressable>;
-  const amountField = (compact: boolean) => <View style={[s.money, compact && s.compact]}>
-    <Text style={compact ? s.darkMoney : s.amount}>$</Text>
+  const amountField = <View style={s.money}>
+    <Text style={s.amount}>$</Text>
     <TextInput value={amount} maxLength={4} keyboardType="number-pad" accessibilityLabel={t('ads.totalBudget')}
       selectTextOnFocus placeholder="0" placeholderTextColor="#85888F"
-      style={[compact ? s.darkMoney : s.amount, { flex: 1, padding: 0 }, !compact && amount.length === 4 && { fontSize: 43 }]}
+      style={[s.amount, { flex: 1, padding: 0 }, amount.length === 4 && { fontSize: 43 }]}
       onChangeText={value => {
         if (!/^\d{0,4}$/.test(value)) return;
         setAmount(value);
@@ -81,15 +71,18 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
       }} />
   </View>;
   const labels = [copy.registered, t('stats.range30d'), t('stats.range7d')];
-  const questions = [[copy.count, copy.view], [copy.badges, copy.holders], [copy.launch, copy.steps]];
-  return <ScrollView ref={scroll} style={s.page} keyboardShouldPersistTaps="handled"
+  const questions = [
+    [copy.launch, copy.steps], [copy.cost, `${t('ads.priceTitle', price)}. ${t('ads.priceBody')}`],
+    [copy.count, t('ads.priceCounts')], [copy.pay, copy.payHow],
+  ];
+  return <ScrollView style={s.page} keyboardShouldPersistTaps="handled"
     contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET + 24 }}>
     <View style={s.section}>
       <View style={s.row}>
         <Pressable style={s.brand} accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Root)}>
           <Text style={s.title}>‹</Text><Image source={logo} style={s.logo} contentFit="contain" />
         </Pressable>
-        <Pressable disabled={!cap} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗{"\uFE0E"}</Text></Pressable>
+        <Pressable disabled={!budget} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗{"\uFE0E"}</Text></Pressable>
       </View>
       <Text style={s.head}>{t('ads.advertiseTitle')}</Text>
       <View style={s.hero}>
@@ -101,56 +94,37 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
           <Image source={{ uri: globe }} contentFit="contain" style={s.globe} />
         </View>
         <Text style={[s.light,{maxWidth:'57%'}]}>{t('ads.totalBudget')}</Text>
-        {amountField(false)}
+        {amountField}
       </View>
       <Slider minimumValue={1} maximumValue={bound} step={1} value={budget ?? 1}
         accessibilityLabel={t('ads.totalBudget')} thumbTintColor="#FFFFFF" minimumTrackTintColor="#FFFFFF"
         maximumTrackTintColor="#41434A" onValueChange={value => setAmount(String(value))} style={s.slider} />
       <View style={s.row}><Text style={s.dim}>$1</Text><Text style={s.dim}>{dollars(bound)}</Text></View>
       {!budget && <Text style={s.dim}>$1 – $9,999</Text>}
-      <View style={[s.row,s.spaced]}><Text style={s.light}>{copy.audience}</Text>
-        <Pressable accessibilityRole="button" onPress={showRates} hitSlop={8}><Text style={s.dim}>{copy.compare} ↓</Text></Pressable></View>
-      {rate ? <Pressable accessibilityRole="button" style={[s.row,s.picker]} onPress={showRates}>
-        <Image source={{uri:badge(tier)}} style={s.icon} />
-        <Text style={[s.light,s.grow]}>{tierLabel(tier)}</Text>
-        <Text style={s.dim}>{dollars(rate.cpmUsd)} CPM ⌄</Text>
-      </Pressable> : rates.isPending ? <ActivityIndicator /> :
-        <Pressable onPress={() => void rates.refetch()} style={s.picker} accessibilityRole="button"><Text style={s.light}>{copy.unavailable}</Text></Pressable>}
       <View style={s.panel}>
         <View style={s.row}>
           <View style={s.grow}><Text style={s.dim}>{copy.max}</Text>
-            <Text style={s.result} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit>{cap?.toLocaleString() ?? '—'}</Text></View>
-          <View style={[s.grow,s.border]}><Text style={s.dim}>{copy.each}</Text>
-            <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{rate ? '$'+(rate.cpmUsd / 1000).toFixed(rate.cpmUsd%10 ? 3 : 2) : '—'}</Text></View>
+            <Text style={s.result} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit>
+              {budget ? `${formatCount(viewsFor(budget))} ${t('ads.viewsWord')}` : '—'}</Text></View>
+          <View style={[s.grow,s.border]}><Text style={s.dim}>{t('ads.perThousand')}</Text>
+            <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{price.amount}</Text></View>
         </View>
         {action}
       </View>
-      <Text style={s.dim}>{copy.limits}</Text>
+      <Text style={s.dim}>{t('ads.priceBody')}</Text>
     </View>
-    <View onLayout={e => { rateY.current=e.nativeEvent.layout.y; }} style={[s.section,s.paper]}>
-      <Text style={[s.ink,s.title,{color:'#181A1E'}]}>{copy.compare}</Text><Text style={s.explain}>{copy.pricing}</Text>
-      <View style={s.row}><Text style={[s.ink,s.grow]}>{t('ads.totalBudget')}</Text>{amountField(true)}</View>
-      <View style={[s.row,s.rateRow]}>
-        <Text style={[s.explain,s.grow]}>{copy.audience}</Text>
-        <Text style={[s.explain,s.price]}>CPM</Text><Text style={[s.explain,s.views]}>{copy.max}</Text><View style={{width:16}} />
-      </View>
-      {rows?.map(row => <Pressable key={row.name} accessibilityRole="radio" accessibilityState={{checked:tier===row.name}}
-        onPress={() => setTier(row.name)} style={[s.row,s.rateRow,tier===row.name && s.selected]}>
-        <Image source={{uri:badge(row.name)}} style={s.icon} />
-        <Text style={[s.ink,s.grow]}>{tierLabel(row.name)}</Text>
-        <Text style={[s.ink,s.price]}>{dollars(row.cpmUsd)}</Text>
-        <Text style={[s.ink,s.views]}>{budget ? maximum(budget,row.cpmUsd).toLocaleString() : '—'}</Text>
-        <Text style={[s.ink,{width:16}]}>{tier===row.name?'✓':'○'}</Text>
-      </Pressable>)}
-      {!rows && !rates.isPending && <Pressable onPress={() => void rates.refetch()}><Text style={s.ink}>{copy.unavailable}</Text></Pressable>}
-      <Pressable onPress={top} style={[s.row,s.spaced]} accessibilityRole="button">
-        <Text style={s.ink}>{tierLabel(tier)}</Text><Text style={s.ink}>{t('ads.totalBudget')} ↑</Text>
-      </Pressable>
+    <View style={s.section}>
+      <Text style={s.title}>{t('ads.sizesTitle')}</Text>
+      {AD_SHAPES.map(({ id, ratio, size }) => <View key={id} style={[s.row, s.size]}>
+        <View style={s.seat}><View style={[s.shape, ratio > 1 ? { width: 34, height: 34 / ratio } : { height: 34, width: 34 * ratio }]} /></View>
+        <Text style={[s.light, s.grow]}>{shapes[id]}</Text><Text style={s.dim}>{size}</Text>
+      </View>)}
+      <Text style={s.dim}>{t('ads.sizesHint')}</Text>
     </View>
     <View style={s.section}>
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.Stats)}><Text style={s.title}>{copy.people} ↗{"\uFE0E"}</Text></Pressable>
       {!stats.isError && stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
-        <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{n.toLocaleString()}</Text><Text style={s.dim}>{labels[i]}</Text>
+        <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{formatCount(n)}</Text><Text style={s.dim}>{labels[i]}</Text>
       </View>)}</View>}
       {!stats.isError && stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
       {stats.isPending && <ActivityIndicator />}
@@ -178,7 +152,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
         </Pressable>
         {faq===i && <Text style={[s.dim,s.spaced]}>{answer}</Text>}
       </View>)}
-      <View style={s.panel}><Text style={s.title}>{copy.ready}</Text><Text style={s.dim}>{copy.transfer}</Text>{action}</View>
+      <View style={s.panel}><Text style={s.title}>{copy.ready}</Text><Text style={s.dim}>{copy.carry}</Text>{action}</View>
     </View>
   </ScrollView>;
 }
@@ -201,8 +175,6 @@ const s = StyleSheet.create({
   light: { color: '#F6F7FA', fontSize: 15, fontWeight: '600' },
   dim: { color: '#BDC3D0', lineHeight: 19, fontSize: 13 },
   spaced: { marginTop: 10 },
-  picker: { padding: 14, borderWidth: 1, borderColor: '#33363D', borderRadius: 12, backgroundColor: '#17181D' },
-  icon: { width: 23, height: 23 },
   grow: { flex: 1 },
   panel: { padding: 17, gap: 14, borderRadius: 18, backgroundColor: '#191B20', borderWidth: 1, borderColor: '#303239' },
   border: { borderLeftWidth: 1, borderLeftColor: '#3D4148', paddingLeft: 15 },
@@ -211,13 +183,9 @@ const s = StyleSheet.create({
   actionText: { color: '#111215', fontWeight: '700', fontSize: 16 },
   paper: { backgroundColor: '#F5F6F7' },
   ink: { color: '#181A1E', fontSize: 14, fontWeight: '600' },
-  compact: { width: '46%', borderBottomWidth: 1, borderColor: '#191B21' },
-  darkMoney: { fontSize: 27, fontWeight: '700', color: '#111216' },
-  explain: { fontSize: 13, lineHeight: 19, color: '#181A1E' },
-  price: { width: '18%', textAlign: 'right' },
-  views: { width: '23%', textAlign: 'right', fontWeight: '700' },
-  rateRow: { paddingVertical: 10, paddingHorizontal: 6, minHeight: 46, gap: 5, marginVertical: -6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#D5D6D8' },
-  selected: { backgroundColor: '#DCE7F9', borderRadius: 10 },
+  size: { minHeight: 46, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#34363A' },
+  seat: { width: 44, height: 38, alignItems: 'center', justifyContent: 'center' },
+  shape: { borderWidth: 1.5, borderRadius: 3, borderColor: '#FAFAFA' },
   art: { aspectRatio: 1.85, justifyContent: 'center', paddingLeft: '7%', overflow: 'hidden', borderRadius: 12 },
   show: { fontSize: 38, fontWeight: '800', letterSpacing: -2.4, lineHeight: 39, color: '#131416' },
   mic: { position:'absolute', width:'58%', height:'118%', right:'-7%', transform:[{rotate:'14deg'}] },

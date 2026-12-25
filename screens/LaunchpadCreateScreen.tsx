@@ -317,15 +317,18 @@ export default function LaunchpadCreateScreen() {
         )}
 
         <View style={styles.navRow}>
-          <Pressable
-            onPress={() => setStep((s) => Math.max(1, s - 1))}
-            disabled={step === 1}
-            style={[styles.navBtn, step === 1 && { opacity: 0.4 }]}
-            accessibilityRole="button"
-          >
-            <Icon name="ChevronLeft" size={16} color="#FFFFFF" />
-            <Text style={styles.navText}>{t("launchpad.back")}</Text>
-          </Pressable>
+          {step > 1 ? (
+            <Pressable
+              onPress={() => setStep((s) => Math.max(1, s - 1))}
+              style={styles.navBtn}
+              accessibilityRole="button"
+            >
+              <Icon name="ChevronLeft" size={16} color="#FFFFFF" />
+              <Text style={styles.navText}>{t("launchpad.back")}</Text>
+            </Pressable>
+          ) : (
+            <View />
+          )}
           {step < 3 ? (
             <Pressable
               onPress={() => setStep((s) => s + 1)}
@@ -358,7 +361,7 @@ export default function LaunchpadCreateScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   fieldHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  fieldLabel: { color: "rgba(255,255,255,0.5)", fontSize: 11, textTransform: "uppercase" },
+  fieldLabel: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   fieldHint: { color: "rgba(255,255,255,0.35)", fontSize: 11 },
   input: {
     minHeight: 46,

@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   pill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: "hsla(240, 4%, 46%, 0.2)",
   },
   pillLive: { backgroundColor: "hsla(0, 84%, 60%, 0.18)" },

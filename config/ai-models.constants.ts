@@ -282,7 +282,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     supportsEndFrame: true,
     supportsSeed: true,
     name: 'Seedance 2.5',
-    get description() { return _translateCopy("copy.b8c339f21031", { defaultValue: "ByteDance flagship — 30s takes, best prompt adherence" }); },
+    get description() { return _translateCopy("copy.b8c339f21031", { defaultValue: "ByteDance flagship, 30s takes, best prompt adherence" }); },
     emoji: '🌊',
     tier: 'premium',
     baseCostUsd: 2.365,
@@ -680,7 +680,7 @@ export const getToolsByCategory = (category: AiToolCategory): AiToolModel[] =>
   AI_TOOL_OPTIONS.filter((t) => t.category === category);
 
 export const CATEGORY_LABELS: Record<AiToolCategory, { label: string; emoji: string }> = {
-  music: { get label() { return _translateCopy("copy.36d88ed6cc91", { defaultValue: "Music Generation" }); }, emoji: '🎵' },
+  music: { get label() { return _translateCopy("copy.36d88ed6cc91", { defaultValue: "Music generation" }); }, emoji: '🎵' },
   tts: { get label() { return _translateCopy("copy.06a2701c2a41", { defaultValue: "Text-to-Speech" }); }, emoji: '🗣️' },
   'background-removal': { get label() { return _translateCopy("copy.f9d28d822e34", { defaultValue: "Background Removal" }); }, emoji: '✂️' },
   upscale: { get label() { return _translateCopy("copy.dfd86b92431f", { defaultValue: "Image Upscaling" }); }, emoji: '🔍' },

@@ -821,7 +821,7 @@ const FeatureCard: React.FC<{
               <Pressable
                 onPress={handleTip}
                 accessibilityRole="button"
-                accessibilityLabel={`${t("tip.title", "Send Tip")}, ${formatCount(tips.total)}`}
+                accessibilityLabel={`${t("tip.title", "Send tip")}, ${formatCount(tips.total)}`}
                 hitSlop={{ top: 13, bottom: 13, left: 6, right: 6 }}
                 style={styles.actionBtn}
               >
@@ -1014,7 +1014,6 @@ const PromptComposer: React.FC<{
   return (
     <ThemePanel style={[styles.promptPanel, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
       <Text style={styles.promptHeading}>{t("features.promptHeading", "What should we build next?")}</Text>
-      <Text style={styles.promptHint}>{t("features.promptHint", "Describe it. Drop in a screenshot. Make it happen.")}</Text>
       <TextInput ref={inputRef} value={description} onChangeText={setDescription}
         accessibilityLabel={t("features.promptLabel", "Your prompt")}
         placeholder={t("features.promptPlaceholder", "Describe an idea, improvement, or bug…")}

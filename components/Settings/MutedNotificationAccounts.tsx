@@ -50,12 +50,12 @@ export default function MutedNotificationAccounts() {
     <View className="mt-6">
       <View className="flex-row items-center mb-2 ml-1">
         <Icon name="BellOff" size={13} color="#9ca3af" />
-        <Text className="text-theme-neutrals-500 text-[11px] uppercase ml-1.5 tracking-widest font-semibold">
+        <Text className="text-theme-neutrals-500 text-xs ml-1.5 font-semibold">
           {t("notifications.mutedAccounts", "Muted accounts")}
         </Text>
       </View>
       <Text className="text-theme-neutrals-500 text-xs mb-2 ml-1">
-        {t("notifications.mutedAccountsHint", "No notifications from these accounts. Their posts still show. Mute someone from the ⋯ on any notification.")}
+        {t("notifications.mutedAccountsHint", "Their posts still show. Mute someone from the ⋯ on any notification.")}
       </Text>
       {!isLoading && items.length === 0 && (
         <Text className="text-theme-neutrals-400 text-sm ml-1">{t("notifications.mutedAccountsEmpty", "Nobody muted.")}</Text>

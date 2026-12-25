@@ -20,7 +20,6 @@ import AccountBadge from "../common/AccountBadge";
 import { ThemeIcon } from "../page/PageKit";
 import { getAvatarUrl } from "../../libs/misc";
 import { useFlatStyles } from "../page/openPage";
-import Icon from "../ui/Icon";
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
@@ -82,11 +81,9 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
         onPress={() => setOpen(true)}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={t("features.topBuilders.infoLabel", "How points work")}
         style={({ pressed }) => [styles.infoBtn, pressed && { opacity: 0.6 }]}
       >
-        <Text style={styles.legendText}>{t("features.topBuilders.points", "Points")}</Text>
-        <Icon name="Info" size={14} color="#A1A1AA" />
+        <Text style={styles.infoLink}>{t("features.topBuilders.infoLabel", "How points work")}</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
         <GestureHandlerRootView style={{ flex: 1 }}>
@@ -300,14 +297,6 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
           ))}
         </View>
       </View>
-      <View style={styles.legendRow}>
-        <View style={styles.legend}>
-          {[[shippedColor, t("features.topBuilders.shipped", "Shipped")], [VOTES_COLOR, t("features.topBuilders.votes", "Votes")], [COMMENTS_COLOR, t("features.topBuilders.comments", "Comments")]].map(([c, l]) => (
-            <View key={l} style={styles.legendItem}><View style={[styles.dot, { backgroundColor: c }]} /><Text style={styles.legendText}>{l}</Text></View>
-          ))}
-        </View>
-        <PointsInfo shippedColor={shippedColor} />
-      </View>
       {isLoading
         ? [0, 1, 2, 3].map((i) => <View key={i} style={styles.skeleton} />)
         : builders.slice(0, limit).map((b, i) => (
@@ -316,7 +305,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
       {!isLoading && builders.length === 0 && (
         <Text style={styles.emptyText}>{t("features.topBuilders.join", "Post a prompt that ships to join the board")}</Text>
       )}
-      {!isLoading && builders.length > base && (
+      {!isLoading && builders.length > 0 && (
         <View style={styles.moreRow}>
           {limit < builders.length && (
             <Pressable onPress={() => setVisible(limit + PAGE)} style={styles.moreBtn} hitSlop={6} accessibilityRole="button">
@@ -332,6 +321,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
               <Text style={styles.moreText}>{t("features.topBuilders.showLess", "Show less")}</Text>
             </Pressable>
           )}
+          <PointsInfo shippedColor={shippedColor} />
         </View>
       )}
     </ThemePanel>
@@ -373,22 +363,21 @@ export function TopBuildersPin({ bottom }: { bottom: number }) {
 
 const styles = StyleSheet.create({
   emptyText: { color: "#A1A1AA", fontSize: 12.5, textAlign: "center", paddingVertical: 12 },
-  moreRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 6 },
-  moreBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" },
+  moreRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  moreBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.07)" },
   moreText: { color: "#D4D4D8", fontSize: 12 },
   card: { backgroundColor: "#18181B", borderRadius: 16, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   title: { flexDirection: "row", alignItems: "center", gap: 8 },
   titleText: { color: "#FAFAFA", fontSize: 15, fontWeight: "600" },
-  seg: { flexDirection: "row", padding: 2, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" },
-  segBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  seg: { flexDirection: "row", padding: 2, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.07)" },
+  segBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   segLine: { position: "absolute", left: 10, right: 10, bottom: 1, height: 2, borderRadius: 1 },
   segOn: { backgroundColor: "#FFFFFF" },
   segText: { color: "#A1A1AA", fontSize: 12 },
   segTextOn: { color: "#0B0B0C" },
-  legendRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8, marginBottom: 4 },
-  legend: { flexDirection: "row", gap: 12, flexShrink: 1 },
-  infoBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 4, paddingVertical: 2 },
+  infoBtn: { marginLeft: "auto", paddingHorizontal: 4, paddingVertical: 5 },
+  infoLink: { color: "#A1A1AA", fontSize: 12 },
   infoScrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
   infoSheet: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 18, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: SHEET_GLASS_FILL_UNBLURRED, borderTopWidth: 1, borderColor: SHEET_GLASS_BORDER },
   infoHandleZone: { alignItems: "center", paddingTop: 10, paddingBottom: 6 },
@@ -398,9 +387,7 @@ const styles = StyleSheet.create({
   infoPts: { color: "#FAFAFA", fontSize: 13, fontWeight: "700", width: 52, fontVariant: ["tabular-nums"] },
   infoText: { color: "#D4D4D8", fontSize: 13, flex: 1 },
   infoCap: { color: "#71717A", fontSize: 11.5, marginTop: 6 },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   dot: { width: 8, height: 8, borderRadius: 2 },
-  legendText: { color: "#A1A1AA", fontSize: 11 },
   row: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingVertical: 7, paddingHorizontal: 4, borderRadius: 12 },
   rowPressed: { backgroundColor: "rgba(255,255,255,0.05)" },
   rank: { width: 20, textAlign: "center", color: "#808089", fontSize: 12, fontVariant: ["tabular-nums"], marginTop: 8 },

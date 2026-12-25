@@ -1,9 +1,11 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, I18nManager, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import Icon from "../ui/Icon";
+import { ConfirmTick } from "../ui/ConfirmTick";
 import { BarGlass, INK, OpenKey, REACTIONS_HEIGHT, ROW_HEIGHT, WHITE, WhiteKey, footStyles } from "./CardFoot";
 import { MomentHeart } from "./MomentIcons";
 import { tagWord } from "./activity";
@@ -18,6 +20,8 @@ import { getPostReactions, postComment, reactToNFT, voteOnNFT } from "../../serv
 import { TRAY_REACTION_LIST, settledReaction, type PostReaction } from "../../libs/reactions";
 import { ReactionEmoji } from "../Home/ReactionEmoji";
 import type { LiveChatMessageData, SendMessagePayload } from "../../services/livechat.service";
+import { haptic } from "../../libs/haptics";
+import { showRsvp } from "../../libs/rsvp-cache";
 import { personName } from "../../libs/person-name";
 import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -55,7 +59,7 @@ export function ActivityControls({ play, author, face, own, accent, following, o
     case "jackpot": return <Suspense fallback={<View style={styles.fill} />}><JackpotControl onPress={play.main.run} label={play.main.label} /></Suspense>;
     case "post": if (play.heart) return <PostControl play={play} tokenId={play.heart} accent={accent} onFocus={onFocus} />;
   }
-  if (play.toggle?.type === "rsvp") return <EventControl play={play} eventId={play.toggle.eventId} />;
+  if (play.toggle?.type === "rsvp") return <EventControl play={play} eventId={play.toggle.eventId} onFocus={onFocus} />;
   if (play.toggle?.type === "stageReminder") return <StageReminder play={play} spaceId={play.toggle.spaceId} />;
   if (play.toggle?.type === "notifyLive") {
     return <RemindRow play={play} on={following} detail={t("stories.do.whenLive", { defaultValue: "When it goes live" })} onPress={() => { if (!following) onFollow(); }} />;
@@ -358,50 +362,71 @@ function MintControl({ price, play }: { price?: string | null; play: ActivityPla
 }
 
 type Answer = "going" | "maybe" | "no";
+const ANSWERS: Answer[] = ["going", "maybe", "no"];
+const RSVP = { going: "going", maybe: "interested", no: "remove" } as const;
+/** How long the page waits after Going, so the tick and the new number are seen. */
+const CHEER_MS = 1600;
 
-function EventControl({ play, eventId }: { play: ActivityPlay; eventId: string }) {
+function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
   const user = useUser();
   const wallet = (user?.walletAddress || user?.address || "").toLowerCase();
   const queryClient = useQueryClient();
   const mine = useQuery({ queryKey: ["my-rsvps", wallet], queryFn: () => getMyRsvps(wallet), enabled: !!wallet, staleTime: 60_000 });
-  const [picked, setPicked] = useState<Answer | null>(null);
+  const [picked, setPicked] = useState<Answer | "none" | null>(null);
+  const [cheer, setCheer] = useState(0);
   const busy = useRef(false);
+  const waiting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(waiting.current), []);
   const status = mine.data?.[eventId];
-  const answer = picked ?? (status === "going" || status === "approved" ? "going" : status === "interested" ? "maybe" : null);
+  const answer = picked === "none" ? null : picked ?? (status === "going" || status === "approved" ? "going" : status === "interested" ? "maybe" : null);
   const pick = (next: Answer) => requireAuth(async () => {
-    if (!wallet || busy.current || next === answer) return;
-    busy.current = true;
+    if (!wallet || busy.current) return;
     const before = picked;
-    setPicked(next);
+    // Tapping your answer again takes it back.
+    const undo = next === answer;
+    haptic.tap();
+    setPicked(undo ? "none" : next);
+    if (undo && next === "no") return;
+    if (next === "going" && !undo) {
+      setCheer(taps => taps + 1);
+      onFocus("hold");
+      clearTimeout(waiting.current);
+      waiting.current = setTimeout(() => onFocus(null), CHEER_MS);
+    }
+    busy.current = true;
+    const change = { eventId, status: undo ? "remove" as const : RSVP[next], wallet };
+    const putBack = await showRsvp(queryClient, change);
     try {
-      await toggleRsvp(eventId, next === "going" ? "going" : next === "maybe" ? "interested" : "remove", wallet);
+      await toggleRsvp(eventId, change.status, wallet);
       void queryClient.invalidateQueries({ queryKey: ["my-rsvps", wallet] });
       void queryClient.invalidateQueries({ queryKey: ["event-rsvps", eventId] });
+      void queryClient.invalidateQueries({ queryKey: ["events"], refetchType: "none" });
     } catch {
+      putBack();
       setPicked(before);
       toastError(t("events.rsvpFailed", { defaultValue: "Could not update your RSVP" }));
     } finally {
       busy.current = false;
     }
   });
-  const options: [Answer, string][] = [
-    ["going", t("stories.do.going", { defaultValue: "Going" })],
-    ["maybe", t("stories.do.maybe", { defaultValue: "Maybe" })],
-    ["no", t("stories.do.cant", { defaultValue: "Can't" })],
-  ];
+  const words: Record<Answer, string> = {
+    going: t("stories.do.going", { defaultValue: "Going" }),
+    maybe: t("stories.do.maybe", { defaultValue: "Maybe" }),
+    no: t("stories.do.cant", { defaultValue: "Can't" }),
+  };
   return (
     <>
       <View style={[footStyles.bar, styles.answer]}>
         <BarGlass />
-        {options.map(([key, label]) => {
+        <AnswerPill at={answer ? ANSWERS.indexOf(answer) : -1} />
+        {ANSWERS.map(key => {
           const on = answer === key;
           return (
-            <Pressable key={key} onPress={() => pick(key)} style={styles.option} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}>
-              <View style={[styles.optionInner, on && styles.optionOn]}>
-                <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
-              </View>
+            <Pressable key={key} onPress={() => pick(key)} style={styles.option} accessibilityRole="button" accessibilityLabel={words[key]} accessibilityState={{ selected: on }}>
+              {key === "going" && on ? <ConfirmTick cheer={cheer} color={WHITE} /> : null}
+              <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{words[key]}</Text>
             </Pressable>
           );
         })}
@@ -411,15 +436,39 @@ function EventControl({ play, eventId }: { play: ActivityPlay; eventId: string }
   );
 }
 
-function RemindRow({ play, on, busy, detail, onPress }: { play: ActivityPlay; on: boolean; busy?: boolean; detail: string; onPress: () => void }) {
+/** The answer you gave fills its end of the bar, corners and all, and slides when you change it. */
+function AnswerPill({ at }: { at: number }) {
+  const still = useReducedMotion();
+  const [width, setWidth] = useState(0);
+  const seat = useSharedValue(Math.max(0, at));
+  const shown = useSharedValue(at < 0 ? 0 : 1);
+  useEffect(() => {
+    const slide = { duration: still ? 0 : 280, easing: Easing.bezier(0.45, 0, 0.1, 1) };
+    // It appears where you tapped, and only slides from one answer to another.
+    if (at >= 0) seat.value = shown.value > 0.5 ? withTiming(at, slide) : at;
+    shown.value = withTiming(at < 0 ? 0 : 1, { duration: still ? 0 : 160 });
+  }, [at, seat, shown, still]);
+  const style = useAnimatedStyle(() => ({
+    opacity: shown.value,
+    transform: [{ translateX: seat.value * width * (I18nManager.isRTL ? -1 : 1) }],
+  }), [width]);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={e => setWidth(e.nativeEvent.layout.width / 3)}>
+      <Animated.View style={[styles.pill, { width }, style]} />
+    </View>
+  );
+}
+
+function RemindRow({ play, on, detail, onPress }: { play: ActivityPlay; on: boolean; detail: string; onPress: () => void }) {
   const { t } = useTranslation();
+  const [cheer, setCheer] = useState(0);
   const label = t("stories.play.remindMe", { defaultValue: "Remind me" });
   return (
     <>
-      <Pressable onPress={onPress} disabled={busy} style={({ pressed }) => [footStyles.bar, pressed && footStyles.pressed]}
-        accessibilityRole="switch" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: on, disabled: !!busy }}>
+      <Pressable onPress={() => { haptic.tap(); if (!on) setCheer(taps => taps + 1); onPress(); }} style={({ pressed }) => [footStyles.bar, pressed && footStyles.pressed]}
+        accessibilityRole="switch" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: on }}>
         <BarGlass />
-        <Icon name="Bell" size={20} color={WHITE} />
+        {on ? <ConfirmTick cheer={cheer} color={WHITE} size={20} /> : <Icon name="Bell" size={20} color={WHITE} />}
         <Text style={[footStyles.barText, styles.fill]} numberOfLines={1}>{label}</Text>
         <View style={[styles.switch, on && { backgroundColor: WHITE }]}>
           <View style={[styles.knob, on ? { start: 21, backgroundColor: INK } : null]} />
@@ -433,8 +482,8 @@ function RemindRow({ play, on, busy, detail, onPress }: { play: ActivityPlay; on
 function StageReminder({ play, spaceId }: { play: ActivityPlay; spaceId: string }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(spaceId);
-  return <RemindRow play={play} on={hasReminder} busy={isToggling} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
+  const { hasReminder, toggleReminder } = useStageReminder(spaceId);
+  return <RemindRow play={play} on={hasReminder} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
 }
 
 /** Quick reactions, a reply and a gift for the post behind the page: a post, or the replay of a live. */
@@ -489,11 +538,11 @@ const styles = StyleSheet.create({
   seats: { justifyContent: "space-between", gap: 6 },
   seat: { flexShrink: 1, width: 30, aspectRatio: 1, borderRadius: 6, overflow: "hidden", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.45)" },
   seatTaken: { borderWidth: 0, backgroundColor: "rgba(255,255,255,0.22)" },
-  answer: { paddingHorizontal: 3, gap: 2 },
-  option: { flex: 1, alignSelf: "stretch", paddingVertical: 3 },
-  optionInner: { flex: 1, borderRadius: 9, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
-  optionOn: { backgroundColor: "rgba(255,255,255,0.26)" },
-  optionText: { color: WHITE, fontSize: 14, fontWeight: "600" },
+  answer: { paddingHorizontal: 0, gap: 0 },
+  // The bar's 12 less its hairline, so the two curves run together.
+  pill: { position: "absolute", top: 0, bottom: 0, start: 0, borderRadius: 11, backgroundColor: "rgba(255,255,255,0.28)" },
+  option: { flex: 1, alignSelf: "stretch", flexDirection: "row", gap: 5, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
+  optionText: { flexShrink: 1, color: WHITE, fontSize: 14, fontWeight: "600" },
   optionTextOn: { fontWeight: "700" },
   switch: { width: 44, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.28)" },
   knob: { position: "absolute", top: 3, start: 3, width: 20, height: 20, borderRadius: 10, backgroundColor: WHITE },

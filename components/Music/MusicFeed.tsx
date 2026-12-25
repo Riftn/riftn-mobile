@@ -744,7 +744,7 @@ export const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) =
 
 const styles = StyleSheet.create({
   modeSwitch: { flexDirection: "row", alignSelf: "flex-start", gap: 2, padding: 2, marginBottom: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.08)" },
-  modeOption: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
+  modeOption: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8, overflow: "hidden" },
   modeOptionOn: { ...StyleSheet.absoluteFillObject, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)" },
   modeText: { color: "#fff", fontSize: 12, fontWeight: "600", lineHeight: 16 },
   modeTextIdle: { opacity: 0.65 },

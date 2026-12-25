@@ -47,7 +47,7 @@ export function BuyTokensHeader({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   return (
     <View className="flex-row items-center justify-between" style={{ height: 28 }}>
-      <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 20, fontWeight: "700" }}>{t("tokenPacks.title", { defaultValue: "Buy Tokens" })}</Text>
+      <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 20, fontWeight: "700" }}>{t("tokenPacks.title", { defaultValue: "Buy tokens" })}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} onPress={onClose}
         style={{ width: 44, height: 44, marginEnd: -12, alignItems: "center", justifyContent: "center" }}>
         <X size={20} color="#fff" />

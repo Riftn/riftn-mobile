@@ -39,7 +39,7 @@ export function isRawId(value: unknown): boolean {
 function clean(value: unknown): string {
   if (typeof value !== "string") return "";
   const v = value.trim();
-  if (!v || v === "Unknown User" || isRawId(v)) return "";
+  if (!v || /^unknown user$/i.test(v) || isRawId(v)) return "";
   return v;
 }
 

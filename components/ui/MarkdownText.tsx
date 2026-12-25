@@ -229,7 +229,7 @@ const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F
 
     const quoteMatch = line.match(/^>\s+(.+)$/);
     if (quoteMatch) {
-      blocks.push(<View key={`q-${index}`} style={[s.quote, accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null]}><Text selectable={selectable} style={[baseStyle, accent ? { fontStyle: 'italic' } : null]}>{renderInline(quoteMatch[1], `q-${index}`)}</Text></View>);
+      blocks.push(<View key={`q-${index}`} style={s.quote}><Text selectable={selectable} style={[baseStyle, accent ? { fontStyle: 'italic' } : null]}>{renderInline(quoteMatch[1], `q-${index}`)}</Text></View>);
       return;
     }
 

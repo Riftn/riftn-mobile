@@ -114,7 +114,7 @@ function VideoRoomButton({ name, topic, disabled, onOpen }: {
           <Text className="text-white text-xl font-semibold">{name}</Text>
           {!!topic?.trim() && <Text className="text-zinc-300 text-sm">{topic}</Text>}
           <Text className="text-zinc-400 text-sm">
-            {t("calls.videoRoomHint", { defaultValue: "Open a room with your camera and microphone. Other members can join without their phones ringing." })}
+            {t("calls.videoRoomHint", { defaultValue: "Opens a room. Other members can join, and their phones won't ring." })}
           </Text>
           <TouchableOpacity
             accessibilityRole="button"

@@ -7,7 +7,7 @@ import { ToastAndroid } from "react-native";
  */
 export const copyToClipboard = (text: string): void => {
   Clipboard.setString(text);
-//   ToastAndroid.show("Address copied to clipboard", ToastAndroid.SHORT);
+//   ToastAndroid.show("Address copied", ToastAndroid.SHORT);
 };
 
 const SECRET_CLIPBOARD_TTL_MS = 60_000;

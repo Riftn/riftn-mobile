@@ -47,7 +47,7 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
     return (
       <AuthButton
         icon="finger-print"
-        label={t("loginModal.continuePasskey", "Continue with Bio")}
+        label={t("loginModal.continuePasskey", "Continue with bio")}
         onPress={() => setOpen(true)}
         disabled={disabled}
         loading={!!busy}
@@ -58,12 +58,12 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
   return (
     <View style={{ gap: 12 }}>
       {!compact && <Text style={styles.intro}>
-        {t("loginModal.passkeyIntro", "Your fingerprint or face is your account. Nothing to remember, nothing to type.")}
+        {t("loginModal.passkeyIntro", "Your fingerprint or face is your account.")}
       </Text>}
       <AuthButton
         variant={suggestCreate ? "secondary" : "primary"}
         icon="finger-print"
-        label={t("loginModal.passkeySignIn", "Sign in with Bio")}
+        label={t("loginModal.passkeySignIn", "Sign in with bio")}
         onPress={onSignIn}
         disabled={disabled}
         loading={busy === "signin"}

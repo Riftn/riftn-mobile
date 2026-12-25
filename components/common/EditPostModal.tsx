@@ -678,7 +678,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       <Hairline />
       <SwitchRow
         title={commentsDisabled ? t("editPost.commentsOff") : t("editPost.allowComments")}
-        hint={commentsDisabled ? t("editPost.commentsOffHint") : t("editPost.allowCommentsHint")}
+        hint={commentsDisabled ? t("editPost.commentsOffHint") : undefined}
         value={!commentsDisabled}
         onChange={(on) => setCommentsDisabled(!on)}
       />
@@ -752,8 +752,9 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   );
 
   return (
+    <>
     <GlassModal
-      visible={visible}
+      visible={visible && !categoryOpen && !shopSheetVisible}
       onClose={close}
       presentation="bottom" dragFromContent
       // Rises almost to the top; with the keyboard up it gets shorter and the
@@ -836,6 +837,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
           </Pressable>
         </View>
       </View>
+    </GlassModal>
 
       <CategoryDrawer
         visible={categoryOpen}
@@ -859,7 +861,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         allowance={shopAllowance.allowance}
         tier={shopAllowance.tier}
       />
-    </GlassModal>
+    </>
   );
 };
 

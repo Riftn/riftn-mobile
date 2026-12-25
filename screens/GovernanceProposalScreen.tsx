@@ -67,6 +67,8 @@ import { SHARE_ORIGIN } from "../libs/dehub-links";
 import { copyToClipboard } from "../libs/clipboard.utils";
 import { toastError, toastSuccess } from "../libs/toast";
 import { openMessageReport } from "../components/common/MessageReportHost";
+import { ConfirmTick } from "../components/ui/ConfirmTick";
+import { haptic } from "../libs/haptics";
 
 const COMMENT_MAX = 500;
 /** Replies shown before a thread collapses behind "Show N more replies". */
@@ -415,12 +417,15 @@ export default function GovernanceProposalScreen() {
   const forPct = total > 0 ? Math.round((forW / total) * 100) : 0;
   const againstPct = total > 0 ? 100 - forPct : 0;
   const votingOpen = !!proposal && isVotingOpen(proposal);
+  const [cheer, setCheer] = useState(0);
   const onVote = (voteType: 1 | -1, optionIndex?: number) => {
     if (!proposalId || vote.isPending) return;
     if (!isAuthed) {
       navigation.navigate(ScreenNames.SignIn);
       return;
     }
+    haptic.tap();
+    setCheer((taps) => taps + 1);
     vote.mutate(
       { proposalId, voteType, optionIndex },
       {
@@ -492,8 +497,8 @@ export default function GovernanceProposalScreen() {
                     proposal={proposal}
                     myOption={myOption}
                     onVote={(i) => onVote(1, i)}
-                    disabled={!votingOpen || vote.isPending}
-                    pendingOption={vote.isPending ? vote.variables?.optionIndex ?? null : null}
+                    disabled={!votingOpen}
+                    cheer={cheer}
                   />
                 </View>
               ) : (
@@ -517,24 +522,26 @@ export default function GovernanceProposalScreen() {
                       <Pressable
                         key={side}
                         onPress={() => onVote(side)}
-                        disabled={vote.isPending}
                         accessibilityRole="button"
-                        accessibilityState={{ selected: chosen, busy: vote.isPending }}
+                        accessibilityState={{ selected: chosen }}
                         accessibilityLabel={side === 1 ? t("governance.forLabel") : t("governance.againstLabel")}
-                        style={[styles.voteBtn, chosen && styles.voteBtnChosen, vote.isPending && styles.voteBtnBusy]}
+                        style={styles.voteKey}
                       >
-                        {vote.isPending && vote.variables?.voteType === side ? (
-                          <ActivityIndicator size="small" color={chosen ? "#010305" : "#FFFFFF"} />
-                        ) : (
-                          <Icon
-                            name={side === 1 ? "ThumbsUp" : "ThumbsDown"}
-                            size={15}
-                            color={chosen ? "#010305" : "#FFFFFF"}
-                          />
-                        )}
-                        <Text style={[styles.voteBtnText, chosen && styles.voteBtnTextChosen]}>
-                          {side === 1 ? t("governance.forLabel") : t("governance.againstLabel")}
-                        </Text>
+                        {/* The fill sits inside: the theme repaints a pressable's own background. */}
+                        <View style={[styles.voteBtn, chosen && styles.voteBtnChosen]}>
+                          {chosen ? (
+                            <ConfirmTick cheer={cheer} sparks={false} color="#010305" />
+                          ) : (
+                            <Icon
+                              name={side === 1 ? "ThumbsUp" : "ThumbsDown"}
+                              size={15}
+                              color="#FFFFFF"
+                            />
+                          )}
+                          <Text style={[styles.voteBtnText, chosen && styles.voteBtnTextChosen]}>
+                            {side === 1 ? t("governance.forLabel") : t("governance.againstLabel")}
+                          </Text>
+                        </View>
                       </Pressable>
                     );
                   })}
@@ -575,7 +582,6 @@ export default function GovernanceProposalScreen() {
             {/* Discussion */}
             <View onLayout={(e) => { discussionY.current = e.nativeEvent.layout.y; }}>
             <PageSection title={t("governance.discussion.title")} style={styles.card}>
-              <Text style={styles.sectionIntro}>{t("governance.discussion.intro")}</Text>
 
               {threadsError && <CommentLoadError isFetching={threadsFetching} onRetry={() => { void refetchThreads(); }} />}
               {threadsLoading ? (
@@ -695,8 +701,8 @@ const styles = StyleSheet.create({
   forText: { color: "#F4F4F5", fontSize: 12, fontWeight: "600" },
   againstText: { color: "#8B8D90", fontSize: 12, fontWeight: "600" },
   voteRow: { flexDirection: "row", gap: 10, marginTop: 6 },
+  voteKey: { flex: 1 },
   voteBtn: {
-    flex: 1,
     height: 40,
     borderRadius: 12,
     flexDirection: "row",
@@ -708,14 +714,12 @@ const styles = StyleSheet.create({
     borderColor: GLASS_BORDER,
   },
   voteBtnChosen: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
-  voteBtnBusy: { opacity: 0.6 },
   voteBtnText: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "600" },
   voteBtnTextChosen: { color: "#010305" },
   metaRow: { flexDirection: "row", gap: 16, marginTop: 2 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#A1A1AA", fontSize: 12 },
 
-  sectionIntro: { color: "#808089", fontSize: 12, lineHeight: 17, marginTop: -10 },
   noComments: { color: "#808089", fontSize: 12, textAlign: "center", paddingVertical: 8 },
 
   commentRow: { flexDirection: "row", gap: 10, paddingVertical: 6, marginHorizontal: -14, paddingHorizontal: 14, borderRadius: 8 },

@@ -1,4 +1,3 @@
-import BadgeArtwork from "../common/BadgeArtwork";
 import React from "react";
 import { formatAffiliateViews } from "../../libs/format-count";
 import { View, Text, StyleSheet, TouchableOpacity, ImageSourcePropType } from "react-native";
@@ -7,13 +6,14 @@ import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import { truncate } from "../../libs/strings.util";
 import { formatCompactNumber } from "../../libs/numbers.util";
-import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrlFor } from "../../libs/misc";
+import { getBadgeUrlFor } from "../../libs/misc";
 import { getEntryValue, isHidden } from "../../libs/leaderboard-rules";
 import type { LeaderboardPeriod } from "../../services/leaderboard.service";
 import { liveTime, type LiveMetric } from "../../libs/live-board";
 import { LiveDot } from "../common/LiveDot";
 import type { SortCategory } from "./LeaderboardCategoryPills";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 export interface LBRow {
   rank: number;
@@ -168,9 +168,7 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, liveMetric = 
             <Text className="text-white text-sm font-semibold" numberOfLines={1}>
               {item.displayName || item.username || truncate(item.account, 10, "..")}
             </Text>
-            {badgeImage ? (
-              <BadgeArtwork source={badgeImage} style={getBadgeOpticalStyle(badgeImage, 14)} contentFit="contain" />
-            ) : null}
+            <NameBadge address={item.account} badge={badgeImage} size={14} lineHeight={20} />
             {sort === "live" && item.isLive ? (
               <View style={styles.onAir}>
                 <LiveDot size={5} />

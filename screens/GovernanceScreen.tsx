@@ -151,7 +151,6 @@ export default function GovernanceScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("governance.title")}
-        subtitle={t("governance.subtitle")}
         icon="governance"
         tabs={
           <PageTabs

@@ -12,8 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import Avatar from "../common/Avatar";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { cdnImage } from "../../libs/cdnImage";
 import { ppvTokenLabel } from "../../libs/token-label";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -29,6 +28,7 @@ import {
 import type { NftTarget } from "../../services/nft-market.service";
 import { personName } from "../../libs/person-name";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 const COIN = require("../../assets/web-icons/dehub-coin.png");
 
@@ -160,12 +160,7 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
           <Text style={styles.strong} onPress={() => openPerson(e.actor)}>
             {nameOf(e.actor)}
           </Text>
-          {badge ? (
-            <>
-              {" "}
-              <BadgeArtwork source={badge} style={getBadgeHoverOpticalStyle(badge, 13, 0, 18)} contentFit="contain" />
-            </>
-          ) : null}
+          <NameBadge address={e.actor.address} badge={badge} size={13} inline />
           {` ${verbText(e, t)}`}
           {personFirst && otherText ? <>{" "}{otherText}</> : null}
           {showItem ? (

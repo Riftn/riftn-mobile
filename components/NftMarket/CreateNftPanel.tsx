@@ -568,7 +568,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
         visible={payOpen}
         title={t("nftCreate.makePicture", { defaultValue: "Make a picture from this" })}
         icon="Image"
-        models={IMAGE_MODEL_OPTIONS.map((m) => ({ id: m.id, name: m.name, description: m.description, emoji: m.emoji, baseCostUsd: m.baseCostUsd }))}
+        models={IMAGE_MODEL_OPTIONS.map((m) => ({ id: m.id, name: m.name, description: m.description, baseCostUsd: m.baseCostUsd }))}
         selectedModelId={pictureModel}
         onSelectModel={setPictureModel}
         quoteKind="image"

@@ -4,7 +4,7 @@
  * API: riftn-backend src/decentralized-moderation. Rules come back with the
  * overview, so the screen states them exactly.
  */
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { apiClient } from "./api.client";
 import { personName as nameOf } from "../libs/person-name";
 
@@ -141,15 +141,42 @@ export const useBannedAccounts = (enabled = true) => usePaged<BannedAccount>("ba
 export const useAppeals = (status: "open" | "closed", enabled = true) =>
   usePaged<BanAppeal>(`appeals-${status}`, "/appeals", { status }, enabled);
 
+type AppealPages = InfiniteData<{ items: BanAppeal[]; nextPage?: number }>;
+
+/** The totals with the reader's vote on `choice` instead of where it was. */
+export function moveVote({ tally, myVote }: Pick<BanAppeal, "tally" | "myVote">, choice: AppealChoice | null, weight: number): AppealTally {
+  const by = (side: AppealChoice) => Number(choice === side) - Number(myVote === side);
+  return {
+    unbanWeight: Math.max(0, tally.unbanWeight + by("unban") * weight),
+    keepWeight: Math.max(0, tally.keepWeight + by("keep") * weight),
+    unbanVoters: Math.max(0, tally.unbanVoters + by("unban")),
+    keepVoters: Math.max(0, tally.keepVoters + by("keep")),
+  };
+}
+
 export function useAppealVote() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, choice }: { id: string; choice: AppealChoice | null }) =>
+    mutationFn: async ({ id, choice }: { id: string; choice: AppealChoice | null; /** What this vote counts for, to move the totals before the server answers. */ weight: number }) =>
       unwrap(await apiClient.post<{ result: { id: string; myVote: AppealChoice | null; weight: number; tally: AppealTally } }>(
         `${BASE}/appeals/${encodeURIComponent(id)}/vote`,
         { choice },
       )),
-    onSuccess: () => {
+    onMutate: async ({ id, choice, weight }) => {
+      const queryKey = moderationKeys.list("appeals-open");
+      await qc.cancelQueries({ queryKey });
+      const before = qc.getQueriesData<AppealPages>({ queryKey });
+      qc.setQueriesData<AppealPages>({ queryKey }, (data) => data && ({
+        ...data,
+        pages: data.pages.map((page) => ({
+          ...page,
+          items: page.items.map((appeal) => (appeal.id === id ? { ...appeal, myVote: choice, tally: moveVote(appeal, choice, weight) } : appeal)),
+        })),
+      }));
+      return before;
+    },
+    onError: (_error, _vote, before) => before?.forEach(([key, data]) => qc.setQueryData(key, data)),
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: moderationKeys.all });
     },
   });

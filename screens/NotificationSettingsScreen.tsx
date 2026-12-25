@@ -59,7 +59,7 @@ import {
   usePublicChatAlertsEnabled,
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
-import { SettingInfoButton, SettingTitle, SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
+import { SettingTitle, SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
 import { revealSetting } from '../libs/settings-search';
 import { useRtlRows } from '../libs/rtl-rows';
 
@@ -81,7 +81,6 @@ type NotificationTypeConfig = {
   key: NotificationPreferenceKey;
   label: string;
   /** What the name alone does not say. */
-  info?: string;
   icon: IconName;
   iconColor: string;
   category: 'engagement' | 'social' | 'monetization' | 'content';
@@ -113,10 +112,7 @@ const TypeRow: React.FC<TypeRowProps> = ({
         <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
           <Icon name={config.icon} size={16} color={config.iconColor} />
         </View>
-        <View className="flex-1 flex-row items-center" style={{ gap: 6 }}>
-          <Text className="flex-shrink text-sm font-medium text-white">{config.label}</Text>
-          {config.info ? <SettingInfoButton label={config.label} info={config.info} /> : null}
-        </View>
+        <Text className="flex-1 text-sm font-medium text-white">{config.label}</Text>
         <View style={switchColumn}>
           <CustomSwitch
             value={inAppDisabled ? false : inAppValue}
@@ -189,12 +185,12 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
     { key: 'commentReplies', label: t('settings.notifReplies'), icon: 'MessageSquare', iconColor: '#9ca3af', category: 'engagement' },
     { key: 'mentions', label: t('settings.notifMentions'), icon: 'AtSign', iconColor: '#9ca3af', category: 'engagement' },
     { key: 'newFollowers', label: t('settings.newFollowers'), icon: 'UserPlus', iconColor: '#9ca3af', category: 'social' },
-    { key: 'livestreamStart', label: t('settings.notifLiveStreams'), info: t('settings.notifLiveStreamsDesc'), icon: 'Radio', iconColor: '#9ca3af', category: 'social' },
+    { key: 'livestreamStart', label: t('settings.notifLiveStreams'), icon: 'Radio', iconColor: '#9ca3af', category: 'social' },
     { key: 'tips', label: t('settings.notifTips'), icon: 'Banknote', iconColor: '#9ca3af', category: 'monetization' },
     { key: 'subscriptions', label: t('settings.notifSubscriptions'), icon: 'CircleCheck', iconColor: '#9ca3af', category: 'monetization' },
     { key: 'ppvPurchases', label: t('settings.notifPurchases'), icon: 'LockOpen', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'milestones', label: t('settings.notifMilestones'), info: t('settings.notifMilestonesDesc'), icon: 'Trophy', iconColor: '#9ca3af', category: 'content' },
-    { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), info: t('settings.notifAccountAlertsDesc'), icon: 'ShieldCheck', iconColor: '#9ca3af', category: 'content' },
+    { key: 'milestones', label: t('settings.notifMilestones'), icon: 'Trophy', iconColor: '#9ca3af', category: 'content' },
+    { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), icon: 'ShieldCheck', iconColor: '#9ca3af', category: 'content' },
     { key: 'announcements', label: t('settings.notifAnnouncements'), icon: 'Megaphone', iconColor: '#9ca3af', category: 'content' },
   ], [t]);
 
@@ -374,7 +370,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
    * because it is the state an ordinary "on" switch would hide.
    */
   const smsRowDescription = useMemo(() => {
-    if (!smsStatus) return t('settings.smsNotificationsDesc');
+    if (!smsStatus) return '';
     if (!smsStatus.available) return t('settings.smsUnavailable');
     if (!smsStatus.unlocked) {
       return t('settings.smsNotificationsLocked', {
@@ -555,7 +551,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.smsNotifications')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{smsRowDescription}</Text>
+                    {smsRowDescription ? <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{smsRowDescription}</Text> : null}
                   </View>
                 </TouchableOpacity>
                 <CustomSwitch
@@ -619,7 +615,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             <View className="mt-6">
               <View className="flex-row items-center mb-2 ml-1">
                 <Icon name={category.icon} size={13} color="#9ca3af" />
-                <Text className="text-theme-neutrals-500 text-[11px] uppercase ml-1.5 tracking-widest font-semibold">{category.label}</Text>
+                <Text className="text-theme-neutrals-500 text-xs ml-1.5 font-semibold">{category.label}</Text>
                 <View className="flex-1" />
                 <View style={switchColumn}><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View>
                 <View style={switchColumn}><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View>
@@ -663,15 +659,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                       <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
                         <Icon name="Mail" size={16} color="#9ca3af" />
                       </View>
-                      <View className="flex-1 flex-row items-center pr-3" style={{ gap: 6 }}>
-                        <Text className="flex-shrink text-sm font-medium text-white">
-                          {t('settings.privateMessagePushOnly', 'Private messages: push only')}
-                        </Text>
-                        <SettingInfoButton
-                          label={t('settings.privateMessagePushOnly', 'Private messages: push only')}
-                          info={t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
-                        />
-                      </View>
+                      <Text className="flex-1 pr-3 text-sm font-medium text-white">
+                        {t('settings.privateMessagePushOnly', 'Private messages: push only')}
+                      </Text>
                       <CustomSwitch
                         value={privateMessagePreference?.address === userAddress && privateMessagePreference.enabled}
                         onValueChange={togglePrivateMessagePushOnly}
@@ -694,7 +684,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           <View className="mt-6">
             <View className="flex-row items-center mb-2 ml-1">
               <Icon name="MessageSquare" size={13} color="#9ca3af" />
-              <Text className="text-theme-neutrals-500 text-[11px] uppercase ml-1.5 tracking-widest font-semibold">{t('settings.chatSection')}</Text>
+              <Text className="text-theme-neutrals-500 text-xs ml-1.5 font-semibold">{t('settings.chatSection')}</Text>
             </View>
             <View className="-mx-4">
               <View className="px-4 py-2 flex-row items-center justify-between">
@@ -704,11 +694,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.publicChatAlerts')}</Text>
-                    <Text className="text-theme-neutrals-500 text-xs">
-                      {publicChatAlerts
-                        ? t('settings.publicChatAlertsOnDesc')
-                        : t('settings.publicChatAlertsDesc')}
-                    </Text>
                   </View>
                 </View>
                 <CustomSwitch value={publicChatAlerts} onValueChange={setPublicChatAlertsEnabled} />
@@ -722,7 +707,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     className="px-4 py-2 flex-row items-center justify-between"
                   >
                     <View className="flex-1 pr-3">
-                      <SettingTitle label={t('settings.publicChatAlertsRate')} info={t('settings.publicChatAlertsRateHint')} />
+                      <SettingTitle label={t('settings.publicChatAlertsRate')} />
                     </View>
                     <View className="bg-theme-neutrals-700 px-4 py-2.5 rounded-xl">
                       <Text className="text-white text-sm">
@@ -758,7 +743,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.notificationShowCount', { defaultValue: 'Show the number on the bell' })}</Text>
-                    <Text className="text-theme-neutrals-500 text-xs">{t('settings.notificationShowCountDesc', { defaultValue: 'See how many notifications are unread instead of just the glow' })}</Text>
                   </View>
                 </View>
                 <CustomSwitch value={showBellCount} onValueChange={setShowNotificationCount} />
@@ -771,7 +755,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.messagesShowCount', { defaultValue: 'Show the number on Messages' })}</Text>
-                    <Text className="text-theme-neutrals-500 text-xs">{t('settings.messagesShowCountDesc', { defaultValue: 'See how many messages are unread instead of just the glow' })}</Text>
                   </View>
                 </View>
                 <CustomSwitch value={showMessagesCount} onValueChange={setShowMessagesCount} />
@@ -803,7 +786,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     <Icon name="Moon" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <SettingTitle label={t('settings.enableQuietHours')} info={t('settings.quietHoursPauseDesc')} />
+                    <SettingTitle label={t('settings.enableQuietHours')} />
                   </View>
                 </View>
                 <CustomSwitch
@@ -897,13 +880,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             </TouchableOpacity>
           </View>
         </SettingsAnchor>
-
-        <View className="mt-6 p-4 bg-white/5 rounded-xl flex-row items-start" style={openRow && { ...openRow, borderBottomWidth: 0 }}>
-          <Icon name="Info" size={16} color="#6b7280" />
-          <Text className="text-theme-neutrals-500 text-xs ml-2 flex-1">
-            {t('settings.notifInfoNote')}
-          </Text>
-        </View>
       </SettingsScrollView>
 
       {/* Quiet-hours bound picker — the From/To buttons were previously inert,

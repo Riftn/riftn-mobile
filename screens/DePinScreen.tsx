@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.04)",
     minHeight: 84,
   },
-  eyebrow: { color: "#71717A", fontSize: 11, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase" },
+  eyebrow: { color: "#71717A", fontSize: 12, fontWeight: "600" },
   statValue: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 8 },
   statNote: { color: "#71717A", fontSize: 11, marginTop: 4 },
   panel: {
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.15)",
     backgroundColor: "rgba(255,255,255,0.05)",

@@ -85,7 +85,6 @@ export interface PaywallModelOption {
   id: string;
   name: string;
   description: string;
-  emoji: string;
   baseCostUsd: number;
   /** Set to explain why a model cannot be used for this run. */
   unavailableReason?: string;
@@ -443,7 +442,6 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
               onPress={() => setModelListOpen((open) => !open)}
             >
               <View style={s.selectorLeft}>
-                <Text style={s.emoji}>{model?.emoji}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={s.selectorName}>{model?.name}</Text>
                   <Text style={s.selectorDesc}>{model?.description}</Text>
@@ -463,7 +461,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                   const rowDhb = indicativeDhb(option.baseCostUsd, quantity);
                   const isSelected = option.id === selectedModelId;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityState={{ selected: isSelected }}
                       key={option.id}
                       style={[s.modelRow, isSelected && s.modelRowSelected]}
                       activeOpacity={0.75}
@@ -473,7 +471,6 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                       }}
                     >
                       <View style={s.modelRowLeft}>
-                        <Text style={s.emojiSmall}>{option.emoji}</Text>
                         <View style={{ flex: 1 }}>
                           <Text style={s.modelName}>{option.name}</Text>
                           <Text style={s.modelDesc}>
@@ -671,8 +668,6 @@ const s = StyleSheet.create({
   selectorLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   selectorName: { color: '#F9FBFF', fontSize: 15, fontWeight: '600' },
   selectorDesc: { color: '#A6A9AC', fontSize: 11, marginTop: 2 },
-  emoji: { fontSize: 22 },
-  emojiSmall: { fontSize: 16 },
   modelList: {
     marginHorizontal: 16,
     marginTop: 6,

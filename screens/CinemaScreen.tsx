@@ -267,7 +267,6 @@ export default function CinemaScreen() {
       <Text style={styles.heroTitle} accessibilityRole="header">
         {t("cinema.heroTitle")}
       </Text>
-      <Text style={[styles.body, { marginTop: 10 }]}>{t("cinema.heroBody")}</Text>
 
       {notConfigured ? (
         <View style={{ marginTop: 24 }}>{openingSoon}</View>
@@ -365,7 +364,7 @@ const styles = StyleSheet.create({
   body: { color: "#A1A1AA", fontSize: 15, lineHeight: 23 },
   small: { color: "#71717A", fontSize: 12, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  soon: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", padding: 20 },
+  soon: {},
   soonTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", marginBottom: 8 },
   searchBox: {
     flexDirection: "row",

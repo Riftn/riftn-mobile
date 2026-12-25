@@ -75,7 +75,7 @@ import { localizedNotificationContent } from "../libs/notification-content";
 import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { seedUserProfileCache } from "../hooks/useUserProfileData";
-import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, getShortsThumbnailUrl, getInlineBadgeOpticalStyle } from "../libs";
+import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, getShortsThumbnailUrl } from "../libs";
 import { clearCutoff } from "../libs/notification-cutoff";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
 import { cdnImage } from "../libs/cdnImage";
@@ -137,6 +137,7 @@ import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import { openMomentById } from '../libs/open-moment';
 import { avatarRadius } from "../libs/avatar-shape";
 import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
+import NameBadge from "../components/common/NameBadge";
 
 type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
@@ -946,7 +947,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     {!!groupLabel && (
       <Text
         className="text-theme-neutrals-500"
-        style={{ paddingHorizontal: 18, paddingTop: groupFirst ? 6 : 16, paddingBottom: 4, fontSize: 12, fontWeight: '600', letterSpacing: 0.7, textTransform: 'uppercase' }}
+        style={{ paddingHorizontal: 18, paddingTop: groupFirst ? 6 : 16, paddingBottom: 4, fontSize: 12, fontWeight: '600' }}
       >
         {groupLabel}
       </Text>
@@ -1060,7 +1061,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             style={{ flex: 1, fontSize: 14.5, lineHeight: 20 }}
             numberOfLines={3}
           >
-            {translateOn && sentenceShown.text !== sentence ? sentenceShown.text : showActorBadge ? <>{sentence.slice(0, actorNameAt)}{actorName}<SmartImage source={actorBadge!} style={getInlineBadgeOpticalStyle(actorBadge!, 14.5, false)} />{sentence.slice(actorNameAt + actorName!.length)}</> : sentence}
+            {translateOn && sentenceShown.text !== sentence ? sentenceShown.text : showActorBadge ? <>{sentence.slice(0, actorNameAt)}{actorName}<NameBadge address={item.actor?.address} badge={actorBadge} size={14.5} inline />{sentence.slice(actorNameAt + actorName!.length)}</> : sentence}
             {reaction && ` · ${reaction.label}`}
             <Text className="text-theme-neutrals-500" style={{ fontSize: 13 }}>
               {' · '}{formatShortAgo(item.updatedAt || item.createdAt)}
@@ -1097,7 +1098,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                 alignSelf: 'flex-start',
                 paddingHorizontal: 10,
                 paddingVertical: 5,
-                borderRadius: 999,
+                borderRadius: 8,
                 borderWidth: 1,
                 borderColor: 'rgba(255,255,255,0.16)',
               }}

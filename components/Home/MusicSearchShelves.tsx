@@ -167,12 +167,12 @@ const MusicSearchShelves: React.FC<{ stages: RankedStage[]; stations: RadioStati
 
 const styles = StyleSheet.create({
   shelf: { paddingBottom: 10 },
-  section: { fontSize: 11, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase", paddingHorizontal: 2, paddingTop: 4, paddingBottom: 8 },
+  section: { fontSize: 12, fontWeight: "700", paddingHorizontal: 2, paddingTop: 4, paddingBottom: 8 },
   row: { gap: 8, paddingHorizontal: 2 },
   card: { borderRadius: 12, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.03)" },
   cardTitle: { fontSize: 12, fontWeight: "600", marginTop: 5, paddingHorizontal: 8 },
   cardSub: { fontSize: 11, paddingHorizontal: 8, paddingBottom: 7 },
-  badge: { position: "absolute", left: 6, top: 6, backgroundColor: "rgba(0,0,0,0.7)", color: "#FFFFFF", fontSize: 9, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4, overflow: "hidden" },
+  badge: { position: "absolute", left: 6, top: 6, backgroundColor: "rgba(0,0,0,0.7)", color: "#FFFFFF", fontSize: 12, fontWeight: "800", paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4, overflow: "hidden" },
   badgeLive: { backgroundColor: "#DC2626" },
   stationArt: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   initial: { color: "rgba(255,255,255,0.6)", fontSize: 26, fontWeight: "800" },

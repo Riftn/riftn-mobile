@@ -253,7 +253,6 @@ export default function FractionEarningsScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("fractionEarnings.title", { defaultValue: "Fraction earnings" })}
-        subtitle={t("fractionEarnings.subtitle", { defaultValue: "Shares of post earnings" })}
         icon="fractions"
       />
       {body}

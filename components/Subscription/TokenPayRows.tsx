@@ -15,14 +15,14 @@ function Row({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** What a token payment costs and what the balance holds, with an optional line on what happens next. */
+/** What a token payment costs (left out where the sheet already shows the price) and what the balance holds, with an optional line on what happens next. */
 export function TokenPayRows({ cost, balance, label, note, style }: {
-  cost: number; balance: number | null; label?: string; note?: string; style?: StyleProp<ViewStyle>;
+  cost?: number; balance: number | null; label?: string; note?: string; style?: StyleProp<ViewStyle>;
 }) {
   const { t } = useTranslation();
   return (
     <View style={[s.box, style]}>
-      <Row label={label ?? t("buyCoins.youPay")} value={cost} />
+      {cost !== undefined ? <Row label={label ?? t("buyCoins.youPay")} value={cost} /> : null}
       {balance !== null ? <Row label={t("ppv.yourBalance")} value={balance} /> : null}
       {note ? <Text style={s.note}>{note}</Text> : null}
     </View>

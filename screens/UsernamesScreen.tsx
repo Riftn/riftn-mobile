@@ -1,8 +1,6 @@
 import { useSharedListing } from "../hooks/useSharedListing";
-import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
+import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { getBadgeHoverOpticalStyle } from "../libs/misc";
 /**
  * UsernamesScreen
  * ===============
@@ -28,7 +26,6 @@ import {
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -52,6 +49,7 @@ import { UsernameExamples } from '../components/Usernames/UsernameExamples';
 import { useBrowseUsernames, USERNAME_SORTS } from "../hooks/useUsernameMarket";
 import type { UsernameListing, UsernameSort } from "../services/username-market.service";
 import { PersonName } from "../components/common/PersonName";
+import NameBadge from "../components/common/NameBadge";
 
 /** Vertical gap between listing rows. */
 const ROW_GAP = 10;
@@ -128,11 +126,7 @@ const UsernameCard: React.FC<{
           <Text style={styles.sellerName} numberOfLines={1}>
             <PersonName address={seller.address} person={seller} />
           </Text>
-          {/* getBadgeUrl returns a bundled asset id, not a URL — `source` takes
-              it directly and `{ uri: … }` is a type error. */}
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 11)} contentFit="contain" />
-          )}
+          <NameBadge address={seller.address} badge={badgeImg} size={11} lineHeight={15} rowGap={5} />
         </View>}
 
         {!!listing.description && (
@@ -350,7 +344,7 @@ export function UsernamesBody({
             contentContainerStyle={styles.chipRow}
           >
             {USERNAME_SORTS.map((s) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: sort === s.value }}
                 key={s.value}
                 onPress={() => setSort(s.value)}
                 style={[styles.chip, sort === s.value && styles.chipActive]}
@@ -362,7 +356,7 @@ export function UsernamesBody({
             ))}
             <View style={styles.chipDivider} />
             {PRICE_BANDS.map((b) => (
-              <Pressable
+              <Pressable accessibilityState={{ selected: band === b.key }}
                 key={b.key}
                 // Tapping the active band clears it, so there is always a way
                 // back to "any price" without a separate Clear control.

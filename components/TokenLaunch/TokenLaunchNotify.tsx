@@ -74,7 +74,7 @@ export default function TokenLaunchNotify() {
     <PageSection>
       <View style={styles.wrap} testID="token-launch">
         <ThemeIcon icon="buy" size={64} style={{ marginBottom: 14 }} />
-        <Text style={styles.eyebrow}>{t("tokenLaunch.eyebrow").toUpperCase()}</Text>
+        <Text style={styles.eyebrow}>{t("tokenLaunch.eyebrow")}</Text>
         <Text className="text-theme-neutrals-100" style={styles.title}>{t("tokenLaunch.riftTitle")}</Text>
 
         <Text className="text-theme-neutrals-400" style={styles.body}>
@@ -131,7 +131,7 @@ export default function TokenLaunchNotify() {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", paddingVertical: 12 },
-  eyebrow: { fontSize: 10.5, fontWeight: "600", letterSpacing: 1.4, color: "rgba(255,255,255,0.5)" },
+  eyebrow: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.5)" },
   title: { fontSize: 19, fontWeight: "700", marginTop: 4, textAlign: "center" },
   body: { fontSize: 13, lineHeight: 19, marginTop: 8, textAlign: "center", maxWidth: 300 },
   form: { alignSelf: "stretch", marginTop: 20, gap: 8, paddingHorizontal: 8 },

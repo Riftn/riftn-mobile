@@ -2,7 +2,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { Image } from "expo-image";
 import MaskedView from "@react-native-masked-view/masked-view";
 import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
@@ -27,6 +26,7 @@ import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
 import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
+import NameBadge from "../common/NameBadge";
 import { useFeedViewMode, type FeedViewMode } from "../../libs/feedViewMode";
 import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
 import { useCreateBackground } from "../../libs/today-bar";
@@ -399,7 +399,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       <PillFace kind={row.kind} seen={viewed.has(row.kind + ":" + row.id)}>
         {face => <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} {...face} name={row.name} />}
       </PillFace>
-      <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
+      <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} address={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
     </Pill>
   );
 
@@ -433,7 +433,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillFace kind="lobby" seen={viewed.has("lobby:" + room.code)}>
               {face => <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} {...face} name={room.host} />}
             </PillFace>
-            <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
+            <PillText kind="lobby" name={<TileIdentity fallback={room.host} address={room.hostAddress} />}
               line={`${room.players}/${room.max}`} />
           </Pill>
         ))}
@@ -754,7 +754,7 @@ function MeTile({
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} {...face} name={name} />}
       </PillFace>
-      <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} lookup={address} />} line={line || elapsed(entry?.latestAt)} />
+      <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} address={address} />} line={line || elapsed(entry?.latestAt)} />
       {pending && !failed && !avatarsOnly ? (
         <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
           <View style={[styles.progressFill, { backgroundColor: c.ink, width: `${pending.state === "processing" ? 100 : Math.max(6, Math.round(pending.progress * 100))}%` }]} />
@@ -784,7 +784,7 @@ function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; s
         {face => <LiveFace item={item} {...face} live={false} />}
       </PillFace>
       <PillText kind={item.kind}
-        name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />}
+        name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} address={item.wallet} badge={item.badge} />}
         line={line.find(Boolean) || undefined}
       />
     </Pill>
@@ -801,20 +801,20 @@ function useTileBadge(lookup?: string, badge?: number) {
   return { account, artwork };
 }
 
-function TileIdentity({ displayName, fallback, lookup, badge }: {
+function TileIdentity({ displayName, fallback, address, badge }: {
   displayName?: string | null;
   fallback: string;
-  lookup?: string;
+  address?: string;
   badge?: number;
 }) {
-  const { account, artwork } = useTileBadge(lookup, badge);
+  const { account, artwork } = useTileBadge(address, badge);
   const c = usePillColors();
   return (
     <>
       <Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>
         {displayName?.trim() || account?.displayName?.trim() || fallback}
       </Text>
-      {artwork != null && <Image source={artwork} style={styles.identityBadge} contentFit="contain" />}
+      <NameBadge address={address} badge={artwork} size={13.5} lineHeight={18} rowGap={5} />
     </>
   );
 }
@@ -826,7 +826,7 @@ function PersonTile({ entry, seen, single, onOpen, onMenu }: { entry: ShelfEntry
       <PillFace kind="moment" seen={seen} closeFriends={!!entry.closeFriends && !entry.own}>
         {face => <Avatar uri={avatarOf(entry.author, 96)} {...face} name={name} />}
       </PillFace>
-      <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
+      <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} address={entry.author.address} />} />
     </Pill>
   );
 }
@@ -875,7 +875,6 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
   line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
-  identityBadge: { width: 14, height: 14, transform: [{ translateY: -0.5 }] },
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
   loadingBusyFace: { width: BUSY_FACE, height: BUSY_FACE, borderRadius: BUSY_FACE / 2, marginLeft: 0 },

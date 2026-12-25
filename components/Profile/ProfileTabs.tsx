@@ -368,7 +368,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       case "pinned":
         return <PinnedRoute address={address} listHeader={listHeader} onScroll={workletScroll} />;
       case "articles":
-        return <ProfileFeedTypeRoute address={address} postType="article" emptyKind="posts" emptyTitle={t("profile.articlesEmptyTitle")} emptySubtitle={t("profile.articlesEmptySubtitle")} listHeader={listHeader} onScroll={workletScroll} />;
+        return <ProfileFeedTypeRoute address={address} postType="article" emptyKind="posts" emptyTitle={t("profile.articlesEmptyTitle")} listHeader={listHeader} onScroll={workletScroll} />;
       case "playlists":
         return <PlaylistsRoute address={address} listHeader={listHeader} onScroll={workletScroll} isOwnProfile />;
       case "likes":

@@ -19,7 +19,6 @@ interface AssistantHeaderProps {
   /** Tickets still waiting on a human. Badges the menu and its Support row. */
   openTicketCount?: number;
   /** The active personality, shown on its menu row as on web. */
-  styleEmoji: string;
   styleLabel?: string;
   hasMessages?: boolean;
 }
@@ -36,7 +35,6 @@ const AssistantHeader: React.FC<AssistantHeaderProps> = ({
   onStylePress,
   onSupportPress,
   openTicketCount = 0,
-  styleEmoji,
   styleLabel,
 }) => {
   const { t } = useTranslation();
@@ -51,9 +49,9 @@ const AssistantHeader: React.FC<AssistantHeaderProps> = ({
     setTimeout(action, 250);
   }, []);
 
-  const rows: { key: string; icon?: IconName; emoji?: string; label: string; badge?: number; onPress: () => void }[] = [
+  const rows: { key: string; icon: IconName; label: string; badge?: number; onPress: () => void }[] = [
     { key: 'new', icon: 'SquarePen', label: t('assistant.newChat'), onPress: onNewChat },
-    { key: 'style', emoji: styleEmoji, label: styleLabel ? `${t('assistant.aiPersonality')} · ${styleLabel}` : t('assistant.aiPersonality'), onPress: onStylePress },
+    { key: 'style', icon: 'Smile', label: styleLabel ? `${t('assistant.aiPersonality')} · ${styleLabel}` : t('assistant.aiPersonality'), onPress: onStylePress },
     { key: 'settings', icon: 'Settings', label: t('assistant.aiSettings'), onPress: onSettingsPress },
     { key: 'support', icon: 'LifeBuoy', label: t('settings.support'), badge: openTicketCount, onPress: onSupportPress },
   ];
@@ -108,7 +106,7 @@ const AssistantHeader: React.FC<AssistantHeaderProps> = ({
             accessibilityLabel={row.label}
           >
             <View style={s.rowIcon}>
-              {row.emoji ? <Text style={{ fontSize: 16 }}>{row.emoji}</Text> : <Icon name={row.icon!} size={17} color="#D4D4D8" />}
+              <Icon name={row.icon} size={17} color="#D4D4D8" />
             </View>
             <Text numberOfLines={1} style={s.rowText}>{row.label}</Text>
             {!!row.badge && row.badge > 0 && (

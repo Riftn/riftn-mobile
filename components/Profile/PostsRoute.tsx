@@ -364,7 +364,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         <ProfileEmptyState
           kind="posts"
           title={t("profile.noPostsOrReplies")}
-          subtitle={t("profile.noPostsOrRepliesSub")}
         />
       </PaneAnimatedScrollView>
     );

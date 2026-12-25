@@ -17,7 +17,7 @@ import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '../../i18n/stag
  */
 
 import { countdownParts, useMinuteTick } from "../../libs/countdown";
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -60,6 +60,8 @@ import { isRadioShow } from '../../libs/stage-radio-show';
 import { supabase } from '../../services/supabase';
 import { personHandle, someone } from "../../libs/person-name";
 import { holdPage, holdPerson } from "../../libs/item-menu";
+import { ConfirmTick } from "../ui/ConfirmTick";
+import { haptic } from "../../libs/haptics";
 /** How long the stage ran, from its own timestamps. Mirrors web's row. */
 export function stageDuration(space: AudioSpace, clock = false): string | null {
   if (!space.started_at || !space.ended_at) return null;
@@ -136,24 +138,32 @@ const hostHandle = (space: AudioSpace, fallback: string) =>
 export const StageReminderBell: React.FC<{ spaceId: string }> = ({ spaceId }) => {
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
-  const { hasReminder, canRemind, toggleReminder, isToggling } = useStageReminder(spaceId);
+  const { hasReminder, canRemind, toggleReminder } = useStageReminder(spaceId);
+  const [cheer, setCheer] = useState(0);
   if (!canRemind) return null;
   const label = hasReminder ? t("stages.removeReminder") : t("stages.remindMe");
   return (
     <TouchableOpacity
-      onPress={toggleReminder}
-      disabled={isToggling}
+      onPress={() => {
+        haptic.tap();
+        if (!hasReminder) setCheer((taps) => taps + 1);
+        toggleReminder();
+      }}
       hitSlop={8}
       style={[styles.iconBtn, isMinimal && m.outline]}
       accessibilityRole="button"
-      accessibilityState={{ selected: hasReminder, disabled: isToggling }}
+      accessibilityState={{ selected: hasReminder }}
       accessibilityLabel={label}
     >
-      <Icon
-        name={hasReminder ? "BellRing" : "Bell"}
-        size={15}
-        color={hasReminder ? "#FAFAFA" : "rgba(255,255,255,0.6)"}
-      />
+      {hasReminder && cheer > 0 ? (
+        <ConfirmTick cheer={cheer} color="#FAFAFA" />
+      ) : (
+        <Icon
+          name={hasReminder ? "BellRing" : "Bell"}
+          size={15}
+          color={hasReminder ? "#FAFAFA" : "rgba(255,255,255,0.6)"}
+        />
+      )}
     </TouchableOpacity>
   );
 };
@@ -598,7 +608,7 @@ export const RecordedStageCard: React.FC<{
         <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop, colourful && styles.recordedDetails]}>
           {!colourful && (
             <View style={styles.topRow}>
-              <Text style={styles.metaText}>{t("stages.ended")}</Text>
+              <Text style={[styles.metaText, { flexShrink: 1 }]} numberOfLines={1}>{meta}</Text>
               <View style={styles.topActions}>
                 {attendance}
                 <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />
@@ -612,15 +622,11 @@ export const RecordedStageCard: React.FC<{
 
           <HostRow space={space} compact={colourful} />
 
-          {colourful ? (
+          {colourful && (
             <View style={styles.metaRow}>
-              <Text style={styles.metaText} numberOfLines={1}>{meta || t("stages.ended")}</Text>
+              <Text style={styles.metaText} numberOfLines={1}>{meta}</Text>
               {attendance}
             </View>
-          ) : !!meta && (
-            <Text style={styles.metaText} numberOfLines={1}>
-              {meta}
-            </Text>
           )}
         </View>
       </TouchableOpacity>
@@ -834,7 +840,6 @@ const styles = StyleSheet.create({
     color: "#FDA4AF",
     fontSize: 11,
     fontWeight: "700",
-    letterSpacing: 0.6,
   },
   radioText: { color: "#7DD3FC" },
   liveChipTextLight: { color: "#BE123C" },

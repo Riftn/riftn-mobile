@@ -347,23 +347,12 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
       };
       setMessages([greeting]);
     } catch (err) {
-      const lines: string[] = [];
-      if (postContext.title) lines.push(`"${postContext.title}"`);
-      if (postContext.author) lines.push(_copy("copy.227ec51b7d71", { defaultValue: "by {{value1}}", value1: postContext.author }));
-      if (postContext.type) lines.push(`(${postContext.type})`);
-      const details: string[] = [];
-      if (postContext.views) details.push(_copy("copy.26bf295a1314", { defaultValue: "{{count}} views", count: postContext.views }));
-      if (postContext.likes) details.push(_copy("copy.6bcb1ec0c4fb", { defaultValue: "{{count}} likes", count: postContext.likes }));
-      if (postContext.comments) details.push(_copy("copy.3313c3ed57ad", { defaultValue: "{{count}} comments", count: postContext.comments }));
-      const fallback = details.length
-        ? _copy("copy.2e9e2f7fadca", { defaultValue: "Here's what I can see about this post {{value1}}: {{value2}}. What would you like to know?", value1: lines.join(" "), value2: details.join(", ") })
-        : _copy("copy.c81062cf08d3", { defaultValue: "Here's what I can see about this post {{value1}}. What would you like to know?", value1: lines.join(" ") });
-      const greeting: AIChatMessage = { role: "assistant", content: fallback };
+      const greeting: AIChatMessage = { role: "assistant", content: t("aiChat.askPost") };
       setMessages([greeting]);
     } finally {
       setIsLoading(false);
     }
-  }, [postContext, userContext, user, _copy]);
+  }, [postContext, userContext, user, t]);
 
   const closeSheet = useCallback(() => {
     translateY.value = withTiming(
@@ -582,9 +571,6 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
               )}
 
               <View style={styles.inputRow}>
-                <TouchableOpacity style={styles.micBtn} disabled>
-                  <Icon name="Mic" size={18} color="#6F7174" />
-                </TouchableOpacity>
                 <TextInput
                   style={styles.textInput}
                   placeholder={t("aiChat.askAboutPost")}
@@ -770,13 +756,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     paddingHorizontal: 4,
     height: 48,
-  },
-  micBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
   },
   textInput: {
     flex: 1,

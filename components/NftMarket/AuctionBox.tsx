@@ -152,7 +152,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
         <NumberField label={t("collect.startPrice", { defaultValue: "Lowest bid you accept (Tokens)" })} value={price} onChange={setPrice} decimal unit={<Text style={styles.unit}>{tokensWord()}</Text>} />
         <View style={styles.chips}>
           {DURATIONS.map((h) => (
-            <GlowTabButton key={h} on={hours === h} onPress={() => setHours(h)} label={t("collect.nDays", { n: h / 24, defaultValue: "{{n}} days" })} />
+            <GlowTabButton key={h} on={hours === h} onPress={() => setHours(h)} label={h === 24 ? t("postSpacing.oneDay", { defaultValue: "1 day" }) : t("collect.nDays", { n: h / 24, defaultValue: "{{n}} days" })} />
           ))}
         </View>
         <Text style={sheetStyles.footnote}>

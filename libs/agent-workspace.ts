@@ -46,6 +46,13 @@ export function workspaceCounts(data?: WorkspaceOverview) {
   };
 }
 
+/** What a receipt did, in words: the text it wrote, or its fields one per line. */
+export function receiptText(args: Record<string, unknown>): string {
+  const text = ['content', 'text', 'comment', 'message', 'caption', 'title'].map(key => args[key]).find(value => typeof value === 'string' && value.trim());
+  if (text) return String(text);
+  return Object.entries(args).filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([key, value]) => `${key.replace(/_/g, ' ')}: ${typeof value === 'object' ? JSON.stringify(value) : value}`).join('\n');
+}
 
 /** Only a verified, supported backend contract activates workspace controls. */
 export function workspaceAvailable(value: unknown): boolean {

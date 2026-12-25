@@ -98,7 +98,6 @@ export default function ProfileExperienceSection() {
     <View className="mt-2" testID="edit-profile-experience">
       <SettingsFieldLabel
         label={t("experience.title", { defaultValue: "Experience" })}
-        info={t("experience.hint", { defaultValue: "Where you work or worked. The logos show under your bio." })}
       />
       <ExperienceList
         list={list}

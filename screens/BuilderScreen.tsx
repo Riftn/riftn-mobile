@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   sendText: { color: "#000", fontSize: 15, fontWeight: "700" },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 12 },
   chip: {
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.09)",
     backgroundColor: "rgba(20,20,22,0.6)",
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   liveChip: {
     color: "#c7b8ff",
     fontSize: 13,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.09)",
     backgroundColor: "rgba(10,10,12,0.55)",
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.04)",
     padding: 3,
   },
-  dialStop: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  dialStop: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
   dialStopOn: { backgroundColor: "#7c5cff" },
   dialText: { color: "#949499", fontSize: 13, fontWeight: "500" },
   dialTextOn: { color: "#fff" },

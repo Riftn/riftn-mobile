@@ -7,9 +7,6 @@
  * keyboard stays up. Mirrors dehubweb NewMessageDrawer.
  */
 import Icon from "../ui/Icon";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -35,6 +32,7 @@ import { rankNewMessageSuggestions } from "../../libs/new-message-suggestions";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useTranslation } from "react-i18next";
 import { personName } from "../../libs/person-name";
+import NameBadge from "../common/NameBadge";
 
 type Person = Partial<User> & { address?: string; followsYou?: boolean; followedAt?: string; followers?: number };
 
@@ -72,11 +70,7 @@ const PersonRow = memo(function PersonRow({ item, sub, onPress }: { item: Person
           <Text className="text-white text-[15px] font-semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
             {nameOf(item)}
           </Text>
-          <PremiumMark address={addrOf(item)} size={15} style={{ height: 21 }}>
-            {badgeImg ? (
-              <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-            ) : null}
-          </PremiumMark>
+          <NameBadge address={addrOf(item)} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
         </View>
         {sub ? (
           <Text className="text-theme-neutrals-400 text-[12px] mt-0.5" numberOfLines={1}>{sub}</Text>
@@ -356,8 +350,8 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           <SheetScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
             {recents.length > 0 ? (
               <>
-                <Text className="text-theme-neutrals-500 text-[11px] font-bold px-4 pt-4 pb-2" style={{ letterSpacing: 1 }}>
-                  {t("dm.newDrawer.recent", { defaultValue: "RECENT" })}
+                <Text className="text-theme-neutrals-500 text-xs font-bold px-4 pt-4 pb-2">
+                  {t("dm.newDrawer.recent", { defaultValue: "Recent" })}
                 </Text>
                 <SheetScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
                   {recents.map((u) => (
@@ -371,10 +365,10 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             ) : null}
             {suggested.length > 0 ? (
               <>
-                <Text className="text-theme-neutrals-500 text-[11px] font-bold px-4 pt-4 pb-1" style={{ letterSpacing: 1 }}>
+                <Text className="text-theme-neutrals-500 text-xs font-bold px-4 pt-4 pb-1">
                   {recents.length > 0
-                    ? t("dm.newDrawer.suggested", { defaultValue: "SUGGESTED" })
-                    : t("dm.newDrawer.youFollow", { defaultValue: "PEOPLE YOU FOLLOW" })}
+                    ? t("dm.newDrawer.suggested", { defaultValue: "Suggested" })
+                    : t("dm.newDrawer.youFollow", { defaultValue: "People you follow" })}
                 </Text>
                 <View className="px-3">
                   {suggested.map((u) => <PersonRow key={addrOf(u)} item={u} sub={sub(u)} onPress={pick} />)}

@@ -236,13 +236,13 @@ export default function WorkEditScreen() {
               <Field label={t("work.fields.platform")}>
                 <View style={styles.chipWrap}>
                   {WORK_PLATFORMS.map((p) => (
-                    <Pressable
+                    <Pressable accessibilityState={{ selected: platform === p }}
                       key={p}
                       onPress={() => setPlatform(p)}
                       style={[styles.chip, platform === p && styles.chipActive]}
                     >
                       <Text style={[styles.chipText, platform === p && styles.chipTextActive]}>
-                        {p.toUpperCase()}
+                        {p}
                       </Text>
                     </Pressable>
                   ))}
@@ -273,7 +273,7 @@ export default function WorkEditScreen() {
               <Field label={t("work.fields.currency")}>
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   {(["DHB", "USDC"] as WorkCurrency[]).map((c) => (
-                    <Pressable
+                    <Pressable accessibilityState={{ selected: currency === c }}
                       key={c}
                       onPress={() => setCurrency(c)}
                       style={[styles.currencyBtn, currency === c && styles.currencyBtnActive]}

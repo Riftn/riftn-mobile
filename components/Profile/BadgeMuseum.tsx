@@ -22,9 +22,10 @@
  * with a progress ring and bar in that colour. Colours are written as hsla()
  * so the System Light pass leaves them alone.
  */
-import React, { FC, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Image, Linking, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
+import { NavigationContext } from "@react-navigation/native";
 import type { TFunction } from "i18next";
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import GlassModal from "../ui/GlassModal";
@@ -37,6 +38,8 @@ import { useMyFanBadge } from "../../hooks/useFanBadge";
 import { fanCountryName, isFanBadge, type FanBadge } from "../../libs/fanBadge";
 import { FanBadgeArt } from "../FanBadge/FanBadgeArt";
 import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
+import { FanBadgeSheet } from "../FanBadge/FanBadgeSheet";
+import { ScreenNames } from "../../navigation/ScreenNames";
 import { NameBadgePicker } from "../Premium/NameBadgePicker";
 import { GradientFill, useColourful } from "../DM/ColourfulChat";
 import { faceStops, glyphOn, hsla as rgbHsla, milestoneColour, mixRgb, rosettePath } from "../../libs/badgeColours";
@@ -338,6 +341,9 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
   const { address: me } = useMyFanBadge();
   const isOwner = !!me && (me === String(address ?? "").toLowerCase() || me === data?.address?.toLowerCase());
   const fanBadge = useShownFanBadge(address, data);
+  // Picking a fan badge swaps the museum for the picker and back again.
+  const [picking, setPicking] = useState(false);
+  const navigation = useContext(NavigationContext) as any;
 
   const earned = earnedByRarity(data?.milestones ?? []);
   const podium = earned.slice(0, 3);
@@ -350,7 +356,8 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
   ];
 
   return (
-    <GlassModal visible onClose={onClose} presentation="bottom" maxHeight="88%">
+    <>
+    <GlassModal visible={!picking} onClose={onClose} presentation="bottom" maxHeight="88%">
       {/* flexShrink: the sheet stops at 88% of the screen, and without it the
           list kept its full height and its last row sat below the edge. */}
       <View style={[{ paddingHorizontal: 16, paddingBottom: 28, gap: 12, flexShrink: 1 }, rootStyle]}>
@@ -365,7 +372,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 8 }}>
             <Text className="text-white/50 text-xs">
               {data
-                ? t("badgeMuseum.summary", { earned: formatCount(data.earned), total: formatCount(data.total) })
+                ? data.total > 0 ? t("badgeMuseum.summary", { earned: formatCount(data.earned), total: formatCount(data.total) }) : ""
                 : t("badgeMuseum.loading")}
             </Text>
             {data?.hidden ? (
@@ -381,7 +388,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
           {isOwner ? (
             <>
               <NameBadgePicker />
-              <FanBadgeEntry onLeave={onClose} />
+              <FanBadgeEntry onOpen={() => setPicking(true)} />
             </>
           ) : fanBadge ? (
             <View style={{ alignItems: "center", gap: 6, paddingTop: 8 }}>
@@ -465,6 +472,13 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
         </Text>
       </View>
     </GlassModal>
+    {picking ? (
+      <FanBadgeSheet
+        onClose={() => setPicking(false)}
+        onStake={() => { onClose(); navigation?.navigate(ScreenNames.Dpay, { initialTab: "stake" }); }}
+      />
+    ) : null}
+    </>
   );
 };
 

@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   segmentBtnActive: { backgroundColor: "#FFFFFF" },
   segmentText: { color: "rgba(255,255,255,0.7)", fontSize: 14, fontWeight: "600" },
   segmentTextActive: { color: "#000000" },
-  fieldLabel: { color: "rgba(255,255,255,0.5)", fontSize: 11, textTransform: "uppercase", marginTop: 14 },
+  fieldLabel: { color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 14 },
   amountInput: {
     marginTop: 6,
     height: 50,
@@ -399,8 +399,6 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.8)",
     fontSize: 12,
     fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,

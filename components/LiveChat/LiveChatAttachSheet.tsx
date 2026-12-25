@@ -93,7 +93,7 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
       blurIntensity={30}
     >
       <View className="pb-4 pt-2">
-        <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold uppercase tracking-widest">
+        <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
           {t('liveChat.attachTitle', 'Add to your message')}
         </Text>
 
@@ -116,7 +116,7 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
         {/* The picker stays open on a tap: people send two or three of these in
             a row, and closing after each one costs a trip back through the
             attach button every time. */}
-        <Text className="text-theme-neutrals-400 text-xs px-5 pt-3 pb-2 font-semibold uppercase tracking-widest">
+        <Text className="text-theme-neutrals-400 text-xs px-5 pt-3 pb-2 font-semibold">
           {t('liveChat.attachEmoji', 'Emoji')}
         </Text>
         <View className="flex-row flex-wrap px-3">

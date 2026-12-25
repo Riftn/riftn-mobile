@@ -8,7 +8,7 @@
  * poll reads the same wherever it is.
  */
 import React from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import {
@@ -16,6 +16,7 @@ import {
   optionTallies,
   type GovernanceProposal,
 } from "../../services/governance.service";
+import { ConfirmTick } from "../ui/ConfirmTick";
 
 interface Props {
   proposal: GovernanceProposal;
@@ -24,13 +25,13 @@ interface Props {
   /** Omit for a read-only list (the board card opens the proposal instead). */
   onVote?: (optionIndex: number) => void;
   disabled?: boolean;
-  /** The answer a vote is on its way to, for its spinner. */
-  pendingOption?: number | null;
+  /** The viewer's own taps, so the tick draws itself. */
+  cheer?: number;
   /** Board card size: no footer. */
   compact?: boolean;
 }
 
-const ProposalOptionsList: React.FC<Props> = ({ proposal, myOption, onVote, disabled, pendingOption, compact }) => {
+const ProposalOptionsList: React.FC<Props> = ({ proposal, myOption, onVote, disabled, cheer, compact }) => {
   const { t } = useTranslation();
   const options = proposal.options ?? [];
   const tallies = optionTallies(proposal);
@@ -77,18 +78,14 @@ const ProposalOptionsList: React.FC<Props> = ({ proposal, myOption, onVote, disa
             <View className="relative z-10 flex-row items-center justify-between px-3">
               <View className="flex-row items-center gap-2 flex-1 min-w-0">
                 {!decided && (
-                  pendingOption === i ? (
-                    <ActivityIndicator size="small" color="#F4F4F5" style={{ width: 16, height: 16 }} />
-                  ) : (
-                    <View
-                      className={`w-4 h-4 border items-center justify-center ${
-                        mine ? "bg-white border-white" : "border-white/30"
-                      }`}
-                      style={{ borderRadius: 8 }}
-                    >
-                      {mine && <View className="w-2 h-2 dark-surface bg-black" style={{ borderRadius: 4 }} />}
-                    </View>
-                  )
+                  <View
+                    className={`w-4 h-4 border items-center justify-center ${
+                      mine ? "bg-white border-white" : "border-white/30"
+                    }`}
+                    style={{ borderRadius: 8 }}
+                  >
+                    {mine && <ConfirmTick cheer={cheer} sparks={false} color="#000000" size={10} />}
+                  </View>
                 )}
                 <Text
                   className={`${compact ? "text-[13px]" : "text-sm"} flex-shrink ${mine || won ? "text-white font-medium" : "text-zinc-300"}`}

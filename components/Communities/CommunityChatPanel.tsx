@@ -12,8 +12,6 @@ import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 import { useDraftState } from '../../hooks/useDraftState';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import ChatPetBadge from "../Pet/ChatPetBadge";
 import SwipeToReply from "../Chat/SwipeToReply";
 import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
@@ -79,7 +77,7 @@ import CommunityBlock from "./CommunityBlock";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
 import Avatar from "../common/Avatar";
-import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrl, resolveBadgeBalance } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrl, resolveBadgeBalance } from "../../libs/misc";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from "../../libs/chatMessageLink";
 import { publicRoom } from '../../libs/community-sessions';
@@ -147,6 +145,7 @@ import { roomChatId } from "../../services/dm/dm.api";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
+import NameBadge from "../common/NameBadge";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -330,12 +329,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           >
             {displayName}
           </Text>
-          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }}>
-            {!!badgeImg && (
-              <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
-            )}
-          </PremiumMark>
-          <ChatPetBadge address={message.wallet_address} fontSize={13} marginLeft={0} />
+          <NameBadge address={message.wallet_address} badge={badgeImg} size={14 * textScale} lineHeight={20 * textScale} rowGap={6} />
+          <ChatPetBadge address={message.wallet_address} fontSize={14 * textScale} marginLeft={0} />
           {!!message.pinned_at && <Icon name="Pin" size={10} color="#A1A1AA" />}
           <Text className="text-white/60 text-xs">
             {formatClock(new Date(message.created_at))}

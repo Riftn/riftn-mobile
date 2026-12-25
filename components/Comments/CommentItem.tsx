@@ -7,8 +7,6 @@ import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
 import { useReplyDelivery } from '../../libs/reply-delivery';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, ActivityIndicator, type AccessibilityActionEvent } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
@@ -30,8 +28,7 @@ import Avatar from "../common/Avatar";
 import NewMemberChip from "../common/NewMemberChip";
 import VoiceNotePlayer from "./VoiceNotePlayer";
 import { useSocialAvatar } from "../../hooks/useSocialAvatar";
-import { getAvatarUrl, buildCdnPath, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
-import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
+import { getAvatarUrl, buildCdnPath, getBadgeUrlFor } from "../../libs/misc";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { isAssistantAddress } from "../../libs/assistant";
 import { checkImpersonation } from "../../libs/impersonation";
@@ -94,6 +91,7 @@ import { subscribePostTipped, commentTipKey } from "../../libs/tip-events";
 import { formatCount } from '../../libs/format-count';
 import { getUserLanguage } from '../../services/translation.service';
 import { baseLanguage } from '../../libs/read-languages';
+import NameBadge from "../common/NameBadge";
 
 /** A comment's language is known and is not the reader's: offer Translate under it. */
 function isOtherLanguage(lang: string | null | undefined, readerLang: string): boolean {
@@ -331,7 +329,6 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
     () => (user?.hideBadgeAndBalance ? undefined : getBadgeUrlFor(user)),
     [user],
   );
-  const badgeRef = useRef<View>(null);
   // Addresses compared case-insensitively, and only when both sides have one:
   // `undefined === undefined` made every comment without a populated author
   // row read as the viewer's own — and a signed-out viewer's own, at that.
@@ -720,22 +717,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               >
                 {displayName}
               </Animated.Text>
-              <PremiumMark address={user?.address || comment.address} style={{ height: 20, marginLeft: 3 }}>
-                {badgeImg && (
-                  <Pressable
-                    ref={badgeRef}
-                    onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImg), badgeRef.current)}
-                    style={{ flexShrink: 0, height: 20, marginLeft: 2, justifyContent: "center" }}
-                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                  >
-                    <BadgeArtwork
-                      source={badgeImg}
-                      style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 0 }]}
-                      contentFit="contain"
-                    />
-                  </Pressable>
-                )}
-              </PremiumMark>
+              <NameBadge address={user?.address || comment.address} badge={badgeImg} size={16} lineHeight={20} />
             </View>
             {/* Creator on one side, name-wearer on the other. Both answer the
                 same question a reader is asking — is this really them — so

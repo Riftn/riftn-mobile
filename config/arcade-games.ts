@@ -271,7 +271,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     slug: 'jungle-trail',
     get title() { return _translateCopy("copy.b4c84bb16148", { defaultValue: "Jungle Trail" }); },
     get tagline() { return _translateCopy("copy.31d619c4fc45", { defaultValue: "Walk a rainforest that is built the moment you arrive." }); },
-    get description() { return _translateCopy("copy.96b3207d2940", { defaultValue: "A first-person walk through a procedurally generated rainforest — a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive." }); },
+    get description() { return _translateCopy("copy.96b3207d2940", { defaultValue: "A first-person walk through a procedurally generated rainforest: a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive." }); },
     get action() { return _translateCopy("copy.9596e412512f", { defaultValue: "Walk in" }); },
     art: `${WEBSITE_LINK}/arcade/jungle-trail.webp`,
     get artAlt() { return _translateCopy("copy.38d4c602d69c", { defaultValue: "A path through dense procedurally generated rainforest canopy in Jungle Trail" }); },

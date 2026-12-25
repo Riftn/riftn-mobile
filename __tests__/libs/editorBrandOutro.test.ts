@@ -3,6 +3,7 @@ import { BRAND_OUTRO_RUNTIME } from "../../libs/editor/brandOutroRuntime";
 
 const logo = [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]] as const;
 const avatar = {} as HTMLCanvasElement;
+const CAPITAL = 0.72;
 
 function drawingContext() {
   const calls: unknown[][] = [];
@@ -19,8 +20,12 @@ function drawingContext() {
     fillRect: (...args: number[]) => calls.push(["rect", ...args]),
     drawImage: (...args: unknown[]) => calls.push(["image", ...args]),
     fillText: (...args: unknown[]) => calls.push(["text", ...args, alpha]),
-    measureText: (text: string) => ({ width: text.length * 20 }),
-    get globalAlpha() { return alpha; }, set globalAlpha(value: number) { alpha = value; },
+    // Middle baseline: capitals sit half above and half below the line.
+    measureText: (text: string) => {
+      const half = Number(/([\d.]+)px/.exec(ctx.font)?.[1] ?? 0) * CAPITAL / 2;
+      return { width: text.length * 20, actualBoundingBoxAscent: half, actualBoundingBoxDescent: half };
+    },
+    get globalAlpha(): number { return alpha; }, set globalAlpha(value: number) { alpha = value; },
     fillStyle: "", textAlign: "", textBaseline: "", font: "",
   };
   return { ctx: ctx as unknown as CanvasRenderingContext2D, calls };
@@ -84,16 +89,21 @@ describe("branded video ending", () => {
   });
 
   it("puts the holder badge after the URL and keeps the pair centred inside the frame", () => {
-    const badge = { width: 110, height: 100 } as HTMLCanvasElement;
+    const art = { width: 110, height: 100 } as HTMLCanvasElement;
+    // The bottom four rows are a claw below the line.
+    const badge = { art, ink: [0, 96] as const };
     for (const name of ["mal", "username".repeat(5)]) {
       const { ctx, calls } = drawingContext();
       drawBrandOutro(ctx, 1080, 1920, 1.8, name, logo, { logo, badge });
       const [, , x, y] = calls.find(c => c[0] === "text") as [string, string, number, number];
-      const [, art, left, top, w, h] = calls.find(c => c[0] === "image") as [string, unknown, number, number, number, number];
-      expect(art).toBe(badge);
+      const [, drawn, left, top, w, h] = calls.find(c => c[0] === "image") as [string, unknown, number, number, number, number];
+      expect(drawn).toBe(art);
       expect(w / h).toBeCloseTo(1.1);
       expect(left).toBeGreaterThan(x);
-      expect(top + h / 2).toBeCloseTo(y);
+      // 1.27 capitals tall, standing on the line the name stands on.
+      const size = Number(/([\d.]+)px/.exec(ctx.font)![1]);
+      expect(h * 0.96).toBeCloseTo(size * CAPITAL * 1.27);
+      expect(top + h * 0.96).toBeCloseTo(y + size * CAPITAL / 2);
       expect(left + w).toBeLessThanOrEqual(1080 * 0.86 + 0.01);
     }
     const signedOut = drawingContext();
@@ -114,7 +124,7 @@ describe("branded video ending", () => {
 
 it("uses identical motion and sound in the native canvas", () => {
   const runtime = new Function(BRAND_OUTRO_RUNTIME + "; return { drawBrandOutro, outroSoundSample };")() as { drawBrandOutro: typeof drawBrandOutro; outroSoundSample: typeof outroSoundSample };
-  for (const art of [{ logo }, { logo, avatar }, { logo, avatar, badge: { width: 110, height: 100 } as HTMLCanvasElement }]) for (const time of [0, 0.3, 0.65, 0.95, 1.06, 1.4, 2.1]) {
+  for (const art of [{ logo }, { logo, avatar }, { logo, avatar, badge: { art: { width: 110, height: 100 } as HTMLCanvasElement, ink: [0, 96] as const } }]) for (const time of [0, 0.3, 0.65, 0.95, 1.06, 1.4, 2.1]) {
     const expected = drawingContext(), native = drawingContext();
     drawBrandOutro(expected.ctx, 1080, 1920, time, "mal", logo, art);
     runtime.drawBrandOutro(native.ctx, 1080, 1920, time, "mal", logo, art);

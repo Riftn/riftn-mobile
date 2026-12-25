@@ -96,7 +96,7 @@ export default function FlowAuthor({ wallet, flow, onClose, onSaved }: Props) {
     <View style={[styles.root, { paddingTop: insets.top + 10 }]}>
       <View style={styles.row}><Text style={styles.title}>{t('creatorFlow.formAuthor')}</Text>{button(t('creatorFlow.close'), close)}</View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 30, gap: 14 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.muted}>{t('creatorFlow.formAuthorHint')}</Text>
+        
         <TextInput accessibilityLabel={t('creatorFlow.flowName')} value={name} editable={!busy} maxLength={120} onChangeText={value => { setName(value); setPlan(null); }} placeholder={t('creatorFlow.flowName')} placeholderTextColor="#71717a" style={styles.input} />
         <View style={styles.wrap}>{TYPES.map(type => <React.Fragment key={type}>{button(`+ ${t(`creatorFlow.${LABELS[type]}`)}`, () => add(type), busy || nodes.length >= 100)}</React.Fragment>)}</View>
         {nodes.map(node => <View key={node.id} style={styles.card}>

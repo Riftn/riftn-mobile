@@ -135,7 +135,7 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
           <Text className="text-theme-neutrals-400 text-xs">{t("conversation.commonGround.sheetHint")}</Text>
         </View>
 
-        <Text style={{ fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", color: "#6F7174" }}>{stepLabel}</Text>
+        <Text style={{ fontSize: 12, color: "#6F7174" }}>{stepLabel}</Text>
 
         {step === 1 && (
           <View style={{ gap: 8 }}>

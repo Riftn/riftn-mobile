@@ -582,8 +582,8 @@ function MyFilesSignedIn() {
       </FilesSheet>
 
       <FilesSheet visible={addOpen} onClose={() => setAddOpen(false)} title={t("myFiles.addTitle")} subtitle={t("myFiles.addBody")}>
-        <SheetRow icon={<Icon name="Upload" size={18} color="#FFFFFF" />} label={t("myFiles.uploadFiles")} hint={t("myFiles.uploadFilesHint")} onPress={pickFiles} />
-        <SheetRow icon={<Icon name="FolderPlus" size={18} color="#FFFFFF" />} label={t("myFiles.newFolder")} hint={t("myFiles.newFolderHint")} onPress={() => { setAddOpen(false); setFolderOpen(true); }} last />
+        <SheetRow icon={<Icon name="Upload" size={18} color="#FFFFFF" />} label={t("myFiles.uploadFiles")} onPress={pickFiles} />
+        <SheetRow icon={<Icon name="FolderPlus" size={18} color="#FFFFFF" />} label={t("myFiles.newFolder")} onPress={() => { setAddOpen(false); setFolderOpen(true); }} last />
       </FilesSheet>
 
       <FilesSheet visible={folderOpen} onClose={() => setFolderOpen(false)} title={t("myFiles.newFolder")}>

@@ -20,7 +20,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  */
 import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   View,
   Text,
@@ -168,7 +168,7 @@ const SellUsernamePanel: React.FC<Props> = ({
           {held.length > 1 && (
             <View style={styles.picker}>
               {held.map((holding) => (
-                <Pressable
+                <Pressable accessibilityState={{ selected: holding.username === sellingUsername }}
                   key={holding.username}
                   onPress={() => onUsernameChange?.(holding.username)}
                   style={[
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   pickerChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: "rgba(255,255,255,0.05)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",

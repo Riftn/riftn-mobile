@@ -7,15 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-  FlatList,
-  Keyboard,
-} from "react-native";
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, FlatList } from "react-native";
 import GlassModal from "../ui/GlassModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -27,7 +19,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import Avatar from "../common/Avatar";
 import { truncateAddress } from "../../libs/strings.util";
 import { useERC20Contract, useWeb3Provider } from "../../hooks/use-web3";
-import { ethers, providers } from "ethers";
+import { ethers } from "ethers";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { parseTxError } from "../../libs/web3.util";
 import { erc20TransferAA } from "../../libs/aa.write";
@@ -246,7 +238,7 @@ const TransferModal: React.FC<TransferModalProps> = ({
       const selected =
         recipient?.walletAddress === addr || recipient?.address === addr;
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityState={{ selected: selected }}
           className={`flex-row items-center p-2 rounded-lg ${
             selected ? "bg-theme-neutrals-800" : "bg-theme-neutrals-900"
           }`}

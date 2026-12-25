@@ -131,7 +131,7 @@ function Chip({ label, on, onPress, dot }: { label: string; on: boolean; onPress
       style={{
         paddingHorizontal: 12,
         paddingVertical: 7,
-        borderRadius: 999,
+        borderRadius: 8,
         marginRight: 6,
         backgroundColor: on ? WHITE : "transparent",
         borderWidth: 1,
@@ -944,7 +944,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", lo
                           onPress={() => { setFont(f.id); styleSelected({ font: f.id }); }}
                           accessibilityRole="button"
                           accessibilityState={{ selected: on }}
-                          style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: on ? WHITE : LINE, backgroundColor: on ? WHITE : "transparent" }}
+                          style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: on ? WHITE : LINE, backgroundColor: on ? WHITE : "transparent" }}
                         >
                           <Text style={{ color: on ? "#000" : DIM, fontSize: 12, ...f.style }}>{t(`upload.studio.font.${f.id}`, { defaultValue: f.label })}</Text>
                         </Pressable>

@@ -1,46 +1,24 @@
-export interface Rate { name: string; min: number; cpmUsd: number }
-export interface Plan { budget: number; tier: string; cpm: number }
+/** What 1,000 views cost, whoever sees the ad. The ad server charges the same. */
+export const AD_CPM_USD = 10;
 
-export function budgetUsd(value: string) {
-  return /^[1-9]\d{0,3}$/.test(value) ? Number(value) : null;
+/** A campaign budget typed on Advertise: whole dollars, $1 to $9,999. */
+export function budgetUsd(value: unknown) {
+  return typeof value === 'string' && /^[1-9]\d{0,3}$/.test(value) ? Number(value) : null;
 }
 
-export function maximum(budget: number, cpm: number) {
-  return Math.floor(budget * 1000 / cpm);
+/** How many views a budget buys. */
+export const viewsFor = (usd: number) => Math.floor((usd * 1000) / AD_CPM_USD);
+
+/** A whole budget spread over up to 10 days, never under $1 a day. */
+export function spreadBudget(budget: number) {
+  const days = Math.min(10, budget);
+  return { days, daily: budget / days };
 }
 
-// Premium starts at Crocodile. These higher tiers can opt into support
-// watches, but they are not inventory for a standard feed campaign.
-export function feedRates(data: unknown, manager: Rate[]): Rate[] {
-  const end = manager.findIndex(rate => rate.name === 'Crocodile');
-  if (end < 1 || !Array.isArray(data)) throw new Error('Missing feed rates');
-  return manager.slice(0, end).map(({ name, min }, i) => {
-    const row = data[i];
-    if (!row || row.name !== name || row.min !== min || !Number.isFinite(row.cpmUsd) || row.cpmUsd <= 0) {
-      throw new Error('Unexpected feed rate');
-    }
-    return { name, min, cpmUsd: Number(row.cpmUsd) };
-  });
-}
-
-export function parsePlan(raw: { budget?: unknown; audience?: unknown; cpm?: unknown }, manager: Rate[], published: Rate[] = manager): Plan | undefined {
-  const budget = typeof raw.budget === 'string' ? budgetUsd(raw.budget) : null;
-  const rate = feedRates(published, manager).find(row => row.name === raw.audience);
-  if (!budget || !rate || String(rate.cpmUsd) !== raw.cpm || !maximum(budget, rate.cpmUsd)) return;
-  return { budget, tier: rate.name, cpm: rate.cpmUsd };
-}
-
-export function planParams(plan: Plan) {
-  return { budget: String(plan.budget), audience: plan.tier, cpm: String(plan.cpm) };
-}
-
-export function dailyLimit(budget: number) {
-  return Math.max(1, Math.ceil(budget / 14));
-}
-
-export function campaignCpm(tiers: string[], manager: Rate[], published: Rate[]) {
-  const selected = tiers.length ? manager.filter(row => tiers.includes(row.name)) : manager;
-  if (!selected.length) return 0;
-  return selected.reduce((total, tier) =>
-    total + (published.find(row => row.name === tier.name)?.cpmUsd ?? tier.cpmUsd), 0) / selected.length;
+/** The web address an ad opens: null when empty, false when it isn't one. */
+export function adLink(value: string): string | null | false {
+  const text = value.trim();
+  if (!text) return null;
+  const address = /^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`;
+  return /^https?:\/\/[^\s/?#@]+\.[^\s/?#@.]+([/?#]\S*)?$/i.test(address) ? address : false;
 }

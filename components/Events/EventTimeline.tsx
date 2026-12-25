@@ -4,7 +4,7 @@
  * Same as web's EventTimeline.
  */
 import { useSceneText } from "../../theme/sceneText";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useNavigation } from "@react-navigation/native";
@@ -27,6 +27,8 @@ import type { CommunityEvent } from "../../services/events.service";
 import GeneratedEventCover from "./GeneratedEventCover";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
+import { ConfirmTick } from "../ui/ConfirmTick";
+import { haptic } from "../../libs/haptics";
 
 export type TimelineLive = LiveSlide & { open: boolean };
 type Item = TimelineItem<CommunityEvent, AudioSpace, TimelineLive>;
@@ -144,10 +146,11 @@ function Picture({ uri, icon }: { uri?: string | null; icon: IconName }) {
   );
 }
 
-function End({ label, on }: { label: string; on?: boolean }) {
+function End({ label, on, cheer }: { label: string; on?: boolean; /** Ticks a yes; bump it on the reader's own tap. */ cheer?: number }) {
   const c = useKitColors();
   return (
     <View style={[styles.end, on ? { backgroundColor: c.activeBg, borderColor: c.activeBg } : { borderColor: c.hairline }]}>
+      {on && cheer !== undefined ? <ConfirmTick cheer={cheer} color={c.activeInk} size={14} /> : null}
       <Text className={on ? undefined : "text-theme-neutrals-100"} style={[styles.endLabel, on && { color: c.activeInk }]}>{label}</Text>
     </View>
   );
@@ -156,11 +159,12 @@ function End({ label, on }: { label: string; on?: boolean }) {
 function Remind({ stageId }: { stageId: string }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(stageId);
+  const { hasReminder, toggleReminder } = useStageReminder(stageId);
+  const [cheer, setCheer] = useState(0);
   return (
-    <Pressable onPress={() => requireAuth(toggleReminder)} disabled={isToggling} hitSlop={8} accessibilityRole="button"
-      accessibilityState={{ selected: hasReminder, disabled: isToggling }} style={({ pressed }) => ({ opacity: isToggling ? 0.45 : pressed ? 0.85 : 1 })}>
-      <End on={hasReminder} label={hasReminder ? t("events.reminderOn") : t("events.remindMe")} />
+    <Pressable onPress={() => { haptic.tap(); if (!hasReminder) setCheer((taps) => taps + 1); requireAuth(toggleReminder); }} hitSlop={8} accessibilityRole="button"
+      accessibilityState={{ selected: hasReminder }} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+      <End on={hasReminder} cheer={cheer} label={hasReminder ? t("events.reminderOn") : t("events.remindMe")} />
     </Pressable>
   );
 }
@@ -176,6 +180,6 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1, fontSize: 14, lineHeight: 19, fontWeight: "600" },
   detail: { fontSize: 12, lineHeight: 16, marginTop: 2 },
   picture: { width: 72, height: 52, borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  end: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  end: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   endLabel: { fontSize: 13, fontWeight: "600" },
 });

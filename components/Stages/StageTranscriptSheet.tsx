@@ -44,7 +44,7 @@ interface Props {
 }
 
 const LANGUAGES = [
-  { get label() { return _translateCopy("copy.ab9ea682af4e", { defaultValue: "Original Language" }); }, value: "original" },
+  { get label() { return _translateCopy("copy.ab9ea682af4e", { defaultValue: "Original language" }); }, value: "original" },
   { get label() { return _translateCopy("copy.ba118bf7fc9c", { defaultValue: "English" }); }, value: "en" },
   { get label() { return _translateCopy("copy.b785e11e822c", { defaultValue: "Español (Spanish)" }); }, value: "es" },
   { get label() { return _translateCopy("copy.51d624360ae7", { defaultValue: "Français (French)" }); }, value: "fr" },
@@ -831,7 +831,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               <View className="bg-white/5 border border-white/10 rounded-xl p-3 mb-3 gap-2">
                 <View className="flex-row items-center gap-2">
                   <Icon name="Sparkles" size={13} color="#D4D4D8" />
-                  <Text className="text-purple-300 font-bold text-xs uppercase tracking-wider">{t("stages.aiSummary")}</Text>
+                  <Text className="text-purple-300 font-bold text-xs">{t("stages.aiSummary")}</Text>
                   {transcript?.summary_status === "processing" && (
                     <Text className="text-[10px] text-zinc-400 font-medium italic">{t("stages.generatingSummary")}</Text>
                   )}
@@ -930,7 +930,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             {/* Transcript scrollable segments list */}
             <SheetScrollView className="flex-1 pr-1" showsVerticalScrollIndicator={false}>
               {transcript?.source_language && language === "original" && (
-                <Text className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider mb-2 ml-1">
+                <Text className="text-xs text-zinc-400 font-semibold mb-2 ml-1">
                   {t("transcript.detectedLanguage", { lang: transcript.source_language })}
                 </Text>
               )}
@@ -970,7 +970,6 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               style={{ backgroundColor: "#0C0C0E" }}
             >
               <Text className="text-white font-bold text-sm mb-1">{t("transcript.renameSpeaker")}</Text>
-              <Text className="text-theme-neutrals-400 text-[11px] mb-3">{t("transcript.renameHint")}</Text>
               <TextInput
                 value={renameText}
                 onChangeText={setRenameText}

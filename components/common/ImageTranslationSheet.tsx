@@ -154,7 +154,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
                     onPress={() => setShowOriginal((v) => !v)}
                     style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
                   >
-                    <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600" }}>
                       {t("feedCard.originalText")}
                     </Text>
                     <Ionicons name={showOriginal ? "chevron-up" : "chevron-down"} size={14} color="#A6A9AC" />

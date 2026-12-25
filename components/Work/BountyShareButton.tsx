@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { shareWithRef } from '../../libs/shareRef';
 import * as Clipboard from 'expo-clipboard';
@@ -14,7 +14,7 @@ import { toastSuccess } from '../../libs/toast';
 import type { WorkJob } from '../../hooks/useWork';
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 
-export default function BountyShareButton({ job }: { job: WorkJob }) {
+export default function BountyShareButton({ job, iconOnly = false }: { job: WorkJob; iconOnly?: boolean }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
@@ -47,10 +47,10 @@ export default function BountyShareButton({ job }: { job: WorkJob }) {
         accessibilityRole="button"
         accessibilityLabel={t('postOptions.share')}
         hitSlop={8}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: iconOnly ? 4 : 12, paddingVertical: 8 }}
       >
         <Icon name="Share2" size={17} color="#E4E4E7" />
-        <Text style={{ color: '#F4F4F5', fontSize: 12 }}>{t('postOptions.share')}</Text>
+        {iconOnly ? null : <Text style={{ color: '#F4F4F5', fontSize: 12 }}>{t('postOptions.share')}</Text>}
       </Pressable>
       <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" scrollable maxHeight="70%" blurIntensity={50}>
         <View style={{ padding: 12, paddingBottom: 24 }}>

@@ -123,6 +123,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
   const numbers = (sum: AdTotals) => [
     cell(names.spend, <AdMoney value={sum.spend} />), cell(names.views, formatCount(sum.views)), cell(t("ads.ctr"), ctrText(sum)),
   ];
+  const nameOf = (id: string) => campaigns.find((row) => row.id === id)?.name ?? "";
   const line = (key: string, id: string, title: string, note: string, cells: React.ReactNode, picture: React.ReactNode, first: boolean) => (
     <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={() => onOpen(id)}>
       <View style={[styles.line, { borderTopColor: c.hairline }, first && { borderTopWidth: 0 }]}>
@@ -166,7 +167,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
       </PagePanel>
       <PagePanel flush>
         {level === "ads" ? creatives.map((creative, index) => line(
-          creative.id, creative.campaign_id, creative.headline, campaigns.find((row) => row.id === creative.campaign_id)?.name ?? "",
+          creative.id, creative.campaign_id, creative.headline || nameOf(creative.campaign_id), nameOf(creative.campaign_id),
           numbers(adTotals(shown.filter((row) => row.creative_id === creative.id))), <AdPicture creative={creative} />, index === 0,
         )) : campaigns.map((campaign, index) => {
           const note = `${t(`ads.statuses.${campaign.status}`)}${campaign.ab_test ? ` · ${t("ads.abTest")}` : ""}`;

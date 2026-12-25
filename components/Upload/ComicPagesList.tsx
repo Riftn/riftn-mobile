@@ -86,7 +86,7 @@ export default function ComicPagesList({ pages, limit, onCaption, onAlt }: {
       </View>
       {pages.length === 0 ? (
         <Text style={{ color: "rgba(255,255,255,0.5)", fontSize: 13, lineHeight: 18 }}>
-          {t("comic.editor.empty", { defaultValue: "Add your pages with the photo button. Each page gets a caption and alt text." })}
+          {t("comic.editor.empty", { defaultValue: "Add your pages with the photo button." })}
         </Text>
       ) : null}
       {pages.map((page, i) => (

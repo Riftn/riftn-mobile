@@ -70,7 +70,7 @@ const CoachSuggestions: React.FC<CoachSuggestionsProps> = ({ status, flags, onDi
             <Icon name="Sparkles" size={14} color="#FDE68A" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 11, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", color: "#FDE68A" }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#FDE68A" }}>
               {t(`conversation.coach.kind.${flag.kind}`)}
             </Text>
             {!!flag.quote && (

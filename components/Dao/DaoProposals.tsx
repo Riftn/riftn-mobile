@@ -30,6 +30,8 @@ import {
   type DaoProposalKind,
 } from "../../hooks/useDaoProposals";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { ConfirmTick } from "../ui/ConfirmTick";
+import { haptic } from "../../libs/haptics";
 
 // Intl constructors are slow on Hermes and every card formats several
 // numbers, so each formatter is built once per locale.
@@ -112,7 +114,11 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
           ? tones.info
           : tones.open;
 
-  const castVote = (type: 1 | -1) =>
+  const [cheer, setCheer] = useState(0);
+  const castVote = (type: 1 | -1) => {
+    if (vote.isPending) return;
+    haptic.tap();
+    setCheer((taps) => taps + 1);
     requireAuth(() =>
       vote.mutate(
         { proposalId: proposal.id, voteType: type },
@@ -127,6 +133,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
         },
       ),
     );
+  };
   const noWeight = isSignedIn && ownWeight <= 0;
 
   return (
@@ -195,30 +202,30 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
         </Text>
       </View>
       <Text style={styles.faint}>
-        {num(quorumPct)}
-        {t("copy.895bc4b96601", { defaultValue: "% participation · 10% quorum · contribution-weighted snapshot" })}
+        {Math.round(quorumPct * 10) / 10}
+        {t("copy.895bc4b96601", { defaultValue: "% voted, 10% needed" })}
       </Text>
 
       {isOpen && (
         <View style={[styles.metaRow, { marginTop: 10, gap: 8 }]}>
           <Pressable
             onPress={() => castVote(1)}
-            disabled={vote.isPending || noWeight}
-            style={[styles.voteBtn, ownVote === 1 && styles.voteAccept, (vote.isPending || noWeight) && { opacity: 0.5 }]}
+            disabled={noWeight}
+            style={[styles.voteBtn, ownVote === 1 && styles.voteAccept, noWeight && { opacity: 0.5 }]}
             accessibilityRole="button"
             accessibilityState={{ selected: ownVote === 1 }}
           >
-            <Icon name="ThumbsUp" size={14} color="#fff" />
+            {ownVote === 1 ? <ConfirmTick cheer={cheer} sparks={false} color="#fff" size={14} /> : <Icon name="ThumbsUp" size={14} color="#fff" />}
             <Text style={styles.voteText}>{t("copy.b50104341b2b", { defaultValue: " Accept" }).trim()}</Text>
           </Pressable>
           <Pressable
             onPress={() => castVote(-1)}
-            disabled={vote.isPending || noWeight}
-            style={[styles.voteBtn, ownVote === -1 && styles.voteReject, (vote.isPending || noWeight) && { opacity: 0.5 }]}
+            disabled={noWeight}
+            style={[styles.voteBtn, ownVote === -1 && styles.voteReject, noWeight && { opacity: 0.5 }]}
             accessibilityRole="button"
             accessibilityState={{ selected: ownVote === -1 }}
           >
-            <Icon name="ThumbsDown" size={14} color="#fff" />
+            {ownVote === -1 ? <ConfirmTick cheer={cheer} sparks={false} color="#fff" size={14} /> : <Icon name="ThumbsDown" size={14} color="#fff" />}
             <Text style={styles.voteText}>{t("copy.90cdcff9db62", { defaultValue: " Reject" }).trim()}</Text>
           </Pressable>
           {isSignedIn && ownWeight > 0 && (
@@ -462,8 +469,8 @@ const styles = StyleSheet.create({
   cardFocused: { borderColor: "rgba(255,255,255,0.4)", backgroundColor: "rgba(255,255,255,0.07)" },
   cardTop: { flexDirection: "row", gap: 10 },
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
-  kind: { color: "#A1A1AA", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.6 },
-  pill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  kind: { color: "#A1A1AA", fontSize: 12 },
+  pill: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   pillText: { fontSize: 11, fontWeight: "600" },
   title: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", marginTop: 6 },
   amount: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

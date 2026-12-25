@@ -23,9 +23,9 @@ const gold = '#f4d49c';
 // The way to pay used last, so Buy goes straight back to it while the app is open.
 let lastMethod: BuyMethod | null = null;
 
-export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boolean; onCredited?: () => void }) {
+export default function PeerEstimate({ appTokens, onCredited, atLeast }: { appTokens: boolean; onCredited?: () => void; atLeast?: number }) {
   const { t, i18n } = useTranslation();
-  const [tokens, setTokens] = useState(10000);
+  const [tokens, setTokens] = useState(() => (atLeast ? packs.find(pack => pack >= atLeast) ?? packs[packs.length - 1] : 10000));
   const [crypto, setCrypto] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const name = useBuyMethodName();

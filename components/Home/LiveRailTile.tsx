@@ -10,11 +10,10 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
-import BadgeArtwork from "../common/BadgeArtwork";
 import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import { formatCompactNumber } from "../../libs/numbers.util";
+import NameBadge from "../common/NameBadge";
 
 export const LIVE_TILE_WIDTH = 120;
 export const LIVE_TILE_GAP = 6;
@@ -45,9 +44,7 @@ export default function LiveRailTile({ item, onPress }: { item: LiveRailItem; on
       <View style={styles.topInfo} pointerEvents="none">
         <Avatar uri={item.avatar} size={20} name={item.name} />
         <Text style={styles.username} numberOfLines={1}>{item.name}</Text>
-        {item.badge ? (
-          <BadgeArtwork source={item.badge} style={getBadgeHoverOpticalStyle(item.badge, 10, 0, 11)} contentFit="contain" />
-        ) : null}
+        <NameBadge badge={item.badge} size={10} lineHeight={11} rowGap={4} />
       </View>
       <View style={styles.bottomInfo} pointerEvents="none">
         <View style={styles.badge}>

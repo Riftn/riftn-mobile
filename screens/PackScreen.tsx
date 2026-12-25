@@ -10,7 +10,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * tier and are enforced by the creator-packs function.
  */
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { shareWithRef } from "../libs/shareRef";
 import * as Clipboard from "expo-clipboard";
@@ -319,8 +319,8 @@ export default function PackScreen() {
               </View>
             )}
             <Text style={styles.meta}>
-              {kindLabel} · {t("creatorPacks.itemCount", { count: pack.item_count })} ·{" "}
-              {t("creatorPacks.saveCount", { count: pack.save_count })}
+              {kindLabel} · {t("creatorPacks.itemCount", { count: pack.item_count })}
+              {pack.save_count > 0 ? ` · ${t("creatorPacks.saveCount", { count: pack.save_count })}` : null}
             </Text>
             <Text style={styles.metaSmall}>{t("creatorPacks.by", { owner: ownerName })}</Text>
           </View>

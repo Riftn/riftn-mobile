@@ -721,7 +721,7 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
           <SettingsAnchor id="team">
             <View className="px-4 mt-4">
               <Text className="text-theme-neutrals-400 text-sm leading-5">
-                {t('teamAccess.intro', 'Let people help run your account without sharing your login or wallet. Pick what each person can do. You can change it or remove them any time.')}
+                {t('teamAccess.intro', 'Let people help run your account without sharing your login.')}
               </Text>
             </View>
           </SettingsAnchor>

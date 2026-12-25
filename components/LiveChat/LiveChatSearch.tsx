@@ -189,7 +189,7 @@ const shortDate = (iso: string, lang?: string) => {
 
 const SectionLabel = ({ children, count }: { children: React.ReactNode; count?: React.ReactNode }) => (
   <View className="flex-row items-center justify-between px-4 pt-3 pb-1">
-    <Text className="text-white/50 text-[11px] font-semibold uppercase" style={{ letterSpacing: 0.6 }}>{children}</Text>
+    <Text className="text-white/50 text-xs font-semibold">{children}</Text>
     {count != null ? <Text className="text-white/50 text-[11px] font-semibold">{typeof count === "number" || typeof count === "string" ? formatCount(count) : count}</Text> : null}
   </View>
 );

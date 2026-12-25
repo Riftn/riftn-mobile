@@ -22,7 +22,6 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { WEBSITE_LINK } from "../../config/links";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import {
-  BURN_ADDRESS,
   CHAIN_LABEL,
   WrongChainError,
   burnNft,
@@ -286,9 +285,10 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
 
   return (
     <Sheet visible={visible} onClose={onClose} busy={!!busy} title={name}>
-      <View style={styles.artWrap}>
+      {/* The forms put the picture away so the fields fit on the screen. */}
+      {mode === "none" ? <View style={styles.artWrap}>
         <NftArt uri={image} postTokenId={target?.postTokenId} style={styles.art} />
-      </View>
+      </View> : null}
       <Text style={styles.sub}>
         {[collection, CHAIN_LABEL[chainId], standard === "erc1155" ? "ERC-1155" : "ERC-721"].filter(Boolean).join(" · ")}
       </Text>
@@ -354,10 +354,10 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
       {traits.length ? (
         <Panel>
           <Text style={styles.panelTitle}>{t("nftMarket.traits", { defaultValue: "Traits" })}</Text>
-          <View style={styles.traits}>
+          <View>
             {traits.map((a, i) => (
               <View key={`${a.trait}:${i}`} style={styles.trait}>
-                <Text style={styles.traitLabel} numberOfLines={1}>{a.trait || "—"}</Text>
+                <Text style={styles.traitLabel} numberOfLines={1}>{a.trait || "·"}</Text>
                 <Text style={styles.traitValue} numberOfLines={1}>{a.value}</Text>
               </View>
             ))}
@@ -428,7 +428,6 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           {target?.postTokenId ? (
             <Note text={t("nftMarket.burnRiftnPost", { defaultValue: "These are fractions of a Riftn post. Burned fractions stop earning and can’t be sold." })} />
           ) : null}
-          <Text style={styles.burnAddress} selectable>{BURN_ADDRESS}</Text>
           <View style={styles.burnSureRow}>
             <Text style={styles.burnSureText}>{t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })}</Text>
             <CustomSwitch value={burnSure} onValueChange={setBurnSure} disabled={!!busy} accessibilityLabel={t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })} />
@@ -448,11 +447,11 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             <Chip label={t("nftMarket.thisNft", { defaultValue: "This NFT" })} active={!wholeCollection} onPress={() => setWholeCollection(false)} />
             <Chip label={t("nftMarket.anyInCollection", { defaultValue: "Any in collection" })} active={wholeCollection} onPress={() => setWholeCollection(true)} />
           </View>
-          <View style={styles.chips}>
+          {listCurrencies.length > 1 ? <View style={styles.chips}>
             {listCurrencies.map((c) => (
               <Chip key={c.address} label={c.symbol} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
             ))}
-          </View>
+          </View> : null}
           <NumberField
             label={t("nftMarket.alertUnder", { symbol: currency ? ppvTokenLabel(currency.symbol) : "", defaultValue: "Tell me when listed at or under ({{symbol}}, optional)" })}
             value={price}
@@ -547,14 +546,12 @@ const styles = StyleSheet.create({
   sub: { color: "#808089", fontSize: 12, marginTop: -4 },
   panelTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   burnTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-  burnAddress: { color: "#808089", fontSize: 11, fontFamily: "monospace" },
   burnSureRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44 },
   burnSureText: { color: "#FFFFFF", fontSize: 14, flex: 1, minWidth: 0 },
   offerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  traits: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  trait: { flexBasis: "47%", flexGrow: 1, minWidth: 0, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.04)", paddingHorizontal: 12, paddingVertical: 8 },
-  traitLabel: { color: "#A1A1AA", fontSize: 11 },
-  traitValue: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginTop: 2 },
+  trait: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingVertical: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.14)" },
+  traitLabel: { color: "#A1A1AA", fontSize: 13, flexShrink: 1 },
+  traitValue: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
   offerMeta: { color: "#808089", fontSize: 11, marginTop: 2 },
   accept: { color: "#FFFFFF" },
   chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },

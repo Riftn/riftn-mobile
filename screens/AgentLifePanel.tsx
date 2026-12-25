@@ -64,7 +64,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onChangeText={value => { setPost(value); setRequestId(randomUUID()); publish.reset(); }} />
       <TextInput accessibilityLabel={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholderTextColor="#A1A1AA" value={imageUrl} editable={!publish.isPending} autoCapitalize="none" keyboardType="url" style={styles.input}
         onChangeText={value => { setImageUrl(value); setRequestId(randomUUID()); publish.reset(); }} />
-      <Text style={styles.muted}>{t('agents.life.queueHelp', { defaultValue: 'Publishes your exact text. Shared 20-minute post gap applies. No minting.' })}</Text>
+      <Text style={styles.muted}>{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</Text>
       <Pressable accessibilityRole="button" disabled={publish.isPending || !post.trim()} onPress={() => publish.mutate()}><Text style={styles.text}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</Text></Pressable>
       {publish.error && <Text accessibilityRole="alert" style={styles.error}>{publish.error.message}</Text>}
       {publish.isSuccess && <Text style={styles.text}>{t('agents.life.postQueued', { defaultValue: 'Post queued. Track it in Tasks above.' })}</Text>}
@@ -103,6 +103,6 @@ const styles = StyleSheet.create({
   panel: { gap: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 12, padding: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }, link: { textDecorationLine: 'underline' },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },
-  muted: { color: '#A1A1AA', fontSize: 12 }, label: { color: '#A1A1AA', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 },
+  muted: { color: '#A1A1AA', fontSize: 12 }, label: { color: '#A1A1AA', fontSize: 12 },
   error: { color: '#fca5a5', fontSize: 13 }, events: { gap: 6 },
 });

@@ -3,7 +3,7 @@ import { PaymentBalance } from '../common/PaymentBalance';
 import { validateMonetization } from '../../libs/monetization';
 import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
+import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * MonetizationPanel
  *
@@ -99,7 +99,7 @@ const SplTokenSelector: React.FC<{
     {SOLANA_SPL_TOKENS.map((t) => {
       const active = (value || "SOL") === t.symbol;
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityState={{ selected: active }}
           key={t.symbol}
           onPress={() => onSelect(t.symbol)}
           className={`px-3 py-1.5 rounded-lg border ${
@@ -509,7 +509,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
               {evmPpvSymbols.map((sym) => {
                 const active = (ppvDraft.tokenSymbol || "DHB") === sym;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityState={{ selected: active }}
                     key={sym}
                     onPress={() => setPpvDraft((d) => ({ ...d, tokenSymbol: sym === "DHB" ? undefined : sym }))}
                     className={`px-3 py-1.5 rounded-lg border ${
@@ -771,7 +771,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 {evmLockTokens.map((tok) => {
                   const active = !gateUseCustom && !gateUseNft && (tokenGateDraft.tokenSymbol || "DHB") === tok.symbol;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityState={{ selected: active }}
                       key={tok.address}
                       onPress={() => {
                         setGateUseCustom(false);
@@ -789,7 +789,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     </TouchableOpacity>
                   );
                 })}
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: gateUseCustom }}
                   onPress={() => {
                     setGateUseCustom(true);
                     setGateUseNft(false);
@@ -804,7 +804,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     {t("monetization.custom")}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: gateUseNft }}
                   testID="nft-gate-chip"
                   onPress={() => {
                     setGateUseNft(true);

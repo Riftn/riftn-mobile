@@ -47,7 +47,6 @@ export default function QuickActionsHost({ children, getScreen }: { children: Re
       <View className="p-5">
         <Text className="text-white text-lg font-bold mb-2">{t(view === 'profiles' ? 'settings.switchAccount' : 'quickActions.title')}</Text>
         {view === 'profiles' ? <ProfilesSection onSelect={close} /> : <>
-          <Text className="text-theme-neutrals-400 text-sm mb-3">{t('quickActions.hint')}</Text>
           <TouchableOpacity accessibilityRole="button" disabled={busy} className="py-4" onPress={() => setView('report')}><Text className="text-white">{t('settings.reportBug')}</Text></TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" disabled={busy} className="py-4" onPress={() => action(async () => { feedEvents.requestRefresh(); await queryClient.refetchQueries({ type: 'active' }, { throwOnError: true }); })}><Text className="text-white">{t('quickActions.refresh')}</Text></TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" disabled={busy} className="py-4" onPress={() => { if (isSignedIn) setView('profiles'); else { close(); requireAuth(() => {}); } }}><Text className="text-white">{t('settings.switchAccount')}</Text></TouchableOpacity>

@@ -95,7 +95,7 @@ export default function BulkCreatePanel({ project, time, current, commit, seek }
 
   const button = (label: string, onPress: () => void, disabled = false, active = false) => <Pressable key={label} accessibilityRole="button" accessibilityState={{ disabled, selected: active }} disabled={disabled} onPress={onPress} className={`min-h-[40px] justify-center rounded-lg border px-3 ${active ? "border-white bg-white/15" : "border-white/20"}`} style={{ opacity: disabled ? 0.35 : 1 }}><Text className="text-xs text-white">{label}</Text></Pressable>;
   return <View className="px-3" style={{ gap: 10 }}>
-    <Text className="text-xs text-white/60">{t("editor.bulk.hint", { defaultValue: "Use the current page as a template. Connect text and QR layers to spreadsheet columns, or put column names in double braces inside your text. Each selected row creates a new page; the original stays in place." })}</Text>
+    <Text className="text-xs text-white/60">{t("editor.bulk.hint", { defaultValue: "Makes one page per spreadsheet row, using this page as the template." })}</Text>
     {button(t("editor.bulk.import", { defaultValue: "Import CSV or TSV" }), () => { void importFile(); })}
     <Text className="text-xs text-white/45">{t("editor.bulk.limits", { defaultValue: "Up to 50 rows and 20 columns" })}</Text>
     <PasteDataImportControls bulk key={project.id} onPrepare={value => { const id = ++request.current; setPendingImport({ id, projectId: project.id, source: value, name: t("editor.dataImport.pastedName", { defaultValue: "pasted spreadsheet" }) }); setError(""); }} />

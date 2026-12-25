@@ -167,7 +167,6 @@ export function SignInMethodsSection() {
       <SettingsInfoRow
         icon="Phone"
         label={t('settings.signInWays.phone')}
-        info={t('settings.signInWays.phoneDesc')}
         description={methods?.phone ?? (methods ? undefined : t('settings.signInWays.emailFirst'))}
         right={methods?.phone ? active : methods && !phoneOpen ? (
           <SettingsButton label={t('settings.signInWays.add')} onPress={() => setPhoneOpen(true)} />
@@ -234,7 +233,6 @@ export function SignInMethodsSection() {
       <SettingsInfoRow
         icon={<SvgXml xml={telegramIcon('currentColor')} color="#A6A9AC" width={20} height={20} />}
         label={TELEGRAM_BRAND}
-        info={t('settings.signInWays.telegramDesc')}
         description={telegram?.name ? `@${telegram.name}` : methods ? undefined : t('settings.signInWays.emailFirst')}
         right={!methods ? null : telegram && !telegram.removable ? active : (
           <SettingsButton

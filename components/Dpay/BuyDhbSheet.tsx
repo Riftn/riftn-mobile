@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import GlassModal from "../ui/GlassModal";
@@ -16,11 +16,13 @@ import PeerEstimate from "./PeerEstimate";
 
 /** Buy Tokens without leaving the screen: the same choices as the wallet's Buy tab, Apple's packs in the App Store build. */
 
-export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMethod = "card" }: {
+export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMethod = "card", atLeast }: {
   visible: boolean;
   onClose: () => void;
   onDelivered?: () => void;
   initialMethod?: "card" | "crypto";
+  /** Tokens still needed: opens on the smallest pack that covers it. */
+  atLeast?: number;
 }) {
   const { t: _copy } = _useCopy();
   const [method, setMethod] = useState<"card" | "crypto">(initialMethod);
@@ -29,7 +31,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
   const appTokens = useAppTokensEnabled();
   const rootStyle = useThemeRootStyle();
   if (DHB_SALES_PAUSED && appTokens && !DIGITAL_PURCHASES_ENABLED) {
-    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={delivered} />;
+    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={delivered} atLeast={atLeast} />;
   }
   if (DHB_SALES_PAUSED) {
     return (
@@ -38,7 +40,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
           {appTokens ? (
             <>
               <View className="px-4 pb-1 pt-4"><BuyTokensHeader onClose={onClose} /></View>
-              {visible && <PeerEstimate appTokens onCredited={delivered} />}
+              {visible && <PeerEstimate appTokens onCredited={delivered} atLeast={atLeast} />}
             </>
           ) : <TokenLaunchNotify />}
         </View>
@@ -52,7 +54,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
         <Text className="text-white/60 text-xs mb-4">{t("superpowers.holdToUnlock")}</Text>
         <View className="flex-row gap-2 mb-4">
           {(["card", "crypto"] as const).map(option => (
-            <TouchableOpacity key={option} onPress={() => setMethod(option)}
+            <TouchableOpacity accessibilityState={{ selected: method === option }} key={option} onPress={() => setMethod(option)}
               className={`flex-1 h-11 rounded-xl border items-center justify-center ${method === option ? "bg-white/20 border-white/40" : "bg-white/5 border-white/10"}`}>
               <Text className="font-semibold" style={{ color: '#fff' }}>{option === "card" ? _copy("copy.be3702e3f1af", { defaultValue: "Card" }) : _copy("copy.df12b8f89b61", { defaultValue: "Crypto" })}</Text>
             </TouchableOpacity>

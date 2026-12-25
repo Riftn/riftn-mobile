@@ -22,7 +22,7 @@ import { formatCount } from "../../libs/format-count";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { PET_STAGES, readChatPet, requestChatPet, subscribeChatPets, treatChatPet, type ChatPet } from "../../services/stream-pet.service";
 import PetSprite from "./PetSprite";
-import { BADGE_CAP_SCALE } from "../../libs/misc";
+import { getNameArtStyle } from "../../libs/nameBadgeLayout";
 
 
 export function useChatPet(address: string | null | undefined) {
@@ -35,18 +35,11 @@ export function useChatPet(address: string | null | undefined) {
 }
 
 /**
- * By a name the pet matches the tier badge beside it (getBadgeOpticalStyle):
- * the badge's body is 1.27 cap heights (0.72em) tall and rests on the name's
- * baseline. In the `fit` crop the pet's head-to-feet fills 90 of the box's 94
- * units (the rest is its shadow), so the box is 94/90 of the badge's height.
- * The row centres it; then it moves so the feet land on the baseline, which
- * native text puts 0.383em below the line's centre (Manrope).
+ * By a name the pet matches the badge beside it (getNameArtStyle). In the
+ * `fit` crop its head-to-feet fills the first 90 of the box's 94 units; the
+ * rest is its shadow, below the line.
  */
-function namePetLayout(fontSize: number) {
-  const box = (fontSize * 0.72 * BADGE_CAP_SCALE * 94) / 90;
-  const feetBelowCentre = box / 2 - (box * 4) / 94;
-  return { box, shift: fontSize * 0.383 - feetBelowCentre };
-}
+const FEET = 90 / 94;
 
 export default function ChatPetBadge({
   address,
@@ -70,8 +63,7 @@ export default function ChatPetBadge({
 }
 
 function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: ChatPet; fontSize: number; lineHeight: number; marginLeft: number }) {
-  const { box, shift } = namePetLayout(fontSize);
-  const margin = Math.min(0, (lineHeight - box) / 2);
+  const place = getNameArtStyle(fontSize, lineHeight, 0, FEET);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
@@ -118,9 +110,9 @@ function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: Chat
         accessibilityLabel={t("streamPet.chat.open", { pet: pet.name, stage })}
         onPress={() => setOpen(true)}
         hitSlop={10}
-        style={{ width: box, height: box, marginLeft, marginTop: margin, marginBottom: margin, alignSelf: "center", transform: [{ translateY: shift }] }}
+        style={{ ...place, marginLeft }}
       >
-        <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={box} chomp={chomp} fit />
+        <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={place.height} chomp={chomp} fit />
       </Pressable>
       <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent blurIntensity={50}>
         <View style={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 14 }, rootStyle]}>

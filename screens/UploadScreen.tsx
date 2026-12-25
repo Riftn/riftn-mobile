@@ -137,6 +137,7 @@ import type { DmVideoOptions } from "../libs/dm-video-options";
 import { useVideoPreviewBox } from "../components/Upload/VideoCoverBox";
 import VideoEditButton from "../components/Upload/VideoEditButton";
 import DraftVideoProgress from "../components/Upload/DraftVideoProgress";
+import { DeHubLoader } from "../components/DeHubLoader";
 import { startDraftVideo, cancelDraftVideo } from "../services/draftVideo";
 import { startDraftImage } from "../services/draftImage";
 import ChoiceRow from "../components/Upload/ChoiceRow";
@@ -2500,6 +2501,10 @@ export default function UploadScreen() {
     }
   }, [pickedImages.length, imageLimit, adoptImageAssets]);
 
+  // The iPhone's library closes the moment a clip is chosen, then converts it.
+  // That can take a while on a long clip, and the composer used to sit empty.
+  const [preparingPick, setPreparingPick] = useState(false);
+
   /**
    * One attach button for photos and videos. A post carries either a single
    * video or up to the creator's badge image allowance — never both — the same rule dehubweb enforces
@@ -2518,6 +2523,7 @@ export default function UploadScreen() {
     try {
       await runWithPermissions(["photos"], async () => {
         const remaining = imageLimit - pickedImages.length;
+        setPreparingPick(true);
         const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
           // A draft that already holds a clip is replacing it, so the picker
           // opens on videos alone rather than offering images it would have to
@@ -2550,6 +2556,8 @@ export default function UploadScreen() {
       });
     } catch (err) {
       console.error("[UploadScreen] media pick error:", err);
+    } finally {
+      setPreparingPick(false);
     }
   }, [
     mediaDisabled,
@@ -3537,7 +3545,7 @@ export default function UploadScreen() {
                 {composerSchedule
                   ? t("upload.liveTiming.laterHint", { defaultValue: "Followers get a reminder before you start." })
                   : isStageMode
-                    ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
+                    ? ""
                     : liveGame && !liveSettings.useEncoder
                       ? t("live.screenShare.anyApp")
                       : !liveSettings.cameraOn
@@ -3929,6 +3937,14 @@ export default function UploadScreen() {
                 cover={pickedImages[0]?.uri}
                 title={titleText}
               />
+            )}
+
+            {preparingPick && !pickedVideo && pickedImages.length === 0 && (
+              <View testID="upload-preparing" accessibilityRole="progressbar" accessibilityLabel={t("upload.draftPreparing")}
+                className="mt-3 rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 items-center justify-center" style={{ height: 180, borderRadius: 12 }}>
+                <DeHubLoader size={28} />
+                <Text className="text-theme-neutrals-500 text-xs mt-2">{t("upload.draftPreparing")}</Text>
+              </View>
             )}
 
             {!isLiveMode && mediaMode === "video" && pickedVideo && (

@@ -6,7 +6,7 @@
  * the personality and with the chat model picked there.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
@@ -86,8 +86,6 @@ export default function AssistantDmButtons() {
     });
   }, [persist, style]);
 
-  const current = AI_ASSISTANT_STYLE_OPTIONS.find((s) => s.id === style) || AI_ASSISTANT_STYLE_OPTIONS[0];
-
   return (
     <View className="flex-row items-center">
       {/* Builder is not in the App Store build (config/storefront). */}
@@ -110,7 +108,7 @@ export default function AssistantDmButtons() {
         accessibilityRole="button"
         accessibilityLabel={t('assistant.aiPersonality')}
       >
-        <Text style={{ fontSize: 18 }}>{current.emoji}</Text>
+        <Icon name="Smile" size={20} color="#E5E7EB" />
       </TouchableOpacity>
       <TouchableOpacity
         className={BUTTON}

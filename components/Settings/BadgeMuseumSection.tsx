@@ -6,7 +6,7 @@
  * Badge Museum on my profile" is switched on. "View my Badge Museum" opens the
  * full museum (earned and locked, with progress) for yourself either way.
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { SettingsAnchor } from './SettingsAnchor';
@@ -57,8 +57,7 @@ export default function BadgeMuseumSection() {
     <SettingsAnchor id="badge-museum">
       <SettingsToggleRow
         icon="Landmark"
-        label={t('badgeMuseum.title')}
-        info={[t('badgeMuseum.showSetting'), t('badgeMuseum.showSettingHint')]}
+        label={t('badgeMuseum.showSetting')}
         value={data?.hidden === false}
         disabled={disabled}
         busy={busy}
@@ -70,7 +69,7 @@ export default function BadgeMuseumSection() {
         icon="Eye"
         label={t('badgeMuseum.viewMine')}
         description={data
-          ? t('badgeMuseum.summary', { earned: formatCount(data.earned), total: formatCount(data.total) })
+          ? data.total > 0 ? t('badgeMuseum.summary', { earned: formatCount(data.earned), total: formatCount(data.total) }) : undefined
           : t('badgeMuseum.loading')}
         onPress={() => setOpen(true)}
       />
@@ -131,7 +130,6 @@ function EarlySupporterRow({ address, username, museumShown }: { address: string
       <SettingsToggleRow
         icon="Award"
         label={t('badgeMuseum.earlySupporterSetting')}
-        info={t('badgeMuseum.earlySupporterSettingHint')}
         value={value}
         disabled={saving}
         busy={saving}

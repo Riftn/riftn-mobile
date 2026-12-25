@@ -95,7 +95,7 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
     mode === 'disable'
       ? t('settings.kidsModeEnterPinHelp', 'This turns Kids Mode off on this device.')
       : stage === 'confirm'
-        ? t('settings.kidsModeConfirmPinHelp', 'So you know you can reproduce it.')
+        ? ' '
         : t('settings.kidsModeSetPinHelp', '4 to 8 digits. You need it to turn Kids Mode off again.');
 
   const action =

@@ -245,7 +245,7 @@ function ConverterSession() {
         if (!seeded.current) continue;
 
         const source = sourceLabelFor(job) ?? t('converter.thatSource');
-        if (key === 'rate-limited') toastInfo(t('converter.toastRateLimited', { source }));
+        if (key === 'rate-limited') toastInfo(t('converter.toastSourceBusy', { source }));
         else if (key === 'completed') {
           toastSuccess(
             job.result?.duplicate
@@ -590,7 +590,7 @@ function ConverterSession() {
         value={intake}
         onChange={setIntake}
         tabs={[
-          { id: 'link', label: t('converter.title') },
+          { id: 'link', label: t('converter.kindVideo') },
           { id: 'podcast', label: t('converter.podcast.tab') },
         ]}
         style={{ paddingHorizontal: 16, paddingVertical: 0 }}

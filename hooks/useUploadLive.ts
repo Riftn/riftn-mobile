@@ -166,8 +166,8 @@ export function useUploadLive() {
       const lines: string[] = [];
       lines.push(
         p.shouldMint || p.monetization.bountyEnabled
-          ? _copy("copy.61149180f885", { defaultValue: "This livestream will be minted on-chain. Please make sure everything is correct before proceeding." })
-          : _copy("copy.eff5d3de4d84", { defaultValue: "This livestream will be published off-chain, no wallet, no gas. Please make sure everything is correct before proceeding." }),
+          ? _copy("copy.61149180f885", { defaultValue: "This live will be minted. Check the details before you start." })
+          : _copy("copy.eff5d3de4d84", { defaultValue: "This live won’t be minted, so there’s no fee. Check the details before you start." }),
       );
 
       if (p.settings.scheduleEnabled && p.settings.scheduledDate) {

@@ -1,5 +1,5 @@
 import MotionClipPlayer from './MotionClipPlayer';
-import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { formatCount } from '../../libs/format-count';
@@ -89,7 +89,6 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}>
           <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{clip.name}</Text>
-          <Text style={{ color: 'hsla(0,0%,100%,0.75)', fontSize: 11, fontWeight: '600' }} numberOfLines={1}>{t('creator.tapToUseLook', { defaultValue: 'Tap to use this look' })}</Text>
         </View>
       </Pressable>;
     };

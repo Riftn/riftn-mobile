@@ -137,8 +137,8 @@ function ActionButton({ label, onPress, disabled, icon, tone = 'quiet' }: { labe
 function TurnPill({ label, hot }: { label: string; hot: boolean }) {
   const accent = useAccentRgb();
   return (
-    <View style={[styles.pill, hot ? { backgroundColor: `rgba(${accent},0.34)`, borderWidth: 1, borderColor: `rgba(${accent},1)` } : { backgroundColor: FILL }]}>
-      <Text style={[styles.pillText, { color: hot ? INK : '#D4D4D8' }]}>{label}</Text>
+    <View style={[hot && styles.pill, hot && { backgroundColor: `rgba(${accent},0.34)`, borderWidth: 1, borderColor: `rgba(${accent},1)` }]}>
+      <Text style={[styles.pillText, { color: hot ? INK : '#A1A1AA' }]}>{label}</Text>
     </View>
   );
 }
@@ -587,11 +587,11 @@ const styles = StyleSheet.create({
   status: { fontSize: 14, fontWeight: '600' },
   sub: { color: MUTED, fontSize: 12, marginTop: 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
   actionLabel: { fontSize: 12, fontWeight: '600' },
   line: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, maxWidth: '88%' },
   bubble: { borderRadius: 18, paddingHorizontal: 13, paddingVertical: 10, borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.08)' },
-  lineMeta: { color: SOFT, fontSize: 10, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
+  lineMeta: { color: SOFT, fontSize: 11, fontWeight: '500' },
   lineText: { fontSize: 15, lineHeight: 20, marginTop: 2 },
   hint: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: 'hsla(0, 0%, 100%, 0.05)' },
   hintText: { color: '#E4E4E7', fontSize: 13, lineHeight: 18 },
@@ -600,12 +600,12 @@ const styles = StyleSheet.create({
   send: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: INK },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   rowTitle: { fontSize: 14, fontWeight: '600' },
-  pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: '600' },
   field: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: INK, backgroundColor: FILL },
   label: { color: MUTED, fontSize: 12, marginTop: 12, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  choice: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   choiceText: { fontSize: 12, fontWeight: '600' },
   modes: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: FILL, marginBottom: 12 },
   mode: { borderRadius: 999, paddingVertical: 8, alignItems: 'center' },

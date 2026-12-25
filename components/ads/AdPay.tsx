@@ -35,11 +35,16 @@ export function AdPay(props: Props) {
 function TokenPay({ need, onPaid, onBusy, onLater, open }: Props & { open: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data: account } = useAppTokens();
+  const { data: account, refetch } = useAppTokens();
   const [payWith, setPayWith] = useAdPayWith();
   const least = Math.max(MIN_PAY_USD, Math.ceil(need ?? 25));
   const [amount, setAmount] = useState(least);
   const [buying, setBuying] = useState(false);
+  // Buying pays the ad by itself, so nobody has to come back and press Pay.
+  const bought = async () => {
+    const { data: fresh } = await refetch();
+    if (Number(fresh?.balance ?? 0) >= tokens) send();
+  };
   const options = need ? [...new Set([least, ...AMOUNTS.filter((value) => value > least)])] : AMOUNTS;
   const have = account ? Number(account.balance) : null;
   const tokens = amount * TOKENS_PER_USD;
@@ -90,17 +95,17 @@ function TokenPay({ need, onPaid, onBusy, onLater, open }: Props & { open: boole
         <Text style={adStyles.strong}>{t("stores.yourBalance")}</Text>
         {have === null ? <Text style={adStyles.muted}>...</Text> : <TokenAmount amount={whole(have)} size={14} style={adStyles.strong} />}
       </View>
-      {payWith === "usd" ? <Text style={adStyles.muted}>{t("ads.getTokensHint")}</Text> : null}
-      {short > 0 ? (
+      {payWith === "usd" ? <Text style={adStyles.muted}>{t("ads.payNote")}</Text> : null}
+      {short > 0 || payWith === "usd" ? (
         <>
-          <Text style={adStyles.muted}>{t("stores.needMoreTokens", { amount: whole(short) })}</Text>
-          <KitButton label={t("ads.getTokens")} onPress={() => setBuying(true)} />
+          {short > 0 && payWith === "tokens" ? <Text style={adStyles.muted}>{t("stores.needMoreTokens", { amount: whole(short) })}</Text> : null}
+          <KitButton label={busy ? t("ads.paying") : payWith === "tokens" ? t("ads.payAnotherWay") : t("ads.getTokens")} disabled={busy || have === null} onPress={() => setBuying(true)} />
         </>
       ) : (
         <KitButton label={busy ? t("ads.paying") : t("ads.payAmountTokens", { amount: whole(tokens) })} disabled={busy || have === null} onPress={send} />
       )}
       {onLater ? <KitButton variant="quiet" label={t("ads.payLater")} disabled={busy} onPress={onLater} /> : null}
-      <BuyDhbSheet visible={buying} onClose={() => setBuying(false)} />
+      <BuyDhbSheet visible={buying} atLeast={short || tokens} onClose={() => setBuying(false)} onDelivered={() => void bought()} />
     </View>
   );
 }

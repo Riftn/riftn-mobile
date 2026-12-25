@@ -56,7 +56,7 @@ export async function sendCoin(input: CoinSendInput): Promise<CoinSendResult> {
   const amount = ethers.BigNumber.from(units.toString());
 
   if (await isBuiltInWallet(from)) {
-    const notReady = translateCopy('wallet.notReady', { defaultValue: 'Your wallet is not ready. Unlock it and try again.' });
+    const notReady = translateCopy('wallet.notReady', { defaultValue: 'Wallet not ready. Try again in a moment.' });
     const details = await getLocalAccountDetails(from);
     if (!details?.privateKey) throw new Error(notReady);
     // A signer for just this network, so the rest of the app stays where it is.
@@ -73,14 +73,14 @@ export async function sendCoin(input: CoinSendInput): Promise<CoinSendResult> {
     // An imported key holds coins at its plain address: the session signer has it.
   }
 
-  const provider = await input.connectedSigner(coin.chainId, translateCopy('wallet.notReady', { defaultValue: 'Your wallet is not ready. Unlock it and try again.' }));
+  const provider = await input.connectedSigner(coin.chainId, translateCopy('wallet.notReady', { defaultValue: 'Wallet not ready. Try again in a moment.' }));
   const signer = new ethers.providers.Web3Provider(provider, 'any').getSigner();
   const holder = await signer.getAddress();
   if (holder.toLowerCase() !== from.toLowerCase()) {
     throw new Error(translateCopy('wallet.connectedWrongWallet', { defaultValue: 'Connected as {{connected}}. Switch to {{address}}.', connected: holder, address: from }));
   }
   if (Number(await provider.request({ method: 'eth_chainId' })) !== coin.chainId) {
-    throw new Error(translateCopy('wallet.notReady', { defaultValue: 'Your wallet is not ready. Unlock it and try again.' }));
+    throw new Error(translateCopy('wallet.notReady', { defaultValue: 'Wallet not ready. Try again in a moment.' }));
   }
   const sent = coin.isNative
     ? await signer.sendTransaction({ to, value: amount })

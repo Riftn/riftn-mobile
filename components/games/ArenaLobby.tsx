@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   art: { position: 'absolute', top: 0, left: -12, right: -12, height: 260, opacity: 0.5 },
   artShade: { position: 'absolute', top: 130, left: -12, right: -12, height: 130, backgroundColor: 'hsla(0, 0%, 0%, 0.55)' },
   head: { paddingHorizontal: 4, gap: 4 },
-  kicker: { color: '#FBBF24', fontSize: 11, fontWeight: '600', letterSpacing: 2.5, textTransform: 'uppercase' },
+  kicker: { color: '#FBBF24', fontSize: 13, fontWeight: '600' },
   title: { color: '#FFFFFF', fontSize: 28, fontWeight: '700', lineHeight: 34 },
   sub: { color: '#D4D4D8', fontSize: 13, lineHeight: 18 },
   card: {
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'hsla(0, 0%, 100%, 0.14)',
   },
-  label: { color: '#A1A1AA', fontSize: 11, fontWeight: '600', letterSpacing: 2, textTransform: 'uppercase' },
+  label: { color: '#A1A1AA', fontSize: 13, fontWeight: '500' },
   body: { color: '#D4D4D8', fontSize: 13, lineHeight: 18 },
   note: { color: '#A1A1AA', fontSize: 12, lineHeight: 17 },
   problem: { color: '#FCA5A5', fontSize: 13, lineHeight: 18 },

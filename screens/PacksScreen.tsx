@@ -63,7 +63,7 @@ function PackCard({ pack, action }: { pack: CreatorPack; action?: React.ReactNod
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={styles.cardTitle}>{pack.name}</Text>
         <Text style={styles.cardMeta}>
-          {t("creatorPacks.itemCount", { count: pack.item_count })} · {t("creatorPacks.saveCount", { count: pack.save_count })}
+          {t("creatorPacks.itemCount", { count: pack.item_count })}{pack.save_count > 0 ? ` · ${t("creatorPacks.saveCount", { count: pack.save_count })}` : null}
         </Text>
       </View>
     </Pressable>

@@ -184,7 +184,6 @@ export default function PlannedScreen() {
     <View className="flex-1 bg-theme-neutrals-1000">
       <ScreenHeader
         title={t("planned.title", { defaultValue: "Planned" })}
-        subtitle={t("planned.subtitle", { defaultValue: "Posts, Lives and Stages you have scheduled" })}
         icon="events"
         tabs={
           <PageTabs

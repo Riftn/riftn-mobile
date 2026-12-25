@@ -219,7 +219,7 @@ const BridgeTab: React.FC = () => {
       {/* Balance stats */}
       <View className="flex-row gap-3 mb-5" style={mRow}>
         <View className="flex-1 bg-white/5 border border-white/10 rounded-xl p-4" style={mFlat}>
-          <Text className="text-white/50 text-xs uppercase tracking-wider mb-1">
+          <Text className="text-white/50 text-xs mb-1">
             Base
           </Text>
           {loading ? (
@@ -230,7 +230,7 @@ const BridgeTab: React.FC = () => {
           <DhbCoin size={12} style={{ marginTop: 2 }} />
         </View>
         <View className="flex-1 bg-white/5 border border-white/10 rounded-xl p-4" style={mFlat}>
-          <Text className="text-white/50 text-xs uppercase tracking-wider mb-1">{_copy("copy.5dc85dbc155e", { defaultValue: "BNB Chain" })}</Text>
+          <Text className="text-white/50 text-xs mb-1">{_copy("copy.5dc85dbc155e", { defaultValue: "BNB Chain" })}</Text>
           {loading ? (
             <ActivityIndicator size="small" color="#fff" />
           ) : (
@@ -249,7 +249,7 @@ const BridgeTab: React.FC = () => {
         {/* Direction display */}
         <View className="flex-row items-center gap-3 mb-5">
           <View className="flex-1 border border-white/10 bg-white/[0.03] rounded-xl p-3 items-center" style={tile}>
-            <Text className="text-white/60 text-xs uppercase tracking-wider mb-1">
+            <Text className="text-white/60 text-xs mb-1">
               {t("bridge.from")}
             </Text>
             <Text className="text-white text-sm font-semibold">{sourceChain}</Text>
@@ -272,7 +272,7 @@ const BridgeTab: React.FC = () => {
           </TouchableOpacity>
 
           <View className="flex-1 border border-white/10 bg-white/[0.03] rounded-xl p-3 items-center" style={tile}>
-            <Text className="text-white/60 text-xs uppercase tracking-wider mb-1">
+            <Text className="text-white/60 text-xs mb-1">
               {t("bridge.to")}
             </Text>
             <Text className="text-white text-sm font-semibold">{destChain}</Text>
@@ -305,7 +305,7 @@ const BridgeTab: React.FC = () => {
             className="px-2 py-3 -mr-1"
             hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
           >
-            <Text className="text-white/50 text-xs font-bold uppercase">{_copy("copy.2d9c014a222d", { defaultValue: "MAX" })}</Text>
+            <Text className="text-white/50 text-xs font-bold">{_copy("copy.2d9c014a222d", { defaultValue: "MAX" })}</Text>
           </TouchableOpacity>
         </View>
 
@@ -346,7 +346,7 @@ const BridgeTab: React.FC = () => {
 
       {/* Recent bridges */}
       <View className="bg-white/[0.03] border border-white/10 rounded-xl p-4 mb-4" style={mRow}>
-        <Text className="text-white/50 text-xs uppercase tracking-wider mb-3">
+        <Text className="text-white/50 text-xs mb-3">
           {t("bridge.recent")}
         </Text>
         {loadingTransfers ? (

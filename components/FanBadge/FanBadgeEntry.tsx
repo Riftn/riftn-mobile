@@ -21,9 +21,11 @@ interface FanBadgeEntryProps {
   onLeave?: () => void;
   demo?: FanBadgeDemo;
   startOpen?: boolean;
+  /** Set where the row sits in a sheet: that sheet hides itself and shows the picker, so the two never stack. */
+  onOpen?: () => void;
 }
 
-export function FanBadgeEntry({ onLeave, demo, startOpen }: FanBadgeEntryProps) {
+export function FanBadgeEntry({ onLeave, demo, startOpen, onOpen }: FanBadgeEntryProps) {
   const { t, i18n } = useTranslation();
   const { isLight } = useAppTheme();
   // Read softly: previews and tests draw this outside a navigator.
@@ -55,7 +57,7 @@ export function FanBadgeEntry({ onLeave, demo, startOpen }: FanBadgeEntryProps) 
         testID="fan-badge-entry"
         accessibilityRole="button"
         accessibilityLabel={t("fanBadge.title")}
-        onPress={() => setOpen(true)}
+        onPress={() => (onOpen ? onOpen() : setOpen(true))}
         style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
       >
         <View

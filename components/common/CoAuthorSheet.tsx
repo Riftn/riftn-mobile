@@ -188,7 +188,7 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
 
         {loaded && (state.users.length > 0 || (isCreator && (state.pending?.length ?? 0) > 0)) && (
           <View style={{ paddingTop: 8 }}>
-            <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5, paddingHorizontal: 12, paddingBottom: 4 }}>
+            <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600", paddingHorizontal: 12, paddingBottom: 4 }}>
               {t("coAuthors.alreadyOn", "On this post")}
             </Text>
             {state.users.map((u) => (

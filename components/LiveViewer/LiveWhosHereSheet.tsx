@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   watchingText: { flexShrink: 1, color: MUTED, fontSize: 13, fontWeight: "600" },
   bento: { marginHorizontal: 12, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: LINE },
   flat: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.16)" },
-  label: { color: MUTED, fontSize: 11, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 4 },
+  label: { color: MUTED, fontSize: 12, fontWeight: "800", marginBottom: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
   pressedRow: { backgroundColor: LINE },
   disabledRow: { opacity: 0.6 },

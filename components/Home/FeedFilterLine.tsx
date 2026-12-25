@@ -203,7 +203,7 @@ export function NamedFeedsRow({
   };
   return (
     <View testID="named-feeds-row" style={{ marginBottom: 14 }}>
-      <Text style={{ fontSize: 11, letterSpacing: 1, color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds").toUpperCase()}</Text>
+      <Text style={{ fontSize: 11, color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds")}</Text>
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -276,7 +276,7 @@ export function FeedPresetsRow({
   return (
     <View testID="feed-presets-row" style={{ marginBottom: 14 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <Text style={{ fontSize: 11, letterSpacing: 1, color: c.muted }}>{t("feedFilters.myPresets", "My presets").toUpperCase()}</Text>
+        <Text style={{ fontSize: 11, color: c.muted }}>{t("feedFilters.myPresets", "My presets")}</Text>
         {presets.length > 0 ? (
           <TouchableOpacity onPress={() => setEditing((v) => !v)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={{ fontSize: 12, fontWeight: "600", color: c.muted }}>{editing ? t("feedFilters.done", "Done") : t("feedFilters.edit", "Edit")}</Text>

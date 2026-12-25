@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
     alignSelf: 'center',
   },
-  soonBadgeText: { color: 'rgba(255,255,255,0.7)', fontSize: 9, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  soonBadgeText: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '700' },
   soonTitle: { color: '#fff', fontSize: 13, fontWeight: '600', marginTop: 4 },
   chipText: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontFamily: 'monospace' },
 });

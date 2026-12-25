@@ -2,9 +2,6 @@ import { usePerfProbe } from "../../libs/perfTrace";
 import UnreadCountChip from "./UnreadCountChip";
 import ReactionAlertBadge, { reactionAlertLine } from "./ReactionAlertBadge";
 import type { ChatReactionSummary } from "../../services/dm/dm.api";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import React, { memo, useCallback, useMemo, useRef } from "react";
 import { Platform, View, Text, TouchableOpacity } from "react-native";
@@ -36,6 +33,7 @@ import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/M
 import type { NoteEntry } from "../../services/notes.service";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
+import NameBadge from "../common/NameBadge";
 
 interface ConversationItemProps {
   conversation: DmConversation;
@@ -309,11 +307,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
                 >
                   {displayName}
                 </Text>
-                <PremiumMark address={other?.address} size={15} style={{ height: 20, marginLeft: 3 }}>
-                  {badgeImg && (
-                    <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
-                  )}
-                </PremiumMark>
+                <NameBadge address={other?.address} badge={badgeImg} size={16} lineHeight={21} />
               </View>
               <OnlineDot address={other?.address} />
               <NewMemberChip address={other?.address} />

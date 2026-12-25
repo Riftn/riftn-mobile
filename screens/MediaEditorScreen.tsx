@@ -335,7 +335,6 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
               busyId={templateBusy}
               onPick={(id) => { void startFromTemplate(id); }}
             />
-            <Text className="text-theme-neutrals-400 text-xs">{t("editor.videoTemplates.hint")}</Text>
             <Text className="text-white text-lg font-semibold mt-4">{t("editor.templates.heading")}</Text>
             <TemplateTiles
               templates={TEMPLATES.filter(x => x.kind !== "video").map(x => ({ id: x.id, aspect: x.aspect, preview: x.preview, title: t(x.titleKey), ops: x.ops(t) }))}

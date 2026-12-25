@@ -1,8 +1,6 @@
 import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
 import SkeletonBlock from '../Feed/SkeletonBlock';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -19,7 +17,7 @@ import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
 import { getAvatarUrl } from "../../libs/misc";
-import { buildCdnPath, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
+import { buildCdnPath, getBadgeUrlFor } from "../../libs/misc";
 import { WEBSITE_LINK } from "../../config/links";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import type {
@@ -44,6 +42,7 @@ import { expandEmojiTokens } from "../common/EmojiText";
 import { formatCommentTime } from '../../libs/comment-time';
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
+import NameBadge from "../common/NameBadge";
 // A reply is shown as the thread it belongs to, the way the comments section
 // draws one: the post on top, the comment being answered when there is one,
 // then this user's reply, with a line running through the avatars. Every row
@@ -167,15 +166,7 @@ const AuthorHeader: React.FC<AuthorDisplay & { time?: string; onPress?: () => vo
         <Text className="text-sm font-semibold text-white" numberOfLines={1} style={{ flexShrink: 1 }}>
           {name}
         </Text>
-        <PremiumMark address={address} size={14} style={{ height: 20, marginLeft: 3 }}>
-          {badgeImg ? (
-            <BadgeArtwork
-              source={badgeImg}
-              style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
-              contentFit="contain"
-            />
-          ) : null}
-        </PremiumMark>
+        <NameBadge address={address} badge={badgeImg} size={14} lineHeight={20} />
       </View>
       {handle || time ? (
         <View className="flex-row items-center">

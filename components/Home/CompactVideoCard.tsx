@@ -7,7 +7,6 @@ import { compactCoverSize, replayDisplayAspect } from "../../libs/video-display-
 import { knownVideoAspect, rememberVideoAspect, useMediaAspect } from "../../hooks/useMediaAspect";
 import { useCommentCount } from '../../libs/comment-count-store';
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
 import { isHoldGated, isSubscriberGated } from "../../libs/content-gate";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, { memo, useCallback } from "react";
@@ -32,12 +31,12 @@ import { useWarmVideoViewer } from '../../navigation/useWarmVideoViewer';
 import { preparePostMediaNavigation } from '../../libs/post-media-session';
 import { useStreamAccessInfo } from "../../libs/validators.util";
 import { resolveViewCount } from "../../libs/numbers.util";
-import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_INSET, minimalRow } from "../../theme/minimal";
 
 import { formatCount } from '../../libs/format-count';
 import { LinearGradient } from "expo-linear-gradient";
+import NameBadge from "../common/NameBadge";
 
 const tallStyles = StyleSheet.create({
   tile: { width: "100%", aspectRatio: 9 / 16, borderRadius: 14, overflow: "hidden", backgroundColor: "hsla(240,6%,14%,1)" },
@@ -412,15 +411,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
                   {creator}
                 </Text>
               </TouchableOpacity>
-              {badgeImage && (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={handlePressCreator}
-                  className="self-center"
-                >
-                  <BadgeArtwork source={badgeImage} style={getBadgeOpticalStyle(badgeImage, 14)} contentFit="contain" />
-                </TouchableOpacity>
-              )}
+              <NameBadge badge={badgeImage} size={14} lineHeight={20} />
             </View>
           )}
 

@@ -222,10 +222,8 @@ const StageMusicDeck: React.FC = () => {
           <Text
             style={{
               color: "rgba(255,255,255,0.4)",
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: "600",
-              textTransform: "uppercase",
-              letterSpacing: 1,
             }}
           >
             {t("stages.radioShow.myMusic")}

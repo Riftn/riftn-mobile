@@ -249,7 +249,8 @@ const CreateStageModal: React.FC = () => {
   const busy = isLoading || uploading;
 
   return (
-    <GlassModal visible onClose={closeModal} presentation="bottom" dragFromContent>
+    <>
+    <GlassModal visible={!showDatePicker} onClose={closeModal} presentation="bottom" dragFromContent>
       <SheetScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
@@ -273,7 +274,7 @@ const CreateStageModal: React.FC = () => {
         {/* Now / later. Title and description carry across both. */}
         <View style={styles.segment}>
           {(["now", "later"] as Mode[]).map((m) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityState={{ selected: mode === m }}
               key={m}
               onPress={() => { setMode(m); setError(""); }}
               style={[styles.segmentBtn, mode === m && styles.segmentBtnActive]}
@@ -329,14 +330,6 @@ const CreateStageModal: React.FC = () => {
                 <Text style={styles.pickerText}>{whenLabel} · {timeLabel}</Text>
               </TouchableOpacity>
             </View>
-            <ScheduleSheet
-              visible={showDatePicker}
-              onClose={() => setShowDatePicker(false)}
-              scheduledDate={when}
-              onSchedule={(d) => { if (d) setWhen(d); }}
-              title={t("stages.scheduleStage")}
-              kind="stage"
-            />
 
             {/* Cover graphic */}
             {coverUri ? (
@@ -384,6 +377,15 @@ const CreateStageModal: React.FC = () => {
         </TouchableOpacity>
       </SheetScrollView>
     </GlassModal>
+    <ScheduleSheet
+      visible={showDatePicker}
+      onClose={() => setShowDatePicker(false)}
+      scheduledDate={when}
+      onSchedule={(d) => { if (d) setWhen(d); }}
+      title={t("stages.scheduleStage")}
+      kind="stage"
+    />
+    </>
   );
 };
 
@@ -440,9 +442,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
     marginBottom: 12,
   },
   radioTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },

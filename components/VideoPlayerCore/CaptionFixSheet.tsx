@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { color: "#fff", fontSize: 17, fontWeight: "600" },
   hint: { color: "#a1a1aa", fontSize: 13 },
-  originalLabel: { color: "#52525b", fontSize: 11, textTransform: "uppercase", marginTop: 4 },
+  originalLabel: { color: "#52525b", fontSize: 12, marginTop: 4 },
   original: { color: "#d4d4d8", fontSize: 14, lineHeight: 19 },
   input: {
     minHeight: 90,

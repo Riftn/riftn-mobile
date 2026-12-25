@@ -1,5 +1,4 @@
 import { usePerfProbe } from "../../libs/perfTrace";
-import BadgeArtwork from "../common/BadgeArtwork";
 import React, { memo, useCallback, useEffect, useRef } from "react";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useAmbientMotion } from "../../hooks/useAmbientMotion";
@@ -8,11 +7,8 @@ import { useSocialAvatar } from "../../hooks/useSocialAvatar";
 import { useAppTheme } from "../../context/ThemeContext";
 import { View, Text, Pressable } from "react-native";
 import Avatar from "../common/Avatar";
-import { PremiumMark } from "../Premium/PremiumMark";
 import NewMemberChip from "../common/NewMemberChip";
 import Icon from "../ui/Icon";
-import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
-import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
 import { useTranslation } from "react-i18next";
 import { useLiveTarget } from "../../hooks/useIsUserLive";
 import { openLiveTarget } from "../../libs/openLiveTarget";
@@ -21,6 +17,7 @@ import { CoAuthorAvatarBadge, CoAuthorNames } from "../common/CoAuthorBits";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import type { CoAuthorUser } from "../../libs/coAuthors";
 import { avatarRadius } from "../../libs/avatar-shape";
+import NameBadge from "../common/NameBadge";
 
 const ICON_MUTED = "#6F7174";
 // Cancel the buttons' padding so their artwork starts at the card's inset.
@@ -38,8 +35,6 @@ const BOOST_END_SPACE = 14 - 8 - 2 * HEADER_ICON_PAD - MENU_ICON_END_SPACE;
 const DISPLAY_NAME_FONT_SIZE = 16;
 const DISPLAY_NAME_LINE_HEIGHT = 20;
 const TEXT_LIFT = 4;
-const HOLDER_BADGE_SIZE = 16;
-const HOLDER_BADGE_GAP = 0;
 // A bare Text onPress is the least forgiving target on Android: a thin line of
 // 14pt type with no slop, cancelled by a few pixels of finger travel. Name,
 // handle and avatar are real Pressables with room around them.
@@ -133,7 +128,6 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   const { isLight } = useAppTheme();
   const litColor = isLight ? LIT_LIGHT : LIT_DARK;
   const boltPress = onBoostPress ?? (boosted ? onBoostedPress : undefined);
-  const badgeRef = useRef<View>(null);
   // In the feed the face can open a live or Moment. On the post page it
   // opens the same profile as the name and handle.
   const liveTarget = useLiveTarget(postPage ? undefined : address, postPage ? undefined : username);
@@ -197,31 +191,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
           >
             {displayName}
           </Text>
-          <PremiumMark address={address} style={{ height: DISPLAY_NAME_LINE_HEIGHT, marginLeft: 5 }}>
-            {badgeImage && (
-              <Pressable
-                ref={badgeRef}
-                onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImage), badgeRef.current)}
-                hitSlop={6}
-                style={{
-                  flexShrink: 0,
-                  height: DISPLAY_NAME_LINE_HEIGHT,
-                  marginLeft: HOLDER_BADGE_GAP,
-                  justifyContent: "center",
-                }}
-              >
-                {/* The still bitmap is shared; motion mounts only while this badge is active. */}
-                <BadgeArtwork
-                  source={badgeImage}
-                  style={[
-                    getBadgeOpticalStyle(badgeImage, HOLDER_BADGE_SIZE, 0, DISPLAY_NAME_LINE_HEIGHT),
-                  ]}
-                  resizeMode="contain"
-                  fadeDuration={0}
-                />
-              </Pressable>
-            )}
-          </PremiumMark>
+          <NameBadge address={address} badge={badgeImage} size={DISPLAY_NAME_FONT_SIZE} lineHeight={DISPLAY_NAME_LINE_HEIGHT} />
           {address && (
             <View
               style={{

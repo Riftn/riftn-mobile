@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   tag: {
     paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
   },

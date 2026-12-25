@@ -101,16 +101,14 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
                     selected ? "text-white" : "text-white/60"
                   }`}
                 >
-                  {look.emoji} {t(`videoLooks.${look.id}`)}
+                  {t(`videoLooks.${look.id}`)}
                 </Text>
               </TouchableOpacity>
             );
           })}
         </SheetScrollView>
 
-        <Text className="text-white/40 text-[11px] mt-3">
-          {t("videoLooks.hint")}
-        </Text>
+        
       </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>

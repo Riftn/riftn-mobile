@@ -17,6 +17,7 @@ import Avatar from "../components/common/Avatar";
 import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import ScreenHeader from "../components/ScreenHeader";
+import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageSection } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -24,6 +25,9 @@ import { ARCADE_GAMES, type ArcadeGame } from "../config/arcade-games";
 import { COCHRANIZ3R, groupArcadeGames } from "../config/arcade-creators";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useUser } from "../context/AuthContext";
+import { useKidsModeLock } from "../hooks/useKidsModeLock";
+import { useSquareNow } from "../hooks/useSquareNow";
+import { formatCount } from "../libs/format-count";
 import { getAvatarUrl } from "../libs/misc";
 import { getAccountSummaries, getAccountSummariesByUsernames } from "../services/user.service";
 import { fetchArcadeBuilds } from "../services/builder-arcade.service";
@@ -36,8 +40,12 @@ import { useSceneText } from "../theme/sceneText";
 import { useAppTheme } from '../context/ThemeContext';
 import { useRouteBusy } from '../context/RouteBusyContext';
 
+type CardGame = Pick<ArcadeGame, "slug" | "title" | "description" | "action" | "art" | "artAlt">
+  & Partial<Pick<ArcadeGame, "artTitled" | "brand">>;
+
 const GameCard = ({
   game,
+  now,
   onPress,
   onManual,
   manualLabel,
@@ -48,7 +56,9 @@ const GameCard = ({
   onPick,
   pickLabel,
 }: {
-  game: ArcadeGame;
+  game: CardGame;
+  /** One live line under the title, for a place with people in it. */
+  now?: string;
   onPress: (slug: string) => void;
   /** Opens the game on its own manual. */
   onManual?: () => void;
@@ -86,9 +96,12 @@ const GameCard = ({
       {/* Keeps the title legible over whatever the capture happens to be. */}
       {!game.brand && !game.artTitled && <>
         <View style={styles.artScrim} pointerEvents="none" />
-        <Text style={styles.artTitle} numberOfLines={1}>
-          {game.title}
-        </Text>
+        <View style={styles.artWords}>
+          <Text style={styles.artTitle} numberOfLines={1}>
+            {game.title}
+          </Text>
+          {!!now && <Text style={styles.artNow} numberOfLines={1}>{now}</Text>}
+        </View>
       </>}
     </View>
 
@@ -150,6 +163,32 @@ const GameCard = ({
 );
 };
 
+/** The town hall square: its own world, first on the Originals shelf. */
+const SQUARE = { slug: "square", creator: "riftn" } as const;
+
+const SquareCard = ({ open, onPress }: { open: boolean; onPress: () => void }) => {
+  const { t } = useTranslation();
+  const now = useSquareNow(useIsFocused() && !open);
+  const hall = now?.halls[0];
+  return (
+    <GameCard
+      now={now?.people ? [
+        t("square.here", { people: formatCount(now.people) }),
+        hall && `${hall.name}: ${hall.title}`,
+      ].filter(Boolean).join(" · ") : undefined}
+      game={{
+        slug: SQUARE.slug,
+        title: t("square.title"),
+        description: t("square.entryHint"),
+        action: t("square.enter"),
+        art: "https://riftn.com/arcade/town-hall-square.webp",
+        artAlt: "",
+      }}
+      onPress={onPress}
+    />
+  );
+};
+
 const LINK_GAMES = [
   { screen: ScreenNames.Okey, creator: { username: 'galatasaray' }, icon: "Users", title: "games.okey.title", body: "games.okey.cardBlurb", tint: "hsla(155, 55%, 20%, 1)" },
   { screen: ScreenNames.SillyCoin, creator: COCHRANIZ3R, icon: "Coins", title: "games.sillycoin.title", body: "games.sillycoin.cardBlurb", tint: "hsla(35, 70%, 22%, 1)" },
@@ -161,12 +200,12 @@ const LINK_GAMES = [
   { screen: ScreenNames.Spend, creator: COCHRANIZ3R, icon: "Gamepad2", title: "games.spend.title", body: "games.spend.cardBlurb", tint: "hsla(143, 55%, 21%, 1)" },
 ] as const;
 
-function arcadeListingSlug(game: ArcadeGame | { screen: ScreenNames }): string | null {
+function arcadeListingSlug(game: { slug: string } | { screen: ScreenNames }): string | null {
   if (!("screen" in game)) return null;
   return game.screen.toLowerCase();
 }
 
-const CREATOR_GROUPS = groupArcadeGames([...LINK_GAMES, ...ARCADE_GAMES]);
+const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
 const ArcadeScreen = () => {
@@ -180,6 +219,8 @@ const ArcadeScreen = () => {
   const { showUserProfile } = useUserProfileSheet();
   const wallet = useUser()?.walletAddress?.toLowerCase() ?? null;
   const [manageGames, setManageGames] = React.useState(false);
+  const [squareOpen, setSquareOpen] = React.useState(false);
+  const kids = useKidsModeLock();
   const focused = useIsFocused();
   const queryClient = useQueryClient();
   const listingQueryKey = ["arcade-listings"];
@@ -251,7 +292,7 @@ const ArcadeScreen = () => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.intro}>{t("arcade.intro")}</Text>
+        
         {wallet && (
           <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
             style={styles.manage}
@@ -276,6 +317,7 @@ const ArcadeScreen = () => {
         )}
         {CREATOR_GROUPS.map((group) => {
           const games = group.games.filter((game) => {
+            if (game === SQUARE) return !kids;
             const slug = arcadeListingSlug(game);
             return !slug || (listings.data && (!listings.data.hidden.includes(slug) || listings.data.editable.includes(slug)));
           });
@@ -336,7 +378,9 @@ const ArcadeScreen = () => {
                   const action = t(hidden ? "arcade.showListing" : "arcade.hideListing");
                   return (
                     <View key={"slug" in game ? game.slug : game.screen} style={[styles.listingCard, { width: cardWidth }]}>
-                      {"slug" in game ? (
+                      {!("title" in game) ? (
+                        <SquareCard open={squareOpen} onPress={() => setSquareOpen(true)} />
+                      ) : "slug" in game ? (
                         <GameCard
                           game={game}
                           onPress={openGame}
@@ -367,7 +411,7 @@ const ArcadeScreen = () => {
                       {canEdit && (
                         <PrimaryButton
                           title={action}
-                          accessibilityLabel={t("arcade.listingActionLabel", { action, game: "slug" in game ? game.title : t(game.title) })}
+                          accessibilityLabel={t("arcade.listingActionLabel", { action, game: "screen" in game ? t(game.title) : game.slug })}
                           icon={hidden ? "Eye" : "EyeOff"}
                           loading={loading}
                           disabled={changeListing.isPending && !loading}
@@ -422,6 +466,7 @@ const ArcadeScreen = () => {
           </View>
         )}
       </ScrollView>
+      {squareOpen && <SquareWorld onLeave={() => setSquareOpen(false)} />}
       {wallet && manageGames && <BuilderSpaceSheet key={wallet} visible onClose={() => setManageGames(false)} />}
     </View>
   );
@@ -435,13 +480,6 @@ const styles = StyleSheet.create({
   buildName: { fontSize: 14, fontWeight: "600" },
   buildBy: { fontSize: 12, marginTop: -4 },
   content: { paddingTop: 4 },
-  intro: {
-    color: "#A1A1AA",
-    fontSize: 12,
-    lineHeight: 18,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-  },
   submitCard: { gap: 5 },
   submitTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
   submitDescription: { color: "#A1A1AA", fontSize: 12 },
@@ -462,8 +500,9 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "600",
-    padding: 14,
   },
+  artWords: { padding: 14, gap: 2 },
+  artNow: { color: "#FFFFFF", fontSize: 13, fontWeight: "500", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 4 },
   cardBody: { padding: 14, gap: 12 },
   description: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },
   manage: { alignSelf: "flex-start", marginHorizontal: 12, marginBottom: 12 },

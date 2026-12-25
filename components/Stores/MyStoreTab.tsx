@@ -620,7 +620,7 @@ const ListingForm: React.FC<{
                   <Text style={styles.label}>{t("stores.podProviderLabel")}</Text>
                   <View style={styles.chipWrap}>
                     {POD_PROVIDERS.map((p) => (
-                      <Pressable
+                      <Pressable accessibilityState={{ selected: podProvider === p.value }}
                         key={p.value}
                         onPress={() => setPodProvider(p.value)}
                         style={[styles.chip, podProvider === p.value && styles.chipActive]}

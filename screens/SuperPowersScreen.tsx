@@ -155,7 +155,6 @@ export default function SuperPowersScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("superpowers.screenTitle")}
-        subtitle={t("superpowers.screenSubtitle")}
         icon="superpowers"
       />
 
@@ -348,7 +347,6 @@ export default function SuperPowersScreen() {
                 {historyPower ? <SuperPowerIcon power={historyPower.key} style={styles.powerIcon} /> : null}
                 <Text style={styles.historyTitle}>{t("superpowers.usageTitle", { power: historyPower?.label })}</Text>
               </View>
-              <Text style={styles.historySubtitle}>{t("superpowers.usageSubtitle")}</Text>
             </View>
             <Pressable
               onPress={() => setHistoryPower(null)}
@@ -474,9 +472,8 @@ const styles = StyleSheet.create({
 
   heading: {
     color: "rgba(255,255,255,0.7)",
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "600",
-    letterSpacing: 1.2,
     marginTop: 8,
   },
 
@@ -502,7 +499,7 @@ const styles = StyleSheet.create({
   detailName: { color: systemColors.foreground, fontSize: 18, fontWeight: "700" },
   detailNameOff: { color: "#D4D4D8" },
   detailTag: { flexDirection: "row", alignItems: "center", gap: 5, flexWrap: "wrap" },
-  detailTagText: { color: systemColors.mutedForeground, fontSize: 11, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase" },
+  detailTagText: { color: systemColors.mutedForeground, fontSize: 12, fontWeight: "600" },
   detailBadge: { width: 18, height: 18 },
   detailSummary: { color: systemColors.mutedForeground, fontSize: 13.5, lineHeight: 19 },
   detailUses: { color: systemColors.mutedForeground, fontSize: 11.5, fontVariant: ["tabular-nums"] },
@@ -536,7 +533,6 @@ const styles = StyleSheet.create({
   historyHeaderText: { flex: 1, minWidth: 0 },
   historyTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   historyTitle: { color: systemColors.foreground, fontSize: 18, fontWeight: "600" },
-  historySubtitle: { color: systemColors.mutedForeground, fontSize: 12, marginTop: 3 },
   historyList: { maxHeight: 440 },
   historyListContent: { gap: 8 },
   historyEmpty: {

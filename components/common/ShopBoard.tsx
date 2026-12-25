@@ -123,7 +123,7 @@ const ListingRow = memo(function ListingRow({
               checkout sheet opens. */}
           <Text className="text-theme-neutrals-400 text-xs">${money(effectivePrice(product))}</Text>
           {stock !== null && stock !== undefined && stock <= LOW_STOCK_THRESHOLD ? (
-            <Text className="text-amber-400 text-[10px] font-semibold ml-2 uppercase">
+            <Text className="text-amber-400 text-xs font-semibold ml-2">
               {stock === 1 ? t("liveShop.lastOne") : t("liveShop.stockLeft", { count: stock })}
             </Text>
           ) : null}

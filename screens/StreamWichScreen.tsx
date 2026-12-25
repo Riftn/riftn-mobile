@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   art: { marginTop: 12, alignItems: 'center', justifyContent: 'center' },
   minutePop: { position: 'absolute', right: -6, top: 0, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   minutePopText: { fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  status: { marginTop: 12, marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '92%' },
+  status: { marginTop: 12, marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 8, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '92%' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   statusText: { flexShrink: 1, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
   panel: { marginHorizontal: 8, marginBottom: 10, padding: 16, borderRadius: 16, overflow: 'hidden' },

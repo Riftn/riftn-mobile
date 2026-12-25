@@ -1,7 +1,7 @@
 /**
  * The Activity tab's numbers (same as web MarketPulse): six plain questions
  * about real fraction sales for a period you pick, with the change against
- * the period just before. Tap a card for what it means.
+ * the period just before.
  */
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -11,7 +11,7 @@ import { supabase } from "../../services/supabase";
 import { useKitColors } from "../page/PageKit";
 import { formatCount } from "../../libs/format-count";
 import {
-  PULSE_PERIODS, marketPulse, type PulseKey, type PulseListing, type PulsePeriod, type PulseTrade,
+  PULSE_PERIODS, marketPulse, type PulseListing, type PulsePeriod, type PulseTrade,
 } from "../../libs/market-pulse";
 
 export function useMarketPulseData() {
@@ -42,7 +42,6 @@ export default function MarketPulse() {
   const { t } = useTranslation();
   const c = useKitColors();
   const [period, setPeriod] = useState<PulsePeriod>("7d");
-  const [open, setOpen] = useState<PulseKey | null>(null);
   const { data, isLoading } = useMarketPulseData();
   const stats = useMemo(() => (data ? marketPulse(data.trades, data.listings, period) : null), [data, period]);
   if (!stats) {
@@ -79,17 +78,8 @@ export default function MarketPulse() {
 
       <View style={styles.grid}>
         {stats.map((s) => (
-          <Pressable
-            key={s.key}
-            onPress={() => setOpen(open === s.key ? null : s.key)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t(`fractions.pulse.${s.key}`)}: ${s.value}. ${t("fractions.pulse.info")}`}
-            style={[styles.card, open === s.key && styles.cardOpen]}
-          >
-            <View style={styles.cardTop}>
-              <Text style={styles.label} numberOfLines={1}>{t(`fractions.pulse.${s.key}`)}</Text>
-              <Text style={styles.info}>ⓘ</Text>
-            </View>
+          <View key={s.key} style={styles.card}>
+            <Text style={styles.label} numberOfLines={1}>{t(`fractions.pulse.${s.key}`)}</Text>
             <View style={styles.valueRow}>
               <Text style={styles.value}>{formatCount(s.value)}</Text>
               {s.change?.kind === "new" ? (
@@ -100,15 +90,9 @@ export default function MarketPulse() {
                 </Text>
               ) : null}
             </View>
-          </Pressable>
+          </View>
         ))}
       </View>
-
-      {open ? (
-        <Text style={styles.note}>
-          {t(`fractions.pulse.${open}Info`)}{period !== "all" ? ` ${t("fractions.pulse.compare")}` : ""}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -116,7 +100,7 @@ export default function MarketPulse() {
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, marginBottom: 12, gap: 10 },
   periods: { gap: 6 },
-  period: { height: 28, paddingHorizontal: 12, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  period: { height: 28, paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   periodText: { fontSize: 12, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   card: {
@@ -129,20 +113,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.10)",
   },
   cardWait: { height: 63 },
-  cardOpen: { borderColor: "rgba(255,255,255,0.30)" },
-  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
-  label: { flex: 1, color: "#808089", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.4 },
-  info: { color: "#5A5A63", fontSize: 12 },
+  label: { color: "#808089", fontSize: 12, fontWeight: "600" },
   valueRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   value: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", fontVariant: ["tabular-nums"] },
   change: { fontSize: 11, fontWeight: "600" },
   newText: { color: "#A1A1AA", fontSize: 10, fontWeight: "600" },
-  note: {
-    color: "rgba(255,255,255,0.72)",
-    fontSize: 12,
-    lineHeight: 18,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.04)",
-  },
 });

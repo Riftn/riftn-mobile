@@ -5,7 +5,7 @@
  * in the database (community_chat_automod trigger and the buy bot tick), so
  * web and the app enforce the same thing and no client can skip them.
  */
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -118,7 +118,7 @@ export function AutoModTab({ community }: { community: Community }) {
       {[...new Set([...options, value])].sort((a, b) => a - b).map((n) => {
         const active = n === value;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityState={{ selected: active }}
             key={n}
             onPress={() => { if (!active) onPick(n); }}
             disabled={busy || disabled}

@@ -149,7 +149,7 @@ const DataPortabilitySection: React.FC = () => {
         label={t('settings.extractData')}
         description={t(
           'settings.extractDataDescMobile',
-          'Save everything on this account as one file: follows, blocks, saved posts, bookmark folders and settings.',
+          'Follows, blocks, saved posts and settings in one file.',
         )}
         value={exporting ? t('settings.working', 'Working…') : t('settings.download')}
         disabled={exporting}
@@ -168,7 +168,7 @@ const DataPortabilitySection: React.FC = () => {
               })
             : t(
                 'settings.importDataDesc',
-                'Bring an export into this account: follow the same people, restore blocks and folders. You see the numbers before anything is applied.',
+                'You see the numbers before anything changes.',
               )
         }
         value={importing ? t('settings.working', 'Working…') : t('settings.choose', 'Choose file')}

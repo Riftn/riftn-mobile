@@ -83,7 +83,7 @@ function ToolButton({ icon, on, onPress, label, disabled }: { icon: IconName; on
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable className="dark-surface" onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}>
-      <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", borderWidth: 1, borderColor: on ? WHITE : LINE, backgroundColor: on ? WHITE : "transparent" }}>
+      <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 10, justifyContent: "center", borderWidth: 1, borderColor: on ? WHITE : LINE, backgroundColor: on ? WHITE : "transparent" }}>
         <Text style={{ color: on ? "#000" : DIM, fontSize: 12, fontWeight: on ? "700" : "500" }}>{label}</Text>
       </View>
     </Pressable>
@@ -369,7 +369,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
           <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, paddingBottom: 4 }} accessibilityLabel={t("painting.shape")}>
             {ASPECTS.map((a) => (
               <Pressable key={a} className="dark-surface" onPress={() => setAspect(a)} accessibilityRole="button" accessibilityState={{ selected: aspect === a }}>
-                <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: aspect === a ? "hsla(0, 0%, 100%, 0.6)" : LINE, backgroundColor: aspect === a ? "hsla(0, 0%, 100%, 0.15)" : "transparent" }}>
+                <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: aspect === a ? "hsla(0, 0%, 100%, 0.6)" : LINE, backgroundColor: aspect === a ? "hsla(0, 0%, 100%, 0.15)" : "transparent" }}>
                   <Text style={{ color: aspect === a ? WHITE : DIM, fontSize: 11 }}>{t(`painting.aspect.${a}`)}</Text>
                 </View>
               </Pressable>

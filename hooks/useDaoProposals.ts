@@ -218,12 +218,36 @@ export function useCreateDaoProposal() {
 export function useVoteDaoProposal() {
   const qc = useQueryClient();
   const wallet = useWallet();
+  const votesKey = ["dao-proposal-votes", wallet];
   return useMutation({
     mutationFn: ({ proposalId, voteType }: { proposalId: string; voteType: 1 | -1 | 0 }) =>
       callDao<{ action: "voted" | "removed"; weight: number }>(wallet, { action: "vote", proposalId, voteType }),
-    onSuccess: () => {
+    // The side and the bar move on the tap. The weight is only for drawing: the server counts its own.
+    onMutate: async ({ proposalId, voteType }) => {
+      await Promise.all([qc.cancelQueries({ queryKey: KEY }), qc.cancelQueries({ queryKey: votesKey })]);
+      const proposals = qc.getQueryData<DaoProposal[]>(KEY);
+      const votes = qc.getQueryData<Record<string, 1 | -1>>(votesKey);
+      const weight = qc.getQueryData<Record<string, number>>(["dao-proposal-eligibility", wallet])?.[proposalId] ?? 0;
+      if (votes) {
+        const { [proposalId]: before, ...others } = votes;
+        const next = voteType === 0 || before === voteType ? undefined : voteType;
+        qc.setQueryData<Record<string, 1 | -1>>(votesKey, next ? { ...others, [proposalId]: next } : others);
+        const moved = (side: 1 | -1) => (Number(next === side) - Number(before === side)) * weight;
+        qc.setQueryData<DaoProposal[]>(KEY, (rows) => rows?.map((row) => row.id === proposalId ? {
+          ...row,
+          accept_dhb: Math.max(0, row.accept_dhb + moved(1)),
+          reject_dhb: Math.max(0, row.reject_dhb + moved(-1)),
+        } : row));
+      }
+      return { proposals, votes };
+    },
+    onError: (_error, _vote, before) => {
+      if (before?.votes) qc.setQueryData(votesKey, before.votes);
+      if (before?.proposals) qc.setQueryData(KEY, before.proposals);
+    },
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: KEY });
-      qc.invalidateQueries({ queryKey: ["dao-proposal-votes", wallet] });
+      qc.invalidateQueries({ queryKey: votesKey });
     },
   });
 }

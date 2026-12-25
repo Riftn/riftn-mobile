@@ -1,41 +1,29 @@
-import { campaignCpm, dailyLimit, feedRates, maximum, parsePlan, planParams } from '../libs/adPlan';
+import { adLink, budgetUsd, spreadBudget, viewsFor } from '../libs/adPlan';
+import { shapeOf } from '../libs/adShapes';
 
-const rates = [
-  { name: 'none', min: 0, cpmUsd: 10 },
-  { name: 'Ghost Lobster', min: 25000, cpmUsd: 180 },
-  { name: 'Crocodile', min: 1000000, cpmUsd: 2000 },
-];
-describe('feed planner', () => {
-  it('uses the published price and rounds down', () => {
-    const [guest, badge] = feedRates(rates, rates);
-    expect(maximum(100, guest.cpmUsd)).toBe(10000);
-    expect(maximum(100, badge.cpmUsd)).toBe(555);
-    expect(feedRates([{...guest, cpmUsd: 12}, badge], rates)[0].cpmUsd).toBe(12);
-    expect(() => feedRates([guest], rates)).toThrow();
+describe('planning an ad', () => {
+  it('charges $10 for every 1,000 views', () => {
+    expect(viewsFor(10)).toBe(1000);
+    expect(viewsFor(70)).toBe(7000);
   });
-  it('uses updated prices for both the handoff and campaign form', () => {
-    const live = feedRates([{ ...rates[0], cpmUsd: 12 }, rates[1]], rates);
-    const plan = { budget: 120, tier: 'none', cpm: 12 };
-    expect(parsePlan(planParams(plan), rates, live)).toEqual(plan);
-    expect(parsePlan(planParams({ ...plan, cpm: 10 }), rates, live)).toBeUndefined();
-    expect(campaignCpm(['none'], rates, live)).toBe(12);
-    expect(campaignCpm(['none', 'Ghost Lobster'], rates, live)).toBe(96);
+  it('takes whole budgets from $1 to $9,999', () => {
+    for (const value of ['0', '10000', '-5', '1.1', '1e3', '', undefined]) expect(budgetUsd(value)).toBeNull();
+    expect(budgetUsd('9999')).toBe(9999);
   });
-  it('keeps No Badge explicit and transfers multiword tiers', () => {
-    for (const rate of rates.slice(0, 2)) {
-      const plan = { budget: 123, tier: rate.name, cpm: rate.cpmUsd };
-      expect(parsePlan(planParams(plan), rates)).toEqual(plan);
-    }
-    expect(dailyLimit(1)).toBe(1);
-    expect(dailyLimit(100)).toBe(8);
+  it('spreads a budget without going under $1 a day', () => {
+    expect(spreadBudget(3)).toEqual({ days: 3, daily: 1 });
+    expect(spreadBudget(100)).toEqual({ days: 10, daily: 10 });
   });
-  it('rejects stale prices, Premium tiers and invalid budgets', () => {
-    const params = { budget: '100', audience: 'none', cpm: '10' };
-    for (const budget of ['0','10000','-5','1.1','1e3','']) {
-      expect(parsePlan({ ...params, budget }, rates)).toBeUndefined();
-    }
-    expect(parsePlan({ ...params, cpm:'1' }, rates)).toBeUndefined();
-    expect(parsePlan({ ...params, audience:'Crocodile', cpm:'2000' }, rates)).toBeUndefined();
-    expect(parsePlan({ ...params, audience:'missing' }, rates)).toBeUndefined();
+  it('only opens web addresses', () => {
+    expect(adLink(' ')).toBeNull();
+    expect(adLink('example.com/shop?a=1')).toBe('https://example.com/shop?a=1');
+    expect(adLink('https://riftn.com/mal')).toBe('https://riftn.com/mal');
+    for (const value of ['coffee', 'javascript:alert(1)', 'https://', 'mailto:a@b.com', 'two words.com']) expect(adLink(value)).toBe(false);
+  });
+  it('knows the shape of a picture', () => {
+    expect(shapeOf(1080, 1080)).toBe('square');
+    expect(shapeOf(1920, 1080)).toBe('wide');
+    expect(shapeOf(1200, 900)).toBeNull();
+    expect(shapeOf(null, 900)).toBeNull();
   });
 });
