@@ -1,0 +1,52 @@
+name: Released app check
+
+# Installs the Android app people download, lets it pick up the newest update,
+# then opens every public page and saves a picture of each.
+# Runs only from the checks/released-app branch.
+
+on:
+  push:
+    branches: [checks/released-app]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: released-app-${{ github.sha }}
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [winter, system, system-light, hazy, osaka]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --settle --name-match=kvm
+          sudo chmod 0666 /dev/kvm
+      - name: Get the released app
+        run: curl -sfL -o app.apk https://git.riftn.com/RiftnApps/mobile/releases/download/v1.21.1/dehub.apk && ls -la app.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
+          disable-animations: false
+          script: bash check/run.sh ${{ matrix.theme }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-${{ matrix.theme }}
+          path: shots/
+          retention-days: 5
