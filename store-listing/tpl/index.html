@@ -1,0 +1,92 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=fonts.css><style>
+@font-face{font-family:Mono;src:url(f/mono.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#000;overflow:hidden}
+#s{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:#000;color:#fff}
+.a{position:absolute}.bg{inset:0;width:100%;height:100%;object-fit:cover;opacity:.7}
+.w{width:1536px;height:1024px;transform-origin:50% 50%}
+.ph{border-radius:88px;padding:16px;background:linear-gradient(135deg,#e9ebef 0,#6d7076 12%,#1b1c1f 30%,#0d0d0f 55%,#55585e 82%,#f4f5f7 100%);box-shadow:0 0 0 2px #000,0 60px 120px 10px rgba(0,0,0,.85),0 0 90px rgba(255,255,255,.07);transform-origin:50% 0}
+.ph>div{border-radius:74px;overflow:hidden;background:#000;border:9px solid #000;height:100%}
+.ph img{width:100%;display:block}
+.ph.t{border-radius:58px;padding:13px}.ph.t>div{border-radius:47px;border-width:14px}
+.ph:after{content:'';position:absolute;inset:16px;border-radius:74px;background:linear-gradient(115deg,rgba(255,255,255,.13) 0,rgba(255,255,255,.03) 22%,transparent 38%)}
+.dim>div img{filter:brightness(.72)}
+.ic{filter:drop-shadow(0 40px 50px rgba(0,0,0,.8)) brightness(1.12)}
+h1{font-weight:700;line-height:1.0;letter-spacing:-.018em;text-transform:uppercase;white-space:nowrap}
+h1 span{display:block;width:max-content;padding:.04em .06em .06em 0}
+#h{background:linear-gradient(90deg,rgba(255,255,255,.64) 0,rgba(255,255,255,.82) 22%,#fff 60%,#dfe2e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px rgba(0,0,0,.95)) drop-shadow(0 0 44px rgba(255,255,255,.22))}
+.rtl #h{background-image:linear-gradient(270deg,rgba(255,255,255,.64) 0,rgba(255,255,255,.82) 22%,#fff 60%,#dfe2e6 100%)}
+.rtl h1 span{margin-left:auto;padding:.04em 0 .06em .06em}
+#sub{font-family:Mono,var(--ff);font-weight:500;color:#e4e6ea;white-space:nowrap;text-shadow:0 0 6px #000,0 0 12px #000,0 0 18px #000,0 0 30px #000,0 0 44px #000;letter-spacing:.01em}
+#sub i{font-style:normal;opacity:.55;margin-inline-start:1em}
+.scrim{inset:0}
+.br{font-family:Mono;color:#f0f1f3;background:rgba(0,0,0,.8);padding:.5em .95em}
+.br b{position:absolute;width:15px;height:15px;border:2px solid rgba(255,255,255,.6)}
+.gr{inset:0;background:url(grain.png);opacity:.1;mix-blend-mode:overlay}
+</style><div id=s></div><script>
+// slide geometry: percentages of a 1320x2868 board (phone) or 2752x2064 (tablet)
+const W3={ // [x,y,scale,rot,flipX] centre of the wave picture: 0,1 behind phone, 2 in front at the bottom, 3 across the gap over the shade
+ 1:[[180,1850,1.5,72,1],[1180,1500,1.35,-78,0],[1000,2700,1.35,4,0],[760,640,1.18,-9,0]],
+ 2:[[1230,2050,1.5,-74,0],[60,1500,1.3,78,1],[330,2700,1.3,-3,1],[560,640,1.18,8,1]],
+ 3:[[200,1900,1.5,74,1],[1200,1500,1.35,-74,0],[1000,2710,1.35,3,0],[780,650,1.16,-7,0]],
+ 4:[[1220,2100,1.5,-76,0],[80,1500,1.3,74,1],[320,2700,1.35,-4,1],[540,640,1.18,9,1]],
+ 5:[[160,1850,1.5,70,1],[1210,1550,1.35,-80,0],[1020,2700,1.3,5,0],[770,640,1.18,-10,0]],
+ 6:[[1240,2050,1.5,-72,0],[70,1450,1.3,80,1],[310,2710,1.35,-3,1],[560,650,1.16,7,1]],
+ 7:[[190,1900,1.5,74,1],[1190,1500,1.35,-76,0],[1010,2700,1.35,4,0],[770,640,1.18,-8,0]],
+ 8:[[1230,2000,1.5,-74,0],[90,1950,1.5,74,1],[660,2740,1.5,0,0],[560,640,1.18,8,1]]};
+const S={ // front phone, back phone, icons
+ 1:{b:'04',f:['feed',250,880,900,-6],k:['prof',780,1050,760,11],i:[['globe',-70,1120,430,-8],['thumbs-up',930,2130,440,6]]},
+ 2:{b:'07',f:['shorts',170,880,900,6],k:['music',-330,1080,760,-10],i:[['sparkle',930,760,360,8],['camera',-60,2080,470,-6]]},
+ 3:{b:'11',f:['stages',260,880,900,-6],k:['feed',800,1080,760,10],i:[['mic',-90,960,450,-10],['megaphone',900,2050,460,8]]},
+ 4:{b:'19',f:['comm',170,880,900,6],k:['explore',-330,1080,760,-10],i:[['handshake',820,2130,560,-4],['star',-70,960,330,-12]]},
+ 5:{b:'27',f:['prof',250,880,900,-6],k:['shorts',790,1060,760,10],i:[['shield',-80,1000,400,-8],['vault',910,2100,440,6]]},
+ 6:{b:'04',f:['music',170,880,900,6],k:['stages',-330,1080,760,-10],i:[['play',900,760,430,8],['mic',-50,2050,430,-8]]},
+ 7:{b:'07',f:['arcade',250,880,900,-6],k:['comm',790,1060,760,10],i:[['gamepad',-110,1010,520,-10],['rocket',900,2050,440,4]]},
+ 8:{b:'11',f:['t-hazy',250,880,820,0],k:['t-island',-270,1130,740,-9],k2:['t-osaka',840,1120,740,9],i:[['sparkles-duo',930,700,360,8],['star',-70,2120,400,-8]]}};
+const T3={1:[[2250,560,1.7,-6,0],[420,1650,1.6,4,1],[2350,1850,1.5,0,0]],0:[[2300,600,1.7,-12,0],[600,1750,1.7,2,1],[2200,1900,1.4,6,0]]};
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstElementChild};
+window.draw=async({n,fmt,W,H,h,sub,ff,rtl,scr,maxH=1,track,mono,lh=1})=>{
+ const s=document.getElementById('s');s.innerHTML='';s.style.setProperty('--w',W+'px');s.style.setProperty('--h',H+'px');s.style.setProperty('--ff',ff);s.className=rtl?'rtl':'';
+ const d=S[n];const add=x=>{const e=el(x);s.append(e);return e};
+ add(`<img class="a bg" src="bg/bg-${d.b}.jpg">`);
+ const wave=([x,y,z,r,f],o=1,k=1)=>add(`<img class="a w" src="chrome-wave.png" style="left:${x*k-768}px;top:${y*k-512}px;opacity:${o};transform:rotate(${r}deg) scale(${f?-z*k:z*k},${z*k})">`);
+ const phone=(id,x,y,w,r,c='',ar=956/440)=>add(`<div class="a ph ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${(w-50)*ar+50}px;transform:rotate(${r}deg)"><div><img src="${scr}/${id}.webp"></div></div>`);
+ const icon=([id,x,y,w,r],k=1)=>add(`<img class="a ic" src="i/${id}.png" style="left:${x*k}px;top:${y*k}px;width:${w*k}px;transform:rotate(${r}deg)">`);
+ let pad,fs,top,mw,ss;
+ if(fmt==='phone'){
+  const w=W3[n],dy=(H-2868);
+  wave(w[0]);wave(w[1]);wave(w[3]);
+  if(d.k)phone(...d.k,'dim');if(d.k2)phone(...d.k2,'dim');
+  phone(...d.f);wave([w[2][0],w[2][1]+dy,...w[2].slice(2)]);
+  icon(d.i[0]);const j=[...d.i[1]];j[2]+=dy*.8;icon(j);
+  add(`<div class="a scrim" style="background:linear-gradient(180deg,rgba(0,0,0,.8) 0,rgba(0,0,0,.55) 15%,rgba(0,0,0,0) 26%)"></div>`);
+  pad=84;fs=172;top=150;mw=W-pad*2;ss=39;
+ }else if(fmt==='tablet'){
+  const w=T3[n%2];wave(w[0]);wave(w[1]);wave(n%2?[1500,560,1.5,-10,0]:[1250,600,1.5,9,1]);
+  const back=d.k,off=n%2;
+  add(`<div class="a ph t" style="left:${off?760:700}px;top:${off?660:740}px;width:1780px;height:${1780*.75+4}px;transform:rotate(${off?-3:3}deg)"><div><img src="${scr}/tab-${d.f[0]}.webp"></div></div>`);
+  phone(d.f[0],off?330:360,900,560,off?-8:-6);
+  wave(w[2]);const [a,b]=d.i;icon([a[0],off?30:60,1000,360,a[4]]);icon([b[0],2300,1480,400,b[4]]);
+  add(`<div class="a scrim" style="background:linear-gradient(180deg,rgba(0,0,0,.72) 0,rgba(0,0,0,.45) 22%,rgba(0,0,0,0) 38%)"></div>`);
+  pad=130;fs=208;top=120;mw=W-pad*2-300;ss=46;
+ }else{ // feature graphic, drawn at 2048x1000
+  wave([1560,470,1.15,-4,0]);wave([350,900,1.1,2,1],.9);
+  phone('shorts',1500,150,430,9,'dim');phone('feed',1190,110,460,-7);
+  icon(['star',1760,600,250,8]);icon(['globe',1075,690,210,-8]);
+  add(`<div class="a scrim" style="background:linear-gradient(${rtl?90:90}deg,rgba(0,0,0,.8) 0,rgba(0,0,0,.6) 45%,rgba(0,0,0,0) 62%)"></div>`);
+  add(`<img class="a" src="riftn-logo-white.png" style="left:92px;top:96px;height:92px;filter:drop-shadow(0 4px 20px #000)">`);
+  pad=92;fs=128;top=330;mw=rtl?880:940;ss=0;
+ }
+ add('<div class="a gr"></div>');
+ const x=add(`<div class="a" style="top:${top}px;${fmt!=='feature'&&rtl?'right':'left'}:${pad}px;${fmt==='feature'?'width:'+mw+'px':''}"><div id=h><h1 dir="${rtl?'rtl':'ltr'}" style="font-family:${ff};font-size:${fs}px;line-height:${lh};${lh>1.1?'letter-spacing:0':''}"></h1></div>${ss?`<div id=sub dir="${rtl?'rtl':'ltr'}" style="font-size:${ss}px;margin-top:.9em"></div>`:''}</div>`);
+ const H1=x.querySelector('h1');for(const l of h){const e=document.createElement('span');e.textContent=l;H1.append(e)}
+ if(track!=null)H1.style.letterSpacing=track;
+ if(ss){const u=x.querySelector('#sub');u.textContent=sub;const g=document.createElement('i');g.textContent='✕';u.append(g)}
+ if(fmt!=='feature'){const b=add(`<div class="a br" style="left:${pad}px;bottom:${fmt==='phone'?92:86}px;font-size:${fmt==='phone'?36:42}px">// riftn.com<b style="left:0;top:0;border-width:2px 0 0 2px"></b><b style="right:0;top:0;border-width:2px 2px 0 0"></b><b style="left:0;bottom:0;border-width:0 0 2px 2px"></b><b style="right:0;bottom:0;border-width:0 2px 2px 0"></b></div>`)}
+ await document.fonts.ready;await Promise.all([...document.fonts].filter(f=>f.status==='loading').map(f=>f.loaded.catch(()=>0)));
+ let f=fs;const maxBlock=(fmt==='phone'?2.35:fmt==='tablet'?2.3:4.3)*fs*maxH*Math.min(lh,fmt==='tablet'?1.05:1.22);
+ while(f>40&&(Math.max(...[...H1.children].map(e=>e.offsetWidth))>mw||H1.offsetHeight>maxBlock)){f-=2;H1.style.fontSize=f+'px'}
+ if(ss){const u=x.querySelector('#sub');let g=ss;while(u.scrollWidth>mw&&g>20)u.style.fontSize=(g-=1)+'px'}
+ if(fmt==='feature'&&rtl){x.style.textAlign='right'}
+ await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.log('BAD '+i.src))));
+ return{f,h:H1.offsetHeight}};
+</script>

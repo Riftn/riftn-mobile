@@ -1,0 +1,3878 @@
+{
+ "en": {
+  "screens": "en",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "YOUR WORLD",
+    "YOUR FEED"
+   ],
+   [
+    "EVERY FORMAT",
+    "ONE HOME"
+   ],
+   [
+    "YOUR VOICE",
+    "YOUR CHOICE"
+   ],
+   [
+    "FIND YOUR",
+    "PEOPLE"
+   ],
+   [
+    "OWN YOUR",
+    "SPACE"
+   ],
+   [
+    "TURN UP",
+    "YOUR WORLD"
+   ],
+   [
+    "MORE THAN",
+    "A FEED"
+   ],
+   [
+    "ONE APP",
+    "MANY WORLDS"
+   ]
+  ],
+  "lines": [
+   "//COMMUNITY_FIRST_ALWAYS",
+   "//OPEN_SOURCE_SINCE_2021",
+   "//LIVE_AUDIO_AND_VIDEO",
+   "//THERE_IS_A_ROOM_FOR_IT",
+   "//NO_ALGORITHM_OWNS_YOU",
+   "//MUSIC_AND_RADIO",
+   "//GAMES_BUILT_IN",
+   "//PICK_A_THEME"
+  ],
+  "slogan": [
+   "YOU WILL OWN",
+   "EVERYTHING",
+   "AND BE HAPPY"
+  ]
+ },
+ "de": {
+  "screens": "de",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "DEINE WELT",
+    "DEIN FEED"
+   ],
+   [
+    "JEDES FORMAT",
+    "EIN ZUHAUSE"
+   ],
+   [
+    "DEINE STIMME",
+    "DEINE WAHL"
+   ],
+   [
+    "FINDE DEINE",
+    "LEUTE"
+   ],
+   [
+    "DEIN PLATZ",
+    "GEHÖRT DIR"
+   ],
+   [
+    "DREH DEINE",
+    "WELT AUF"
+   ],
+   [
+    "MEHR ALS",
+    "EIN FEED"
+   ],
+   [
+    "EINE APP",
+    "VIELE WELTEN"
+   ]
+  ],
+  "lines": [
+   "//COMMUNITY_ZUERST",
+   "//OPEN_SOURCE_SEIT_2021",
+   "//LIVE_MIT_TON_UND_VIDEO",
+   "//FÜR_ALLES_EIN_RAUM",
+   "//KEIN_ALGORITHMUS_BESITZT_DICH",
+   "//MUSIK_UND_RADIO",
+   "//SPIELE_INKLUSIVE",
+   "//WÄHL_DEIN_DESIGN"
+  ],
+  "slogan": [
+   "DIR WIRD",
+   "ALLES GEHÖREN UND DU",
+   "WIRST GLÜCKLICH SEIN"
+  ]
+ },
+ "fr": {
+  "screens": "fr",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "TON MONDE",
+    "TON FIL"
+   ],
+   [
+    "TOUS LES FORMATS",
+    "UN SEUL LIEU"
+   ],
+   [
+    "TA VOIX",
+    "TON CHOIX"
+   ],
+   [
+    "TROUVE",
+    "LES TIENS"
+   ],
+   [
+    "TON ESPACE",
+    "T'APPARTIENT"
+   ],
+   [
+    "MONTE",
+    "LE SON"
+   ],
+   [
+    "PLUS QU'UN",
+    "SIMPLE FIL"
+   ],
+   [
+    "UNE APPLI",
+    "MILLE MONDES"
+   ]
+  ],
+  "lines": [
+   "//LA_COMMUNAUTÉ_D'ABORD",
+   "//OPEN_SOURCE_DEPUIS_2021",
+   "//AUDIO_ET_VIDÉO_EN_DIRECT",
+   "//IL_Y_A_UN_SALON_POUR_ÇA",
+   "//AUCUN_ALGORITHME_NE_TE_POSSÈDE",
+   "//MUSIQUE_ET_RADIO",
+   "//JEUX_INCLUS",
+   "//CHOISIS_TON_THÈME"
+  ],
+  "slogan": [
+   "TU POSSÉDERAS",
+   "TOUT ET TU",
+   "SERAS HEUREUX"
+  ]
+ },
+ "es": {
+  "screens": "es",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "TU MUNDO",
+    "TU FEED"
+   ],
+   [
+    "CADA FORMATO",
+    "UN SOLO HOGAR"
+   ],
+   [
+    "TU VOZ",
+    "TÚ DECIDES"
+   ],
+   [
+    "ENCUENTRA",
+    "A TU GENTE"
+   ],
+   [
+    "TU ESPACIO",
+    "ES TUYO"
+   ],
+   [
+    "SUBE EL VOLUMEN",
+    "A TU MUNDO"
+   ],
+   [
+    "MÁS QUE",
+    "UN FEED"
+   ],
+   [
+    "UNA APP",
+    "MUCHOS MUNDOS"
+   ]
+  ],
+  "lines": [
+   "//LA_COMUNIDAD_PRIMERO",
+   "//CÓDIGO_ABIERTO_DESDE_2021",
+   "//AUDIO_Y_VIDEO_EN_VIVO",
+   "//HAY_UNA_SALA_PARA_ESO",
+   "//NINGÚN_ALGORITMO_TE_CONTROLA",
+   "//MÚSICA_Y_RADIO",
+   "//JUEGOS_INCLUIDOS",
+   "//ELIGE_UN_TEMA"
+  ],
+  "slogan": [
+   "LO TENDRÁS",
+   "TODO Y",
+   "SERÁS FELIZ"
+  ]
+ },
+ "pt": {
+  "screens": "pt",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "SEU MUNDO",
+    "SEU FEED"
+   ],
+   [
+    "TODO FORMATO",
+    "UM SÓ LUGAR"
+   ],
+   [
+    "SUA VOZ",
+    "SUA ESCOLHA"
+   ],
+   [
+    "ENCONTRE",
+    "SUA TURMA"
+   ],
+   [
+    "SEU ESPAÇO",
+    "É SEU"
+   ],
+   [
+    "AUMENTE O SOM",
+    "DO SEU MUNDO"
+   ],
+   [
+    "MAIS QUE",
+    "UM FEED"
+   ],
+   [
+    "UM APP",
+    "MUITOS MUNDOS"
+   ]
+  ],
+  "lines": [
+   "//COMUNIDADE_EM_PRIMEIRO_LUGAR",
+   "//CÓDIGO_ABERTO_DESDE_2021",
+   "//ÁUDIO_E_VÍDEO_AO_VIVO",
+   "//TEM_UMA_SALA_PARA_ISSO",
+   "//NENHUM_ALGORITMO_MANDA_EM_VOCÊ",
+   "//MÚSICA_E_RÁDIO",
+   "//JOGOS_INCLUSOS",
+   "//ESCOLHA_UM_TEMA"
+  ],
+  "slogan": [
+   "VOCÊ VAI",
+   "TER TUDO E",
+   "SER FELIZ"
+  ]
+ },
+ "pt-PT": {
+  "screens": "pt",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "O TEU MUNDO",
+    "O TEU FEED"
+   ],
+   [
+    "TODOS OS FORMATOS",
+    "UMA SÓ CASA"
+   ],
+   [
+    "A TUA VOZ",
+    "A TUA ESCOLHA"
+   ],
+   [
+    "ENCONTRA",
+    "A TUA GENTE"
+   ],
+   [
+    "O TEU ESPAÇO",
+    "É TEU"
+   ],
+   [
+    "AUMENTA O SOM",
+    "DO TEU MUNDO"
+   ],
+   [
+    "MAIS DO QUE",
+    "UM FEED"
+   ],
+   [
+    "UMA APP",
+    "MUITOS MUNDOS"
+   ]
+  ],
+  "lines": [
+   "//A_COMUNIDADE_EM_PRIMEIRO_LUGAR",
+   "//CÓDIGO_ABERTO_DESDE_2021",
+   "//ÁUDIO_E_VÍDEO_EM_DIRETO",
+   "//HÁ_UMA_SALA_PARA_ISSO",
+   "//NENHUM_ALGORITMO_MANDA_EM_TI",
+   "//MÚSICA_E_RÁDIO",
+   "//JOGOS_INCLUÍDOS",
+   "//ESCOLHE_UM_TEMA"
+  ],
+  "slogan": [
+   "SERÁS DONO",
+   "DE TUDO E",
+   "SERÁS FELIZ"
+  ]
+ },
+ "it": {
+  "screens": "it",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "IL TUO MONDO",
+    "IL TUO FEED"
+   ],
+   [
+    "OGNI FORMATO",
+    "UNA SOLA CASA"
+   ],
+   [
+    "LA TUA VOCE",
+    "LA TUA SCELTA"
+   ],
+   [
+    "TROVA",
+    "LA TUA GENTE"
+   ],
+   [
+    "IL TUO SPAZIO",
+    "È TUO"
+   ],
+   [
+    "ALZA IL VOLUME",
+    "DEL TUO MONDO"
+   ],
+   [
+    "PIÙ DI",
+    "UN FEED"
+   ],
+   [
+    "UN'APP",
+    "TANTI MONDI"
+   ]
+  ],
+  "lines": [
+   "//PRIMA_LA_COMMUNITY",
+   "//OPEN_SOURCE_DAL_2021",
+   "//AUDIO_E_VIDEO_DAL_VIVO",
+   "//C'È_UNA_STANZA_PER_TUTTO",
+   "//NESSUN_ALGORITMO_TI_POSSIEDE",
+   "//MUSICA_E_RADIO",
+   "//GIOCHI_INCLUSI",
+   "//SCEGLI_UN_TEMA"
+  ],
+  "slogan": [
+   "POSSIEDERAI",
+   "TUTTO E",
+   "SARAI FELICE"
+  ]
+ },
+ "ca": {
+  "screens": "ca",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "EL TEU MÓN",
+    "EL TEU FEED"
+   ],
+   [
+    "TOTS ELS FORMATS",
+    "UNA SOLA CASA"
+   ],
+   [
+    "LA TEVA VEU",
+    "TU DECIDEIXES"
+   ],
+   [
+    "TROBA",
+    "LA TEVA GENT"
+   ],
+   [
+    "EL TEU ESPAI",
+    "ÉS TEU"
+   ],
+   [
+    "APUJA EL VOLUM",
+    "DEL TEU MÓN"
+   ],
+   [
+    "MÉS QUE",
+    "UN FEED"
+   ],
+   [
+    "UNA APP",
+    "MOLTS MONS"
+   ]
+  ],
+  "lines": [
+   "//LA_COMUNITAT_PRIMER",
+   "//CODI_OBERT_DES_DEL_2021",
+   "//ÀUDIO_I_VÍDEO_EN_DIRECTE",
+   "//HI_HA_UNA_SALA_PER_A_AIXÒ",
+   "//CAP_ALGORITME_ET_CONTROLA",
+   "//MÚSICA_I_RÀDIO",
+   "//JOCS_INCLOSOS",
+   "//TRIA_UN_TEMA"
+  ],
+  "slogan": [
+   "HO TINDRÀS",
+   "TOT I SERÀS",
+   "FELIÇ"
+  ]
+ },
+ "nl": {
+  "screens": "nl",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "JOUW WERELD",
+    "JOUW FEED"
+   ],
+   [
+    "ELK FORMAAT",
+    "ÉÉN THUIS"
+   ],
+   [
+    "JOUW STEM",
+    "JOUW KEUZE"
+   ],
+   [
+    "VIND",
+    "JOUW MENSEN"
+   ],
+   [
+    "JOUW PLEK",
+    "IS VAN JOU"
+   ],
+   [
+    "ZET JE WERELD",
+    "HARDER"
+   ],
+   [
+    "MEER DAN",
+    "EEN FEED"
+   ],
+   [
+    "ÉÉN APP",
+    "VELE WERELDEN"
+   ]
+  ],
+  "lines": [
+   "//COMMUNITY_ALTIJD_EERST",
+   "//OPEN_SOURCE_SINDS_2021",
+   "//LIVE_AUDIO_EN_VIDEO",
+   "//ER_IS_EEN_KAMER_VOOR",
+   "//GEEN_ALGORITME_BEZIT_JOU",
+   "//MUZIEK_EN_RADIO",
+   "//GAMES_INGEBOUWD",
+   "//KIES_EEN_THEMA"
+  ],
+  "slogan": [
+   "JE ZULT ALLES",
+   "BEZITTEN EN",
+   "GELUKKIG ZIJN"
+  ]
+ },
+ "sv": {
+  "screens": "sv",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "DIN VÄRLD",
+    "DITT FLÖDE"
+   ],
+   [
+    "ALLA FORMAT",
+    "ETT HEM"
+   ],
+   [
+    "DIN RÖST",
+    "DITT VAL"
+   ],
+   [
+    "HITTA DINA",
+    "MÄNNISKOR"
+   ],
+   [
+    "DIN PLATS",
+    "ÄR DIN"
+   ],
+   [
+    "HÖJ VOLYMEN",
+    "I DIN VÄRLD"
+   ],
+   [
+    "MER ÄN",
+    "ETT FLÖDE"
+   ],
+   [
+    "EN APP",
+    "MÅNGA VÄRLDAR"
+   ]
+  ],
+  "lines": [
+   "//COMMUNITYN_FÖRST_ALLTID",
+   "//ÖPPEN_KÄLLKOD_SEDAN_2021",
+   "//LJUD_OCH_VIDEO_LIVE",
+   "//DET_FINNS_ETT_RUM_FÖR_DET",
+   "//INGEN_ALGORITM_ÄGER_DIG",
+   "//MUSIK_OCH_RADIO",
+   "//SPEL_INGÅR",
+   "//VÄLJ_ETT_TEMA"
+  ],
+  "slogan": [
+   "DU KOMMER ATT",
+   "ÄGA ALLT OCH",
+   "VARA LYCKLIG"
+  ]
+ },
+ "da": {
+  "screens": "da",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "DIN VERDEN",
+    "DIT FEED"
+   ],
+   [
+    "ALLE FORMATER",
+    "ÉT HJEM"
+   ],
+   [
+    "DIN STEMME",
+    "DIT VALG"
+   ],
+   [
+    "FIND DINE",
+    "FOLK"
+   ],
+   [
+    "DIT STED",
+    "ER DIT"
+   ],
+   [
+    "SKRU OP FOR",
+    "DIN VERDEN"
+   ],
+   [
+    "MERE END",
+    "ET FEED"
+   ],
+   [
+    "ÉN APP",
+    "MANGE VERDENER"
+   ]
+  ],
+  "lines": [
+   "//FÆLLESSKABET_FØRST_ALTID",
+   "//OPEN_SOURCE_SIDEN_2021",
+   "//LIVE_LYD_OG_VIDEO",
+   "//DER_ER_ET_RUM_TIL_DET",
+   "//INGEN_ALGORITME_EJER_DIG",
+   "//MUSIK_OG_RADIO",
+   "//SPIL_INDBYGGET",
+   "//VÆLG_ET_TEMA"
+  ],
+  "slogan": [
+   "DU KOMMER TIL",
+   "AT EJE ALT OG",
+   "VÆRE GLAD"
+  ]
+ },
+ "no": {
+  "screens": "no",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "DIN VERDEN",
+    "DIN FEED"
+   ],
+   [
+    "ALLE FORMATER",
+    "ETT HJEM"
+   ],
+   [
+    "DIN STEMME",
+    "DITT VALG"
+   ],
+   [
+    "FINN DINE",
+    "FOLK"
+   ],
+   [
+    "DIN PLASS",
+    "ER DIN"
+   ],
+   [
+    "SKRU OPP",
+    "VERDENEN DIN"
+   ],
+   [
+    "MER ENN",
+    "EN FEED"
+   ],
+   [
+    "ÉN APP",
+    "MANGE VERDENER"
+   ]
+  ],
+  "lines": [
+   "//FELLESSKAPET_FØRST_ALLTID",
+   "//ÅPEN_KILDEKODE_SIDEN_2021",
+   "//LYD_OG_VIDEO_DIREKTE",
+   "//DET_FINNES_ET_ROM_FOR_DET",
+   "//INGEN_ALGORITME_EIER_DEG",
+   "//MUSIKK_OG_RADIO",
+   "//SPILL_INNEBYGD",
+   "//VELG_ET_TEMA"
+  ],
+  "slogan": [
+   "DU KOMMER TIL",
+   "Å EIE ALT OG",
+   "VÆRE LYKKELIG"
+  ]
+ },
+ "fi": {
+  "screens": "fi",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "SINUN MAAILMASI",
+    "SINUN SYÖTTEESI"
+   ],
+   [
+    "KAIKKI MUODOT",
+    "YKSI KOTI"
+   ],
+   [
+    "SINUN ÄÄNESI",
+    "SINUN VALINTASI"
+   ],
+   [
+    "LÖYDÄ",
+    "OMASI"
+   ],
+   [
+    "OMA TILASI",
+    "ON SINUN"
+   ],
+   [
+    "KÄÄNNÄ MAAILMASI",
+    "KOVEMMALLE"
+   ],
+   [
+    "ENEMMÄN KUIN",
+    "SYÖTE"
+   ],
+   [
+    "YKSI SOVELLUS",
+    "MONTA MAAILMAA"
+   ]
+  ],
+  "lines": [
+   "//YHTEISÖ_AINA_ENSIN",
+   "//AVOINTA_KOODIA_VUODESTA_2021",
+   "//SUORAA_ÄÄNTÄ_JA_VIDEOTA",
+   "//SIIHEN_ON_HUONE",
+   "//MIKÄÄN_ALGORITMI_EI_OMISTA_SINUA",
+   "//MUSIIKKIA_JA_RADIOTA",
+   "//PELIT_MUKANA",
+   "//VALITSE_TEEMA"
+  ],
+  "slogan": [
+   "OMISTAT",
+   "KAIKEN JA OLET",
+   "ONNELLINEN"
+  ]
+ },
+ "et": {
+  "screens": "et",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "SINU MAAILM",
+    "SINU VOOG"
+   ],
+   [
+    "KÕIK VORMINGUD",
+    "ÜKS KODU"
+   ],
+   [
+    "SINU HÄÄL",
+    "SINU VALIK"
+   ],
+   [
+    "LEIA",
+    "OMAD INIMESED"
+   ],
+   [
+    "SINU RUUM",
+    "ON SINU"
+   ],
+   [
+    "KEERA OMA",
+    "MAAILM VALJEMAKS"
+   ],
+   [
+    "ROHKEM KUI",
+    "VOOG"
+   ],
+   [
+    "ÜKS ÄPP",
+    "PALJU MAAILMU"
+   ]
+  ],
+  "lines": [
+   "//KOGUKOND_ALATI_ESIKOHAL",
+   "//AVATUD_LÄHTEKOOD_AASTAST_2021",
+   "//HELI_JA_VIDEO_OTSE",
+   "//SELLE_JAOKS_ON_RUUM",
+   "//ÜKSKI_ALGORITM_EI_OMA_SIND",
+   "//MUUSIKA_JA_RAADIO",
+   "//MÄNGUD_KAASAS",
+   "//VALI_TEEMA"
+  ],
+  "slogan": [
+   "KÕIK KUULUB",
+   "SULLE JA SA",
+   "OLED ÕNNELIK"
+  ]
+ },
+ "lv": {
+  "screens": "lv",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "TAVA PASAULE",
+    "TAVA PLŪSMA"
+   ],
+   [
+    "VISI FORMĀTI",
+    "VIENAS MĀJAS"
+   ],
+   [
+    "TAVA BALSS",
+    "TAVA IZVĒLE"
+   ],
+   [
+    "ATRODI",
+    "SAVĒJOS"
+   ],
+   [
+    "TAVA VIETA",
+    "PIEDER TEV"
+   ],
+   [
+    "UZGRIEZ SKAĻĀK",
+    "SAVU PASAULI"
+   ],
+   [
+    "VAIRĀK NEKĀ",
+    "PLŪSMA"
+   ],
+   [
+    "VIENA LIETOTNE",
+    "DAUDZ PASAUĻU"
+   ]
+  ],
+  "lines": [
+   "//KOPIENA_VIENMĒR_PIRMAJĀ_VIETĀ",
+   "//ATVĒRTAIS_KODS_KOPŠ_2021",
+   "//AUDIO_UN_VIDEO_TIEŠRAIDĒ",
+   "//TAM_IR_SAVA_ISTABA",
+   "//NEVIENS_ALGORITMS_TEVI_NEVALDA",
+   "//MŪZIKA_UN_RADIO",
+   "//SPĒLES_IEKĻAUTAS",
+   "//IZVĒLIES_MOTĪVU"
+  ],
+  "slogan": [
+   "TEV PIEDERĒS",
+   "VISS UN TU",
+   "BŪSI LAIMĪGS"
+  ]
+ },
+ "lt": {
+  "screens": "lt",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "TAVO PASAULIS",
+    "TAVO SRAUTAS"
+   ],
+   [
+    "VISI FORMATAI",
+    "VIENI NAMAI"
+   ],
+   [
+    "TAVO BALSAS",
+    "TAVO PASIRINKIMAS"
+   ],
+   [
+    "RASK",
+    "SAVUS ŽMONES"
+   ],
+   [
+    "TAVO ERDVĖ",
+    "PRIKLAUSO TAU"
+   ],
+   [
+    "PAGARSINK",
+    "SAVO PASAULĮ"
+   ],
+   [
+    "DAUGIAU NEI",
+    "SRAUTAS"
+   ],
+   [
+    "VIENA PROGRAMĖLĖ",
+    "DAUG PASAULIŲ"
+   ]
+  ],
+  "lines": [
+   "//BENDRUOMENĖ_VISADA_PIRMA",
+   "//ATVIRASIS_KODAS_NUO_2021",
+   "//GARSAS_IR_VAIZDAS_TIESIOGIAI",
+   "//TAM_YRA_KAMBARYS",
+   "//JOKS_ALGORITMAS_TAVĘS_NEVALDO",
+   "//MUZIKA_IR_RADIJAS",
+   "//ŽAIDIMAI_ĮTRAUKTI",
+   "//PASIRINK_TEMĄ"
+  ],
+  "slogan": [
+   "TAU PRIKLAUSYS",
+   "VISKAS IR BŪSI",
+   "LAIMINGAS"
+  ]
+ },
+ "pl": {
+  "screens": "pl",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "TWÓJ ŚWIAT",
+    "TWÓJ FEED"
+   ],
+   [
+    "KAŻDY FORMAT",
+    "JEDEN DOM"
+   ],
+   [
+    "TWÓJ GŁOS",
+    "TWÓJ WYBÓR"
+   ],
+   [
+    "ZNAJDŹ",
+    "SWOICH LUDZI"
+   ],
+   [
+    "TWOJA PRZESTRZEŃ",
+    "NALEŻY DO CIEBIE"
+   ],
+   [
+    "PODKRĘĆ",
+    "SWÓJ ŚWIAT"
+   ],
+   [
+    "WIĘCEJ NIŻ",
+    "FEED"
+   ],
+   [
+    "JEDNA APLIKACJA",
+    "WIELE ŚWIATÓW"
+   ]
+  ],
+  "lines": [
+   "//SPOŁECZNOŚĆ_ZAWSZE_PIERWSZA",
+   "//OPEN_SOURCE_OD_2021",
+   "//AUDIO_I_WIDEO_NA_ŻYWO",
+   "//JEST_NA_TO_POKÓJ",
+   "//ŻADEN_ALGORYTM_CIĘ_NIE_POSIADA",
+   "//MUZYKA_I_RADIO",
+   "//GRY_W_ZESTAWIE",
+   "//WYBIERZ_MOTYW"
+  ],
+  "slogan": [
+   "BĘDZIESZ MIEĆ",
+   "WSZYSTKO I BĘDZIESZ",
+   "SZCZĘŚLIWY"
+  ]
+ },
+ "cs": {
+  "screens": "cs",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "TVŮJ SVĚT",
+    "TVŮJ FEED"
+   ],
+   [
+    "KAŽDÝ FORMÁT",
+    "JEDEN DOMOV"
+   ],
+   [
+    "TVŮJ HLAS",
+    "TVOJE VOLBA"
+   ],
+   [
+    "NAJDI",
+    "SVÉ LIDI"
+   ],
+   [
+    "TVŮJ PROSTOR",
+    "PATŘÍ TOBĚ"
+   ],
+   [
+    "ZESIL",
+    "SVŮJ SVĚT"
+   ],
+   [
+    "VÍC NEŽ",
+    "FEED"
+   ],
+   [
+    "JEDNA APLIKACE",
+    "MNOHO SVĚTŮ"
+   ]
+  ],
+  "lines": [
+   "//KOMUNITA_VŽDY_NA_PRVNÍM_MÍSTĚ",
+   "//OPEN_SOURCE_OD_ROKU_2021",
+   "//ŽIVÉ_AUDIO_A_VIDEO",
+   "//JE_NA_TO_MÍSTNOST",
+   "//ŽÁDNÝ_ALGORITMUS_TĚ_NEVLASTNÍ",
+   "//HUDBA_A_RÁDIO",
+   "//HRY_V_CENĚ",
+   "//VYBER_SI_MOTIV"
+  ],
+  "slogan": [
+   "BUDEŠ VLASTNIT",
+   "VŠECHNO A",
+   "BUDEŠ ŠŤASTNÝ"
+  ]
+ },
+ "sk": {
+  "screens": "sk",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "TVOJ SVET",
+    "TVOJ FEED"
+   ],
+   [
+    "KAŽDÝ FORMÁT",
+    "JEDEN DOMOV"
+   ],
+   [
+    "TVOJ HLAS",
+    "TVOJA VOĽBA"
+   ],
+   [
+    "NÁJDI",
+    "SVOJICH ĽUDÍ"
+   ],
+   [
+    "TVOJ PRIESTOR",
+    "PATRÍ TEBE"
+   ],
+   [
+    "ZOSILNI",
+    "SVOJ SVET"
+   ],
+   [
+    "VIAC NEŽ",
+    "FEED"
+   ],
+   [
+    "JEDNA APLIKÁCIA",
+    "VEĽA SVETOV"
+   ]
+  ],
+  "lines": [
+   "//KOMUNITA_VŽDY_NA_PRVOM_MIESTE",
+   "//OPEN_SOURCE_OD_ROKU_2021",
+   "//ŽIVÉ_AUDIO_A_VIDEO",
+   "//JE_NA_TO_MIESTNOSŤ",
+   "//ŽIADNY_ALGORITMUS_ŤA_NEVLASTNÍ",
+   "//HUDBA_A_RÁDIO",
+   "//HRY_V_CENE",
+   "//VYBER_SI_MOTÍV"
+  ],
+  "slogan": [
+   "VŠETKO TI",
+   "BUDE PATRIŤ A",
+   "BUDEŠ ŠŤASTNÝ"
+  ]
+ },
+ "hu": {
+  "screens": "hu",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "A TE VILÁGOD",
+    "A TE HÍRFOLYAMOD"
+   ],
+   [
+    "MINDEN FORMÁTUM",
+    "EGY OTTHON"
+   ],
+   [
+    "A TE HANGOD",
+    "A TE DÖNTÉSED"
+   ],
+   [
+    "TALÁLD MEG",
+    "A TIEIDET"
+   ],
+   [
+    "A TE TERED",
+    "A TIÉD"
+   ],
+   [
+    "HANGOSÍTSD FEL",
+    "A VILÁGOD"
+   ],
+   [
+    "TÖBB MINT",
+    "HÍRFOLYAM"
+   ],
+   [
+    "EGY APP",
+    "SOK VILÁG"
+   ]
+  ],
+  "lines": [
+   "//MINDIG_A_KÖZÖSSÉG_AZ_ELSŐ",
+   "//NYÍLT_FORRÁS_2021_ÓTA",
+   "//ÉLŐ_HANG_ÉS_VIDEÓ",
+   "//ERRE_IS_VAN_SZOBA",
+   "//EGYETLEN_ALGORITMUS_SEM_BIRTOKOL",
+   "//ZENE_ÉS_RÁDIÓ",
+   "//BEÉPÍTETT_JÁTÉKOK",
+   "//VÁLASSZ_TÉMÁT"
+  ],
+  "slogan": [
+   "MINDENED",
+   "MEGLESZ ÉS",
+   "BOLDOG LESZEL"
+  ]
+ },
+ "ro": {
+  "screens": "ro",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "LUMEA TA",
+    "FLUXUL TĂU"
+   ],
+   [
+    "ORICE FORMAT",
+    "O SINGURĂ CASĂ"
+   ],
+   [
+    "VOCEA TA",
+    "ALEGEREA TA"
+   ],
+   [
+    "GĂSEȘTE-ȚI",
+    "OAMENII"
+   ],
+   [
+    "SPAȚIUL TĂU",
+    "ÎȚI APARȚINE"
+   ],
+   [
+    "DĂ VOLUMUL",
+    "LUMII TALE"
+   ],
+   [
+    "MAI MULT",
+    "DECÂT UN FLUX"
+   ],
+   [
+    "O APLICAȚIE",
+    "MULTE LUMI"
+   ]
+  ],
+  "lines": [
+   "//COMUNITATEA_MEREU_PE_PRIMUL_LOC",
+   "//OPEN_SOURCE_DIN_2021",
+   "//AUDIO_ȘI_VIDEO_ÎN_DIRECT",
+   "//EXISTĂ_O_CAMERĂ_PENTRU_ASTA",
+   "//NICIUN_ALGORITM_NU_TE_DEȚINE",
+   "//MUZICĂ_ȘI_RADIO",
+   "//JOCURI_INCLUSE",
+   "//ALEGE_O_TEMĂ"
+  ],
+  "slogan": [
+   "VEI DEȚINE",
+   "TOTUL ȘI VEI",
+   "FI FERICIT"
+  ]
+ },
+ "hr": {
+  "screens": "hr",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "TVOJ SVIJET",
+    "TVOJ FEED"
+   ],
+   [
+    "SVAKI FORMAT",
+    "JEDAN DOM"
+   ],
+   [
+    "TVOJ GLAS",
+    "TVOJ IZBOR"
+   ],
+   [
+    "PRONAĐI",
+    "SVOJE LJUDE"
+   ],
+   [
+    "TVOJ PROSTOR",
+    "PRIPADA TEBI"
+   ],
+   [
+    "POJAČAJ",
+    "SVOJ SVIJET"
+   ],
+   [
+    "VIŠE OD",
+    "FEEDA"
+   ],
+   [
+    "JEDNA APLIKACIJA",
+    "MNOGO SVJETOVA"
+   ]
+  ],
+  "lines": [
+   "//ZAJEDNICA_UVIJEK_NA_PRVOM_MJESTU",
+   "//OTVORENI_KOD_OD_2021",
+   "//ZVUK_I_VIDEO_UŽIVO",
+   "//ZA_TO_POSTOJI_SOBA",
+   "//NIJEDAN_ALGORITAM_TE_NE_POSJEDUJE",
+   "//GLAZBA_I_RADIO",
+   "//IGRE_UKLJUČENE",
+   "//ODABERI_TEMU"
+  ],
+  "slogan": [
+   "POSJEDOVAT",
+   "ĆEŠ SVE I BIT",
+   "ĆEŠ SRETAN"
+  ]
+ },
+ "sq": {
+  "screens": "sq",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "BOTA JOTE",
+    "FEED-I YT"
+   ],
+   [
+    "ÇDO FORMAT",
+    "NJË SHTËPI"
+   ],
+   [
+    "ZËRI YT",
+    "ZGJEDHJA JOTE"
+   ],
+   [
+    "GJEJ",
+    "NJERËZIT E TU"
+   ],
+   [
+    "HAPËSIRA JOTE",
+    "ËSHTË E JOTJA"
+   ],
+   [
+    "NGRIJE ZËRIN",
+    "E BOTËS SATE"
+   ],
+   [
+    "MË SHUMË SE",
+    "NJË FEED"
+   ],
+   [
+    "NJË APLIKACION",
+    "SHUMË BOTË"
+   ]
+  ],
+  "lines": [
+   "//KOMUNITETI_GJITHMONË_I_PARI",
+   "//KOD_I_HAPUR_QË_NGA_2021",
+   "//AUDIO_DHE_VIDEO_LIVE",
+   "//KA_NJË_DHOMË_PËR_TË",
+   "//ASNJË_ALGORITËM_NUK_TË_ZOTËRON",
+   "//MUZIKË_DHE_RADIO",
+   "//LOJËRA_TË_PËRFSHIRA",
+   "//ZGJIDH_NJË_TEMË"
+  ],
+  "slogan": [
+   "DO TË ZOTËROSH",
+   "GJITHÇKA DHE DO",
+   "TË JESH I LUMTUR"
+  ]
+ },
+ "af": {
+  "screens": "af",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "JOU WÊRELD",
+    "JOU VOER"
+   ],
+   [
+    "ELKE FORMAAT",
+    "EEN TUISTE"
+   ],
+   [
+    "JOU STEM",
+    "JOU KEUSE"
+   ],
+   [
+    "VIND",
+    "JOU MENSE"
+   ],
+   [
+    "JOU PLEK",
+    "IS JOUNE"
+   ],
+   [
+    "DRAAI JOU",
+    "WÊRELD HARDER"
+   ],
+   [
+    "MEER AS",
+    "'N VOER"
+   ],
+   [
+    "EEN APP",
+    "BAIE WÊRELDE"
+   ]
+  ],
+  "lines": [
+   "//GEMEENSKAP_ALTYD_EERSTE",
+   "//OOPBRON_SEDERT_2021",
+   "//REGSTREEKSE_KLANK_EN_VIDEO",
+   "//DAAR_IS_'N_KAMER_DAARVOOR",
+   "//GEEN_ALGORITME_BESIT_JOU_NIE",
+   "//MUSIEK_EN_RADIO",
+   "//SPELETJIES_INGEBOU",
+   "//KIES_'N_TEMA"
+  ],
+  "slogan": [
+   "JY SAL ALLES",
+   "BESIT EN",
+   "GELUKKIG WEES"
+  ]
+ },
+ "tr": {
+  "screens": "tr",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "SENİN DÜNYAN",
+    "SENİN AKIŞIN"
+   ],
+   [
+    "HER FORMAT",
+    "TEK BİR YUVA"
+   ],
+   [
+    "SENİN SESİN",
+    "SENİN SEÇİMİN"
+   ],
+   [
+    "KENDİ",
+    "İNSANLARINI BUL"
+   ],
+   [
+    "ALANIN",
+    "SANA AİT"
+   ],
+   [
+    "DÜNYANIN",
+    "SESİNİ AÇ"
+   ],
+   [
+    "BİR AKIŞTAN",
+    "FAZLASI"
+   ],
+   [
+    "TEK UYGULAMA",
+    "BİRÇOK DÜNYA"
+   ]
+  ],
+  "lines": [
+   "//ÖNCE_TOPLULUK",
+   "//2021'DEN_BERİ_AÇIK_KAYNAK",
+   "//CANLI_SES_VE_VİDEO",
+   "//BUNUN_DA_BİR_ODASI_VAR",
+   "//HİÇBİR_ALGORİTMA_SANA_SAHİP_DEĞİL",
+   "//MÜZİK_VE_RADYO",
+   "//OYUNLAR_İÇİNDE",
+   "//BİR_TEMA_SEÇ"
+  ],
+  "slogan": [
+   "HER ŞEYE SAHİP",
+   "OLACAKSIN VE",
+   "MUTLU OLACAKSIN"
+  ]
+ },
+ "az": {
+  "screens": "az",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "SƏNİN DÜNYAN",
+    "SƏNİN LENTİN"
+   ],
+   [
+    "HƏR FORMAT",
+    "BİR EV"
+   ],
+   [
+    "SƏNİN SƏSİN",
+    "SƏNİN SEÇİMİN"
+   ],
+   [
+    "ÖZ",
+    "İNSANLARINI TAP"
+   ],
+   [
+    "MƏKANIN",
+    "SƏNİNDİR"
+   ],
+   [
+    "DÜNYANIN",
+    "SƏSİNİ ARTIR"
+   ],
+   [
+    "LENTDƏN",
+    "DAHA ÇOX"
+   ],
+   [
+    "BİR TƏTBİQ",
+    "ÇOXLU DÜNYA"
+   ]
+  ],
+  "lines": [
+   "//HƏMİŞƏ_ƏVVƏLCƏ_İCMA",
+   "//2021-DƏN_AÇIQ_MƏNBƏ",
+   "//CANLI_SƏS_VƏ_VİDEO",
+   "//BUNUN_ÜÇÜN_OTAQ_VAR",
+   "//HEÇ_BİR_ALQORİTM_SƏNƏ_SAHİB_DEYİL",
+   "//MUSİQİ_VƏ_RADİO",
+   "//OYUNLAR_DAXİLDİR",
+   "//MÖVZU_SEÇ"
+  ],
+  "slogan": [
+   "HƏR ŞEYİN SAHİBİ",
+   "OLACAQSAN VƏ",
+   "XOŞBƏXT OLACAQSAN"
+  ]
+ },
+ "id": {
+  "screens": "id",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "DUNIAMU",
+    "FEED-MU"
+   ],
+   [
+    "SEMUA FORMAT",
+    "SATU RUMAH"
+   ],
+   [
+    "SUARAMU",
+    "PILIHANMU"
+   ],
+   [
+    "TEMUKAN",
+    "ORANG-ORANGMU"
+   ],
+   [
+    "RUANGMU",
+    "MILIKMU"
+   ],
+   [
+    "KERASKAN",
+    "DUNIAMU"
+   ],
+   [
+    "LEBIH DARI",
+    "SEKADAR FEED"
+   ],
+   [
+    "SATU APLIKASI",
+    "BANYAK DUNIA"
+   ]
+  ],
+  "lines": [
+   "//KOMUNITAS_SELALU_UTAMA",
+   "//SUMBER_TERBUKA_SEJAK_2021",
+   "//AUDIO_DAN_VIDEO_LANGSUNG",
+   "//SELALU_ADA_RUANG_UNTUK_ITU",
+   "//TAK_ADA_ALGORITMA_YANG_MEMILIKIMU",
+   "//MUSIK_DAN_RADIO",
+   "//GAME_SUDAH_TERSEDIA",
+   "//PILIH_TEMA"
+  ],
+  "slogan": [
+   "KAMU AKAN",
+   "MEMILIKI SEGALANYA",
+   "DAN BAHAGIA"
+  ]
+ },
+ "ms": {
+  "screens": "ms",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "DUNIA ANDA",
+    "SUAPAN ANDA"
+   ],
+   [
+    "SEMUA FORMAT",
+    "SATU RUMAH"
+   ],
+   [
+    "SUARA ANDA",
+    "PILIHAN ANDA"
+   ],
+   [
+    "CARI",
+    "ORANG ANDA"
+   ],
+   [
+    "RUANG ANDA",
+    "MILIK ANDA"
+   ],
+   [
+    "KUATKAN",
+    "DUNIA ANDA"
+   ],
+   [
+    "LEBIH DARIPADA",
+    "SUAPAN"
+   ],
+   [
+    "SATU APLIKASI",
+    "BANYAK DUNIA"
+   ]
+  ],
+  "lines": [
+   "//KOMUNITI_SENTIASA_DIDAHULUKAN",
+   "//SUMBER_TERBUKA_SEJAK_2021",
+   "//AUDIO_DAN_VIDEO_LANGSUNG",
+   "//ADA_BILIK_UNTUKNYA",
+   "//TIADA_ALGORITMA_MEMILIKI_ANDA",
+   "//MUZIK_DAN_RADIO",
+   "//PERMAINAN_DISERTAKAN",
+   "//PILIH_TEMA"
+  ],
+  "slogan": [
+   "ANDA AKAN",
+   "MEMILIKI SEGALANYA",
+   "DAN GEMBIRA"
+  ]
+ },
+ "tl": {
+  "screens": "tl",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "MUNDO MO",
+    "FEED MO"
+   ],
+   [
+    "LAHAT NG FORMAT",
+    "IISANG TAHANAN"
+   ],
+   [
+    "BOSES MO",
+    "PASYA MO"
+   ],
+   [
+    "HANAPIN ANG",
+    "MGA KATULAD MO"
+   ],
+   [
+    "ESPASYO MO",
+    "SA IYO LANG"
+   ],
+   [
+    "LAKASAN ANG",
+    "MUNDO MO"
+   ],
+   [
+    "HIGIT PA",
+    "SA FEED"
+   ],
+   [
+    "ISANG APP",
+    "MARAMING MUNDO"
+   ]
+  ],
+  "lines": [
+   "//KOMUNIDAD_MUNA_PALAGI",
+   "//OPEN_SOURCE_MULA_2021",
+   "//LIVE_NA_AUDIO_AT_VIDEO",
+   "//MAY_KUWARTO_PARA_DIYAN",
+   "//WALANG_ALGORITHM_NA_MAY-ARI_SA_IYO",
+   "//MUSIKA_AT_RADYO",
+   "//MAY_KASAMANG_MGA_LARO",
+   "//PUMILI_NG_TEMA"
+  ],
+  "slogan": [
+   "MAPAPASAIYO ANG",
+   "LAHAT AT MAGIGING",
+   "MASAYA KA"
+  ]
+ },
+ "vi": {
+  "screens": "vi",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1.16,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "THẾ GIỚI CỦA BẠN",
+    "BẢNG TIN CỦA BẠN"
+   ],
+   [
+    "MỌI ĐỊNH DẠNG",
+    "MỘT MÁI NHÀ"
+   ],
+   [
+    "TIẾNG NÓI CỦA BẠN",
+    "LỰA CHỌN CỦA BẠN"
+   ],
+   [
+    "TÌM",
+    "NGƯỜI CÙNG GU"
+   ],
+   [
+    "KHÔNG GIAN NÀY",
+    "LÀ CỦA BẠN"
+   ],
+   [
+    "BẬT LỚN",
+    "THẾ GIỚI CỦA BẠN"
+   ],
+   [
+    "HƠN CẢ",
+    "MỘT BẢNG TIN"
+   ],
+   [
+    "MỘT ỨNG DỤNG",
+    "NHIỀU THẾ GIỚI"
+   ]
+  ],
+  "lines": [
+   "//CỘNG_ĐỒNG_LUÔN_ĐI_ĐẦU",
+   "//MÃ_NGUỒN_MỞ_TỪ_2021",
+   "//ÂM_THANH_VÀ_VIDEO_TRỰC_TIẾP",
+   "//LUÔN_CÓ_PHÒNG_CHO_ĐIỀU_ĐÓ",
+   "//KHÔNG_THUẬT_TOÁN_NÀO_SỞ_HỮU_BẠN",
+   "//NHẠC_VÀ_RADIO",
+   "//CÓ_SẴN_TRÒ_CHƠI",
+   "//CHỌN_GIAO_DIỆN"
+  ],
+  "slogan": [
+   "BẠN SẼ SỞ",
+   "HỮU MỌI THỨ",
+   "VÀ HẠNH PHÚC"
+  ]
+ },
+ "sw": {
+  "screens": "sw",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "DUNIA YAKO",
+    "MLISHO WAKO"
+   ],
+   [
+    "KILA MUUNDO",
+    "NYUMBA MOJA"
+   ],
+   [
+    "SAUTI YAKO",
+    "CHAGUO LAKO"
+   ],
+   [
+    "PATA",
+    "WATU WAKO"
+   ],
+   [
+    "NAFASI YAKO",
+    "NI YAKO"
+   ],
+   [
+    "ONGEZA SAUTI",
+    "YA DUNIA YAKO"
+   ],
+   [
+    "ZAIDI YA",
+    "MLISHO"
+   ],
+   [
+    "PROGRAMU MOJA",
+    "DUNIA NYINGI"
+   ]
+  ],
+  "lines": [
+   "//JAMII_KWANZA_DAIMA",
+   "//CHANZO_HURIA_TANGU_2021",
+   "//SAUTI_NA_VIDEO_MUBASHARA",
+   "//KUNA_CHUMBA_KWA_HILO",
+   "//HAKUNA_ALGORITI_INAYOKUMILIKI",
+   "//MUZIKI_NA_REDIO",
+   "//MICHEZO_IMEJUMUISHWA",
+   "//CHAGUA_MANDHARI"
+  ],
+  "slogan": [
+   "UTAMILIKI KILA",
+   "KITU NA UTAKUWA",
+   "NA FURAHA"
+  ]
+ },
+ "zu": {
+  "screens": "zu",
+  "ff": "Exo,'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "UMHLABA WAKHO",
+    "OKUPHAKELAYO KWAKHO"
+   ],
+   [
+    "ZONKE IZINHLOBO",
+    "IKHAYA ELILODWA"
+   ],
+   [
+    "IZWI LAKHO",
+    "UKUKHETHA KWAKHO"
+   ],
+   [
+    "THOLA",
+    "ABANTU BAKHO"
+   ],
+   [
+    "ISIKHALA SAKHO",
+    "ESAKHO"
+   ],
+   [
+    "KHULISA UMSINDO",
+    "WOMHLABA WAKHO"
+   ],
+   [
+    "OKUNGAPHEZU",
+    "KOKUPHAKELAYO"
+   ],
+   [
+    "I-APP EYODWA",
+    "IMIHLABA EMININGI"
+   ]
+  ],
+  "lines": [
+   "//UMPHAKATHI_KUQALA_NJALO",
+   "//UMTHOMBO_OVULEKILE_KUSUKELA_NGO-2021",
+   "//UMSINDO_NEVIDIYO_BUKHOMA",
+   "//KUNEGUMBI_LALOKHO",
+   "//AYIKHO_I-ALGORITHM_EKUPHETHE",
+   "//UMCULO_NOMSAKAZO",
+   "//IMIDLALO_IFAKIWE",
+   "//KHETHA_ITIMU"
+  ],
+  "slogan": [
+   "UZOBA NAKHO",
+   "KONKE FUTHI",
+   "UJABULE"
+  ]
+ },
+ "ru": {
+  "screens": "ru",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "ТВОЙ МИР",
+    "ТВОЯ ЛЕНТА"
+   ],
+   [
+    "ВСЕ ФОРМАТЫ",
+    "ОДИН ДОМ"
+   ],
+   [
+    "ТВОЙ ГОЛОС",
+    "ТВОЙ ВЫБОР"
+   ],
+   [
+    "НАЙДИ",
+    "СВОИХ"
+   ],
+   [
+    "ТВОЁ МЕСТО",
+    "ПРИНАДЛЕЖИТ ТЕБЕ"
+   ],
+   [
+    "СДЕЛАЙ СВОЙ",
+    "МИР ГРОМЧЕ"
+   ],
+   [
+    "БОЛЬШЕ",
+    "ЧЕМ ЛЕНТА"
+   ],
+   [
+    "ОДНО ПРИЛОЖЕНИЕ",
+    "МНОГО МИРОВ"
+   ]
+  ],
+  "lines": [
+   "//СООБЩЕСТВО_ВСЕГДА_НА_ПЕРВОМ_МЕСТЕ",
+   "//ОТКРЫТЫЙ_КОД_С_2021_ГОДА",
+   "//ЖИВОЕ_АУДИО_И_ВИДЕО",
+   "//ДЛЯ_ЭТОГО_ЕСТЬ_КОМНАТА",
+   "//АЛГОРИТМ_ТОБОЙ_НЕ_ВЛАДЕЕТ",
+   "//МУЗЫКА_И_РАДИО",
+   "//ИГРЫ_ВНУТРИ",
+   "//ВЫБЕРИ_ТЕМУ"
+  ],
+  "slogan": [
+   "ВСЁ БУДЕТ",
+   "ТВОИМ И ТЫ",
+   "БУДЕШЬ СЧАСТЛИВ"
+  ]
+ },
+ "uk": {
+  "screens": "uk",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "ТВІЙ СВІТ",
+    "ТВОЯ СТРІЧКА"
+   ],
+   [
+    "УСІ ФОРМАТИ",
+    "ОДИН ДІМ"
+   ],
+   [
+    "ТВІЙ ГОЛОС",
+    "ТВІЙ ВИБІР"
+   ],
+   [
+    "ЗНАЙДИ",
+    "СВОЇХ"
+   ],
+   [
+    "ТВОЄ МІСЦЕ",
+    "НАЛЕЖИТЬ ТОБІ"
+   ],
+   [
+    "ЗРОБИ СВІЙ",
+    "СВІТ ГУЧНІШИМ"
+   ],
+   [
+    "БІЛЬШЕ",
+    "НІЖ СТРІЧКА"
+   ],
+   [
+    "ОДИН ЗАСТОСУНОК",
+    "БАГАТО СВІТІВ"
+   ]
+  ],
+  "lines": [
+   "//СПІЛЬНОТА_ЗАВЖДИ_НА_ПЕРШОМУ_МІСЦІ",
+   "//ВІДКРИТИЙ_КОД_З_2021_РОКУ",
+   "//ЖИВЕ_АУДІО_ТА_ВІДЕО",
+   "//ДЛЯ_ЦЬОГО_Є_КІМНАТА",
+   "//АЛГОРИТМ_ТОБОЮ_НЕ_ВОЛОДІЄ",
+   "//МУЗИКА_ТА_РАДІО",
+   "//ІГРИ_ВСЕРЕДИНІ",
+   "//ОБЕРИ_ТЕМУ"
+  ],
+  "slogan": [
+   "УСЕ БУДЕ",
+   "ТВОЇМ І ТИ",
+   "БУДЕШ ЩАСЛИВИЙ"
+  ]
+ },
+ "be": {
+  "screens": "be",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ТВОЙ СВЕТ",
+    "ТВАЯ СТУЖКА"
+   ],
+   [
+    "УСЕ ФАРМАТЫ",
+    "АДЗІН ДОМ"
+   ],
+   [
+    "ТВОЙ ГОЛАС",
+    "ТВОЙ ВЫБАР"
+   ],
+   [
+    "ЗНАЙДЗІ",
+    "СВАІХ"
+   ],
+   [
+    "ТВАЁ МЕСЦА",
+    "НАЛЕЖЫЦЬ ТАБЕ"
+   ],
+   [
+    "ЗРАБІ СВОЙ",
+    "СВЕТ ГУЧНЕЙШЫМ"
+   ],
+   [
+    "БОЛЬШ",
+    "ЧЫМ СТУЖКА"
+   ],
+   [
+    "АДНА ПРАГРАМА",
+    "ШМАТ СВЕТАЎ"
+   ]
+  ],
+  "lines": [
+   "//СУПОЛЬНАСЦЬ_ЗАЎСЁДЫ_НА_ПЕРШЫМ_МЕСЦЫ",
+   "//АДКРЫТЫ_КОД_З_2021_ГОДА",
+   "//ЖЫВОЕ_АЎДЫЯ_І_ВІДЭА",
+   "//ДЛЯ_ГЭТАГА_ЁСЦЬ_ПАКОЙ",
+   "//АЛГАРЫТМ_ТАБОЙ_НЕ_ВАЛОДАЕ",
+   "//МУЗЫКА_І_РАДЫЁ",
+   "//ГУЛЬНІ_ЎНУТРЫ",
+   "//АБЯРЫ_ТЭМУ"
+  ],
+  "slogan": [
+   "УСЁ БУДЗЕ",
+   "ТВАІМ І ТЫ",
+   "БУДЗЕШ ШЧАСЛІВЫ"
+  ]
+ },
+ "bg": {
+  "screens": "bg",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ТВОЯТ СВЯТ",
+    "ТВОЯТ ПОТОК"
+   ],
+   [
+    "ВСЕКИ ФОРМАТ",
+    "ЕДИН ДОМ"
+   ],
+   [
+    "ТВОЯТ ГЛАС",
+    "ТВОЯТ ИЗБОР"
+   ],
+   [
+    "НАМЕРИ",
+    "СВОИТЕ ХОРА"
+   ],
+   [
+    "ТВОЕТО МЯСТО",
+    "Е ТВОЕ"
+   ],
+   [
+    "УСИЛИ",
+    "СВОЯ СВЯТ"
+   ],
+   [
+    "ПОВЕЧЕ ОТ",
+    "ПОТОК"
+   ],
+   [
+    "ЕДНО ПРИЛОЖЕНИЕ",
+    "МНОГО СВЕТОВЕ"
+   ]
+  ],
+  "lines": [
+   "//ОБЩНОСТТА_ВИНАГИ_НА_ПЪРВО_МЯСТО",
+   "//ОТВОРЕН_КОД_ОТ_2021",
+   "//АУДИО_И_ВИДЕО_НА_ЖИВО",
+   "//ИМА_СТАЯ_ЗА_ТОВА",
+   "//НИКОЙ_АЛГОРИТЪМ_НЕ_ТЕ_ПРИТЕЖАВА",
+   "//МУЗИКА_И_РАДИО",
+   "//ВГРАДЕНИ_ИГРИ",
+   "//ИЗБЕРИ_ТЕМА"
+  ],
+  "slogan": [
+   "ЩЕ ПРИТЕЖАВАШ",
+   "ВСИЧКО И ЩЕ",
+   "БЪДЕШ ЩАСТЛИВ"
+  ]
+ },
+ "sr": {
+  "screens": "sr",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ТВОЈ СВЕТ",
+    "ТВОЈ ФИД"
+   ],
+   [
+    "СВАКИ ФОРМАТ",
+    "ЈЕДАН ДОМ"
+   ],
+   [
+    "ТВОЈ ГЛАС",
+    "ТВОЈ ИЗБОР"
+   ],
+   [
+    "ПРОНАЂИ",
+    "СВОЈЕ ЉУДЕ"
+   ],
+   [
+    "ТВОЈ ПРОСТОР",
+    "ПРИПАДА ТЕБИ"
+   ],
+   [
+    "ПОЈАЧАЈ",
+    "СВОЈ СВЕТ"
+   ],
+   [
+    "ВИШЕ ОД",
+    "ФИДА"
+   ],
+   [
+    "ЈЕДНА АПЛИКАЦИЈА",
+    "МНОГО СВЕТОВА"
+   ]
+  ],
+  "lines": [
+   "//ЗАЈЕДНИЦА_УВЕК_НА_ПРВОМ_МЕСТУ",
+   "//ОТВОРЕНИ_КОД_ОД_2021",
+   "//ЗВУК_И_ВИДЕО_УЖИВО",
+   "//ЗА_ТО_ПОСТОЈИ_СОБА",
+   "//НИЈЕДАН_АЛГОРИТАМ_ТЕ_НЕ_ПОСЕДУЈЕ",
+   "//МУЗИКА_И_РАДИО",
+   "//ИГРЕ_УКЉУЧЕНЕ",
+   "//ИЗАБЕРИ_ТЕМУ"
+  ],
+  "slogan": [
+   "ПОСЕДОВАЋЕШ",
+   "СВЕ И БИЋЕШ",
+   "СРЕЋАН"
+  ]
+ },
+ "kk": {
+  "screens": "kk",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "СЕНІҢ ӘЛЕМІҢ",
+    "СЕНІҢ ЛЕНТАҢ"
+   ],
+   [
+    "БАРЛЫҚ ФОРМАТ",
+    "БІР ҮЙ"
+   ],
+   [
+    "СЕНІҢ ДАУСЫҢ",
+    "СЕНІҢ ТАҢДАУЫҢ"
+   ],
+   [
+    "ӨЗ",
+    "АДАМДАРЫҢДЫ ТАП"
+   ],
+   [
+    "СЕНІҢ ОРНЫҢ",
+    "ӨЗІҢДІКІ"
+   ],
+   [
+    "ӘЛЕМІҢНІҢ",
+    "ДАУСЫН КӨТЕР"
+   ],
+   [
+    "ЛЕНТАДАН",
+    "ДА КӨП"
+   ],
+   [
+    "БІР ҚОЛДАНБА",
+    "КӨП ӘЛЕМ"
+   ]
+  ],
+  "lines": [
+   "//ҚАУЫМДАСТЫҚ_ӘРҚАШАН_БІРІНШІ",
+   "//2021_ЖЫЛДАН_БЕРІ_АШЫҚ_КОД",
+   "//ТІКЕЛЕЙ_АУДИО_ЖӘНЕ_ВИДЕО",
+   "//БҰҒАН_ДА_БӨЛМЕ_БАР",
+   "//ЕШБІР_АЛГОРИТМ_СЕНІ_ИЕЛЕНБЕЙДІ",
+   "//МУЗЫКА_ЖӘНЕ_РАДИО",
+   "//ОЙЫНДАР_БІРГЕ",
+   "//ТАҚЫРЫП_ТАҢДА"
+  ],
+  "slogan": [
+   "БӘРІНЕ ИЕ",
+   "БОЛАСЫҢ ЖӘНЕ",
+   "БАҚЫТТЫ БОЛАСЫҢ"
+  ]
+ },
+ "ky": {
+  "screens": "ky",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "СЕНИН ДҮЙНӨҢ",
+    "СЕНИН ЛЕНТАҢ"
+   ],
+   [
+    "БАРДЫК ФОРМАТ",
+    "БИР ҮЙ"
+   ],
+   [
+    "СЕНИН ҮНҮҢ",
+    "СЕНИН ТАНДООҢ"
+   ],
+   [
+    "ӨЗ",
+    "АДАМДАРЫҢДЫ ТАП"
+   ],
+   [
+    "СЕНИН ЖЕРИҢ",
+    "ӨЗҮҢДҮКҮ"
+   ],
+   [
+    "ДҮЙНӨҢДҮН",
+    "ҮНҮН КӨТӨР"
+   ],
+   [
+    "ЛЕНТАДАН",
+    "ДА КӨП"
+   ],
+   [
+    "БИР КОЛДОНМО",
+    "КӨП ДҮЙНӨ"
+   ]
+  ],
+  "lines": [
+   "//КООМЧУЛУК_ДАЙЫМА_БИРИНЧИ",
+   "//2021_ЖЫЛДАН_БЕРИ_АЧЫК_КОД",
+   "//ТҮЗ_АУДИО_ЖАНА_ВИДЕО",
+   "//БУЛ_ҮЧҮН_ДА_БӨЛМӨ_БАР",
+   "//ЭЧ_БИР_АЛГОРИТМ_СЕНИ_ЭЭЛЕБЕЙТ",
+   "//МУЗЫКА_ЖАНА_РАДИО",
+   "//ОЮНДАР_ИЧИНДЕ",
+   "//ТЕМА_ТАНДА"
+  ],
+  "slogan": [
+   "БААРЫНА ЭЭ",
+   "БОЛОСУҢ ЖАНА",
+   "БАКТЫЛУУ БОЛОСУҢ"
+  ]
+ },
+ "mn": {
+  "screens": "mn",
+  "ff": "'Exo 2'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ЧИНИЙ ЕРТӨНЦ",
+    "ЧИНИЙ УРСГАЛ"
+   ],
+   [
+    "БҮХ ФОРМАТ",
+    "НЭГ ГЭР"
+   ],
+   [
+    "ЧИНИЙ ДУУ ХООЛОЙ",
+    "ЧИНИЙ СОНГОЛТ"
+   ],
+   [
+    "ӨӨРИЙН",
+    "ХҮМҮҮСЭЭ ОЛ"
+   ],
+   [
+    "ЧИНИЙ ОРОН ЗАЙ",
+    "ЧИНИЙХ"
+   ],
+   [
+    "ЕРТӨНЦИЙНХӨӨ",
+    "ДУУГ ЧАНГАЛ"
+   ],
+   [
+    "УРСГАЛААС",
+    "Ч ИЛҮҮ"
+   ],
+   [
+    "НЭГ АПП",
+    "ОЛОН ЕРТӨНЦ"
+   ]
+  ],
+  "lines": [
+   "//НИЙГЭМЛЭГ_ҮРГЭЛЖ_НЭГДҮГЭЭРТ",
+   "//2021_ОНООС_НЭЭЛТТЭЙ_ЭХ",
+   "//ШУУД_ДУУ_БА_ВИДЕО",
+   "//ҮҮНД_ЗОРИУЛСАН_ӨРӨӨ_БИЙ",
+   "//ЯМАР_Ч_АЛГОРИТМ_ЧАМАЙГ_ЭЗЭМШИХГҮЙ",
+   "//ХӨГЖИМ_БА_РАДИО",
+   "//ТОГЛООМ_ДОТРОО",
+   "//ЗАГВАРАА_СОНГО"
+  ],
+  "slogan": [
+   "ЧИ БҮХНИЙГ ЭЗЭМШИЖ",
+   "АЗ ЖАРГАЛТАЙ",
+   "БАЙХ БОЛНО"
+  ]
+ },
+ "el": {
+  "screens": "el",
+  "ff": "Play",
+  "lh": 1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "Ο ΚΟΣΜΟΣ ΣΟΥ",
+    "Η ΡΟΗ ΣΟΥ"
+   ],
+   [
+    "ΚΑΘΕ ΜΟΡΦΗ",
+    "ΕΝΑ ΣΠΙΤΙ"
+   ],
+   [
+    "Η ΦΩΝΗ ΣΟΥ",
+    "Η ΕΠΙΛΟΓΗ ΣΟΥ"
+   ],
+   [
+    "ΒΡΕΣ ΤΟΥΣ",
+    "ΔΙΚΟΥΣ ΣΟΥ"
+   ],
+   [
+    "Ο ΧΩΡΟΣ ΣΟΥ",
+    "ΣΟΥ ΑΝΗΚΕΙ"
+   ],
+   [
+    "ΔΥΝΑΜΩΣΕ",
+    "ΤΟΝ ΚΟΣΜΟ ΣΟΥ"
+   ],
+   [
+    "ΚΑΤΙ ΠΑΡΑΠΑΝΩ",
+    "ΑΠΟ ΜΙΑ ΡΟΗ"
+   ],
+   [
+    "ΜΙΑ ΕΦΑΡΜΟΓΗ",
+    "ΠΟΛΛΟΙ ΚΟΣΜΟΙ"
+   ]
+  ],
+  "lines": [
+   "//ΠΡΩΤΑ_Η_ΚΟΙΝΟΤΗΤΑ",
+   "//ΑΝΟΙΧΤΟΣ_ΚΩΔΙΚΑΣ_ΑΠΟ_ΤΟ_2021",
+   "//ΖΩΝΤΑΝΟΣ_ΗΧΟΣ_ΚΑΙ_ΒΙΝΤΕΟ",
+   "//ΥΠΑΡΧΕΙ_ΔΩΜΑΤΙΟ_ΓΙΑ_ΑΥΤΟ",
+   "//ΚΑΝΕΝΑΣ_ΑΛΓΟΡΙΘΜΟΣ_ΔΕΝ_ΣΕ_ΟΡΙΖΕΙ",
+   "//ΜΟΥΣΙΚΗ_ΚΑΙ_ΡΑΔΙΟΦΩΝΟ",
+   "//ΜΕ_ΠΑΙΧΝΙΔΙΑ",
+   "//ΔΙΑΛΕΞΕ_ΘΕΜΑ"
+  ],
+  "slogan": [
+   "ΘΑ ΤΑ ΕΧΕΙΣ ΟΛΑ",
+   "ΔΙΚΑ ΣΟΥ ΚΑΙ ΘΑ",
+   "ΕΙΣΑΙ ΕΥΤΥΧΙΣΜΕΝΟΣ"
+  ]
+ },
+ "hy": {
+  "screens": "hy",
+  "ff": "Exo,'Noto Sans Armenian'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ՔՈ ԱՇԽԱՐՀԸ",
+    "ՔՈ ՀՈՍՔԸ"
+   ],
+   [
+    "ԲՈԼՈՐ ՁԵՒԱՉԱՓԵՐԸ",
+    "ՄԵԿ ՏՈՒՆ"
+   ],
+   [
+    "ՔՈ ՁԱՅՆԸ",
+    "ՔՈ ԸՆՏՐՈՒԹՅՈՒՆԸ"
+   ],
+   [
+    "ԳՏԻՐ",
+    "ՔՈՆՈՆՑ"
+   ],
+   [
+    "ՔՈ ՏԱՐԱԾՔԸ",
+    "ՔՈՆՆ Է"
+   ],
+   [
+    "ԲԱՐՁՐԱՑՐՈՒ",
+    "ԱՇԽԱՐՀԻԴ ՁԱՅՆԸ"
+   ],
+   [
+    "ԱՎԵԼԻՆ",
+    "ՔԱՆ ՀՈՍՔ"
+   ],
+   [
+    "ՄԵԿ ՀԱՎԵԼՎԱԾ",
+    "ՇԱՏ ԱՇԽԱՐՀՆԵՐ"
+   ]
+  ],
+  "lines": [
+   "//ՀԱՄԱՅՆՔԸ_ՄԻՇՏ_ԱՌԱՋԻՆՆ_Է",
+   "//ԲԱՑ_ԿՈԴ_2021_ԹՎԱԿԱՆԻՑ",
+   "//ՈՒՂԻՂ_ՁԱՅՆ_ԵՒ_ՏԵՍԱՆՅՈՒԹ",
+   "//ԴՐԱ_ՀԱՄԱՐ_ՍԵՆՅԱԿ_ԿԱ",
+   "//ՈՉ_ՄԻ_ԱԼԳՈՐԻԹՄ_ՔԵԶ_ՉԻ_ՏԻՐՈՒՄ",
+   "//ԵՐԱԺՇՏՈՒԹՅՈՒՆ_ԵՒ_ՌԱԴԻՈ",
+   "//ԽԱՂԵՐԸ_ՆԵՐԱՌՎԱԾ_ԵՆ",
+   "//ԸՆՏՐԻՐ_ԹԵՄԱ"
+  ],
+  "slogan": [
+   "ԱՄԵՆ ԻՆՉ ՔՈՆԸ",
+   "ԿԼԻՆԻ ԵՒ ԴՈՒ",
+   "ԵՐՋԱՆԻԿ ԿԼԻՆԵՍ"
+  ]
+ },
+ "ka": {
+  "screens": "ka",
+  "ff": "Exo,'Noto Sans Georgian'",
+  "lh": 1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "შენი სამყარო",
+    "შენი ლენტა"
+   ],
+   [
+    "ყველა ფორმატი",
+    "ერთი სახლი"
+   ],
+   [
+    "შენი ხმა",
+    "შენი არჩევანი"
+   ],
+   [
+    "იპოვე",
+    "შენიანები"
+   ],
+   [
+    "შენი სივრცე",
+    "შენია"
+   ],
+   [
+    "აუწიე ხმას",
+    "შენს სამყაროს"
+   ],
+   [
+    "მეტი",
+    "ვიდრე ლენტა"
+   ],
+   [
+    "ერთი აპი",
+    "ბევრი სამყარო"
+   ]
+  ],
+  "lines": [
+   "//საზოგადოება_ყოველთვის_პირველია",
+   "//ღია_კოდი_2021_წლიდან",
+   "//პირდაპირი_აუდიო_და_ვიდეო",
+   "//ამისთვის_ოთახი_არსებობს",
+   "//არცერთი_ალგორითმი_არ_გფლობს",
+   "//მუსიკა_და_რადიო",
+   "//თამაშები_ჩაშენებულია",
+   "//აირჩიე_თემა"
+  ],
+  "slogan": [
+   "ყველაფერი",
+   "შენი იქნება და",
+   "ბედნიერი იქნები"
+  ]
+ },
+ "ar": {
+  "screens": "ar",
+  "ff": "Exo,'Noto Kufi Arabic'",
+  "lh": 1.3,
+  "rtl": true,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "عالمك",
+    "موجزك"
+   ],
+   [
+    "كل الأشكال",
+    "بيت واحد"
+   ],
+   [
+    "صوتك",
+    "اختيارك"
+   ],
+   [
+    "اعثر على",
+    "من يشبهك"
+   ],
+   [
+    "مساحتك",
+    "ملكك"
+   ],
+   [
+    "ارفع صوت",
+    "عالمك"
+   ],
+   [
+    "أكثر من",
+    "مجرد موجز"
+   ],
+   [
+    "تطبيق واحد",
+    "عوالم كثيرة"
+   ]
+  ],
+  "lines": [
+   "//المجتمع_أولًا_دائمًا",
+   "//مفتوح_المصدر_منذ_2021",
+   "//صوت_وفيديو_مباشر",
+   "//لكل_شيء_غرفة",
+   "//لا_خوارزمية_تملكك",
+   "//موسيقى_وراديو",
+   "//ألعاب_مدمجة",
+   "//اختر_مظهرك"
+  ],
+  "slogan": [
+   "ستملك كل",
+   "شيء وستكون",
+   "سعيدًا"
+  ]
+ },
+ "fa": {
+  "screens": "fa",
+  "ff": "Exo,'Noto Kufi Arabic'",
+  "lh": 1.3,
+  "rtl": true,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "دنیای تو",
+    "خوراک تو"
+   ],
+   [
+    "همه قالب‌ها",
+    "یک خانه"
+   ],
+   [
+    "صدای تو",
+    "انتخاب تو"
+   ],
+   [
+    "آدم‌های خودت",
+    "را پیدا کن"
+   ],
+   [
+    "فضای تو",
+    "مال توست"
+   ],
+   [
+    "صدای دنیایت را",
+    "بلند کن"
+   ],
+   [
+    "بیشتر از",
+    "یک خوراک"
+   ],
+   [
+    "یک برنامه",
+    "دنیاهای بسیار"
+   ]
+  ],
+  "lines": [
+   "//جامعه_همیشه_اول_است",
+   "//متن‌باز_از_سال_۲۰۲۱",
+   "//صدا_و_ویدیوی_زنده",
+   "//برایش_یک_اتاق_هست",
+   "//هیچ_الگوریتمی_صاحب_تو_نیست",
+   "//موسیقی_و_رادیو",
+   "//با_بازی‌های_داخلی",
+   "//یک_پوسته_انتخاب_کن"
+  ],
+  "slogan": [
+   "صاحب همه",
+   "چیز خواهی شد و",
+   "خوشحال خواهی بود"
+  ]
+ },
+ "ur": {
+  "screens": "ur",
+  "ff": "Exo,'Noto Kufi Arabic'",
+  "lh": 1.45,
+  "rtl": true,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "آپ کی دنیا",
+    "آپ کی فیڈ"
+   ],
+   [
+    "ہر انداز",
+    "ایک گھر"
+   ],
+   [
+    "آپ کی آواز",
+    "آپ کی مرضی"
+   ],
+   [
+    "اپنے",
+    "لوگ ڈھونڈیں"
+   ],
+   [
+    "آپ کی جگہ",
+    "آپ کی اپنی"
+   ],
+   [
+    "اپنی دنیا کی",
+    "آواز بڑھائیں"
+   ],
+   [
+    "صرف فیڈ",
+    "سے کہیں زیادہ"
+   ],
+   [
+    "ایک ایپ",
+    "کئی دنیائیں"
+   ]
+  ],
+  "lines": [
+   "//برادری_ہمیشہ_پہلے",
+   "//2021_سے_اوپن_سورس",
+   "//لائیو_آڈیو_اور_ویڈیو",
+   "//اس_کے_لیے_بھی_ایک_کمرہ_ہے",
+   "//کوئی_الگورتھم_آپ_کا_مالک_نہیں",
+   "//موسیقی_اور_ریڈیو",
+   "//گیمز_شامل_ہیں",
+   "//تھیم_چنیں"
+  ],
+  "slogan": [
+   "سب کچھ آپ کا",
+   "ہوگا اور آپ",
+   "خوش رہیں گے"
+  ]
+ },
+ "he": {
+  "screens": "he",
+  "ff": "Exo,Heebo",
+  "lh": 1,
+  "rtl": true,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "העולם שלך",
+    "הפיד שלך"
+   ],
+   [
+    "כל פורמט",
+    "בית אחד"
+   ],
+   [
+    "הקול שלך",
+    "הבחירה שלך"
+   ],
+   [
+    "מוצאים",
+    "את האנשים שלך"
+   ],
+   [
+    "המרחב שלך",
+    "שייך לך"
+   ],
+   [
+    "מגבירים",
+    "את העולם שלך"
+   ],
+   [
+    "יותר",
+    "מסתם פיד"
+   ],
+   [
+    "אפליקציה אחת",
+    "עולמות רבים"
+   ]
+  ],
+  "lines": [
+   "//הקהילה_תמיד_קודמת",
+   "//קוד_פתוח_מאז_2021",
+   "//אודיו_ווידאו_בשידור_חי",
+   "//יש_לזה_חדר",
+   "//שום_אלגוריתם_לא_שולט_בך",
+   "//מוזיקה_ורדיו",
+   "//משחקים_מובנים",
+   "//בוחרים_ערכת_נושא"
+  ],
+  "slogan": [
+   "הכול יהיה",
+   "שלך ותהיה",
+   "מאושר"
+  ]
+ },
+ "hi": {
+  "screens": "hi",
+  "ff": "Exo,'Noto Sans Devanagari'",
+  "lh": 1.25,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "आपकी दुनिया",
+    "आपकी फ़ीड"
+   ],
+   [
+    "हर फ़ॉर्मैट",
+    "एक घर"
+   ],
+   [
+    "आपकी आवाज़",
+    "आपकी मर्ज़ी"
+   ],
+   [
+    "अपने लोग",
+    "खोजें"
+   ],
+   [
+    "आपकी जगह",
+    "आपकी अपनी"
+   ],
+   [
+    "अपनी दुनिया की",
+    "आवाज़ बढ़ाएँ"
+   ],
+   [
+    "सिर्फ़ फ़ीड से",
+    "कहीं ज़्यादा"
+   ],
+   [
+    "एक ऐप",
+    "कई दुनियाएँ"
+   ]
+  ],
+  "lines": [
+   "//कम्युनिटी_हमेशा_पहले",
+   "//2021_से_ओपन_सोर्स",
+   "//लाइव_ऑडियो_और_वीडियो",
+   "//इसके_लिए_भी_एक_रूम_है",
+   "//कोई_एल्गोरिदम_आपका_मालिक_नहीं",
+   "//संगीत_और_रेडियो",
+   "//गेम_पहले_से_शामिल",
+   "//थीम_चुनें"
+  ],
+  "slogan": [
+   "सब कुछ आपका",
+   "होगा और आप",
+   "खुश रहेंगे"
+  ]
+ },
+ "mr": {
+  "screens": "mr",
+  "ff": "Exo,'Noto Sans Devanagari'",
+  "lh": 1.25,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "तुमचं जग",
+    "तुमची फीड"
+   ],
+   [
+    "प्रत्येक प्रकार",
+    "एकच घर"
+   ],
+   [
+    "तुमचा आवाज",
+    "तुमची निवड"
+   ],
+   [
+    "तुमची माणसं",
+    "शोधा"
+   ],
+   [
+    "तुमची जागा",
+    "तुमचीच"
+   ],
+   [
+    "तुमच्या जगाचा",
+    "आवाज वाढवा"
+   ],
+   [
+    "फक्त फीडपेक्षा",
+    "खूप काही"
+   ],
+   [
+    "एक ॲप",
+    "अनेक जगं"
+   ]
+  ],
+  "lines": [
+   "//समुदाय_नेहमी_आधी",
+   "//२०२१_पासून_ओपन_सोर्स",
+   "//लाइव्ह_ऑडिओ_आणि_व्हिडिओ",
+   "//त्यासाठीही_एक_रूम_आहे",
+   "//कोणताही_अल्गोरिदम_तुमचा_मालक_नाही",
+   "//संगीत_आणि_रेडिओ",
+   "//गेम्स_सोबतच",
+   "//थीम_निवडा"
+  ],
+  "slogan": [
+   "सर्व काही तुमचं",
+   "असेल आणि तुम्ही",
+   "आनंदी राहाल"
+  ]
+ },
+ "ne": {
+  "screens": "ne",
+  "ff": "Exo,'Noto Sans Devanagari'",
+  "lh": 1.25,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "तपाईंको संसार",
+    "तपाईंको फिड"
+   ],
+   [
+    "हरेक ढाँचा",
+    "एउटै घर"
+   ],
+   [
+    "तपाईंको आवाज",
+    "तपाईंको रोजाइ"
+   ],
+   [
+    "आफ्ना मान्छे",
+    "भेट्नुहोस्"
+   ],
+   [
+    "तपाईंको ठाउँ",
+    "तपाईंकै हो"
+   ],
+   [
+    "आफ्नो संसारको",
+    "आवाज बढाउनुहोस्"
+   ],
+   [
+    "फिडभन्दा",
+    "धेरै बढी"
+   ],
+   [
+    "एउटा एप",
+    "धेरै संसार"
+   ]
+  ],
+  "lines": [
+   "//समुदाय_सधैं_पहिले",
+   "//२०२१_देखि_खुला_स्रोत",
+   "//लाइभ_अडियो_र_भिडियो",
+   "//त्यसका_लागि_पनि_कोठा_छ",
+   "//कुनै_एल्गोरिदम_तपाईंको_मालिक_होइन",
+   "//संगीत_र_रेडियो",
+   "//खेलहरू_सँगै",
+   "//थिम_छान्नुहोस्"
+  ],
+  "slogan": [
+   "सबै कुरा तपाईंको",
+   "हुनेछ र तपाईं",
+   "खुसी हुनुहुनेछ"
+  ]
+ },
+ "bn": {
+  "screens": "bn",
+  "ff": "Exo,'Noto Sans Bengali'",
+  "lh": 1.2,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "আপনার দুনিয়া",
+    "আপনার ফিড"
+   ],
+   [
+    "সব ফরম্যাট",
+    "এক ঠিকানা"
+   ],
+   [
+    "আপনার কণ্ঠ",
+    "আপনার পছন্দ"
+   ],
+   [
+    "নিজের মানুষ",
+    "খুঁজে নিন"
+   ],
+   [
+    "আপনার জায়গা",
+    "আপনারই"
+   ],
+   [
+    "আপনার দুনিয়ার",
+    "আওয়াজ বাড়ান"
+   ],
+   [
+    "শুধু ফিড নয়",
+    "আরও অনেক কিছু"
+   ],
+   [
+    "এক অ্যাপ",
+    "অনেক দুনিয়া"
+   ]
+  ],
+  "lines": [
+   "//কমিউনিটি_সবার_আগে",
+   "//২০২১_থেকে_ওপেন_সোর্স",
+   "//লাইভ_অডিও_ও_ভিডিও",
+   "//এর_জন্যও_রুম_আছে",
+   "//কোনো_অ্যালগরিদম_আপনার_মালিক_নয়",
+   "//গান_ও_রেডিও",
+   "//গেম_সঙ্গেই_আছে",
+   "//থিম_বেছে_নিন"
+  ],
+  "slogan": [
+   "সবকিছু আপনার",
+   "হবে এবং আপনি",
+   "সুখী হবেন"
+  ]
+ },
+ "gu": {
+  "screens": "gu",
+  "ff": "Exo,'Noto Sans Gujarati'",
+  "lh": 1.2,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "તમારી દુનિયા",
+    "તમારી ફીડ"
+   ],
+   [
+    "દરેક ફોર્મેટ",
+    "એક ઘર"
+   ],
+   [
+    "તમારો અવાજ",
+    "તમારી પસંદ"
+   ],
+   [
+    "તમારા લોકો",
+    "શોધો"
+   ],
+   [
+    "તમારી જગ્યા",
+    "તમારી પોતાની"
+   ],
+   [
+    "તમારી દુનિયાનો",
+    "અવાજ વધારો"
+   ],
+   [
+    "ફક્ત ફીડથી",
+    "ઘણું વધારે"
+   ],
+   [
+    "એક ઍપ",
+    "અનેક દુનિયા"
+   ]
+  ],
+  "lines": [
+   "//સમુદાય_હંમેશા_પહેલા",
+   "//2021થી_ઓપન_સોર્સ",
+   "//લાઇવ_ઑડિયો_અને_વીડિયો",
+   "//તેના_માટે_પણ_રૂમ_છે",
+   "//કોઈ_અલ્ગોરિધમ_તમારું_માલિક_નથી",
+   "//સંગીત_અને_રેડિયો",
+   "//ગેમ્સ_સાથે_જ",
+   "//થીમ_પસંદ_કરો"
+  ],
+  "slogan": [
+   "બધું જ તમારું",
+   "હશે અને",
+   "તમે ખુશ રહેશો"
+  ]
+ },
+ "pa": {
+  "screens": "pa",
+  "ff": "Exo,'Noto Sans Gurmukhi'",
+  "lh": 1.2,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "ਤੁਹਾਡੀ ਦੁਨੀਆ",
+    "ਤੁਹਾਡੀ ਫੀਡ"
+   ],
+   [
+    "ਹਰ ਫਾਰਮੈਟ",
+    "ਇੱਕੋ ਘਰ"
+   ],
+   [
+    "ਤੁਹਾਡੀ ਆਵਾਜ਼",
+    "ਤੁਹਾਡੀ ਮਰਜ਼ੀ"
+   ],
+   [
+    "ਆਪਣੇ ਲੋਕ",
+    "ਲੱਭੋ"
+   ],
+   [
+    "ਤੁਹਾਡੀ ਥਾਂ",
+    "ਤੁਹਾਡੀ ਆਪਣੀ"
+   ],
+   [
+    "ਆਪਣੀ ਦੁਨੀਆ ਦੀ",
+    "ਆਵਾਜ਼ ਵਧਾਓ"
+   ],
+   [
+    "ਸਿਰਫ਼ ਫੀਡ ਤੋਂ",
+    "ਕਿਤੇ ਵੱਧ"
+   ],
+   [
+    "ਇੱਕ ਐਪ",
+    "ਕਈ ਦੁਨੀਆ"
+   ]
+  ],
+  "lines": [
+   "//ਭਾਈਚਾਰਾ_ਹਮੇਸ਼ਾ_ਪਹਿਲਾਂ",
+   "//2021_ਤੋਂ_ਓਪਨ_ਸੋਰਸ",
+   "//ਲਾਈਵ_ਆਡੀਓ_ਅਤੇ_ਵੀਡੀਓ",
+   "//ਇਸ_ਲਈ_ਵੀ_ਇੱਕ_ਰੂਮ_ਹੈ",
+   "//ਕੋਈ_ਐਲਗੋਰਿਦਮ_ਤੁਹਾਡਾ_ਮਾਲਕ_ਨਹੀਂ",
+   "//ਸੰਗੀਤ_ਅਤੇ_ਰੇਡੀਓ",
+   "//ਗੇਮਾਂ_ਨਾਲ_ਹੀ",
+   "//ਥੀਮ_ਚੁਣੋ"
+  ],
+  "slogan": [
+   "ਸਭ ਕੁਝ ਤੁਹਾਡਾ",
+   "ਹੋਵੇਗਾ ਅਤੇ",
+   "ਤੁਸੀਂ ਖੁਸ਼ ਰਹੋਗੇ"
+  ]
+ },
+ "or": {
+  "screens": "or",
+  "ff": "Exo,'Noto Sans Oriya'",
+  "lh": 1.35,
+  "rtl": false,
+  "apple": true,
+  "play": false,
+  "headlines": [
+   [
+    "ଆପଣଙ୍କ ଦୁନିଆ",
+    "ଆପଣଙ୍କ ଫିଡ୍"
+   ],
+   [
+    "ସବୁ ଫର୍ମାଟ୍",
+    "ଗୋଟିଏ ଘର"
+   ],
+   [
+    "ଆପଣଙ୍କ ସ୍ୱର",
+    "ଆପଣଙ୍କ ପସନ୍ଦ"
+   ],
+   [
+    "ନିଜ ଲୋକଙ୍କୁ",
+    "ଖୋଜନ୍ତୁ"
+   ],
+   [
+    "ଆପଣଙ୍କ ସ୍ଥାନ",
+    "ଆପଣଙ୍କର"
+   ],
+   [
+    "ନିଜ ଦୁନିଆର",
+    "ସ୍ୱର ବଢ଼ାନ୍ତୁ"
+   ],
+   [
+    "କେବଳ ଫିଡ୍ ନୁହେଁ",
+    "ଆହୁରି ଅନେକ"
+   ],
+   [
+    "ଗୋଟିଏ ଆପ୍",
+    "ଅନେକ ଦୁନିଆ"
+   ]
+  ],
+  "lines": [
+   "//ସମୁଦାୟ_ସବୁବେଳେ_ପ୍ରଥମ",
+   "//2021ରୁ_ଓପନ୍_ସୋର୍ସ",
+   "//ଲାଇଭ୍_ଅଡିଓ_ଓ_ଭିଡିଓ",
+   "//ଏଥିପାଇଁ_ବି_ରୁମ୍_ଅଛି",
+   "//କୌଣସି_ଆଲଗୋରିଦମ୍_ଆପଣଙ୍କ_ମାଲିକ_ନୁହେଁ",
+   "//ସଙ୍ଗୀତ_ଓ_ରେଡିଓ",
+   "//ଗେମ୍_ସହିତ",
+   "//ଥିମ୍_ବାଛନ୍ତୁ"
+  ],
+  "slogan": [
+   "ସବୁକିଛି",
+   "ଆପଣଙ୍କର ହେବ ଏବଂ",
+   "ଆପଣ ଖୁସି ରହିବେ"
+  ]
+ },
+ "ta": {
+  "screens": "ta",
+  "ff": "Exo,'Noto Sans Tamil'",
+  "lh": 1.2,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "உங்கள் உலகம்",
+    "உங்கள் ஃபீட்"
+   ],
+   [
+    "எல்லா வடிவமும்",
+    "ஒரே வீடு"
+   ],
+   [
+    "உங்கள் குரல்",
+    "உங்கள் தேர்வு"
+   ],
+   [
+    "உங்கள் மக்களை",
+    "கண்டறியுங்கள்"
+   ],
+   [
+    "உங்கள் இடம்",
+    "உங்களுடையது"
+   ],
+   [
+    "உங்கள் உலகின்",
+    "ஒலியைக் கூட்டுங்கள்"
+   ],
+   [
+    "ஃபீட் மட்டுமல்ல",
+    "அதற்கும் மேல்"
+   ],
+   [
+    "ஒரே ஆப்",
+    "பல உலகங்கள்"
+   ]
+  ],
+  "lines": [
+   "//சமூகமே_எப்போதும்_முதலில்",
+   "//2021_முதல்_ஓப்பன்_சோர்ஸ்",
+   "//நேரலை_ஆடியோ_வீடியோ",
+   "//அதற்கும்_ஓர்_அறை_உண்டு",
+   "//எந்த_அல்காரிதமும்_உங்களை_ஆளாது",
+   "//இசையும்_வானொலியும்",
+   "//கேம்களும்_உள்ளே",
+   "//தீமைத்_தேர்வுசெய்யுங்கள்"
+  ],
+  "slogan": [
+   "எல்லாம் உங்களுடையதாகும்",
+   "மகிழ்ச்சியாக",
+   "இருப்பீர்கள்"
+  ]
+ },
+ "te": {
+  "screens": "te",
+  "ff": "Exo,'Noto Sans Telugu'",
+  "lh": 1.35,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "మీ ప్రపంచం",
+    "మీ ఫీడ్"
+   ],
+   [
+    "ప్రతి ఫార్మాట్",
+    "ఒకే ఇల్లు"
+   ],
+   [
+    "మీ గొంతు",
+    "మీ ఎంపిక"
+   ],
+   [
+    "మీ వాళ్లను",
+    "కనుగొనండి"
+   ],
+   [
+    "మీ చోటు",
+    "మీ సొంతం"
+   ],
+   [
+    "మీ ప్రపంచం",
+    "సౌండ్ పెంచండి"
+   ],
+   [
+    "కేవలం ఫీడ్ కాదు",
+    "అంతకు మించి"
+   ],
+   [
+    "ఒకే యాప్",
+    "ఎన్నో ప్రపంచాలు"
+   ]
+  ],
+  "lines": [
+   "//కమ్యూనిటీ_ఎప్పుడూ_ముందు",
+   "//2021_నుండి_ఓపెన్_సోర్స్",
+   "//లైవ్_ఆడియో_వీడియో",
+   "//దానికీ_ఒక_రూమ్_ఉంది",
+   "//ఏ_అల్గారిథమ్_మీ_యజమాని_కాదు",
+   "//సంగీతం_రేడియో",
+   "//గేమ్‌లు_లోపలే",
+   "//థీమ్_ఎంచుకోండి"
+  ],
+  "slogan": [
+   "అన్నీ మీ",
+   "సొంతమవుతాయి మీరు",
+   "సంతోషంగా ఉంటారు"
+  ]
+ },
+ "kn": {
+  "screens": "kn",
+  "ff": "Exo,'Noto Sans Kannada'",
+  "lh": 1.35,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "ನಿಮ್ಮ ಜಗತ್ತು",
+    "ನಿಮ್ಮ ಫೀಡ್"
+   ],
+   [
+    "ಎಲ್ಲಾ ಫಾರ್ಮ್ಯಾಟ್",
+    "ಒಂದೇ ಮನೆ"
+   ],
+   [
+    "ನಿಮ್ಮ ಧ್ವನಿ",
+    "ನಿಮ್ಮ ಆಯ್ಕೆ"
+   ],
+   [
+    "ನಿಮ್ಮ ಜನರನ್ನು",
+    "ಹುಡುಕಿ"
+   ],
+   [
+    "ನಿಮ್ಮ ಜಾಗ",
+    "ನಿಮ್ಮದೇ"
+   ],
+   [
+    "ನಿಮ್ಮ ಜಗತ್ತಿನ",
+    "ಸದ್ದು ಹೆಚ್ಚಿಸಿ"
+   ],
+   [
+    "ಬರೀ ಫೀಡ್ ಅಲ್ಲ",
+    "ಅದಕ್ಕೂ ಹೆಚ್ಚು"
+   ],
+   [
+    "ಒಂದೇ ಆ್ಯಪ್",
+    "ಹಲವು ಜಗತ್ತು"
+   ]
+  ],
+  "lines": [
+   "//ಸಮುದಾಯ_ಯಾವಾಗಲೂ_ಮೊದಲು",
+   "//2021ರಿಂದ_ಓಪನ್_ಸೋರ್ಸ್",
+   "//ಲೈವ್_ಆಡಿಯೋ_ಮತ್ತು_ವೀಡಿಯೋ",
+   "//ಅದಕ್ಕೂ_ಒಂದು_ರೂಮ್_ಇದೆ",
+   "//ಯಾವ_ಅಲ್ಗಾರಿದಮ್_ನಿಮ್ಮ_ಮಾಲೀಕನಲ್ಲ",
+   "//ಸಂಗೀತ_ಮತ್ತು_ರೇಡಿಯೋ",
+   "//ಆಟಗಳು_ಒಳಗೇ_ಇವೆ",
+   "//ಥೀಮ್_ಆರಿಸಿ"
+  ],
+  "slogan": [
+   "ಎಲ್ಲವೂ ನಿಮ್ಮದಾಗುತ್ತದೆ",
+   "ಮತ್ತು ನೀವು",
+   "ಸಂತೋಷವಾಗಿರುತ್ತೀರಿ"
+  ]
+ },
+ "ml": {
+  "screens": "ml",
+  "ff": "Exo,'Noto Sans Malayalam'",
+  "lh": 1.3,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "നിങ്ങളുടെ ലോകം",
+    "നിങ്ങളുടെ ഫീഡ്"
+   ],
+   [
+    "എല്ലാ ഫോർമാറ്റും",
+    "ഒരേ വീട്"
+   ],
+   [
+    "നിങ്ങളുടെ ശബ്ദം",
+    "നിങ്ങളുടെ തീരുമാനം"
+   ],
+   [
+    "സ്വന്തം ആളുകളെ",
+    "കണ്ടെത്തൂ"
+   ],
+   [
+    "നിങ്ങളുടെ ഇടം",
+    "നിങ്ങളുടേത്"
+   ],
+   [
+    "നിങ്ങളുടെ ലോകത്തിന്",
+    "ശബ്ദം കൂട്ടൂ"
+   ],
+   [
+    "വെറും ഫീഡല്ല",
+    "അതിലേറെ"
+   ],
+   [
+    "ഒരു ആപ്പ്",
+    "പല ലോകങ്ങൾ"
+   ]
+  ],
+  "lines": [
+   "//കമ്മ്യൂണിറ്റി_എപ്പോഴും_ആദ്യം",
+   "//2021_മുതൽ_ഓപ്പൺ_സോഴ്സ്",
+   "//ലൈവ്_ഓഡിയോയും_വീഡിയോയും",
+   "//അതിനും_ഒരു_റൂമുണ്ട്",
+   "//ഒരു_അൽഗോരിതവും_നിങ്ങളുടെ_ഉടമയല്ല",
+   "//സംഗീതവും_റേഡിയോയും",
+   "//ഗെയിമുകൾ_ഉള്ളിൽ_തന്നെ",
+   "//തീം_തിരഞ്ഞെടുക്കൂ"
+  ],
+  "slogan": [
+   "എല്ലാം",
+   "നിങ്ങളുടേതാകും",
+   "നിങ്ങൾ സന്തോഷിക്കും"
+  ]
+ },
+ "si": {
+  "screens": "si",
+  "ff": "Exo,'Noto Sans Sinhala'",
+  "lh": 1.25,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ඔබේ ලෝකය",
+    "ඔබේ සංග්‍රහය"
+   ],
+   [
+    "සෑම ආකෘතියක්ම",
+    "එකම නිවසක"
+   ],
+   [
+    "ඔබේ හඬ",
+    "ඔබේ තේරීම"
+   ],
+   [
+    "ඔබේ අය",
+    "සොයාගන්න"
+   ],
+   [
+    "ඔබේ ඉඩ",
+    "ඔබටම අයිතියි"
+   ],
+   [
+    "ඔබේ ලෝකයේ",
+    "හඬ වැඩි කරන්න"
+   ],
+   [
+    "සංග්‍රහයකට",
+    "වඩා වැඩියි"
+   ],
+   [
+    "එක යෙදුමක්",
+    "ලෝක ගොඩක්"
+   ]
+  ],
+  "lines": [
+   "//ප්‍රජාව_සැමවිටම_පළමුව",
+   "//2021_සිට_විවෘත_මූලාශ්‍ර",
+   "//සජීවී_හඬ_සහ_වීඩියෝ",
+   "//ඒකටත්_කාමරයක්_තියෙනවා",
+   "//කිසිදු_ඇල්ගොරිතමයකට_ඔබ_අයිති_නැත",
+   "//සංගීතය_සහ_රේඩියෝ",
+   "//ක්‍රීඩා_ඇතුළත්",
+   "//තේමාවක්_තෝරන්න"
+  ],
+  "slogan": [
+   "සියල්ල ඔබට",
+   "හිමි වනු ඇත ඔබ",
+   "සතුටින් සිටිනු ඇත"
+  ]
+ },
+ "th": {
+  "screens": "th",
+  "ff": "Kanit",
+  "lh": 1.25,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "โลกของคุณ",
+    "ฟีดของคุณ"
+   ],
+   [
+    "ทุกรูปแบบ",
+    "ในที่เดียว"
+   ],
+   [
+    "เสียงของคุณ",
+    "คุณเลือกเอง"
+   ],
+   [
+    "เจอ",
+    "คนที่ใช่"
+   ],
+   [
+    "พื้นที่นี้",
+    "เป็นของคุณ"
+   ],
+   [
+    "เร่งเสียง",
+    "โลกของคุณ"
+   ],
+   [
+    "มากกว่า",
+    "แค่ฟีด"
+   ],
+   [
+    "แอปเดียว",
+    "หลายโลก"
+   ]
+  ],
+  "lines": [
+   "//ชุมชนมาก่อนเสมอ",
+   "//โอเพนซอร์สตั้งแต่ปี_2021",
+   "//เสียงและวิดีโอสด",
+   "//มีห้องสำหรับเรื่องนี้",
+   "//ไม่มีอัลกอริทึมใดเป็นเจ้าของคุณ",
+   "//เพลงและวิทยุ",
+   "//มีเกมในตัว",
+   "//เลือกธีม"
+  ],
+  "slogan": [
+   "คุณจะเป็น",
+   "เจ้าของทุกอย่าง",
+   "และมีความสุข"
+  ]
+ },
+ "lo": {
+  "screens": "lo",
+  "ff": "Exo,'Noto Sans Lao'",
+  "lh": 1.3,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ໂລກຂອງເຈົ້າ",
+    "ຟີດຂອງເຈົ້າ"
+   ],
+   [
+    "ທຸກຮູບແບບ",
+    "ໃນບ່ອນດຽວ"
+   ],
+   [
+    "ສຽງຂອງເຈົ້າ",
+    "ເຈົ້າເລືອກເອງ"
+   ],
+   [
+    "ພົບ",
+    "ຄົນຂອງເຈົ້າ"
+   ],
+   [
+    "ພື້ນທີ່ນີ້",
+    "ເປັນຂອງເຈົ້າ"
+   ],
+   [
+    "ເລັ່ງສຽງ",
+    "ໂລກຂອງເຈົ້າ"
+   ],
+   [
+    "ຫຼາຍກວ່າ",
+    "ແຄ່ຟີດ"
+   ],
+   [
+    "ແອັບດຽວ",
+    "ຫຼາຍໂລກ"
+   ]
+  ],
+  "lines": [
+   "//ຊຸມຊົນມາກ່ອນສະເໝີ",
+   "//ໂອເພນຊອດຕັ້ງແຕ່ປີ_2021",
+   "//ສຽງ_ແລະ_ວິດີໂອສົດ",
+   "//ມີຫ້ອງສຳລັບເລື່ອງນີ້",
+   "//ບໍ່ມີອັລກໍຣິທຶມໃດເປັນເຈົ້າຂອງເຈົ້າ",
+   "//ເພງ_ແລະ_ວິທະຍຸ",
+   "//ມີເກມໃນຕົວ",
+   "//ເລືອກທີມ"
+  ],
+  "slogan": [
+   "ເຈົ້າຈະເປັນ",
+   "ເຈົ້າຂອງທຸກຢ່າງ",
+   "ແລະ ມີຄວາມສຸກ"
+  ]
+ },
+ "km": {
+  "screens": "km",
+  "ff": "Exo,'Noto Sans Khmer'",
+  "lh": 1.5,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "ពិភពរបស់អ្នក",
+    "ហ្វីតរបស់អ្នក"
+   ],
+   [
+    "គ្រប់ទម្រង់",
+    "ផ្ទះតែមួយ"
+   ],
+   [
+    "សំឡេងរបស់អ្នក",
+    "ជម្រើសរបស់អ្នក"
+   ],
+   [
+    "ស្វែងរក",
+    "មនុស្សរបស់អ្នក"
+   ],
+   [
+    "កន្លែងរបស់អ្នក",
+    "ជារបស់អ្នក"
+   ],
+   [
+    "បើកសំឡេង",
+    "ពិភពរបស់អ្នក"
+   ],
+   [
+    "លើសពី",
+    "ហ្វីតមួយ"
+   ],
+   [
+    "កម្មវិធីតែមួយ",
+    "ពិភពជាច្រើន"
+   ]
+  ],
+  "lines": [
+   "//សហគមន៍មុនគេជានិច្ច",
+   "//កូដបើកចំហតាំងពី_2021",
+   "//សំឡេងនិងវីដេអូផ្ទាល់",
+   "//មានបន្ទប់សម្រាប់រឿងនេះ",
+   "//គ្មានក្បួនដោះស្រាយណាជាម្ចាស់អ្នក",
+   "//តន្ត្រីនិងវិទ្យុ",
+   "//មានហ្គេមស្រាប់",
+   "//ជ្រើសរើសរូបរាង"
+  ],
+  "slogan": [
+   "អ្នកនឹងក្លាយជា",
+   "ម្ចាស់អ្វីៗទាំងអស់",
+   "ហើយមានសុភមង្គល"
+  ]
+ },
+ "my": {
+  "screens": "my",
+  "ff": "Exo,'Noto Sans Myanmar'",
+  "lh": 1.6,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "သင့်ကမ္ဘာ",
+    "သင့်ဖိဒ်"
+   ],
+   [
+    "ပုံစံအားလုံး",
+    "အိမ်တစ်အိမ်တည်း"
+   ],
+   [
+    "သင့်အသံ",
+    "သင့်ရွေးချယ်မှု"
+   ],
+   [
+    "သင့်လူတွေကို",
+    "ရှာပါ"
+   ],
+   [
+    "သင့်နေရာ",
+    "သင်ပိုင်သည်"
+   ],
+   [
+    "သင့်ကမ္ဘာကို",
+    "အသံမြှင့်ပါ"
+   ],
+   [
+    "ဖိဒ်ထက်",
+    "ပိုသည်"
+   ],
+   [
+    "အက်ပ်တစ်ခု",
+    "ကမ္ဘာများစွာ"
+   ]
+  ],
+  "lines": [
+   "//အသိုင်းအဝိုင်းက_အမြဲပထမ",
+   "//2021_ကတည်းက_အိုးပန်းဆို့စ်",
+   "//တိုက်ရိုက်_အသံနှင့်_ဗီဒီယို",
+   "//ဒါအတွက်_အခန်းရှိသည်",
+   "//ဘယ်အယ်လ်ဂိုရီသမ်ကမှ_သင့်ကို_မပိုင်",
+   "//ဂီတနှင့်_ရေဒီယို",
+   "//ဂိမ်းများ_ပါဝင်ပြီး",
+   "//အပြင်အဆင်_ရွေးပါ"
+  ],
+  "slogan": [
+   "အရာအားလုံးကို",
+   "သင်ပိုင်ဆိုင်ပြီး",
+   "ပျော်ရွှင်နေလိမ့်မည်"
+  ]
+ },
+ "am": {
+  "screens": "am",
+  "ff": "Exo,'Noto Sans Ethiopic'",
+  "lh": 1.1,
+  "rtl": false,
+  "apple": false,
+  "play": true,
+  "headlines": [
+   [
+    "የእርስዎ ዓለም",
+    "የእርስዎ ምግብ"
+   ],
+   [
+    "ሁሉም ቅርጸት",
+    "አንድ ቤት"
+   ],
+   [
+    "የእርስዎ ድምፅ",
+    "የእርስዎ ምርጫ"
+   ],
+   [
+    "የእርስዎን",
+    "ሰዎች ያግኙ"
+   ],
+   [
+    "የእርስዎ ቦታ",
+    "የእርስዎ ነው"
+   ],
+   [
+    "የዓለምዎን",
+    "ድምፅ ይጨምሩ"
+   ],
+   [
+    "ከዜና ገጽ",
+    "በላይ"
+   ],
+   [
+    "አንድ መተግበሪያ",
+    "ብዙ ዓለማት"
+   ]
+  ],
+  "lines": [
+   "//ማህበረሰብ_ሁልጊዜ_ይቀድማል",
+   "//ከ2021_ጀምሮ_ክፍት_ምንጭ",
+   "//የቀጥታ_ድምፅ_እና_ቪዲዮ",
+   "//ለዚያም_ክፍል_አለ",
+   "//ማንም_አልጎሪዝም_ባለቤትዎ_አይደለም",
+   "//ሙዚቃ_እና_ሬዲዮ",
+   "//ጨዋታዎች_ተካተዋል",
+   "//ገጽታ_ይምረጡ"
+  ],
+  "slogan": [
+   "ሁሉም ነገር",
+   "የእርስዎ ይሆናል",
+   "ደስተኛም ይሆናሉ"
+  ]
+ },
+ "zh": {
+  "screens": "zh",
+  "ff": "Exo,'Noto Sans CJK SC'",
+  "lh": 1.08,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "你的世界",
+    "你的动态"
+   ],
+   [
+    "所有形式",
+    "一个家"
+   ],
+   [
+    "你的声音",
+    "你做主"
+   ],
+   [
+    "找到",
+    "同路人"
+   ],
+   [
+    "你的空间",
+    "归你所有"
+   ],
+   [
+    "放大音量",
+    "点燃你的世界"
+   ],
+   [
+    "不只是",
+    "信息流"
+   ],
+   [
+    "一个应用",
+    "多重世界"
+   ]
+  ],
+  "lines": [
+   "//永远社区优先",
+   "//自2021年起开源",
+   "//实时音频与视频",
+   "//总有一个房间适合你",
+   "//没有算法能拥有你",
+   "//音乐与电台",
+   "//内置游戏",
+   "//选一个主题"
+  ],
+  "slogan": [
+   "你将",
+   "拥有一切",
+   "并且很快乐"
+  ]
+ },
+ "zh_tw": {
+  "screens": "zh_tw",
+  "ff": "Exo,'Noto Sans CJK TC'",
+  "lh": 1.08,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "你的世界",
+    "你的動態"
+   ],
+   [
+    "所有形式",
+    "一個家"
+   ],
+   [
+    "你的聲音",
+    "你作主"
+   ],
+   [
+    "找到",
+    "同路人"
+   ],
+   [
+    "你的空間",
+    "歸你所有"
+   ],
+   [
+    "放大音量",
+    "點燃你的世界"
+   ],
+   [
+    "不只是",
+    "動態消息"
+   ],
+   [
+    "一個 APP",
+    "多重世界"
+   ]
+  ],
+  "lines": [
+   "//永遠社群優先",
+   "//自2021年起開源",
+   "//即時音訊與影片",
+   "//總有一個房間適合你",
+   "//沒有演算法能擁有你",
+   "//音樂與電台",
+   "//內建遊戲",
+   "//選一個主題"
+  ],
+  "slogan": [
+   "你將",
+   "擁有一切",
+   "並且很快樂"
+  ]
+ },
+ "ja": {
+  "screens": "ja",
+  "ff": "Exo,'Noto Sans CJK JP'",
+  "lh": 1.08,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "あなたの世界",
+    "あなたのフィード"
+   ],
+   [
+    "すべての形式を",
+    "ひとつの場所で"
+   ],
+   [
+    "あなたの声",
+    "あなたの選択"
+   ],
+   [
+    "仲間を",
+    "見つけよう"
+   ],
+   [
+    "あなたの場所は",
+    "あなたのもの"
+   ],
+   [
+    "世界の音量を",
+    "上げよう"
+   ],
+   [
+    "フィードだけ",
+    "じゃない"
+   ],
+   [
+    "ひとつのアプリ",
+    "たくさんの世界"
+   ]
+  ],
+  "lines": [
+   "//いつもコミュニティ第一",
+   "//2021年からオープンソース",
+   "//ライブ音声と動画",
+   "//そのためのルームがある",
+   "//アルゴリズムに支配されない",
+   "//音楽とラジオ",
+   "//ゲームも内蔵",
+   "//テーマを選ぼう"
+  ],
+  "slogan": [
+   "すべてを",
+   "所有して",
+   "幸せになろう"
+  ]
+ },
+ "ko": {
+  "screens": "ko",
+  "ff": "Exo,'Noto Sans CJK KR'",
+  "lh": 1.1,
+  "rtl": false,
+  "apple": true,
+  "play": true,
+  "headlines": [
+   [
+    "당신의 세상",
+    "당신의 피드"
+   ],
+   [
+    "모든 형식을",
+    "한곳에서"
+   ],
+   [
+    "당신의 목소리",
+    "당신의 선택"
+   ],
+   [
+    "나와 맞는",
+    "사람을 찾아요"
+   ],
+   [
+    "당신의 공간은",
+    "당신의 것"
+   ],
+   [
+    "당신의 세상",
+    "볼륨을 높여요"
+   ],
+   [
+    "피드",
+    "그 이상"
+   ],
+   [
+    "하나의 앱",
+    "수많은 세상"
+   ]
+  ],
+  "lines": [
+   "//언제나_커뮤니티_먼저",
+   "//2021년부터_오픈소스",
+   "//라이브_오디오와_비디오",
+   "//그런_방도_있어요",
+   "//알고리즘은_당신의_주인이_아니에요",
+   "//음악과_라디오",
+   "//게임도_들어_있어요",
+   "//테마를_골라요"
+  ],
+  "slogan": [
+   "모든 것을",
+   "소유하고",
+   "행복해질 거예요"
+  ]
+ }
+}
