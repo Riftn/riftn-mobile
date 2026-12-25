@@ -149,6 +149,7 @@ import { FIRST_SCREEN_MAX_WAIT_MS, isFirstScreenReady, whenFirstScreenReady } fr
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
 import { tabBarDraggedAway } from "./libs/tab-bar-presence";
 import ItemMenuHost from "./components/common/ItemMenuHost";
+import SafetyHost from "./components/Safety/SafetyHost";
 
 const logger = createLogger("App");
 
@@ -361,6 +362,8 @@ export default function App() {
               <EnsCardHost />
               {/* Press and hold on a person, community, event, stage, book, shop or live. */}
               <ItemMenuHost />
+              {/* Asks before a tap leaves Riftn or saves somebody else's file. */}
+              <SafetyHost />
               {/* BNB is the starting chain unless the wallet already holds Base tokens. */}
               <DefaultChainSync />
               {/* Pushes arrive in the language the app is showing. */}

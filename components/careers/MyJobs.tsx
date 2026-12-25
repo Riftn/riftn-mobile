@@ -1,6 +1,7 @@
 /** A company's own jobs: who applied, change, close or open again. */
+import { openExternalLink } from "../../libs/links.utils";
 import React, { useState } from "react";
-import { Linking, Pressable, Share, Text, View } from "react-native";
+import { Pressable, Share, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -53,7 +54,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
             </View>
             <Text style={careersStyles.body}>{person.message}</Text>
             {/^https?:\/\//i.test(person.link) ? (
-              <Text accessibilityRole="link" style={careersStyles.link} onPress={() => { void Linking.openURL(person.link).catch(() => toastError(t("careers.errGeneric"))); }}>
+              <Text accessibilityRole="link" style={careersStyles.link} onPress={() => { void openExternalLink(person.link); }}>
                 {person.link}
               </Text>
             ) : null}

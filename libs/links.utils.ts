@@ -7,6 +7,7 @@ import { normalizeSocialUrl } from './social-links';
 import { parseDehubLink } from './dehub-links';
 import { inAppDehubUrl } from './in-app-dehub-url';
 import { emitMomentLink, emitStageDeepLink } from './deeplink.events';
+import { askBeforeLeaving } from './outside-links';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 
 /** Open a Riftn link on its app screen. True when it was handled. */
@@ -76,12 +77,7 @@ export async function openExternalLink(rawUrl?: string) {
     if (openDehubLinkInApp(url)) return;
     // Encode any spaces that slipped through
     url = withDeHubLanguage(url.replace(/\s/g, '%20'), i18n.language || 'en');
-    if (/^https?:\/\//i.test(url)) {
-      await Linking.openURL(url);
-      return;
-    }
-    const ok = await Linking.canOpenURL(url);
-    if (ok) await Linking.openURL(url); else console.warn('[openExternalLink] cannot open', url);
+    await askBeforeLeaving(url, () => Linking.openURL(url).catch((e) => console.warn('[openExternalLink] failed', e)));
   } catch (e) {
     console.warn('[openExternalLink] failed', e);
   }
@@ -110,6 +106,14 @@ export async function openInApp(rawUrl?: string) {
     if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
     if (openDehubLinkInApp(url)) return;
     url = withDeHubLanguage(url.replace(/\s/g, '%20'), i18n.language || 'en');
+    await askBeforeLeaving(url, () => openInAppNow(url));
+  } catch (e) {
+    console.warn('[openInApp] failed', e);
+  }
+}
+
+async function openInAppNow(url: string) {
+  try {
     if (opensInOwnApp(url)) {
       await Linking.openURL(url);
       return;

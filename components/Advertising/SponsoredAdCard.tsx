@@ -1,9 +1,9 @@
+import { openExternalLink } from "../../libs/links.utils";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AdResponse } from './AdResponse';
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import {
-  Linking,
   Pressable,
   Text,
   View,
@@ -108,7 +108,7 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
     trackAdEvent(ad, "click");
     if (!ad.ctaUrl) return;
     const url = /^https?:\/\//i.test(ad.ctaUrl) ? ad.ctaUrl : `https://${ad.ctaUrl}`;
-    void Linking.openURL(url);
+    void openExternalLink(url);
   }, [ad]);
 
   const aspectRatio = ad.width && ad.height ? ad.width / ad.height : 16 / 9;

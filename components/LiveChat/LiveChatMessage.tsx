@@ -1,3 +1,4 @@
+import { saveWithCare } from "../../libs/file-safety";
 import { ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { CHAT_BUBBLE_HEX, PUBLIC_CHAT_BUBBLE_ID, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { formatClockTime } from "../../libs/date.util";
@@ -54,6 +55,9 @@ import { ThemeIcon, useKitColors } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppTheme } from "../../context/ThemeContext";
 import { personName } from "../../libs/person-name";
+
+/** The name it was sent under, without the stamp storage puts in front. */
+const attachmentName = (path: string) => (path.split("/").pop() ?? "").replace(/^\d+-[a-z0-9]+-/, "");
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
 
@@ -505,11 +509,15 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
                   if (ours && (file || /\.(mp3|ogg|m4a|weba)$/i.test(path))) {
                     return (
                       <Pressable key={i} accessibilityRole="link" onLongPress={handleLongPress}
-                        onPress={() => { void Linking.openURL(file ? path + "?download" : path).catch(() => undefined); }}
+                        onPress={() => {
+                          const save = () => { void Linking.openURL(file ? path + "?download" : path).catch(() => undefined); };
+                          if (isMe || !file) save();
+                          else saveWithCare({ name: attachmentName(path), url: path, reportTarget: path, save });
+                        }}
                         className="flex-row items-center rounded-xl bg-white/10 p-3">
                         <Icon name={file ? "FileText" : "Play"} size={18} color="#fff" />
                         <Text className="ml-2 shrink text-white underline" numberOfLines={2}>
-                          {file ? path.split("/").pop()?.replace(/^\d+-[a-z0-9]+-/, "") : t("liveChat.playAttachment", "Play attachment")}
+                          {file ? attachmentName(path) : t("liveChat.playAttachment", "Play attachment")}
                         </Text>
                       </Pressable>
                     );

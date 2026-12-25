@@ -1,3 +1,4 @@
+import { openExternalLink } from "../libs/links.utils";
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
@@ -22,7 +23,6 @@ import {
   TextInput,
   ActivityIndicator,
   useWindowDimensions,
-  Linking,
 } from "react-native";
 import { podProviderLabel, parsePodUrl } from "../libs/pod-providers";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -406,7 +406,7 @@ export default function ListingDetailScreen() {
                 </Text>
               </View>
               <Pressable
-                onPress={() => Linking.openURL(podUrl.href).catch(() => undefined)}
+                onPress={() => void openExternalLink(podUrl.href)}
                 style={styles.buyBtn}
               >
                 <Icon name="ExternalLink" size={17} color="#000000" />

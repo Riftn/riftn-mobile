@@ -1,3 +1,4 @@
+import { saveWithCare } from "../../libs/file-safety";
 import { INVISIBLE_INK } from "../../libs/invisible-ink";
 import { FLICK_MIN, FLICK_SPEED, SWIPE_DRIFT, SWIPE_START } from "../Chat/SwipeToReply";
 import { DmDecryptButton } from "./DmDecryptButton";
@@ -1339,7 +1340,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                   ) : item.kind === "file" ? (
                     <TouchableOpacity
                       key={idx}
-                      onPress={() => handleFileTap(item.url)}
+                      onPress={() => {
+                        const save = () => { void handleFileTap(item.url); };
+                        if (isMine) save();
+                        else saveWithCare({ name: (item as any).name || "file", url: item.url, reportTarget: item.url, save });
+                      }}
                       onLongPress={handleLongPress}
                       activeOpacity={0.7}
                       accessibilityRole="button"

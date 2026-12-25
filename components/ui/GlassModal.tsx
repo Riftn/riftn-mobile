@@ -28,11 +28,14 @@ import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useOpenedOnce } from "./WhenOpened";
 import { KeepDark, DarkRoom } from "../../libs/jsx/tone";
 import ItemMenuHost from "../common/ItemMenuHost";
+import SafetyHost from "../Safety/SafetyHost";
 
 export interface GlassModalProps {
   visible: boolean;
   onClose: () => void;
   onDismiss?: () => void;
+  /** The window is really on screen (iOS shows nothing over another window from outside it). */
+  onShow?: () => void;
   /**
    * @deprecated Ignored. Every drawer's backdrop blur has the same strength
    * (SheetBackdrop), whatever the sheet passes.
@@ -98,6 +101,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   visible,
   onClose,
   onDismiss,
+  onShow,
   children,
   presentation = "center",
   maxHeight = "88%",
@@ -300,6 +304,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
       onRequestClose={dismissible ? onClose : () => {}}
       // Stepping aside for the unlock prompt is not the sheet closing.
       onDismiss={yielded ? undefined : onDismiss}
+      onShow={onShow}
       hardwareAccelerated
       // Every other sheet in the app sets this; GlassModal was the one that
       // did not, so on Android its window stopped short of the system bars and
@@ -432,6 +437,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
       </View>
       </SwipeBackBoundary>
       <ItemMenuHost nested active={visible} />
+      <SafetyHost nested active={visible} />
       </GestureHandlerRootView>
       </KeepDark.Provider>
     </Modal>
