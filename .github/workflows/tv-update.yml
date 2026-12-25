@@ -1,0 +1,26 @@
+name: TV update
+on:
+  push:
+    branches: ['tv-update/**']
+concurrency:
+  group: tv-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: cp .env.sample .env
+      - name: Publish TV update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_TV: '1'
+        run: npx eas-cli update --platform android --channel tv-production --environment production --non-interactive --message "One shared badge beside every name"
