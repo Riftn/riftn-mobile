@@ -5780,7 +5780,7 @@
     "otherTokensDesc": "Mua ETH hoặc USDC trên Base bằng thẻ của bạn",
     "shareToFeed": "Chia sẻ với nguồn cấp dữ liệu của tôi",
     "sharePostTemplate": "Vừa thêm {{amount}} token vào ngăn xếp của tôi trên Riftn. Xây dựng với cộng đồng. #Riftn",
-    "minDhbPurchase": "Mua token tối thiểu là $0.50"
+    "minDhbPurchase": "Mua token tối thiểu là $1"
   },
   "agents": {
     "agentDisplayName": "Tên hiển thị",

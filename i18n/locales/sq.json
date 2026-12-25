@@ -5750,7 +5750,7 @@
     "otherTokensDesc": "Blej ETH ose USDC në Base me kartën tënde",
     "shareToFeed": "Shpërndaje në burimin tim",
     "sharePostTemplate": "Sapo shtova {{amount}} tokena në rafte në Riftn. Ndërtimi me komunitetin. #Riftn",
-    "minDhbPurchase": "Minimumi i blerjes së tokenave është 0.50 dollarë"
+    "minDhbPurchase": "Minimumi i blerjes së tokenave është 1 dollarë"
   },
   "agents": {
     "agentDisplayName": "Shfaq emrin",

@@ -5753,7 +5753,7 @@
     "otherTokensDesc": "Nunua ETH au USDC kwenye Base kwa kadi yako",
     "shareToFeed": "Shiriki kwenye mpasho wangu",
     "sharePostTemplate": "Nimeweka {{amount}} tokeni kwenye stakabadhi yangu kwenye Riftn. Kujenga na jumuiya. #Riftn",
-    "minDhbPurchase": "Ununuzi wa chini wa tokeni ni $0.50"
+    "minDhbPurchase": "Ununuzi wa chini wa tokeni ni $1"
   },
   "agents": {
     "agentDisplayName": "Jina la onyesho",

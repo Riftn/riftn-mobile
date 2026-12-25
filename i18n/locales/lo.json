@@ -5722,7 +5722,7 @@
     "otherTokensDesc": "ຊື້ ETH ຫຼື USDC ໃນ Base ດ້ວຍບັດຂອງທ່ານ",
     "shareToFeed": "ແບ່ງ ປັນ ກັບ ອາ ຫານ ຂອງ ຂ້າ ພະ ເຈົ້າ",
     "sharePostTemplate": "ຂ້ອຍພຽງແຕ່ເພີ່ມ {{amount}} ສະບັບດີ ໃສ່ stack ຂອງຂ້ອຍໃນ Riftn. ການກໍ່ສ້າງກັບຊຸມຊົນ. #Riftn",
-    "minDhbPurchase": "ການຊື້ tokens ຕຳ່ສຸດແມ່ນ $0.50"
+    "minDhbPurchase": "ການຊື້ tokens ຕຳ່ສຸດແມ່ນ $1"
   },
   "agents": {
     "capacity": "{{used}} ຈາກ {{limit}} ເອເຈນ · {{badge}}",

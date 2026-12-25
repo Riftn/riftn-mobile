@@ -55,7 +55,7 @@ async function readJson<T>(key: string, fallback: T): Promise<T> {
 }
 const writeJson = (key: string, value: unknown) => AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
 
-async function personalSign(provider: any, message: string, from: string): Promise<string> {
+export async function personalSign(provider: any, message: string, from: string): Promise<string> {
   const hex = `0x${Buffer.from(message, 'utf8').toString('hex')}`;
   try {
     return await provider.request({ method: 'personal_sign', params: [hex, from] });

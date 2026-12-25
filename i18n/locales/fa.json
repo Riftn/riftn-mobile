@@ -5726,7 +5726,7 @@
     "otherTokensDesc": "با کارت خود ETH یا USDC را روی Base بخرید",
     "shareToFeed": "در فید من به اشتراک بگذارید",
     "sharePostTemplate": "همین الان {{amount}} توکن رو به استک خودم توی Riftn اضافه کردم. دارم با همکاری جامعه کار می‌کنم. #Riftn",
-    "minDhbPurchase": "حداقل خرید توکن 0.50 دلار است"
+    "minDhbPurchase": "حداقل خرید توکن 1 دلار است"
   },
   "agents": {
     "agentDisplayName": "نام نمایشی",

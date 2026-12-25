@@ -5736,7 +5736,7 @@
     "otherTokensDesc": "သင့်ကတ်ဖြင့် Base ပေါ်တွင် ETH သို့မဟုတ် USDC ဝယ်ပါ",
     "shareToFeed": "ကျွနု်ပ် ၏ Feed ကိုမျှဝေပါ",
     "sharePostTemplate": "Riftn တွင်ကျွန်ုပ် ၏ stack သို့ {{amount}} တိုကင် ကိုသာထည့်သွင်းခဲ့သည် ။ လူမှုအသိုင်းအဝိုင်းနဲ့ ပေါင်းသင်းဆက်ဆံပါ ။ #Riftn",
-    "minDhbPurchase": "အနည်းဆုံး တိုကင် ဝယ်ယူမှုသည် $0.50 ဖြစ်ပါသည်။"
+    "minDhbPurchase": "အနည်းဆုံး တိုကင် ဝယ်ယူမှုသည် $1 ဖြစ်ပါသည်။"
   },
   "agents": {
     "agentDisplayName": "အမည်ပြရန်",

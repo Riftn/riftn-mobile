@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "اشتري ETH أو USDC على Base بالكرت بتاعك",
     "shareToFeed": "شارك على صفحتي",
     "sharePostTemplate": "تم إضافة {{amount}} رموز إلى مجموعتي على Riftn. بناء مع المجتمع. #Riftn",
-    "minDhbPurchase": "أقل عملية شراء للتوكنز هي 0.50 دولار"
+    "minDhbPurchase": "أقل عملية شراء للتوكنز هي 1 دولار"
   },
   "agents": {
     "agentDisplayName": "اسم العرض",

@@ -5723,7 +5723,7 @@
     "otherTokensDesc": "پنھنجي ڪارڊ سان Base تي ETH يا USDC خريد ڪريو",
     "shareToFeed": "منهنجي فيڊ ۾ حصيداري ڪريو",
     "sharePostTemplate": "بس {{amount}} $ ٽوڪن کي Riftn تي منهنجي اسٽيڪ ۾ شامل ڪيو. برادري سان تعاون ڪريو. # Riftn# ڊي ايڇ بي",
-    "minDhbPurchase": "گھٽ ۾ گھٽ ٽوڪن خريداري $0.50 آهي"
+    "minDhbPurchase": "گھٽ ۾ گھٽ ٽوڪن خريداري $1 آهي"
   },
   "agents": {
     "agentDisplayName": "ڊسپلي نيم",

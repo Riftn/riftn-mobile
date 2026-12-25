@@ -145,6 +145,7 @@ import PostFileField from "../components/Upload/PostFileField";
 import PostFilePicker from "../components/Upload/PostFilePicker";
 import type { PostFileDraft } from "../services/post-files.service";
 import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
+import { getDefaultVisibility, type PostVisibility } from "../libs/post-visibility";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import type { FilterSettings } from "../libs/imageFilters";
@@ -592,7 +593,9 @@ export default function UploadScreen() {
   const [licenseChoice, setLicense] = useState<PostLicense | null>(null);
   const license: PostLicense = licenseChoice ?? getDefaultLicense(authUser?.customs as Record<string, unknown> | undefined);
   // Who may see the post. Everyone, unless the creator narrows it; fixed once posted.
-  const [visibility, setVisibility] = useState<"public" | "followers" | "direct" | "self">("public");
+  // null follows the account's default (Settings > Privacy), like the license above.
+  const [visibilityChoice, setVisibility] = useState<PostVisibility | null>(null);
+  const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(authUser?.customs as Record<string, unknown> | undefined);
   // Hold menu on a photo tile (index), or null.
   const [showPreview, setShowPreview] = useState(false);
   const [photoMenu, setPhotoMenu] = useState<number | null>(null);
@@ -1765,7 +1768,7 @@ export default function UploadScreen() {
         setQuotePolicy("public");
         setReplyPolicy("public");
         setLicense(null);
-        setVisibility("public");
+        setVisibility(null);
         setPickedAudio(null);
         setThumbnailUri(null);
         setCoverUri(null);
@@ -2106,7 +2109,7 @@ export default function UploadScreen() {
         setQuotePolicy("public");
         setReplyPolicy("public");
         setLicense(null);
-        setVisibility("public");
+        setVisibility(null);
         setPickedVideo(null);
         setThumbnailUri(null);
         consumeRestoredDraft();

@@ -5895,7 +5895,7 @@
     "otherTokensDesc": "Koop ETH of USDC op Base met je kaart",
     "shareToFeed": "Deel met mijn feed",
     "sharePostTemplate": "Ik heb zojuist {{amount}} tokens toegevoegd aan mijn stapel op Riftn. Bouwen met de community. #Riftn",
-    "minDhbPurchase": "Minimale token aankoop is $0,50"
+    "minDhbPurchase": "Minimale token aankoop is $1"
   },
   "agents": {
     "fee": {

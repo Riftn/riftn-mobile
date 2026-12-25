@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "Картаараа Base дээр ETH эсвэл USDC худалдаж авах",
     "shareToFeed": "Миний хоолонд хуваалцах",
     "sharePostTemplate": "{{amount}} $ токен-гRiftn дээрээ стек дээр нэмсэн. Олон нийттэй хамтран ажиллах. #Riftn",
-    "minDhbPurchase": "Хамгийн багадаа токен худалдан авалт нь $0.50 байна"
+    "minDhbPurchase": "Хамгийн багадаа токен худалдан авалт нь $1 байна"
   },
   "agents": {
     "agentDisplayName": "Дэлгэцийн нэр",

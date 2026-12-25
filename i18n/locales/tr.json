@@ -6567,7 +6567,7 @@
     "otherTokensDesc": "Kartınızla Base ağında ETH veya USDC satın alın",
     "shareToFeed": "Akışımda paylaş",
     "sharePostTemplate": "Az önce Riftn'daki yığınıma {{amount}} token'yi ekledim. Toplulukla birlikte inşa etmek. #Riftn",
-    "minDhbPurchase": "Minimum token alımı 50$'dır"
+    "minDhbPurchase": "Minimum token alımı 1$'dır"
   },
   "agents": {
     "fee": {

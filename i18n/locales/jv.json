@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "Tuku ETH utawa USDC ing Base nganggo kartumu",
     "shareToFeed": "Bagikan menyang feedku",
     "sharePostTemplate": "Nembe nambahake {{amount}} token menyang tumpukan ing Riftn. Mbangun karo komunitas. #Riftn",
-    "minDhbPurchase": "Pembelian token minimal yaiku $0.50"
+    "minDhbPurchase": "Pembelian token minimal yaiku $1"
   },
   "agents": {
     "agentDisplayNamePlaceholder": "Carane agen iki katon ing Riftn",

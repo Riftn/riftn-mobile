@@ -5723,7 +5723,7 @@
     "otherTokensDesc": "ನಿಮ್ಮ ಕಾರ್ಡ್‌ನಿಂದ Base ನಲ್ಲಿ ETH ಅಥವಾ USDC ಖರೀದಿಸಿ",
     "shareToFeed": "ನನ್ನ ಫೀಡ್‌ಗೆ ಹಂಚಿಕೊಳ್ಳಿ",
     "sharePostTemplate": "Riftn ನಲ್ಲಿ ನನ್ನ ಸ್ಟ್ಯಾಕ್‌ಗೆ {{amount}} ಟೋಕನ್‌ಗಳು ಅನ್ನು ಸೇರಿಸಲಾಗಿದೆ. ಸಮುದಾಯದೊಂದಿಗೆ ನಿರ್ಮಿಸುವುದು. #Riftn",
-    "minDhbPurchase": "ಕನಿಷ್ಠ ಟೋಕನ್ ಖರೀದಿ $0.50"
+    "minDhbPurchase": "ಕನಿಷ್ಠ ಟೋಕನ್ ಖರೀದಿ $1"
   },
   "agents": {
     "agentDisplayName": "ಪ್ರದರ್ಶನದ ಹೆಸರು",

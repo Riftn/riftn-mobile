@@ -59,6 +59,7 @@ import { useKidsMode } from "../../hooks/useKidsMode";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 // Minimal composer field and chips: an outline says "control", no fill.
 const MINIMAL_INPUT_LINE = "rgba(255,255,255,0.10)";
@@ -1975,7 +1976,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             )
           }
           onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
+          onEndReachedThreshold={PAGE_LEAD}
           ListFooterComponent={
             loadingMore ? (
               <View className="items-center py-4">

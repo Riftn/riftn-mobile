@@ -5732,7 +5732,7 @@
     "otherTokensDesc": "તમારા કાર્ડથી Base પર ETH અથવા USDC ખરીદો",
     "shareToFeed": "મારા ફીડ પર શેર કરો",
     "sharePostTemplate": "હમણાં જ Riftn પર મારા સ્ટેકમાં {{amount}} ટોકન્સ ઉમેર્યું. સમુદાય સાથે બિલ્ડિંગ. #Riftn",
-    "minDhbPurchase": "ન્યૂનતમ ટોકન ખરીદી $0.50 છે"
+    "minDhbPurchase": "ન્યૂનતમ ટોકન ખરીદી $1 છે"
   },
   "agents": {
     "agentDisplayName": "પ્રદર્શિત નામ",

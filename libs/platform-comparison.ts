@@ -184,7 +184,6 @@ const CATALOGUE: ComparisonFeature[] = [
     ['dm-unlock', 'Paid media in messages', 'Recipients can unlock paywalled message media.', {}, true],
     ['affiliate', 'Platform referrals', 'Track referral links and eligible activity rewards.', { rumble: e('rumble', 'Creator Program includes performance rewards; current conditions apply.', 'limited') }, true],
     ['fees', 'Badge-based platform fees', 'Eligible badge tiers change Riftn platform fees.', {}, true],
-    ['cashout', 'Bank cash out', 'A bank cash-out route is documented; provider, eligibility and region conditions apply.', {}, true],
     ['watch-rewards', 'Viewer reward features', 'Watch2earn is documented for eligible content; rewards are not guaranteed.', {}, true],
   ]),
   ...group('Communities and messages', [
@@ -235,7 +234,6 @@ const CATALOGUE: ComparisonFeature[] = [
     ['badge-lending', 'Badge lending', 'Lend eligible badge status; status and spending entitlements differ.'],
     ['boosts', 'Badge-powered reach tools', 'SuperPowers provide tier-based reach and placement allowances.'],
     ['dex', 'Token exchange', 'Swap supported tokens and inspect pools.', { farcaster: e('fcApps', 'Wallet-enabled mini apps may offer swaps; app-dependent.', 'ecosystem') }, true],
-    ['bridge', 'Token bridge', 'A bridge route and transfer history; settlement timing depends on the route.', {}, true],
     ['launchpad', 'Token launchpad', 'Create and discover supported token launches.', {}, true],
     ['usernames', 'Username marketplace', 'Trade supported usernames through the marketplace.', {}, true],
     ['accounts', 'Account marketplace', 'A marketplace for supported account transfers.', {}, true],

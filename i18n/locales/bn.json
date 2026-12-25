@@ -5725,7 +5725,7 @@
     "otherTokensDesc": "আপনার কার্ড দিয়ে Base-এ ETH বা USDC কিনুন",
     "shareToFeed": "আমার ফিডে শেয়ার করুন",
     "sharePostTemplate": "এইমাত্র Riftn-এ আমার স্ট্যাকে {{amount}} টোকেন যোগ করা হয়েছে । সম্প্রদায়ের সাথে গড়ে তোলা । #ডিহাব #ডিএইচবি",
-    "minDhbPurchase": "ন্যূনতম টোকেন ক্রয় হল $0.50"
+    "minDhbPurchase": "ন্যূনতম টোকেন ক্রয় হল $1"
   },
   "agents": {
     "agentDisplayName": "ডিসপ্লে নাম",

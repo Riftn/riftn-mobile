@@ -5708,7 +5708,7 @@
     "otherTokensDesc": "Achetez de l'ETH ou de l'USDC sur Base avec votre carte",
     "shareToFeed": "Partager sur mon flux",
     "sharePostTemplate": "Je viens d'ajouter {{amount}} jetons à ma pile sur Riftn. Construire avec la communauté. #Riftn",
-    "minDhbPurchase": "L'achat minimum de tokens est de 0,50 $"
+    "minDhbPurchase": "L'achat minimum de tokens est de 1 $"
   },
   "agents": {
     "fee": {

@@ -5624,7 +5624,7 @@
     "otherTokensDesc": "カードで Base 上の ETH または USDC を購入",
     "shareToFeed": "フィードにシェアする",
     "sharePostTemplate": "Riftnのスタックに{{amount}} $ DHBを追加しました。 コミュニティと一緒に構築しましょう。# Riftn # トークン",
-    "minDhbPurchase": "最小トークン購入額は $0.50 です",
+    "minDhbPurchase": "最小トークン購入額は $1 です",
     "cardBankDesc": "Visa、Mastercard、Apple Pay"
   },
   "agents": {

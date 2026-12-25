@@ -5723,7 +5723,7 @@
     "otherTokensDesc": "Yus yua kad fo bai ETH o USDC fo Base",
     "shareToFeed": "Share fo ma feed",
     "sharePostTemplate": "I just add {{amount}} tokens to my stack for Riftn. We di build with the community. #Riftn",
-    "minDhbPurchase": "Minimum tokken ples wey dey buy be $0.50."
+    "minDhbPurchase": "Minimum tokken ples wey dey buy be $1."
   },
   "agents": {
     "agentDisplayName": "Nemesis",

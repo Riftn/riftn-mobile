@@ -5723,7 +5723,7 @@
     "otherTokensDesc": "كارتىڭىز بىلەن Base دا ETH ياكى USDC سېتىۋېلىڭ",
     "shareToFeed": "مېنىڭ يېمەكلىكىمگە ئورتاقلاش",
     "sharePostTemplate": "ھازىرلا {{amount}} $ توكنلار نى Riftn دىكى توپلىمىمغا قوشۇپ قويدۇم. (ئى مۇھەممەد!) سەن ئۇلارنىڭ ئارىسىدىكى مەلۇم كىشىلەر بىلەن (مۇشرىكلارغا ياردەم بەرمەسلىكلىرى ئۈستىدە) مۇن #Riftn",
-    "minDhbPurchase": "Iň pes token satyn alish bahasy 0.50 dollar."
+    "minDhbPurchase": "Iň pes token satyn alish bahasy 1 dollar."
   },
   "agents": {
     "agentDisplayName": "Atto nomi",

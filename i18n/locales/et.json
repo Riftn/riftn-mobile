@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "Osta ETH või USDC Base'is oma kaardiga",
     "shareToFeed": "Jaga minu voos",
     "sharePostTemplate": "Lisasin just {{amount}} märki oma Riftni pinusse. Ehitamine koos kogukonnaga. #Riftn",
-    "minDhbPurchase": "Minimaalne žetooni ost on 0,50 dollarit"
+    "minDhbPurchase": "Minimaalne žetooni ost on 1 dollarit"
   },
   "agents": {
     "agentDisplayName": "Nimetus",

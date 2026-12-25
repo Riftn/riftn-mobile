@@ -99,6 +99,7 @@ import { personName, personHandle } from "../libs/person-name";
 import { holdPerson } from "../libs/item-menu";
 import { ConfirmTick } from "../components/ui/ConfirmTick";
 import { haptic } from "../libs/haptics";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -1054,7 +1055,7 @@ const CommunityDetailScreen: React.FC = () => {
           onEndReached={() => {
             if (visibleMembers < sortedMembers.length) setVisibleMembers((n) => n + MEMBERS_PAGE);
           }}
-          onEndReachedThreshold={0.5}
+          onEndReachedThreshold={PAGE_LEAD}
           ListEmptyComponent={
             <Text className="text-zinc-400 text-center py-8">{t("communities.noMembers")}</Text>
           }

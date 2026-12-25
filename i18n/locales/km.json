@@ -5737,7 +5737,7 @@
     "otherTokensDesc": "ទិញ ETH ឬ USDC នៅលើ Base ដោយប្រើកាតរបស់អ្នក",
     "shareToFeed": "ចែករំលែកទៅកាន់ព័ត៌មានរបស់អ្នក",
     "sharePostTemplate": "ទើបតែបានបន្ថែម {{amount}} ថូខឹន ទៅក្នុងកាតរបស់ខ្ញុំនៅលើ Riftn។ កំពុងកសាងជាមួយសហគមន៍។ #Riftn",
-    "minDhbPurchase": "ការទិញតូខឹនអប្បបរមាគឺ $0.50"
+    "minDhbPurchase": "ការទិញតូខឹនអប្បបរមាគឺ $1"
   },
   "agents": {
     "agentDisplayName": "ឈ្មោះបង្ហាញ",

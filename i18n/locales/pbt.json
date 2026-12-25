@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "په خپل کارت سره په Base کې ETH یا USDC واخلئ",
     "shareToFeed": "زما د خوړو سره شریک کړئ",
     "sharePostTemplate": "یوازې زما په Riftn سټیک کې {{amount}} ټوکنونه اضافه کړ. له ټولنې سره جوړول. #Riftn",
-    "minDhbPurchase": "لږترلږه د ټوکن پیرود $0.50 دی"
+    "minDhbPurchase": "لږترلږه د ټوکن پیرود $1 دی"
   },
   "agents": {
     "agentDisplayName": "د ښکاره نوم",

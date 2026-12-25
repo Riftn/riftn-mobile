@@ -7158,7 +7158,7 @@
     "otherTokensDesc": "Bi karta xwe li ser Base ETH an USDC bikire",
     "shareToFeed": "Li herika min parve bike",
     "sharePostTemplate": "Min nû {{amount}} token li ser Riftn li stoka xwe zêde kirin. Bi civakê re ava dikim. #Riftn",
-    "minDhbPurchase": "Kirîna herî kêm a tokenan $0.50 e"
+    "minDhbPurchase": "Kirîna herî kêm a tokenan $1 e"
   },
   "agents": {
     "agentDisplayName": "Navê xuyabar",

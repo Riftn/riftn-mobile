@@ -31,6 +31,7 @@ import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { parseFollowLists } from "../libs/profile-privacy";
 import { holdPerson } from "../libs/item-menu";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 
 type RouteParams = {
@@ -389,7 +390,7 @@ const RepostQuoteListScreen: React.FC = () => {
           keyExtractor={repostKeyExtractor}
           ItemSeparatorComponent={ItemSeparator}
           onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.3}
+          onEndReachedThreshold={PAGE_LEAD}
           refreshControl={
             <DeHubRefreshControl
               refreshing={repostRefreshing}
@@ -417,7 +418,7 @@ const RepostQuoteListScreen: React.FC = () => {
           onViewableItemsChanged={onViewableItemsChanged}
           extraData={visibilityExtraData}
           onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.3}
+          onEndReachedThreshold={PAGE_LEAD}
           refreshControl={
             <DeHubRefreshControl
               refreshing={quoteRefreshing}

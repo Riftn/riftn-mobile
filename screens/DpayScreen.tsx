@@ -27,7 +27,6 @@ import DpayTransactions from "../components/Dpay/DpayTransactions";
 import DpayAbout from "../components/Dpay/DpayAbout";
 import StakingTab from "../components/Wallet/StakingTab";
 import { AppTokenStaking } from "../components/Wallet/AppTokenStaking";
-import BridgeTab from "../components/Wallet/BridgeTab";
 import SolanaTab from "../components/Wallet/SolanaTab";
 import WalletOverview from "../components/Wallet/WalletOverview";
 import { getSupply, getSuccessTotal, getDpayPrice } from "../services";
@@ -38,7 +37,7 @@ import type { AppStackParamList } from "../navigation/types";
 import { DHB_SALES_PAUSED } from "../libs/dhb-sales";
 import TokenLaunchNotify from "../components/TokenLaunch/TokenLaunchNotify";
 
-type WalletTab = "wallet" | "buy" | "stake" | "bridge" | "solana";
+type WalletTab = "wallet" | "buy" | "stake" | "solana";
 
 /**
  * The tabs the App Store build keeps: the wallet views, plus staking Tokens
@@ -48,7 +47,7 @@ type WalletTab = "wallet" | "buy" | "stake" | "bridge" | "solana";
 const STOREFRONT_TABS: readonly WalletTab[] = IOS_TOKEN_STORE ? ["wallet", "solana", "stake"] : ["wallet", "solana"];
 
 /**
- * The App Store build offers no buying, staking or bridging (config/storefront,
+ * The App Store build offers no buying or staking (config/storefront,
  * guideline 3.1.1). Its menus hide the wallet, but Settings → Assets,
  * notifications, deep links and Command Centre still open it, so whatever tab
  * they ask for, it opens on the overview there. Every tab change goes through
@@ -63,20 +62,11 @@ const TABS: { key: WalletTab; label: string; labelKey?: string; icon: IconName }
   { key: "wallet", get label() { return _translateCopy("copy.d1c9a01d57e9", { defaultValue: "Wallet" }); }, labelKey: "wallet.title", icon: "Wallet" },
   { key: "buy", get label() { return _translateCopy("copy.989bd871eac5", { defaultValue: "Buy tokens" }); }, labelKey: "upload.buyTokens", icon: "CreditCard" },
   { key: "stake", get label() { return _translateCopy("copy.8939aea8419b", { defaultValue: "Stake" }); }, icon: "Lock" },
-  { key: "bridge", get label() { return _translateCopy("copy.3892e10346fd", { defaultValue: "Bridge" }); }, icon: "ArrowLeftRight" },
   { key: "solana", label: "Solana", icon: "Coins" },
 ];
 
 /** The tabs the bar offers: all of them, or in the App Store build the wallet views. */
 const VISIBLE_TABS = TABS.filter((tab) => storefrontTab(tab.key) === tab.key);
-
-/**
- * While app tokens are on, tokens are one in-app balance: there is no Base or
- * BNB Chain balance to move, so the Bridge tab goes and asking for it opens
- * the wallet.
- */
-const APP_TOKEN_TABS = VISIBLE_TABS.filter((tab) => tab.key !== "bridge");
-const withoutBridge = (tab: WalletTab, appTokensOn: boolean): WalletTab => (appTokensOn && tab === "bridge" ? "wallet" : tab);
 
 const DpayScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -90,14 +80,13 @@ const DpayScreen: React.FC = () => {
   // Wallet opens its overview; purchase and staking shortcuts remain explicit.
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Dpay>>();
   const appTokensOn = useAppTokensEnabled();
-  const tabs = appTokensOn ? APP_TOKEN_TABS : VISIBLE_TABS;
+  const tabs = VISIBLE_TABS;
   const [chosenTab, setActiveTabState] = useState<WalletTab>(
     storefrontTab(route.params?.initialTab),
   );
   // A banned account can see its wallet and take its stake out, nothing else.
   const { isBanned } = useBannedAccount();
-  const openTab = withoutBridge(chosenTab, appTokensOn);
-  const activeTab = isBanned && openTab !== "stake" ? "wallet" : openTab;
+  const activeTab = isBanned && chosenTab !== "stake" ? "wallet" : chosenTab;
   const setActiveTab = useCallback((tab: WalletTab) => setActiveTabState(storefrontTab(tab)), []);
 
   // Re-select the tab when the drawer navigates to Dpay while it is already
@@ -275,11 +264,6 @@ const DpayScreen: React.FC = () => {
         {activeTab === "stake" && (
           <PageSection>
             {isBanned && appTokensOn ? <AppTokenStaking unstakeOnly /> : <StakingTab />}
-          </PageSection>
-        )}
-        {activeTab === "bridge" && (
-          <PageSection>
-            <BridgeTab />
           </PageSection>
         )}
         {activeTab === "solana" && (

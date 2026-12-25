@@ -5871,7 +5871,7 @@
     "price": "দাম",
     "success": "কেনা অইসে!",
     "failed": "কেনা ব্যর্থ",
-    "minDhbPurchase": "ন্যূনতম টোকেন ক্রয় হল $0.50"
+    "minDhbPurchase": "ন্যূনতম টোকেন ক্রয় হল $1"
   },
   "agents": {
     "agentDisplayNamePlaceholder": "Riftn-এ এই এজেন্টটি কীভাবে উপস্থিত হয়",

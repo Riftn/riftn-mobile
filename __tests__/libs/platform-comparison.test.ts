@@ -47,9 +47,9 @@ describe('platform comparison catalogue', () => {
     const documented = FEATURES.filter(feature => !rivalIds.has(feature.id) && !added.has(feature.id));
     expect([...REVIEWED_FEATURE_IDS].sort()).toEqual(documented.map(feature => feature.id).sort());
     for (const feature of documented) for (const platform of PLATFORMS) expect(feature.peers[platform.id]?.source).toBeTruthy();
-    expect(comparisonCoverage('all').reviewed).toBe(531 * 11);
-    expect(FEATURES).toHaveLength(853);
-    expect(comparisonCoverage('all').total).toBe(853 * 11);
+    expect(comparisonCoverage('all').reviewed).toBe(529 * 11);
+    expect(FEATURES).toHaveLength(851);
+    expect(comparisonCoverage('all').total).toBe(851 * 11);
     expect(researchedEntry('future-capability', 'Future', 'Video editing', 'youtube')).toBeUndefined();
     expect(entryFor(FEATURES.find(feature => feature.id === 'encrypted-attachments')!, 'x').status).toBe('limited');
     expect(entryFor(FEATURES.find(feature => feature.id === 'stage-dub')!, 'youtube').status).toBe('announced');
@@ -70,12 +70,12 @@ describe('platform comparison catalogue', () => {
   it('matches the public social and missing-feature views without claiming unknown means no', () => {
     const social = FEATURES.filter(feature => inComparisonView(feature, 'social'));
     const lacking = FEATURES.filter(feature => inComparisonView(feature, 'lacks'));
-    expect(social).toHaveLength(689);
+    expect(social).toHaveLength(687);
     expect(lacking).toHaveLength(249);
-    expect(featureTotals().dehub.yes).toBe(604);
-    expect(featureTotals().youtube.yes).toBe(294);
-    expect(featureTotals(social).dehub.yes).toBe(440);
-    expect(featureTotals(social).youtube.yes).toBe(282);
+    expect(featureTotals().dehub.yes).toBe(602);
+    expect(featureTotals().youtube.yes).toBe(293);
+    expect(featureTotals(social).dehub.yes).toBe(438);
+    expect(featureTotals(social).youtube.yes).toBe(281);
     expect(lacking.every(feature => markFor(feature.dehub) !== 'yes')).toBe(true);
     expect(markFor({ status: 'not_documented', note: 'Not established.' })).toBe('unknown');
     expect(markFor({ status: 'announced', note: 'Future pilot.' })).toBe('partial');

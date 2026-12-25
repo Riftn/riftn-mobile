@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "اشترِ ETH أو USDC على Base ببطاقتك",
     "shareToFeed": "شارك على صفحتي",
     "sharePostTemplate": "تم إضافة {{amount}} رموز إلى مجموعتي على Riftn. نبني مع المجتمع. #Riftn",
-    "minDhbPurchase": "الحد الأدنى لشراء الرموز هو 0.50 دولار"
+    "minDhbPurchase": "الحد الأدنى لشراء الرموز هو 1 دولار"
   },
   "agents": {
     "agentDisplayName": "اسم العرض",

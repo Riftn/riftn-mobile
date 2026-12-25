@@ -5982,7 +5982,7 @@
     "otherTokensDesc": "Beli ETH atau USDC di Base dengan kad anda",
     "shareToFeed": "Kongsi ke suapan saya",
     "sharePostTemplate": "Baru sahaja menambah {{amount}} token ke tindanan saya di Riftn. Membina bersama komuniti. #Riftn",
-    "minDhbPurchase": "Pembelian token minimum ialah $0.50"
+    "minDhbPurchase": "Pembelian token minimum ialah $1"
   },
   "agents": {
     "agentDisplayName": "Nama paparan",

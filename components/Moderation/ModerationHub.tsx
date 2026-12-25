@@ -46,6 +46,7 @@ import {
 } from "../../libs/moderation";
 import { ConfirmTick } from "../ui/ConfirmTick";
 import { haptic } from "../../libs/haptics";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -501,7 +502,7 @@ export function ModerationList({
       ListEmptyComponent={empty}
       ListFooterComponent={listFooter}
       onEndReached={q.hasNextPage && !q.isFetchingNextPage ? () => void q.fetchNextPage() : undefined}
-      onEndReachedThreshold={0.6}
+      onEndReachedThreshold={PAGE_LEAD}
       contentContainerStyle={{ paddingTop: topInset }}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}

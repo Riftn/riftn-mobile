@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
+import { getAvatarUrl } from "../../libs/misc";
 import type { PhotoTag } from "../../services/photo-tags.service";
 
 const MAX_TAGS = 20;
@@ -156,7 +157,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
             <Pressable key={user.address || user.username} onPress={() => pickUser(user)} accessibilityRole="button">
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 }}>
                 {user.avatarImageUrl
-                  ? <Image source={{ uri: user.avatarImageUrl }} style={{ width: 32, height: 32, borderRadius: 16 }} />
+                  ? <Image source={{ uri: getAvatarUrl(user.avatarImageUrl, 32) }} style={{ width: 32, height: 32, borderRadius: 16 }} />
                   : <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.1)" }} />}
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={{ color: "rgba(255,255,255,1)", fontSize: 14, fontWeight: "600" }}>{user.displayName || user.username}</Text>

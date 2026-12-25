@@ -68,6 +68,7 @@ import { haptic } from "../libs/haptics";
 import { toastError, toastInfo, toastWithAction } from "../libs/toast";
 import { holdPerson } from "../libs/item-menu";
 import NameBadge from "../components/common/NameBadge";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 type RouteParams = {
   FollowList: {
@@ -1587,7 +1588,7 @@ const FollowListScreen: React.FC = () => {
             windowSize={9}
             removeClippedSubviews={false}
             onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.3}
+            onEndReachedThreshold={PAGE_LEAD}
             refreshControl={
               <DeHubRefreshControl
                 refreshing={requestsRefreshing}
@@ -1754,7 +1755,7 @@ const FollowListScreen: React.FC = () => {
               windowSize={9}
               removeClippedSubviews={false}
               onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.3}
+              onEndReachedThreshold={PAGE_LEAD}
               refreshControl={
                 <DeHubRefreshControl
                   refreshing={refreshing}

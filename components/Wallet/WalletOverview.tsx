@@ -177,7 +177,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
           <Action label={t('wallet.send')} icon="Send" onPress={() => openSend(sendable, appTokensOn)} />
           {/* Tokens are bought with the phone's own store (App Store / Google
-              Play). Crypto buying, bridging and trading stay off in the App
+              Play). Crypto buying and trading stay off in the App
               Store build (config/storefront, guideline 3.1.1). */}
           {!isBanned && appTokensOn && TOKEN_STORE_AVAILABLE && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={DIGITAL_PURCHASES_ENABLED ? onBuy : () => setBuyTokens(true)} />
@@ -193,8 +193,6 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           )}
           {(DIGITAL_PURCHASES_ENABLED || appTokensOn) && <Action label={isBanned ? t('staking.appUnstake') : t('wallet.stake')} icon="Lock" onPress={onStake} />}
           {DIGITAL_PURCHASES_ENABLED && <>
-            {/* Tokens are one in-app balance while app tokens are on: nothing to bridge. */}
-            {!appTokensOn && !isBanned && <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />}
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>

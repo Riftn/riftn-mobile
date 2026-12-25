@@ -159,7 +159,7 @@ function hideDuplicateReplyMentions(items: NotificationItem[]): NotificationItem
 // names left 109 locales reading English here.
 const TYPE_TABS: { key: NotificationTypeFilter; icon: string; label: string }[] = [
   { key: 'all', icon: 'Bell', label: "notifications.all" },
-  { key: 'likes', icon: 'Heart', label: "notifications.reactions" },
+  { key: 'likes', icon: 'Heart', label: "notifications.likes" },
   { key: 'follows', icon: 'UserPlus', label: "notifications.follows" },
   { key: 'comments', icon: 'MessageSquareText', label: "notifications.comments" },
   { key: 'reposts', icon: 'Repeat2', label: "notifications.reposts" },
@@ -3159,7 +3159,9 @@ const NotificationScreen = () => {
           onEndReached={onLoadMore}
           onViewableItemsChanged={trackVisibleRows}
                 drawDistance={250}
-                onEndReachedThreshold={0.35}
+                // Pages are one screen here, so asking further ahead would load
+                // several of them each time the drawer opens.
+                onEndReachedThreshold={1.5}
           // A FlatList here mounted a fresh batch of rows on most frames of a
           // fling and kept nine screens of them alive, so about 1 in 3 frames
           // missed on a Galaxy S24+. FlashList reuses the rows it already has.

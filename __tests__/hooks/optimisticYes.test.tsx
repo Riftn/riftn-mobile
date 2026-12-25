@@ -18,6 +18,7 @@ jest.mock("../../services/user.service", () => ({ getAccountSummaries: jest.fn()
 jest.mock("../../services/ai.service", () => ({ dehubAuthHeaders: async () => ({}) }));
 jest.mock("../../libs/api.client", () => ({ apiClient: {} }));
 jest.mock("../../services/governance.service", () => ({ castVote: () => mockServer.vote!(), needsOwnBadge: () => false }));
+jest.mock("../../libs/vote-signature", () => ({ signVote: async () => ({ signature: "0x1", signedAt: "now" }) }));
 jest.mock("../../services/supabase", () => {
   const chain: any = { then: () => {} };
   for (const step of ["select", "eq", "order", "limit", "maybeSingle", "insert", "delete"]) chain[step] = () => chain;

@@ -266,7 +266,6 @@ const STOREFRONT_HIDDEN_SCREENS = new Set([
   ScreenNames.Builder,
   ScreenNames.Raffle,
   ScreenNames.Dex,
-  ScreenNames.Bridge,
 ]);
 
 /**

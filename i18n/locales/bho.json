@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "आपन कार्ड से Base पर ETH भा USDC खरीदीं",
     "shareToFeed": "मेरी खातिर खाना बाँट लें",
     "sharePostTemplate": "अभी Riftn पर मेरे स्टैक में {{amount}} टोकन जोड़ा है। समुदाय के साथ निर्माण कर रहा हूँ। #Riftn",
-    "minDhbPurchase": "न्यूनतम टोकन खरीद $0.50 है"
+    "minDhbPurchase": "न्यूनतम टोकन खरीद $1 है"
   },
   "agents": {
     "agentDisplayName": "दिखावे के नाम",

@@ -5725,7 +5725,7 @@
     "otherTokensDesc": "भवतः कार्डेन Base इत्यत्र ETH अथवा USDC क्रीणातु",
     "shareToFeed": "मेरे भोजन के प्रति निवर्त्यता",
     "sharePostTemplate": "अद्य Riftn-इत्यत्र मम सञ्चये {{amount}} टोकन योजितानि। समुदायस्य सह निर्माणं कुर्वन्। #Riftn",
-    "minDhbPurchase": "न्यूनतम टोकन खरीद $0.50 है"
+    "minDhbPurchase": "न्यूनतम टोकन खरीद $1 है"
   },
   "agents": {
     "agentDisplayName": "दिखावे का नाम",

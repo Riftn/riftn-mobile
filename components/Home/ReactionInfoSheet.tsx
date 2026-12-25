@@ -1,5 +1,6 @@
 import BadgeArtwork from "../common/BadgeArtwork";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
+import { PAGE_LEAD } from "../../libs/pageLead";
 /**
  * Reaction Info Sheet
  * ===================
@@ -333,7 +334,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
               onEndReached={() => {
                 if (hasMore && !loadingMore && !loading) fetchPage(page + 1);
               }}
-              onEndReachedThreshold={0.4}
+              onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loadingMore ? (
                   <View style={{ paddingVertical: 16 }}>

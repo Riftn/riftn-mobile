@@ -5721,7 +5721,7 @@
     "otherTokensDesc": "Kartyňyz bilen Base-de ETH ýa-da USDC satyn alyň",
     "shareToFeed": "Meniň iýmitimi paýlaň",
     "sharePostTemplate": "Men diňe {{amount}} $ tokenlar-i Riftn-da ýerleşýän ýerime goşdum. Halkara ynsan hukuk jemgyýeti bilen baglanyşykly. #Güýçli #Güýçli",
-    "minDhbPurchase": "Iň az token satyn almak 0,50 dollardyr"
+    "minDhbPurchase": "Iň az token satyn almak 1 dollardyr"
   },
   "agents": {
     "capacity": "{{used}} {{limit}} ajent · {{badge}}",

@@ -184,7 +184,6 @@ export enum ScreenNames {
   Builder = 'Builder',
   BuilderPreview = 'BuilderPreview',
   DePin = 'DePin',
-  Bridge = 'Bridge',
   // Launchpad — the coin list, one coin, and the create flow.
   Launchpad = 'Launchpad',
   LaunchpadCoin = 'LaunchpadCoin',

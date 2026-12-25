@@ -11,6 +11,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshContr
 import { getQuotePosts } from "../../services/repost.service";
 import FeedCard from "../Home/FeedCard";
 import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const PAGE_LIMIT = 20;
 
@@ -140,7 +141,7 @@ const QuoteTabComponent: React.FC<QuoteTabProps> = ({ tokenId, nested = false })
       onViewableItemsChanged={nested ? undefined : onViewableItemsChanged}
       extraData={visibilityExtraData}
       onEndReached={handleLoadMore}
-      onEndReachedThreshold={0.3}
+      onEndReachedThreshold={PAGE_LEAD}
       refreshControl={
         <DeHubRefreshControl
           refreshing={refreshing}

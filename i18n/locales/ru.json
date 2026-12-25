@@ -5770,7 +5770,7 @@
     "otherTokensDesc": "Купите ETH или USDC в сети Base своей картой",
     "shareToFeed": "Поделиться в ленте",
     "sharePostTemplate": "Только что добавил {{amount}} токены в свой стек на Riftn. Построение с сообществом. #Riftn",
-    "minDhbPurchase": "Минимальная покупка токенов составляет $0.50",
+    "minDhbPurchase": "Минимальная покупка токенов составляет $1",
     "cardBankDesc": "Visa, Mastercard, Apple Pay"
   },
   "agents": {

@@ -29,19 +29,19 @@ for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
   done
   $A "iptables -A OUTPUT -d u.expo.dev -j DROP" 2>/dev/null
   open_app; sleep 25; shot "$B-home"
-  film "$B-news" 208 150; film "$B-shorts" 124 89; $A input tap 73 89; sleep 3
+  film "$B-news" 208 150; film "$B-shorts" 124 89; open_app; sleep 20
   N=0; LAST=
   for I in $(seq 1 60); do
     $A logcat -c; sleep 2.2
     BH=; ID=; Y=0
     read -r _ ID Y BH _ < <(box) || true
     # The app measures below the status bar, 24 px down at this density.
-    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 60 ] && [ $((Y + BH)) -lt $((H-60)) ]; then
+    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 60 ] && [ $((Y + BH)) -lt $((H-50)) ]; then
       N=$((N+1)); LAST=$ID; echo "$B $N: $ID y=$Y h=$BH"; shot "$B-$N-before"
       film "$B-$N-name" 80 $((Y-11)); sleep 2; film "$B-$N-text" 80 $((Y+BH+43)); sleep 1
       [ $N -ge 2 ] && break
     fi
-    $A input swipe 14 $((H*60/100)) 14 $((H*42/100)) 500
+    $A input swipe 14 $((H*60/100)) 14 $((H*47/100)) 500
   done
   $A logcat -d -s ReactNativeJS:E AndroidRuntime:E | tail -8
 done

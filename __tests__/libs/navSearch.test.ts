@@ -11,7 +11,7 @@ const t = (key: string, defaultValue: string) => lookup(en, key) ?? defaultValue
 const ROWS = Object.keys(NAV_ENGLISH_NAMES).map((labelKey) => ({
   labelKey,
   // The same rows the menu sheet keeps out of the resting menu.
-  searchOnly: ['nav.home', 'nav.bridge', 'nav.premium', 'nav.pricing', 'top100.title', 'work.myBounties',
+  searchOnly: ['nav.home', 'nav.premium', 'nav.pricing', 'top100.title', 'work.myBounties',
     'buyCoins.title', 'publicChat.title', 'planned.title', 'liveStudio.title', 'launchpad.title'].includes(labelKey),
 }));
 const search = (query: string, translate = t) => filterNavRows(ROWS, query, translate).map((row) => row.labelKey);
