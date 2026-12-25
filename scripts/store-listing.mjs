@@ -170,6 +170,14 @@ async function apple(write) {
   // A language without its own pictures shows the main language's, so the
   // English variants share one set.
   const withPictures = languages.filter(l => listing.apple[l].lang !== 'en' || l === main);
+  // Smaller and older screens scale these two sets down, so a leftover set for
+  // one of them would keep showing old pictures.
+  for (const locale of withPictures) {
+    const sets = (await api(`/v1/appStoreVersionLocalizations/${ready.get(locale)}/appScreenshotSets?limit=50`)).data;
+    for (const s of sets.filter(x => ![IPHONE, IPAD].includes(x.attributes.screenshotDisplayType))) {
+      await api(`/v1/appScreenshotSets/${s.id}`, 'DELETE').catch(e => console.log(`  kept ${locale} ${s.attributes.screenshotDisplayType}: ${e.message}`));
+    }
+  }
   await pool(withPictures.flatMap(locale => [[IPHONE, 'iphone'], [IPAD, 'tablet']].map(([type, kind]) => async () => {
     const files = pictures(listing.apple[locale].lang, kind);
     if (!files.length) throw new Error(`${locale}: no ${kind} pictures`);

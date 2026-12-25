@@ -24,6 +24,10 @@ on:
         description: 'Store listing: only these store languages, space separated (empty = all)'
         type: string
         default: ''
+      listing_text_only:
+        description: 'Store listing: put the App Store text in and leave the pictures alone'
+        type: boolean
+        default: false
       rift_tip_pack:
         description: Inspect or prepare the RIFT tip pack in App Store Connect
         type: choice
@@ -133,6 +137,7 @@ jobs:
           LISTING_DIR: ${{ runner.temp }}/listing
           LISTING_VERSION: ${{ inputs.listing_version }}
           LISTING_ONLY: ${{ inputs.listing_only }}
+          LISTING_TEXT_ONLY: ${{ inputs.listing_text_only }}
         run: node scripts/store-listing.mjs
   status:
     name: Read App Store status
