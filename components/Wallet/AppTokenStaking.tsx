@@ -13,10 +13,11 @@ import {
 import { FIELD_TEXT } from "../../theme/inputs";
 import { KitButton, useKitColors } from "../page/PageKit";
 
-export function AppTokenStaking() {
+/** `unstakeOnly`: a banned account may take its tokens out, not put more in. */
+export function AppTokenStaking({ unstakeOnly = false }: { unstakeOnly?: boolean }) {
   const user = useUser();
   const address = (user?.walletAddress || user?.address)?.toLowerCase();
-  return address ? <StakingForm key={address} address={address} /> : null;
+  return address ? <StakingForm key={address} address={address} unstakeOnly={unstakeOnly} /> : null;
 }
 
 type Phase = "idle" | "pouring" | "done" | "failed";
@@ -63,14 +64,16 @@ function RollingNumber({ value, still, style }: { value: string; still: boolean;
   return <Text numberOfLines={1} style={[{ fontSize: 24, fontWeight: "700", color: "#FFFFFF", fontVariant: ["tabular-nums"] }, style]}>{tokens(shown)}</Text>;
 }
 
-function StakingForm({ address }: { address: string }) {
+function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: boolean }) {
   const { t } = useTranslation();
   const c = useKitColors();
   const reduceMotion = useReduceMotion();
   const { data, isPending, isError, refetch } = useAppTokens();
   const queryClient = useQueryClient();
-  const [pending, setPending] = useDraftState<AppTokenStakeRequest | null>("app-token-stake-request", null);
-  const [direction, setDirection] = useState<AppTokenStakeRequest["direction"]>(pending?.direction ?? "stake");
+  const [draft, setPending] = useDraftState<AppTokenStakeRequest | null>("app-token-stake-request", null);
+  // A stake left over from before the ban would only be refused.
+  const pending = unstakeOnly && draft?.direction === "stake" ? null : draft;
+  const [direction, setDirection] = useState<AppTokenStakeRequest["direction"]>(pending?.direction ?? (unstakeOnly ? "unstake" : "stake"));
   const [amount, setAmount] = useState(pending?.amount ?? "");
   const [phase, setPhase] = useState<Phase>(pending ? "failed" : "idle");
   const [slow, setSlow] = useState(false);
@@ -85,7 +88,7 @@ function StakingForm({ address }: { address: string }) {
   const staked = data?.staked ?? "0";
   const max = direction === "stake" ? balance : staked;
   const numeric = /^\d+(\.\d{1,6})?$/.test(amount);
-  const valid = numeric && Number(amount) > 0 && Number(amount) <= Number(max);
+  const valid = !data?.held && numeric && Number(amount) > 0 && Number(amount) <= Number(max);
   const over = numeric && Number(amount) > Number(max);
   const stakeLabel = t("staking.appStake", "Stake");
   const unstakeLabel = t("staking.appUnstake", "Unstake");
@@ -177,9 +180,9 @@ function StakingForm({ address }: { address: string }) {
 
   return (
     <View style={{ gap: 20 }}>
-      <Text style={{ fontSize: 14, lineHeight: 21, color: "rgba(255,255,255,0.65)" }}>
+      {!unstakeOnly && <Text style={{ fontSize: 14, lineHeight: 21, color: "rgba(255,255,255,0.65)" }}>
         {t("staking.inAppDescription", "Stake from your Riftn wallet. Unstake at any time to make your tokens available again.")}
-      </Text>
+      </Text>}
 
       <View style={{ flexDirection: "row" }}>
         <View style={{ flex: 1, paddingRight: 16 }}>
@@ -193,7 +196,7 @@ function StakingForm({ address }: { address: string }) {
         </View>
       </View>
 
-      <View accessibilityRole="radiogroup" onLayout={e => setSegWidth(e.nativeEvent.layout.width)}
+      {!unstakeOnly && <View accessibilityRole="radiogroup" onLayout={e => setSegWidth(e.nativeEvent.layout.width)}
         style={{ height: 44, borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: "rgba(255,255,255,0.05)", padding: 4, flexDirection: "row" }}>
         <Animated.View pointerEvents="none" style={{
           position: "absolute", top: 4, bottom: 4, left: 4, width: Math.max(0, segWidth / 2 - 4), borderRadius: 9,
@@ -209,7 +212,7 @@ function StakingForm({ address }: { address: string }) {
             </Text>
           </Pressable>
         ))}
-      </View>
+      </View>}
 
       <View style={{ gap: 12 }}>
         <View style={{ height: 52, borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: "rgba(255,255,255,0.05)", flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 6 }}>
@@ -240,6 +243,7 @@ function StakingForm({ address }: { address: string }) {
         </Pressable>
       </View>
 
+      {data?.held && !message ? <Text style={{ marginTop: -4, paddingHorizontal: 4, fontSize: 14, lineHeight: 20, color: "rgba(255,255,255,0.75)" }}>{t("banned.held")}</Text> : null}
       {message ? <Text accessibilityLiveRegion="polite" style={{ marginTop: -4, paddingHorizontal: 4, fontSize: 14, lineHeight: 20, color: "rgba(255,255,255,0.75)" }}>{message}</Text> : null}
     </View>
   );

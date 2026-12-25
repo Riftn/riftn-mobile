@@ -54,6 +54,7 @@ import { setLocalAuthChainId } from "../services/auth/localProviderAdapter";
 import { setViewAccount } from "../services/view.service";
 import { seedBlockedAuthors } from "../libs/blocked-authors";
 import { tokenRefreshManager } from "../libs/token-refresh";
+import { onAccountBanned } from "../libs/account-banned";
 import { clearPersistedNavigationState } from "../hooks/useNavigationPersistence";
 import { markOnboardingOfferPending } from "../hooks/useOnboardingChecklist";
 import { identifyWallet, resetAnalytics, track } from "../libs/analytics";
@@ -147,11 +148,9 @@ export interface User {
    */
   showMatureContent?: boolean;
   /**
-   * This account is banned. A ban on Riftn is read-only, not locked-out: the
-   * account keeps its sign-in, its feed, its conversations and its data until
-   * the person asks for it to be deleted, and loses posting, commenting,
-   * reacting, following and messaging. The API refuses every write with
-   * `403 ACCOUNT_BANNED`; this is what lets the app say so first.
+   * This account is banned: it can still sign in, but only its wallet, a ban
+   * appeal and account deletion are open. The API refuses everything else
+   * with `403 ACCOUNT_BANNED`; this is what lets the app say so first.
    */
   isBanned?: boolean;
   /** The moderator reason, on the signed-in account only. */
@@ -1049,6 +1048,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   const refreshUserStable = useCallback(async () => {
     if (userRef.current) await refreshUser(userRef.current);
   }, [refreshUser]);
+
+  // A ban that lands while the app is open: the first refused call reloads the
+  // profile once, and AppNavigator swaps to the wallet.
+  const checkingBan = useRef(false);
+  useEffect(() => onAccountBanned(() => {
+    if (checkingBan.current || !userRef.current || userRef.current.isBanned) return;
+    checkingBan.current = true;
+    void refreshUserStable().catch(() => {}).finally(() => { checkingBan.current = false; });
+  }), [refreshUserStable]);
 
   // Actions context - stable function references (rarely if ever changes)
   const authActionsContextValue = useMemo<AuthActionsContextType>(() => ({

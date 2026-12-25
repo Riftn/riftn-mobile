@@ -14,14 +14,17 @@ import ChromeSurface from '../ui/ChromeSurface';
 import Icon, { type IconName } from '../ui/Icon';
 import { KitButton, PageSection, PageTabs } from '../page/PageKit';
 import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
-import { useUser } from '../../context/AuthContext';
+import { useAuthActions, useProvider, useUser } from '../../context/AuthContext';
+import { useBannedAccount } from '../../hooks/useBannedAccount';
+import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
+import { BannedAccountNotice } from '../common/BannedAccountNotice';
 import { useWalletTokens } from '../../hooks/useWalletTokens';
 import { useSubscriptionCredits } from '../../hooks/useSubscriptionCredits';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { dhbPosition, dhbBreakdown } from '../../libs/dhb-position';
 import { groupWalletTokens, readWalletTokenMetadata, saveWalletToken, WALLET_CHAINS, type WalletGroup, type WalletToken, type TokenMetadata } from '../../libs/wallet-tokens';
 import { copyToClipboard } from '../../libs/clipboard.utils';
-import { toastInfo, toastSuccess } from '../../libs/toast';
+import { toastError, toastInfo, toastSuccess } from '../../libs/toast';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from '../../config/storefront';
 import { openWebPurchase } from '../common/WebPurchaseLink';
@@ -82,6 +85,9 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const user = useUser();
+  // A banned account only has this page: see it and take its money out, no buying in.
+  const { isBanned } = useBannedAccount();
+  const { authMethod } = useProvider();
   const walletAddress = ((user as any)?.walletAddress || (user as any)?.address || '') as string;
   const wallet = useWalletTokens();
   const { data: credits } = useSubscriptionCredits();
@@ -100,7 +106,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const [group, setGroup] = useState<WalletGroup | null>(null);
   const [receive, setReceive] = useState(false);
   const [peerOwner, setPeerOwner] = useState<string | null>(null);
-  const peerAddress = DIGITAL_PURCHASES_ENABLED && ethers.utils.isAddress(wallet.address) && wallet.address !== ethers.constants.AddressZero ? wallet.address : null;
+  const peerAddress = DIGITAL_PURCHASES_ENABLED && !isBanned && ethers.utils.isAddress(wallet.address) && wallet.address !== ethers.constants.AddressZero ? wallet.address : null;
   const peerOpen = !!peerAddress && peerAddress === peerOwner;
   const peerUsdc = wallet.tokens.find(token => token.chainId === 8453 && token.address.toLowerCase() === BASE_USDC_ADDRESS);
   React.useEffect(() => {
@@ -146,12 +152,13 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   }
 
   return <View style={s.screen}>
-    <ScreenHeader title={t('wallet.title')} icon="wallet" />
+    <ScreenHeader title={t('wallet.title')} icon="wallet" rightContent={isBanned ? <LogOutButton /> : undefined} />
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}
       refreshControl={<DeHubRefreshControl refreshing={wallet.refreshing} onRefresh={() => {
         void wallet.refresh();
         if (showAppTokens) void refreshAppTokens();
       }} />}>
+      {isBanned && <BannedAccountNotice held={appTokens?.held} />}
       <PageSection>
         <View style={s.balanceRow}>
           <TokenIcon symbol="DHB" />
@@ -172,22 +179,22 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           {/* Tokens are bought with the phone's own store (App Store / Google
               Play). Crypto buying, bridging and trading stay off in the App
               Store build (config/storefront, guideline 3.1.1). */}
-          {appTokensOn && TOKEN_STORE_AVAILABLE && (
+          {!isBanned && appTokensOn && TOKEN_STORE_AVAILABLE && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={DIGITAL_PURCHASES_ENABLED ? onBuy : () => setBuyTokens(true)} />
           )}
-          {!appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
+          {!isBanned && !appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
             <Action label={t('tokenStore.title', { defaultValue: 'Buy tokens' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
-          {!DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
+          {!isBanned && !DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
           )}
-          {DIGITAL_PURCHASES_ENABLED && !(appTokensOn && TOKEN_STORE_AVAILABLE) && (
+          {!isBanned && DIGITAL_PURCHASES_ENABLED && !(appTokensOn && TOKEN_STORE_AVAILABLE) && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={onBuy} />
           )}
-          {(DIGITAL_PURCHASES_ENABLED || appTokensOn) && <Action label={t('wallet.stake')} icon="Lock" onPress={onStake} />}
+          {(DIGITAL_PURCHASES_ENABLED || appTokensOn) && <Action label={isBanned ? t('staking.appUnstake') : t('wallet.stake')} icon="Lock" onPress={onStake} />}
           {DIGITAL_PURCHASES_ENABLED && <>
             {/* Tokens are one in-app balance while app tokens are on: nothing to bridge. */}
-            {!appTokensOn && <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />}
+            {!appTokensOn && !isBanned && <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />}
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>
@@ -229,10 +236,11 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
         {!!walletAddress && <View style={s.sectionGap}>
           <Text style={s.nftTitle}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
-          <CollectedGrid address={walletAddress} own showSwitch quickRemove horizontalInset={16} />
+          <CollectedGrid address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} horizontalInset={16} />
         </View>}
         {/* Moved from the old Command screen so nothing is lost. */}
-        {!!walletAddress && <CommandSections parts={["activity", "subscriptions"]} />}
+        {!isBanned && !!walletAddress && <CommandSections parts={["activity", "subscriptions"]} />}
+        {isBanned && authMethod === 'local' && <WalletBackup />}
       </View>
     </ScrollView>
 
@@ -299,6 +307,39 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   </View>;
 }
 
+/** The menu is closed to a banned account, so the way out sits on the wallet. */
+function LogOutButton() {
+  const { t } = useTranslation();
+  const { signOut } = useAuthActions();
+  const [leaving, setLeaving] = useState(false);
+  const leave = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    try { await signOut(); }
+    catch (error) { toastError(error, t('settings.logoutFailed')); }
+    finally { setLeaving(false); }
+  };
+  return <Pressable accessibilityRole="button" disabled={leaving} onPress={() => { void leave(); }} hitSlop={8}>
+    <View style={[s.logOut, leaving && { opacity: 0.5 }]}>
+      <Icon name="LogOut" size={16} color="#fff" />
+      <Text style={s.logOutLabel}>{t('sidebar.logOut')}</Text>
+    </View>
+  </Pressable>;
+}
+
+/** The recovery phrase and key, normally in Settings, so the wallet can move elsewhere. */
+function WalletBackup() {
+  const { t } = useTranslation();
+  const backup = useWalletBackupStatus(true);
+  const [open, setOpen] = useState(false);
+  // Loaded on demand: it brings the wallet encryption with it.
+  const BackupWalletModal = open ? require('../Settings/BackupWalletModal').default : null;
+  return <>
+    <KitButton variant="quiet" label={t('walletBackup.title')} onPress={() => setOpen(true)} />
+    {BackupWalletModal && <BackupWalletModal visible onClose={() => setOpen(false)} onBackedUp={backup.markLocal} />}
+  </>;
+}
+
 function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {
   const { t } = useTranslation();
   const [chain, setChain] = useState(() => String(getDefaultChainId()));
@@ -332,7 +373,7 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1 }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { paddingHorizontal: 16, gap: 16 },
+  screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { paddingHorizontal: 16, gap: 16 },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
   total: { flex: 1, color: '#fff', fontSize: 30, fontWeight: '700' }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { flexGrow: 1, flexBasis: '30%', minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 },

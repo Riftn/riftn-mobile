@@ -1,4 +1,5 @@
 import { noteImageSizes } from './image-size-hints';
+import { ACCOUNT_BANNED_CODE, noteAccountBanned } from './account-banned';
 import { ACCOUNT_DELETED_CODE, deletedAccountMessage } from './deleted-account';
 import { noteSignInWall } from './sign-in-wall';
 import { Platform } from 'react-native';
@@ -364,6 +365,7 @@ export const apiClient = {
         err.status = status;
         if (data?.code) err.code = data.code;
         if (data?.code === TWO_FACTOR_REQUIRED_CODE) err.body = data;
+        if (data?.code === ACCOUNT_BANNED_CODE) noteAccountBanned();
         throw err;
       }
 

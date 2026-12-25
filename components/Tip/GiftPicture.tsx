@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 
-/** Each gift cut out whole on nothing. */
+/** Each gift cut out whole on nothing. Bump the number when a picture there changes, so no phone keeps the old one. */
 const GIFT_PICTURES = "https://riftn.com/gift-show/clear";
+const GIFT_PICTURES_V = 2;
 
 type Props = {
   tierKey: string;
@@ -25,7 +26,7 @@ export default function GiftPicture({ tierKey, emoji, amount, coin, size, large 
         {/* Shows until the picture arrives, and stays if it never does. */}
         {ready ? null : <Text style={{ fontSize: size * 0.42 }}>{emoji}</Text>}
         <Image
-          source={{ uri: `${GIFT_PICTURES}/${tierKey}.webp` }}
+          source={{ uri: `${GIFT_PICTURES}/${tierKey}.webp?v=${GIFT_PICTURES_V}` }}
           style={StyleSheet.absoluteFill}
           resizeMode="contain"
           onLoad={() => setReady(true)}

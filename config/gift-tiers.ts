@@ -69,8 +69,8 @@ export const GIFT_TIERS: readonly GiftTierSpec[] = [
   { key: "chocolate", min: 10_000, name: "Box of Chocolate", emoji: "🍫", durationMs: 2800 },
   { key: "heart", min: 1_000, name: "Love Heart", emoji: "❤️", durationMs: 2400 },
   small("rocket", 900, "Rockets", "🚀", 2800),
-  // Not "Bouquet of Flowers", which is the 25,000 one.
-  small("posy", 800, "Bouquet", "💐"),
+  // Was a small bouquet until the 25,000 one made two of them; the key stays so sent gifts still match.
+  small("posy", 800, "Butterfly", "🦋"),
   small("clover", 700, "Clovers", "🍀"),
   small("planet", 600, "Planets", "🪐"),
   small("earth", 500, "Earth", "🌍"),
@@ -94,6 +94,7 @@ export const tierByKey = (key: TipTierKey): GiftTierSpec =>
 /** Names a gift was sold under before, which older records and apps not yet updated still send. */
 const EARLIER_NAMES: Record<string, string> = {
   "Golden Screen (10s)": "Golden Screen",
+  Bouquet: "Butterfly",
 };
 
 /**

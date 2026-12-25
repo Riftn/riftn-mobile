@@ -13,6 +13,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { useUser } from "../../context/AuthContext";
+import { useBannedAccount } from "../../hooks/useBannedAccount";
 import {
   findAppTokenRecipient, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
@@ -38,6 +39,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
   const queryClient = useQueryClient();
   const { data } = useAppTokens(open);
   const user = useUser();
+  const { isBanned } = useBannedAccount();
   const walletAddress = user?.walletAddress || user?.address;
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
@@ -57,7 +59,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
   const balance = Number(data?.balance ?? 0);
   const value = Number(amount);
   const tooMuch = value > balance;
-  const canSend = !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
+  const canSend = !data?.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
     const stepTitle = step === "review" ? t("appTokens.reviewTransfer", "Review transfer")
     : step === "sent" ? t("appTokens.transferComplete", "Transfer complete")
@@ -117,6 +119,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           : code === "RATE_LIMIT" ? t("appTokens.errorRateLimit")
           : code === "NO_RECIPIENT" ? t("appTokens.errorNoRecipient")
           : code === "SELF" ? t("appTokens.errorSelf")
+          : code === "WALLET_HELD" ? t("banned.held")
           : err?.message || t("appTokens.errorGeneric"),
       );
     } finally {
@@ -181,7 +184,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           />
           {tooMuch && <Text className="text-xs text-white/80 mt-1">{t("appTokens.errorInsufficient")}</Text>}
           {value > 0 && value < 1 && <Text className="mt-1 text-xs text-white/60">{t("appTokens.minimumTransfer", "Minimum transfer is 1 token.")}</Text>}
-          {showNote ? <TextInput
+          {isBanned ? null : showNote ? <TextInput
             accessibilityLabel={t("appTokens.notePlaceholder")}
             placeholder={t("appTokens.notePlaceholder")}
             placeholderTextColor="#8B8D90"
@@ -195,6 +198,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             </TouchableOpacity>
           )}
         </View>
+        {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
         <AccentButtonGradient>
           <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !canSend }}
             disabled={!canSend} onPress={() => { Keyboard.dismiss(); setSendError(""); setStep("review"); }}
@@ -309,12 +313,14 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
           )}
         </View>
         {onSend && (
-          <TouchableOpacity onPress={() => { onClose(); onSend(); }} className="h-11 rounded-xl bg-theme-neutrals-700 flex-row items-center justify-center gap-2">
+          <TouchableOpacity disabled={data?.held} onPress={() => { onClose(); onSend(); }} className={`h-11 rounded-xl bg-theme-neutrals-700 flex-row items-center justify-center gap-2 ${data?.held ? "opacity-50" : ""}`}>
             <Ionicons name="arrow-up" size={16} color="#fff" />
             <Text className="text-white font-semibold">{t("assets.send")}</Text>
           </TouchableOpacity>
         )}
         <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
+        {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
+        <Text className="text-[11px] uppercase tracking-wide text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <ActivityIndicator color="#aaa" /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>
             {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}

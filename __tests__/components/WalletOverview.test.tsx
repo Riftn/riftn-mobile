@@ -18,7 +18,11 @@ jest.mock('../../components/page/PageKit', () => ({
   PageTabs: () => null,
 }));
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({ DeHubRefreshControl: 'RefreshControl' }));
-jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ ownBadgeBalance: 100, balanceData: [] }) }));
+const mockAccount = { ownBadgeBalance: 100, balanceData: [], isBanned: false };
+const mockSignOut = jest.fn(async () => {});
+jest.mock('../../context/AuthContext', () => ({ useUser: () => mockAccount, useProvider: () => ({ authMethod: 'local' }), useAuthActions: () => ({ signOut: mockSignOut }) }));
+jest.mock('../../hooks/useWalletBackupStatus', () => ({ useWalletBackupStatus: () => ({ markLocal: jest.fn() }) }));
+jest.mock('../../components/common/BannedAccountNotice', () => ({ BannedAccountNotice: 'BannedAccountNotice' }));
 jest.mock('../../hooks/useSubscriptionCredits', () => ({ useSubscriptionCredits: () => ({ data: null }) }));
 jest.mock('../../hooks/useSurfaceDraft', () => ({ useSurfaceDraft: (_key: string, initial: string) => require('react').useState(initial) }));
 jest.mock('../../libs/clipboard.utils', () => ({ copyToClipboard: jest.fn() }));
@@ -57,7 +61,7 @@ import WalletOverview from '../../components/Wallet/WalletOverview';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 const press = (tree: ReactTestRenderer, label: string) => act(() => tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === label)[0].props.onPress());
-afterEach(() => { jest.clearAllMocks(); mockAppTokens.enabled = false; mockAppTokens.symbol = undefined; mockWallet.failedChains = []; mockWallet.tokens = []; mockWallet.prices = {}; mockStorefront.DIGITAL_PURCHASES_ENABLED = true; });
+afterEach(() => { jest.clearAllMocks(); mockAccount.isBanned = false; mockAppTokens.enabled = false; mockAppTokens.symbol = undefined; mockWallet.failedChains = []; mockWallet.tokens = []; mockWallet.prices = {}; mockStorefront.DIGITAL_PURCHASES_ENABLED = true; });
 
 it('offers no buying, staking, bridging or trading in the App Store build', () => {
   mockStorefront.DIGITAL_PURCHASES_ENABLED = false; let tree!: ReactTestRenderer;
@@ -143,4 +147,19 @@ it('hides legacy holdings while showing the app balance', () => {
   expect(tree.root.findAll(node => node.type === 'Text' && node.props.children === 'wallet.legacyDhb')).toHaveLength(0);
   expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'Tokens, 1,500')).toHaveLength(1);
   act(() => tree.unmount());
+});
+
+it('gives a banned account its money and the way out, but nothing to buy', () => {
+  mockAccount.isBanned = true; mockAppTokens.enabled = true; let tree!: ReactTestRenderer;
+  act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
+  const labels = tree.root.findAll(node => node.type === 'Pressable').map(node => node.props.accessibilityLabel);
+  for (const hidden of ['wallet.buy', 'wallet.stake', 'nav.bridge']) expect(labels).not.toContain(hidden);
+  expect(labels).toEqual(expect.arrayContaining(['wallet.send', 'wallet.receive', 'staking.appUnstake']));
+  expect(tree.root.findAllByType('BannedAccountNotice' as any)).toHaveLength(1);
+  const logOut = tree.root.findByType('ScreenHeader' as any).props.rightContent;
+  let button!: ReactTestRenderer;
+  act(() => { button = create(logOut); });
+  act(() => button.root.findByType('Pressable' as any).props.onPress());
+  expect(mockSignOut).toHaveBeenCalledTimes(1);
+  act(() => { button.unmount(); tree.unmount(); });
 });

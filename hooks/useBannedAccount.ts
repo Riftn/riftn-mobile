@@ -1,14 +1,11 @@
 /**
  * Is the signed-in account banned?
  * =================================
- * A Riftn ban is read-only, not locked-out. The account keeps its sign-in, its
- * feed, its conversations, its notifications and everything else it can see,
- * until the person asks for the account to be deleted. What it loses is
- * writing: posting, commenting, reacting, following, messaging.
+ * A banned account can still sign in, but only its wallet, a ban appeal and
+ * account deletion are open to it (navigation/BannedNavigator).
  *
- * The API enforces that itself — every write answers `403` with
- * `code: "ACCOUNT_BANNED"` — so this exists for the other half: saying so
- * before somebody types a post that was never going to send.
+ * The API enforces that itself: everything else answers `403` with
+ * `code: "ACCOUNT_BANNED"`. This is what lets the app show the right screen.
  */
 import { useUser } from "../context/AuthContext";
 

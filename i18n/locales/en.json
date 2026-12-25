@@ -10222,6 +10222,9 @@
   "banned": {
     "title": "Your account is banned",
     "body": "You can sign in and read everything, but you can’t post, comment, react, follow or message.",
+    "walletOnly": "You can still sign in and use your wallet: see your balance, send and receive. Everything else on Riftn is closed to this account.",
+    "held": "Your tokens are frozen while we check this account, so they cannot be sent for now.",
+    "appeal": "Appeal this ban",
     "line": "Your account is banned, so you cannot post, comment or send messages.",
     "reason": "Reason: {{reason}}",
     "deleteAccount": "Delete your account and data"
@@ -12647,7 +12650,7 @@
       "earth": "Earth",
       "planet": "Planets",
       "clover": "Clovers",
-      "posy": "Bouquet",
+      "posy": "Butterfly",
       "rocket": "Rockets",
       "heart": "Love Heart",
       "chocolate": "Box of Chocolate",
