@@ -25,6 +25,8 @@ import { ArticleTileFace, openArticleTilePicker, useProfileArticleTile } from ".
 import { articleReadMinutes } from "../../libs/articleTile";
 import { mediaCardOf, textCardOf, wordsWithoutLinks } from "../../libs/gridCard";
 import { GridCardFace, GridPollFace, type GridPalette } from "./GridCardFace";
+import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
+import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
 import { FormatMark, type FormatKind } from "./FormatMark";
 import { GRIP_ROOM, GridGrip, useGridDrag } from "./GridDrag";
 
@@ -91,6 +93,10 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
   const drag = useGridDrag();
   const hasGrip = !!drag && index != null && !pinned && !(item as any).isRepost;
   const { theme } = useAppTheme();
+  // Marked mature: covered here as in the feed. The owner arranging their own
+  // posts sees them as they are, except where the store build never shows any.
+  const mature = useMatureCovered(item.contentRating);
+  const covered = mature && (!ownerHold || !MATURE_CONTENT_ENABLED);
   const kind = gridTileKind(item);
   const id = String(item.tokenId ?? item.id ?? "");
   const isOsaka = theme === "osaka";
@@ -129,6 +135,26 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
     item, kind, images, index, onPress,
     gripLabel: hasGrip ? t("profile.arrange.drag", "Drag to move") : undefined,
   };
+  if (covered) {
+    return (
+      <TileFrame
+        {...frame}
+        label={t("upload.matureContent")}
+        onLongPress={onHold ? () => onHold(item) : undefined}
+        body={(
+          <View className="dark-surface" style={styles.fill}>
+            <MatureTileCover />
+            {kind === "live" ? (
+              <View style={[styles.chip, styles.liveChip]}>
+                <LiveDot size={5} />
+                <Text style={[styles.chipText, { color: "#FFFFFF", letterSpacing: 0.5 }]}>{t("live.liveBadge", "LIVE")}</Text>
+              </View>
+            ) : pinChip}
+          </View>
+        )}
+      />
+    );
+  }
   // Recycled cells can change kind. Mount the poll, translation and
   // engagement hooks only for posters, keeping media tiles lightweight.
   if (kind === "text" || kind === "article") {

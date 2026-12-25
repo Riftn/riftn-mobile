@@ -13,6 +13,7 @@ import React, { memo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import SmartImage from "../common/SmartImage";
+import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import StatusBadge from "./StatusBadge";
 import env from "../../config/env"; // kept if needed for other props
@@ -87,6 +88,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  const covered = useMatureCovered(nft.contentRating);
   const streamInfo = nft.streamInfo || (nft as any).stream?.streamInfo;
   const tokenId = nft.tokenId || (nft as any).stream?.tokenId;
   // The HLS ladder when the post has one; VideoPreview retires it for the MP4
@@ -276,7 +278,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
         ? { ...coverSize, backgroundColor: "rgba(255,255,255,0.04)" }
         : coverSize}
     >
-      {hasThumbnail ? (
+      {covered ? <MatureTileCover /> : hasThumbnail ? (
         <SmartImage
           source={{ uri: thumbnail }}
           recyclingKey={thumbnail}
@@ -290,7 +292,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
           <Ionicons name="videocam-off" size={28} color="#666" />
         </View>
       )}
-      {enablePreview && !isLive && tokenId && hasThumbnail && (
+      {!covered && enablePreview && !isLive && tokenId && hasThumbnail && (
         <View className="absolute inset-0">
           <VideoPreview
             previewUrl={playbackUrl || ""}
@@ -320,7 +322,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
           onPress={handlePressVideo}
         >
           <View style={[tallStyles.tile, three && tallStyles.tileThree]}>
-            {hasThumbnail ? (
+            {covered ? <MatureTileCover /> : hasThumbnail ? (
               <SmartImage source={{ uri: thumbnail }} recyclingKey={thumbnail} style={StyleSheet.absoluteFill} contentFit="cover" />
             ) : (
               <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>

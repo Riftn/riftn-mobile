@@ -2,7 +2,8 @@
  * Post-tip broadcast. The tip sheet knows a tip landed; the action bar that
  * opened it does not. One tiny pub/sub keeps the two independent.
  */
-type Listener = (tokenId: string) => void;
+/** `amount` is in tokens, and missing for a tip paid in another unit. */
+type Listener = (tokenId: string, amount?: number) => void;
 const listeners = new Set<Listener>();
 
 /**
@@ -16,7 +17,7 @@ export function emitPostTipped(tokenId: string | number, amount?: number): void 
     entry.added += amount;
     sentTips.set(id, entry);
   }
-  listeners.forEach((fn) => fn(id));
+  listeners.forEach((fn) => fn(id, amount));
 }
 
 /**

@@ -7,6 +7,7 @@ import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useProfileViewMode } from "../../libs/profileViewMode";
 import type { UnifiedFeedItem as ImagePost } from "../../services/feed.unified.service";
 import Icon from "../ui/Icon";
+import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
 import { buildFeedImageUrls, getImageUrl, getImageUrlApiSimple } from "../../libs/misc";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
@@ -57,6 +58,7 @@ const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, rad
   const onPress = onImagePress ? () => onImagePress(index) : undefined;
   const path = imagePath(post);
   const uri = thumbnailUrl(path, width);
+  const covered = useMatureCovered(post.contentRating);
   return (
     <TouchableOpacity
       activeOpacity={0.85}
@@ -66,14 +68,14 @@ const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, rad
       onPress={onPress}
       style={{ width, aspectRatio, borderRadius: radius, overflow: "hidden", backgroundColor: placeholder }}
     >
-      <SmartImage
+      {covered ? <MatureTileCover /> : <SmartImage
         source={uri || undefined}
         style={StyleSheet.absoluteFill}
         contentFit="contain"
         recyclingKey={uri}
         cachePolicy="memory-disk"
         transition={Platform.OS === "android" ? 0 : 150}
-      />
+      />}
       {(post.imageUrls?.length ?? 0) > 1 && (
         <View style={s.multiIcon}>
           <Icon name="Copy" size={14} color="#fff" />

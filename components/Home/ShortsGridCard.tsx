@@ -3,6 +3,7 @@ import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, PixelRatio, Platform } from "react-native";
 import { Image } from "expo-image";
 import SmartImage from "../common/SmartImage";
+import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { GRID_PREVIEW_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -218,6 +219,8 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
   }, [item.postType, item.previewUrl, playbackUrl]);
   const previewSettled = useSettledAutoplay(isVisible, previewUrl, 400, Platform.OS === "android");
 
+  const covered = useMatureCovered(item.contentRating);
+
   const username = item.minterUser?.username || item.minterUsername || "";
   const displayName = item.minterUser?.displayName || item.minterDisplayName || username;
   const badgeImage = item.minterUser?.hideBadgeAndBalance ? null : getBadgeUrlFor(item.minterUser || item);
@@ -252,7 +255,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
           stalls or times out falls back to the original poster; with a bare
           Image that timeout counted as broken media and dropped the video
           from the grid. onError now means the original failed too. */}
-      <SmartImage
+      {covered ? <MatureTileCover /> : <SmartImage
         source={thumbnailUri}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
@@ -260,13 +263,13 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
         cachePolicy="memory-disk"
         transition={Platform.OS === "android" ? 0 : 150}
         onError={() => setThumbFailed(true)}
-      />
+      />}
 
       {/* Video preview layer — only the cell the grid picked mounts a player.
           expo-video builds a native ExoPlayer in the constructor whether or not
           a source is attached, so a player per mounted cell (20+ in this grid)
           was a player object graph per cell regardless of the null source. */}
-      {previewSettled && previewUrl && !LOW_END && !frame?.still && <CellPreview previewUrl={previewUrl} />}
+      {!covered && previewSettled && previewUrl && !LOW_END && !frame?.still && <CellPreview previewUrl={previewUrl} />}
 
 
       {/* Bottom gradient + info overlay */}

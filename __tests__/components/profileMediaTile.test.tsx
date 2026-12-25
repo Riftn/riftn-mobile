@@ -7,7 +7,7 @@ import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({
-  StyleSheet: { create: (value: unknown) => value, hairlineWidth: 1 },
+  StyleSheet: { create: (value: unknown) => value, hairlineWidth: 1, absoluteFill: {} },
   View: "View", Text: "Text",
   Pressable: ({ children, ...props }: { children: React.ReactNode | ((state: { pressed: boolean }) => React.ReactNode) }) =>
     jest.requireActual("react").createElement("Pressable", props, typeof children === "function" ? children({ pressed: false }) : children),
@@ -50,6 +50,9 @@ jest.mock("../../components/Profile/FormatMark", () => ({ FormatMark: "FormatMar
 jest.mock("../../components/Profile/GridDrag", () => ({
   useGridDrag: () => ({}), GridGrip: "GridGrip", GRIP_ROOM: 20,
 }));
+jest.mock("../../context/AuthContext", () => ({ useUser: () => null }));
+jest.mock("../../hooks/useAppPrefs", () => ({ useAppPrefs: () => ({ matureWarning: false }) }));
+jest.mock("../../config/storefront", () => ({ MATURE_CONTENT_ENABLED: true }));
 const mockPoll = jest.fn((_token: number) => ({ poll: null, loading: false }));
 const mockTranslate = jest.fn(() => ({ translatedTexts: {}, shouldShow: true }));
 const mockEngagement = jest.fn(() => ({ likeCount: 0 }));
@@ -114,6 +117,18 @@ it("resolves only the visible Home list cover and opens the complete album", () 
   act(() => tree.root.findAll(node => String(node.type) === "Pressable")[0].props.onPress());
   expect(onOpen).toHaveBeenCalledWith(item);
   act(() => tree.unmount());
+});
+
+it("never loads the picture of a post marked mature, on the profile grid or the Home list", () => {
+  const item: UnifiedFeedItem = { tokenId: 16, postType: "feed-images", imageUrl: "photo", contentRating: "mature" };
+  const trees: ReactTestRenderer[] = [];
+  act(() => {
+    trees.push(create(<ProfileGridTile item={item} onPress={jest.fn()} tileWidth={132} isVisible />));
+    trees.push(create(<FeedListRow thumbnailWidth={390} item={item} onOpen={jest.fn()} onHold={jest.fn()} />));
+  });
+  for (const tree of trees) expect(tree.root.findAll(node => node.props.testID === "mature-tile-cover").length).toBeGreaterThan(0);
+  expect(mockImage).not.toHaveBeenCalled();
+  act(() => trees.forEach(tree => tree.unmount()));
 });
 
 it("marks legacy videos as videos even when the profile grid has only a poster and file metadata", () => {

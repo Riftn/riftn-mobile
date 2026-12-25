@@ -27,6 +27,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
+import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
 
 // Minimal theme: a quote is not a box. It keeps no border or fill and is
 // marked instead by a 2pt rule down its left edge, the way web draws it.
@@ -120,6 +121,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const quotedTokenId = props.quotedTokenId;
     const tokenUnlocked = useTokenUnlocked(quotedPost?.tokenId ?? quotedPost?.id ?? quotedTokenId);
     const isAvailable = !!quotedPost && !(quotedPost as any).unavailable;
+    const mature = useMatureCovered(quotedPost?.contentRating);
 
     const handlePress = useCallback(() => {
       const targetTokenId = quotedPost?.tokenId ?? quotedPost?.id ?? quotedTokenId;
@@ -227,7 +229,8 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const isHoldLocked = isHoldGated(quotedPost.is_locked || streamInfo?.isLockContent, quotedPost.locked_price ?? streamInfo?.lockAmount ?? streamInfo?.lockContentAmount);
     const canBypassGating = !!(quotedPost.isOwner || quotedPost.isUnlocked || tokenUnlocked);
     const gated = ((isPPV || isHoldLocked) && !canBypassGating) || isSubscriberGated(quotedPost.plansDetails, canBypassGating);
-    const showPhoto = isPhoto && !gated;
+    const covered = mature && !gated;
+    const showPhoto = isPhoto && !gated && !covered;
 
     // A live's cover is stored at images/{tokenId}.{ext}, where web reads it.
     // The API's imageUrl names the stream's own frame under live/thumbnails/
@@ -273,7 +276,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       <TouchableOpacity
         onPress={handlePress}
         onLongPress={() => holdPage({
-          title: displayName, sub: text, image: gated ? null : thumbnailUrl,
+          title: displayName, sub: text, image: gated || covered ? null : thumbnailUrl,
           url: ShareLinks.post(quotedPost.tokenId ?? quotedPost.id ?? quotedTokenId), open: handlePress,
         })}
         activeOpacity={0.7}
@@ -353,7 +356,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
                   <Text className="text-white text-xs font-semibold">{isPPV ? t("drawers.ppvTitle") : t("drawers.gatedTitle")}</Text>
                 </View>
               </>
-            ) : thumbnailUrl && !waitingForPhotoWidth && (
+            ) : covered ? <MatureTileCover /> : thumbnailUrl && !waitingForPhotoWidth && (
               <SmartImage
                 source={{ uri: thumbnailUrl }}
                 recyclingKey={thumbnailUrl}
@@ -365,7 +368,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
                 onError={() => setFailedThumbs((failed) => failed.includes(thumbnailUrl) ? failed : [...failed, thumbnailUrl])}
               />
             )}
-            {!gated && (isVideoPost || isLivePost) && (
+            {!gated && !covered && (isVideoPost || isLivePost) && (
               <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
                 <View className="w-10 h-10 items-center justify-center rounded-full bg-black/60">
                   <Ionicons name="play" size={18} color="#fff" />
