@@ -1,0 +1,20 @@
+diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
+index 776abd84..e7d1ae32 100644
+--- a/components/Home/FeedVideoPlayer.tsx
++++ b/components/Home/FeedVideoPlayer.tsx
+@@ -1160,6 +1160,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+       frame.measureInWindow((_x, y, _w, h) => {
+         if (!(h > 0)) return;
+         const shown = Math.max(0, Math.min(y + h, screenHeight) - Math.max(y, 0)) / h;
++        if (isPlayingRef.current) console.warn('VIDEOBOX ' + tokenId + ' ' + Math.round(y) + ' ' + Math.round(h) + ' ' + Math.round(playerRef.current?.duration || 0));
+         if (isPlayingRef.current && shown < OFFSCREEN_PAUSE_SHARE) {
+           if (isPictureInPicturePlayer(playerRef.current)) return;
+           offscreenPausedRef.current = true;
+@@ -2744,6 +2745,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+   // session leaves the player mounted without its clip: both count as leaving.
+   const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
+   const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
++  if (mountPlayer || isVisible) console.warn('VPSTATE ' + Date.now() % 1e6 + ' ' + postKey + ' vis=' + +isVisible + ' auto=' + +isAutoplayActive + ' allowed=' + +playbackAllowed + ' mount=' + +mountPlayer + ' showing=' + +showing);
+   const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
+   const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
+   const activePlayer = playerMounted ? (
