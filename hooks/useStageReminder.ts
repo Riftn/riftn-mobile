@@ -32,6 +32,7 @@ export const stageReminderKeys = {
   /** Keyed by wallet so switching accounts cannot serve the previous one's row. */
   forStage: (spaceId: string, wallet?: string | null) =>
     [...stageReminderKeys.all, spaceId, wallet?.toLowerCase() ?? null] as const,
+  faces: (spaceId: string) => [...stageReminderKeys.all, "faces", spaceId] as const,
 };
 
 export function useStageReminder(spaceId: string | undefined) {
@@ -58,10 +59,33 @@ export function useStageReminder(spaceId: string | undefined) {
     },
   });
 
+  const ownKey = stageReminderKeys.forStage(spaceId ?? "", walletAddress);
+  const facesKey = stageReminderKeys.faces(spaceId ?? "");
   const toggle = useMutation({
-    mutationFn: async (): Promise<boolean | undefined> => {
+    // The bell, the faces and the number answer the tap; saving catches up.
+    onMutate: async (next: boolean) => {
       if (!spaceId || !walletAddress) return undefined;
-      if (query.data) {
+      const me = walletAddress.toLowerCase();
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ownKey, exact: true }),
+        queryClient.cancelQueries({ queryKey: facesKey, exact: true }),
+      ]);
+      const own = queryClient.getQueryData<{ id: string } | null>(ownKey);
+      const roster = queryClient.getQueryData<StageReminderRoster>(facesKey);
+      queryClient.setQueryData(ownKey, next ? { id: `mine-${spaceId}` } : null);
+      if (roster && !!own !== next) {
+        const others = roster.faces.filter((face) => face.address.toLowerCase() !== me);
+        const mine = { address: me, username: user?.username?.replace(/^@+/, "") || undefined, avatarUrl: user?.avatarImageUrl || undefined };
+        queryClient.setQueryData<StageReminderRoster>(facesKey, {
+          faces: next && others.length < FACES_SHOWN ? [...others, mine] : others,
+          total: Math.max(0, roster.total + (next ? 1 : -1)),
+        });
+      }
+      return { own, roster };
+    },
+    mutationFn: async (next: boolean): Promise<boolean | undefined> => {
+      if (!spaceId || !walletAddress) return undefined;
+      if (!next) {
         const { error } = await withWalletHeader(
           supabase
             .from("stage_reminders")
@@ -83,14 +107,18 @@ export function useStageReminder(spaceId: string | undefined) {
       return true;
     },
     onSuccess: (nowSet) => {
-      void queryClient.invalidateQueries({ queryKey: stageReminderKeys.all });
       if (nowSet === true) toastSuccess(_copy("copy.f0199bd77184", { defaultValue: "Reminder set. You'll be told when it starts" }));
       if (nowSet === false) toastSuccess(_copy("copy.b2afd441461d", { defaultValue: "Reminder removed" }));
     },
-    onError: (err) => {
+    onError: (err, _next, before) => {
+      if (before) {
+        queryClient.setQueryData(ownKey, before.own ?? null);
+        if (before.roster) queryClient.setQueryData(facesKey, before.roster);
+      }
       log.error("Failed to toggle stage reminder:", err);
       toastError(_copy("copy.e7a148aa735e", { defaultValue: "Could not update the reminder" }));
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: stageReminderKeys.all }),
   });
 
   return {
@@ -98,8 +126,8 @@ export function useStageReminder(spaceId: string | undefined) {
     hasReminder: !!query.data,
     isLoading: query.isLoading,
     canRemind: !!walletAddress,
-    toggleReminder: () => toggle.mutate(),
-    isToggling: toggle.isPending,
+    /** A second tap while the first is saving is dropped, so the two can't land out of order. */
+    toggleReminder: () => { if (!toggle.isPending) toggle.mutate(!query.data); },
   };
 }
 
@@ -116,6 +144,8 @@ export interface StageReminderFace {
   avatarUrl?: string;
 }
 
+interface StageReminderRoster { faces: StageReminderFace[]; total: number }
+
 /**
  * Who is waiting on a stage: a few faces plus the true total. Mirrors web's
  * `useStageReminderFaces`, but resolves every face with one
@@ -125,7 +155,7 @@ export interface StageReminderFace {
  */
 export function useStageReminderFaces(spaceId: string | undefined) {
   const query = useQuery({
-    queryKey: [...stageReminderKeys.all, "faces", spaceId ?? ""] as const,
+    queryKey: stageReminderKeys.faces(spaceId ?? ""),
     enabled: !!spaceId,
     staleTime: 60_000,
     queryFn: async () => {

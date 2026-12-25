@@ -7,6 +7,8 @@ import Icon from "../ui/Icon";
 import { usePoll, useVoteOnPoll, useRemovePollVote, useClosePoll } from "../../hooks/usePolls";
 import { useUser } from "../../context/AuthContext";
 import { usePollTranslation } from "../../hooks/usePollTranslation";
+import { ConfirmTick } from "../ui/ConfirmTick";
+import { haptic } from "../../libs/haptics";
 
 interface PollCardProps {
   tokenId: number;
@@ -38,6 +40,7 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
   const { closePoll, loading: closing } = useClosePoll();
   const translatedPoll = usePollTranslation(tokenId, poll?.question, poll?.options, autoTranslate && !!poll, postTranslated);
 
+  const [cheer, setCheer] = useState(0);
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const [localVotedIndexes, setLocalVotedIndexes] = useState<number[] | null>(null);
   const [localVoteCounts, setLocalVoteCounts] = useState<Record<number, number> | null>(null);
@@ -83,6 +86,8 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
   const isWinner = (index: number) => pollOptionWins(getCount(index), topCount, isEnded);
 
   const applyOptimisticVote = (indexes: number[]) => {
+    haptic.tap();
+    setCheer((taps) => taps + 1);
     const counts: Record<number, number> = {};
     poll.options.forEach((o) => {
       counts[o.index] = o.voteCount ?? 0;
@@ -222,6 +227,7 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
                     {translatedPoll ? translatedPoll.option(option.index, option.text) : option.text}
                   </Text>
                   {won && <Icon name="Check" size={14} color="#F4F4F5" />}
+                  {isVoted && !won && <ConfirmTick cheer={cheer} sparks={false} color="#F4F4F5" size={14} />}
                 </View>
                 {showResults && (
                   <Text className={`text-xs ml-3 shrink-0 font-medium ${won ? "text-white" : "text-zinc-300"}`} style={[{ fontVariant: ["tabular-nums"] }, shorts && SHORTS.optionText]}>{pct}%</Text>
