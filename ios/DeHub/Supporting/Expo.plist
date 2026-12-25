@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>EXUpdatesCheckOnLaunch</key>
+    <string>ALWAYS</string>
+    <key>EXUpdatesEnabled</key>
+    <true/>
+    <key>EXUpdatesLaunchWaitMs</key>
+    <integer>0</integer>
+    <!-- The two that were missing; without a URL the keys above are inert.
+         ios/ is committed, so prebuild never regenerates this and app.json
+         alone reaches nothing. Keep in step with app.json and
+         android/app/src/main/AndroidManifest.xml — see
+         __tests__/ota/updatesConfig.test.ts. -->
+    <key>EXUpdatesURL</key>
+    <string>https://u.expo.dev/734211bf-5261-4dce-9e61-2bfc51c339b9</string>
+    <key>EXUpdatesRuntimeVersion</key>
+    <string>sdk55-screen-capture-1</string>
+  </dict>
+</plist>
