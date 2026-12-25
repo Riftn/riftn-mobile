@@ -1,23 +1,23 @@
 diff --git a/__tests__/hooks/useKeepWhileCovering.test.ts b/__tests__/hooks/useKeepWhileCovering.test.ts
 new file mode 100644
-index 00000000..b4f68b7c
+index 00000000..69d1bf73
 --- /dev/null
 +++ b/__tests__/hooks/useKeepWhileCovering.test.ts
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,37 @@
 +import { act, renderHook } from '@testing-library/react-native';
 +import { COVER_MS, useKeepWhileCovering } from '../../hooks/useKeepWhileCovering';
 +
-+type Props = { on: boolean; post: string; covered: boolean };
++type Props = { on: boolean; post: string };
 +const mount = (initialProps: Props) =>
-+  renderHook<boolean, Props>(({ on, post, covered }) => useKeepWhileCovering(on, post, covered), { initialProps });
++  renderHook<boolean, Props>(({ on, post }) => useKeepWhileCovering(on, post), { initialProps });
 +
 +describe('a clip under a page that is opening', () => {
 +  beforeEach(() => jest.useFakeTimers());
 +  afterEach(() => jest.useRealTimers());
 +
 +  it('stays until the new page is in, then goes', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a', covered: false });
-+    rerender({ on: false, post: 'a', covered: true });
++    const { result, rerender } = mount({ on: true, post: 'a' });
++    rerender({ on: false, post: 'a' });
 +    expect(result.current).toBe(true);
 +    act(() => jest.advanceTimersByTime(COVER_MS - 1));
 +    expect(result.current).toBe(true);
@@ -25,30 +25,24 @@ index 00000000..b4f68b7c
 +    expect(result.current).toBe(false);
 +  });
 +
-+  it('goes at once when nothing covers it', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a', covered: false });
-+    rerender({ on: false, post: 'a', covered: false });
-+    expect(result.current).toBe(false);
-+  });
-+
 +  it('is never carried into another post, nor kept if it was never up', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a', covered: false });
-+    rerender({ on: false, post: 'b', covered: true });
++    const { result, rerender } = mount({ on: true, post: 'a' });
++    rerender({ on: false, post: 'b' });
 +    expect(result.current).toBe(false);
-+    expect(mount({ on: false, post: 'a', covered: true }).result.current).toBe(false);
++    expect(mount({ on: false, post: 'a' }).result.current).toBe(false);
 +  });
 +
 +  it('stays up when the viewer comes straight back', () => {
-+    const { result, rerender } = mount({ on: true, post: 'a', covered: false });
-+    rerender({ on: false, post: 'a', covered: true });
++    const { result, rerender } = mount({ on: true, post: 'a' });
++    rerender({ on: false, post: 'a' });
 +    act(() => jest.advanceTimersByTime(300));
-+    rerender({ on: true, post: 'a', covered: false });
++    rerender({ on: true, post: 'a' });
 +    act(() => jest.advanceTimersByTime(COVER_MS * 2));
 +    expect(result.current).toBe(true);
 +  });
 +});
 diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
-index e54bdf60..e0bbce5a 100644
+index e54bdf60..c6dc6813 100644
 --- a/components/Home/FeedVideoPlayer.tsx
 +++ b/components/Home/FeedVideoPlayer.tsx
 @@ -95,6 +95,7 @@ import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
@@ -111,12 +105,12 @@ index e54bdf60..e0bbce5a 100644
    const opening = useVideoIsOpening(videoUrl);
 -  const playerMounted = (useKeepWhileScrolling(mountPlayer, postKey) && (mountPlayer || !props.postPage)) || opening;
 +  // So does every other page: a profile, a tab, a story or the post itself.
-+  // A kept session leaves the player mounted there, but it would still let go
-+  // of its clip at once: until the new page is in, it counts as leaving.
-+  const covered = !isVisible || !playbackAllowed;
-+  const showing = visible && mountPlayer;
++  // The card can lose its turn to play a render before it is hidden, and a kept
++  // session leaves the player mounted without its clip: both count as leaving.
++  const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
 +  const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
-+  const keptForCover = useKeepWhileCovering(showing, postKey, covered) && !showing && !props.postPage;
++  if (mountPlayer || isVisible) console.warn('VPSTATE ' + Date.now() % 1e6 + ' ' + postKey + ' vis=' + +isVisible + ' auto=' + +isAutoplayActive + ' allowed=' + +playbackAllowed + ' mount=' + +mountPlayer + ' showing=' + +showing);
++  const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
 +  const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
    const activePlayer = playerMounted ? (
      <FeedVideoPlayerActive
@@ -140,7 +134,7 @@ index e54bdf60..e0bbce5a 100644
      >
 diff --git a/hooks/useKeepWhileCovering.ts b/hooks/useKeepWhileCovering.ts
 new file mode 100644
-index 00000000..de44571e
+index 00000000..80784f31
 --- /dev/null
 +++ b/hooks/useKeepWhileCovering.ts
 @@ -0,0 +1,24 @@
@@ -150,23 +144,23 @@ index 00000000..de44571e
 +export const COVER_MS = 700;
 +
 +/**
-+ * True while `mounted` is, and a moment longer when it ends because another
-+ * page is opening over this one (`covered`).
++ * True while `playing` is, and a moment longer when it ends.
 + *
-+ * The page underneath is still in view while the new one comes in. Taking its
++ * What ends it is mostly another page opening over the feed, and the feed is
++ * still in view while that page comes in. Taking its
 + * clip down right away showed the cover for a frame before it was hidden. The
 + * caller pauses the clip at once; only its last frame stays.
 + */
-+export function useKeepWhileCovering(mounted: boolean, key: string, covered: boolean): boolean {
++export function useKeepWhileCovering(playing: boolean, key: string): boolean {
 +  const [heldKey, setHeldKey] = useState<string | null>(null);
-+  if (mounted && heldKey !== key) setHeldKey(key);
-+  const keeping = covered && !mounted && heldKey === key;
++  if (playing && heldKey !== key) setHeldKey(key);
++  const keeping = !playing && heldKey === key;
 +  useEffect(() => {
 +    if (!keeping) return;
 +    const timer = setTimeout(() => setHeldKey(null), COVER_MS);
 +    return () => clearTimeout(timer);
 +  }, [keeping]);
-+  return mounted || keeping;
++  return playing || keeping;
 +}
 diff --git a/screens/ShortsViewerScreen.tsx b/screens/ShortsViewerScreen.tsx
 index 6fff370d..2da3de9a 100644

@@ -15,8 +15,8 @@ shot() { $A screencap -p /data/local/tmp/s.png && adb pull /data/local/tmp/s.png
 open_app() { $A am force-stop $PKG; sleep 1; $A am start -W -a android.intent.action.VIEW -d dehub://app $PKG | grep TotalTime; }
 box() { $A logcat -d -s ReactNativeJS:W | grep -o 'VIDEOBOX.*' | tail -1; }
 film() { # <name> <x> <y>
-  $A "screenrecord --bit-rate 12000000 --time-limit 9 /data/local/tmp/$1.mp4" & R=$!
-  sleep 1.5; $A input tap "$2" "$3"; sleep 3.5; $A input keyevent 4; wait $R; sleep 0.5
+  $A logcat -c; $A "screenrecord --bit-rate 12000000 --time-limit 9 /data/local/tmp/$1.mp4" & R=$!
+  sleep 1.5; $A input tap "$2" "$3"; sleep 3.5; $A input keyevent 4; wait $R; sleep 0.5; $A "logcat -d -s ReactNativeJS:W | grep VPSTATE" > "shots/$1.txt"
   adb pull "/data/local/tmp/$1.mp4" "shots/$1.mp4" >/dev/null
 }
 for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
@@ -38,8 +38,8 @@ for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
     # The app measures below the status bar, 24 px down at this density.
     if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 60 ] && [ $((Y + BH)) -lt $((H-50)) ]; then
       N=$((N+1)); LAST=$ID; echo "$B $N: $ID y=$Y h=$BH"; shot "$B-$N-before"
-      film "$B-$N-name" 80 $((Y-11)); sleep 2; film "$B-$N-text" 80 $((Y+BH+43)); sleep 1
-      [ $N -ge 2 ] && break
+      film "$B-$N-name" 80 $((Y-11)); sleep 5; film "$B-$N-text" 80 $((Y+BH+43)); sleep 1
+      [ $N -ge 1 ] && break
     fi
     $A input swipe 14 $((H*60/100)) 14 $((H*47/100)) 500
   done
