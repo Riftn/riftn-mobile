@@ -30,7 +30,7 @@ import Animated, { FadeInLeft, FadeInRight, ZoomIn } from "react-native-reanimat
 import DateTimePicker from "@react-native-community/datetimepicker";
 import SmartImage from "../../components/common/SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SafeAreaView } from "react-native-safe-area-context";
+import PageSafeArea from "../../components/common/PageSafeArea";
 import { useFocusEffect, CommonActions } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
@@ -661,7 +661,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
   const showBack = step !== "done" && stepIndex > (saved ? STEPS.indexOf("interests") : 0);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: skin ? "transparent" : colors.background }}>
+    <PageSafeArea style={{ backgroundColor: skin ? "transparent" : colors.background }}>
       {/* A canvas theme's live backdrop shows through, with a veil so text stays readable. */}
       {skin && !themeIsLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} /> : null}
       <KeyboardAvoidingView
@@ -719,7 +719,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       </KeyboardAvoidingView>
 
       <LanguageSelectModal visible={languageOpen} onClose={() => setLanguageOpen(false)} />
-    </SafeAreaView>
+    </PageSafeArea>
   );
 };
 

@@ -8,11 +8,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
-import SmartImage from "../common/SmartImage";
+import Avatar from "../common/Avatar";
 import { ExploreSection, exploreRowStyles as row } from "./ExploreSection";
 import { useStages } from "../../context/StageContext";
 import { isRadioShow } from "../../libs/stage-radio-show";
 import { formatCount } from "../../libs/format-count";
+import { storedAvatarSources } from "../../libs/misc";
 import { ScreenNames } from "../../navigation/ScreenNames";
 
 const MAX_ROWS = 5;
@@ -63,13 +64,7 @@ function ExploreRadioShows({ first }: { first?: boolean }) {
         const live = space.status === "live";
         return (
           <Pressable key={space.id} onPress={() => void open(space)} style={row.row}>
-            {space.host_avatar ? (
-              <SmartImage source={{ uri: space.host_avatar }} style={styles.face} />
-            ) : (
-              <View style={[styles.face, styles.faceEmpty]}>
-                <Icon name="Radio" size={18} color="#A1A1AA" />
-              </View>
-            )}
+            <Avatar {...storedAvatarSources(space.host_avatar, space.host_wallet_address, 40)} size={40} name={space.host_username || space.title} />
             <View style={row.flex}>
               <Text className="text-white" style={row.name} numberOfLines={1}>
                 {space.title}
@@ -97,8 +92,6 @@ function ExploreRadioShows({ first }: { first?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  face: { width: 40, height: 40, borderRadius: 20 },
-  faceEmpty: { alignItems: "center", justifyContent: "center", backgroundColor: "hsla(240, 4%, 46%, 0.18)" },
   pill: {
     paddingHorizontal: 8,
     paddingVertical: 3,

@@ -75,12 +75,12 @@ const GameCard = ({
   const { theme } = useAppTheme();
   const glass = theme === 'glass';
   return (
-  <PageSection flush>
+  <PageSection flush style={styles.shelfCard}>
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={game.title}
     onPress={() => onPress(game.slug)}
-    style={({ pressed }) => [glass && { padding: 10 }, pressed && styles.cardPressed]}
+    style={({ pressed }) => [styles.fill, glass && { padding: 10 }, pressed && styles.cardPressed]}
   >
     <View style={[styles.artWrap, glass && { borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(0,16,23,.3)' }]}>
       <Image
@@ -105,8 +105,8 @@ const GameCard = ({
       </>}
     </View>
 
-    <View style={styles.cardBody}>
-      <Text style={styles.description}>{game.description}</Text>
+    <View style={[styles.cardBody, styles.fill]}>
+      <Text style={[styles.description, styles.fill]}>{game.description}</Text>
       <View style={[styles.playButton, { backgroundColor: colors.accent }, glass && { backgroundColor: 'rgba(220,255,255,.07)', borderWidth: 1, borderColor: 'rgba(220,255,255,.22)', borderRadius: 14 }]}>
         <Icon name="Play" size={13} color={glass ? '#efffff' : colors.accentForeground} />
         <Text style={[styles.playLabel, { color: colors.accentForeground }, glass && { color: '#efffff' }]}>{game.action}</Text>
@@ -378,10 +378,11 @@ const ArcadeScreen = () => {
                           accessibilityRole="button"
                           accessibilityLabel={t(game.title)}
                           onPress={() => navigation.navigate(game.screen)}
-                          style={({ pressed }) => pressed && styles.cardPressed}
+                          style={({ pressed }) => [styles.fill, pressed && styles.cardPressed]}
                         >
-                          <View className="dark-surface" style={[styles.friendCard, { backgroundColor: game.tint }]}>
+                          <View className="dark-surface" style={[styles.friendCard, styles.fill, { backgroundColor: game.tint }]}>
                             <Icon name={game.icon} size={18} color="#FFFFFF" />
+                            <View style={styles.fill} />
                             <Text style={styles.friendTitle} numberOfLines={1}>{t(game.title)}</Text>
                             <Text style={styles.friendBody} numberOfLines={3}>{t(game.body)}</Text>
                           </View>
@@ -530,12 +531,15 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   onlineLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  creatorShelf: { marginBottom: 10 },
+  creatorShelf: { marginBottom: 18 },
   creatorHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, marginBottom: 8, gap: 12 },
   creatorIdentity: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   creatorName: { flexShrink: 1, fontSize: 14, fontWeight: "600" },
   gameCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
-  creatorGames: { paddingHorizontal: 8, gap: 8, alignItems: "flex-start" },
+  // Every card of a shelf is as tall as its tallest, its buttons on one line.
+  creatorGames: { paddingHorizontal: 8, gap: 8, alignItems: "stretch" },
+  fill: { flexGrow: 1 },
+  shelfCard: { flexGrow: 1, marginBottom: 0 },
   listingCard: { gap: 8 },
   listingAction: { alignSelf: "flex-start" },
   listingHint: { fontSize: 13, lineHeight: 18, marginHorizontal: 16, marginBottom: 8 },

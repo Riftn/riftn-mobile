@@ -83,6 +83,23 @@ index 55b0c34..4681669 100644
 +
 +    override fun willDispatchViewUpdates(uiManager: UIManager) = Unit
  }
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
+index 6b3a81b..a28dad0 100644
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
+@@ -625,8 +625,10 @@ class Screen(
+                     // We add a simple View to bump the number of children to make it work.
+                     // TODO: find a better way to handle this scenario
+                     it.addView(View(context), i)
+-                } else {
+-                    child?.let { view -> it.startViewTransition(view) }
++                } else if (child?.visibility == View.VISIBLE) {
++                    // A child marked here is drawn once more after it is removed, whatever its
++                    // visibility. Hidden ones showed up over the page while it closed.
++                    it.startViewTransition(child)
+                 }
+ 
+                 if (child is ScreenStackHeaderConfig) {
 diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreensModule.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreensModule.kt
 index eaf2f67..9bd1923 100644
 --- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreensModule.kt

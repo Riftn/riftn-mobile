@@ -1,5 +1,5 @@
 import { namedFeedLabel } from '../i18n/named-feed-label';
-import React, { useState, useMemo, useCallback, useRef, useEffect, useDeferredValue } from "react";
+import React, { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useDeferredValue } from "react";
 import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import { completesHomeMenuSwipe } from '../libs/swipe-back';
@@ -623,7 +623,9 @@ function StandardHomeScreen() {
   // restart the same animation a frame later.
   const animatedToRef = useRef(activeIndex);
 
-  useEffect(() => {
+  // With the commit: a tab pressed on top of the photo sheet closed the sheet
+  // first and showed an empty page until the turn began.
+  useLayoutEffect(() => {
     if (animatedToRef.current === activeIndex) return;
     const from = animatedToRef.current;
     animatedToRef.current = activeIndex;
@@ -881,12 +883,19 @@ function StandardHomeScreen() {
   // always attached and reads whether the sheet is open: dropping an animated
   // style from the array leaves its last value on the native view, so the
   // feed stayed at opacity 0 (all black) after backing out of the sheet.
+  // How far the sheet covers the feed is the sheet's own position
+  // (imageFeedCover), so the photos fade under it as it rises and are back
+  // while it slides away. They used to vanish at the tap, leaving an empty page.
+  // Set with the commit, not after it: the sheet leaves in that same commit.
   const imageFeedOpen = useSharedValue(0);
-  useEffect(() => {
+  const imageFeedCover = useSharedValue(0);
+  useLayoutEffect(() => {
     imageFeedOpen.value = imageFeed ? 1 : 0;
     if (!imageFeed) drawerSwipe.value = 0;
   }, [imageFeed, drawerSwipe, imageFeedOpen]);
-  const drawerRevealStyle = useAnimatedStyle(() => ({ opacity: imageFeedOpen.value ? drawerSwipe.value : 1 }));
+  const drawerRevealStyle = useAnimatedStyle(() => ({
+    opacity: imageFeedOpen.value ? Math.max(drawerSwipe.value, 1 - imageFeedCover.value) : 1,
+  }));
   const drawerSlideStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: drawerSwipe.value ? (dragStart.value - progress.value) * pageWidth : 0 }],
   }));
@@ -1861,6 +1870,7 @@ function StandardHomeScreen() {
           pageSize={20}
           topInset={headerHeight}
           headerTranslateY={headerTranslateY}
+          cover={imageFeedCover}
           bottomInset={TAB_BAR_CONTENT_INSET}
           scrollHandler={scrollHandler}
           onScrollBegin={handleScrollBegin}

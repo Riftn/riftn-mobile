@@ -36,6 +36,7 @@ import { getAccount } from '../../services/user.service';
 import { useStoreById, useStoreListing } from '../../hooks/useStores';
 import { getAvatarUrl, getImageUrl } from '../../libs/misc';
 import { getPublicPlaylists } from '../../services/bookmark.service';
+import { memberCountLabel } from "../../libs/member-count";
 import { formatCompactNumber } from '../../libs/numbers.util';
 import { dehubLinkLabel, type DehubLinkMatch } from '../../libs/dehub-links';
 import { useStages } from '../../context/StageContext';
@@ -272,7 +273,7 @@ const CommunityCardEmbed: React.FC<{ slug: string; onOpen: () => void; fallback:
       eyebrow={t("upload.community")}
       title={data.name}
       subtitle={data.description || undefined}
-      meta={t("linkCard.members", { compact: formatCompactNumber(data.member_count ?? 0) })}
+      meta={memberCountLabel(t, data.member_count)}
       imageUri={data.avatar_url}
       bannerUri={data.banner_url}
       bannerFallback={<View style={styles.drawnCover}><EntityCover kind="community" tag={t('upload.community')} source={{ id: data.id, title: data.name }} /></View>}
@@ -326,7 +327,7 @@ const InviteCardEmbed: React.FC<{ code: string; onOpen: () => void; fallback: Re
       title={data.name || t('linkCard.aCommunity')}
       subtitle={data.description || undefined}
       meta={[
-        typeof data.member_count === 'number' ? t('linkCard.members', { compact: formatCompactNumber(data.member_count) }) : null,
+        typeof data.member_count === 'number' ? memberCountLabel(t, data.member_count) : null,
         data.requires_approval ? t('linkCard.approvalNeeded') : null,
       ]
         .filter(Boolean)

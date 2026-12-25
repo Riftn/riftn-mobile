@@ -4,6 +4,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSceneText } from "../../theme/sceneText";
 import FeedCard from "../Home/FeedCard";
+import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
@@ -131,6 +132,15 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadMoreSignal]);
 
+  const waiting = postsLoading || searching;
+  // Nothing more to read: no heading over an empty space.
+  if (!posts.length && !waiting && !hasNextPage) return null;
+  const nextCard = (
+    <View className={isMinimal ? "px-4" : "px-4 py-2"}>
+      <FeedCardSkeleton count={1} words below />
+    </View>
+  );
+
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <View className="pt-5">
@@ -148,17 +158,7 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
         </View>
       ))}
 
-      {(postsLoading || searching) && posts.length === 0 && (
-        <View className="items-center py-8">
-          <ActivityIndicator color="#A1A1AA" />
-        </View>
-      )}
-
-      {autoLoad && isFetchingNextPage && (
-        <View className="items-center py-6">
-          <ActivityIndicator color="#A1A1AA" />
-        </View>
-      )}
+      {(waiting && !posts.length) || (autoLoad && isFetchingNextPage) ? nextCard : null}
 
       {hasNextPage && !autoLoad && !drawing && (
         <TouchableOpacity

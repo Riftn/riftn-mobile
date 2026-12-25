@@ -153,7 +153,8 @@ const StagesChart: React.FC = () => {
       id: space.id,
       title: space.title,
       subtitle: subtitle(space),
-      thumb: space.cover_image_url || space.host_avatar || undefined,
+      thumb: space.cover_image_url || undefined,
+      face: { ...storedAvatarSources(space.host_avatar, space.host_wallet_address, 44), name: space.host_username || undefined },
     });
 
     return { rows: spaces.map(stageRow), moreRows: otherMatches.map(stageRow) };

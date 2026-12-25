@@ -11,6 +11,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedBleed } from "./feedBleed";
 import AltTextBadge from "./AltTextBadge";
+import { photoOnHand, rememberPhoto } from "../../libs/photos-on-hand";
 
 interface ContainedFeedImageProps {
   uri: string;
@@ -64,6 +65,13 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
   const canAnimate = !androidFeed || (result?.uri === uri && result.animated === true);
   const animate = useSettledAutoplay(active && canAnimate, uri, 400, androidFeed);
   const source = useMemo(() => ({ uri }), [uri]);
+  // The copy of this photo that is already on screen (the tile that was
+  // tapped). Drawn under the full one at the same size, it is there in the
+  // first frame; as the picture's own placeholder it was decoded once more.
+  const copy = useMemo(() => {
+    const onHand = photoOnHand(uri);
+    return onHand && onHand !== uri ? onHand : undefined;
+  }, [uri]);
   const { ratio: ownAspect, measured: ownMeasured, onLoad } = useImageAspect(uri);
   // Measured ahead from a small decode as soon as the row mounts, so the frame
   // takes the photo's real shape before it scrolls in instead of holding the
@@ -157,6 +165,9 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           backgroundColor: 'rgba(128,128,128,0.08)',
         }}
       >
+        {drawBitmap && !!copy && status === 'loading' && (
+          <SmartImage source={copy} contentFit="cover" recyclingKey={copy} autoplay={false} style={{ position: "absolute", width: "100%", height: "100%" }} />
+        )}
         {drawBitmap && <SmartImage
           key={`${uri}:${attempt}`}
           source={source}
@@ -169,6 +180,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           autoplay={animate}
           onLoad={event => {
             onLoad(event);
+            rememberPhoto(uri);
             setResult({ uri, status: 'loaded', animated: event.source.isAnimated ?? true });
           }}
           accessible={!!description}
@@ -176,7 +188,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           onError={() => setResult({ uri, status: 'failed' })}
         />}
         {drawBitmap && <AltTextBadge text={description} />}
-        {drawBitmap && status === 'loading' && <LateSpinner />}
+        {drawBitmap && status === 'loading' && !copy && <LateSpinner />}
         {drawBitmap && status === 'failed' && <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')}
             style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 22 }}

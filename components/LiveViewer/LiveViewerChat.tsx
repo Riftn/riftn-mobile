@@ -27,6 +27,7 @@ import TranslateButton, { type TranslateToggle } from "../ui/TranslateButton";
 import { stripBold } from "../../libs/bold-markup";
 import { usePersonName } from "../../hooks/usePersonName";
 import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
+import { UnreadJumpButton } from "../DM/UnreadJump";
 import { chatListWindow } from "../../libs/chatListWindow";
 import NameBadge from "../common/NameBadge";
 import { wallRows } from "../common/RowWall";
@@ -647,6 +648,10 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
     [scrollable],
   );
 
+  // Scrolled back through older lines: the same moment the list holds its place.
+  const readingBack = !!holdPlace.maintainVisibleContentPosition && scrollable;
+  const toNewest = useCallback(() => listRef.current?.scrollToOffset({ offset: 0, animated: true }), []);
+
   const list = (
     <GestureDetector gesture={scrollGesture}>
       <FlatList
@@ -682,6 +687,10 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
       )}
       <View ref={anchorRef} collapsable={false} pointerEvents="none"
         style={{ position: "absolute", left: 16, right: 16, bottom: 12, height: 1 }} />
+      {/* Beside the last line while you read back: one tap returns to the newest. */}
+      <View pointerEvents="box-none" style={{ position: "absolute", right: 4, bottom: 8 }}>
+        <UnreadJumpButton show={readingBack && !holding} up={false} count={0} onPress={toNewest} />
+      </View>
     </ReactionArrivalScope>
   );
 };

@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-nativ
 import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { memberCountLabel } from "../../libs/member-count";
 import { formatCount } from "../../libs/format-count";
 import { glowLine } from "../ui/glow";
 import { useChatCardAccent } from "../DM/ChatCard";
@@ -84,7 +85,7 @@ export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
       onPress={whale.toggleFromButton}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      accessibilityLabel={`${whale.community?.name ?? ""}, ${t("communities.memberCount", { count: formatCount(count) as unknown as number })}`}
+      accessibilityLabel={`${whale.community?.name ?? ""}, ${memberCountLabel(t, count)}`}
       style={{ minWidth: 32, height: 36, paddingHorizontal: 4, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center" }}
     >
       <FlukeIcon size={19} color={on ? "#FFFFFF" : "#A1A1AA"} />
@@ -169,7 +170,7 @@ export function WhaleLocked({ whale }: { whale: WhaleChat }) {
         <FlukeIcon size={56} color="#FFFFFF" />
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{whale.community?.name}</Text>
         <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>
-          {t("communities.memberCount", { count: formatCount(count) as unknown as number })}
+          {memberCountLabel(t, count)}
         </Text>
         <View style={{ borderRadius: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>
           <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("communities.holderGate.chip", { amount: "10M" })}</Text>

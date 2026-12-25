@@ -10,6 +10,7 @@ import { supabase } from "../../services/supabase";
 import { usersSearch } from "../../services/user.service";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { getAvatarUrl } from "../../libs/misc";
+import { memberCountLabel } from "../../libs/member-count";
 import { storageImageSource } from "../../libs/cdnImage";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { Community } from "../../types/community";
@@ -32,12 +33,6 @@ function dmOff(u: Person) {
   const s = (Array.isArray(raw) ? raw[0] : raw) as { disables?: string[] } | undefined;
   return !!(s?.disables?.includes("NEW_DM") || s?.disables?.includes("all"));
 }
-
-const compact = (n: number) => {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, "")}K`;
-  return String(n || 0);
-};
 
 export default function ChatSearchDiscover({ query, myAddress, knownAddresses, onMessageUser, onNewChat, onNewGroup }: {
   query: string;
@@ -172,7 +167,7 @@ export default function ChatSearchDiscover({ query, myAddress, knownAddresses, o
                     </View>
                     <View>
                       <Text numberOfLines={1} style={styles.cardName}>{c.name}</Text>
-                      <Text numberOfLines={1} style={styles.sub}>{t("dm.searchDiscover.members", { n: compact(c.member_count) })}</Text>
+                      <Text numberOfLines={1} style={styles.sub}>{memberCountLabel(t, c.member_count)}</Text>
                     </View>
                   </TouchableOpacity>
                 ))}

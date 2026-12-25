@@ -25,6 +25,8 @@ import { useBackPress } from "../../hooks/useBackPress";
 import { useSwipeBackAction } from "../../hooks/useSwipeBack";
 import Animated, {
   Easing,
+  Extrapolation,
+  interpolate,
   runOnJS,
   useAnimatedReaction,
   useAnimatedRef,
@@ -38,6 +40,11 @@ import Animated, {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Icon from "../ui/Icon";
 import FeedCard from "./FeedCard";
+import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
+import { useMatureCovered } from "./MatureTileCover";
+import { knownImageAspect } from "../../hooks/useImageAspect";
+import { photoOnHand } from "../../libs/photos-on-hand";
+import { buildFeedImageUrls, getImageUrl } from "../../libs/misc";
 import {
   createFeedVisibilityStore,
   useRowVisibility,
@@ -47,6 +54,27 @@ import {
 // One row's subscription to the store, so a swipe re-renders the card that
 // left the screen and the card that arrived, and nothing else.
 const PhotoPostSeparator = () => <View style={styles.postSeparator} />;
+
+/**
+ * What slides up while the real card is being built: the photo that was just
+ * tapped, at the size it will have in its post. The sheet used to rise empty.
+ */
+const OpeningPost = memo(function OpeningPost({ item }: { item: UnifiedFeedItem }) {
+  const { width, height } = useWindowDimensions();
+  const covered = useMatureCovered(item.contentRating);
+  const photo = useMemo(() => {
+    const original = item.imageUrls?.length
+      ? buildFeedImageUrls([item.imageUrls[0]])[0]
+      : getImageUrl(item.imageUrl || item.thumbnailUrl || "");
+    // A tall photo stops at 55% of the screen, as it does in its post.
+    const tallest = (width - 40) / (height * 0.55);
+    return {
+      uri: covered ? undefined : photoOnHand(original),
+      ratio: Math.max(knownImageAspect(original) ?? 4 / 3, tallest),
+    };
+  }, [item, covered, width, height]);
+  return <FeedCardSkeleton count={1} photo={photo} />;
+});
 
 const VisibleImageCard = memo(function VisibleImageCard({
   item,
@@ -117,6 +145,11 @@ export interface ImageFeedDrawerProps {
    * fullscreen sheet without a single frame of disagreement between the two.
    */
   headerTranslateY?: SharedValue<number> | null;
+  /**
+   * Written by the sheet: 0 while it is away, 1 once it covers the page. The
+   * host fades what is behind by it, both ways and under the finger.
+   */
+  cover?: SharedValue<number>;
   /** Room to leave under the last card (floating tab bar, home indicator). */
   bottomInset?: number;
   /** Worklet scroll handler driving the host's collapsible header. */
@@ -164,6 +197,7 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   fullscreen = false,
   controlsTopInset = 0,
   headerTranslateY = null,
+  cover,
   bottomInset = 0,
   scrollHandler,
   onScrollBegin,
@@ -218,13 +252,20 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   // bar and a dozen lazy sheets each — and rendering even one of them in the
   // same commit pushed `withSpring` a frame or more past the tap, which is the
   // pause that read as "nothing happened yet". The sheet is still off the
-  // bottom of the screen while it is empty, so nothing blank is ever on show.
+  // bottom of the screen in that frame. On a slow phone the cards take longer,
+  // so the sheet rises with the tapped photo in it (OpeningPost) meanwhile.
   const [contentReady, setContentReady] = useState(false);
   useLayoutEffect(() => {
     sheetY.value = withSpring(0, OPEN_SPRING);
     const raf = requestAnimationFrame(() => setContentReady(true));
     return () => cancelAnimationFrame(raf);
   }, [sheetY]);
+
+  useAnimatedReaction(
+    () => interpolate(sheetY.value, [SCREEN_HEIGHT * 0.3, SCREEN_HEIGHT * 0.9], [1, 0], Extrapolation.CLAMP),
+    (covered) => { if (cover) cover.value = covered; },
+    [cover, SCREEN_HEIGHT],
+  );
 
   useEffect(() => {
     topInsetSV.value = withTiming(topInset, INSET_TIMING);
@@ -456,6 +497,8 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
                 // its first frames.
                 initialNumToRender={1}
               />
+            ) : !fullscreen && orderedItems[0] ? (
+              <View style={contentContainerStyle}><OpeningPost item={orderedItems[0]} /></View>
             ) : null}
           </View>
         </GestureDetector>

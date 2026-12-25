@@ -12,7 +12,7 @@ import {
 import Avatar from "./Avatar";
 import Icon from "../ui/Icon";
 import { storageImageSource } from "../../libs/cdnImage";
-import { formatCompactNumber } from "../../libs/numbers.util";
+import { memberCountLabel } from "../../libs/member-count";
 import { getAvatarUrl } from "../../libs";
 import type { MentionUser } from "../../services/mention.service";
 import { isAssistantAddress } from "../../libs/assistant";
@@ -119,7 +119,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
                 </Text>
                 <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>
                   {kind === "community"
-                    ? `/${item.username}${typeof item.memberCount === "number" ? ` · ${t("linkCard.members", { compact: formatCompactNumber(item.memberCount) })}` : ""}`
+                    ? `/${item.username}${typeof item.memberCount === "number" ? ` · ${memberCountLabel(t, item.memberCount)}` : ""}`
                     : `riftn.com${item.username}`}
                 </Text>
               </View>

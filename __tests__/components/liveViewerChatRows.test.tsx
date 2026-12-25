@@ -51,9 +51,15 @@ jest.mock("../../components/Premium/PremiumMark", () => ({ PremiumMark: "Premium
 jest.mock("../../components/LiveViewer/PointsIcon", () => ({ PointsIcon: "PointsIcon" }));
 jest.mock("../../components/ui/TranslateButton", () => "TranslateButton");
 jest.mock("../../components/Chat/measureMessageRow", () => ({ measureMessageRow: jest.fn() }));
+jest.mock("../../components/DM/UnreadJump", () => ({ UnreadJumpButton: "UnreadJumpButton" }));
 jest.mock("../../components/Chat/SwipeToReply", () => ({ __esModule: true, default: ({ children }: any) => children }));
 jest.mock("../../components/ChatReactions/ReactionArrival", () => ({
   ReactionArrivalScope: ({ children }: any) => children, ReactionGlyph: "ReactionGlyph", RollingCount: "RollingCount", useReactionHost: () => ({}),
+}));
+
+let mockReading = false;
+jest.mock("../../hooks/useHoldChatPlace", () => ({
+  useHoldChatPlace: () => ({ maintainVisibleContentPosition: mockReading ? { minIndexForVisible: 0 } : undefined }),
 }));
 
 const line = (id: string) => ({ id, status: StreamActivityType.MESSAGE, address: `0x${id}`, createdAt: Number(id), meta: { content: `line ${id}` } }) as any;
@@ -82,4 +88,12 @@ it("fades a line in once, not again each time it scrolls back into the list", ()
   mockHidden = false;
   view.rerender(chat([...next]));
   expect(mockFades).toHaveLength(0);
+});
+
+it("offers the way back to the newest line only while reading back", () => {
+  const panel = <LiveViewerChat fillPanel activities={[line("1"), line("2")]} />;
+  expect(render(panel).UNSAFE_getByType("UnreadJumpButton" as any).props.show).toBe(false);
+  mockReading = true;
+  expect(render(panel).UNSAFE_getByType("UnreadJumpButton" as any).props.show).toBe(true);
+  mockReading = false;
 });

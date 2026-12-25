@@ -162,6 +162,7 @@ import { formatCount } from '../libs/format-count';
 import { BoldText } from "../libs/bold-markup";
 import { personHandle, someone } from "../libs/person-name";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { PUT_AWAY } from "../libs/put-away";
 import { usePersonHandle } from "../hooks/usePersonName";
 import { wallRows } from "../components/common/RowWall";
 const TITLE_MAX = 100;
@@ -1906,7 +1907,7 @@ function FeatureRequestsBoard() {
             gap: flat ? 0 : 12,
           }}
           ListHeaderComponent={<>
-            <View style={tab !== "requests" || showNotFeasible ? { display: "none" } : undefined}>
+            <View collapsable={false} style={tab !== "requests" || showNotFeasible ? PUT_AWAY : undefined}>
               <PromptComposer focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
                 const result = await submitMutation.mutateAsync(v);
                 setPerson(null); setCategory("all"); setSearch.complete(search, ""); setSort("newest");

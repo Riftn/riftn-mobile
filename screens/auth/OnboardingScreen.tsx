@@ -26,7 +26,7 @@ import {
   ScrollView,
 } from "react-native";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
+import PageSafeArea from "../../components/common/PageSafeArea";
 import { useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { useTranslation } from "react-i18next";
@@ -206,9 +206,9 @@ const OnboardingScreen: React.FC = () => {
     return (
       <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
         {veiled ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
-        <SafeAreaView edges={["top", "bottom"]} style={styles.safe}>
+        <PageSafeArea style={styles.safe}>
           {welcome ? <WelcomeStep onStart={() => setWelcome(false)} onSignIn={() => void finish()} /> : null}
-        </SafeAreaView>
+        </PageSafeArea>
       </View>
     );
   }
@@ -220,7 +220,7 @@ const OnboardingScreen: React.FC = () => {
       {/* A canvas theme's live backdrop shows through this screen (the auth
           stack leaves it see-through), with a veil so text stays readable. */}
       {veiled ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
-      <SafeAreaView edges={["top", "bottom"]} style={styles.safe}>
+      <PageSafeArea style={styles.safe}>
         <View style={styles.header}>
           <TouchableOpacity
             onPress={back}
@@ -258,7 +258,7 @@ const OnboardingScreen: React.FC = () => {
         <View style={styles.footer}>
           <PrimaryButton large title={cta} onPress={() => void next()} />
         </View>
-      </SafeAreaView>
+      </PageSafeArea>
 
       <KidsModePad
         visible={padOpen}
