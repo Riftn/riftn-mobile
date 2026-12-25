@@ -15,7 +15,7 @@ export const FROST_ENABLED = true;
 /** `cover`: the picture keeps its own shape and fills the backdrop like the
  *  wallpaper it was made from (Winter's still painting); default stretches. */
 export type FrostFit = 'stretch' | 'cover';
-type Frost = { uri: string; width: number; height: number; fit?: FrostFit } | null;
+export type Frost = { uri: string; width: number; height: number; fit?: FrostFit } | null;
 
 let frost: Frost = null;
 let size = { width: 0, height: 0 };
@@ -24,6 +24,18 @@ const notify = () => listeners.forEach((fn) => fn());
 
 /** Bumped every frame while a feed moves, so each card re-reads its spot. */
 export const frostClock = makeMutable(0);
+
+// The clock costs a frame callback for as long as a feed moves, so it only
+// runs while something on screen reads it.
+let clockReaders = 0;
+export const isFrostClockRead = () => clockReaders > 0;
+/** Mount effect of a picture that follows the clock. */
+export function readFrostClock(): () => void {
+  if (++clockReaders === 1) notify();
+  return () => {
+    if (--clockReaders === 0) notify();
+  };
+}
 
 export function setBackdropFrost(uri: string | null, fit?: FrostFit): void {
   const next: Frost = FROST_ENABLED && uri && size.width > 0 ? { uri, ...size, ...(fit ? { fit } : {}) } : null;

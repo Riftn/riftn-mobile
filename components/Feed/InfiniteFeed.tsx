@@ -40,6 +40,8 @@ import { feedEvents } from "../../libs/eventBus";
 import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useFlingSettle } from "../../hooks/useFlingSettle";
+import { useFrostFollow } from "../../hooks/useFrostFollow";
+import { FrostFollowContext } from "../theme/CardFrost";
 
 const noop = () => {};
 
@@ -234,6 +236,8 @@ const InfiniteFeedBase: React.FC<
   const scrollLifecycle = useFeedScrollLifecycle(noop, noop, isFocused ?? true);
   // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
   const flingSettle = useFlingSettle(listRef);
+  // Each card's frosted back travels with the list itself (hooks/useFrostFollow).
+  const frost = useFrostFollow(listRef);
   const loadMoreCooldownRef = useRef(0);
   const prevYRef = useRef(0);
 
@@ -636,7 +640,7 @@ const InfiniteFeedBase: React.FC<
 
   return (
     // A touch on a settling list stops it, and is not a tap on the post under it.
-    <View className="flex-1" onTouchStart={flingSettle.cancel} onStartShouldSetResponderCapture={flingSettle.isSettling}>
+    <View className="flex-1" onTouchStart={flingSettle.cancel} onStartShouldSetResponderCapture={flingSettle.isSettling} onLayout={frost.follow ? frost.place : undefined}>
       {/* FlashList, as Home has been since #1419: a cell that scrolls off is
           handed the next post. Under FlatList every row mounted a whole new
           FeedCard as it entered the window and unmounted one as it left, in
@@ -644,6 +648,7 @@ const InfiniteFeedBase: React.FC<
           scroll escaped that, so a long profile was smooth for its first
           screens and not past them. */}
       <MenuViewport>
+      <FrostFollowContext.Provider value={frost.follow}>
       <AnimatedFlashList
         ref={listRef}
         showsVerticalScrollIndicator={false}
@@ -665,7 +670,7 @@ const InfiniteFeedBase: React.FC<
         scrollEnabled={scrollEnabled ?? true}
         onScroll={onScroll ?? (enableBackToTop ? handleScroll : undefined)}
         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-        scrollEventThrottle={onScroll || flingSettle.active ? 16 : 24}
+        scrollEventThrottle={onScroll || flingSettle.active || frost.follow ? 16 : 24}
         decelerationRate={flingSettle.rate}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}
@@ -681,7 +686,9 @@ const InfiniteFeedBase: React.FC<
         onViewableItemsChanged={handleViewableItemsChanged}
         refreshControl={refreshControl}
         ListFooterComponent={listFooter}
+        onCommitLayoutEffect={frost.follow ? frost.place : undefined}
       />
+      </FrostFollowContext.Provider>
       </MenuViewport>
       {enableBackToTop && showBackToTop && (
         <Pressable
