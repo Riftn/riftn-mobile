@@ -12,10 +12,6 @@ on:
           - inspect
           - apple
           - play
-      listing_release:
-        description: 'Store listing: the id of the draft release that holds the pictures'
-        type: string
-        default: ''
       listing_version:
         description: 'Store listing: the App Store version to fill (made if not there yet)'
         type: string
@@ -113,28 +109,22 @@ jobs:
     if: inputs.store_listing != 'skip'
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fetch the pictures
-        if: inputs.listing_release != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE: ${{ inputs.listing_release }}
+      - name: Draw the pictures
+        if: (inputs.store_listing == 'apple' || inputs.store_listing == 'play') && !inputs.listing_text_only
         run: |
-          mkdir -p "$RUNNER_TEMP/listing" && cd "$RUNNER_TEMP/listing"
-          for page in 1 2; do gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE/assets?per_page=100&page=$page" --jq '.[]|"\(.id) \(.name)"'; done > ../assets
-          while read -r id name; do gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$name"; case "$name" in *.tar) tar xf "$name" && rm "$name";; esac; done < ../assets
-          ls | tr '\n' ' '
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-core fonts-noto-cjk
+          cd store-listing && npm i --silent --no-save playwright@1 && npx playwright install --with-deps chromium
+          node draw.cjs "${{ inputs.store_listing }}"
       - name: Read or fill the listing
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           STORE_LISTING: ${{ inputs.store_listing }}
-          LISTING_DIR: ${{ runner.temp }}/listing
+          LISTING_DIR: store-listing/out
           LISTING_VERSION: ${{ inputs.listing_version }}
           LISTING_ONLY: ${{ inputs.listing_only }}
           LISTING_TEXT_ONLY: ${{ inputs.listing_text_only }}

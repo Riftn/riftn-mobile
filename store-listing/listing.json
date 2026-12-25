@@ -1,0 +1,884 @@
+{
+ "apple": {
+  "ar-SA": {
+   "name": "Riftn",
+   "subtitle": "بث مباشر وصوت ودردشة",
+   "keywords": "dehub,مجتمع,فيديو,رسائل,تشفير,غرف",
+   "description": "Riftn (المعروف سابقًا باسم DeHub) بروتوكول تواصل اجتماعي مفتوح المصدر، يملكه من يستخدمونه.\n\nشارك واكتشف\nانشر مقاطع الفيديو والمقاطع القصيرة والصور والكلمات. موجزك يتبع الوقت، لا الخوارزمية.\n\nاعثر على مجتمعك\nانضم إلى المجتمعات أو أنشئ مجتمعك وخططوا للفعاليات معًا.\n\nابدأ البث المباشر\nابث الفيديو أو افتح غرفة صوتية، مع إشراف ورسومات ومؤثرات صوتية مدمجة.\n\nابقَ على تواصل\nواصل الحديث في رسائل مشفرة من طرف إلى طرف.\n\nاكتشف المزيد\nالعب ألعاب الأركيد، واستمع إلى الموسيقى والراديو، وأبدع مع مساعد ذكاء اصطناعي.\n\nمحفظتك، مفاتيحك\nوحدك تملك مفاتيح المحفظة المدمجة. تعرض ما تملكه بالفعل وترسله.\n\nكل شيء بيدك\nصوّت للمنشورات أو ضدها. أبلغ عن أي شخص أو احظره في أي مكان.\n\nشكّل التطبيق\nأخبرنا بالميزة التي تريدها وشاهدها وهي تُبنى.\n\nriftn.com/docs",
+   "promo": "ستملك كل شيء وستكون سعيدًا",
+   "lang": "ar"
+  },
+  "bn-BD": {
+   "name": "Riftn",
+   "subtitle": "লাইভ, ভয়েস ও চ্যাট",
+   "keywords": "dehub,কমিউনিটি,ভিডিও,বার্তা,অডিও",
+   "description": "Riftn (আগের নাম DeHub) একটি ওপেন সোর্স সোশ্যাল মিডিয়া প্রোটোকল, যার মালিক এর ব্যবহারকারীরাই।\n\nশেয়ার করুন, আবিষ্কার করুন\nভিডিও, শর্টস, ছবি আর লেখা পোস্ট করুন। আপনার ফিড সময় মেনে চলে, অ্যালগরিদম নয়।\n\nনিজের কমিউনিটি খুঁজে নিন\nকমিউনিটিতে যোগ দিন বা নিজেরটা শুরু করুন আর একসঙ্গে ইভেন্ট পরিকল্পনা করুন।\n\nলাইভে যান\nভিডিও স্ট্রিম করুন বা অডিও রুম খুলুন। মডারেশন, ওভারলে আর সাউন্ডবোর্ড সঙ্গেই আছে।\n\nযোগাযোগে থাকুন\nএন্ড-টু-এন্ড এনক্রিপ্টেড মেসেজে কথা চালিয়ে যান।\n\nআরও আবিষ্কার করুন\nআর্কেড গেম খেলুন, গান ও রেডিও শুনুন, আর AI সহকারীর সঙ্গে নতুন কিছু তৈরি করুন।\n\nআপনার ওয়ালেট, আপনার চাবি\nবিল্ট-ইন ওয়ালেটের চাবি শুধু আপনার কাছে। আপনার যা আছে, এটি তা-ই দেখায় ও পাঠায়।\n\nসবই আপনার হাতে\nপোস্টের পক্ষে বা বিপক্ষে ভোট দিন। যে কাউকে, যেকোনো জায়গায় রিপোর্ট বা ব্লক করুন।\n\nঅ্যাপটি গড়ে তুলুন\nকোন ফিচার চান আমাদের জানান আর সেটি তৈরি হতে দেখুন।\n\nriftn.com/docs",
+   "promo": "সবকিছু আপনার হবে এবং আপনি সুখী হবেন",
+   "lang": "bn"
+  },
+  "ca": {
+   "name": "Riftn",
+   "subtitle": "Directes, veu i xat",
+   "keywords": "dehub,comunitat,xarxa,creadors,vídeo,missatges,xifrat,sales",
+   "description": "Riftn (abans DeHub) és un protocol de xarxes socials de codi obert que pertany a qui el fa servir.\n\nCOMPARTEIX I DESCOBREIX\nPublica vídeos, shorts, fotos i textos. El teu feed segueix el temps, no un algoritme.\n\nTROBA LA TEVA COMUNITAT\nUneix-te a comunitats o crea la teva i organitzeu esdeveniments junts.\n\nEMET EN DIRECTE\nEmet vídeo o obre una sala d'àudio, amb moderació, gràfics i efectes de so integrats.\n\nMANTÉN EL CONTACTE\nContinua la conversa amb missatges xifrats d'extrem a extrem.\n\nEXPLORA MÉS\nJuga a l'arcade, escolta música i ràdio i crea amb un assistent d'IA.\n\nLA TEVA CARTERA, LES TEVES CLAUS\nLa cartera d'autocustòdia integrada mostra i envia el que ja tens.\n\nTOT ÉS TEU\nVota les publicacions a favor o en contra. Denuncia o bloqueja qualsevol persona, a tot arreu.\n\nDONA FORMA A L'APP\nDigues-nos quina funció vols i mira com la construïm.\n\nriftn.com/docs",
+   "promo": "Ho tindràs tot i seràs feliç",
+   "lang": "ca"
+  },
+  "zh-Hans": {
+   "name": "Riftn",
+   "subtitle": "直播、语音和聊天",
+   "keywords": "dehub,社区,社交,创作者,视频,短视频,加密消息,动态,语音房",
+   "description": "Riftn（原 DeHub）是一个开源社交媒体协议，由使用它的人共同拥有。\n\n分享与发现\n发布视频、短视频、照片和文字。你的动态按时间排列，不听算法的。\n\n找到你的社区\n加入或创建社区，一起策划活动。\n\n开始直播\n直播视频或开设语音房间，内置管理工具、叠加画面和音效板。\n\n保持联系\n用端到端加密消息继续聊。\n\n探索更多\n玩街机游戏，听音乐和电台，与 AI 助手一起创作。\n\n你的钱包，你的密钥\n内置自托管钱包，只有你掌握密钥。它显示并发送你已拥有的资产。\n\n一切由你掌控\n给帖子投赞成或反对票。随时随地举报或屏蔽任何人。\n\n塑造这款应用\n告诉我们你想要的功能，看着它诞生。\n\nriftn.com/docs",
+   "promo": "你将拥有一切并且很快乐",
+   "lang": "zh"
+  },
+  "zh-Hant": {
+   "name": "Riftn",
+   "subtitle": "直播、語音與聊天",
+   "keywords": "dehub,社群,社交,創作者,影片,短影音,加密訊息,動態,語音室",
+   "description": "Riftn（原 DeHub）是一個開源社群媒體協定，由使用它的人共同擁有。\n\n分享與探索\n發布影片、短影片、照片和文字。你的動態依時間排列，不聽演算法的。\n\n找到你的社群\n加入或建立社群，一起規劃活動。\n\n開始直播\n直播影片或開設語音房間，內建管理工具、疊加畫面和音效板。\n\n保持聯絡\n用端對端加密訊息繼續聊。\n\n探索更多\n玩街機遊戲，聽音樂和電台，與 AI 助理一起創作。\n\n你的錢包，你的金鑰\n內建自主託管錢包，只有你掌握金鑰。它顯示並傳送你已擁有的資產。\n\n一切由你掌控\n對貼文投贊成或反對票。隨時隨地檢舉或封鎖任何人。\n\n打造這款 APP\n告訴我們你想要的功能，看著它誕生。\n\nriftn.com/docs",
+   "promo": "你將擁有一切並且很快樂",
+   "lang": "zh_tw"
+  },
+  "hr": {
+   "name": "Riftn",
+   "subtitle": "Prijenosi uživo, glas i chat",
+   "keywords": "dehub,zajednica,mreža,video,autori,poruke,šifriranje,sobe",
+   "description": "Riftn (prije DeHub) protokol je za društvene mreže otvorenog koda koji pripada ljudima koji ga koriste.\n\nDIJELI I OTKRIVAJ\nObjavljuj videe, shortse, fotografije i tekstove. Tvoj feed prati vrijeme, a ne algoritam.\n\nPRONAĐI SVOJU ZAJEDNICU\nPridruži se zajednicama ili pokreni svoju i zajedno planirajte događaje.\n\nKRENI UŽIVO\nPrenosi video ili otvori audiosobu s ugrađenom moderacijom, grafikama i zvučnim efektima.\n\nOSTANI U KONTAKTU\nNastavi razgovor u porukama s end-to-end enkripcijom.\n\nISTRAŽI VIŠE\nIgraj arkadne igre, slušaj glazbu i radio i stvaraj uz AI asistenta.\n\nTVOJ NOVČANIK, TVOJI KLJUČEVI\nSamo ti imaš ključeve ugrađenog novčanika. On prikazuje i šalje ono što već posjeduješ.\n\nOSTAJE TVOJE\nGlasaj za objave ili protiv njih. Prijavi ili blokiraj bilo koga, bilo gdje.\n\nOBLIKUJ APLIKACIJU\nReci nam koju značajku želiš i gledaj kako nastaje.\n\nriftn.com/docs",
+   "promo": "Posjedovat ćeš sve i bit ćeš sretan",
+   "lang": "hr"
+  },
+  "cs": {
+   "name": "Riftn",
+   "subtitle": "Živé přenosy, hlas a chat",
+   "keywords": "dehub,komunita,síť,tvůrci,video,zprávy,šifrování,místnosti",
+   "description": "Riftn (dříve DeHub) je open source protokol pro sociální sítě, který patří lidem, kteří ho používají.\n\nSDÍLEJ A OBJEVUJ\nZveřejňuj videa, shorts, fotky i texty. Tvůj feed jde podle času, ne podle algoritmu.\n\nNAJDI SVOU KOMUNITU\nPřidej se ke komunitám nebo založ vlastní a plánujte spolu akce.\n\nVYSÍLEJ ŽIVĚ\nStreamuj video nebo otevři audio místnost s vestavěnou moderací, grafikou a zvukovými efekty.\n\nZŮSTAŇ V KONTAKTU\nPovídej si dál v koncově šifrovaných zprávách.\n\nOBJEV VÍC\nHraj arkádové hry, poslouchej hudbu a rádio a tvoř s AI asistentem.\n\nTVOJE PENĚŽENKA, TVOJE KLÍČE\nKlíče k vestavěné peněžence máš jen ty. Ukazuje a posílá to, co už vlastníš.\n\nZŮSTÁVÁ TO TVOJE\nHlasuj pro příspěvky nebo proti nim. Nahlas nebo zablokuj kohokoli a kdekoli.\n\nTVARUJ APLIKACI\nŘekni nám, jakou funkci chceš, a sleduj, jak vzniká.\n\nriftn.com/docs",
+   "promo": "Budeš vlastnit všechno a budeš šťastný",
+   "lang": "cs"
+  },
+  "da": {
+   "name": "Riftn",
+   "subtitle": "Livestreams, tale og chat",
+   "keywords": "dehub,fællesskab,netværk,video,klip,beskeder,kryptering,lydrum",
+   "description": "Riftn (tidligere DeHub) er en open source-protokol for sociale medier, ejet af dem, der bruger den.\n\nDEL OG OPDAG\nSlå videoer, shorts, billeder og tekster op. Dit feed følger tiden, ikke en algoritme.\n\nFIND DIT FÆLLESSKAB\nDeltag i eller start fællesskaber, og planlæg events sammen.\n\nGÅ LIVE\nStream video, eller åbn et lydrum med indbygget moderering, overlays og soundboards.\n\nHOLD KONTAKTEN\nTal videre i beskeder med end-to-end-kryptering.\n\nUDFORSK MERE\nSpil arkadespil, lyt til musik og radio, og skab med en AI-assistent.\n\nDIN WALLET, DINE NØGLER\nI den indbyggede wallet har kun du nøglerne. Den viser og sender det, du allerede ejer.\n\nDET FORBLIVER DIT\nStem opslag op eller ned. Anmeld eller bloker hvem som helst, hvor som helst.\n\nFORM APPEN\nFortæl os, hvilken funktion du vil have, og se den blive bygget.\n\nriftn.com/docs",
+   "promo": "Du kommer til at eje alt og være glad",
+   "lang": "da"
+  },
+  "nl-NL": {
+   "name": "Riftn",
+   "subtitle": "Livestreams, spraak en chat",
+   "keywords": "dehub,community,netwerk,maker,video,clips,berichten,versleuteld,audio",
+   "description": "Riftn (voorheen DeHub) is een opensource socialmediaprotocol dat eigendom is van de mensen die het gebruiken.\n\nDEEL EN ONTDEK\nPlaats video's, shorts, foto's en teksten. Je feed volgt de tijd, geen algoritme.\n\nVIND JE COMMUNITY\nWord lid van community's of start er zelf een en plan samen evenementen.\n\nGA LIVE\nStream video of open een audiokamer, met ingebouwde moderatie, overlays en soundboards.\n\nHOUD CONTACT\nPraat verder in end-to-end versleutelde berichten.\n\nONTDEK MEER\nSpeel arcadegames, luister naar muziek en radio en maak dingen met een AI-assistent.\n\nJOUW WALLET, JOUW SLEUTELS\nDe ingebouwde wallet, waarvan alleen jij de sleutels hebt, toont en verstuurt wat je al bezit.\n\nHET BLIJFT VAN JOU\nStem berichten omhoog of omlaag. Rapporteer of blokkeer iedereen, overal.\n\nGEEF DE APP VORM\nVertel ons welke functie je wilt en zie hoe die wordt gebouwd.\n\nriftn.com/docs",
+   "promo": "Je zult alles bezitten en gelukkig zijn",
+   "lang": "nl"
+  },
+  "en-AU": {
+   "name": "Riftn",
+   "subtitle": "Live streams, voice and chat",
+   "keywords": "dehub,community,social,network,creator,video,shorts,messaging,encrypted,feed,audio,rooms",
+   "description": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "promo": "You will own everything and be happy",
+   "lang": "en"
+  },
+  "en-CA": {
+   "name": "Riftn",
+   "subtitle": "Live streams, voice and chat",
+   "keywords": "dehub,community,social,network,creator,video,shorts,messaging,encrypted,feed,audio,rooms",
+   "description": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "promo": "You will own everything and be happy",
+   "lang": "en"
+  },
+  "en-GB": {
+   "name": "Riftn",
+   "subtitle": "Live streams, voice and chat",
+   "keywords": "dehub,community,social,network,creator,video,shorts,messaging,encrypted,feed,audio,rooms",
+   "description": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "promo": "You will own everything and be happy",
+   "lang": "en"
+  },
+  "en-US": {
+   "name": "Riftn",
+   "subtitle": "Live streams, voice and chat",
+   "keywords": "dehub,community,social,network,creator,video,shorts,messaging,encrypted,feed,audio,rooms",
+   "description": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "promo": "You will own everything and be happy",
+   "lang": "en"
+  },
+  "fi": {
+   "name": "Riftn",
+   "subtitle": "Suorat lähetykset ja chat",
+   "keywords": "dehub,yhteisö,verkosto,video,viestit,salaus,ääni,huoneet",
+   "description": "Riftn (entinen DeHub) on avoimen lähdekoodin some-protokolla, jonka omistavat sen käyttäjät.\n\nJAA JA LÖYDÄ\nJulkaise videoita, lyhytvideoita, kuvia ja tekstejä. Syötteesi seuraa aikaa, ei algoritmia.\n\nLÖYDÄ YHTEISÖSI\nLiity yhteisöihin tai perusta oma ja suunnitelkaa tapahtumia yhdessä.\n\nMENE LIVEEN\nStriimaa videota tai avaa äänihuone. Moderointi, grafiikat ja äänitehosteet ovat mukana.\n\nPIDÄ YHTEYTTÄ\nJatka juttelua päästä päähän salatuissa viesteissä.\n\nTUTKI LISÄÄ\nPelaa arcade-pelejä, kuuntele musiikkia ja radiota ja luo tekoälyavustajan kanssa.\n\nSINUN LOMPAKKOSI, SINUN AVAIMESI\nSisäänrakennetun lompakon avaimet ovat vain sinulla. Se näyttää ja lähettää sen, mitä jo omistat.\n\nPIDÄ SE OMANASI\nÄänestä julkaisuja ylös tai alas. Ilmianna tai estä kuka tahansa, missä tahansa.\n\nMUOVAA SOVELLUSTA\nKerro, minkä ominaisuuden haluat, ja katso, kun se rakennetaan.\n\nriftn.com/docs",
+   "promo": "Omistat kaiken ja olet onnellinen",
+   "lang": "fi"
+  },
+  "fr-FR": {
+   "name": "Riftn",
+   "subtitle": "Directs, audio et chat",
+   "keywords": "dehub,communauté,réseau,créateur,vidéo,extraits,messages,chiffrés,salons",
+   "description": "Riftn (anciennement DeHub) est un protocole de réseau social open source qui appartient à celles et ceux qui l'utilisent.\n\nPARTAGE ET DÉCOUVRE\nPublie des vidéos, des shorts, des photos et des textes. Ton fil suit le temps, pas un algorithme.\n\nTROUVE TA COMMUNAUTÉ\nRejoins ou crée des communautés et organisez vos événements ensemble.\n\nPASSE EN DIRECT\nDiffuse en vidéo ou ouvre un salon audio, avec modération, habillages et soundboards intégrés.\n\nGARDE LE CONTACT\nContinue la conversation dans des messages chiffrés de bout en bout.\n\nEXPLORE PLUS LOIN\nJoue aux jeux d'arcade, écoute de la musique et la radio, crée avec un assistant IA.\n\nTON PORTEFEUILLE, TES CLÉS\nLe portefeuille intégré, dont toi seul détiens les clés, affiche et envoie ce que tu possèdes déjà.\n\nGARDE LA MAIN\nVote pour ou contre les posts. Signale ou bloque n'importe qui, n'importe où.\n\nFAÇONNE L'APPLI\nDis-nous la fonction que tu veux et regarde-la prendre forme.\n\nriftn.com/docs",
+   "promo": "Tu posséderas tout et tu seras heureux",
+   "lang": "fr"
+  },
+  "fr-CA": {
+   "name": "Riftn",
+   "subtitle": "Directs, audio et clavardage",
+   "keywords": "dehub,communauté,réseau,création,vidéo,extraits,messages,chiffrés,salons",
+   "description": "Riftn (anciennement DeHub) est un protocole de réseau social open source qui appartient à celles et ceux qui l'utilisent.\n\nPARTAGE ET DÉCOUVRE\nPublie des vidéos, des shorts, des photos et des textes. Ton fil suit le temps, pas un algorithme.\n\nTROUVE TA COMMUNAUTÉ\nRejoins ou crée des communautés et organisez vos événements ensemble.\n\nPASSE EN DIRECT\nDiffuse en vidéo ou ouvre un salon audio, avec modération, habillages et soundboards intégrés.\n\nGARDE LE CONTACT\nContinue la conversation dans des messages chiffrés de bout en bout.\n\nEXPLORE PLUS LOIN\nJoue aux jeux d'arcade, écoute de la musique et la radio, crée avec un assistant IA.\n\nTON PORTEFEUILLE, TES CLÉS\nLe portefeuille intégré, dont toi seul détiens les clés, affiche et envoie ce que tu possèdes déjà.\n\nGARDE LA MAIN\nVote pour ou contre les posts. Signale ou bloque n'importe qui, n'importe où.\n\nFAÇONNE L'APPLI\nDis-nous la fonction que tu veux et regarde-la prendre forme.\n\nriftn.com/docs",
+   "promo": "Tu posséderas tout et tu seras heureux",
+   "lang": "fr"
+  },
+  "de-DE": {
+   "name": "Riftn",
+   "subtitle": "Livestreams, Sprache und Chat",
+   "keywords": "dehub,community,netzwerk,video,clips,nachrichten,verschlüsselt,audio,räume",
+   "description": "Riftn (früher DeHub) ist ein quelloffenes Social-Media-Protokoll. Es gehört den Menschen, die es nutzen.\n\nTEILEN UND ENTDECKEN\nPoste Videos, Shorts, Fotos und Texte. Dein Feed folgt der Zeit, nicht einem Algorithmus.\n\nFINDE DEINE COMMUNITY\nTritt Communitys bei, gründe eigene und plant Events zusammen.\n\nGEH LIVE\nStreame Video oder öffne einen Audioraum. Moderation, Overlays und Soundboards sind eingebaut.\n\nBLEIB IN KONTAKT\nSchreib weiter in Ende-zu-Ende-verschlüsselten Nachrichten.\n\nENTDECKE MEHR\nSpiel Arcade-Games, hör Musik und Radio und gestalte mit einem KI-Assistenten.\n\nDEINE WALLET, DEINE SCHLÜSSEL\nDie eingebaute Self-Custody-Wallet zeigt und sendet, was du bereits besitzt.\n\nES BLEIBT DEINS\nStimm Beiträge hoch oder runter. Melde oder blockiere jeden, überall.\n\nGESTALTE DIE APP\nSag uns, welche Funktion du willst, und sieh zu, wie sie entsteht.\n\nriftn.com/docs",
+   "promo": "Dir wird alles gehören und du wirst glücklich sein",
+   "lang": "de"
+  },
+  "el": {
+   "name": "Riftn",
+   "subtitle": "Ζωντανές μεταδόσεις και τσατ",
+   "keywords": "dehub,κοινότητα,δίκτυο,βίντεο,μηνύματα,κρυπτογράφηση",
+   "description": "Το Riftn (πρώην DeHub) είναι ένα πρωτόκολλο κοινωνικών δικτύων ανοιχτού κώδικα που ανήκει στους ανθρώπους που το χρησιμοποιούν.\n\nΜΟΙΡΑΣΟΥ ΚΑΙ ΑΝΑΚΑΛΥΨΕ\nΔημοσίευσε βίντεο, shorts, φωτογραφίες και κείμενα. Η ροή σου ακολουθεί τον χρόνο, όχι έναν αλγόριθμο.\n\nΒΡΕΣ ΤΗΝ ΚΟΙΝΟΤΗΤΑ ΣΟΥ\nΜπες σε κοινότητες ή φτιάξε τη δική σου και οργανώστε εκδηλώσεις μαζί.\n\nΒΓΕΣ ΖΩΝΤΑΝΑ\nΜετάδωσε βίντεο ή άνοιξε ένα δωμάτιο ήχου, με ενσωματωμένη εποπτεία, γραφικά και ηχητικά εφέ.\n\nΜΕΙΝΕ ΣΕ ΕΠΑΦΗ\nΣυνέχισε την κουβέντα με μηνύματα κρυπτογραφημένα από άκρο σε άκρο.\n\nΕΞΕΡΕΥΝΗΣΕ ΚΙ ΑΛΛΑ\nΠαίξε arcade, άκου μουσική και ραδιόφωνο και δημιούργησε με έναν βοηθό AI.\n\nΤΟ ΠΟΡΤΟΦΟΛΙ ΣΟΥ, ΤΑ ΚΛΕΙΔΙΑ ΣΟΥ\nΜόνο εσύ έχεις τα κλειδιά του ενσωματωμένου πορτοφολιού. Δείχνει και στέλνει ό,τι ήδη έχεις.\n\nΠΑΡΑΜΕΝΕΙ ΔΙΚΟ ΣΟΥ\nΨήφισε υπέρ ή κατά των δημοσιεύσεων. Κάνε αναφορά ή αποκλεισμό σε οποιονδήποτε, οπουδήποτε.\n\nΔΙΑΜΟΡΦΩΣΕ ΤΗΝ ΕΦΑΡΜΟΓΗ\nΠες μας ποια λειτουργία θέλεις και δες την να φτιάχνεται.\n\nriftn.com/docs",
+   "promo": "Θα τα έχεις όλα δικά σου και θα είσαι ευτυχισμένος",
+   "lang": "el"
+  },
+  "gu-IN": {
+   "name": "Riftn",
+   "subtitle": "લાઇવ, અવાજ અને ચેટ",
+   "keywords": "dehub,સમુદાય,વિડિયો,સંદેશા,ઓડિયો",
+   "description": "Riftn (અગાઉ DeHub) એક ઓપન સોર્સ સોશિયલ મીડિયા પ્રોટોકોલ છે, જેના માલિક તેને વાપરનારા લોકો છે.\n\nશેર કરો અને શોધો\nવીડિયો, શોર્ટ્સ, ફોટા અને શબ્દો પોસ્ટ કરો. તમારી ફીડ સમય પ્રમાણે ચાલે છે, અલ્ગોરિધમ પ્રમાણે નહીં.\n\nતમારો સમુદાય શોધો\nસમુદાયમાં જોડાઓ અથવા પોતાનો શરૂ કરો અને સાથે મળીને ઇવેન્ટનું આયોજન કરો.\n\nલાઇવ જાઓ\nવીડિયો સ્ટ્રીમ કરો અથવા ઑડિયો રૂમ ખોલો. મોડરેશન, ઓવરલે અને સાઉન્ડબોર્ડ પહેલેથી છે.\n\nસંપર્કમાં રહો\nએન્ડ-ટુ-એન્ડ એન્ક્રિપ્ટેડ મેસેજમાં વાતચીત ચાલુ રાખો.\n\nવધુ શોધો\nઆર્કેડ ગેમ્સ રમો, સંગીત અને રેડિયો સાંભળો અને AI સહાયક સાથે સર્જન કરો.\n\nતમારું વૉલેટ, તમારી ચાવીઓ\nબિલ્ટ-ઇન વૉલેટની ચાવીઓ ફક્ત તમારી પાસે છે. જે પહેલેથી તમારું છે તે જ બતાવે અને મોકલે છે.\n\nબધું તમારા હાથમાં\nપોસ્ટની તરફેણ કે વિરોધમાં મત આપો. કોઈને પણ, ક્યાંય પણ રિપોર્ટ કે બ્લૉક કરો.\n\nઍપને આકાર આપો\nતમને કયું ફીચર જોઈએ છે તે કહો અને તેને બનતું જુઓ.\n\nriftn.com/docs",
+   "promo": "બધું જ તમારું હશે અને તમે ખુશ રહેશો",
+   "lang": "gu"
+  },
+  "he": {
+   "name": "Riftn",
+   "subtitle": "שידורים חיים, קול וצ׳אט",
+   "keywords": "dehub,קהילה,רשת,סרטונים,הודעות,הצפנה,חדרים",
+   "description": "Riftn (לשעבר DeHub) הוא פרוטוקול מדיה חברתית בקוד פתוח, בבעלות האנשים שמשתמשים בו.\n\nמשתפים ומגלים\nמפרסמים סרטונים, סרטונים קצרים, תמונות ומילים. הפיד שלך הולך לפי הזמן, לא לפי אלגוריתם.\n\nמוצאים קהילה\nמצטרפים לקהילות או מקימים קהילה ומתכננים אירועים ביחד.\n\nעולים לשידור חי\nמשדרים וידאו או פותחים חדר אודיו, עם ניהול, גרפיקה ואפקטים קוליים מובנים.\n\nשומרים על קשר\nממשיכים לדבר בהודעות מוצפנות מקצה לקצה.\n\nמגלים עוד\nמשחקים במשחקי ארקייד, מאזינים למוזיקה ולרדיו ויוצרים עם עוזר AI.\n\nהארנק שלך, המפתחות שלך\nרק לך יש את המפתחות לארנק המובנה. הוא מציג ושולח את מה שכבר יש לך.\n\nהכול בשליטתך\nמצביעים בעד או נגד פוסטים. מדווחים על כל אחד או חוסמים אותו, בכל מקום.\n\nמעצבים את האפליקציה\nספרו לנו איזו תכונה אתם רוצים וצפו בה נבנית.\n\nriftn.com/docs",
+   "promo": "הכול יהיה שלך ותהיה מאושר",
+   "lang": "he"
+  },
+  "hi": {
+   "name": "Riftn",
+   "subtitle": "लाइव, वॉइस और चैट",
+   "keywords": "dehub,समुदाय,वीडियो,संदेश,ऑडियो",
+   "description": "Riftn (पहले DeHub) एक ओपन सोर्स सोशल मीडिया प्रोटोकॉल है, जिसके मालिक इसे इस्तेमाल करने वाले लोग हैं।\n\nशेयर करें और खोजें\nवीडियो, शॉर्ट्स, फ़ोटो और शब्द पोस्ट करें। आपकी फ़ीड समय के हिसाब से चलती है, एल्गोरिदम के नहीं।\n\nअपनी कम्युनिटी खोजें\nकम्युनिटी से जुड़ें या अपनी शुरू करें और मिलकर इवेंट की योजना बनाएँ।\n\nलाइव जाएँ\nवीडियो स्ट्रीम करें या ऑडियो रूम खोलें। मॉडरेशन, ओवरले और साउंडबोर्ड पहले से मौजूद हैं।\n\nसंपर्क में रहें\nएंड-टू-एंड एन्क्रिप्टेड मैसेज में बातचीत जारी रखें।\n\nऔर खोजें\nआर्केड गेम खेलें, संगीत और रेडियो सुनें, और AI असिस्टेंट के साथ कुछ नया बनाएँ।\n\nआपका वॉलेट, आपकी चाबियाँ\nबिल्ट-इन वॉलेट की चाबियाँ सिर्फ़ आपके पास हैं। यह वही दिखाता और भेजता है जो पहले से आपका है।\n\nसब आपके हाथ में\nपोस्ट के पक्ष या विपक्ष में वोट दें। किसी को भी, कहीं भी रिपोर्ट या ब्लॉक करें।\n\nऐप को आकार दें\nबताएँ आपको कौन-सा फ़ीचर चाहिए और उसे बनते देखें।\n\nriftn.com/docs",
+   "promo": "सब कुछ आपका होगा और आप खुश रहेंगे",
+   "lang": "hi"
+  },
+  "hu": {
+   "name": "Riftn",
+   "subtitle": "Élő adások, hang és csevegés",
+   "keywords": "dehub,közösség,hálózat,videó,üzenetek,titkosítás,hangszoba",
+   "description": "A Riftn (korábban DeHub) nyílt forráskódú közösségimédia-protokoll, amely a felhasználóié.\n\nOSSZ MEG ÉS FEDEZZ FEL\nTölts fel videókat, rövid videókat, fotókat és szövegeket. A hírfolyamod az időt követi, nem egy algoritmust.\n\nTALÁLD MEG A KÖZÖSSÉGED\nCsatlakozz közösségekhez vagy indíts sajátot, és szervezzetek együtt eseményeket.\n\nMENJ ÉLŐBE\nKözvetíts videót vagy nyiss hangszobát beépített moderálással, grafikákkal és hangeffektekkel.\n\nMARADJ KAPCSOLATBAN\nBeszélgess tovább végpontok között titkosított üzenetekben.\n\nFEDEZZ FEL TÖBBET\nJátssz árkádjátékokkal, hallgass zenét és rádiót, és alkoss egy MI-asszisztenssel.\n\nA TE TÁRCÁD, A TE KULCSAID\nA beépített tárca kulcsai csak nálad vannak. Megmutatja és elküldi azt, ami már a tiéd.\n\nMARADJON A TIÉD\nSzavazz a posztokra fel vagy le. Jelents vagy tilts le bárkit, bárhol.\n\nFORMÁLD AZ APPOT\nMondd el, milyen funkciót szeretnél, és nézd, ahogy elkészül.\n\nriftn.com/docs",
+   "promo": "Mindened meglesz és boldog leszel",
+   "lang": "hu"
+  },
+  "id": {
+   "name": "Riftn",
+   "subtitle": "Siaran langsung dan obrolan",
+   "keywords": "dehub,komunitas,jejaring,kreator,video,klip,pesan,terenkripsi,ruang,audio",
+   "description": "Riftn (sebelumnya DeHub) adalah protokol media sosial sumber terbuka yang dimiliki para penggunanya.\n\nBAGIKAN DAN TEMUKAN\nPosting video, short, foto, dan tulisan. Feed-mu mengikuti waktu, bukan algoritma.\n\nTEMUKAN KOMUNITASMU\nGabung atau buat komunitas dan rencanakan acara bersama.\n\nSIARAN LANGSUNG\nStreaming video atau buka ruang audio, lengkap dengan moderasi, overlay, dan efek suara.\n\nTETAP TERHUBUNG\nLanjutkan obrolan lewat pesan terenkripsi ujung ke ujung.\n\nJELAJAHI LEBIH JAUH\nMainkan game arcade, dengarkan musik dan radio, dan berkarya dengan asisten AI.\n\nDOMPETMU, KUNCIMU\nHanya kamu yang memegang kunci dompet bawaan ini. Dompet menampilkan dan mengirim apa yang sudah kamu miliki.\n\nTETAP MILIKMU\nBeri suara naik atau turun pada postingan. Laporkan atau blokir siapa saja, di mana saja.\n\nBENTUK APLIKASINYA\nBeri tahu kami fitur yang kamu mau dan lihat fitur itu dibuat.\n\nriftn.com/docs",
+   "promo": "Kamu akan memiliki segalanya dan bahagia",
+   "lang": "id"
+  },
+  "it": {
+   "name": "Riftn",
+   "subtitle": "Dirette, voce e chat",
+   "keywords": "dehub,comunità,social,creatori,video,clip,messaggi,crittografia,audio,stanze",
+   "description": "Riftn (prima DeHub) è un protocollo social open source che appartiene a chi lo usa.\n\nCONDIVIDI E SCOPRI\nPubblica video, short, foto e testi. Il tuo feed segue il tempo, non un algoritmo.\n\nTROVA LA TUA COMMUNITY\nUnisciti a una community o creane una e organizzate eventi insieme.\n\nVAI IN DIRETTA\nTrasmetti video o apri una stanza audio, con moderazione, overlay e soundboard integrati.\n\nRESTA IN CONTATTO\nContinua a parlare con messaggi crittografati end-to-end.\n\nESPLORA DI PIÙ\nGioca all'arcade, ascolta musica e radio e crea con un assistente IA.\n\nIL TUO WALLET, LE TUE CHIAVI\nIl wallet self-custody integrato mostra e invia ciò che già possiedi.\n\nRESTA TUO\nVota i post a favore o contro. Segnala o blocca chiunque, ovunque.\n\nDAI FORMA ALL'APP\nDicci quale funzione vuoi e guardala nascere.\n\nriftn.com/docs",
+   "promo": "Possiederai tutto e sarai felice",
+   "lang": "it"
+  },
+  "ja": {
+   "name": "Riftn",
+   "subtitle": "ライブ配信、音声ルーム、チャット",
+   "keywords": "dehub,コミュニティ,交流,クリエイター,動画,暗号化,メッセージ,音声",
+   "description": "Riftn（旧DeHub）は、使う人たちが所有するオープンソースのソーシャルメディア・プロトコルです。\n\nシェアして発見\n動画、ショート、写真、言葉を投稿。フィードはアルゴリズムではなく時間順に流れます。\n\nコミュニティを見つける\nコミュニティに参加、または自分で立ち上げて、一緒にイベントを計画しましょう。\n\nライブ配信\n動画を配信、または音声ルームを開設。モデレーション、オーバーレイ、サウンドボードを内蔵しています。\n\nつながり続ける\nエンドツーエンドで暗号化されたメッセージで会話を続けられます。\n\nもっと楽しむ\nアーケードゲームで遊び、音楽やラジオを聴き、AIアシスタントと創作できます。\n\nあなたのウォレット、あなたの鍵\n内蔵ウォレットの鍵を持つのはあなただけ。すでに持っているものを表示し、送れます。\n\n決めるのはあなた\n投稿に賛成や反対の票を。誰でも、どこでも、報告やブロックができます。\n\nアプリを一緒につくる\n欲しい機能を教えてください。形になる様子を見届けられます。\n\nriftn.com/docs",
+   "promo": "すべてを所有して幸せになろう",
+   "lang": "ja"
+  },
+  "kn-IN": {
+   "name": "Riftn",
+   "subtitle": "ಲೈವ್, ಧ್ವನಿ ಮತ್ತು ಚಾಟ್",
+   "keywords": "dehub,ಸಮುದಾಯ,ವೀಡಿಯೊ,ಸಂದೇಶ,ಆಡಿಯೊ",
+   "description": "Riftn (ಹಿಂದೆ DeHub) ಒಂದು ಓಪನ್ ಸೋರ್ಸ್ ಸೋಶಿಯಲ್ ಮೀಡಿಯಾ ಪ್ರೋಟೋಕಾಲ್. ಇದನ್ನು ಬಳಸುವ ಜನರೇ ಇದರ ಮಾಲೀಕರು.\n\nಹಂಚಿಕೊಳ್ಳಿ, ಅನ್ವೇಷಿಸಿ\nವೀಡಿಯೋ, ಶಾರ್ಟ್ಸ್, ಫೋಟೋ ಮತ್ತು ಬರಹಗಳನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿ. ನಿಮ್ಮ ಫೀಡ್ ಸಮಯವನ್ನು ಅನುಸರಿಸುತ್ತದೆ, ಅಲ್ಗಾರಿದಮ್ ಅನ್ನು ಅಲ್ಲ.\n\nನಿಮ್ಮ ಸಮುದಾಯವನ್ನು ಹುಡುಕಿ\nಸಮುದಾಯಗಳಿಗೆ ಸೇರಿ ಅಥವಾ ನಿಮ್ಮದನ್ನು ಆರಂಭಿಸಿ, ಒಟ್ಟಾಗಿ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಯೋಜಿಸಿ.\n\nಲೈವ್ ಹೋಗಿ\nವೀಡಿಯೋ ಸ್ಟ್ರೀಮ್ ಮಾಡಿ ಅಥವಾ ಆಡಿಯೋ ರೂಮ್ ತೆರೆಯಿರಿ. ಮಾಡರೇಶನ್, ಓವರ್‌ಲೇ ಮತ್ತು ಸೌಂಡ್‌ಬೋರ್ಡ್ ಮೊದಲೇ ಇವೆ.\n\nಸಂಪರ್ಕದಲ್ಲಿರಿ\nಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟೆಡ್ ಸಂದೇಶಗಳಲ್ಲಿ ಮಾತು ಮುಂದುವರಿಸಿ.\n\nಇನ್ನಷ್ಟು ಅನ್ವೇಷಿಸಿ\nಆರ್ಕೇಡ್ ಆಟಗಳನ್ನು ಆಡಿ, ಸಂಗೀತ ಮತ್ತು ರೇಡಿಯೋ ಕೇಳಿ, AI ಸಹಾಯಕನೊಂದಿಗೆ ಸೃಷ್ಟಿಸಿ.\n\nನಿಮ್ಮ ವಾಲೆಟ್, ನಿಮ್ಮ ಕೀಗಳು\nಒಳಗಿರುವ ವಾಲೆಟ್‌ನ ಕೀಗಳು ನಿಮ್ಮ ಬಳಿ ಮಾತ್ರ ಇವೆ. ಈಗಾಗಲೇ ನಿಮ್ಮಲ್ಲಿರುವುದನ್ನು ಅದು ತೋರಿಸುತ್ತದೆ ಮತ್ತು ಕಳುಹಿಸುತ್ತದೆ.\n\nಎಲ್ಲವೂ ನಿಮ್ಮ ಕೈಯಲ್ಲಿ\nಪೋಸ್ಟ್‌ಗಳ ಪರವಾಗಿ ಅಥವಾ ವಿರುದ್ಧವಾಗಿ ಮತ ಹಾಕಿ. ಯಾರನ್ನಾದರೂ, ಎಲ್ಲಿಯಾದರೂ ವರದಿ ಮಾಡಿ ಅಥವಾ ನಿರ್ಬಂಧಿಸಿ.\n\nಆ್ಯಪ್ ಅನ್ನು ರೂಪಿಸಿ\nನಿಮಗೆ ಬೇಕಾದ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಹೇಳಿ, ಅದು ಸಿದ್ಧವಾಗುವುದನ್ನು ನೋಡಿ.\n\nriftn.com/docs",
+   "promo": "ಎಲ್ಲವೂ ನಿಮ್ಮದಾಗುತ್ತದೆ ಮತ್ತು ನೀವು ಸಂತೋಷವಾಗಿರುತ್ತೀರಿ",
+   "lang": "kn"
+  },
+  "ko": {
+   "name": "Riftn",
+   "subtitle": "라이브 방송, 음성 대화 및 채팅",
+   "keywords": "dehub,커뮤니티,소셜,크리에이터,동영상,숏폼,암호화,메시지,피드,음성방",
+   "description": "Riftn(이전 이름 DeHub)은 사용하는 사람들이 소유하는 오픈소스 소셜 미디어 프로토콜입니다.\n\n공유하고 발견하세요\n동영상, 쇼츠, 사진, 글을 올리세요. 피드는 알고리즘이 아니라 시간을 따릅니다.\n\n커뮤니티를 찾으세요\n커뮤니티에 참여하거나 직접 만들고 함께 이벤트를 계획하세요.\n\n라이브를 시작하세요\n영상을 방송하거나 오디오 룸을 여세요. 관리 도구, 오버레이, 사운드보드가 들어 있습니다.\n\n계속 연락하세요\n종단간 암호화된 메시지로 대화를 이어 가세요.\n\n더 즐기세요\n아케이드 게임을 하고, 음악과 라디오를 듣고, AI 도우미와 함께 만들어 보세요.\n\n내 지갑, 내 키\n내장 지갑의 키는 당신만 가집니다. 이미 가진 자산을 보여 주고 보냅니다.\n\n결정은 당신이\n게시물에 찬성이나 반대 표를 던지세요. 누구든 어디서든 신고하거나 차단할 수 있습니다.\n\n앱을 함께 만드세요\n원하는 기능을 알려 주고 만들어지는 과정을 지켜보세요.\n\nriftn.com/docs",
+   "promo": "모든 것을 소유하고 행복해질 거예요",
+   "lang": "ko"
+  },
+  "ms": {
+   "name": "Riftn",
+   "subtitle": "Siaran langsung dan sembang",
+   "keywords": "dehub,komuniti,rangkaian,pencipta,video,klip,mesej,disulitkan,bilik,audio",
+   "description": "Riftn (dahulunya DeHub) ialah protokol media sosial sumber terbuka yang dimiliki oleh penggunanya.\n\nKONGSI DAN TEROKAI\nSiarkan video, video pendek, foto dan tulisan. Suapan anda mengikut masa, bukan algoritma.\n\nCARI KOMUNITI ANDA\nSertai atau mulakan komuniti dan rancang acara bersama.\n\nBERSIARAN LANGSUNG\nStrim video atau buka bilik audio, lengkap dengan moderasi, grafik dan kesan bunyi.\n\nKEKAL BERHUBUNG\nTeruskan berbual dalam mesej yang disulitkan hujung ke hujung.\n\nTEROKAI LAGI\nMain permainan arked, dengar muzik dan radio, dan cipta bersama pembantu AI.\n\nDOMPET ANDA, KUNCI ANDA\nHanya anda memegang kunci dompet terbina dalam ini. Ia memaparkan dan menghantar apa yang anda sudah miliki.\n\nKEKAL MILIK ANDA\nUndi hantaran naik atau turun. Laporkan atau sekat sesiapa sahaja, di mana-mana.\n\nBENTUK APLIKASI INI\nBeritahu kami ciri yang anda mahu dan lihat ia dibina.\n\nriftn.com/docs",
+   "promo": "Anda akan memiliki segalanya dan gembira",
+   "lang": "ms"
+  },
+  "ml-IN": {
+   "name": "Riftn",
+   "subtitle": "ലൈവ്, വോയ്‌സ്, ചാറ്റ്",
+   "keywords": "dehub,കൂട്ടായ്മ,വീഡിയോ,സന്ദേശം",
+   "description": "Riftn (മുമ്പ് DeHub) ഒരു ഓപ്പൺ സോഴ്സ് സോഷ്യൽ മീഡിയ പ്രോട്ടോക്കോൾ ആണ്. ഇത് ഉപയോഗിക്കുന്നവരാണ് ഇതിന്റെ ഉടമകൾ.\n\nപങ്കിടൂ, കണ്ടെത്തൂ\nവീഡിയോകളും ഷോർട്ട്സും ഫോട്ടോകളും വാക്കുകളും പോസ്റ്റ് ചെയ്യൂ. നിങ്ങളുടെ ഫീഡ് പിന്തുടരുന്നത് സമയത്തെയാണ്, അൽഗോരിതത്തെയല്ല.\n\nനിങ്ങളുടെ കമ്മ്യൂണിറ്റി കണ്ടെത്തൂ\nകമ്മ്യൂണിറ്റികളിൽ ചേരൂ, അല്ലെങ്കിൽ സ്വന്തമായി തുടങ്ങൂ, ഒരുമിച്ച് പരിപാടികൾ ആസൂത്രണം ചെയ്യൂ.\n\nലൈവ് പോകൂ\nവീഡിയോ സ്ട്രീം ചെയ്യൂ, അല്ലെങ്കിൽ ഓഡിയോ റൂം തുറക്കൂ. മോഡറേഷനും ഓവർലേകളും സൗണ്ട്ബോർഡുകളും ഉള്ളിൽ തന്നെയുണ്ട്.\n\nബന്ധം നിലനിർത്തൂ\nഎൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്ത സന്ദേശങ്ങളിൽ സംസാരം തുടരൂ.\n\nകൂടുതൽ കണ്ടെത്തൂ\nആർക്കേഡ് ഗെയിമുകൾ കളിക്കൂ, സംഗീതവും റേഡിയോയും കേൾക്കൂ, AI സഹായിക്കൊപ്പം സൃഷ്ടിക്കൂ.\n\nനിങ്ങളുടെ വാലറ്റ്, നിങ്ങളുടെ കീകൾ\nഉള്ളിലുള്ള വാലറ്റിന്റെ കീകൾ നിങ്ങളുടെ പക്കൽ മാത്രമാണ്. നിങ്ങൾക്ക് ഇതിനകം ഉള്ളത് അത് കാണിക്കുകയും അയയ്ക്കുകയും ചെയ്യുന്നു.\n\nഎല്ലാം നിങ്ങളുടെ കൈയിൽ\nപോസ്റ്റുകൾക്ക് അനുകൂലമായോ എതിരായോ വോട്ട് ചെയ്യൂ. ആരെയും എവിടെയും റിപ്പോർട്ട് ചെയ്യുകയോ ബ്ലോക്ക് ചെയ്യുകയോ ചെയ്യാം.\n\nആപ്പിനെ രൂപപ്പെടുത്തൂ\nനിങ്ങൾക്ക് വേണ്ട ഫീച്ചർ പറയൂ, അത് നിർമ്മിക്കുന്നത് കാണൂ.\n\nriftn.com/docs",
+   "promo": "എല്ലാം നിങ്ങളുടേതാകും, നിങ്ങൾ സന്തോഷിക്കും",
+   "lang": "ml"
+  },
+  "mr-IN": {
+   "name": "Riftn",
+   "subtitle": "लाइव्ह, आवाज आणि चॅट",
+   "keywords": "dehub,समुदाय,व्हिडिओ,संदेश,ऑडिओ",
+   "description": "Riftn (पूर्वीचे DeHub) हा ओपन सोर्स सोशल मीडिया प्रोटोकॉल आहे आणि तो वापरणारे लोकच त्याचे मालक आहेत.\n\nशेअर करा आणि शोधा\nव्हिडिओ, शॉर्ट्स, फोटो आणि शब्द पोस्ट करा. तुमची फीड वेळेनुसार चालते, अल्गोरिदमनुसार नाही.\n\nतुमचा समुदाय शोधा\nसमुदायांत सामील व्हा किंवा स्वतःचा सुरू करा आणि एकत्र कार्यक्रम ठरवा.\n\nलाइव्ह जा\nव्हिडिओ स्ट्रीम करा किंवा ऑडिओ रूम उघडा. मॉडरेशन, ओव्हरले आणि साउंडबोर्ड आधीच आहेत.\n\nसंपर्कात राहा\nएंड-टू-एंड एन्क्रिप्टेड मेसेजमध्ये गप्पा सुरू ठेवा.\n\nआणखी शोधा\nआर्केड गेम्स खेळा, संगीत आणि रेडिओ ऐका, आणि AI असिस्टंटसोबत नवं काही तयार करा.\n\nतुमचं वॉलेट, तुमच्या किल्ल्या\nअंगभूत वॉलेटच्या किल्ल्या फक्त तुमच्याकडे आहेत. तुमच्याकडे आधीच असलेलं ते दाखवतं आणि पाठवतं.\n\nसगळं तुमच्या हातात\nपोस्टच्या बाजूने किंवा विरोधात मत द्या. कोणालाही, कुठेही रिपोर्ट किंवा ब्लॉक करा.\n\nॲपला आकार द्या\nतुम्हाला कोणतं फीचर हवं ते सांगा आणि ते तयार होताना पाहा.\n\nriftn.com/docs",
+   "promo": "सर्व काही तुमचं असेल आणि तुम्ही आनंदी राहाल",
+   "lang": "mr"
+  },
+  "no": {
+   "name": "Riftn",
+   "subtitle": "Direktesendinger og chat",
+   "keywords": "dehub,fellesskap,nettverk,video,klipp,meldinger,kryptering,lyd,rom",
+   "description": "Riftn (tidligere DeHub) er en protokoll for sosiale medier med åpen kildekode, eid av dem som bruker den.\n\nDEL OG OPPDAG\nLegg ut videoer, shorts, bilder og tekst. Feeden din følger tiden, ikke en algoritme.\n\nFINN FELLESSKAPET DITT\nBli med i eller start fellesskap og planlegg arrangementer sammen.\n\nGÅ DIREKTE\nStrøm video eller åpne et lydrom med innebygd moderering, overlegg og lydeffekter.\n\nHOLD KONTAKTEN\nSnakk videre i ende-til-ende-krypterte meldinger.\n\nUTFORSK MER\nSpill arkadespill, hør på musikk og radio, og skap med en KI-assistent.\n\nDIN LOMMEBOK, DINE NØKLER\nI den innebygde lommeboken har bare du nøklene. Den viser og sender det du allerede eier.\n\nDET FORBLIR DITT\nStem innlegg opp eller ned. Rapporter eller blokker hvem som helst, hvor som helst.\n\nFORM APPEN\nFortell oss hvilken funksjon du vil ha, og se den bli bygget.\n\nriftn.com/docs",
+   "promo": "Du kommer til å eie alt og være lykkelig",
+   "lang": "no"
+  },
+  "or-IN": {
+   "name": "Riftn",
+   "subtitle": "ଲାଇଭ୍, ଭଏସ୍ ଓ ଚାଟ୍",
+   "keywords": "dehub,ସମୁଦାୟ,ଭିଡିଓ,ବାର୍ତ୍ତା",
+   "description": "Riftn (ପୂର୍ବରୁ DeHub) ଏକ ଓପନ୍ ସୋର୍ସ ସୋସିଆଲ୍ ମିଡିଆ ପ୍ରୋଟୋକଲ୍, ଯାହାର ମାଲିକ ଏହାକୁ ବ୍ୟବହାର କରୁଥିବା ଲୋକମାନେ।\n\nସେୟାର୍ କରନ୍ତୁ ଓ ଖୋଜନ୍ତୁ\nଭିଡିଓ, ସର୍ଟସ୍, ଫଟୋ ଓ ଲେଖା ପୋଷ୍ଟ କରନ୍ତୁ। ଆପଣଙ୍କ ଫିଡ୍ ସମୟ ଅନୁସାରେ ଚାଲେ, ଆଲଗୋରିଦମ୍ ଅନୁସାରେ ନୁହେଁ।\n\nନିଜ ସମୁଦାୟ ଖୋଜନ୍ତୁ\nସମୁଦାୟରେ ଯୋଗ ଦିଅନ୍ତୁ କିମ୍ବା ନିଜର ଆରମ୍ଭ କରନ୍ତୁ ଏବଂ ମିଳିମିଶି କାର୍ଯ୍ୟକ୍ରମ ଯୋଜନା କରନ୍ତୁ।\n\nଲାଇଭ୍ ଯାଆନ୍ତୁ\nଭିଡିଓ ଷ୍ଟ୍ରିମ୍ କରନ୍ତୁ କିମ୍ବା ଅଡିଓ ରୁମ୍ ଖୋଲନ୍ତୁ। ମଡରେସନ୍, ଓଭରଲେ ଓ ସାଉଣ୍ଡବୋର୍ଡ ଆଗରୁ ଅଛି।\n\nଯୋଗାଯୋଗରେ ରୁହନ୍ତୁ\nଏଣ୍ଡ-ଟୁ-ଏଣ୍ଡ ଏନକ୍ରିପ୍ଟେଡ୍ ମେସେଜରେ କଥାବାର୍ତ୍ତା ଜାରି ରଖନ୍ତୁ।\n\nଆହୁରି ଖୋଜନ୍ତୁ\nଆର୍କେଡ୍ ଗେମ୍ ଖେଳନ୍ତୁ, ସଙ୍ଗୀତ ଓ ରେଡିଓ ଶୁଣନ୍ତୁ ଏବଂ AI ସହାୟକ ସହ ନୂଆ କିଛି ତିଆରି କରନ୍ତୁ।\n\nଆପଣଙ୍କ ୱାଲେଟ୍, ଆପଣଙ୍କ ଚାବି\nବିଲ୍ଟ-ଇନ୍ ୱାଲେଟର ଚାବି କେବଳ ଆପଣଙ୍କ ପାଖରେ ଅଛି। ଆପଣଙ୍କ ପାଖରେ ଯାହା ଅଛି, ଏହା ତାହା ଦେଖାଏ ଓ ପଠାଏ।\n\nସବୁ ଆପଣଙ୍କ ହାତରେ\nପୋଷ୍ଟ ସପକ୍ଷରେ କିମ୍ବା ବିପକ୍ଷରେ ଭୋଟ୍ ଦିଅନ୍ତୁ। ଯେକୌଣସି ଲୋକଙ୍କୁ, ଯେକୌଣସି ସ୍ଥାନରେ ରିପୋର୍ଟ କିମ୍ବା ବ୍ଲକ୍ କରନ୍ତୁ।\n\nଆପକୁ ଆକାର ଦିଅନ୍ତୁ\nଆପଣ କେଉଁ ଫିଚର୍ ଚାହାନ୍ତି କୁହନ୍ତୁ ଏବଂ ଏହାକୁ ତିଆରି ହେବା ଦେଖନ୍ତୁ।\n\nriftn.com/docs",
+   "promo": "ସବୁକିଛି ଆପଣଙ୍କର ହେବ ଏବଂ ଆପଣ ଖୁସି ରହିବେ",
+   "lang": "or"
+  },
+  "pl": {
+   "name": "Riftn",
+   "subtitle": "Transmisje, rozmowy i czat",
+   "keywords": "dehub,społeczność,sieć,twórca,wideo,klipy,wiadomości,szyfrowanie,pokoje",
+   "description": "Riftn (dawniej DeHub) to otwartoźródłowy protokół mediów społecznościowych, który należy do swoich użytkowników.\n\nDZIEL SIĘ I ODKRYWAJ\nPublikuj filmy, shorty, zdjęcia i teksty. Twój feed trzyma się czasu, nie algorytmu.\n\nZNAJDŹ SWOJĄ SPOŁECZNOŚĆ\nDołączaj do społeczności lub twórz własne i planujcie razem wydarzenia.\n\nNADAWAJ NA ŻYWO\nStreamuj wideo lub otwórz pokój audio z wbudowaną moderacją, nakładkami i efektami dźwiękowymi.\n\nBĄDŹ W KONTAKCIE\nRozmawiaj dalej w wiadomościach szyfrowanych end-to-end.\n\nODKRYWAJ WIĘCEJ\nGraj w gry arcade, słuchaj muzyki i radia, twórz z asystentem AI.\n\nTWÓJ PORTFEL, TWOJE KLUCZE\nKlucze do wbudowanego portfela masz tylko ty. Portfel pokazuje i wysyła to, co już posiadasz.\n\nTY DECYDUJESZ\nGłosuj na posty w górę lub w dół. Zgłoś lub zablokuj każdego, wszędzie.\n\nKSZTAŁTUJ APLIKACJĘ\nPowiedz, jakiej funkcji chcesz, i patrz, jak powstaje.\n\nriftn.com/docs",
+   "promo": "Będziesz mieć wszystko i będziesz szczęśliwy",
+   "lang": "pl"
+  },
+  "pt-BR": {
+   "name": "Riftn",
+   "subtitle": "Lives, voz e bate-papo",
+   "keywords": "dehub,comunidade,rede,social,criador,vídeo,clipes,mensagens,criptografia,áudio,salas",
+   "description": "O Riftn (antigo DeHub) é um protocolo de mídia social de código aberto que pertence a quem usa.\n\nCOMPARTILHE E DESCUBRA\nPoste vídeos, shorts, fotos e textos. Seu feed segue o tempo, não um algoritmo.\n\nENCONTRE SUA COMUNIDADE\nEntre em comunidades ou crie a sua e planejem eventos juntos.\n\nENTRE AO VIVO\nTransmita vídeo ou abra uma sala de áudio, com moderação, overlays e efeitos sonoros integrados.\n\nFIQUE EM CONTATO\nContinue a conversa em mensagens criptografadas de ponta a ponta.\n\nEXPLORE MAIS\nJogue no arcade, ouça música e rádio e crie com um assistente de IA.\n\nSUA CARTEIRA, SUAS CHAVES\nA carteira de autocustódia integrada mostra e envia o que você já tem.\n\nTUDO DO SEU JEITO\nVote a favor ou contra os posts. Denuncie ou bloqueie qualquer um, em qualquer lugar.\n\nDÊ FORMA AO APP\nDiga qual recurso você quer e veja a gente construir.\n\nriftn.com/docs",
+   "promo": "Você vai ter tudo e ser feliz",
+   "lang": "pt"
+  },
+  "pt-PT": {
+   "name": "Riftn",
+   "subtitle": "Diretos, voz e conversa",
+   "keywords": "dehub,comunidade,rede,social,criador,vídeo,clipes,mensagens,cifradas,áudio,salas",
+   "description": "O Riftn (antes DeHub) é um protocolo de redes sociais de código aberto que pertence a quem o usa.\n\nPARTILHA E DESCOBRE\nPublica vídeos, shorts, fotos e textos. O teu feed segue o tempo, não um algoritmo.\n\nENCONTRA A TUA COMUNIDADE\nJunta-te a comunidades ou cria a tua e planeiem eventos em conjunto.\n\nENTRA EM DIRETO\nTransmite vídeo ou abre uma sala de áudio, com moderação, overlays e efeitos sonoros integrados.\n\nMANTÉM O CONTACTO\nContinua a conversa em mensagens encriptadas de ponta a ponta.\n\nEXPLORA MAIS\nJoga no arcade, ouve música e rádio e cria com um assistente de IA.\n\nA TUA CARTEIRA, AS TUAS CHAVES\nA carteira de autocustódia integrada mostra e envia o que já tens.\n\nTUDO À TUA MANEIRA\nVota a favor ou contra as publicações. Denuncia ou bloqueia qualquer pessoa, em qualquer lugar.\n\nDÁ FORMA À APP\nDiz-nos que funcionalidade queres e vê-a ganhar forma.\n\nriftn.com/docs",
+   "promo": "Serás dono de tudo e serás feliz",
+   "lang": "pt-PT"
+  },
+  "pa-IN": {
+   "name": "Riftn",
+   "subtitle": "ਲਾਈਵ, ਆਵਾਜ਼ ਅਤੇ ਚੈਟ",
+   "keywords": "dehub,ਭਾਈਚਾਰਾ,ਵੀਡੀਓ,ਸੁਨੇਹੇ",
+   "description": "Riftn (ਪਹਿਲਾਂ DeHub) ਇੱਕ ਓਪਨ ਸੋਰਸ ਸੋਸ਼ਲ ਮੀਡੀਆ ਪ੍ਰੋਟੋਕੋਲ ਹੈ, ਜਿਸ ਦੇ ਮਾਲਕ ਇਸ ਨੂੰ ਵਰਤਣ ਵਾਲੇ ਲੋਕ ਹਨ।\n\nਸਾਂਝਾ ਕਰੋ ਅਤੇ ਖੋਜੋ\nਵੀਡੀਓ, ਸ਼ਾਰਟਸ, ਫੋਟੋਆਂ ਅਤੇ ਸ਼ਬਦ ਪੋਸਟ ਕਰੋ। ਤੁਹਾਡੀ ਫੀਡ ਸਮੇਂ ਮੁਤਾਬਕ ਚੱਲਦੀ ਹੈ, ਐਲਗੋਰਿਦਮ ਮੁਤਾਬਕ ਨਹੀਂ।\n\nਆਪਣਾ ਭਾਈਚਾਰਾ ਲੱਭੋ\nਭਾਈਚਾਰਿਆਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ ਜਾਂ ਆਪਣਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਮਿਲ ਕੇ ਸਮਾਗਮਾਂ ਦੀ ਯੋਜਨਾ ਬਣਾਓ।\n\nਲਾਈਵ ਜਾਓ\nਵੀਡੀਓ ਸਟ੍ਰੀਮ ਕਰੋ ਜਾਂ ਆਡੀਓ ਰੂਮ ਖੋਲ੍ਹੋ। ਮਾਡਰੇਸ਼ਨ, ਓਵਰਲੇ ਅਤੇ ਸਾਊਂਡਬੋਰਡ ਪਹਿਲਾਂ ਤੋਂ ਹਨ।\n\nਸੰਪਰਕ ਵਿੱਚ ਰਹੋ\nਐਂਡ-ਟੂ-ਐਂਡ ਇਨਕ੍ਰਿਪਟਡ ਸੁਨੇਹਿਆਂ ਵਿੱਚ ਗੱਲਬਾਤ ਜਾਰੀ ਰੱਖੋ।\n\nਹੋਰ ਖੋਜੋ\nਆਰਕੇਡ ਗੇਮਾਂ ਖੇਡੋ, ਸੰਗੀਤ ਅਤੇ ਰੇਡੀਓ ਸੁਣੋ, ਅਤੇ AI ਸਹਾਇਕ ਨਾਲ ਕੁਝ ਨਵਾਂ ਬਣਾਓ।\n\nਤੁਹਾਡਾ ਵਾਲਿਟ, ਤੁਹਾਡੀਆਂ ਕੁੰਜੀਆਂ\nਬਿਲਟ-ਇਨ ਵਾਲਿਟ ਦੀਆਂ ਕੁੰਜੀਆਂ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਕੋਲ ਹਨ। ਇਹ ਉਹੀ ਦਿਖਾਉਂਦਾ ਅਤੇ ਭੇਜਦਾ ਹੈ ਜੋ ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡਾ ਹੈ।\n\nਸਭ ਤੁਹਾਡੇ ਹੱਥ ਵਿੱਚ\nਪੋਸਟਾਂ ਦੇ ਹੱਕ ਜਾਂ ਵਿਰੋਧ ਵਿੱਚ ਵੋਟ ਪਾਓ। ਕਿਸੇ ਨੂੰ ਵੀ, ਕਿਤੇ ਵੀ ਰਿਪੋਰਟ ਜਾਂ ਬਲੌਕ ਕਰੋ।\n\nਐਪ ਨੂੰ ਆਕਾਰ ਦਿਓ\nਸਾਨੂੰ ਦੱਸੋ ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਫੀਚਰ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਉਸ ਨੂੰ ਬਣਦੇ ਦੇਖੋ।\n\nriftn.com/docs",
+   "promo": "ਸਭ ਕੁਝ ਤੁਹਾਡਾ ਹੋਵੇਗਾ ਅਤੇ ਤੁਸੀਂ ਖੁਸ਼ ਰਹੋਗੇ",
+   "lang": "pa"
+  },
+  "ro": {
+   "name": "Riftn",
+   "subtitle": "Transmisiuni, voce și chat",
+   "keywords": "dehub,comunitate,rețea,creator,video,clipuri,mesaje,criptate,audio,camere",
+   "description": "Riftn (fost DeHub) este un protocol social media open source, deținut de oamenii care îl folosesc.\n\nDISTRIBUIE ȘI DESCOPERĂ\nPostează videoclipuri, shorts, fotografii și texte. Fluxul tău urmează timpul, nu un algoritm.\n\nGĂSEȘTE-ȚI COMUNITATEA\nIntră în comunități sau creează una și planificați evenimente împreună.\n\nINTRĂ ÎN DIRECT\nTransmite video sau deschide o cameră audio, cu moderare, grafică și efecte sonore integrate.\n\nPĂSTREAZĂ LEGĂTURA\nContinuă discuția în mesaje criptate end-to-end.\n\nEXPLOREAZĂ MAI MULT\nJoacă jocuri arcade, ascultă muzică și radio și creează cu un asistent AI.\n\nPORTOFELUL TĂU, CHEILE TALE\nDoar tu ai cheile portofelului integrat. El arată și trimite ce deții deja.\n\nRĂMÂNE AL TĂU\nVotează postările pro sau contra. Raportează sau blochează pe oricine, oriunde.\n\nMODELEAZĂ APLICAȚIA\nSpune-ne ce funcție vrei și vezi cum prinde viață.\n\nriftn.com/docs",
+   "promo": "Vei deține totul și vei fi fericit",
+   "lang": "ro"
+  },
+  "ru": {
+   "name": "Riftn",
+   "subtitle": "Прямые эфиры, голос и чат",
+   "keywords": "dehub,сообщество,автор,видео,клипы,сообщения,шифрование",
+   "description": "Riftn (ранее DeHub) — протокол социальных сетей с открытым кодом. Он принадлежит тем, кто им пользуется.\n\nДЕЛИСЬ И ОТКРЫВАЙ\nПубликуй видео, короткие ролики, фото и тексты. Лента следует времени, а не алгоритму.\n\nНАЙДИ СВОЁ СООБЩЕСТВО\nВступай в сообщества или создавай свои и планируйте события вместе.\n\nВЫХОДИ В ЭФИР\nВеди видеотрансляции или открой аудиокомнату. Модерация, оверлеи и звуковые эффекты уже встроены.\n\nОСТАВАЙСЯ НА СВЯЗИ\nПродолжай разговор в сообщениях со сквозным шифрованием.\n\nОТКРЫВАЙ БОЛЬШЕ\nИграй в аркады, слушай музыку и радио, создавай вместе с ИИ-ассистентом.\n\nТВОЙ КОШЕЛЁК, ТВОИ КЛЮЧИ\nКлючи от встроенного кошелька есть только у тебя. Он показывает и отправляет то, что у тебя уже есть.\n\nВСЁ ПОД ТВОИМ КОНТРОЛЕМ\nГолосуй за посты или против. Пожалуйся на кого угодно или заблокируй его где угодно.\n\nМЕНЯЙ ПРИЛОЖЕНИЕ\nСкажи, какая функция тебе нужна, и смотри, как она появляется.\n\nriftn.com/docs",
+   "promo": "Всё будет твоим и ты будешь счастлив",
+   "lang": "ru"
+  },
+  "sk": {
+   "name": "Riftn",
+   "subtitle": "Živé vysielanie, hlas a čet",
+   "keywords": "dehub,komunita,sieť,tvorcovia,video,klipy,správy,šifrovanie,miestnosti",
+   "description": "Riftn (predtým DeHub) je open source protokol pre sociálne siete, ktorý patrí ľuďom, ktorí ho používajú.\n\nZDIEĽAJ A OBJAVUJ\nZverejňuj videá, shorts, fotky aj texty. Tvoj feed ide podľa času, nie podľa algoritmu.\n\nNÁJDI SVOJU KOMUNITU\nPridaj sa ku komunitám alebo založ vlastnú a plánujte spolu podujatia.\n\nVYSIELAJ NAŽIVO\nStreamuj video alebo otvor audio miestnosť so zabudovanou moderáciou, grafikou a zvukovými efektmi.\n\nZOSTAŇ V KONTAKTE\nPokračuj v rozhovore v správach s koncovým šifrovaním.\n\nOBJAV VIAC\nHraj arkádové hry, počúvaj hudbu a rádio a tvor s AI asistentom.\n\nTVOJA PEŇAŽENKA, TVOJE KĽÚČE\nKľúče k zabudovanej peňaženke máš len ty. Ukazuje a posiela to, čo už vlastníš.\n\nZOSTÁVA TO TVOJE\nHlasuj za príspevky alebo proti nim. Nahlás alebo zablokuj kohokoľvek a kdekoľvek.\n\nTVARUJ APLIKÁCIU\nPovedz nám, akú funkciu chceš, a sleduj, ako vzniká.\n\nriftn.com/docs",
+   "promo": "Všetko ti bude patriť a budeš šťastný",
+   "lang": "sk"
+  },
+  "es-MX": {
+   "name": "Riftn",
+   "subtitle": "En vivo, voz y chat",
+   "keywords": "dehub,comunidad,red,social,creador,video,clips,mensajes,cifrados,audio,salas",
+   "description": "Riftn (antes DeHub) es un protocolo de redes sociales de código abierto que pertenece a quienes lo usan.\n\nCOMPARTE Y DESCUBRE\nPublica videos, shorts, fotos y textos. Tu feed sigue el tiempo, no un algoritmo.\n\nENCUENTRA TU COMUNIDAD\nÚnete a comunidades o crea la tuya y organicen eventos.\n\nTRANSMITE EN VIVO\nTransmite video o abre una sala de audio, con moderación, gráficos y efectos de sonido integrados.\n\nSIGUE EN CONTACTO\nContinúa la charla con mensajes cifrados de extremo a extremo.\n\nEXPLORA MÁS\nJuega en el arcade, escucha música y radio, y crea con un asistente de IA.\n\nTU BILLETERA, TUS CLAVES\nLa billetera integrada de autocustodia muestra y envía lo que ya tienes.\n\nTÚ DECIDES\nVota las publicaciones a favor o en contra. Denuncia o bloquea a cualquiera, donde sea.\n\nDALE FORMA A LA APP\nDinos qué función quieres y mira cómo la construimos.\n\nriftn.com/docs",
+   "promo": "Lo tendrás todo y serás feliz",
+   "lang": "es"
+  },
+  "es-ES": {
+   "name": "Riftn",
+   "subtitle": "Directos, voz y chat",
+   "keywords": "dehub,comunidad,red,social,creador,vídeo,clips,mensajes,cifrados,audio,salas",
+   "description": "Riftn (antes DeHub) es un protocolo de redes sociales de código abierto que pertenece a quienes lo usan.\n\nCOMPARTE Y DESCUBRE\nPublica videos, shorts, fotos y textos. Tu feed sigue el tiempo, no un algoritmo.\n\nENCUENTRA TU COMUNIDAD\nÚnete a comunidades o crea la tuya y organicen eventos.\n\nTRANSMITE EN VIVO\nTransmite video o abre una sala de audio, con moderación, gráficos y efectos de sonido integrados.\n\nSIGUE EN CONTACTO\nContinúa la charla con mensajes cifrados de extremo a extremo.\n\nEXPLORA MÁS\nJuega en el arcade, escucha música y radio, y crea con un asistente de IA.\n\nTU BILLETERA, TUS CLAVES\nLa billetera integrada de autocustodia muestra y envía lo que ya tienes.\n\nTÚ DECIDES\nVota las publicaciones a favor o en contra. Denuncia o bloquea a cualquiera, donde sea.\n\nDALE FORMA A LA APP\nDinos qué función quieres y mira cómo la construimos.\n\nriftn.com/docs",
+   "promo": "Lo tendrás todo y serás feliz",
+   "lang": "es"
+  },
+  "sv": {
+   "name": "Riftn",
+   "subtitle": "Livesändningar, röst och chatt",
+   "keywords": "dehub,gemenskap,nätverk,video,klipp,meddelanden,kryptering,ljud,rum",
+   "description": "Riftn (tidigare DeHub) är ett protokoll för sociala medier med öppen källkod som ägs av dem som använder det.\n\nDELA OCH UPPTÄCK\nLägg upp videor, shorts, bilder och texter. Ditt flöde följer tiden, inte en algoritm.\n\nHITTA DIN COMMUNITY\nGå med i eller starta communityn och planera event tillsammans.\n\nSÄND LIVE\nStrömma video eller öppna ett ljudrum, med inbyggd moderering, overlays och ljudeffekter.\n\nHÅLL KONTAKTEN\nPrata vidare i meddelanden med totalsträckskryptering.\n\nUTFORSKA MER\nSpela arkadspel, lyssna på musik och radio och skapa med en AI-assistent.\n\nDIN PLÅNBOK, DINA NYCKLAR\nI den inbyggda plånboken har bara du nycklarna. Den visar och skickar det du redan äger.\n\nDET FÖRBLIR DITT\nRösta inlägg upp eller ner. Anmäl eller blockera vem som helst, var som helst.\n\nFORMA APPEN\nBerätta vilken funktion du vill ha och se den byggas.\n\nriftn.com/docs",
+   "promo": "Du kommer att äga allt och vara lycklig",
+   "lang": "sv"
+  },
+  "ta-IN": {
+   "name": "Riftn",
+   "subtitle": "நேரலை, குரல், அரட்டை",
+   "keywords": "dehub,சமூகம்,காணொளி,செய்தி",
+   "description": "Riftn (முன்பு DeHub) ஓர் ஓப்பன் சோர்ஸ் சமூக ஊடக நெறிமுறை. இதைப் பயன்படுத்தும் மக்களே இதன் உரிமையாளர்கள்.\n\nபகிருங்கள், கண்டறியுங்கள்\nவீடியோ, ஷார்ட்ஸ், படங்கள், எழுத்துகளைப் பதிவிடுங்கள். உங்கள் ஃபீட் நேரத்தைப் பின்பற்றுகிறது, அல்காரிதத்தை அல்ல.\n\nஉங்கள் சமூகத்தைக் கண்டறியுங்கள்\nசமூகங்களில் சேருங்கள் அல்லது உங்களுடையதைத் தொடங்குங்கள், நிகழ்வுகளை ஒன்றாகத் திட்டமிடுங்கள்.\n\nநேரலைக்குச் செல்லுங்கள்\nவீடியோவை ஒளிபரப்புங்கள் அல்லது ஆடியோ அறையைத் திறக்கவும். மாடரேஷன், ஓவர்லே, ஒலி விளைவுகள் உள்ளேயே உள்ளன.\n\nதொடர்பில் இருங்கள்\nமுழுமையாக என்கிரிப்ட் செய்யப்பட்ட செய்திகளில் பேச்சைத் தொடருங்கள்.\n\nமேலும் கண்டறியுங்கள்\nஆர்கேட் கேம்கள் விளையாடுங்கள், இசையும் வானொலியும் கேளுங்கள், AI உதவியாளருடன் உருவாக்குங்கள்.\n\nஉங்கள் வாலட், உங்கள் சாவிகள்\nஉள்ளமைந்த வாலட்டின் சாவிகள் உங்களிடம் மட்டுமே உள்ளன. உங்களிடம் ஏற்கெனவே இருப்பதை அது காட்டும், அனுப்பும்.\n\nஎல்லாம் உங்கள் கையில்\nபதிவுகளுக்கு ஆதரவாகவோ எதிராகவோ வாக்களியுங்கள். யாரையும், எங்கும் புகாரளிக்கலாம் அல்லது தடுக்கலாம்.\n\nஆப்பை வடிவமையுங்கள்\nஉங்களுக்கு வேண்டிய அம்சத்தைச் சொல்லுங்கள், அது உருவாவதைப் பாருங்கள்.\n\nriftn.com/docs",
+   "promo": "எல்லாம் உங்களுடையதாகும், மகிழ்ச்சியாக இருப்பீர்கள்",
+   "lang": "ta"
+  },
+  "te-IN": {
+   "name": "Riftn",
+   "subtitle": "లైవ్, వాయిస్, చాట్",
+   "keywords": "dehub,సమూహం,వీడియో,సందేశాలు",
+   "description": "Riftn (గతంలో DeHub) ఒక ఓపెన్ సోర్స్ సోషల్ మీడియా ప్రోటోకాల్. దీన్ని వాడే వాళ్లే దీని యజమానులు.\n\nపంచుకోండి, కనుగొనండి\nవీడియోలు, షార్ట్స్, ఫోటోలు, మాటలు పోస్ట్ చేయండి. మీ ఫీడ్ సమయాన్ని అనుసరిస్తుంది, అల్గారిథమ్‌ను కాదు.\n\nమీ కమ్యూనిటీని కనుగొనండి\nకమ్యూనిటీల్లో చేరండి లేదా మీది ప్రారంభించండి, కలిసి ఈవెంట్‌లు ప్లాన్ చేయండి.\n\nలైవ్‌కు వెళ్లండి\nవీడియో స్ట్రీమ్ చేయండి లేదా ఆడియో రూమ్ తెరవండి. మోడరేషన్, ఓవర్‌లేలు, సౌండ్‌బోర్డ్‌లు ముందే ఉన్నాయి.\n\nటచ్‌లో ఉండండి\nఎండ్-టు-ఎండ్ ఎన్‌క్రిప్టెడ్ మెసేజ్‌లలో మాట్లాడుతూ ఉండండి.\n\nమరిన్ని కనుగొనండి\nఆర్కేడ్ గేమ్‌లు ఆడండి, సంగీతం, రేడియో వినండి, AI అసిస్టెంట్‌తో కొత్తవి సృష్టించండి.\n\nమీ వాలెట్, మీ కీలు\nబిల్ట్-ఇన్ వాలెట్ కీలు మీ దగ్గర మాత్రమే ఉంటాయి. మీ దగ్గర ఇప్పటికే ఉన్నదాన్ని అది చూపిస్తుంది, పంపుతుంది.\n\nఅంతా మీ చేతుల్లో\nపోస్ట్‌లకు అనుకూలంగా లేదా వ్యతిరేకంగా ఓటు వేయండి. ఎవరినైనా, ఎక్కడైనా రిపోర్ట్ లేదా బ్లాక్ చేయండి.\n\nయాప్‌ను తీర్చిదిద్దండి\nమీకు కావాల్సిన ఫీచర్ చెప్పండి, అది తయారవడం చూడండి.\n\nriftn.com/docs",
+   "promo": "అన్నీ మీ సొంతమవుతాయి, మీరు సంతోషంగా ఉంటారు",
+   "lang": "te"
+  },
+  "th": {
+   "name": "Riftn",
+   "subtitle": "ไลฟ์สด ห้องเสียง และแชท",
+   "keywords": "dehub,ชุมชน,วิดีโอ,คลิป,ข้อความ",
+   "description": "Riftn (เดิมชื่อ DeHub) คือโปรโตคอลโซเชียลมีเดียแบบโอเพนซอร์สที่ผู้ใช้เป็นเจ้าของ\n\nแชร์และค้นพบ\nโพสต์วิดีโอ คลิปสั้น รูปภาพ และข้อความ ฟีดของคุณเรียงตามเวลา ไม่ใช่ตามอัลกอริทึม\n\nค้นหาชุมชนของคุณ\nเข้าร่วมหรือสร้างชุมชน แล้ววางแผนกิจกรรมด้วยกัน\n\nไลฟ์สด\nสตรีมวิดีโอหรือเปิดห้องเสียง พร้อมเครื่องมือดูแลห้อง โอเวอร์เลย์ และซาวด์บอร์ดในตัว\n\nติดต่อกันเสมอ\nคุยต่อผ่านข้อความที่เข้ารหัสตั้งแต่ต้นทางถึงปลายทาง\n\nสำรวจเพิ่มเติม\nเล่นเกมอาร์เคด ฟังเพลงและวิทยุ และสร้างสรรค์กับผู้ช่วย AI\n\nกระเป๋าของคุณ กุญแจของคุณ\nมีเพียงคุณที่ถือกุญแจของกระเป๋าเงินในแอป กระเป๋านี้แสดงและส่งสิ่งที่คุณมีอยู่แล้ว\n\nคุณเป็นคนคุม\nโหวตขึ้นหรือลงให้โพสต์ รายงานหรือบล็อกใครก็ได้ ทุกที่\n\nร่วมสร้างแอป\nบอกเราว่าอยากได้ฟีเจอร์อะไร แล้วดูมันเกิดขึ้นจริง\n\nriftn.com/docs",
+   "promo": "คุณจะเป็นเจ้าของทุกอย่างและมีความสุข",
+   "lang": "th"
+  },
+  "tr": {
+   "name": "Riftn",
+   "subtitle": "Canlı yayın, ses ve sohbet",
+   "keywords": "dehub,topluluk,sosyal,ağ,üretici,video,klip,mesaj,şifreli,oda",
+   "description": "Riftn (eski adıyla DeHub), onu kullanan insanlara ait açık kaynaklı bir sosyal medya protokolüdür.\n\nPAYLAŞ VE KEŞFET\nVideo, kısa video, fotoğraf ve yazı paylaş. Akışın algoritmayı değil, zamanı izler.\n\nTOPLULUĞUNU BUL\nTopluluklara katıl ya da kendininkini kur, etkinlikleri birlikte planlayın.\n\nCANLI YAYINA GEÇ\nVideo yayınla ya da bir ses odası aç. Moderasyon, ekran grafikleri ve ses efektleri hazır.\n\nBAĞLANTIDA KAL\nUçtan uca şifreli mesajlarla sohbete devam et.\n\nDAHA FAZLASINI KEŞFET\nAtari oyunları oyna, müzik ve radyo dinle, yapay zekâ asistanıyla üret.\n\nSENİN CÜZDANIN, SENİN ANAHTARLARIN\nDahili cüzdanın anahtarları yalnızca sende. Zaten sahip olduklarını gösterir ve gönderir.\n\nKONTROL SENDE\nGönderilere artı ya da eksi oy ver. Herkesi, her yerde bildir veya engelle.\n\nUYGULAMAYI ŞEKİLLENDİR\nİstediğin özelliği söyle, yapılışını izle.\n\nriftn.com/docs",
+   "promo": "Her şeye sahip olacaksın ve mutlu olacaksın",
+   "lang": "tr"
+  },
+  "uk": {
+   "name": "Riftn",
+   "subtitle": "Прямі ефіри, голос і чат",
+   "keywords": "dehub,спільнота,мережа,автор,відео,кліпи,повідомлення",
+   "description": "Riftn (раніше DeHub) — протокол соціальних мереж із відкритим кодом. Він належить тим, хто ним користується.\n\nДІЛИСЯ ТА ВІДКРИВАЙ\nПублікуй відео, короткі ролики, фото й тексти. Стрічка йде за часом, а не за алгоритмом.\n\nЗНАЙДИ СВОЮ СПІЛЬНОТУ\nПриєднуйся до спільнот або створюй власні та плануйте події разом.\n\nВИХОДЬ В ЕФІР\nВеди відеотрансляції або відкрий аудіокімнату. Модерація, оверлеї та звукові ефекти вже вбудовані.\n\nЗАЛИШАЙСЯ НА ЗВ'ЯЗКУ\nПродовжуй розмову в повідомленнях із наскрізним шифруванням.\n\nВІДКРИВАЙ БІЛЬШЕ\nГрай в аркади, слухай музику й радіо, твори разом із ШІ-асистентом.\n\nТВІЙ ГАМАНЕЦЬ, ТВОЇ КЛЮЧІ\nКлючі від вбудованого гаманця маєш лише ти. Він показує та надсилає те, що в тебе вже є.\n\nУСЕ ПІД ТВОЇМ КОНТРОЛЕМ\nГолосуй за дописи або проти. Поскаржся на будь-кого або заблокуй його будь-де.\n\nЗМІНЮЙ ЗАСТОСУНОК\nСкажи, яка функція тобі потрібна, і дивись, як вона з'являється.\n\nriftn.com/docs",
+   "promo": "Усе буде твоїм і ти будеш щасливий",
+   "lang": "uk"
+  },
+  "ur-PK": {
+   "name": "Riftn",
+   "subtitle": "لائیو، آواز اور چیٹ",
+   "keywords": "dehub,کمیونٹی,ویڈیو,پیغامات,آڈیو",
+   "description": "Riftn (سابقہ DeHub) ایک اوپن سورس سوشل میڈیا پروٹوکول ہے جس کے مالک اسے استعمال کرنے والے لوگ ہیں۔\n\nشیئر کریں اور دریافت کریں\nویڈیوز، شارٹس، تصاویر اور تحریریں پوسٹ کریں۔ آپ کی فیڈ وقت کے مطابق چلتی ہے، الگورتھم کے نہیں۔\n\nاپنی برادری ڈھونڈیں\nبرادریوں میں شامل ہوں یا اپنی بنائیں اور مل کر تقریبات کا منصوبہ بنائیں۔\n\nلائیو جائیں\nویڈیو اسٹریم کریں یا آڈیو روم کھولیں، جس میں نگرانی، گرافکس اور صوتی اثرات شامل ہیں۔\n\nرابطے میں رہیں\nاینڈ ٹو اینڈ انکرپٹڈ پیغامات میں بات جاری رکھیں۔\n\nمزید دریافت کریں\nآرکیڈ گیمز کھیلیں، موسیقی اور ریڈیو سنیں، اور AI اسسٹنٹ کے ساتھ تخلیق کریں۔\n\nآپ کا والٹ، آپ کی چابیاں\nبلٹ اِن والٹ کی چابیاں صرف آپ کے پاس ہیں۔ یہ وہی دکھاتا اور بھیجتا ہے جو پہلے سے آپ کا ہے۔\n\nاختیار آپ کا\nپوسٹس کے حق میں یا خلاف ووٹ دیں۔ کسی کو بھی، کہیں بھی رپورٹ یا بلاک کریں۔\n\nایپ کو شکل دیں\nہمیں بتائیں آپ کو کون سا فیچر چاہیے اور اسے بنتے دیکھیں۔\n\nriftn.com/docs",
+   "promo": "سب کچھ آپ کا ہوگا اور آپ خوش رہیں گے",
+   "lang": "ur"
+  },
+  "vi": {
+   "name": "Riftn",
+   "subtitle": "Phát trực tiếp và trò chuyện",
+   "keywords": "dehub,cộng đồng,mạng xã hội,video,tin nhắn,mã hóa,âm thanh,phòng",
+   "description": "Riftn (trước đây là DeHub) là giao thức mạng xã hội mã nguồn mở, thuộc sở hữu của chính người dùng.\n\nCHIA SẺ VÀ KHÁM PHÁ\nĐăng video, video ngắn, ảnh và bài viết. Bảng tin của bạn đi theo thời gian, không theo thuật toán.\n\nTÌM CỘNG ĐỒNG CỦA BẠN\nTham gia hoặc lập cộng đồng và cùng nhau lên kế hoạch sự kiện.\n\nPHÁT TRỰC TIẾP\nPhát video hoặc mở phòng âm thanh, có sẵn công cụ kiểm duyệt, lớp phủ và bảng âm thanh.\n\nGIỮ LIÊN LẠC\nTiếp tục trò chuyện bằng tin nhắn mã hóa đầu cuối.\n\nKHÁM PHÁ THÊM\nChơi game arcade, nghe nhạc và radio, sáng tạo cùng trợ lý AI.\n\nVÍ CỦA BẠN, KHÓA CỦA BẠN\nChỉ bạn giữ khóa của chiếc ví tích hợp. Ví hiển thị và gửi những gì bạn đang có.\n\nLUÔN LÀ CỦA BẠN\nBỏ phiếu lên hoặc xuống cho bài viết. Báo cáo hoặc chặn bất kỳ ai, ở bất cứ đâu.\n\nĐỊNH HÌNH ỨNG DỤNG\nCho chúng tôi biết tính năng bạn muốn và xem nó thành hình.\n\nriftn.com/docs",
+   "promo": "Bạn sẽ sở hữu mọi thứ và hạnh phúc",
+   "lang": "vi"
+  }
+ },
+ "play": {
+  "af": {
+   "title": "Riftn",
+   "short": "Jy sal alles besit en gelukkig wees",
+   "full": "Riftn (voorheen DeHub) is 'n oopbron-protokol vir sosiale media wat behoort aan die mense wat dit gebruik.\n\nDEEL EN ONTDEK\nPlaas video's, kort video's, foto's en woorde. Jou voer volg die tyd, nie 'n algoritme nie.\n\nVIND JOU GEMEENSKAP\nSluit aan by gemeenskappe of begin jou eie en beplan saam geleenthede.\n\nGAAN REGSTREEKS\nStroom video of maak 'n klankkamer oop, met ingeboude moderering, grafika en klankeffekte.\n\nBLY IN KONTAK\nGesels verder in boodskappe met end-tot-end-enkripsie.\n\nVERKEN MEER\nSpeel arkadespeletjies, luister na musiek en radio en skep met 'n KI-assistent.\n\nJOU BEURSIE, JOU SLEUTELS\nNet jy het die sleutels van die ingeboude beursie. Dit wys en stuur wat jy reeds besit.\n\nDIT BLY JOUNE\nStem plasings op of af. Rapporteer of blokkeer enigiemand, enige plek.\n\nVORM DIE APP\nSê vir ons watter funksie jy wil hê en kyk hoe dit gebou word.\n\nriftn.com/docs",
+   "lang": "af"
+  },
+  "sq": {
+   "title": "Riftn",
+   "short": "Do të zotërosh gjithçka dhe do të jesh i lumtur",
+   "full": "Riftn (më parë DeHub) është një protokoll i mediave sociale me kod të hapur, në pronësi të njerëzve që e përdorin.\n\nNDAJ DHE ZBULO\nPosto video, shorts, foto dhe tekste. Feed-i yt ndjek kohën, jo një algoritëm.\n\nGJEJ KOMUNITETIN TËND\nBashkohu me komunitete ose krijo tëndin dhe planifikoni evente së bashku.\n\nDIL LIVE\nTransmeto video ose hap një dhomë audio, me moderim, grafika dhe efekte zanore të integruara.\n\nMBAJ LIDHJEN\nVazhdo bisedën në mesazhe të enkriptuara skaj më skaj.\n\nEKSPLORO MË SHUMË\nLuaj lojëra arcade, dëgjo muzikë dhe radio dhe krijo me një asistent AI.\n\nPORTOFOLI YT, ÇELËSAT E TU\nVetëm ti i ke çelësat e portofolit të integruar. Ai tregon dhe dërgon atë që zotëron tashmë.\n\nMBETET E JOTJA\nVoto postimet pro ose kundër. Raporto ose blloko këdo, kudo.\n\nJEPI FORMË APLIKACIONIT\nNa thuaj cilën veçori dëshiron dhe shihe duke u ndërtuar.\n\nriftn.com/docs",
+   "lang": "sq"
+  },
+  "am": {
+   "title": "Riftn",
+   "short": "ሁሉም ነገር የእርስዎ ይሆናል ደስተኛም ይሆናሉ",
+   "full": "Riftn (ቀድሞ DeHub) ክፍት ምንጭ የማህበራዊ ሚዲያ ፕሮቶኮል ሲሆን ባለቤቶቹ የሚጠቀሙበት ሰዎች ናቸው።\n\nያጋሩ እና ያግኙ\nቪዲዮዎችን፣ አጫጭር ቪዲዮዎችን፣ ፎቶዎችን እና ጽሑፎችን ይለጥፉ። ገጽዎ ጊዜን እንጂ አልጎሪዝምን አይከተልም።\n\nማህበረሰብዎን ያግኙ\nማህበረሰቦችን ይቀላቀሉ ወይም የራስዎን ይጀምሩ እና ዝግጅቶችን አብረው ያቅዱ።\n\nበቀጥታ ይተላለፉ\nቪዲዮ ያስተላልፉ ወይም የድምፅ ክፍል ይክፈቱ። የቁጥጥር መሣሪያዎች፣ ግራፊክስ እና የድምፅ ውጤቶች ተካተዋል።\n\nእንደተገናኙ ይቆዩ\nከጫፍ እስከ ጫፍ በተመሰጠሩ መልዕክቶች ውይይቱን ይቀጥሉ።\n\nተጨማሪ ያስሱ\nየአርኬድ ጨዋታዎችን ይጫወቱ፣ ሙዚቃ እና ሬዲዮ ያዳምጡ፣ ከAI ረዳት ጋር ይፍጠሩ።\n\nየእርስዎ ቦርሳ፣ የእርስዎ ቁልፎች\nየውስጠ-መተግበሪያ ቦርሳው ቁልፎች ያሉት በእርስዎ እጅ ብቻ ነው። አስቀድመው ያለዎትን ያሳያል እና ይልካል።\n\nሁሉም በእርስዎ እጅ ነው\nልጥፎችን በመደገፍ ወይም በመቃወም ድምፅ ይስጡ። ማንንም፣ የትም ቦታ ሪፖርት ያድርጉ ወይም ያግዱ።\n\nመተግበሪያውን ይቅረጹ\nየሚፈልጉትን ባህሪ ይንገሩን እና ሲገነባ ይመልከቱ።\n\nriftn.com/docs",
+   "lang": "am"
+  },
+  "ar": {
+   "title": "Riftn",
+   "short": "ستملك كل شيء وستكون سعيدًا",
+   "full": "Riftn (المعروف سابقًا باسم DeHub) بروتوكول تواصل اجتماعي مفتوح المصدر، يملكه من يستخدمونه.\n\nشارك واكتشف\nانشر مقاطع الفيديو والمقاطع القصيرة والصور والكلمات. موجزك يتبع الوقت، لا الخوارزمية.\n\nاعثر على مجتمعك\nانضم إلى المجتمعات أو أنشئ مجتمعك وخططوا للفعاليات معًا.\n\nابدأ البث المباشر\nابث الفيديو أو افتح غرفة صوتية، مع إشراف ورسومات ومؤثرات صوتية مدمجة.\n\nابقَ على تواصل\nواصل الحديث في رسائل مشفرة من طرف إلى طرف.\n\nاكتشف المزيد\nالعب ألعاب الأركيد، واستمع إلى الموسيقى والراديو، وأبدع مع مساعد ذكاء اصطناعي.\n\nمحفظتك، مفاتيحك\nوحدك تملك مفاتيح المحفظة المدمجة. تعرض ما تملكه بالفعل وترسله.\n\nكل شيء بيدك\nصوّت للمنشورات أو ضدها. أبلغ عن أي شخص أو احظره في أي مكان.\n\nشكّل التطبيق\nأخبرنا بالميزة التي تريدها وشاهدها وهي تُبنى.\n\nriftn.com/docs",
+   "lang": "ar"
+  },
+  "hy-AM": {
+   "title": "Riftn",
+   "short": "Ամեն ինչ քոնը կլինի և դու երջանիկ կլինես",
+   "full": "Riftn-ը (նախկինում՝ DeHub) բաց կոդով սոցիալական մեդիայի պրոտոկոլ է, որը պատկանում է այն օգտագործող մարդկանց։\n\nԿԻՍՎԻՐ ԵՒ ԲԱՑԱՀԱՅՏԻՐ\nՀրապարակիր տեսանյութեր, կարճ հոլովակներ, լուսանկարներ և տեքստեր։ Հոսքդ հետևում է ժամանակին, ոչ թե ալգորիթմին։\n\nԳՏԻՐ ՔՈ ՀԱՄԱՅՆՔԸ\nՄիացիր համայնքների կամ ստեղծիր քոնը և միասին պլանավորեք միջոցառումներ։\n\nԴՈՒՐՍ ԱՐԻ ՈՒՂԻՂ ԵԹԵՐ\nՀեռարձակիր տեսանյութ կամ բացիր ձայնային սենյակ՝ ներկառուցված մոդերացիայով, գրաֆիկայով և ձայնային էֆեկտներով։\n\nՄՆԱ ԿԱՊԻ ՄԵՋ\nՇարունակիր զրույցը ծայրից ծայր գաղտնագրված հաղորդագրություններով։\n\nԲԱՑԱՀԱՅՏԻՐ ԱՎԵԼԻՆ\nԽաղա արկադային խաղեր, լսիր երաժշտություն և ռադիո, ստեղծիր ԱԲ օգնականի հետ։\n\nՔՈ ԴՐԱՄԱՊԱՆԱԿԸ, ՔՈ ԲԱՆԱԼԻՆԵՐԸ\nՆերկառուցված դրամապանակի բանալիները միայն քեզ մոտ են։ Այն ցույց է տալիս և ուղարկում այն, ինչ արդեն ունես։\n\nԱՄԵՆ ԻՆՉ ՔՈՆՆ Է ՄՆՈՒՄ\nՔվեարկիր գրառումների օգտին կամ դեմ։ Բողոքիր ցանկացածից կամ արգելափակիր նրան ցանկացած տեղ։\n\nՁԵՒԱՎՈՐԻՐ ՀԱՎԵԼՎԱԾԸ\nԱսա մեզ, թե ինչ գործառույթ ես ուզում, և տես, թե ինչպես է այն ստեղծվում։\n\nriftn.com/docs",
+   "lang": "hy"
+  },
+  "az-AZ": {
+   "title": "Riftn",
+   "short": "Hər şeyin sahibi olacaqsan və xoşbəxt olacaqsan",
+   "full": "Riftn (əvvəlki DeHub) onu istifadə edən insanlara məxsus açıq mənbəli sosial media protokoludur.\n\nPAYLAŞ VƏ KƏŞF ET\nVideo, qısa video, foto və mətn paylaş. Lentin alqoritmi yox, zamanı izləyir.\n\nİCMANI TAP\nİcmalara qoşul və ya özününkünü yarat, tədbirləri birlikdə planlayın.\n\nCANLI YAYIMA ÇIX\nVideo yayımla və ya səs otağı aç. Moderasiya, ekran qrafikası və səs effektləri hazırdır.\n\nƏLAQƏDƏ QAL\nBaşdan-başa şifrələnmiş mesajlarda söhbətə davam et.\n\nDAHA ÇOXUNU KƏŞF ET\nArkada oyunları oyna, musiqi və radio dinlə, süni intellekt köməkçisi ilə yarat.\n\nSƏNİN PULQABIN, SƏNİN AÇARLARIN\nDaxili pulqabının açarları yalnız səndədir. O, artıq sahib olduqlarını göstərir və göndərir.\n\nNƏZARƏT SƏNDƏDİR\nPaylaşımların lehinə və ya əleyhinə səs ver. İstənilən şəxsi istənilən yerdə şikayət et və ya blokla.\n\nTƏTBİQƏ FORMA VER\nİstədiyin funksiyanı bizə de və necə qurulduğunu izlə.\n\nriftn.com/docs",
+   "lang": "az"
+  },
+  "bn-BD": {
+   "title": "Riftn",
+   "short": "সবকিছু আপনার হবে এবং আপনি সুখী হবেন",
+   "full": "Riftn (আগের নাম DeHub) একটি ওপেন সোর্স সোশ্যাল মিডিয়া প্রোটোকল, যার মালিক এর ব্যবহারকারীরাই।\n\nশেয়ার করুন, আবিষ্কার করুন\nভিডিও, শর্টস, ছবি আর লেখা পোস্ট করুন। আপনার ফিড সময় মেনে চলে, অ্যালগরিদম নয়।\n\nনিজের কমিউনিটি খুঁজে নিন\nকমিউনিটিতে যোগ দিন বা নিজেরটা শুরু করুন আর একসঙ্গে ইভেন্ট পরিকল্পনা করুন।\n\nলাইভে যান\nভিডিও স্ট্রিম করুন বা অডিও রুম খুলুন। মডারেশন, ওভারলে আর সাউন্ডবোর্ড সঙ্গেই আছে।\n\nযোগাযোগে থাকুন\nএন্ড-টু-এন্ড এনক্রিপ্টেড মেসেজে কথা চালিয়ে যান।\n\nআরও আবিষ্কার করুন\nআর্কেড গেম খেলুন, গান ও রেডিও শুনুন, আর AI সহকারীর সঙ্গে নতুন কিছু তৈরি করুন।\n\nআপনার ওয়ালেট, আপনার চাবি\nবিল্ট-ইন ওয়ালেটের চাবি শুধু আপনার কাছে। আপনার যা আছে, এটি তা-ই দেখায় ও পাঠায়।\n\nসবই আপনার হাতে\nপোস্টের পক্ষে বা বিপক্ষে ভোট দিন। যে কাউকে, যেকোনো জায়গায় রিপোর্ট বা ব্লক করুন।\n\nঅ্যাপটি গড়ে তুলুন\nকোন ফিচার চান আমাদের জানান আর সেটি তৈরি হতে দেখুন।\n\nriftn.com/docs",
+   "lang": "bn"
+  },
+  "be": {
+   "title": "Riftn",
+   "short": "Усё будзе тваім і ты будзеш шчаслівы",
+   "full": "Riftn (раней DeHub) — пратакол сацыяльных сетак з адкрытым кодам. Ён належыць тым, хто ім карыстаецца.\n\nДЗЯЛІСЯ І АДКРЫВАЙ\nПублікуй відэа, кароткія ролікі, фота і тэксты. Стужка ідзе за часам, а не за алгарытмам.\n\nЗНАЙДЗІ СВАЮ СУПОЛЬНАСЦЬ\nДалучайся да супольнасцей або стварай свае і плануйце падзеі разам.\n\nВЫХОДЗЬ У ЭФІР\nВядзі відэатрансляцыі або адкрый аўдыяпакой. Мадэрацыя, графіка і гукавыя эфекты ўжо ўбудаваны.\n\nЗАСТАВАЙСЯ НА СУВЯЗІ\nПрацягвай размову ў паведамленнях са скразным шыфраваннем.\n\nАДКРЫВАЙ БОЛЬШ\nГуляй у аркады, слухай музыку і радыё, твары разам з ШІ-памочнікам.\n\nТВОЙ КАШАЛЁК, ТВАЕ КЛЮЧЫ\nКлючы ад убудаванага кашалька ёсць толькі ў цябе. Ён паказвае і адпраўляе тое, што ў цябе ўжо ёсць.\n\nУСЁ ПАД ТВАІМ КАНТРОЛЕМ\nГаласуй за допісы або супраць. Паскардзіся на каго заўгодна або заблакіруй яго дзе заўгодна.\n\nЗМЯНЯЙ ПРАГРАМУ\nСкажы, якая функцыя табе патрэбна, і глядзі, як яна з'яўляецца.\n\nriftn.com/docs",
+   "lang": "be"
+  },
+  "bg": {
+   "title": "Riftn",
+   "short": "Ще притежаваш всичко и ще бъдеш щастлив",
+   "full": "Riftn (преди DeHub) е протокол за социални мрежи с отворен код, който принадлежи на хората, които го използват.\n\nСПОДЕЛЯЙ И ОТКРИВАЙ\nПубликувай видеа, кратки клипове, снимки и текстове. Потокът ти следва времето, а не алгоритъм.\n\nНАМЕРИ СВОЯТА ОБЩНОСТ\nВключи се в общности или създай своя и планирайте събития заедно.\n\nИЗЛЪЧВАЙ НА ЖИВО\nСтриймвай видео или отвори аудио стая с вградена модерация, графики и звукови ефекти.\n\nПОДДЪРЖАЙ ВРЪЗКА\nПродължи разговора в съобщения с криптиране от край до край.\n\nОТКРИЙ ОЩЕ\nИграй аркадни игри, слушай музика и радио и твори с AI асистент.\n\nТВОЯТ ПОРТФЕЙЛ, ТВОИТЕ КЛЮЧОВЕ\nСамо ти държиш ключовете за вградения портфейл. Той показва и изпраща това, което вече притежаваш.\n\nОСТАВА ТВОЕ\nГласувай за или против публикации. Докладвай или блокирай всеки, навсякъде.\n\nОФОРМИ ПРИЛОЖЕНИЕТО\nКажи ни каква функция искаш и гледай как я създаваме.\n\nriftn.com/docs",
+   "lang": "bg"
+  },
+  "my-MM": {
+   "title": "Riftn",
+   "short": "အရာအားလုံးကို သင်ပိုင်ဆိုင်ပြီး ပျော်ရွှင်နေလိမ့်မည်",
+   "full": "Riftn (ယခင် DeHub) သည် အသုံးပြုသူများက ပိုင်ဆိုင်သော အိုးပန်းဆို့စ် ဆိုရှယ်မီဒီယာ ပရိုတိုကောဖြစ်သည်။\n\nမျှဝေပါ၊ ရှာဖွေပါ\nဗီဒီယို၊ ဗီဒီယိုတို၊ ဓာတ်ပုံနှင့် စာများ တင်ပါ။ သင့်ဖိဒ်သည် အယ်လ်ဂိုရီသမ်ကို မဟုတ်ဘဲ အချိန်ကို လိုက်သည်။\n\nသင့်အသိုင်းအဝိုင်းကို ရှာပါ\nအသိုင်းအဝိုင်းများသို့ ဝင်ပါ သို့မဟုတ် ကိုယ်တိုင်စတင်ပြီး ပွဲများကို အတူစီစဉ်ပါ။\n\nတိုက်ရိုက်လွှင့်ပါ\nဗီဒီယိုလွှင့်ပါ သို့မဟုတ် အသံခန်းဖွင့်ပါ။ စီမံကိရိယာ၊ ဂရပ်ဖစ်နှင့် အသံအထူးပြုများ ပါဝင်ပြီးဖြစ်သည်။\n\nအဆက်အသွယ်မပြတ်ပါနှင့်\nအစမှအဆုံး ကုဒ်ဝှက်ထားသော မက်ဆေ့ချ်များဖြင့် ဆက်ပြောပါ။\n\nပိုမိုရှာဖွေပါ\nအာကိတ်ဂိမ်းကစားပါ၊ ဂီတနှင့် ရေဒီယိုနားထောင်ပါ၊ AI လက်ထောက်နှင့် ဖန်တီးပါ။\n\nသင့်ပိုက်ဆံအိတ်၊ သင့်သော့များ\nပါဝင်ပြီးသား ပိုက်ဆံအိတ်၏ သော့များကို သင်တစ်ဦးတည်း ကိုင်ထားသည်။ သင့်ထံ ရှိပြီးသားကို ပြသပြီး ပေးပို့သည်။\n\nအားလုံး သင့်လက်ထဲမှာ\nပို့စ်များကို ထောက်ခံမဲ သို့မဟုတ် ကန့်ကွက်မဲ ပေးပါ။ မည်သူ့ကိုမဆို မည်သည့်နေရာတွင်မဆို တိုင်ကြားပါ သို့မဟုတ် ပိတ်ဆို့ပါ။\n\nအက်ပ်ကို ပုံဖော်ပါ\nသင်လိုချင်သော လုပ်ဆောင်ချက်ကို ပြောပြပြီး တည်ဆောက်နေသည်ကို ကြည့်ပါ။\n\nriftn.com/docs",
+   "lang": "my"
+  },
+  "ca": {
+   "title": "Riftn",
+   "short": "Ho tindràs tot i seràs feliç",
+   "full": "Riftn (abans DeHub) és un protocol de xarxes socials de codi obert que pertany a qui el fa servir.\n\nCOMPARTEIX I DESCOBREIX\nPublica vídeos, shorts, fotos i textos. El teu feed segueix el temps, no un algoritme.\n\nTROBA LA TEVA COMUNITAT\nUneix-te a comunitats o crea la teva i organitzeu esdeveniments junts.\n\nEMET EN DIRECTE\nEmet vídeo o obre una sala d'àudio, amb moderació, gràfics i efectes de so integrats.\n\nMANTÉN EL CONTACTE\nContinua la conversa amb missatges xifrats d'extrem a extrem.\n\nEXPLORA MÉS\nJuga a l'arcade, escolta música i ràdio i crea amb un assistent d'IA.\n\nLA TEVA CARTERA, LES TEVES CLAUS\nLa cartera d'autocustòdia integrada mostra i envia el que ja tens.\n\nTOT ÉS TEU\nVota les publicacions a favor o en contra. Denuncia o bloqueja qualsevol persona, a tot arreu.\n\nDONA FORMA A L'APP\nDigues-nos quina funció vols i mira com la construïm.\n\nriftn.com/docs",
+   "lang": "ca"
+  },
+  "zh-HK": {
+   "title": "Riftn",
+   "short": "你將擁有一切並且很快樂",
+   "full": "Riftn（原 DeHub）是一個開源社群媒體協定，由使用它的人共同擁有。\n\n分享與探索\n發布影片、短影片、照片和文字。你的動態依時間排列，不聽演算法的。\n\n找到你的社群\n加入或建立社群，一起規劃活動。\n\n開始直播\n直播影片或開設語音房間，內建管理工具、疊加畫面和音效板。\n\n保持聯絡\n用端對端加密訊息繼續聊。\n\n探索更多\n玩街機遊戲，聽音樂和電台，與 AI 助理一起創作。\n\n你的錢包，你的金鑰\n內建自主託管錢包，只有你掌握金鑰。它顯示並傳送你已擁有的資產。\n\n一切由你掌控\n對貼文投贊成或反對票。隨時隨地檢舉或封鎖任何人。\n\n打造這款 APP\n告訴我們你想要的功能，看著它誕生。\n\nriftn.com/docs",
+   "lang": "zh_tw"
+  },
+  "zh-CN": {
+   "title": "Riftn",
+   "short": "你将拥有一切并且很快乐",
+   "full": "Riftn（原 DeHub）是一个开源社交媒体协议，由使用它的人共同拥有。\n\n分享与发现\n发布视频、短视频、照片和文字。你的动态按时间排列，不听算法的。\n\n找到你的社区\n加入或创建社区，一起策划活动。\n\n开始直播\n直播视频或开设语音房间，内置管理工具、叠加画面和音效板。\n\n保持联系\n用端到端加密消息继续聊。\n\n探索更多\n玩街机游戏，听音乐和电台，与 AI 助手一起创作。\n\n你的钱包，你的密钥\n内置自托管钱包，只有你掌握密钥。它显示并发送你已拥有的资产。\n\n一切由你掌控\n给帖子投赞成或反对票。随时随地举报或屏蔽任何人。\n\n塑造这款应用\n告诉我们你想要的功能，看着它诞生。\n\nriftn.com/docs",
+   "lang": "zh"
+  },
+  "zh-TW": {
+   "title": "Riftn",
+   "short": "你將擁有一切並且很快樂",
+   "full": "Riftn（原 DeHub）是一個開源社群媒體協定，由使用它的人共同擁有。\n\n分享與探索\n發布影片、短影片、照片和文字。你的動態依時間排列，不聽演算法的。\n\n找到你的社群\n加入或建立社群，一起規劃活動。\n\n開始直播\n直播影片或開設語音房間，內建管理工具、疊加畫面和音效板。\n\n保持聯絡\n用端對端加密訊息繼續聊。\n\n探索更多\n玩街機遊戲，聽音樂和電台，與 AI 助理一起創作。\n\n你的錢包，你的金鑰\n內建自主託管錢包，只有你掌握金鑰。它顯示並傳送你已擁有的資產。\n\n一切由你掌控\n對貼文投贊成或反對票。隨時隨地檢舉或封鎖任何人。\n\n打造這款 APP\n告訴我們你想要的功能，看著它誕生。\n\nriftn.com/docs",
+   "lang": "zh_tw"
+  },
+  "hr": {
+   "title": "Riftn",
+   "short": "Posjedovat ćeš sve i bit ćeš sretan",
+   "full": "Riftn (prije DeHub) protokol je za društvene mreže otvorenog koda koji pripada ljudima koji ga koriste.\n\nDIJELI I OTKRIVAJ\nObjavljuj videe, shortse, fotografije i tekstove. Tvoj feed prati vrijeme, a ne algoritam.\n\nPRONAĐI SVOJU ZAJEDNICU\nPridruži se zajednicama ili pokreni svoju i zajedno planirajte događaje.\n\nKRENI UŽIVO\nPrenosi video ili otvori audiosobu s ugrađenom moderacijom, grafikama i zvučnim efektima.\n\nOSTANI U KONTAKTU\nNastavi razgovor u porukama s end-to-end enkripcijom.\n\nISTRAŽI VIŠE\nIgraj arkadne igre, slušaj glazbu i radio i stvaraj uz AI asistenta.\n\nTVOJ NOVČANIK, TVOJI KLJUČEVI\nSamo ti imaš ključeve ugrađenog novčanika. On prikazuje i šalje ono što već posjeduješ.\n\nOSTAJE TVOJE\nGlasaj za objave ili protiv njih. Prijavi ili blokiraj bilo koga, bilo gdje.\n\nOBLIKUJ APLIKACIJU\nReci nam koju značajku želiš i gledaj kako nastaje.\n\nriftn.com/docs",
+   "lang": "hr"
+  },
+  "cs-CZ": {
+   "title": "Riftn",
+   "short": "Budeš vlastnit všechno a budeš šťastný",
+   "full": "Riftn (dříve DeHub) je open source protokol pro sociální sítě, který patří lidem, kteří ho používají.\n\nSDÍLEJ A OBJEVUJ\nZveřejňuj videa, shorts, fotky i texty. Tvůj feed jde podle času, ne podle algoritmu.\n\nNAJDI SVOU KOMUNITU\nPřidej se ke komunitám nebo založ vlastní a plánujte spolu akce.\n\nVYSÍLEJ ŽIVĚ\nStreamuj video nebo otevři audio místnost s vestavěnou moderací, grafikou a zvukovými efekty.\n\nZŮSTAŇ V KONTAKTU\nPovídej si dál v koncově šifrovaných zprávách.\n\nOBJEV VÍC\nHraj arkádové hry, poslouchej hudbu a rádio a tvoř s AI asistentem.\n\nTVOJE PENĚŽENKA, TVOJE KLÍČE\nKlíče k vestavěné peněžence máš jen ty. Ukazuje a posílá to, co už vlastníš.\n\nZŮSTÁVÁ TO TVOJE\nHlasuj pro příspěvky nebo proti nim. Nahlas nebo zablokuj kohokoli a kdekoli.\n\nTVARUJ APLIKACI\nŘekni nám, jakou funkci chceš, a sleduj, jak vzniká.\n\nriftn.com/docs",
+   "lang": "cs"
+  },
+  "da-DK": {
+   "title": "Riftn",
+   "short": "Du kommer til at eje alt og være glad",
+   "full": "Riftn (tidligere DeHub) er en open source-protokol for sociale medier, ejet af dem, der bruger den.\n\nDEL OG OPDAG\nSlå videoer, shorts, billeder og tekster op. Dit feed følger tiden, ikke en algoritme.\n\nFIND DIT FÆLLESSKAB\nDeltag i eller start fællesskaber, og planlæg events sammen.\n\nGÅ LIVE\nStream video, eller åbn et lydrum med indbygget moderering, overlays og soundboards.\n\nHOLD KONTAKTEN\nTal videre i beskeder med end-to-end-kryptering.\n\nUDFORSK MERE\nSpil arkadespil, lyt til musik og radio, og skab med en AI-assistent.\n\nDIN WALLET, DINE NØGLER\nI den indbyggede wallet har kun du nøglerne. Den viser og sender det, du allerede ejer.\n\nDET FORBLIVER DIT\nStem opslag op eller ned. Anmeld eller bloker hvem som helst, hvor som helst.\n\nFORM APPEN\nFortæl os, hvilken funktion du vil have, og se den blive bygget.\n\nriftn.com/docs",
+   "lang": "da"
+  },
+  "nl-NL": {
+   "title": "Riftn",
+   "short": "Je zult alles bezitten en gelukkig zijn",
+   "full": "Riftn (voorheen DeHub) is een opensource socialmediaprotocol dat eigendom is van de mensen die het gebruiken.\n\nDEEL EN ONTDEK\nPlaats video's, shorts, foto's en teksten. Je feed volgt de tijd, geen algoritme.\n\nVIND JE COMMUNITY\nWord lid van community's of start er zelf een en plan samen evenementen.\n\nGA LIVE\nStream video of open een audiokamer, met ingebouwde moderatie, overlays en soundboards.\n\nHOUD CONTACT\nPraat verder in end-to-end versleutelde berichten.\n\nONTDEK MEER\nSpeel arcadegames, luister naar muziek en radio en maak dingen met een AI-assistent.\n\nJOUW WALLET, JOUW SLEUTELS\nDe ingebouwde wallet, waarvan alleen jij de sleutels hebt, toont en verstuurt wat je al bezit.\n\nHET BLIJFT VAN JOU\nStem berichten omhoog of omlaag. Rapporteer of blokkeer iedereen, overal.\n\nGEEF DE APP VORM\nVertel ons welke functie je wilt en zie hoe die wordt gebouwd.\n\nriftn.com/docs",
+   "lang": "nl"
+  },
+  "en-US": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "en-GB": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "en-AU": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "en-CA": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "en-IN": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "en-SG": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "en-ZA": {
+   "title": "Riftn",
+   "short": "You will own everything and be happy",
+   "full": "Riftn (formerly DeHub) is an open source social media protocol, owned by the people who use it.\n\nSHARE AND DISCOVER\nPost videos, shorts, photos and words. Your feed follows time, not an algorithm.\n\nFIND YOUR COMMUNITY\nJoin or start communities and plan events together.\n\nGO LIVE\nStream video or open an audio room, with moderation, overlays and soundboards built in.\n\nSTAY IN TOUCH\nKeep talking in end-to-end encrypted messages.\n\nEXPLORE MORE\nPlay arcade games, listen to music and radio, and create with an AI assistant.\n\nYOUR WALLET, YOUR KEYS\nThe built-in self-custody wallet shows and sends what you already hold.\n\nKEEP IT YOURS\nVote posts up or down. Report or block anyone, anywhere.\n\nSHAPE THE APP\nTell us the feature you want and watch it get built.\n\nriftn.com/docs",
+   "lang": "en"
+  },
+  "et": {
+   "title": "Riftn",
+   "short": "Kõik kuulub sulle ja sa oled õnnelik",
+   "full": "Riftn (varem DeHub) on avatud lähtekoodiga sotsiaalmeedia protokoll, mis kuulub selle kasutajatele.\n\nJAGA JA AVASTA\nPostita videoid, lühivideoid, fotosid ja tekste. Sinu voog järgib aega, mitte algoritmi.\n\nLEIA OMA KOGUKOND\nLiitu kogukondadega või loo enda oma ja plaanige koos üritusi.\n\nMINE OTSE-EETRISSE\nEdasta videot või ava heliruum. Modereerimine, graafika ja heliefektid on sisse ehitatud.\n\nHOIA ÜHENDUST\nJätka vestlust otspunktkrüpteeritud sõnumites.\n\nAVASTA ROHKEM\nMängi arkaadmänge, kuula muusikat ja raadiot ning loo tehisaru abilisega.\n\nSINU RAHAKOTT, SINU VÕTMED\nSisseehitatud rahakoti võtmed on ainult sinul. See näitab ja saadab seda, mis sul juba on.\n\nSEE JÄÄB SINU OMAKS\nHääleta postitusi üles või alla. Teavita kellest tahes või blokeeri ta, kus tahes.\n\nKUJUNDA ÄPPI\nÜtle, millist funktsiooni soovid, ja vaata, kuidas see valmib.\n\nriftn.com/docs",
+   "lang": "et"
+  },
+  "fil": {
+   "title": "Riftn",
+   "short": "Mapapasaiyo ang lahat at magiging masaya ka",
+   "full": "Ang Riftn (dating DeHub) ay open source na social media protocol na pag-aari ng mga taong gumagamit nito.\n\nMAGBAHAGI AT TUMUKLAS\nMag-post ng mga video, short, larawan at salita. Oras ang sinusundan ng feed mo, hindi algorithm.\n\nHANAPIN ANG KOMUNIDAD MO\nSumali o magsimula ng komunidad at magplano ng mga event nang magkakasama.\n\nMAG-LIVE\nMag-stream ng video o magbukas ng audio room na may kasamang moderation, overlay at soundboard.\n\nMANATILING KONEKTADO\nItuloy ang usapan sa mga mensaheng may end-to-end encryption.\n\nTUMUKLAS PA\nMaglaro ng arcade, makinig ng musika at radyo, at lumikha kasama ang AI assistant.\n\nWALLET MO, SUSI MO\nIkaw lang ang may hawak ng susi ng built-in na wallet. Ipinapakita at ipinapadala nito ang hawak mo na.\n\nSA IYO PA RIN\nBumoto pabor o kontra sa mga post. I-report o i-block ang sinuman, kahit saan.\n\nHUBUGIN ANG APP\nSabihin sa amin ang feature na gusto mo at panoorin itong mabuo.\n\nriftn.com/docs",
+   "lang": "tl"
+  },
+  "fi-FI": {
+   "title": "Riftn",
+   "short": "Omistat kaiken ja olet onnellinen",
+   "full": "Riftn (entinen DeHub) on avoimen lähdekoodin some-protokolla, jonka omistavat sen käyttäjät.\n\nJAA JA LÖYDÄ\nJulkaise videoita, lyhytvideoita, kuvia ja tekstejä. Syötteesi seuraa aikaa, ei algoritmia.\n\nLÖYDÄ YHTEISÖSI\nLiity yhteisöihin tai perusta oma ja suunnitelkaa tapahtumia yhdessä.\n\nMENE LIVEEN\nStriimaa videota tai avaa äänihuone. Moderointi, grafiikat ja äänitehosteet ovat mukana.\n\nPIDÄ YHTEYTTÄ\nJatka juttelua päästä päähän salatuissa viesteissä.\n\nTUTKI LISÄÄ\nPelaa arcade-pelejä, kuuntele musiikkia ja radiota ja luo tekoälyavustajan kanssa.\n\nSINUN LOMPAKKOSI, SINUN AVAIMESI\nSisäänrakennetun lompakon avaimet ovat vain sinulla. Se näyttää ja lähettää sen, mitä jo omistat.\n\nPIDÄ SE OMANASI\nÄänestä julkaisuja ylös tai alas. Ilmianna tai estä kuka tahansa, missä tahansa.\n\nMUOVAA SOVELLUSTA\nKerro, minkä ominaisuuden haluat, ja katso, kun se rakennetaan.\n\nriftn.com/docs",
+   "lang": "fi"
+  },
+  "fr-FR": {
+   "title": "Riftn",
+   "short": "Tu posséderas tout et tu seras heureux",
+   "full": "Riftn (anciennement DeHub) est un protocole de réseau social open source qui appartient à celles et ceux qui l'utilisent.\n\nPARTAGE ET DÉCOUVRE\nPublie des vidéos, des shorts, des photos et des textes. Ton fil suit le temps, pas un algorithme.\n\nTROUVE TA COMMUNAUTÉ\nRejoins ou crée des communautés et organisez vos événements ensemble.\n\nPASSE EN DIRECT\nDiffuse en vidéo ou ouvre un salon audio, avec modération, habillages et soundboards intégrés.\n\nGARDE LE CONTACT\nContinue la conversation dans des messages chiffrés de bout en bout.\n\nEXPLORE PLUS LOIN\nJoue aux jeux d'arcade, écoute de la musique et la radio, crée avec un assistant IA.\n\nTON PORTEFEUILLE, TES CLÉS\nLe portefeuille intégré, dont toi seul détiens les clés, affiche et envoie ce que tu possèdes déjà.\n\nGARDE LA MAIN\nVote pour ou contre les posts. Signale ou bloque n'importe qui, n'importe où.\n\nFAÇONNE L'APPLI\nDis-nous la fonction que tu veux et regarde-la prendre forme.\n\nriftn.com/docs",
+   "lang": "fr"
+  },
+  "fr-CA": {
+   "title": "Riftn",
+   "short": "Tu posséderas tout et tu seras heureux",
+   "full": "Riftn (anciennement DeHub) est un protocole de réseau social open source qui appartient à celles et ceux qui l'utilisent.\n\nPARTAGE ET DÉCOUVRE\nPublie des vidéos, des shorts, des photos et des textes. Ton fil suit le temps, pas un algorithme.\n\nTROUVE TA COMMUNAUTÉ\nRejoins ou crée des communautés et organisez vos événements ensemble.\n\nPASSE EN DIRECT\nDiffuse en vidéo ou ouvre un salon audio, avec modération, habillages et soundboards intégrés.\n\nGARDE LE CONTACT\nContinue la conversation dans des messages chiffrés de bout en bout.\n\nEXPLORE PLUS LOIN\nJoue aux jeux d'arcade, écoute de la musique et la radio, crée avec un assistant IA.\n\nTON PORTEFEUILLE, TES CLÉS\nLe portefeuille intégré, dont toi seul détiens les clés, affiche et envoie ce que tu possèdes déjà.\n\nGARDE LA MAIN\nVote pour ou contre les posts. Signale ou bloque n'importe qui, n'importe où.\n\nFAÇONNE L'APPLI\nDis-nous la fonction que tu veux et regarde-la prendre forme.\n\nriftn.com/docs",
+   "lang": "fr"
+  },
+  "ka-GE": {
+   "title": "Riftn",
+   "short": "ყველაფერი შენი იქნება და ბედნიერი იქნები",
+   "full": "Riftn (ყოფილი DeHub) არის ღია კოდის სოციალური მედიის პროტოკოლი, რომელიც მის მომხმარებლებს ეკუთვნით.\n\nგააზიარე და აღმოაჩინე\nგამოაქვეყნე ვიდეოები, მოკლე ვიდეოები, ფოტოები და ტექსტები. შენი ლენტა დროს მიჰყვება და არა ალგორითმს.\n\nიპოვე შენი საზოგადოება\nშეუერთდი საზოგადოებებს ან შექმენი შენი და ერთად დაგეგმეთ ღონისძიებები.\n\nგადი პირდაპირ ეთერში\nგაუშვი ვიდეო ან გახსენი აუდიოოთახი ჩაშენებული მოდერაციით, გრაფიკითა და ხმოვანი ეფექტებით.\n\nიყავი კავშირზე\nგანაგრძე საუბარი ბოლომდე დაშიფრული შეტყობინებებით.\n\nაღმოაჩინე მეტი\nითამაშე არკადული თამაშები, მოუსმინე მუსიკასა და რადიოს, შექმენი AI ასისტენტთან ერთად.\n\nშენი საფულე, შენი გასაღებები\nჩაშენებული საფულის გასაღებები მხოლოდ შენ გაქვს. ის აჩვენებს და აგზავნის იმას, რაც უკვე გაქვს.\n\nყველაფერი შენი რჩება\nმიეცი ხმა პოსტების მომხრედ ან წინააღმდეგ. გაასაჩივრე ან დაბლოკე ნებისმიერი, ნებისმიერ ადგილას.\n\nშექმენი აპი ჩვენთან ერთად\nგვითხარი, რა ფუნქცია გინდა, და ნახე, როგორ იქმნება.\n\nriftn.com/docs",
+   "lang": "ka"
+  },
+  "de-DE": {
+   "title": "Riftn",
+   "short": "Dir wird alles gehören und du wirst glücklich sein",
+   "full": "Riftn (früher DeHub) ist ein quelloffenes Social-Media-Protokoll. Es gehört den Menschen, die es nutzen.\n\nTEILEN UND ENTDECKEN\nPoste Videos, Shorts, Fotos und Texte. Dein Feed folgt der Zeit, nicht einem Algorithmus.\n\nFINDE DEINE COMMUNITY\nTritt Communitys bei, gründe eigene und plant Events zusammen.\n\nGEH LIVE\nStreame Video oder öffne einen Audioraum. Moderation, Overlays und Soundboards sind eingebaut.\n\nBLEIB IN KONTAKT\nSchreib weiter in Ende-zu-Ende-verschlüsselten Nachrichten.\n\nENTDECKE MEHR\nSpiel Arcade-Games, hör Musik und Radio und gestalte mit einem KI-Assistenten.\n\nDEINE WALLET, DEINE SCHLÜSSEL\nDie eingebaute Self-Custody-Wallet zeigt und sendet, was du bereits besitzt.\n\nES BLEIBT DEINS\nStimm Beiträge hoch oder runter. Melde oder blockiere jeden, überall.\n\nGESTALTE DIE APP\nSag uns, welche Funktion du willst, und sieh zu, wie sie entsteht.\n\nriftn.com/docs",
+   "lang": "de"
+  },
+  "el-GR": {
+   "title": "Riftn",
+   "short": "Θα τα έχεις όλα δικά σου και θα είσαι ευτυχισμένος",
+   "full": "Το Riftn (πρώην DeHub) είναι ένα πρωτόκολλο κοινωνικών δικτύων ανοιχτού κώδικα που ανήκει στους ανθρώπους που το χρησιμοποιούν.\n\nΜΟΙΡΑΣΟΥ ΚΑΙ ΑΝΑΚΑΛΥΨΕ\nΔημοσίευσε βίντεο, shorts, φωτογραφίες και κείμενα. Η ροή σου ακολουθεί τον χρόνο, όχι έναν αλγόριθμο.\n\nΒΡΕΣ ΤΗΝ ΚΟΙΝΟΤΗΤΑ ΣΟΥ\nΜπες σε κοινότητες ή φτιάξε τη δική σου και οργανώστε εκδηλώσεις μαζί.\n\nΒΓΕΣ ΖΩΝΤΑΝΑ\nΜετάδωσε βίντεο ή άνοιξε ένα δωμάτιο ήχου, με ενσωματωμένη εποπτεία, γραφικά και ηχητικά εφέ.\n\nΜΕΙΝΕ ΣΕ ΕΠΑΦΗ\nΣυνέχισε την κουβέντα με μηνύματα κρυπτογραφημένα από άκρο σε άκρο.\n\nΕΞΕΡΕΥΝΗΣΕ ΚΙ ΑΛΛΑ\nΠαίξε arcade, άκου μουσική και ραδιόφωνο και δημιούργησε με έναν βοηθό AI.\n\nΤΟ ΠΟΡΤΟΦΟΛΙ ΣΟΥ, ΤΑ ΚΛΕΙΔΙΑ ΣΟΥ\nΜόνο εσύ έχεις τα κλειδιά του ενσωματωμένου πορτοφολιού. Δείχνει και στέλνει ό,τι ήδη έχεις.\n\nΠΑΡΑΜΕΝΕΙ ΔΙΚΟ ΣΟΥ\nΨήφισε υπέρ ή κατά των δημοσιεύσεων. Κάνε αναφορά ή αποκλεισμό σε οποιονδήποτε, οπουδήποτε.\n\nΔΙΑΜΟΡΦΩΣΕ ΤΗΝ ΕΦΑΡΜΟΓΗ\nΠες μας ποια λειτουργία θέλεις και δες την να φτιάχνεται.\n\nriftn.com/docs",
+   "lang": "el"
+  },
+  "gu": {
+   "title": "Riftn",
+   "short": "બધું જ તમારું હશે અને તમે ખુશ રહેશો",
+   "full": "Riftn (અગાઉ DeHub) એક ઓપન સોર્સ સોશિયલ મીડિયા પ્રોટોકોલ છે, જેના માલિક તેને વાપરનારા લોકો છે.\n\nશેર કરો અને શોધો\nવીડિયો, શોર્ટ્સ, ફોટા અને શબ્દો પોસ્ટ કરો. તમારી ફીડ સમય પ્રમાણે ચાલે છે, અલ્ગોરિધમ પ્રમાણે નહીં.\n\nતમારો સમુદાય શોધો\nસમુદાયમાં જોડાઓ અથવા પોતાનો શરૂ કરો અને સાથે મળીને ઇવેન્ટનું આયોજન કરો.\n\nલાઇવ જાઓ\nવીડિયો સ્ટ્રીમ કરો અથવા ઑડિયો રૂમ ખોલો. મોડરેશન, ઓવરલે અને સાઉન્ડબોર્ડ પહેલેથી છે.\n\nસંપર્કમાં રહો\nએન્ડ-ટુ-એન્ડ એન્ક્રિપ્ટેડ મેસેજમાં વાતચીત ચાલુ રાખો.\n\nવધુ શોધો\nઆર્કેડ ગેમ્સ રમો, સંગીત અને રેડિયો સાંભળો અને AI સહાયક સાથે સર્જન કરો.\n\nતમારું વૉલેટ, તમારી ચાવીઓ\nબિલ્ટ-ઇન વૉલેટની ચાવીઓ ફક્ત તમારી પાસે છે. જે પહેલેથી તમારું છે તે જ બતાવે અને મોકલે છે.\n\nબધું તમારા હાથમાં\nપોસ્ટની તરફેણ કે વિરોધમાં મત આપો. કોઈને પણ, ક્યાંય પણ રિપોર્ટ કે બ્લૉક કરો.\n\nઍપને આકાર આપો\nતમને કયું ફીચર જોઈએ છે તે કહો અને તેને બનતું જુઓ.\n\nriftn.com/docs",
+   "lang": "gu"
+  },
+  "iw-IL": {
+   "title": "Riftn",
+   "short": "הכול יהיה שלך ותהיה מאושר",
+   "full": "Riftn (לשעבר DeHub) הוא פרוטוקול מדיה חברתית בקוד פתוח, בבעלות האנשים שמשתמשים בו.\n\nמשתפים ומגלים\nמפרסמים סרטונים, סרטונים קצרים, תמונות ומילים. הפיד שלך הולך לפי הזמן, לא לפי אלגוריתם.\n\nמוצאים קהילה\nמצטרפים לקהילות או מקימים קהילה ומתכננים אירועים ביחד.\n\nעולים לשידור חי\nמשדרים וידאו או פותחים חדר אודיו, עם ניהול, גרפיקה ואפקטים קוליים מובנים.\n\nשומרים על קשר\nממשיכים לדבר בהודעות מוצפנות מקצה לקצה.\n\nמגלים עוד\nמשחקים במשחקי ארקייד, מאזינים למוזיקה ולרדיו ויוצרים עם עוזר AI.\n\nהארנק שלך, המפתחות שלך\nרק לך יש את המפתחות לארנק המובנה. הוא מציג ושולח את מה שכבר יש לך.\n\nהכול בשליטתך\nמצביעים בעד או נגד פוסטים. מדווחים על כל אחד או חוסמים אותו, בכל מקום.\n\nמעצבים את האפליקציה\nספרו לנו איזו תכונה אתם רוצים וצפו בה נבנית.\n\nriftn.com/docs",
+   "lang": "he"
+  },
+  "hi-IN": {
+   "title": "Riftn",
+   "short": "सब कुछ आपका होगा और आप खुश रहेंगे",
+   "full": "Riftn (पहले DeHub) एक ओपन सोर्स सोशल मीडिया प्रोटोकॉल है, जिसके मालिक इसे इस्तेमाल करने वाले लोग हैं।\n\nशेयर करें और खोजें\nवीडियो, शॉर्ट्स, फ़ोटो और शब्द पोस्ट करें। आपकी फ़ीड समय के हिसाब से चलती है, एल्गोरिदम के नहीं।\n\nअपनी कम्युनिटी खोजें\nकम्युनिटी से जुड़ें या अपनी शुरू करें और मिलकर इवेंट की योजना बनाएँ।\n\nलाइव जाएँ\nवीडियो स्ट्रीम करें या ऑडियो रूम खोलें। मॉडरेशन, ओवरले और साउंडबोर्ड पहले से मौजूद हैं।\n\nसंपर्क में रहें\nएंड-टू-एंड एन्क्रिप्टेड मैसेज में बातचीत जारी रखें।\n\nऔर खोजें\nआर्केड गेम खेलें, संगीत और रेडियो सुनें, और AI असिस्टेंट के साथ कुछ नया बनाएँ।\n\nआपका वॉलेट, आपकी चाबियाँ\nबिल्ट-इन वॉलेट की चाबियाँ सिर्फ़ आपके पास हैं। यह वही दिखाता और भेजता है जो पहले से आपका है।\n\nसब आपके हाथ में\nपोस्ट के पक्ष या विपक्ष में वोट दें। किसी को भी, कहीं भी रिपोर्ट या ब्लॉक करें।\n\nऐप को आकार दें\nबताएँ आपको कौन-सा फ़ीचर चाहिए और उसे बनते देखें।\n\nriftn.com/docs",
+   "lang": "hi"
+  },
+  "hu-HU": {
+   "title": "Riftn",
+   "short": "Mindened meglesz és boldog leszel",
+   "full": "A Riftn (korábban DeHub) nyílt forráskódú közösségimédia-protokoll, amely a felhasználóié.\n\nOSSZ MEG ÉS FEDEZZ FEL\nTölts fel videókat, rövid videókat, fotókat és szövegeket. A hírfolyamod az időt követi, nem egy algoritmust.\n\nTALÁLD MEG A KÖZÖSSÉGED\nCsatlakozz közösségekhez vagy indíts sajátot, és szervezzetek együtt eseményeket.\n\nMENJ ÉLŐBE\nKözvetíts videót vagy nyiss hangszobát beépített moderálással, grafikákkal és hangeffektekkel.\n\nMARADJ KAPCSOLATBAN\nBeszélgess tovább végpontok között titkosított üzenetekben.\n\nFEDEZZ FEL TÖBBET\nJátssz árkádjátékokkal, hallgass zenét és rádiót, és alkoss egy MI-asszisztenssel.\n\nA TE TÁRCÁD, A TE KULCSAID\nA beépített tárca kulcsai csak nálad vannak. Megmutatja és elküldi azt, ami már a tiéd.\n\nMARADJON A TIÉD\nSzavazz a posztokra fel vagy le. Jelents vagy tilts le bárkit, bárhol.\n\nFORMÁLD AZ APPOT\nMondd el, milyen funkciót szeretnél, és nézd, ahogy elkészül.\n\nriftn.com/docs",
+   "lang": "hu"
+  },
+  "id": {
+   "title": "Riftn",
+   "short": "Kamu akan memiliki segalanya dan bahagia",
+   "full": "Riftn (sebelumnya DeHub) adalah protokol media sosial sumber terbuka yang dimiliki para penggunanya.\n\nBAGIKAN DAN TEMUKAN\nPosting video, short, foto, dan tulisan. Feed-mu mengikuti waktu, bukan algoritma.\n\nTEMUKAN KOMUNITASMU\nGabung atau buat komunitas dan rencanakan acara bersama.\n\nSIARAN LANGSUNG\nStreaming video atau buka ruang audio, lengkap dengan moderasi, overlay, dan efek suara.\n\nTETAP TERHUBUNG\nLanjutkan obrolan lewat pesan terenkripsi ujung ke ujung.\n\nJELAJAHI LEBIH JAUH\nMainkan game arcade, dengarkan musik dan radio, dan berkarya dengan asisten AI.\n\nDOMPETMU, KUNCIMU\nHanya kamu yang memegang kunci dompet bawaan ini. Dompet menampilkan dan mengirim apa yang sudah kamu miliki.\n\nTETAP MILIKMU\nBeri suara naik atau turun pada postingan. Laporkan atau blokir siapa saja, di mana saja.\n\nBENTUK APLIKASINYA\nBeri tahu kami fitur yang kamu mau dan lihat fitur itu dibuat.\n\nriftn.com/docs",
+   "lang": "id"
+  },
+  "it-IT": {
+   "title": "Riftn",
+   "short": "Possiederai tutto e sarai felice",
+   "full": "Riftn (prima DeHub) è un protocollo social open source che appartiene a chi lo usa.\n\nCONDIVIDI E SCOPRI\nPubblica video, short, foto e testi. Il tuo feed segue il tempo, non un algoritmo.\n\nTROVA LA TUA COMMUNITY\nUnisciti a una community o creane una e organizzate eventi insieme.\n\nVAI IN DIRETTA\nTrasmetti video o apri una stanza audio, con moderazione, overlay e soundboard integrati.\n\nRESTA IN CONTATTO\nContinua a parlare con messaggi crittografati end-to-end.\n\nESPLORA DI PIÙ\nGioca all'arcade, ascolta musica e radio e crea con un assistente IA.\n\nIL TUO WALLET, LE TUE CHIAVI\nIl wallet self-custody integrato mostra e invia ciò che già possiedi.\n\nRESTA TUO\nVota i post a favore o contro. Segnala o blocca chiunque, ovunque.\n\nDAI FORMA ALL'APP\nDicci quale funzione vuoi e guardala nascere.\n\nriftn.com/docs",
+   "lang": "it"
+  },
+  "ja-JP": {
+   "title": "Riftn",
+   "short": "すべてを所有して幸せになろう",
+   "full": "Riftn（旧DeHub）は、使う人たちが所有するオープンソースのソーシャルメディア・プロトコルです。\n\nシェアして発見\n動画、ショート、写真、言葉を投稿。フィードはアルゴリズムではなく時間順に流れます。\n\nコミュニティを見つける\nコミュニティに参加、または自分で立ち上げて、一緒にイベントを計画しましょう。\n\nライブ配信\n動画を配信、または音声ルームを開設。モデレーション、オーバーレイ、サウンドボードを内蔵しています。\n\nつながり続ける\nエンドツーエンドで暗号化されたメッセージで会話を続けられます。\n\nもっと楽しむ\nアーケードゲームで遊び、音楽やラジオを聴き、AIアシスタントと創作できます。\n\nあなたのウォレット、あなたの鍵\n内蔵ウォレットの鍵を持つのはあなただけ。すでに持っているものを表示し、送れます。\n\n決めるのはあなた\n投稿に賛成や反対の票を。誰でも、どこでも、報告やブロックができます。\n\nアプリを一緒につくる\n欲しい機能を教えてください。形になる様子を見届けられます。\n\nriftn.com/docs",
+   "lang": "ja"
+  },
+  "kn-IN": {
+   "title": "Riftn",
+   "short": "ಎಲ್ಲವೂ ನಿಮ್ಮದಾಗುತ್ತದೆ ಮತ್ತು ನೀವು ಸಂತೋಷವಾಗಿರುತ್ತೀರಿ",
+   "full": "Riftn (ಹಿಂದೆ DeHub) ಒಂದು ಓಪನ್ ಸೋರ್ಸ್ ಸೋಶಿಯಲ್ ಮೀಡಿಯಾ ಪ್ರೋಟೋಕಾಲ್. ಇದನ್ನು ಬಳಸುವ ಜನರೇ ಇದರ ಮಾಲೀಕರು.\n\nಹಂಚಿಕೊಳ್ಳಿ, ಅನ್ವೇಷಿಸಿ\nವೀಡಿಯೋ, ಶಾರ್ಟ್ಸ್, ಫೋಟೋ ಮತ್ತು ಬರಹಗಳನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿ. ನಿಮ್ಮ ಫೀಡ್ ಸಮಯವನ್ನು ಅನುಸರಿಸುತ್ತದೆ, ಅಲ್ಗಾರಿದಮ್ ಅನ್ನು ಅಲ್ಲ.\n\nನಿಮ್ಮ ಸಮುದಾಯವನ್ನು ಹುಡುಕಿ\nಸಮುದಾಯಗಳಿಗೆ ಸೇರಿ ಅಥವಾ ನಿಮ್ಮದನ್ನು ಆರಂಭಿಸಿ, ಒಟ್ಟಾಗಿ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಯೋಜಿಸಿ.\n\nಲೈವ್ ಹೋಗಿ\nವೀಡಿಯೋ ಸ್ಟ್ರೀಮ್ ಮಾಡಿ ಅಥವಾ ಆಡಿಯೋ ರೂಮ್ ತೆರೆಯಿರಿ. ಮಾಡರೇಶನ್, ಓವರ್‌ಲೇ ಮತ್ತು ಸೌಂಡ್‌ಬೋರ್ಡ್ ಮೊದಲೇ ಇವೆ.\n\nಸಂಪರ್ಕದಲ್ಲಿರಿ\nಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟೆಡ್ ಸಂದೇಶಗಳಲ್ಲಿ ಮಾತು ಮುಂದುವರಿಸಿ.\n\nಇನ್ನಷ್ಟು ಅನ್ವೇಷಿಸಿ\nಆರ್ಕೇಡ್ ಆಟಗಳನ್ನು ಆಡಿ, ಸಂಗೀತ ಮತ್ತು ರೇಡಿಯೋ ಕೇಳಿ, AI ಸಹಾಯಕನೊಂದಿಗೆ ಸೃಷ್ಟಿಸಿ.\n\nನಿಮ್ಮ ವಾಲೆಟ್, ನಿಮ್ಮ ಕೀಗಳು\nಒಳಗಿರುವ ವಾಲೆಟ್‌ನ ಕೀಗಳು ನಿಮ್ಮ ಬಳಿ ಮಾತ್ರ ಇವೆ. ಈಗಾಗಲೇ ನಿಮ್ಮಲ್ಲಿರುವುದನ್ನು ಅದು ತೋರಿಸುತ್ತದೆ ಮತ್ತು ಕಳುಹಿಸುತ್ತದೆ.\n\nಎಲ್ಲವೂ ನಿಮ್ಮ ಕೈಯಲ್ಲಿ\nಪೋಸ್ಟ್‌ಗಳ ಪರವಾಗಿ ಅಥವಾ ವಿರುದ್ಧವಾಗಿ ಮತ ಹಾಕಿ. ಯಾರನ್ನಾದರೂ, ಎಲ್ಲಿಯಾದರೂ ವರದಿ ಮಾಡಿ ಅಥವಾ ನಿರ್ಬಂಧಿಸಿ.\n\nಆ್ಯಪ್ ಅನ್ನು ರೂಪಿಸಿ\nನಿಮಗೆ ಬೇಕಾದ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಹೇಳಿ, ಅದು ಸಿದ್ಧವಾಗುವುದನ್ನು ನೋಡಿ.\n\nriftn.com/docs",
+   "lang": "kn"
+  },
+  "kk": {
+   "title": "Riftn",
+   "short": "Бәріне ие боласың және бақытты боласың",
+   "full": "Riftn (бұрынғы DeHub) — оны қолданатын адамдарға тиесілі, ашық кодты әлеуметтік медиа протоколы.\n\nБӨЛІС ЖӘНЕ АШ\nВидео, қысқа видео, фото және мәтін жарияла. Лентаң алгоритмге емес, уақытқа ереді.\n\nҚАУЫМДАСТЫҒЫҢДЫ ТАП\nҚауымдастықтарға қосыл немесе өзіңдікін аш, іс-шараларды бірге жоспарлаңдар.\n\nТІКЕЛЕЙ ЭФИРГЕ ШЫҚ\nВидео тарат немесе аудио бөлме аш. Модерация, графика және дыбыс эффектілері дайын.\n\nБАЙЛАНЫСТА БОЛ\nӘңгімені өтпелі шифрланған хабарламаларда жалғастыр.\n\nКӨБІРЕК АШ\nАркада ойна, музыка мен радио тыңда, ЖИ көмекшісімен бірге жаса.\n\nСЕНІҢ ӘМИЯНЫҢ, СЕНІҢ КІЛТТЕРІҢ\nКіріктірілген әмиянның кілттері тек сенде. Ол сенде бар нәрсені көрсетеді және жібереді.\n\nБӘРІ ӨЗ ҚОЛЫҢДА\nЖазбаларға қолдап не қарсы дауыс бер. Кез келген адамға кез келген жерде шағымдан немесе бұғатта.\n\nҚОЛДАНБАНЫ ҚАЛЫПТАСТЫР\nҚандай функция керегін айт та, оның жасалуын көр.\n\nriftn.com/docs",
+   "lang": "kk"
+  },
+  "km-KH": {
+   "title": "Riftn",
+   "short": "អ្នកនឹងក្លាយជា ម្ចាស់អ្វីៗទាំងអស់ ហើយមានសុភមង្គល",
+   "full": "Riftn (ពីមុន DeHub) គឺជាពិធីការបណ្ដាញសង្គមកូដបើកចំហ ដែលអ្នកប្រើប្រាស់ជាម្ចាស់។\n\nចែករំលែក និងស្វែងយល់\nបង្ហោះវីដេអូ វីដេអូខ្លី រូបថត និងអត្ថបទ។ ហ្វីតរបស់អ្នកដើរតាមពេលវេលា មិនមែនតាមក្បួនដោះស្រាយទេ។\n\nស្វែងរកសហគមន៍របស់អ្នក\nចូលរួម ឬបង្កើតសហគមន៍ ហើយរៀបចំព្រឹត្តិការណ៍ជាមួយគ្នា។\n\nផ្សាយផ្ទាល់\nផ្សាយវីដេអូ ឬបើកបន្ទប់សំឡេង ដែលមានឧបករណ៍គ្រប់គ្រង ក្រាហ្វិក និងសំឡេងបែបផែនស្រាប់។\n\nរក្សាទំនាក់ទំនង\nបន្តការសន្ទនាតាមសារដែលអ៊ិនគ្រីបពីចុងម្ខាងទៅចុងម្ខាង។\n\nស្វែងយល់បន្ថែម\nលេងហ្គេមអាខេត ស្ដាប់តន្ត្រី និងវិទ្យុ ហើយបង្កើតថ្មីជាមួយជំនួយការ AI។\n\nកាបូបរបស់អ្នក សោរបស់អ្នក\nមានតែអ្នកទេដែលកាន់សោកាបូបក្នុងកម្មវិធី។ វាបង្ហាញ និងផ្ញើអ្វីដែលអ្នកមានរួចហើយ។\n\nអ្វីៗនៅក្នុងដៃអ្នក\nបោះឆ្នោតគាំទ្រ ឬប្រឆាំងការបង្ហោះ។ រាយការណ៍ ឬទប់ស្កាត់នរណាក៏បាន គ្រប់ទីកន្លែង។\n\nរួមបង្កើតកម្មវិធី\nប្រាប់យើងពីមុខងារដែលអ្នកចង់បាន ហើយមើលវាកើតឡើង។\n\nriftn.com/docs",
+   "lang": "km"
+  },
+  "ko-KR": {
+   "title": "Riftn",
+   "short": "모든 것을 소유하고 행복해질 거예요",
+   "full": "Riftn(이전 이름 DeHub)은 사용하는 사람들이 소유하는 오픈소스 소셜 미디어 프로토콜입니다.\n\n공유하고 발견하세요\n동영상, 쇼츠, 사진, 글을 올리세요. 피드는 알고리즘이 아니라 시간을 따릅니다.\n\n커뮤니티를 찾으세요\n커뮤니티에 참여하거나 직접 만들고 함께 이벤트를 계획하세요.\n\n라이브를 시작하세요\n영상을 방송하거나 오디오 룸을 여세요. 관리 도구, 오버레이, 사운드보드가 들어 있습니다.\n\n계속 연락하세요\n종단간 암호화된 메시지로 대화를 이어 가세요.\n\n더 즐기세요\n아케이드 게임을 하고, 음악과 라디오를 듣고, AI 도우미와 함께 만들어 보세요.\n\n내 지갑, 내 키\n내장 지갑의 키는 당신만 가집니다. 이미 가진 자산을 보여 주고 보냅니다.\n\n결정은 당신이\n게시물에 찬성이나 반대 표를 던지세요. 누구든 어디서든 신고하거나 차단할 수 있습니다.\n\n앱을 함께 만드세요\n원하는 기능을 알려 주고 만들어지는 과정을 지켜보세요.\n\nriftn.com/docs",
+   "lang": "ko"
+  },
+  "ky-KG": {
+   "title": "Riftn",
+   "short": "Баарына ээ болосуң жана бактылуу болосуң",
+   "full": "Riftn (мурунку DeHub) — аны колдонгон адамдарга таандык ачык коддуу социалдык медиа протоколу.\n\nБӨЛҮШ ЖАНА АЧ\nВидео, кыска видео, сүрөт жана текст жарыяла. Лентаң алгоритмди эмес, убакытты ээрчийт.\n\nКООМЧУЛУГУҢДУ ТАП\nКоомчулуктарга кошул же өзүңдүкүн ач, иш-чараларды чогуу пландагыла.\n\nТҮЗ ЭФИРГЕ ЧЫК\nВидео тарат же аудио бөлмө ач. Модерация, графика жана үн эффекттери даяр.\n\nБАЙЛАНЫШТА БОЛ\nМаекти учтан-учка шифрленген билдирүүлөрдө улант.\n\nКӨБҮРӨӨК АЧ\nАркада ойно, музыка жана радио ук, ЖИ жардамчысы менен жарат.\n\nСЕНИН КАПЧЫГЫҢ, СЕНИН АЧКЫЧТАРЫҢ\nКамтылган капчыктын ачкычтары сенде гана. Ал сенде бар нерсени көрсөтөт жана жөнөтөт.\n\nБААРЫ ӨЗ КОЛУҢДА\nЖазууларга колдоп же каршы добуш бер. Каалаган адамга каалаган жерде даттан же бөгөттө.\n\nКОЛДОНМОНУ КАЛЫПТАНДЫР\nКандай функция керек экенин айт жана анын жасалышын көр.\n\nriftn.com/docs",
+   "lang": "ky"
+  },
+  "lo-LA": {
+   "title": "Riftn",
+   "short": "ເຈົ້າຈະເປັນເຈົ້າຂອງທຸກຢ່າງ ແລະ ມີຄວາມສຸກ",
+   "full": "Riftn (ເມື່ອກ່ອນແມ່ນ DeHub) ແມ່ນໂປຣໂຕຄໍສື່ສັງຄົມແບບໂອເພນຊອດ ທີ່ຜູ້ໃຊ້ເປັນເຈົ້າຂອງ.\n\nແບ່ງປັນ ແລະ ຄົ້ນພົບ\nໂພສວິດີໂອ, ຄລິບສັ້ນ, ຮູບພາບ ແລະ ຂໍ້ຄວາມ. ຟີດຂອງເຈົ້າລຽງຕາມເວລາ ບໍ່ແມ່ນຕາມອັລກໍຣິທຶມ.\n\nຊອກຫາຊຸມຊົນຂອງເຈົ້າ\nເຂົ້າຮ່ວມ ຫຼື ສ້າງຊຸມຊົນ ແລ້ວວາງແຜນກິດຈະກຳນຳກັນ.\n\nໄລຟ໌ສົດ\nຖ່າຍທອດວິດີໂອ ຫຼື ເປີດຫ້ອງສຽງ ພ້ອມເຄື່ອງມືຄວບຄຸມ, ກຣາຟິກ ແລະ ສຽງປະກອບໃນຕົວ.\n\nຕິດຕໍ່ກັນຕະຫຼອດ\nລົມກັນຕໍ່ໃນຂໍ້ຄວາມທີ່ເຂົ້າລະຫັດແຕ່ຕົ້ນທາງເຖິງປາຍທາງ.\n\nສຳຫຼວດເພີ່ມເຕີມ\nຫຼິ້ນເກມອາເຄດ, ຟັງເພງ ແລະ ວິທະຍຸ, ສ້າງສັນກັບຜູ້ຊ່ວຍ AI.\n\nກະເປົາຂອງເຈົ້າ, ກະແຈຂອງເຈົ້າ\nມີແຕ່ເຈົ້າທີ່ຖືກະແຈຂອງກະເປົາເງິນໃນແອັບ. ມັນສະແດງ ແລະ ສົ່ງສິ່ງທີ່ເຈົ້າມີຢູ່ແລ້ວ.\n\nເຈົ້າເປັນຄົນຄວບຄຸມ\nໂຫວດຂຶ້ນ ຫຼື ລົງໃຫ້ໂພສ. ລາຍງານ ຫຼື ບລັອກໃຜກໍໄດ້ ທຸກບ່ອນ.\n\nຮ່ວມສ້າງແອັບ\nບອກພວກເຮົາວ່າຢາກໄດ້ຟີເຈີຫຍັງ ແລ້ວເບິ່ງມັນເກີດຂຶ້ນ.\n\nriftn.com/docs",
+   "lang": "lo"
+  },
+  "lv": {
+   "title": "Riftn",
+   "short": "Tev piederēs viss un tu būsi laimīgs",
+   "full": "Riftn (agrāk DeHub) ir atvērtā koda sociālo mediju protokols, kas pieder tā lietotājiem.\n\nDALIES UN ATKLĀJ\nPublicē video, īsos video, foto un tekstus. Tava plūsma seko laikam, nevis algoritmam.\n\nATRODI SAVU KOPIENU\nPievienojies kopienām vai izveido savu un kopā plānojiet pasākumus.\n\nSĀC TIEŠRAIDI\nStraumē video vai atver audio istabu ar iebūvētu moderāciju, grafiku un skaņas efektiem.\n\nUZTURI SAIKNI\nTurpini sarunu pilnīgi šifrētās ziņās.\n\nATKLĀJ VAIRĀK\nSpēlē arkādes spēles, klausies mūziku un radio un radi kopā ar MI palīgu.\n\nTAVS MAKS, TAVAS ATSLĒGAS\nIebūvētā maka atslēgas ir tikai tev. Tas rāda un sūta to, kas tev jau pieder.\n\nTAS PALIEK TAVS\nBalso par ierakstiem vai pret tiem. Ziņo par jebkuru vai bloķē jebkuru, jebkur.\n\nVEIDO LIETOTNI\nPasaki, kādu funkciju vēlies, un vēro, kā tā top.\n\nriftn.com/docs",
+   "lang": "lv"
+  },
+  "lt": {
+   "title": "Riftn",
+   "short": "Tau priklausys viskas ir būsi laimingas",
+   "full": "Riftn (anksčiau DeHub) yra atvirojo kodo socialinių tinklų protokolas, priklausantis jo naudotojams.\n\nDALYKIS IR ATRASK\nSkelbk vaizdo įrašus, trumpus klipus, nuotraukas ir tekstus. Tavo srautas seka laiką, o ne algoritmą.\n\nRASK SAVO BENDRUOMENĘ\nPrisijunk prie bendruomenių arba sukurk savo ir kartu planuokite renginius.\n\nTRANSLIUOK TIESIOGIAI\nTransliuok vaizdą arba atverk garso kambarį su integruotu moderavimu, grafika ir garso efektais.\n\nPALAIKYK RYŠĮ\nTęsk pokalbį visapusiškai šifruotomis žinutėmis.\n\nATRASK DAUGIAU\nŽaisk arkadinius žaidimus, klausyk muzikos ir radijo, kurk su DI asistentu.\n\nTAVO PINIGINĖ, TAVO RAKTAI\nIntegruotos piniginės raktus turi tik tu. Ji rodo ir siunčia tai, ką jau turi.\n\nTAI LIEKA TAVO\nBalsuok už įrašus arba prieš juos. Pranešk apie bet ką arba užblokuok bet ką, bet kur.\n\nFORMUOK PROGRAMĖLĘ\nPasakyk, kokios funkcijos nori, ir stebėk, kaip ji kuriama.\n\nriftn.com/docs",
+   "lang": "lt"
+  },
+  "ms": {
+   "title": "Riftn",
+   "short": "Anda akan memiliki segalanya dan gembira",
+   "full": "Riftn (dahulunya DeHub) ialah protokol media sosial sumber terbuka yang dimiliki oleh penggunanya.\n\nKONGSI DAN TEROKAI\nSiarkan video, video pendek, foto dan tulisan. Suapan anda mengikut masa, bukan algoritma.\n\nCARI KOMUNITI ANDA\nSertai atau mulakan komuniti dan rancang acara bersama.\n\nBERSIARAN LANGSUNG\nStrim video atau buka bilik audio, lengkap dengan moderasi, grafik dan kesan bunyi.\n\nKEKAL BERHUBUNG\nTeruskan berbual dalam mesej yang disulitkan hujung ke hujung.\n\nTEROKAI LAGI\nMain permainan arked, dengar muzik dan radio, dan cipta bersama pembantu AI.\n\nDOMPET ANDA, KUNCI ANDA\nHanya anda memegang kunci dompet terbina dalam ini. Ia memaparkan dan menghantar apa yang anda sudah miliki.\n\nKEKAL MILIK ANDA\nUndi hantaran naik atau turun. Laporkan atau sekat sesiapa sahaja, di mana-mana.\n\nBENTUK APLIKASI INI\nBeritahu kami ciri yang anda mahu dan lihat ia dibina.\n\nriftn.com/docs",
+   "lang": "ms"
+  },
+  "ms-MY": {
+   "title": "Riftn",
+   "short": "Anda akan memiliki segalanya dan gembira",
+   "full": "Riftn (dahulunya DeHub) ialah protokol media sosial sumber terbuka yang dimiliki oleh penggunanya.\n\nKONGSI DAN TEROKAI\nSiarkan video, video pendek, foto dan tulisan. Suapan anda mengikut masa, bukan algoritma.\n\nCARI KOMUNITI ANDA\nSertai atau mulakan komuniti dan rancang acara bersama.\n\nBERSIARAN LANGSUNG\nStrim video atau buka bilik audio, lengkap dengan moderasi, grafik dan kesan bunyi.\n\nKEKAL BERHUBUNG\nTeruskan berbual dalam mesej yang disulitkan hujung ke hujung.\n\nTEROKAI LAGI\nMain permainan arked, dengar muzik dan radio, dan cipta bersama pembantu AI.\n\nDOMPET ANDA, KUNCI ANDA\nHanya anda memegang kunci dompet terbina dalam ini. Ia memaparkan dan menghantar apa yang anda sudah miliki.\n\nKEKAL MILIK ANDA\nUndi hantaran naik atau turun. Laporkan atau sekat sesiapa sahaja, di mana-mana.\n\nBENTUK APLIKASI INI\nBeritahu kami ciri yang anda mahu dan lihat ia dibina.\n\nriftn.com/docs",
+   "lang": "ms"
+  },
+  "ml-IN": {
+   "title": "Riftn",
+   "short": "എല്ലാം നിങ്ങളുടേതാകും, നിങ്ങൾ സന്തോഷിക്കും",
+   "full": "Riftn (മുമ്പ് DeHub) ഒരു ഓപ്പൺ സോഴ്സ് സോഷ്യൽ മീഡിയ പ്രോട്ടോക്കോൾ ആണ്. ഇത് ഉപയോഗിക്കുന്നവരാണ് ഇതിന്റെ ഉടമകൾ.\n\nപങ്കിടൂ, കണ്ടെത്തൂ\nവീഡിയോകളും ഷോർട്ട്സും ഫോട്ടോകളും വാക്കുകളും പോസ്റ്റ് ചെയ്യൂ. നിങ്ങളുടെ ഫീഡ് പിന്തുടരുന്നത് സമയത്തെയാണ്, അൽഗോരിതത്തെയല്ല.\n\nനിങ്ങളുടെ കമ്മ്യൂണിറ്റി കണ്ടെത്തൂ\nകമ്മ്യൂണിറ്റികളിൽ ചേരൂ, അല്ലെങ്കിൽ സ്വന്തമായി തുടങ്ങൂ, ഒരുമിച്ച് പരിപാടികൾ ആസൂത്രണം ചെയ്യൂ.\n\nലൈവ് പോകൂ\nവീഡിയോ സ്ട്രീം ചെയ്യൂ, അല്ലെങ്കിൽ ഓഡിയോ റൂം തുറക്കൂ. മോഡറേഷനും ഓവർലേകളും സൗണ്ട്ബോർഡുകളും ഉള്ളിൽ തന്നെയുണ്ട്.\n\nബന്ധം നിലനിർത്തൂ\nഎൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്ത സന്ദേശങ്ങളിൽ സംസാരം തുടരൂ.\n\nകൂടുതൽ കണ്ടെത്തൂ\nആർക്കേഡ് ഗെയിമുകൾ കളിക്കൂ, സംഗീതവും റേഡിയോയും കേൾക്കൂ, AI സഹായിക്കൊപ്പം സൃഷ്ടിക്കൂ.\n\nനിങ്ങളുടെ വാലറ്റ്, നിങ്ങളുടെ കീകൾ\nഉള്ളിലുള്ള വാലറ്റിന്റെ കീകൾ നിങ്ങളുടെ പക്കൽ മാത്രമാണ്. നിങ്ങൾക്ക് ഇതിനകം ഉള്ളത് അത് കാണിക്കുകയും അയയ്ക്കുകയും ചെയ്യുന്നു.\n\nഎല്ലാം നിങ്ങളുടെ കൈയിൽ\nപോസ്റ്റുകൾക്ക് അനുകൂലമായോ എതിരായോ വോട്ട് ചെയ്യൂ. ആരെയും എവിടെയും റിപ്പോർട്ട് ചെയ്യുകയോ ബ്ലോക്ക് ചെയ്യുകയോ ചെയ്യാം.\n\nആപ്പിനെ രൂപപ്പെടുത്തൂ\nനിങ്ങൾക്ക് വേണ്ട ഫീച്ചർ പറയൂ, അത് നിർമ്മിക്കുന്നത് കാണൂ.\n\nriftn.com/docs",
+   "lang": "ml"
+  },
+  "mr-IN": {
+   "title": "Riftn",
+   "short": "सर्व काही तुमचं असेल आणि तुम्ही आनंदी राहाल",
+   "full": "Riftn (पूर्वीचे DeHub) हा ओपन सोर्स सोशल मीडिया प्रोटोकॉल आहे आणि तो वापरणारे लोकच त्याचे मालक आहेत.\n\nशेअर करा आणि शोधा\nव्हिडिओ, शॉर्ट्स, फोटो आणि शब्द पोस्ट करा. तुमची फीड वेळेनुसार चालते, अल्गोरिदमनुसार नाही.\n\nतुमचा समुदाय शोधा\nसमुदायांत सामील व्हा किंवा स्वतःचा सुरू करा आणि एकत्र कार्यक्रम ठरवा.\n\nलाइव्ह जा\nव्हिडिओ स्ट्रीम करा किंवा ऑडिओ रूम उघडा. मॉडरेशन, ओव्हरले आणि साउंडबोर्ड आधीच आहेत.\n\nसंपर्कात राहा\nएंड-टू-एंड एन्क्रिप्टेड मेसेजमध्ये गप्पा सुरू ठेवा.\n\nआणखी शोधा\nआर्केड गेम्स खेळा, संगीत आणि रेडिओ ऐका, आणि AI असिस्टंटसोबत नवं काही तयार करा.\n\nतुमचं वॉलेट, तुमच्या किल्ल्या\nअंगभूत वॉलेटच्या किल्ल्या फक्त तुमच्याकडे आहेत. तुमच्याकडे आधीच असलेलं ते दाखवतं आणि पाठवतं.\n\nसगळं तुमच्या हातात\nपोस्टच्या बाजूने किंवा विरोधात मत द्या. कोणालाही, कुठेही रिपोर्ट किंवा ब्लॉक करा.\n\nॲपला आकार द्या\nतुम्हाला कोणतं फीचर हवं ते सांगा आणि ते तयार होताना पाहा.\n\nriftn.com/docs",
+   "lang": "mr"
+  },
+  "mn-MN": {
+   "title": "Riftn",
+   "short": "Чи бүхнийг эзэмшиж аз жаргалтай байх болно",
+   "full": "Riftn (өмнө нь DeHub) бол хэрэглэгчид нь эзэмшдэг, нээлттэй эхийн сошиал медиа протокол юм.\n\nХУВААЛЦАЖ, НЭЭ\nВидео, богино бичлэг, зураг, бичвэр нийтэл. Урсгал чинь алгоритмыг биш, цагийг дагана.\n\nНИЙГЭМЛЭГЭЭ ОЛ\nНийгэмлэгт нэгдэх эсвэл өөрөө үүсгээд арга хэмжээг хамтдаа төлөвлөөрэй.\n\nШУУД ГАР\nВидео дамжуул эсвэл аудио өрөө нээ. Модерац, график, дууны эффект бэлэн.\n\nХОЛБООТОЙ БАЙ\nТөгсгөл хоорондын шифрлэлттэй мессежээр яриагаа үргэлжлүүл.\n\nИЛҮҮ ИХИЙГ НЭЭ\nАркад тоглож, хөгжим, радио сонсож, хиймэл оюуны туслахтай бүтээ.\n\nЧИНИЙ ТҮРИЙВЧ, ЧИНИЙ ТҮЛХҮҮР\nСуурилуулсан түрийвчний түлхүүр зөвхөн чамд бий. Чамд байгаа зүйлийг харуулж, илгээнэ.\n\nБҮГД ЧИНИЙХ ХЭВЭЭР\nНийтлэлийг дэмжиж эсвэл эсэргүүцэж санал өг. Хэнийг ч, хаана ч мэдээлэх эсвэл хориглох боломжтой.\n\nАППЫГ БҮТЭЭЛЦ\nЯмар боломж хүсэж байгаагаа хэлээд, хэрхэн бүтэхийг нь хараарай.\n\nriftn.com/docs",
+   "lang": "mn"
+  },
+  "ne-NP": {
+   "title": "Riftn",
+   "short": "सबै कुरा तपाईंको हुनेछ र तपाईं खुसी हुनुहुनेछ",
+   "full": "Riftn (पहिले DeHub) खुला स्रोत सामाजिक सञ्जाल प्रोटोकल हो, जसको मालिक यसलाई प्रयोग गर्ने मानिसहरू नै हुन्।\n\nसाझा गर्नुहोस् र पत्ता लगाउनुहोस्\nभिडियो, छोटा भिडियो, फोटो र शब्द पोस्ट गर्नुहोस्। तपाईंको फिड समयअनुसार चल्छ, एल्गोरिदमअनुसार होइन।\n\nआफ्नो समुदाय भेट्नुहोस्\nसमुदायमा जोडिनुहोस् वा आफ्नै सुरु गर्नुहोस् र मिलेर कार्यक्रमको योजना बनाउनुहोस्।\n\nलाइभ जानुहोस्\nभिडियो प्रसारण गर्नुहोस् वा अडियो कोठा खोल्नुहोस्। मोडरेसन, ग्राफिक्स र ध्वनि प्रभाव पहिल्यै छन्।\n\nसम्पर्कमा रहनुहोस्\nएन्ड-टु-एन्ड इन्क्रिप्टेड सन्देशमा कुराकानी जारी राख्नुहोस्।\n\nअझ धेरै पत्ता लगाउनुहोस्\nआर्केड खेल खेल्नुहोस्, संगीत र रेडियो सुन्नुहोस्, र AI सहायकसँग सिर्जना गर्नुहोस्।\n\nतपाईंको वालेट, तपाईंका साँचो\nभित्रै रहेको वालेटका साँचो तपाईंसँग मात्र छन्। यसले तपाईंसँग पहिल्यै भएको कुरा देखाउँछ र पठाउँछ।\n\nसबै तपाईंकै हातमा\nपोस्टको पक्ष वा विपक्षमा मत दिनुहोस्। जोसुकैलाई, जहाँसुकै रिपोर्ट वा ब्लक गर्नुहोस्।\n\nएपलाई आकार दिनुहोस्\nतपाईंलाई कुन सुविधा चाहिन्छ भन्नुहोस् र त्यो बनेको हेर्नुहोस्।\n\nriftn.com/docs",
+   "lang": "ne"
+  },
+  "no-NO": {
+   "title": "Riftn",
+   "short": "Du kommer til å eie alt og være lykkelig",
+   "full": "Riftn (tidligere DeHub) er en protokoll for sosiale medier med åpen kildekode, eid av dem som bruker den.\n\nDEL OG OPPDAG\nLegg ut videoer, shorts, bilder og tekst. Feeden din følger tiden, ikke en algoritme.\n\nFINN FELLESSKAPET DITT\nBli med i eller start fellesskap og planlegg arrangementer sammen.\n\nGÅ DIREKTE\nStrøm video eller åpne et lydrom med innebygd moderering, overlegg og lydeffekter.\n\nHOLD KONTAKTEN\nSnakk videre i ende-til-ende-krypterte meldinger.\n\nUTFORSK MER\nSpill arkadespill, hør på musikk og radio, og skap med en KI-assistent.\n\nDIN LOMMEBOK, DINE NØKLER\nI den innebygde lommeboken har bare du nøklene. Den viser og sender det du allerede eier.\n\nDET FORBLIR DITT\nStem innlegg opp eller ned. Rapporter eller blokker hvem som helst, hvor som helst.\n\nFORM APPEN\nFortell oss hvilken funksjon du vil ha, og se den bli bygget.\n\nriftn.com/docs",
+   "lang": "no"
+  },
+  "fa": {
+   "title": "Riftn",
+   "short": "صاحب همه چیز خواهی شد و خوشحال خواهی بود",
+   "full": "Riftn (پیش‌تر DeHub) یک پروتکل متن‌باز رسانه اجتماعی است که به کاربرانش تعلق دارد.\n\nبه اشتراک بگذار و کشف کن\nویدیو، ویدیوی کوتاه، عکس و نوشته منتشر کن. خوراک تو از زمان پیروی می‌کند، نه از الگوریتم.\n\nجامعه‌ات را پیدا کن\nبه جامعه‌ها بپیوند یا جامعه خودت را بساز و با هم رویداد برنامه‌ریزی کنید.\n\nزنده پخش کن\nویدیو پخش کن یا یک اتاق صوتی باز کن، با مدیریت، گرافیک و جلوه‌های صوتی داخلی.\n\nدر تماس بمان\nگفت‌وگو را در پیام‌های رمزگذاری‌شده سرتاسری ادامه بده.\n\nبیشتر کشف کن\nبازی آرکید کن، موسیقی و رادیو گوش بده و با دستیار هوش مصنوعی خلق کن.\n\nکیف پول تو، کلیدهای تو\nکلیدهای کیف پول داخلی فقط دست توست. آنچه را از قبل داری نشان می‌دهد و می‌فرستد.\n\nاختیار با توست\nبه پست‌ها رأی مثبت یا منفی بده. هر کسی را در هر جا گزارش یا مسدود کن.\n\nبه برنامه شکل بده\nبگو چه قابلیتی می‌خواهی و ساخته شدنش را ببین.\n\nriftn.com/docs",
+   "lang": "fa"
+  },
+  "fa-AE": {
+   "title": "Riftn",
+   "short": "صاحب همه چیز خواهی شد و خوشحال خواهی بود",
+   "full": "Riftn (پیش‌تر DeHub) یک پروتکل متن‌باز رسانه اجتماعی است که به کاربرانش تعلق دارد.\n\nبه اشتراک بگذار و کشف کن\nویدیو، ویدیوی کوتاه، عکس و نوشته منتشر کن. خوراک تو از زمان پیروی می‌کند، نه از الگوریتم.\n\nجامعه‌ات را پیدا کن\nبه جامعه‌ها بپیوند یا جامعه خودت را بساز و با هم رویداد برنامه‌ریزی کنید.\n\nزنده پخش کن\nویدیو پخش کن یا یک اتاق صوتی باز کن، با مدیریت، گرافیک و جلوه‌های صوتی داخلی.\n\nدر تماس بمان\nگفت‌وگو را در پیام‌های رمزگذاری‌شده سرتاسری ادامه بده.\n\nبیشتر کشف کن\nبازی آرکید کن، موسیقی و رادیو گوش بده و با دستیار هوش مصنوعی خلق کن.\n\nکیف پول تو، کلیدهای تو\nکلیدهای کیف پول داخلی فقط دست توست. آنچه را از قبل داری نشان می‌دهد و می‌فرستد.\n\nاختیار با توست\nبه پست‌ها رأی مثبت یا منفی بده. هر کسی را در هر جا گزارش یا مسدود کن.\n\nبه برنامه شکل بده\nبگو چه قابلیتی می‌خواهی و ساخته شدنش را ببین.\n\nriftn.com/docs",
+   "lang": "fa"
+  },
+  "fa-AF": {
+   "title": "Riftn",
+   "short": "صاحب همه چیز خواهی شد و خوشحال خواهی بود",
+   "full": "Riftn (پیش‌تر DeHub) یک پروتکل متن‌باز رسانه اجتماعی است که به کاربرانش تعلق دارد.\n\nبه اشتراک بگذار و کشف کن\nویدیو، ویدیوی کوتاه، عکس و نوشته منتشر کن. خوراک تو از زمان پیروی می‌کند، نه از الگوریتم.\n\nجامعه‌ات را پیدا کن\nبه جامعه‌ها بپیوند یا جامعه خودت را بساز و با هم رویداد برنامه‌ریزی کنید.\n\nزنده پخش کن\nویدیو پخش کن یا یک اتاق صوتی باز کن، با مدیریت، گرافیک و جلوه‌های صوتی داخلی.\n\nدر تماس بمان\nگفت‌وگو را در پیام‌های رمزگذاری‌شده سرتاسری ادامه بده.\n\nبیشتر کشف کن\nبازی آرکید کن، موسیقی و رادیو گوش بده و با دستیار هوش مصنوعی خلق کن.\n\nکیف پول تو، کلیدهای تو\nکلیدهای کیف پول داخلی فقط دست توست. آنچه را از قبل داری نشان می‌دهد و می‌فرستد.\n\nاختیار با توست\nبه پست‌ها رأی مثبت یا منفی بده. هر کسی را در هر جا گزارش یا مسدود کن.\n\nبه برنامه شکل بده\nبگو چه قابلیتی می‌خواهی و ساخته شدنش را ببین.\n\nriftn.com/docs",
+   "lang": "fa"
+  },
+  "fa-IR": {
+   "title": "Riftn",
+   "short": "صاحب همه چیز خواهی شد و خوشحال خواهی بود",
+   "full": "Riftn (پیش‌تر DeHub) یک پروتکل متن‌باز رسانه اجتماعی است که به کاربرانش تعلق دارد.\n\nبه اشتراک بگذار و کشف کن\nویدیو، ویدیوی کوتاه، عکس و نوشته منتشر کن. خوراک تو از زمان پیروی می‌کند، نه از الگوریتم.\n\nجامعه‌ات را پیدا کن\nبه جامعه‌ها بپیوند یا جامعه خودت را بساز و با هم رویداد برنامه‌ریزی کنید.\n\nزنده پخش کن\nویدیو پخش کن یا یک اتاق صوتی باز کن، با مدیریت، گرافیک و جلوه‌های صوتی داخلی.\n\nدر تماس بمان\nگفت‌وگو را در پیام‌های رمزگذاری‌شده سرتاسری ادامه بده.\n\nبیشتر کشف کن\nبازی آرکید کن، موسیقی و رادیو گوش بده و با دستیار هوش مصنوعی خلق کن.\n\nکیف پول تو، کلیدهای تو\nکلیدهای کیف پول داخلی فقط دست توست. آنچه را از قبل داری نشان می‌دهد و می‌فرستد.\n\nاختیار با توست\nبه پست‌ها رأی مثبت یا منفی بده. هر کسی را در هر جا گزارش یا مسدود کن.\n\nبه برنامه شکل بده\nبگو چه قابلیتی می‌خواهی و ساخته شدنش را ببین.\n\nriftn.com/docs",
+   "lang": "fa"
+  },
+  "pl-PL": {
+   "title": "Riftn",
+   "short": "Będziesz mieć wszystko i będziesz szczęśliwy",
+   "full": "Riftn (dawniej DeHub) to otwartoźródłowy protokół mediów społecznościowych, który należy do swoich użytkowników.\n\nDZIEL SIĘ I ODKRYWAJ\nPublikuj filmy, shorty, zdjęcia i teksty. Twój feed trzyma się czasu, nie algorytmu.\n\nZNAJDŹ SWOJĄ SPOŁECZNOŚĆ\nDołączaj do społeczności lub twórz własne i planujcie razem wydarzenia.\n\nNADAWAJ NA ŻYWO\nStreamuj wideo lub otwórz pokój audio z wbudowaną moderacją, nakładkami i efektami dźwiękowymi.\n\nBĄDŹ W KONTAKCIE\nRozmawiaj dalej w wiadomościach szyfrowanych end-to-end.\n\nODKRYWAJ WIĘCEJ\nGraj w gry arcade, słuchaj muzyki i radia, twórz z asystentem AI.\n\nTWÓJ PORTFEL, TWOJE KLUCZE\nKlucze do wbudowanego portfela masz tylko ty. Portfel pokazuje i wysyła to, co już posiadasz.\n\nTY DECYDUJESZ\nGłosuj na posty w górę lub w dół. Zgłoś lub zablokuj każdego, wszędzie.\n\nKSZTAŁTUJ APLIKACJĘ\nPowiedz, jakiej funkcji chcesz, i patrz, jak powstaje.\n\nriftn.com/docs",
+   "lang": "pl"
+  },
+  "pt-BR": {
+   "title": "Riftn",
+   "short": "Você vai ter tudo e ser feliz",
+   "full": "O Riftn (antigo DeHub) é um protocolo de mídia social de código aberto que pertence a quem usa.\n\nCOMPARTILHE E DESCUBRA\nPoste vídeos, shorts, fotos e textos. Seu feed segue o tempo, não um algoritmo.\n\nENCONTRE SUA COMUNIDADE\nEntre em comunidades ou crie a sua e planejem eventos juntos.\n\nENTRE AO VIVO\nTransmita vídeo ou abra uma sala de áudio, com moderação, overlays e efeitos sonoros integrados.\n\nFIQUE EM CONTATO\nContinue a conversa em mensagens criptografadas de ponta a ponta.\n\nEXPLORE MAIS\nJogue no arcade, ouça música e rádio e crie com um assistente de IA.\n\nSUA CARTEIRA, SUAS CHAVES\nA carteira de autocustódia integrada mostra e envia o que você já tem.\n\nTUDO DO SEU JEITO\nVote a favor ou contra os posts. Denuncie ou bloqueie qualquer um, em qualquer lugar.\n\nDÊ FORMA AO APP\nDiga qual recurso você quer e veja a gente construir.\n\nriftn.com/docs",
+   "lang": "pt"
+  },
+  "pt-PT": {
+   "title": "Riftn",
+   "short": "Serás dono de tudo e serás feliz",
+   "full": "O Riftn (antes DeHub) é um protocolo de redes sociais de código aberto que pertence a quem o usa.\n\nPARTILHA E DESCOBRE\nPublica vídeos, shorts, fotos e textos. O teu feed segue o tempo, não um algoritmo.\n\nENCONTRA A TUA COMUNIDADE\nJunta-te a comunidades ou cria a tua e planeiem eventos em conjunto.\n\nENTRA EM DIRETO\nTransmite vídeo ou abre uma sala de áudio, com moderação, overlays e efeitos sonoros integrados.\n\nMANTÉM O CONTACTO\nContinua a conversa em mensagens encriptadas de ponta a ponta.\n\nEXPLORA MAIS\nJoga no arcade, ouve música e rádio e cria com um assistente de IA.\n\nA TUA CARTEIRA, AS TUAS CHAVES\nA carteira de autocustódia integrada mostra e envia o que já tens.\n\nTUDO À TUA MANEIRA\nVota a favor ou contra as publicações. Denuncia ou bloqueia qualquer pessoa, em qualquer lugar.\n\nDÁ FORMA À APP\nDiz-nos que funcionalidade queres e vê-a ganhar forma.\n\nriftn.com/docs",
+   "lang": "pt-PT"
+  },
+  "pa": {
+   "title": "Riftn",
+   "short": "ਸਭ ਕੁਝ ਤੁਹਾਡਾ ਹੋਵੇਗਾ ਅਤੇ ਤੁਸੀਂ ਖੁਸ਼ ਰਹੋਗੇ",
+   "full": "Riftn (ਪਹਿਲਾਂ DeHub) ਇੱਕ ਓਪਨ ਸੋਰਸ ਸੋਸ਼ਲ ਮੀਡੀਆ ਪ੍ਰੋਟੋਕੋਲ ਹੈ, ਜਿਸ ਦੇ ਮਾਲਕ ਇਸ ਨੂੰ ਵਰਤਣ ਵਾਲੇ ਲੋਕ ਹਨ।\n\nਸਾਂਝਾ ਕਰੋ ਅਤੇ ਖੋਜੋ\nਵੀਡੀਓ, ਸ਼ਾਰਟਸ, ਫੋਟੋਆਂ ਅਤੇ ਸ਼ਬਦ ਪੋਸਟ ਕਰੋ। ਤੁਹਾਡੀ ਫੀਡ ਸਮੇਂ ਮੁਤਾਬਕ ਚੱਲਦੀ ਹੈ, ਐਲਗੋਰਿਦਮ ਮੁਤਾਬਕ ਨਹੀਂ।\n\nਆਪਣਾ ਭਾਈਚਾਰਾ ਲੱਭੋ\nਭਾਈਚਾਰਿਆਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ ਜਾਂ ਆਪਣਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਮਿਲ ਕੇ ਸਮਾਗਮਾਂ ਦੀ ਯੋਜਨਾ ਬਣਾਓ।\n\nਲਾਈਵ ਜਾਓ\nਵੀਡੀਓ ਸਟ੍ਰੀਮ ਕਰੋ ਜਾਂ ਆਡੀਓ ਰੂਮ ਖੋਲ੍ਹੋ। ਮਾਡਰੇਸ਼ਨ, ਓਵਰਲੇ ਅਤੇ ਸਾਊਂਡਬੋਰਡ ਪਹਿਲਾਂ ਤੋਂ ਹਨ।\n\nਸੰਪਰਕ ਵਿੱਚ ਰਹੋ\nਐਂਡ-ਟੂ-ਐਂਡ ਇਨਕ੍ਰਿਪਟਡ ਸੁਨੇਹਿਆਂ ਵਿੱਚ ਗੱਲਬਾਤ ਜਾਰੀ ਰੱਖੋ।\n\nਹੋਰ ਖੋਜੋ\nਆਰਕੇਡ ਗੇਮਾਂ ਖੇਡੋ, ਸੰਗੀਤ ਅਤੇ ਰੇਡੀਓ ਸੁਣੋ, ਅਤੇ AI ਸਹਾਇਕ ਨਾਲ ਕੁਝ ਨਵਾਂ ਬਣਾਓ।\n\nਤੁਹਾਡਾ ਵਾਲਿਟ, ਤੁਹਾਡੀਆਂ ਕੁੰਜੀਆਂ\nਬਿਲਟ-ਇਨ ਵਾਲਿਟ ਦੀਆਂ ਕੁੰਜੀਆਂ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਕੋਲ ਹਨ। ਇਹ ਉਹੀ ਦਿਖਾਉਂਦਾ ਅਤੇ ਭੇਜਦਾ ਹੈ ਜੋ ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡਾ ਹੈ।\n\nਸਭ ਤੁਹਾਡੇ ਹੱਥ ਵਿੱਚ\nਪੋਸਟਾਂ ਦੇ ਹੱਕ ਜਾਂ ਵਿਰੋਧ ਵਿੱਚ ਵੋਟ ਪਾਓ। ਕਿਸੇ ਨੂੰ ਵੀ, ਕਿਤੇ ਵੀ ਰਿਪੋਰਟ ਜਾਂ ਬਲੌਕ ਕਰੋ।\n\nਐਪ ਨੂੰ ਆਕਾਰ ਦਿਓ\nਸਾਨੂੰ ਦੱਸੋ ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਫੀਚਰ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਉਸ ਨੂੰ ਬਣਦੇ ਦੇਖੋ।\n\nriftn.com/docs",
+   "lang": "pa"
+  },
+  "ro": {
+   "title": "Riftn",
+   "short": "Vei deține totul și vei fi fericit",
+   "full": "Riftn (fost DeHub) este un protocol social media open source, deținut de oamenii care îl folosesc.\n\nDISTRIBUIE ȘI DESCOPERĂ\nPostează videoclipuri, shorts, fotografii și texte. Fluxul tău urmează timpul, nu un algoritm.\n\nGĂSEȘTE-ȚI COMUNITATEA\nIntră în comunități sau creează una și planificați evenimente împreună.\n\nINTRĂ ÎN DIRECT\nTransmite video sau deschide o cameră audio, cu moderare, grafică și efecte sonore integrate.\n\nPĂSTREAZĂ LEGĂTURA\nContinuă discuția în mesaje criptate end-to-end.\n\nEXPLOREAZĂ MAI MULT\nJoacă jocuri arcade, ascultă muzică și radio și creează cu un asistent AI.\n\nPORTOFELUL TĂU, CHEILE TALE\nDoar tu ai cheile portofelului integrat. El arată și trimite ce deții deja.\n\nRĂMÂNE AL TĂU\nVotează postările pro sau contra. Raportează sau blochează pe oricine, oriunde.\n\nMODELEAZĂ APLICAȚIA\nSpune-ne ce funcție vrei și vezi cum prinde viață.\n\nriftn.com/docs",
+   "lang": "ro"
+  },
+  "ru-RU": {
+   "title": "Riftn",
+   "short": "Всё будет твоим и ты будешь счастлив",
+   "full": "Riftn (ранее DeHub) — протокол социальных сетей с открытым кодом. Он принадлежит тем, кто им пользуется.\n\nДЕЛИСЬ И ОТКРЫВАЙ\nПубликуй видео, короткие ролики, фото и тексты. Лента следует времени, а не алгоритму.\n\nНАЙДИ СВОЁ СООБЩЕСТВО\nВступай в сообщества или создавай свои и планируйте события вместе.\n\nВЫХОДИ В ЭФИР\nВеди видеотрансляции или открой аудиокомнату. Модерация, оверлеи и звуковые эффекты уже встроены.\n\nОСТАВАЙСЯ НА СВЯЗИ\nПродолжай разговор в сообщениях со сквозным шифрованием.\n\nОТКРЫВАЙ БОЛЬШЕ\nИграй в аркады, слушай музыку и радио, создавай вместе с ИИ-ассистентом.\n\nТВОЙ КОШЕЛЁК, ТВОИ КЛЮЧИ\nКлючи от встроенного кошелька есть только у тебя. Он показывает и отправляет то, что у тебя уже есть.\n\nВСЁ ПОД ТВОИМ КОНТРОЛЕМ\nГолосуй за посты или против. Пожалуйся на кого угодно или заблокируй его где угодно.\n\nМЕНЯЙ ПРИЛОЖЕНИЕ\nСкажи, какая функция тебе нужна, и смотри, как она появляется.\n\nriftn.com/docs",
+   "lang": "ru"
+  },
+  "sr": {
+   "title": "Riftn",
+   "short": "Поседоваћеш све и бићеш срећан",
+   "full": "Riftn (раније DeHub) је протокол за друштвене мреже отвореног кода који припада људима који га користе.\n\nДЕЛИ И ОТКРИВАЈ\nОбјављуј видео-снимке, кратке клипове, фотографије и текстове. Твој фид прати време, а не алгоритам.\n\nПРОНАЂИ СВОЈУ ЗАЈЕДНИЦУ\nПридружи се заједницама или покрени своју и заједно планирајте догађаје.\n\nКРЕНИ УЖИВО\nПреноси видео или отвори аудио-собу са уграђеном модерацијом, графиком и звучним ефектима.\n\nОСТАНИ У КОНТАКТУ\nНастави разговор у порукама са шифровањем с краја на крај.\n\nИСТРАЖИ ВИШЕ\nИграј аркадне игре, слушај музику и радио и стварај уз AI асистента.\n\nТВОЈ НОВЧАНИК, ТВОЈИ КЉУЧЕВИ\nСамо ти имаш кључеве уграђеног новчаника. Он приказује и шаље оно што већ поседујеш.\n\nОСТАЈЕ ТВОЈЕ\nГласај за објаве или против њих. Пријави или блокирај било кога, било где.\n\nОБЛИКУЈ АПЛИКАЦИЈУ\nРеци нам коју функцију желиш и гледај како настаје.\n\nriftn.com/docs",
+   "lang": "sr"
+  },
+  "si-LK": {
+   "title": "Riftn",
+   "short": "සියල්ල ඔබට හිමි වනු ඇත, ඔබ සතුටින් සිටිනු ඇත",
+   "full": "Riftn (පෙර DeHub) යනු එය භාවිත කරන අයටම අයිති විවෘත මූලාශ්‍ර සමාජ මාධ්‍ය ප්‍රොටෝකෝලයකි.\n\nබෙදාගන්න, සොයාගන්න\nවීඩියෝ, කෙටි වීඩියෝ, ඡායාරූප සහ වචන පළ කරන්න. ඔබේ සංග්‍රහය අනුගමනය කරන්නේ කාලය මිස ඇල්ගොරිතමයක් නොවේ.\n\nඔබේ ප්‍රජාව සොයාගන්න\nප්‍රජාවකට එක්වන්න, නැතහොත් ඔබේම එකක් අරඹා එකට උත්සව සැලසුම් කරන්න.\n\nසජීවී වන්න\nවීඩියෝ විකාශය කරන්න, නැතහොත් හඬ කාමරයක් විවෘත කරන්න. මෙහෙයවීම, ග්‍රැෆික් සහ ශබ්ද ප්‍රයෝග ඇතුළත්ය.\n\nසම්බන්ධව සිටින්න\nඅන්තයේ සිට අන්තයට සංකේතනය කළ පණිවිඩවලින් කතාබහ දිගටම කරගෙන යන්න.\n\nතවත් සොයාගන්න\nආකේඩ් ක්‍රීඩා කරන්න, සංගීතය සහ රේඩියෝ අසන්න, AI සහායකයෙකු සමඟ නිර්මාණය කරන්න.\n\nඔබේ පසුම්බිය, ඔබේ යතුරු\nඇතුළත් පසුම්බියේ යතුරු ඇත්තේ ඔබ සතුව පමණි. ඔබ සතුව දැනටමත් ඇති දේ එය පෙන්වා යවයි.\n\nසියල්ල ඔබේ අතේ\nපළකිරීම්වලට පක්ෂව හෝ විපක්ෂව ඡන්දය දෙන්න. ඕනෑම කෙනෙකු ඕනෑම තැනක වාර්තා කරන්න හෝ අවහිර කරන්න.\n\nයෙදුම හැඩගස්වන්න\nඔබට අවශ්‍ය විශේෂාංගය කියන්න, එය ගොඩනැගෙනු බලන්න.\n\nriftn.com/docs",
+   "lang": "si"
+  },
+  "sk": {
+   "title": "Riftn",
+   "short": "Všetko ti bude patriť a budeš šťastný",
+   "full": "Riftn (predtým DeHub) je open source protokol pre sociálne siete, ktorý patrí ľuďom, ktorí ho používajú.\n\nZDIEĽAJ A OBJAVUJ\nZverejňuj videá, shorts, fotky aj texty. Tvoj feed ide podľa času, nie podľa algoritmu.\n\nNÁJDI SVOJU KOMUNITU\nPridaj sa ku komunitám alebo založ vlastnú a plánujte spolu podujatia.\n\nVYSIELAJ NAŽIVO\nStreamuj video alebo otvor audio miestnosť so zabudovanou moderáciou, grafikou a zvukovými efektmi.\n\nZOSTAŇ V KONTAKTE\nPokračuj v rozhovore v správach s koncovým šifrovaním.\n\nOBJAV VIAC\nHraj arkádové hry, počúvaj hudbu a rádio a tvor s AI asistentom.\n\nTVOJA PEŇAŽENKA, TVOJE KĽÚČE\nKľúče k zabudovanej peňaženke máš len ty. Ukazuje a posiela to, čo už vlastníš.\n\nZOSTÁVA TO TVOJE\nHlasuj za príspevky alebo proti nim. Nahlás alebo zablokuj kohokoľvek a kdekoľvek.\n\nTVARUJ APLIKÁCIU\nPovedz nám, akú funkciu chceš, a sleduj, ako vzniká.\n\nriftn.com/docs",
+   "lang": "sk"
+  },
+  "es-ES": {
+   "title": "Riftn",
+   "short": "Lo tendrás todo y serás feliz",
+   "full": "Riftn (antes DeHub) es un protocolo de redes sociales de código abierto que pertenece a quienes lo usan.\n\nCOMPARTE Y DESCUBRE\nPublica videos, shorts, fotos y textos. Tu feed sigue el tiempo, no un algoritmo.\n\nENCUENTRA TU COMUNIDAD\nÚnete a comunidades o crea la tuya y organicen eventos.\n\nTRANSMITE EN VIVO\nTransmite video o abre una sala de audio, con moderación, gráficos y efectos de sonido integrados.\n\nSIGUE EN CONTACTO\nContinúa la charla con mensajes cifrados de extremo a extremo.\n\nEXPLORA MÁS\nJuega en el arcade, escucha música y radio, y crea con un asistente de IA.\n\nTU BILLETERA, TUS CLAVES\nLa billetera integrada de autocustodia muestra y envía lo que ya tienes.\n\nTÚ DECIDES\nVota las publicaciones a favor o en contra. Denuncia o bloquea a cualquiera, donde sea.\n\nDALE FORMA A LA APP\nDinos qué función quieres y mira cómo la construimos.\n\nriftn.com/docs",
+   "lang": "es"
+  },
+  "es-419": {
+   "title": "Riftn",
+   "short": "Lo tendrás todo y serás feliz",
+   "full": "Riftn (antes DeHub) es un protocolo de redes sociales de código abierto que pertenece a quienes lo usan.\n\nCOMPARTE Y DESCUBRE\nPublica videos, shorts, fotos y textos. Tu feed sigue el tiempo, no un algoritmo.\n\nENCUENTRA TU COMUNIDAD\nÚnete a comunidades o crea la tuya y organicen eventos.\n\nTRANSMITE EN VIVO\nTransmite video o abre una sala de audio, con moderación, gráficos y efectos de sonido integrados.\n\nSIGUE EN CONTACTO\nContinúa la charla con mensajes cifrados de extremo a extremo.\n\nEXPLORA MÁS\nJuega en el arcade, escucha música y radio, y crea con un asistente de IA.\n\nTU BILLETERA, TUS CLAVES\nLa billetera integrada de autocustodia muestra y envía lo que ya tienes.\n\nTÚ DECIDES\nVota las publicaciones a favor o en contra. Denuncia o bloquea a cualquiera, donde sea.\n\nDALE FORMA A LA APP\nDinos qué función quieres y mira cómo la construimos.\n\nriftn.com/docs",
+   "lang": "es"
+  },
+  "es-US": {
+   "title": "Riftn",
+   "short": "Lo tendrás todo y serás feliz",
+   "full": "Riftn (antes DeHub) es un protocolo de redes sociales de código abierto que pertenece a quienes lo usan.\n\nCOMPARTE Y DESCUBRE\nPublica videos, shorts, fotos y textos. Tu feed sigue el tiempo, no un algoritmo.\n\nENCUENTRA TU COMUNIDAD\nÚnete a comunidades o crea la tuya y organicen eventos.\n\nTRANSMITE EN VIVO\nTransmite video o abre una sala de audio, con moderación, gráficos y efectos de sonido integrados.\n\nSIGUE EN CONTACTO\nContinúa la charla con mensajes cifrados de extremo a extremo.\n\nEXPLORA MÁS\nJuega en el arcade, escucha música y radio, y crea con un asistente de IA.\n\nTU BILLETERA, TUS CLAVES\nLa billetera integrada de autocustodia muestra y envía lo que ya tienes.\n\nTÚ DECIDES\nVota las publicaciones a favor o en contra. Denuncia o bloquea a cualquiera, donde sea.\n\nDALE FORMA A LA APP\nDinos qué función quieres y mira cómo la construimos.\n\nriftn.com/docs",
+   "lang": "es"
+  },
+  "sw": {
+   "title": "Riftn",
+   "short": "Utamiliki kila kitu na utakuwa na furaha",
+   "full": "Riftn (zamani DeHub) ni itifaki huria ya mitandao ya kijamii inayomilikiwa na watu wanaoitumia.\n\nSHIRIKI NA UGUNDUE\nChapisha video, video fupi, picha na maneno. Mlisho wako hufuata wakati, si algoriti.\n\nPATA JAMII YAKO\nJiunge na jamii au anzisha yako na mpange matukio pamoja.\n\nNENDA MUBASHARA\nTiririsha video au fungua chumba cha sauti, chenye usimamizi, michoro na madoido ya sauti.\n\nENDELEA KUWASILIANA\nEndelea kuzungumza kwa ujumbe uliosimbwa mwisho hadi mwisho.\n\nGUNDUA ZAIDI\nCheza michezo ya arcade, sikiliza muziki na redio, na ubuni ukitumia msaidizi wa AI.\n\nPOCHI YAKO, FUNGUO ZAKO\nNi wewe tu mwenye funguo za pochi iliyojengewa ndani. Inaonyesha na kutuma unachomiliki tayari.\n\nINABAKI YAKO\nPigia machapisho kura ya juu au chini. Ripoti au zuia mtu yeyote, popote.\n\nUNDA PROGRAMU\nTuambie kipengele unachotaka na ukione kikijengwa.\n\nriftn.com/docs",
+   "lang": "sw"
+  },
+  "sv-SE": {
+   "title": "Riftn",
+   "short": "Du kommer att äga allt och vara lycklig",
+   "full": "Riftn (tidigare DeHub) är ett protokoll för sociala medier med öppen källkod som ägs av dem som använder det.\n\nDELA OCH UPPTÄCK\nLägg upp videor, shorts, bilder och texter. Ditt flöde följer tiden, inte en algoritm.\n\nHITTA DIN COMMUNITY\nGå med i eller starta communityn och planera event tillsammans.\n\nSÄND LIVE\nStrömma video eller öppna ett ljudrum, med inbyggd moderering, overlays och ljudeffekter.\n\nHÅLL KONTAKTEN\nPrata vidare i meddelanden med totalsträckskryptering.\n\nUTFORSKA MER\nSpela arkadspel, lyssna på musik och radio och skapa med en AI-assistent.\n\nDIN PLÅNBOK, DINA NYCKLAR\nI den inbyggda plånboken har bara du nycklarna. Den visar och skickar det du redan äger.\n\nDET FÖRBLIR DITT\nRösta inlägg upp eller ner. Anmäl eller blockera vem som helst, var som helst.\n\nFORMA APPEN\nBerätta vilken funktion du vill ha och se den byggas.\n\nriftn.com/docs",
+   "lang": "sv"
+  },
+  "ta-IN": {
+   "title": "Riftn",
+   "short": "எல்லாம் உங்களுடையதாகும், மகிழ்ச்சியாக இருப்பீர்கள்",
+   "full": "Riftn (முன்பு DeHub) ஓர் ஓப்பன் சோர்ஸ் சமூக ஊடக நெறிமுறை. இதைப் பயன்படுத்தும் மக்களே இதன் உரிமையாளர்கள்.\n\nபகிருங்கள், கண்டறியுங்கள்\nவீடியோ, ஷார்ட்ஸ், படங்கள், எழுத்துகளைப் பதிவிடுங்கள். உங்கள் ஃபீட் நேரத்தைப் பின்பற்றுகிறது, அல்காரிதத்தை அல்ல.\n\nஉங்கள் சமூகத்தைக் கண்டறியுங்கள்\nசமூகங்களில் சேருங்கள் அல்லது உங்களுடையதைத் தொடங்குங்கள், நிகழ்வுகளை ஒன்றாகத் திட்டமிடுங்கள்.\n\nநேரலைக்குச் செல்லுங்கள்\nவீடியோவை ஒளிபரப்புங்கள் அல்லது ஆடியோ அறையைத் திறக்கவும். மாடரேஷன், ஓவர்லே, ஒலி விளைவுகள் உள்ளேயே உள்ளன.\n\nதொடர்பில் இருங்கள்\nமுழுமையாக என்கிரிப்ட் செய்யப்பட்ட செய்திகளில் பேச்சைத் தொடருங்கள்.\n\nமேலும் கண்டறியுங்கள்\nஆர்கேட் கேம்கள் விளையாடுங்கள், இசையும் வானொலியும் கேளுங்கள், AI உதவியாளருடன் உருவாக்குங்கள்.\n\nஉங்கள் வாலட், உங்கள் சாவிகள்\nஉள்ளமைந்த வாலட்டின் சாவிகள் உங்களிடம் மட்டுமே உள்ளன. உங்களிடம் ஏற்கெனவே இருப்பதை அது காட்டும், அனுப்பும்.\n\nஎல்லாம் உங்கள் கையில்\nபதிவுகளுக்கு ஆதரவாகவோ எதிராகவோ வாக்களியுங்கள். யாரையும், எங்கும் புகாரளிக்கலாம் அல்லது தடுக்கலாம்.\n\nஆப்பை வடிவமையுங்கள்\nஉங்களுக்கு வேண்டிய அம்சத்தைச் சொல்லுங்கள், அது உருவாவதைப் பாருங்கள்.\n\nriftn.com/docs",
+   "lang": "ta"
+  },
+  "te-IN": {
+   "title": "Riftn",
+   "short": "అన్నీ మీ సొంతమవుతాయి, మీరు సంతోషంగా ఉంటారు",
+   "full": "Riftn (గతంలో DeHub) ఒక ఓపెన్ సోర్స్ సోషల్ మీడియా ప్రోటోకాల్. దీన్ని వాడే వాళ్లే దీని యజమానులు.\n\nపంచుకోండి, కనుగొనండి\nవీడియోలు, షార్ట్స్, ఫోటోలు, మాటలు పోస్ట్ చేయండి. మీ ఫీడ్ సమయాన్ని అనుసరిస్తుంది, అల్గారిథమ్‌ను కాదు.\n\nమీ కమ్యూనిటీని కనుగొనండి\nకమ్యూనిటీల్లో చేరండి లేదా మీది ప్రారంభించండి, కలిసి ఈవెంట్‌లు ప్లాన్ చేయండి.\n\nలైవ్‌కు వెళ్లండి\nవీడియో స్ట్రీమ్ చేయండి లేదా ఆడియో రూమ్ తెరవండి. మోడరేషన్, ఓవర్‌లేలు, సౌండ్‌బోర్డ్‌లు ముందే ఉన్నాయి.\n\nటచ్‌లో ఉండండి\nఎండ్-టు-ఎండ్ ఎన్‌క్రిప్టెడ్ మెసేజ్‌లలో మాట్లాడుతూ ఉండండి.\n\nమరిన్ని కనుగొనండి\nఆర్కేడ్ గేమ్‌లు ఆడండి, సంగీతం, రేడియో వినండి, AI అసిస్టెంట్‌తో కొత్తవి సృష్టించండి.\n\nమీ వాలెట్, మీ కీలు\nబిల్ట్-ఇన్ వాలెట్ కీలు మీ దగ్గర మాత్రమే ఉంటాయి. మీ దగ్గర ఇప్పటికే ఉన్నదాన్ని అది చూపిస్తుంది, పంపుతుంది.\n\nఅంతా మీ చేతుల్లో\nపోస్ట్‌లకు అనుకూలంగా లేదా వ్యతిరేకంగా ఓటు వేయండి. ఎవరినైనా, ఎక్కడైనా రిపోర్ట్ లేదా బ్లాక్ చేయండి.\n\nయాప్‌ను తీర్చిదిద్దండి\nమీకు కావాల్సిన ఫీచర్ చెప్పండి, అది తయారవడం చూడండి.\n\nriftn.com/docs",
+   "lang": "te"
+  },
+  "th": {
+   "title": "Riftn",
+   "short": "คุณจะเป็นเจ้าของทุกอย่างและมีความสุข",
+   "full": "Riftn (เดิมชื่อ DeHub) คือโปรโตคอลโซเชียลมีเดียแบบโอเพนซอร์สที่ผู้ใช้เป็นเจ้าของ\n\nแชร์และค้นพบ\nโพสต์วิดีโอ คลิปสั้น รูปภาพ และข้อความ ฟีดของคุณเรียงตามเวลา ไม่ใช่ตามอัลกอริทึม\n\nค้นหาชุมชนของคุณ\nเข้าร่วมหรือสร้างชุมชน แล้ววางแผนกิจกรรมด้วยกัน\n\nไลฟ์สด\nสตรีมวิดีโอหรือเปิดห้องเสียง พร้อมเครื่องมือดูแลห้อง โอเวอร์เลย์ และซาวด์บอร์ดในตัว\n\nติดต่อกันเสมอ\nคุยต่อผ่านข้อความที่เข้ารหัสตั้งแต่ต้นทางถึงปลายทาง\n\nสำรวจเพิ่มเติม\nเล่นเกมอาร์เคด ฟังเพลงและวิทยุ และสร้างสรรค์กับผู้ช่วย AI\n\nกระเป๋าของคุณ กุญแจของคุณ\nมีเพียงคุณที่ถือกุญแจของกระเป๋าเงินในแอป กระเป๋านี้แสดงและส่งสิ่งที่คุณมีอยู่แล้ว\n\nคุณเป็นคนคุม\nโหวตขึ้นหรือลงให้โพสต์ รายงานหรือบล็อกใครก็ได้ ทุกที่\n\nร่วมสร้างแอป\nบอกเราว่าอยากได้ฟีเจอร์อะไร แล้วดูมันเกิดขึ้นจริง\n\nriftn.com/docs",
+   "lang": "th"
+  },
+  "tr-TR": {
+   "title": "Riftn",
+   "short": "Her şeye sahip olacaksın ve mutlu olacaksın",
+   "full": "Riftn (eski adıyla DeHub), onu kullanan insanlara ait açık kaynaklı bir sosyal medya protokolüdür.\n\nPAYLAŞ VE KEŞFET\nVideo, kısa video, fotoğraf ve yazı paylaş. Akışın algoritmayı değil, zamanı izler.\n\nTOPLULUĞUNU BUL\nTopluluklara katıl ya da kendininkini kur, etkinlikleri birlikte planlayın.\n\nCANLI YAYINA GEÇ\nVideo yayınla ya da bir ses odası aç. Moderasyon, ekran grafikleri ve ses efektleri hazır.\n\nBAĞLANTIDA KAL\nUçtan uca şifreli mesajlarla sohbete devam et.\n\nDAHA FAZLASINI KEŞFET\nAtari oyunları oyna, müzik ve radyo dinle, yapay zekâ asistanıyla üret.\n\nSENİN CÜZDANIN, SENİN ANAHTARLARIN\nDahili cüzdanın anahtarları yalnızca sende. Zaten sahip olduklarını gösterir ve gönderir.\n\nKONTROL SENDE\nGönderilere artı ya da eksi oy ver. Herkesi, her yerde bildir veya engelle.\n\nUYGULAMAYI ŞEKİLLENDİR\nİstediğin özelliği söyle, yapılışını izle.\n\nriftn.com/docs",
+   "lang": "tr"
+  },
+  "uk": {
+   "title": "Riftn",
+   "short": "Усе буде твоїм і ти будеш щасливий",
+   "full": "Riftn (раніше DeHub) — протокол соціальних мереж із відкритим кодом. Він належить тим, хто ним користується.\n\nДІЛИСЯ ТА ВІДКРИВАЙ\nПублікуй відео, короткі ролики, фото й тексти. Стрічка йде за часом, а не за алгоритмом.\n\nЗНАЙДИ СВОЮ СПІЛЬНОТУ\nПриєднуйся до спільнот або створюй власні та плануйте події разом.\n\nВИХОДЬ В ЕФІР\nВеди відеотрансляції або відкрий аудіокімнату. Модерація, оверлеї та звукові ефекти вже вбудовані.\n\nЗАЛИШАЙСЯ НА ЗВ'ЯЗКУ\nПродовжуй розмову в повідомленнях із наскрізним шифруванням.\n\nВІДКРИВАЙ БІЛЬШЕ\nГрай в аркади, слухай музику й радіо, твори разом із ШІ-асистентом.\n\nТВІЙ ГАМАНЕЦЬ, ТВОЇ КЛЮЧІ\nКлючі від вбудованого гаманця маєш лише ти. Він показує та надсилає те, що в тебе вже є.\n\nУСЕ ПІД ТВОЇМ КОНТРОЛЕМ\nГолосуй за дописи або проти. Поскаржся на будь-кого або заблокуй його будь-де.\n\nЗМІНЮЙ ЗАСТОСУНОК\nСкажи, яка функція тобі потрібна, і дивись, як вона з'являється.\n\nriftn.com/docs",
+   "lang": "uk"
+  },
+  "ur": {
+   "title": "Riftn",
+   "short": "سب کچھ آپ کا ہوگا اور آپ خوش رہیں گے",
+   "full": "Riftn (سابقہ DeHub) ایک اوپن سورس سوشل میڈیا پروٹوکول ہے جس کے مالک اسے استعمال کرنے والے لوگ ہیں۔\n\nشیئر کریں اور دریافت کریں\nویڈیوز، شارٹس، تصاویر اور تحریریں پوسٹ کریں۔ آپ کی فیڈ وقت کے مطابق چلتی ہے، الگورتھم کے نہیں۔\n\nاپنی برادری ڈھونڈیں\nبرادریوں میں شامل ہوں یا اپنی بنائیں اور مل کر تقریبات کا منصوبہ بنائیں۔\n\nلائیو جائیں\nویڈیو اسٹریم کریں یا آڈیو روم کھولیں، جس میں نگرانی، گرافکس اور صوتی اثرات شامل ہیں۔\n\nرابطے میں رہیں\nاینڈ ٹو اینڈ انکرپٹڈ پیغامات میں بات جاری رکھیں۔\n\nمزید دریافت کریں\nآرکیڈ گیمز کھیلیں، موسیقی اور ریڈیو سنیں، اور AI اسسٹنٹ کے ساتھ تخلیق کریں۔\n\nآپ کا والٹ، آپ کی چابیاں\nبلٹ اِن والٹ کی چابیاں صرف آپ کے پاس ہیں۔ یہ وہی دکھاتا اور بھیجتا ہے جو پہلے سے آپ کا ہے۔\n\nاختیار آپ کا\nپوسٹس کے حق میں یا خلاف ووٹ دیں۔ کسی کو بھی، کہیں بھی رپورٹ یا بلاک کریں۔\n\nایپ کو شکل دیں\nہمیں بتائیں آپ کو کون سا فیچر چاہیے اور اسے بنتے دیکھیں۔\n\nriftn.com/docs",
+   "lang": "ur"
+  },
+  "vi": {
+   "title": "Riftn",
+   "short": "Bạn sẽ sở hữu mọi thứ và hạnh phúc",
+   "full": "Riftn (trước đây là DeHub) là giao thức mạng xã hội mã nguồn mở, thuộc sở hữu của chính người dùng.\n\nCHIA SẺ VÀ KHÁM PHÁ\nĐăng video, video ngắn, ảnh và bài viết. Bảng tin của bạn đi theo thời gian, không theo thuật toán.\n\nTÌM CỘNG ĐỒNG CỦA BẠN\nTham gia hoặc lập cộng đồng và cùng nhau lên kế hoạch sự kiện.\n\nPHÁT TRỰC TIẾP\nPhát video hoặc mở phòng âm thanh, có sẵn công cụ kiểm duyệt, lớp phủ và bảng âm thanh.\n\nGIỮ LIÊN LẠC\nTiếp tục trò chuyện bằng tin nhắn mã hóa đầu cuối.\n\nKHÁM PHÁ THÊM\nChơi game arcade, nghe nhạc và radio, sáng tạo cùng trợ lý AI.\n\nVÍ CỦA BẠN, KHÓA CỦA BẠN\nChỉ bạn giữ khóa của chiếc ví tích hợp. Ví hiển thị và gửi những gì bạn đang có.\n\nLUÔN LÀ CỦA BẠN\nBỏ phiếu lên hoặc xuống cho bài viết. Báo cáo hoặc chặn bất kỳ ai, ở bất cứ đâu.\n\nĐỊNH HÌNH ỨNG DỤNG\nCho chúng tôi biết tính năng bạn muốn và xem nó thành hình.\n\nriftn.com/docs",
+   "lang": "vi"
+  },
+  "zu": {
+   "title": "Riftn",
+   "short": "Uzoba nakho konke futhi ujabule",
+   "full": "I-Riftn (phambilini eyayiyi-DeHub) iyiphrothokholi yenkundla yezokuxhumana enomthombo ovulekile, engeyabantu abayisebenzisayo.\n\nYABELANA FUTHI UTHOLE\nThumela amavidiyo, amavidiyo amafushane, izithombe namazwi. Okuphakelayo kwakho kulandela isikhathi, hhayi i-algorithm.\n\nTHOLA UMPHAKATHI WAKHO\nJoyina noma uqale imiphakathi futhi nihlele imicimbi ndawonye.\n\nYIYA BUKHOMA\nSakaza ividiyo noma uvule igumbi lomsindo, elinokulawula, izithombe eziphezulu nemisindo ekhethekile.\n\nHLALA UXHUMEKILE\nQhubeka uxoxa ngemiyalezo ebethelwe kusukela ekuqaleni kuya ekugcineni.\n\nHLOLA OKWENGEZIWE\nDlala imidlalo ye-arcade, lalela umculo nomsakazo, futhi udale nomsizi we-AI.\n\nIWOLETHI YAKHO, OKHIYE BAKHO\nNguwe wedwa ophethe okhiye bewolethi eyakhelwe ngaphakathi. Ibonisa futhi ithumele lokho osuvele unakho.\n\nKUHLALA KUNGOKWAKHO\nVotela okuthunyelwe phezulu noma phansi. Bika noma uvimbe noma ubani, noma kuphi.\n\nLOLONGA I-APP\nSitshele isici osifunayo ubone sakhiwa.\n\nriftn.com/docs",
+   "lang": "zu"
+  }
+ }
+}

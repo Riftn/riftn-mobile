@@ -5,8 +5,8 @@
 //   STORE_LISTING=apple    fill LISTING_VERSION in App Store Connect
 //   STORE_LISTING=play     fill the Play listing, held back from review
 //
-// LISTING_DIR holds listing.json ({ apple, play }) and one folder of pictures
-// per language: iphone/1-8.jpg, android/1-8.jpg, tablet/1-8.jpg, feature.jpg.
+// store-listing/listing.json holds the words. LISTING_DIR holds one folder of
+// pictures per language (store-listing/draw.cjs makes them): iphone/1-8.jpg, android/1-8.jpg, tablet/1-8.jpg, feature.jpg.
 // Store keys come from the Expo project, stay in this process and are never
 // printed.
 import { createHash, createSign } from 'node:crypto';
@@ -24,7 +24,7 @@ const mode = process.env.STORE_LISTING;
 const dir = process.env.LISTING_DIR ?? '';
 const only = (process.env.LISTING_ONLY ?? '').split(/[\s,]+/).filter(Boolean);
 const wanted = l => !only.length || only.includes(l);
-const listing = existsSync(join(dir, 'listing.json')) ? JSON.parse(readFileSync(join(dir, 'listing.json'), 'utf8')) : null;
+const listing = JSON.parse(readFileSync(new URL('../store-listing/listing.json', import.meta.url), 'utf8'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const b64 = v => Buffer.from(JSON.stringify(v)).toString('base64url');
 const pictures = (lang, kind) => {
