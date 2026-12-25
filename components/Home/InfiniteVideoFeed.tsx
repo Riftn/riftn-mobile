@@ -4,6 +4,8 @@ import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useFlingSettle } from "../../hooks/useFlingSettle";
+import { useFrostFollow } from "../../hooks/useFrostFollow";
+import { FrostFollowContext } from "../theme/CardFrost";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -444,6 +446,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const listRef = useRef<FlashListRef<FeedRow>>(null);
   // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
   const flingSettle = useFlingSettle(listRef);
+  // Each card's frosted back travels with the list itself (hooks/useFrostFollow).
+  const frost = useFrostFollow(listRef);
   // Posts (not videos) currently reported to their view tracker, by list key.
   const visibleTokensRef = useRef<Map<string, TokenId>>(new Map());
   const prevYRef = useRef(0);
@@ -1205,9 +1209,11 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   }, [listMounted]);
   // A hidden page is first laid out when a swipe reveals it. The page on
   // screen has its rows already and needs no render for this.
+  const placeFrost = frost.place;
   const handleListLayout = useCallback((e: LayoutChangeEvent) => {
+    placeFrost();
     if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);
-  }, []);
+  }, [placeFrost]);
 
   useEffect(() => {
     if (endReached) onEndReachedAll?.();
@@ -1674,6 +1680,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     // off screen gets a view of its own and its first layout is reported.
     <View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>
       <MenuViewport>
+      <FrostFollowContext.Provider value={frost.follow}>
       <AnimatedFlashList
         ref={listRef}
         showsVerticalScrollIndicator={false}
@@ -1714,7 +1721,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
         // Standalone lists use the less frequent JS offset callback.
         // A settling fling reads every offset back (hooks/useFlingSettle).
-        scrollEventThrottle={scrollHandler || flingSettle.active ? 16 : 24}
+        scrollEventThrottle={scrollHandler || flingSettle.active || frost.follow ? 16 : 24}
         decelerationRate={flingSettle.rate}
         // Visibility, autoplay and view tracking for feed posts
         viewabilityConfig={viewabilityConfig}
@@ -1722,7 +1729,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         refreshControl={refreshControl}
         ListFooterComponent={listFooter}
         ListEmptyComponent={unshown ? null : listEmpty}
+        onCommitLayoutEffect={frost.follow ? frost.place : undefined}
       />
+      </FrostFollowContext.Provider>
       </MenuViewport>
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
       <HeldPostMenu menu={postMenu} />

@@ -94,6 +94,7 @@ import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { videoQuarterTurn } from '../../libs/video-display-aspect';
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useCellState } from "../../hooks/useCellState";
+import { useKeepWhileScrolling } from "../../hooks/useKeepWhileScrolling";
 import { toastInfo } from "../../libs/toast";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { retryTranscode } from "../../services/nft.service";
@@ -253,6 +254,8 @@ interface FeedVideoPlayerProps {
   onPictureInPictureChange?: (active: boolean) => void;
   /** The feed keeps its poster mounted underneath this temporary player. */
   sharedPoster?: boolean;
+  /** Its card has left the screen mid-scroll: paused, and taken down once the feed rests. */
+  leaving?: boolean;
 }
 
 // Grace period before a scrolled-to video gets a media source at all, so a
@@ -388,6 +391,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   onUserStarted,
   onPictureInPictureChange,
   sharedPoster = false,
+  leaving = false,
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -1046,8 +1050,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       // the same frame can't start a card that has already scrolled off.
       pendingPlayRef.current = false;
       if (isPlayingRef.current) stopPlayback();
-      setSourceRequested(false);
       setHasStartedAutoplay(false);
+      if (leaving) return;
+      setSourceRequested(false);
       setVideoReady(false);
       setFirstFrameRendered(false);
       setShowControls(false);
@@ -1056,7 +1061,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       clearHideTimer();
       return;
     }
-    if (hasStartedAutoplay) return;
+    if (hasStartedAutoplay || leaving) return;
     if (videoSession.userPaused || player.playing) return;
     // Visible, but the scroll position gave autoplay to another card. This one
     // stays mounted and tappable; it just does not start itself.
@@ -1085,7 +1090,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       flushPendingPlay();
     }, autoplaySettled ? 0 : AUTOPLAY_DELAY);
     return () => { if (autoplayTimerRef.current) { clearTimeout(autoplayTimerRef.current); autoplayTimerRef.current = null; } };
-  }, [canPlay, isVisible, isAutoplayActive, hasStartedAutoplay, liteMode, autoplayEnabled, autoplaySettled, flushPendingPlay, clearHideTimer, startHideTimer, beginStarting, endStarting]);
+  }, [canPlay, isVisible, leaving, isAutoplayActive, hasStartedAutoplay, liteMode, autoplayEnabled, autoplaySettled, flushPendingPlay, clearHideTimer, startHideTimer, beginStarting, endStarting]);
 
   // Autoplay is exclusive: when the scroll hands it to another card, a card
   // that started ITSELF gives up the screen and its native player. One the
@@ -1103,12 +1108,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     if ((isAutoplayActive && autoplayEnabled) || userStartedRef.current) return;
     pendingPlayRef.current = false;
     if (isPlayingRef.current) stopPlayback();
-    setSourceRequested(false);
     setHasStartedAutoplay(false);
+    if (leaving) return;
+    setSourceRequested(false);
     setVideoReady(false);
     setFirstFrameRendered(false);
     endStarting();
-  }, [isAutoplayActive, autoplayEnabled, stopPlayback, endStarting]);
+  }, [isAutoplayActive, autoplayEnabled, leaving, stopPlayback, endStarting]);
 
   // Muted autoplay must not claim the session: on iOS a non-mixing category
   // stops whatever the viewer was listening to in another app.
@@ -1661,7 +1667,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         </View>
       ))}
 
-      {canPlay && isVisible && sourceRequested && ownsVideo && player && (
+      {canPlay && (isVisible || leaving) && sourceRequested && ownsVideo && player && (
         <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
         <PersistentVideoView
           ref={videoViewRef}
@@ -1680,10 +1686,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           // normal view hierarchy, so it respects z-order and clipping.
           surfaceType="textureView"
           onFirstFrameRender={() => { setFirstFrameRendered(true); recovery.progress(); }}
-          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: !songMode && firstFrameRendered && (hideControls
+          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: !songMode && firstFrameRendered && (leaving || (hideControls
             ? (hasStartedAutoplay && videoReady)
             : (isPlaying || hasStartedAutoplay)
-          ) ? 1 : 0 }]}
+          )) ? 1 : 0 }]}
         />
         </View>
       )}
@@ -2707,7 +2713,8 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   // ladder is retired the MP4 starts on a fresh one, and a tap carries over
   // through startOnMount. Swapping the source in place stops playback.
   const onLadder = videoUrl !== props.mp4Url;
-  const activePlayer = mountPlayer ? (
+  const playerMounted = useKeepWhileScrolling(mountPlayer, postKey) && (mountPlayer || !props.postPage);
+  const activePlayer = playerMounted ? (
     <FeedVideoPlayerActive
       key={onLadder ? `${postKey}:hls` : postKey}
       {...props}
@@ -2721,6 +2728,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       autoplaySettled={autoplaySettled}
       onUserStarted={markWanted}
       sharedPoster={!props.postPage}
+      leaving={!mountPlayer}
     />
   ) : null;
 
@@ -2744,7 +2752,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       onPress={onPosterPress}
       onTapReaction={props.onTapReaction}
       feedPreview={!props.postPage && !!props.onOpenViewer && !isContentGated}
-      active={mountPlayer}
+      active={playerMounted}
       onUnmute={videoUrl ? onPosterUnmute : undefined}
     >
       {activePlayer}

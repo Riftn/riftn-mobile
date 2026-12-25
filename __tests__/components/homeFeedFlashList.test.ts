@@ -454,7 +454,7 @@ describe('home feed on FlashList: pages off screen', () => {
     expect(feed).toContain(
       '<View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>',
     );
-    expect(slice(feed, 'const handleListLayout = useCallback(', '}, []);')).toContain(
+    expect(slice(feed, 'const handleListLayout = useCallback(', '}, [placeFrost]);')).toContain(
       'if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);',
     );
     // listMounted mirrors the two early returns that replace the list.

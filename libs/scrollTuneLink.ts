@@ -16,6 +16,16 @@ export function handleScrollTuneLink(url: string | null | undefined): boolean {
     }
     return true;
   }
+  const frost = /^dehub:\/\/scroll-tune\/frost\/(follow|clock)$/i.exec(url ?? '');
+  if (frost) {
+    try {
+      const { setFrostFollow } = require('./frostFollow') as typeof import('./frostFollow');
+      setFrostFollow(frost[1].toLowerCase() === 'follow');
+    } catch {
+      /* tuning is optional */
+    }
+    return true;
+  }
   try {
     const { applyScrollTuneLink } = require('./flingSettle') as typeof import('./flingSettle');
     applyScrollTuneLink(url);
