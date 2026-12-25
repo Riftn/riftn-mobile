@@ -1,4 +1,4 @@
-import { growingPage } from '../../libs/pageLead';
+import { growingPage, pagesHolding } from '../../libs/pageLead';
 
 /** Which rows of the whole list each of the first pages brings. */
 const rows = (size: number, pages: number) => Array.from({ length: pages }, (_, page) => {
@@ -24,6 +24,13 @@ describe('growingPage', () => {
   it('never asks for more than the server hands out', () => {
     for (let size = 5; size <= 60; size++) {
       for (let page = 0; page < 10; page++) expect(growingPage(page, size).limit).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it('knows how many pages a list it already has is made of', () => {
+    expect([0, 1, 15, 16, 30, 31, 60, 61, 120, 121].map((held) => pagesHolding(held, 15))).toEqual([1, 1, 1, 2, 2, 3, 3, 4, 4, 5]);
+    for (const size of [10, 15, 30]) {
+      rows(size, 12).forEach(([, to], page) => expect(pagesHolding(to, size)).toBe(page + 1));
     }
   });
 });
