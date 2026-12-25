@@ -10,12 +10,15 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: scroll-check-${{ github.sha }}
 
 jobs:
   build:
+    # A run id in use-run reuses the apps an earlier run built.
+    if: ${{ !contains(github.event.head_commit.message, 'reuse apps') }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
@@ -67,18 +70,28 @@ jobs:
 
   scroll:
     needs: build
+    if: ${{ always() && needs.build.result != 'failure' && needs.build.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        theme: [winter, system]
+        include:
+          - { name: a, theme: winter, api: 34, gpu: swiftshader_indirect }
+          - { name: b, theme: winter, api: 34, gpu: swangle_indirect }
+          - { name: c, theme: winter, api: 33, gpu: swiftshader_indirect }
+          - { name: d, theme: winter, api: 35, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
+      - name: Which apps
+        id: apps
+        run: echo "run=$(cat .github/scroll-check/use-run 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: apps
           path: out
+          run-id: ${{ needs.build.result == 'skipped' && steps.apps.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -88,19 +101,19 @@ jobs:
       - run: pip install -q perfetto
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           cores: 4
           ram-size: 4096M
           disk-size: 6G
           disable-linux-hw-accel: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
           disable-animations: false
           script: bash .github/scroll-check/run.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: scroll-${{ matrix.theme }}
+          name: scroll-${{ matrix.name }}
           path: shots/
           retention-days: 5

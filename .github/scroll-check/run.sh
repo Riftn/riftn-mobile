@@ -14,7 +14,17 @@ $A svc power stayon true
 read -r W H < <($A wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')
 X=$((W/2)); LO=$((H*72/100)); HI=$((H*28/100))
 
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
+shot() {
+  $A screencap -p /data/local/tmp/s.png && adb pull /data/local/tmp/s.png "shots/$1.png" | tail -1
+}
+alive() {
+  adb get-state >/dev/null 2>&1 && return 0
+  echo "!! the phone is gone at: $1 ($(date +%T))"
+  free -m | head -2; df -h / | tail -1
+  pgrep -a qemu | cut -c1-120 || echo "emulator process has ended"
+  sudo dmesg | tail -8
+  exit 0
+}
 fling() { $A input swipe $X $LO $X $HI "$1"; }
 
 open_app() {
@@ -43,7 +53,7 @@ trace_start() {
 }
 trace_stop() {
   $A "pkill -INT perfetto" ; sleep 2.5
-  adb pull /data/misc/perfetto-traces/s.pb "shots/$1.pb" >/dev/null 2>&1
+  $A chmod 644 /data/misc/perfetto-traces/s.pb; adb pull /data/misc/perfetto-traces/s.pb "shots/$1.pb" | tail -1
 }
 
 measure() { # <build> <round>
@@ -57,6 +67,7 @@ measure() { # <build> <round>
       natural) for _ in 1 2 3; do fling 90; sleep 3; done;;
     esac
     trace_stop "$1-$2-$n"
+    alive "$1 $2 $n"
     [ "$2" = 1 ] && shot "$1-$n"
     # Back up a little so every gesture has feed left to run on.
     $A am start -W -a android.intent.action.VIEW -d dehub://app $PKG >/dev/null; sleep 1
@@ -70,7 +81,9 @@ for R in 1 2; do
     [ "$R" = 1 ] || true
     prepare "$B"
     # Once down and back, so both builds measure pictures that are already here.
+    alive "opened $B"
     for _ in 1 2 3 4 5 6 7 8; do fling 110; sleep 1.2; done
+    alive "warmed up $B"
     $A logcat -d -s ReactNativeJS:W AndroidRuntime:E | tail -5
     measure "$B" "$R"
   done
