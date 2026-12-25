@@ -1,0 +1,51 @@
+import React, { useState } from "react";
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+
+/** Each gift cut out whole on nothing. */
+const GIFT_PICTURES = "https://riftn.com/gift-show/clear";
+
+type Props = {
+  tierKey: string;
+  emoji: string;
+  /** What it costs, in the coin shown beside it. */
+  amount: string;
+  coin: ImageSourcePropType;
+  size: number;
+  /** The pick read back before it is sent: a bigger cost. */
+  large?: boolean;
+  amountTestID?: string;
+};
+
+/** One gift, whole and on a clear background, with what it costs under it. */
+export default function GiftPicture({ tierKey, emoji, amount, coin, size, large = false, amountTestID }: Props) {
+  const [ready, setReady] = useState(false);
+  return (
+    <View style={styles.gift}>
+      <View style={[styles.art, { width: size, height: size }]}>
+        {/* Shows until the picture arrives, and stays if it never does. */}
+        {ready ? null : <Text style={{ fontSize: size * 0.42 }}>{emoji}</Text>}
+        <Image
+          source={{ uri: `${GIFT_PICTURES}/${tierKey}.webp` }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="contain"
+          onLoad={() => setReady(true)}
+        />
+      </View>
+      <View style={[styles.cost, large && styles.costLarge]}>
+        <Image source={coin} style={large ? styles.coinLarge : styles.coin} resizeMode="contain" />
+        <Text testID={amountTestID} style={[styles.amount, large && styles.amountLarge]} numberOfLines={1}>{amount}</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  gift: { alignItems: "center" },
+  art: { alignItems: "center", justifyContent: "center" },
+  cost: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  costLarge: { gap: 8, marginTop: 8 },
+  coin: { width: 16, height: 16 },
+  coinLarge: { width: 24, height: 24 },
+  amount: { color: "#F9FBFF", fontSize: 14, lineHeight: 20, fontWeight: "700" },
+  amountLarge: { fontSize: 22, lineHeight: 28 },
+});
