@@ -1,0 +1,84 @@
+name: TV Amazon build
+on:
+  push:
+    branches: ['tv-amazon/**']
+permissions:
+  contents: read
+concurrency:
+  group: tv-amazon
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install -g eas-cli@28.5.0
+      - name: Point the Amazon channel at the updates every TV gets
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas channel:create tv-amazon --non-interactive || true
+          eas channel:edit tv-amazon --branch tv-production --non-interactive
+      - name: Build the signed APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: eas build --platform android --profile amazon --non-interactive --wait --json > build.json
+      - name: Download and check it
+        run: |
+          curl -fsSL --retry 3 "$(jq -er '(if type=="array" then .[0] else . end) | select(.status=="FINISHED") | .artifacts.buildUrl' build.json)" -o riftn-tv-amazon.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs riftn-tv-amazon.apk | head -4
+          $BT/aapt dump badging riftn-tv-amazon.apk | tee badging.txt | grep -E "^package|sdkVersion|targetSdk|uses-permission|uses-feature|native-code|leanback|application-label:"
+          $BT/aapt dump xmltree riftn-tv-amazon.apk AndroidManifest.xml > manifest.txt
+          grep -q tv-amazon manifest.txt
+          ls -l riftn-tv-amazon.apk; sha256sum riftn-tv-amazon.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftn-tv-amazon
+          path: |
+            riftn-tv-amazon.apk
+            badging.txt
+            manifest.txt
+          retention-days: 90
+  tv:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 30]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: riftn-tv-amazon
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          disable-animations: false
+          script: bash .github/scripts/tv-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-shots-${{ matrix.api }}
+          path: shots/
+          retention-days: 30
