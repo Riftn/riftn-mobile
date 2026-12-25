@@ -10,7 +10,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * launch, so it is left out of the App Store build (config/storefront).
  */
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, TextInput, Pressable, FlatList, StyleSheet } from "react-native";
+import { View, Text, TextInput, FlatList, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -124,14 +124,7 @@ export default function LaunchpadScreen() {
       action={<KitButton label={t("launchpad.retry")} onPress={() => tokensQuery.refetch()} />}
     />
   ) : (
-    <PageEmpty
-      title={t("launchpad.noCoins")}
-      action={
-        DIGITAL_PURCHASES_ENABLED && !search ? (
-          <KitButton variant="quiet" label={t("launchpad.beTheFirst")} onPress={openCreate} />
-        ) : undefined
-      }
-    />
+    <PageEmpty title={t("launchpad.noCoins")} />
   );
 
   return (
@@ -139,15 +132,6 @@ export default function LaunchpadScreen() {
       <ScreenHeader
         title={t("launchpad.title")}
         subtitle={t("launchpad.phaseBadge")}
-        rightContent={
-          DIGITAL_PURCHASES_ENABLED ? (
-            <Pressable onPress={openCreate} accessibilityRole="button" accessibilityLabel={t("launchpad.createCoin")}>
-              <View style={styles.islandBtn}>
-                <Icon name="Plus" size={18} color="#FFFFFF" />
-              </View>
-            </Pressable>
-          ) : undefined
-        }
         tabs={
           <PageTabs
             value={filter}
@@ -186,14 +170,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   tabsWrap: { flexGrow: 0 },
   gutter: { paddingHorizontal: 16, gap: 14 },
-  islandBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
-  },
   heroTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800", marginTop: 6 },
   heroSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 19, marginTop: 4 },
   createBtn: {

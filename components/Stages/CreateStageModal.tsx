@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TextInput, Switch } from "react-native";
+import { View, Text, StyleSheet, TextInput } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { shareWithRef } from "../../libs/shareRef";
 import { TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
@@ -319,7 +320,7 @@ const CreateStageModal: React.FC = () => {
             <Text style={styles.radioTitle}>{t("stages.radioShow.toggle")}</Text>
             <Text style={styles.radioHint}>{t("stages.radioShow.hint")}</Text>
           </View>
-          <Switch value={radioShow} onValueChange={setRadioShow} accessibilityLabel={t("stages.radioShow.toggle")} />
+          <CustomSwitch value={radioShow} onValueChange={setRadioShow} accessibilityLabel={t("stages.radioShow.toggle")} />
         </View>
 
         {mode === "later" && (

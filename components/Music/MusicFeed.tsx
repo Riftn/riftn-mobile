@@ -80,6 +80,7 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { getImageUrl } from "../../libs/misc";
 import { useTranslation } from "react-i18next";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -588,7 +589,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           ? () => musicVideos.fetchNextPage()
           : undefined
       }
-      onEndReachedThreshold={0.6}
+      onEndReachedThreshold={PAGE_LEAD}
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
       onScroll={scrollHandler}

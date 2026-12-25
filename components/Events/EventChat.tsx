@@ -257,7 +257,7 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
           <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" style={{ paddingVertical: 16 }} />
         ) : visible.length === 0 ? (
           <Text style={[styles.faint, { textAlign: "center", paddingVertical: 16 }]}>
-            {`${t("copy.f42e0f66017d", { defaultValue: "No messages yet" })}. ${t("copy.c26c60eb4a6c", { defaultValue: "Be the first to chat." })}`}
+            {t("copy.f42e0f66017d", { defaultValue: "No messages yet" })}
           </Text>
         ) : (
           visible.map((m) => {

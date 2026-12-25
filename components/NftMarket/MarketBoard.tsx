@@ -6,6 +6,7 @@ import Svg, { Polyline } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { ppvTokenLabel } from "../../libs/token-label";
+import { formatCount } from "../../libs/format-count";
 import { quote, type MarketBook } from "../../libs/market/useMarketBook";
 import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from "../../services/nft-market.service";
 import Icon from "../ui/Icon";
@@ -180,13 +181,13 @@ interface RowProps {
  * Who sold it, on a sale card: their name (looked up by wallet when the order
  * carries no profile), then the wallet itself as a small grey line.
  */
-function SellerLines({ address, known, grey }: { address: string; known: MarketOrder["makerProfile"] | null; grey: string }) {
+function SellerLines({ address, known, grey, chain }: { address: string; known: MarketOrder["makerProfile"] | null; grey: string; chain?: string }) {
   const name = usePersonName(address, known ?? null, "");
   const wallet = shortWallet(address);
   return (
     <>
       {name && name !== wallet ? <Text numberOfLines={1} style={[s.creator, s.seller]}>{name}</Text> : null}
-      <Text numberOfLines={1} style={[s.wallet, { color: grey }]}>{wallet}</Text>
+      <Text numberOfLines={1} style={[s.wallet, { color: grey }]}>{[wallet, chain].filter(Boolean).join(" · ")}</Text>
     </>
   );
 }
@@ -200,7 +201,7 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
   // On a sale the seller is the listing's maker, or the taker of a filled offer.
   const seller = book.section === "sales" ? (order.kind === "offer" ? order.taker : order.maker) : null;
   const pick = canTrade && !own && book.section === "items" && (selecting || book.pro);
-  const lot = (order.items?.length ?? 1) > 1 ? t("nftMarket.bundleBadge", { defaultValue: "Bundle ×{{n}}", n: order.items!.length }) : order.amount !== "1" ? "×" + order.amount : "";
+  const lot = (order.items?.length ?? 1) > 1 ? t("nftMarket.bundleBadge", { defaultValue: "Bundle ×{{n}}", n: formatCount(order.items!.length) }) : order.amount !== "1" ? "×" + formatCount(Number(order.amount)) : "";
   const check = pick && (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={name} accessibilityState={{ checked: selected }} hitSlop={7} onPress={onToggle} style={[s.check, selected && s.active]}>
       {selected ? <Icon name="Check" color="#09090b" size={15} /> : null}
@@ -224,11 +225,11 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
     <View style={[s.grow, s.card, selected && s.selected]}>
       <Pressable onPress={pick ? onToggle : onOpen} accessibilityRole="button">
         <NftArt uri={order.nftImage} postTokenId={listingPostTokenId(order)} width={width} style={s.art} />
-        <KeepDarkScope><Text style={s.badge}>{CHAIN_LABEL[order.chainId]} {lot}</Text></KeepDarkScope>
+        {lot ? <KeepDarkScope><Text style={s.badge}>{lot}</Text></KeepDarkScope> : null}
         <Text numberOfLines={1} style={[s.heading, s.name]}>{name}</Text>
         {seller ? (
-          <SellerLines address={seller} known={order.kind === "offer" ? null : order.makerProfile} grey={metaGrey} />
-        ) : creator ? <Text numberOfLines={1} style={[s.creator, { color: metaGrey }]}>{creator}</Text> : null}
+          <SellerLines address={seller} known={order.kind === "offer" ? null : order.makerProfile} grey={metaGrey} chain={CHAIN_LABEL[order.chainId]} />
+        ) : <Text numberOfLines={1} style={[s.creator, { color: metaGrey }]}>{[creator, CHAIN_LABEL[order.chainId]].filter(Boolean).join(" · ")}</Text>}
         <View style={[s.line, s.meta]}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={[s.heading, s.grow]}>{price(order)}</Text>
           {canTrade && !own && !selecting && <View style={s.buy}><Text style={s.text}>{t("nftMarket.buy", { defaultValue: "Buy" })}</Text></View>}

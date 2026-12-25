@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
+import { dehubAuthHeaders } from "./ai.service";
 import {
   contentTypeForExtension,
   fileExtension,
@@ -508,6 +509,7 @@ export function updateGroupBotSettings(w: string, communityId: string, patch: Gr
 /** Ask the AI Admin; it answers in the chat itself. */
 export async function askAiAdmin(communityId: string, prompt: string, askerName?: string) {
   const { error } = await supabase.functions.invoke("community-admin-chat", {
+    headers: await dehubAuthHeaders(),
     body: { communityId, prompt: prompt.slice(0, 2000), askerName },
   });
   if (error) throw error;

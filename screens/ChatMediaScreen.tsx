@@ -102,7 +102,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader icon="images" title={t("chatMedia.title", { defaultValue: "Chat media" })} canGoBack />
       <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: SIDE, gap: 8, paddingBottom: 8 }}>
+        {chats.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: SIDE, gap: 8, paddingBottom: 8 }}>
           {chip("all", t("chatMedia.allChats", { defaultValue: "All chats" }), picked === null, () => setPicked(null))}
           {chats.map((c) => chip(c.id, c.name, picked === c.id, () => setPicked(c.id), (
             <View style={{ width: 20, height: 20, borderRadius: 4, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "hsla(0, 0%, 100%, 0.1)" }}>
@@ -111,7 +111,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
                 : <Text style={{ fontSize: 10, fontWeight: "700", color: chipInk(picked === c.id) }} className={picked === c.id ? undefined : "text-theme-neutrals-100"}>{c.name?.charAt(0).toUpperCase()}</Text>}
             </View>
           )))}
-        </ScrollView>
+        </ScrollView>}
         <View style={{ paddingHorizontal: SIDE, paddingBottom: 12 }}>
           <PageTabs tabs={tabs} value={kind} onChange={setKind} size="sm" />
         </View>

@@ -80,9 +80,6 @@ export default function AffiliateGuideCard({ autoOpen = false }: { autoOpen?: bo
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.title}>{t("affiliateGuide.title", "New here? Watch the 2-minute guide")}</Text>
-          <Text style={styles.body}>
-            {t("affiliateGuide.body", "Where your invite link is, how to copy and share it, and what you earn.")}
-          </Text>
         </View>
       </Pressable>
       <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setOpen(false)}>
@@ -97,12 +94,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    borderRadius: 16,
-    padding: 12,
-    marginTop: 16,
   },
   thumb: {
     width: 96,
@@ -122,7 +113,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", lineHeight: 19 },
-  body: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 2 },
   playerRoot: { flex: 1, backgroundColor: "#000000" },
   playerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
   playerTitle: { flex: 1, color: "#FFFFFF", fontSize: 15, fontWeight: "700" },

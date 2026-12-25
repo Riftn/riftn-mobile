@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Switch, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import CustomSwitch from '../components/ui/CustomSwitch';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '../services/agent-welcome.service';
@@ -42,11 +43,11 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     <Text style={styles.title}>{t('agents.welcome.title')}</Text>
     <View style={styles.row}>
       <Text style={styles.text}>{t('agents.welcome.follow')}</Text>
-      <Switch value={follow} disabled={save.isPending} accessibilityLabel={t('agents.welcome.follow')} onValueChange={value => save.mutate({ follow: value })} />
+      <CustomSwitch value={follow} disabled={save.isPending} accessibilityLabel={t('agents.welcome.follow')} onValueChange={value => save.mutate({ follow: value })} />
     </View>
     <View style={styles.row}>
       <Text style={styles.text}>{t('agents.welcome.message')}</Text>
-      <Switch value={message} disabled={save.isPending} accessibilityLabel={t('agents.welcome.message')}
+      <CustomSwitch value={message} disabled={save.isPending} accessibilityLabel={t('agents.welcome.message')}
         onValueChange={value => save.mutate(value ? { message: true, text: text.trim() || defaultText } : { message: false })} />
     </View>
     {message && <View style={styles.events}>
@@ -88,12 +89,12 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
 
 const styles = StyleSheet.create({
   input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 72, textAlignVertical: 'top' },
-  panel: { gap: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 12, padding: 12 },
+  panel: { gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', paddingTop: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },
   muted: { color: '#A1A1AA', fontSize: 12 }, link: { textDecorationLine: 'underline' },
   error: { color: '#fca5a5', fontSize: 13 }, events: { gap: 6 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  step: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  step: { width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: 0.4 }, count: { minWidth: 24, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

@@ -224,7 +224,7 @@ function People({ people }: { people: InsightsPerson[] }) {
       title={t("earningsInsights.people", { defaultValue: "Your top people" })}
       action={<Text style={styles.sub}>{t("earningsInsights.peopleSub", { defaultValue: "Last 30 days" })}</Text>}
     >
-      {!people.length ? <Text style={[styles.empty, rtl && RTL_ALIGN]}>{t("earningsInsights.peopleEmpty", { defaultValue: "People who tip, comment and repost show up here." })}</Text> : people.map((p, i) => {
+      {!people.length ? <Text style={[styles.empty, rtl && RTL_ALIGN]}>{t("earningsInsights.peopleEmpty", { defaultValue: "Nothing yet" })}</Text> : people.map((p, i) => {
         const name = personName(p);
         const username = personUsername(p) || undefined;
         const open = () => showUserProfile(username || p.address);

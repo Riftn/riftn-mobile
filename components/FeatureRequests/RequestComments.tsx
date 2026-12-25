@@ -563,7 +563,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
             style={styles.translateAction}
             testID="request-reply-translate"
           >
-            {translator.busy ? <ActivityIndicator size="small" /> : <Icon name="Languages" size={16} color="#A1A1AA" />}
+            {translator.busy ? <ActivityIndicator color="#A1A1AA" size="small" /> : <Icon name="Languages" size={16} color="#A1A1AA" />}
             <Text style={styles.translateText}>{t("common.translate")}</Text>
           </Pressable>
           <Pressable

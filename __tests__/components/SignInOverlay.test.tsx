@@ -6,6 +6,7 @@ import { awaitTwoFactorCode } from '../../libs/two-factor-login';
 import { SignInOverlay } from '../../screens/auth/SignInScreen';
 import { useAuthActions, useAuthState } from '../../context/AuthContext';
 
+jest.mock('../../components/ui/CustomSwitch', () => ({ __esModule: true, default: require('react-native').Switch }));
 jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: jest.fn() }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));

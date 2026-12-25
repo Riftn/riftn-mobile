@@ -19,6 +19,7 @@ import Reanimated, {
 } from "react-native-reanimated";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty } from "../components/page/PageKit";
 import {
   uploadState,
   uploadActions,
@@ -180,24 +181,6 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
   );
 });
 
-const EmptyState = memo(() => {
-  const { t } = useTranslation();
-  const { tile } = useFlatStyles();
-  return (
-  <View className="flex-1 items-center justify-center py-20">
-    <View className="w-14 h-14 rounded-xl bg-theme-neutrals-800 items-center justify-center mb-4" style={tile}>
-      <Icon name="Upload" size={24} color="#4b5563" />
-    </View>
-    <Text className="text-theme-neutrals-500 text-sm font-medium">
-      {t("upload.noUploads")}
-    </Text>
-    <Text className="text-theme-neutrals-400 text-xs mt-1">
-      {t("upload.uploadsAppearHere")}
-    </Text>
-  </View>
-  );
-});
-
 const UploadQueueScreen: React.FC<any> = () => {
   const { t } = useTranslation();
   const snap = useSnapshot(uploadState);
@@ -234,7 +217,7 @@ const UploadQueueScreen: React.FC<any> = () => {
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 }}
-        ListEmptyComponent={EmptyState}
+        ListEmptyComponent={<PageEmpty icon="files" title={t("upload.noUploads")} />}
         showsVerticalScrollIndicator={false}
       />
     </View>

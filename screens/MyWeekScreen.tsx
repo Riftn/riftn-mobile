@@ -288,7 +288,6 @@ export default function MyWeekScreen() {
         {quiet ? (
           <PageEmpty
             title={t("earningsView.quiet", { defaultValue: "Quiet so far" })}
-            body={t("myWeek.emptyBody", { defaultValue: "Post something and your views, likes and tips show up here." })}
           />
         ) : null}
       </ScrollView>

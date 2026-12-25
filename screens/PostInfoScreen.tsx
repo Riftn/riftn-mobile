@@ -1,4 +1,5 @@
 import { tokenLabel } from '../libs/token-label';
+import { stripSoundtrackTag } from '../libs/parseSoundtrack';
 /**
  * PostInfoScreen
  * ==============
@@ -13,7 +14,7 @@ import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from "../libs/fraction-offer-status";
 import { canOpenOfferPost } from "../libs/fraction-offer-target";
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking } from "react-native";
+import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking, type StyleProp, type ViewStyle } from "react-native";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -22,6 +23,8 @@ import { formatPostDate, parsePostTimestamp } from "../i18n/post-timestamp";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import ThemePanel from "../components/ui/ThemePanel";
+import { useKitColors } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import EditPostModal from "../components/common/EditPostModal";
 import { PostStyledText } from "../components/common/PostTextFormatting";
@@ -82,12 +85,22 @@ import { useNamedRows } from "../hooks/usePersonName";
 
 const EXPLORER_NAMES: Record<number, string> = { 8453: "BaseScan", 56: "BscScan" };
 
+/** A card on the painted themes, a plain block with a hairline on System. */
+const Panel: React.FC<{ style?: StyleProp<ViewStyle>; children: React.ReactNode }> = ({ style, children }) => {
+  const { flat, hairline } = useKitColors();
+  return (
+    <ThemePanel style={[styles.section, style, flat && styles.sectionFlat, flat && { borderColor: hairline }]}>
+      {children}
+    </ThemePanel>
+  );
+};
+
 const Section: React.FC<{ title?: string; right?: React.ReactNode; children: React.ReactNode }> = ({
   title,
   right,
   children,
 }) => (
-  <View style={styles.section}>
+  <Panel>
     {!!title && (
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>{title}</Text>
@@ -95,21 +108,18 @@ const Section: React.FC<{ title?: string; right?: React.ReactNode; children: Rea
       </View>
     )}
     {children}
-  </View>
+  </Panel>
 );
 
-const Stat: React.FC<{ icon: IconName; value: React.ReactNode; label: string; wide?: boolean }> = ({
+const Stat: React.FC<{ icon: IconName; value: React.ReactNode; label: string }> = ({
   icon,
   value,
   label,
-  wide,
 }) => (
-  <View style={[styles.stat, wide && styles.statWide]}>
-    <Icon name={icon} size={20} color="#FFFFFF" />
-    <View style={{ flexShrink: 1 }}>
-      <Text style={styles.statValue} numberOfLines={1}>{value}</Text>
-      <Text style={styles.statLabel} numberOfLines={1}>{label}</Text>
-    </View>
+  <View style={styles.stat}>
+    <Icon name={icon} size={18} color="#FFFFFF" />
+    <Text style={styles.statLabel} numberOfLines={1}>{label}</Text>
+    <Text style={styles.statValue} numberOfLines={1}>{value}</Text>
   </View>
 );
 
@@ -347,10 +357,10 @@ export default function PostInfoScreen() {
         <ScreenHeader title={t("postInfo.title")} />
         <ScrollView contentContainerStyle={styles.body} scrollEnabled={false}>
           {[96, 64, 132, 88].map((h, i) => (
-            <View key={i} style={[styles.section, styles.skeleton, { height: h }]}>
+            <Panel key={i} style={[styles.skeleton, { height: h }]}>
               <View style={styles.skeletonLine} />
               <View style={[styles.skeletonLine, { width: "40%" }]} />
-            </View>
+            </Panel>
           ))}
         </ScrollView>
       </View>
@@ -458,9 +468,9 @@ export default function PostInfoScreen() {
               <Text style={styles.tokenId}>#{post.tokenId}</Text>
             </View>
             {/* "Minted on" below already says it, so only another state is marked. */}
-            {isMinted ? null : (
+            {isMinted || isUnminted ? null : (
               <View style={styles.statusPill}>
-                <Text style={styles.statusText}>{isUnminted ? t("postInfo.notMinted") : post.status}</Text>
+                <Text style={styles.statusText}>{post.status}</Text>
               </View>
             )}
           </View>
@@ -472,7 +482,6 @@ export default function PostInfoScreen() {
             <View style={[styles.divider, styles.placeholder]}>
               <Icon name="Package" size={28} color="rgba(255,255,255,0.4)" />
               <Text style={[styles.muted, styles.centerText]}>{t("postInfo.mintToGenerate")}</Text>
-              <Text style={[styles.faint, styles.centerText]}>{t("postInfo.mintDetailsLater")}</Text>
               {isOwner && DIGITAL_PURCHASES_ENABLED && (
                 <Pressable onPress={() => setMintSheet(true)} disabled={isMinting} style={[styles.button, isMinting && { opacity: 0.5 }]}>
                   {isMinting && <ActivityIndicator color="#FFFFFF" size="small" />}
@@ -615,7 +624,7 @@ export default function PostInfoScreen() {
                 </Pressable>
               </View>
             )}
-            {fromOffer && bids.isFetching && !verified && <ActivityIndicator size="small" />}
+            {fromOffer && bids.isFetching && !verified && <ActivityIndicator color="#A1A1AA" size="small" />}
             {notice && <Text style={styles.muted}>{notice}</Text>}
             {fromOffer && offers.length > 0 && (
               <>
@@ -637,7 +646,7 @@ export default function PostInfoScreen() {
             )}
             <Text style={[styles.label, { marginTop: 8 }]}>{t("postInfo.forSale")}</Text>
             {fromOffer && asks.isFetching && !asks.isFetchedAfterMount ? (
-              <ActivityIndicator size="small" />
+              <ActivityIndicator color="#A1A1AA" size="small" />
             ) : fromOffer && asks.isError ? (
               <Text style={styles.muted}>{t("postInfo.unavailable")}</Text>
             ) : listings.length === 0 ? (
@@ -695,7 +704,7 @@ export default function PostInfoScreen() {
           canReadEarnings && infoTab === "earnings" && !ownerStats?.earnings ? (
             <Section title={t("postStats.tipsAllTime")}>
               <View style={styles.grid}>
-                <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
+                <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} />
               </View>
             </Section>
           ) : null
@@ -714,7 +723,7 @@ export default function PostInfoScreen() {
               <Stat icon="Eye" value={formatCount(views)} label={t("postInfo.views")} />
               <Stat icon="MessageSquare" value={formatCount(Number(comments) || 0)} label={t("postInfo.comments")} />
               {DIGITAL_PURCHASES_ENABLED && (
-                <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
+                <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} />
               )}
             </View>
             {tipNames.length > 0 && <Text style={styles.muted}>{t("tip.wallLabel")} · {tipNames.join(", ")}</Text>}
@@ -747,17 +756,16 @@ export default function PostInfoScreen() {
                   icon="Coins"
                   value={<>{((ppvSales ?? 0) * Number(ppvPrice)).toLocaleString()} {ppvUnit}</>}
                   label={t("postInfo.totalRevenue")}
-                  wide
                 />
               )}
             </View>
           </Section>
         )}
 
-        {onTab("overview") && !!(post.name || post.description) && (
+        {onTab("overview") && !!(post.name || stripSoundtrackTag(post.description)) && (
           <Section title={t("postInfo.content")}>
-            {!!post.name && <Text style={styles.value}>{post.name}</Text>}
-            {!!post.description && <Text style={styles.muted}><PostStyledText text={post.description} /></Text>}
+            {!!post.name?.trim() && <Text style={styles.value}>{post.name}</Text>}
+            {!!stripSoundtrackTag(post.description) && <Text style={styles.muted}><PostStyledText text={stripSoundtrackTag(post.description)} /></Text>}
             {!!tokenId && <PostEditHistoryLine tokenId={tokenId} />}
           </Section>
         )}
@@ -900,6 +908,7 @@ const styles = StyleSheet.create({
   ownerMarker: { width: 10, height: 10, borderRadius: 5 },
   holderRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
   holderAddress: { fontFamily: "monospace", fontSize: 13 },
+  sectionFlat: { marginHorizontal: -8, paddingHorizontal: 16, paddingTop: 0, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, backgroundColor: "transparent" },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600" },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
@@ -956,23 +965,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.05)",
   },
-  ratio: { backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 10, padding: 12, gap: 8 },
+  ratio: { gap: 8 },
   bar: { height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden" },
   barFill: { height: "100%", backgroundColor: "#FFFFFF", borderRadius: 4 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  grid: { gap: 0 },
   stat: {
-    flexBasis: "47%",
-    flexGrow: 1,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    gap: 12,
   },
-  statWide: { flexBasis: "100%" },
-  statValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
-  statLabel: { color: "rgba(255,255,255,0.6)", fontSize: 12 },
+  statValue: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
+  statLabel: { flex: 1, color: "rgba(255,255,255,0.8)", fontSize: 14 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.1)" },
   chipText: { color: "#FFFFFF", fontSize: 13 },

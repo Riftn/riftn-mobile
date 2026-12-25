@@ -200,7 +200,8 @@ export const Divider = () => {
  * while it is a direct child of the panel's ScrollView.
  */
 export const SettingsSection: React.FC<{
-  label: string;
+  /** Left out when the tab or page title already says it. */
+  label?: string;
   icon?: IconName;
   note?: string;
   children: React.ReactNode;
@@ -224,13 +225,13 @@ export const SettingsSection: React.FC<{
           className={`min-h-12 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center gap-2`}
         >
           <View className="flex-1">
-            <SectionLabel label={label} icon={icon} />
+            <SectionLabel label={label ?? ''} icon={icon} />
           </View>
           <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
             <Icon name="ChevronDown" size={18} color={colors.neutrals[400]} />
           </View>
         </TouchableOpacity>
-      ) : (
+      ) : !label ? null : (
         <SectionLabel label={label} icon={icon} />
       )}
       {expanded && <SectionCard>{children}</SectionCard>}

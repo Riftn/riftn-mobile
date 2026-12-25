@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import CustomSwitch from '../ui/CustomSwitch';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
@@ -163,7 +164,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
 
         <View className="mt-3 flex-row items-center justify-between">
           <Text className="text-white text-sm">{t('keywordFilters.wholeWord')}</Text>
-          <Switch value={wholeWord} onValueChange={setWholeWord} />
+          <CustomSwitch value={wholeWord} onValueChange={setWholeWord} />
         </View>
 
         <Text className="text-theme-neutrals-400 text-xs mt-4 mb-2">{t('keywordFilters.whenMatches')}</Text>

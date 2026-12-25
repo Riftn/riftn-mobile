@@ -10,6 +10,15 @@ let mockDraftUser: { address: string } | null = { address: 'alice' };
 jest.mock('../../context/AuthContext', () => ({ useUser: () => mockDraftUser }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ScreenHeader', () => ({ __esModule: true, default: () => null }));
+jest.mock('../../components/page/PageKit', () => {
+  const h = require('react').createElement;
+  return {
+    PageSection: ({ title, children }: any) => h('View', null, title ? h('Text', null, title) : null, children),
+    KitButton: ({ label, onPress, disabled }: any) => h('Pressable', { onPress, disabled, accessibilityRole: 'button' }, h('Text', null, label)),
+    PageTabs: () => null,
+    ThemeIcon: () => null,
+  };
+});
 import CreatorLearningScreen from '../../screens/CreatorLearningScreen';
 import { __resetDraftCacheForTests, flushDrafts } from '../../libs/draft-cache';
 import { ScreenNames } from '../../navigation/ScreenNames';

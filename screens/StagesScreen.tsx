@@ -354,7 +354,6 @@ export default function StagesScreen() {
             kind: "empty",
             icon: "CalendarDays",
             title: t("stages.nothingScheduled"),
-            hint: t("stages.nothingScheduledHint"),
             ctaLabel: t("stages.scheduleAStage"),
             onCta: () => openModal("create"),
           },
@@ -371,7 +370,6 @@ export default function StagesScreen() {
             kind: "empty",
             icon: "Mic",
             title: t("stages.noRecordedStages"),
-            hint: t("stages.noRecordedStagesHint"),
           },
         ];
       }
@@ -403,7 +401,6 @@ export default function StagesScreen() {
           kind: "empty",
           icon: "Mic",
           title: t("stages.hostingEmptyTitle"),
-          hint: t("stages.hostingEmptyHint"),
         });
       }
       return out;
@@ -436,7 +433,6 @@ export default function StagesScreen() {
         kind: "empty",
         icon: "Radio",
         title: t("stages.noLiveStages"),
-        hint: t("stages.noLiveStagesHint"),
         ctaLabel: t("stages.startAStageButton"),
         onCta: () => openModal("create"),
       });
@@ -704,7 +700,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.1)",
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   sectionHeader: {

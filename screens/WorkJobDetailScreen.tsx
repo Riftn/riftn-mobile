@@ -34,6 +34,7 @@ import Icon from "../components/ui/Icon";
 import TranslateButton from "../components/ui/TranslateButton";
 import { useTranslation as useTextTranslation } from "../hooks/useTranslation";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty } from "../components/page/PageKit";
 import { theme } from "../theme";
 import { openInApp } from "../libs/links.utils";
 import { toastError } from "../libs/toast";
@@ -241,9 +242,7 @@ export default function WorkJobDetailScreen() {
         {isError ? (
           <LoadErrorState message={t("work.jobLoadFailed")} onRetry={() => refetch()} />
         ) : (
-          <View style={styles.center}>
-            <Text style={styles.dim}>{t("work.detail.notFound")}</Text>
-          </View>
+          <PageEmpty icon="bounties" title={t("work.detail.notFound")} />
         )}
       </View>
     );

@@ -165,7 +165,7 @@ const CommunitiesScreen: React.FC = () => {
       mine.forEach((c) => out.push({ ...c, _section: t("communities.myCommunities", "My communities"), _role: c._role }));
     }
     if (others.length) {
-      others.forEach((c) => out.push({ ...c, _section: t("communities.discover", "Discover"), _role: roleMap[c.id] }));
+      others.forEach((c) => out.push({ ...c, _section: mine.length ? t("communities.discover", "Discover") : undefined, _role: roleMap[c.id] }));
     }
     return out;
   }, [myCommunities, otherCommunities, filterBySearch, roleMap, t]);
@@ -203,7 +203,7 @@ const CommunitiesScreen: React.FC = () => {
       onPress={handleCreate}
       accessibilityRole="button"
       accessibilityLabel={t("communities.create")}
-      className="items-center justify-center bg-theme-neutrals-800"
+      className="items-center justify-center"
       style={{ width: 36, height: 36, borderRadius: 10 }}
     >
       <Icon name="Plus" size={18} color="#FFFFFF" />

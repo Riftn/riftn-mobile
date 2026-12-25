@@ -328,38 +328,22 @@ export default function PackScreen() {
 
         <View style={[styles.row, { flexWrap: "wrap", marginTop: 14 }]}>
           {!isOwner && (
-            <Pressable
+            <KitButton
+              variant={isSaved ? "quiet" : "primary"}
               disabled={busy}
               onPress={toggleSave}
-              accessibilityRole="button"
-              style={[isSaved ? styles.outlineBtn : styles.primaryBtn, busy && { opacity: 0.4 }]}
-            >
-              <Text style={isSaved ? styles.outlineText : styles.primaryText}>
-                {wallet
-                  ? isSaved
-                    ? t("creatorPacks.removeFromPicker")
-                    : t("creatorPacks.addToPicker")
-                  : t("creatorPacks.signInToAdd")}
-              </Text>
-            </Pressable>
+              label={wallet ? t(isSaved ? "creatorPacks.removeFromPicker" : "creatorPacks.addToPicker") : t("creatorPacks.signInToAdd")}
+            />
           )}
-          <Pressable onPress={copyLink} accessibilityRole="button" style={styles.outlineBtn}>
-            <Icon name="Link2" size={16} color="#FFFFFF" />
-            <Text style={styles.outlineText}>{t("creatorPacks.copyLink")}</Text>
-          </Pressable>
-          <Pressable onPress={shareLink} accessibilityRole="button" style={styles.outlineBtn}>
-            <Icon name="Share2" size={16} color="#FFFFFF" />
-            <Text style={styles.outlineText}>{t("postOptions.share")}</Text>
-          </Pressable>
+          <KitButton variant="quiet" onPress={copyLink} icon={<Icon name="Link2" size={16} color="#FFFFFF" />} label={t("creatorPacks.copyLink")} />
+          <KitButton variant="quiet" onPress={shareLink} icon={<Icon name="Share2" size={16} color="#FFFFFF" />} label={t("postOptions.share")} />
           {!isOwner && (
-            <Pressable
+            <KitButton
+              variant="quiet"
               onPress={() => requireAuth(() => setReporting(true))}
-              accessibilityRole="button"
-              style={styles.outlineBtn}
-            >
-              <Icon name="Flag" size={16} color="#FFFFFF" />
-              <Text style={styles.outlineText}>{t("postOptions.report")}</Text>
-            </Pressable>
+              icon={<Icon name="Flag" size={16} color="#FFFFFF" />}
+              label={t("postOptions.report")}
+            />
           )}
           {isOwner && (
             <Pressable disabled={busy} onPress={confirmDelete} accessibilityRole="button" style={styles.dangerBtn}>
@@ -412,15 +396,13 @@ export default function PackScreen() {
                     <Icon name="Plus" size={16} color="#000000" />
                   </Pressable>
                 </View>
-                <Pressable
+                <KitButton
+                  variant="quiet"
                   disabled={busy}
                   onPress={pickFiles}
-                  accessibilityRole="button"
-                  style={[styles.outlineBtn, { justifyContent: "center" }, busy && { opacity: 0.4 }]}
-                >
-                  {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Icon name="Upload" size={16} color="#FFFFFF" />}
-                  <Text style={styles.outlineText}>{t("creatorPacks.uploadFiles")}</Text>
-                </Pressable>
+                  icon={busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Icon name="Upload" size={16} color="#FFFFFF" />}
+                  label={t("creatorPacks.uploadFiles")}
+                />
                 <Text style={styles.hint}>{t(gif ? "creatorPacks.uploadHintGif" : "creatorPacks.uploadHint")}</Text>
               </>
             )}
@@ -482,12 +464,6 @@ export default function PackScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  panel: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
   headerCard: { flexDirection: "row", alignItems: "center", gap: 12 },
   cover: {
     width: 64,
@@ -503,8 +479,6 @@ const styles = StyleSheet.create({
   meta: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
   metaSmall: { color: "#71717A", fontSize: 11, marginTop: 2 },
   muted: { color: "#A1A1AA", fontSize: 13 },
-  link: { color: "#FFFFFF", fontSize: 14, textDecorationLine: "underline" },
-  sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   sectionMuted: { color: "#71717A", fontSize: 13 },
   warn: { color: "#FBBF24", fontSize: 12 },
   hint: { color: "#71717A", fontSize: 11, lineHeight: 16 },
@@ -520,37 +494,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   iconBtn: { padding: 8, borderRadius: 8 },
-  primaryBtn: {
-    height: 38,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryText: { color: "#000000", fontSize: 14, fontWeight: "600" },
-  outlineBtn: {
-    height: 38,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  outlineText: { color: "#FFFFFF", fontSize: 14 },
   dangerBtn: {
     height: 38,
     paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(239,68,68,0.4)",
+    borderRadius: 10,
+    backgroundColor: "rgba(239,68,68,0.12)",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  dangerText: { color: "#F87171", fontSize: 14 },
+  dangerText: { color: "#F87171", fontSize: 14, fontWeight: "600" },
   addBtn: {
     height: 38,
     paddingHorizontal: 12,

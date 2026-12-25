@@ -92,6 +92,7 @@ import {
   MINIMAL_HAIRLINE,
   minimalRow,
 } from "../theme/minimal";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 /** The filter panel draws its own translated "All" pill, so the list never carries one. */
 const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !== "all");
@@ -1121,7 +1122,7 @@ const SearchScreen: React.FC = () => {
             windowSize={9}
             removeClippedSubviews={false}
             onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.5}
+            onEndReachedThreshold={PAGE_LEAD}
             ListFooterComponent={ListFooter}
             {...panelEvents}
             onScroll={scrollHandler}
@@ -1181,7 +1182,7 @@ const SearchScreen: React.FC = () => {
 
       const shared = {
         onEndReached: scopedSearch || video.notice ? undefined : handleLoadMore,
-        onEndReachedThreshold: 0.5,
+        onEndReachedThreshold: PAGE_LEAD,
         ListHeaderComponent: showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel,
         ListFooterComponent: ListFooter,
         ...panelEvents,
@@ -1388,7 +1389,7 @@ const SearchScreen: React.FC = () => {
           maxToRenderPerBatch={3}
           windowSize={7}
           onEndReached={wall.loadMore}
-          onEndReachedThreshold={1}
+          onEndReachedThreshold={PAGE_LEAD}
           ListEmptyComponent={browseCategory && !wall.loading && !wall.failed ? <PageEmpty title={t("explorePage.noResults")} /> : null}
         />
       );

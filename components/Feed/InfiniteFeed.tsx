@@ -42,6 +42,7 @@ import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useFlingSettle } from "../../hooks/useFlingSettle";
 import { useFrostFollow } from "../../hooks/useFrostFollow";
 import { FrostFollowContext } from "../theme/CardFrost";
+import { FEED_PAGE_LEAD } from "../../libs/pageLead";
 
 const noop = () => {};
 
@@ -194,7 +195,7 @@ const InfiniteFeedBase: React.FC<
   cacheKey,
   params,
   pageSize = 20,
-  endReachedThreshold = 2.5,
+  endReachedThreshold = FEED_PAGE_LEAD,
   contentContainerStyle,
   headerComponent,
   onEndReachedAll,

@@ -227,7 +227,7 @@ export default function DaoScreen() {
             <>
               <Text style={[styles.label, { marginTop: 14 }]}>{t("dao.treasuryAddress")}</Text>
               <View style={styles.addressRow}>
-                <Text style={styles.address} selectable>{DAO_TREASURY_ADDRESS}</Text>
+                <Text style={styles.address} selectable numberOfLines={1} ellipsizeMode="middle">{DAO_TREASURY_ADDRESS}</Text>
                 <Pressable onPress={copyAddress} hitSlop={8} style={styles.copyBtn}>
                   <Icon name="Copy" size={15} color="#FAFAFA" />
                 </Pressable>
@@ -382,10 +382,7 @@ const styles = StyleSheet.create({
   chainGrid: { flexDirection: "row", gap: 8, marginTop: 10 },
   chainCell: {
     flex: 1,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: 4,
   },
   chainName: { color: "#71717A", fontSize: 11 },
   chainAmount: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
@@ -394,19 +391,10 @@ const styles = StyleSheet.create({
     flex: 1,
     color: "#D4D4D8",
     fontSize: 12,
+    minWidth: 0,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
-    backgroundColor: "rgba(0,0,0,0.4)",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
   },
-  copyBtn: {
-    padding: 9,
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
-  },
+  copyBtn: { padding: 9 },
   hint: { color: "#71717A", fontSize: 12, lineHeight: 17 },
   body: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
   error: { color: "#F87171", fontSize: 12, marginTop: 4 },

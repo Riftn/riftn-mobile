@@ -28,7 +28,7 @@ async function audienceStats({ signal }: { signal: AbortSignal }) {
   const body = await response.json();
   const values: number[] = [body?.totals?.registered, body?.recorded?.monthly, body?.recorded?.weekly];
   if (!body?.ok || !values.every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error('Missing activity');
-  return { values, date: new Date(body.fetchedAt).toLocaleString() };
+  return { values, date: new Date(body.fetchedAt).toLocaleDateString() };
 }
 
 export default function AdvertiseScreen({ navigation }: AppStackScreenProps<ScreenNames.Advertise>) {
@@ -127,7 +127,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
         <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{formatCount(n)}</Text><Text style={s.dim}>{labels[i]}</Text>
       </View>)}</View>}
       {!stats.isError && stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
-      {stats.isPending && <ActivityIndicator />}
+      {stats.isPending && <ActivityIndicator color="#A1A1AA" />}
       {stats.isError && <Pressable onPress={() => void stats.refetch()}><Text style={s.light}>{t('common.retry')}</Text></Pressable>}
     </View>
     <View style={s.section}>

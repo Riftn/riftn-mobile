@@ -3,7 +3,8 @@ import { findVisualHighlights } from "../../libs/editor/visualHighlights";
 import { analyseVisualHighlights } from "../../libs/editor/visualHighlightApi";
 import { reviewHighlights } from "../../libs/editor/highlightReview";
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { Chip, ChipRow } from "./EditorPanels";
 import type { EditorCanvasHandle } from "./EditorCanvas";
@@ -88,11 +89,11 @@ export function HighlightTools({ clip, current, transcribe, sampleVisual, create
   };
   return <View style={{ gap: 8 }}>
     <Text className="text-theme-neutrals-100 text-sm">{t("editor.highlights.title")}</Text>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Switch accessibilityLabel={t("editor.highlights.visual")} value={useVisual} disabled={progress !== null || applying} onValueChange={setUseVisual} /><Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.visual")}</Text></View>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><CustomSwitch accessibilityLabel={t("editor.highlights.visual")} value={useVisual} disabled={progress !== null || applying} onValueChange={setUseVisual} /><Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.visual")}</Text></View>
     <Text className="text-theme-neutrals-400 text-xs">{t(useVisual ? "editor.highlights.visualPrivacy" : "editor.highlights.privacy")}</Text>
     <ChipRow>{[15, 30, 60].map(value => <Chip key={value} label={`${value}s`} active={seconds === value} disabled={progress !== null} onPress={() => setSeconds(value)} />)}</ChipRow>
     <TextInput className="border border-theme-neutrals-600 rounded-lg px-3 py-2 text-theme-neutrals-100 text-sm" accessibilityLabel={t("editor.highlights.focus")} placeholder={t("editor.highlights.focus")} placeholderTextColor="#9ca3af" maxLength={240} value={focus} editable={progress === null} onChangeText={setFocus} />
-    {!useVisual && hasCaptions && <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Switch accessibilityLabel={t("editor.highlights.useCaptions")} value={useCaptions} disabled={progress !== null} onValueChange={setUseCaptions} /><Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.useCaptions")}</Text></View>}
+    {!useVisual && hasCaptions && <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><CustomSwitch accessibilityLabel={t("editor.highlights.useCaptions")} value={useCaptions} disabled={progress !== null} onValueChange={setUseCaptions} /><Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.useCaptions")}</Text></View>}
     {!useVisual && hasCaptions && useCaptions && <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.captionHint")}</Text>}
     <ChipRow><Chip label={t("editor.highlights.find")} active={false} disabled={progress !== null || applying || !!clip.locked || !!clip.hidden || clip.duration * (clip.speed ?? 1) > 600 || clip.duration < 1 || (useVisual && clip.duration > 600)} onPress={() => void run()} /></ChipRow>
     {progress !== null && <><Text className="text-theme-neutrals-300 text-xs">{progress}</Text><ChipRow><Chip label={t("common.cancel")} active={false} onPress={() => controller.current?.abort()} /></ChipRow></>}

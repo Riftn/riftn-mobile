@@ -1,24 +1,22 @@
-import ThemePanel from '../components/ui/ThemePanel';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
   View,
   Text,
-  FlatList,
+  ScrollView,
   TouchableOpacity,
   Alert,
   ActivityIndicator,
   Platform,
 } from 'react-native';
-import { useFlatStyles } from '../components/page/openPage';
+import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from '../components/DeHubLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
 import Icon from '../components/ui/Icon';
 import LoadErrorState from '../components/ui/LoadErrorState';
-import GlassIndicator, { GLASS_SHADOW } from '../components/ui/GlassIndicator';
 import { useGateToHome } from '../hooks/useGateToHome';
 import { useAuthState } from '../context/AuthContext';
 import { toastSuccess, toastError } from '../libs';
@@ -31,6 +29,7 @@ import {
 
 function formatRelativeTime(iso: string, t: TFunction): string {
   const diff = Date.now() - new Date(iso).getTime();
+  if (Number.isNaN(diff)) return '';
   const mins = Math.floor(diff / 60_000);
   if (mins < 1) return t('commandCentre.time.justNow');
   if (mins < 60) return t('commandCentre.time.minutes', { count: mins });
@@ -70,7 +69,6 @@ const SessionCard = React.memo<{
   revoking: string | null;
 }>(({ session, onRevoke, revoking }) => {
   const { t } = useTranslation();
-  const { openRow, tile } = useFlatStyles();
   const isRevoking = revoking === session.deviceId;
 
   const handleRevoke = useCallback(() => {
@@ -89,14 +87,10 @@ const SessionCard = React.memo<{
   }, [session, onRevoke, t]);
 
   return (
-    <View
-      className={openRow ? undefined : "rounded-xl overflow-hidden mb-3"}
-      style={openRow ? undefined : GLASS_SHADOW}
-    >
-      <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-3.5" style={openRow}>
+    <View className="py-3">
         <View className="flex-row items-center">
-          <View className="w-10 h-10 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3" style={tile}>
-            <Icon name={getPlatformIcon(session.platform)} size={20} color="#9ca3af" />
+          <View className="mr-3">
+            <Icon name={getPlatformIcon(session.platform)} size={22} color="#9ca3af" />
           </View>
           <View className="flex-1 mr-2">
             <View className="flex-row items-center">
@@ -110,7 +104,7 @@ const SessionCard = React.memo<{
               )}
             </View>
             <Text className="text-theme-neutrals-500 text-xs mt-0.5">
-              {getSubtitle(session, t)}
+              {[getSubtitle(session, t), formatRelativeTime(session.lastActiveAt, t), session.ip].filter(Boolean).join(' · ')}
             </Text>
           </View>
           {!session.current && (
@@ -121,40 +115,22 @@ const SessionCard = React.memo<{
               accessibilityRole="button"
               accessibilityLabel={t('settings.logOut')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="rounded-xl overflow-hidden"
-              style={{ opacity: isRevoking ? 0.5 : 1 }}
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: isRevoking ? 0.5 : 1 }}
             >
-              <View className="px-3 py-2 rounded-xl overflow-hidden" style={openRow ? undefined : GLASS_SHADOW}>
-                {openRow ? null : <GlassIndicator borderRadius={12} />}
-                {isRevoking ? (
-                  <ActivityIndicator size="small" color="#F4F4F5" />
-                ) : (
-                  <Icon name="LogOut" size={16} color="#F4F4F5" />
-                )}
-              </View>
+              {isRevoking ? (
+                <ActivityIndicator size="small" color="#F4F4F5" />
+              ) : (
+                <Icon name="LogOut" size={18} color="#F4F4F5" />
+              )}
             </TouchableOpacity>
           )}
         </View>
-        <View className="flex-row items-center mt-2.5 ml-[52px]">
-          <Icon name="Clock" size={12} color="#6b7280" />
-          <Text className="text-theme-neutrals-500 text-xs ml-1.5">
-            {formatRelativeTime(session.lastActiveAt, t)}
-          </Text>
-          {session.ip && (
-            <>
-              <Text className="text-theme-neutrals-600 text-xs mx-1.5">·</Text>
-              <Text className="text-theme-neutrals-500 text-xs">{session.ip}</Text>
-            </>
-          )}
-        </View>
-      </ThemePanel>
     </View>
   );
 });
 
 export default function ActiveSessionsScreen() {
   const { t } = useTranslation();
-  const { openRow } = useFlatStyles();
   const { isSignedIn, needsUsername } = useAuthState();
   useGateToHome(isSignedIn && !needsUsername);
 
@@ -237,60 +213,6 @@ export default function ActiveSessionsScreen() {
 
   const otherCount = sessions.filter((s) => !s.current).length;
 
-  const renderItem = useCallback(
-    ({ item }: { item: Session }) => (
-      <SessionCard session={item} onRevoke={handleRevoke} revoking={revoking} />
-    ),
-    [handleRevoke, revoking],
-  );
-
-  const keyExtractor = useCallback((item: Session) => item.deviceId, []);
-
-  const ListHeader = useCallback(() => {
-    // "0 active sessions" above the error panel would say the same wrong thing.
-    if (loadError && sessions.length === 0) return null;
-    return (
-      <View className="mb-4">
-        <View className="flex-row items-center mb-1">
-          <Icon name="Shield" size={16} color="#6b7280" />
-          <Text className="text-theme-neutrals-400 text-xs ml-1.5">
-            {t('sessions.activeSessions', { count: sessions.length })}
-          </Text>
-        </View>
-        <Text className="text-theme-neutrals-500 text-xs leading-5">
-          {t('sessions.explainer')}
-        </Text>
-      </View>
-    );
-  }, [loadError, sessions.length]);
-
-  const ListFooter = useCallback(() => {
-    if (otherCount === 0) return null;
-    return (
-      <TouchableOpacity
-        onPress={handleRevokeAll}
-        disabled={revokingAll}
-        activeOpacity={0.7}
-        className="mt-2 rounded-xl overflow-hidden"
-        style={[openRow ? undefined : GLASS_SHADOW, { opacity: revokingAll ? 0.5 : 1 }]}
-      >
-        <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-3.5 flex-row items-center justify-center" style={openRow && { ...openRow, borderBottomWidth: 0 }}>
-          {openRow ? null : <GlassIndicator borderRadius={16} />}
-          {revokingAll ? (
-            <ActivityIndicator size="small" color="#F4F4F5" />
-          ) : (
-            <>
-              <Icon name="LogOut" size={16} color="#F4F4F5" />
-              <Text className="text-white/80 font-semibold text-sm ml-2">
-                {t('sessions.logOutAllButton')}
-              </Text>
-            </>
-          )}
-        </ThemePanel>
-      </TouchableOpacity>
-    );
-  }, [otherCount, handleRevokeAll, revokingAll, openRow]);
-
   return (
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader title={t("settings.activeSessions")} canGoBack />
@@ -299,27 +221,8 @@ export default function ActiveSessionsScreen() {
           <DeHubLoader size={56} />
         </View>
       ) : (
-        <FlatList
-          data={sessions}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingTop: 8,
-            paddingBottom: insets.bottom + 40,
-          }}
-          ListHeaderComponent={ListHeader}
-          ListFooterComponent={ListFooter}
-          ListEmptyComponent={
-            loadError ? (
-              <LoadErrorState message={t('sessions.loadFailed')} onRetry={handleRefresh} />
-            ) : (
-              <View className="items-center justify-center py-20">
-                <Icon name="ShieldCheck" size={40} color="#6b7280" />
-                <Text className="text-theme-neutrals-400 text-sm mt-3">{t("sessions.noActive")}</Text>
-              </View>
-            )
-          }
+        <ScrollView
+          contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 40 }}
           refreshControl={
             <DeHubRefreshControl
               refreshing={refreshing}
@@ -327,7 +230,30 @@ export default function ActiveSessionsScreen() {
               tintColor="#F4F4F5"
             />
           }
-        />
+        >
+          {sessions.length === 0 ? (
+            loadError ? (
+              <LoadErrorState message={t('sessions.loadFailed')} onRetry={handleRefresh} />
+            ) : (
+              <PageEmpty icon="settings" title={t("sessions.noActive")} />
+            )
+          ) : (
+            <PageSection>
+              <Text className="text-theme-neutrals-400 text-sm">{t('sessions.explainer')}</Text>
+              {sessions.map((session) => (
+                <SessionCard key={session.deviceId} session={session} onRevoke={handleRevoke} revoking={revoking} />
+              ))}
+              {otherCount > 0 && (
+                <KitButton
+                  label={t('sessions.logOutAllButton')}
+                  onPress={handleRevokeAll}
+                  disabled={revokingAll}
+                  style={{ marginTop: 8 }}
+                />
+              )}
+            </PageSection>
+          )}
+        </ScrollView>
       )}
       <DeHubRefreshMark refreshing={refreshing} />
     </View>

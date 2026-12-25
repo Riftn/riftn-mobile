@@ -9,7 +9,8 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * and applies the result as one undo step.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
@@ -186,7 +187,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
                 </View>
               </View>
             ))}
-            {highlights?.clipId && <View className="rounded-xl border border-white/15 p-3" style={{ gap: 8 }}>
+            {highlights?.clipId && <View className="border-t border-white/10 py-3" style={{ gap: 8 }}>
               <Text className="text-white text-sm font-medium">{t("editor.highlights.reviewTitle")}</Text>
               <Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.chatHint")}</Text>
               {highlightSourceChanged && <Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.changed")}</Text>}
@@ -216,7 +217,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
 
           {!highlights?.ranges?.length && !assembly?.state.sourceId && <View style={{ gap: 4 }} className="mt-2 mb-1">
             <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.title")}</Text>
-            <View className="flex-row items-center" style={{ gap: 8 }}><Text className="flex-1 text-theme-neutrals-300 text-xs">{t("editor.highlights.visual")}</Text><Switch value={useVisual} onValueChange={enabled => setVisualConsent(enabled ? visualScope : null)} disabled={busy} accessibilityLabel={t("editor.highlights.visual")} /></View>
+            <View className="flex-row items-center" style={{ gap: 8 }}><Text className="flex-1 text-theme-neutrals-300 text-xs">{t("editor.highlights.visual")}</Text><CustomSwitch value={useVisual} onValueChange={enabled => setVisualConsent(enabled ? visualScope : null)} disabled={busy} accessibilityLabel={t("editor.highlights.visual")} /></View>
             {useVisual && <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.visualPrivacy")}</Text>}
           </View>}
           {queue.length > 0 && <View className="mt-1" style={{ gap: 4 }}>

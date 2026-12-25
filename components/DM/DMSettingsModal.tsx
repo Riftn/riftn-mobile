@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, TouchableOpacity, View, Switch, TextInput, ActivityIndicator, Keyboard } from 'react-native';
+import { Text, TouchableOpacity, View, TextInput, ActivityIndicator, Keyboard } from 'react-native';
+import CustomSwitch from '../ui/CustomSwitch';
 import GlassModal from '../ui/GlassModal';
 import ThemePanel from '../ui/ThemePanel';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -184,21 +185,17 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
   }, [feeDirty, submit]);
 
   const rightSwitchDms = useMemo(() => (
-    <Switch
+    <CustomSwitch
       value={dmsEnabled}
       onValueChange={onToggleDmsEnabled}
-      thumbColor={dmsEnabled ? '#F4F4F5' : '#A1A1AA'}
-      trackColor={{ false: 'rgba(255,255,255,0.2)', true: 'rgba(255,255,255,0.5)' }}
       disabled={submitting}
     />
   ), [dmsEnabled, onToggleDmsEnabled, submitting]);
 
   const rightSwitchNew = useMemo(() => (
-    <Switch
+    <CustomSwitch
       value={allowNew}
       onValueChange={onToggleAllowNew}
-      thumbColor={allowNew ? '#F4F4F5' : '#A1A1AA'}
-      trackColor={{ false: 'rgba(255,255,255,0.2)', true: 'rgba(255,255,255,0.5)' }}
       disabled={!dmsEnabled || submitting}
     />
   ), [allowNew, dmsEnabled, onToggleAllowNew, submitting]);

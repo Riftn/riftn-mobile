@@ -164,12 +164,7 @@ export default function SuperPowersScreen() {
         ) : null}
 
         {teamUp ? (
-          <PageSection>
-            <KitButton
-              label={teamUp.label}
-              onPress={() => setTeamUpOpen(true)}
-            />
-          </PageSection>
+          <KitButton label={teamUp.label} onPress={() => setTeamUpOpen(true)} style={styles.teamUp} />
         ) : null}
 
         {/* ── The orbit ────────────────────────────────────────────────── */}
@@ -270,12 +265,10 @@ export default function SuperPowersScreen() {
 
         {/* ── Your allowance ───────────────────────────────────────────── */}
         {loadingStatus ? null : statusFailed && !status ? (
-          <PageSection>
-            <PageEmpty
-              title={t("superpowers.loadFailed")}
-              action={<KitButton label={t("common.tryAgain")} onPress={() => void refetchStatus()} />}
-            />
-          </PageSection>
+          <PageEmpty
+            title={t("superpowers.loadFailed")}
+            action={<KitButton label={t("common.tryAgain")} onPress={() => void refetchStatus()} />}
+          />
         ) : DIGITAL_PURCHASES_ENABLED ? (
           <PageSection>
             {status?.tier ? (
@@ -505,9 +498,10 @@ const styles = StyleSheet.create({
   detailUses: { color: systemColors.mutedForeground, fontSize: 11.5, fontVariant: ["tabular-nums"] },
   detailActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
 
-  rail: { gap: 8, paddingRight: 4 },
-  rung: { width: 78, alignItems: "center", gap: 3, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
-  rungMine: { borderColor: "#fff", backgroundColor: "rgba(255,255,255,0.06)" },
+  teamUp: { marginHorizontal: 12, marginBottom: 12 },
+  rail: { gap: 4, paddingRight: 4 },
+  rung: { width: 78, alignItems: "center", gap: 3, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 10 },
+  rungMine: { backgroundColor: "rgba(255,255,255,0.06)" },
   rungBadge: { width: 32, height: 32 },
   rungBadgeOff: { opacity: 0.35 },
   rungName: { color: systemColors.mutedForeground, fontSize: 11, fontWeight: "600" },

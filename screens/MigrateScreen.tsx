@@ -480,12 +480,7 @@ export default function MigrateScreen() {
   /* ---------- sections ---------- */
 
   const pasteSection = (
-    <View className="rounded-2xl p-4 gap-4" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-      <View className="gap-0.5">
-        <Text className="text-theme-neutrals-50 text-sm font-semibold">{t('migrate.yourChannel')}</Text>
-        <Text className="text-theme-neutrals-400 text-sm">{t('migrate.yourChannelHint')}</Text>
-      </View>
-
+    <View className="gap-4">
       <View className="flex-row items-center rounded-xl bg-theme-neutrals-900 px-3">
         <Icon name="Link2" size={16} color="#71717a" />
         <TextInput
@@ -559,7 +554,7 @@ export default function MigrateScreen() {
   );
 
   const quoteSection = quote && (
-    <View className="rounded-2xl p-4 gap-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
+    <View className="gap-3 border-t border-white/10 pt-5">
       <Text className="text-theme-neutrals-400 text-sm">
         {t(quote.videoCount === 1 ? 'migrate.videoCountOne' : 'migrate.videoCountMany', { n: quote.videoCount })}
         {quote.creditAppliedDhb > 0
@@ -588,9 +583,9 @@ export default function MigrateScreen() {
   );
 
   const explainers = (
-    <View className="gap-2 mt-2">
-      <View className="rounded-2xl p-4 gap-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-        <Text className="text-theme-neutrals-50 text-sm font-semibold">{t('migrate.howTitle')}</Text>
+    <View className="gap-5 mt-4">
+      <View className="gap-3 border-t border-white/10 pt-5">
+        <Text className="text-theme-neutrals-50 text-base font-semibold">{t('migrate.howTitle')}</Text>
         {[t('migrate.how1'), t('migrate.how2'), t('migrate.how3')].map((line, i) => (
           <View key={i} className="flex-row gap-2.5">
             <Text className="text-theme-neutrals-600 text-sm">{i + 1}.</Text>
@@ -600,8 +595,8 @@ export default function MigrateScreen() {
         <Text className="text-theme-neutrals-500 text-xs">{t('migrate.howNote')}</Text>
       </View>
 
-      <View className="rounded-2xl p-4 gap-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-        <Text className="text-theme-neutrals-50 text-sm font-semibold">{t('migrate.costsTitle')}</Text>
+      <View className="gap-3 border-t border-white/10 pt-5">
+        <Text className="text-theme-neutrals-50 text-base font-semibold">{t('migrate.costsTitle')}</Text>
         <Text className="text-theme-neutrals-400 text-sm">
           {pricing ? t('migrate.costsIntro') : t('migrate.costsIntroShort')}
         </Text>
@@ -655,8 +650,6 @@ export default function MigrateScreen() {
   const header = (
     <View className="gap-3 pb-1">
       <Text className="text-theme-neutrals-400 text-sm">{t('migrate.subtitle')}</Text>
-      <FeedbackLink source="migration" />
-
       <Pressable onPress={() => navigation.navigate(ScreenNames.Converter)} hitSlop={6} className="self-start">
         <Text className="text-theme-neutrals-300 text-xs underline">{t('migrate.justOne')}</Text>
       </Pressable>
@@ -739,6 +732,7 @@ export default function MigrateScreen() {
       )}
 
       {explainers}
+      <View className="-mx-4"><FeedbackLink source="migration" /></View>
     </View>
   );
 

@@ -147,7 +147,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
       <NftArt uri={image} postTokenId={postTokenId} style={styles.art} width={artWidth} />
       {compact ? (
         <View style={[styles.dot, { backgroundColor: CHAIN_DOT[chainId] ?? "#FFFFFF" }]} accessibilityLabel={CHAIN_LABEL[chainId] ?? String(chainId)} />
-      ) : <Text style={[styles.badge, styles.badgeLeft]}>{CHAIN_LABEL[chainId] ?? chainId}</Text>}
+      ) : null}
       {selected !== undefined ? (
         <View style={[styles.check, selected ? styles.checkOn : styles.checkOff]}>
           {selected ? <Text style={styles.checkMark}>✓</Text> : null}
@@ -166,7 +166,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
     </View>
     </KeepDarkScope>
     {compact ? null : <View style={[styles.meta, onMore && styles.metaMore]}>
-      {collection ? <Text numberOfLines={1} style={styles.collection}>{collection}</Text> : null}
+      <Text numberOfLines={1} style={styles.collection}>{[collection, CHAIN_LABEL[chainId]].filter(Boolean).join(" · ")}</Text>
       <Text numberOfLines={1} style={styles.name}>{name}</Text>
       {price ? (
         <Text numberOfLines={1} style={styles.price}>
@@ -206,7 +206,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     backgroundColor: "rgba(0,0,0,0.62)",
   },
-  badgeLeft: { left: 8 },
   badgeRight: { right: 8 },
   badgeSmall: { top: 6, right: 6, fontSize: 9 },
   pricePill: {

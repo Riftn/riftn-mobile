@@ -50,7 +50,7 @@ const LILAC = 'hsla(0, 0%, 100%, 0.82)';
 const FAINT = 'hsla(0, 0%, 100%, 0.6)';
 const IN_GREEN = 'hsla(152, 70%, 62%, 1)';
 /** Text outside the game card follows the theme (the tone pass flips this grey). */
-const SOFT = 'hsla(240, 5%, 65%, 1)';
+const SOFT = '#A1A1AA';
 
 type Palette = ReturnType<typeof playCoinPalette>;
 type Num = (n: number) => string;
@@ -483,9 +483,7 @@ const PlayCoinScreen = () => {
         <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PlayCoins)} hitSlop={6}>
           <Text style={styles.seeAll}>{t('games.playcoins.seeAll')}</Text>
         </Pressable>
-        <View style={styles.disclaimer}>
-          <Text style={styles.disclaimerText}>{t('games.playcoins.disclaimer')}</Text>
-        </View>
+        <Text style={styles.disclaimer}>{t('games.playcoins.disclaimer')}</Text>
       </ScrollView>
       <ArcadeShareSheet open={shareOpen} onClose={() => setShareOpen(false)} slug={`playcoins/${symbol}`} title={title} />
     </View>
@@ -532,8 +530,7 @@ const styles = StyleSheet.create({
   missing: { margin: 16, padding: 16, alignItems: 'center' },
   missingText: { color: SOFT, fontSize: 14, textAlign: 'center' },
   seeAll: { color: SOFT, fontSize: 13, fontWeight: '600', textAlign: 'center', textDecorationLine: 'underline', marginVertical: 10 },
-  disclaimer: { marginHorizontal: 8, marginTop: 4, borderRadius: 12, padding: 12, backgroundColor: 'hsla(266, 80%, 12%, 1)', borderWidth: 1, borderColor: 'hsla(280, 100%, 50%, 0.4)' },
-  disclaimerText: { color: 'hsla(277, 100%, 89%, 1)', fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  disclaimer: { color: SOFT, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 20, paddingTop: 12 },
 });
 
 export default PlayCoinScreen;

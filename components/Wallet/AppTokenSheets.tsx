@@ -210,7 +210,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
         </>}
 
         {step === "review" && recipient && <>
-          <View className="items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-4">
+          <View className="items-center gap-2 py-2">
             {recipient.avatarImageUrl
               ? <Image source={{ uri: recipient.avatarImageUrl }} className="h-11 w-11 rounded-full" />
               : <Ionicons name="person-circle-outline" size={39} color="#aaa" />}
@@ -306,7 +306,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="p-5 gap-4">
         <Text className="text-white font-bold text-xl">{tokensWord()}</Text>
-        <View className="rounded-xl bg-white/5 border border-white/10 p-4">
+        <View>
           <Text className="text-2xl font-bold text-white">{fmt(data?.balance ?? 0)} <TokenWord size={22} /></Text>
           {Number(data?.staked) > 0 && (
             <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>

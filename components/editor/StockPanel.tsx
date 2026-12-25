@@ -91,7 +91,7 @@ export default function StockPanel({ onAdd, at, scope, subscribe, onStart }: { o
     {busy && <DeHubLoader size={28} />}
     {status && <Text className="text-theme-neutrals-400">{status}</Text>}
     {preview && <StockMediaPreview key={preview.downloadUrl} item={preview} onClose={() => setPreview(null)} />}
-    {items.map(item => <View key={item.downloadUrl} className="rounded-xl border border-white/10 p-3" style={{ gap: 6 }}>
+    {items.map(item => <View key={item.downloadUrl} className="border-b border-white/10 py-3" style={{ gap: 6 }}>
       {item.thumbnailUrl && kind !== "audio" && <Image source={{ uri: item.thumbnailUrl }} style={{ width: "100%", height: 110, borderRadius: 8 }} contentFit="cover" />}
       <Text className="text-white" numberOfLines={2}>{item.title}</Text>
       <Pressable accessibilityRole="link" disabled={!item.landingUrl} onPress={() => { if (item.landingUrl) void Linking.openURL(item.landingUrl); }}>

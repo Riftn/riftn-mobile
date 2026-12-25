@@ -128,6 +128,7 @@ function parseRgb(color: unknown): Rgb {
 const mix = (a: Rgb, b: Rgb, p: number): Rgb => a.map((v, i) => Math.round(v * (1 - p) + b[i] * p)) as Rgb;
 const rgba = (c: Rgb, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const WHITE: Rgb = [255, 255, 255];
+const hex = (c: Rgb) => `#${c.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
 
 /**
  * Theme tint (web #2088): the tab pill, the bottom nav and the post cards take
@@ -176,4 +177,21 @@ export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
     barFill: withFill(skin.barFill, rgba(pill, 1)),
     ...(tint.pillAlpha != null ? { pillTint: rgba(card, tint.pillAlpha) } : {}),
   };
+}
+
+/**
+ * The fixed greys the screens are written with, in the scene's own shade:
+ * `well` for a field, darker than a card, and `raised` for a tile, a chip or a
+ * switch track, light enough to show on one. Plain grey reads as a brown or
+ * black slab on a blue, purple or green page.
+ */
+export function sceneGreys(skin: ThemeSkin): { well: string; raised: string } {
+  const page = hexToRgb(skin.page) ?? [9, 9, 11];
+  const fill = String(skin.card.backgroundColor ?? '');
+  const card = fill.startsWith('#') ? hexToRgb(fill) ?? page : parseRgb(fill);
+  const alpha = Number(fill.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)/i)?.[1] ?? 1);
+  const panel = mix(page, card, alpha);
+  // On a page as dark as its cards the field has to be the lighter one.
+  const close = panel.reduce((sum, channel, i) => sum + Math.abs(channel - page[i]), 0) < 45;
+  return { well: hex(close ? mix(panel, WHITE, .05) : mix(page, panel, .5)), raised: hex(mix(panel, WHITE, .14)) };
 }

@@ -24,6 +24,7 @@ import { storageImageSource } from "../libs/cdnImage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import { theme } from "../theme";
 import { useAuthActions } from "../context/AuthContext";
@@ -141,24 +142,11 @@ const CommunityInviteScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <View className="flex-1 items-center justify-center px-6">
-          <View style={styles.invalidCard}>
-            <Icon name="WifiOff" size={22} color="#808089" />
-            <Text className="text-white text-sm text-center mt-3">
-              {t("common.somethingWentWrong")}
-            </Text>
-            <TouchableOpacity
-              style={styles.actionBtn}
-              onPress={() => setReloadKey((k) => k + 1)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.actionBtnText}>{t("common.retry")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={goToCommunities}>
-              <Text style={styles.secondaryBtnText}>{t("communities.backButton")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <PageEmpty
+          icon="communities"
+          title={t("common.somethingWentWrong")}
+          action={<KitButton label={t("common.retry")} onPress={() => setReloadKey((k) => k + 1)} />}
+        />
       </View>
     );
   }
@@ -179,15 +167,11 @@ const CommunityInviteScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <View className="flex-1 items-center justify-center px-6">
-          <View style={styles.invalidCard}>
-            <Icon name="Link" size={22} color="#808089" />
-            <Text className="text-white text-sm text-center mt-3">{message}</Text>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={goToCommunities}>
-              <Text style={styles.secondaryBtnText}>{t("communities.backButton")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <PageEmpty
+          icon="communities"
+          title={message}
+          action={<KitButton variant="quiet" label={t("communities.backButton")} onPress={goToCommunities} />}
+        />
       </View>
     );
   }
@@ -274,15 +258,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   avatar: { width: "100%", height: "100%" },
-  invalidCard: {
-    width: "100%",
-    alignItems: "center",
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 20,
-  },
   actionBtn: {
     marginTop: 20,
     backgroundColor: "#fff",
@@ -294,16 +269,6 @@ const styles = StyleSheet.create({
   },
   actionBtnText: { color: "#000", fontWeight: "700", fontSize: 14 },
   btnDisabled: { opacity: 0.6 },
-  secondaryBtn: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  secondaryBtnText: { color: "#fff", fontSize: 13, fontWeight: "600" },
 });
 
 export default CommunityInviteScreen;

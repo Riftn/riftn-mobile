@@ -109,7 +109,7 @@ const TypeRow: React.FC<TypeRowProps> = ({
   return (
     <View className="px-4 py-3">
       <View className="flex-row items-center">
-        <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+        <View className="mr-3 w-6 h-8 items-center justify-center">
           <Icon name={config.icon} size={16} color={config.iconColor} />
         </View>
         <Text className="flex-1 text-sm font-medium text-white">{config.label}</Text>
@@ -451,10 +451,10 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         {!pushPermissionGranted && (
           <TouchableOpacity
             onPress={openSystemSettings}
-            className="mt-4 p-4 bg-white/10 border border-white/20 rounded-xl flex-row items-center"
+            className="mt-4 px-4 py-3 flex-row items-center"
             style={openRow}
           >
-            <View className="w-10 h-10 rounded-xl bg-white/15 items-center justify-center mr-3" style={tile}>
+            <View className="mr-3 w-6 items-center justify-center">
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1">
@@ -466,8 +466,8 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         )}
 
         {pushUnreachable && (
-          <View className="mt-4 p-4 bg-white/10 border border-amber-500/40 rounded-xl flex-row items-center" style={openRow}>
-            <View className="w-10 h-10 rounded-xl bg-white/15 items-center justify-center mr-3" style={tile}>
+          <View className="mt-4 px-4 py-3 flex-row items-center" style={openRow}>
+            <View className="mr-3 w-6 items-center justify-center">
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1">
@@ -639,7 +639,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   <SettingsAnchor id="notify-liked-request-completion">
                     <Divider />
                     <View className="px-4 py-3 flex-row items-center">
-                      <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                      <View className="mr-3 w-6 h-8 items-center justify-center">
                         <Icon name="CircleCheck" size={16} color="#9ca3af" />
                       </View>
                       <Text className="flex-1 pr-3 text-sm font-medium text-white">{completionLabel}</Text>
@@ -656,7 +656,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   <SettingsAnchor id="private-message-push-only">
                     <Divider />
                     <View className="px-4 py-3 flex-row items-center">
-                      <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                      <View className="mr-3 w-6 h-8 items-center justify-center">
                         <Icon name="Mail" size={16} color="#9ca3af" />
                       </View>
                       <Text className="flex-1 pr-3 text-sm font-medium text-white">
@@ -689,7 +689,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             <View className="-mx-4">
               <View className="px-4 py-2 flex-row items-center justify-between">
                 <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                  <View className="mr-3 w-6 h-8 items-center justify-center">
                     <Icon name="MessagesSquare" size={16} color="#9ca3af" />
                   </View>
                   <View className="flex-1">
@@ -723,7 +723,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               <Divider />
               <View className="px-4 py-2 flex-row items-center justify-between">
                 <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                  <View className="mr-3 w-6 h-8 items-center justify-center">
                     <Icon name="Bot" size={16} color="#9ca3af" />
                   </View>
                   <View className="flex-1">
@@ -738,7 +738,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               <Divider />
               <View className="px-4 py-2 flex-row items-center justify-between" testID="bell-count-row">
                 <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                  <View className="mr-3 w-6 h-8 items-center justify-center">
                     <Icon name="Bell" size={16} color="#9ca3af" />
                   </View>
                   <View className="flex-1">
@@ -750,7 +750,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               <Divider />
               <View className="px-4 py-2 flex-row items-center justify-between" testID="messages-count-row">
                 <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                  <View className="mr-3 w-6 h-8 items-center justify-center">
                     <Icon name="MessageEnvelope" size={16} color="#9ca3af" />
                   </View>
                   <View className="flex-1">
@@ -762,7 +762,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               <Divider />
               <View className="px-4 py-2 flex-row items-center justify-between" testID="coach-suggestions-row">
                 <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
+                  <View className="mr-3 w-6 h-8 items-center justify-center">
                     <Icon name="Sparkles" size={16} color="#9ca3af" />
                   </View>
                   <View className="flex-1">

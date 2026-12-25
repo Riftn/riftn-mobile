@@ -310,6 +310,18 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
     );
   }
 
+  const chainTabs = chainsHeld.length > 1 && !manage ? (
+    <GlowTabs
+      value={chain}
+      onChange={setChain}
+      style={styles.tabs}
+      tabs={[
+        { id: "all", label: t("collected.all", { defaultValue: "All" }) },
+        ...chainsHeld.map((c) => ({ id: String(c), label: CHAIN_LABEL[c] ?? String(c) })),
+      ]}
+    />
+  ) : null;
+
   return (
     <View style={styles.wrap} testID="collected-nfts">
       {own && showSwitch ? <HideSwitch /> : null}
@@ -325,29 +337,19 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           />
         </ChipRow>
       ) : null}
-      {split || editable ? (
+      {split || chainTabs || editable ? (
         <View style={styles.chipLine}>
-        <View style={styles.chipLineChips}>
-        {split ? <ChipRow inset={horizontalInset}>
+          <View style={styles.chipLineChips}>
+            {split ? <ChipRow inset={horizontalInset}>
           <MarketChip label={t("collected.all", { defaultValue: "All" })} count={nftCount + fractionCount} on={kind === "all"} onPress={() => setKind("all")} />
           <MarketChip label={t("collected.walletTitle", { defaultValue: "NFTs" })} count={nftCount} on={kind === "nfts"} onPress={() => setKind("nfts")} />
           <MarketChip label={t("fractions.title", { defaultValue: "Fractions" })} count={fractionCount} on={kind === "fractions"} onPress={() => setKind("fractions")} />
-        </ChipRow> : null}
-        </View>
-        {editable ? <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} /> : null}
+        </ChipRow> : chainTabs}
+          </View>
+          {editable ? <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} /> : null}
         </View>
       ) : null}
-      {chainsHeld.length > 1 && !manage ? (
-        <GlowTabs
-          value={chain}
-          onChange={setChain}
-          style={styles.tabs}
-          tabs={[
-            { id: "all", label: t("collected.all", { defaultValue: "All" }) },
-            ...chainsHeld.map((c) => ({ id: String(c), label: CHAIN_LABEL[c] ?? String(c) })),
-          ]}
-        />
-      ) : null}
+      {split ? chainTabs : null}
       {editing && canEdit && items.length > 1 ? (
         <PageTabs<NftSort>
           size="sm"
@@ -377,7 +379,6 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
         <PageEmpty
           icon="nfts"
           title={own ? t("collected.emptyOwn", { defaultValue: "No NFTs in your wallet yet" }) : t("collected.empty", { defaultValue: "No NFTs yet" })}
-          body={t("collected.emptyBody", { defaultValue: "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here." })}
         />
       ) : (
         rows.map(([a, b]) => (
@@ -398,7 +399,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
                 image={n.image}
                 postTokenId={n.riftnPost ? n.tokenId : undefined}
                 chainId={n.chainId}
-                badge={!removable && n.standard === "erc1155" && n.balance !== "1" ? `×${n.balance}` : null}
+                badge={!removable && n.standard === "erc1155" && n.balance !== "1" ? `×${formatCount(Number(n.balance))}` : null}
                 dimmed={off}
                 onMore={manage && canEdit ? () => setMenu(n) : undefined}
                 onPress={() => editable ? toggle(id) : open(n)}

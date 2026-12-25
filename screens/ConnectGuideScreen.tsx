@@ -12,7 +12,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
-import LiquidGlass from "../components/ui/LiquidGlass";
 import ScreenHeader from "../components/ScreenHeader";
 import { openExternalLink } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -69,45 +68,30 @@ export default function ConnectGuideScreen() {
         </Pressable>
 
         <Text style={styles.sectionTitle}>{t("connect.setupSteps")}</Text>
-        <View style={{ gap: 10 }}>
-          {steps.map((s, i) => (
-            <LiquidGlass key={i} className="rounded-2xl" style={styles.cardBorder}>
-              <View style={styles.stepCard}>
-                <View style={styles.stepNum}>
-                  <Text style={styles.stepNumText}>{i + 1}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.cardTitle}>{s.title}</Text>
-                  <Text style={styles.cardBody}>{s.body}</Text>
-                </View>
-              </View>
-            </LiquidGlass>
-          ))}
-        </View>
+        {steps.map((s, i) => (
+          <View key={i} style={styles.step}>
+            <Text style={styles.stepNum}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>{s.title}</Text>
+              <Text style={styles.cardBody}>{s.body}</Text>
+            </View>
+          </View>
+        ))}
 
         <Text style={styles.sectionTitle}>{t("connect.promptsToTry")}</Text>
-        <View style={{ gap: 8 }}>
-          {prompts.map((p, i) => (
-            <View key={i} style={styles.promptRow}>
-              <Icon name="Check" size={15} color="#71717A" />
-              <Text selectable style={styles.promptText}>{p}</Text>
-            </View>
-          ))}
-        </View>
+        {prompts.map((p, i) => (
+          <Text key={i} selectable style={[styles.promptText, i > 0 && styles.line]}>{p}</Text>
+        ))}
 
         <Text style={styles.sectionTitle}>{t("connect.faq")}</Text>
-        <View style={{ gap: 10 }}>
-          {faqs.map((f, i) => (
-            <LiquidGlass key={i} className="rounded-2xl" style={styles.cardBorder}>
-              <View style={{ padding: 16 }}>
-                <Text style={styles.cardTitle}>{f.q}</Text>
-                <Text style={styles.cardBody}>{f.a}</Text>
-              </View>
-            </LiquidGlass>
-          ))}
-        </View>
+        {faqs.map((f, i) => (
+          <View key={i} style={[styles.faq, i > 0 && styles.line]}>
+            <Text style={styles.cardTitle}>{f.q}</Text>
+            <Text style={styles.cardBody}>{f.a}</Text>
+          </View>
+        ))}
 
-        <View style={{ marginTop: 28, gap: 10 }}>
+        <View style={{ marginTop: 28 }}>
           {openButton}
           <Pressable
             onPress={() =>
@@ -140,33 +124,15 @@ const styles = StyleSheet.create({
   },
   openText: { color: "#000000", fontSize: 15, fontWeight: "700" },
   sectionTitle: { color: "#FFFFFF", fontSize: 19, fontWeight: "700", marginTop: 32, marginBottom: 12 },
-  cardBorder: { borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
-  stepCard: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 16 },
-  stepNum: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  stepNumText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  step: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 10 },
+  stepNum: { width: 16, color: "#A1A1AA", fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  faq: { paddingVertical: 12 },
+  line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
   cardTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   cardBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 20, marginTop: 4 },
-  promptRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  promptText: { flex: 1, color: "#D4D4D8", fontSize: 14, lineHeight: 20 },
+  promptText: { color: "#D4D4D8", fontSize: 14, lineHeight: 20, paddingVertical: 12 },
   otherBtn: {
+    marginTop: 10,
     alignItems: "center",
     paddingVertical: 13,
     borderRadius: 16,

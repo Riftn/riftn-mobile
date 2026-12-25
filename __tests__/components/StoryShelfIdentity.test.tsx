@@ -16,7 +16,6 @@ let mockIsLight = false;
 let mockThinLine = false;
 let mockExtra = 0;
 let mockRows: unknown[] = [];
-let mockJackpot: unknown = null;
 let mockTv: unknown = null;
 let mockOwnStory = false;
 let mockOnAir = false;
@@ -73,7 +72,6 @@ jest.mock('../../context/PagerGestureContext', () => ({
 }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
 jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => ({ rows: mockRows, loading: false }) }));
-jest.mock('../../components/Stories/useShelfJackpot', () => ({ useShelfJackpot: () => ({ jackpot: mockJackpot, openJackpot: jest.fn() }) }));
 jest.mock('../../components/Stories/useShelfTv', () => ({ useShelfTv: () => ({ tv: mockTv, openTv: jest.fn() }) }));
 jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
@@ -345,25 +343,6 @@ it('shows your own live as your tile, with your Moments behind it', () => {
     mockOwnStory = false;
     mockOnAir = false;
     act(() => tree.unmount());
-  }
-});
-
-it('shows the jackpot tile with the prize, then with who won', () => {
-  const open = { phase: 'open', prize: 49000, players: 49, drawAt: new Date(Date.now() + 22.5 * 36e5).toISOString() };
-  const words = () => {
-    let tree!: ReactTestRenderer;
-    act(() => { tree = create(<StoryShelf />); });
-    const text = JSON.stringify(tree.toJSON());
-    act(() => tree.unmount());
-    return text;
-  };
-  try {
-    mockJackpot = open;
-    expect(words()).toContain('49,000 tokens');
-    mockJackpot = { ...open, phase: 'won', winner: { address: '0x1', username: 'lucky', displayName: 'Lucky' } };
-    expect(words()).toContain('Lucky');
-  } finally {
-    mockJackpot = null;
   }
 });
 

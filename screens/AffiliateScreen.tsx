@@ -46,6 +46,7 @@ import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { getAccountSummaries, type AccountSummary } from "../services/user.service";
 import { getAvatarUrl, shareProfile } from "../libs/misc";
 import { copyToClipboard } from "../libs/clipboard.utils";
+import { CharCount } from "../components/ui/CharCount";
 import { buildReferralDeepLink, sanitizeDeepLinkPath } from "../libs/affiliate-deeplink";
 import { track } from "../libs/analytics";
 import { toastError, toastSuccess } from "../libs/toast";
@@ -659,9 +660,10 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
         <View onLayout={(event) => { editorY.current = event.nativeEvent.layout.y; }} />
         <PageSection title={t("affiliate.customizeTitle")}>
 
-          <Text style={styles.fieldLabel}>
-            {t("affiliate.fieldHeadline", { count: landing.headline.length })}
-          </Text>
+          <View style={styles.fieldHead}>
+            <Text style={styles.fieldLabel}>{t("affiliate.labelHeadline")}</Text>
+            <CharCount length={landing.headline.length} max={80} style={styles.fieldLabel} />
+          </View>
           <TextInput
             value={landing.headline}
             onChangeText={(headline) => setLanding((v) => ({ ...v, headline }))}
@@ -670,9 +672,10 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             placeholderTextColor="#52525B"
             style={styles.input}
           />
-          <Text style={styles.fieldLabel}>
-            {t("affiliate.fieldMessage", { count: landing.message.length })}
-          </Text>
+          <View style={styles.fieldHead}>
+            <Text style={styles.fieldLabel}>{t("affiliate.labelMessage")}</Text>
+            <CharCount length={landing.message.length} max={280} style={styles.fieldLabel} />
+          </View>
           <TextInput
             value={landing.message}
             onChangeText={(message) => setLanding((v) => ({ ...v, message }))}
@@ -681,9 +684,10 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             textAlignVertical="top"
             style={[styles.input, styles.messageInput]}
           />
-          <Text style={styles.fieldLabel}>
-            {t("affiliate.fieldCta", { count: landing.ctaLabel.length })}
-          </Text>
+          <View style={styles.fieldHead}>
+            <Text style={styles.fieldLabel}>{t("affiliate.labelCta")}</Text>
+            <CharCount length={landing.ctaLabel.length} max={32} style={styles.fieldLabel} />
+          </View>
           <TextInput
             value={landing.ctaLabel}
             onChangeText={(ctaLabel) => setLanding((v) => ({ ...v, ctaLabel }))}
@@ -795,17 +799,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                   ? t("affiliate.emptyDirect", "No affiliates yet")
                   : t("affiliate.emptySecondary", "No secondary affiliates yet")
               }
-              body={
-                tab === "direct"
-                  ? t(
-                      "affiliate.emptyDirectBody",
-                      "Share your invite link. Everyone who joins through it shows up here.",
-                    )
-                  : t(
-                      "affiliate.emptySecondaryBody",
-                      "When your affiliates invite their own friends, they'll appear here.",
-                    )
-              }
             />
           ) : (
             <>
@@ -876,6 +869,7 @@ export function DeepLinkBuilder({ inviteLink }: { inviteLink: string }) {
 }
 
 const styles = StyleSheet.create({
+  fieldHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   deepLink: { marginTop: 18, paddingTop: 16, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)" },
   sectionTitleSmall: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   deepLinkOut: { color: "#A1A1AA", fontSize: 12, marginTop: 8 },
@@ -932,11 +926,7 @@ const styles = StyleSheet.create({
   statCard: {
     flexGrow: 1,
     flexBasis: "47%",
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    borderRadius: 12,
-    padding: 14,
+    paddingVertical: 8,
   },
   statHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   statLabel: {

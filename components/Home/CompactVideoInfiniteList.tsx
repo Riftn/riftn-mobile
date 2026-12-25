@@ -30,6 +30,7 @@ import ProfileEmptyState from "../Profile/ProfileEmptyState";
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
 import { PaneAnimatedFlatList } from "../Profile/profilePaneScroll";
 import { RouteBusyMark } from "../../context/RouteBusyContext";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 interface CompactVideoInfiniteListProps {
   address: string; // user address to fetch videos for
@@ -300,7 +301,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
       onEndReached={onEndReached}
-      onEndReachedThreshold={0.5}
+      onEndReachedThreshold={PAGE_LEAD}
       onScroll={onScroll}
       scrollEventThrottle={16}
       ListFooterComponent={ListFooter}
@@ -321,11 +322,6 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           <ProfileEmptyState
             kind={variant === "live" ? "live" : "videos"}
             title={variant === "live" ? _copy("copy.25d36bfae913", { defaultValue: "No live streams yet" }) : _copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })}
-            subtitle={
-              variant === "live"
-                ? _copy("copy.b713cad3fece", { defaultValue: "Live content will appear here" })
-                : _copy("copy.e4cea00e921f", { defaultValue: "Video posts will appear here" })
-            }
           />
         ) : tallGrid ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: tallColumns === 3 ? 2 : 4 }}>

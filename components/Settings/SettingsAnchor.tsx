@@ -17,14 +17,12 @@ import {
   Animated,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type LayoutChangeEvent,
   type ScrollViewProps,
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon, { type IconName } from '../ui/Icon';
 
 /** Height of the floating tab bar pill plus its gap above the home bar. */
 const SETTINGS_TAB_BAR_ROOM = 96;
@@ -53,25 +51,6 @@ export function useSettingsBentoStyle(): ViewStyle {
 }
 
 /**
- * The open tab's name and icon. Web heads every tab's bento with them
- * (`<Palette /> Appearance`); the settings screen provides it so each panel
- * does not have to draw its own.
- */
-export const SettingsPanelContext = createContext<{ title: string; icon: IconName } | null>(
-  null,
-);
-
-const PanelHeader: React.FC<{ title: string; icon: IconName }> = ({ title, icon }) => {
-  const { colors } = useAppTheme();
-  return (
-    <View className="flex-row items-center mb-2" style={{ gap: 12 }}>
-      <Icon name={icon} size={20} color={colors.neutrals[500]} />
-      <Text className="text-white text-lg font-semibold">{title}</Text>
-    </View>
-  );
-};
-
-/**
  * True inside a settings page bento. The row primitives are also used outside
  * Settings (ConnectScreen), where there is no bento to sit on, and keep their
  * boxed card there.
@@ -96,7 +75,6 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
   const bento = useSettingsBentoStyle();
   const contentRef = useRef<View>(null);
   const { skin } = useAppTheme();
-  const panel = useContext(SettingsPanelContext);
   const insets = useSafeAreaInsets();
   // React detaches the outgoing panel's ref (calling this with null) before it
   // attaches the incoming one, so the switch lands in the right order. An
@@ -128,7 +106,6 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
         ]}
       >
         <InSettingsBento.Provider value>
-          {panel ? <PanelHeader title={panel.title} icon={panel.icon} /> : null}
           <PanelContentRef.Provider value={contentRef}>{children}</PanelContentRef.Provider>
         </InSettingsBento.Provider>
       </View>

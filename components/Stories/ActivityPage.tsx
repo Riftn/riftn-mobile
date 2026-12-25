@@ -23,7 +23,6 @@ import GeneratedEventCover from "../Events/GeneratedEventCover";
 import { NftArt } from "../NftMarket/NftTile";
 import { formatCount } from "../../libs/format-count";
 
-const JackpotSlide = lazy(() => import("../Jackpot/JackpotSlide"));
 const LiveFeedPreview = lazy(() => import("../common/LiveFeedPreview"));
 
 /** Their stored picture, else the one their wallet has now. */
@@ -135,7 +134,6 @@ function ShowSlide({ show, play, cover, face, paused, muted, onReady }: {
     case "replay": return <ReplaySlide url={show.url} views={show.views} play={play} cover={cover} paused={paused} muted={muted} onReady={onReady} />;
     case "mint": return <MintSlide postId={show.postId} chain={show.chain} play={play} cover={cover} onReady={onReady} />;
     case "event": return <EventSlide eventId={show.eventId} at={show.at} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
-    case "jackpot": return <Suspense fallback={null}><JackpotSlide onReady={onReady} /></Suspense>;
     case "tv": return <TvSlide url={show.url} play={play} cover={cover} paused={paused} muted={muted} onReady={onReady} />;
     case "post": return <PostSlide text={show.text} video={show.video} views={show.views} play={play} cover={cover} face={face} paused={paused} onReady={onReady} />;
   }

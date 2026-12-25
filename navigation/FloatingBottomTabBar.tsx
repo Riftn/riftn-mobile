@@ -169,7 +169,6 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Zap", labelKey: "nav.superpowers", screen: ScreenNames.SuperPowers },
   { icon: "Vote", labelKey: "nav.governance", screen: ScreenNames.Governance },
   { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
-  { icon: "Gift", labelKey: "nav.jackpot", screen: ScreenNames.Jackpot },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao },
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "Bookmark", labelKey: "nav.bookmarks", screen: ScreenNames.MyLibrary, params: { initialTab: "saved" } },

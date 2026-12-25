@@ -45,8 +45,8 @@ describe("Active sessions", () => {
     expect(src.lastIndexOf("setLoadError(true);", failure)).toBeGreaterThan(success);
   });
 
-  it("drops the '0 active sessions' header while the error shows", () => {
-    expect(src).toContain("if (loadError && sessions.length === 0) return null;");
+  it("never shows a session count while the error shows", () => {
+    expect(src).not.toContain("sessions.activeCount");
   });
 
   it("renders the retry state instead of 'No active sessions' on failure", () => {

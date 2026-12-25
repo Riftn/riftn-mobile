@@ -29,20 +29,19 @@ for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
   done
   $A "iptables -A OUTPUT -d u.expo.dev -j DROP" 2>/dev/null
   open_app; sleep 25; shot "$B-home"
+  film "$B-news" 208 150; film "$B-search" 274 760
   N=0; LAST=
   for I in $(seq 1 60); do
     $A logcat -c; sleep 2.2
     BH=; ID=; Y=0
     read -r _ ID Y BH _ < <(box) || true
-    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ]; then
-      MID=$((Y + BH/2))
-      if [ $MID -gt 150 ] && [ $MID -lt $((H-150)) ]; then
-        N=$((N+1)); LAST=$ID; echo "$B video $N: $ID y=$Y h=$BH"
-        shot "$B-$N-before"; film "$B-$N" $X $MID; shot "$B-$N-after"
-        [ $N -ge 4 ] && break
-      fi
+    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 90 ] && [ $((Y + BH)) -lt $((H-30)) ]; then
+      N=$((N+1)); LAST=$ID
+      case $((N%3)) in 1) K=name; TY=$((Y-38));; 2) K=text; TY=$((Y+BH+19));; 0) K=open; TY=$((Y+BH/2));; esac
+      echo "$B $N $K: $ID y=$Y h=$BH"; shot "$B-$N-$K-before"; film "$B-$N-$K" 100 $TY
+      [ $N -ge 5 ] && break
     fi
-    $A input swipe 14 $((H*60/100)) 14 $((H*36/100)) 500
+    $A input swipe 14 $((H*60/100)) 14 $((H*42/100)) 500
   done
   $A logcat -d -s ReactNativeJS:E AndroidRuntime:E | tail -8
 done

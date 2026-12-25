@@ -88,7 +88,6 @@ import {
 import SettingsSearchBar from "../components/Settings/SettingsSearchBar";
 import {
   SettingsAnchor,
-  SettingsPanelContext,
   SettingsScrollView,
 } from "../components/Settings/SettingsAnchor";
 import {
@@ -236,12 +235,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
     ]);
   };
 
-  const activeTabMeta = TABS.find((tab) => tab.key === activeTab) ?? TABS[0];
-  const panelContext = useMemo(
-    () => ({ title: activeTabMeta.label, icon: activeTabMeta.icon }),
-    [activeTabMeta],
-  );
-
   /**
    * Page bento, as web's sticky settings header: themed icon, title and
    * subtitle with log out on the right, then search, then the icon tab row.
@@ -283,8 +276,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const profilePanel = (
     <SettingsScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
       <SettingsSection
-        label={t("settings.profileSettings")}
-        icon="User"
         className="mt-4"
         anchor="profile-settings"
       >
@@ -514,7 +505,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
     <View className="flex-1 bg-theme-neutrals-900">
       {headerBento}
 
-      <SettingsPanelContext.Provider value={panelContext}>
       {/* Edge-to-edge Android does not resize the window for the keyboard, so
           without this the email, ENS, stream key, delegation and DM fee fields
           open under it. */}
@@ -549,7 +539,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         {activeTab === "multipost" && <MultiPostPanel />}
         {activeTab === "support" && supportPanel}
       </KeyboardAvoidingView>
-      </SettingsPanelContext.Provider>
 
       <ReviewModal
         visible={reviewModalVisible}

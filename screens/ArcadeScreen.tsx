@@ -292,26 +292,6 @@ const ArcadeScreen = () => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        
-        {wallet && (
-          <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
-            style={styles.manage}
-            onPress={() => setManageGames(true)} />
-        )}
-
-        <PageSection>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("arcade.submitAccessibility")}
-            onPress={() => Linking.openURL(`${WEBSITE_LINK}/arcade?submit=1`)}
-            style={({ pressed }) => [styles.submitCard, pressed && styles.cardPressed]}
-          >
-            <Text style={styles.submitTitle}>{t("arcade.submitTitle")}</Text>
-            <Text style={styles.submitDescription}>{t("arcade.submitDescription")}</Text>
-            <Text style={styles.submitAction}>{t("arcade.submitAction")}</Text>
-          </Pressable>
-        </PageSection>
-
         {listings.isError && !listings.data && (
           <Text className="text-theme-neutrals-400" style={styles.listingHint}>{t("arcade.listingsLoadError")}</Text>
         )}
@@ -398,7 +378,7 @@ const ArcadeScreen = () => {
                           accessibilityRole="button"
                           accessibilityLabel={t(game.title)}
                           onPress={() => navigation.navigate(game.screen)}
-                          style={({ pressed }) => [{ flex: 1 }, pressed && styles.cardPressed]}
+                          style={({ pressed }) => pressed && styles.cardPressed}
                         >
                           <View className="dark-surface" style={[styles.friendCard, { backgroundColor: game.tint }]}>
                             <Icon name={game.icon} size={18} color="#FFFFFF" />
@@ -465,6 +445,24 @@ const ArcadeScreen = () => {
             </ScrollView>
           </View>
         )}
+        {wallet && (
+          <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
+            style={styles.manage}
+            onPress={() => setManageGames(true)} />
+        )}
+
+        <PageSection>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("arcade.submitAccessibility")}
+            onPress={() => Linking.openURL(`${WEBSITE_LINK}/arcade?submit=1`)}
+            style={({ pressed }) => [styles.submitCard, pressed && styles.cardPressed]}
+          >
+            <Text style={styles.submitTitle}>{t("arcade.submitTitle")}</Text>
+            <Text style={styles.submitDescription}>{t("arcade.submitDescription")}</Text>
+            <Text style={styles.submitAction}>{t("arcade.submitAction")}</Text>
+          </Pressable>
+        </PageSection>
       </ScrollView>
       {squareOpen && <SquareWorld onLeave={() => setSquareOpen(false)} />}
       {wallet && manageGames && <BuilderSpaceSheet key={wallet} visible onClose={() => setManageGames(false)} />}
@@ -537,11 +535,11 @@ const styles = StyleSheet.create({
   creatorIdentity: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   creatorName: { flexShrink: 1, fontSize: 14, fontWeight: "600" },
   gameCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
-  creatorGames: { paddingHorizontal: 8, gap: 8 },
+  creatorGames: { paddingHorizontal: 8, gap: 8, alignItems: "flex-start" },
   listingCard: { gap: 8 },
   listingAction: { alignSelf: "flex-start" },
   listingHint: { fontSize: 13, lineHeight: 18, marginHorizontal: 16, marginBottom: 8 },
-  friendCard: { flex: 1, gap: 5, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
+  friendCard: { minHeight: 112, gap: 5, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   friendTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   friendBody: { color: "rgba(255,255,255,0.72)", fontSize: 11, lineHeight: 15 },
 });

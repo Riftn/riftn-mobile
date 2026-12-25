@@ -113,18 +113,13 @@ function StatsStrip({ data, loading }: { data?: DepinStatsResponse; loading: boo
   ];
   return (
     <View style={styles.statsRow}>
-      {rows.map(([labelKey, value]) => (
+      {(unavailable ? [] : rows).map(([labelKey, value]) => (
         <View key={labelKey} style={styles.statCard}>
           <Text style={styles.eyebrow} numberOfLines={1}>{t(`depin.${labelKey}`)}</Text>
           {loading ? (
             <DeHubLoader size={22} />
           ) : (
             <Text style={styles.statValue} numberOfLines={1}>{value ?? "—"}</Text>
-          )}
-          {!!unavailable && (
-            <Text style={styles.statNote}>
-              {unavailable.reason === "unconfigured" ? t("depin.statNotTracked") : t("depin.statUnavailable")}
-            </Text>
           )}
         </View>
       ))}
@@ -157,7 +152,6 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
 
   const ledger = me && !isDepinUnavailable(me) ? me : null;
   const ledgerMissing = !!me && isDepinUnavailable(me);
-  const value = (v: string | null) => (ledger ? v : ledgerMissing ? t("depin.notTrackedYet") : "—");
   const status = ledger?.status ?? "unregistered";
   const statusLabel =
     status === "online" ? t("depin.online") : status === "offline" ? t("depin.statusOffline") : t("depin.statusUnregistered");
@@ -172,7 +166,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
         </View>
       </View>
 
-      <View style={styles.ledgerGrid}>
+      {ledgerMissing || !me ? null : <View style={styles.ledgerGrid}>
         {[
           ["verifiedBytes", ledger ? formatBytes(ledger.verifiedBytes) : null],
           ["totalStoredLedger", ledger ? formatBytes(ledger.storedBytes) : null],
@@ -182,10 +176,10 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
         ].map(([key, v]) => (
           <View key={key as string} style={styles.ledgerCell}>
             <Text style={styles.eyebrow}>{t(`depin.${key}`)}</Text>
-            <Text style={styles.ledgerValue}>{value(v)}</Text>
+            <Text style={styles.ledgerValue}>{v}</Text>
           </View>
         ))}
-      </View>
+      </View>}
 
       <Text style={styles.payoutsTitle}>{t("depin.payoutsTitle")}</Text>
       <Text style={styles.payoutsNote}>{t("depin.payoutsNote")}</Text>
@@ -287,13 +281,7 @@ export default function DePinScreen() {
         </View>
 
         {/* Early access */}
-        <View style={styles.notice}>
-          <View style={styles.noticeBadge}>
-            <Icon name="Gauge" size={14} color="#FFFFFF" />
-            <Text style={styles.noticeBadgeText}>{t("depin.earlyAccess")}</Text>
-          </View>
-          <Text style={styles.panelBody}>{t("depin.earlyAccessBody")}</Text>
-        </View>
+        <Text style={styles.panelBody}>{t("depin.earlyAccessBody")}</Text>
 
         {/* Network + your node */}
         <StatsStrip data={statsQuery.data} loading={statsQuery.isLoading} />
@@ -366,16 +354,13 @@ export default function DePinScreen() {
           <Icon name="Lock" size={28} color="#FFFFFF" />
         </View>
         <SectionHeading title={t("depin.privacyTitle")} body={t("depin.privacyBody")} />
-        {PRIVACY_ITEMS.map((item) => {
-          const light = item.key === "operatorControls";
-          return (
-            <View key={item.key} style={[styles.card, light && styles.cardLight]}>
-              <Icon name={item.icon} size={26} color={light ? "#09090B" : "#FFFFFF"} />
-              <Text style={[styles.cardTitle, light && styles.textDark]}>{t(`depin.${item.key}`)}</Text>
-              <Text style={[styles.cardBody, light && styles.textDarkSoft]}>{t(`depin.${item.key}Body`)}</Text>
-            </View>
-          );
-        })}
+        {PRIVACY_ITEMS.map((item) => (
+          <View key={item.key} style={styles.card}>
+            <Icon name={item.icon} size={26} color="#FFFFFF" />
+            <Text style={styles.cardTitle}>{t(`depin.${item.key}`)}</Text>
+            <Text style={styles.cardBody}>{t(`depin.${item.key}Body`)}</Text>
+          </View>
+        ))}
 
         {/* Verified work */}
         <SectionHeading title={t("depin.verifiedWorkTitle")} body={t("depin.verifiedWorkBody")} />
@@ -440,41 +425,10 @@ const styles = StyleSheet.create({
   },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(9,9,11,0.35)" },
   heroCaption: { color: "#D4D4D8", fontSize: 13, lineHeight: 20, padding: 16 },
-  notice: {
-    marginTop: 20,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-    gap: 10,
-  },
-  noticeBadge: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  noticeBadgeText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   statsRow: { flexDirection: "row", gap: 8, marginTop: 20 },
-  statCard: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    minHeight: 84,
-  },
+  statCard: { flex: 1 },
   eyebrow: { color: "#71717A", fontSize: 12, fontWeight: "600" },
   statValue: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 8 },
-  statNote: { color: "#71717A", fontSize: 11, marginTop: 4 },
   panel: {
     marginTop: 12,
     padding: 18,
@@ -551,15 +505,7 @@ const styles = StyleSheet.create({
   sectionHeading: { marginTop: 40, marginBottom: 16 },
   sectionTitle: { color: "#FFFFFF", fontSize: 26, lineHeight: 31, fontWeight: "700", letterSpacing: -0.6 },
   sectionBody: { color: "#A1A1AA", fontSize: 15, lineHeight: 23, marginTop: 12 },
-  card: {
-    marginBottom: 10,
-    padding: 18,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-  },
-  cardLight: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
+  card: { paddingVertical: 20, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)" },
   cardTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 16 },
   cardBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 21, marginTop: 6 },
   cardBodyLight: { color: "#D4D4D8", fontSize: 14, lineHeight: 21, marginTop: 6 },

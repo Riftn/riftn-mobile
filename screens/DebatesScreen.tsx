@@ -13,7 +13,8 @@
  * Data and rules: libs/debates.ts, riftn-web supabase/migrations/20261130200000_debates_board.sql.
  */
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import CustomSwitch from '../components/ui/CustomSwitch';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -180,13 +181,13 @@ function CreateForm({ me, onDone, onSignIn, onType, topic, preview, hideCancel, 
         <View style={{ flex: 1 }}>
           <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.optModerator')}</Text>
         </View>
-        <Switch value={moderator} onValueChange={setModerator} />
+        <CustomSwitch value={moderator} onValueChange={setModerator} />
       </View>
       <View style={styles.switchRow}>
         <View style={{ flex: 1 }}>
           <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.optVotes')}</Text>
         </View>
-        <Switch value={votes} onValueChange={setVotes} />
+        <CustomSwitch value={votes} onValueChange={setVotes} />
       </View>
       <Text className="text-theme-neutrals-100" style={styles.label}>{t('debates.optTime')}</Text>
       <View style={styles.wrap}>
@@ -524,10 +525,10 @@ export default function DebatesScreen() {
             navigation.goBack();
           }} />
         ) : single ? null : (
-          <PageSection>
+          <View style={styles.intro}>
             <Text className="text-theme-neutrals-400" style={styles.body}>{t('debates.intro')}</Text>
             {empty || creating || query.isLoading ? null : <KitButton style={{ marginTop: 12 }} label={t('debates.startTitle')} onPress={() => openForm()} />}
-          </PageSection>
+          </View>
         )}
 
         {empty ? <Ideas onPick={openForm} /> : null}
@@ -625,6 +626,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
   rowText: { fontSize: 14, fontWeight: '600' },
   small: { fontSize: 12, lineHeight: 16 },
+  intro: { paddingHorizontal: 16, paddingBottom: 14 },
   input: { height: 44, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, fontSize: 15, backgroundColor: 'rgba(255,255,255,0.05)' },
   row2: { flexDirection: 'row', gap: 12 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

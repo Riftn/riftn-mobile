@@ -1458,7 +1458,7 @@ const FollowListScreen: React.FC = () => {
         : listFilter === "notFollowedBack"
           ? t("network.noNotFollowedBack")
           : activeTab === "friends"
-            ? t("network.noFriendsDesc")
+            ? t("network.noFriends")
             : activeTab === "followers"
               ? t("follow.noFollowersYet")
               : t("follow.notFollowingAnyone");

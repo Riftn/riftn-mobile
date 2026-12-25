@@ -65,7 +65,7 @@ function DictationControl({ wallet, setText, maxChars, atLimit }: Props) {
       disabled={transcribing || recorder.isStopping || (atLimit && !recorder.isRecording)}
       onPress={recorder.isRecording ? recorder.stopRecording : recorder.startRecording}
       className="flex-row items-center gap-1 px-3 py-2 mr-2">
-      {transcribing ? <ActivityIndicator size="small" /> : <Icon name={recorder.isRecording ? 'Square' : 'Mic'} size={18} color={recorder.isRecording ? '#ef4444' : '#a1a1aa'} />}
+      {transcribing ? <ActivityIndicator color="#A1A1AA" size="small" /> : <Icon name={recorder.isRecording ? 'Square' : 'Mic'} size={18} color={recorder.isRecording ? '#ef4444' : '#a1a1aa'} />}
       <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>{recorder.isRecording
         ? `${Math.floor(recorder.elapsedMs / 60_000)}:${String(Math.floor(recorder.elapsedMs / 1000) % 60).padStart(2, '0')}`
         : label}</Text>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Switch, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import CustomSwitch from '../components/ui/CustomSwitch';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -52,7 +53,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         <Text style={styles.title}>{t('agents.life.title')}</Text>
         <SettingInfoButton label={t('agents.life.title')} info={t('agents.life.help')} />
       </View>
-      <Switch value={alive} disabled={life.isLoading || toggle.isPending} accessibilityLabel={t('agents.life.title')}
+      <CustomSwitch value={alive} disabled={life.isLoading || toggle.isPending} accessibilityLabel={t('agents.life.title')}
         onValueChange={value => toggle.mutate(value)} />
     </View>
     {toggle.isPending && toggle.variables && !data?.has_persona && <Text style={styles.text}>{t('agents.life.starting')}</Text>}
@@ -100,7 +101,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
 
 const styles = StyleSheet.create({
   input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 80, textAlignVertical: 'top' },
-  panel: { gap: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 12, padding: 12 },
+  panel: { gap: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', paddingTop: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }, link: { textDecorationLine: 'underline' },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },
   muted: { color: '#A1A1AA', fontSize: 12 }, label: { color: '#A1A1AA', fontSize: 12 },

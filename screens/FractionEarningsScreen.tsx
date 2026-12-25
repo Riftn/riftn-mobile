@@ -17,7 +17,6 @@ import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
-import { FractionPostNumber } from "../components/Fractions/FractionPostNumber";
 import { FractionArt } from "../components/Fractions/FractionTile";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
@@ -88,7 +87,6 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
       </View>
       <View style={styles.rowMain}>
         <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
-        {!item.post?.deleted && <FractionPostNumber title={item.post?.name} tokenId={item.tokenId} />}
         <Text style={styles.rowMeta} numberOfLines={1}>{sourceLabel(t, item.source)} · {who}</Text>
       </View>
       <View style={styles.rowSide}>
@@ -112,8 +110,9 @@ function Total({ label, value, unit }: { label: string; value: string; unit?: st
   return (
     <View style={styles.total}>
       <Text style={styles.totalLabel} numberOfLines={1}>{label}</Text>
-      <Text style={styles.totalValue} numberOfLines={1}>{value}</Text>
-      {unit ? <Text style={styles.totalLabel} numberOfLines={1}>{unit}</Text> : null}
+      <Text style={styles.totalValue} numberOfLines={1}>
+        {value}{unit ? <Text style={styles.unit}> {unit}</Text> : null}
+      </Text>
     </View>
   );
 }
@@ -194,17 +193,12 @@ export default function FractionEarningsScreen() {
               {t("fractionEarnings.owedNote", { defaultValue: "Owed shares are paid as soon as the creator has the tokens. We retry every 5 minutes." })}
             </Text>
           ) : null}
+          {items.length > 0 ? (
+            <Pressable onPress={openGuide} hitSlop={10} accessibilityRole="link" style={styles.guide}>
+              <Text style={styles.link}>{t("fractionEarnings.howItWorks", { defaultValue: "How fractions work" })}</Text>
+            </Pressable>
+          ) : null}
         </PageSection>
-        {items.length > 0 ? (
-          <PageSection
-            title={t("fractionEarnings.listTitle", { defaultValue: "Every share" })}
-            action={
-              <Pressable onPress={openGuide} hitSlop={10} accessibilityRole="link">
-                <Text style={styles.link}>{t("fractionEarnings.howItWorks", { defaultValue: "How fractions work" })}</Text>
-              </Pressable>
-            }
-          />
-        ) : null}
       </>
     );
     body = (
@@ -224,9 +218,6 @@ export default function FractionEarningsScreen() {
             title={role === "holder"
               ? t("fractionEarnings.emptyHolderTitle", { defaultValue: "No fraction earnings yet" })
               : t("fractionEarnings.emptyCreatorTitle", { defaultValue: "Nothing paid out yet" })}
-            body={role === "holder"
-              ? t("fractionEarnings.emptyHolderBody", { defaultValue: "When a post you hold fractions of earns a tip, your share shows up here." })
-              : t("fractionEarnings.emptyCreatorBody", { defaultValue: "When people hold fractions of your post, their share of its tips shows up here." })}
             action={<KitButton variant="quiet" label={t("fractionEarnings.howItWorks", { defaultValue: "How fractions work" })} onPress={openGuide} />}
           />
         }
@@ -268,6 +259,7 @@ const styles = StyleSheet.create({
   totalLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
   totalValue: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", lineHeight: 24 },
   note: { color: "#A1A1AA", fontSize: 12, lineHeight: 18, marginTop: 8 },
+  guide: { marginTop: 10, alignSelf: "flex-start" },
   link: { color: "#D4D4D8", fontSize: 13, fontWeight: "600" },
   rowWrap: { paddingHorizontal: 16 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 8 },
