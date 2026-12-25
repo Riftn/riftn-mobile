@@ -1,0 +1,9 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 8
+01-leader | link https://riftn.com/app/leaderboard ; wait 6 ; back ; wait 4
+02-leader-again | link https://riftn.com/app/leaderboard ; wait 5 ; back ; wait 4
+03-person | link https://riftn.com/@mike ; wait 11 ; back ; wait 4
+04-person-again | link https://riftn.com/@mike ; wait 6 ; back ; wait 4
+05-books | link https://riftn.com/app/books ; wait 6 ; back ; wait 4
+-to | link https://riftn.com/app/leaderboard ; wait 6
+06-row | tap maldoteth ; wait 9 ; back ; wait 4
+07-explore | link https://riftn.com/app/communities ; wait 6 ; tap The official Riftn community ; wait 6 ; back ; wait 4 ; back ; wait 4
