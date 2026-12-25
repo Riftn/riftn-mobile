@@ -106,7 +106,7 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
   const queryEnabled = visible && ready;
   const videos = useInfiniteQuery({
     queryKey: ['home-shorts-videos', viewer],
-    queryFn: ({ pageParam }) => getUnifiedFeed({ postType: 'video', sortBy: 'views', sortOrder: 'desc', range: 'month', limit: 50, page: pageParam, status: 'all' }),
+    queryFn: ({ pageParam }) => getUnifiedFeed({ postType: 'video', sortBy: 'views', sortOrder: 'desc', range: 'month', limit: 50, page: pageParam, status: 'all' }, { sideRow: true }),
     initialPageParam: 1,
     getNextPageParam: page => page.pagination.hasMore ? page.pagination.page + 1 : undefined,
     enabled: queryEnabled,
@@ -115,7 +115,7 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
   });
   const photos = useInfiniteQuery({
     queryKey: ['home-shorts-photos', viewer],
-    queryFn: ({ pageParam }) => getUnifiedFeed({ postType: 'feed-images', search: 'soundtrack', sortBy: 'views', sortOrder: 'desc', range: 'month', limit: 20, page: pageParam, status: 'all' }),
+    queryFn: ({ pageParam }) => getUnifiedFeed({ postType: 'feed-images', search: 'soundtrack', sortBy: 'views', sortOrder: 'desc', range: 'month', limit: 20, page: pageParam, status: 'all' }, { sideRow: true }),
     initialPageParam: 1,
     getNextPageParam: page => page.pagination.hasMore ? page.pagination.page + 1 : undefined,
     enabled: queryEnabled && photosOn,

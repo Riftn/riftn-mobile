@@ -20484,6 +20484,7 @@
       "minAmount": "Kleinste tip om te tonen (tokens)",
       "showMessage": "Toon de tip-berichten",
       "confirmedOnly": "Only na betaling bevestigd",
+      "styleHint": "Het volledige cadeau speelt in de speler van elke kijker en staat dus niet in je video. Kies Omslag om fooien ook in de video te tonen.",
       "confirmedOnlyHint": "Wacht een paar seconden voor de chain, dus een tip die nooit wordt betaald, verschijnt nooit.",
       "duration": "Seconden op scherm",
       "metric": "Telt",

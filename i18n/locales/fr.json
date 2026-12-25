@@ -20238,6 +20238,7 @@
       "minAmount": "Le plus petit pourboire à afficher (jetons)",
       "showMessage": "Afficher le message de pourboire",
       "confirmedOnly": "Seulement après la confirmation du paiement",
+      "styleHint": "Le cadeau complet se joue dans le lecteur de chaque spectateur, il n'est donc pas dans votre vidéo. Choisissez Bannière pour montrer aussi les pourboires dans la vidéo.",
       "confirmedOnlyHint": "Attend quelques secondes pour la chaîne, donc un pourboire jamais payé n’apparaît jamais.",
       "duration": "Secondes à l’écran",
       "metric": "Comptage",

@@ -3393,7 +3393,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             creator={creator?.walletAddress || creator?.address}
           />
         ) : null}
-        {streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === "app" && streamId && isPlayingReplay ? (
+        {streamOverlay && streamOverlay.version > 0 && streamId && isPlayingReplay ? (
           <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} onGift={playGift} />
         ) : null}
 

@@ -419,9 +419,8 @@ interface ActionButtonProps {
 
 /** A liked heart is red on every theme. */
 const LIKED_HEART = "#FF2D55";
-/** Scroller's right-hand rail icons: large enough to spot at a glance over any video. */
-// Scroller rail: smaller icons, packed closer (owner OK 12-21, Requests bf4f0e14).
-const SCROLLER_RAIL_ICON = 25;
+/** Every icon on the right-hand rail, on every theme (Requests bf4f0e14, 107099f6). */
+const RAIL_ICON = 25;
 
 const ActionButton: React.FC<ActionButtonProps> = ({
   side,
@@ -504,7 +503,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             {/* Web's `w-5 h-5`. */}
             <Icon
               name={icon}
-              size={side ? (scrollerAction ? SCROLLER_RAIL_ICON : 25) : 20}
+              size={side ? RAIL_ICON : 20}
               color={iconColor}
               strokeWidth={1.8}
               fill={active ? iconColor : "none"}
@@ -2980,7 +2979,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         <ActionButton
           side={side} circular={side && railGap != null}
           icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
-          iconNode={scroller || heartTap ? <HeartIcon liked={thumbMine} size={scroller ? (side ? SCROLLER_RAIL_ICON : 25) : 20} color={ICON_COLOR} /> : undefined}
+          iconNode={scroller || heartTap ? <HeartIcon liked={thumbMine} size={side ? RAIL_ICON : scroller ? 25 : 20} color={ICON_COLOR} /> : undefined}
           glyph={thumbGlyph}
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
           glyphPlaying={glyphLive}
@@ -3017,7 +3016,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       <ActionButton
         side={side} circular={side && railGap != null}
         icon="Share2"
-        iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={scroller && side ? SCROLLER_RAIL_ICON : 20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
+        iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={side ? RAIL_ICON : 20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
         active={reposted}
         label={formatCompactNumber(shareCount)}
         onPress={() => setShowShareSheet(true)}
@@ -3034,7 +3033,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         side={side} circular={side && railGap != null}
         icon="Gem"
         iconRef={tipIcon}
-        iconNode={postGift ? <TipGemIcon tipped gift={postGift} burstKey={tipBurst} size={scroller && side ? SCROLLER_RAIL_ICON : side ? 25 : 20} color={ICON_COLOR} /> : undefined}
+        iconNode={postGift ? <TipGemIcon tipped gift={postGift} burstKey={tipBurst} size={side ? RAIL_ICON : 20} color={ICON_COLOR} /> : undefined}
         label={formatCompactNumber(tipCount)}
         onPress={handleTip}
         onLongPress={onFeedMenu}

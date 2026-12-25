@@ -92,6 +92,12 @@ interface ApiOptions {
    * doesn't read as a crash.
    */
   quiet?: boolean;
+  /**
+   * A list that reads on by itself (the Shorts row in Home). When it runs into
+   * the signed-out limit it just ends: the sign-in page is for the feed being
+   * read, not for a list nobody has scrolled.
+   */
+  sideRow?: boolean;
   /** Reuse the signed login proof once through the relay if transport fails. */
   retrySession?: boolean;
   /** Internal: this login already went through the two-step check below. */
@@ -117,6 +123,7 @@ export const apiClient = {
       params,
       timeoutMs,
       quiet = false,
+      sideRow = false,
       retrySession = false,
       twoFactorHandled = false,
     } = options;
@@ -374,7 +381,7 @@ export const apiClient = {
       // production. Anything that needs this belongs behind `createLogger`,
       // which is gated on DEBUG.
       noteImageSizes(data);
-      if (method === 'GET') noteSignInWall(data);
+      if (method === 'GET' && !sideRow) noteSignInWall(data);
       return data as T;
     } catch (error) {
       // Not a failure: the login is about to ask for the two-step code.

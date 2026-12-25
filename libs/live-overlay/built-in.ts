@@ -25,9 +25,9 @@ export function drawnInItsBox(widget: { kind: string; settings?: Record<string, 
 }
 
 /**
- * Whether a tip plays its full gift over the player. An alert burned into the
- * video never cancels it: that one is small, arrives seconds later, and nobody
- * here can tell whether it is really in the picture. The sender always sees
+ * Whether a tip plays its full gift over the player. This is the gift's only
+ * copy: a creator's video never carries it, or it would play again seconds
+ * later. A banner in the video does not cancel it. The sender always sees
  * the gift they paid for, even one under the creator's smallest alert.
  */
 export function playsGift(overlay: OverlayRead, amount: number, own = false): boolean {
@@ -41,3 +41,15 @@ export const showsPaidTipsOnly = (overlay: OverlayRead): boolean => tipAlertOf(o
 
 /** The creator keeps what tippers write off the screen. */
 export const hidesTipMessage = (overlay: OverlayRead): boolean => tipAlertOf(overlay)?.settings?.showMessage === false;
+
+/**
+ * Streams that started before this had the full gift drawn into their video,
+ * so their recordings already play it. Later ones leave it to the player.
+ */
+const GIFTS_LEFT_THE_VIDEO = Date.UTC(2026, 11, 26);
+
+/** Whether a replay's player adds this widget: a creator's video already carries the rest. */
+export function addedToReplay(overlay: Pick<PublicOverlay, "renderIn">, widget: { kind: string; settings?: Record<string, unknown> | null }, startedAt: number): boolean {
+  if (overlay.renderIn === "app") return true;
+  return widget.kind === "tip_alert" && widget.settings?.style !== "banner" && startedAt >= GIFTS_LEFT_THE_VIDEO;
+}
