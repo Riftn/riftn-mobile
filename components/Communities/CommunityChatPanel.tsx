@@ -5,6 +5,7 @@ import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
 import { communityListWindow } from "../../libs/chatListWindow";
+import { FEED_PAGE_LEAD } from "../../libs/pageLead";
 import { useChatTextScale } from "../../hooks/useAppPrefs";
 import { formatClockTime } from "../../libs/date.util";
 import { openMessageReport } from "../common/MessageReportHost";
@@ -804,6 +805,24 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     } catch { toastError(t("common.failedToLoad")); }
   }, [isLoadingOlder, visibleCount, messages.length, loadOlder, t]);
 
+  // The same while the reader scrolls back, well before the top. Quiet when it
+  // fails: the button is still there, and says so.
+  const reading = useRef(false);
+  const aheadOf = useRef({ line: "", at: 0 });
+  const loadAhead = useRef(() => {});
+  loadAhead.current = async () => {
+    const line = visibleMessages[0]?.id;
+    if (!line || (messages.length <= visibleCount && !hasOlderMessages)) return;
+    // Once for every oldest line, and again later when that brought nothing.
+    if (aheadOf.current.line === line && Date.now() - aheadOf.current.at < 2000) return;
+    aheadOf.current = { line, at: Date.now() };
+    // Room for the next lines, so what is still on its way joins when it lands.
+    setVisibleCount(c => Math.min(c, messages.length) + PAGE);
+    // The next page is read while there are still lines to show.
+    if (isLoadingOlder || !hasOlderMessages || messages.length - visibleCount >= PAGE * 2) return;
+    try { await loadOlder(); } catch {}
+  };
+
   // Distance from the end and viewport height, for a smooth trip down.
   const fromBottomRef = useRef(0);
   const viewportHRef = useRef(0);
@@ -1374,6 +1393,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     fromBottomRef.current = fromBottom;
     viewportHRef.current = layoutMeasurement.height;
     contentHRef.current = contentSize.height;
+    if (reading.current && contentOffset.y < layoutMeasurement.height * FEED_PAGE_LEAD) loadAhead.current();
     if (fromBottom > 12 && Date.now() < liftGuardUntilRef.current) return;
     const wasAtBottom = atBottomRef.current;
     atBottomRef.current = fromBottom <= 12;
@@ -1391,6 +1411,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
     setReadDecided(true);
+    reading.current = true;
   }, [messageMenu]);
   const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active);
   const handleScrollToIndexFailed = useCallback((info: { index: number; averageItemLength: number }) => {

@@ -8,6 +8,7 @@ import { isAllowedAttachment } from "../libs/attachments";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../libs/unreadJumpCount";
 import { chatListWindow } from "../libs/chatListWindow";
+import { FEED_PAGE_LEAD } from "../libs/pageLead";
 import LiveChatSearch, { LiveChatSearchPill, chatSearchPerson, rememberChatSearch, useChatSearch, type ChatSearchPerson } from "../components/LiveChat/LiveChatSearch";
 import { copyChatMessageLink, useLinkedMessage } from "../libs/chatMessageLink";
 import { useDraftState } from "../hooks/useDraftState";
@@ -485,8 +486,13 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
   }, [messageMenu]);
+  const [reading, setReading] = useState(false);
+  const onDrag = useCallback(() => {
+    takeScrollControl();
+    setReading(true);
+  }, [takeScrollControl]);
   const panelEvents = usePanelScrollEvents({
-    onScrollBeginDrag: takeScrollControl,
+    onScrollBeginDrag: onDrag,
     onScrollEndDrag: handleScroll,
     onMomentumScrollEnd: handleScroll,
   }, !whalesOn && !liftingList);
@@ -1670,7 +1676,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           onContentSizeChange={handleContentSizeChange}
           onLayout={handleLayout}
           onEndReached={loadOlder}
-          onEndReachedThreshold={0.3}
+          // Well ahead once a finger drags the list; opening the room asks for one page.
+          onEndReachedThreshold={reading ? FEED_PAGE_LEAD : 0.3}
           scrollEventThrottle={32}
           initialNumToRender={14}
           {...chatListWindow}
