@@ -5179,7 +5179,16 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
-    "select": {"button": "Berichten selecteren", "title": "Jouw berichten", "hint": "Tik op de berichten die je wilt verwijderen.", "hintRange": "Klik op de berichten die je wilt verwijderen. Shift-klik kiest een reeks.", "chosen": "{{total}} geselecteerd", "all": "Alles selecteren", "none": "Alles wissen", "empty": "Je hebt nog geen berichten.", "confirm": "De geselecteerde berichten verwijderen? Dit kan niet ongedaan worden gemaakt.", "keep": "Behouden", "delete": "{{total}} verwijderen", "deleting": "{{done}} van {{total}} verwijderd", "done": "Berichten verwijderd", "held": "Mensen bezitten fracties van sommige berichten, dus die kunnen niet worden verwijderd.", "failed": "Sommige berichten konden niet worden verwijderd. Probeer het opnieuw."},
+    "select": {"button": "Berichten selecteren", "title": "Jouw berichten", "hint": "Tik op berichten om ze te verbergen of te verwijderen.", "hintRange": "Klik op berichten om ze te verbergen of te verwijderen. Shift-klik kiest een reeks.", "chosen": "{{total}} geselecteerd", "all": "Alles selecteren", "none": "Alles wissen", "empty": "Je hebt nog geen berichten.", "confirm": "De geselecteerde berichten verwijderen? Dit kan niet ongedaan worden gemaakt.", "keep": "Behouden", "delete": "{{total}} verwijderen", "deleting": "{{done}} van {{total}} verwijderd", "done": "Berichten verwijderd", "held": "Mensen bezitten fracties van sommige berichten, dus die kun je niet verwijderen. Je kunt ze wel verbergen.", "failed": "Sommige berichten konden niet worden verwijderd. Probeer het opnieuw.",
+      "hide": "Verbergen",
+      "hideCount": "{{total}} verbergen",
+      "showCount": "{{total}} tonen",
+      "hiding": "{{done}} van {{total}} verborgen",
+      "showing": "{{done}} van {{total}} getoond",
+      "hidden": "Berichten verborgen. Alleen jij ziet ze nu.",
+      "shown": "Iedereen kan deze berichten weer zien",
+      "hiddenTag": "Verborgen",
+      "changeFailed": "Sommige berichten konden niet worden gewijzigd. Probeer het opnieuw."},
     "bell": {
       "label": "Meldingen voor berichten",
       "all": "Alle berichten en lives",
@@ -17169,8 +17178,8 @@
     "readyText": "Betaald uit je Token-saldo. Altijd opzegbaar.",
     "lookingForTokens": "Alleen Tokens voor AI nodig?",
     "seeTokens": "Bekijk AI-prijzen",
-    "markLabel": "Premium-badge",
-    "markDetail": "Een bewegende kroon en een naam met verloop, overal op Riftn",
+    "markLabel": "Blauw vinkje",
+    "markDetail": "Een blauw vinkje naast je naam, overal op Riftn",
     "visitorsLabel": "Profielbezoekers",
     "visitorsDetail": "Hoeveel mensen je profiel per dag openen, en de namen van wie dat toestaat",
     "engagersLabel": "Volgers die het meest reageren",

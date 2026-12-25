@@ -2577,7 +2577,7 @@
     "shortsEnabled": "Courts",
     "postingChain": "Blockchain des publications",
     "showOnline": "Montrer quand je suis en ligne",
-    "showOnlineDesc": "Les personnes que vous envoyez un message voient un point vert à côté de votre nom lorsque vous utilisez Riftn",
+    "showOnlineDesc": "Les personnes que vous envoyez un message voient un point vert à côté de ton nom lorsque vous utilisez Riftn",
     "showLastSeen": "Afficher ma dernière connexion",
     "showLastSeenDesc": "Les personnes avec qui tu discutes voient quand tu étais sur Riftn pour la dernière fois, par exemple « Vu il y a 5 min »",
     "showListening": "Montrer ce que j'écoute",
@@ -4992,7 +4992,16 @@
     "returnHome": "Retour à l'accueil"
   },
   "profile": {
-    "select": {"button": "Sélectionner des posts", "title": "Vos posts", "hint": "Touchez les posts à supprimer.", "hintRange": "Cliquez sur les posts à supprimer. Maj + clic choisit une plage.", "chosen": "{{total}} sélectionnés", "all": "Tout sélectionner", "none": "Tout effacer", "empty": "Vous n'avez pas encore de posts.", "confirm": "Supprimer les posts sélectionnés ? Cette action est définitive.", "keep": "Les garder", "delete": "Supprimer {{total}}", "deleting": "Suppression {{done}} sur {{total}}", "done": "Posts supprimés", "held": "Des personnes possèdent des fractions de certains posts, ils ne peuvent donc pas être supprimés.", "failed": "Certains posts n'ont pas pu être supprimés. Réessayez."},
+    "select": {"button": "Sélectionner des posts", "title": "Vos posts", "hint": "Touchez des posts pour les masquer ou les supprimer.", "hintRange": "Cliquez sur des posts pour les masquer ou les supprimer. Maj + clic choisit une plage.", "chosen": "{{total}} sélectionnés", "all": "Tout sélectionner", "none": "Tout effacer", "empty": "Vous n'avez pas encore de posts.", "confirm": "Supprimer les posts sélectionnés ? Cette action est définitive.", "keep": "Les garder", "delete": "Supprimer {{total}}", "deleting": "Suppression {{done}} sur {{total}}", "done": "Posts supprimés", "held": "Des personnes possèdent des fractions de certains posts, ils ne peuvent donc pas être supprimés. Vous pouvez les masquer.", "failed": "Certains posts n'ont pas pu être supprimés. Réessayez.",
+      "hide": "Masquer",
+      "hideCount": "Masquer {{total}}",
+      "showCount": "Afficher {{total}}",
+      "hiding": "Masquage {{done}} sur {{total}}",
+      "showing": "Affichage {{done}} sur {{total}}",
+      "hidden": "Posts masqués. Vous seul pouvez les voir.",
+      "shown": "Tout le monde peut revoir ces posts",
+      "hiddenTag": "Masqué",
+      "changeFailed": "Certains posts n'ont pas pu être modifiés. Réessayez."},
     "bell": {
       "label": "Notifications de publications",
       "all": "Toutes les publications et lives",
@@ -8188,7 +8197,7 @@
     "glossaryWalletDesc": "Votre portefeuille sur chaîne qui détient vos jetons Riftn et d'autres actifs cryptographiques. Connecté via Web3Auth pour un accès facile.",
     "glossaryStakingDesc": "Verrouillez vos jetons Riftn pour gagner des récompenses au fil du temps. Les jetons mis en jeu vous donnent également un pouvoir de vote accru dans la gouvernance.",
     "glossaryGovernanceDesc": "Soumettez et votez sur des propositions qui façonnent la plateforme. Votre pouvoir de vote est pondéré par le nombre de jetons Riftn que vous détenez.",
-    "glossaryStakingBadgesDesc": "Badges affichés à côté de votre nom d'utilisateur en fonction de vos avoirs totaux en jetons Riftn (portefeuille + mis en jeu). Il y a 13 niveaux — plus vous détenez de jetons, plus votre rang de badge est élevé. Les niveaux supérieurs accordent plus de pouvoir de vote de gouvernance et des frais de plateforme réduits.",
+    "glossaryStakingBadgesDesc": "Badges affichés à côté de ton nom d'utilisateur en fonction de vos avoirs totaux en jetons Riftn (portefeuille + mis en jeu). Il y a 13 niveaux — plus vous détenez de jetons, plus votre rang de badge est élevé. Les niveaux supérieurs accordent plus de pouvoir de vote de gouvernance et des frais de plateforme réduits.",
     "glossaryLeaderboardDesc": "Les utilisateurs sont classés par solde total de jetons Riftn (portefeuille + mis en jeu sur toutes les chaînes). Les classements sont mis à jour périodiquement et suivent les changements sur 1 jour et 1 semaine. Vous pouvez également trier par pourboires envoyés, pourboires reçus, abonnés, likes ou abonnements."
   },
   "arena": {
@@ -16923,8 +16932,8 @@
     "readyText": "Payé avec ton solde de Tokens. Annule quand tu veux.",
     "lookingForTokens": "Besoin de Tokens pour l'IA seulement ?",
     "seeTokens": "Voir les prix de l'IA",
-    "markLabel": "Badge Premium",
-    "markDetail": "Une couronne animée et un nom en dégradé, partout sur Riftn",
+    "markLabel": "Coche bleue",
+    "markDetail": "Une coche bleue à côté de ton nom, partout sur Riftn",
     "visitorsLabel": "Visites du profil",
     "visitorsDetail": "Combien de personnes ouvrent ton profil chaque jour, et les noms de celles qui l'acceptent",
     "engagersLabel": "Abonnés les plus actifs",
@@ -22657,7 +22666,7 @@
       "failed": "Un problème est survenu. Réessaie."
     },
     "studio": {
-      "chat": "Chatter le nourrit aussi : chaque message envoyé dans le Chat public ou un groupe est un snack (un par minute, jusqu’à 10 par jour). Tout le monde peut le toucher à côté de votre nom dans le chat pour lui donner une friandise une fois par jour, et vous pouvez lui acheter des snacks avec des pièces StreamWich dans l’Arcade.",
+      "chat": "Chatter le nourrit aussi : chaque message envoyé dans le Chat public ou un groupe est un snack (un par minute, jusqu’à 10 par jour). Tout le monde peut le toucher à côté de ton nom dans le chat pour lui donner une friandise une fois par jour, et vous pouvez lui acheter des snacks avec des pièces StreamWich dans l’Arcade.",
       "title": "Animal du live",
       "intro": "Un petit animal qui mange pendant que tu diffuses : un en-cas toutes les 5 minutes en live. Il grandit en mangeant, s'endort après une journée sans nourriture et ne meurt jamais.",
       "name": "Nom",
@@ -22760,7 +22769,7 @@
     "beside": "À côté de votre nom",
     "under": "Sous votre nom",
     "reset": "Réinitialiser",
-    "empty": "Aucun badge à côté de votre nom pour l'instant.",
+    "empty": "Aucun badge à côté de ton nom pour l'instant.",
     "nft": "Badge de détenteur",
     "streamer": "Badge de streamer",
     "early": "Premier soutien",

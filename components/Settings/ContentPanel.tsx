@@ -52,7 +52,6 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsLinkRow
           icon="Globe"
           label={t('settings.defaultPostVisibility')}
-          description={t('settings.whoCanSeeDefault')}
           value={
             defaultPostVisibility === 'private' ? t('settings.private') : t('settings.public')
           }
@@ -62,7 +61,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="Save"
           label={t('settings.autoSaveDrafts')}
-          description={t('settings.autoSaveDraftsDesc')}
+          info={t('settings.autoSaveDraftsDesc')}
           value={prefs.autoSaveDrafts}
           onValueChange={(v) => setAppPref('autoSaveDrafts', v)}
         />
@@ -132,7 +131,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="Eye"
           label={t('settings.todayBar', 'Show What’s on today?')}
-          description={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
+          info={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
           value={!todayHidden}
           onValueChange={shown => setTodayBarHidden(!shown)}
         />
@@ -140,7 +139,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="EyeOff"
           label={t('settings.hideWatched', 'Hide Watched Videos')}
-          description={t(
+          info={t(
             'settings.hideWatchedDesc',
             'Keep videos you have already played out of your feeds. Off by default.',
           )}
@@ -151,7 +150,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="Images"
           label={t('settings.shortsPhotos', 'Photos with music in Shorts')}
-          description={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
+          info={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
           value={prefs.shortsPhotos}
           onValueChange={(v) => setAppPref('shortsPhotos', v)}
         />
@@ -159,7 +158,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="Maximize"
           label={t('settings.shortsWhole', 'Show the whole video in Shorts')}
-          description={t('settings.shortsWholeDesc', 'On phones, tall videos fill the screen and the sides can get cut off. Turn on to see the full picture with a soft edge around it.')}
+          info={t('settings.shortsWholeDesc', 'On phones, tall videos fill the screen and the sides can get cut off. Turn on to see the full picture with a soft edge around it.')}
           value={prefs.shortsWhole}
           onValueChange={(v) => setAppPref('shortsWhole', v)}
         />
@@ -171,7 +170,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="FastForward"
           label={t('settings.skipSegments', 'Skip Sponsors And Intros')}
-          description={t(
+          info={t(
             'settings.skipSegmentsDesc',
             'Jump past sections other viewers have marked as sponsor reads, intros or outros. Every skip can be undone. Off by default.',
           )}

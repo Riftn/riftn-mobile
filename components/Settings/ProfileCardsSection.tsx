@@ -18,7 +18,7 @@ export default function ProfileCardsSection() {
       <SettingsToggleRow
         icon="Radio"
         label={t("profileCards.level")}
-        description={t("profileCards.levelHint")}
+        info={t("profileCards.levelHint")}
         value={level.shown}
         disabled={level.saving}
         busy={level.saving}
@@ -28,7 +28,7 @@ export default function ProfileCardsSection() {
       <SettingsToggleRow
         icon="BookOpen"
         label={t("profileCards.books")}
-        description={t("profileCards.booksHint")}
+        info={t("profileCards.booksHint")}
         value={books.shown}
         disabled={books.saving}
         busy={books.saving}
@@ -40,7 +40,7 @@ export default function ProfileCardsSection() {
           <SettingsToggleRow
             icon="PawPrint"
             label={t("profileCards.pet")}
-            description={t("profileCards.petHint")}
+            info={t("profileCards.petHint")}
             value={pet.shown}
             disabled={pet.saving}
             busy={pet.saving}

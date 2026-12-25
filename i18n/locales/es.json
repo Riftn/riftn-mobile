@@ -4992,7 +4992,16 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
-    "select": {"button": "Seleccionar publicaciones", "title": "Tus publicaciones", "hint": "Toca las publicaciones que quieres borrar.", "hintRange": "Haz clic en las publicaciones que quieres borrar. Mayús + clic elige un rango.", "chosen": "{{total}} seleccionadas", "all": "Seleccionar todo", "none": "Quitar todo", "empty": "Aún no tienes publicaciones.", "confirm": "¿Borrar las publicaciones seleccionadas? No se puede deshacer.", "keep": "Conservarlas", "delete": "Borrar {{total}}", "deleting": "Borrando {{done}} de {{total}}", "done": "Publicaciones borradas", "held": "Hay personas con fracciones de algunas publicaciones, así que no se pueden borrar.", "failed": "No se pudieron borrar algunas publicaciones. Inténtalo de nuevo."},
+    "select": {"button": "Seleccionar publicaciones", "title": "Tus publicaciones", "hint": "Toca publicaciones para ocultarlas o borrarlas.", "hintRange": "Haz clic en publicaciones para ocultarlas o borrarlas. Mayús + clic elige un rango.", "chosen": "{{total}} seleccionadas", "all": "Seleccionar todo", "none": "Quitar todo", "empty": "Aún no tienes publicaciones.", "confirm": "¿Borrar las publicaciones seleccionadas? No se puede deshacer.", "keep": "Conservarlas", "delete": "Borrar {{total}}", "deleting": "Borrando {{done}} de {{total}}", "done": "Publicaciones borradas", "held": "Hay gente con fracciones de algunas publicaciones, así que no se pueden borrar. Puedes ocultarlas.", "failed": "No se pudieron borrar algunas publicaciones. Inténtalo de nuevo.",
+      "hide": "Ocultar",
+      "hideCount": "Ocultar {{total}}",
+      "showCount": "Mostrar {{total}}",
+      "hiding": "Ocultando {{done}} de {{total}}",
+      "showing": "Mostrando {{done}} de {{total}}",
+      "hidden": "Publicaciones ocultas. Ahora solo tú las ves.",
+      "shown": "Todos pueden ver estas publicaciones otra vez",
+      "hiddenTag": "Oculta",
+      "changeFailed": "No se pudieron cambiar algunas publicaciones. Inténtalo de nuevo."},
     "bell": {
       "label": "Notificaciones de publicaciones",
       "all": "Todas las publicaciones y directos",
@@ -16919,8 +16928,8 @@
     "readyText": "Se paga con tu saldo de Tokens. Cancela cuando quieras.",
     "lookingForTokens": "¿Solo necesitas Tokens para IA?",
     "seeTokens": "Ver precios de IA",
-    "markLabel": "Insignia Premium",
-    "markDetail": "Una corona animada y un nombre degradado en todo Riftn",
+    "markLabel": "Marca azul",
+    "markDetail": "Una marca azul junto a tu nombre en todo Riftn",
     "visitorsLabel": "Visitas a tu perfil",
     "visitorsDetail": "Cuántas personas abren tu perfil cada día y los nombres de quienes lo permiten",
     "engagersLabel": "Seguidores que más interactúan",

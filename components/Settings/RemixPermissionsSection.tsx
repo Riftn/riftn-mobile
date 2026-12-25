@@ -92,7 +92,7 @@ export default function RemixPermissionsSection({ address }: { address?: string 
             <SettingsLinkRow
               icon={row.icon}
               label={row.label}
-              description={row.description}
+              info={row.description}
               value={policyLabel(settings[row.kind])}
               onPress={() => { if (!saving) setPicking(row.kind); }}
             />

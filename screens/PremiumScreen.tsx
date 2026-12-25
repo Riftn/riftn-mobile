@@ -33,6 +33,7 @@ import { DhbCoin } from "../components/common/DhbCoin";
 import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthActions } from "../context/AuthContext";
 import { usePremium } from "../hooks/usePremium";
+import { PremiumTick } from "../components/Premium/PremiumMark";
 import { PREMIUM_PLANS } from "../libs/premium-plans";
 import type { PremiumPlanId } from "../services/premium.service";
 
@@ -41,13 +42,13 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 interface Perk {
-  icon: IconName;
+  icon: IconName | "tick";
   key: string;
 }
 
 const EXTRA_PERKS: Perk[] = [
   { icon: "Shield", key: "adFree" },
-  { icon: "Crown", key: "mark" },
+  { icon: "tick", key: "mark" },
   { icon: "Eye", key: "visitors" },
   { icon: "Heart", key: "engagers" },
   { icon: "Rocket", key: "boost2w" },
@@ -68,7 +69,7 @@ const XL_PERKS: Perk[] = [
   { icon: "Sparkles", key: "aiXl" },
 ];
 
-const DEEP_DIVES: Perk[] = [
+const DEEP_DIVES: (Perk & { icon: IconName })[] = [
   { icon: "Shield", key: "adFree" },
   { icon: "Eye", key: "people" },
   { icon: "Sparkles", key: "aiTokens" },
@@ -105,7 +106,7 @@ function PerkRow({ perk }: { perk: Perk }) {
   return (
     <View style={styles.perkRow}>
       <View style={styles.perkIcon}>
-        <Icon name={perk.icon} size={15} color="#FFFFFF" />
+        {perk.icon === "tick" ? <PremiumTick size={16} /> : <Icon name={perk.icon} size={15} color="#FFFFFF" />}
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.perkLabel}>{t(`premium.${perk.key}Label`)}</Text>

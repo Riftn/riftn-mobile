@@ -46,7 +46,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsLinkRow
           icon="Images"
           label={t('chatMedia.title', 'Chat media')}
-          description={t('chatMedia.settingDesc', 'Photos, GIFs and voice notes from your group and community chats')}
+          info={t('chatMedia.settingDesc', 'Photos, GIFs and voice notes from your group and community chats')}
           onPress={() => navigation.navigate(ScreenNames.ChatMedia)}
         />
       </SettingsSection>
@@ -59,7 +59,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsLinkRow
           icon="Gift"
           label={t('screens.freeDmAccessList')}
-          description={t('screens.freeDmAccessSubtitle')}
+          info={t('screens.freeDmAccessSubtitle')}
           onPress={onOpenFreeAccessList}
         />
       </SettingsSection>
@@ -75,7 +75,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsToggleRow
           icon="WandSparkles"
           label={t('settings.smartReplies', 'Suggested replies')}
-          description={t(
+          info={t(
             'settings.smartRepliesDesc',
             'Draft two replies you can tap in a chat. The × on the suggestions turns this off.',
           )}
@@ -91,7 +91,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
         <SettingsInfoRow
           icon="Lock"
           label={t('settings.e2eEncryption')}
-          description={t('settings.e2eEncryptionDesc')}
+          info={t('settings.e2eEncryptionDesc')}
           right={
             <Text className="text-theme-neutrals-300 text-xs font-medium">
               {t('settings.e2eAutomatic')}

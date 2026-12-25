@@ -5167,7 +5167,16 @@
     "returnHome": "Return Home"
   },
   "profile": {
-    "select": {"button": "Select posts", "title": "Your posts", "hint": "Tap the posts you want to delete.", "hintRange": "Click the posts you want to delete. Shift-click picks a range.", "chosen": "{{total}} selected", "all": "Select all", "none": "Clear all", "empty": "You have no posts yet.", "confirm": "Delete the selected posts? This can't be undone.", "keep": "Keep them", "delete": "Delete {{total}}", "deleting": "Deleting {{done}} of {{total}}", "done": "Posts deleted", "held": "People own fractions of some posts, so those can't be deleted.", "failed": "Some posts could not be deleted. Please try again."},
+    "select": {"button": "Select posts", "title": "Your posts", "hint": "Tap posts to hide or delete them.", "hintRange": "Click posts to hide or delete them. Shift-click picks a range.", "chosen": "{{total}} selected", "all": "Select all", "none": "Clear all", "empty": "You have no posts yet.", "confirm": "Delete the selected posts? This can't be undone.", "keep": "Keep them", "delete": "Delete {{total}}", "deleting": "Deleting {{done}} of {{total}}", "done": "Posts deleted", "held": "People own fractions of some posts, so those can't be deleted. You can hide them instead.", "failed": "Some posts could not be deleted. Please try again.",
+      "hide": "Hide",
+      "hideCount": "Hide {{total}}",
+      "showCount": "Show {{total}}",
+      "hiding": "Hiding {{done}} of {{total}}",
+      "showing": "Showing {{done}} of {{total}}",
+      "hidden": "Posts hidden. Only you can see them now.",
+      "shown": "Everyone can see these posts again",
+      "hiddenTag": "Hidden",
+      "changeFailed": "Some posts could not be changed. Please try again."},
     "bell": {
       "label": "Post notifications",
       "all": "All posts and lives",
@@ -17601,8 +17610,8 @@
     "readyText": "Paid from your Token balance. Cancel any time.",
     "lookingForTokens": "Only need Tokens for AI?",
     "seeTokens": "See AI prices",
-    "markLabel": "Premium badge",
-    "markDetail": "An animated crown and a fading name, across Riftn",
+    "markLabel": "Blue tick",
+    "markDetail": "A blue tick beside your name, across Riftn",
     "visitorsLabel": "Profile visitors",
     "visitorsDetail": "How many people open your profile each day, and the names of those who allow it",
     "engagersLabel": "Followers who engage most",

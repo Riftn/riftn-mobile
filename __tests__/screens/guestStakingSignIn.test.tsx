@@ -27,6 +27,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/LiquidGlass', () => 'LiquidGlass');
+jest.mock('../../components/Premium/PremiumMark', () => ({ __esModule: true, default: () => null, PremiumMark: () => null, PremiumTick: () => null }));
 jest.mock('../../components/ScreenHeader', () => ({ __esModule: true, default: 'ScreenHeader', SCREEN_HEADER_HEIGHT: 108 }));
 jest.mock('../../components/page/PageKit', () => {
   const h = require('react').createElement;
