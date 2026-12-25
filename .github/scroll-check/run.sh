@@ -115,6 +115,13 @@ measure_chat() { # <build> <round>
   done
 }
 
+if [ "$MODE" = frost ]; then
+  adb install -g -r out/frost.apk | tail -1
+  $A am start -W -n $PKG/.MainActivity | grep TotalTime; sleep 12; shot start
+  $A screenrecord --bit-rate 12000000 --time-limit 60 /data/local/tmp/f.mp4; adb pull /data/local/tmp/f.mp4 shots/f.mp4 | tail -1
+  $A logcat -d -s ReactNativeJS:W AndroidRuntime:E | tail -5; exit 0
+fi
+
 BUILDS=$(cd out && ls *.apk | sed 's/\.apk//' | sort)
 for R in 1 2 3; do
   for B in $BUILDS; do
