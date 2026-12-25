@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { ArrowLeft, Check, RefreshCw } from 'lucide-react-native';
 import { getLocales } from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import { DHB_SALES_PAUSED } from '../../libs/dhb-sales';
 import { TOKEN_STORE, TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { useAppTokens } from '../../hooks/useAppTokens';
-import { BadgePreview, useTokenStorePurchase } from '../Wallet/BuyTokensSheet';
-import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
+import { useTokenStorePurchase } from '../Wallet/BuyTokensSheet';
+import { BuyTokensDial } from '../Wallet/BuyTokensDial';
+import { BuyIcon, BuyShortcuts, useBuyMethodName } from './BuyShortcuts';
+import type { BuyMethod } from './buyMethods';
 import NearIntentBuy from './NearIntentBuy';
 import { PackCurrency } from './PackCurrency';
 import { PeerCheckout } from './PeerCheckout';
@@ -18,12 +20,15 @@ import { KitButton } from '../page/PageKit';
 
 const packs = [1000, 5000, 10000, 25000, 50000, 100000];
 const gold = '#f4d49c';
-const tokenCoin = require('../../assets/web-icons/dehub-coin.png');
+// The way to pay used last, so Buy goes straight back to it while the app is open.
+let lastMethod: BuyMethod | null = null;
 
 export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boolean; onCredited?: () => void }) {
   const { t, i18n } = useTranslation();
-  const [tokens, setTokens] = useState(5000);
+  const [tokens, setTokens] = useState(10000);
   const [crypto, setCrypto] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const name = useBuyMethodName();
   const [initial] = useState(() => getLocales()[0]?.currencyCode ?? 'USD');
   const rates = usePackRates(initial, tokens);
   const { chosen, currency, other, showOther, state } = rates;
@@ -33,7 +38,13 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
   const store = useTokenStorePurchase(appTokens && TOKEN_STORE_AVAILABLE, onCredited);
   const product = store.forSale.find(pack => Number(pack.tokens) === tokens);
   const storeName = TOKEN_STORE === 'apple' ? 'App Store' : 'Google Play';
-  const showPacks = !crypto && rates.search === null;
+  const paying = crypto || rates.active;
+  function pick(next: BuyMethod) {
+    lastMethod = next;
+    setChoosing(true);
+    if (next === 'crypto') setCrypto(true);
+    else rates.open(next);
+  }
   function method({ platform, pay, proof, deposit }: PackPrice) {
     const picked = platform === selected?.platform;
     return <Pressable key={platform} accessibilityRole="button" accessibilityState={{ selected: picked, disabled: !pay }}
@@ -55,27 +66,21 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
       </>}
     </Pressable>;
   }
+  if (!choosing && !paying) return <View className="mx-4 mb-4">
+    <BuyTokensDial packs={packs} value={tokens} onChange={setTokens} price={`$${tokens / 1000}`}
+      owned={balance && Number(balance.balance) + Number(balance.staked || 0)} balance={balance && Number(balance.balance)}
+      payLabel={lastMethod ? name(lastMethod) : t('tokenPacks.payWays')} busy={!!store.busy}
+      onPayWith={() => setChoosing(true)} onBuy={() => lastMethod ? pick(lastMethod) : setChoosing(true)} />
+    <PeerCheckout />
+  </View>;
   return <View className="mx-4 mb-4 gap-3">
-    {showPacks && appTokens && balance && <BadgePreview
-      owned={Number(balance.balance) + Number(balance.staked || 0)} pack={tokens} />}
-    {showPacks && <View>
-      <Text className="mb-2 text-base font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.choose')}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 8 }}>
-        {packs.map(amount => <View key={amount} style={{ width: '33.33%', paddingHorizontal: 4 }}>
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: amount === tokens, disabled: !!store.busy }}
-            accessibilityLabel={t('packPay.pack', { amount: amount.toLocaleString() })}
-            onPress={() => setTokens(amount)} disabled={!!store.busy}
-            style={({ pressed }) => ({ minHeight: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
-              flexDirection: 'row', gap: 6,
-              backgroundColor: pressed || tokens === amount ? '#f4d49c12' : 'transparent', borderWidth: 1,
-              borderColor: tokens === amount ? gold : '#ffffff29' })}>
-            <Text style={{ fontSize: 17, fontWeight: '600', color: '#fff' }}>{amount.toLocaleString()}</Text>
-            <Image source={tokenCoin} accessibilityIgnoresInvertColors style={{ width: 18, height: 18, flexShrink: 0 }} />
-          </Pressable>
-        </View>)}
+    {!paying ? <>
+      <BuyShortcuts onCrypto={() => pick('crypto')} onPeer={pick} onBack={() => setChoosing(false)} />
+      <View className="flex-row items-center justify-between gap-3">
+        <Text className="font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.total')}</Text>
+        <Text style={{ color: '#fff', fontSize: 24, fontWeight: '600', fontVariant: ['tabular-nums'] }}>${(tokens / 1000).toFixed(2)}</Text>
       </View>
-    </View>}
-    {!rates.active && !crypto ? <BuyShortcuts onCrypto={() => setCrypto(true)} onPeer={rates.open} /> :
+    </> :
       <View className="flex-row items-center justify-between gap-3">
         <Pressable accessibilityRole="button" onPress={() => { setCrypto(false); rates.close(); }} className="min-h-11 flex-row items-center gap-2">
           <ArrowLeft color="#fff" size={18} />
@@ -116,7 +121,7 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
         <Text className="text-sm text-zinc-300">{t('packPay.storePrice')}</Text>
       </>}
     </>}
-    {showPacks && appTokens && TOKEN_STORE_AVAILABLE && <>
+    {!crypto && rates.search === null && appTokens && TOKEN_STORE_AVAILABLE && <>
       {!store.loading && product && <Text className="text-sm text-zinc-300">
         {t('tokenStore.cardEligibility', { defaultValue: 'Check your store’s payment settings to see if your debit or credit card is accepted.' })}
       </Text>}
