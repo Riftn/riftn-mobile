@@ -1,0 +1,519 @@
+diff --git a/components/Feed/InfiniteFeed.tsx b/components/Feed/InfiniteFeed.tsx
+index 1afac7dc..8710c11a 100644
+--- a/components/Feed/InfiniteFeed.tsx
++++ b/components/Feed/InfiniteFeed.tsx
+@@ -40,6 +40,8 @@ import { feedEvents } from "../../libs/eventBus";
+ import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
+ import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+ import { useFlingSettle } from "../../hooks/useFlingSettle";
++import { useFrostFollow } from "../../hooks/useFrostFollow";
++import { FrostFollowContext } from "../theme/CardFrost";
+ 
+ const noop = () => {};
+ 
+@@ -234,6 +236,8 @@ const InfiniteFeedBase: React.FC<
+   const scrollLifecycle = useFeedScrollLifecycle(noop, noop, isFocused ?? true);
+   // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
+   const flingSettle = useFlingSettle(listRef);
++  // Each card's frosted back travels with the list itself (hooks/useFrostFollow).
++  const frost = useFrostFollow(listRef);
+   const loadMoreCooldownRef = useRef(0);
+   const prevYRef = useRef(0);
+ 
+@@ -636,7 +640,7 @@ const InfiniteFeedBase: React.FC<
+ 
+   return (
+     // A touch on a settling list stops it, and is not a tap on the post under it.
+-    <View className="flex-1" onTouchStart={flingSettle.cancel} onStartShouldSetResponderCapture={flingSettle.isSettling}>
++    <View className="flex-1" onTouchStart={flingSettle.cancel} onStartShouldSetResponderCapture={flingSettle.isSettling} onLayout={frost.follow ? frost.place : undefined}>
+       {/* FlashList, as Home has been since #1419: a cell that scrolls off is
+           handed the next post. Under FlatList every row mounted a whole new
+           FeedCard as it entered the window and unmounted one as it left, in
+@@ -644,6 +648,7 @@ const InfiniteFeedBase: React.FC<
+           scroll escaped that, so a long profile was smooth for its first
+           screens and not past them. */}
+       <MenuViewport>
++      <FrostFollowContext.Provider value={frost.follow}>
+       <AnimatedFlashList
+         ref={listRef}
+         showsVerticalScrollIndicator={false}
+@@ -665,7 +670,7 @@ const InfiniteFeedBase: React.FC<
+         scrollEnabled={scrollEnabled ?? true}
+         onScroll={onScroll ?? (enableBackToTop ? handleScroll : undefined)}
+         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
+-        scrollEventThrottle={onScroll || flingSettle.active ? 16 : 24}
++        scrollEventThrottle={onScroll || flingSettle.active || frost.follow ? 16 : 24}
+         decelerationRate={flingSettle.rate}
+         onScrollBeginDrag={scrollLifecycle.begin}
+         onScrollEndDrag={scrollLifecycle.endDrag}
+@@ -681,7 +686,9 @@ const InfiniteFeedBase: React.FC<
+         onViewableItemsChanged={handleViewableItemsChanged}
+         refreshControl={refreshControl}
+         ListFooterComponent={listFooter}
++        onCommitLayoutEffect={frost.follow ? frost.place : undefined}
+       />
++      </FrostFollowContext.Provider>
+       </MenuViewport>
+       {enableBackToTop && showBackToTop && (
+         <Pressable
+diff --git a/components/Home/InfiniteVideoFeed.tsx b/components/Home/InfiniteVideoFeed.tsx
+index 573af457..1ec5df7d 100644
+--- a/components/Home/InfiniteVideoFeed.tsx
++++ b/components/Home/InfiniteVideoFeed.tsx
+@@ -4,6 +4,8 @@ import { spaceHomeAuthors } from "./spaceHomeAuthors";
+ import { MenuViewport } from "../Chat/MenuViewport";
+ import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+ import { useFlingSettle } from "../../hooks/useFlingSettle";
++import { useFrostFollow } from "../../hooks/useFrostFollow";
++import { FrostFollowContext } from "../theme/CardFrost";
+ import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
+ import { useLaunchMotionStarted } from "../../libs/bootReveal";
+ import { useTranslation as _useCopy } from 'react-i18next';
+@@ -444,6 +446,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
+   const listRef = useRef<FlashListRef<FeedRow>>(null);
+   // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
+   const flingSettle = useFlingSettle(listRef);
++  // Each card's frosted back travels with the list itself (hooks/useFrostFollow).
++  const frost = useFrostFollow(listRef);
+   // Posts (not videos) currently reported to their view tracker, by list key.
+   const visibleTokensRef = useRef<Map<string, TokenId>>(new Map());
+   const prevYRef = useRef(0);
+@@ -1205,9 +1209,11 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
+   }, [listMounted]);
+   // A hidden page is first laid out when a swipe reveals it. The page on
+   // screen has its rows already and needs no render for this.
++  const placeFrost = frost.place;
+   const handleListLayout = useCallback((e: LayoutChangeEvent) => {
++    placeFrost();
+     if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);
+-  }, []);
++  }, [placeFrost]);
+ 
+   useEffect(() => {
+     if (endReached) onEndReachedAll?.();
+@@ -1674,6 +1680,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
+     // off screen gets a view of its own and its first layout is reported.
+     <View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>
+       <MenuViewport>
++      <FrostFollowContext.Provider value={frost.follow}>
+       <AnimatedFlashList
+         ref={listRef}
+         showsVerticalScrollIndicator={false}
+@@ -1714,7 +1721,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
+         // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
+         // Standalone lists use the less frequent JS offset callback.
+         // A settling fling reads every offset back (hooks/useFlingSettle).
+-        scrollEventThrottle={scrollHandler || flingSettle.active ? 16 : 24}
++        scrollEventThrottle={scrollHandler || flingSettle.active || frost.follow ? 16 : 24}
+         decelerationRate={flingSettle.rate}
+         // Visibility, autoplay and view tracking for feed posts
+         viewabilityConfig={viewabilityConfig}
+@@ -1722,7 +1729,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
+         refreshControl={refreshControl}
+         ListFooterComponent={listFooter}
+         ListEmptyComponent={unshown ? null : listEmpty}
++        onCommitLayoutEffect={frost.follow ? frost.place : undefined}
+       />
++      </FrostFollowContext.Provider>
+       </MenuViewport>
+       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
+       <HeldPostMenu menu={postMenu} />
+diff --git a/components/theme/CardFrost.tsx b/components/theme/CardFrost.tsx
+index 5a397dab..92b00462 100644
+--- a/components/theme/CardFrost.tsx
++++ b/components/theme/CardFrost.tsx
+@@ -1,10 +1,13 @@
+-import React, { createContext, memo, useCallback, useContext, useRef } from 'react';
+-import { Platform, StyleSheet, View } from 'react-native';
++import React, { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useRef } from 'react';
++import { Image, Platform, StyleSheet, View } from 'react-native';
+ import Animated, { measure, useAnimatedRef, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+-import { frostClock, scaleAlpha, useBackdropFrost } from '../../libs/backdropFrost';
++import { frostClock, readFrostClock, scaleAlpha, useBackdropFrost, type Frost } from '../../libs/backdropFrost';
++import type { FrostFollow, HostView } from '../../libs/frostFollow';
+ import { pagerPageIntersectsViewport } from '../../libs/pagerVisibility';
+ 
+ export const FrostPage = createContext<{ index: number; progress: SharedValue<number> } | null>(null);
++/** Set by a list that carries its rows' frost with its own scroll (hooks/useFrostFollow). */
++export const FrostFollowContext = createContext<FrostFollow | null>(null);
+ 
+ /** How much of the card's own tint stays over the frost. Web's phone cards
+  *  sit near 45% smoke over a 24px blur; the app's tints run 70-86%, so this
+@@ -24,10 +27,27 @@ const IS_WEB = Platform.OS === 'web';
+  */
+ export const CardFrost = memo(function CardFrost({ radius, tint }: { radius: number; tint?: unknown }) {
+   const frost = useBackdropFrost();
++  const follow = useContext(FrostFollowContext);
++  if (!frost) return null;
++  return (
++    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
++      {follow ? <FollowingPicture frost={frost} follow={follow} /> : <ClockedPicture frost={frost} />}
++      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(tint, VEIL) }]} /> : null}
++    </View>
++  );
++});
++
++type ShownFrost = NonNullable<Frost>;
++const fitOf = (frost: ShownFrost) => (frost.fit === 'cover' ? 'cover' : 'stretch');
++const pictureBox = (frost: ShownFrost) => ({ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }) as const;
++
++/** Reads its own spot on every frame a feed moves: bars, sheets and lists that don't carry their frost. */
++function ClockedPicture({ frost }: { frost: ShownFrost }) {
+   const box = useAnimatedRef<View>();
+   const page = useContext(FrostPage);
+   const layout = useSharedValue(0);
+   const revision = useRef(0);
++  useEffect(readFrostClock, []);
+   const shift = useAnimatedStyle(() => {
+     // Re-run while a feed moves (the clock ticks) and after layout.
+     if (!IS_WEB && !globalThis._WORKLET) return { opacity: 0 };
+@@ -42,21 +62,55 @@ export const CardFrost = memo(function CardFrost({ radius, tint }: { radius: num
+   // Never read a UI shared value from JS or invalidate every other card
+   // when a recycled row changes size.
+   const onLayout = useCallback(() => { layout.value = ++revision.current; }, [layout]);
+-  if (!frost) return null;
+   return (
+-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
+-      <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
+-        <Animated.Image
+-          source={{ uri: frost.uri }}
+-          fadeDuration={0}
+-          resizeMode={frost.fit === "cover" ? "cover" : "stretch"}
+-          style={[{ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }, shift]}
+-        />
++    <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
++      <Animated.Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), shift]} />
++    </Animated.View>
++  );
++}
++
++/**
++ * In a list that carries its rows' frost: up and down comes with the scroll
++ * event itself, so nothing here runs while the list moves. Sideways only
++ * changes when the row is laid out or its page is swiped.
++ */
++function FollowingPicture({ frost, follow }: { frost: ShownFrost; follow: FrostFollow }) {
++  const box = useAnimatedRef<View>();
++  const picture = useRef<Image>(null);
++  const page = useContext(FrostPage);
++  const layout = useSharedValue(0);
++  const revision = useRef(0);
++  const row = useRef<{ place(): void } | null>(null);
++  const across = useAnimatedStyle(() => {
++    if (!IS_WEB && !globalThis._WORKLET) return { opacity: 0 };
++    if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
++    layout.value;
++    const m = measure(box);
++    if (!m) return { opacity: 0 };
++    return { opacity: 1, transform: [{ translateX: -m.pageX }] };
++  });
++  const readAcross = useCallback(() => { layout.value = ++revision.current; }, [layout]);
++  useLayoutEffect(() => {
++    if (!box.current || !picture.current) return;
++    const added = follow.add(box.current as unknown as HostView, picture.current, readAcross);
++    row.current = added;
++    return () => {
++      row.current = null;
++      added.remove();
++    };
++  }, [box, follow, readAcross]);
++  const onLayout = useCallback(() => {
++    readAcross();
++    row.current?.place();
++  }, [readAcross]);
++  return (
++    <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
++      <Animated.View style={[pictureBox(frost), across]}>
++        <Image ref={picture} source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={{ width: frost.width, height: frost.height }} />
+       </Animated.View>
+-      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(tint, VEIL) }]} /> : null}
+-    </View>
++    </Animated.View>
+   );
+-});
++}
+ 
+ /** True once the frost picture is up: the card then drops its own fill. */
+ export function useCardFrost(): boolean {
+diff --git a/components/theme/ThemeBackdrop.tsx b/components/theme/ThemeBackdrop.tsx
+index 09572a90..60492420 100644
+--- a/components/theme/ThemeBackdrop.tsx
++++ b/components/theme/ThemeBackdrop.tsx
+@@ -13,7 +13,7 @@ import GlassBackdrop from './GlassBackdrop';
+ import WinterBackdrop from './WinterBackdrop';
+ import { useFrameCallback } from "react-native-reanimated";
+ import type { WebViewMessageEvent } from "react-native-webview";
+-import { FROST_ENABLED, frostClock, getBackdropFrost, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
++import { FROST_ENABLED, frostClock, getBackdropFrost, isFrostClockRead, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
+ import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
+ 
+ const log = createLogger("ThemeBackdrop");
+@@ -201,7 +201,7 @@ const ThemeBackdrop: React.FC = () => {
+     let stop: ReturnType<typeof setTimeout> | undefined;
+     const syncClock = () => {
+       clearTimeout(stop);
+-      if (!getBackdropFrost() || !visualActivity.isVisualActive() || !isBackdropOnScreen()) {
++      if (!getBackdropFrost() || !isFrostClockRead() || !visualActivity.isVisualActive() || !isBackdropOnScreen()) {
+         ticker.setActive(false);
+       } else if (isFeedScrolling()) {
+         ticker.setActive(true);
+diff --git a/hooks/useFrostFollow.ts b/hooks/useFrostFollow.ts
+new file mode 100644
+index 00000000..56a61371
+--- /dev/null
++++ b/hooks/useFrostFollow.ts
+@@ -0,0 +1,39 @@
++import { useCallback, useEffect, useLayoutEffect, useMemo, type RefObject } from 'react';
++import { useBackdropFrost } from '../libs/backdropFrost';
++import { createFrostFollow, useFrostFollowSwitch, type FrostFollow, type HostView } from '../libs/frostFollow';
++import { afterListsQuiet, subscribeFeedSettled } from '../libs/scrollActivity';
++
++type ListHandle = { getNativeScrollRef?: () => unknown } | null;
++
++/**
++ * Lets a list carry its rows' frosted backs (libs/frostFollow). Give `follow`
++ * to FrostFollowContext around the list, and `place` to its layout events.
++ */
++export function useFrostFollow(listRef: RefObject<unknown>): { follow: FrostFollow | null; place: () => void } {
++  const frosted = !!useBackdropFrost();
++  const active = useFrostFollowSwitch() && frosted;
++  const follow = useMemo(() => (active ? createFrostFollow() : null), [active]);
++
++  // The list can arrive after the first render (a skeleton stands in while it
++  // loads) and can be replaced, so look on every render.
++  useLayoutEffect(() => {
++    if (!follow) return;
++    follow.attach(((listRef.current as ListHandle)?.getNativeScrollRef?.() ?? null) as HostView | null);
++  });
++  useEffect(() => {
++    if (!follow) return;
++    let cancel: (() => void) | undefined;
++    const unsubscribe = subscribeFeedSettled(() => {
++      cancel?.();
++      cancel = afterListsQuiet(follow.settle);
++    });
++    return () => {
++      unsubscribe();
++      cancel?.();
++      follow.attach(null);
++    };
++  }, [follow]);
++
++  const place = useCallback(() => follow?.place(), [follow]);
++  return { follow, place };
++}
+diff --git a/libs/backdropFrost.ts b/libs/backdropFrost.ts
+index 2e5e4f82..72cefd4a 100644
+--- a/libs/backdropFrost.ts
++++ b/libs/backdropFrost.ts
+@@ -15,7 +15,7 @@ export const FROST_ENABLED = true;
+ /** `cover`: the picture keeps its own shape and fills the backdrop like the
+  *  wallpaper it was made from (Winter's still painting); default stretches. */
+ export type FrostFit = 'stretch' | 'cover';
+-type Frost = { uri: string; width: number; height: number; fit?: FrostFit } | null;
++export type Frost = { uri: string; width: number; height: number; fit?: FrostFit } | null;
+ 
+ let frost: Frost = null;
+ let size = { width: 0, height: 0 };
+@@ -25,6 +25,18 @@ const notify = () => listeners.forEach((fn) => fn());
+ /** Bumped every frame while a feed moves, so each card re-reads its spot. */
+ export const frostClock = makeMutable(0);
+ 
++// The clock costs a frame callback for as long as a feed moves, so it only
++// runs while something on screen reads it.
++let clockReaders = 0;
++export const isFrostClockRead = () => clockReaders > 0;
++/** Mount effect of a picture that follows the clock. */
++export function readFrostClock(): () => void {
++  if (++clockReaders === 1) notify();
++  return () => {
++    if (--clockReaders === 0) notify();
++  };
++}
++
+ export function setBackdropFrost(uri: string | null, fit?: FrostFit): void {
+   const next: Frost = FROST_ENABLED && uri && size.width > 0 ? { uri, ...size, ...(fit ? { fit } : {}) } : null;
+   if (next?.uri === frost?.uri && next?.width === frost?.width && next?.height === frost?.height && next?.fit === frost?.fit) return;
+diff --git a/libs/frostFollow.ts b/libs/frostFollow.ts
+new file mode 100644
+index 00000000..7ca0293b
+--- /dev/null
++++ b/libs/frostFollow.ts
+@@ -0,0 +1,156 @@
++import { useSyncExternalStore } from 'react';
++import { Animated, Platform } from 'react-native';
++import { isAnyListScrolling } from './scrollActivity';
++
++/**
++ * Moves the frosted wallpaper behind each row of a list with the list's own
++ * scroll event, on the UI thread and in the same frame.
++ *
++ * A row's frost has to stay lined up with the wallpaper while the row travels
++ * over it. Reading every row's place on every frame (frostClock) also sent
++ * every row through a full layout update on every frame, the biggest cost of
++ * a fling under Winter. A row only ever needs `scroll offset - its own place
++ * in the list`, and its place changes only when the list lays out again.
++ *
++ * Android only until it has been tried on an iPhone.
++ */
++let on = Platform.OS === 'android';
++const switches = new Set<() => void>();
++
++/** dehub://scroll-tune/frost/follow and /frost/clock, to compare on one phone. */
++export function setFrostFollow(next: boolean): void {
++  if (next === on) return;
++  on = next;
++  switches.forEach((fn) => fn());
++}
++const readSwitch = () => on;
++const watchSwitch = (fn: () => void) => {
++  switches.add(fn);
++  return () => { switches.delete(fn); };
++};
++export const useFrostFollowSwitch = (): boolean => useSyncExternalStore(watchSwitch, readSwitch, readSwitch);
++
++export type HostView = {
++  measure(done: (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void): void;
++  measureLayout(relativeTo: unknown, done: (left: number, top: number, width: number, height: number) => void, failed?: () => void): void;
++};
++
++type Row = { place(): number | null; pageY(): number | null; settled(): void };
++type AnimatedPropsNode = {
++  __attach(): void;
++  __makeNative(config?: unknown): void;
++  __detach(): void;
++  setNativeView(view: unknown): void;
++};
++
++const nothing = () => {};
++
++// Left out of React Native's types.
++const nativeEvents = Animated as unknown as {
++  attachNativeEvent(view: unknown, event: string, mapping: object[]): { detach(): void };
++};
++
++/** Both calls answer before they return. Null while the view is not laid out. */
++function placeInList(view: HostView, list: HostView): number | null {
++  let top: number | null = null;
++  view.measureLayout(list, (_left, y, width) => { if (width > 0) top = y; }, nothing);
++  return top;
++}
++function placeOnPage(view: HostView): number | null {
++  let top: number | null = null;
++  view.measure((_x, _y, width, height, _pageX, pageY) => { if (width > 0 && height > 0) top = pageY; });
++  return top;
++}
++
++export type FrostFollow = ReturnType<typeof createFrostFollow>;
++
++export function createFrostFollow() {
++  const scrolled = new Animated.Value(0);
++  // Holds the scroll value on the native side while no row uses it: dropped
++  // there, it would come back under a new name the scroll event doesn't know.
++  const hold = Animated.add(scrolled, 0) as unknown as AnimatedPropsNode;
++  const rows = new Set<Row>();
++  let list: HostView | null = null;
++  let listTop = 0;
++  let events: { detach(): void } | null = null;
++
++  const readListTop = () => {
++    const top = list && placeOnPage(list);
++    if (top != null) listTop = top;
++    return top != null;
++  };
++
++  const place = () => {
++    if (!readListTop()) return;
++    rows.forEach((row) => row.place());
++  };
++
++  /** With the list at rest, reads back where it stands and lines everything up again. */
++  const settle = () => {
++    if (isAnyListScrolling() || !readListTop()) return;
++    let found: number | null = null;
++    rows.forEach((row) => {
++      const inList = row.place();
++      const onPage = found == null && inList != null ? row.pageY() : null;
++      if (inList != null && onPage != null) found = listTop + inList - onPage;
++      row.settled();
++    });
++    if (found != null) scrolled.setValue(found);
++  };
++
++  return {
++    place,
++    settle,
++    attach(next: HostView | null) {
++      if (next === list) return;
++      events?.detach();
++      events = null;
++      if (!list) hold.__attach();
++      list = next;
++      if (!list) {
++        hold.__detach();
++        return;
++      }
++      events = nativeEvents.attachNativeEvent(list, 'onScroll', [{ nativeEvent: { contentOffset: { y: scrolled } } }]);
++      place();
++      settle();
++    },
++    /** Keeps `picture` (inside `box`) lined up with the page. */
++    add(box: HostView, picture: unknown, settled: () => void) {
++      const shift = new Animated.Value(0);
++      let at: number | null = null;
++      const row: Row = {
++        place() {
++          const inList = list && placeInList(box, list);
++          if (inList == null) return null;
++          const next = -(listTop + inList);
++          if (at === null || Math.abs(next - at) > 0.05) {
++            at = next;
++            shift.setValue(next);
++          }
++          return inList;
++        },
++        pageY: () => placeOnPage(box),
++        settled,
++      };
++      row.place();
++      // The node a native-driven view uses, without the component around it:
++      // that one re-renders every row each time a scroll ends.
++      const { default: AnimatedProps } = require('react-native/Libraries/Animated/nodes/AnimatedProps') as {
++        default: new (props: object, onUpdate: () => void) => AnimatedPropsNode;
++      };
++      const node = new AnimatedProps({ style: { transform: [{ translateY: Animated.add(scrolled, shift) }] } }, nothing);
++      node.__attach();
++      node.setNativeView(picture);
++      node.__makeNative();
++      rows.add(row);
++      return {
++        place: () => { row.place(); },
++        remove() {
++          rows.delete(row);
++          node.__detach();
++        },
++      };
++    },
++  };
++}
+diff --git a/libs/scrollTuneLink.ts b/libs/scrollTuneLink.ts
+index 14e13304..a4a69e7a 100644
+--- a/libs/scrollTuneLink.ts
++++ b/libs/scrollTuneLink.ts
+@@ -16,6 +16,16 @@ export function handleScrollTuneLink(url: string | null | undefined): boolean {
+     }
+     return true;
+   }
++  const frost = /^dehub:\/\/scroll-tune\/frost\/(follow|clock)$/i.exec(url ?? '');
++  if (frost) {
++    try {
++      const { setFrostFollow } = require('./frostFollow') as typeof import('./frostFollow');
++      setFrostFollow(frost[1].toLowerCase() === 'follow');
++    } catch {
++      /* tuning is optional */
++    }
++    return true;
++  }
+   try {
+     const { applyScrollTuneLink } = require('./flingSettle') as typeof import('./flingSettle');
+     applyScrollTuneLink(url);

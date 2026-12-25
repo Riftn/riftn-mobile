@@ -12,8 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scroll-check
-  cancel-in-progress: true
+  group: scroll-check-${{ github.sha }}
 
 jobs:
   build:
