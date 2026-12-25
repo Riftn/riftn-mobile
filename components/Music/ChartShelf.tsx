@@ -27,8 +27,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import Icon, { type IconName } from "../ui/Icon";
 import { FEED_SIDE } from "../Home/feedLayout";
 import SectionHeader from "./SectionHeader";
+import Avatar from "../common/Avatar";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
+import { PUT_AWAY } from "../../libs/put-away";
 
 export interface ChartShelfRow {
   id: string;
@@ -37,6 +39,8 @@ export interface ChartShelfRow {
   subtitle?: string;
   /** Artwork beside the title; rows without one show only the number. */
   thumb?: string;
+  /** A person's photo in place of artwork, with their initial when it is gone. */
+  face?: { uri: string | null; fallbackUri: string | null; name?: string };
   /** Small text after the title, e.g. a duration. */
   trailing?: string;
 }
@@ -45,6 +49,7 @@ export interface ChartShelfRow {
 const LIST_HEIGHT = 352;
 /** The last bit of the list fades, with the top of the next row still showing. */
 const LIST_FADE = 28;
+const LIST_EDGE = { start: 0, end: LIST_FADE };
 
 function ChartShelf<S extends string>({
   icon,
@@ -226,7 +231,7 @@ function ChartShelf<S extends string>({
       ) : (
         <View style={styles.body}>
           {everOpened && (
-            <View style={!opened && styles.folded}>
+            <View collapsable={false} style={!opened && PUT_AWAY}>
               {minimise && (
                 <TouchableOpacity
                   accessibilityRole="button"
@@ -242,7 +247,7 @@ function ChartShelf<S extends string>({
             </View>
           )}
           <ListFade>
-            <ScrollView ref={listRef} nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
+            <ScrollView ref={listRef} nestedScrollEnabled fadingEdgeLength={LIST_EDGE} showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
               {listRows.map(row => {
                 const current = (!compact || opened) && row.id === selected.id;
                 const index = chartRank(row);
@@ -258,7 +263,9 @@ function ChartShelf<S extends string>({
                         repainted as the theme's control material (libs/jsx/controls). */}
                     {current && <View pointerEvents="none" style={styles.rowActive} />}
                     <Text style={styles.rank}>{index >= 0 ? String(index + 1).padStart(2, "0") : "–"}</Text>
-                    {thumbs !== "none" && (
+                    {thumbs !== "none" && !row.thumb && row.face ? (
+                      <Avatar {...row.face} size={thumbs === "square" ? 44 : 36} radius={8} />
+                    ) : thumbs !== "none" && (
                       <View style={[styles.thumb, thumbs === "square" && styles.thumbSquare]}>
                         {row.thumb
                           ? <Image source={{ uri: row.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
@@ -287,6 +294,10 @@ export default ChartShelf;
 /** The list fades out at the bottom instead of being cut, as on web. */
 const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Platform.OS === "web" ? (
   <View style={[styles.list, { maskImage: `linear-gradient(180deg,#000 ${LIST_HEIGHT - LIST_FADE}px,transparent)` } as any]}>{children}</View>
+) : Platform.OS === "android" ? (
+  // Android fades the list's own edges (fadingEdgeLength). A mask over it
+  // turned into a black box for as long as the page itself was fading.
+  <View style={styles.list}>{children}</View>
 ) : (
   <MaskedView
     style={styles.list}
@@ -298,7 +309,6 @@ const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Plat
 
 // Web's `[data-listening-desk]` rules (audio-studio.css) at phone width.
 const styles = StyleSheet.create({
-  folded: { display: "none" },
   minimise: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 4, minHeight: 36, marginBottom: 4, paddingHorizontal: 10, opacity: 0.8 },
   minimiseText: { color: "#fff", fontSize: 13, fontWeight: "600" },
   // `space-y-7` between charts.

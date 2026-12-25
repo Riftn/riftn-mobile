@@ -6,6 +6,7 @@ import { NO_TAB_BAR, TAB_PAGES } from "./tabBarPages";
 import { onFrontRoute, useOwnTabBarCount } from "../libs/tab-bar-presence";
 import { subscribePageEvents } from "../libs/returnTrip";
 import { usePerfProbe } from "../libs/perfTrace";
+import { PUT_AWAY } from "../libs/put-away";
 
 function currentRouteName(): string | undefined {
   return navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
@@ -79,5 +80,5 @@ export default function AppWideTabBar() {
 }
 
 const styles = StyleSheet.create({
-  away: { ...StyleSheet.absoluteFillObject, display: "none" },
+  away: { ...StyleSheet.absoluteFillObject, ...PUT_AWAY },
 });

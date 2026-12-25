@@ -29,7 +29,7 @@ import {
 import { useUser } from "../../context/AuthContext";
 import { ProfilePins } from "../Profile/MediaProfileSummary";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { formatCompactNumber } from "../../libs/numbers.util";
+import { memberCountLabel } from "../../libs/member-count";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { ButtonLoader } from "../DeHubLoader";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -219,7 +219,7 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
           <CommunityDescription text={community.description} style={styles.pinDesc} singleLine />
         )}
         <Text style={styles.pinMembers}>
-          {formatCompactNumber(community.member_count)} {t("communities.membersLabel")}
+          {memberCountLabel(t, community.member_count)}
         </Text>
       </View>
       {isOwnProfile && (

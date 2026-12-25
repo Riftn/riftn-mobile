@@ -4,6 +4,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET } from "../../theme/minimal";
 import { FEED_BENTO_RADIUS } from "../../libs/feed-image-layout";
 import SkeletonBlock from "./SkeletonBlock";
+import SmartImage from "../common/SmartImage";
 import { useRouteBusy } from '../../context/RouteBusyContext';
 import { avatarRadius } from "../../libs/avatar-shape";
 
@@ -14,11 +15,16 @@ interface FeedCardSkeletonProps {
   edgeInset?: number;
   /** The feed of written posts: no picture in any of its rows. */
   words?: boolean;
+  /** The picture that was tapped to open this post: it is drawn, not promised. */
+  photo?: { uri?: string; ratio: number };
+  /** Further down a page that is already open: it doesn't hold the page back. */
+  below?: boolean;
 }
 
-const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinematic = false, topChromeInset = 0, edgeInset = 0, words = false }) => {
-  // A page's main placeholder: its route keeps the opening shell over it.
-  useRouteBusy();
+const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinematic = false, topChromeInset = 0, edgeInset = 0, words = false, photo, below = false }) => {
+  // A page's main placeholder: its route keeps the opening shell over it. A
+  // photo that is opening is not a page that is loading.
+  useRouteBusy(!photo && !below);
   const { theme, isLight, isMinimal, skin } = useAppTheme();
   const edge = cinematic && (theme === "immersive" || isLight) && !skin;
   const inset = edge || isMinimal ? MINIMAL_INSET : 12;
@@ -30,18 +36,26 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
         const media = variant !== 2;
         const firstMedia = edge && idx === 0 && topChromeInset > 0;
         const header = (
-          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 12 }}>
-            <SkeletonBlock style={{ width: 36, height: 36, borderRadius: shape ? avatarRadius(36) : 0 }} />
-            <View style={{ flex: 1, gap: 6, paddingTop: 2 }}>
+          <View style={{ height: 32, flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 12 }}>
+            <SkeletonBlock style={{ width: 32, height: 32, borderRadius: shape ? avatarRadius(32) : 0 }} />
+            <View style={{ flex: 1, gap: 6 }}>
               <SkeletonBlock style={{ width: "65%", maxWidth: 128, height: 14 }} />
               <SkeletonBlock style={{ width: "45%", maxWidth: 80, height: 12 }} />
             </View>
             <SkeletonBlock style={{ width: 20, height: 20 }} />
           </View>
         );
-        const picture = media ? (
-          <SkeletonBlock style={{ aspectRatio: variant === 0 ? firstMedia ? 9 / 16 : 16 / 9 : 4 / 3, marginHorizontal: edge || isMinimal ? -inset : 0, marginBottom: 12, borderRadius: edge || isMinimal ? 0 : shape }} />
-        ) : null;
+        // The space under it belongs to the box around it: on the picture itself
+        // a margin is taken off its shape, and it came out narrower than the photo.
+        const frame = { borderRadius: edge || isMinimal ? 0 : shape };
+        const drawn = !media ? null : photo ? (
+          <View style={[frame, { aspectRatio: photo.ratio, overflow: "hidden", backgroundColor: "rgba(128,128,128,0.08)" }]}>
+            {!!photo.uri && <SmartImage source={photo.uri} contentFit="cover" style={StyleSheet.absoluteFill} />}
+          </View>
+        ) : (
+          <SkeletonBlock style={[frame, { aspectRatio: variant === 0 ? firstMedia ? 9 / 16 : 16 / 9 : 4 / 3 }]} />
+        );
+        const picture = drawn && <View style={{ marginHorizontal: edge || isMinimal ? -inset : 0, marginBottom: 12 }}>{drawn}</View>;
         return (
           <View key={idx} style={edge || isMinimal ? {
             paddingTop: firstMedia ? 0 : isMinimal ? 22 : 20,

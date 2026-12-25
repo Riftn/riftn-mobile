@@ -53,6 +53,7 @@ import { FeedSplitCommentsContext, type FeedSplitComments } from "./feedSplitCom
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
 import { homeRecoveryDelay } from "../../libs/homeRecoveryDelay";
+import { emptyFeedPending, emptyFeedRecheck, feedIsNarrowed } from "../../libs/empty-feed";
 import { useTranslation } from "react-i18next";
 import useNewPostsSignal, { feedRowId } from "../../hooks/useNewPostsSignal";
 import { setNewPostsBead } from "../../libs/new-posts-bead";
@@ -712,8 +713,11 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // (filter, tab, refresh) rather than on every render that rebuilds the array.
   const queryKeyString = useMemo(() => JSON.stringify(queryKey), [queryKey]);
 
+  const narrowed = feedIsNarrowed(params);
   const {
     data,
+    // Read so a second empty answer, which looks the same, still draws again.
+    dataUpdatedAt: _answeredAt,
     error: queryError,
     isLoading: initialLoading,
     isFetchingNextPage: loadingMore,
@@ -741,7 +745,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (hasRows) return false;
       // Recheck a cached empty first page briefly. Never keep polling a
       // successful empty result, including a filter with no matches.
-      if (state.status === "success" && state.dataUpdateCount < 4) return 3000;
+      const again = state.status === "success" && emptyFeedRecheck(state.dataUpdateCount, narrowed);
+      if (again) return again;
       return homeRecoveryDelay(state.status === "error", hasRows, state.errorUpdateCount);
     } : false,
     getNextPageParam: (lastPage, _allPages, lastPageParam) => {
@@ -1215,9 +1220,17 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const rows = rowsForList(listRowsRef.current, adRows, active, laidOut);
   previousVisibility.current = visibility;
   listRowsRef.current = rows;
+  // No posts yet, and more are still being asked for.
+  const topUpAttemptsRef = useRef(0);
+  const emptyPending = cappedItems.length === 0 && !initialLoading && !queryError && emptyFeedPending({
+    answers: queryClient.getQueryState(queryKey)?.dataUpdateCount ?? 0,
+    narrowed,
+    fetchingMore: loadingMore,
+    canTopUp: !!hasNextPage && topUpAttemptsRef.current < MAX_TOP_UP_FETCHES,
+  });
   // Mirrors the early returns below: the skeleton and the error screen
   // unmount the list, and the next one may mount off screen.
-  const listMounted = !holdForBoost && (cappedItems.length > 0 || (!initialLoading && !error));
+  const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !error));
   useEffect(() => {
     if (listMounted) return;
     listRowsRef.current = NO_ROWS;
@@ -1266,7 +1279,6 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // onEndReached takes over". The counter resets whenever the query itself
   // resets — a pull-to-refresh or a filter change — so a later short page is
   // still topped up.
-  const topUpAttemptsRef = useRef(0);
   useEffect(() => {
     topUpAttemptsRef.current = 0;
   }, [queryKeyString]);
@@ -1620,12 +1632,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     () =>
       !initialLoading && !error ? (
         <EmptyFeedState
-          message={followingOnly ? t("feed.followingEmpty") : t("feed.noFilterMatches")}
-          onClear={onClearFilters}
+          message={followingOnly ? t("feed.followingEmpty") : narrowed ? t("feed.noFilterMatches") : t("feed.noPostsYet")}
+          onClear={narrowed ? onClearFilters : undefined}
           clearLabel={t("feed.clearFilters")}
         />
       ) : null,
-    [initialLoading, error, onClearFilters, followingOnly, t],
+    [initialLoading, error, onClearFilters, followingOnly, narrowed, t],
   );
   // A list still waiting for its first layout draws nothing, not a header
   // over an empty state that is not true. An empty feed has no header row, so
@@ -1636,7 +1648,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // Waiting for posts, or for the list to draw the ones it has. A page that is
   // off screen keeps the placeholder ready, so the first frame of a tab change
   // already shows it.
-  const waiting = holdForBoost || (initialLoading && cappedItems.length === 0);
+  const waiting = holdForBoost || emptyPending || (initialLoading && cappedItems.length === 0);
   const drawing = !waiting && !painted && (unshown || rows.length > 0);
   useEffect(() => {
     if (!drawing || unshown) return;

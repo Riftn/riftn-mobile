@@ -415,7 +415,7 @@ describe('home feed on FlashList: list props', () => {
   });
 
   it('translates the empty state', () => {
-    expect(feed).toContain('message={followingOnly ? t("feed.followingEmpty") : t("feed.noFilterMatches")}');
+    expect(feed).toContain('message={followingOnly ? t("feed.followingEmpty") : narrowed ? t("feed.noFilterMatches") : t("feed.noPostsYet")}');
     expect(feed).toContain('clearLabel={t("feed.clearFilters")}');
     expect(feed).not.toContain('No content matches your filters');
     expect(feed).not.toContain('No posts from people you follow yet');
@@ -462,8 +462,8 @@ describe('home feed on FlashList: pages off screen', () => {
       'if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);',
     );
     // listMounted mirrors the two early returns that replace the list.
-    expect(feed).toContain('const listMounted = !holdForBoost && (cappedItems.length > 0 || (!initialLoading && !error));');
-    expect(feed).toContain('const waiting = holdForBoost || (initialLoading && cappedItems.length === 0);');
+    expect(feed).toContain('const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !error));');
+    expect(feed).toContain('const waiting = holdForBoost || emptyPending || (initialLoading && cappedItems.length === 0);');
     expect(feed).toContain('if (error && cappedItems.length === 0) {');
     expect(feed).toMatch(
       /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?setLaidOut\(false\);\s*setPainted\(false\);\s*\}, \[listMounted\]\);/,

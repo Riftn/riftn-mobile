@@ -13,6 +13,17 @@ back in re-measured the page, which made posts jump in size.
 
 If a patch fails to parse, temporarily disable it by renaming the file extension (e.g., add `.disabled`) and re-run install. Then recreate the patch against the current dependency version if needed.
 
+Expo's own libraries come with their Android code already compiled, and Android
+builds use that copy: a patch to their Kotlin files changes nothing unless the
+library is also named under `expo.autolinking.android.buildFromSource` in
+`package.json`. `__tests__/libs/patchedLibraries.test.ts` checks that every
+patched one is.
+
+`expo-blur+55.0.18.patch` keeps a closing page's content on screen (Android).
+The page asks each view to go on drawing its children while it leaves, but the
+blur target passed its children on and not that request, so a post emptied
+before the page under it was drawn. Recreate it when expo-blur is upgraded.
+
 `expo-image+55.0.11.patch` adds `setHardwareBitmapsEnabled` (Android). When on,
 Glide decodes pictures as hardware bitmaps (Android 9+, no blur), so a
 scrolling frame no longer uploads each new picture on the render thread. It

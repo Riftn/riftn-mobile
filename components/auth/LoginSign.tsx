@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
-import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Reanimated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 
@@ -13,15 +13,21 @@ const MARK_GAP = 18;
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
 
+/** How wide each headline is on one line and the room it had, so the next opening draws it at its size at once. */
+const widths = new Map<string, number>();
+let lastBoxW = 0;
+/** Letters do not shrink evenly on Android: a headline cut to fit exactly still broke onto a third line. */
+const FIT = 0.96;
+
 /** Keep the original artwork visible on Android without waiting for a mask redraw. */
-export default function LoginSign({ text, theme, isLight }: { text: string; theme: string; isLight: boolean }) {
+export default function LoginSign({ text, theme, isLight, onArrived }: { text: string; theme: string; isLight: boolean; onArrived?: () => void }) {
   const { t } = useTranslation();
   const ink = isLight ? "#0B0B0D" : theme === "hazy" ? "#EFE4FF" : theme === "osaka" ? "#FFE1F0" : "#FFFFFF";
   const lip = isLight ? "rgba(0,0,0,0.22)" : theme === "hazy" ? "#B7B5C7" : theme === "osaka" ? "#BFB4C0" : "#BFC1C7";
   const shadow = isLight ? 0.22 : 0.65;
-  const [boxW, setBoxW] = useState(0);
-  const [natural, setNatural] = useState(0);
-  const fit = boxW > 2 && natural ? Math.min(1, (boxW - 2) / natural) : 1;
+  const [boxW, setBoxW] = useState(lastBoxW);
+  const [natural, setNatural] = useState(() => widths.get(text) ?? 0);
+  const fit = boxW > 2 && natural ? Math.min(1, (boxW * FIT) / natural) : 1;
   const size = { fontSize: 30 * fit, lineHeight: 32 * fit };
   // The logo and the words arrive together: the words alone stood in the
   // logo's place for a few frames. Measuring first also avoids a flash of
@@ -34,7 +40,12 @@ export default function LoginSign({ text, theme, isLight }: { text: string; them
   }, []);
   const shown = (boxW > 0 && natural > 0 && drawn) || late;
   const arrived = useSharedValue(0);
-  useEffect(() => { if (shown) arrived.value = withTiming(1, { duration: 180 }); }, [shown, arrived]);
+  const onArrivedRef = useRef(onArrived);
+  onArrivedRef.current = onArrived;
+  const tell = useCallback(() => onArrivedRef.current?.(), []);
+  useEffect(() => {
+    if (shown) arrived.value = withTiming(1, { duration: 180 }, () => runOnJS(tell)());
+  }, [shown, arrived, tell]);
   const arrival = useAnimatedStyle(() => ({ opacity: arrived.value }));
   return (
     <KeepDarkScope>
@@ -44,9 +55,13 @@ export default function LoginSign({ text, theme, isLight }: { text: string; them
           <Image source={WORDMARK} fadeDuration={0} resizeMode="contain" style={[styles.markImg, { tintColor: lip, top: 1 }]} {...hidden} />
           <Image source={WORDMARK} fadeDuration={0} onLoad={() => setDrawn(true)} resizeMode="contain" style={[styles.markImg, { tintColor: ink }]} {...hidden} />
         </View>
-        <View onLayout={(e) => setBoxW(Math.round(e.nativeEvent.layout.width))}>
+        <View onLayout={(e) => { lastBoxW = Math.round(e.nativeEvent.layout.width); setBoxW(lastBoxW); }}>
           <View style={styles.measure} pointerEvents="none" {...hidden}>
-            <Text style={styles.text} onLayout={(e) => setNatural(Math.ceil(e.nativeEvent.layout.width))}>{text}</Text>
+            <Text style={styles.text} onLayout={(e) => {
+              const wide = Math.ceil(e.nativeEvent.layout.width);
+              widths.set(text, wide);
+              setNatural(wide);
+            }}>{text}</Text>
           </View>
           <Text style={[styles.text, size, styles.edge, { color: lip, textShadowColor: `rgba(0,0,0,${shadow})` }]} {...hidden}>{text}</Text>
           <Text style={[styles.text, size, { color: ink }]}>{text}</Text>

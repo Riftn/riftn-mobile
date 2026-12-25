@@ -60,6 +60,7 @@ import { getAvatarUrl, getImageUrl } from "../../libs/misc";
 import { MUSIC_SEARCH_SIZE } from "../../libs/music-search";
 import { formatCompactNumber, resolveViewCount } from "../../libs/numbers.util";
 import { getCuratedCarouselStations, getPrimaryTags, type RadioStation } from "../../libs/radio-browser";
+import { PUT_AWAY } from "../../libs/put-away";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
@@ -467,7 +468,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
     <View>
       <View style={styles.top} />
       <Tabs value={tab} onChange={openTab} />
-      <View style={!onSongs && styles.hidden}>
+      <View collapsable={false} style={!onSongs && PUT_AWAY}>
         <View className="dark-surface" style={styles.stage} onLayout={(e) => { const { y, height } = e.nativeEvent.layout; if (height > 0) deckBottom.current = y + height; }}>
           {glow && (
             <View pointerEvents="none" style={styles.glow}>
@@ -580,7 +581,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   list: { paddingBottom: TAB_BAR_CONTENT_INSET + 64 },
   top: { height: PHONE_FEED_HEIGHT },
-  hidden: { display: "none" },
   inset: { paddingHorizontal: SIDE },
   section: { paddingHorizontal: SIDE, paddingTop: 20 },
   chartTab: { paddingTop: 16 },

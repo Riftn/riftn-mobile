@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
+import { PUT_AWAY } from "../../libs/put-away";
 
 /** Leave room for the composer and its action buttons on wide tablets. */
 export function livePanelWidth(width: number, picture?: { width: number; height: number }) {
@@ -59,7 +60,7 @@ export default function LiveWatchPanel({ width, verticalInset, open, onToggle, o
         top: Math.max(12, safe.top, verticalInset),
         bottom: Math.max(bottom, verticalInset),
         right, width: width - right,
-      }, !open && styles.hidden]}>
+      }, !open && PUT_AWAY]}>
         {open && (
           <View style={styles.header}>
             <Text numberOfLines={1} style={styles.title}>{t("live.liveChat")}</Text>
@@ -79,7 +80,6 @@ export default function LiveWatchPanel({ width, verticalInset, open, onToggle, o
 
 const styles = StyleSheet.create({
   room: { position: "absolute", paddingBottom: 12 },
-  hidden: { display: "none" },
   header: {
     flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 60, minHeight: 52,
   },

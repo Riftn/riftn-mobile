@@ -48,7 +48,7 @@ import type { Community, CommunityMember } from "../types/community";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { ShareLinks } from "../navigation/linking.config";
 import { copyToClipboard } from "../libs";
-import { formatCompactNumber } from "../libs/numbers.util";
+import { memberCountLabel } from "../libs/member-count";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
 import * as ImagePicker from "expo-image-picker";
 import { runWithPermissions } from "../libs/permissions.util";
@@ -94,6 +94,7 @@ import { supportedTokens } from "../config/constants";
 import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
 import CommunityPageSkeleton from "../components/Communities/CommunityPageSkeleton";
+import { ChatLinesSkeleton } from "../components/LiveChat/ChatLinesSkeleton";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { personName, personHandle } from "../libs/person-name";
@@ -752,7 +753,7 @@ const CommunityDetailScreen: React.FC = () => {
               </TouchableOpacity>
             )}
             <Text className="text-zinc-400 text-sm mt-1">
-              {formatCompactNumber(Math.max(community.member_count, welcome?.members ?? 0))} {t("communities.membersLabel")}
+              {memberCountLabel(t, Math.max(community.member_count, welcome?.members ?? 0))}
             </Text>
             {/* The token a chat is gated on: not advertised in the App Store build. */}
             {holderGate && DIGITAL_PURCHASES_ENABLED && (
@@ -956,7 +957,7 @@ const CommunityDetailScreen: React.FC = () => {
                 {community.name}
               </Text>
               <Text numberOfLines={1} className="text-theme-neutrals-400 text-xs">
-                {typingText ?? `${formatCompactNumber(community.member_count)} ${t("communities.membersLabel")}`}
+                {typingText ?? memberCountLabel(t, community.member_count)}
               </Text>
             </View>
           </TouchableOpacity>
@@ -1012,7 +1013,7 @@ const CommunityDetailScreen: React.FC = () => {
       />
       {tab === "posts" ? (
         <View className="flex-1">
-          {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}<Text className="text-zinc-400 text-center p-6">{t('communities.joinToSeePosts')}</Text></ScrollView> : <CommunityFeedRoute
+          {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}<View style={styles.joinFirst}><PageEmpty title={t('communities.joinToSeePosts')} /></View></ScrollView> : <CommunityFeedRoute
             communityId={community.id}
             wallet={walletAddress || null}
             canModerate={abilities.can('delete_messages')}
@@ -1030,7 +1031,17 @@ const CommunityDetailScreen: React.FC = () => {
           <ScenePane pinned>{TabBar}</ScenePane>
           <View className="flex-1">
             <ChatBackgroundLayer background={chatPrefs.get(roomChatId(community.id))?.background} />
-            <CommunityChatPanel
+            {/* The server keeps a private room's messages from anyone outside
+                it: asking for them only drew "Failed to load". */}
+            {community.is_private && !isMember ? (membership === undefined && walletAddress ? <ChatLinesSkeleton /> : (
+              <View style={styles.joinFirst}>
+                <PageEmpty
+                  icon="messages"
+                  title={t(isPending ? "communities.joinRequestSent" : "communities.joinToChat")}
+                  action={isPending ? undefined : <KitButton label={joinLabel} disabled={actionLoading} onPress={handleJoinLeave} />}
+                />
+              </View>
+            )) : <CommunityChatPanel
               community={community}
               membership={membership}
               isMember={isMember}
@@ -1042,7 +1053,7 @@ const CommunityDetailScreen: React.FC = () => {
               onToolsOpenChange={setToolsOpen}
               onBubbleColor={() => setBubbleColorOpen(true)}
               sharedIn={route.params?.sharedIn}
-            />
+            />}
           </View>
         </View>
       ) : tab === "events" ? (
@@ -1269,6 +1280,7 @@ const CommunityDetailScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  joinFirst: { padding: 12 },
   earnStrip: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   holderChip: {
     flexDirection: "row",

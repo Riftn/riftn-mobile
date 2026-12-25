@@ -147,7 +147,9 @@ export default function WorkScreen() {
   // latter so the page still shows what a bounty looks like.
   const hasFilters = tab !== "all" || currency !== "all" || search.trim().length > 0;
   const showCompletedFallback = !isLoading && !isError && jobs.length === 0 && !hasFilters;
-  const { data: completedJobs = [] } = useRecentCompletedJobs(showCompletedFallback);
+  // Asked for along with the open ones, so an empty list and the finished
+  // bounties under it come in together.
+  const { data: completedJobs = [], isLoading: completedLoading } = useRecentCompletedJobs(!hasFilters);
 
   const clearFilters = useCallback(() => {
     setTab("all");
@@ -274,7 +276,7 @@ export default function WorkScreen() {
       </ScrollView>
       </ScreenHeader>
 
-      {isLoading ? (
+      {isLoading || (showCompletedFallback && completedLoading) ? (
         <PageContentSkeleton count={7} />
       ) : (
         <FlatList

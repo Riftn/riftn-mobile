@@ -49,6 +49,7 @@ import { isAssistantAddress } from "../libs/assistant";
 import CommunityMuteNotice from "../components/LiveChat/CommunityMuteNotice";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
 import { LiveChatLens } from "../components/LiveChat/LiveChatLens";
+import { memberCountLabel } from "../libs/member-count";
 import { formatCount } from "../libs/format-count";
 import ChatTextSizeButton from "../components/LiveChat/ChatTextSizeButton";
 import PublicChatHeaderMenu from "../components/LiveChat/PublicChatHeaderMenu";
@@ -1616,7 +1617,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         appearance={Platform.OS === "android" ? undefined : "flat"}
         title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}
         subtitle={whalesOn && whale.community
-          ? t("communities.memberCount", { count: formatCount(whale.community.member_count ?? 0) as unknown as number })
+          ? memberCountLabel(t, whale.community.member_count)
           : subtitle}
         subtitleLead={!whalesOn && connected && !joining ? <LiveChatLens /> : undefined}
         rightContent={RightHeader}
