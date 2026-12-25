@@ -22,6 +22,7 @@ import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
+import { PAGE_LEAD } from "../libs/pageLead";
 import { tokenLabel } from "../libs/token-label";
 import { theme } from "../theme";
 import { useAppTheme } from "../context/ThemeContext";
@@ -160,7 +161,7 @@ export default function FractionEarningsScreen() {
     );
   } else if (query.isLoading) {
     body = <>{tabs}<PageContentSkeleton shape="figures" count={5} /></>;
-  } else if (query.isError || !first) {
+  } else if (!first) {
     body = (
       <>
         {tabs}
@@ -222,6 +223,8 @@ export default function FractionEarningsScreen() {
             action={<KitButton variant="quiet" label={t("fractionEarnings.howItWorks", { defaultValue: "How fractions work" })} onPress={openGuide} />}
           />
         }
+        onEndReached={() => { if (query.hasNextPage && !query.isFetching && !query.isFetchNextPageError) void query.fetchNextPage(); }}
+        onEndReachedThreshold={PAGE_LEAD}
         ListFooterComponent={
           query.hasNextPage ? (
             <View style={styles.more}>

@@ -174,6 +174,7 @@ export function useCommunityAdminLogQuery(communityId: string | undefined, enabl
     isLoading: query.isLoading,
     hasOlder: !!query.hasNextPage,
     loadingOlder: query.isFetchingNextPage,
+    olderFailed: query.isFetchNextPageError,
     loadOlder: query.fetchNextPage,
   };
 }

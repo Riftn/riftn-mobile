@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { Animated, Platform, StyleSheet } from "react-native";
 import { useTransitionProgress } from "react-native-screens";
 import { useAppTheme } from "../context/ThemeContext";
+import { useBackHalfway } from "./useBackHalfway";
 
 type Listenable = {
   addListener: (type: "transitionStart" | "transitionEnd" | "focus" | "blur", cb: (e: { data?: { closing?: boolean } }) => void) => () => void;
@@ -52,9 +53,10 @@ const RETURNS: [number, number] = Platform.OS === "android" ? [0.65, 1] : [0.3, 
  * Sheets and transparent modals never send these events to the page under
  * them, so that page stays as it is.
  */
-export default function CoveredPageFade({ navigation, children }: { navigation: Listenable; children: React.ReactNode }) {
+export default function CoveredPageFade({ navigation, routeKey, children }: { navigation: Listenable; routeKey?: string; children: React.ReactNode }) {
   const { skin } = useAppTheme();
   const { progress, closing, goingForward } = useTransitionProgress();
+  useBackHalfway(routeKey, progress, closing);
   const armed = useRef(new Animated.Value(0)).current;
   // The fade is always wired and switched by value, never swapped for a
   // plain 1 when the theme has no backdrop. The fade runs on the UI thread,

@@ -164,9 +164,9 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
           <PageTabs<Metric>
             size="sm" value={metric} onChange={chooseMetric}
             style={{ paddingHorizontal: 16, paddingTop: 2 }}
-            tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: metrics[id] }))}
+            tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: t(metrics[id]) }))}
           />
-          <Text className="mx-4 my-1 text-xs text-theme-neutrals-400">{explain(metric)}</Text>
+          <Text className="mx-4 my-1 text-xs text-theme-neutrals-400">{t(explain(metric))}</Text>
           {!!position && <Text className="mx-4 mb-1 text-sm font-semibold text-theme-neutrals-50">{position}</Text>}
         </>}
         {sortCategory !== "likes" || metric !== "rising" ? <LeaderboardTimePills active={period} onSelect={onPeriodChange} /> : null}
@@ -517,7 +517,7 @@ const LeaderboardScreen = () => {
   }, [error, loadData]);
   const wallet = authUser?.walletAddress || authUser?.address;
   const position = wallet && sortCategory === "likes" && !switching && !error
-    ? personal(data.filter(row => row.account.toLowerCase() === wallet.toLowerCase()), metric) : "";
+    ? personal(data.filter(row => row.account.toLowerCase() === wallet.toLowerCase()), metric, t) : "";
 
   const renderItem: ListRenderItem<LBRow & AudienceFields> = useCallback(
     ({ item, index }) => <PaneRow first={index === 0} last={index === filteredData.length - 1}>{sortCategory === "likes" ? (

@@ -11,6 +11,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { PointsIcon } from "./PointsIcon";
+import { useRewardNames } from "./useRewardNames";
 import {
   redeemErrorKey,
   redeemReward,
@@ -46,6 +47,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
     }
   }, [visible]);
 
+  const nameOf = useRewardNames(rewards);
   const reward = rewards.find((r) => r.id === picked) ?? null;
   const redeem = useMutation({
     mutationFn: () => redeemReward(streamId, reward!.id, reward!.needsText ? text.trim() : undefined),
@@ -54,7 +56,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
         prev ? { ...prev, balance: res.balance, spent: prev.spent + (reward?.cost ?? 0) } : prev,
       );
       void qc.invalidateQueries({ queryKey: ["live-points", streamId] });
-      toastSuccess(t("livePoints.redeemed", { title: reward?.title ?? "" }));
+      toastSuccess(t("livePoints.redeemed", { title: reward ? nameOf(reward.title) : "" }));
       onClose();
     },
     onError: (err) => toastError(null, t(redeemErrorKey(err))),
@@ -98,7 +100,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
                   {/* Fills on an inner View: a Touchable's own fill is repainted as the theme's control material. */}
                   <View pointerEvents="none" className="bg-theme-neutrals-800" style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} />
                   {selected ? <View pointerEvents="none" style={styles.ring} /> : null}
-                  <Text className="text-theme-neutrals-100 text-sm font-medium" numberOfLines={2}>{r.title}</Text>
+                  <Text className="text-theme-neutrals-100 text-sm font-medium" numberOfLines={2}>{nameOf(r.title)}</Text>
                   <View className="flex-row items-center" style={{ gap: 4 }}>
                     <PointsIcon size={13} color="#D4D4D8" />
                     <Text className="text-theme-neutrals-300 text-xs">{fmt(r.cost)}</Text>

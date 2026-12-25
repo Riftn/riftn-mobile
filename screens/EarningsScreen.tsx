@@ -691,7 +691,7 @@ function Transactions({ range, tz, source, setSource, summary, onOpen }: { onOpe
       {source ? <Text style={[styles.rowMeta, { paddingHorizontal: 16, paddingTop: 8 }]}>{t("earnings.txCount", { n: formatCount(total), defaultValue: "{{n}} payments" })}</Text> : null}
       {list.isLoading ? (
         <View style={styles.center}><DeHubLoader size={40} /></View>
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <View style={{ padding: 16 }}><KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => list.refetch()} /></View>
       ) : items.length ? (
         <View style={{ marginTop: 4 }}>{items.map((tx, i) => <TxRow key={tx.id} tx={tx} first={i === 0} onOpen={onOpen} />)}</View>
@@ -699,6 +699,7 @@ function Transactions({ range, tz, source, setSource, summary, onOpen }: { onOpe
         <Text style={[styles.emptyLine, { padding: 16 }]}>{t("earnings.txEmpty", { defaultValue: "No payments match." })}</Text>
       )}
       {list.hasNextPage ? (
+        // Pressed by hand: the CSV button is under this list and has to stay in reach.
         <View style={{ padding: 16 }}>
           <KitButton variant="quiet" disabled={list.isFetchingNextPage} label={t("earnings.loadMore", { defaultValue: "Load more" })} onPress={() => list.fetchNextPage()} />
         </View>

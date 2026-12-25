@@ -37,7 +37,8 @@ let menuRestorePending = false;
  * iPhone: a swipe back from the page the menu opened has started. The page
  * leaves under the finger and Home showed through it until the swipe was
  * over and the menu popped up (Requests: Menu > Build and back). The menu
- * comes up as the swipe starts instead, and goes again if it is let go.
+ * comes up once the page is half way out instead, and goes again if the swipe
+ * is let go after that.
  */
 let menuPeek = false;
 let peekCancelled = false;
@@ -46,8 +47,10 @@ const listeners = new Set<() => void>();
 export type PageEvent =
   /** The page a tile opened is in place: the menu can go. */
   | { kind: "shown"; key: string }
-  /** A swipe back from that page started: bring the menu up under it. */
+  /** A swipe back from that page started. */
   | { kind: "back-start"; key: string }
+  /** The page is half way out, so it is really leaving: bring the menu up. */
+  | { kind: "back-half"; key: string }
   /** That swipe was let go: the page stays, the menu goes. */
   | { kind: "back-cancel"; key: string };
 const pageListeners = new Set<(event: PageEvent) => void>();
@@ -130,7 +133,7 @@ export function notePageShown(key: string): void {
 /**
  * A page started to leave. When it is the menu trip's page and the app has
  * not moved on yet (a Back button or a new page changes the state first), it
- * is the system's swipe back: the menu comes up at once, as it was left.
+ * is the system's swipe back: when the menu comes up, it is as it was left.
  */
 export function notePageLeaving(key: string, state: NavState | undefined): boolean {
   if (menuPeek || !key || menuTripTarget() !== key) return false;
@@ -139,6 +142,12 @@ export function notePageLeaving(key: string, state: NavState | undefined): boole
   menuRestorePending = true;
   emitPage({ kind: "back-start", key });
   return true;
+}
+
+/** The leaving page passed the half way mark (see CoveredPageFade). */
+export function notePageBackHalf(key: string): void {
+  if (!menuPeek || menuTripTarget() !== key) return;
+  emitPage({ kind: "back-half", key });
 }
 
 /** The swipe back was let go: the page stays and the trip goes on. */
@@ -188,8 +197,9 @@ export function onNavigationState(state: NavState | undefined, now = Date.now())
   if (previous === target && action && BACK_ACTIONS.has(action)) {
     const origin = trip.origin;
     trip = null;
-    // After a swipe the menu is already up: nothing left to restore.
-    if (origin.kind === "menu") menuRestorePending = !menuPeek;
+    // After a swipe the menu is up already and has read this, or the swipe was
+    // too quick for it and it still has to come up at once, not slide up late.
+    if (origin.kind === "menu" && !menuPeek) menuRestorePending = true;
     menuPeek = false;
     emit();
     // A route trip only needs restoring when that page is gone.

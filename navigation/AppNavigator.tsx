@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useUser } from "../context/AuthContext";
 import { getAvatarUrl } from "../libs/misc";
 import { warmFeedImage } from "../components/common/SmartImage";
@@ -144,7 +144,7 @@ const UPLOAD_OPTIONS = Platform.OS === 'android'
  */
 const withPageLayout: typeof withScreenBoundary = (args) => Platform.OS === "web"
   ? withScreenBoundary(args)
-  : <CoveredPageFade navigation={args.navigation}>{withScreenBoundary(args)}</CoveredPageFade>;
+  : <CoveredPageFade navigation={args.navigation} routeKey={args.route.key}>{withScreenBoundary(args)}</CoveredPageFade>;
 
 /**
  * Load the pages a tap opens, one per idle moment, a few seconds after the
@@ -1117,47 +1117,29 @@ const MENU_TRIP_LISTENERS = ({ route }: { route: { key: string } }) => ({
 });
 
 /**
- * iPhone swipes back from anywhere on the page, so a small sideways drag
- * (chip rows, selecting text) starts a back swipe that is then let go. The
- * menu used to cover the page the moment any swipe started and vanish when
- * it was let go, which read as the page jumping to the menu and back. It now
- * comes up only once a swipe has lasted a moment.
- */
-const MENU_PEEK_DELAY_MS = 450;
-
-/**
  * Back from a page the menu (or the nav bar over Settings) opened goes back
  * there instead of Home: see libs/returnTrip.
+ *
+ * iPhone swipes back from anywhere on the page, so a small sideways drag
+ * (chip rows, selecting text) starts a back swipe that is then let go. The
+ * menu waits until the page is half way out, so such a drag never flashes it.
+ * It used to wait 450 ms instead, and after a quick swipe Home stood there
+ * first and the menu slid up over it.
  */
 function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
-  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearPeek = useCallback(() => {
-    if (peekTimer.current) clearTimeout(peekTimer.current);
-    peekTimer.current = null;
-  }, []);
-  useEffect(() => {
-    const off = subscribePageEvents((event) => {
-      if (event.kind === "back-start") {
-        clearPeek();
-        peekTimer.current = setTimeout(() => {
-          peekTimer.current = null;
-          openDrawer();
-        }, MENU_PEEK_DELAY_MS);
-      } else if (event.kind === "back-cancel") {
-        if (peekTimer.current) {
-          // Let go before the menu showed: nothing to close.
-          clearPeek();
-          takePeekCancel();
-        } else {
-          closeDrawer();
-        }
-      }
-    });
-    return () => {
-      off();
-      clearPeek();
-    };
-  }, [openDrawer, closeDrawer, clearPeek]);
+  const peeking = useRef(false);
+  useEffect(() => subscribePageEvents((event) => {
+    if (event.kind === "back-start") peeking.current = false;
+    else if (event.kind === "back-half" && !peeking.current) {
+      peeking.current = true;
+      openDrawer();
+    } else if (event.kind === "back-cancel") {
+      // Let go before the menu showed: nothing to close.
+      if (peeking.current) closeDrawer();
+      else takePeekCancel();
+      peeking.current = false;
+    }
+  }), [openDrawer, closeDrawer]);
   useEffect(() => {
     const offAction = navigationRef.addListener("__unsafe_action__", (e: any) => {
       noteNavigationAction(e?.data?.action?.type, e?.data?.noop);
@@ -1166,7 +1148,6 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
       if (!navigationRef.isReady()) return;
       const origin = onNavigationState(navigationRef.getRootState() as any);
       if (!origin) return;
-      clearPeek();
       if (origin.kind === "menu") openDrawer();
       else (navigationRef.navigate as (name: string, params?: Record<string, unknown>) => void)(origin.name, origin.params);
     });
@@ -1174,7 +1155,7 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
       offAction();
       offState();
     };
-  }, [openDrawer, clearPeek]);
+  }, [openDrawer]);
 }
 
 /**

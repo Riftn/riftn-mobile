@@ -18,6 +18,7 @@ import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../../ui/Icon";
+import { useEndAhead, type AskForMore } from "../../../hooks/useEndAhead";
 import { memberLabel, useCommunityAdminLogQuery, useMemberIdentities } from "../../../hooks/useCommunityAdmin";
 import type { AccountSummary } from "../../../services/user.service";
 import { ADMIN_LOG_VERBS, getCommunityAbilities, isForever } from "../../../libs/community-permissions";
@@ -270,7 +271,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   );
   const canView = abilities.can("restrict_members");
 
-  const { data, isLoading, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLogQuery(community.id, canView);
+  const { data, isLoading, hasOlder, loadingOlder, olderFailed, loadOlder } = useCommunityAdminLogQuery(community.id, canView);
 
   const onPerson = useCallback((address: string) => {
     setPerson(address);
@@ -306,6 +307,12 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   );
   const { byAddress: identities } = useMemberIdentities(people);
 
+  const more: AskForMore = useRef(undefined);
+  // A search over the log only reads further when asked: it could run through all of it for one match.
+  more.current = remaining > 0 ? () => setLimit((n) => n + STEP)
+    : hasOlder && !loadingOlder && !olderFailed && !searching ? () => loadOlder() : undefined;
+  const endAhead = useEndAhead(more);
+
   const selectFilter = (key: FilterKey) => {
     setFilter(key);
     setLimit(INITIAL_CAP);
@@ -324,7 +331,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   }
 
   return (
-    <ScrollView ref={scroll} className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} {...endAhead} className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <TextInput value={query} accessibilityLabel={copy.search} placeholder={copy.search}
         autoCapitalize="none" autoCorrect={false} autoComplete="off" maxLength={120}
         returnKeyType="search" placeholderTextColor="#a1a1aa"
