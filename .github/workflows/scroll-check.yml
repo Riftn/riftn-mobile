@@ -1,0 +1,141 @@
+name: Video opening check
+
+# Builds the real app for an emulator, opens feed videos and films it.
+# Runs only from the checks/video-open branch.
+
+on:
+  push:
+    branches: [checks/video-open]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: video-open-${{ github.sha }}
+
+jobs:
+  build:
+    # A run id in use-run reuses the apps an earlier run built.
+    if: ${{ !contains(github.event.head_commit.message, 'reuse apps') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx patch-package --error-on-fail
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/app/.cxx
+            android/app/build/intermediates/cxx
+          key: scroll-native-${{ hashFiles('package-lock.json', 'patches/**', 'android/**/*.gradle', 'android/gradle.properties') }}
+          restore-keys: scroll-native-
+      - name: Build the app as it is on main
+        run: |
+          eas env:exec production "cd android && chmod +x gradlew && ./gradlew :app:assembleNonMinifiedRelease -Pdehub.generateProfiles=true -PreactNativeArchitectures=x86_64 --build-cache --no-daemon --max-workers=4 -q"
+          mkdir -p out && cp "$(find android/app/build/outputs/apk -name '*.apk' | head -1)" out/base.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base
+          path: out/
+          retention-days: 3
+          compression-level: 0
+
+  repack:
+    needs: build
+    if: ${{ always() && needs.build.result != 'failure' && needs.build.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx patch-package --error-on-fail
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Which base app
+        id: apps
+        run: |
+          read -r RUN NAME < .github/scroll-check/use-run || true
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"; echo "name=${NAME:-base}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.result == 'skipped' && steps.apps.outputs.name || 'base' }}
+          path: base
+          run-id: ${{ needs.build.result == 'skipped' && steps.apps.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Put each change's JavaScript into the base app
+        run: |
+          mkdir -p out
+          eas env:exec production "bash .github/scroll-check/repack.sh base/base.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps
+          path: out/
+          retention-days: 3
+          compression-level: 0
+
+  scroll:
+    needs: repack
+    if: ${{ always() && needs.repack.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: winter, theme: winter, mode: open }
+          - { name: system, theme: system, mode: open }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apps
+          path: out
+      - name: Use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --settle --name-match=kvm
+          sudo chmod 0666 /dev/kvm
+      - run: pip install -q perfetto
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 360x780
+          disable-animations: false
+          script: bash .github/scroll-check/run.sh ${{ matrix.theme }} ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scroll-${{ matrix.name }}
+          path: shots/
+          retention-days: 5
