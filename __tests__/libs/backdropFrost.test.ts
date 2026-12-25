@@ -1,7 +1,9 @@
 jest.mock('react-native-reanimated', () => ({ __esModule: true, makeMutable: (value: number) => ({ value }) }));
 
-import { getBackdropFrost, scaleAlpha, setBackdropFrost, setBackdropFrostSize } from '../../libs/backdropFrost';
-import { FROST_SNAPSHOT_SCRIPT } from '../../libs/backdropFrostScript';
+import { Image, Platform } from 'react-native';
+import { getBackdropFrost, scaleAlpha, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from '../../libs/backdropFrost';
+import { FROST_EVERY_MS, FROST_REST_MS, FROST_SNAPSHOT_SCRIPT } from '../../libs/backdropFrostScript';
+import { setFeedScrolling } from '../../libs/scrollActivity';
 
 describe('backdrop frost', () => {
   afterEach(() => setBackdropFrost(null));
@@ -18,6 +20,52 @@ describe('backdrop frost', () => {
     expect(scaleAlpha('rgba(10,20,30,0.7)', 0.5)).toBe('rgba(10,20,30,0.35)');
     expect(scaleAlpha('rgb(10,20,30)', 0.5)).toBe('rgba(10,20,30,0.5)');
     expect(scaleAlpha('#123456', 0.5)).toBe('#123456');
+  });
+
+  describe('a new copy of the same wallpaper', () => {
+    const uri = (n: number) => `data:image/png;base64,${n}`;
+    let decoded: Record<string, () => void>;
+    const os = Platform.OS;
+    beforeEach(() => {
+      jest.useFakeTimers();
+      Platform.OS = 'android';
+      decoded = {};
+      jest.spyOn(Image, 'getSize').mockImplementation(((u: string, done: (w: number, h: number) => void) => { decoded[u] = () => done(96, 208); }) as typeof Image.getSize);
+      setBackdropFrostSize(390, 844);
+      setBackdropFrost(uri(0));
+      jest.advanceTimersByTime(1000);
+    });
+    afterEach(() => { Platform.OS = os; setFeedScrolling(false); jest.restoreAllMocks(); jest.useRealTimers(); });
+
+    it('reaches the cards once it is decoded, so they never stand empty', () => {
+      showBackdropFrost(uri(1));
+      expect(getBackdropFrost()?.uri).toBe(uri(0));
+      decoded[uri(1)]();
+      expect(getBackdropFrost()?.uri).toBe(uri(1));
+    });
+
+    it('never comes back after the theme dropped its picture or a newer copy came', () => {
+      showBackdropFrost(uri(1));
+      showBackdropFrost(uri(2));
+      decoded[uri(2)]();
+      decoded[uri(1)]();
+      expect(getBackdropFrost()?.uri).toBe(uri(2));
+      showBackdropFrost(uri(3));
+      setBackdropFrost(null);
+      decoded[uri(3)]();
+      expect(getBackdropFrost()).toBeNull();
+    });
+
+    it('waits for a list that started to move', () => {
+      showBackdropFrost(uri(1));
+      setFeedScrolling(true);
+      decoded[uri(1)]();
+      jest.advanceTimersByTime(3000);
+      expect(getBackdropFrost()?.uri).toBe(uri(0));
+      setFeedScrolling(false);
+      jest.advanceTimersByTime(1000);
+      expect(getBackdropFrost()?.uri).toBe(uri(1));
+    });
   });
 
   it('copies the scene inside its own frame (WebGL canvases are blank afterwards)', () => {
@@ -55,7 +103,7 @@ describe('backdrop frost', () => {
         frames = [];
         run.forEach((cb) => cb(0));
       };
-      return { posted, host, look, frame };
+      return { posted, host, look, frame, win };
     };
     afterEach(() => jest.useRealTimers());
 
@@ -80,9 +128,30 @@ describe('backdrop frost', () => {
       frame();
       expect(posted).toHaveLength(1);
       look.flat = true;
-      jest.advanceTimersByTime(4000);
-      frame();
+      for (let i = 0; i < 40; i++) { jest.advanceTimersByTime(200); frame(); }
       expect(posted).toHaveLength(1);
+    });
+
+    it('copies by the time the scene moved, never as a scroll comes to rest', () => {
+      const { posted, host, frame, win } = page();
+      host.style.opacity = '1';
+      const run = (ms: number) => { for (let t = 0; t < ms; t += 50) { jest.advanceTimersByTime(50); frame(); } };
+      run(1000);
+      expect(posted).toHaveLength(1);
+      run(FROST_EVERY_MS - 500);
+      // Held through a long scroll: no frames, and nothing new to copy.
+      win.__dehubListMoving = true;
+      jest.advanceTimersByTime(20000);
+      win.__dehubListMoving = false;
+      win.__dehubListsRestedAt = Date.now();
+      run(FROST_REST_MS - 100);
+      expect(posted).toHaveLength(1);
+      run(300);
+      expect(posted).toHaveLength(2);
+      run(FROST_EVERY_MS - 500);
+      expect(posted).toHaveLength(2);
+      run(600);
+      expect(posted).toHaveLength(3);
     });
   });
 });
