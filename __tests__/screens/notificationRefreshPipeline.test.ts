@@ -16,7 +16,7 @@ it('starts all sources together, paints the API page first, folds in custom rows
     .mockImplementationOnce(() => new Promise(resolve => { finishCounts = resolve; }));
   const custom = jest.fn().mockResolvedValue([{ id: 'custom', createdAt: '2026-01-02' }]);
   const scope: any = {
-    PAGE_SIZE: 15,
+    askFor: (page: number) => ({ page, limit: 15 }),
     useCallback: (fn: unknown) => fn, fetchGenRef: { current: 0 }, listFetchingRef: { current: false }, pageRef: { current: 1 },
     selectedFilterRef: { current: 'likes' }, walletAddressRef: { current: 'viewer' },
     apiTypesForFilter: () => ['like'], getNotifications: api, fetchCustomNotifications: custom,
@@ -51,7 +51,7 @@ it('an unfiltered refresh reuses the warm-up fetch instead of asking again', asy
   const api = jest.fn();
   const custom = jest.fn();
   const scope: any = {
-    PAGE_SIZE: 15,
+    askFor: (page: number) => ({ page, limit: 15 }),
     useCallback: (fn: unknown) => fn, fetchGenRef: { current: 0 }, listFetchingRef: { current: false }, pageRef: { current: 1 },
     selectedFilterRef: { current: 'all' }, walletAddressRef: { current: 'viewer' },
     apiTypesForFilter: () => undefined, getNotifications: api, fetchCustomNotifications: custom,
@@ -81,7 +81,7 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
     .mockImplementationOnce(() => new Promise(resolve => { finishSecondPage = resolve; }))
     .mockResolvedValueOnce({ result: [] });
   const scope = {
-    PAGE_SIZE: 2,
+    askFor: (page: number) => ({ page, limit: 2 }),
     useCallback: (fn: unknown) => fn,
     fetchGenRef: { current: 0 }, listFetchingRef: { current: false }, pageRef: { current: 2 },
     selectedFilterRef: { current: 'all' }, walletAddressRef: { current: 'viewer' },
@@ -138,7 +138,7 @@ it('pages Requests by the last wallet-scoped row and rebuilds the loaded window 
     .mockResolvedValueOnce([newest])
     .mockResolvedValueOnce([first]);
   const scope = {
-    PAGE_SIZE: 1,
+    askFor: (page: number) => ({ page, limit: 1 }),
     useCallback: (fn: unknown) => fn,
     fetchGenRef: { current: 0 }, listFetchingRef: { current: false }, pageRef: { current: 1 },
     selectedFilterRef: { current: 'features' }, walletAddressRef: { current: 'original-wallet' },
@@ -179,7 +179,7 @@ it('reconciles an API page again when custom rows land after mark all', async ()
   const old = { _id: 'old', read: false, createdAt: '2026-01-01' };
   const incoming = { ...old, _id: 'custom_new', createdAt: '2026-01-02' };
   const scope: any = {
-    PAGE_SIZE: 15, useCallback: (fn: unknown) => fn, fetchGenRef: { current: 0 },
+    askFor: (page: number) => ({ page, limit: 15 }), useCallback: (fn: unknown) => fn, fetchGenRef: { current: 0 },
     listFetchingRef: { current: false }, pageRef: { current: 1 },
     selectedFilterRef: { current: 'all' }, walletAddressRef: { current: 'viewer' },
     apiTypesForFilter: () => undefined, getNotifications: async () => ({ result: [old] }),

@@ -7,7 +7,7 @@ const ROOT = join(__dirname, '../..');
 const LATE: Record<string, string> = {
   'components/Home/SuggestedAccountsSection.tsx': 'runs sideways',
   'components/Home/ImageFeedDrawer.tsx': 'keeps only two screens drawn below the reader',
-  'screens/NotificationScreen.tsx': 'a page is one screen, three ahead would load several on every opening',
+  'screens/NotificationScreen.tsx': 'close to the end until the first drag, then FEED_PAGE_LEAD',
   'screens/ShortsViewerScreen.tsx': 'one short a screen, asks by position as well',
   'screens/ChatScreen.tsx': 'older messages, read upwards',
   'screens/LiveChatScreen.tsx': 'older messages, read upwards',

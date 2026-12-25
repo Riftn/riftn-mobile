@@ -32,10 +32,10 @@ for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
   N=0; LAST=
   for I in $(seq 1 60); do
     $A logcat -c; sleep 2.2
-    BH=; ID=; Y=0
-    read -r _ ID Y BH _ < <(box) || true
+    BH=; ID=; Y=0; LEN=0
+    read -r _ ID Y BH LEN _ < <(box) || true
     # The app measures below the status bar, 24 px down at this density.
-    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 60 ] && [ $((Y + BH)) -lt $((H-50)) ]; then
+    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$(echo "${LEN:-0}" | tr -dc 0-9)" -gt 40 ] && [ "$Y" -gt 60 ] && [ $((Y + BH)) -lt $((H-50)) ]; then
       N=$((N+1)); LAST=$ID; echo "$B $N: $ID y=$Y h=$BH"; shot "$B-$N-before"
       film "$B-$N-text" 28 $((Y+BH+43)); sleep 6; film "$B-$N-text2" 28 $((Y+BH+43)); sleep 6; film "$B-$N-text3" 28 $((Y+BH+43)); sleep 1
       [ $N -ge 1 ] && break
