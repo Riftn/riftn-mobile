@@ -1,5 +1,5 @@
 diff --git a/__tests__/libs/videoOpening.test.ts b/__tests__/libs/videoOpening.test.ts
-index 72546bc0..826fc697 100644
+index 72546bc0..8f176359 100644
 --- a/__tests__/libs/videoOpening.test.ts
 +++ b/__tests__/libs/videoOpening.test.ts
 @@ -1,7 +1,7 @@
@@ -7,11 +7,11 @@ index 72546bc0..826fc697 100644
  import {
    cardVideoRect, emptyCardPicture, holdOpeningVideo, isOpenFrom, measureCardPicture, openingFrame,
 -  releaseOpeningVideo, useVideoIsOpening, type OpenFrom,
-+  releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type OpenFrom,
++  openOnFrame, releaseOpeningVideo, resumeOpeningVideo, useOpeningFrame, useVideoIsOpening, type OpenFrom,
  } from "../../libs/videoOpening";
  
  const from: OpenFrom = { x: 10, y: 200, width: 380, height: 475, aspect: 9 / 16, fit: "cover", radius: 8, showing: true };
-@@ -66,3 +66,25 @@ it("holds the tapped card's frame until the viewer lets go, or time is up", () =
+@@ -66,3 +66,54 @@ it("holds the tapped card's frame until the viewer lets go, or time is up", () =
    expect(result.current).toBe(false);
    jest.useRealTimers();
  });
@@ -36,20 +36,51 @@ index 72546bc0..826fc697 100644
 +    act(() => holdOpeningVideo("a"));
 +    expect(result.current).toBeNull();
 +  });
++
++  it("stops the clip, opens once, and the page carries on from there", async () => {
++    const { result } = renderHook(() => useOpeningFrame("a"));
++    const open = jest.fn();
++    const freeze = jest.fn(() => true);
++    await act(async () => {
++      const first = openOnFrame("a", { freeze }, async () => frame, open);
++      await openOnFrame("a", { freeze }, async () => frame, open);
++      await first;
++    });
++    expect(freeze).toHaveBeenCalledTimes(1);
++    expect(open).toHaveBeenCalledTimes(1);
++    expect(result.current).toBe(frame);
++    expect([resumeOpeningVideo("b"), resumeOpeningVideo("a"), resumeOpeningVideo("a")]).toEqual([false, true, false]);
++  });
++
++  it("opens without waiting for a slow frame, which still arrives", async () => {
++    jest.useFakeTimers();
++    const { result } = renderHook(() => useOpeningFrame("a"));
++    let send!: (f: any) => void;
++    const open = jest.fn();
++    act(() => { void openOnFrame("a", {}, () => new Promise(done => { send = done; }), open); });
++    await act(async () => { await jest.advanceTimersByTimeAsync(200); });
++    expect(open).toHaveBeenCalled();
++    expect(result.current).toBeNull();
++    await act(async () => { send(frame); });
++    expect(result.current).toBe(frame);
++    jest.useRealTimers();
++  });
 +});
 diff --git a/components/Home/FeedCard.tsx b/components/Home/FeedCard.tsx
-index eb3e1658..040f7c1f 100644
+index eb3e1658..7d356a6e 100644
 --- a/components/Home/FeedCard.tsx
 +++ b/components/Home/FeedCard.tsx
-@@ -104,6 +104,7 @@ import {
+@@ -103,7 +103,8 @@ import {
+   CINEMATIC_BOTTOM_LIFT,
  } from "./CinematicChrome";
  import PhotoPosition from "./PhotoPosition";
- import { emptyCardPicture, holdOpeningVideo, measureCardPicture, type OpenFrom } from "../../libs/videoOpening";
-+import { grabVideoFrame } from "../../libs/videoFrame";
+-import { emptyCardPicture, holdOpeningVideo, measureCardPicture, type OpenFrom } from "../../libs/videoOpening";
++import { emptyCardPicture, holdOpeningVideo, measureCardPicture, openOnFrame, type OpenFrom } from "../../libs/videoOpening";
++import { copyVideoFrame } from "../../libs/videoFrame";
  import { isProfileCovering } from "../../libs/profileCover";
  import FeedImageGallery from "./FeedImageGallery";
  import PostTapSurface from "./PostTapSurface";
-@@ -1293,25 +1294,35 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
+@@ -1293,25 +1294,32 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
        handleVideoViewerPress();
        return;
      }
@@ -96,16 +127,13 @@ index eb3e1658..040f7c1f 100644
 +    // A playing clip moves over to the post page, which opens on the frame
 +    // the card was showing instead of the cover.
 +    const clip = isVideo && !isLive ? cardPicture.current.clip : undefined;
-+    if (!clip?.showing) { leave(); return; }
-+    void grabVideoFrame(clip.view).then(frame => {
-+      holdOpeningVideo(postVideoUrl, frame);
-+      leave();
-+    });
++    if (clip?.showing && postVideoUrl) void openOnFrame(postVideoUrl, clip, () => copyVideoFrame(clip.view), leave);
++    else leave();
    }, [
      disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
      navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed, accessKey, postKey, account, readerOpen, isTranslated,
 diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
-index 776abd84..062df47a 100644
+index 776abd84..574b7a33 100644
 --- a/components/Home/FeedVideoPlayer.tsx
 +++ b/components/Home/FeedVideoPlayer.tsx
 @@ -46,7 +46,7 @@ import { GestureDetector } from "react-native-gesture-handler";
@@ -113,7 +141,7 @@ index 776abd84..062df47a 100644
  import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
  import StoryboardPreview from "../VideoPlayerCore/StoryboardPreview";
 -import { useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
-+import { releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
++import { releaseOpeningVideo, resumeOpeningVideo, useOpeningFrame, useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
  import { feedVideoBox, feedVideoFit, feedVideoHeights } from "../../libs/feed-video-fit";
  import { toStoryboard } from "../../libs/storyboard";
  import { ACTIVE_FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -125,14 +153,23 @@ index 776abd84..062df47a 100644
  import { useAppTheme } from "../../context/ThemeContext";
  import { patchPostStage } from "../../libs/postStage";
  import { tagVideoTime } from "../../libs/videoTimeTag";
-@@ -752,9 +753,15 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+@@ -752,9 +753,23 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
      : (isPlaying || hasStartedAutoplay)));
    useLayoutEffect(() => {
      if (!pictureRef) return;
 -    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo };
-+    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo, view: videoFrameRef.current };
++    pictureRef.current.clip = {
++      aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo, view: videoFrameRef.current,
++      // Sound carries on: a short gap in it is worse than a small jump.
++      freeze: () => {
++        if (!player.playing || !player.muted) return false;
++        player.pause();
++        return true;
++      },
++    };
      return () => { pictureRef.current.clip = undefined; };
-   }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
+-  }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
++  }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo, player]);
 +  // The post page opens on the frame the card was showing, not on the cover,
 +  // until its own view has drawn the clip.
 +  const openingPicture = useOpeningFrame(postPage && !isContentGated ? videoUrl : null);
@@ -142,7 +179,7 @@ index 776abd84..062df47a 100644
  
    const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
  
-@@ -1160,6 +1167,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+@@ -1160,6 +1175,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
        frame.measureInWindow((_x, y, _w, h) => {
          if (!(h > 0)) return;
          const shown = Math.max(0, Math.min(y + h, screenHeight) - Math.max(y, 0)) / h;
@@ -150,7 +187,28 @@ index 776abd84..062df47a 100644
          if (isPlayingRef.current && shown < OFFSCREEN_PAUSE_SHARE) {
            if (isPictureInPicturePlayer(playerRef.current)) return;
            offscreenPausedRef.current = true;
-@@ -1682,6 +1690,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+@@ -1420,7 +1436,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+   const [playbackRate, setPlaybackRate] = useState(() => getPlaybackRateFor(creator));
+   useLayoutEffect(() => {
+     if (!ownsVideo) return;
+-    const playing = player.playing;
++    // The card stopped the clip to hand it over on the very frame it showed.
++    const resumed = postPageRef.current && resumeOpeningVideo(videoUrl);
++    if (resumed) player.play();
++    const playing = player.playing || resumed;
+     playerRef.current = player;
+     playbackAllowedRef.current = playing;
+     isPlayingRef.current = playing;
+@@ -1444,7 +1463,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+       requestFeedVideoFocus(stopPlayback);
+       if (!player.muted) requestAudioFocus(stopPlayback);
+     }
+-  }, [ownsVideo, player, videoSession, stopPlayback]);
++  }, [ownsVideo, player, videoSession, stopPlayback, videoUrl]);
+ 
+   const handleToggleLoop = useCallback(() => {
+     if (!playerRef.current || !ownsPlayerRef.current()) return;
+@@ -1682,6 +1701,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
            <Icon name="VideoOff" size={40} color="#666" />
          </View>
        ))}
@@ -161,7 +219,7 @@ index 776abd84..062df47a 100644
  
        {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening || leaving) && player && (
          <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
-@@ -2744,6 +2756,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+@@ -2744,6 +2767,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
    // session leaves the player mounted without its clip: both count as leaving.
    const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
    const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
@@ -171,35 +229,23 @@ index 776abd84..062df47a 100644
    const activePlayer = playerMounted ? (
 diff --git a/libs/videoFrame.ts b/libs/videoFrame.ts
 new file mode 100644
-index 00000000..db33139b
+index 00000000..81648c25
 --- /dev/null
 +++ b/libs/videoFrame.ts
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,26 @@
 +import { Platform, type View } from 'react-native';
 +import { Image, type ImageRef } from 'expo-image';
 +import { optionalSkia } from './skia';
 +
 +/** Wide enough to pass for the clip while a page fades in, quick to encode. */
 +const MAX_WIDTH = 720;
-+/** A tap never waits longer than this for the picture. */
-+const WAIT_MS = 150;
 +
 +/**
-+ * The frame a playing clip is on, as a picture ready to draw.
-+ *
-+ * Android only: there a clip is an ordinary view that can be copied. Nothing
-+ * comes back when the copy fails or is late, and the page then opens on the
-+ * post's cover.
++ * The frame a clip is on, as a picture ready to draw. Android only: there a
++ * clip is an ordinary view that can be copied. Null when it can't be.
 + */
-+export function grabVideoFrame(view: View | null | undefined): Promise<ImageRef | null> {
-+  if (Platform.OS !== 'android' || !view) return Promise.resolve(null);
-+  return new Promise(resolve => {
-+    const timer = setTimeout(() => resolve(null), WAIT_MS);
-+    copyFrame(view).catch(() => null).then(image => { clearTimeout(timer); resolve(image); });
-+  });
-+}
-+
-+async function copyFrame(view: View): Promise<ImageRef | null> {
++export async function copyVideoFrame(view: View | null | undefined): Promise<ImageRef | null> {
++  if (Platform.OS !== 'android' || !view) return null;
 +  const skia = optionalSkia(() => require('@shopify/react-native-skia') as typeof import('@shopify/react-native-skia'));
 +  if (!skia) return null;
 +  const { Skia, ImageFormat, makeImageFromView } = skia;
@@ -214,7 +260,7 @@ index 00000000..db33139b
 +  return Image.loadAsync(`data:image/jpeg;base64,${picture}`);
 +}
 diff --git a/libs/videoOpening.ts b/libs/videoOpening.ts
-index d05f2670..cb8770a7 100644
+index d05f2670..1ef5172d 100644
 --- a/libs/videoOpening.ts
 +++ b/libs/videoOpening.ts
 @@ -1,5 +1,6 @@
@@ -229,11 +275,11 @@ index d05f2670..cb8770a7 100644
    /** The cover's shape, and the clip's own once a player is on it. */
    cover?: PictureShape;
 -  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean };
-+  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean; /** The clip's own box, to copy its frame from. */ view?: View | null };
++  clip?: PictureShape & { /** On screen, not still waiting behind the cover. */ showing: boolean; /** The clip's own box, to copy its frame from. */ view?: View | null; /** Stops it on the frame it is on. False when it wasn't playing silently. */ freeze?: () => boolean };
  }
  /** Upright width / height, and how it sits in the frame. */
  export interface PictureShape { aspect: number | null; fit: 'contain' | 'cover' }
-@@ -100,26 +101,37 @@ export function openingFrame(amount: number, from: OpenFrom, clip: Rect, screenW
+@@ -100,26 +101,66 @@ export function openingFrame(amount: number, from: OpenFrom, clip: Rect, screenW
    };
  }
  
@@ -242,6 +288,7 @@ index d05f2670..cb8770a7 100644
  const HOLD_MS = 2500;
  let heldUrl: string | null = null;
 +let heldFrame: ImageRef | null = null;
++let frozen = false;
  let timer: ReturnType<typeof setTimeout> | undefined;
  const listeners = new Set<() => void>();
 -const set = (url: string | null) => {
@@ -249,6 +296,7 @@ index d05f2670..cb8770a7 100644
    clearTimeout(timer);
    timer = url ? setTimeout(() => set(null), HOLD_MS) : undefined;
 -  if (heldUrl === url) return;
++  if (heldUrl !== url) frozen = false;
 +  if (heldUrl === url && heldFrame === frame) return;
    heldUrl = url;
 +  heldFrame = frame;
@@ -277,4 +325,31 @@ index d05f2670..cb8770a7 100644
 +export function useOpeningFrame(url: string | null | undefined): ImageRef | null {
 +  const read = () => (url && heldUrl === url ? heldFrame : null);
 +  return useSyncExternalStore(subscribe, read, read);
++}
++
++/** Longest a tap waits for the copied frame. A later one still reaches the page. */
++const FRAME_WAIT_MS = 150;
++
++/**
++ * Open a page on the frame a card is showing. The clip stops there and the
++ * page carries on from it (`resumeOpeningVideo`), so nothing jumps while the
++ * page is being built. `copy` makes the picture; null opens on the cover.
++ */
++export async function openOnFrame(url: string, clip: { freeze?: () => boolean }, copy: () => Promise<ImageRef | null>, open: () => void): Promise<void> {
++  // A second tap while the page is on its way.
++  if (heldUrl === url) return;
++  holdOpeningVideo(url);
++  frozen = !!clip.freeze?.();
++  const t0 = Date.now();
++  const attach = (frame: ImageRef | null) => { console.warn('VPSTATE FRAME ' + !!frame + ' ' + (Date.now() - t0) + ' frozen=' + frozen + ' held=' + (heldUrl === url)); if (frame && heldUrl === url) set(url, frame); };
++  await Promise.race([copy().then(attach, () => {}), new Promise(done => setTimeout(done, FRAME_WAIT_MS))]);
++  console.warn('VPSTATE OPEN ' + (Date.now() - t0));
++  open();
++}
++
++/** True once for the page taking over a clip that was stopped to open it. */
++export function resumeOpeningVideo(url: string | null | undefined): boolean {
++  if (!frozen || !url || heldUrl !== url) return false;
++  frozen = false;
++  return true;
 +}
