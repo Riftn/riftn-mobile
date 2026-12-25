@@ -5732,7 +5732,7 @@
     "otherTokensDesc": "Vásárolj ETH-t vagy USDC-t a Base hálózaton a kártyáddal",
     "shareToFeed": "Megosztás a feedemben",
     "sharePostTemplate": "Most adtam hozzá {{amount}} tokenek-t a Riftnon lévő stackemhez. Építkezés a közösséggel. #Riftn",
-    "minDhbPurchase": "A minimális token vásárlás 0,50 dollár"
+    "minDhbPurchase": "A minimális token vásárlás 1 dollár"
   },
   "agents": {
     "agentDisplayName": "Megjelenített név",

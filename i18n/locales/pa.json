@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "ਆਪਣੇ ਕਾਰਡ ਨਾਲ Base ਉੱਤੇ ETH ਜਾਂ USDC ਖਰੀਦੋ",
     "shareToFeed": "ਮੇਰੀ ਫੀਡ 'ਤੇ ਸਾਂਝਾ ਕਰੋ",
     "sharePostTemplate": "ਹੁਣੇ ਹੀ Riftn 'ਤੇ ਮੇਰੇ ਸਟੈਕ ਵਿੱਚ {{amount}} ਟੋਕਨ ਜੋੜਿਆ ਹੈ। ਕਮਿਊਨਿਟੀ ਨਾਲ ਬਣਾ ਰਹੇ ਹਾਂ। #Riftn",
-    "minDhbPurchase": "ਘੱਟੋ-ਘੱਟ ਟੋਕਨ ਖਰੀਦ $0.50 ਹੈ"
+    "minDhbPurchase": "ਘੱਟੋ-ਘੱਟ ਟੋਕਨ ਖਰੀਦ $1 ਹੈ"
   },
   "agents": {
     "agentDisplayName": "ਡਿਸਪਲੇਅ ਨਾਂ",

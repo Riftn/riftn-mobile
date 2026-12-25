@@ -5729,7 +5729,7 @@
     "otherTokensDesc": "Mividiana ETH na USDC ao amin'ny Base amin'ny karatrao",
     "shareToFeed": "Zarao amin'ny fahana aho",
     "sharePostTemplate": "Vao avy nanampy ny {{amount}} marika tao amin'ny kitapoko tao amin'ny Riftn. Miditra sy miaraka amin'ny fokonolona. #Riftn",
-    "minDhbPurchase": "Ny fividianana token farany ambany dia $0.50"
+    "minDhbPurchase": "Ny fividianana token farany ambany dia $1"
   },
   "agents": {
     "agentDisplayName": "Anarana isehoana",

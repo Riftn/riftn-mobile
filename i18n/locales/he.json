@@ -5752,7 +5752,7 @@
     "otherTokensDesc": "קנה ETH או USDC ב-Base עם הכרטיס שלך",
     "shareToFeed": "שתף בפיד שלי",
     "sharePostTemplate": "בדיוק הוספתי {{amount}} אסימונים לערימה שלי ב - Riftn. בונים יחד עם הקהילה. #Riftn",
-    "minDhbPurchase": "מינימום רכישת אסימונים הוא 0.50$"
+    "minDhbPurchase": "מינימום רכישת אסימונים הוא 1$"
   },
   "agents": {
     "agentDisplayName": "שם התצוגה",

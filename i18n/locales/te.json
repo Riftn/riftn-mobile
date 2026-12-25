@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "మీ కార్డుతో Base పై ETH లేదా USDC కొనండి",
     "shareToFeed": "నా ఫీడ్ ‌ కు షేర్ చేయండి",
     "sharePostTemplate": "Riftnలోని నా స్టాక్ ‌ కు {{amount}} $ DHBని ఇప్పుడే జోడించాను. సమాజంతో నిర్మించడం. #Riftn",
-    "minDhbPurchase": "కనీస టోకెన్ కొనుగోలు $0.50"
+    "minDhbPurchase": "కనీస టోకెన్ కొనుగోలు $1"
   },
   "agents": {
     "agentDisplayName": "ప్రదర్శించడానికి పేరు",

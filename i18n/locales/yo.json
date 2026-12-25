@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "Fi káàdì rẹ ra ETH tàbí USDC lórí Base",
     "shareToFeed": "Pin si ifunni mi",
     "sharePostTemplate": "Kàn fi {{amount}} awọn ami-ami kún àkójọpọ̀ mi lórí Riftn. Ilé pẹ̀lú àwùjọ. #Riftn",
-    "minDhbPurchase": "Rira token ti o kere julọ jẹ $0.50"
+    "minDhbPurchase": "Rira token ti o kere julọ jẹ $1"
   },
   "agents": {
     "agentDisplayName": "Orúkọ tí yóò hàn",

@@ -133,7 +133,7 @@ export const RESEARCH_RULES: ResearchRule[] = [
   rule(['x'], 'assistant-mentions', 'xChat', 'Eligible users can add Grok to Chat; doing so gives the service access to that conversation’s messages.', 'limited'),
   rule(['x'], 'usernames', 'xHandles', 'Eligible accounts can request inactive handles. X grants a revocable non-transferable licence rather than a freely tradable username.', 'limited'),
   rule(['x'], 'accounts', 'xHandles', 'The published marketplace rules prohibit selling the handle or transferring the whole account.', 'not_offered'),
-  rule(['x'], 'wallet wallet-send wallet-receive wallet-history cashout passkeys', 'xMoney', 'X Money offers fiat balances and transfers to eligible US residents during rollout. This is not a crypto wallet.', 'limited'),
+  rule(['x'], 'wallet wallet-send wallet-receive wallet-history passkeys', 'xMoney', 'X Money offers fiat balances and transfers to eligible US residents during rollout. This is not a crypto wallet.', 'limited'),
   rule(['x'], 'generate-image generate-video assistant voice-assistant generation-references creator-remake', 'grok', 'Grok’s companion products offer generation or assistance; account, product and usage limits apply.', 'ecosystem'),
   rule(['kick'], 'stream-activity stream-recap earnings-dashboard', 'kickDashboard', 'The creator dashboard shows stream activity and performance; it is not an overlay widget or public platform-finance report.', 'limited'),
   rule(['kick'], 'notification-categories notifications email-notifications delete', 'kickPrivacy', 'Viewer privacy and account settings include notification controls and support-assisted deletion.', 'limited'),

@@ -52,7 +52,7 @@ describe("trade screens keep their fields above the keyboard", () => {
     expectScrollWrappedBelowHeader(body, "<DeHubRefreshMark");
   });
 
-  it.each(["LaunchpadCreateScreen.tsx", "BridgeScreen.tsx"])("pads for the keyboard on Android too in %s", (file) => {
+  it.each(["LaunchpadCreateScreen.tsx"])("pads for the keyboard on Android too in %s", (file) => {
     const src = read(file);
     expect(src).toMatch(/<KeyboardAvoidingView\s+style=\{styles\.root\}\s+behavior="padding"\s+keyboardVerticalOffset=\{keyboardOffset\}/);
     expect(src).not.toMatch(/Platform\.OS === "ios" \? "padding" : undefined/);

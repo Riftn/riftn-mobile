@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "உங்கள் அட்டையால் Base-இல் ETH அல்லது USDC வாங்குங்கள்",
     "shareToFeed": "எனது ஊட்டத்தில் பகிரவும்",
     "sharePostTemplate": "Riftn இல் எனது ஸ்டேக்கில் {{amount}} $ டோக்கன்கள் ஐச் சேர்த்துள்ளேன். சமூகத்துடன் கட்டியெழுப்புதல். #Riftn",
-    "minDhbPurchase": "குறைந்தபட்ச டோக்கன் வாங்குதல் $0.50"
+    "minDhbPurchase": "குறைந்தபட்ச டோக்கன் வாங்குதல் $1"
   },
   "agents": {
     "agentDisplayName": "பெயர் காட்டுதல்",

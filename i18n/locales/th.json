@@ -5775,7 +5775,7 @@
     "otherTokensDesc": "ซื้อ ETH หรือ USDC บน Base ด้วยบัตรของคุณ",
     "shareToFeed": "แชร์ไปยังฟีดของฉัน",
     "sharePostTemplate": "เพิ่งเพิ่ม {{amount}} $ โทเค็น ในสแต็กของฉันบน Riftn ร่วมสร้างกับชุมชน # Riftn # โทเค็น",
-    "minDhbPurchase": "การซื้อโทเค็นขั้นต่ำคือ $0.50"
+    "minDhbPurchase": "การซื้อโทเค็นขั้นต่ำคือ $1"
   },
   "agents": {
     "agentDisplayName": "ชื่อแสดง",

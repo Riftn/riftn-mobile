@@ -90,8 +90,10 @@ import {
   Keyboard,
 } from "react-native";
 import useKeyboard from "../hooks/useKeyboard";
+import { storedVideoAspect, storedVideoSizeShown } from "../libs/video-aspect";
+import { isOpenFrom, openingFrame, releaseOpeningVideo, type OpenFrom, type Rect } from "../libs/videoOpening";
 import { knownVideoAspect, rememberVideoAspect } from "../hooks/useMediaAspect";
-import Reanimated, { cancelAnimation, FadeIn, FadeOut, SlideInLeft, SlideInRight, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import Reanimated, { cancelAnimation, Easing as ReEasing, FadeIn, FadeOut, SlideInLeft, SlideInRight, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import type { GestureType, NativeGesture } from "react-native-gesture-handler";
 import { useRoute, useNavigation, useIsFocused } from "@react-navigation/native";
@@ -550,7 +552,36 @@ const PAGER_RESNAP_MOVING_MS = 600;
 /** Pull this far down on the first Scroller post to start the feed again. */
 const PULL_REFRESH_PT = 110;
 
+/** The clip's upright shape, where the upload already knew it. */
+const shownAspect = (item: UnifiedFeedItem): number | undefined => {
+  const info = (item as any)?.videoInfo;
+  return storedVideoSizeShown(info) ? storedVideoAspect(info) : undefined;
+};
+
+/** The first clip growing out of the card it was tapped on. */
+interface Opening {
+  from: OpenFrom;
+  /** `from`, in this page's own coordinates. */
+  box: SharedValue<OpenFrom>;
+  /** 0 on the card, 1 filling the screen; below 0 nothing is drawn yet. */
+  grow: SharedValue<number>;
+  /** Growing on the cover, over a card that shows the clip: blend, never cut. */
+  blend: SharedValue<boolean>;
+  /** Buttons and captions may fade in. */
+  revealed: boolean;
+  done: boolean;
+  /** The clip has a picture of its own to grow with. */
+  start: () => void;
+}
+const OPEN_MS = 260;
+/** The buttons follow the clip in, on its last stretch. */
+const OPEN_CHROME_DELAY_MS = 180;
+/** Grow anyway if the clip has shown nothing by then. */
+const OPEN_WAIT_MS = 1000;
+const OPEN_COVER_WAIT_MS = 250;
+
 interface ShortItemProps {
+  opening?: Opening;
   preferSide: boolean;
   scrollerActions?: React.Ref<ScrollerActions>;
   item: UnifiedFeedItem;
@@ -643,7 +674,40 @@ function ShortSubtitles({ progress, duration, enabled, ...props }: {
   return <CaptionOverlay {...props} positionMs={positionMs} hideButton />;
 }
 
-const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, overBar = false, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+/**
+ * Shows the page through a window that grows from the card to the whole screen,
+ * with the clip in it moving from its place on the card to its place here.
+ */
+function OpeningStage({ opening, clip, width, height, children }: {
+  opening?: Opening; clip: Rect; width: number; height: number; children: React.ReactElement;
+}) {
+  return opening
+    ? <GrowingStage opening={opening} clip={clip} width={width} height={height}>{children}</GrowingStage>
+    : children;
+}
+
+function GrowingStage({ opening, clip, width, height, children }: {
+  opening: Opening; clip: Rect; width: number; height: number; children: React.ReactElement;
+}) {
+  const { box, grow, blend, done } = opening;
+  const windowStyle = useAnimatedStyle(() => {
+    const { window, radius } = openingFrame(Math.max(0, grow.value), box.value, clip, width, height);
+    return { ...window, borderRadius: radius, opacity: grow.value < 0 ? 0 : blend.value ? Math.min(1, grow.value * 2) : 1 };
+  }, [clip, width, height]);
+  const pageStyle = useAnimatedStyle(() => {
+    const { scale, x, y } = openingFrame(Math.max(0, grow.value), box.value, clip, width, height);
+    return { transform: [{ translateX: x }, { translateY: y }, { scale }] };
+  }, [clip, width, height]);
+  return (
+    <Reanimated.View pointerEvents="box-none" style={[{ position: "absolute" }, !done && { overflow: "hidden" }, windowStyle]}>
+      <Reanimated.View pointerEvents="box-none" style={[{ width, height, transformOrigin: [0, 0, 0] }, pageStyle]}>
+        {children}
+      </Reanimated.View>
+    </Reanimated.View>
+  );
+}
+
+const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, overBar = false, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -760,11 +824,14 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   // Keep the poster and player in the same box while the track attaches.
   // Use only an earlier player measurement, never the thumbnail's shape.
   const [measuredSize, setIntrinsicSize] = useState({ width: 0, height: 0 });
+  const openAspect = opening?.from.aspect ?? shownAspect(item);
   const intrinsicSize = useMemo(() => {
     if (measuredSize.height || noVideo || !videoUrl) return measuredSize;
-    const ratio = knownVideoAspect(tokenId);
+    // A clip opened from a card is already on screen in that card's shape;
+    // any other starts in the shape its upload was measured at.
+    const ratio = knownVideoAspect(tokenId) ?? openAspect;
     return ratio ? { width: ratio, height: 1 } : measuredSize;
-  }, [measuredSize, noVideo, videoUrl, tokenId]);
+  }, [measuredSize, noVideo, videoUrl, tokenId, openAspect]);
   const rotationProbeUrl = videoUrl && /\.m3u8(\?|$)/i.test(videoUrl) ? getVideoUrl(tokenId) : videoUrl;
   useEffect(() => {
     let cancelled = false;
@@ -1067,6 +1134,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
    * box switches the backdrop is still black behind it, so the switch itself
    * draws nothing.
    */
+  const growing = !!opening && !opening.done;
   const pictureStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
     const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
@@ -1077,7 +1145,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       return {
         // Hidden: an upright clip drawn to fill (see videoBoxStyle) is cut at the frame.
         position: 'absolute', left: 0, top: 0, width: SCREEN_WIDTH, height: frameHeight,
-        overflow: 'hidden', borderRadius: 0, opacity: 1,
+        // Growing out of a card, the sides cut here are still in view on the card.
+        overflow: growing ? 'visible' : 'hidden', borderRadius: 0, opacity: 1,
         transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }],
       };
     }
@@ -1090,7 +1159,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       opacity: miniHandoffFade.value,
       transform: [{ translateX: move.translateX }, { translateY: move.translateY }, { scale: drag.scale }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture, growing]);
   /** The full frame inside the picture box, so the video stays where it was. */
   const pictureContentStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
@@ -1135,6 +1204,17 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     };
   }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watch, shortsWhole]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
+  /** Where videoBoxStyle rests, for the clip to grow into. */
+  const restClip = useMemo(() => {
+    const { width: iw, height: ih } = intrinsicSize;
+    if (!shortsWhole && !watch && !scroller && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT) {
+      const cover = Math.max(SCREEN_WIDTH / iw, itemHeight / ih);
+      return { width: iw * cover, height: ih * cover, left: (SCREEN_WIDTH - iw * cover) / 2, top: (itemHeight - ih * cover) / 2 };
+    }
+    const inset = !watch && cleanStage && restPicture.width > CLEAN_STAGE_INSET * 4 ? CLEAN_STAGE_INSET : 0;
+    const height = restPicture.width > 0 ? restPicture.height * (1 - inset * 2 / restPicture.width) : 0;
+    return { width: restPicture.width - inset * 2, height, left: restPicture.left + inset, top: restPicture.top + (restPicture.height - height) / 2 };
+  }, [intrinsicSize, shortsWhole, watch, scroller, SCREEN_WIDTH, itemHeight, cleanStage, restPicture]);
   // A tiny poster is enough to blur, and cheap to decode for every row.
   const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;
   const miniChromeStyle = useAnimatedStyle(() => ({ opacity: 1 - miniReveal.value }));
@@ -1166,6 +1246,14 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   useEffect(() => {
     if (!ownsVideo) setFirstFrameRendered(false);
   }, [ownsVideo]);
+  // Once the frame is committed, so the page never shows without its picture.
+  const startOpening = opening?.start;
+  useEffect(() => {
+    if (!firstFrameRendered || !startOpening) return;
+    const frame = requestAnimationFrame(startOpening);
+    return () => cancelAnimationFrame(frame);
+  }, [firstFrameRendered, startOpening]);
+  const onCoverShown = opening && !opening.from.showing ? opening.start : undefined;
   const [captionExpanded, setCaptionExpanded] = useState(false);
   const captionGlide = useTextGlide(setCaptionExpanded, [tokenId]);
   engagedRef.current = showComments || showShareToDm || showTipModal || captionExpanded;
@@ -1188,7 +1276,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
 
   /** Faded rather than unmounted, so the chrome does not re-layout on the way
    *  back in — web animates the same 250ms easeOut opacity. */
-  const chromeOpacity = useRef(new Animated.Value(1)).current;
+  const opened = !opening || opening.revealed;
+  const chromeOpacity = useRef(new Animated.Value(opened ? 1 : 0)).current;
   /** Touch origin for the swipe-down, read on the UI thread by hidePan. */
   const panStart = useSharedValue({ x: 0, y: 0 });
   const overlayHeight = useSharedValue(0);
@@ -2809,11 +2898,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
 
   useEffect(() => {
     Animated.timing(chromeOpacity, {
-      toValue: chromeVisible ? 1 : 0,
+      toValue: chromeVisible && opened ? 1 : 0,
       duration: 250,
+      delay: opening && !opening.done ? OPEN_CHROME_DELAY_MS : 0,
       useNativeDriver: true,
     }).start();
-  }, [chromeVisible, chromeOpacity]);
+  }, [chromeVisible, opened, chromeOpacity]);
 
   // Only the short being watched drives the screen-level chrome, and the
   // cleanup puts it back — otherwise swiping away mid-hold would strand the
@@ -3091,6 +3181,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
 
   return (
     <View ref={frameRef} collapsable={false} style={{ width: SCREEN_WIDTH, height: itemHeight }}>
+      <OpeningStage opening={opening} clip={restClip} width={SCREEN_WIDTH} height={itemHeight}>
       <GestureDetector gesture={screenGesture}>
         <Reanimated.View
           style={[styles.playerFrame, showComments && { backgroundColor: "#000" }, cleanStage ? { backgroundColor: "#000" } : photoMedia && { backgroundColor: photoBackdrop }, playerStyle]}
@@ -3132,7 +3223,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           // new one decoded, which read as an extra step in opening a Short.
           directSurface ? null : (
             <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-              <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+              <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" onDisplay={onCoverShown} />
             </Reanimated.View>
           )
         ) : pictureKnown && backdropSource ? null : (
@@ -3160,7 +3251,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             poster has to sit on top until the first frame is up. */}
         {directSurface && !noVideo && thumbnail && !firstFrameRendered ? (
           <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-            <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+            <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" onDisplay={onCoverShown} />
           </Reanimated.View>
         ) : null}
         </Reanimated.View>
@@ -3204,7 +3295,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           }}><Text style={{ color: '#fff' }}>{t('common.retry')}</Text></Pressable>}
         </Reanimated.View>
       </GestureDetector>
-      {watch && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
+      </OpeningStage>
+      {watch && isActive && opened && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
         <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + EDGE, left: 68, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           {canMinimize ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.minimise")}
@@ -3220,7 +3312,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       )}
       {/* Right under the picture. A long caption pushes it up over the
           picture instead of hiding it. */}
-      {watch && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
+      {watch && isActive && opened && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
         <Reanimated.View pointerEvents="box-none" style={[styles.watchFullscreen, watchFullscreenStyle]}>
           <Pressable accessibilityRole="button" onPress={() => openFullscreen()} style={styles.watchFullscreenTap}>
             {/* Over the video, so the white label stays white on a light tone. */}
@@ -4202,8 +4294,46 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const [paused, setPaused] = useState(false);
   const revealTools = useCallback(() => setToolsVisible(true), []);
   useEffect(() => { setToolsVisible(false); }, [activeIndex]);
+  // Opened from a card in the feed: the clip grows out of that card's picture,
+  // with the page it lies on still showing around it, instead of a black page
+  // sliding up with the cover on it.
+  const [openFrom] = useState<OpenFrom | null>(() => (!home && isOpenFrom(route.params?.from) ? route.params.from : null));
+  const [openDone, setOpenDone] = useState(!openFrom);
+  const [openRevealed, setOpenRevealed] = useState(!openFrom);
+  const openDoneRef = useRef(openDone);
+  openDoneRef.current = openDone;
+  const openStarted = useRef(false);
+  const openBlend = useSharedValue(false);
+  const pageRef = useRef<View>(null);
+  const grow = useSharedValue(openFrom ? -1 : 1);
+  const openBox = useSharedValue<OpenFrom>(openFrom ?? { x: 0, y: 0, width: 1, height: 1, aspect: 1, fit: "cover", radius: 0, showing: false });
+  const finishOpening = useCallback(() => {
+    releaseOpeningVideo();
+    setOpenDone(true);
+    // Closing keeps the usual way out.
+    navigation.setParams({ from: undefined });
+  }, [navigation]);
+  const startOpening = useCallback((onCover = false) => {
+    if (!openFrom || openStarted.current || !pageRef.current) return;
+    openStarted.current = true;
+    setOpenRevealed(true);
+    pageRef.current.measureInWindow((x, y) => {
+      openBox.value = { ...openFrom, x: openFrom.x - (x || 0), y: openFrom.y - (y || 0) };
+      openBlend.value = onCover;
+      grow.value = 0;
+      grow.value = withTiming(1, { duration: OPEN_MS, easing: ReEasing.bezier(0.2, 0, 0, 1) }, () => runOnJS(finishOpening)());
+    });
+  }, [openFrom, openBox, openBlend, grow, finishOpening]);
+  useEffect(() => {
+    if (!openFrom) return;
+    const timer = setTimeout(() => startOpening(openFrom.showing), openFrom.showing ? OPEN_WAIT_MS : OPEN_COVER_WAIT_MS);
+    return () => { clearTimeout(timer); releaseOpeningVideo(); };
+  }, [openFrom, startOpening]);
+  const opening = useMemo<Opening | undefined>(() => openFrom
+    ? { from: openFrom, box: openBox, blend: openBlend, grow, revealed: openRevealed, done: openDone, start: () => startOpening() } : undefined,
+  [openFrom, openBox, openBlend, grow, openRevealed, openDone, startOpening]);
   const viewerBackdrop = useAnimatedStyle(() => ({
-    opacity: 1 - Math.max(miniReveal.value, 0.7 * Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT))),
+    opacity: Math.max(0, grow.value) * (1 - Math.max(miniReveal.value, 0.7 * Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)))),
   }), [SCREEN_HEIGHT]);
   // The edge back (see makeEdgeBack in ShortItem). This screen draws its own,
   // so the screen-wide release-to-go-back one stands down.
@@ -4248,7 +4378,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const [hasMeasuredViewport, setHasMeasuredViewport] = useState(false);
   // The tapped picture stays under the pager until the short has had time to
   // put up its own poster or first frame.
-  const [openCover, setOpenCover] = useState(true);
+  const [openCover, setOpenCover] = useState(!openFrom);
+  const { matureWarning, shortsWhole } = useAppPrefs();
+  // The shape the short itself will take, so it doesn't jump when it arrives.
+  const coverAspect = shownAspect(initialItems[initialIndex]);
+  const coverFills = !!coverAspect && coverAspect < WIDE_CLIP_ASPECT && !shortsWhole && theme !== 'scroller';
   useEffect(() => {
     const timer = setTimeout(() => setOpenCover(false), 2500);
     return () => clearTimeout(timer);
@@ -4353,15 +4487,16 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     setActiveWatch(watch);
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
-  const topChromeOpacity = useRef(new Animated.Value(1)).current;
+  const topChromeOpacity = useRef(new Animated.Value(openRevealed ? 1 : 0)).current;
 
   useEffect(() => {
     Animated.timing(topChromeOpacity, {
-      toValue: chromeVisible ? 1 : 0,
+      toValue: chromeVisible && openRevealed ? 1 : 0,
       duration: 250,
+      delay: openFrom && !openDoneRef.current ? OPEN_CHROME_DELAY_MS : 0,
       useNativeDriver: true,
     }).start();
-  }, [chromeVisible, topChromeOpacity]);
+  }, [chromeVisible, openRevealed, openFrom, topChromeOpacity]);
 
   // Follow / visibility overrides keyed by creator address and token, so an
   // action taken in the options menu sticks while the viewer stays open.
@@ -5016,7 +5151,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // already opened on a card plays straight away.
   // Kept by post, not by row: a row fetched again must not go back under its cover.
   const { showMatureContent } = useMatureContent();
-  const { matureWarning } = useAppPrefs();
   const showMature = showMatureContent && !matureWarning;
   const [openMature, setOpenMature] = useState(openedMature);
   const revealMature = useCallback((id: string) => {
@@ -5156,6 +5290,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         onOpenLocked={openLocked}
         registerPeek={registerPeek}
         thumbnailOverride={index === initialIndex ? initialThumbnail : undefined}
+        opening={index === initialIndex ? opening : undefined}
         isActive={index === activeIndex}
         isNearby={nearby}
         warmPicture={Platform.OS !== "ios" || index >= activeIndex}
@@ -5198,8 +5333,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, overBar, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, overBar, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, opening, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
+
+  // Nothing under the first clip until it fills the screen: the next one showed
+  // below it over the feed, and building it held up the opening.
+  const pagerItems = useMemo(() => (openDone ? items : items.slice(0, initialIndex + 1)), [items, openDone, initialIndex]);
 
   const keyExtractor = useCallback(
     (item: UnifiedFeedItem, index: number) => String(item.tokenId ?? item.id ?? index),
@@ -5213,7 +5352,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }), [containerHeight]);
 
   return (
-    <View style={[styles.container, (home || overBar) && { paddingBottom: TAB_BAR_PILL_HEIGHT }]}>
+    <View ref={pageRef} collapsable={false} style={[styles.container, (home || overBar) && { paddingBottom: TAB_BAR_PILL_HEIGHT }]}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, backScrimStyle]} />
       <Reanimated.View style={[styles.container, backPageStyle]} onLayout={handleContainerLayout}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, viewerBackdrop]} />
@@ -5225,9 +5364,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           draws its own poster a beat after the pager mounts, and without
           this the gap showed as a black screen between the open animation
           and the picture. */}
-      {(!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
+      {!openFrom && (!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
         source={{ uri: initialThumbnail }} autoplay={false} style={StyleSheet.absoluteFill}
-        contentFit="contain" transition={0} pointerEvents="none"
+        contentFit={coverFills ? "cover" : "contain"} transition={0} pointerEvents="none"
       /> : null}
 
       {/* The Native gesture is what makes the pager nameable in a relation —
@@ -5237,7 +5376,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       <GestureDetector gesture={pagerGesture}>
         <FlatList
           ref={listRef}
-          data={items}
+          data={pagerItems}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           pagingEnabled
@@ -5970,10 +6109,11 @@ function ReelLockCard({ subscribers, line, onPress }: { subscribers: boolean; li
  */
 function ShortItemWithSet(props: ShortItemProps) {
   const set = useVideoSetIndex(props.item);
+  const [openedOn] = useState(set.index);
   const item = useMemo(() => withVideoSlide(props.item as any, set.slide), [props.item, set.slide]);
   return (
     <View style={{ height: props.itemHeight }} testID="video-set-short">
-      <OneShortItem key={set.index} {...props} item={item} />
+      <OneShortItem key={set.index} {...props} item={item} opening={set.index === openedOn ? props.opening : undefined} />
       {props.isActive && (
         <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay />
       )}

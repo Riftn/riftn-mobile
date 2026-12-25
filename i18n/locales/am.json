@@ -5704,7 +5704,7 @@
     "otherTokensDesc": "በካርድዎ በBase ላይ ETH ወይም USDC ይግዙ",
     "shareToFeed": "ወደ ፊዴዬ አጋራ",
     "sharePostTemplate": "በRiftn ላይ {{amount}} ቶከኖች ወደ ክምርዬ ጨምሬያለሁ። ከማህበረሰቡ ጋር እየገነባሁ ነው። #Riftn",
-    "minDhbPurchase": "አነስተኛ የቶከን ግዢ $0.50 ነው።"
+    "minDhbPurchase": "አነስተኛ የቶከን ግዢ $1 ነው።"
   },
   "agents": {
     "agentDisplayName": "ስም አሳይ",

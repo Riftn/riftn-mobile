@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "Compra ETH o USDC a Base amb la teva targeta",
     "shareToFeed": "Comparteix al meu canal",
     "sharePostTemplate": "Acabo d'afegir {{amount}} tokens a la meva pila a Riftn. Construir amb la comunitat. #Riftn",
-    "minDhbPurchase": "La compra mínima de fitxes és de 0,50 $"
+    "minDhbPurchase": "La compra mínima de fitxes és de 1 $"
   },
   "agents": {
     "agentDisplayName": "Mostra el nom",

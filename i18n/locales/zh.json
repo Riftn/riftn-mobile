@@ -5629,7 +5629,7 @@
     "otherTokensDesc": "用你的银行卡在 Base 上购买 ETH 或 USDC",
     "shareToFeed": "分享到我的订阅源",
     "sharePostTemplate": "刚刚在Riftn上向我的堆栈添加了{{amount}} $ 代币。 与社区共同建设。# Riftn # 代币",
-    "minDhbPurchase": "最低代币购买金额为 0.50 美元"
+    "minDhbPurchase": "最低代币购买金额为 1 美元"
   },
   "agents": {
     "life": {

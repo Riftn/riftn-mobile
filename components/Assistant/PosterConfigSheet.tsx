@@ -134,11 +134,9 @@ const FEATURE_GROUPS: { group: string; displayGroup: string; items: { value: str
     items: [
       { value: 'dhb-staking', get label() { return _translateCopy("copy.0039cdece89a", { defaultValue: "Token staking (Base)" }); }, blurb: 'Stake Riftn tokens, earn rewards', labelKey: 'poster.features.stakingLabel', blurbKey: 'poster.features.stakingBlurb' },
       { value: 'lp-farming', get label() { return _translateCopy("copy.ffd397381778", { defaultValue: "LP Farming" }); }, blurb: 'Provide liquidity, earn yield', get displayBlurb() { return _translateCopy("copy.3e251f21874b", { defaultValue: "Provide liquidity, earn yield" }); } },
-      { value: 'token-bridge', get label() { return _translateCopy("copy.5441d9dc54f6", { defaultValue: "Token Bridge" }); }, blurb: 'BNB ↔ Base cross-chain', get displayBlurb() { return _translateCopy("copy.d25cbdb8a77e", { defaultValue: "BNB ↔ Base cross-chain" }); } },
       { value: 'governance', get label() { return _translateCopy("copy.7e9ecb6a5eff", { defaultValue: "Governance" }); }, blurb: 'On-chain proposals & voting', get displayBlurb() { return _translateCopy("copy.62aae18f9b4b", { defaultValue: "On-chain proposals & voting" }); } },
       { value: 'token-utility', get label() { return _translateCopy("copy.e3e81d3d76cf", { defaultValue: "Token Utility" }); }, blurb: 'Fees, boosts, gating, tipping', get displayBlurb() { return _translateCopy("copy.46ba977c5758", { defaultValue: "Fees, boosts, gating, tipping" }); }, labelKey: 'poster.features.tokenUtilityLabel' },
       { value: 'fiat-onramp', get label() { return _translateCopy("copy.6818215dba2d", { defaultValue: "Fiat On-Ramp" }); }, blurb: 'Card → USDC → Riftn tokens', blurbKey: 'poster.features.fiatOnrampBlurb' },
-      { value: 'fiat-offramp', get label() { return _translateCopy("copy.b295e355b543", { defaultValue: "Fiat Off-Ramp" }); }, blurb: 'Token-to-cash conversion', get displayBlurb() { return _translateCopy("copy.eaf7645fdf76", { defaultValue: "Token-to-cash conversion" }); } },
       { value: 'uniswap-swap', get label() { return _translateCopy("copy.831e71a8e8c6", { defaultValue: "In-app swap" }); }, blurb: 'Uniswap V3, one click', get displayBlurb() { return _translateCopy("copy.cd59a4dfabcd", { defaultValue: "Uniswap V3, one click" }); } },
       { value: 'wallet', get label() { return _translateCopy("copy.e54d786a7b76", { defaultValue: "Cross-Chain Wallet" }); }, blurb: 'BNB + Base aggregated', get displayBlurb() { return _translateCopy("copy.c1919aeb4349", { defaultValue: "BNB + Base aggregated" }); } },
     ],
@@ -196,8 +194,8 @@ const FEATURES = FEATURE_GROUPS.flatMap((g) => g.items);
 // it does not advertise them on a poster either.
 const APP_STORE_HIDDEN_FEATURES = new Set([
   'communities', 'radio', 'tv-console', 'dm-tipped',
-  'dhb-staking', 'lp-farming', 'token-bridge', 'governance', 'token-utility',
-  'fiat-onramp', 'fiat-offramp', 'uniswap-swap', 'wallet',
+  'dhb-staking', 'lp-farming', 'governance', 'token-utility',
+  'fiat-onramp', 'uniswap-swap', 'wallet',
   'stores', 'fractions', 'work', 'tipping', 'premium',
   'ai-video', 'ai-toolkits', 'affiliate', 'lcs-tge', 'games-hub', 'depin', 'ad-stack',
 ]);
@@ -248,7 +246,6 @@ function detectFeatures(prompt: string): string[] {
   if (/\b(staking|stake dhb)\b/.test(lower)) hits.push('dhb-staking');
   if (/\bai (toolkit|tools?|assistant|agent)\b/.test(lower)) hits.push('ai-toolkits');
   if (/\b(ad|advertis)/.test(lower)) hits.push('ad-stack');
-  if (/\b(off[- ]?ramp|fiat)\b/.test(lower)) hits.push('fiat-offramp');
   if (/\bsdk|developer\b/.test(lower)) hits.push('sdks');
   if (/\bmulti[- ]?post|cross[- ]?post\b/.test(lower)) hits.push('multi-posting');
   if (/\bstream(ing)?\b/.test(lower)) hits.push('streaming');

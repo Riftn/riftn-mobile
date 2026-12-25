@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "Картаңыз менен Base тармагында ETH же USDC сатып алыңыз",
     "shareToFeed": "Менин тоюмду бөлүшүү",
     "sharePostTemplate": "Жөн гана кошулду {{amount}} $ токендер Riftn менин стекке. Коомчулук менен түзүү. #Riftn",
-    "minDhbPurchase": "Минималдуу токен сатып алуу $0.50 түзөт"
+    "minDhbPurchase": "Минималдуу токен сатып алуу $1 түзөт"
   },
   "agents": {
     "agentDisplayName": "Көрсөтүү аталышы",

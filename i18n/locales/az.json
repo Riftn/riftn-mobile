@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "Kartınızla Base şəbəkəsində ETH və ya USDC alın",
     "shareToFeed": "Yemimlə paylaşın",
     "sharePostTemplate": "İndicə {{amount}} $ token-ni Riftn-dakı stekimə əlavə etdim. İcma ilə qurmaq. #Riftn",
-    "minDhbPurchase": "Minimum token satınalınması 0,50 dollardır"
+    "minDhbPurchase": "Minimum token satınalınması 1 dollardır"
   },
   "agents": {
     "agentDisplayName": "Displeyin adı",

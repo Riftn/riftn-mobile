@@ -46,6 +46,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
 import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
 import StoryboardPreview from "../VideoPlayerCore/StoryboardPreview";
+import { useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
 import { feedVideoBox, feedVideoFit, feedVideoHeights } from "../../libs/feed-video-fit";
 import { toStoryboard } from "../../libs/storyboard";
 import { ACTIVE_FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -162,6 +163,8 @@ const pipSupported = () => {
 
 interface FeedVideoPlayerProps {
   thumbnail: string;
+  /** Kept up to date with the picture on screen, so the viewer can grow out of it. */
+  pictureRef?: React.MutableRefObject<CardPicture>;
   /** A music video: shown as "Listening on Riftn" on the viewer's profile while it plays with sound. */
   listen?: { title: string; artist: string; artwork?: string };
   /** Music chart "Song" mode: the picture hides behind the poster while the sound plays on. */
@@ -337,6 +340,7 @@ const LOVE_BLOOM = [
 
 const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   thumbnail,
+  pictureRef,
   listen,
   songMode = false,
   inlineWidth,
@@ -739,6 +743,17 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const pictureBox = useMemo(() => feedVideoBox(measuredAspect, frameWidth, pictureHeight, videoFit),
     [measuredAspect, frameWidth, pictureHeight, videoFit]);
   const stripOpacity = useRef(new Animated.Value(1)).current;
+  // While the viewer opens it has the player, and this view keeps the last
+  // frame it drew: dropping it here showed the cover under the opening page.
+  const opening = useVideoIsOpening(videoUrl);
+  const clipShowing = !songMode && firstFrameRendered && (leaving || opening || (hideControls
+    ? (hasStartedAutoplay && videoReady)
+    : (isPlaying || hasStartedAutoplay)));
+  useLayoutEffect(() => {
+    if (!pictureRef) return;
+    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo };
+    return () => { pictureRef.current.clip = undefined; };
+  }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1667,7 +1682,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         </View>
       ))}
 
-      {canPlay && (isVisible || leaving) && sourceRequested && ownsVideo && player && (
+      {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening) && player && (
         <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
         <PersistentVideoView
           ref={videoViewRef}
@@ -1686,10 +1701,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           // normal view hierarchy, so it respects z-order and clipping.
           surfaceType="textureView"
           onFirstFrameRender={() => { setFirstFrameRendered(true); recovery.progress(); }}
-          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: !songMode && firstFrameRendered && (leaving || (hideControls
-            ? (hasStartedAutoplay && videoReady)
-            : (isPlaying || hasStartedAutoplay)
-          )) ? 1 : 0 }]}
+          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: clipShowing ? 1 : 0 }]}
         />
         </View>
       )}
@@ -2540,8 +2552,8 @@ const FeedVideoPlayerActive = memo(FeedVideoPlayerComponent);
  * same box, the same thumbnail, the same duration badge, and no player at all.
  * The full component mounts the moment the row scrolls into view.
  */
-const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
-  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
+const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth" | "pictureRef"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
+  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth, pictureRef }) => {
     const { t } = useTranslation();
     const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
     const posterAspect = getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
@@ -2562,8 +2574,17 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     );
     const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
     const mediaTap = useTapOnlyPress(() => onPress());
+    const radius = isMinimal ? 0 : postPage ? PAGE_FRAME_ROUND.borderRadius : styles.container.borderRadius;
+    useLayoutEffect(() => {
+      if (pictureRef) Object.assign(pictureRef.current, { radius, bottom: pictureBottom, cover: { aspect: measuredAspect, fit: posterFit } });
+    }, [pictureRef, radius, pictureBottom, measuredAspect, posterFit]);
+    const setFrame = useCallback((frame: View | null) => {
+      if (pictureRef) pictureRef.current.frame = frame;
+    }, [pictureRef]);
     return (
       <View
+        ref={setFrame}
+        collapsable={false}
         style={[
           styles.container,
           {
@@ -2713,7 +2734,9 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   // ladder is retired the MP4 starts on a fresh one, and a tap carries over
   // through startOnMount. Swapping the source in place stops playback.
   const onLadder = videoUrl !== props.mp4Url;
-  const playerMounted = useKeepWhileScrolling(mountPlayer, postKey) && (mountPlayer || !props.postPage);
+  // The card keeps its last frame while the viewer grows out of it.
+  const opening = useVideoIsOpening(videoUrl);
+  const playerMounted = (useKeepWhileScrolling(mountPlayer, postKey) && (mountPlayer || !props.postPage)) || opening;
   const activePlayer = playerMounted ? (
     <FeedVideoPlayerActive
       key={onLadder ? `${postKey}:hls` : postKey}
@@ -2739,6 +2762,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
     <FeedVideoPoster
       isPPVLocked={props.isPPVLocked}
       inlineWidth={inlineWidth}
+      pictureRef={props.pictureRef}
       tokenId={props.tokenId}
       storedAspect={props.storedAspect}
       storedAspectShown={props.storedAspectShown}

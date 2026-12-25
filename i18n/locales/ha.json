@@ -5702,7 +5702,7 @@
     "otherTokensDesc": "Sayi ETH ko USDC a Base da katinka",
     "shareToFeed": "Raba zuwa ciyarwata",
     "sharePostTemplate": "Kawai ƙara {{amount}} tokens zuwa stack na akan Riftn. Gina tare da al'umma. #Riftn",
-    "minDhbPurchase": "Ƙaramin siyan token shine $0.50"
+    "minDhbPurchase": "Ƙaramin siyan token shine $1"
   },
   "agents": {
     "agentDisplayName": "Sunan da ake nunawa",

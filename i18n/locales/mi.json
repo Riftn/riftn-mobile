@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "Hokona he ETH, he USDC rānei i Base ki tō kāri",
     "shareToFeed": "Whakauru atu ki taku kai",
     "sharePostTemplate": "Just tāpiri {{amount}} tohu ki toku stack i runga i Riftn. Hanga ki te hapori. #Riftn",
-    "minDhbPurchase": "Ko te iti rawa o te hoko tohu ko $0.50"
+    "minDhbPurchase": "Ko te iti rawa o te hoko tohu ko $1"
   },
   "agents": {
     "agentDisplayName": "Ingoa Whakaaturanga",

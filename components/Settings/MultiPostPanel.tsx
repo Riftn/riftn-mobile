@@ -52,7 +52,7 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
     enabled: !!wallet,
     staleTime: 30_000,
     // Farcaster approval happens in another app, so keep checking while it is pending.
-    refetchInterval: (query) => (query.state.data?.accounts.some((a) => a.pending) ? 5000 : false),
+    refetchInterval: (query) => (query.state.data?.accounts?.some((a) => a.pending) ? 5000 : false),
   });
   const refresh = () => qc.invalidateQueries({ queryKey: multipostQueryKey(wallet) });
 

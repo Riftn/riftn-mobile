@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "用汝其卡佇 Base 買 ETH 抑 USDC",
     "shareToFeed": "分享到我的動態",
     "sharePostTemplate": "我剛在 Riftn 上添加了 {{amount}} 代币 到我的堆疊。與社群一起建構。#Riftn",
-    "minDhbPurchase": "最低代币购买金额为 0.50 美元"
+    "minDhbPurchase": "最低代币购买金额为 1 美元"
   },
   "agents": {
     "agentDisplayNamePlaceholder": "在 Riftn 上的代理如何显示",

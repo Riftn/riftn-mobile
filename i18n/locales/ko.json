@@ -5769,7 +5769,7 @@
     "otherTokensDesc": "카드로 Base에서 ETH 또는 USDC 구매",
     "shareToFeed": "내 피드에 공유",
     "sharePostTemplate": "방금 Riftn의 스택에 {{amount}} $ DHB를 추가했습니다. 커뮤니티와 함께 만들기. # Riftn # 토큰",
-    "minDhbPurchase": "최소 토큰 구매 금액은 $0.50입니다."
+    "minDhbPurchase": "최소 토큰 구매 금액은 $1입니다."
   },
   "agents": {
     "agentDisplayName": "표시 이름",

@@ -154,7 +154,7 @@ const PAGES = [
   "Leaderboard", "Top100", "Stats", "Communities", "Creators", "Events", "Stages", "Cinema", "TV",
   "YourVideos", "LikedVideos", "SavedPosts", "MyLibrary", "Drafts", "UploadQueue", "Earnings", "Affiliate",
   "Premium", "Pricing", "SuperPowers", "Usernames", "Accounts", "Packs", "Fractions", "NftMarket",
-  "Governance", "Dao", "Launchpad", "Raffle", "Bridge", "Dex", "Dpay", "DePin", "Converter",
+  "Governance", "Dao", "Launchpad", "Raffle", "Dex", "Dpay", "DePin", "Converter",
   "Agents", "Builder", "Apps", "Arcade", "Work", "Creator", "CreatorStudio", "CreatorLearning",
   "Connect", "Compare", "Guide", "Glossary", "Careers", "Ads", "CommandCentre", "Migrate",
 ] as const;
@@ -1436,7 +1436,7 @@ async function runKeys(): Promise<void> {
   nav.navigate(ScreenNames.Home);
   await sleep(1500);
 
-  for (const page of ["Dao", "Bridge", "Launchpad", "Converter", "Usernames", "Accounts", "Dex"]) {
+  for (const page of ["Dao", "Launchpad", "Converter", "Usernames", "Accounts", "Dex"]) {
     const had = new Set(liveInputs);
     nav.navigate(page);
     await sleep(4000);

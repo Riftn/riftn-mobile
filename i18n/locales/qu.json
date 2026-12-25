@@ -5725,7 +5725,7 @@
     "otherTokensDesc": "Base nisqapi ETH icha USDC rantiy tarjetaykiwan",
     "shareToFeed": "Mikhuyman rakinakuy",
     "sharePostTemplate": "Chayraqmi {{amount}} $DHBta Riftn nisqapi pilayman yapasqa. Ayllu llaqtawan wasichakuy. #Riftn nisqa",
-    "minDhbPurchase": "La compra mínima de tokens es de $0.50"
+    "minDhbPurchase": "La compra mínima de tokens es de $1"
   },
   "agents": {
     "agentDisplayName": "Rikuchiy suti",

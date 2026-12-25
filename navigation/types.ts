@@ -202,7 +202,7 @@ export type AppStackParamList = {
   [ScreenNames.ChatMedia]: { communityId?: string } | undefined;
   [ScreenNames.EditProfile]: undefined;
   /** `initialTab` lets the drawer's Staking entry deep-link straight to the stake tab. */
-  [ScreenNames.Dpay]: { initialTab?: "wallet" | "buy" | "stake" | "bridge" | "solana" } | undefined;
+  [ScreenNames.Dpay]: { initialTab?: "wallet" | "buy" | "stake" | "solana" } | undefined;
   [ScreenNames.Dex]: undefined;
   /** A community pool: `chain` is base | ethereum | robinhood | solana, `address` the token contract or mint. */
   [ScreenNames.DexPool]: { chain: string; address: string };
@@ -273,6 +273,8 @@ export type AppStackParamList = {
     initialIndex?: number;
     initialItems?: import('../services/feed.unified.service').UnifiedFeedItem[];
     feedParams?: Record<string, any>;
+    /** The card's picture the viewer grows out of. Cleared once it has. */
+    from?: import('../libs/videoOpening').OpenFrom;
   };
   [ScreenNames.ImageFeed]: {
     initialIndex?: number;
@@ -347,7 +349,6 @@ export type AppStackParamList = {
   [ScreenNames.Cinema]: { filmType?: string; filmId?: string } | undefined;
   [ScreenNames.Creators]: undefined;
   [ScreenNames.DePin]: undefined;
-  [ScreenNames.Bridge]: undefined;
   [ScreenNames.Launchpad]: undefined;
   [ScreenNames.LaunchpadCoin]: { mintId: string };
   [ScreenNames.LaunchpadCreate]: undefined;

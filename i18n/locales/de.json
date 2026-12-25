@@ -5692,7 +5692,7 @@
     "otherTokensDesc": "ETH oder USDC auf Base mit deiner Karte kaufen",
     "shareToFeed": "In meinem Feed teilen",
     "sharePostTemplate": "Habe gerade {{amount}} Tokens zu meinem Stack auf Riftn hinzugefügt. Bauen Sie mit der Gemeinschaft. #Riftn",
-    "minDhbPurchase": "Mindestkauf von Tokens beträgt 0,50 $"
+    "minDhbPurchase": "Mindestkauf von Tokens beträgt 1 $"
   },
   "agents": {
     "life": {

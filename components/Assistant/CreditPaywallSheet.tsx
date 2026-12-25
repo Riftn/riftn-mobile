@@ -497,10 +497,6 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                 </Text>
                 <Text style={s.lineValue}>${costUsd.toFixed(2)}</Text>
               </View>
-              <View style={s.line}>
-                <Text style={s.lineLabel}>{t('paywall.stakerDiscount')}</Text>
-                <Text style={s.lineValue}>0%</Text>
-              </View>
               <View style={s.divider} />
               <View style={s.line}>
                 <Text style={[s.lineLabel, { fontWeight: '600' }]}>{t('paywall.total')}</Text>

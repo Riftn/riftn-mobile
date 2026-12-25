@@ -11,6 +11,7 @@ import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { DhbCoin } from "../common/DhbCoin";
 import { sanitizeAmountInput } from "../../libs/amount-input";
+import { getAvatarUrl } from "../../libs/misc";
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { useUser } from "../../context/AuthContext";
 import { useBannedAccount } from "../../hooks/useBannedAccount";
@@ -153,7 +154,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           ) : recipient ? (
             <View className="flex-row items-center gap-2 mt-2">
               {recipient.avatarImageUrl
-                ? <Image source={{ uri: recipient.avatarImageUrl }} className="w-6 h-6 rounded" />
+                ? <Image source={{ uri: getAvatarUrl(recipient.avatarImageUrl, 24) }} className="w-6 h-6 rounded" />
                 : <Ionicons name="person-circle-outline" size={22} color="#aaa" />}
               <Text className="text-sm text-white" numberOfLines={1}>{recipient.displayName || personName(recipient)}</Text>
               {!!recipient.displayName && <Text className="text-xs text-white/50" numberOfLines={1}>{personName(recipient)}</Text>}
@@ -212,7 +213,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
         {step === "review" && recipient && <>
           <View className="items-center gap-2 py-2">
             {recipient.avatarImageUrl
-              ? <Image source={{ uri: recipient.avatarImageUrl }} className="h-11 w-11 rounded-full" />
+              ? <Image source={{ uri: getAvatarUrl(recipient.avatarImageUrl, 44) }} className="h-11 w-11 rounded-full" />
               : <Ionicons name="person-circle-outline" size={39} color="#aaa" />}
             <Text className="text-center text-3xl font-semibold text-white">{fmt(amount)} <TokenWord size={26} /></Text>
             <Text className="text-center text-sm text-white/65">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? " · " + personName(recipient) : ""}</Text>

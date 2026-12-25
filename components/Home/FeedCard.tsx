@@ -103,6 +103,8 @@ import {
   CINEMATIC_BOTTOM_LIFT,
 } from "./CinematicChrome";
 import PhotoPosition from "./PhotoPosition";
+import { emptyCardPicture, holdOpeningVideo, measureCardPicture, type OpenFrom } from "../../libs/videoOpening";
+import { isProfileCovering } from "../../libs/profileCover";
 import FeedImageGallery from "./FeedImageGallery";
 import PostTapSurface from "./PostTapSurface";
 import { ErrorBoundary } from "../ErrorBoundary";
@@ -1251,14 +1253,22 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     revealContentWarning();
   }, [tokenId, revealContentWarning]);
   useWarmVideoViewer(!watchPage && isVisible && isVideo && videoViewerReady);
+  const cardPicture = useRef(emptyCardPicture());
   const handleVideoViewerPress = useCallback(() => {
     if (!videoViewerReady || tokenId == null || scrubBoundary.claimed.value) return;
     if (localContentRating === 'mature') markMatureOpened(tokenId);
     if (postVideoUrl) preparePostMediaNavigation(postVideoUrl, { replayEndingVideo: true });
     if (!profileFeed) warmShortsFeed(isSignedIn);
-    onBeforeNavigate?.();
-    hideUserProfile();
-    navigation.navigate(ScreenNames.ShortsViewer, postVideoViewerParams(item, tokenId, thumbnail, noteProfileFeedOpen(profileFeed, tokenId)));
+    const open = (from?: OpenFrom) => {
+      if (from?.showing) holdOpeningVideo(postVideoUrl);
+      onBeforeNavigate?.();
+      hideUserProfile();
+      const params = postVideoViewerParams(item, tokenId, thumbnail, noteProfileFeedOpen(profileFeed, tokenId));
+      // Under a profile that is still leaving, or behind a warning, there is no picture to grow.
+      const covered = isProfileCovering() || localContentRating === 'mature' || !!String((item as any).spoilerText ?? '').trim();
+      navigation.navigate(ScreenNames.ShortsViewer, from && !covered ? { ...params, from } : params);
+    };
+    measureCardPicture(cardPicture.current, open);
   }, [videoViewerReady, tokenId, localContentRating, postVideoUrl, onBeforeNavigate, hideUserProfile, navigation, item, thumbnail, scrubBoundary.claimed, profileFeed, isSignedIn]);
 
   const openLive = useCallback(() => {
@@ -2330,6 +2340,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     <FeedVideoPlayer
       // A recycled Home cell keeps the card but gets a fresh player per post.
       key={postKey}
+      pictureRef={cardPicture}
       thumbnail={thumbnail}
       listen={musicVideoListen}
       songMode={songMode}

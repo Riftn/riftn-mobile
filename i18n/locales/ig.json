@@ -5705,7 +5705,7 @@
     "otherTokensDesc": "Jiri kaadị gị zụta ETH ma ọ bụ USDC na Base",
     "shareToFeed": "Kekọrịta na ndepụta m",
     "sharePostTemplate": "Naanị tinye {{amount}} tokens na nchịkọta m na Riftn. Iwulite na obodo. #Riftn",
-    "minDhbPurchase": "Obere ịzụta token bụ $0.50"
+    "minDhbPurchase": "Obere ịzụta token bụ $1"
   },
   "agents": {
     "agentDisplayName": "Aha ngosi",

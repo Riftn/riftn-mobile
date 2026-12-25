@@ -5682,7 +5682,7 @@
     "insufficientBalance": "Tokenu don dey low, top-up no dey reach."
   },
   "buyCoins": {
-    "minDhbPurchase": "Di smallest token wey you fit buy na $0.50",
+    "minDhbPurchase": "Di smallest token wey you fit buy na $1",
     "title": "Buy Coins",
     "network": "Network",
     "token": "Token",

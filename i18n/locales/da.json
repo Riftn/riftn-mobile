@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "Køb ETH eller USDC på Base med dit kort",
     "shareToFeed": "Del i mit feed",
     "sharePostTemplate": "Har lige føjet {{amount}}tokens til min stak på Riftn. Bygger sammen med netværket. #Riftn",
-    "minDhbPurchase": "Minimum token køb er $0.50"
+    "minDhbPurchase": "Minimum token køb er $1"
   },
   "agents": {
     "agentDisplayName": "Vis navn",

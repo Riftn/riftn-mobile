@@ -5698,7 +5698,7 @@
     "otherTokensDesc": "I ka karti ye ETH walima USDC san Base kan",
     "shareToFeed": "Ne ka dumuni di ne ma",
     "sharePostTemplate": "N ye {{amount}} tokens fara n ka nafolo kan Riftn kan sisan. An bɛ dilanni kɛ ni jɛkulu ye. #Riftn",
-    "minDhbPurchase": "Shoma token purchase i $0.50"
+    "minDhbPurchase": "Shoma token purchase i $1"
   },
   "agents": {
     "agentDisplayName": "Tɔgɔ min bɛ yira",

@@ -170,7 +170,6 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
     ? [
         { key: "topUp", label: t("assets.topUp"), subtitle: undefined, disabled: false },
         { key: "sell", label: t("wallet.trade"), subtitle: undefined, disabled: false },
-        { key: "bridge", label: t("assets.bridge"), subtitle: t("assets.comingSoon"), disabled: true },
         { key: "transfer", label: t("commandCentre.transfer"), disabled: false },
       ]
     // The App Store build offers no buying or trading (3.1.1, 3.1.5).

@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "तुमच्या कार्डने Base वर ETH किंवा USDC खरेदी करा",
     "shareToFeed": "माझ्या फीडमध्ये सामायिक करा",
     "sharePostTemplate": "फक्त {{amount}} टोकन माझ्या स्टॅकवर जोडले Riftn. कम्युनिटीला जोडलेली पाने #Riftn",
-    "minDhbPurchase": "किमान टोकन खरेदी $0.50 आहे"
+    "minDhbPurchase": "किमान टोकन खरेदी $1 आहे"
   },
   "agents": {
     "agentDisplayName": "दिसण्याचे नाव",

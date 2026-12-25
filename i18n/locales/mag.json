@@ -5723,7 +5723,7 @@
     "otherTokensDesc": "अपन कार्ड से Base पर ETH या USDC खरीदीं",
     "shareToFeed": "हमरा लगी खाना भेज देवे लगी ।",
     "sharePostTemplate": "अभी Riftn पर मेरे स्टैक में {{amount}} टोकन जोड़ा है। समुदाय के साथ निर्माण कर रहा हूँ। #Riftn",
-    "minDhbPurchase": "न्यूनतम टोकन खरीद $0.50 है"
+    "minDhbPurchase": "न्यूनतम टोकन खरीद $1 है"
   },
   "agents": {
     "agentDisplayName": "दिखने वाला नाम",

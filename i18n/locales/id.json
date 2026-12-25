@@ -5768,7 +5768,7 @@
     "otherTokensDesc": "Beli ETH atau USDC di Base dengan kartu Anda",
     "shareToFeed": "Bagikan ke feed saya",
     "sharePostTemplate": "Baru saja menambahkan {{amount}} token ke tumpukan saya di Riftn. Membangun bersama masyarakat. #Riftn",
-    "minDhbPurchase": "Pembelian token minimum adalah $0,50"
+    "minDhbPurchase": "Pembelian token minimum adalah $1"
   },
   "agents": {
     "agentDisplayName": "Nama Tampilan",

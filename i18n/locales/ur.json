@@ -5726,7 +5726,7 @@
     "otherTokensDesc": "اپنے کارڈ سے Base پر ETH یا USDC خریدیں",
     "shareToFeed": "میری فیڈ میں شیئر کریں",
     "sharePostTemplate": "ابھی Riftn پر میرے اسٹیک میں {{amount}} $ ٹکٹس شامل کیا ہے ۔ کمیونٹی کے ساتھ مل کر کام کرنا ۔ #Riftn",
-    "minDhbPurchase": "کم از کم ٹوکن کی خریداری $0.50 ہے"
+    "minDhbPurchase": "کم از کم ٹوکن کی خریداری $1 ہے"
   },
   "agents": {
     "agentDisplayName": "نام ظاہری",
