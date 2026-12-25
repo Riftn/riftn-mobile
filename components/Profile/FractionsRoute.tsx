@@ -208,11 +208,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
         <ProfileEmptyState
           kind="fractions"
           title={t("cards.emptyTitle", { defaultValue: "No cards yet" })}
-          subtitle={t(isOwnProfile ? "cards.emptyOwn" : "cards.emptyOther", {
-            defaultValue: isOwnProfile
-              ? "Every fraction you hold becomes a trading card. Buy one on the market to start your collection."
-              : "Cards show up here when they hold fractions of a post.",
-          })}
+          subtitle={isOwnProfile ? t("cards.emptyOwn", { defaultValue: "Every fraction you hold becomes a trading card. Buy one on the market to start your collection." }) : undefined}
         />
         {isOwnProfile && (
           <TouchableOpacity onPress={openMarket} style={styles.marketBtn}>

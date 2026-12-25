@@ -427,7 +427,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
               />
               <Text style={styles.openDesc}>{t("bookmarks.playlist.makePublicHint")}</Text>
               <Pressable style={styles.retryBtn} onPress={createPlaylist} disabled={!name.trim() || creating} accessibilityRole="button">
-                {creating ? <ActivityIndicator /> : <Text style={styles.retryText}>{t("bookmarks.playlist.create", { defaultValue: "Create playlist" })}</Text>}
+                {creating ? <ActivityIndicator color="#A1A1AA" /> : <Text style={styles.retryText}>{t("bookmarks.playlist.create", { defaultValue: "Create playlist" })}</Text>}
               </Pressable>
               <Pressable onPress={() => setEditing(false)} disabled={creating} accessibilityRole="button">
                 <Text style={styles.errorText}>{t("common.cancel")}</Text>

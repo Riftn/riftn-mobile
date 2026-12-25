@@ -120,7 +120,7 @@ function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
       style={(disabled && !recording) ? styles.disabled : undefined}>
       <View style={[styles.pill, recording && styles.pillLive]}>
         {working
-          ? <ActivityIndicator size="small" />
+          ? <ActivityIndicator color="#A1A1AA" size="small" />
           : recording
             ? <View style={styles.dot} />
             : <Icon name="Mic" size={16} color="#A1A1AA" />}

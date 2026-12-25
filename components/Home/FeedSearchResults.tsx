@@ -23,6 +23,7 @@ import MusicSearchShelves, { useMusicSearchShelves, type MusicSearchExtras } fro
 import { avatarRadius } from "../../libs/avatar-shape";
 import { personName, personHandle } from "../../libs/person-name";
 import { holdPerson } from "../../libs/item-menu";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 /**
  * The grid the feed turns into while its pill is a search box, as on web:
@@ -473,7 +474,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
         renderItem={renderRow}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        onEndReachedThreshold={0.6}
+        onEndReachedThreshold={PAGE_LEAD}
         onEndReached={onEnd}
       />
     );
@@ -492,7 +493,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
       renderItem={renderItem}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      onEndReachedThreshold={0.6}
+      onEndReachedThreshold={PAGE_LEAD}
       onEndReached={onEnd}
     />
   );

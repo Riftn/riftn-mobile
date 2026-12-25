@@ -1,13 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { I18nManager, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import React from "react";
+import { StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
-import { PageTabs, useFlatPage } from "../page/PageKit";
+import { PageTabs } from "../page/PageKit";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
-
-// The canvas themes whose accent chip carries white ink (PageKit's rule).
-const BRIGHT_INK_THEMES = new Set<string>(["hazy", "swarms", "lavalamp", "island"]);
 
 export type SortCategory =
   | "holdings"
@@ -60,101 +57,21 @@ interface Props {
 
 const LeaderboardCategoryPills: React.FC<Props> = ({ active, onSelect }) => {
   const { t } = useTranslation();
-  const { theme, colors } = useAppTheme();
-  const flat = useFlatPage();
+  const { theme } = useAppTheme();
   const plain = theme === "scroller";
-  const activeInk = !flat && BRIGHT_INK_THEMES.has(theme) ? "#FFFFFF" : "#0B0B0C";
-
-  // Reorder so the active category is always first.
-  const ordered = useMemo(() => {
-    const idx = VISIBLE_CATEGORIES.findIndex((c) => c.key === active);
-    if (idx <= 0) return VISIBLE_CATEGORIES;
-    return [VISIBLE_CATEGORIES[idx], ...VISIBLE_CATEGORIES.filter((_, i) => i !== idx)];
-  }, [active]);
-
-  const handleChange = useCallback((key: PillKey) => onSelect(key), [onSelect]);
-
-  // The strip is wider than the phone: a chevron on the side with more to see
-  // says it swipes, and a tap pages it along.
-  const scroller = useRef<ScrollView>(null);
-  const x = useRef(0);
-  const sizes = useRef({ view: 0, content: 0 });
-  const [edges, setEdges] = useState({ start: false, end: false });
-  const measure = useCallback(() => {
-    const { view, content } = sizes.current;
-    const max = Math.max(0, content - view);
-    const start = x.current > 4;
-    const end = max - x.current > 4;
-    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  }, []);
-  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    x.current = e.nativeEvent.contentOffset.x;
-    measure();
-  }, [measure]);
-  const onLayout = useCallback((e: LayoutChangeEvent) => {
-    sizes.current.view = e.nativeEvent.layout.width;
-    measure();
-  }, [measure]);
-  const onContentSizeChange = useCallback((w: number) => {
-    sizes.current.content = w;
-    measure();
-  }, [measure]);
-  // A new category remounts the strip at its start.
-  useEffect(() => {
-    x.current = 0;
-    measure();
-  }, [active, measure]);
-  const page = useCallback((dir: -1 | 1) => {
-    const { view, content } = sizes.current;
-    const max = Math.max(0, content - view);
-    const next = Math.max(0, Math.min(max, x.current + dir * Math.max(120, view * 0.7)));
-    scroller.current?.scrollTo({ x: next, animated: true });
-  }, []);
-  const chevron = (dir: -1 | 1) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t(dir < 0 ? "common.previous" : "common.next")}
-      onPress={() => page(dir)}
-      hitSlop={8}
-      style={({ pressed }) => [{ position: "absolute", top: 10, bottom: 0, justifyContent: "center", opacity: pressed ? 0.85 : 1 }, dir < 0 ? { start: 4 } : { end: 4 }]}
-    >
-      <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }}>
-        <Ionicons
-          name={(dir < 0) !== I18nManager.isRTL ? "chevron-back" : "chevron-forward"}
-          size={16}
-          color={colors.foreground}
-        />
-      </View>
-    </Pressable>
-  );
 
   return (
-    <View>
     <PageTabs<PillKey>
-      // Remounting on a new category puts the strip back at its start, where
-      // the active chip now sits.
-      key={active}
       value={active}
-      onChange={handleChange}
-      scrollRef={scroller}
-      scrollProps={{ onScroll, onLayout, onContentSizeChange, scrollEventThrottle: 32 }}
+      onChange={onSelect}
       style={plain ? styles.plain : { paddingHorizontal: 16, paddingTop: 10 }}
-      tabs={ordered.map((cat) => ({
+      tabs={VISIBLE_CATEGORIES.map((cat) => ({
         id: cat.key,
         label: t(cat.label),
         // Scroller's tabs are words only.
-        icon: plain ? undefined : (
-          <Ionicons
-            name={cat.icon}
-            size={14}
-            color={active === cat.key ? activeInk : "rgba(255,255,255,0.72)"}
-          />
-        ),
+        icon: plain ? undefined : (ink: string) => <Ionicons name={cat.icon} size={14} color={ink} />,
       }))}
     />
-    {!plain && edges.start && chevron(-1)}
-    {!plain && edges.end && chevron(1)}
-    </View>
   );
 };
 

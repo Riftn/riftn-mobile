@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View,
+  ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -232,10 +233,9 @@ function Settings({ shop }: { shop: PrintShop }) {
       </View>
       <View style={styles.between}>
         <Text style={styles.text}>{t("printShop.takingOrders")}</Text>
-        <Switch
+        <CustomSwitch
           value={!!shop.enabled} disabled={update.isPending} onValueChange={(enabled) => update.mutate({ enabled }, { onError })}
           accessibilityLabel={t("printShop.takingOrders")}
-          trackColor={{ false: "#3F3F46", true: "#FFFFFF" }} thumbColor={shop.enabled ? "#000000" : "#A1A1AA"}
         />
       </View>
       {built ? <SiteChecks /> : null}

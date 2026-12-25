@@ -59,6 +59,16 @@ let SQUARE_PAGE = null;
 let surface = null;
 let SURFACE = null;
 let SQUARE_SURFACE = null;
+// The greys ~100 wells and boxes paint inline, and the scene's own shade each
+// one becomes on a canvas theme (theme/themeColor.ts sceneGreys).
+const GREYS = {
+  "#111111": 0, "#141416": 0, "#18181b": 0, "#1c1c1c": 0, "#1c1c1e": 0, "#1d1f21": 0, "#1f1f22": 0,
+  "hsla(240, 6%, 10%, 1)": 0,
+  "#252528": 1, "#262626": 1, "#27272a": 1, "#2a2a2a": 1, "#2a2c2e": 1, "#2c2f33": 1, "#303034": 1,
+  "hsla(240, 4%, 16%, 1)": 1,
+};
+let wells = null;
+let WELLS = null;
 
 // The NativeWind page fills. Their colour comes from a root variable with no
 // alpha, so a see-through page (a canvas theme's veil) is laid over them as an
@@ -73,18 +83,22 @@ const ABSOLUTE_CLASS = /(?:^|\s)absolute(?=\s|$)/;
  * Configure the pass: square corners, and/or the colour near-black page fills
  * become. With `nextClasses`, the NativeWind page classes take that colour too.
  * `nextSurface` is the solid colour the same fills take on a floating surface
- * (defaults to `nextPage`).
+ * (defaults to `nextPage`). `nextWells` is the [dark, lighter] pair the fixed
+ * greys take.
  */
-function setThemePass(nextSquare, nextPage, nextClasses, nextSurface) {
+function setThemePass(nextSquare, nextPage, nextClasses, nextSurface, nextWells) {
   const s = !!nextSquare;
   const p = typeof nextPage === "string" && nextPage ? nextPage : null;
   const c = !!nextClasses && p !== null;
   const f = p === null ? null : typeof nextSurface === "string" && nextSurface ? nextSurface : p;
-  if (s === square && p === page && c === classes && f === surface) return;
+  const w = p !== null && Array.isArray(nextWells) ? nextWells : null;
+  if (s === square && p === page && c === classes && f === surface && String(w) === String(wells)) return;
   square = s;
   page = p;
   classes = c;
   surface = f;
+  wells = w;
+  WELLS = w && w.map((fill) => Object.freeze({ backgroundColor: fill }));
   active = square || page !== null;
   PAGE = page ? Object.freeze({ backgroundColor: page }) : null;
   SQUARE_PAGE = page ? Object.freeze({ ...SQUARE, backgroundColor: page }) : null;
@@ -147,6 +161,8 @@ function overrideFor(style, solid) {
   const found = scan(style, { radius: false, bg: undefined, absolute: false });
   const rounded = square && found.radius;
   const nearBlack = page !== null && isNearBlack(found.bg);
+  const well = WELLS !== null && typeof found.bg === "string" ? WELLS[GREYS[found.bg.toLowerCase()]] : undefined;
+  if (well) return rounded ? { ...SQUARE, ...well } : well;
   if (!rounded && !nearBlack) return null;
   if (!nearBlack) return SQUARE;
   if (solid || found.absolute) return rounded ? SQUARE_SURFACE : SURFACE;

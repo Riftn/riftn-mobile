@@ -408,7 +408,7 @@ export default function BookPublishScreen() {
       {!editSlug || editing ? (
         <>
           {editing ? <Text style={booksStyles.label}>{tx("bookText")}</Text> : null}
-          {row(tx("singleChapter"), <CustomSwitch value={singleChapter} onValueChange={setSingleChapter} accessibilityLabel={tx("singleChapter")} />, tx("singleChapterHint"))}
+          {row(tx("singleChapter"), <CustomSwitch value={singleChapter} onValueChange={setSingleChapter} accessibilityLabel={tx("singleChapter")} />)}
           <Pressable onPress={pickFile} accessibilityRole="button" accessibilityLabel={tx("pickFile")} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <View style={[styles.drop, { borderColor: c.hairline }]}>
               <Icon name="Upload" size={30} color={BOOK_INK} />

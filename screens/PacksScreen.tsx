@@ -77,7 +77,7 @@ function TierTable() {
   const [open, setOpen] = useState(false);
   const cols = ["packs", "emoji", "stickers", "gifs"] as const;
   return (
-    <PageSection flush>
+    <View>
       <Pressable
         onPress={() => setOpen((o) => !o)}
         accessibilityRole="button"
@@ -111,7 +111,7 @@ function TierTable() {
           <Text style={styles.hint}>{t("creatorPacks.tierTableHint")}</Text>
         </View>
       )}
-    </PageSection>
+    </View>
   );
 }
 
@@ -191,17 +191,15 @@ export default function PacksScreen() {
           status.data.limits.packs === 0 ? (
             <PageSection flush><PackLocked /></PageSection>
           ) : (
-            <PageSection>
-              <Text style={styles.panelText}>
-                {t("creatorPacks.yourTier", {
-                  tier: status.data.tier,
-                  packs: status.data.limits.packs,
-                  emoji: status.data.limits.items.emoji,
-                  stickers: status.data.limits.items.sticker,
-                  gifs: status.data.limits.items.gif,
-                })}
-              </Text>
-            </PageSection>
+            <Text style={styles.subtitle}>
+              {t("creatorPacks.yourTier", {
+                tier: status.data.tier,
+                packs: status.data.limits.packs,
+                emoji: status.data.limits.items.emoji,
+                stickers: status.data.limits.items.sticker,
+                gifs: status.data.limits.items.gif,
+              })}
+            </Text>
           )
         )}
         {!IS_APP_STORE_BUILD && <TierTable />}
@@ -333,7 +331,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingBottom: 14,
   },
   tierRow: { flexDirection: "row", alignItems: "center", paddingVertical: 5 },
   tierBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.08)" },
@@ -368,11 +366,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: "rgba(255,255,255,0.2)",
   },
   input: {
     flex: 1,

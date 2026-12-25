@@ -162,13 +162,13 @@ export default function MaboroshiScreen() {
       <MotionLibraryShowcase compact onPick={clip => setSelectedClip(clip)} />
       {!!deliveryStatus && <Pressable accessibilityRole="button" onPress={() => nav.navigate(ScreenNames.Creator)} className="px-4 py-3"><Text accessibilityLiveRegion="polite" className="text-theme-neutrals-100">{deliveryStatus} {t('creator.referenceLibrary')}</Text></Pressable>}
       {!!savedAssetId && <Pressable accessibilityRole="button" disabled={saving} onPress={() => void editSavedVideo()} className="px-4 py-3"><Text className="text-theme-neutrals-100">{t('creator.editInTimeline')}</Text></Pressable>}
-      {saving && <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 px-4 py-2"><ActivityIndicator /><Text className="text-theme-neutrals-100">{t('common.saving')}</Text></View>}
+      {saving && <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 px-4 py-2"><ActivityIndicator color="#A1A1AA" /><Text className="text-theme-neutrals-100">{t('common.saving')}</Text></View>}
       {!wallet && <Pressable accessibilityRole="button" onPress={() => nav.navigate(ScreenNames.SignIn)} className="m-4 rounded-xl bg-theme-neutrals-100 p-4"><Text className="text-center font-bold text-theme-neutrals-900">{t('common.signIn')}</Text></Pressable>}
       {failed && <Pressable accessibilityRole="button" onPress={() => { setFailed(false); web.current?.reload(); }} className="m-4 p-4"><Text className="text-center text-theme-neutrals-100">{t('common.retry', 'Try again')}</Text></Pressable>}
       <WebView key={wallet || 'guest'} ref={web} source={{ uri: STUDIO }} style={{ flex: 1, backgroundColor: '#090a0b' }}
         originWhitelist={['https://live.dehub.io']} javaScriptEnabled allowsInlineMediaPlayback
         setSupportMultipleWindows={false} allowFileAccess={false} mixedContentMode="never"
-        startInLoadingState renderLoading={() => <ActivityIndicator />}
+        startInLoadingState renderLoading={() => <ActivityIndicator color="#A1A1AA" />}
         onError={() => setFailed(true)} onHttpError={() => setFailed(true)}
         onShouldStartLoadWithRequest={request => {
           if (isMaboroshiStudio(request.url)) return true;

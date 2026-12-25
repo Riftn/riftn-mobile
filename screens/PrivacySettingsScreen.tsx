@@ -643,10 +643,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {hideBadgeAndBalance && (
                 <View
                   accessibilityRole="alert"
-                  className="mx-4 mb-2 rounded-xl px-4 py-3"
-                  style={{ borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)', backgroundColor: 'rgba(239,68,68,0.1)' }}
+                  className="mb-2 px-4 pb-1"
                 >
-                  <Text className="text-theme-neutrals-200 text-xs font-medium leading-5">
+                  <Text className="text-xs leading-5" style={{ color: '#F87171' }}>
                     {t('settings.tipsOffNote')}
                   </Text>
                 </View>
@@ -792,11 +791,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </>
               )}
             </View>
-            <View className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
-              <Text className="text-theme-neutrals-200 text-xs leading-5">
-                {t('settings.onChainPublicWarning')}
-              </Text>
-            </View>
+            <Text className="mt-3 px-4 text-theme-neutrals-300 text-xs leading-5">
+              {t('settings.onChainPublicWarning')}
+            </Text>
           </View>
         </SettingsAnchor>
 

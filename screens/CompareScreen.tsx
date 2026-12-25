@@ -65,10 +65,8 @@ export default function CompareScreen() {
   const peers = PLATFORMS.filter(item => platform === 'all' || item.id === platform);
   const totals = useMemo(() => featureTotals(filtered), [filtered]);
   const known = (value: ComparisonEntry) => markFor(value) !== 'unknown';
-  const mark = (value: ComparisonEntry) => {
-    const state = markFor(value);
-    return <Icon name={state === 'yes' ? 'Check' : state === 'partial' ? 'CircleMinus' : 'X'} size={16} color={state === 'yes' ? '#10b981' : state === 'partial' ? '#f59e0b' : '#f43f5e'} />;
-  };
+  const stateIcon = (state: ReturnType<typeof markFor>) => <Icon name={state === 'yes' ? 'Check' : state === 'partial' ? 'CircleMinus' : 'X'} size={16} color={state === 'yes' ? '#10b981' : state === 'partial' ? '#f59e0b' : '#f43f5e'} />;
+  const mark = (value: ComparisonEntry) => stateIcon(markFor(value));
   const entry = (value: ComparisonEntry, name: string, restricted = false) => <View key={name} style={styles.entry}>
     <View style={styles.entryHeading}>
       <Text style={[styles.name, { color: colors.foreground }]}>{name}</Text>{mark(value)}
@@ -95,10 +93,21 @@ export default function CompareScreen() {
             <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('scope', 'This is a growing catalogue of Riftn capabilities, not a score or an exhaustive audit of every competitor. Platform documentation can lag product changes. Older sources establish a feature, not its current price or limits.')}</Text>
             <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('parity', 'Riftn web, Android and iOS capabilities differ. The iOS app does not offer crypto purchases or reward actions. Device-specific notes remain beside the relevant features. Documentation is not a guarantee of availability or earnings.')}</Text>
             <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('researchLimit', 'This is a documentation comparison, not an end-to-end test of every account, region or device. Riftn source references pin the reviewed code revisions. Independent editors and payment providers count only where explicitly identified as related products. Counts describe catalogue rows, not unique advantages or a feature score.')}</Text>
+            <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('nativeCountMethod', 'Counts below show documented or conditional support among the matching rows. Related products and announcements are counted separately; unknown entries are not treated as absence.')}</Text>
             <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('peerReviewDate', 'Competitor documentation reviewed:')} {COMPETITOR_REVIEWED_ON} · {copy('updatedOn', 'updated')} {UPDATES_REVIEWED_ON}</Text>
           </View>}
-          <Text style={[styles.body, { color: colors.mutedForeground, marginTop: 12 }]}>{copy('nativeCountMethod', 'Counts below show documented or conditional support among the matching rows. Related products and announcements are counted separately; unknown entries are not treated as absence.')}</Text>
-          {[{ id: 'dehub' as const, name: 'Riftn' }, ...peers].map(item => <Text key={item.id} style={[styles.body, { color: colors.mutedForeground }]}>{item.name}: {totals[item.id].yes} / {filtered.length} · {totals[item.id].partial} {copy('nativePartial', 'partial or related-product entries')}</Text>)}
+          <View style={styles.totals}>
+            <View style={styles.total} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <Text style={styles.totalName} />
+              <View style={styles.totalCell}>{stateIcon('yes')}</View>
+              <View style={styles.totalCell}>{stateIcon('partial')}</View>
+            </View>
+            {[{ id: 'dehub' as const, name: 'Riftn' }, ...peers].map(item => <View key={item.id} style={styles.total} accessible accessibilityLabel={`${item.name}: ${totals[item.id].yes} / ${filtered.length} · ${totals[item.id].partial} ${copy('nativePartial', 'partial or related-product entries')}`}>
+              <Text numberOfLines={1} style={[styles.totalName, { color: colors.foreground }]}>{item.name}</Text>
+              <Text style={[styles.totalCell, styles.totalNumber, { color: colors.foreground }]}>{totals[item.id].yes}</Text>
+              <Text style={[styles.totalCell, styles.totalNumber, { color: colors.mutedForeground }]}>{totals[item.id].partial}</Text>
+            </View>)}
+          </View>
         </PageSection>
         <PageTabs<ComparisonView> tabs={[{ id: 'all', label: copy('viewAll', 'All features') }, { id: 'social', label: copy('viewSocial', 'Social only') }, { id: 'lacks', label: copy('viewLacks', 'What Riftn lacks') }]} value={view} onChange={setView} />
         <PageTabs<string> tabs={[{ id: 'all', label: copy('allCategories', 'All categories') }, ...CATEGORIES.map(c => ({ id: c, label: categoryName(c) }))]} value={category} onChange={setCategory} />
@@ -110,7 +119,7 @@ export default function CompareScreen() {
         const shown = expandedId === item.id;
         const rows = [{ name: 'Riftn', value: item.dehub }, ...peers.map(peer => ({ name: peer.name, value: entryFor(item, peer.id) }))];
         const missing = rows.filter(row => !known(row.value)).map(row => row.name);
-        return <PageSection>
+        return <View style={[styles.featureRow, { borderColor: colors.border }]}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: shown }} onPress={() => setExpandedId(shown ? null : item.id)} style={styles.row}>
             <Text style={[styles.feature, { color: colors.foreground }]}>{featureName(item)}</Text>
             {platform === 'all'
@@ -122,7 +131,7 @@ export default function CompareScreen() {
             {rows.filter(row => known(row.value)).map(row => entry(row.value, row.name, row.name === 'Riftn' && item.iosRestricted))}
             {missing.length > 0 && <Text style={[styles.body, { color: colors.mutedForeground, marginTop: 14 }]}>{copy('markUnknown', 'Not found in their docs')}: {missing.join(', ')}</Text>}
           </>}
-        </PageSection>;
+        </View>;
       }}
       ListEmptyComponent={<PageEmpty title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another phrase or clear the category filter.')} action={<Pressable accessibilityRole="button" onPress={() => { setPlatform('all'); setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
     />
@@ -131,8 +140,14 @@ export default function CompareScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: 'transparent' },
   input: { minHeight: 44, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 },
+  featureRow: { paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth },
   headline: { fontSize: 27, fontWeight: '700', marginVertical: 12 },
   body: { fontSize: 14, lineHeight: 21 },
+  totals: { marginTop: 12 },
+  total: { flexDirection: 'row', alignItems: 'center', minHeight: 30 },
+  totalName: { flex: 1, fontSize: 14 },
+  totalCell: { width: 56, alignItems: 'flex-end' },
+  totalNumber: { fontSize: 14, textAlign: 'right', fontVariant: ['tabular-nums'] },
   count: { paddingHorizontal: 16, paddingVertical: 12, fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   feature: { flex: 1, fontSize: 15, fontWeight: '600' },

@@ -4,7 +4,8 @@
  * which are what the widgets read and the stream API stores.
  */
 import React from "react";
-import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { tipGoalSizes } from "../../libs/live-overlay/layout";
 import { setting, type OverlayKind } from "../../libs/live-overlay/registry";
@@ -51,7 +52,7 @@ export function Toggle({ label, hint, value, onChange }: { label: string; hint?:
         <Text className="text-white text-sm font-medium">{label}</Text>
         {hint ? <Text className="text-theme-neutrals-500 text-xs mt-1">{hint}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} />
+      <CustomSwitch value={value} onValueChange={onChange} />
     </View>
   );
 }

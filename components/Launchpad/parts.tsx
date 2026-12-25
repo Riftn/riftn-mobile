@@ -174,13 +174,14 @@ export function TrendingBar({ tokens, onOpen }: { tokens: LaunchpadToken[]; onOp
 
 export function LiveActivity({ trades }: { trades: LaunchpadTrade[] }) {
   const { t } = useTranslation();
+  // Nothing traded yet: the page already says there are no coins.
+  if (!trades.length) return null;
   return (
     <View style={[styles.panel, { padding: 0 }]}>
       <View style={styles.trendHead}>
         <View style={styles.liveDot} />
         <Text style={styles.trendTitle}>{t("launchpad.liveActivity")}</Text>
       </View>
-      {trades.length === 0 && <Text style={[styles.muted, { padding: 16 }]}>{t("launchpad.noTrades")}</Text>}
       {trades.map((trade) => (
         <View key={trade.id} style={styles.tradeRow}>
           <Icon

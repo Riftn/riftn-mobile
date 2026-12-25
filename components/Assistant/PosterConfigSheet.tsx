@@ -26,12 +26,12 @@ import {
   KeyboardAvoidingView,
   Modal,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import CustomSwitch from '../ui/CustomSwitch';
 import Animated, {
   Easing,
   runOnJS,
@@ -607,20 +607,16 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
 
             <View style={s.toggleRow}>
               <Text style={s.toggleLabel}>{t("poster.includeWebsite")}</Text>
-              <Switch
+              <CustomSwitch
                 value={includeWebsite}
                 onValueChange={setIncludeWebsite}
-                trackColor={{ false: 'rgba(255,255,255,0.2)', true: 'rgba(255,255,255,0.5)' }}
-                thumbColor="#F4F4F5"
               />
             </View>
             <View style={s.toggleRow}>
               <Text style={s.toggleLabel}>{t("poster.includeSocials")}</Text>
-              <Switch
+              <CustomSwitch
                 value={includeSocials}
                 onValueChange={setIncludeSocials}
-                trackColor={{ false: 'rgba(255,255,255,0.2)', true: 'rgba(255,255,255,0.5)' }}
-                thumbColor="#F4F4F5"
               />
             </View>
 

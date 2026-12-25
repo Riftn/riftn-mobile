@@ -8,7 +8,8 @@
  * what the relay is actually doing.
  */
 import React, { useState } from "react";
-import { Linking, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -113,7 +114,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
                 <Text className="text-red-400 text-xs">{row.lastError}</Text>
               ) : null}
             </View>
-            <Switch
+            <CustomSwitch
               value={row.enabled}
               onValueChange={(on) => toggle.mutate({ id: row.id, on })}
               accessibilityLabel={t("liveStudio.destinations.toggle")}

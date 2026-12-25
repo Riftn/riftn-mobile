@@ -333,9 +333,9 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
       {isLoading ? (
         [0, 1, 2].map((i) => <SkeletonBlock key={i} style={styles.ladderSkeleton} />)
       ) : rows.length === 0 ? (
-        <ThemePanel style={styles.ladderEmpty}>
+        <View style={styles.ladderEmpty}>
           <Text style={styles.ladderEmptyText}>{t("arcade.kingsGambitBoardEmpty")}</Text>
-        </ThemePanel>
+        </View>
       ) : (
         rows.map((row, index) => (
           <LadderRow key={row.wallet} row={row} rank={index + 1} mine={Boolean(wallet) && row.wallet === wallet} />
@@ -812,10 +812,7 @@ const ArcadeChessOnlineScreen = () => {
         </Pressable>
 
         {!wallet ? (
-          <ThemePanel style={styles.card}>
-            <Text style={styles.signInTitle}>{t("arcade.chessOnline.signInTitle")}</Text>
-            <Text style={styles.signInBody}>{t("arcade.chessOnline.signInBody")}</Text>
-          </ThemePanel>
+          <Text style={styles.signInTitle}>{t("arcade.chessOnline.signInTitle")}</Text>
         ) : (
           <>
             {myLiveMatch ? (
@@ -908,8 +905,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.06)",
     gap: 12,
   },
-  signInTitle: { color: "#D4D4D8", fontSize: 14, textAlign: "center" },
-  signInBody: { color: "#71717A", fontSize: 12, textAlign: "center" },
+  signInTitle: { color: "#D4D4D8", fontSize: 14, textAlign: "center", paddingVertical: 16 },
   resume: {
     borderRadius: 16,
     paddingHorizontal: 16,
@@ -972,7 +968,7 @@ const styles = StyleSheet.create({
   ladder: { marginTop: 18, gap: 6 },
   ladderHead: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 2 },
   ladderBlurb: { color: "#71717A", fontSize: 11, lineHeight: 16, paddingHorizontal: 2, marginBottom: 2 },
-  ladderEmpty: { borderRadius: 12, paddingHorizontal: 16, paddingVertical: 22, backgroundColor: "#18181B" },
+  ladderEmpty: { paddingVertical: 16 },
   ladderEmptyText: { color: "#71717A", fontSize: 12, textAlign: "center" },
   ladderSkeleton: { height: 52, borderRadius: 12, backgroundColor: "#18181B" },
   ladderRow: {

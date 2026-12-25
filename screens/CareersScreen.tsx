@@ -3,13 +3,12 @@
  * every company that is hiring. Each opens its own "Careers at" screen, as on web.
  */
 import React from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton } from "../components/page/PageKit";
 import { SHOW_TILE_WIDE, ShowHero, ShowHeroButton, ShowHeroText, ShowHeroTitle, ShowLine, ShowShelf, ShowTile } from "../components/page/Showroom";
@@ -30,13 +29,7 @@ export default function CareersScreen() {
 
   return (
     <View className="bg-theme-background" style={careersStyles.root}>
-      <ScreenHeader appearance="plain" title={t("careers.pageTitle")} icon="careers"
-        rightContent={isSuccess ? (
-          <Pressable onPress={() => navigation.navigate(ScreenNames.PostJob)} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("careers.postJob")}>
-            <Icon name="Plus" size={22} color="#FFFFFF" />
-          </Pressable>
-        ) : undefined}
-      />
+      <ScreenHeader appearance="plain" title={t("careers.pageTitle")} icon="careers" />
       <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
         <ShowHero
           label={t("careers.workAtRiftn")}

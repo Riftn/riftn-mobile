@@ -219,8 +219,6 @@ export default function FilmReviews({
           {!!review.body && <Text style={styles.reviewBody}>{review.body}</Text>}
         </View>
       ))}
-
-      {!isPending && !summary?.count && me && <Text style={[styles.small, { marginTop: 12 }]}>{t("cinema.beFirst")}</Text>}
     </View>
   );
 }

@@ -167,7 +167,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     if (!startsAt) return { month: "", day: "", when: "" };
     const start = new Date(startsAt);
     return {
-      month: start.toLocaleDateString(lang, { month: "short" }).toUpperCase(),
+      month: start.toLocaleDateString(lang, { month: "short" }),
       day: start.toLocaleDateString(lang, { day: "numeric" }),
       when: formatEventRange(start, endsAt, "long"),
     };
@@ -299,10 +299,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                     onShowOriginal={translation.handleShowOriginal}
                   />
                 )}
-                <View style={styles.metaRow}>
-                  <Icon name="CalendarDays" size={13} color="#A1A1AA" />
-                  <Text style={styles.meta}>{when}</Text>
-                </View>
+                <Text style={[styles.meta, styles.metaLine]}>{when}</Text>
                 {entry && (
                   <Pressable onPress={() => void addEvent()} accessibilityRole="button" style={{ paddingVertical: 8 }}>
                     <Text style={{ color: "#F4F4F5", fontSize: 13, textDecorationLine: "underline" }}>
@@ -311,10 +308,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   </Pressable>
                 )}
                 {!!event.location && (
-                  <View style={styles.metaRow}>
-                    <Icon name="MapPin" size={13} color="#A1A1AA" />
-                    <Text style={styles.meta}>{event.location}</Text>
-                  </View>
+                  <Text style={[styles.meta, styles.metaLine]}>{event.location}</Text>
                 )}
               </View>
               <Pressable onPress={share} style={styles.iconBtn} hitSlop={ICON_BTN_SLOP} accessibilityLabel={t("copy.29887a5ff984", { defaultValue: "Share" })}>
@@ -392,7 +386,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
             )}
 
             {isCreator && isPrivate && pendingList.length > 0 && (
-              <View style={[styles.card, styles.pendingCard]}>
+              <View style={styles.card}>
                 <View style={styles.rowGap}>
                   <Icon name="Clock" size={14} color="#FBBF24" />
                   <Text style={styles.cardTitle}>
@@ -603,11 +597,10 @@ const styles = StyleSheet.create({
   dateMonth: { color: "rgba(255,255,255,0.7)", fontSize: 11, fontWeight: "700" },
   dateDay: { color: "#fff", fontSize: 20, fontWeight: "700" },
   title: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
+  metaLine: { marginTop: 3 },
   meta: { color: "#A1A1AA", fontSize: 13, flexShrink: 1 },
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)" },
-  card: { borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.03)", padding: 12, gap: 6 },
-  pendingCard: { borderColor: "rgba(245,158,11,0.25)", backgroundColor: "rgba(245,158,11,0.05)" },
+  card: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.1)", paddingTop: 14, gap: 6 },
   cardRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardTitle: { color: "#fff", fontSize: 14, fontWeight: "600" },

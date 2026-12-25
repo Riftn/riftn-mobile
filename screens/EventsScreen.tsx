@@ -277,7 +277,7 @@ export default function EventsScreen() {
             onPress={create}
             accessibilityRole="button"
             accessibilityLabel={t("events.createEvent")}
-            className="items-center justify-center bg-theme-neutrals-800"
+            className="items-center justify-center"
             style={{ width: 36, height: 36, borderRadius: 10 }}
           >
             <Icon name="Plus" size={18} color="#FFFFFF" />

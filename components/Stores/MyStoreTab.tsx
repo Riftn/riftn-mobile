@@ -26,11 +26,11 @@ import {
   ActivityIndicator,
   Modal,
   KeyboardAvoidingView,
-  Switch,
   Alert,
   Platform,
   useWindowDimensions,
 } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { DeHubLoader } from "../DeHubLoader";
 import { Image } from "expo-image";
 import { storageImage, storageImageSource } from "../../libs/cdnImage";
@@ -586,7 +586,7 @@ const ListingForm: React.FC<{
 
               <View style={styles.switchRow}>
                 <Text style={styles.switchLabel}>{t("stores.podToggle")}</Text>
-                <Switch
+                <CustomSwitch
                   value={isPod}
                   onValueChange={(v) => {
                     setIsPod(v);
@@ -595,8 +595,6 @@ const ListingForm: React.FC<{
                       setCategory("merch");
                     }
                   }}
-                  trackColor={{ false: "#3F3F46", true: "#FFFFFF" }}
-                  thumbColor={isPod ? "#000000" : "#A1A1AA"}
                 />
               </View>
 
@@ -637,11 +635,9 @@ const ListingForm: React.FC<{
               {!isPod && (
               <View style={styles.switchRow}>
                 <Text style={styles.switchLabel}>{t("stores.digitalItem")}</Text>
-                <Switch
+                <CustomSwitch
                   value={isDigital}
                   onValueChange={setIsDigital}
-                  trackColor={{ false: "#3F3F46", true: "#FFFFFF" }}
-                  thumbColor={isDigital ? "#000000" : "#A1A1AA"}
                 />
               </View>
               )}

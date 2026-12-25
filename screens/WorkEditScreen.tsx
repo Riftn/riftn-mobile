@@ -26,6 +26,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -130,10 +131,7 @@ export default function WorkEditScreen() {
         {isError ? (
           <LoadErrorState message={t("work.jobLoadFailed")} onRetry={() => refetch()} />
         ) : (
-          <View style={styles.center}>
-            <Icon name="Briefcase" size={40} color="#3F3F46" />
-            <Text style={styles.dim}>{t("work.detail.notFound")}</Text>
-          </View>
+          <PageEmpty icon="bounties" title={t("work.detail.notFound")} />
         )}
       </View>
     );
@@ -391,7 +389,6 @@ export default function WorkEditScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
-  dim: { color: "#A1A1AA", fontSize: 13 },
 
   blocked: { padding: 16 },
   blockedText: { color: "#A1A1AA", fontSize: 14, lineHeight: 20 },

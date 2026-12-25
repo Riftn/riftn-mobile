@@ -287,15 +287,8 @@ const RepostQuoteListScreen: React.FC = () => {
         </View>
       );
     }
-    if (!repostHasMore && repostUsers.length > 0) {
-      return (
-        <View className="py-6 items-center">
-          <Text className="text-theme-neutrals-400 text-sm">{t("screens.noMoreReposts")}</Text>
-        </View>
-      );
-    }
     return <View className="h-6" />;
-  }, [repostLoadingMore, repostHasMore, repostUsers.length, t]);
+  }, [repostLoadingMore]);
 
   const quoteFooter = useMemo(() => {
     if (quoteLoadingMore) {
@@ -305,15 +298,8 @@ const RepostQuoteListScreen: React.FC = () => {
         </View>
       );
     }
-    if (!quoteHasMore && quotePosts.length > 0) {
-      return (
-        <View className="py-6 items-center">
-          <Text className="text-theme-neutrals-400 text-sm">{t("screens.noMoreQuotes")}</Text>
-        </View>
-      );
-    }
     return <View className="h-6" />;
-  }, [quoteLoadingMore, quoteHasMore, quotePosts.length, t]);
+  }, [quoteLoadingMore]);
 
   const repostEmpty = useMemo(() => {
     if (repostLoading) return null;
@@ -387,16 +373,6 @@ const RepostQuoteListScreen: React.FC = () => {
           );
         })}
       </View>
-
-      {/* Count indicator */}
-      {!isLoading && (activeTab === "reposts" ? repostTotal : quoteTotal) > 0 && (
-        <View className="px-4 py-2">
-          <Text className="text-theme-neutrals-400 text-sm font-medium">
-            {formatCompactNumber(activeTab === "reposts" ? repostTotal : quoteTotal)}{" "}
-            {activeTab}
-          </Text>
-        </View>
-      )}
 
       {/* Content */}
       {isLoading ? (

@@ -30,6 +30,6 @@ export function ReviewedBatchButton({ owner, scope, label, create, beforePrepare
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy || !owner }} disabled={busy || !owner} onPress={() => void prepare()} className="rounded-xl border border-theme-neutrals-500 px-3 py-3" style={{ opacity: busy || !owner ? 0.4 : 1 }}><Text className="text-sm text-theme-neutrals-100">{t(label)}</Text></Pressable>
     <Text className="mt-2 text-xs text-theme-neutrals-400">{t('creator.batchReviewHint')}</Text>
     {error && <Text accessibilityRole="alert" className="mt-2 text-xs text-theme-neutrals-100">{t(error, { defaultValue: error })}</Text>}
-    {ready && owner && ready.version === epoch.current.version && <Suspense fallback={<ActivityIndicator />}><FlowAuthor key={`${owner}:${ready.flow.id}`} wallet={owner.toLowerCase()} flow={ready.flow} onClose={() => setReady(undefined)} onSaved={() => {}} /></Suspense>}
+    {ready && owner && ready.version === epoch.current.version && <Suspense fallback={<ActivityIndicator color="#A1A1AA" />}><FlowAuthor key={`${owner}:${ready.flow.id}`} wallet={owner.toLowerCase()} flow={ready.flow} onClose={() => setReady(undefined)} onSaved={() => {}} /></Suspense>}
   </View>;
 }

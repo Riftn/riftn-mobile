@@ -262,7 +262,7 @@ const CutHelp = ({ size = 24, color = "currentColor", strokeWidth = 2, fill, ...
   <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><Path d="M28 16A12 12 0 1 1 4 16A12 12 0 1 1 28 16Z" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} /><Path d="M12.3 12.6C12.3 8.5 19.7 8.5 19.7 12.6C19.7 15.2 16 15.4 16 18" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.1} /><Path d="M14.8 21H16Q17.2 21 17.2 22.2V23.4H16Q14.8 23.4 14.8 22.2Z" fill={color} /></Svg>
 );
 const CutInformation = ({ size = 24, color = "currentColor", strokeWidth = 2, fill, ...props }: CutProps) => (
-  <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><Path d="M6 4H17Q26 4 26 15V28H15Q6 28 6 17Z" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} strokeLinejoin="round" /><G transform="translate(16 16) scale(0.7) translate(-16 -16)"><Path d="M14.8 14.192V24.4H15.808Q17.2 24.4 17.2 23.008V12.8H16.192Q14.8 12.8 14.8 14.192Z" fill={color} fillRule="evenodd" /><Path d="M14.8 7.4H16Q17.2 7.4 17.2 8.6V10H16Q14.8 10 14.8 8.8Z" fill={color} fillRule="evenodd" /></G></Svg>
+  <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><Path d="M28 16A12 12 0 1 1 4 16A12 12 0 1 1 28 16Z" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} strokeLinejoin="round" /><G transform="translate(16 16) scale(0.7) translate(-16 -16)"><Path d="M14.8 14.192V24.4H15.808Q17.2 24.4 17.2 23.008V12.8H16.192Q14.8 12.8 14.8 14.192Z" fill={color} fillRule="evenodd" /><Path d="M14.8 7.4H16Q17.2 7.4 17.2 8.6V10H16Q14.8 10 14.8 8.8Z" fill={color} fillRule="evenodd" /></G></Svg>
 );
 const CutReport = ({ size = 24, color = "currentColor", strokeWidth = 2, fill, ...props }: CutProps) => (
   <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><Path d="M4.8000 5.3920L4.8000 29.0000L5.8080 29.0000Q7.2000 29.0000 7.2000 27.6080L7.2000 4.0000L6.1920 4.0000Q4.8000 4.0000 4.8000 5.3920Z" fill={color} fillRule="evenodd" /><Path d="M6 5H17.2Q22.8 5 22.8 10.6V17.8H11.6Q6 17.8 6 12.2" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} strokeLinejoin="round" /></Svg>
@@ -566,7 +566,6 @@ export const cutIcons = {
   Moon: CutAppearance,
   HelpCircle: CutHelp,
   CircleHelp: CutHelp,
-  Info: CutInformation,
   Flag: CutReport,
   Ban: CutBlocked,
   BookOpen: CutDocs,

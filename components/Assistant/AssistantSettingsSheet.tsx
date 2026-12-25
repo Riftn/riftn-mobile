@@ -19,11 +19,11 @@ import {
   useWindowDimensions,
   Modal,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import CustomSwitch from '../ui/CustomSwitch';
 import Animated, {
   Easing,
   runOnJS,
@@ -247,11 +247,9 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
               <View style={{ flex: 1 }}>
                 <Text style={s.rowName}>{t('assistant.alwaysSpeakReplies')}</Text>
               </View>
-              <Switch
+              <CustomSwitch
                 value={settings.alwaysSpeakReplies}
                 onValueChange={(value) => onChange({ alwaysSpeakReplies: value })}
-                trackColor={{ false: 'rgba(255,255,255,0.2)', true: 'rgba(255,255,255,0.5)' }}
-                thumbColor="#F4F4F5"
               />
             </View>
           </SheetScrollView>

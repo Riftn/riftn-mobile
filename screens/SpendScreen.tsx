@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Icon from '../components/ui/Icon';
 import {
   Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
   type DimensionValue,
@@ -154,7 +155,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
       </PageSection>
       {list.isPending && <PageContentSkeleton />}
       {list.isError && (
-        <PageSection><KitButton label={t('games.spend.retryList')} onPress={() => void list.refetch()} /></PageSection>
+        <KitButton variant="quiet" label={t('games.spend.retryList')} onPress={() => void list.refetch()} style={{ marginHorizontal: 12, marginBottom: 12 }} />
       )}
       {list.data && (['games', 'open'] as const).map(key => (
         <PageSection key={key} title={t('games.spend.list_' + key)}>
@@ -364,9 +365,10 @@ export default function SpendScreen() {
             </>
           )}
           <PageSection>
-            <Pressable style={styles.gameRow} accessibilityRole="button" accessibilityState={{ expanded: showRules }}
+            <Pressable style={[styles.gameRow, styles.rulesRow]} accessibilityRole="button" accessibilityState={{ expanded: showRules }}
               onPress={() => setShowRules(value => !value)}>
               <Text className="text-theme-neutrals-100" style={styles.strong}>{t('games.spend.rules')}</Text>
+              <Icon name={showRules ? 'ChevronUp' : 'ChevronDown'} size={18} color="#A1A1AA" />
             </Pressable>
             {showRules && <Text className="text-theme-neutrals-300" style={styles.rules}>{t('games.spend.ruleText')}</Text>}
           </PageSection>
@@ -388,6 +390,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   rules: { fontSize: 14, lineHeight: 20 },
   disclaimer: { marginHorizontal: 16, marginVertical: 10, fontSize: 13 },
+  rulesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   gameRow: { minHeight: 44, justifyContent: 'center', gap: 3, paddingVertical: 8 },
   board: { direction: 'ltr', position: 'relative', aspectRatio: 6 / 5, overflow: 'hidden', borderRadius: 18, marginHorizontal: 16, marginBottom: 12, backgroundColor: '#13663b', borderWidth: 1, borderColor: '#13663b' },
   boardCenter: { position: 'absolute', top: '16.6667%', left: '16.6667%', bottom: '16.6667%', right: '16.6667%', backgroundColor: '#e2f2dc', alignItems: 'center', justifyContent: 'center', padding: 8 },

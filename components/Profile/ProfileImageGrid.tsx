@@ -16,6 +16,7 @@ import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { hintedImageRatio } from "../../libs/image-size-hints";
 import { profilePhotoRows } from "../../libs/profile-photo-rows";
 import { profileHeaderBleed } from "./profileHeaderBleed";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const imagePath = (post: ImagePost) => post.imageUrls?.[0] || post.imageUrl || post.thumbnailUrl || "";
 
@@ -169,7 +170,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
         scrollEnabled={scrollEnabled}
         onEndReached={onEndReached}
-        onEndReachedThreshold={1}
+        onEndReachedThreshold={PAGE_LEAD}
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -196,7 +197,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       removeClippedSubviews={false}
       scrollEnabled={scrollEnabled}
       onEndReached={onEndReached}
-      onEndReachedThreshold={1}
+      onEndReachedThreshold={PAGE_LEAD}
       onScroll={onScroll}
       ListHeaderComponent={ListHeaderComponent}
       scrollEventThrottle={16}

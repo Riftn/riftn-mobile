@@ -19,7 +19,8 @@ import DuotoneColours from "./DuotoneColours";
  * changes into a single undo step.
  */
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { EditorRange as Range } from "./EditorRange";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
@@ -118,7 +119,7 @@ export function Toggle({ label, value, onChange }: { label: string; value: boole
   return (
     <View className="flex-row items-center justify-between mb-2">
       <Text className="text-white text-sm">{label}</Text>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
+      <CustomSwitch value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 }

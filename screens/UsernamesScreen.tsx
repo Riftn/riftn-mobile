@@ -41,7 +41,7 @@ import Avatar from "../components/common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -96,15 +96,10 @@ const UsernameCard: React.FC<{
   // the balance AND the grandfathered lock together, so a holder does not wear
   // a lower badge here than on their own profile if the payload ever grows one.
   const badgeImg = getBadgeUrlFor(seller as any);
-  const facts = [
-    t("usernames.chars", { count: listing.length }),
-    listing.isNumeric && t("usernames.numbersOnly"),
-  ].filter(Boolean);
   // A seller who goes by the name on sale would only repeat it.
   const showSeller = (seller.displayName || "").toLowerCase() !== listing.username.toLowerCase();
 
   return (
-    <PageSection flush>
     <Pressable style={styles.card} onPress={onPress}>
       {/* Left. `minWidth: 0` is what lets this shrink so the price stays on the
           row — without it the flex child keeps its intrinsic width and pushes
@@ -114,8 +109,6 @@ const UsernameCard: React.FC<{
           <Text style={styles.at}>@</Text>
           {listing.username}
         </Text>
-
-        <Text style={styles.facts}>{facts.join(" · ")}</Text>
 
         {showSeller && <View style={styles.sellerRow}>
           <Avatar
@@ -144,7 +137,6 @@ const UsernameCard: React.FC<{
         <Text style={styles.cardPriceUnit}><DhbCoin size={12} /> {listing.priceDhb.toLocaleString(appLocale(), { maximumFractionDigits: 6 })}</Text>
       </View>
     </Pressable>
-    </PageSection>
   );
 };
 
@@ -393,7 +385,6 @@ export function UsernamesBody({
               renderItem={({ item }) => (
                 <UsernameCard listing={item} onPress={() => openListing(item)} />
               )}
-              // Rows run edge to edge (PageSection); the banner keeps the gutter.
               ListHeaderComponent={banner ? <View style={styles.bannerWrap}>{banner}</View> : null}
               contentContainerStyle={{
                 paddingBottom: insets.bottom + 96,
@@ -538,8 +529,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingHorizontal: H_PADDING,
+    marginHorizontal: H_PADDING,
     paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.12)",
   },
   bannerWrap: { paddingHorizontal: H_PADDING },
   // minWidth: 0 lets this shrink so the price stays on the row. Without it the
@@ -548,7 +541,6 @@ const styles = StyleSheet.create({
   cardPriceCol: { flexShrink: 0, alignItems: "flex-end" },
   handle: { color: "#FFFFFF", fontWeight: "700", flexShrink: 0 },
   at: { color: "#808089" },
-  facts: { color: "#D4D4D8", fontSize: 12, lineHeight: 17 },
   cardDesc: { color: "#A1A1AA", fontSize: 11, lineHeight: 15 },
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },

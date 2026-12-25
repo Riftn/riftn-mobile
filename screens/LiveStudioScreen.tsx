@@ -8,7 +8,8 @@
  * never reach a stream's viewers.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Animated, Easing, ScrollView, Switch, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Alert, Animated, Easing, ScrollView, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import CustomSwitch from "../components/ui/CustomSwitch";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import type { AppStackParamList } from "../navigation/types";
@@ -17,7 +18,7 @@ import { useUser } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageTabs } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { SettingsOptionModal } from "../components/Settings/SettingsPrimitives";
@@ -295,7 +296,7 @@ export default function LiveStudioScreen() {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("liveStudio.title")} canGoBack />
-        <Text className="text-theme-neutrals-400 text-sm p-4">{t("liveStudio.loadFailed")}</Text>
+        <PageEmpty title={t("liveStudio.loadFailed")} />
       </View>
     );
   }
@@ -468,7 +469,7 @@ export default function LiveStudioScreen() {
                       {isKnownKind(w.kind) ? t(`liveStudio.kinds.${w.kind}`) : w.kind}
                     </Text>
                   </TouchableOpacity>
-                  <Switch value={w.enabled} onValueChange={(v) => update(w.id, { enabled: v })} accessibilityLabel={t("liveStudio.visible")} />
+                  <CustomSwitch value={w.enabled} onValueChange={(v) => update(w.id, { enabled: v })} accessibilityLabel={t("liveStudio.visible")} />
                   <TouchableOpacity onPress={() => remove(w.id)} accessibilityLabel={t("liveStudio.remove")} className="p-1">
                     <Icon name="Trash2" size={16} color="#a1a1aa" />
                   </TouchableOpacity>

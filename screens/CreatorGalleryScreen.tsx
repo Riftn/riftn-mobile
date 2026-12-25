@@ -18,6 +18,7 @@ import Avatar from '../components/common/Avatar';
 import { getAccountSummaries } from '../services/user.service';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import ScreenHeader from '../components/ScreenHeader';
+import { PageEmpty } from "../components/page/PageKit";
 import SmartImage from '../components/common/SmartImage';
 import ImageViewerModal from '../components/common/ImageViewerModal';
 import FeedActionBar from '../components/Home/FeedActionBar';
@@ -175,9 +176,9 @@ export default function CreatorGalleryScreen() {
       onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; if (list.hasNextPage && !list.isFetchingNextPage && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) void list.fetchNextPage(); }}>
       {list.isLoading && <MosaicSkeleton />}
       {list.isError && <GalleryCard><View style={{ padding: 24, gap: 12, alignItems: 'flex-start' }}><Text style={styles.muted}>{t('common.failedToLoad')}</Text>{button(t('common.retry', { defaultValue: 'Retry' }), () => void list.refetch())}</View></GalleryCard>}
-      {!list.isLoading && !list.isError && !items.length && <GalleryCard><View style={{ padding: 24, alignItems: 'center' }}><Text style={styles.muted}>{t('creator.gallery.empty')}</Text></View></GalleryCard>}
+      {!list.isLoading && !list.isError && !items.length && <PageEmpty icon="creator" title={t('creator.gallery.empty')} />}
       <View style={{ flexDirection: 'row', gap: 10 }}>{[0, 1].map(column => <View key={column} style={{ flex: 1 }}>{items.filter((_, i) => i % 2 === column).map(row => <MosaicImage key={row.id} item={row} onPress={() => nav.setParams({ id: row.id, commentId: undefined, comment: undefined })} />)}</View>)}</View>
-      {list.isFetchingNextPage && <ActivityIndicator style={{ marginTop: 8 }} />}
+      {list.isFetchingNextPage && <ActivityIndicator color="#A1A1AA" style={{ marginTop: 8 }} />}
     </ScrollView>}
     </MenuViewport>
     <ImageViewerModal images={fullscreen && item ? [item.image_url] : null} onClose={() => setFullscreen(false)} allowDownload />

@@ -108,7 +108,7 @@ function PersonLine({ person, meta }: { person: ModerationPerson; meta?: string 
 function Row({ children, testID }: { children: React.ReactNode; testID?: string }) {
   const c = useKitColors();
   return (
-    <View testID={testID} style={[styles.row, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
+    <View testID={testID} style={[styles.row, { borderColor: c.hairline }]}>
       {children}
     </View>
   );
@@ -326,29 +326,6 @@ function YourBan({ overview }: { overview: ModerationOverview }) {
   );
 }
 
-function Counts({ counts, onPick }: { counts?: ModerationOverview["counts"]; onPick: (t: ModerationTab) => void }) {
-  const { tx } = useModerationText();
-  const c = useKitColors();
-  const cells: { tab: ModerationTab; label: string; value?: number }[] = [
-    { tab: "appeals", label: tx("countAppeals"), value: counts?.openAppeals },
-    { tab: "posts", label: tx("countPosts"), value: counts?.posts },
-    { tab: "chat", label: tx("countChat"), value: counts?.chat },
-    { tab: "banned", label: tx("countBanned"), value: counts?.banned },
-  ];
-  return (
-    <View style={styles.counts}>
-      {cells.map((cell) => (
-        <Pressable key={cell.tab} onPress={() => onPick(cell.tab)} accessibilityRole="button" style={({ pressed }) => ({ width: "48.5%", opacity: pressed ? 0.85 : 1 })}>
-          <View style={[styles.countCell, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
-            <Text style={styles.countValue}>{cell.value == null ? "–" : formatCount(cell.value)}</Text>
-            <Text numberOfLines={1} style={styles.small}>{cell.label}</Text>
-          </View>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
 function Rules({ overview }: { overview?: ModerationOverview }) {
   const { tx } = useModerationText();
   const c = useKitColors();
@@ -446,7 +423,6 @@ export function ModerationList({
           <PageSection>
             <Text style={[styles.heading]}>{tx("heading")}</Text>
             <Text style={[styles.body, { color: MUTED, marginTop: 4 }]}>{tx("intro")}</Text>
-            <Counts counts={ov?.counts} onPick={setTab} />
           </PageSection>
           {ov?.me?.isBanned ? <YourBan overview={ov} /> : null}
         </>
@@ -456,9 +432,9 @@ export function ModerationList({
         onChange={setTab}
         tabs={[
           { id: "appeals", label: tx("tabAppeals"), count: ov?.counts.openAppeals || undefined },
-          { id: "posts", label: tx("tabPosts") },
-          { id: "chat", label: tx("tabChat") },
-          { id: "banned", label: tx("tabBanned") },
+          { id: "posts", label: tx("tabPosts"), count: ov?.counts.posts || undefined },
+          { id: "chat", label: tx("tabChat"), count: ov?.counts.chat || undefined },
+          { id: "banned", label: tx("tabBanned"), count: ov?.counts.banned || undefined },
         ]}
       />
       {tab === "appeals" ? (
@@ -490,9 +466,9 @@ export function ModerationList({
   ) : tab === "appeals" ? (
     <PageEmpty icon="moderation" title={which === "open" ? tx("noAppealsTitle") : tx("noClosedTitle")} body={which === "open" ? tx("noAppealsBody") : undefined} />
   ) : tab === "posts" ? (
-    <PageEmpty icon="moderation" title={tx("noPostsTitle")} body={tx("noPostsBody")} />
+    <PageEmpty icon="moderation" title={tx("noPostsTitle")} />
   ) : tab === "chat" ? (
-    <PageEmpty icon="messages" title={tx("noChatTitle")} body={tx("noChatBody")} />
+    <PageEmpty icon="messages" title={tx("noChatTitle")} />
   ) : (
     <PageEmpty icon="moderation" title={tx("noBannedTitle")} />
   );
@@ -543,7 +519,7 @@ export function ModerationList({
 const styles = StyleSheet.create({
   cell: { paddingHorizontal: 12, paddingBottom: 12 },
   postCell: { paddingBottom: 12 },
-  row: { borderRadius: 12, padding: 12, borderWidth: StyleSheet.hairlineWidth },
+  row: { paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth },
   person: { flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },
   name: { fontSize: 14, fontWeight: "600", color: INK },
   meta: { fontSize: 12, color: MUTED, marginTop: 2 },
@@ -559,8 +535,5 @@ const styles = StyleSheet.create({
   statusChip: { borderRadius: 8, paddingHorizontal: 10, height: 28, justifyContent: "center", flexShrink: 0 },
   statusLabel: { fontSize: 12, fontWeight: "600" },
   input: { marginTop: 8, minHeight: 96, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, lineHeight: 20, color: INK, textAlignVertical: "top" },
-  counts: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8, marginTop: 12 },
-  countCell: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth },
-  countValue: { fontSize: 18, fontWeight: "700", color: INK, lineHeight: 22 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 6 },
 });

@@ -60,7 +60,6 @@ export const cutIconGlyphs: Partial<Record<string, { o: string; f?: string }>> =
   House: { o: "\ue039", f: "\ue03a" },
   Image: { o: "\ue03b" },
   Images: { o: "\ue03b" },
-  Info: { o: "\ue03c" },
   Landmark: { o: "\ue03d" },
   Languages: { o: "\ue03e" },
   LayoutDashboard: { o: "\ue03f" },

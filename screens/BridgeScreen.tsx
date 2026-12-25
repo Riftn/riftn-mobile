@@ -70,8 +70,7 @@ export default function BridgeScreen() {
           <PageSection flush>
             <PageEmpty
               icon="bridge"
-              title={t("nav.bridge")}
-              body={t("bridge.signInToBridge")}
+              title={t("bridge.signInToBridge")}
               action={<KitButton label={t("common.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
             />
           </PageSection>

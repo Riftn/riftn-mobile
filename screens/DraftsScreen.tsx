@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -10,6 +10,7 @@ import { DeHubLoader } from "../components/DeHubLoader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty } from "../components/page/PageKit";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useDrafts } from "../hooks/useDrafts";
@@ -149,21 +150,6 @@ const DraftsScreen: React.FC = () => {
 
   const keyExtractor = useCallback((item: Draft) => item.id, []);
 
-  const EmptyState = useMemo(
-    () => (
-      <View className="flex-1 items-center justify-center px-8 pt-24">
-        <Ionicons name="document-text-outline" size={48} color="#6F7174" />
-        <Text className="text-theme-neutrals-400 text-base mt-4 text-center">
-          {t("drafts.emptyTitle")}
-        </Text>
-        <Text className="text-theme-neutrals-500 text-sm mt-1 text-center">
-          {t("drafts.emptyDescription")}
-        </Text>
-      </View>
-    ),
-    [t],
-  );
-
   return (
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader title={t("screens.drafts")} />
@@ -180,7 +166,7 @@ const DraftsScreen: React.FC = () => {
             flexGrow: 1,
             paddingBottom: 20,
           }}
-          ListEmptyComponent={EmptyState}
+          ListEmptyComponent={<PageEmpty icon="files" title={t("drafts.emptyTitle")} />}
           showsVerticalScrollIndicator={false}
         />
       )}

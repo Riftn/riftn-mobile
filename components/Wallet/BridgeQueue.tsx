@@ -74,10 +74,10 @@ export default function BridgeQueue() {
   return (
     <PageSection
       title={t("bridge.queueTitle")}
-      action={<Text style={styles.count}>{t("bridge.transferCount", { count: transfers.length })}</Text>}
+      action={transfers.length ? <Text style={styles.count}>{t("bridge.transferCount", { count: transfers.length })}</Text> : undefined}
     >
 
-      <View style={styles.searchBox}>
+      {transfers.length ? <View style={styles.searchBox}>
         <Icon name="Search" size={14} color="rgba(255,255,255,0.35)" />
         <TextInput
           value={search}
@@ -91,7 +91,7 @@ export default function BridgeQueue() {
           autoCorrect={false}
           style={[styles.searchInput, FIELD_TEXT]}
         />
-      </View>
+      </View> : null}
 
       {isLoading ? (
         <View style={styles.center}>

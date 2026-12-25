@@ -4,6 +4,7 @@ import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageSection, KitButton } from '../components/page/PageKit';
+import { PageRow } from '../components/page/PageRow';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { agentTaskRequest, type AIAgent, type AgentTask, type AgentTaskAction } from '../services/agents.service';
 import { openInApp } from '../libs/links.utils';
@@ -11,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import LiquidGlass from '../components/ui/LiquidGlass';
 import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windowRange, type WindowAction, type WindowPreset } from '../libs/agent-task-window';
 import { requireAiConsent } from '../libs/ai-consent';
+import { formatCount } from '../libs/format-count';
 
 const actionNames: Record<string, string> = { dehub_follow: 'agents.tasks.follow', dehub_vote: 'agents.tasks.reaction', dehub_post_create: 'agents.tasks.post', dehub_comment: 'agents.tasks.comment', dehub_update_profile: 'agents.tasks.profile', dehub_view: 'agents.tasks.window.view' };
 
@@ -67,16 +69,18 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       {task.swarm_id && <Text style={styles.muted}>{t('agents.tasks.swarmMember', { index: (task.swarm_index ?? 0) + 1, total: task.swarm_size })}</Text>}
       <Text style={styles.muted}>{t('agents.tasks.meta', { agent: agents.find(agent => agent.id === task.agent_id)?.name || 'agent', status: t(`agents.tasks.status.${task.status}`, { defaultValue: task.status }), total: task.completed_actions })}</Text>
       {task.message && <Text style={styles.text}>{task.message}</Text>}
-      {task.status === 'queued' && <Text style={styles.muted}>{t('agents.tasks.next', { time: new Date(task.next_run_at).toLocaleString() })}</Text>}
-      {['queued', 'running'].includes(task.status) && <KitButton variant="quiet" label={t('agents.tasks.pause')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: 'pause' })} />}
-      {['paused', 'failed'].includes(task.status) && <KitButton variant="quiet" label={task.needs_review ? t('agents.tasks.skip') : t('agents.tasks.resume')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: task.needs_review ? 'skip' : 'resume' })} />}
-      <KitButton variant="quiet" label={historyId === task.id ? t('agents.tasks.hideActivity') : t('agents.tasks.activity')} onPress={() => setHistoryId(historyId === task.id ? null : task.id)} />
+      {task.status === 'queued' && <Text style={styles.muted}>{t('agents.tasks.next', { time: new Date(task.next_run_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) })}</Text>}
+      <View style={styles.row}>
+        {['queued', 'running'].includes(task.status) && <KitButton fit variant="quiet" label={t('agents.tasks.pause')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: 'pause' })} />}
+        {['paused', 'failed'].includes(task.status) && <KitButton fit variant="quiet" label={task.needs_review ? t('agents.tasks.skip') : t('agents.tasks.resume')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: task.needs_review ? 'skip' : 'resume' })} />}
+        <KitButton fit variant="quiet" label={historyId === task.id ? t('agents.tasks.hideActivity') : t('agents.tasks.activity')} onPress={() => setHistoryId(historyId === task.id ? null : task.id)} />
+      </View>
       {historyId === task.id && <>
         {history.error && <Text style={styles.error}>{history.error.message}</Text>}
         {history.isLoading && <Text style={styles.muted}>{t('agents.tasks.loadingActivity')}</Text>}
         {history.data?.actions.map(action => <View key={action.id} style={styles.card}>
           <Text style={styles.text}>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })}</Text>
-          <Text style={styles.muted}>{new Date(action.created_at).toLocaleString()}</Text>
+          <Text style={styles.muted}>{new Date(action.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text>
           {action.target !== 'single' && <Text selectable style={styles.muted}>{action.target}</Text>}
           {action.result?.content && <Text style={styles.text}>{action.result.content}</Text>}
           {action.result?.error && <Text style={styles.error}>{action.result.error}</Text>}
@@ -88,9 +92,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       </>}
     </View>;
   return <PageSection><View style={styles.panel}>
-    <View style={styles.name}>
-      <Text style={styles.title}>{t('agents.tasks.title')}</Text>
-    </View>
+    <Text style={styles.title}>{t('agents.tasks.title')}</Text>
     {active.length ? <>
       {team && active.length > 1 && <View style={styles.row}>
         <KitButton variant={swarm ? 'quiet' : 'primary'} label={t('agents.tasks.oneAgent')} onPress={() => { setSwarm(false); setRequestId(randomUUID()); create.reset(); }} />
@@ -157,7 +159,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     {create.error && <Text accessibilityRole="alert" style={styles.error}>{create.error.message}</Text>}
     {control.error && <Text accessibilityRole="alert" style={styles.error}>{control.error.message}</Text>}
     {create.isSuccess && <Text accessibilityRole="alert" style={styles.text}>{t('agents.tasks.queued')}</Text>}
-    <View style={styles.row}><Text style={styles.title}>{t('agents.tasks.list')}</Text><KitButton variant="quiet" label={t('agents.tasks.refresh')} disabled={tasks.isFetching} onPress={refresh} /></View>
+    {currentTasks.length > 0 && <Text style={styles.title}>{t('agents.tasks.list')}</Text>}
     {tasks.error && <Text accessibilityRole="alert" style={styles.error}>{tasks.error.message}</Text>}
     {tasks.isLoading && <Text style={styles.muted}>{t('agents.tasks.loading')}</Text>}
     {swarmGroups.map(id => {
@@ -177,13 +179,13 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     })}
     {currentTasks.filter(task => !task.swarm_id).map(renderTask)}
     {pastTasks.length > 0 && <>
-      <KitButton variant="quiet" label={`${t('agents.tasks.list')} · ${pastTasks.length}`} onPress={() => setShowPast(value => !value)} />
+      <PageRow open={showPast} label={`${t('agents.tasks.past', 'Finished tasks')} · ${formatCount(pastTasks.length)}`} onPress={() => setShowPast(value => !value)} />
       {showPast && pastTasks.map(renderTask)}
     </>}
   </View></PageSection>;
 }
 const styles = StyleSheet.create({
-  panel: { gap: 16 }, name: { flexDirection: 'row', alignItems: 'center', gap: 6 }, title: { color: '#fff', fontSize: 16, lineHeight: 22, fontWeight: '600' }, text: { color: '#fff', fontSize: 14, lineHeight: 21 },
+  panel: { gap: 16 }, title: { color: '#fff', fontSize: 16, lineHeight: 22, fontWeight: '600' }, text: { color: '#fff', fontSize: 14, lineHeight: 21 },
   muted: { color: '#D4D4D8', fontSize: 13, lineHeight: 20 }, error: { color: '#fca5a5', fontSize: 13 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   chip: { padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#333' }, selected: { borderColor: '#fff' },

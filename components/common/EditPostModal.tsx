@@ -677,15 +677,14 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       />
       <Hairline />
       <SwitchRow
-        title={commentsDisabled ? t("editPost.commentsOff") : t("editPost.allowComments")}
-        hint={commentsDisabled ? t("editPost.commentsOffHint") : undefined}
+        title={t("editPost.allowComments")}
         value={!commentsDisabled}
         onChange={(on) => setCommentsDisabled(!on)}
       />
       {/* Made for kids and mature are opposites: marking one clears or locks
           the other, because the server refuses the pair. */}
       <SwitchRow
-        title={isForKids ? t("upload.madeForKids", "Made for kids") : t("upload.markMadeForKids", "Mark as made for kids")}
+        title={t("upload.madeForKids", "Made for kids")}
         hint={isMature
           ? t("upload.madeForKidsBlockedByMature", "A post marked mature cannot also be published for children.")
           : isForKids
@@ -697,7 +696,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       />
       {MATURE_CONTENT_ENABLED ? (
         <SwitchRow
-          title={isMature ? t("editPost.markedMature") : t("editPost.markMature")}
+          title={t("editPost.markMature")}
           hint={isMature ? t("editPost.markedMatureHint") : t("editPost.markMatureHint")}
           value={isMature}
           onChange={(on) => {

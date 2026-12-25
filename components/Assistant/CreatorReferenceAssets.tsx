@@ -77,12 +77,12 @@ export default memo(function CreatorReferenceAssets({ assets, mode, onChange, on
         <Pressable className="flex-1" onPress={() => { onClose(); setLibraryVisible(false); }} accessibilityLabel={t('common.close')} />
         <View className="max-h-[75%] rounded-t-3xl bg-theme-neutrals-900 p-4 pb-8">
           <Text className="mb-3 text-lg font-bold text-theme-neutrals-100">{t('dm.attachImage')}</Text>
-          {busy && <ActivityIndicator />}
+          {busy && <ActivityIndicator color="#A1A1AA" />}
           {!libraryVisible ? <>
             <Pressable onPress={() => { onClose(); setLibraryVisible(true); }} disabled={busy} accessibilityRole="button" className="mb-2 rounded-xl bg-theme-neutrals-800 p-4"><Text className="text-theme-neutrals-100">{t('creator.referenceLibrary')}</Text></Pressable>
             <Pressable onPress={() => void pick()} disabled={busy} accessibilityRole="button" className="rounded-xl bg-theme-neutrals-800 p-4"><Text className="text-theme-neutrals-100">{t('creator.referenceUpload')}</Text></Pressable>
           </> : <ScrollView>
-            {library.isLoading && <ActivityIndicator />}
+            {library.isLoading && <ActivityIndicator color="#A1A1AA" />}
             {!choices.length && <Text className="text-theme-neutrals-400">{t(wallet ? 'creator.libraryEmpty' : 'creator.signInToSee')}</Text>}
             {choices.map(job => <Pressable key={job.id} className="mb-2 flex-row items-center gap-3 rounded-xl bg-theme-neutrals-800 p-2" onPress={async () => {
               if (job.kind === 'video') {

@@ -142,7 +142,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
         {rows === null ? (
           <ActivityIndicator color="#fff" style={{ marginVertical: 20 }} />
         ) : rows.length === 0 ? (
-          <Text style={styles.empty}>{t("stories.noCommentsYet", { defaultValue: "No comments yet. Say something everyone can see." })}</Text>
+          <Text style={styles.empty}>{t("stories.noCommentsYet", { defaultValue: "No comments yet." })}</Text>
         ) : (
           <ScrollView style={{ maxHeight: Math.min(200, height * 0.22), flexGrow: 0 }} keyboardShouldPersistTaps="handled">
             {rows.map((c) => (

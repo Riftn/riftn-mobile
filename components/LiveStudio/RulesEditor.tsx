@@ -7,7 +7,8 @@
  * creator's own screens only.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -122,7 +123,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
             >
               <Text className="text-white text-xs font-medium">{t("liveStudio.rules.test")}</Text>
             </TouchableOpacity>
-            <Switch value={rule.enabled} onValueChange={(v) => update(rule.id, { enabled: v })} accessibilityLabel={t("liveStudio.rules.enabled")} />
+            <CustomSwitch value={rule.enabled} onValueChange={(v) => update(rule.id, { enabled: v })} accessibilityLabel={t("liveStudio.rules.enabled")} />
             <TouchableOpacity onPress={() => edit(rules.filter((r) => r.id !== rule.id))} accessibilityLabel={t("liveStudio.rules.remove")} className="p-1" hitSlop={8}>
               <Icon name="Trash2" size={16} color="#a1a1aa" />
             </TouchableOpacity>

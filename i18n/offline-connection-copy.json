@@ -175,7 +175,7 @@
     "tryAgain": "Δοκιμάστε ξανά"
   },
   "en": {
-    "noInternetTitle": "No Internet Connection",
+    "noInternetTitle": "No internet connection",
     "noInternetBody": "Please check your internet connection and try again. You need to be connected to the internet to use Riftn.",
     "noInternetStatus": "Offline - No network connection",
     "noInternetHint": "Make sure Wi-Fi or mobile data is turned on, then tap \"{{action}}\"",

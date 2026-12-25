@@ -161,6 +161,7 @@ import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from '../libs/format-count';
 import { BoldText } from "../libs/bold-markup";
 import { personHandle, someone } from "../libs/person-name";
+import { PAGE_LEAD } from "../libs/pageLead";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
@@ -922,7 +923,7 @@ function TranslateRequestField({ text, setText, limit, disabled }: {
     <>
       <Pressable accessibilityRole="button" onPress={translator.openPicker}
         disabled={disabled || translator.busy} style={styles.promptDetails}>
-        {translator.busy ? <ActivityIndicator size="small" /> : <Icon name="Languages" size={16} color="#808089" />}
+        {translator.busy ? <ActivityIndicator color="#A1A1AA" size="small" /> : <Icon name="Languages" size={16} color="#808089" />}
         <Text style={styles.promptHint}>{t("common.translate")} · {languageLabel(translator.lang)}</Text>
       </Pressable>
       {translator.pickerOpen && <LanguageSelectModal visible selected={translator.lang}
@@ -1027,7 +1028,7 @@ const PromptComposer: React.FC<{
               if (!isSignedIn || needsUsername) { openSignIn(); return; }
               void expansion.toggle();
             }}>
-            {expansion.busy ? <ActivityIndicator size="small" /> : <Icon name={expansion.canUndo ? "Undo2" : "Sparkles"} size={16} color="#A1A1AA" />}
+            {expansion.busy ? <ActivityIndicator color="#A1A1AA" size="small" /> : <Icon name={expansion.canUndo ? "Undo2" : "Sparkles"} size={16} color="#A1A1AA" />}
             <Text style={styles.promptHint}>{t(expansion.canUndo ? "common.undo" : "calls.expand")}</Text>
           </Pressable>
           <TranslateRequestField text={description} setText={setDescription} limit={DESC_MAX} disabled={submitting || expansion.busy} />
@@ -1497,7 +1498,7 @@ function FeatureRequestsBoard() {
   const noMatchCopy = debouncedSearch.trim()
     ? { title: t("features.noSearchResults"), body: "" }
     : { title: t("filters.noMatches"), body: "" };
-  const emptyCopy = savedOnly
+  const emptyCopy: { title: string; body?: string } = savedOnly
     ? savedIds.length ? noMatchCopy : { title: t("buildSaved.empty"), body: t("buildSaved.emptyHint") }
     : showNotFeasible
     ? debouncedSearch.trim()
@@ -1509,21 +1510,18 @@ function FeatureRequestsBoard() {
     : tab === "shipped"
       ? isFiltering
         ? noMatchCopy
-        : { title: t("features.noShippedYet"), body: t("features.shippedAppearHere") }
+        : { title: t("features.noShippedYet") }
       : tab === "options"
         ? isFiltering
           ? noMatchCopy
-          : { title: t("features.optionsEmptyTitle"), body: t("features.optionsEmptyBody") }
+          : { title: t("features.optionsEmptyTitle") }
       : tab === "shipping"
         ? isFiltering
           ? noMatchCopy
-          : {
-              title: t("features.noShippingYet", "Nothing in progress"),
-              body: t("features.shippingAppearHere", "Requests being built will appear here."),
-            }
+          : { title: t("features.noShippingYet", "Nothing in progress") }
         : isFiltering
           ? noMatchCopy
-          : { title: t("features.noRequestsYet"), body: t("features.beFirstIdea") };
+          : { title: t("features.noRequestsYet") };
 
   // The root SafeAreaView above the navigator already pays the status bar
   // inset; paying it again here pushed the header down a second band.
@@ -1953,7 +1951,7 @@ function FeatureRequestsBoard() {
               tintColor={theme.colors.accent}
             />
           }
-          onEndReachedThreshold={0.6}
+          onEndReachedThreshold={PAGE_LEAD}
           onEndReached={() => {
             if (paged && hasNextPage && !isFetchingNextPage) void fetchNextPage();
           }}

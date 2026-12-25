@@ -17,7 +17,7 @@ export default function DocumentFonts({ project, apply }: { project: ProjectSnap
   const source = fonts.find(font => font.family === from) ?? fonts[0];
   const target = GOOGLE_FONTS.find(font => font.family === to);
   if (!fonts.length) return null;
-  return <View className="rounded-lg border border-white/15 p-3" style={{ gap: 8 }}>
+  return <View className="border-t border-white/10 py-3" style={{ gap: 8 }}>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} className="min-h-[40px] justify-center"><Text className="text-xs font-semibold text-white">{t("editor.fonts.replaceDesign", { defaultValue: "Replace a font throughout this design" })}</Text></Pressable>
     {open && <>
       <Text className="text-xs text-white/55">{t("editor.fonts.source", { defaultValue: "Font to replace" })}</Text>

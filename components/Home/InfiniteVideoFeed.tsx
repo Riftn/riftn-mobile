@@ -1,6 +1,7 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { isPostAuthorMuted, useMutedAuthorsVersion } from "../../libs/muted-authors";
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
+import { placeQueuedBoosts } from "./placeQueuedBoosts";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useFlingSettle } from "../../hooks/useFlingSettle";
@@ -109,6 +110,7 @@ import { openPostInFeedHost } from "../../libs/feedPostHost";
 import { seedPostDetail, warmRequest } from "../../libs/navPrefetch";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import HeldPostMenu, { useHeldPostMenu } from "./HeldPostMenu";
+import { FEED_PAGE_LEAD } from "../../libs/pageLead";
 
 export interface InfiniteVideoFeedHandle {
   scrollToTopAndRefresh: () => void;
@@ -878,10 +880,17 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     const eligible = capFeedByAuthorAllowance(items as any[]);
     const sort = params?.sortBy ?? "createdAt";
     if (viewModeTab !== "home" || (sort !== "createdAt" && sort !== "score")) return eligible;
+    // Page by page: a post the reader already has keeps its place.
+    const pages = new Map<string, number>();
+    data?.pages.forEach((page, index) => page.result?.forEach(post => {
+      const id = feedRowId(post as FeedItem);
+      if (id && !pages.has(id)) pages.set(id, index);
+    }));
     return spaceHomeAuthors(eligible, item =>
-      item.author?.id ?? item.creatorId ?? item.minterUser?.address ?? item.minter
+      item.author?.id ?? item.creatorId ?? item.minterUser?.address ?? item.minter,
+      item => pages.get(feedRowId(item) ?? ""),
     );
-  }, [items, capExempt, viewModeTab, params?.sortBy]);
+  }, [items, data?.pages, capExempt, viewModeTab, params?.sortBy]);
 
   // ── The boost slot ────────────────────────────────────────────────────
   // A badge holder spends an allowance to put one of their posts at the top of
@@ -979,14 +988,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     const withQueued = (list: FeedItem[]) => {
       if (!queuedBoostPosts.length) return list;
       const organic = list.filter(it => !queuedIds.has(String((it as any).tokenId ?? (it as any).id ?? "")));
-      const out: FeedItem[] = [];
-      let next = 0;
-      organic.forEach((it, i) => {
-        out.push(it);
-        if ((i + 1) % 3 === 0 && next < queuedBoostPosts.length) out.push(queuedBoostPosts[next++]);
-      });
-      while (next < queuedBoostPosts.length) out.push(queuedBoostPosts[next++]);
-      return out;
+      return placeQueuedBoosts(organic, queuedBoostPosts, !!hasNextPage);
     };
 
     if (!boostedTokenId || !boostedRow) return withQueued(cappedItems);
@@ -998,7 +1000,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     ));
 
     return [boostedRow, ...rest];
-  }, [cappedItems, boostedTokenId, boostedRow, queuedBoostPosts]);
+  }, [cappedItems, boostedTokenId, boostedRow, queuedBoostPosts, hasNextPage]);
 
   // A post the reader just sent. Its card stands in at the top while the
   // feed catches up, with the real post held back so it never shows twice;
@@ -1712,7 +1714,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         // Two viewports of runway, about web's 1500px prefetch margin: a fling
         // covers 1.5 viewports before a page can come back, and a 10-post page
         // returns faster than the 20-post one this was sized for.
-        onEndReachedThreshold={2}
+        onEndReachedThreshold={FEED_PAGE_LEAD}
         onScroll={scrollHandler ?? handleScroll}
         onScrollBeginDrag={handleScrollBeginDrag}
         onScrollEndDrag={handleScrollEndDrag}

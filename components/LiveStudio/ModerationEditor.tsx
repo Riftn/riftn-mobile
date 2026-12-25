@@ -5,7 +5,8 @@
  * platform's main chat.
  */
 import React, { useEffect, useState } from "react";
-import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,7 +41,7 @@ function Row({ label, hint, value, onChange }: { label: string; hint?: string; v
         <Text className="text-white text-sm font-medium">{label}</Text>
         {hint ? <Text className="text-theme-neutrals-500 text-xs mt-1">{hint}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} />
+      <CustomSwitch value={value} onValueChange={onChange} />
     </View>
   );
 }

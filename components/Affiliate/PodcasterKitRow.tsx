@@ -27,17 +27,13 @@ export default function PodcasterKitRow() {
 }
 
 const styles = StyleSheet.create({
-  press: { marginTop: 12, borderRadius: 12 },
+  press: { marginTop: 8 },
   pressed: { opacity: 0.85 },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     minHeight: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.07)",
   },
   text: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
 });

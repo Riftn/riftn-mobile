@@ -24,6 +24,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { toolCopy } from "../libs/community-tools";
 import ScreenHeader from "../components/ScreenHeader";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
 import { useBackPress } from "../hooks/useBackPress";
 import { typingLine, useRoomTypers } from "../libs/community-typing";
 import CommunityFeedRoute from "../components/Communities/CommunityFeedRoute";
@@ -590,17 +591,13 @@ const CommunityDetailScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <View className="flex-1 items-center justify-center px-6">
-          <Text className="text-zinc-400 mb-4">{t("communities.communityNotFound")}</Text>
-          <TouchableOpacity
-            // popTo returns to a Communities page already below this one, or
-            // replaces this dead page, so back never lands on it again.
-            onPress={() => navigation.popTo(ScreenNames.Communities)}
-            className="px-4 py-2 rounded-xl border border-white/10"
-          >
-            <Text className="text-white">{t("communities.backButton")}</Text>
-          </TouchableOpacity>
-        </View>
+        {/* popTo returns to a Communities page already below this one, or
+            replaces this dead page, so back never lands on it again. */}
+        <PageEmpty
+          icon="communities"
+          title={t("communities.communityNotFound")}
+          action={<KitButton variant="quiet" label={t("communities.backButton")} onPress={() => navigation.popTo(ScreenNames.Communities)} />}
+        />
       </View>
     );
   }

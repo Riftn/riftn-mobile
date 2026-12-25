@@ -66,10 +66,12 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
               : <Icon name="Radio" size={40} color="rgba(255,255,255,.7)" />}
           </View>
           <View style={styles.title}>
-            <View style={styles.air}>
-              <View style={[styles.airDot, onAir && styles.airDotLive]} />
-              <Text style={styles.airText}>{onAir ? t("liveShop.onAir", { defaultValue: "On air" }) : t("music.liveRadio", { defaultValue: "Live radio" })}</Text>
-            </View>
+            {onAir ? (
+              <View style={styles.air}>
+                <View style={styles.airDot} />
+                <Text style={styles.airText}>{t("liveShop.onAir", { defaultValue: "On air" })}</Text>
+              </View>
+            ) : null}
             <Text numberOfLines={2} style={styles.name}>{station.name.trim()}</Text>
             {facts ? <Text numberOfLines={2} style={styles.facts}>{facts}</Text> : null}
           </View>
@@ -136,8 +138,7 @@ const styles = StyleSheet.create({
   logo: { width: 112, height: 112, borderRadius: 16, overflow: "hidden", backgroundColor: "#1c1c22", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,.18)" },
   title: { flex: 1, minWidth: 0, gap: 10 },
   air: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(0,0,0,.45)" },
-  airDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "rgba(255,255,255,.7)" },
-  airDotLive: { backgroundColor: "#ff3b3b" },
+  airDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#ff3b3b" },
   airText: { color: "#fff", fontSize: 12, fontWeight: "700" },
   name: { color: "#fff", fontSize: 22, fontWeight: "800", lineHeight: 23 },
   facts: { color: "rgba(255,255,255,.85)", fontSize: 13, lineHeight: 18 },

@@ -6,7 +6,8 @@
  */
 import { CharCount } from "../ui/CharCount";
 import React, { useEffect, useState } from "react";
-import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "../../libs";
@@ -31,7 +32,7 @@ function Row({ label, hint, value, onChange, disabled }: { label: string; hint?:
         <Text className="text-white text-sm font-medium">{label}</Text>
         {hint ? <Text className="text-theme-neutrals-500 text-xs mt-1">{hint}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={label} />
+      <CustomSwitch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={label} />
     </View>
   );
 }

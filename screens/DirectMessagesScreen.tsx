@@ -97,9 +97,7 @@ const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollVi
 
 // Cards sit apart; no divider lines (design B).
 const SEARCH_ACTION = { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" } as const;
-const LIGHT_TOOL = { backgroundColor: "rgba(0,0,0,0.08)" } as const;
-const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" } as const;
-const BARE_TOOL = { backgroundColor: "transparent" } as const;
+const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" } as const;
 const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
 
 /** One row of the list: a private chat, a group (channel, community) or Public Chat. */
@@ -113,7 +111,7 @@ const DirectMessagesInner: React.FC = () => {
   usePerfProbe("DirectMessages");
   const { t } = useTranslation();
   const { theme, isLight, skin } = useAppTheme();
-  const toolInk = theme === "scroller" ? "#FFFFFF" : isLight ? "#27272A" : "#D4D4D8";
+  const toolInk = "#FFFFFF";
   const titleIconUrl = themeIconUrl(theme, 'messages');
   const searchField = useSearchFieldMaterial();
   const navigation = useNavigation<any>();
@@ -1040,11 +1038,11 @@ const DirectMessagesInner: React.FC = () => {
               {t("messages.title")}
             </Text>
             <View testID="dm-top-tools" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4, paddingHorizontal: 3 }}>
-              <TouchableOpacity testID="dm-tool-menu" onPress={openMenu} style={[TOOL, isLight && LIGHT_TOOL, theme === "scroller" && BARE_TOOL, picking && { backgroundColor: isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.16)" }]} hitSlop={TOOL_HIT}
+              <TouchableOpacity testID="dm-tool-menu" onPress={openMenu} style={[TOOL, picking && { backgroundColor: isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.16)" }]} hitSlop={TOOL_HIT}
                 accessibilityRole="button" accessibilityLabel={t("chatTabs.menu")}>
                 <Icon name="SlidersHorizontal" size={18} color={toolInk} />
               </TouchableOpacity>
-              <TouchableOpacity testID="dm-tool-new" onPress={openNewDM} style={[TOOL, isLight && LIGHT_TOOL, theme === "scroller" && BARE_TOOL]} hitSlop={TOOL_HIT}
+              <TouchableOpacity testID="dm-tool-new" onPress={openNewDM} style={TOOL} hitSlop={TOOL_HIT}
                 accessibilityRole="button" accessibilityLabel={t("dm.newDm")}>
                 <Icon name="Plus" size={18} color={toolInk} />
               </TouchableOpacity>

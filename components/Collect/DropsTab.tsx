@@ -200,7 +200,6 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
         ) : (
           <View style={{ alignItems: "center", paddingVertical: 24, gap: 6 }}>
             <Text style={styles.name}>{t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })}</Text>
-            <Text style={[styles.muted, { textAlign: "center" }]}>{t("collect.emptyDropBody", { defaultValue: "Minted posts with the most love this week land here." })}</Text>
           </View>
         )}
       </View>

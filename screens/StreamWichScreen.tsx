@@ -42,7 +42,7 @@ import { personName, personHandle } from "../libs/person-name";
 
 const NOTE_MAX = 80;
 /** Text outside the game card follows the theme (the tone pass flips this grey). */
-const SOFT = 'hsla(240, 5%, 65%, 1)';
+const SOFT = '#A1A1AA';
 const LIVE_DOT = 'hsla(0, 100%, 62%, 1)';
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));

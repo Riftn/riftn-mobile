@@ -23,6 +23,7 @@ import { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 type PostVariant = "myPosts" | "liked" | "saved" | "unlocked" | "watched" | "folder";
 
@@ -290,7 +291,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       onEndReached={onEndReached}
-      onEndReachedThreshold={0.5}
+      onEndReachedThreshold={PAGE_LEAD}
       ListFooterComponent={ListFooter}
       initialNumToRender={6}
       maxToRenderPerBatch={4}

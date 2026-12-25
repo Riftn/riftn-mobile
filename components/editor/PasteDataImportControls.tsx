@@ -6,7 +6,7 @@ import { DesignDraftInput as TextInput } from "./DesignDraftInput";
 export default function PasteDataImportControls({ onPrepare, bulk = false }: { bulk?: boolean; onPrepare: (source: string) => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false), [source, setSource] = useState("");
-  return <View className="rounded-lg border border-white/10 p-3" style={{ gap: 8 }}>
+  return <View className="border-t border-white/10 py-3" style={{ gap: 8 }}>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} className="min-h-[40px] justify-center"><Text className="text-xs font-semibold text-white/75">{t("editor.dataImport.paste", { defaultValue: "Paste spreadsheet data" })} {open ? "−" : "+"}</Text></Pressable>
     {open && <View style={{ gap: 12 }}>
       <TextInput value={source} onChangeText={setSource} maxLength={500000} multiline numberOfLines={5} textAlignVertical="top" autoCorrect={false} autoCapitalize="none" accessibilityLabel={t("editor.dataImport.pastedSource", { defaultValue: "Spreadsheet data to import" })} placeholder={[`${t("editor.dataImport.sampleCategory", { defaultValue: "Category" })}\t${t("editor.dataImport.sampleValue", { defaultValue: "Value" })}`, `${t("editor.dataImport.sampleNorth", { defaultValue: "North" })}\t42`, `${t("editor.dataImport.sampleSouth", { defaultValue: "South" })}\t58`].join("\n")} placeholderTextColor="#888" className="min-h-[120px] rounded-lg border border-white/20 p-3 text-xs text-white" />

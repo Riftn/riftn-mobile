@@ -6,7 +6,8 @@
  * what.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Avatar from "../common/Avatar";
@@ -63,7 +64,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
       <View className="rounded-xl border border-theme-neutrals-700 p-3 gap-3">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="text-white text-sm flex-1">{t("livePoints.give.studio.switch")}</Text>
-          <Switch
+          <CustomSwitch
             value={draft.enabled}
             disabled={save.isPending}
             onValueChange={(enabled) => save.mutate({ giving: { enabled, dailyCap: savedCap }, keepCapDraft: capDirty })}

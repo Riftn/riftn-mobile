@@ -233,7 +233,7 @@ export function SupportersTab() {
               action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />}
             />
           ) : !people.length ? (
-            <Text style={[styles.empty, rtl && RTL_ALIGN]}>{t("supporters.empty", { defaultValue: "Nobody tipped in this time. People who tip you show up here." })}</Text>
+            <Text style={[styles.empty, rtl && RTL_ALIGN]}>{t("supporters.empty", { defaultValue: "Nobody tipped in this time." })}</Text>
           ) : (
             <>
               <View style={styles.wall}>
