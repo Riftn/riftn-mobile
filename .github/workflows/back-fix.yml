@@ -31,9 +31,9 @@ jobs:
       - name: Install
         working-directory: app
         run: npm ci --legacy-peer-deps && npx patch-package --error-on-fail
-      - name: Compile the navigation library
+      - name: Compile the patched libraries
         working-directory: app/android
-        run: chmod +x gradlew && ./gradlew :react-native-screens:compileReleaseKotlin -PreactNativeArchitectures=arm64-v8a
+        run: chmod +x gradlew && ./gradlew --continue :react-native-screens:compileReleaseKotlin :expo-image:compileReleaseKotlin :expo-video:compileReleaseKotlin :expo-audio:compileReleaseKotlin :expo-blur:compileReleaseKotlin -PreactNativeArchitectures=arm64-v8a
       - name: Build the app
         working-directory: app/android
         run: |
