@@ -1,0 +1,2 @@
+-in | stop ; link https://riftn.com/app/post/10215 ; wait 14
+01-post | wait 2 ; all 30

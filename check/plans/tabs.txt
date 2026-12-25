@@ -1,0 +1,10 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14
+01-messages | tap Messages ; wait 5
+-look | labels 01-messages
+02-create | tap Create ; wait 3 ; back ; wait 2
+-look | labels 02-create
+03-assistant | tap Assistant ; wait 5
+-look | labels 03-assistant
+04-explore | tap Explore ; wait 5
+-look | labels 04-explore
+05-explore | tap Explore ; wait 4 ; all 24

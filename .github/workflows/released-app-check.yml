@@ -22,8 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { theme: system, mode: film, plan: first, part: 0, parts: 1 }
-          - { theme: hazy, mode: film, plan: home, seen: 1, part: 0, parts: 1 }
+          - { theme: winter, mode: film, plan: home, part: 0, parts: 1 }
+          - { theme: system, mode: film, plan: tabs, part: 0, parts: 1 }
+          - { theme: hazy, mode: film, plan: post, part: 0, parts: 1 }
+          - { theme: system, mode: film, plan: shorts, part: 0, parts: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
