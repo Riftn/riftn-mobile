@@ -79,11 +79,16 @@ measure() { # <build> <round>
 # How often a list runs out of posts under a flick (variants log SCROLLEND lines).
 measure_ends() { # <build> <round>
   local n L
-  for n in home profile; do
-    case $n in home) L=app;; profile) L=usd;; esac
-    $A am start -W -a android.intent.action.VIEW -d dehub://$L $PKG >/dev/null; sleep 6
+  for n in strong hard; do
+    # Opened from nothing, so the list has only its first posts.
+    $A am force-stop $PKG; sleep 1
+    $A am start -W -a android.intent.action.VIEW -d dehub://usd $PKG >/dev/null; sleep 12
     $A logcat -c
-    for _ in 1 2 3 4 5 6 7 8 9 10; do fling 90; sleep 0.9; done; sleep 2
+    case $n in
+      strong) for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do fling 90; sleep 0.8; done;;
+      hard) for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do fling 55; sleep 0.6; done;;
+    esac
+    sleep 2.5
     $A logcat -d -s ReactNativeJS:W | grep -o 'SCROLLEND.*' > "shots/$1-$2-$n.txt"
     echo "$1 $2 $n: end hit $(grep -c hit "shots/$1-$2-$n.txt") times, went $(grep pos "shots/$1-$2-$n.txt" | awk '{if($3>m)m=$3}END{print m}')"
     [ "$2" = 1 ] && shot "$1-$n-ends"
