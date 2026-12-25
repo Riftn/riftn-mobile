@@ -10,6 +10,7 @@ import { submitWalletProof } from '../libs/wallet-challenge';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { forgetHold, holdFieldFor } from "./usernameHold";
 import { TWO_FACTOR_REQUIRED_CODE } from '../libs/two-factor-login';
+import { profileSaved } from '../libs/profile-saved';
 
 const walletLoginLog = createLogger('WalletLogin');
 
@@ -338,6 +339,7 @@ export const AuthService = {
         body?.error_msg || body?.message || _translateCopy("copy.e51c5f7d0545", { defaultValue: "Profile update failed" })
       );
     if (usernameHold) forgetHold();
+    if (["username", "displayName", "avatar", "avatarImg", "removeAvatar"].some((field) => field in data)) profileSaved();
     return data as Partial<User>;
   },
 

@@ -72,8 +72,10 @@ const join = async (result: { current: ReturnType<typeof useCall> }, type: 'audi
   // A video call waits for its preview surface before joining.
   if (type === 'video') await act(async () => { jest.advanceTimersByTime(400); await flush(); });
 };
+/** A wallet of its own for each person, and so a uid of its own. */
+const person = (i: number) => `0x${(2 * (i + 10)).toString(16).padStart(8, '0')}${'0'.repeat(32)}`;
 const room = (count: number, cam: boolean) => Object.fromEntries(Array.from({ length: count }, (_, i) =>
-  [`k${i}`, [{ uid: i + 10, wallet: `0x${String(i).padStart(40, '0')}`, type: cam ? 'video' : 'audio', cam }]]));
+  [`k${i}`, [{ uid: groupCallUid(person(i)), wallet: person(i), type: cam ? 'video' : 'audio', cam }]]));
 
 it('rings the other members and joins the group room under the wallet uid', async () => {
   const { result } = renderHook(useCall);

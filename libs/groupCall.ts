@@ -70,6 +70,8 @@ function readRoster(channel: RealtimeChannel): GroupCallPresence[] {
   for (const entries of Object.values(channel.presenceState() as Record<string, unknown[]>)) {
     for (const raw of entries as Partial<GroupCallPresence>[]) {
       if (typeof raw?.uid !== "number" || typeof raw.wallet !== "string") continue;
+      // The uid comes from the wallet, so any other pair would put a name on somebody else's tile.
+      if (raw.uid !== groupCallUid(raw.wallet)) continue;
       const type = raw.type === "video" ? "video" : "audio";
       seen.set(raw.uid, { uid: raw.uid, wallet: raw.wallet.toLowerCase(), type, cam: typeof raw.cam === "boolean" ? raw.cam : type === "video" });
     }

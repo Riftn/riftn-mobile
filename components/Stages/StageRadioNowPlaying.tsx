@@ -14,15 +14,7 @@ import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { supabase } from "../../services/supabase";
-
-interface RadioLabel {
-  id: string;
-  name: string;
-  kind?: "station" | "track";
-  favicon?: string;
-  country?: string;
-  tags?: string;
-}
+import { readRadioLabel, type RadioLabel } from "../../libs/stage-room-messages";
 
 const STALE_MS = 35_000;
 
@@ -34,8 +26,10 @@ export function useStageRadioNowPlaying(spaceId: string | undefined): RadioLabel
     const channel = supabase
       .channel(`stage-radio:${spaceId}`)
       .on("broadcast", { event: "now-playing" }, ({ payload }: any) => {
-        const next = (payload?.station as RadioLabel | null) ?? null;
-        setStation(next?.name ? next : null);
+        // No station is the host switching the radio off. One that can't be read is not.
+        const next = payload?.station ? readRadioLabel(payload.station) : null;
+        if (payload?.station && !next) return;
+        setStation(next);
         if (staleRef.current) clearTimeout(staleRef.current);
         staleRef.current = next ? setTimeout(() => setStation(null), STALE_MS) : null;
       })
@@ -56,7 +50,7 @@ const StageRadioNowPlaying: React.FC<{ spaceId?: string }> = ({ spaceId }) => {
   const [logoFailed, setLogoFailed] = useState(false);
   if (!station) return null;
   const isTrack = station.kind === "track";
-  const tags = (station.tags || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 2).join(", ");
+  const tags = station.tags.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 2).join(", ");
   const sub = tags || station.country || "";
   return (
     <View
