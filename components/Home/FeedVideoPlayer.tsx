@@ -95,6 +95,7 @@ import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { videoQuarterTurn } from '../../libs/video-display-aspect';
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useCellState } from "../../hooks/useCellState";
+import { useKeepWhileCovering } from "../../hooks/useKeepWhileCovering";
 import { useKeepWhileScrolling } from "../../hooks/useKeepWhileScrolling";
 import { toastInfo } from "../../libs/toast";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -1682,7 +1683,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         </View>
       ))}
 
-      {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening) && player && (
+      {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening || leaving) && player && (
         <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
         <PersistentVideoView
           ref={videoViewRef}
@@ -2552,8 +2553,8 @@ const FeedVideoPlayerActive = memo(FeedVideoPlayerComponent);
  * same box, the same thumbnail, the same duration badge, and no player at all.
  * The full component mounts the moment the row scrolls into view.
  */
-const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth" | "pictureRef"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
-  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth, pictureRef }) => {
+const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth" | "pictureRef"> & { feedPreview?: boolean; startsItself?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
+  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, startsItself = false, isVisible, active = false, onUnmute, children, inlineWidth, pictureRef }) => {
     const { t } = useTranslation();
     const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
     const posterAspect = getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
@@ -2623,7 +2624,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
           // A feed preview has no play button: it autoplays, or with autoplay
           // off stays a still that opens the viewer when tapped.
           <Pressable {...mediaTap} style={[styles.playOverlay, BARE_LAYER]} accessibilityRole="button" accessibilityLabel={t("audioPost.play")}>
-            {!feedPreview && <View pointerEvents="none"><BareIcon name="Play" size={32} /></View>}
+            {!feedPreview && !startsItself && <View pointerEvents="none"><BareIcon name="Play" size={32} /></View>}
           </Pressable>
         ))}
         {/* Feed previews keep the unmute button in the corner before the
@@ -2684,6 +2685,8 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
     isContentGated || transcodingStatus === "pending" || transcodingStatus === "on" || transcodingStatus === "failed";
   const visible = (isVisible && playbackAllowed) || (inPictureInPicture && !callInProgress);
   const autoplayHere = visible && isAutoplayActive && autoplayEnabled && !liteMode;
+  // No play button over the cover of a clip that is about to play by itself.
+  const startsItself = isAutoplayActive && autoplayEnabled && !liteMode && !callInProgress && !!videoUrl && !isContentGated;
   // Waiting inside the active component is too late: useVideoPlayer(null)
   // still allocates an ExoPlayer. Keep passing cards as posters for the whole
   // dwell window; taps and picture-in-picture bypass that wait.
@@ -2736,7 +2739,13 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   const onLadder = videoUrl !== props.mp4Url;
   // The card keeps its last frame while the viewer grows out of it.
   const opening = useVideoIsOpening(videoUrl);
-  const playerMounted = (useKeepWhileScrolling(mountPlayer, postKey) && (mountPlayer || !props.postPage)) || opening;
+  // So does every other page: a profile, a tab, a story or the post itself.
+  // The card can lose its turn to play a render before it is hidden, and a kept
+  // session leaves the player mounted without its clip: both count as leaving.
+  const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
+  const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
+  const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
+  const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
   const activePlayer = playerMounted ? (
     <FeedVideoPlayerActive
       key={onLadder ? `${postKey}:hls` : postKey}
@@ -2751,7 +2760,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       autoplaySettled={autoplaySettled}
       onUserStarted={markWanted}
       sharedPoster={!props.postPage}
-      leaving={!mountPlayer}
+      leaving={!mountPlayer || keptForCover}
     />
   ) : null;
 
@@ -2776,6 +2785,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       onPress={onPosterPress}
       onTapReaction={props.onTapReaction}
       feedPreview={!props.postPage && !!props.onOpenViewer && !isContentGated}
+      startsItself={startsItself}
       active={playerMounted}
       onUnmute={videoUrl ? onPosterUnmute : undefined}
     >

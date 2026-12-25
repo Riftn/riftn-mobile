@@ -27,6 +27,7 @@ jest.mock('../../components/Stories/useFacesReady', () => ({ useFacesReady: () =
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
+  AppState: { addEventListener: () => ({ remove: () => {} }) },
   ScrollView: 'ScrollView', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View',
   Animated: { View: 'AnimatedView', Value: function MockValue() { return {}; }, loop: () => ({ start: () => {}, stop: () => {} }), sequence: () => ({}), timing: () => ({}) },
   Easing: { inOut: () => () => 0, ease: () => 0 },
@@ -131,7 +132,11 @@ it('hides pill text only above six activities, keeping Create and live access', 
     mockExtra = 4;
     act(() => { tree = create(<StoryShelf />); });
     expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
+    // One more while someone looks: the row keeps its shape until it opens again.
+    const names = () => tree.root.findAll(node => node.props.children === '@the_handle').length;
     mockExtra = 5;
+    act(() => tree.update(<StoryShelf {...({ redraw: 1 } as object)} />));
+    expect(names()).toBeGreaterThan(0);
     act(() => tree.update(<StoryShelf key="seven" />));
     expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
     expect(tree.root.findAll(node => node.props.children === '@the_handle')).toHaveLength(0);
