@@ -17,7 +17,6 @@ import {
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Animated from "react-native-reanimated";
-import { Image } from "expo-image";
 import SmartImage from "../common/SmartImage";
 import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { rememberPhoto } from "../../libs/photos-on-hand";
@@ -32,7 +31,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { theme } from "../../theme";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { flattenFeedPages } from "../../libs/feed-pages";
+import { flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
@@ -40,7 +39,9 @@ import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { captureScrollStopTouch } from "../../libs/scrollActivity";
 import { RouteBusyMark } from "../../context/RouteBusyContext";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, MOST_TILES, PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
+import { useWarmAhead } from "../../hooks/useWarmAhead";
 
 // Minimal: tiles sit on black while their image loads, and an empty tile or a
 // skeleton cell is a faint lift off black rather than a grey square.
@@ -78,8 +79,10 @@ const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
 const GRID_GAP = 2;
 const GRID_PADDING = 16;
-/** How long the tiles on screen get before the rest of a page is prefetched. */
+/** How long the tiles on screen get before the next ones are prefetched. */
 const TILE_PREFETCH_DELAY_MS = 1500;
+/** Rows still to be drawn when the next page is asked for: a hard flick passes about twenty. */
+const ROWS_AHEAD = 24;
 
 // Tile sizes come from the live window width (useWindowDimensions), so
 // split-screen and unfolding re-flow the grid instead of keeping the width
@@ -331,7 +334,9 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
   const activeRef = useRef(active);
   activeRef.current = active;
   useEffect(() => visibilityStore.setLive(active && !scrollingRef.current), [active, visibilityStore]);
+  const reading = useRef(false);
   const beginScroll = useCallback(() => {
+    reading.current = true;
     scrollingRef.current = true;
     visibilityStore.setLive(false);
     onScrollBegin?.();
@@ -382,14 +387,13 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
     refetch,
   } = useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }) =>
-      getUnifiedFeed({ ...mergedParams, limit: pageSize, page: pageParam }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage, _allPages, lastPageParam) => {
-      const results = lastPage.result || [];
-      if (results.length < pageSize || !lastPage.pagination?.hasMore) return undefined;
-      return lastPageParam + 1;
+    queryFn: ({ pageParam }) => {
+      const asked = growingPage(pageParam - 1, pageSize, MOST_TILES);
+      return getUnifiedFeed({ ...mergedParams, limit: asked.limit, page: asked.page + 1 });
     },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      nextFeedPage(lastPage, lastPageParam, growingPage(lastPageParam - 1, pageSize, MOST_TILES).limit),
   });
 
   // Offset paging repeats rows across the page boundary; keep the first copy.
@@ -405,6 +409,18 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
     if (initialLoading || loadingMore || refreshing || !hasNextPage) return;
     fetchNextPage().catch(() => {});
   }, [initialLoading, loadingMore, refreshing, hasNextPage, fetchNextPage]);
+
+  // The first page is under two screens of tiles, so the first flick ran out of
+  // it. The next one comes as soon as the tab is really open: once for each
+  // first page, so a failed one is left to the scroll.
+  const firstPage = data?.pages[0];
+  const followed = useRef<typeof firstPage>(undefined);
+  const pageCount = data?.pages.length ?? 0;
+  useEffect(() => {
+    if (!active || pageCount !== 1 || followed.current === firstPage) return;
+    followed.current = firstPage;
+    loadMore();
+  }, [active, pageCount, firstPage, loadMore]);
 
   const onRefresh = useCallback(async () => {
     onRefreshProp?.();
@@ -465,33 +481,23 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
 
   const gridRows = useMemo(() => buildGridRows(items.length), [items.length]);
 
-  // Fetch each new page's tiles soon after it arrives, so a tile is not still
-  // downloading when it scrolls in. A moment after, not at once: a whole page
-  // of prefetches queued the tiles on screen behind them on the same host.
-  // And not while dehub.io's resizer is unreachable, when tiles fall back to
-  // the full-size originals: a page of those would hold up the visible ones.
-  const prefetched = useRef(new Set<string>());
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!isTransformReachable()) return;
-      const urls: string[] = [];
-      items.forEach((it, i) => {
-        const uri = gridTileUri(it, gridTileSize(metrics, i));
-        if (uri && !prefetched.current.has(uri)) {
-          prefetched.current.add(uri);
-          urls.push(uri);
-        }
-      });
-      if (urls.length) Image.prefetch(urls, "disk").catch(() => {});
-    }, TILE_PREFETCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [items, metrics]);
+  // Not while dehub.io's resizer is unreachable, when tiles fall back to the
+  // full-size originals: a batch of those would hold up the visible ones.
+  const tileUri = useCallback(
+    (index: number) => (isTransformReachable() ? gridTileUri(items[index], gridTileSize(metrics, index)) : null),
+    [items, metrics],
+  );
+  const tileReached = useWarmAhead(items.length, tileUri, { delay: TILE_PREFETCH_DELAY_MS });
 
+  const rowDrawn = useAskAhead(gridRows.length, loadMore, ROWS_AHEAD);
   const renderGridRow = useCallback(
-    ({ item: row }: { item: GridRowData }) => (
-      <GridRow row={row} data={items} onItemPress={handleGridItemPress} m={metrics} store={visibilityStore} />
-    ),
-    [items, handleGridItemPress, metrics, visibilityStore],
+    ({ item: row, index }: { item: GridRowData; index: number }) => {
+      // Opening the tab asks for what a first flick needs. The rest once a finger moves it.
+      if (reading.current) rowDrawn(index);
+      tileReached(row.startIndex);
+      return <GridRow row={row} data={items} onItemPress={handleGridItemPress} m={metrics} store={visibilityStore} />;
+    },
+    [items, handleGridItemPress, metrics, visibilityStore, rowDrawn, tileReached],
   );
   const itemLayout = useCallback(
     (_data: any, index: number) => {

@@ -34,3 +34,14 @@ export function pagesHolding(rows: number, size: number): number {
   for (let held = size; held < rows; pages += 1) held += growingPage(pages, size).limit;
   return pages;
 }
+
+/**
+ * How many pages of `size` rows the first `pages` growing pages add up to. A
+ * screen that carries on from such a list with plain pages of `size` starts
+ * right after them.
+ */
+export function plainPagesIn(pages: number, size: number, most = MOST_ROWS): number {
+  let held = 0;
+  for (let page = 0; page < pages; page += 1) held += growingPage(page, size, most).limit;
+  return Math.round(held / size);
+}

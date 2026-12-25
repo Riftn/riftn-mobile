@@ -80,7 +80,8 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { getImageUrl } from "../../libs/misc";
 import { useTranslation } from "react-i18next";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
 
@@ -108,8 +109,11 @@ const PLAYING_SHELF_KEYS: ReadonlySet<string> = new Set(["shelf-audio", "shelf-v
 const CAROUSEL_PAGE_SIZE = 12;
 // How many matches a chart search pulls from its whole zone.
 const CHART_SEARCH_SIZE = MUSIC_SEARCH_SIZE;
-// Rows the music video chart shows before "See all".
-const VIDEOS_PAGE_SIZE = 10;
+// Rows on the video tab's first pages; later ones are bigger. Ten were less
+// than two screens, so the first flick ran out of them.
+const VIDEOS_PAGE_SIZE = 30;
+/** Video rows still to be drawn when the next page is asked for. */
+const VIDEO_ROWS_AHEAD = 24;
 
 export interface MusicFeedHandle {
   /** Tapping the logo goes to the top, the same as every other feed. */
@@ -150,7 +154,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   feedRef,
 }) => {
   const scroller = useAppTheme().theme === "scroller";
-  const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd, active);
+  const reading = useRef(false);
+  const beginScroll = useCallback(() => {
+    reading.current = true;
+    onScrollBegin?.();
+  }, [onScrollBegin]);
+  const scrollLifecycle = useFeedScrollLifecycle(beginScroll, onScrollEnd, active);
   const { t } = useTranslation();
   const listRef = useRef<FlatList<any> | null>(null);
   useEffect(() => {
@@ -258,18 +267,19 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
     enabled: tab === "videos",
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
+      const asked = growingPage(pageParam as number, VIDEOS_PAGE_SIZE);
       const res = await getNFTs({
         category: "Music",
         postType: "video",
-        unit: VIDEOS_PAGE_SIZE,
-        page: pageParam as number,
+        unit: asked.limit,
+        page: asked.page,
         sortMode: "new",
         address,
       });
       return { items: res.result || [], page: pageParam as number };
     },
     getNextPageParam: (last) =>
-      last.items.length >= VIDEOS_PAGE_SIZE ? last.page + 1 : undefined,
+      last.items.length >= growingPage(last.page, VIDEOS_PAGE_SIZE).limit ? last.page + 1 : undefined,
     staleTime: 5 * 60_000,
   });
 
@@ -397,6 +407,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       audioSearch, audioFound, videoSearch, videoFound, audioRow, videoRow],
   );
 
+  const { hasNextPage: moreVideos, isFetchingNextPage: videosComing, fetchNextPage: nextVideos } = musicVideos;
+  const askVideos = useCallback(() => {
+    if (moreVideos && !videosComing) void nextVideos();
+  }, [moreVideos, videosComing, nextVideos]);
+  const videoDrawn = useAskAhead(videoItems.length, askVideos, VIDEO_ROWS_AHEAD);
+
   const { data, renderItem, keyExtractor } = useMemo(() => {
     switch (tab) {
       case "all":
@@ -409,9 +425,11 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         return {
           data: videoItems as any[],
           keyExtractor: (item: any, i: number) => String(item.tokenId ?? item.id ?? i),
-          renderItem: ({ item }: ListRenderItemInfo<any>) => (
-            <CompactVideoCard nft={item} showCreator />
-          ),
+          renderItem: ({ item, index }: ListRenderItemInfo<any>) => {
+            // Opening the tab asks for one page. The rest once a finger moves it.
+            if (reading.current) videoDrawn(index);
+            return <CompactVideoCard nft={item} showCreator />;
+          },
         };
       case "radio":
         return {
@@ -440,7 +458,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       default:
         return { data: [] as any[], keyExtractor: (_: any, i: number) => String(i), renderItem: () => null };
     }
-  }, [tab, videoItems, stations, renderShelf]);
+  }, [tab, videoItems, stations, renderShelf, videoDrawn]);
 
   const listHeader = useMemo(
     () => (
@@ -586,12 +604,10 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           <ActivityIndicator style={styles.loader} color="#FFFFFF" />
         ) : null
       }
-      onEndReached={
-        tab === "videos" && musicVideos.hasNextPage && !musicVideos.isFetchingNextPage
-          ? () => musicVideos.fetchNextPage()
-          : undefined
-      }
+      onEndReached={tab === "videos" ? askVideos : undefined}
       onEndReachedThreshold={PAGE_LEAD}
+      // Long only as the video tab: four screens of rows each way, not ten.
+      windowSize={tab === "videos" ? 9 : undefined}
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
       onScroll={scrollHandler}

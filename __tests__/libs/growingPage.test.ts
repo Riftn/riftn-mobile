@@ -1,4 +1,4 @@
-import { growingPage, MOST_TILES, pagesHolding } from '../../libs/pageLead';
+import { growingPage, MOST_TILES, pagesHolding, plainPagesIn } from '../../libs/pageLead';
 
 /** Which rows of the whole list each of the first pages brings. */
 const rows = (size: number, pages: number) => Array.from({ length: pages }, (_, page) => {
@@ -44,4 +44,12 @@ describe('growingPage', () => {
       rows(size, 12).forEach(([, to], page) => expect(pagesHolding(to, size)).toBe(page + 1));
     }
   });
+});
+
+it('says how many plain pages the growing ones add up to, so another screen can carry on', () => {
+  expect([1, 2, 3, 4, 5].map((pages) => plainPagesIn(pages, 20))).toEqual([1, 2, 4, 6, 8]);
+  for (let pages = 1; pages < 8; pages += 1) {
+    const { page, limit } = growingPage(pages, 20);
+    expect(plainPagesIn(pages, 20) * 20).toBe(page * limit);
+  }
 });

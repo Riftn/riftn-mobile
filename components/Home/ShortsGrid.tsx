@@ -2,7 +2,6 @@ import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { shortsEntryState } from "../../libs/immersiveLayout";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -34,7 +33,9 @@ import { applyShortOrder, shuffledShortIds, shortsContinuation } from "../../lib
 import { flattenFeedPages } from "../../libs/feed-pages";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
+import { useWarmAhead } from "../../hooks/useWarmAhead";
 
 export interface ShortsGridHandle {
   scrollToTopAndRefresh: () => void;
@@ -113,6 +114,9 @@ function rowLead(row: BrickRow<UnifiedFeedItem>): UnifiedFeedItem {
 // Animated wrapper so a worklet onScroll runs on the UI thread; cast keeps FlatList generics.
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
+/** Rows still to be drawn when the next page is asked for: a hard flick passes about fifteen. */
+const ROWS_AHEAD = 18;
+
 const ShortsGrid: React.FC<ShortsGridProps> = ({
   params,
   pageSize = 20,
@@ -159,7 +163,9 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
   const syncPlay = useCallback(() => {
     playStore.set(liveRef.current && !scrollingRef.current ? playIndexRef.current : null);
   }, [playStore]);
+  const reading = useRef(false);
   const beginScroll = useCallback(() => {
+    reading.current = true;
     scrollingRef.current = true;
     syncPlay();
     onScrollBegin?.();
@@ -210,13 +216,15 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     refetch,
   } = useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }: { pageParam: ShortsPageParam }) =>
-      getShortsFeed({
+    queryFn: ({ pageParam }: { pageParam: ShortsPageParam }) => {
+      const asked = growingPage(pageParam.page - 1, pageSize);
+      return getShortsFeed({
         ...mergedParams,
-        limit: pageSize,
-        page: pageParam.page,
+        limit: asked.limit,
+        page: asked.page + 1,
         shuffleSeed: pageParam.shuffleSeed ?? mergedParams.shuffleSeed,
-      }),
+      });
+    },
     initialPageParam: { page: 1, shuffleSeed: mergedParams.shuffleSeed } as ShortsPageParam,
     getNextPageParam: (lastPage, allPages, lastPageParam): ShortsPageParam | undefined => {
       if (!lastPage.pagination?.hasMore) return undefined;
@@ -262,7 +270,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     return map;
   }, [shapeItems]);
 
-  const { initialPage, shuffleSeed } = shortsContinuation(data?.pages ?? [], mergedParams.shuffleSeed);
+  const { initialPage, shuffleSeed } = shortsContinuation(data?.pages ?? [], mergedParams.shuffleSeed, pageSize);
   const endReached = hasNextPage === false;
 
   // Brick rows: two shorts, a short beside up to three stacked wide clips, or
@@ -382,21 +390,11 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     syncPlay();
   }, [syncPlay, active, focused]);
 
-  // Fetch each new page's posters as soon as it arrives, so a tile is not
-  // still downloading when it scrolls in (late tiles popped in, or sat black).
+  // Fetch the next posters before they are drawn, so a tile is not still
+  // downloading when it scrolls in (late tiles popped in, or sat black).
   const cardWidth = useShortsCardSize().width;
-  const prefetched = useRef(new Set<string>());
-  useEffect(() => {
-    const urls: string[] = [];
-    for (const it of shapeItems) {
-      const uri = shortsPosterUri(it, cardWidth);
-      if (uri && !prefetched.current.has(uri)) {
-        prefetched.current.add(uri);
-        urls.push(uri);
-      }
-    }
-    if (urls.length) Image.prefetch(urls, "disk").catch(() => {});
-  }, [shapeItems, cardWidth]);
+  const posterUri = useCallback((index: number) => shortsPosterUri(shapeItems[index], cardWidth), [shapeItems, cardWidth]);
+  const posterReached = useWarmAhead(shapeItems.length, posterUri);
 
   const tallHeight = cardWidth * (16 / 9);
   const fullWidth = cardWidth * 2 + GRID_GAP;
@@ -414,8 +412,13 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     return frame;
   }, [frames]);
 
+  const rowDrawn = useAskAhead(rows.length, loadMore, ROWS_AHEAD);
   const renderItem = useCallback(
-    ({ item: row }: { item: BrickRow<UnifiedFeedItem> }) => {
+    ({ item: row, index: place }: { item: BrickRow<UnifiedFeedItem>; index: number }) => {
+      // Opening the tab asks for what fills it. The rest once a finger moves it.
+      if (reading.current) rowDrawn(place);
+      const lead = "items" in row ? row.items[0] : row.kind === "stack" ? row.tall : row.item;
+      posterReached(indexById.get(itemKey(lead)) ?? 0);
       const cell = (it: UnifiedFeedItem, shape: Frame) => (
         <GridCell
           key={itemKey(it)}
@@ -464,7 +467,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
         </View>
       );
     },
-    [handleItemPress, markUnavailable, playStore, indexById, cardWidth, tallHeight, fullWidth, heroHeight, frameOf],
+    [handleItemPress, markUnavailable, playStore, indexById, cardWidth, tallHeight, fullWidth, heroHeight, frameOf, rowDrawn, posterReached],
   );
 
   const keyExtractor = useCallback((row: BrickRow<UnifiedFeedItem>) => row.key, []);

@@ -84,6 +84,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import type { PostReaction } from "../libs/reactions";
 import PostDetailContinuation from "../components/Advertising/PostDetailContinuation";
 import { createDrawGate } from "../libs/drawGate";
+import { createSectionPlace } from "../libs/sectionPlace";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_TAB_LINE, minimalPage } from "../theme/minimal";
 import { peekPostDetailSeed, postWarmKey, takeWarmRequest } from "../libs/navPrefetch";
@@ -115,6 +116,8 @@ const EMPTY_COMMENTS: ThreadedComment[] = [];
 const commentKey = (c: ThreadedComment) => String(c.id);
 /** "More posts" is drawn this many screens ahead of what the reader can see. */
 const MORE_POSTS_AHEAD = 1.5;
+/** The same once the reader is moving: one hard flick covers three to five screens. */
+const MORE_POSTS_AHEAD_MOVING = 4;
 
 
 /**
@@ -715,10 +718,15 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // "More posts" under the comments is up to seven feed cards. They are drawn
   // as the reader nears them, not all at once behind a post that just opened.
   const morePostsGate = useRef(createDrawGate()).current;
+  const [morePostsPlace] = useState(createSectionPlace);
+  const [readingDown] = useState(() => createDrawGate(false));
   const updatePastComments = useCallback(() => {
     const g = scrollGeom.current;
     if (g.viewport && g.content) {
-      morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + MORE_POSTS_AHEAD));
+      if (g.y > 40) readingDown.set(true);
+      const ahead = readingDown.get() ? MORE_POSTS_AHEAD_MOVING : MORE_POSTS_AHEAD;
+      morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + ahead));
+      if (g.continuation) morePostsPlace.set(g.y - (g.content - listBottomPadding - g.continuation), g.viewport);
     }
     const within = g.viewport > 0 && tabRowY.current > 0 && g.y + g.viewport * 0.5 > tabRowY.current;
     setInComments((prev) => (prev === within ? prev : within));
@@ -728,7 +736,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     // A short post that fits on one screen never scrolls, so never hides it.
     const past = g.y > 40 && sectionTop < g.y + g.viewport * 0.5;
     setPastComments((prev) => (prev === past ? prev : past));
-  }, [listBottomPadding, morePostsGate]);
+  }, [listBottomPadding, morePostsGate, morePostsPlace, readingDown]);
   const handleListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollGeom.current.y = e.nativeEvent.contentOffset.y;
     markReadActiveRef.current();
@@ -2036,11 +2044,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       {showAllCommentsRow}
       {hasItem && tokenId != null && transitionSettled && (
         <View onLayout={handleContinuationLayout}>
-          <PostDetailContinuation currentPostId={String(tokenId)} profileFeed={profileFeed} loadMoreSignal={continuationLoadSignal} drawGate={morePostsGate} />
+          <PostDetailContinuation currentPostId={String(tokenId)} profileFeed={profileFeed} loadMoreSignal={continuationLoadSignal} drawGate={morePostsGate} place={morePostsPlace} reading={readingDown} />
         </View>
       )}
     </View>
-  ), [showAllCommentsRow, hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate]);
+  ), [showAllCommentsRow, hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate, morePostsPlace, readingDown]);
   const commentsPending = hasItem && !noComments && (loading || (!transitionSettled && !embedded && !loadError));
   const listEmpty = useMemo(() => (leanPost ? null : commentsPending ? (
     <View className="px-4 py-3">
