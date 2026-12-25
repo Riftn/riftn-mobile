@@ -103,7 +103,8 @@ import {
   CINEMATIC_BOTTOM_LIFT,
 } from "./CinematicChrome";
 import PhotoPosition from "./PhotoPosition";
-import { emptyCardPicture, holdOpeningVideo, measureCardPicture, type OpenFrom } from "../../libs/videoOpening";
+import { emptyCardPicture, holdOpeningVideo, measureCardPicture, openOnFrame, type OpenFrom } from "../../libs/videoOpening";
+import { copyVideoFrame } from "../../libs/videoFrame";
 import { isProfileCovering } from "../../libs/profileCover";
 import FeedImageGallery from "./FeedImageGallery";
 import PostTapSurface from "./PostTapSurface";
@@ -1293,25 +1294,32 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       handleVideoViewerPress();
       return;
     }
-    if (postVideoUrl) preparePostMediaNavigation(postVideoUrl);
-    if (audioSource) preparePostMediaNavigation(getAudioUrl(audioSource));
-    if (soundtrack?.url) preparePostMediaNavigation(soundtrack.url);
-    onBeforeNavigate?.();
-    hideUserProfile();
-    if (isLive) {
-      openLive();
-    } else if (tokenId != null) {
-      // Hand the detail screen this card's post to paint at once, and start
-      // its fetch now rather than after the new screen has rendered.
-      if (accessKey) openArticleTranslation(postKey, account, accessKey, isTranslated && !readerOpen);
-      seedPostDetail(tokenId, item);
-      warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
-      noteProfileFeedOpen(profileFeed, tokenId);
-      // Text, image and audio posts open in place on Home, under the same
-      // logo bar and pill; video keeps its own page.
-      if (!isVideo && openPostInFeedHost(tokenId)) return;
-      navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
-    }
+    const leave = () => {
+      if (postVideoUrl) preparePostMediaNavigation(postVideoUrl);
+      if (audioSource) preparePostMediaNavigation(getAudioUrl(audioSource));
+      if (soundtrack?.url) preparePostMediaNavigation(soundtrack.url);
+      onBeforeNavigate?.();
+      hideUserProfile();
+      if (isLive) {
+        openLive();
+      } else if (tokenId != null) {
+        // Hand the detail screen this card's post to paint at once, and start
+        // its fetch now rather than after the new screen has rendered.
+        if (accessKey) openArticleTranslation(postKey, account, accessKey, isTranslated && !readerOpen);
+        seedPostDetail(tokenId, item);
+        warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
+        noteProfileFeedOpen(profileFeed, tokenId);
+        // Text, image and audio posts open in place on Home, under the same
+        // logo bar and pill; video keeps its own page.
+        if (!isVideo && openPostInFeedHost(tokenId)) return;
+        navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
+      }
+    };
+    // A playing clip moves over to the post page, which opens on the frame
+    // the card was showing instead of the cover.
+    const clip = isVideo && !isLive ? cardPicture.current.clip : undefined;
+    if (clip?.showing && postVideoUrl) void openOnFrame(postVideoUrl, () => copyVideoFrame(clip.view), leave);
+    else leave();
   }, [
     disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
     navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed, accessKey, postKey, account, readerOpen, isTranslated,

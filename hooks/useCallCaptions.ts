@@ -24,6 +24,7 @@ import {
   dubCaption, fetchCallCaptionTopic, fetchCaptionCredential, frameLevel, newUtteranceId, translateCaption,
   useCallCaptionPrefs,
 } from "../libs/callCaptions";
+import { readCaption, readCaptionReader, readCaptionTranslation } from "../libs/stage-room-messages";
 
 const log = createLogger("callCaptions");
 
@@ -82,7 +83,7 @@ export function foldTranslation(prev: CaptionLine[], translation: CaptionTransla
   return copy;
 }
 
-function toLine(message: CaptionMessage): CaptionLine {
+function toLine(message: Omit<CaptionMessage, "at">): CaptionLine {
   return {
     id: message.id,
     wallet: String(message.wallet || "").toLowerCase(),
@@ -127,26 +128,26 @@ export function useCallCaptionEngine(selfName: string) {
       channel = supabase.channel(topic, { config: { presence: { key: `phone-${Math.random().toString(36).slice(2, 10)}` } } });
       channel
         .on("broadcast", { event: CAPTION_EVENT }, ({ payload }) => {
-          const message = payload as CaptionMessage | undefined;
-          if (!message?.id || typeof message.text !== "string") return;
-          if (!speakersRef.current.has(String(message.wallet || "").toLowerCase())) return;
+          const message = readCaption(payload);
+          if (!message || !speakersRef.current.has(message.wallet)) return;
           setLines(foldCaption(lines, toLine(message)));
         })
         .on("broadcast", { event: CAPTION_TRANSLATION_EVENT }, ({ payload }) => {
-          const translation = payload as CaptionTranslation | undefined;
-          if (!translation?.id || !translation.translations) return;
-          setLines(foldTranslation(lines, translation));
+          const translation = readCaptionTranslation(payload);
+          if (translation) setLines(foldTranslation(lines, translation));
         })
         .on("presence", { event: "sync" }, () => {
-          const state = channel?.presenceState<{ lang?: string; dub?: string }>() ?? {};
+          const state = channel?.presenceState<{ lang?: unknown; dub?: unknown }>() ?? {};
           const languages = new Set<string>();
           const tokens: Record<string, string> = {};
           let count = 0;
           for (const entries of Object.values(state)) {
             if (entries.some((entry) => typeof entry.lang === "string")) count += 1;
             for (const entry of entries) {
-              if (entry.lang && entry.lang !== CAPTION_SOURCE_LANGUAGE) languages.add(entry.lang);
-              if (entry.lang && entry.dub) tokens[entry.lang] = entry.dub;
+              const reader = readCaptionReader(entry);
+              if (!reader) continue;
+              languages.add(reader.lang);
+              if (reader.dub) tokens[reader.lang] = reader.dub;
             }
           }
           languagesRef.current = [...languages];

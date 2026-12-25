@@ -46,7 +46,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
 import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
 import StoryboardPreview from "../VideoPlayerCore/StoryboardPreview";
-import { useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
+import { releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type CardPicture } from "../../libs/videoOpening";
 import { feedVideoBox, feedVideoFit, feedVideoHeights } from "../../libs/feed-video-fit";
 import { toStoryboard } from "../../libs/storyboard";
 import { ACTIVE_FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -62,6 +62,7 @@ import {
   setVolume as persistVolume,
 } from "../../libs/video-preferences";
 import SmartImage from "../common/SmartImage";
+import { Image as ExpoImage } from "expo-image";
 import { useAppTheme } from "../../context/ThemeContext";
 import { patchPostStage } from "../../libs/postStage";
 import { tagVideoTime } from "../../libs/videoTimeTag";
@@ -752,9 +753,15 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     : (isPlaying || hasStartedAutoplay)));
   useLayoutEffect(() => {
     if (!pictureRef) return;
-    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo };
+    pictureRef.current.clip = { aspect: measuredAspect, fit: videoFit, showing: clipShowing && ownsVideo, view: videoFrameRef.current };
     return () => { pictureRef.current.clip = undefined; };
   }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
+  // The post page opens on the frame the card was showing, not on the cover,
+  // until its own view has drawn the clip.
+  const openingPicture = useOpeningFrame(postPage && !isContentGated ? videoUrl : null);
+  useEffect(() => {
+    if (postPage && clipShowing) releaseOpeningVideo(videoUrl);
+  }, [postPage, clipShowing, videoUrl]);
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1682,6 +1689,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           <Icon name="VideoOff" size={40} color="#666" />
         </View>
       ))}
+      {openingPicture && (
+        <ExpoImage source={openingPicture} contentFit="cover" transition={0} pointerEvents="none"
+          style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], pictureRound]} />
+      )}
 
       {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening || leaving) && player && (
         <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import {
   cardVideoRect, emptyCardPicture, holdOpeningVideo, isOpenFrom, measureCardPicture, openingFrame,
-  releaseOpeningVideo, useVideoIsOpening, type OpenFrom,
+  openOnFrame, releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type OpenFrom,
 } from "../../libs/videoOpening";
 
 const from: OpenFrom = { x: 10, y: 200, width: 380, height: 475, aspect: 9 / 16, fit: "cover", radius: 8, showing: true };
@@ -65,4 +65,52 @@ it("holds the tapped card's frame until the viewer lets go, or time is up", () =
   act(() => { jest.advanceTimersByTime(3000); });
   expect(result.current).toBe(false);
   jest.useRealTimers();
+});
+
+describe("a post page opening on the card's frame", () => {
+  const frame = { width: 720, height: 900 } as any;
+  afterEach(() => act(() => releaseOpeningVideo()));
+
+  it("shows it for that clip only, until the page's own clip is up", () => {
+    const { result } = renderHook(() => [useOpeningFrame("a"), useOpeningFrame("b"), useVideoIsOpening("a")]);
+    act(() => holdOpeningVideo("a", frame));
+    expect(result.current).toEqual([frame, null, true]);
+    act(() => releaseOpeningVideo("b"));
+    expect(result.current[0]).toBe(frame);
+    act(() => releaseOpeningVideo("a"));
+    expect(result.current).toEqual([null, null, false]);
+  });
+
+  it("forgets the frame when the next hold has none", () => {
+    const { result } = renderHook(() => useOpeningFrame("a"));
+    act(() => holdOpeningVideo("a", frame));
+    act(() => holdOpeningVideo("a"));
+    expect(result.current).toBeNull();
+  });
+
+  it("opens once, however many taps, with the frame ready", async () => {
+    const { result } = renderHook(() => useOpeningFrame("a"));
+    const open = jest.fn();
+    await act(async () => {
+      const first = openOnFrame("a", async () => frame, open);
+      await openOnFrame("a", async () => frame, open);
+      await first;
+    });
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(result.current).toBe(frame);
+  });
+
+  it("opens without waiting for a slow frame, which still arrives", async () => {
+    jest.useFakeTimers();
+    const { result } = renderHook(() => useOpeningFrame("a"));
+    let send!: (f: any) => void;
+    const open = jest.fn();
+    act(() => { void openOnFrame("a", () => new Promise(done => { send = done; }), open); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(200); });
+    expect(open).toHaveBeenCalled();
+    expect(result.current).toBeNull();
+    await act(async () => { send(frame); });
+    expect(result.current).toBe(frame);
+    jest.useRealTimers();
+  });
 });

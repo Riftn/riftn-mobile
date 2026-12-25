@@ -7,6 +7,7 @@
  * those languages, and send nothing while nobody is reading.
  */
 import { supabase } from "../services/supabase";
+import { readCaptionReader, readSpokenLine } from "./stage-room-messages";
 
 export const CAPTION_EVENT = "caption";
 export const CAPTION_TRANSLATION_EVENT = "caption-translation";
@@ -41,15 +42,18 @@ interface Shared {
 
 const open = new Map<string, Shared>();
 
-export function countReaders(state: Record<string, { lang?: string; dub?: string }[]>, mine: string): CaptionReaders {
+export function countReaders(state: Record<string, { lang?: unknown; dub?: unknown }[]>, mine: string): CaptionReaders {
   const languages = new Set<string>();
   const paid: Record<string, string> = {};
   let others = 0;
   for (const [key, entries] of Object.entries(state)) {
-    const langs = entries.map((e) => e.lang).filter((l): l is string => typeof l === "string");
-    if (langs.length && key !== mine) others += 1;
-    for (const lang of langs) if (lang !== SOURCE_LANGUAGE) languages.add(lang);
-    for (const entry of entries) if (entry.lang && entry.dub) paid[entry.lang] = entry.dub;
+    if (key !== mine && entries.some((entry) => typeof entry.lang === "string")) others += 1;
+    for (const entry of entries) {
+      const reader = readCaptionReader(entry);
+      if (!reader) continue;
+      languages.add(reader.lang);
+      if (reader.dub) paid[reader.lang] = reader.dub;
+    }
   }
   return { languages: [...languages], others, paid };
 }
@@ -131,7 +135,10 @@ export function joinSpokenLines(spaceId: string, onLine: (line: SpokenLine) => v
     const listeners = new Set<(line: SpokenLine) => void>();
     const channel = supabase
       .channel(`stage-captions:${spaceId}:audio`)
-      .on("broadcast", { event: DUB_AUDIO_EVENT }, ({ payload }: any) => listeners.forEach((l) => l(payload)))
+      .on("broadcast", { event: DUB_AUDIO_EVENT }, ({ payload }: any) => {
+        const line = readSpokenLine(payload);
+        if (line) listeners.forEach((l) => l(line));
+      })
       .subscribe();
     shared = { channel, listeners };
     clips.set(spaceId, shared);

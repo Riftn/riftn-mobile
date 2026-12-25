@@ -1,0 +1,336 @@
+diff --git a/__tests__/hooks/useLeaveOnFrame.test.tsx b/__tests__/hooks/useLeaveOnFrame.test.tsx
+new file mode 100644
+index 00000000..3b76acad
+--- /dev/null
++++ b/__tests__/hooks/useLeaveOnFrame.test.tsx
+@@ -0,0 +1,55 @@
++import React from "react";
++import { Platform } from "react-native";
++import { act, renderHook } from "@testing-library/react-native";
++
++const mockNavigation = { addListener: jest.fn(), dispatch: jest.fn(), getState: jest.fn() };
++jest.mock("@react-navigation/native", () => {
++  const { createContext } = jest.requireActual("react");
++  return { NavigationRouteContext: createContext(undefined), useNavigation: () => mockNavigation };
++});
++import { NavigationRouteContext } from "@react-navigation/native";
++import { useLeaveOnFrame } from "../../hooks/useLeaveOnFrame";
++import { releaseOpeningVideo } from "../../libs/videoOpening";
++
++jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
++const frame = { width: 720 } as any;
++const OS = Platform.OS;
++let leave: (event: any) => void;
++const back = (type = "GO_BACK") => ({ preventDefault: jest.fn(), data: { action: { type } } });
++const inPage = ({ children }: any) => <NavigationRouteContext.Provider value={{ key: "post" } as any}>{children}</NavigationRouteContext.Provider>;
++
++beforeEach(() => {
++  (Platform as any).OS = "android";
++  jest.clearAllMocks();
++  mockNavigation.addListener.mockImplementation((_: string, cb: any) => { leave = cb; return () => {}; });
++  mockNavigation.getState.mockReturnValue({ routes: [{ key: "home" }, { key: "post" }] });
++});
++afterEach(() => { (Platform as any).OS = OS; act(() => releaseOpeningVideo()); });
++
++it("waits for the frame, then goes back once however often Back is pressed", async () => {
++  renderHook(() => useLeaveOnFrame("a", true, async () => frame), { wrapper: inPage });
++  const first = back(), second = back();
++  await act(async () => { leave(first); leave(second); });
++  expect(first.preventDefault).toHaveBeenCalled();
++  expect(second.preventDefault).toHaveBeenCalled();
++  expect(mockNavigation.dispatch).toHaveBeenCalledTimes(1);
++  const own = back();
++  leave(own);
++  expect(own.preventDefault).not.toHaveBeenCalled();
++});
++
++it("lets the page go at once without a clip on screen, and for anything but Back", () => {
++  const { rerender } = renderHook(({ showing }: { showing: boolean }) => useLeaveOnFrame("a", showing, async () => frame), { wrapper: inPage, initialProps: { showing: false } });
++  const plain = back();
++  leave(plain);
++  expect(plain.preventDefault).not.toHaveBeenCalled();
++  rerender({ showing: true });
++  const reset = back("RESET");
++  leave(reset);
++  expect(reset.preventDefault).not.toHaveBeenCalled();
++});
++
++it("does nothing for a card outside any page", () => {
++  renderHook(() => useLeaveOnFrame("a", true, async () => frame));
++  expect(mockNavigation.addListener).not.toHaveBeenCalled();
++});
+diff --git a/__tests__/libs/post-media-session.test.ts b/__tests__/libs/post-media-session.test.ts
+index 606ee27a..be2660d5 100644
+--- a/__tests__/libs/post-media-session.test.ts
++++ b/__tests__/libs/post-media-session.test.ts
+@@ -1,4 +1,4 @@
+-import { claimPostMedia, hasPostVideoSession, ownsPostMedia, postMediaIsTransferring, postMediaSession, preparePostMediaNavigation } from '../../libs/post-media-session';
++import { claimPostMedia, hasPostVideoSession, ownsPostMedia, postMediaIsTransferring, postMediaSession, preparePostMediaNavigation, takeReleasedPlaying } from '../../libs/post-media-session';
+ 
+ describe('post media sessions', () => {
+   beforeEach(() => jest.useFakeTimers());
+@@ -148,4 +148,19 @@ describe('post media sessions', () => {
+     expect(dispose).toHaveBeenCalledWith(player);
+     expect(old.value).toBeNull();
+   });
++
++  it('tells the next screen, once, that the clip was let go while playing', () => {
++    const session = postMediaSession<any>('video:back', jest.fn());
++    session.value = { playing: true, pause: jest.fn(() => { session.value.playing = false; }) };
++    const releasePost = claimPostMedia('video:back', session, {});
++    expect(takeReleasedPlaying(session)).toBe(false);
++    releasePost();
++    expect(session.value.playing).toBe(false);
++    const releaseCard = claimPostMedia('video:back', session, {});
++    expect([takeReleasedPlaying(session), takeReleasedPlaying(session)]).toEqual([true, false]);
++    session.value.playing = true;
++    session.userPaused = true;
++    releaseCard();
++    expect(takeReleasedPlaying(session)).toBe(false);
++  });
+ });
+diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
+index 9f0f24ee..931ebdfe 100644
+--- a/components/Home/FeedVideoPlayer.tsx
++++ b/components/Home/FeedVideoPlayer.tsx
+@@ -17,7 +17,7 @@ import { SoundtrackChip } from "../Post/SoundtrackBadge";
+ import { markVideoProcessing, useVideoProcessingProgress, useVideoProcessingStatus } from "../../hooks/useVideoProcessingStatus";
+ import { useQueryClient } from "@tanstack/react-query";
+ import { peekFeedVideoPlace, rememberFeedVideoPlace, usedFeedVideoPlace } from "../../libs/feedVideoResume";
+-import { hasPostVideoSession, postMediaIsTransferring, preparePostMediaNavigation } from "../../libs/post-media-session";
++import { hasPostVideoSession, postMediaIsTransferring, preparePostMediaNavigation, takeReleasedPlaying } from "../../libs/post-media-session";
+ import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import PostTapSurface from "./PostTapSurface";
+ import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from "../common/HoldSpeedPill";
+@@ -97,6 +97,8 @@ import { videoQuarterTurn } from '../../libs/video-display-aspect';
+ import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
+ import { useCellState } from "../../hooks/useCellState";
+ import { useKeepWhileCovering } from "../../hooks/useKeepWhileCovering";
++import { useLeaveOnFrame } from "../../hooks/useLeaveOnFrame";
++import { copyVideoFrame } from "../../libs/videoFrame";
+ import { useKeepWhileScrolling } from "../../hooks/useKeepWhileScrolling";
+ import { toastInfo } from "../../libs/toast";
+ import { toastError, toastSuccess } from "../../libs/toast";
+@@ -757,11 +759,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+     return () => { pictureRef.current.clip = undefined; };
+   }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
+   // The post page opens on the frame the card was showing, not on the cover,
+-  // until its own view has drawn the clip.
+-  const openingPicture = useOpeningFrame(postPage && !isContentGated ? videoUrl : null);
++  // until its own view has drawn the clip. Back does the same for the card.
++  const openingPicture = useOpeningFrame(isContentGated ? null : videoUrl);
+   useEffect(() => {
+     if (postPage && clipShowing) releaseOpeningVideo(videoUrl);
+   }, [postPage, clipShowing, videoUrl]);
++  useLeaveOnFrame(videoUrl, postPage && clipShowing && ownsVideo, () => copyVideoFrame(videoFrameRef.current));
+ 
+   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+ 
+@@ -904,6 +907,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+   }, [playbackPhase, endStarting, onPlaybackFailed, videoUrl]);
+   const stopPlayback = useCallback(() => {
+     if (!ownsPlayerRef.current() || postMediaIsTransferring(videoSession) || (isPictureInPicturePlayer(playerRef.current) && !visualActivity.isCallBusy())) return;
++    console.warn('VPSTATE STOP ' + (postPage ? 'POST' : 'CARD') + String(new Error().stack).split('\\n').slice(1, 4).join('|').slice(0, 200));
+     playbackAllowedRef.current = false;
+     recovery.stop();
+     pendingPlayRef.current = false;
+@@ -1008,6 +1012,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+         player.addListener("playingChange", ({ isPlaying: playing }) => {
+           if (!ownsPlayerRef.current()) return;
+           // Native readiness can arrive after another card claimed playback.
++          console.warn('VPSTATE CHANGE ' + playing + ' allowed=' + playbackAllowedRef.current + ' ' + (postPage ? 'POST' : 'CARD') + ' playing=' + player.playing + ' st=' + player.status + ' t=' + player.currentTime.toFixed(2));
+           if (playing && !playbackAllowedRef.current && !isPictureInPicturePlayer(player)) {
+             try { player.pause(); } catch {}
+             return;
+@@ -1167,6 +1172,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+       frame.measureInWindow((_x, y, _w, h) => {
+         if (!(h > 0)) return;
+         const shown = Math.max(0, Math.min(y + h, screenHeight) - Math.max(y, 0)) / h;
++        if (isPlayingRef.current) console.warn('VIDEOBOX ' + tokenId + ' ' + Math.round(y) + ' ' + Math.round(h) + ' ' + Math.round(playerRef.current?.duration || 0));
+         if (isPlayingRef.current && shown < OFFSCREEN_PAUSE_SHARE) {
+           if (isPictureInPicturePlayer(playerRef.current)) return;
+           offscreenPausedRef.current = true;
+@@ -1425,10 +1431,19 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
+     if (ownsVideo) player.loop = isLooping;
+   }, [player, ownsVideo, isLooping]);
+   const [playbackRate, setPlaybackRate] = useState(() => getPlaybackRateFor(creator));
++  // Whether a clip this view takes over mid-play goes on playing here.
++  const carryOnRef = useRef({ allowed: false, start: startPlayback });
++  carryOnRef.current = {
++    allowed: canPlay && isVisible && (postPage || userStartedRef.current || (isAutoplayActive && autoplayEnabled && !liteMode)),
++    start: startPlayback,
++  };
+   useLayoutEffect(() => {
+     if (!ownsVideo) return;
+-    const playing = player.playing;
+     playerRef.current = player;
++    const carriesOn = !player.playing && takeReleasedPlaying(videoSession) && carryOnRef.current.allowed;
++    if (carriesOn) carryOnRef.current.start();
++    const playing = player.playing || carriesOn;
++    console.warn('VPSTATE CLAIM ' + 'carry=' + carriesOn + ' ' + (postPage ? 'POST' : 'CARD') + ' playing=' + player.playing + ' st=' + player.status + ' t=' + player.currentTime.toFixed(2));
+     playbackAllowedRef.current = playing;
+     isPlayingRef.current = playing;
+     setIsPlaying(playing);
+@@ -2755,6 +2770,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+   // session leaves the player mounted without its clip: both count as leaving.
+   const showing = mountPlayer && visible && ((isAutoplayActive && autoplayEnabled) || wanted || inPictureInPicture);
+   const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
++  if (mountPlayer || isVisible) console.warn('VPSTATE ' + Date.now() % 1e6 + ' ' + postKey + ' vis=' + +isVisible + ' auto=' + +isAutoplayActive + ' allowed=' + +playbackAllowed + ' mount=' + +mountPlayer + ' showing=' + +showing);
+   const keptForCover = useKeepWhileCovering(showing, postKey) && !showing && !props.postPage;
+   const playerMounted = (keptForScroll && (mountPlayer || !props.postPage)) || keptForCover || opening;
+   const activePlayer = playerMounted ? (
+diff --git a/hooks/useLeaveOnFrame.ts b/hooks/useLeaveOnFrame.ts
+new file mode 100644
+index 00000000..ae70d31c
+--- /dev/null
++++ b/hooks/useLeaveOnFrame.ts
+@@ -0,0 +1,38 @@
++import { useContext, useEffect, useRef } from "react";
++import { Platform } from "react-native";
++import { NavigationRouteContext, useNavigation } from "@react-navigation/native";
++import { openOnFrame } from "../libs/videoOpening";
++import type { ImageRef } from "expo-image";
++
++const BACK = new Set(["GO_BACK", "POP"]);
++
++/**
++ * Going back from a post whose clip is on screen: its card returns on the same
++ * frame instead of its cover. Back waits for the copy, at most a few frames.
++ * Android only, where the frame can be copied.
++ */
++export function useLeaveOnFrame(url: string | null | undefined, showing: boolean, copy: () => Promise<ImageRef | null>): void {
++  const navigation = useNavigation<any>();
++  // Cards are also drawn outside any page, on a profile, where there is no route.
++  const routeKey = useContext(NavigationRouteContext)?.key;
++  const latest = useRef({ url, showing, copy });
++  latest.current = { url, showing, copy };
++  useEffect(() => {
++    if (Platform.OS !== "android" || !routeKey) return;
++    let state: "here" | "copying" | "leaving" = "here";
++    return navigation.addListener("beforeRemove", (event: any) => {
++      const { url: clip, showing: ready, copy: frame } = latest.current;
++      if (state === "leaving" || !BACK.has(event.data.action.type)) return;
++      if (state === "here" && (!clip || !ready)) return;
++      event.preventDefault();
++      // A second Back while the first one waits is the same Back.
++      if (state === "copying") return;
++      state = "copying";
++      void openOnFrame(clip!, frame, () => {
++        state = "leaving";
++        const open = navigation.getState()?.routes.some((entry: any) => entry.key === routeKey);
++        if (open) navigation.dispatch(event.data.action);
++      });
++    });
++  }, [navigation, routeKey]);
++}
+diff --git a/libs/post-media-session.ts b/libs/post-media-session.ts
+index d295e4da..b1af1601 100644
+--- a/libs/post-media-session.ts
++++ b/libs/post-media-session.ts
+@@ -86,6 +86,7 @@ export function claimPostMedia<T>(key: string, session: PostMediaSession<T>, tok
+     if (index >= 0) session.claims.splice(index, 1);
+     if (session.priorityOwner === token) session.priorityOwner = undefined;
+     session.listeners.forEach(fn => fn());
++    console.warn('VPSTATE RELEASE left=' + session.claims.length + ' playing=' + (session.value as any)?.playing + ' moving=' + postMediaIsTransferring(session));
+     if (session.claims.length) return;
+     session.releasedAt = ++releases;
+     try { session.releasedPlaying = !!(session.value as { playing?: boolean } | null)?.playing; } catch { session.releasedPlaying = false; }
+@@ -96,6 +97,17 @@ export function claimPostMedia<T>(key: string, session: PostMediaSession<T>, tok
+   };
+ }
+ 
++/**
++ * True once for whoever takes a clip over after it was let go while playing.
++ * Under a post, Home is frozen and holds nothing, so on Back the clip has no
++ * screen for a moment and is paused. The card that then takes it carries on.
++ */
++export function takeReleasedPlaying<T>(session: PostMediaSession<T>): boolean {
++  const playing = !!session.releasedPlaying && !session.userPaused;
++  session.releasedPlaying = false;
++  return playing;
++}
++
+ export function ownsPostMedia<T>(session: PostMediaSession<T>, token: object): boolean {
+   return (session.priorityOwner ?? session.claims[session.claims.length - 1]) === token;
+ }
+diff --git a/libs/videoOpening.ts b/libs/videoOpening.ts
+index 453da09e..3c3e9d9b 100644
+--- a/libs/videoOpening.ts
++++ b/libs/videoOpening.ts
+@@ -139,16 +139,21 @@ export function useOpeningFrame(url: string | null | undefined): ImageRef | null
+ /** Longest a tap waits for the copied frame. A later one still reaches the page. */
+ const FRAME_WAIT_MS = 150;
+ 
++let moving: string | null = null;
++
+ /**
+- * Open a page on the frame a card is showing. The clip plays on meanwhile:
+- * a card that was paused as its page opens does not start again on return.
+- * `copy` makes the picture; null opens on the cover.
++ * Open a page on the frame a card is showing, or go back to the card on the
++ * frame the page is showing. The clip plays on meanwhile: a card that was
++ * paused as its page opens does not start again on return. `copy` makes the
++ * picture; null leaves the cover.
+  */
+ export async function openOnFrame(url: string, copy: () => Promise<ImageRef | null>, open: () => void): Promise<void> {
+   // A second tap while the page is on its way.
+-  if (heldUrl === url) return;
++  if (moving === url) return;
++  moving = url;
+   holdOpeningVideo(url);
+   const attach = (frame: ImageRef | null) => { if (frame && heldUrl === url) set(url, frame); };
+   await Promise.race([copy().then(attach, () => {}), new Promise(done => setTimeout(done, FRAME_WAIT_MS))]);
++  moving = null;
+   open();
+ }
+diff --git a/navigation/CoveredPageFade.tsx b/navigation/CoveredPageFade.tsx
+index 342453a7..14b2c72a 100644
+--- a/navigation/CoveredPageFade.tsx
++++ b/navigation/CoveredPageFade.tsx
+@@ -11,14 +11,14 @@ type Listenable = {
+ const ARRIVE_BACKSTOP_MS = Platform.OS === "android" ? 450 : 900;
+ 
+ /**
+- * How far into a push the covered page is gone, and how far into a pop it
+- * starts to come back. On iPhone the pages slide apart. On Android they lie
+- * on top of each other, so there the old page is out of the way before the
+- * new one can be read: about 55ms into the 220ms entrance, and back in the
+- * last third of the 120ms exit: any sooner and the words of both were readable.
++ * The stretch of a push over which the covered page fades out, and of a pop
++ * over which it comes back. On iPhone the pages slide apart. On Android they
++ * lie on top of each other and only fade, so the two have to overlap: with the
++ * old page gone before the new one was drawn, the bare wallpaper flashed up
++ * between them. The overlap is short, so their words are not read together.
+  */
+-const GONE_BY = Platform.OS === "android" ? 0.15 : 0.7;
+-const BACK_FROM = Platform.OS === "android" ? 0.65 : 0.3;
++const GOES: [number, number] = Platform.OS === "android" ? [0.35, 0.8] : [0, 0.7];
++const RETURNS: [number, number] = Platform.OS === "android" ? [0.1, 0.6] : [0.3, 1];
+ 
+ /**
+  * Canvas themes: the page a push covers fades out under the new one, and fades
+@@ -97,21 +97,21 @@ export default function CoveredPageFade({ navigation, children }: { navigation:
+     // Covered by a push: closing 1, goingForward 1.
+     const covered = Animated.multiply(
+       Animated.multiply(closing, goingForward),
+-      progress.interpolate({ inputRange: [0, GONE_BY], outputRange: [0, 1], extrapolate: "clamp" }),
++      progress.interpolate({ inputRange: GOES, outputRange: [0, 1], extrapolate: "clamp" }),
+     );
+     // Shown again by a pop: closing 0, goingForward 0.
+     const notClosing = closing.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+     const notForward = goingForward.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+     const revealed = Animated.multiply(
+       Animated.multiply(armed, Animated.multiply(notClosing, notForward)),
+-      progress.interpolate({ inputRange: [BACK_FROM, 1], outputRange: [1, 0], extrapolate: "clamp" }),
++      progress.interpolate({ inputRange: RETURNS, outputRange: [1, 0], extrapolate: "clamp" }),
+     );
+     return Animated.subtract(1, Animated.multiply(themed, Animated.add(covered, revealed)))
+       .interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" });
+   }, [progress, closing, goingForward, armed, themed]);
+ 
+   // The same view on every theme, so a theme change never remounts the page.
+-  return <Animated.View style={[styles.fill, { opacity }]}>{children}</Animated.View>;
++  return <Animated.View needsOffscreenAlphaCompositing style={[styles.fill, { opacity }]}>{children}</Animated.View>;
+ }
+ 
+ const styles = StyleSheet.create({ fill: { flex: 1 } });

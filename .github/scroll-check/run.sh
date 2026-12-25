@@ -29,6 +29,8 @@ for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
   done
   $A "iptables -A OUTPUT -d u.expo.dev -j DROP" 2>/dev/null
   open_app; sleep 25; shot "$B-home"
+  $A logcat -c; $A "screenrecord --bit-rate 12000000 --time-limit 9 /data/local/tmp/i.mp4" & R=$!
+  sleep 1.5; $A am start -a android.intent.action.VIEW -d dehub://app/post/11372/info $PKG >/dev/null; sleep 3.5; $A input keyevent 4; wait $R; adb pull /data/local/tmp/i.mp4 "shots/$B-info.mp4" >/dev/null; sleep 2; shot "$B-afterinfo"
   N=0; LAST=
   for I in $(seq 1 60); do
     $A logcat -c; sleep 2.2

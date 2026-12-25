@@ -112,7 +112,9 @@ const READY_BRIDGE = `
   window.__dehubReadyBridge = true;
   window.addEventListener('message', function (e) {
     try {
-      var d = e && e.data;
+      // Only the game's own page. A site it shows inside itself has no say here.
+      if (e.source !== window) return;
+      var d = e.data;
       if (!d || !d.source || d.source === 'war-host' || d.source === 'street-slayer-host' || d.source === 'chartopia-host') return;
       window.ReactNativeWebView.postMessage(JSON.stringify(d));
     } catch (err) {}
