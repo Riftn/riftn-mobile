@@ -1,0 +1,5 @@
+-in | stop ; link https://riftn.com/app/jobs ; wait 14
+01-jobs | link https://riftn.com/app/jobs ; wait 7 ; all 7
+02-debates | link https://riftn.com/debates ; wait 7 ; all 6
+03-moderation | link https://riftn.com/moderation ; wait 7 ; all 6
+04-agents | link https://riftn.com/app/agents ; wait 7 ; all 7

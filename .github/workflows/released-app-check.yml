@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { theme: winter, mode: film, plan: tabs, part: 0, parts: 1 }
-          - { theme: system, mode: film, plan: profile, part: 0, parts: 1 }
-          - { theme: system-light, mode: film, plan: post, part: 0, parts: 1 }
-          - { theme: hazy, mode: film, plan: menu, part: 0, parts: 1 }
-          - { theme: system, mode: film, plan: feed, part: 0, parts: 1 }
-          - { theme: winter, mode: film, plan: pages1, part: 0, parts: 1 }
-          - { theme: system, mode: film, plan: pages2, part: 0, parts: 1 }
-          - { theme: osaka, mode: film, plan: pages3, part: 0, parts: 1 }
+          - { theme: winter, mode: film, plan: n-profile, part: 0, parts: 1 }
+          - { theme: hazy, mode: film, plan: n-open, part: 0, parts: 1 }
+          - { theme: system, mode: film, plan: n-apps, part: 0, parts: 1 }
+          - { theme: winter, mode: film, plan: n-community, part: 0, parts: 1 }
+          - { theme: system-light, mode: film, plan: n-menu, part: 0, parts: 1 }
+          - { theme: osaka, mode: film, plan: n-money, part: 0, parts: 1 }
+          - { theme: system-light, mode: film, plan: n-discover, part: 0, parts: 1 }
+          - { theme: system, mode: film, plan: n-names, part: 0, parts: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

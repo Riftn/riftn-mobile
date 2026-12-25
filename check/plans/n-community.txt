@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14
+01-open | link https://riftn.com/app/communities/gaming ; wait 8
+02-community | link https://riftn.com/app/communities ; wait 8 ; all 10
+03-leaderboard | link https://riftn.com/app/leaderboard ; wait 8 ; all 10

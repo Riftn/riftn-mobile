@@ -1,0 +1,9 @@
+-in | stop ; link https://riftn.com/@maldoteth ; wait 14
+-look | labels profile
+01-tabs | tap Images ; wait 3 ; tap Videos ; wait 3 ; tap Posts ; wait 3
+02-more | swipe 600 900 100 900 200 ; wait 2 ; swipe 600 900 100 900 200 ; wait 2 ; swipe 100 900 600 900 200 ; wait 2
+03-followers | tap Followers ; wait 5 ; back ; wait 3
+04-following | tap Following ; wait 5 ; back ; wait 3
+05-follow | tap Follow ; wait 4 ; back ; wait 3
+06-menu | tap More options ; wait 3 ; back ; wait 2
+07-again | link https://riftn.com/@maldoteth ; wait 7 ; all 24

@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/packs ; wait 14
+01-packs | link https://riftn.com/packs ; wait 7 ; all 8
+02-nfts | link https://riftn.com/nfts ; wait 7 ; all 10
+03-fractions | link https://riftn.com/app/fractions ; wait 7 ; all 8

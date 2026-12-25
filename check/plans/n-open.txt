@@ -1,0 +1,10 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 8
+-look | labels home
+01-person | tap maldoteth ; wait 6 ; back ; wait 4
+02-post | link https://riftn.com/app/post/10215 ; wait 8 ; back ; wait 5
+03-back-home | link https://riftn.com/app/leaderboard ; wait 6 ; back ; wait 5
+04-reopen | home ; wait 3 ; link https://riftn.com/app ; wait 6
+05-cold | stop ; link https://riftn.com/app ; wait 14
+06-cold-profile | stop ; link https://riftn.com/@maldoteth ; wait 14
+07-cold-post | stop ; link https://riftn.com/app/post/10215 ; wait 14
+08-cold-start | start ; wait 14

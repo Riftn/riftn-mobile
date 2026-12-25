@@ -40,6 +40,17 @@ echo "$UDB"
 $A "sqlite3 $UDB 'select hex(id), commit_time, status, last_accessed, successful_launch_count from updates order by commit_time desc;'" 2>&1 | head -5
 $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | tail -5
 
+# Film our own build instead of the published update: same app, newer code.
+if [ -f check/try.xz ] && [ "${OURS:-1}" = 1 ]; then
+  xz -dk check/try.xz -c > try.hbc
+  F=$($A "ls -S /data/data/$PKG/files/.expo-internal | head -1" | tr -d '\r'); echo "file $F"
+  $A am force-stop $PKG
+  adb push try.hbc /data/local/tmp/try.hbc | tail -1
+  $A "cat /data/local/tmp/try.hbc > /data/data/$PKG/files/.expo-internal/$F"
+  $A svc wifi enable; open dehub://app; sleep 25; shot 02-ours
+  $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | cut -c1-400 | tail -5
+fi
+
 if [ "${MODE:-pages}" = film ]; then
   $A am force-stop $PKG
   [ -n "${SEEN:-}" ] && $A "sqlite3 $DB \"INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('has_seen_onboarding','true');\""
