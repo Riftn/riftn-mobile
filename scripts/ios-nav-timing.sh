@@ -80,7 +80,7 @@ elif [ "$MODE" = speed ] && [ "$ROUNDS" = 0 ]; then
   # Only where the start spends its time, no before and after.
   node scripts/ios-nav/launch-cost-patch.mjs || exit 1
   MINIFY=false bundle cost || exit 1
-  node scripts/ios-nav/launch-cost-names.mjs "$WORK/cost" > "$OUT/logs/cost-modules.json"
+  node --max-old-space-size=6000 scripts/ios-nav/launch-cost-names.mjs "$WORK/cost" > "$OUT/logs/cost-modules.json"
 elif [ "$MODE" = touch ] || [ "$MODE" = keys ] || [ "$MODE" = player ] || [ "$MODE" = menu ] || [ "$MODE" = shells ] || [ "$MODE" = bones ] || [ "$MODE" = feedline ] || [ "$MODE" = moments ]; then
   bundle after || exit 1
 else
@@ -96,7 +96,7 @@ else
     # module loader that keeps time.
     node scripts/ios-nav/launch-cost-patch.mjs || exit 1
     MINIFY=false bundle cost || exit 1
-    node scripts/ios-nav/launch-cost-names.mjs "$WORK/cost" > "$OUT/logs/cost-modules.json"
+    node --max-old-space-size=6000 scripts/ios-nav/launch-cost-names.mjs "$WORK/cost" > "$OUT/logs/cost-modules.json"
   fi
 fi
 
