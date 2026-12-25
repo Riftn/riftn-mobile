@@ -1,9 +1,9 @@
 // Puts the store listing (text and pictures, every language) on the App Store
-// and Google Play as a draft. It never sends anything to review.
+// as a draft, and on Google Play when asked to publish.
 //
 //   STORE_LISTING=inspect  read both listings, change nothing
 //   STORE_LISTING=apple    fill LISTING_VERSION in App Store Connect
-//   STORE_LISTING=play     fill the Play listing, held back from review
+//   STORE_LISTING=play     check the Play listing; LISTING_PUBLISH=true sends it to review
 //
 // store-listing/listing.json holds the words. LISTING_DIR holds one folder of
 // pictures per language (store-listing/draw.cjs makes them): iphone/1-8.jpg, android/1-8.jpg, tablet/1-8.jpg, feature.jpg.
@@ -263,7 +263,6 @@ async function playClient() {
   };
 }
 
-const BATCH = 9;
 const PLAY_PICTURES = [['phoneScreenshots', 'android'], ['sevenInchScreenshots', 'tablet'], ['tenInchScreenshots', 'tablet']];
 
 async function play(write) {
@@ -292,48 +291,45 @@ async function play(write) {
     for (const [type, files] of sets(listing.play[language].lang)) if (!files.length) throw new Error(`${language}: no ${type}`);
   }
   // Google drops an open edit as soon as the same account opens another one, a
-  // release build included. Saving a few languages at a time keeps what is done,
-  // and a re-run skips every picture set that is already there.
-  const saved = [];
-  for (let n = 0; n < languages.length; n += BATCH) {
-    const batch = languages.slice(n, n + BATCH);
-    for (let tries = 0; ; tries++) {
-      try { await saveBatch(batch); break; } catch (e) {
-        if (tries > 2 || !/Edit has been deleted|edit.*(expired|conflict)/i.test(e.message)) throw e;
-        console.log('  another edit took over, trying these languages again');
-        await sleep(60_000);
-      }
+  // release build included, so start over when that happens.
+  for (let tries = 0; ; tries++) {
+    try { await fill(); break; } catch (e) {
+      if (tries > 2 || !/Edit has been deleted|edit.*(expired|conflict)/i.test(e.message)) throw e;
+      console.log('  another edit took over, starting again');
+      await sleep(60_000);
     }
-    saved.push(...batch);
-    console.log(`- saved, not sent for review: ${batch.join(', ')} (${saved.length} of ${languages.length})`);
   }
 
-  async function saveBatch(batch) {
+  async function fill() {
     const e = `/edits/${(await api('/edits', 'POST', {})).id}`;
-    const there = ((await api(`${e}/listings`)).listings ?? []).map(l => l.language);
-    const lost = saved.filter(l => !there.includes(l));
-    if (lost.length) throw new Error(`saved languages are missing from the new edit: ${lost.join(', ')}`);
-    for (const language of batch) {
+    for (const language of languages) {
       const t = listing.play[language];
       await api(`${e}/listings/${language}`, 'PUT', { language, title: main.title, shortDescription: t.short, fullDescription: t.full, ...(main.video ? { video: main.video } : {}) });
     }
     // One picture at a time per set keeps the order.
-    await pool(batch.flatMap(language => sets(listing.play[language].lang).map(([type, files]) => async () => {
+    await pool(languages.flatMap(language => sets(listing.play[language].lang).map(([type, files]) => async () => {
       const path = `${e}/listings/${language}/${type}`;
       const read = async () => (await api(path)).images ?? [];
       if (same(await read(), files)) return;
       await api(path, 'DELETE');
       for (const f of files) await api(`${path}?uploadType=media`, 'POST', readFileSync(f), 'image/jpeg');
     })), 4);
-    for (const language of batch) {
+    for (const language of languages) {
       for (const [type, files] of sets(listing.play[language].lang)) {
         const count = ((await api(`${e}/listings/${language}/${type}`)).images ?? []).length;
         if (count !== files.length) throw new Error(`${language} ${type}: ${count} of ${files.length} pictures`);
       }
     }
     await api(`${e}:validate`, 'POST');
-    // Saved in Play Console, held back until someone sends it for review there.
-    await api(`${e}:commit?changesNotSentForReview=true`, 'POST');
+    // Google sends saved changes to review by itself for this app, so nothing
+    // is saved unless the run was asked to publish.
+    if (process.env.LISTING_PUBLISH !== 'true') {
+      await api(e, 'DELETE');
+      console.log(`- ${languages.length} languages pass Google's checks, nothing saved`);
+      return;
+    }
+    await api(`${e}:commit`, 'POST');
+    console.log(`- ${languages.length} languages sent to Google for review`);
   }
 }
 
