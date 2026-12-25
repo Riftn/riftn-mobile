@@ -61,6 +61,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { toastError, toastInfo } from "../../libs";
 import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
@@ -1703,6 +1704,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           contentFit="contain"
                         />
                       )}
+                      <PremiumMark address={user.address} style={{ height: 20, marginLeft: 3 }} />
                     </View>
                     {typeof user.followers === "number" || typeof user.followings === "number" ? (
                       <View style={styles.headerCounts} testID="drawer-follow-counts">

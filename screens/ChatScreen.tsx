@@ -171,6 +171,7 @@ import { restoreReply } from "../libs/notification-reply-draft";
 import { dmDraftKey } from "../libs/draft-cache";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../libs/misc";
 import BadgeArtwork from "../components/common/BadgeArtwork";
+import { PremiumMark } from "../components/Premium/PremiumMark";
 import { listenForScreenshot, supportsScreenshotEvents } from "../hooks/useSecureScreen";
 import { toast } from "sonner-native";
 import { scheduleDelete, undoDelete, UNDO_WINDOW_MS } from "../libs/undoable-delete";
@@ -2771,13 +2772,18 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         leftContent={LeftHeader}
         rightContent={RightHeader}
         subtitle={peerSubtitle || undefined}
-        titleBadge={(peer as any).badgeImg ? (
-          <BadgeArtwork
-            source={(peer as any).badgeImg}
-            style={getBadgeHoverOpticalStyle((peer as any).badgeImg, SCREEN_HEADER_TITLE_FONT_SIZE, 0, 23)}
-            contentFit="contain"
-          />
-        ) : undefined}
+        titleBadge={
+          <>
+            {(peer as any).badgeImg ? (
+              <BadgeArtwork
+                source={(peer as any).badgeImg}
+                style={getBadgeHoverOpticalStyle((peer as any).badgeImg, SCREEN_HEADER_TITLE_FONT_SIZE, 0, 23)}
+                contentFit="contain"
+              />
+            ) : null}
+            <PremiumMark address={peer.address} style={{ height: 23, marginLeft: 4 }} />
+          </>
+        }
         titleAccessory={<OnlineDot address={peer.address} />}
       />
 

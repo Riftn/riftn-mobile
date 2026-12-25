@@ -33,6 +33,7 @@ import { getFollowList } from "../../services/user.service";
 import { isStreamLive } from "../../libs/live-status";
 import { buildCdnPath, getAvatarUrl, getBadgeHoverOpticalStyle, getBadgeUrlFor, storedAvatarSources } from "../../libs/misc";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import AccountBadge from "../common/AccountBadge";
 import { hlsUrlFor, liveThumbnailFor } from "../../libs/live-ingest";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -352,6 +353,7 @@ function NameWithBadge({ item }: { item: LiveNowItem }) {
       ) : item.kind === "stage" ? (
         <AccountBadge lookupId={item.username || item.wallet} size={BADGE_SIZE} lineHeight={SUB_LINE} />
       ) : null}
+      <PremiumMark address={item.wallet} size={BADGE_SIZE} style={{ height: SUB_LINE, marginLeft: 3 }} />
     </View>
   );
 }

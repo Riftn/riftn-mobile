@@ -3,6 +3,7 @@ import UnreadCountChip from "./UnreadCountChip";
 import ReactionAlertBadge, { reactionAlertLine } from "./ReactionAlertBadge";
 import type { ChatReactionSummary } from "../../services/dm/dm.api";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import React, { memo, useCallback, useMemo, useRef } from "react";
@@ -311,6 +312,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
                 {badgeImg && (
                   <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
                 )}
+                <PremiumMark address={other?.address} size={15} style={{ height: 20, marginLeft: 3 }} />
               </View>
               <OnlineDot address={other?.address} />
               <NewMemberChip address={other?.address} />

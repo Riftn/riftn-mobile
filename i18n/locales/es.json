@@ -16884,6 +16884,8 @@
   },
   "premiumPlan": {
     "member": "Miembro Premium",
+    "tickAbout": "La marca azul viene con Riftn Premium.",
+    "tickMore": "Ver qué incluye Premium",
     "failed": "No ha funcionado. Inténtalo de nuevo.",
     "current": "Tu plan",
     "soon": "Muy pronto",

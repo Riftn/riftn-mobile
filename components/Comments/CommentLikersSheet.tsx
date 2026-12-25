@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 /**
  * Comment Likers Sheet
@@ -106,6 +107,7 @@ const PersonRow: React.FC<{ item: Person; onPress: (address: string) => void }> 
                 contentFit="contain"
               />
             ) : null}
+            <PremiumMark address={item.address} size={15} style={{ height: 20, marginLeft: 3 }} />
           </View>
           {!!item.username && (
             <Text style={{ color: "#8B8D90", fontSize: 13, marginTop: 1 }} numberOfLines={1}>

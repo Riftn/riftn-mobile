@@ -454,8 +454,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           <View className="flex-row flex-wrap items-end gap-x-1.5" style={scroller ? { justifyContent: "center" } : undefined}>
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 22 : 24, lineHeight: scroller ? 28 : 30, textAlign: scroller ? "center" : "left" }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
-              <PremiumMark address={address} size={22} style={{ height: 30 }} />
               {badgeLayout.beside.map(nameBadge)}
+              <PremiumMark address={address} size={22} style={{ height: 30 }} />
             </View>
           </View>
 

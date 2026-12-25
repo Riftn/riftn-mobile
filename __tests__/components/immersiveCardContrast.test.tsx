@@ -5,6 +5,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { CinematicAuthorChip, CinematicIconButton } from "../../components/Home/CinematicChrome";
 import { LIGHT_INK } from "../../theme/colors";
 
+jest.mock("../../components/Premium/PremiumMark", () => ({ PremiumMark: () => null }));
 jest.mock("../../components/covers/EntityCover", () => ({ __esModule: true, default: "EntityCover" }));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));

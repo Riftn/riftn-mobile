@@ -8,6 +8,7 @@ import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/st
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
 import { useReplyDelivery } from '../../libs/reply-delivery';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, ActivityIndicator, type AccessibilityActionEvent } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
@@ -733,6 +734,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                   />
                 </Pressable>
               )}
+              <PremiumMark address={user?.address || comment.address} style={{ height: 20, marginLeft: 3 }} />
             </View>
             {/* Creator on one side, name-wearer on the other. Both answer the
                 same question a reader is asking — is this really them — so

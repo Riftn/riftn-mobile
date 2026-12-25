@@ -1,6 +1,7 @@
 import { haptic } from "../../libs/haptics";
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 /**
  * SuggestedAccountCard – a "cover card" for the who-to-follow rows.
@@ -311,6 +312,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
               contentFit="contain"
             />
           ) : null}
+          <PremiumMark address={account.address} size={15} style={{ height: 20, marginLeft: 3 }} />
         </View>
         <Text style={[styles.handle, { color: ink.muted }, textMono]} numberOfLines={1}>
           @{username}

@@ -1,4 +1,5 @@
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useRef } from "react";
 import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Avatar from "../common/Avatar";
@@ -101,6 +102,7 @@ export const CinematicAuthorChip = memo(function CinematicAuthorChip({
               />
             </Pressable>
           ) : null}
+          <PremiumMark address={address} size={14} style={{ height: 17, marginLeft: 4 }} />
           <View style={{ marginLeft: 5 }}>
             <NewMemberChip address={address} overMedia={!lightRow} />
           </View>

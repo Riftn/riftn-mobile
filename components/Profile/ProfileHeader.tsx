@@ -554,8 +554,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               {displayName}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
-              <PremiumMark address={address} size={22} style={{ height: 30 }} />
               {badgeLayout.beside.map(nameBadge)}
+              <PremiumMark address={address} size={22} style={{ height: 30 }} />
             </View>
           </View>
 

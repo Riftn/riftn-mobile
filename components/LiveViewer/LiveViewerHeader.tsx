@@ -1,4 +1,5 @@
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 /**
  * The live viewer's top bar.
@@ -199,6 +200,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
             {badgeImage ? (
               <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 18.2)} />
             ) : null}
+            <PremiumMark address={creator?.address} size={14} style={{ height: 18, marginLeft: 3 }} />
           </View>
           {startedLabel ? (
             <Text style={styles.meta} numberOfLines={1}>

@@ -2,6 +2,7 @@ import Icon from "../ui/Icon";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -420,6 +421,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               {badgeImg ? (
                 <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
               ) : null}
+              <PremiumMark address={addrOf(person)} size={15} style={{ height: 21 }} />
             </View>
             {person.username ? (
               <Text className="text-theme-neutrals-500 text-[12px]" numberOfLines={1}>@{person.username}</Text>

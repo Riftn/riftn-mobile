@@ -6,6 +6,7 @@ import { formatClockTime } from "../../libs/date.util";
 import { useDraftState } from "../../hooks/useDraftState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 /**
  * TVChatPanel
  * ===========
@@ -129,6 +130,7 @@ const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onToggleReaction
           {!!badgeImg && (
             <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
           )}
+          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }} />
           <Text className="text-white/60 text-xs ml-auto">
             {formatTime(message.created_at)}
           </Text>

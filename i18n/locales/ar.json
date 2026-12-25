@@ -16914,6 +16914,8 @@
   },
   "premiumPlan": {
     "member": "عضو Premium",
+    "tickAbout": "العلامة الزرقاء تأتي مع Riftn Premium.",
+    "tickMore": "شاهد ما يتضمنه Premium",
     "failed": "لم ينجح ذلك. حاول مرة أخرى.",
     "current": "خطتك",
     "soon": "قريبًا",

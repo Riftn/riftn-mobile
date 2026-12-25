@@ -17748,6 +17748,8 @@
   },
   "premiumPlan": {
     "member": "Premium üye",
+    "tickAbout": "Mavi tik, Riftn Premium ile gelir.",
+    "tickMore": "Premium'da neler var, gör",
     "failed": "Olmadı. Tekrar dene.",
     "current": "Planın",
     "soon": "Yakında",
