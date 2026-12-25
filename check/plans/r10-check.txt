@@ -1,0 +1,13 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 10
+01-signin | tap Sign in ; wait 6 ; back ; wait 3
+02-text | tap Text ; wait 7
+03-images | tap Images ; wait 5 ; xy 480 900 ; wait 4 ; back ; wait 3
+04-music | link https://riftn.com/app/music ; wait 8 ; back ; wait 3
+05-stores | link https://riftn.com/app/stores ; wait 7 ; back ; wait 3
+06-work | link https://riftn.com/app/work ; wait 7 ; back ; wait 3
+07-profile | link https://riftn.com/@mike ; wait 8 ; tap Follow ; wait 5 ; back ; wait 5
+08-room | link https://riftn.com/communities/riftn-whales ; wait 7 ; back ; wait 3
+09-build | link https://riftn.com/app/features ; wait 7 ; tap Shipped ; wait 3 ; back ; wait 3
+10-stages | link https://riftn.com/app/stages ; wait 7 ; back ; wait 3
+11-flick | link https://riftn.com/app ; wait 6 ; swipe 360 700 360 200 160 ; wait 3 ; swipe 360 700 360 200 160 ; wait 3 ; swipe 360 400 360 1200 160 ; wait 3
+12-signin | tap Sign in ; wait 6 ; back ; wait 3

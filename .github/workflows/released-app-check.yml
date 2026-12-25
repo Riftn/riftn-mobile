@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: released-app-${{ github.sha }}
@@ -23,33 +24,9 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, mode: film, plan: r9-back, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: r9-steps, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: r9-links, part: 0, parts: 1, ours: 1 }
-          - { theme: system, mode: film, plan: r9-back, part: 0, parts: 1, ours: 1 }
-          - { theme: system, mode: film, plan: r9-steps, part: 0, parts: 1, ours: 1 }
-          - { theme: system, mode: film, plan: r9-links, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: system, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: minimal, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: minimal-light, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: glass, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: cosmic, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: hazy, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: swarms, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: lavalamp, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: war, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: osaka, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: jungle, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: island, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: hacker, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: horror, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: colourful, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: scroller, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: scroller-light, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: immersive, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
-          - { theme: immersive-light, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: r10-check, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: r9-back, part: 0, parts: 1, ours: 1, apk: fix }
+          - { theme: system-light, mode: film, plan: r9-back, part: 0, parts: 1, ours: 1, apk: fix }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -59,7 +36,13 @@ jobs:
           sudo udevadm trigger --settle --name-match=kvm
           sudo chmod 0666 /dev/kvm
       - name: Get the released app
+        if: matrix.apk != 'fix'
         run: curl -sfL -o app.apk https://git.riftn.com/RiftnApps/mobile/releases/download/v1.21.1/dehub.apk && ls -la app.apk
+      - name: Get the app with the Back fix
+        if: matrix.apk == 'fix'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 51835253439 -R ${{ github.repository }} -n back-fix-apk -D fix && mv "$(find fix -name '*.apk' | head -1)" app.apk && ls -la app.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -75,6 +58,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app${{ matrix.ours }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.plan }}-${{ matrix.part }}
+          name: app${{ matrix.apk || matrix.ours }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.plan }}-${{ matrix.part }}
           path: shots/
           retention-days: 5
