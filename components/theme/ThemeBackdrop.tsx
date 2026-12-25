@@ -13,7 +13,7 @@ import GlassBackdrop from './GlassBackdrop';
 import WinterBackdrop from './WinterBackdrop';
 import { useFrameCallback } from "react-native-reanimated";
 import type { WebViewMessageEvent } from "react-native-webview";
-import { FROST_ENABLED, frostClock, getBackdropFrost, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
+import { FROST_ENABLED, frostClock, getBackdropFrost, isFrostClockRead, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
 import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
 
 const log = createLogger("ThemeBackdrop");
@@ -201,7 +201,7 @@ const ThemeBackdrop: React.FC = () => {
     let stop: ReturnType<typeof setTimeout> | undefined;
     const syncClock = () => {
       clearTimeout(stop);
-      if (!getBackdropFrost() || !visualActivity.isVisualActive() || !isBackdropOnScreen()) {
+      if (!getBackdropFrost() || !isFrostClockRead() || !visualActivity.isVisualActive() || !isBackdropOnScreen()) {
         ticker.setActive(false);
       } else if (isFeedScrolling()) {
         ticker.setActive(true);
