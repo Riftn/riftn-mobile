@@ -75,7 +75,7 @@ measure() { # <build> <round>
 }
 
 BUILDS=$(cd out && ls *.apk | sed 's/\.apk//' | sort)
-for R in 1 2; do
+for R in 1 2 3; do
   for B in $BUILDS; do
     echo "== $B round $R"
     [ "$R" = 1 ] || true

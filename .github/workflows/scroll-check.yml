@@ -89,7 +89,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Put each change's JavaScript into the base app
         run: |
-          mkdir -p out && cp base/base.apk out/base.apk
+          mkdir -p out
           eas env:exec production "bash .github/scroll-check/repack.sh base/base.apk"
       - uses: actions/upload-artifact@v4
         with:
@@ -102,7 +102,7 @@ jobs:
     needs: repack
     if: ${{ always() && needs.repack.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
