@@ -1,6 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 /**
  * Comment Likers Sheet
@@ -49,7 +47,7 @@ import { getCommentLikers, type CommentLiker } from "../../services/nft.service"
 import { getChatReactors } from "../../services/livechat.service";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import { InlineEmoji } from "../common/EmojiText";
-import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { truncate } from "../../libs/strings.util";
 import { useTranslation } from "react-i18next";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
@@ -60,6 +58,7 @@ import { formatCount } from '../../libs/format-count';
 import ItemMenuHost from "../common/ItemMenuHost";
 import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 const SHEET_FRACTION = 0.6;
 const PAGE_LIMIT = 50;
 
@@ -101,15 +100,7 @@ const PersonRow: React.FC<{ item: Person; onPress: (address: string) => void }> 
             <Text style={{ color: "#F9FBFF", fontWeight: "600", fontSize: 14, flexShrink: 1 }} numberOfLines={1}>
               {displayName}
             </Text>
-            <PremiumMark address={item.address} size={15} style={{ height: 20, marginLeft: 3 }}>
-              {badgeImg ? (
-                <BadgeArtwork
-                  source={badgeImg}
-                  style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
-                  contentFit="contain"
-                />
-              ) : null}
-            </PremiumMark>
+            <NameBadge address={item.address} badge={badgeImg} size={14} lineHeight={20} />
           </View>
           {!!item.username && (
             <Text style={{ color: "#8B8D90", fontSize: 13, marginTop: 1 }} numberOfLines={1}>

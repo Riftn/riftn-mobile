@@ -1,9 +1,6 @@
 import { personName } from "../libs/person-name";
 import { linkWords } from "../libs/link-words";
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { PremiumMark } from "../components/Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../libs/misc";
 import SmartImage from "../components/common/SmartImage";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,6 +34,7 @@ import { PersonName } from "../components/common/PersonName";
 
 import { formatCount } from '../libs/format-count';
 import { holdPerson } from "../libs/item-menu";
+import NameBadge from "../components/common/NameBadge";
 /* ─── Types ─────────────────────────────────────────────────── */
 
 interface RouteParams {
@@ -92,11 +90,7 @@ const UserRow: React.FC<{
           <Text className="text-white text-sm font-medium" numberOfLines={1}>
             {displayName}
           </Text>
-          <PremiumMark address={user.address} size={14} style={{ height: 20 }}>
-            {!!badgeImg && (
-              <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
-            )}
-          </PremiumMark>
+          <NameBadge address={user.address} badge={badgeImg} size={14} lineHeight={20} rowGap={6} />
           {user.isModerator && (
             <View className="bg-white/10 rounded px-1.5 py-0.5">
               <Text className="text-theme-neutrals-200 text-[10px] font-bold">{t("liveChat.modBadge")}</Text>

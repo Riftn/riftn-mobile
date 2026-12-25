@@ -5,9 +5,12 @@ import { AdResponse } from './AdResponse';
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import {
   Pressable,
+  StyleSheet,
   Text,
   View,
   useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -21,10 +24,17 @@ import {
 } from "../../hooks/useAdServing";
 import { useFocusedInterval } from "../../hooks/useFocusedInterval";
 import { useAppTheme } from "../../context/ThemeContext";
+import { usePersonLookup } from "../../hooks/usePersonName";
+import { getAvatarUrl } from "../../libs/misc";
+import { isRawId, personName } from "../../libs/person-name";
+import AccountBadge from "../common/AccountBadge";
+import PersonAvatar from "../common/PersonAvatar";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_TAB_LINE } from "../../theme/minimal";
 
 interface SponsoredAdCardProps {
   ad: ServedAd;
+  /** How the posts around it are framed. Without one it draws its own. */
+  frame?: StyleProp<ViewStyle>;
 }
 
 function SponsoredAdVideo({ uri, pauseRef }: { uri: string; pauseRef: React.MutableRefObject<(() => void) | null> }) {
@@ -45,13 +55,13 @@ function SponsoredAdVideo({ uri, pauseRef }: { uri: string; pauseRef: React.Muta
       player={player}
       style={{ width: "100%", height: "100%" }}
       nativeControls
-      contentFit="cover"
+      contentFit="contain"
     />
   );
 }
 
 /** Native presentation and viewability tracking for a served POVR creative. */
-function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
+function SponsoredAdCard({ ad, frame }: SponsoredAdCardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const pauseRef = useRef<(() => void) | null>(null);
@@ -60,17 +70,18 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
   const impressionSentRef = useRef(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const { height: viewportHeight } = useWindowDimensions();
-  const { isMinimal, theme, isLight } = useAppTheme();
+  const { isMinimal, isLight } = useAppTheme();
 
   // Whether the impression for this creative is still owed. State rather than
   // a bare ref so the measuring loop below can stop the moment it is sent.
   const [impressionOwed, setImpressionOwed] = useState(
-    () => !hasTrackedAdEvent(ad, "impression"),
+    () => !!ad.token && !hasTrackedAdEvent(ad, "impression"),
   );
   useEffect(() => {
     impressionSentRef.current = hasTrackedAdEvent(ad, "impression");
     visibleSinceRef.current = null;
-    setImpressionOwed(!impressionSentRef.current);
+    // A preview has no token: nothing to count.
+    setImpressionOwed(!!ad.token && !impressionSentRef.current);
   }, [ad]);
 
   const checkViewability = useCallback(() => {
@@ -111,51 +122,63 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
     void openExternalLink(url);
   }, [ad]);
 
-  const aspectRatio = ad.width && ad.height ? ad.width / ad.height : 16 / 9;
+  // The ad says who paid for it, the way posts do.
+  const person = usePersonLookup(ad.advertiserWallet);
+  const name = person ? personName(person) : isRawId(ad.advertiser) ? "" : ad.advertiser;
+
+  // Every shape is shown whole. One that came without its size is measured.
+  const known = ad.width && ad.height ? ad.width / ad.height : null;
+  const [measured, setMeasured] = useState<{ url: string | null; ratio: number } | null>(null);
+  const ratio = known ?? (measured?.url === ad.mediaUrl ? measured.ratio : null);
+  const measure = known ? undefined : ({ source }: { source: { width: number; height: number } }) => {
+    if (source.width && source.height) setMeasured({ url: ad.mediaUrl, ratio: source.width / source.height });
+  };
+  const aspectRatio = ratio ?? 16 / 9;
+  // A full height video fits on the screen instead of running off it.
+  const maxWidth = Math.min(viewportHeight * 0.7, 720) * aspectRatio;
   const hasMedia = ad.kind !== "text" && !!ad.mediaUrl;
 
   return (
-    <View>
+    <View style={frame}>
     <Pressable
       ref={containerRef}
       onPress={openAdvert}
       accessibilityRole="link"
-      accessibilityLabel={`${ad.advertiser}: ${ad.headline}`}
+      accessibilityLabel={[name, ad.headline].filter(Boolean).join(": ")}
       // Minimal: laid out like a minimal FeedCard — no box, text at the 16pt
       // inset, the creative edge to edge and one hairline under the whole ad.
       // The parent drops its side padding in minimal so this spans the screen.
-      // System: the same thin outline as its posts, no fill; none in System Light.
-      className={isMinimal ? undefined : theme === "system" ? (isLight ? "py-3" : "rounded-2xl border border-white/10 p-3") : "rounded-2xl border border-theme-neutrals-700 bg-theme-neutrals-800/50 p-3"}
-      style={({ pressed }) => (isMinimal ? {
+      // Elsewhere: a thin outline and no fill; none in the light themes.
+      style={({ pressed }) => (isMinimal && !frame ? {
         opacity: pressed ? 0.82 : 1,
         paddingTop: 14,
         paddingHorizontal: MINIMAL_INSET,
         paddingBottom: 14,
         borderBottomWidth: 1,
         borderBottomColor: MINIMAL_HAIRLINE,
-      } : { opacity: pressed ? 0.82 : 1 })}
+      } : { opacity: pressed ? 0.82 : 1, ...(frame ? null : isLight ? styles.open : styles.box) })}
     >
-      <View className="mb-2 flex-row items-center gap-2">
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-theme-neutrals-700">
-          <Ionicons name="megaphone-outline" size={16} color="#D4D4D8" />
+      <View style={styles.head}>
+        <PersonAvatar person={person} size={32} name={name} uri={person?.avatarImageUrl ? getAvatarUrl(person.avatarImageUrl, 32) : undefined} />
+        <View style={styles.who}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.strong, { flexShrink: 1 }]} numberOfLines={1}>{name}</Text>
+            <AccountBadge lookupId={ad.advertiserWallet} size={14} lineHeight={20} />
+          </View>
+          <Text style={styles.small}>{t("ads.sponsored")}</Text>
         </View>
-        <View className="min-w-0 flex-1">
-          <Text className="text-sm font-semibold text-theme-neutrals-100" numberOfLines={1}>
-            {ad.advertiser}
-          </Text>
-          <Text className="text-[11px] text-theme-neutrals-400">{t("ads.sponsored")}</Text>
-        </View>
-        <View className="rounded bg-yellow-500 px-1.5 py-0.5">
-          <Text className="text-xs font-bold text-black">{_copy("copy.c7bf4bbdbcd8", { defaultValue: "AD" })}</Text>
+        <View style={styles.tag}>
+          <Text style={styles.tagText}>{_copy("copy.c7bf4bbdbcd8", { defaultValue: "AD" })}</Text>
         </View>
       </View>
 
       {hasMedia && (
         <View
-          // Minimal drops w-full so the negative margin widens it to the screen
-          // instead of just shifting a fixed-width box left.
-          className={isMinimal ? "overflow-hidden bg-black" : "w-full overflow-hidden rounded-xl bg-theme-neutrals-900"}
-          style={isMinimal ? { aspectRatio, marginHorizontal: -MINIMAL_INSET } : { aspectRatio }}
+          // Minimal has no set width, so the negative margin widens it to the
+          // screen instead of just shifting a fixed box left.
+          style={isMinimal
+            ? { aspectRatio, marginHorizontal: -MINIMAL_INSET, overflow: "hidden", backgroundColor: "#000000" }
+            : [styles.media, { aspectRatio, maxWidth }]}
         >
           {ad.kind === "video" && videoPlaying ? (
             <SponsoredAdVideo uri={ad.mediaUrl!} pauseRef={pauseRef} />
@@ -163,8 +186,9 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
             <Image
               source={{ uri: ad.mediaUrl! }}
               style={{ width: "100%", height: "100%" }}
-              contentFit="cover"
+              contentFit="contain"
               transition={150}
+              onLoad={measure}
             />
           ) : (
             <Pressable
@@ -174,16 +198,17 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
               }}
               accessibilityRole="button"
               accessibilityLabel={t("ads.playAdVideo")}
-              className="h-full w-full items-center justify-center"
+              style={styles.playSeat}
             >
               {ad.thumbnailUrl && (
                 <Image
                   source={{ uri: ad.thumbnailUrl }}
                   style={{ position: "absolute", inset: 0 }}
-                  contentFit="cover"
+                  contentFit="contain"
+                  onLoad={measure}
                 />
               )}
-              <View className="h-12 w-12 items-center justify-center rounded-xl bg-black/60">
+              <View style={styles.play}>
                 <Ionicons name="play" size={22} color="#FFFFFF" />
               </View>
             </Pressable>
@@ -191,23 +216,22 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
         </View>
       )}
 
-      <View className={hasMedia ? "pt-3" : undefined}>
-        <Text className="text-sm font-semibold leading-5 text-theme-neutrals-100">
-          {ad.headline}
-        </Text>
+      <View style={hasMedia && (ad.headline || ad.body || ad.ctaUrl) ? { paddingTop: 12 } : undefined}>
+        {!!ad.headline && (
+          <Text style={styles.strong}>
+            {ad.headline}
+          </Text>
+        )}
         {!!ad.body && (
-          <Text className="mt-1 text-sm leading-5 text-theme-neutrals-400" numberOfLines={3}>
+          <Text style={styles.body} numberOfLines={3}>
             {ad.body}
           </Text>
         )}
         {!!ad.ctaUrl && (
           <View
-            className={isMinimal
-              ? "mt-3 self-start flex-row items-center gap-1.5 border px-4 py-2.5"
-              : "mt-3 self-start flex-row items-center gap-1.5 rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-700/60 px-4 py-2.5"}
-            style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : undefined}
+            style={[styles.button, isMinimal && { borderRadius: 0, borderColor: MINIMAL_TAB_LINE, backgroundColor: "transparent" }]}
           >
-            <Text className="text-sm font-medium text-theme-neutrals-100">
+            <Text style={styles.strong}>
               {ad.ctaLabel || _copy("copy.1445799c033a", { defaultValue: "Learn more" })}
             </Text>
             <Ionicons name="open-outline" size={14} color="#E4E4E7" />
@@ -215,10 +239,27 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
         )}
       </View>
     </Pressable>
-    <AdResponse key={ad.serveId} serve={ad.serveId} advertiser={ad.advertiser} pause={() => pauseRef.current?.()} />
+    {!!ad.token && <AdResponse key={ad.serveId} serve={ad.serveId} advertiser={name} pause={() => pauseRef.current?.()} />}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  open: { paddingVertical: 12 },
+  box: { padding: 12, borderWidth: 1, borderRadius: 12, borderColor: "rgba(255,255,255,0.12)" },
+  head: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
+  who: { flex: 1, minWidth: 0 },
+  nameRow: { flexDirection: "row", alignItems: "center" },
+  strong: { color: "#FFFFFF", fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  small: { color: "#D4D4D8", fontSize: 12, lineHeight: 16 },
+  body: { color: "#D4D4D8", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  tag: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" },
+  tagText: { color: "#FFFFFF", fontSize: 11, lineHeight: 15, fontWeight: "700" },
+  media: { width: "100%", alignSelf: "center", overflow: "hidden", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)" },
+  playSeat: { width: "100%", height: "100%", alignItems: "center", justifyContent: "center" },
+  play: { width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "rgba(0,0,0,0.6)" },
+  button: { marginTop: 12, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.08)" },
+});
 
 // Memoised: the list of posts under it draws one card at a time, and each of
 // those renders of the parent would otherwise redraw the ad too.

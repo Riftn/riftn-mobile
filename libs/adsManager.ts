@@ -1,7 +1,5 @@
 /** What Ads Manager works out from campaigns, ads and their daily numbers. */
-import { canonicalTierName } from './misc';
 import type { AdCampaign, AdCreative, AdDailyStat, CreativeKind } from '../hooks/useAds';
-import type { Rate } from './adPlan';
 
 /** A token is worth $0.001 everywhere on Riftn. */
 export const TOKENS_PER_USD = 1000;
@@ -47,24 +45,10 @@ export function daysLeft(campaign: Pick<AdCampaign, 'end_at'>, now = Date.now())
   return Math.max(0, Math.ceil((Date.parse(campaign.end_at) - now) / DAY));
 }
 
-/**
- * How many views a budget buys, as a range. Uses the mix of badges in the
- * audience. Crocodile and up get Premium and never see feed ads.
- */
-export function viewRange(budgetUsd: number, audienceByTier: Record<string, number>, feedRates: readonly Rate[]): [number, number] | null {
-  if (!feedRates.length || budgetUsd <= 0) return null;
-  let people = 0;
-  let cost = 0;
-  for (const [tier, count] of Object.entries(audienceByTier)) {
-    const name = tier === 'none' ? tier : canonicalTierName(tier);
-    const rate = feedRates.find((row) => row.name === name);
-    if (!rate) continue;
-    people += count;
-    cost += count * rate.cpmUsd;
-  }
-  const cpm = people ? cost / people : feedRates[0].cpmUsd;
-  const views = (budgetUsd * 1000) / cpm;
-  return [Math.max(1, Math.floor(views * 0.8)), Math.max(1, Math.ceil(views * 1.2))];
+/** What an ad still needs in the ads balance to run to its end, in whole dollars. */
+export function stillOwed(campaign: Pick<AdCampaign, 'total_budget_usd' | 'spent_usd'>, balanceUsd: number): number {
+  const short = Number(campaign.total_budget_usd) - Number(campaign.spent_usd) - balanceUsd;
+  return Math.max(MIN_PAY_USD, Math.ceil(short));
 }
 
 export type AbState =
@@ -88,14 +72,33 @@ export function abState(campaign: AdCampaign, pair: readonly AdCreative[] | null
   return { step: 'running', day: Math.min(AB_TEST_DAYS, Math.floor((now - Date.parse(campaign.ab_started_at)) / DAY) + 1) };
 }
 
-export interface PostAd { kind: CreativeKind; media_url: string | null; headline: string }
+/** The picture or video of an ad. */
+export interface AdArt {
+  kind: CreativeKind;
+  media_url: string | null;
+  thumbnail_url: string | null;
+  width: number | null;
+  height: number | null;
+  duration_seconds: number | null;
+}
+export interface PostAd extends AdArt { headline: string }
 
-/** A post turned into an ad: its picture and its title. */
-export function postAd(post: { title?: string; name?: string; description?: string }, image: string | undefined): PostAd {
+interface AdPost {
+  title?: string; name?: string; description?: string;
+  postType?: string; videoDuration?: number; videoInfo?: { w?: number; h?: number };
+}
+
+/** A post turned into an ad: its picture or video, and its title. */
+export function postAd(post: AdPost, image: string | undefined, video?: string): PostAd {
   const words = (post.title || post.name || post.description || '').replace(/\s+/g, ' ').trim();
+  const playing = post.postType === 'video' && video;
   return {
-    kind: image ? 'image' : 'text',
-    media_url: image ?? null,
+    kind: playing ? 'video' : image ? 'image' : 'text',
+    media_url: playing ? video : image ?? null,
+    thumbnail_url: playing ? image ?? null : null,
+    width: (playing && post.videoInfo?.w) || null,
+    height: (playing && post.videoInfo?.h) || null,
+    duration_seconds: (playing && post.videoDuration) || null,
     headline: words.length > 90 ? `${words.slice(0, 89).trimEnd()}…` : words,
   };
 }

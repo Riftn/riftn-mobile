@@ -9,8 +9,8 @@ import { translateCopy as _translateCopy } from '../i18n/copy';
  * `ad_payments`), same `x-wallet-address` RLS header, same `ads-topup` edge
  * function for crediting an on-chain DHB transfer.
  *
- * Tier CPMs mirror web's POVR_TIERS, which in turn mirror the edge copy in
- * supabase/functions/_shared/povr.ts — keep the three in step.
+ * An ad costs the same whoever sees it: AD_CPM_USD in libs/adPlan.ts, which the
+ * edge copy in supabase/functions/_shared/povr.ts charges.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
@@ -110,6 +110,9 @@ export interface AdCreative {
   body: string | null;
   cta_label: string;
   cta_url: string | null;
+  width?: number | null;
+  height?: number | null;
+  duration_seconds?: number | null;
   status: "pending" | "approved" | "rejected";
   review_note: string | null;
   created_at: string;
@@ -119,6 +122,10 @@ export interface CreativeDraft {
   campaign_id: string;
   kind: CreativeKind;
   media_url: string | null;
+  thumbnail_url?: string | null;
+  width?: number | null;
+  height?: number | null;
+  duration_seconds?: number | null;
   headline: string;
   cta_label?: string;
   cta_url?: string | null;
@@ -161,47 +168,15 @@ export interface CampaignDraft {
   status?: "draft" | "pending_review";
 }
 
-// ── Tiers / pricing (mirrors POVR_TIERS) ────────────────────────────────────
+// ── Badges an ad can be shown to ────────────────────────────────────────────
 
-export interface PovrTierInfo { name: string; min: number; cpmUsd: number }
-
-export const POVR_TIERS: PovrTierInfo[] = [
-  { name: "Crab", min: 10_000, cpmUsd: 100 },
-  { name: "Ghost Lobster", min: 25_000, cpmUsd: 180 },
-  { name: "Piranha", min: 50_000, cpmUsd: 285 },
-  { name: "Giant Tortoise", min: 100_000, cpmUsd: 450 },
-  { name: "King Cobra", min: 250_000, cpmUsd: 800 },
-  { name: "Octopus", min: 500_000, cpmUsd: 1_250 },
-  { name: "Crocodile", min: 1_000_000, cpmUsd: 2_000 },
-  { name: "Dolphin", min: 2_000_000, cpmUsd: 3_000 },
-  { name: "Tiger Shark", min: 3_000_000, cpmUsd: 4_000 },
-  { name: "Great White Shark", min: 5_000_000, cpmUsd: 5_500 },
-  { name: "Killer Whale", min: 10_000_000, cpmUsd: 8_750 },
-  { name: "Blue Whale", min: 25_000_000, cpmUsd: 16_000 },
-  { name: "Megalodon", min: 50_000_000, cpmUsd: 25_000 },
+export const AD_TIERS = [
+  "none", "Crab", "Ghost Lobster", "Piranha", "Giant Tortoise", "King Cobra", "Octopus", "Crocodile",
+  "Dolphin", "Tiger Shark", "Great White Shark", "Killer Whale", "Blue Whale", "Megalodon",
 ];
 
-export const NO_BADGE_TIER = {
-  name: "none",
-  get label() {
-    return _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" });
-  },
-  cpmUsd: 10,
-};
-
 export function tierLabel(name: string): string {
-  return name === "none" ? NO_BADGE_TIER.label : canonicalTierName(name);
-}
-
-export function tierCpmUsd(name: string): number {
-  if (name === "none") return NO_BADGE_TIER.cpmUsd;
-  return POVR_TIERS.find((t) => t.name === canonicalTierName(name))?.cpmUsd ?? NO_BADGE_TIER.cpmUsd;
-}
-
-/** Blended CPM across a tier selection; empty selection = all tiers. */
-export function blendedCpmUsd(tiers: string[]): number {
-  const names = tiers.length ? tiers : ["none", ...POVR_TIERS.map((t) => t.name)];
-  return names.reduce((s, n) => s + tierCpmUsd(n), 0) / names.length;
+  return name === "none" ? _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }) : canonicalTierName(name);
 }
 
 // ── Wallet helper ───────────────────────────────────────────────────────────
@@ -395,15 +370,32 @@ export function useCreateCreative() {
   const wallet = useWallet();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (draft: CreativeDraft) => {
+    mutationFn: async (draft: CreativeDraft): Promise<AdCreative> => {
       if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
-      const { error } = await withWalletHeader(supabase.from("ad_creatives").insert({ ...draft, wallet_address: wallet }), wallet);
+      const { data, error } = await withWalletHeader(supabase.from("ad_creatives").insert({ ...draft, wallet_address: wallet }).select("*").single(), wallet);
       if (error) throw error;
+      return data as AdCreative;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["ads", "creatives"] }),
     onError: (e: any) => {
       log.error("create creative failed:", e);
       toastError(e, _translateCopy("copy.b88218e6f14f", { defaultValue: "Could not create campaign" }));
+    },
+  });
+}
+
+export function useUpdateCreative() {
+  const wallet = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...patch }: { id: string } & Partial<Omit<CreativeDraft, "campaign_id">>) => {
+      const { error } = await withWalletHeader(supabase.from("ad_creatives").update(patch).eq("id", id), wallet);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ads", "creatives"] }),
+    onError: (e: any) => {
+      log.error("update creative failed:", e);
+      toastError(e, _translateCopy("copy.9945e1ba014d", { defaultValue: "Could not update campaign" }));
     },
   });
 }

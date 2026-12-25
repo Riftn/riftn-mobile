@@ -11,25 +11,21 @@ const newMemberChipSource = readFileSync(
 );
 
 describe("feed card badge layout", () => {
-  it("keeps the current holder badge size and raises only its artwork", () => {
-    expect(source).toContain(
-      "getBadgeOpticalStyle(badgeImage, HOLDER_BADGE_SIZE, 0, DISPLAY_NAME_LINE_HEIGHT)",
-    );
-    expect(source).toContain("const HOLDER_BADGE_SIZE = 16");
+  it("fits the shared badge to the name", () => {
+    expect(source).toContain("size={DISPLAY_NAME_FONT_SIZE} lineHeight={DISPLAY_NAME_LINE_HEIGHT} />");
+    expect(source).toMatch(/fontSize: DISPLAY_NAME_FONT_SIZE, lineHeight: DISPLAY_NAME_LINE_HEIGHT/);
   });
 
-  it("lets optical bounds set the badge gap independently of the New chip", () => {
-    expect(source).toContain("const HOLDER_BADGE_GAP = 0");
-    expect(source).toContain("marginLeft: HOLDER_BADGE_GAP");
+  it("keeps the New chip a step away from the badge", () => {
     expect(source).toMatch(/height: DISPLAY_NAME_LINE_HEIGHT,\s+marginLeft: 4,/);
   });
 
-  it("locks the identity row, both badge wrappers and the Premium crown to the name line height", () => {
+  it("locks the identity row and the New chip to the name line height", () => {
     expect(source).toContain(
       'alignItems: "center", minWidth: 0, height: DISPLAY_NAME_LINE_HEIGHT',
     );
-    expect(source.match(/height: DISPLAY_NAME_LINE_HEIGHT/g)).toHaveLength(4);
-    expect(source.match(/justifyContent: "center"/g)).toHaveLength(2);
+    expect(source.match(/height: DISPLAY_NAME_LINE_HEIGHT/g)).toHaveLength(2);
+    expect(source.match(/justifyContent: "center"/g)).toHaveLength(1);
   });
 
   it("keeps the New chip inside the name line instead of overflowing toward the username", () => {

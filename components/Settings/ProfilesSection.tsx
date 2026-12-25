@@ -100,7 +100,7 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                   />
                 </View>
                 <View className={rtl ? 'flex-1 ml-2' : 'flex-1 mr-2'}>
-                  <SavedProfileName profile={profile} rows={profiles} className="text-white text-base leading-5 font-medium" alignEnd={rtl} />
+                  <SavedProfileName profile={profile} rows={profiles} className="text-white text-base leading-5 font-medium" fontSize={16} alignEnd={rtl} />
                   {(profile.username || alertsOff || (!profile.session && !isActive)) && (
                     <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" numberOfLines={1} style={rtl ? RTL_ALIGN : undefined}>
                       {[

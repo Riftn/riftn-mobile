@@ -1,8 +1,6 @@
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { getBadgeHoverOpticalStyle } from "../libs/misc";
 /**
  * UsernamesScreen
  * ===============
@@ -52,6 +50,7 @@ import { UsernameExamples } from '../components/Usernames/UsernameExamples';
 import { useBrowseUsernames, USERNAME_SORTS } from "../hooks/useUsernameMarket";
 import type { UsernameListing, UsernameSort } from "../services/username-market.service";
 import { PersonName } from "../components/common/PersonName";
+import NameBadge from "../components/common/NameBadge";
 
 /** Vertical gap between listing rows. */
 const ROW_GAP = 10;
@@ -128,11 +127,7 @@ const UsernameCard: React.FC<{
           <Text style={styles.sellerName} numberOfLines={1}>
             <PersonName address={seller.address} person={seller} />
           </Text>
-          {/* getBadgeUrl returns a bundled asset id, not a URL — `source` takes
-              it directly and `{ uri: … }` is a type error. */}
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 11)} contentFit="contain" />
-          )}
+          <NameBadge address={seller.address} badge={badgeImg} size={11} lineHeight={15} rowGap={5} />
         </View>}
 
         {!!listing.description && (

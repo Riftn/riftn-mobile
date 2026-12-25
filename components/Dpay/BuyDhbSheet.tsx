@@ -16,11 +16,13 @@ import PeerEstimate from "./PeerEstimate";
 
 /** Buy Tokens without leaving the screen: the same choices as the wallet's Buy tab, Apple's packs in the App Store build. */
 
-export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMethod = "card" }: {
+export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMethod = "card", atLeast }: {
   visible: boolean;
   onClose: () => void;
   onDelivered?: () => void;
   initialMethod?: "card" | "crypto";
+  /** Tokens still needed: opens on the smallest pack that covers it. */
+  atLeast?: number;
 }) {
   const { t: _copy } = _useCopy();
   const [method, setMethod] = useState<"card" | "crypto">(initialMethod);
@@ -29,7 +31,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
   const appTokens = useAppTokensEnabled();
   const rootStyle = useThemeRootStyle();
   if (DHB_SALES_PAUSED && appTokens && !DIGITAL_PURCHASES_ENABLED) {
-    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={delivered} />;
+    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={delivered} atLeast={atLeast} />;
   }
   if (DHB_SALES_PAUSED) {
     return (
@@ -38,7 +40,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
           {appTokens ? (
             <>
               <View className="px-4 pb-1 pt-4"><BuyTokensHeader onClose={onClose} /></View>
-              {visible && <PeerEstimate appTokens onCredited={delivered} />}
+              {visible && <PeerEstimate appTokens onCredited={delivered} atLeast={atLeast} />}
             </>
           ) : <TokenLaunchNotify />}
         </View>

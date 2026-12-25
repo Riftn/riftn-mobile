@@ -31,9 +31,8 @@ import { useUser } from "../../context/AuthContext";
 import { liveStreamsQuery, liveStreamRows } from "../../hooks/useLiveStreams";
 import { getFollowList } from "../../services/user.service";
 import { isStreamLive } from "../../libs/live-status";
-import { buildCdnPath, getAvatarUrl, getBadgeHoverOpticalStyle, getBadgeUrlFor, storedAvatarSources } from "../../libs/misc";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
+import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, storedAvatarSources } from "../../libs/misc";
+import NameBadge from "../common/NameBadge";
 import AccountBadge from "../common/AccountBadge";
 import { hlsUrlFor, liveThumbnailFor } from "../../libs/live-ingest";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -344,17 +343,9 @@ function NameWithBadge({ item }: { item: LiveNowItem }) {
       <Text style={[styles.sub, styles.subName]} numberOfLines={1}>
         {item.displayName || handleOf(item)}
       </Text>
-      <PremiumMark address={item.wallet} size={BADGE_SIZE} style={{ height: SUB_LINE, marginLeft: 3 }}>
-        {item.badge != null ? (
-          <BadgeArtwork
-            source={item.badge}
-            style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, 0, SUB_LINE), { marginLeft: 3 }]}
-            contentFit="contain"
-          />
-        ) : item.kind === "stage" ? (
-          <AccountBadge lookupId={item.username || item.wallet} size={BADGE_SIZE} lineHeight={SUB_LINE} />
-        ) : null}
-      </PremiumMark>
+      {item.badge == null && item.kind === "stage"
+        ? <AccountBadge lookupId={item.username || item.wallet} size={BADGE_SIZE} lineHeight={SUB_LINE} />
+        : <NameBadge address={item.wallet} badge={item.badge} size={BADGE_SIZE} lineHeight={SUB_LINE} />}
     </View>
   );
 }

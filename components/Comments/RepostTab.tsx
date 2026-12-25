@@ -1,6 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import React, { memo, useCallback, useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,7 +20,7 @@ import {
   getRepostUsers,
   RepostUser,
 } from "../../services/repost.service";
-import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrl } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrl } from "../../libs/misc";
 import { truncate } from "../../libs/strings.util";
 import { formatCompactNumber } from "../../libs/numbers.util";
 
@@ -65,15 +63,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => 
           >
             {displayName}
           </Text>
-          <PremiumMark address={item.address} size={15} style={{ height: 20 }}>
-            {!!badgeImage && (
-              <BadgeArtwork
-                source={badgeImage}
-                style={getBadgeOpticalStyle(badgeImage, 14)}
-                contentFit="contain"
-              />
-            )}
-          </PremiumMark>
+          <NameBadge address={item.address} badge={badgeImage} size={14} lineHeight={20} rowGap={6} />
           <NewMemberChip address={item.address} />
         </View>
         {hasUsername && (
@@ -228,6 +218,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
 
 import { StyleSheet } from "react-native";
 import { holdPerson } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 
 export const RepostTab = memo(RepostTabComponent);
 export default RepostTab;

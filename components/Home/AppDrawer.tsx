@@ -59,9 +59,7 @@ import { usePublicChatUnreadCount } from "../../hooks/usePublicChatUnread";
 import { usePublicChatOnBar } from "../../libs/publicChatOnBar";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
-import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { toastError, toastInfo } from "../../libs";
 import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
@@ -80,6 +78,7 @@ import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
 import { saveMenuFavorites, toggleMenuFavorite, useMenuFavorites } from "../../libs/menuFavorites";
 import { moveMenuTile, saveMenuGroupMoves, useMenuGroupMoves } from "../../libs/menuGroupMoves";
 import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../../libs/menuGroupOrder";
+import NameBadge from "../common/NameBadge";
 
 // The menu is a bottom sheet: grab handle, who is signed in, the search field,
 // then a four-column grid of the same glossy 3D icons the web menu uses. It
@@ -1697,15 +1696,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <View style={styles.headerText}>
                     <View style={styles.headerNameRow}>
                       <Text style={[styles.headerName, styles.headerNameText]} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>{displayName}</Text>
-                      <PremiumMark address={user.address} style={{ height: 20, marginLeft: 3 }}>
-                        {badgeImg && (
-                          <BadgeArtwork
-                            source={badgeImg}
-                            style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 2 }]}
-                            contentFit="contain"
-                          />
-                        )}
-                      </PremiumMark>
+                      <NameBadge address={user.address} badge={badgeImg} size={16} lineHeight={20} />
                     </View>
                     {typeof user.followers === "number" || typeof user.followings === "number" ? (
                       <View style={styles.headerCounts} testID="drawer-follow-counts">

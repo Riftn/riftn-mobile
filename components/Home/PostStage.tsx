@@ -6,12 +6,11 @@ import Avatar from "../common/Avatar";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
 import { MediaControlIcon } from "../common/MediaControlGlyph";
-import { getBadgeOpticalStyle } from "../../libs/misc";
-import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MONO_TEXT } from "../../theme/skins";
 import { prefetchUserProfile } from "../../hooks/useUserProfileData";
+import NameBadge from "../common/NameBadge";
 
 /** Corner controls: bare glyphs over the media, quiet squares on a theme surface. */
 export const STAGE_SQUARE = 40;
@@ -170,7 +169,6 @@ export const PostStageCreator = memo(function PostStageCreator({
 }: CreatorProps) {
   const { t } = useTranslation();
   const { skin } = useAppTheme();
-  const badgeRef = useRef<View>(null);
   const mono = skin?.mono ? MONO_TEXT : null;
   const sub = [
     username ? `@${username}` : null,
@@ -188,16 +186,7 @@ export const PostStageCreator = memo(function PostStageCreator({
         <View style={styles.identityText}>
           <View style={styles.nameRow}>
             <Text numberOfLines={1} style={[styles.name, mono]}>{displayName}</Text>
-            {badgeImage ? (
-              <Pressable
-                ref={badgeRef}
-                onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImage), badgeRef.current)}
-                hitSlop={6}
-                style={styles.badge}
-              >
-                <Image source={badgeImage} style={getBadgeOpticalStyle(badgeImage, 16, 0, 20)} resizeMode="contain" fadeDuration={0} />
-              </Pressable>
-            ) : null}
+            <NameBadge badge={badgeImage} size={15.5} lineHeight={20} rowGap={4} />
           </View>
           {sub ? <Text numberOfLines={1} style={styles.handle}>{sub}</Text> : null}
         </View>
@@ -252,7 +241,6 @@ const styles = StyleSheet.create({
   identityText: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4, height: 20 },
   name: { color: "#F9FBFF", fontSize: 15.5, fontWeight: "700", flexShrink: 1 },
-  badge: { height: 20, justifyContent: "center" },
   handle: { color: "#A6A9AC", fontSize: 13, marginTop: 1 },
   // As quiet as the dots beside it: same height, no fill, one thin hairline.
   follow: { height: 34, paddingHorizontal: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", backgroundColor: "transparent" },

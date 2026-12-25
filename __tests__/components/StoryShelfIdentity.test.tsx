@@ -73,6 +73,7 @@ jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => 
 jest.mock('../../hooks/useAccountBadge', () => ({ useBadgeAccount: () => mockAccount }));
 jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', useLiveNowItems: () => ({ items: [mockLive, ...(mockOnAir ? [{ id: '6b2a692a735fe7767824e663', tokenId: 7, kind: 'stream', wallet: 'Owner', title: 'My show', playbackUrl: 'x' }] : [])], open: mockOpenLive }) }));
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));
+jest.mock('../../components/common/NameBadge', () => ({ __esModule: true, default: ({ badge }: { badge?: number }) => (badge == null ? null : require('react').createElement('Image', { source: badge })) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../services/stories.service', () => ({}));

@@ -3,18 +3,17 @@ import React, { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAudienceEstimate, useAdAccount, useCreateCampaign, useEnsureAdAccount, tierLabel, type AdTargeting } from "../../hooks/useAds";
-import { managerRates, useFeedAdRates } from "../../hooks/useFeedAdRates";
+import { useAudienceEstimate, useAdAccount, useCreateCampaign, useEnsureAdAccount, tierLabel, AD_TIERS, type AdTargeting } from "../../hooks/useAds";
 import { useSurfaceDraft } from "../../hooks/useSurfaceDraft";
-import { campaignCpm, dailyLimit, type Plan } from "../../libs/adPlan";
-import { RUN_DAYS, viewRange } from "../../libs/adsManager";
+import { AD_CPM_USD, viewsFor } from "../../libs/adPlan";
+import { RUN_DAYS } from "../../libs/adsManager";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { appLocale } from "../../libs/date.util";
 import { formatCount } from "../../libs/format-count";
 import { getCategoriesCached } from "../../services/nft.service";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { languageName } from "./AdsAdvanced";
-import { AdChoice, AdError, AdField, AdSheet, AdSwitchRow, adStyles, usd } from "./AdsParts";
+import { AdChoice, AdError, AdField, AdSheet, AdSwitchRow, adStyles } from "./AdsParts";
 
 const OBJECTIVES = ["awareness", "traffic", "engagement"] as const;
 const LANGUAGES = ["en", "es", "pt", "fr", "de", "ru", "hi", "zh", "ja", "ko", "ar", "tr", "id", "vi", "th"];
@@ -42,7 +41,7 @@ function Many({ label, options, value, onChange }: { label: string; options: { i
   );
 }
 
-export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visible: boolean; onClose: () => void; onCreated: (id: string) => void; plan?: Plan }) {
+export function NewCampaignSheet({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated: (id: string) => void }) {
   const { t } = useTranslation();
   const create = useCreateCampaign(true);
   const account = useAdAccount();
@@ -50,9 +49,9 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
   const busy = create.isPending || ensureAccount.isPending;
   const [name, setName] = useSurfaceDraft("screens/AdsScreen.tsx:name", "");
   const [objective, setObjective] = useState<(typeof OBJECTIVES)[number]>("awareness");
-  const [daily, setDaily] = useSurfaceDraft("screens/AdsScreen.tsx:daily", plan ? String(dailyLimit(plan.budget)) : "", plan ? null : undefined);
-  const [total, setTotal] = useSurfaceDraft("screens/AdsScreen.tsx:total", plan ? String(plan.budget) : "", plan ? null : undefined);
-  const [tiers, setTiers] = useState<string[]>(plan ? [plan.tier] : []);
+  const [daily, setDaily] = useSurfaceDraft("screens/AdsScreen.tsx:daily", "");
+  const [total, setTotal] = useSurfaceDraft("screens/AdsScreen.tsx:total", "");
+  const [tiers, setTiers] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [creatorSupport, setCreatorSupport] = useState(false);
@@ -65,12 +64,6 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
   };
   const interests = useQuery({ queryKey: ["ads", "interests"], queryFn: () => getCategoriesCached(), enabled: visible, staleTime: 300_000 });
   const audience = useAudienceEstimate(targeting, visible);
-  const prices = useFeedAdRates(visible);
-  const cpm = campaignCpm(tiers, managerRates, prices.data ?? []);
-  // The advertised price has to still be the real one.
-  const priceChanged = !!plan && tiers.includes(plan.tier) && (prices.isError ||
-    prices.data?.find((row) => row.name === plan.tier)?.cpmUsd !== plan.cpm);
-  const range = viewRange(Number(total) || 0, audience.data?.byTier ?? {}, prices.data ?? []);
   /** Save was pressed with something missing, so say what. */
   const [tried, setTried] = useState(false);
   const missing = {
@@ -130,7 +123,8 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
           <Text style={adStyles.label}>{t("ads.viewsPerPerson")}</Text>
           <AdChoice<number> label={t("ads.viewsPerPerson")} value={cap} onChange={setCap} options={CAPS.map((id) => ({ id, label: String(id) }))} />
         </View>
-        <Many label={t("ads.targetTiers")} value={tiers} onChange={setTiers} options={managerRates.map((rate) => ({ id: rate.name, label: tierLabel(rate.name) }))} />
+        <Many label={t("ads.targetTiers")} value={tiers} onChange={setTiers} options={AD_TIERS.map((id) => ({ id, label: tierLabel(id) }))} />
+        <Text style={adStyles.muted}>{t("ads.pickBadges")}</Text>
         <Many label={t("ads.languages")} value={languages} onChange={setLanguages} options={LANGUAGES.map((id) => ({ id, label: languageName(id) }))} />
         {interests.data?.length ? (
           <Many label={t("ads.interests")} value={categories} onChange={setCategories}
@@ -142,12 +136,11 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
         </View>
         <View>
           {audience.data ? <Text style={adStyles.strong}>{t("ads.peopleReached", { amount: formatCount(audience.data.audience) })}</Text> : null}
-          {range ? <Text style={adStyles.muted}>{t("ads.aboutViews", { from: formatCount(range[0]), to: formatCount(range[1]) })}</Text> : null}
-          <Text style={adStyles.muted}>{t("ads.blendedCpm")}: {usd(cpm)}</Text>
-          {priceChanged ? <Text style={adStyles.muted}>{t("ads.priceUnavailable")}</Text> : null}
+          {Number(total) ? <Text style={adStyles.muted}>{t("ads.upToViews", { views: formatCount(viewsFor(Number(total))) })}</Text> : null}
+          <Text style={adStyles.muted}>{t("ads.priceTitle", { amount: `$${AD_CPM_USD}` })}</Text>
         </View>
         <AdError text={tried && (missing.name || missing.daily || missing.total)} />
-        <KitButton label={t("ads.saveDraft")} disabled={priceChanged || busy} onPress={() => void submit()} />
+        <KitButton label={t("ads.saveDraft")} disabled={busy} onPress={() => void submit()} />
       </View>
     </AdSheet>
   );

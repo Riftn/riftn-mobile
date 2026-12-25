@@ -5,8 +5,6 @@ import { formatClockTime } from "../../libs/date.util";
 import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
 import { Haptics } from "../../libs/haptics";
 import { useTranslation as _useCopy } from 'react-i18next';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
 import ChatPetBadge from "../Pet/ChatPetBadge";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import env from "../../config/env";
@@ -29,7 +27,7 @@ import type { TranslateToggle } from "../ui/TranslateButton";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useI18n } from "react-i18next";
 import Avatar from "../common/Avatar";
-import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrlFor } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { chatMentionSpans } from "../../libs/community-mentions";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { ASSISTANT_USERNAME, isAssistantAddress } from "../../libs/assistant";
@@ -55,6 +53,7 @@ import { ThemeIcon, useKitColors } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppTheme } from "../../context/ThemeContext";
 import { personName } from "../../libs/person-name";
+import NameBadge from "../common/NameBadge";
 
 /** The name it was sent under, without the stamp storage puts in front. */
 const attachmentName = (path: string) => (path.split("/").pop() ?? "").replace(/^\d+-[a-z0-9]+-/, "");
@@ -218,13 +217,6 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
     : personName(sender, t("liveChat.anon"));
   const badgeImg = getBadgeUrlFor(isAssistant ? { username: ASSISTANT_USERNAME } : sender);
   const isMod = sender?.isModerator && !isAssistant;
-  // A touch more air between the name and the badge than the app-wide 3pt:
-  // at chat size the art read as stuck to the last letter.
-  const badgeStyle = useMemo(() => {
-    if (!badgeImg) return undefined;
-    const optical = getBadgeOpticalStyle(badgeImg, nameSize, 0, nameLine);
-    return { ...optical, marginLeft: (optical.marginLeft ?? 0) + 2 };
-  }, [badgeImg, nameSize, nameLine]);
 
   const containerRef = useRef<View>(null);
 
@@ -361,7 +353,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
 
       <View className="flex-1 ml-2.5">
         <View className="flex-row items-baseline gap-1.5 mb-0.5 flex-wrap">
-          {/* Name and badge share one 20pt row so the badge's resting line lands on the name's baseline. */}
+          {/* A touch more air before the badge than elsewhere: at chat size it read as stuck to the last letter. */}
           <View style={{ flexDirection: "row", alignItems: "center", minHeight: nameLine, flexShrink: 1, minWidth: 0 }}>
             <Text
               className={`font-bold text-white`}
@@ -370,11 +362,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             >
               {displayName}
             </Text>
-            <PremiumMark address={message.senderAddress} size={nameSize} style={{ height: nameLine, marginLeft: 3 }}>
-              {!!badgeImg && (
-                <BadgeArtwork source={badgeImg} style={badgeStyle} contentFit="contain" />
-              )}
-            </PremiumMark>
+            <NameBadge address={message.senderAddress} badge={badgeImg} size={nameSize} lineHeight={nameLine} gap={5} />
             {!isAssistant ? <ChatPetBadge address={message.senderAddress} fontSize={nameSize} lineHeight={nameLine} /> : null}
           </View>
           {message.isPinned && (

@@ -1,6 +1,3 @@
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 /**
  * The live viewer's top bar.
  *
@@ -30,6 +27,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAuthActions } from "../../context/AuthContext";
 import { usePersonName } from "../../hooks/usePersonName";
+import NameBadge from "../common/NameBadge";
 
 type Creator = {
   username?: string;
@@ -197,11 +195,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
             <Text style={styles.name} numberOfLines={1}>
               {displayName}
             </Text>
-            <PremiumMark address={creator?.address} size={14} style={{ height: 18, marginLeft: 3 }}>
-              {badgeImage ? (
-                <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 18.2)} />
-              ) : null}
-            </PremiumMark>
+            <NameBadge address={creator?.address} badge={badgeImage} size={14} lineHeight={18} rowGap={4} />
           </View>
           {startedLabel ? (
             <Text style={styles.meta} numberOfLines={1}>

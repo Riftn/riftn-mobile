@@ -8,11 +8,10 @@ import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { GRID_PREVIEW_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
-import { getShortsThumbnailUrl, getAvatarUrl, buildCdnPath, buildFeedImageUrls, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
+import { getShortsThumbnailUrl, getAvatarUrl, buildCdnPath, buildFeedImageUrls, getBadgeUrlFor } from "../../libs/misc";
 import { markHlsFailed } from "../../libs/hls-fallback";
 import { usePlaybackUrl } from "../../hooks/usePlaybackUrl";
 import Avatar from "../common/Avatar";
-import BadgeArtwork from "../common/BadgeArtwork";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { cdnImage } from "../../libs/cdnImage";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -20,6 +19,7 @@ import { resolveViewCount } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { isLowEndDevice, maxImageDensity } from "../../libs/deviceTier";
+import NameBadge from "../common/NameBadge";
 
 // Old and low-memory phones show the poster only: a looping preview per grid
 // cell is an ExoPlayer plus a decoder the phone cannot spare while scrolling.
@@ -276,9 +276,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
         <View style={styles.topInfo} pointerEvents="none">
           <Avatar uri={avatarUri} size={20} name={displayName} />
           <Text style={[styles.username, label, { flexShrink: 1 }]} numberOfLines={1}>{displayName}</Text>
-          {badgeImage ? (
-            <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 10, 0, 11)} contentFit="contain" />
-          ) : null}
+          <NameBadge badge={badgeImage} size={10} lineHeight={11} rowGap={4} />
         </View>
       )}
 

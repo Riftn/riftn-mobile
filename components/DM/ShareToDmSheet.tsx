@@ -1,9 +1,6 @@
 import Icon from "../ui/Icon";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
-import BadgeArtwork from "../common/BadgeArtwork";
-import { PremiumMark } from "../Premium/PremiumMark";
-import { getBadgeHoverOpticalStyle } from "../../libs/misc";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -41,6 +38,7 @@ import { chatsFromMemberships, communityKindOf } from "../../libs/community-kind
 import type { Community } from "../../types/community";
 import { personName } from "../../libs/person-name";
 import { groupCanTake, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
+import NameBadge from "../common/NameBadge";
 
 /** Someone found by name who may not be in the inbox yet. */
 type Person = {
@@ -418,11 +416,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               <Text className="text-[15px] text-white font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {name}
               </Text>
-              <PremiumMark address={addrOf(person)} size={15} style={{ height: 21 }}>
-                {badgeImg ? (
-                  <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-                ) : null}
-              </PremiumMark>
+              <NameBadge address={addrOf(person)} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
             </View>
             {person.username ? (
               <Text className="text-theme-neutrals-500 text-[12px]" numberOfLines={1}>@{person.username}</Text>
@@ -463,9 +457,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             >
               {name}
             </Text>
-            {badgeImg ? (
-              <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-            ) : null}
+            <NameBadge address={addrOf(other)} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
           </View>
           {sendingId === item._id ? (
             <ActivityIndicator size="small" color="#D4D4D8" />

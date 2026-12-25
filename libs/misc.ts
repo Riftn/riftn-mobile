@@ -1,3 +1,4 @@
+import { BADGE_CAP_SCALE, BASELINE_BELOW_MIDDLE, CAP_HEIGHT } from "./nameBadgeLayout";
 import { RIFTN_GOLD_BADGE } from './riftnGoldBadge';
 import env from "../config/env";
 import { LIGHT_BADGE_IMAGES } from "./light-badge-artwork";
@@ -721,9 +722,6 @@ const GOLD_INK = [4, 119] as const;
 // expands the outer box while preserving the artwork's rendered size.
 const BADGE_ARTWORK_GUTTER = 1;
 
-/** Name badge artwork height as a multiple of the name's cap height. */
-export const BADGE_CAP_SCALE = 1.27;
-
 /** Visible sizes shared by the tier, streamer, supporter and category badges. */
 export const PROFILE_BADGE_SIZE = 18;
 export const PINNED_BADGE_SIZE = 13;
@@ -750,7 +748,7 @@ export function getBadgeOpticalStyle(
   // badges the whole silhouette does.
   const renderedSize = placement === "center"
     ? size * 128 / (bounds.bottom - bounds.top)
-    : size * 0.72 * BADGE_CAP_SCALE * 128 / (inkBottom - inkTop);
+    : size * CAP_HEIGHT * BADGE_CAP_SCALE * 128 / (inkBottom - inkTop);
   const outerSize = renderedSize + BADGE_ARTWORK_GUTTER * 2;
   // Web sits the visible check on the text baseline. Native centres the
   // font's ascent+descent block inside whatever line box the Text has, so the
@@ -759,7 +757,7 @@ export function getBadgeOpticalStyle(
   // Centre the image in the row, then move only its pixels so the artwork's
   // measured bottom edge finishes on that baseline. A flex baseline on the
   // oversized image would change the name row's height and push the username.
-  const baselineBelowCentre = size * 0.383;
+  const baselineBelowCentre = size * BASELINE_BELOW_MIDDLE;
   const artworkBottomBelowCentre =
     -outerSize / 2 +
     BADGE_ARTWORK_GUTTER +
@@ -773,7 +771,7 @@ export function getBadgeOpticalStyle(
     width: outerSize,
     height: outerSize,
     padding: BADGE_ARTWORK_GUTTER,
-    marginLeft: (placement === "center" ? 0 : 3) - BADGE_ARTWORK_GUTTER - renderedSize * bounds.left / 128,
+    marginLeft: -BADGE_ARTWORK_GUTTER - renderedSize * bounds.left / 128,
     marginRight: -BADGE_ARTWORK_GUTTER - renderedSize * (128 - bounds.right) / 128,
     marginTop: verticalMargin,
     marginBottom: verticalMargin,
@@ -894,6 +892,8 @@ export function selfBadgeFields(
 export function getBadgeUrlFor(
   userOrItem: Record<string, any> | null | undefined,
 ): number | undefined {
+  // Someone who hides their badge hides it everywhere, whichever screen asks.
+  if (userOrItem?.hideBadgeAndBalance === true) return undefined;
   return getBadgeUrl(resolveBadgeBalance(userOrItem), {
     lock: resolveBadgeLock(userOrItem),
     username: resolveBadgeUsername(userOrItem),

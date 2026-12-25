@@ -85,6 +85,9 @@ import { useLiveStreams } from "../../hooks/useLiveStreams";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { tabPressIntentOf } from "../../navigation/tabPressIntent";
 import SuggestedAccountsSection from "./SuggestedAccountsSection";
+import FeedAd from "./FeedAd";
+import type { ServedAd } from "../../hooks/useAds";
+import { useFeedAds } from "../../hooks/useFeedAds";
 import ShortsCarousel, { ShortsRailSeat, useHomeShortsCarousel } from "./ShortsCarousel";
 import { shortsBatchIndex } from '../../libs/shortsRotation';
 import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -217,7 +220,7 @@ const LANDING_SWAP = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 
-type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow"; __gridItems?: FeedRow[] };
+type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow" | "ad"; __ad?: ServedAd; __gridItems?: FeedRow[] };
 
 // Reanimated's wrapper, created once. It attaches the header worklet through
 // FlashList's getScrollableNode and gives FlashList a no-op onScroll; FlashList
@@ -1150,6 +1153,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     return rows;
   }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode, gridRows]);
 
+  // Sponsored posts belong to Home's main feed, and only where posts are drawn whole.
+  const adRows = useFeedAds(listData, { shown: showShortsCarousel && viewMode === "posts", active });
+
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
   // swap can leave the wrong card playing. Ask for a full tick when the page
@@ -1158,12 +1164,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // go here instead.
   useEffect(() => {
     if (!active) return;
-    if (listData.length === 0) {
+    if (adRows.length === 0) {
       onViewableItemsChanged({ viewableItems: [], changed: [] });
       return;
     }
     try { listRef.current?.recomputeViewableItems(); } catch {}
-  }, [active, listData, onViewableItemsChanged]);
+  }, [active, adRows, onViewableItemsChanged]);
 
   // How far ahead FlashList renders: 1.5 screens, or 1 for gallery-heavy feeds
   // (bitmaps stay resident on the GPU while their row is mounted).
@@ -1185,7 +1191,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const visibility = params?.followingOnly ? null : publicPost;
   const previousVisibility = useRef(visibility);
   if (previousVisibility.current !== visibility) listRowsRef.current = NO_ROWS;
-  const rows = rowsForList(listRowsRef.current, listData, active, laidOut);
+  const rows = rowsForList(listRowsRef.current, adRows, active, laidOut);
   previousVisibility.current = visibility;
   listRowsRef.current = rows;
   // Mirrors the early returns below: the skeleton and the error screen
@@ -1513,6 +1519,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (item.__synthetic === "header") return headerBlock;
       if (item.__synthetic === "gridrow") return <FeedGridRow tileWidth={Math.ceil(screenWidth / 3)} rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
+      if (item.__synthetic === "ad" && item.__ad) return <FeedAd ad={item.__ad} />;
       if (item.__synthetic === "pending") {
         return landing ? (
           <PendingPostCard jobId={landing.jobId} style={landing.style} realItem={pendingRealItem} topInset={firstCardInset} />

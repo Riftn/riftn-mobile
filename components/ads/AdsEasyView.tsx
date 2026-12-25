@@ -10,13 +10,15 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import { KitButton } from "../page/PageKit";
 import { SHOW_GUTTER, SHOW_TILE_WIDE, ShowArtwork, ShowEmpty, ShowHeading, ShowHero, ShowHeroButton, ShowHeroText, ShowHeroTitle, ShowLine, ShowShelf, ShowTile } from "../page/Showroom";
 import { PagePanel, TileBadge, tileStyles } from "../page/TileCard";
+import { AD_CPM_USD } from "../../libs/adPlan";
 import { AbTestCard } from "./AbTestCard";
 import { AdBar, AdMoney, AdPicture, AdsFailed, adStyles } from "./AdsParts";
 import { AdTopUpSheet } from "./AdTopUpSheet";
+import type { PromoteDraft } from "./PromoteSheet";
 
 const ORDER: AdCampaign["status"][] = ["active", "pending_review", "draft", "paused", "rejected", "completed"];
 
-export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen: (id: string) => void; onPromote: () => void }) {
+export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen: (id: string) => void; onPromote: (draft?: PromoteDraft) => void }) {
   const { t } = useTranslation();
   const { data: account } = useAdAccount();
   const [adding, setAdding] = useState(false);
@@ -25,12 +27,12 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
     .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
   // The ad server skips an advertiser with nothing in their balance without a word.
   const stopped = !!account && Number(account.balance_usd) <= 0 && ads.some((campaign) => campaign.status === "active");
-  const promote = TOKEN_SPENDING_ENABLED ? <ShowHeroButton label={t("ads.promotePost")} onPress={onPromote} /> : null;
+  const promote = TOKEN_SPENDING_ENABLED ? <ShowHeroButton label={t("ads.newAd")} onPress={() => onPromote()} /> : null;
 
   if (data.isLoading) return <PageContentSkeleton style={{ marginTop: 30 }} />;
   if (data.failed) return <AdsFailed retry={data.retry} />;
   if (!ads.length) {
-    return <ShowEmpty object="megaphone" title={t("ads.emptyTitle")} body={t("ads.emptyBody")} action={promote} />;
+    return <ShowEmpty object="megaphone" title={t("ads.startTitle")} body={t("ads.startBody", { amount: `$${AD_CPM_USD}` })} action={promote} />;
   }
   const rows = data.stats.filter((row) => ads.some((campaign) => campaign.id === row.campaign_id));
   const from = sinceDay(7);
@@ -50,7 +52,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
           content: (
             <>
               {totals.views ? <ShowHeroText>{week.views ? t("ads.thisWeek") : t("ads.soFar")}</ShowHeroText> : null}
-              <ShowHeroTitle>{totals.views ? t("ads.heroViews", { views: formatCount(totals.views) }) : t("ads.emptyTitle")}</ShowHeroTitle>
+              <ShowHeroTitle>{totals.views ? t("ads.heroViews", { views: formatCount(totals.views) }) : t("ads.startTitle")}</ShowHeroTitle>
               {totals.views ? (
                 <View style={[adStyles.inline, { gap: 5 }]}>
                   <ShowHeroText>{`${t("ads.clicks")} ${formatCount(totals.clicks)} · ${t("ads.spentTile")}`}</ShowHeroText>
@@ -79,12 +81,12 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
               wide
               width={SHOW_TILE_WIDE}
               label={campaign.name}
-              onPress={() => onOpen(campaign.id)}
+              onPress={() => (campaign.status === "draft" && TOKEN_SPENDING_ENABLED ? onPromote({ campaign, creative: pictureOf(campaign) }) : onOpen(campaign.id))}
               art={<><AdPicture creative={pictureOf(campaign)} fill /><TileBadge label={t(`ads.statuses.${campaign.status}`)} /></>}
             >
               <Text style={tileStyles.title} numberOfLines={1}>{campaign.name}</Text>
               <Text style={adStyles.muted} numberOfLines={1}>
-                {`${formatCount(views)} ${t("ads.viewsWord")}${left !== null ? `, ${t("ads.daysLeft", { count: left })}` : ""}`}
+                {campaign.status === "draft" && TOKEN_SPENDING_ENABLED ? t("ads.draftNext") : `${formatCount(views)} ${t("ads.viewsWord")}${left !== null ? `, ${t("ads.daysLeft", { count: left })}` : ""}`}
               </Text>
               {campaign.status === "rejected" && campaign.review_note ? <Text style={adStyles.muted}>{campaign.review_note}</Text> : null}
               <AdBar style={{ marginTop: 6 }} part={Number(campaign.spent_usd) / Math.max(Number(campaign.total_budget_usd), 0.01)} />
@@ -98,7 +100,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
           <AbTestCard showName campaign={campaign} creatives={data.creatives.filter((creative) => creative.campaign_id === campaign.id)} stats={data.stats.filter((row) => row.campaign_id === campaign.id)} />
         </PagePanel>
       ))}
-      <Text style={[adStyles.muted, { paddingHorizontal: SHOW_GUTTER }]}>{t("ads.easyHint")}</Text>
+      <Text style={[adStyles.muted, { paddingHorizontal: SHOW_GUTTER }]}>{t("ads.flatHint", { amount: `$${AD_CPM_USD}` })}</Text>
       <AdTopUpSheet visible={adding} onClose={() => setAdding(false)} />
     </View>
   );

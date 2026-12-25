@@ -39,7 +39,6 @@ import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
-import BadgeArtwork from "../common/BadgeArtwork";
 import ChromeSurface from "../ui/ChromeSurface";
 import StagesCarousel from "../Music/StagesCarousel";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
@@ -48,7 +47,7 @@ import { getLiveVideos, type LiveStreamEntity } from "../../services/live.servic
 import { getTVChannelsByCountry, type TVChannel } from "../../services/liveTv.service";
 import { isStreamLive, sortLiveThenReplays } from "../../libs/live-status";
 import { liveThumbnailFor } from "../../libs/live-ingest";
-import { buildCdnPath, getAvatarUrl, getBadgeHoverOpticalStyle, getBadgeUrlFor } from "../../libs/misc";
+import { buildCdnPath, getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { resolveLikeCount } from "../../libs/reactions";
 import { LIVE_GAMES, streamMatchesGame, type LiveGame } from "../../libs/live-games";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -61,6 +60,7 @@ import { formatCount } from '../../libs/format-count';
 import { avatarRadius } from "../../libs/avatar-shape";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
+import NameBadge from "../common/NameBadge";
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
 /** Same request, and so the same cache entry, as useLiveStreams. */
@@ -256,9 +256,7 @@ const StreamTile: React.FC<{ stream: Stream; width: number; onPress: () => void 
           </Text>
           <View style={styles.tileBy}>
             <Text style={[styles.tileMeta, { flexShrink: 1 }]} numberOfLines={1}>{stream.streamer}</Text>
-            {stream.badge ? (
-              <BadgeArtwork source={stream.badge} style={getBadgeHoverOpticalStyle(stream.badge, 11, 0, 14)} contentFit="contain" />
-            ) : null}
+            <NameBadge badge={stream.badge} size={11} rowGap={4} />
           </View>
         </View>
       </View>

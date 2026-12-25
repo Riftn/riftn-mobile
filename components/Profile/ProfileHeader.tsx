@@ -25,6 +25,7 @@ import {
   getCoverUrl,
   getBadgeName,
   getProfileBadgeStyle,
+  PROFILE_BADGE_SIZE,
   getBadgeUrl,
   getDefaultBanner,
   resolveBadgeBalance,
@@ -177,7 +178,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     switch (id) {
       case "nft":
         return (
-          <PremiumMark key={id} address={address} size={22} style={{ height: 30 }}>
+          <PremiumMark key={id} address={address} size={PROFILE_BADGE_SIZE} style={{ height: 30 }}>
             {badge && badgeImage ? (
               <Pressable
                 ref={badgeSlotRef}

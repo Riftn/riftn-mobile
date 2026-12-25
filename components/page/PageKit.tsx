@@ -305,7 +305,8 @@ export function KitButton({
           heldFill,
           (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
           fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
-          { borderRadius: c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
+          // An underline on round corners curls up at its ends.
+          { borderRadius: c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 || (bare && selected !== undefined) ? 0 : 10 },
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}

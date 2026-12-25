@@ -169,9 +169,7 @@ import { localTimeLine, useProfileLocalTime } from "../hooks/useProfileLocalTime
 import { blockUser, unblockUser } from "../services/block.service";
 import { restoreReply } from "../libs/notification-reply-draft";
 import { dmDraftKey } from "../libs/draft-cache";
-import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../libs/misc";
-import BadgeArtwork from "../components/common/BadgeArtwork";
-import { PremiumMark } from "../components/Premium/PremiumMark";
+import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
 import { listenForScreenshot, supportsScreenshotEvents } from "../hooks/useSecureScreen";
 import { toast } from "sonner-native";
 import { scheduleDelete, undoDelete, UNDO_WINDOW_MS } from "../libs/undoable-delete";
@@ -187,6 +185,7 @@ import EmojiSheet from "../components/Upload/EmojiSheet";
 import CommentLikersSheet from "../components/Comments/CommentLikersSheet";
 import { avatarRadius } from "../libs/avatar-shape";
 import { personName } from "../libs/person-name";
+import NameBadge from "../components/common/NameBadge";
 
 /** Safely extract a plain string ID from either a raw string or a populated Mongoose document. */
 function resolveConvId(...vals: unknown[]): string {
@@ -2773,17 +2772,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         rightContent={RightHeader}
         subtitle={peerSubtitle || undefined}
         titleBadge={
-          <>
-            <PremiumMark address={peer.address} style={{ height: 23, marginLeft: 4 }}>
-              {(peer as any).badgeImg ? (
-                <BadgeArtwork
-                  source={(peer as any).badgeImg}
-                  style={getBadgeHoverOpticalStyle((peer as any).badgeImg, SCREEN_HEADER_TITLE_FONT_SIZE, 0, 23)}
-                  contentFit="contain"
-                />
-              ) : null}
-            </PremiumMark>
-          </>
+          <NameBadge address={peer.address} badge={(peer as any).badgeImg} size={SCREEN_HEADER_TITLE_FONT_SIZE} lineHeight={23} />
         }
         titleAccessory={<OnlineDot address={peer.address} />}
       />
