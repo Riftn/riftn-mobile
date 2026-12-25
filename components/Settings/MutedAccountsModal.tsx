@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
-import Avatar from '../common/Avatar';
+import PersonAvatar from '../common/PersonAvatar';
 import { getMuteList, unmuteUser, type MuteListItem } from '../../services/mute.service';
 import { getAvatarUrl } from '../../libs/misc';
 import { toastSuccess, toastError } from '../../libs';
@@ -87,7 +87,9 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
     const label = personName(item);
     return (
       <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
-        <Avatar
+        <PersonAvatar
+          person={item}
+          onLeave={onClose}
           uri={avatar && avatar !== 'default-avatar' ? avatar : undefined}
           size={36}
           className="mr-3"

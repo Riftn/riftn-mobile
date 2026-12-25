@@ -11,7 +11,7 @@ import React, { useState } from "react";
 import { ActivityIndicator, Share, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import Icon from "../ui/Icon";
 import { getAvatarUrl } from "../../libs/misc";
 import { formatStreamDuration, getLastEndedStreamId, getStreamRecap, type StreamRecap } from "../../services/live.service";
@@ -119,7 +119,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
           {r.topTippers.map((p, i) => (
             <View key={p.address} className="flex-row items-center gap-3">
               <Text className="text-theme-neutrals-500 text-sm w-4 text-center">{i + 1}</Text>
-              <Avatar uri={getAvatarUrl(p.avatarImageUrl, 28)} size={28} name={p.displayName || p.username} />
+              <PersonAvatar person={p} uri={getAvatarUrl(p.avatarImageUrl, 28)} size={28} name={p.displayName || p.username} />
               <Text className="text-white text-sm flex-1" numberOfLines={1}>
                 {personName(p)}
               </Text>

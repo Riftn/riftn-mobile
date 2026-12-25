@@ -10,7 +10,7 @@ import { RTL_ALIGN, useRtlRows } from "../../libs/rtl-rows";
 import { toastError } from "../../libs/toast";
 import { changeCallList, getCallList, type FreeAccessUser, type WhoCanCall } from "../../services/dm/dm.api";
 import { usersSearch } from "../../services/user.service";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
@@ -63,13 +63,14 @@ export default function CallAccessSheet({ visible, onClose, value, onPick }: {
             </Pressable>
           ))}
         </View>
-        {value === "chosen" ? <CallList owner={owner} list={list.data} loading={list.isLoading} failed={list.isError} retry={() => void list.refetch()} /> : null}
+        {value === "chosen" ? <CallList onLeave={onClose} owner={owner} list={list.data} loading={list.isLoading} failed={list.isError} retry={() => void list.refetch()} /> : null}
       </View>
     </GlassModal>
   );
 }
 
-function CallList({ owner, list, loading, failed, retry }: {
+function CallList({ onLeave, owner, list, loading, failed, retry }: {
+  onLeave: () => void;
   owner: string;
   list?: FreeAccessUser[];
   loading: boolean;
@@ -159,7 +160,7 @@ function CallList({ owner, list, loading, failed, retry }: {
         const busy = change.isPending && change.variables?.person.address === person.address;
         return (
           <View key={person.address.toLowerCase()} style={[row, styles.person, i > 0 && styles.hairline]}>
-            <Avatar uri={getAvatarUrl(person.avatarImageUrl)} size={36} name={name} />
+            <PersonAvatar person={person} onLeave={onLeave} uri={getAvatarUrl(person.avatarImageUrl)} size={36} name={name} />
             <View style={styles.words}>
               <Text style={[styles.name, rtl && RTL_ALIGN]} numberOfLines={1}>{name}</Text>
               {person.username ? <Text style={[styles.help, rtl && RTL_ALIGN]} numberOfLines={1}>@{person.username}</Text> : null}

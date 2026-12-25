@@ -24,7 +24,7 @@ import { LinearGradient as Fill } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { Haptics } from '../libs/haptics';
 import Icon from '../components/ui/Icon';
-import Avatar from '../components/common/Avatar';
+import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useUser } from '../context/AuthContext';
@@ -427,7 +427,7 @@ function PlayCoinGame({ wallet, data, pal }: { wallet: string | null; data: Play
             {board.map((row) => (
               <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && { backgroundColor: pal.glowFaint, borderWidth: 1, borderColor: pal.glowSoft }]}>
                 <Text style={styles.rank}>{row.rank}</Text>
-                <Avatar uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
+                <PersonAvatar person={row.player} uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
                 <Text style={styles.boardName} numberOfLines={1}>{nameOf(row.player)}</Text>
                 <Text style={[styles.boardCoins, { color: pal.glow }]}>{num(row.balance)}</Text>
               </View>

@@ -8,7 +8,7 @@ import { getAvatarUrl } from '../../libs/misc';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { addFreeAccess, getFreeAccessList, removeFreeAccess, type FreeAccessUser } from '../../services/dm/dm.api';
 import { usersSearch } from '../../services/user.service';
-import Avatar from '../common/Avatar';
+import PersonAvatar from '../common/PersonAvatar';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
@@ -154,7 +154,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
 
               return (
                 <View className={`flex-row items-center gap-3 rounded-xl border px-3 py-2 ${selected ? 'border-theme-accent/30 bg-theme-accent/10' : 'border-theme-neutrals-700 bg-theme-neutrals-800/60'}`}>
-                  <Avatar uri={getAvatarUrl(user.avatarImageUrl)} size={36} name={name} />
+                  <PersonAvatar person={user} onLeave={close} uri={getAvatarUrl(user.avatarImageUrl)} size={36} name={name} />
                   <View className="flex-1">
                     <Text className="text-white text-sm font-semibold" numberOfLines={1}>{name}</Text>
                     {user.username && <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>@{user.username}</Text>}

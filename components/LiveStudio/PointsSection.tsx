@@ -6,7 +6,7 @@ import React from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import { getAvatarUrl } from "../../libs/misc";
 import { getPointsBoard } from "../../services/live.service";
 
@@ -34,7 +34,7 @@ export const PointsSection = React.memo(function PointsSection({ address }: { ad
         data.map((r, i) => (
           <View key={r.address} className="flex-row items-center gap-3">
             <Text className="text-theme-neutrals-500 text-sm w-5 text-center">{i + 1}</Text>
-            <Avatar uri={getAvatarUrl(r.avatarImageUrl, 28)} size={28} name={r.displayName || r.username} />
+            <PersonAvatar person={r} uri={getAvatarUrl(r.avatarImageUrl, 28)} size={28} name={r.displayName || r.username} />
             <Text className="text-white text-sm flex-1" numberOfLines={1}>
               {personName(r)}
             </Text>

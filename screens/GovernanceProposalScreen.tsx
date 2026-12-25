@@ -35,6 +35,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
+import PersonAvatar from "../components/common/PersonAvatar";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { getAvatarUrl } from "../libs/misc";
 import AccountBadge from "../components/common/AccountBadge";
@@ -472,7 +473,7 @@ export default function GovernanceProposalScreen() {
             {/* Proposal card, as the board shows it, with the whole description. */}
             <PageSection style={styles.card}>
               <View style={styles.authorRow}>
-                <Avatar uri={getAvatarUrl(proposal.author_avatar)} size={28} name={authorName} />
+                <PersonAvatar person={{ username: proposal.author_username, address: proposal.author_wallet_address }} uri={getAvatarUrl(proposal.author_avatar)} size={28} name={authorName} />
                 <View style={styles.authorNameRow}>
                   <Text style={styles.authorName} numberOfLines={1}>@{authorName}</Text>
                   <AccountBadge lookupId={proposal.author_username || proposal.author_wallet_address} size={13} lineHeight={17} />

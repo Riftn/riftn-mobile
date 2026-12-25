@@ -82,7 +82,7 @@ export default function EnhanceSheet({
       maxHeight="60%"
       blurIntensity={40}
     >
-      <View className="pt-4 pb-2">
+      <View className="pt-4 pb-2" style={{ flexShrink: 1 }}>
         <View className="px-4 pb-3 border-b border-white/10">
           {(styleView || langView || suggestView) && (
             <TouchableOpacity

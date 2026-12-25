@@ -7,6 +7,7 @@ import Icon from "../ui/Icon";
 import { glowLine } from "../ui/glow";
 import { useChatCardAccent } from "./ChatCard";
 import { CF_CHIP, CF_INK_2, CF_ME, CF_TAB_LINE, CF_TAB_OFF, GradientFill, useColourful } from "./ColourfulChat";
+import { useAppTheme } from "../../context/ThemeContext";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { onAccent } from "../../theme/scrollerColors";
 import { MAX_CHAT_TAB_NAME } from "../../services/dm/dm.api";
@@ -31,6 +32,11 @@ const CF_TAB_OFF_EDGE = { backgroundColor: CF_TAB_OFF, borderColor: CF_TAB_LINE 
 const CF_TAB_ON_EDGE = { borderColor: "rgba(214,190,255,0.6)", boxShadow: "0px 0px 16px rgba(139,92,255,0.55)" };
 const CF_COUNT = { minWidth: 18, height: 18, borderRadius: 6, paddingHorizontal: 5, alignItems: "center" as const, justifyContent: "center" as const, overflow: "hidden" as const };
 
+/** Closed tabs: grey, but a pale ice blue over Winter's northern lights, where grey was lost. */
+function useIdleInk(): string {
+  return useAppTheme().theme === "winter" ? "hsla(206, 80%, 90%, 1)" : "#A1A1AA";
+}
+
 /**
  * Groups on/off in the tab row, right after Saved (Requests 14565c2a). Off, the
  * list keeps one-to-one chats only and groups stay under the Groups tab.
@@ -39,6 +45,7 @@ const CF_COUNT = { minWidth: 18, height: 18, borderRadius: 6, paddingHorizontal:
 export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (next: boolean) => void }) {
   const { t } = useTranslation();
   const accent = useChatCardAccent();
+  const idle = useIdleInk();
   const x = useRef(new Animated.Value(on ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(x, { toValue: on ? 1 : 0, duration: 160, useNativeDriver: true }).start();
@@ -53,11 +60,11 @@ export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (nex
       hitSlop={6}
       style={({ pressed }) => [GROUPS_SWITCH, pressed && { opacity: 0.85 }]}
     >
-      <Text style={{ color: on ? "#fff" : "#A1A1AA", fontSize: 13, fontWeight: "600" }} numberOfLines={1}>
+      <Text style={{ color: on ? "#fff" : idle, fontSize: 13, fontWeight: "600" }} numberOfLines={1}>
         {t("chatTabs.groupChats", { defaultValue: "Group chats" })}
       </Text>
-      <View style={[GROUPS_TRACK, on ? { backgroundColor: accent, borderColor: accent } : null]}>
-        <Animated.View style={[GROUPS_KNOB, { backgroundColor: on ? "#0b0b0c" : "#A1A1AA", transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 12] }) }] }]} />
+      <View style={[GROUPS_TRACK, on ? { backgroundColor: accent, borderColor: accent } : { borderColor: idle }]}>
+        <Animated.View style={[GROUPS_KNOB, { backgroundColor: on ? "#0b0b0c" : idle, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 12] }) }] }]} />
       </View>
       <View pointerEvents="none" style={GROUPS_RULE} />
     </Pressable>
@@ -87,6 +94,7 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
   const { t } = useTranslation();
   const accent = useChatCardAccent();
   const accentInk = onAccent(accent);
+  const idle = useIdleInk();
   // Settings → Appearance → "Pill tabs in Messages": the open tab is a filled
   // pill (white on dark, black on light), the others a soft grey pill.
   const { messagesPills: pills } = useAppPrefs();
@@ -134,7 +142,7 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
             {!cf && pills && <View pointerEvents="none" testID="chat-tab-pill" style={[StyleSheet.absoluteFill, { borderRadius: 17, backgroundColor: on ? "#FFFFFF" : "rgba(255,255,255,0.09)" }]} />}
             {on && !pills && !cf && <View pointerEvents="none" testID="chat-tab-beam" style={[BEAM, glowLine(accent)]} />}
             {!!tab.emoji && <Text style={{ fontSize: 13 }}>{tab.emoji}</Text>}
-            <Text style={{ color: cf ? (on ? "#fff" : CF_INK_2) : pills ? (on ? "#0b0b0c" : "#FFFFFF") : on ? "#fff" : "#A1A1AA", fontSize: 13, fontWeight: "600" }} numberOfLines={1}>{tab.name}</Text>
+            <Text style={{ color: cf ? (on ? "#fff" : CF_INK_2) : pills ? (on ? "#0b0b0c" : "#FFFFFF") : on ? "#fff" : idle, fontSize: 13, fontWeight: "600" }} numberOfLines={1}>{tab.name}</Text>
             {n > 0 && (cf ? (
               <View style={[CF_COUNT, on ? { backgroundColor: "#FFFFFF" } : null]}>
                 {on ? null : <GradientFill colors={CF_CHIP} />}

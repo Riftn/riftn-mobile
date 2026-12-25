@@ -34,7 +34,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Haptics } from '../libs/haptics';
 import Icon from '../components/ui/Icon';
 import CustomSwitch from '../components/ui/CustomSwitch';
-import Avatar from '../components/common/Avatar';
+import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
@@ -586,7 +586,7 @@ function SillyGame({ wallet, data }: { wallet: string | null; data: SillyState |
             {board.map((row) => (
               <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && styles.boardMine]}>
                 <Text style={styles.rank}>{row.rank}</Text>
-                <Avatar uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
+                <PersonAvatar person={row.player} uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
                 <Text style={styles.boardName} numberOfLines={1}>{nameOf(row.player)}</Text>
                 <Text style={styles.boardCoins}>{num(row.totalMined)}</Text>
               </View>

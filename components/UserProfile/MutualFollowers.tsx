@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from "react";
 import { View, Text } from "react-native";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import { theme } from "../../theme";
 import { getAvatarUrl } from "../../libs/misc";
 import type { FollowListItem } from "../../services/user.service";
@@ -38,8 +38,9 @@ const MutualFollowers: React.FC<MutualFollowersProps> = ({ mutuals, totalCount }
       </Text>
       <View className="flex-row" accessible accessibilityLabel={names}>
         {displayed.map((m, i) => (
-          <Avatar
+          <PersonAvatar
             key={m.user.address}
+            person={m.user}
             uri={getAvatarUrl(m.user.avatarImageUrl)}
             size={20}
             name={m.user.username || m.user.displayName || m.user.address}

@@ -7,14 +7,14 @@ import { formatCount } from "../../libs/format-count";
 import { getAvatarUrl } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
 import { getPremiumInsights, type PremiumPerson } from "../../services/premium.service";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import { PageSection } from "../page/PageKit";
 
 function PersonRow({ person, detail }: { person: PremiumPerson; detail: string }) {
   const name = personName(person);
   return (
     <View style={s.person}>
-      <Avatar uri={person.avatarImageUrl ? getAvatarUrl(person.avatarImageUrl) : undefined} size={36} radius={8} name={name} />
+      <PersonAvatar person={person} uri={person.avatarImageUrl ? getAvatarUrl(person.avatarImageUrl) : undefined} size={36} radius={8} name={name} />
       <View style={s.who}>
         <Text numberOfLines={1} style={s.name}>{name}</Text>
         <Text numberOfLines={1} style={s.sub}>{detail}</Text>

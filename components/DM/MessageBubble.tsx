@@ -42,6 +42,7 @@ import { chatDoubleTap, chatDoubleTapHaptic } from "../../libs/chat-double-tap";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import Icon from "../ui/Icon";
 import { markDmMessageViewed } from "../../services/dm/dm.api";
 import { toastError } from "../../libs/toast";
@@ -1072,7 +1073,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
           ) : null}
           {/* Avatar (other user, first in a group) */}
           {!isMine && showAvatar && !senderMoment && (
-            <Avatar
+            <PersonAvatar
+              person={senderUser}
               uri={
                 avatarUrl && avatarUrl !== "default-avatar"
                   ? avatarUrl

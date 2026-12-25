@@ -74,7 +74,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="85%">
-      <View className="px-5 pb-4 pt-2">
+      <View className="px-5 pb-4 pt-2" style={{ flexShrink: 1 }}>
         <Text className="text-white text-xl font-bold">
           {complete
             ? t("onboarding.checklist.finishedTitle")

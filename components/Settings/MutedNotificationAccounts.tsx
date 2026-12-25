@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import { getAvatarUrl } from "../../libs";
 import { toastError } from "../../libs/toast";
 import { useUser } from "../../context/AuthContext";
@@ -68,7 +68,7 @@ export default function MutedNotificationAccounts() {
             <React.Fragment key={a.address}>
               {i > 0 && <Divider />}
               <View className="px-4 py-2.5 flex-row items-center">
-                <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={32} name={a.displayName || a.username || a.address} />
+                <PersonAvatar person={a} uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={32} name={a.displayName || a.username || a.address} />
                 <View className="ml-3 flex-1 pr-3">
                   <Text className="text-sm font-medium text-white" numberOfLines={1}>{a.displayName || handle}</Text>
                   {!!a.displayName && <Text className="text-xs text-theme-neutrals-500" numberOfLines={1}>{handle}</Text>}
