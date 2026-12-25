@@ -39,7 +39,8 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
   const stagesLoading = useStagesLoading();
   const live = useQuery({ ...liveStreamsQuery, enabled: active });
   const streams: Stream[] = liveStreamRows(live.data);
-  const options = { enabled: active, staleTime: 120_000, retry: false };
+  // One more try: a list that fails takes its tile out of the row.
+  const options = { enabled: active, staleTime: 120_000, retry: 1 };
   const market = useQuery({
     ...options, queryKey: ["shelf-mints", viewer],
     queryFn: () => collect.activity({ includePayments: false, limit: 40 }),
