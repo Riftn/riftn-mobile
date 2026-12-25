@@ -5736,7 +5736,7 @@
     "otherTokensDesc": "आफ्नो कार्डबाट Base मा ETH वा USDC किन्नुहोस्",
     "shareToFeed": "मेरो फिडमा साझेदारी गर्नुहोस्",
     "sharePostTemplate": "भर्खरै Riftn मा मेरो स्ट्याकमा {{amount}} टोकन थपियो । समुदायसँग मिलेर निर्माण गर्ने । #Riftn",
-    "minDhbPurchase": "न्यूनतम टोकन खरिद $0.50 हो"
+    "minDhbPurchase": "न्यूनतम टोकन खरिद $1 हो"
   },
   "agents": {
     "agentDisplayName": "नाम प्रदर्शन गर्नुहोस्",

@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "ብካርድኻ ኣብ Base ETH ወይ USDC ግዛእ",
     "shareToFeed": "ኣብ መብልዕተይ ክካፈል እየ",
     "sharePostTemplate": "{{amount}} $ ቶክንስ ኣብ Riftn ኣብ ዝርከብ መደቀሲይ ኣክሊልካ ። ምስ ማሕበረሰብ ተዘራረብ ። #ደሆብ",
-    "minDhbPurchase": "ዝተሓተተ ﻥ ቶክን ምግዛእ $0.50 እዩ።"
+    "minDhbPurchase": "ዝተሓተተ ﻥ ቶክን ምግዛእ $1 እዩ።"
   },
   "agents": {
     "agentDisplayName": "ዘርኢ ሽም",

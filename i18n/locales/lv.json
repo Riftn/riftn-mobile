@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "Pērciet ETH vai USDC tīklā Base ar savu karti",
     "shareToFeed": "Kopīgot manā plūsmā",
     "sharePostTemplate": "Tikko pievienoju {{amount}} žetoni savam Riftn salikumam. Veidošana kopā ar kopienu. #Riftn",
-    "minDhbPurchase": "Minimālais žetonu pirkums ir $0.50"
+    "minDhbPurchase": "Minimālais žetonu pirkums ir $1"
   },
   "agents": {
     "agentDisplayName": "Parādāmais vārds",

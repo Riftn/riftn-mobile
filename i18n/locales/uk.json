@@ -6109,7 +6109,7 @@
     "otherTokensDesc": "Купіть ETH або USDC у мережі Base своєю карткою",
     "shareToFeed": "Поділитися в моєму каналі",
     "sharePostTemplate": "Щойно додано {{amount}} токенів до мого стеку на Riftn. Розбудова спільноти. #Riftn",
-    "minDhbPurchase": "Мінімальна покупка токенів становить $0.50"
+    "minDhbPurchase": "Мінімальна покупка токенів становить $1"
   },
   "agents": {
     "agentDisplayName": "Відображуване ім'я",

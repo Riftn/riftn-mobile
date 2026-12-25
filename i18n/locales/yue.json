@@ -5726,7 +5726,7 @@
     "otherTokensDesc": "用你張卡喺 Base 上面買 ETH 或者 USDC",
     "shareToFeed": "分享去我嘅資訊提供",
     "sharePostTemplate": "啱啱喺 Riftn 上面加咗 {{amount}} $ 代幣 去我個堆栈。同社區一齊建立。 # 德胡布 # 代幣",
-    "minDhbPurchase": "最低代幣購買金額為 $0.50"
+    "minDhbPurchase": "最低代幣購買金額為 $1"
   },
   "agents": {
     "agentDisplayName": "顯示名稱",

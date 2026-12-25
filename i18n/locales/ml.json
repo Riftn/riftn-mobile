@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "നിങ്ങളുടെ കാർഡ് ഉപയോഗിച്ച് Base-ൽ ETH അല്ലെങ്കിൽ USDC വാങ്ങുക",
     "shareToFeed": "എന്റെ ഫീഡിലേക്ക് പങ്കിടുക",
     "sharePostTemplate": "Riftn-ലെ എന്റെ സ്റ്റാക്കിലേക്ക് {{amount}} ടോക്കണുകൾ ചേർത്തു. സമൂഹത്തോടൊപ്പം കെട്ടിപ്പടുക്കുക. #Riftn",
-    "minDhbPurchase": "കുറഞ്ഞ ടോക്കൺ വാങ്ങൽ $0.50 ആണ്"
+    "minDhbPurchase": "കുറഞ്ഞ ടോക്കൺ വാങ്ങൽ $1 ആണ്"
   },
   "agents": {
     "agentDisplayName": "ഡിസ്പ്ലേയുടെ പേര്",

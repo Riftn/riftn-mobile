@@ -5704,7 +5704,7 @@
     "otherTokensDesc": "اشتري ETH أو USDC على Base بالبطاقة مالتك",
     "shareToFeed": "شارك على موجزي",
     "sharePostTemplate": "تمت إضافة {{amount}} توكنز إلى مجموعتي على Riftn. بناء مع المجتمع. #Riftn",
-    "minDhbPurchase": "الحد الأدنى لشراء الـ tokens هو 0.50 دولار"
+    "minDhbPurchase": "الحد الأدنى لشراء الـ tokens هو 1 دولار"
   },
   "agents": {
     "noBadge": "لا يوجد وسام",

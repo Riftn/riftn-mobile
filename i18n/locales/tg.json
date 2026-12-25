@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "Бо корти худ дар Base ETH ё USDC харед",
     "shareToFeed": "Ба фиди ман мубодила кунед",
     "sharePostTemplate": "{{amount}} токенҳо sa aking stack sa Riftn. Бунёд бо ҷомеа. #Riftn",
-    "minDhbPurchase": "Ҳадди ақали хариди токен 0.50 доллар аст"
+    "minDhbPurchase": "Ҳадди ақали хариди токен 1 доллар аст"
   },
   "agents": {
     "capacity": "{{used}} аз {{limit}} агент · {{badge}}",

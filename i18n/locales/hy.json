@@ -5732,7 +5732,7 @@
     "otherTokensDesc": "Գնեք ETH կամ USDC Base-ում ձեր քարտով",
     "shareToFeed": "Կիսվեք իմ լրահոսով",
     "sharePostTemplate": "Հենց նոր {{amount}} տոկեններ - ն ավելացվեց Riftn - ի իմ դեղին ։ Կառուցեք համայնքի հետ միասին ։ #Riftn",
-    "minDhbPurchase": "Թոքենների նվազագույն գնումը կազմում է $0.50"
+    "minDhbPurchase": "Թոքենների նվազագույն գնումը կազմում է $1"
   },
   "agents": {
     "agentDisplayName": "Ցուցադրվող անուն",

@@ -257,7 +257,12 @@ export function useVoteOnProposal() {
   return useMutation({
     mutationFn: async ({ proposalId, voteType, optionIndex }: { proposalId: string; voteType: 1 | -1; optionIndex?: number }) => {
       if (!wallet) throw new Error(t("governance.discussion.signInToComment"));
-      return castVote(proposalId, voteType, wallet, optionIndex);
+      // `onMutate` has just settled the tap: nothing picked now means it took the vote back.
+      const now = queryClient.getQueryData<number | null>(
+        [optionIndex === undefined ? "governance-my-vote" : "governance-my-option", proposalId, wallet.toLowerCase()],
+      );
+      const withdrawn = optionIndex === undefined ? now === 0 : now === null;
+      return castVote(proposalId, withdrawn ? 0 : voteType, wallet, optionIndex);
     },
     // The side picked shows on the tap; the tallies wait for the server, which alone knows the weight.
     onMutate: async ({ proposalId, voteType, optionIndex }) => {

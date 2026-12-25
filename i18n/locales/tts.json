@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "ซื้อ ETH หรือ USDC เทิง Base นำบัตรของเจ้า",
     "shareToFeed": "แชร์ไปยังฟีดของฉัน",
     "sharePostTemplate": "เพิ่งเพิ่ม {{amount}} โทเค็น เข้าในสแต็กของฉันบน Riftn สร้างร่วมกับชุมชน #Riftn",
-    "minDhbPurchase": "การซื้อโทเคนขั้นต่ำคือ $0.50"
+    "minDhbPurchase": "การซื้อโทเคนขั้นต่ำคือ $1"
   },
   "agents": {
     "agentDisplayName": "ชื่อแสดง",

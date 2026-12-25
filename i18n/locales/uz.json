@@ -5742,7 +5742,7 @@
     "otherTokensDesc": "Kartangiz bilan Base tarmog'ida ETH yoki USDC sotib oling",
     "shareToFeed": "Mening lentamga ulashing",
     "sharePostTemplate": "Men Riftn'dagi stack'imga {{amount}} tokenlar qo'shdim. Hamjamiyat bilan birga qurmoqdamiz. #Riftn",
-    "minDhbPurchase": "Minimal token sotib olish miqdori $0.50"
+    "minDhbPurchase": "Minimal token sotib olish miqdori $1"
   },
   "agents": {
     "agentDisplayName": "Ko'rsatiladigan ism",

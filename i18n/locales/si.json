@@ -5737,7 +5737,7 @@
     "otherTokensDesc": "ඔබේ කාඩ්පතින් Base මත ETH හෝ USDC මිලදී ගන්න",
     "shareToFeed": "මගේ ෆීඩ් එකට ශෙයා කරන්න",
     "sharePostTemplate": "මම දැන් Riftn හි මගේ ස්ටැක් එකට {{amount}} ටෝකන එකතු කර ඇත. ප්‍රජාව සමඟ ගොඩනඟමි. #Riftn",
-    "minDhbPurchase": "අවම ටෝකන මිලදී ගැනීම $0.50 වේ"
+    "minDhbPurchase": "අවම ටෝකන මිලදී ගැනීම $1 වේ"
   },
   "agents": {
     "agentDisplayName": "සංදර්ශක නම",

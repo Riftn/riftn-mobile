@@ -273,7 +273,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
-  "ads.advertiseTitle": "ads", "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary", "nav.bridge": "bridge",
+  "ads.advertiseTitle": "ads", "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary",
   "nav.wallet": "buy", "creatorPacks.title": "images", "nav.affiliate": "subscriptions",
   "nav.creators": "subscriptions", "nav.agents": "assistant", "nav.converter": "videos",
   "nav.migrate": "bridge", "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",

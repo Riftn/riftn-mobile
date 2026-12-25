@@ -5744,7 +5744,7 @@
     "otherTokensDesc": "Köp ETH eller USDC på Base med ditt kort",
     "shareToFeed": "Dela till mitt flöde",
     "sharePostTemplate": "Har precis lagt till {{amount}} tokens till min stack på Riftn. Bygga med samhället. #Riftn",
-    "minDhbPurchase": "Minsta tokenköp är 0,50 USD"
+    "minDhbPurchase": "Minsta tokenköp är 1 USD"
   },
   "agents": {
     "agentDisplayName": "Visningsnamn",

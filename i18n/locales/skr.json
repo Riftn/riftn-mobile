@@ -5724,7 +5724,7 @@
     "otherTokensDesc": "اپݨے کارڈ نال Base تے ETH یا USDC خریدو",
     "shareToFeed": "میرے فیڈ تے شیئر کرو",
     "sharePostTemplate": "میں حال ہی وچ Riftn تے {{amount}} ٹوکنز اپنے سٹیک وچ شامل کیتا اے۔ کمیونٹی دے نال تعمیر کر رہیا ہاں۔ #Riftn",
-    "minDhbPurchase": "گھٹ توں گھٹ ٹوکن دی خریداری $0.50 اے"
+    "minDhbPurchase": "گھٹ توں گھٹ ٹوکن دی خریداری $1 اے"
   },
   "agents": {
     "agentDisplayName": "دکھائی دینے والا نام",

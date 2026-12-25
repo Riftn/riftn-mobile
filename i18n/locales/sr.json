@@ -5750,7 +5750,7 @@
     "otherTokensDesc": "Купите ETH или USDC на Base-у својом картицом",
     "shareToFeed": "Подели на мојој Фејсбук страници",
     "sharePostTemplate": "Управо сам додао/ла {{amount}} токенови у своју залиху на Riftn-у. Градим са заједницом. #Riftn",
-    "minDhbPurchase": "Минимална куповина токена је $0,50"
+    "minDhbPurchase": "Минимална куповина токена је $1"
   },
   "agents": {
     "agentDisplayName": "Приказано име",

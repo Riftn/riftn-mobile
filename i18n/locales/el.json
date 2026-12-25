@@ -5726,7 +5726,7 @@
     "otherTokensDesc": "Αγόρασε ETH ή USDC στο Base με την κάρτα σου",
     "shareToFeed": "Κοινοποίηση στη ροή μου",
     "sharePostTemplate": "Μόλις πρόσθεσα {{amount}} μάρκες στη στοίβα μου στο Riftn. Οικοδόμηση με την κοινότητα. #Riftn",
-    "minDhbPurchase": "Η ελάχιστη αγορά token είναι 0,50 $"
+    "minDhbPurchase": "Η ελάχιστη αγορά token είναι 1 $"
   },
   "agents": {
     "agentDisplayName": "Εμφανιζόμενο όνομα",

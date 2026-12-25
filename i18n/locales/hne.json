@@ -5699,7 +5699,7 @@
     "otherTokensDesc": "अपन कार्ड ले Base म ETH या USDC बिसाहव",
     "shareToFeed": "मोर खाजा ल छीन ले",
     "sharePostTemplate": "Riftn म {{amount}} टोकन ल अपन स्टैक म जोड़े हव. समुदाय के संग बनावत हव. #Riftn",
-    "minDhbPurchase": "न्यूनतम टोकन खरीद $0.50 है"
+    "minDhbPurchase": "न्यूनतम टोकन खरीद $1 है"
   },
   "agents": {
     "agentDisplayNamePlaceholder": "यह एजेंट Riftn पर कैसे दिखाई देता है",

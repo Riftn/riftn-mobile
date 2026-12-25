@@ -5737,7 +5737,7 @@
     "otherTokensDesc": "Kaardii keetiin Base irratti ETH ykn USDC bitadhu",
     "shareToFeed": "Share gochuun feed kootti",
     "sharePostTemplate": "Reefu {{amount}} tokkenoota gara tuullaa koo Riftn irratti dabaleera. Hawaasa waliin ijaaruu. #Riftn",
-    "minDhbPurchase": "Ispoonsii bituu xinnaa $0.50$ dha"
+    "minDhbPurchase": "Ispoonsii bituu xinnaa $1$ dha"
   },
   "agents": {
     "agentDisplayName": "Maqaa agarsiisaa",

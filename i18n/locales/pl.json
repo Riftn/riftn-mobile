@@ -5754,7 +5754,7 @@
     "otherTokensDesc": "Kup ETH lub USDC w sieci Base swoją kartą",
     "shareToFeed": "Udostępnij w moim kanale",
     "sharePostTemplate": "Właśnie dodano {{amount}} tokeny do mojego stosu na Riftn. Budowanie ze społecznością. #Riftn",
-    "minDhbPurchase": "Minimalny zakup tokenów to 0,50 USD"
+    "minDhbPurchase": "Minimalny zakup tokenów to 1 USD"
   },
   "agents": {
     "agentDisplayName": "Nazwa wyświetlana",

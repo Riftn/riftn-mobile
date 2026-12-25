@@ -5772,7 +5772,7 @@
     "otherTokensDesc": "Bumili ng ETH o USDC sa Base gamit ang iyong card",
     "shareToFeed": "Ibahagi sa aking feed",
     "sharePostTemplate": "Idinagdag lang ang {{amount}} tokens sa aking stack sa Riftn. Pagbuo kasama ang komunidad. #Riftn",
-    "minDhbPurchase": "Ang minimum na pagbili ng token ay $0.50"
+    "minDhbPurchase": "Ang minimum na pagbili ng token ay $1"
   },
   "agents": {
     "agentDisplayName": "Pangalang display",

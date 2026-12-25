@@ -129,7 +129,6 @@
   "components/VideoPlayerCore/ProgressBar.tsx": 0,
   "components/VideoPlayerCore/TopControls.tsx": 0,
   "components/VideoPlayerCore/index.tsx": 0,
-  "components/Wallet/BridgeTab.tsx": 2,
   "components/Wallet/SolanaTab.tsx": 1,
   "components/common/AssetSuggestions.tsx": 0,
   "components/common/BoostSheet.tsx": 0,

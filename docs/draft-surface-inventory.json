@@ -13,8 +13,8 @@
     "File pickers, sliders, colours, booleans and internal diagnostic fixtures"
   ],
   "verificationLimit": "This is a source ownership inventory, not a claim that every field has been exercised on a physical device.",
-  "inputFileCount": 166,
-  "persistedFieldCount": 287,
+  "inputFileCount": 164,
+  "persistedFieldCount": 285,
   "inputs": [
     {
       "file": "components/DexAddPoolSheet.tsx",
@@ -1664,28 +1664,6 @@
           "line": 88,
           "value": "to",
           "label": "\"0x…\""
-        }
-      ],
-      "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
-    },
-    {
-      "file": "components/Wallet/BridgeQueue.tsx",
-      "inputs": [
-        {
-          "line": 82,
-          "value": "search",
-          "label": "{t(\"bridge.searchPlaceholder\")}"
-        }
-      ],
-      "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
-    },
-    {
-      "file": "components/Wallet/BridgeTab.tsx",
-      "inputs": [
-        {
-          "line": 296,
-          "value": "amount",
-          "label": "\"0\""
         }
       ],
       "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
@@ -4857,22 +4835,6 @@
       "setter": "setAmount",
       "owner": "useSurfaceDraft",
       "declaration": "const [amount, setAmount] = useSurfaceDraft(\"components/Wallet/ArcSendSheet.tsx:amount\", \"\");"
-    },
-    {
-      "file": "components/Wallet/BridgeQueue.tsx",
-      "line": 50,
-      "field": "search",
-      "setter": "setSearch",
-      "owner": "useSurfaceDraft",
-      "declaration": "const [search, setSearch] = useSurfaceDraft(\"components/Wallet/BridgeQueue.tsx:search\", \"\");"
-    },
-    {
-      "file": "components/Wallet/BridgeTab.tsx",
-      "line": 89,
-      "field": "amount",
-      "setter": "setAmount",
-      "owner": "useSurfaceDraft",
-      "declaration": "const [amount, setAmount] = useSurfaceDraft(\"components/Wallet/BridgeTab.tsx:amount\", \"\");"
     },
     {
       "file": "components/Wallet/StakingTab.tsx",

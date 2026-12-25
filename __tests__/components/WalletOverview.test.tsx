@@ -86,7 +86,6 @@ it('opens the wallet actions immediately even when balances have not loaded', ()
   act(() => { tree = create(<WalletOverview onBuy={buy} onStake={stake} />); });
   press(tree, 'wallet.buy'); expect(buy).toHaveBeenCalledTimes(1);
   press(tree, 'wallet.stake'); expect(stake).toHaveBeenCalledTimes(1);
-  press(tree, 'nav.bridge'); expect(mockNavigate).toHaveBeenCalledWith(ScreenNames.Bridge);
   press(tree, 'wallet.trade'); expect(tree.root.findByType('TradeSheet' as any).props.visible).toBe(true);
   press(tree, 'wallet.receive'); expect(tree.root.findAllByType('Svg' as any)).toHaveLength(1);
   expect(tree.root.findAll(node => node.type === 'Text' && node.props.children === mockWallet.address)).toHaveLength(1);

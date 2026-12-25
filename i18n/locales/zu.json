@@ -5707,7 +5707,7 @@
     "otherTokensDesc": "Thenga i-ETH noma i-USDC ku-Base ngekhadi lakho",
     "shareToFeed": "Yabelana ku-feed yami",
     "sharePostTemplate": "Ngisanda kufaka i-{{amount}} amathokheni esitaki sami ku-Riftn. Ukwakha nomphakathi. #Riftn",
-    "minDhbPurchase": "Ukuthengwa okuncane kwamathokheni ngu-$0.50"
+    "minDhbPurchase": "Ukuthengwa okuncane kwamathokheni ngu-$1"
   },
   "agents": {
     "agentDisplayName": "Bonisa igama",

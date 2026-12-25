@@ -5722,7 +5722,7 @@
     "otherTokensDesc": "Kaarkaaga ku iibso ETH ama USDC Base",
     "shareToFeed": "La wadaag quudintayda",
     "sharePostTemplate": "Just added {{amount}} tokens in my stack on Riftn. Dhisida bulshada. #Riftn",
-    "minDhbPurchase": "Iibsashada ugu yar ee token waa $0.50"
+    "minDhbPurchase": "Iibsashada ugu yar ee token waa $1"
   },
   "agents": {
     "agentDisplayName": "Muuji magaca",

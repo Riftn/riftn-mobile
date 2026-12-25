@@ -107,7 +107,6 @@ export const PAGE_IDENTITY_ICONS: Partial<Record<ScreenNames, ThemeIconKey>> = {
   [ScreenNames.Builder]: 'stores',
   [ScreenNames.BuilderPreview]: 'stores',
   [ScreenNames.DePin]: 'live',
-  [ScreenNames.Bridge]: 'bridge',
   [ScreenNames.Launchpad]: 'buy',
   [ScreenNames.LaunchpadCoin]: 'buy',
   [ScreenNames.LaunchpadCreate]: 'buy',

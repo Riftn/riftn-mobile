@@ -1,5 +1,5 @@
 /**
- * dehub.io/bridge and /app/bridge open the native Bridge screen.
+ * The token bridge is gone: its old links open Buy.
  */
 
 jest.mock('expo-linking', () => ({
@@ -30,7 +30,7 @@ jest.mock('../../libs/deeplink.events', () => ({
 
 import { getStateFromPath as defaultGetStateFromPath } from '@react-navigation/native';
 import { emitProfileDeepLink } from '../../libs/deeplink.events';
-import linkingConfig, { parseDeepLink } from '../../navigation/linking.config';
+import linkingConfig from '../../navigation/linking.config';
 
 const emitProfile = emitProfileDeepLink as jest.Mock;
 const fallback = defaultGetStateFromPath as jest.Mock;
@@ -44,16 +44,10 @@ beforeEach(() => {
   fallback.mockClear();
 });
 
-describe('bridge links', () => {
-  // Web shares /app/bridge and also answers the bare /bridge.
-  it('rewrites the bare /bridge onto the /app route', () => {
-    resolve('/bridge');
-    expect(fallback).toHaveBeenCalledWith('/app/bridge', expect.anything());
+describe('old bridge links', () => {
+  it.each(['/bridge', '/app/bridge'])('%s opens Buy in the wallet', (path) => {
+    resolve(path);
+    expect(fallback).toHaveBeenCalledWith('/app/wallet?initialTab=buy', expect.anything());
     expect(emitProfile).not.toHaveBeenCalled();
-  });
-
-  it('reads the bridge with or without the /app prefix', () => {
-    expect(parseDeepLink('https://dehub.io/bridge')).toEqual({ type: 'bridge', params: {} });
-    expect(parseDeepLink('https://dehub.io/app/bridge')).toEqual({ type: 'bridge', params: {} });
   });
 });

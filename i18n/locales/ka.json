@@ -5768,7 +5768,7 @@
     "otherTokensDesc": "იყიდეთ ETH ან USDC Base-ზე თქვენი ბარათით",
     "shareToFeed": "გაუზიარეთ ჩემს არხებს",
     "sharePostTemplate": "{{amount}} ტოკენები დაემატა ჩემს დასტას Riftn-ზე. შეიმუშავეთ გაერთიანებასთან ერთად. #Riftn",
-    "minDhbPurchase": "ტოკენების მინიმალური შეძენა არის $0.50"
+    "minDhbPurchase": "ტოკენების მინიმალური შეძენა არის $1"
   },
   "agents": {
     "capacity": "{{used}} / {{limit}} აგენტი · {{badge}}",

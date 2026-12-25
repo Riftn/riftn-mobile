@@ -69,7 +69,6 @@ const SECTION_DEFS: GuideSectionDef[] = [
   { id: "bounties-stores", icon: "ShoppingCart", steps: 5, tips: 3 },
   { id: "creator-studio", icon: "SquarePen", steps: 5, tips: 3 },
   { id: "buying-dhb", icon: "ShoppingCart", steps: 7, tips: 3 },
-  { id: "bridge", icon: "ArrowLeftRight", steps: 7, tips: 3 },
   { id: "music-tv", icon: "Music", steps: 6, tips: 2 },
   { id: "post-info", icon: "BookOpen", steps: 6, tips: 3 },
   { id: "trading-fractions", icon: "ShoppingCart", steps: 4, tips: 3 },
@@ -85,7 +84,7 @@ const numbered = (n = 0) => Array.from({ length: n }, (_, i) => i + 1);
  * about what tokens and badges unlock, which the App Store build does not offer.
  */
 const STOREFRONT_HIDDEN_SECTIONS = new Set([
-  "staking", "command-centre", "bounties-stores", "buying-dhb", "bridge", "trading-fractions", "fraction-ownership", "minting-posts",
+  "staking", "command-centre", "bounties-stores", "buying-dhb", "trading-fractions", "fraction-ownership", "minting-posts",
   "wallet", "creator-studio", "posting-allowance", "post-info", "leaderboard",
 ]);
 

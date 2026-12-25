@@ -5769,7 +5769,7 @@
     "otherTokensDesc": "Acquista ETH o USDC su Base con la tua carta",
     "shareToFeed": "Condividi sul mio feed",
     "sharePostTemplate": "Ho appena aggiunto {{amount}} token al mio stack su Riftn. Costruire con la comunità. #Riftn",
-    "minDhbPurchase": "L'acquisto minimo di token è $0,50"
+    "minDhbPurchase": "L'acquisto minimo di token è $1"
   },
   "agents": {
     "agentDisplayName": "Nome visualizzato",

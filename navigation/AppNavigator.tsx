@@ -557,11 +557,6 @@ function AppNavigatorContent() {
           name={ScreenNames.DePin}
           getComponent={() => storefrontRoute(deferredScreen('../screens/DePinScreen#default', () => require("../screens/DePinScreen").default), "/depin")}
         />
-        {/* Public: the transfer list is open to everyone; bridging signs in. */}
-        <Stack.Screen
-          name={ScreenNames.Bridge}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/BridgeScreen#default', () => require("../screens/BridgeScreen").default), "/bridge")}
-        />
         {/* Launchpad: browsing is public; creating and trading sign in. The
             App Store build leaves all of it out (config/storefront). */}
         <Stack.Screen
@@ -785,11 +780,12 @@ function AppNavigatorContent() {
           // One route per clip opened, so a tile tapped while the last viewer
           // is still leaving opens that tile, not the viewer being closed.
           getId={({ params }) => shortsViewerRouteId(params)}
-          options={() => ({
+          options={({ route }) => ({
             presentation: 'transparentModal',
             contentStyle: { backgroundColor: 'transparent' },
-            // Under a profile that is still up: no entrance to see.
-            ...(isProfileCovering() ? { animation: 'none' as const } : null),
+            // Under a profile that is still up: no entrance to see. Out of a
+            // card: the screen grows the clip itself, then clears `from`.
+            ...(isProfileCovering() || (route.params as any)?.from ? { animation: 'none' as const } : null),
           })}
           // The viewer already has the tapped clip and poster. Paint that seed
           // during entry instead of replacing loaded media with a route shell.

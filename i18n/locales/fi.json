@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "Osta ETH tai USDC Basessa kortillasi",
     "shareToFeed": "Jaa syötteeseeni",
     "sharePostTemplate": "Lisäsin juuri {{amount}} tokenia: n pinooni Riftnissa. Rakennamme yhdessä yhteisön kanssa. #Riftn",
-    "minDhbPurchase": "Tokenien vähimmäisosto on 0,50 $"
+    "minDhbPurchase": "Tokenien vähimmäisosto on 1 $"
   },
   "agents": {
     "agentDisplayName": "Nimi",

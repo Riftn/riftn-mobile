@@ -5750,7 +5750,7 @@
     "otherTokensDesc": "Pirkite ETH arba USDC „Base“ tinkle savo kortele",
     "shareToFeed": "Dalytis mano sklaidos kanale",
     "sharePostTemplate": "Ką tik pridėjau {{amount}} ženklai prie mano „Riftn“ rietuvės. Kuriame kartu su bendruomene. #Riftn",
-    "minDhbPurchase": "Minimalus žetonų pirkimas yra 0,50 USD"
+    "minDhbPurchase": "Minimalus žetonų pirkimas yra 1 USD"
   },
   "agents": {
     "agentDisplayName": "Vardas",

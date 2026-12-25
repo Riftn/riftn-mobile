@@ -7,6 +7,7 @@
  * their badge, so nothing about the vote's worth is decided here. Proposal
  * submission (which can charge a DHB fee) is still web only.
  */
+import { signVote } from "../libs/vote-signature";
 import { supabase } from "./supabase";
 import { dehubAuthHeaders } from "./ai.service";
 import { translateCopy as _translateCopy } from '../i18n/copy';
@@ -189,22 +190,24 @@ export interface VoteResult {
 }
 
 /**
- * Cast a vote, or withdraw it by pressing the side already voted for. The
- * server decides which of the two it was and what the vote weighs.
+ * Cast a vote (1 or -1) or take it back (0). The voter signs exactly that with
+ * their wallet, and the server decides what the vote weighs.
  *
  * On a refusal supabase-js only says "non-2xx status code"; the reason a voter
  * needs ("you need a staking badge", "voting has closed") is in the body.
  */
 export async function castVote(
   proposalId: string,
-  voteType: 1 | -1,
+  voteType: 1 | -1 | 0,
   wallet: string,
-  /** The answer picked on a multiple choice proposal; picking it again withdraws. */
+  /** The answer picked on a multiple choice proposal. */
   optionIndex?: number,
 ): Promise<VoteResult> {
+  const choice = voteType === 0 || optionIndex === undefined ? { voteType } : { voteType: 1 as const, optionIndex };
+  const signed = await signVote({ board: "governance", proposalId, ...choice, wallet });
   const headers = await dehubAuthHeaders(wallet);
   const { data, error } = await supabase.functions.invoke("governance-vote", {
-    body: optionIndex === undefined ? { proposalId, voteType } : { proposalId, voteType: 1, optionIndex },
+    body: { proposalId, ...choice, ...signed },
     headers,
   });
   if (error) {

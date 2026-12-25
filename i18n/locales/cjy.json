@@ -5706,7 +5706,7 @@
     "otherTokensDesc": "用你嘞卡在 Base 上买 ETH 或 USDC",
     "shareToFeed": "分享到我的动态",
     "sharePostTemplate": "我刚刚在 Riftn 上添加了 {{amount}} 代币 到我的堆栈。与社区一起建设。#Riftn",
-    "minDhbPurchase": "最低代币购买金额为 0.50 美元"
+    "minDhbPurchase": "最低代币购买金额为 1 美元"
   },
   "agents": {
     "agentDisplayName": "显示名",

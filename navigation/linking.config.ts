@@ -386,10 +386,6 @@ export const DeepLinkPaths = {
   // DePin — dehub.io/depin, the community node network. Top-level on web.
   DEPIN: 'depin',
 
-  // Bridge — dehub.io/app/bridge is what web shares; the bare /bridge is
-  // rewritten onto it by APP_PREFIXED below.
-  BRIDGE: 'app/bridge',
-
   // Launchpad — web serves it at both /launchpad and /app/launchpad; the bare
   // form is rewritten onto the /app one by APP_PREFIXED below. /create is a
   // literal segment, so it outranks the :mintId pattern.
@@ -682,7 +678,6 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Connect]: DeepLinkPaths.CONNECT,
 
           [ScreenNames.DePin]: DeepLinkPaths.DEPIN,
-          [ScreenNames.Bridge]: DeepLinkPaths.BRIDGE,
           [ScreenNames.Dpay]: 'app/wallet',
           [ScreenNames.LaunchpadCreate]: DeepLinkPaths.LAUNCHPAD_CREATE,
           [ScreenNames.LaunchpadCoin]: {
@@ -838,8 +833,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       openOnWeb('https://riftn.com/filters');
       return homeState();
     }
-    if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
-      return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
+    // The token bridge is gone; its old links open Buy, as on web.
+    if (appSegs.length === 1 && ['wallet', 'buy', 'stake', 'bridge'].includes(appSegs[0])) {
+      const tab = appSegs[0] === 'bridge' ? 'buy' : appSegs[0];
+      return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${tab}`, options));
     }
     if (appSegs.length === 1 && (appSegs[0] === 'advertise' || appSegs[0] === 'ads')) {
       if (!DIGITAL_PURCHASES_ENABLED) {
@@ -893,7 +890,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // and the link opened the website instead of the app.
     const APP_PREFIXED = new Set([
       'post', 'notifications', 'leaderboard', 'messages', 'assistant', 'communities',
-      ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'bridge', 'launchpad',
+      ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'launchpad',
       'governance', 'books', 'book', 'jobs', 'careers',
     ]);
     // riftn.com/chat is web's full-screen Messages. The app's Messages is
@@ -1311,11 +1308,6 @@ export const parseDeepLink = (url: string): { type: string; params: Record<strin
     // /app/agents
     if (appParts[0] === 'agents') {
       return { type: 'agents', params: qp };
-    }
-
-    // /app/bridge
-    if (appParts[0] === 'bridge') {
-      return { type: 'bridge', params: qp };
     }
 
     // /app/launchpad, /app/launchpad/create and /app/launchpad/:mintId

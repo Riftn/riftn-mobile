@@ -5373,7 +5373,7 @@
     "morePosts": "आउर पोस्ट"
   },
   "buyCoins": {
-    "minDhbPurchase": "न्यूनतम टोकन खरीद $0.50 है",
+    "minDhbPurchase": "न्यूनतम टोकन खरीद $1 है",
     "youPay": "तूँ पइसा दे",
     "processing": "प्रोसेस होवत हे...",
     "buy": "{{symbol}} किना",

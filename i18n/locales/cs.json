@@ -5726,7 +5726,7 @@
     "otherTokensDesc": "Kupte ETH nebo USDC na síti Base svou kartou",
     "shareToFeed": "Sdílet na mém kanálu",
     "sharePostTemplate": "Právě jsem přidal/a {{amount}} tokeny do svého zásobníku na Riftnu. Budování s komunitou. #Riftn",
-    "minDhbPurchase": "Minimální nákup tokenů je 0,50 $"
+    "minDhbPurchase": "Minimální nákup tokenů je 1 $"
   },
   "agents": {
     "agentDisplayName": "Zobrazované jméno",
