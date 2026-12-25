@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app ; wait 25
+b-me | link dehub://harborlight ; wait 6 ; all 20
+b-edit | link dehub://harborlight ; wait 6 ; tap Edit profile ; wait 4 ; all 14
+b-other | link https://riftn.com/maldoteth ; wait 7 ; all 18

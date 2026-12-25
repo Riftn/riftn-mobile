@@ -1,0 +1,5 @@
+-in | stop ; link https://riftn.com/app ; wait 25
+c-messages | link dehub://app/messages ; wait 6 ; all 14
+c-chat | link dehub://app/messages ; wait 6 ; tap Ada ; wait 5 ; all 14
+c-public | link dehub://app/public-chat ; wait 7 ; all 16
+c-notifications | link dehub://app/notifications ; wait 7 ; all 14

@@ -24,8 +24,10 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, mode: film, plan: back-log2, part: 0, parts: 1, ours: 1, apk: fix }
-          - { theme: glass, mode: film, plan: back-log2, part: 0, parts: 1, ours: 1, apk: fix }
+          - { theme: osaka, mode: film, plan: sA, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: hazy, mode: film, plan: sB, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: winter, mode: film, plan: sC, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: light, mode: film, plan: sD, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

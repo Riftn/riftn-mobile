@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app ; wait 25
+d-settings1 | link dehub://settings ; wait 6 ; all 20
+d-settings2 | link dehub://settings ; wait 6 ; swipe 360 1250 360 250 400 ; wait 2 ; all 14
+d-settings3 | link dehub://settings ; wait 6 ; swipe 360 1250 360 250 400 ; wait 1 ; swipe 360 1250 360 250 400 ; wait 2 ; all 14

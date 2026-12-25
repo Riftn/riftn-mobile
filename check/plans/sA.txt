@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app ; wait 25
+a-home | link https://riftn.com/app ; wait 4 ; all 18
+a-menu | link https://riftn.com/app ; wait 4 ; tap Open menu ; wait 3 ; all 22
+a-create | link https://riftn.com/app ; wait 4 ; tap Create ; wait 3 ; all 14
