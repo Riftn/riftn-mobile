@@ -1,8 +1,9 @@
 import { publicReplyUrl } from "../config/links";
 import * as Linking from 'expo-linking';
 import { parseChatMessageLink, setPendingChatLink } from '../libs/chatMessageLink';
-import { LinkingOptions, getStateFromPath } from '@react-navigation/native';
+import { LinkingOptions, getStateFromPath as stateFromPath } from '@react-navigation/native';
 import { ScreenNames } from './ScreenNames';
+import { keepLinkParams } from './linkParams';
 import type { RootStackParamList } from './types';
 import { createLogger } from '../libs/logger';
 import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../libs/deeplink.events';
@@ -19,6 +20,11 @@ import { isWrapUpPath } from '../libs/year-wrap';
 import type { PostTypeOption } from '../components/Home/FeedFilterPanel';
 
 const logger = createLogger('DeepLink');
+
+const getStateFromPath: typeof stateFromPath = (path, options) => {
+  const state = stateFromPath(path, options);
+  return state && keepLinkParams(state);
+};
 
 /**
  * Navigation state for "put the app on Home".
