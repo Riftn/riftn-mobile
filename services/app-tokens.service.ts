@@ -44,6 +44,8 @@ export interface AppTokensAccount {
   symbol: string;
   balance: string;
   staked?: string;
+  /** The team has frozen this balance: nothing can leave it for now. */
+  held?: boolean;
   entries: AppTokenEntry[];
 }
 

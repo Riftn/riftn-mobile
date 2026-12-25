@@ -6,6 +6,7 @@ import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../hooks/useAppTokens
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
+import { useBannedAccount } from "../hooks/useBannedAccount";
 import { useFocusedInterval } from "../hooks/useFocusedInterval";
 import { DIGITAL_PURCHASES_ENABLED, IOS_TOKEN_STORE } from "../config/storefront";
 import {
@@ -25,6 +26,7 @@ import PeerEstimate from "../components/Dpay/PeerEstimate";
 import DpayTransactions from "../components/Dpay/DpayTransactions";
 import DpayAbout from "../components/Dpay/DpayAbout";
 import StakingTab from "../components/Wallet/StakingTab";
+import { AppTokenStaking } from "../components/Wallet/AppTokenStaking";
 import BridgeTab from "../components/Wallet/BridgeTab";
 import SolanaTab from "../components/Wallet/SolanaTab";
 import WalletOverview from "../components/Wallet/WalletOverview";
@@ -92,7 +94,10 @@ const DpayScreen: React.FC = () => {
   const [chosenTab, setActiveTabState] = useState<WalletTab>(
     storefrontTab(route.params?.initialTab),
   );
-  const activeTab = withoutBridge(chosenTab, appTokensOn);
+  // A banned account can see its wallet and take its stake out, nothing else.
+  const { isBanned } = useBannedAccount();
+  const openTab = withoutBridge(chosenTab, appTokensOn);
+  const activeTab = isBanned && openTab !== "stake" ? "wallet" : openTab;
   const setActiveTab = useCallback((tab: WalletTab) => setActiveTabState(storefrontTab(tab)), []);
 
   // Re-select the tab when the drawer navigates to Dpay while it is already
@@ -235,7 +240,7 @@ const DpayScreen: React.FC = () => {
       keyboardVerticalOffset={keyboardOffset}
       className="flex-1 bg-theme-neutrals-900"
     >
-      <ScreenHeader title={t(activeTab === "buy" ? "wallet.buy" : activeTab === "stake" ? "wallet.stake" : "wallet.title")} onBackPress={() => setActiveTab("wallet")} icon="buy" />
+      <ScreenHeader title={t(activeTab === "buy" ? "wallet.buy" : activeTab === "stake" ? (isBanned ? "staking.appUnstake" : "wallet.stake") : "wallet.title")} onBackPress={() => setActiveTab("wallet")} icon="buy" />
       <ScrollView
         className="flex-1 px-0"
         keyboardShouldPersistTaps="handled"
@@ -243,7 +248,7 @@ const DpayScreen: React.FC = () => {
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
         {/* Tab switcher */}
-        {tabs.length > 1 && (
+        {tabs.length > 1 && !isBanned && (
           <PageTabs<WalletTab>
             value={activeTab}
             onChange={setActiveTab}
@@ -269,7 +274,7 @@ const DpayScreen: React.FC = () => {
         )}
         {activeTab === "stake" && (
           <PageSection>
-            <StakingTab />
+            {isBanned && appTokensOn ? <AppTokenStaking unstakeOnly /> : <StakingTab />}
           </PageSection>
         )}
         {activeTab === "bridge" && (

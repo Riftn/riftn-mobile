@@ -10167,6 +10167,9 @@
   "banned": {
     "title": "Je account is geblokkeerd",
     "body": "Je kunt inloggen en alles lezen, maar niet posten, reageren, volgen of berichten sturen.",
+    "walletOnly": "Je kunt nog steeds inloggen en je wallet gebruiken: je saldo bekijken, versturen en ontvangen. Al het andere op Riftn is gesloten voor dit account.",
+    "held": "Je tokens zijn bevroren terwijl we dit account controleren. Je kunt ze nu niet versturen.",
+    "appeal": "Bezwaar maken tegen deze blokkering",
     "line": "Je account is geblokkeerd, dus je kunt geen berichten plaatsen, reageren of verzenden.",
     "reason": "Reden: {{reason}}",
     "deleteAccount": "Je account en gegevens verwijderen"
@@ -12100,7 +12103,7 @@
       "earth": "De Aarde",
       "planet": "Planeten",
       "clover": "Klavertjes",
-      "posy": "Boeketje",
+      "posy": "Vlinder",
       "rocket": "Raketten",
       "heart": "Liefdeshart",
       "chocolate": "Doos chocolade",

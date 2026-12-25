@@ -28,7 +28,7 @@ import { freshGiftJobs, GIFT_LAYER_RETRY_MS, GIFT_LAYER_READY_MS, type GiftJob }
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
-export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=3";
+export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=4";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
 /** A live's screen brings the layer up this long after it opens, once the picture has had its start. */

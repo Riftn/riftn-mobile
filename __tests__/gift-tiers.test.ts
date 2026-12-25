@@ -32,7 +32,7 @@ const WEB_LADDER: Array<[string, number, string]> = [
   ["chocolate", 10_000, "Box of Chocolate"],
   ["heart", 1_000, "Love Heart"],
   ["rocket", 900, "Rockets"],
-  ["posy", 800, "Bouquet"],
+  ["posy", 800, "Butterfly"],
   ["clover", 700, "Clovers"],
   ["planet", 600, "Planets"],
   ["earth", 500, "Earth"],
@@ -68,8 +68,9 @@ describe("gift tiers", () => {
   it("flies one icon for each step from 100 to 900", () => {
     expect(GIFT_TIERS.filter((t) => t.small).map((t) => t.min)).toEqual([900, 800, 700, 600, 500, 400, 300, 200, 100]);
     expect(tierFromAmount(999).key).toBe("rocket");
-    // Two bouquets: the name on the wire tells them apart.
+    // The butterfly was a small bouquet once: a gift sent under that name is still it, not the big bouquet.
     expect(tierFromGift({ selectedTier: "Bouquet" }).key).toBe("posy");
+    expect(tierFromGift({ selectedTier: "Butterfly" }).key).toBe("posy");
     expect(tierFromGift({ selectedTier: "Bouquet of Flowers" }).key).toBe("bouquet");
   });
 

@@ -10030,6 +10030,9 @@
   "banned": {
     "title": "Tu cuenta está bloqueada",
     "body": "Puedes entrar y leerlo todo, pero no publicar, comentar, reaccionar, seguir ni enviar mensajes.",
+    "walletOnly": "Todavía puedes iniciar sesión y usar tu billetera: ver tu saldo, enviar y recibir. Todo lo demás en Riftn está cerrado para esta cuenta.",
+    "held": "Tus tokens están congelados mientras revisamos esta cuenta, así que por ahora no se pueden enviar.",
+    "appeal": "Apelar este bloqueo",
     "line": "Tu cuenta está bloqueada, por lo que no puedes publicar, comentar ni enviar mensajes.",
     "reason": "Motivo: {{reason}}",
     "deleteAccount": "Elimina tu cuenta y tus datos"
@@ -11963,7 +11966,7 @@
       "earth": "La Tierra",
       "planet": "Planetas",
       "clover": "Tréboles",
-      "posy": "Ramillete",
+      "posy": "Mariposa",
       "rocket": "Cohetes",
       "heart": "Corazón de Amor",
       "chocolate": "Caja de Chocolates",

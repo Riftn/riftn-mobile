@@ -10888,6 +10888,9 @@
   "banned": {
     "title": "Hesabınız yasaklandı",
     "body": "Giriş yapıp her şeyi okuyabilirsin ama paylaşamaz, yorum yapamaz, tepki veremez, takip edemez veya mesaj atamazsın.",
+    "walletOnly": "Yine de oturum açıp cüzdanınızı kullanabilirsiniz: bakiyenizi görün, gönderin ve alın. Riftn'deki diğer her şey bu hesaba kapalıdır.",
+    "held": "Bu hesabı incelerken tokenleriniz donduruldu, bu yüzden şimdilik gönderilemez.",
+    "appeal": "Bu yasağa itiraz et",
     "line": "Hesabınız yasaklandı, bu nedenle yayınlayamaz, yorum yapamaz veya mesaj gönderemezsiniz.",
     "reason": "Neden: {{reason}}",
     "deleteAccount": "Hesabınızı ve verilerinizi silin"
@@ -12821,7 +12824,7 @@
       "earth": "Dünya",
       "planet": "Gezegenler",
       "clover": "Yoncalar",
-      "posy": "Küçük Buket",
+      "posy": "Kelebek",
       "rocket": "Roketler",
       "heart": "Sevgi Kalbi",
       "chocolate": "Çikolata Kutusu",

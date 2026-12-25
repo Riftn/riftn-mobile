@@ -20,6 +20,7 @@ import { minimalPage } from "../theme/minimal";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
 import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
+import { useBannedAccount } from "../hooks/useBannedAccount";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
@@ -1143,6 +1144,12 @@ function AppDrawerHost() {
 }
 
 export default function AppNavigator() {
+  const { isSignedIn, needsUsername } = useAuthState();
+  const { isBanned } = useBannedAccount();
+  if (isSignedIn && !needsUsername && isBanned) {
+    const BannedNavigator = require("./BannedNavigator").default;
+    return <BannedNavigator />;
+  }
   return (
     <DrawerProvider>
       <AppNavigatorContent />

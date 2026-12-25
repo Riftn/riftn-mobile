@@ -10034,6 +10034,9 @@
   "banned": {
     "title": "Votre compte est banni",
     "body": "Vous pouvez vous connecter et tout lire, mais pas publier, commenter, réagir, suivre ou envoyer de messages.",
+    "walletOnly": "Vous pouvez toujours vous connecter et utiliser votre portefeuille : voir votre solde, envoyer et recevoir. Tout le reste de Riftn est fermé à ce compte.",
+    "held": "Vos jetons sont gelés pendant que nous vérifions ce compte. Ils ne peuvent pas être envoyés pour le moment.",
+    "appeal": "Contester ce bannissement",
     "line": "Votre compte est banni, vous ne pouvez donc pas publier, commenter ou envoyer de messages.",
     "reason": "Motif : {{reason}}",
     "deleteAccount": "Supprimer votre compte et vos données"
@@ -11967,7 +11970,7 @@
       "earth": "La Terre",
       "planet": "Planètes",
       "clover": "Trèfles",
-      "posy": "Petit bouquet",
+      "posy": "Papillon",
       "rocket": "Fusées",
       "heart": "Cœur d'amour",
       "chocolate": "Boîte de chocolats",
