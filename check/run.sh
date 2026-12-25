@@ -36,20 +36,27 @@ $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | tail -5
 if [ "${MODE:-pages}" = links ]; then
   n=0
   try() { n=$((n+1)); echo "== $n $*"; $A logcat -c; "$@" 2>&1 | tail -8; sleep 14; shot "l$n"; $A "logcat -d -s ReactNativeJS ActivityTaskManager ReactNative" | cut -c1-220 | tail -12; }
-  try $A am start -W -a android.intent.action.VIEW -d dehub://app/leaderboard $PKG
-  try $A am start -W -a android.intent.action.VIEW -d dehub://app/leaderboard -p $PKG
-  try $A am start -W -a android.intent.action.VIEW -d https://riftn.com/app/leaderboard -p $PKG
-  try $A am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://riftn.com/app/communities -n $PKG/.MainActivity
+  V="am start -W -a android.intent.action.VIEW -p $PKG -d"
+  try $A $V dehub://launch-early/on
+  try $A $V dehub://app/leaderboard
+  $A input keyevent HOME; sleep 3
+  try $A $V dehub://launch-early/off
+  $A input keyevent HOME; sleep 3
+  try $A $V https://riftn.com/app/leaderboard
   $A am force-stop $PKG; sleep 1
-  try $A am start -W -a android.intent.action.VIEW -d https://riftn.com/app/leaderboard -p $PKG
-  try $A am start -W -a android.intent.action.VIEW -d https://riftn.com/glossary -p $PKG
-  try $A input tap 640 200
+  $A am start -W -n $PKG/.MainActivity >/dev/null; sleep 25
+  try $A $V dehub://launch-early/on
+  try $A $V https://riftn.com/app/leaderboard
+  try $A $V https://riftn.com/@maldoteth
+  $A dumpsys activity activities | grep -E "Hist|intent=|mResumed|topResumed" | head -20
   exit 0
 fi
 
+PART=${PART:-0}; PARTS=${PARTS:-1}; n=0
 while read -r -u 3 NAME LINK; do
   [ -z "$NAME" ] && continue
-  open "$LINK" >/dev/null; sleep "${WAIT:-9}"
+  n=$((n+1)); [ $((n % PARTS)) -eq "$PART" ] || continue
+  $A am force-stop $PKG; open "$LINK" >/dev/null; sleep "${WAIT:-7}"
   shot "$NAME"
   $A input swipe 360 1250 360 250 300; sleep 2; shot "$NAME-b"
   $A pidof $PKG >/dev/null || { echo "!! the app closed on $NAME"; $A "logcat -d -s AndroidRuntime:E ReactNativeJS:E" | tail -8; restart; sleep 20; }

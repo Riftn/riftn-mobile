@@ -21,7 +21,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [hazy]
+        include:
+          - { theme: hazy, mode: links, part: 0, parts: 1 }
+          - { theme: system, mode: pages, part: 0, parts: 2 }
+          - { theme: system, mode: pages, part: 1, parts: 2 }
+          - { theme: hazy, mode: pages, part: 0, parts: 2 }
+          - { theme: hazy, mode: pages, part: 1, parts: 2 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -43,10 +48,10 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
           disable-animations: false
-          script: MODE=links bash check/run.sh ${{ matrix.theme }}
+          script: MODE=${{ matrix.mode }} PART=${{ matrix.part }} PARTS=${{ matrix.parts }} bash check/run.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-${{ matrix.theme }}
+          name: app-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.part }}
           path: shots/
           retention-days: 5
