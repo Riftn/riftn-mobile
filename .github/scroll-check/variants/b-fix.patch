@@ -278,7 +278,7 @@ index 00000000..60d538ba
 +}
 +
 +/** Longest a card holds its last frame if the viewer never reports a picture. */
-+const HOLD_MS = 1500;
++const HOLD_MS = 2500;
 +let heldUrl: string | null = null;
 +let timer: ReturnType<typeof setTimeout> | undefined;
 +const listeners = new Set<() => void>();
@@ -378,7 +378,7 @@ index 59aa734a..8b2db807 100644
 +/** The buttons follow the clip in, on its last stretch. */
 +const OPEN_CHROME_DELAY_MS = 180;
 +/** Grow anyway if the clip has shown nothing by then. */
-+const OPEN_WAIT_MS = 1000;
++const OPEN_WAIT_MS = 1500;
 +const OPEN_COVER_WAIT_MS = 250;
 +
  interface ShortItemProps {
