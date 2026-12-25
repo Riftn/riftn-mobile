@@ -96,6 +96,8 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { personName, personHandle } from "../libs/person-name";
 import { holdPerson } from "../libs/item-menu";
+import { ConfirmTick } from "../components/ui/ConfirmTick";
+import { haptic } from "../libs/haptics";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -133,6 +135,13 @@ const CommunityDetailScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  // Says "Joined" where Join was, for a moment, with the reader counted in.
+  const [welcome, setWelcome] = useState<{ members: number } | null>(null);
+  useEffect(() => {
+    if (!welcome || actionLoading) return;
+    const timer = setTimeout(() => setWelcome(null), 1600);
+    return () => clearTimeout(timer);
+  }, [welcome, actionLoading]);
   const [tab, setTab] = useState<Tab>(route.params?.tab === "chat" ? "chat" : "posts");
   // Search inside the chat tab: the public chat's search box, reading this
   // community's messages. Picking a result opens the chat on that message.
@@ -486,6 +495,14 @@ const CommunityDetailScreen: React.FC = () => {
           // Holder groups: the database reads the wallet's balance first, and
           // only a passing read lets the membership row in.
           const gate = holderGateOf(community);
+          const celebrate = () => {
+            if (community.is_private) return;
+            haptic.tap();
+            setWelcome({ members: community.member_count + 1 });
+          };
+          // Nothing between the reader and the door: answer the tap.
+          const walkIn = !gate && entryPrice <= 0;
+          if (walkIn) celebrate();
           if (gate) {
             const check = await runHolderCheck(community.id, wallet);
             if (check.status !== "open" && !check.eligible) {
@@ -498,12 +515,14 @@ const CommunityDetailScreen: React.FC = () => {
           // Last, so nobody pays for a door the check above keeps shut.
           if (entryPrice > 0 && !isOwner && !(await payEntry(wallet))) return;
           await joinCommunity(wallet, community.id);
+          if (!walkIn) celebrate();
           toastSuccess(
             community.is_private ? t("communities.joinRequestSent") : t("communities.joined"),
           );
         }
         await load();
       } catch (error) {
+        setWelcome(null);
         toastError(communityErrorMessage(error, t("communities.actionFailed")));
       } finally {
         setActionLoading(false);
@@ -729,7 +748,7 @@ const CommunityDetailScreen: React.FC = () => {
               </TouchableOpacity>
             )}
             <Text className="text-zinc-400 text-sm mt-1">
-              {formatCompactNumber(community.member_count)} {t("communities.membersLabel")}
+              {formatCompactNumber(Math.max(community.member_count, welcome?.members ?? 0))} {t("communities.membersLabel")}
             </Text>
             {/* The token a chat is gated on: not advertised in the App Store build. */}
             {holderGate && DIGITAL_PURCHASES_ENABLED && (
@@ -773,13 +792,18 @@ const CommunityDetailScreen: React.FC = () => {
 
         <View className="flex-row flex-wrap gap-2 mt-4">
           <TouchableOpacity
-            style={[styles.actionBtn, isMember && !isOwner && styles.leaveBtn, membership === undefined && !isOwner && { opacity: 0 }]}
+            style={[styles.actionBtn, isMember && !isOwner && !welcome && styles.leaveBtn, membership === undefined && !isOwner && { opacity: 0 }]}
             // The owner's pill opens Manage or Delete: deleting sat three
             // taps deep in Manage > Danger zone and owners never found it.
             onPress={isOwner ? openOwnerMenu : handleJoinLeave}
-            disabled={actionLoading || (membership === undefined && !isOwner)}
+            disabled={actionLoading || !!welcome || (membership === undefined && !isOwner)}
           >
-            {actionLoading ? (
+            {welcome ? (
+              <View style={styles.welcome}>
+                <ConfirmTick cheer={1} color="#000" />
+                <Text style={styles.actionBtnText}>{t("communities.joined")}</Text>
+              </View>
+            ) : actionLoading ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
               <Text style={[styles.actionBtnText, isMember && !isOwner && styles.leaveBtnText]}>
@@ -1285,6 +1309,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   leaveBtn: { backgroundColor: "rgba(255,255,255,0.1)" },
+  welcome: { flexDirection: "row", alignItems: "center", gap: 6 },
   actionBtnText: { color: "#000", fontWeight: "700", fontSize: 14 },
   leaveBtnText: { color: "#fff" },
   secondaryBtn: {

@@ -1,3 +1,4 @@
+import './intl-language-codes';
 import { normalizeLanguageCode } from './language-code';
 import { applyDateLocale } from './date-locale';
 import manifest from './locale-manifest.json';

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import Icon from "../ui/Icon";
-import { RsvpTick } from "../Events/RsvpTick";
+import { ConfirmTick } from "../ui/ConfirmTick";
 import { BarGlass, INK, OpenKey, REACTIONS_HEIGHT, ROW_HEIGHT, WHITE, WhiteKey, footStyles } from "./CardFoot";
 import { MomentHeart } from "./MomentIcons";
 import { tagWord } from "./activity";
@@ -425,7 +425,7 @@ function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId:
           const on = answer === key;
           return (
             <Pressable key={key} onPress={() => pick(key)} style={styles.option} accessibilityRole="button" accessibilityLabel={words[key]} accessibilityState={{ selected: on }}>
-              {key === "going" && on ? <RsvpTick cheer={cheer} color={WHITE} /> : null}
+              {key === "going" && on ? <ConfirmTick cheer={cheer} color={WHITE} /> : null}
               <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{words[key]}</Text>
             </Pressable>
           );
@@ -459,15 +459,16 @@ function AnswerPill({ at }: { at: number }) {
   );
 }
 
-function RemindRow({ play, on, busy, detail, onPress }: { play: ActivityPlay; on: boolean; busy?: boolean; detail: string; onPress: () => void }) {
+function RemindRow({ play, on, detail, onPress }: { play: ActivityPlay; on: boolean; detail: string; onPress: () => void }) {
   const { t } = useTranslation();
+  const [cheer, setCheer] = useState(0);
   const label = t("stories.play.remindMe", { defaultValue: "Remind me" });
   return (
     <>
-      <Pressable onPress={onPress} disabled={busy} style={({ pressed }) => [footStyles.bar, pressed && footStyles.pressed]}
-        accessibilityRole="switch" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: on, disabled: !!busy }}>
+      <Pressable onPress={() => { haptic.tap(); if (!on) setCheer(taps => taps + 1); onPress(); }} style={({ pressed }) => [footStyles.bar, pressed && footStyles.pressed]}
+        accessibilityRole="switch" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: on }}>
         <BarGlass />
-        <Icon name="Bell" size={20} color={WHITE} />
+        {on ? <ConfirmTick cheer={cheer} color={WHITE} size={20} /> : <Icon name="Bell" size={20} color={WHITE} />}
         <Text style={[footStyles.barText, styles.fill]} numberOfLines={1}>{label}</Text>
         <View style={[styles.switch, on && { backgroundColor: WHITE }]}>
           <View style={[styles.knob, on ? { start: 21, backgroundColor: INK } : null]} />
@@ -481,8 +482,8 @@ function RemindRow({ play, on, busy, detail, onPress }: { play: ActivityPlay; on
 function StageReminder({ play, spaceId }: { play: ActivityPlay; spaceId: string }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(spaceId);
-  return <RemindRow play={play} on={hasReminder} busy={isToggling} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
+  const { hasReminder, toggleReminder } = useStageReminder(spaceId);
+  return <RemindRow play={play} on={hasReminder} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
 }
 
 /** Quick reactions, a reply and a gift for the post behind the page: a post, or the replay of a live. */

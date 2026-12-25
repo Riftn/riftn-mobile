@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, useWindowD
 import { useTranslation } from 'react-i18next';
 import Avatar from '../common/Avatar';
 import Icon from '../ui/Icon';
+import { ConfirmTick } from '../ui/ConfirmTick';
 import NavPillSurface from '../ui/NavPillSurface';
 import { useSolidTop } from '../page/openPage';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -34,6 +35,7 @@ export default function ProfilePinnedBar({ showIdentity = true, badges, name, ha
   const { width } = useWindowDimensions();
   const foreground = skin?.barIconActive ?? colors.foreground;
   const followLabel = isPending ? t('follow.requested') : isFollowing ? t('filters.following') : t('follow.follow');
+  const [cheer, setCheer] = React.useState(0);
   const disabled = !!(disableFollow || followLoading);
   // Follow sits BAR_INSET inside the pill, so its corner is the pill's minus that inset.
   const barRadius = skin && typeof skin.barBorder.borderRadius === 'number' ? skin.barBorder.borderRadius : BAR_RADIUS;
@@ -59,10 +61,13 @@ export default function ProfilePinnedBar({ showIdentity = true, badges, name, ha
         {showFollow && <TouchableOpacity
           accessibilityRole="button" accessibilityLabel={followLabel}
           accessibilityState={{ disabled, busy: !!followLoading }}
-          disabled={disabled} onPress={isFollowing || isPending ? onOpenUnfollow : onFollow}
+          disabled={disabled} onPress={isFollowing || isPending ? onOpenUnfollow : () => { setCheer(taps => taps + 1); onFollow?.(); }}
           activeOpacity={0.7} style={[styles.follow, { borderRadius: followRadius }, disabled && { opacity: 0.5 }]}
         >
-          {followLoading ? <ActivityIndicator size="small" color={foreground} /> : <Text numberOfLines={1} style={[styles.followLabel, { color: foreground }]}>{followLabel}</Text>}
+          {followLoading ? <ActivityIndicator size="small" color={foreground} /> : <>
+            {isFollowing && !isPending && <ConfirmTick cheer={cheer} color={foreground} size={12} />}
+            <Text numberOfLines={1} style={[styles.followLabel, { color: foreground }]}>{followLabel}</Text>
+          </>}
         </TouchableOpacity>}
       </View>
     </View>
@@ -80,6 +85,6 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   name: { flexShrink: 1, fontSize: 14, lineHeight: 17, fontWeight: '700' },
   handle: { fontSize: 10, lineHeight: 13 },
-  follow: { height: PROFILE_BAR_HEIGHT - 8 - BAR_INSET * 2, minWidth: 72, maxWidth: '36%', paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.08)' },
-  followLabel: { fontSize: 12, fontWeight: '600' },
+  follow: { height: PROFILE_BAR_HEIGHT - 8 - BAR_INSET * 2, minWidth: 72, maxWidth: '36%', paddingHorizontal: 10, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.08)' },
+  followLabel: { flexShrink: 1, fontSize: 12, fontWeight: '600' },
 });
