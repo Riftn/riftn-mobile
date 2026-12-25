@@ -1,0 +1,62 @@
+/**
+ * The file on a post (/api/post-files), the app half of the website's
+ * src/lib/api/dehub/post-files.ts. The feed only carries its name, size and
+ * price; the server decides who may have the file itself and answers with a
+ * link that stops working after 15 minutes.
+ */
+import { apiClient } from '../libs/api.client';
+import { getAuthToken } from '../libs/auth.utils';
+import type { DriveKind } from './drive.service';
+
+export interface PostFile {
+  name: string;
+  size: number;
+  mime: string;
+  kind: DriveKind | string;
+  /** Whole tokens; 0 is free. */
+  price: number;
+}
+
+/** What the composer holds until the post goes out. */
+export interface PostFileDraft extends Omit<PostFile, 'price'> {
+  fileId: string;
+  /** As typed: digits only, empty is free. */
+  price: string;
+}
+
+export interface PostFileState {
+  price: number;
+  mine: boolean;
+  owned: boolean;
+  available: boolean;
+  /** Only for the creator. */
+  sold?: number;
+}
+
+export const MAX_FILE_PRICE = 1_000_000;
+
+async function call<T>(path: string, method: 'GET' | 'POST', signedIn: boolean): Promise<T> {
+  const payload = await apiClient.fetch(`/post-files/${path}`, { method, isAuthRequired: signedIn, quiet: true });
+  return (payload && typeof payload === 'object' && 'result' in payload ? payload.result : payload) as T;
+}
+
+export const postFilesApi = {
+  state: async (tokenId: string) => call<PostFileState>(tokenId, 'GET', !!(await getAuthToken())),
+  /** Safe to repeat: the server charges once per person and post. */
+  buy: (tokenId: string) => call<{ owned: true; already?: boolean; balance: string }>(`${tokenId}/buy`, 'POST', true),
+  download: (tokenId: string) => call<{ url: string; name: string; size: number; mime: string }>(`${tokenId}/download`, 'POST', true),
+};
+
+export const postFileKey = (tokenId: string, viewer?: string | null) => ['post-file', tokenId, viewer?.toLowerCase() ?? 'guest'] as const;
+
+/** Digits only, no leading zeros, never over the ceiling. */
+export function cleanFilePrice(raw: string): string {
+  const digits = raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7);
+  return digits && Number(digits) > MAX_FILE_PRICE ? String(MAX_FILE_PRICE) : digits;
+}
+
+/** What goes to the server with the post, or nothing when the post can't carry a file. */
+export function filePart(file: PostFileDraft | null | undefined, postType: string): string | undefined {
+  if (!file || (postType !== 'feed-simple' && postType !== 'feed-images')) return undefined;
+  return JSON.stringify({ fileId: file.fileId, price: Number(file.price) || 0 });
+}
