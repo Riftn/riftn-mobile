@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
+import { PAGE_LEAD } from "../../libs/pageLead";
 /**
  * Comment Likers Sheet
  * ====================
@@ -358,7 +359,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
               onEndReached={() => {
                 if (hasMore && !loadingMore && !loading) fetchPage(page + 1);
               }}
-              onEndReachedThreshold={0.4}
+              onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loadingMore ? (
                   <View style={{ paddingVertical: 16 }}>

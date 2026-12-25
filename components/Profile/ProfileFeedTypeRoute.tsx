@@ -14,6 +14,7 @@ import type { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service"
 import { useAuthState } from "../../context/AuthContext";
 import ProfileEmptyState, { type ProfileEmptyStateKind } from "./ProfileEmptyState";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 interface ProfileFeedTypeRouteProps {
   address?: string;
@@ -114,10 +115,8 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
         insideNavigatorScreen={false}
         cacheKey={cacheKey}
         fetchPage={fetchPage}
-        // 10 fill the first screen; the next page waits until the visitor
-        // scrolls within about half a screen of the end.
         pageSize={10}
-        endReachedThreshold={0.6}
+        endReachedThreshold={PAGE_LEAD}
         isSignedIn={isSignedIn}
         contentContainerStyle={{ paddingBottom: 80, paddingTop: listHeader ? 0 : 8 }}
         enableBackToTop={false}

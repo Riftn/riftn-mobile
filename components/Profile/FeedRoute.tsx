@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Platform, View, Text, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
+import { View, Text, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { useProfilePins } from '../../hooks/usePinnedPosts';
 import InfiniteFeed, { type InfiniteFeedRenderItemInfo } from '../Feed/InfiniteFeed';
 import { getUnifiedFeed, type FeedPostType, type FeedRange, type FeedSortBy, type UnifiedFeedItem } from '../../services/feed.unified.service';
@@ -33,6 +33,7 @@ import { moveInOrder, postsBefore } from '../../libs/profileGridMove';
 import { saveProfileOrder } from '../../services/profile-order.service';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { RouteBusyMark } from '../../context/RouteBusyContext';
+import { PAGE_LEAD } from '../../libs/pageLead';
 
 // Ten posts fill a list for several screens but only four rows of the grid,
 // so one flick ran off the end of it before the next page was in.
@@ -461,10 +462,8 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         // with.
         cacheKey={cacheKey}
         fetchPage={fetchPage}
-        // Ten tiles are only four rows. Give the Android grid enough time
-        // to fetch the next page before a fling reaches those last rows.
         pageSize={pageSize}
-        endReachedThreshold={Platform.OS === "android" && !isList ? 1.5 : 0.6}
+        endReachedThreshold={PAGE_LEAD}
         isSignedIn={isSignedIn}
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
         numColumns={isList ? undefined : 3}

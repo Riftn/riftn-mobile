@@ -23,6 +23,7 @@ import {
 import { getAvatarUrl, getBadgeUrl } from "../../libs/misc";
 import { truncate } from "../../libs/strings.util";
 import { formatCompactNumber } from "../../libs/numbers.util";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const PAGE_LIMIT = 20;
 
@@ -193,7 +194,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
       keyExtractor={keyExtractor}
       ItemSeparatorComponent={separator}
       onEndReached={handleLoadMore}
-      onEndReachedThreshold={0.3}
+      onEndReachedThreshold={PAGE_LEAD}
       refreshControl={
         <DeHubRefreshControl
           refreshing={refreshing}

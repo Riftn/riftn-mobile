@@ -412,7 +412,8 @@ export function cdnImage(
   if (!mediaCdnReachable) return directMediaUrl(url);
   if (NON_TRANSFORMABLE.test(url)) return url;
   if (isHighQualityImages()) return url;
-  return imageCopyUrl(url, snapWidth(toDevicePx(opts.width)));
+  const devicePx = snapWidth(toDevicePx(opts.width));
+  return imageCopyUrl(url, opts.width <= PHONE_SLOT_PT ? Math.min(devicePx, LARGEST_COPY) : devicePx);
 }
 
 // ── Ready-made smaller copies ───────────────────────────────────────────────
@@ -426,6 +427,13 @@ export function cdnImage(
 // A copy that fails to load falls back to its original (SmartImage), never to
 // a paid resize. Same rule as web's src/lib/media-url.ts.
 export const IMAGE_COPY_WIDTHS = [160, 400, 800] as const;
+// A photo across a phone's whole width asks for about 1,100 px, and past 800
+// there is only the upload itself: 1.1 MB instead of 45 KB for one feed photo
+// in Dec 2026. So a slot no wider than a phone stops at the largest copy, still
+// twice the width it is shown at. Full screen loads the upload
+// (cdnImageSource), and so does everything with High quality images on.
+const LARGEST_COPY = 800;
+const PHONE_SLOT_PT = 480;
 const COPY_SUFFIX = /\.w\d+\.webp(?=[?#]|$)/i;
 const COPY_SOURCE = /\.(?:jpe?g|png|webp)$/i;
 

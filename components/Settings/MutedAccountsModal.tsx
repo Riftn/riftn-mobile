@@ -9,6 +9,7 @@ import { getMuteList, unmuteUser, type MuteListItem } from '../../services/mute.
 import { getAvatarUrl } from '../../libs/misc';
 import { toastSuccess, toastError } from '../../libs';
 import { personName } from "../../libs/person-name";
+import { PAGE_LEAD } from '../../libs/pageLead';
 
 export type MutedAccountsModalProps = {
   visible: boolean;
@@ -157,7 +158,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
               renderItem={renderItem}
               keyExtractor={keyExtractor}
               onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.5}
+              onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loadingMore ? (
                   <View className="py-3 items-center">

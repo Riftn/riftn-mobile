@@ -97,6 +97,10 @@ describe('libs/cdnImage', () => {
       expect(cdnImage(CDN, { width: 500 })).toBe(CDN);
     });
 
+    it('never loads the original into a slot as wide as a phone', () => {
+      for (const width of [360, 393, 440, 480]) expect(cdnImage(CDN, { width })).toBe(copy(800));
+    });
+
     it('keeps a query string after the copy name and never builds a paid resize', () => {
       expect(cdnImage(`${CDN}?v=2`, { width: 32 })).toBe(`${CDN}.w160.webp?v=2`);
       for (const width of [16, 48, 100, 200, 400, 1000]) expect(cdnImage(CDN, { width })).not.toContain('/cdn-cgi/');

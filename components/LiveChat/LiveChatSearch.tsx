@@ -16,6 +16,7 @@ import {
 
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
+import { PAGE_LEAD } from "../../libs/pageLead";
 /** Where a chat's search reads from: the public chat by default, or a group's table. */
 export type ChatSearchSource = (params: { q?: string; from?: string; before?: string }) => Promise<LiveChatSearchResponse>;
 
@@ -377,7 +378,7 @@ export default function LiveChatSearch({ filters, text, person, search, activeId
         keyboardDismissMode="on-drag"
         ListHeaderComponent={<>{filterRow}{header}</>}
         onEndReached={() => { void search.loadMore(); }}
-        onEndReachedThreshold={0.6}
+        onEndReachedThreshold={PAGE_LEAD}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         ListFooterComponent={search.loadingMore ? <View className="py-3 items-center"><ActivityIndicator size="small" color="rgba(255,255,255,0.4)" /></View> : null}
         renderItem={({ item: m, index }) => {

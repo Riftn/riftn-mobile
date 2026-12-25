@@ -12,6 +12,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 import { FractionPostNumber } from '../Fractions/FractionPostNumber';
 import { useMarketListings } from '../../hooks/useFractionMarket';
 import { cdnImage } from '../../libs/cdnImage';
+import { PAGE_LEAD } from '../../libs/pageLead';
 
 /** Fractions for sale that match an NFT search, above the OpenSea results. */
 function FractionResults({ search }: { search: string }) {
@@ -126,7 +127,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
   return <FlatList<Entry> key={collection ? collection.slug + (grid ? '-grid' : '-activity') : 'rankings'} data={d.rows}
     numColumns={grid ? 2 : 1} columnWrapperStyle={grid ? s.columns : undefined} contentContainerStyle={[s.content, { paddingBottom: bottom }]}
     keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" keyExtractor={keyOf} initialNumToRender={10} windowSize={7}
-    ListHeaderComponent={header} onEndReached={() => { if (d.rows.length && !feed.isError) d.more(); }} onEndReachedThreshold={0.5}
+    ListHeaderComponent={header} onEndReached={() => { if (d.rows.length && !feed.isError) d.more(); }} onEndReachedThreshold={PAGE_LEAD}
     refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={mode === 'saved' || d.busy ? undefined : () => { void feed.refetch(); if (collection) void details.refetch(); }}
     renderItem={({ item: r, index }) => grid ? <Pressable style={s.tile} accessibilityRole="button" onPress={() => d.open(r)}>
       <NftArt uri={r.image} width={Math.ceil((width - 44) / 2)} style={s.art} />

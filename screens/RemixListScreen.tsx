@@ -16,6 +16,7 @@ import { getNFT } from "../services/nft.service";
 import { listRemixLinks, type RemixKind } from "../services/remix-links.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 type Route = RouteProp<AppStackParamList, ScreenNames.RemixList | ScreenNames.RemixReactions>;
 
@@ -138,7 +139,7 @@ export default function RemixListScreen() {
           onViewableItemsChanged={onViewableItemsChanged}
           extraData={visibilityExtraData}
           onEndReached={() => { if (hasMore && !loadingMore) void load(kind, page + 1); }}
-          onEndReachedThreshold={0.4}
+          onEndReachedThreshold={PAGE_LEAD}
           ListEmptyComponent={empty}
           ListFooterComponent={loadingMore ? <View className="py-6 items-center"><ActivityIndicator size="small" color="#F4F4F5" /></View> : <View className="h-6" />}
           showsVerticalScrollIndicator={false}

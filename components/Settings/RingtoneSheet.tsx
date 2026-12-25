@@ -25,6 +25,7 @@ import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import ChoiceDot from "./ChoiceDot";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const FILE_TYPES = ["mp3", "wav", "m4a", "aac", "ogg", "flac", "webm"];
 const MAX_MINUTES = 10;
@@ -354,7 +355,7 @@ function SongList({ preview, busy, onPick, onFail }: { preview: Preview; busy: b
         renderScrollComponent={props => <SheetScrollView {...props} />}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.pad}
-        onEndReachedThreshold={0.6}
+        onEndReachedThreshold={PAGE_LEAD}
         onEndReached={() => { if (songs.hasNextPage && !songs.isFetchingNextPage) void songs.fetchNextPage(); }}
         ListEmptyComponent={(
           <View style={styles.note}>

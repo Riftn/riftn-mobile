@@ -3159,7 +3159,9 @@ const NotificationScreen = () => {
           onEndReached={onLoadMore}
           onViewableItemsChanged={trackVisibleRows}
                 drawDistance={250}
-                onEndReachedThreshold={0.35}
+                // Pages are one screen here, so asking further ahead would load
+                // several of them each time the drawer opens.
+                onEndReachedThreshold={1.5}
           // A FlatList here mounted a fresh batch of rows on most frames of a
           // fling and kept nine screens of them alive, so about 1 in 3 frames
           // missed on a Galaxy S24+. FlashList reuses the rows it already has.
