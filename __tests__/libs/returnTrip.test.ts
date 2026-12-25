@@ -1,4 +1,5 @@
-import { armReturnTrip, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled, notePageLeaving, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, subscribePageEvents, takeMenuRestore, takePeekCancel, type PageEvent } from "../../libs/returnTrip";
+import { armReturnTrip, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled,
+  notePageBackHalf, notePageLeaving, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, subscribePageEvents, takeMenuRestore, takePeekCancel, type PageEvent } from "../../libs/returnTrip";
 
 const tabs = (index: number) => ({
   type: "tab",
@@ -93,6 +94,27 @@ describe("returnTrip", () => {
       expect(onNavigationState(app([root(0)]) as any, 20)).toEqual({ kind: "menu" });
       expect(menuRestoreComing()).toBe(false);
       expect(returnTripActive()).toBe(false);
+      off();
+    });
+
+    it("a swipe too quick for the menu still brings it up at once, not sliding", () => {
+      open();
+      notePageLeaving("build", onBuild as any);
+      noteNavigationAction("POP");
+      expect(onNavigationState(app([root(0)]) as any, 20)).toEqual({ kind: "menu" });
+      expect(takeMenuRestore()).toBe(true);
+    });
+
+    it("says half way only during that page's swipe", () => {
+      const events: PageEvent[] = [];
+      open();
+      const off = subscribePageEvents((e) => events.push(e));
+      notePageBackHalf("build");
+      expect(events).toEqual([]);
+      notePageLeaving("build", onBuild as any);
+      notePageBackHalf("other");
+      notePageBackHalf("build");
+      expect(events).toEqual([{ kind: "back-start", key: "build" }, { kind: "back-half", key: "build" }]);
       off();
     });
 

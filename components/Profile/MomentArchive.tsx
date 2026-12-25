@@ -6,6 +6,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useEndAhead, type AskForMore } from '../../hooks/useEndAhead';
 import { useKidsModeLock } from '../../hooks/useKidsModeLock';
 import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
 import { getStory, getStoryArchive, momentStill, setArchiveCover, type StoryItem } from '../../services/stories.service';
@@ -125,6 +126,9 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
     gcTime: 0,
     retry: false,
   });
+  const more: AskForMore = useRef(undefined);
+  more.current = archive.hasNextPage && !archive.isFetching && !archive.isError ? () => archive.fetchNextPage() : undefined;
+  const endAhead = useEndAhead(more, true);
   useEffect(() => () => {
     request.current = null;
     if (openedViewer.current && storiesState.viewer === openedViewer.current) closeStoryViewer();
@@ -150,7 +154,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
     .filter(item => item.address.toLowerCase() === address && (!item.isMature || canSeeMature)) ?? [];
   const lang = i18n.language?.replace('_', '-');
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'flex-start', gap: 8, paddingVertical: 8 }}>
+    <ScrollView horizontal {...endAhead} showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'flex-start', gap: 8, paddingVertical: 8 }}>
       {items.map(item => {
         const created = new Date(item.createdAt);
         const date = created.toLocaleDateString(lang);

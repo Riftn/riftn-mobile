@@ -15,6 +15,7 @@ import { Image } from "expo-image";
 import { StreamActivityType } from "../../services/enums/livestream.enum";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { PointsIcon } from "./PointsIcon";
+import { starterRewardName } from "./useRewardNames";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { renderLinkEmojis } from "../common/LinkEmoji";
@@ -399,7 +400,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               <Text className="text-white text-[12px]">
                 <Text onPress={handlePress} className="font-semibold">{displayName}</Text>{" "}
                 <Text style={{ color: "rgba(255,255,255,0.7)" }}>{t("livePoints.chatRedeemedShort")}</Text>{" "}
-                <Text className="font-semibold">{a.meta?.rewardTitle}</Text>
+                <Text className="font-semibold">{starterRewardName(a.meta?.rewardTitle ?? "", t)}</Text>
               </Text>
             </View>
             {a.meta?.content ? (

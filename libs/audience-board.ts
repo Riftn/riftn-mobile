@@ -1,12 +1,15 @@
+import type { TFunction } from 'i18next';
+
+/** Each part of the likes board and the i18n key of its name. */
 export const metrics = {
-  posts: 'Post likes',
-  live: 'Live likes',
-  streams: 'Most liked streams',
-  viewers: 'Unique viewers',
-  watch: 'Watch time',
-  rising: 'Fastest rising',
-  engagement: 'Engagement rate',
-};
+  posts: 'leaderboard.metricPosts',
+  live: 'leaderboard.metricLive',
+  streams: 'leaderboard.metricStreams',
+  viewers: 'leaderboard.metricViewers',
+  watch: 'leaderboard.metricWatch',
+  rising: 'leaderboard.metricRising',
+  engagement: 'leaderboard.metricEngagement',
+} as const;
 export type Metric = keyof typeof metrics;
 export interface AudienceFields {
   streamId?: string;
@@ -20,14 +23,15 @@ export interface AudienceFields {
   rank?: number;
 }
 
+/** The i18n key of the line that says what a part counts. */
 export function explain(metric: Metric) {
   switch (metric) {
-    case 'watch': return 'Most watched · completed signed-in viewing sessions, excluding overlaps.';
-    case 'viewers': return 'Most watched · distinct signed-in viewers per stream.';
-    case 'rising': return 'Last 7 UTC days · new followers plus new post likes still active.';
-    case 'engagement': return 'Share of signed-in live viewers who reacted · minimum 20 viewers.';
-    case 'streams': case 'live': return 'Recorded room taps and reactions. Older streams may have incomplete totals.';
-    default: return 'Likes on public posts only. Live reactions are excluded.';
+    case 'watch': return 'leaderboard.noteWatch';
+    case 'viewers': return 'leaderboard.noteViewers';
+    case 'rising': return 'leaderboard.noteRising';
+    case 'engagement': return 'leaderboard.noteEngagement';
+    case 'streams': case 'live': return 'leaderboard.noteLive';
+    default: return 'leaderboard.notePosts';
   }
 }
 
@@ -38,11 +42,12 @@ export function scoreText(metric: Metric, score: number) {
   return score.toLocaleString();
 }
 
-export function personal(rows: AudienceFields[], metric: Metric) {
+export function personal(rows: AudienceFields[], metric: Metric, t: TFunction) {
   const best = rows[0];
   if (!best || best.score == null) return '';
-  const gap = best.gap;
-  return 'Your rank #' + best.rank + ' · ' + scoreText(metric, best.score)
-    + (gap == null ? ' · Leading' : gap === 0 ? ' · Level with next rank' :
-      ' · ' + scoreText(metric, gap) + ' behind #' + ((best.rank || 1) - 1));
+  const line = [t('leaderboard.yourRank', { rank: best.rank }), scoreText(metric, best.score)];
+  if (best.gap == null) line.push(t('leaderboard.leading'));
+  else if (best.gap === 0) line.push(t('leaderboard.levelWithNext'));
+  else line.push(t('leaderboard.behindRank', { gap: scoreText(metric, best.gap), rank: (best.rank || 1) - 1 }));
+  return line.join(' · ');
 }

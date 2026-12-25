@@ -4,6 +4,7 @@ import { formatCount } from "../../libs/format-count";
 import { useTranslation } from "react-i18next";
 import type { getStreamRewards } from "../../services/live-rewards.service";
 import { PointsIcon } from "./PointsIcon";
+import { useRewardNames } from "./useRewardNames";
 
 // hsla, not hex: the System Light tone pass leaves translucent white alone.
 const CHIP = {
@@ -16,6 +17,7 @@ const CHIP = {
 export const StreamChatRewards = React.memo(function StreamChatRewards({ summary }: { summary: Awaited<ReturnType<typeof getStreamRewards>> }) {
   const { t } = useTranslation();
   const recent = summary.recentRedemptions ?? [];
+  const nameOf = useRewardNames([...summary.rewards, ...recent]);
   if (!summary.rewards.length && !recent.length) return null;
   return (
     <View testID="stream-chat-rewards" className="mx-3 my-1 gap-1 rounded-lg bg-black/55 px-2 py-1">
@@ -28,7 +30,7 @@ export const StreamChatRewards = React.memo(function StreamChatRewards({ summary
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
               {summary.rewards.map(r => (
                 <View key={r.id} style={CHIP}>
-                  <Text className="text-xs text-white" numberOfLines={1} style={{ flexShrink: 1 }}>{r.title}</Text>
+                  <Text className="text-xs text-white" numberOfLines={1} style={{ flexShrink: 1 }}>{nameOf(r.title)}</Text>
                   <PointsIcon size={12} color="white" />
                   <Text className="text-xs text-white">{formatCount(r.cost)}</Text>
                 </View>
@@ -44,7 +46,7 @@ export const StreamChatRewards = React.memo(function StreamChatRewards({ summary
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
               {recent.map(r => (
                 <View key={r.id} style={CHIP}>
-                  <Text className="text-xs text-white" numberOfLines={1} style={{ flexShrink: 1 }}>{r.title}</Text>
+                  <Text className="text-xs text-white" numberOfLines={1} style={{ flexShrink: 1 }}>{nameOf(r.title)}</Text>
                 </View>
               ))}
             </View>

@@ -47,7 +47,7 @@ describe("Earnings load errors", () => {
   });
 
   it("retries a failed transactions page without dropping the statement", () => {
-    expect(screen).toContain(") : list.isError ? (");
+    expect(screen).toContain(") : list.isLoadingError ? (");
     expect(screen).toContain("onPress={() => list.refetch()}");
   });
 });
