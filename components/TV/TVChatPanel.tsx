@@ -54,6 +54,7 @@ import { MessageReportModal, type MessageReport } from "../common/MessageReportH
 import { stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
+import { wallRows } from "../common/RowWall";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -469,7 +470,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
           ref={listRef}
           data={messages}
           keyExtractor={messageKey}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "tv-chat")}
           contentContainerStyle={
             messages.length === 0 ? LIST_EMPTY_CONTENT : LIST_CONTENT
           }

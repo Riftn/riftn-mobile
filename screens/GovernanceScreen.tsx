@@ -27,6 +27,7 @@ import { formatCompactNumber } from "../libs";
 import { getProposals, isMultipleChoice, type GovernanceProposal, type GovernanceTab } from "../services/governance.service";
 import ProposalOptionsList from "../components/Governance/ProposalOptionsList";
 import { someone } from "../libs/person-name";
+import { wallRows } from "../components/common/RowWall";
 
 const TABS: { key: GovernanceTab; labelKey: string }[] = [
   { key: "active", labelKey: "governance.active" },
@@ -174,7 +175,7 @@ export default function GovernanceScreen() {
         <FlatList
           data={proposals}
           keyExtractor={keyExtractor}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "governance")}
           contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
           showsVerticalScrollIndicator={false}
           refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}

@@ -27,6 +27,7 @@ import { FIELD_TEXT } from "../theme/inputs";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useLaunchpadTokens, useLaunchpadTrades, useTrendingLaunchpadTokens } from "../hooks/useLaunchpad";
 import type { LaunchpadFilter, LaunchpadToken } from "../services/launchpad.service";
+import { wallRows } from "../components/common/RowWall";
 
 const FILTERS: { id: LaunchpadFilter; labelKey: string }[] = [
   { id: "new", labelKey: "launchpad.filterNew" },
@@ -143,11 +144,11 @@ export default function LaunchpadScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(x: LaunchpadToken) => x.id}
-        renderItem={({ item }) => (
+        renderItem={wallRows(({ item }) => (
           <View style={styles.gutter}>
             <CoinCard token={item} onPress={() => openCoin(item.id)} />
           </View>
-        )}
+        ), "coins")}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         ListFooterComponent={

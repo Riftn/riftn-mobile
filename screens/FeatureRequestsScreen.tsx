@@ -162,6 +162,7 @@ import { formatCount } from '../libs/format-count';
 import { BoldText } from "../libs/bold-markup";
 import { personHandle, someone } from "../libs/person-name";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { wallRows } from "../components/common/RowWall";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
@@ -1904,7 +1905,7 @@ function FeatureRequestsBoard() {
           keyboardDismissMode="on-drag"
           data={loading || showListError ? [] : items}
           keyExtractor={keyExtractor}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "requests")}
           // Minimal: rows run edge to edge and butt up — the hairline is the gap.
           contentContainerStyle={{
             paddingHorizontal: flat ? 0 : 8,

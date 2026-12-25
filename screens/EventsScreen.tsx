@@ -51,6 +51,7 @@ import {
   type RsvpStatus,
   type EventsFilter,
 } from "../services/events.service";
+import { wallRows } from "../components/common/RowWall";
 
 const FILTERS: { key: EventsFilter; labelKey: string }[] = [
   { key: "upcoming", labelKey: "stages.tabUpcoming" },
@@ -314,7 +315,7 @@ export default function EventsScreen() {
             </>
           ) : null}
           keyExtractor={keyExtractor}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "events")}
           contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: scroller ? 12 : 4 }}
           showsVerticalScrollIndicator={false}
           refreshControl={

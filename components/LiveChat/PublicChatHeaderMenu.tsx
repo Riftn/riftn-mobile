@@ -71,13 +71,8 @@ export default function PublicChatHeaderMenu({ onInfo, canCall, onCatchUp }: { o
                 {line}
               </>
             )}
-            {canCall ? (
-              <>
-                {/* Your own lines here, in a colour only you see. */}
-                <Row color={colors.foreground} icon="Palette" label={t("chatBubble.title")} onPress={() => { close(); setBubbleOpen(true); }} />
-                {line}
-              </>
-            ) : null}
+            <Row color={colors.foreground} icon="Palette" label={t("chatBubble.publicTitle")} onPress={() => { close(); setBubbleOpen(true); }} />
+            {line}
             <Row color={colors.foreground} icon="Copy" label={t("postOptions.copyEmbedCode")} onPress={() => {
               copyToClipboard(chatEmbedCode());
               toastSuccess(t("postOptions.embedCodeCopied"));

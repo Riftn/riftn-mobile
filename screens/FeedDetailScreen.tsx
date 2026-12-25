@@ -101,6 +101,7 @@ import { focusWithKeys } from "../libs/focusWithKeys";
 import { formatVideoTime, useVideoTimeTag } from "../libs/videoTimeTag";
 import { commentTime } from "../libs/video-comment-time";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { wallRows } from "../components/common/RowWall";
 
 /** The post page's phone layout ("Stage") applies below web's sm breakpoint. */
 export const POST_STAGE_MAX_WIDTH = 640;
@@ -2147,7 +2148,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         onEndReached={handleEndReached}
         onEndReachedThreshold={PAGE_LEAD}
         ListEmptyComponent={listEmpty}
-        renderItem={renderCommentItem}
+        renderItem={wallRows(renderCommentItem, "comments")}
         // The post itself heads the list, so the first screen shows two or
         // three comments at most. A comment row is several hundred elements:
         // six at once, six more straight after and five screens kept drawn

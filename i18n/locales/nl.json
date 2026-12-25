@@ -350,6 +350,15 @@
     "size": "{{received}} van {{total}} MB"
   },
   "chatBubble": {
+    "publicTitle": "Kleuren in de Openbare chat",
+    "publicHint": "Hoe jij de chat ziet. Colourful begint op Ballonnen, elk ander thema op Uit.",
+    "modeOff": "Uit",
+    "modeNames": "Namen",
+    "modeBubbles": "Ballonnen",
+    "yourColour": "Jouw kleur",
+    "yourColourHint": "We kiezen er een voor je. Verander hem wanneer je wilt, mensen die kleuren gebruiken zien hem.",
+    "automatic": "Automatisch",
+    "saveFailed": "Je kleur is niet opgeslagen. Probeer het opnieuw.",
     "light": "Licht",
     "allTitle": "Ballonkleur voor alle chats",
     "allHint": "Kleurt je eigen berichten in elke chat. De eigen kleur van een chat gaat nog steeds voor.",

@@ -139,16 +139,21 @@ export function useOpeningFrame(url: string | null | undefined): ImageRef | null
 /** Longest a tap waits for the copied frame. A later one still reaches the page. */
 const FRAME_WAIT_MS = 150;
 
+let moving: string | null = null;
+
 /**
- * Open a page on the frame a card is showing. The clip plays on meanwhile:
- * a card that was paused as its page opens does not start again on return.
- * `copy` makes the picture; null opens on the cover.
+ * Open a page on the frame a card is showing, or go back to the card on the
+ * frame the page is showing. The clip plays on meanwhile: a card that was
+ * paused as its page opens does not start again on return. `copy` makes the
+ * picture; null leaves the cover.
  */
 export async function openOnFrame(url: string, copy: () => Promise<ImageRef | null>, open: () => void): Promise<void> {
   // A second tap while the page is on its way.
-  if (heldUrl === url) return;
+  if (moving === url) return;
+  moving = url;
   holdOpeningVideo(url);
   const attach = (frame: ImageRef | null) => { if (frame && heldUrl === url) set(url, frame); };
   await Promise.race([copy().then(attach, () => {}), new Promise(done => setTimeout(done, FRAME_WAIT_MS))]);
+  moving = null;
   open();
 }

@@ -350,6 +350,15 @@
     "size": "{{received}} sur {{total}} Mo"
   },
   "chatBubble": {
+    "publicTitle": "Couleurs dans le Chat public",
+    "publicHint": "Ta façon de voir le chat. Le thème Coloré commence sur Bulles, les autres sur Désactivé.",
+    "modeOff": "Désactivé",
+    "modeNames": "Noms",
+    "modeBubbles": "Bulles",
+    "yourColour": "Ta couleur",
+    "yourColourHint": "On en choisit une pour toi. Change-la quand tu veux, ceux qui utilisent les couleurs la voient.",
+    "automatic": "Automatique",
+    "saveFailed": "Ta couleur n'a pas été enregistrée. Réessaie.",
     "light": "Clair",
     "allTitle": "Couleur des bulles pour toutes les discussions",
     "allHint": "Colore vos propres messages dans toutes les discussions. La couleur propre à une discussion reste prioritaire.",

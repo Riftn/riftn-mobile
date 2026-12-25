@@ -67,6 +67,7 @@ import { COLOURFUL } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import { useSceneText } from "../theme/sceneText";
 import { MINIMAL_INSET } from "../theme/minimal";
+import { wallRows } from "../components/common/RowWall";
 
 type StagesTab = "live" | "upcoming" | "recorded" | "hosting";
 
@@ -627,7 +628,7 @@ export default function StagesScreen() {
         <FlatList
           data={rows}
           keyExtractor={(row) => row.key}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "stages")}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={activeTab === "live" ? (
             <>

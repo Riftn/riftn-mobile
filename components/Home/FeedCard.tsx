@@ -108,7 +108,7 @@ import { copyVideoFrame } from "../../libs/videoFrame";
 import { isProfileCovering } from "../../libs/profileCover";
 import FeedImageGallery from "./FeedImageGallery";
 import PostTapSurface from "./PostTapSurface";
-import { ErrorBoundary } from "../ErrorBoundary";
+import { RowWall } from "../common/RowWall";
 import LiveFeedPreview from "../common/LiveFeedPreview";
 import LiveVideoGifts from "../common/LiveVideoGifts";
 import LiveFeedReactionFlow, { type SelfReaction } from "../LiveProducer/LiveFeedReactionFlow";
@@ -3968,8 +3968,6 @@ const styles = StyleSheet.create({
   cinematicBareButtons: { flexDirection: "row", alignItems: "center", gap: 2, marginLeft: 8 },
 });
 
-const hideCard = () => null;
-
 /**
  * A post that throws while drawing hides itself instead of taking the feed
  * with it. Without this the fault reached the screen's boundary, which swapped
@@ -4000,7 +3998,7 @@ const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
   const notInterested = useIsNotInterested(item?.tokenId);
   if (authorBlocked || notInterested) return null;
   return (
-    <ErrorBoundary scope="feed-card" renderFallback={hideCard}>
+    <RowWall item={item} scope="feed-card">
       {/* The viewer's muted words — see KeywordFilterGate. */}
       <KeywordFilterGate
         texts={[item?.name, item?.description, item?.articleBody, item?.spoilerText, ...(item?.mediaDescriptions ?? [])]}
@@ -4008,7 +4006,7 @@ const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
       >
         {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} /> : <FeedCardComponent {...props} />}
       </KeywordFilterGate>
-    </ErrorBoundary>
+    </RowWall>
   );
 }, perfPropsEqual("FeedCard"));
 

@@ -29,6 +29,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 import { ConfirmTick } from "../ui/ConfirmTick";
 import { haptic } from "../../libs/haptics";
+import { RowWall } from "../common/RowWall";
 
 export type TimelineLive = LiveSlide & { open: boolean };
 type Item = TimelineItem<CommunityEvent, AudioSpace, TimelineLive>;
@@ -70,7 +71,11 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
           onPress={() => emitStageDeepLink({ id: item.stage.id })} />
       );
     }
-    return <EventRow key={item.key} first={first} event={item.event} past={item.past} time={clock(item.at)} onPress={() => onOpenEvent(item.event)} />;
+    return (
+      <RowWall key={item.key} item={item.event} scope="event-timeline">
+        <EventRow first={first} event={item.event} past={item.past} time={clock(item.at)} onPress={() => onOpenEvent(item.event)} />
+      </RowWall>
+    );
   };
 
   return (

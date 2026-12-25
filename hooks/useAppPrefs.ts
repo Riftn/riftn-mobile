@@ -20,6 +20,7 @@ import { isPostLandingStyle, type PostLandingStyle } from '../libs/postLandingSt
 import { isFeedSeparator, type FeedSeparator } from '../libs/feedSeparator';
 import { isShareIconStyle, type ShareIconStyle } from '../libs/shareIconStyle';
 import { DEFAULT_MENU_LAYOUT, isMenuLayout, type MenuLayout } from '../libs/menuLayout';
+import { isChatColourMode, type ChatColourMode } from '../libs/chat-people-colours';
 import { CHAT_TEXT_SCALE, isChatTextSize, type ChatTextSize } from '../libs/chatTextSize';
 import { isChatDeleteChoice, type ChatDeleteChoice } from '../libs/chatDeleteChoice';
 import { isChatReactionStyle, type ChatReactionStyle } from '../libs/chatReactionStyle';
@@ -89,6 +90,8 @@ const KEYS = {
   halloweenOptOut: 'dehub.halloween2026.optOut',
   // Your own lines in Public Chat on a bubble, web's key (lib/chat-own-bubble).
   chatOwnBubble: 'riftn.chat.ownBubble',
+  // People's colours in Public Chat, web's key (lib/chat-people-colours).
+  chatPeopleColours: 'riftn.chat.peopleColours',
   // Messages tabs as filled pills + round unread counts, web's key (lib/messages-pills).
   messagesPills: 'riftn.messages.pills',
   postHeart: 'riftn.posts.heart',
@@ -153,6 +156,8 @@ export interface AppPrefs {
   halloweenOptOut: boolean;
   /** Your own lines in Public Chat sit on a bubble, like private chats. Off by default. */
   chatOwnBubble: boolean;
+  /** Public Chat: people's names or bubbles in their own colours. Null until picked: Colourful starts on bubbles, the rest off. */
+  chatPeopleColours: ChatColourMode | null;
   /** Messages: filled pill tabs, round unread counts, no lit bar. Off by default. */
   messagesPills: boolean;
   /** Heart on posts, Shorts and comments, on by default; thumbs is the opt-out. */
@@ -223,6 +228,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   brandColors: [],
   halloweenOptOut: false,
   chatOwnBubble: false,
+  chatPeopleColours: null,
   messagesPills: false,
   postHeart: true,
   doubleTapReaction: 'love',
@@ -325,6 +331,10 @@ function init() {
         leftHanded: parseBool(get('leftHanded'), DEFAULT_APP_PREFS.leftHanded),
         halloweenOptOut: parseBool(get('halloweenOptOut'), DEFAULT_APP_PREFS.halloweenOptOut),
         chatOwnBubble: parseBool(get('chatOwnBubble'), DEFAULT_APP_PREFS.chatOwnBubble),
+        chatPeopleColours: (() => {
+          const stored = get('chatPeopleColours');
+          return isChatColourMode(stored) ? stored : DEFAULT_APP_PREFS.chatPeopleColours;
+        })(),
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
         // The heart is the only base reaction now; an old thumbs choice is ignored.
         postHeart: true,

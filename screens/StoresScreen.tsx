@@ -48,6 +48,7 @@ import {
   STORE_SORTS,
   type StoreListing,
 } from "../hooks/useStores";
+import { wallRows } from "../components/common/RowWall";
 
 const browseOnly = !DIGITAL_PURCHASES_ENABLED;
 /** Running your own store is not a purchase: iPhone sellers get the same tools. */
@@ -274,9 +275,9 @@ export default function StoresScreen() {
           numColumns={2}
           columnWrapperStyle={{ gap: GRID_GAP }}
           keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => (
+          renderItem={wallRows(({ item }) => (
             <ListingTile showStore listing={item} width={cardWidth} onPress={() => openListing(item)} />
-          )}
+          ), "shop")}
           contentContainerStyle={{
             paddingHorizontal: H_PADDING,
             paddingBottom: insets.bottom + 24,

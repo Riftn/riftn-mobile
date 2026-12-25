@@ -11,6 +11,9 @@
  *    (`TAB_ORDER` in screens/HomeScreen.tsx), so hiding one is a pager change,
  *    not a settings change.
  */
+import ChatBubbleColorSheet from '../DM/ChatBubbleColorSheet';
+import { useChatColourMode, useChatColourModeLabels } from '../DM/ChatColourModeSwitch';
+import { PUBLIC_CHAT_BUBBLE_ID } from '../../libs/chat-bubble-color';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Alert, Platform, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -134,6 +137,9 @@ const AppearancePanel: React.FC = () => {
   }), [t]);
   const menuLayoutDescription = (layout: MenuLayout) => menuLayoutDescriptions[layout];
   const chatTextLabels = useChatTextSizeLabels();
+  const chatColour = useChatColourMode();
+  const chatColourLabels = useChatColourModeLabels();
+  const [chatColoursVisible, setChatColoursVisible] = useState(false);
   const deleteChoiceOptions = [
     { value: 'ask', label: t('settings.chatDeleteAsk', 'Ask every time') },
     { value: 'me', label: t('settings.chatDeleteMe', 'Delete for me') },
@@ -429,6 +435,16 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        {/* People's colours in Public Chat and your own (the sheet the chat's menu opens too). */}
+        <SettingsAnchor id="chat-people-colours">
+          <SettingsLinkRow
+            icon="Palette"
+            label={t('chatBubble.publicTitle')}
+            value={chatColourLabels[chatColour]}
+            onPress={() => setChatColoursVisible(true)}
+          />
+        </SettingsAnchor>
+        <Divider />
         {/* Your own lines in Public Chat on a bubble, like private chats. */}
         <SettingsAnchor id="chat-own-bubble">
           <SettingsToggleRow
@@ -551,6 +567,7 @@ const AppearancePanel: React.FC = () => {
         />
       </SettingsSection>
 
+      {chatColoursVisible ? <ChatBubbleColorSheet chatId={PUBLIC_CHAT_BUBBLE_ID} visible onClose={() => setChatColoursVisible(false)} /> : null}
       <ChatTextSizePicker visible={chatTextModalVisible} onClose={() => setChatTextModalVisible(false)} />
 
       <SettingsOptionModal

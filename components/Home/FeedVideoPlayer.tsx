@@ -17,7 +17,7 @@ import { SoundtrackChip } from "../Post/SoundtrackBadge";
 import { markVideoProcessing, useVideoProcessingProgress, useVideoProcessingStatus } from "../../hooks/useVideoProcessingStatus";
 import { useQueryClient } from "@tanstack/react-query";
 import { peekFeedVideoPlace, rememberFeedVideoPlace, usedFeedVideoPlace } from "../../libs/feedVideoResume";
-import { hasPostVideoSession, postMediaIsTransferring, preparePostMediaNavigation } from "../../libs/post-media-session";
+import { hasPostVideoSession, postMediaIsTransferring, preparePostMediaNavigation, takeReleasedPlaying } from "../../libs/post-media-session";
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import PostTapSurface from "./PostTapSurface";
 import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from "../common/HoldSpeedPill";
@@ -97,6 +97,8 @@ import { videoQuarterTurn } from '../../libs/video-display-aspect';
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useCellState } from "../../hooks/useCellState";
 import { useKeepWhileCovering } from "../../hooks/useKeepWhileCovering";
+import { useLeaveOnFrame } from "../../hooks/useLeaveOnFrame";
+import { copyVideoFrame } from "../../libs/videoFrame";
 import { useKeepWhileScrolling } from "../../hooks/useKeepWhileScrolling";
 import { toastInfo } from "../../libs/toast";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -757,11 +759,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     return () => { pictureRef.current.clip = undefined; };
   }, [pictureRef, measuredAspect, videoFit, clipShowing, ownsVideo]);
   // The post page opens on the frame the card was showing, not on the cover,
-  // until its own view has drawn the clip.
-  const openingPicture = useOpeningFrame(postPage && !isContentGated ? videoUrl : null);
+  // until its own view has drawn the clip. Back does the same for the card.
+  const openingPicture = useOpeningFrame(isContentGated ? null : videoUrl);
   useEffect(() => {
     if (postPage && clipShowing) releaseOpeningVideo(videoUrl);
   }, [postPage, clipShowing, videoUrl]);
+  useLeaveOnFrame(videoUrl, postPage && clipShowing && ownsVideo, () => copyVideoFrame(videoFrameRef.current));
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1425,10 +1428,18 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     if (ownsVideo) player.loop = isLooping;
   }, [player, ownsVideo, isLooping]);
   const [playbackRate, setPlaybackRate] = useState(() => getPlaybackRateFor(creator));
+  // Whether a clip this view takes over mid-play goes on playing here.
+  const carryOnRef = useRef({ allowed: false, start: startPlayback });
+  carryOnRef.current = {
+    allowed: canPlay && isVisible && (postPage || userStartedRef.current || (isAutoplayActive && autoplayEnabled && !liteMode)),
+    start: startPlayback,
+  };
   useLayoutEffect(() => {
     if (!ownsVideo) return;
-    const playing = player.playing;
     playerRef.current = player;
+    const carriesOn = !player.playing && takeReleasedPlaying(videoSession) && carryOnRef.current.allowed;
+    if (carriesOn) carryOnRef.current.start();
+    const playing = player.playing || carriesOn;
     playbackAllowedRef.current = playing;
     isPlayingRef.current = playing;
     setIsPlaying(playing);

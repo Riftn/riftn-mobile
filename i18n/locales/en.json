@@ -241,6 +241,15 @@
     "size": "{{received}} of {{total}} MB"
   },
   "chatBubble": {
+    "publicTitle": "Colours in Public Chat",
+    "publicHint": "How you see the chat. Colourful starts on Bubbles, every other theme starts on Off.",
+    "modeOff": "Off",
+    "modeNames": "Names",
+    "modeBubbles": "Bubbles",
+    "yourColour": "Your colour",
+    "yourColourHint": "We pick one for you. Change it any time, and people using colours see it.",
+    "automatic": "Automatic",
+    "saveFailed": "Your colour didn't save. Try again.",
     "light": "Light",
     "allTitle": "Bubble colour for all chats",
     "allHint": "Colours your own messages in every chat. A chat's own colour still wins.",

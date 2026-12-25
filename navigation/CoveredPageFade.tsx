@@ -11,14 +11,17 @@ type Listenable = {
 const ARRIVE_BACKSTOP_MS = Platform.OS === "android" ? 450 : 900;
 
 /**
- * How far into a push the covered page is gone, and how far into a pop it
- * starts to come back. On iPhone the pages slide apart. On Android they lie
- * on top of each other, so there the old page is out of the way before the
- * new one can be read: about 55ms into the 220ms entrance, and back in the
- * last third of the 120ms exit: any sooner and the words of both were readable.
+ * The stretch of a push over which the covered page fades out, and of a pop
+ * over which it comes back. On iPhone the pages slide apart.
+ *
+ * On Android they lie on top of each other and only fade. The old page used to
+ * be gone within the first 33 ms, before the new one had been drawn, and the
+ * bare wallpaper flashed up between them. So it stays until the new page is
+ * more than half there, then goes quickly: their words share only a few frames.
+ * A pop lasts 120 ms, and the page comes back as the leaving one clears.
  */
-const GONE_BY = Platform.OS === "android" ? 0.15 : 0.7;
-const BACK_FROM = Platform.OS === "android" ? 0.65 : 0.3;
+const GOES: [number, number] = Platform.OS === "android" ? [0.35, 0.8] : [0, 0.7];
+const RETURNS: [number, number] = Platform.OS === "android" ? [0.65, 1] : [0.3, 1];
 
 /**
  * Canvas themes: the page a push covers fades out under the new one, and fades
@@ -97,21 +100,21 @@ export default function CoveredPageFade({ navigation, children }: { navigation: 
     // Covered by a push: closing 1, goingForward 1.
     const covered = Animated.multiply(
       Animated.multiply(closing, goingForward),
-      progress.interpolate({ inputRange: [0, GONE_BY], outputRange: [0, 1], extrapolate: "clamp" }),
+      progress.interpolate({ inputRange: GOES, outputRange: [0, 1], extrapolate: "clamp" }),
     );
     // Shown again by a pop: closing 0, goingForward 0.
     const notClosing = closing.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
     const notForward = goingForward.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
     const revealed = Animated.multiply(
       Animated.multiply(armed, Animated.multiply(notClosing, notForward)),
-      progress.interpolate({ inputRange: [BACK_FROM, 1], outputRange: [1, 0], extrapolate: "clamp" }),
+      progress.interpolate({ inputRange: RETURNS, outputRange: [1, 0], extrapolate: "clamp" }),
     );
     return Animated.subtract(1, Animated.multiply(themed, Animated.add(covered, revealed)))
       .interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" });
   }, [progress, closing, goingForward, armed, themed]);
 
   // The same view on every theme, so a theme change never remounts the page.
-  return <Animated.View style={[styles.fill, { opacity }]}>{children}</Animated.View>;
+  return <Animated.View needsOffscreenAlphaCompositing style={[styles.fill, { opacity }]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({ fill: { flex: 1 } });

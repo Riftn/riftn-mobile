@@ -96,6 +96,17 @@ export function claimPostMedia<T>(key: string, session: PostMediaSession<T>, tok
   };
 }
 
+/**
+ * True once for whoever takes a clip over after it was let go while playing.
+ * Under a post, Home is frozen and holds nothing, so on Back the clip has no
+ * screen for a moment and is paused. The card that then takes it carries on.
+ */
+export function takeReleasedPlaying<T>(session: PostMediaSession<T>): boolean {
+  const playing = !!session.releasedPlaying && !session.userPaused;
+  session.releasedPlaying = false;
+  return playing;
+}
+
 export function ownsPostMedia<T>(session: PostMediaSession<T>, token: object): boolean {
   return (session.priorityOwner ?? session.claims[session.claims.length - 1]) === token;
 }

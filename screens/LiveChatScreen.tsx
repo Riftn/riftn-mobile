@@ -108,6 +108,7 @@ import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../compon
 import { publicChatUnread } from "../hooks/usePublicChatUnread";
 import { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING } from "../components/ui/HoldSheet";
 import { personName } from "../libs/person-name";
+import { wallRows } from "../components/common/RowWall";
 
 /** How a message author is named in the ban and unban prompts. */
 const senderName = (msg: LiveChatMessageData) =>
@@ -1656,7 +1657,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           data={listItems}
           // Only the iOS bottom sheet still translates the list under a held finger.
           scrollEnabled={!liftingList}
-          renderItem={renderItem}
+          renderItem={wallRows(renderItem, "live-chat")}
           keyExtractor={keyExtractor}
           style={{ opacity: landed || !hasRows ? 1 : 0 }}
           contentContainerStyle={hasRows ? { paddingVertical: 8 } : { flex: 1 }}

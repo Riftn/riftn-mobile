@@ -39,6 +39,7 @@ import {
 } from "../hooks/useWork";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import BountyShareButton from "../components/Work/BountyShareButton";
+import { wallRows } from "../components/common/RowWall";
 
 type SortKey = "newest" | "highest_pay" | "ending_soon";
 
@@ -280,7 +281,7 @@ export default function WorkScreen() {
           data={jobs}
           keyboardShouldPersistTaps="handled"
           keyExtractor={(j) => j.id}
-          renderItem={({ item }) => <JobCard job={item} onPress={() => openJob(item)} />}
+          renderItem={wallRows(({ item }) => <JobCard job={item} onPress={() => openJob(item)} />, "jobs")}
           contentContainerStyle={{
             paddingBottom: insets.bottom + 24,
             paddingTop: 2,
