@@ -5,6 +5,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
 import ItemMenuHost from "../common/ItemMenuHost";
+import SafetyHost from "../Safety/SafetyHost";
 
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
@@ -154,6 +155,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
         {children}
       </Animated.View>
       <ItemMenuHost nested active={visible} />
+      <SafetyHost nested active={visible} />
     </Modal>
   );
 }

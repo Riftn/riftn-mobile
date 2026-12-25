@@ -1,3 +1,4 @@
+import { openExternalLink } from '../../libs/links.utils';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Markdown renderer.
@@ -15,10 +16,9 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import React, { memo, useCallback } from 'react';
-import { Linking, StyleSheet, Text, TextStyle, View } from 'react-native';
+import { StyleSheet, Text, TextStyle, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { toastSuccess } from '../../libs/toast';
-import { inAppDehubUrl } from '../../libs/in-app-dehub-url';
 
 interface MarkdownTextProps {
   content: string;
@@ -55,9 +55,7 @@ function trimUrl(url: string): { url: string; trailing: string } {
 const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F9FBFF', accent, renderImage, selectable }) => {
   const { t: _copy } = _useCopy();
   const openUrl = useCallback((url: string) => {
-    Linking.openURL(inAppDehubUrl(url) ?? url).catch(() => {
-      // A malformed link from a model is not worth an error toast.
-    });
+    void openExternalLink(url);
   }, []);
 
   const copyEmail = useCallback(async (email: string) => {

@@ -19,7 +19,8 @@ export function errorText(t: TFunction, err: unknown): string {
   switch (driveErrorCode(err)) {
     case "storage_full": return t("myFiles.errFull");
     case "file_not_found": case "folder_not_found": return t("myFiles.errNotFound");
-    case "program_file_no_link": return t("myFiles.programNoLink");
+    case "program_file_no_link": return t("myFiles.programNoShare");
+    case "unsafe_file": return t("myFiles.errUnsafe");
     case "password_needs_badge": return t("myFiles.errPasswordBadge");
     case "no_people": return t("myFiles.errNoPeople");
     default: return t("myFiles.errGeneric");
@@ -48,15 +49,16 @@ export function relativeChecked(iso: string | null | undefined, t: TFunction): s
 }
 
 /** A bottom drawer on the liquid glass (GlassModal draws SheetGlass). */
-export function FilesSheet({ visible, onClose, title, subtitle, children }: {
+export function FilesSheet({ visible, onClose, onShow, title, subtitle, children }: {
   visible: boolean;
   onClose: () => void;
+  onShow?: () => void;
   title: string;
   subtitle?: string;
   children: React.ReactNode;
 }) {
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" scrollable>
+    <GlassModal visible={visible} onClose={onClose} onShow={onShow} presentation="bottom" scrollable>
       <View style={styles.sheet}>
         <Text style={styles.sheetTitle} numberOfLines={1}>{title}</Text>
         {subtitle ? <Text style={styles.sheetSubtitle}>{subtitle}</Text> : null}

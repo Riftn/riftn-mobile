@@ -2,7 +2,7 @@
  * Who can open a file or folder, what they can do and when the link stops.
  * The app side of the website's My Files share sheet: Only me, Anyone with
  * the link, Chosen people (@usernames) or Public on my profile. Program files
- * (.exe, .apk and the like) cannot go out on an open link. Copy link is the
+ * (.exe, .apk and the like) stay with their owner. Copy link is the
  * main action; the phone's own share sheet sits beside it.
  */
 import React, { useEffect, useMemo, useState } from "react";
@@ -77,7 +77,7 @@ export default function ShareSheet({ target, onClose, onChanged }: {
   const modes: { id: ModeChoice; icon: IconName; label: string; hint: string; disabled?: boolean }[] = [
     { id: "none", icon: "Lock", label: t("myFiles.modeOnlyMe"), hint: t("myFiles.modeOnlyMeHint") },
     { id: "link", icon: "Link2", label: t("myFiles.modeLink"), hint: t("myFiles.modeLinkHint"), disabled: program },
-    { id: "people", icon: "Users", label: t("myFiles.modePeople"), hint: t("myFiles.modePeopleHint") },
+    { id: "people", icon: "Users", label: t("myFiles.modePeople"), hint: t("myFiles.modePeopleHint"), disabled: program },
     { id: "public", icon: "Globe", label: t("myFiles.modePublic"), hint: t("myFiles.modePublicHint"), disabled: program },
   ];
 
@@ -192,7 +192,7 @@ export default function ShareSheet({ target, onClose, onChanged }: {
           />
         );
       })}
-      {program ? <Text style={styles.note}>{t("myFiles.programNoLink")}</Text> : null}
+      {program ? <Text style={styles.note}>{t("myFiles.programNoShare")}</Text> : null}
       {current?.paused && current.pausedReason === "report" ? <Text style={[styles.note, { color: FILES_INK.warn }]}>{t("myFiles.linkPausedReport")}</Text> : null}
 
       {mode === "people" ? (

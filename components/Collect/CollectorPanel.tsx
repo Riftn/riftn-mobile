@@ -3,6 +3,7 @@
  * and the extras only owners can open. The creator manages the note and files
  * here too. Port of web's CollectorPanel.
  */
+import { saveWithCare } from "../../libs/file-safety";
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, Linking, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -144,7 +145,12 @@ export default function CollectorPanel({ tokenId }: { tokenId: number | string }
                   <Text style={styles.faint}>{fileSize(f.size)}</Text>
                 </View>
                 {f.url ? (
-                  <Pressable onPress={() => { void Linking.openURL(f.url!); }} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("collect.download", { defaultValue: "Download" })}>
+                  <Pressable onPress={() => {
+                    const url = f.url!;
+                    const save = () => { void Linking.openURL(url).catch(() => undefined); };
+                    if (isCreator) save();
+                    else saveWithCare({ name: f.name, url, reportTarget: url, save });
+                  }} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("collect.download", { defaultValue: "Download" })}>
                     <Icon name="Download" size={18} color="rgba(255,255,255,0.8)" />
                   </Pressable>
                 ) : null}

@@ -7,6 +7,7 @@
 import { apiClient } from '../libs/api.client';
 import { getAuthToken } from '../libs/auth.utils';
 import type { DriveKind } from './drive.service';
+import type { FileCheck } from './safety.service';
 
 export interface PostFile {
   name: string;
@@ -31,6 +32,8 @@ export interface PostFileState {
   available: boolean;
   /** Only for the creator. */
   sold?: number;
+  /** What the virus check said. Missing while the server hasn't looked yet. */
+  safety?: FileCheck | null;
 }
 
 export const MAX_FILE_PRICE = 1_000_000;

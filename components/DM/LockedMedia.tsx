@@ -10,6 +10,7 @@
  * The real file only ever comes from GET /dm/locked/:id, never from the
  * message itself.
  */
+import { saveWithCare } from "../../libs/file-safety";
 import React, { memo, useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from "react-native";
 import { useWebPurchaseLinkAllowed } from "../../config/storefront";
@@ -162,7 +163,11 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
     const name = view.fileName || lock.fileName || "";
     const bytes = view.fileSize ?? lock.fileSize ?? 0;
     const sold = (view.unlockCount ?? 0) > 0;
-    const open = realUrl ? () => { void Linking.openURL(realUrl).catch(() => {}); } : undefined;
+    const open = realUrl ? () => {
+      const save = () => { void Linking.openURL(realUrl).catch(() => {}); };
+      if (isMine) save();
+      else saveWithCare({ name, url: realUrl, reportTarget: realUrl, save });
+    } : undefined;
     return (
       <View style={{ width }} className="p-1.5">
         <Pressable

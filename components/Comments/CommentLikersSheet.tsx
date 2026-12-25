@@ -58,6 +58,7 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 
 import { formatCount } from '../../libs/format-count';
 import ItemMenuHost from "../common/ItemMenuHost";
+import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
 const SHEET_FRACTION = 0.6;
 const PAGE_LIMIT = 50;
@@ -380,6 +381,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           )}
         </DraggableSheet>
       <ItemMenuHost nested active={visible} />
+      <SafetyHost nested active={visible} />
       </GestureHandlerRootView>
     </Modal>
   );

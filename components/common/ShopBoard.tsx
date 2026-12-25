@@ -35,9 +35,10 @@
  * any card or player.
  */
 
+import { openExternalLink } from "../../libs/links.utils";
 import React, { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, Modal, ScrollView, Linking, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, Modal, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SmartImage from "./SmartImage";
 import { storageImage } from "../../libs/cdnImage";
@@ -221,7 +222,7 @@ export default memo(function ShopBoard({
                   {linkRows.map((link, index) => (
                     <TouchableOpacity
                       key={`${link.url}-${index}`}
-                      onPress={() => Linking.openURL(link.url).catch(() => {})}
+                      onPress={() => void openExternalLink(link.url)}
                       activeOpacity={0.8}
                       className="flex-row items-center px-3 py-3 rounded-xl bg-white/[0.06] border border-white/10 mb-1.5"
                     >

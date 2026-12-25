@@ -1,5 +1,6 @@
+import { openExternalLink } from "../../libs/links.utils";
 import React from "react";
-import { Linking, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { displayFieldUrl, fieldLink, presetById, presetOf, splitProfileFields } from "../../libs/profile-field-presets";
@@ -41,7 +42,7 @@ export default function ProfileFieldsList({ fields }: { fields?: ProfileField[] 
               </View>
             )}
             {href ? (
-              <TouchableOpacity className="flex-shrink" accessibilityRole="link" onPress={() => Linking.openURL(href).catch(() => {})}>
+              <TouchableOpacity className="flex-shrink" accessibilityRole="link" onPress={() => void openExternalLink(href)}>
                 <Text className="text-sm text-white/90" numberOfLines={1}>
                   {displayFieldUrl(field.value)}
                 </Text>

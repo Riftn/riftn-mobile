@@ -16,6 +16,7 @@ import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { useAuthState, useUser } from "../../context/AuthContext";
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
+import { saveWithCare } from "../../libs/file-safety";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { tokenSlot } from "../../libs/token-label";
@@ -39,9 +40,10 @@ export default function PostFileCard({ tokenId, file, isOwnPost }: { tokenId?: n
   // A preview, or a post still on its way, has no number yet.
   const real = Number(id) > 0;
   const key = postFileKey(id, viewer);
-  const { data } = useQuery({ queryKey: key, queryFn: () => postFilesApi.state(id), enabled: real, staleTime: 5 * 60_000, retry: false });
+  const { data } = useQuery({ queryKey: key, queryFn: () => postFilesApi.state(id), enabled: real, staleTime: 5 * 60_000, retry: false, refetchInterval: (q) => (q.state.data?.safety?.state === "checking" ? 15_000 : false) });
   const price = file.price || 0;
   const owned = data?.owned ?? (!price || (real && !!isOwnPost));
+  const blocked = data?.safety?.state === "blocked";
   const gone = data?.available === false;
 
   const save = async () => {
@@ -55,30 +57,44 @@ export default function PostFileCard({ tokenId, file, isOwnPost }: { tokenId?: n
       const status = statusOf(err);
       if (status === 410) queryClient.setQueryData<PostFileState>(key, (old) => old && { ...old, available: false });
       // Not bought after all (another account, say): show the price again.
-      else if (status === 402) void queryClient.invalidateQueries({ queryKey: key });
-      toastError(status === 410 ? t("postFile.gone") : t("postFile.downloadFailed"));
+      else if (status === 402 || status === 423) void queryClient.invalidateQueries({ queryKey: key });
+      toastError(t(status === 410 ? "postFile.gone" : status === 423 ? "safety.fileBlocked" : status === 425 ? "safety.fileStillChecking" : "postFile.downloadFailed"));
     } finally {
       setBusy(false);
     }
   };
 
+  /** Somebody else's file: say what we know about it first. */
+  const download = () => {
+    if (data?.mine || isOwnPost) { void save(); return; }
+    if (!isSignedIn) { openSignIn(); return; }
+    if (busy || !real) return;
+    saveWithCare({ name: file.name, check: data?.safety ?? null, reportTarget: `post:${id}`, postId: id, save: () => void save() });
+  };
+
   const bought = () => {
     queryClient.setQueryData<PostFileState>(key, { price, mine: false, available: true, ...data, owned: true });
     setBuying(false);
-    void save();
+    // The buying sheet leaves first; iOS shows no sheet over one that is closing.
+    setTimeout(download, 450);
   };
 
   const note = data?.mine
     ? data.sold ? t("postFile.sold", { n: formatCount(data.sold) }) : undefined
+    : blocked ? t("safety.fileBlocked")
     : gone && owned ? t("postFile.gone") : undefined;
 
   return (
     <View style={[styles.row, { borderColor: c.hairline }]} testID="post-file">
       <FileFace name={file.name} size={file.size} kind={file.kind} note={note} />
-      {gone && !owned ? (
+      {blocked && !data?.mine ? (
+        <FileButton label={t("safety.fileWhy")} onPress={download}>
+          {(ink) => <Text style={[styles.buttonText, { color: ink }]}>{t("safety.fileWhy")}</Text>}
+        </FileButton>
+      ) : gone && !owned ? (
         <Text style={styles.gone}>{t("postFile.gone")}</Text>
       ) : owned ? (
-        <FileButton label={t("postFile.downloadName", { name: file.name })} disabled={busy || gone} onPress={() => void save()}>
+        <FileButton label={t("postFile.downloadName", { name: file.name })} disabled={busy || gone} onPress={download}>
           {(ink) => (
             <>
               {busy ? <ActivityIndicator size="small" color={ink} /> : <Icon name="Download" size={16} color={ink} />}
@@ -124,6 +140,8 @@ function BuyFileSheet({ tokenId, file, onClose, onBought }: { tokenId: string; f
       const status = statusOf(err);
       if (status === 402) setRefused(true);
       else if (status === 410) toastError(t("postFile.gone"));
+      else if (status === 423) toastError(t("safety.fileBlocked"));
+      else if (status === 425) toastError(t("safety.fileStillChecking"));
       // An answer that got lost may still have paid; trying again is safe and says so.
       else toastError(t("postFile.buyFailed"));
     } finally {

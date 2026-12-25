@@ -1,3 +1,4 @@
+import { isPlainFile, saveWithCare } from "../../libs/file-safety";
 import { useAppTheme } from "../../context/ThemeContext";
 /**
  * Bubble content for an end-to-end encrypted attachment.
@@ -181,12 +182,14 @@ const EncryptedMediaComponent: React.FC<Props> = ({
   const openFile = useCallback(async () => {
     const file = uri || (await start());
     if (!file) return;
-    try {
-      await shareDecryptedFile(file, d);
-    } catch {
-      toastError(t("dm.couldntOpenFile"));
-    }
-  }, [uri, start, d, t]);
+    const name = d.name || "file";
+    const save = () => {
+      shareDecryptedFile(file, d).catch(() => toastError(t("dm.couldntOpenFile")));
+    };
+    // Nobody but the two of them can read this file, so the reader is told it was never checked.
+    if (isMine || isPlainFile(name)) save();
+    else saveWithCare({ name, check: null, sealed: true, save });
+  }, [uri, start, d, t, isMine]);
 
   const overlay = (icon: "Play" | null) => (
     <View className="absolute inset-0 items-center justify-center">
