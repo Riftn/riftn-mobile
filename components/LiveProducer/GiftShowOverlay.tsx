@@ -24,11 +24,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tierByKey, type TipTierKey } from "../../config/gift-tiers";
 import { REACTION_LANE_WIDTH } from "../../libs/live-reaction-flow";
 import { reportError } from "../../libs/errorReporter";
+import { dropGiftSounds, playGiftSound, prepareGiftSound, stopGiftSounds } from "../../libs/gift-sound";
 import { freshGiftJobs, GIFT_LAYER_RETRY_MS, GIFT_LAYER_READY_MS, type GiftJob } from "../../libs/gift-layer";
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
-export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=5";
+export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=6";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
 /** A live's screen brings the layer up this long after it opens, once the picture has had its start. */
@@ -37,12 +38,14 @@ const WARM_AFTER_MS = 1500;
 const HEARTS = { right: 4 + 30, bottom: 104 };
 const LANE_FITS = REACTION_LANE_WIDTH * 2;
 
-export function GiftShowOverlay({ items, onIdle, warm = false }: {
+export function GiftShowOverlay({ items, onIdle, warm = false, sound }: {
   items: TipAnimationItem[];
   /** Nothing left to play, or nothing could be. */
   onIdle?: () => void;
   /** Bring the layer up now, before the first gift, so that one plays at once. */
   warm?: boolean;
+  /** How loud this gift is heard here right now, 0 to 1. Without it gifts play in silence. */
+  sound?: (item: TipAnimationItem) => number;
 }) {
   const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
@@ -64,6 +67,11 @@ export function GiftShowOverlay({ items, onIdle, warm = false }: {
   const top = insets.top;
   const idle = useRef(onIdle);
   idle.current = onIdle;
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  /** Gifts sent to the page, oldest first, until it reports their first frame. */
+  const heard = useRef<TipAnimationItem[]>([]);
+  useEffect(() => () => { heard.current = []; stopGiftSounds(); dropGiftSounds(); }, []);
 
   const play = useCallback((job: GiftJob) => {
     const opts = { name: job.name, target: { x: 34, y: top + 40 } };
@@ -94,6 +102,10 @@ export function GiftShowOverlay({ items, onIdle, warm = false }: {
     if (seen.current.size > 200) seen.current = new Set(items.map((item) => String(item.id)));
     const now = Date.now();
     for (const item of fresh) {
+      if (!tierByKey(item.tier as TipTierKey).small && (soundRef.current?.(item) ?? 0) > 0) {
+        prepareGiftSound(item.tier);
+        heard.current = [...heard.current.slice(-11), item];
+      }
       const job = { key: item.tier, name: item.username, at: now };
       if (ready.current) play(job);
       else waiting.current.push(job);
@@ -148,9 +160,17 @@ export function GiftShowOverlay({ items, onIdle, warm = false }: {
   }, []);
 
   const onMessage = useCallback((event: WebViewMessageEvent) => {
-    let message: { source?: string; type?: string };
+    let message: { source?: string; type?: string; key?: string };
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
     if (message.source !== "gift-show") return;
+    if (message.type === "start") {
+      const i = heard.current.findIndex((item) => item.tier === message.key);
+      if (i < 0) return;
+      const [item] = heard.current.splice(i, 1);
+      // Asked again: the viewer may have muted the live since the gift landed.
+      playGiftSound(item.tier, soundRef.current?.(item) ?? 0);
+      return;
+    }
     if (message.type === "idle") return idle.current?.();
     if (message.type !== "ready") return;
     ready.current = true;

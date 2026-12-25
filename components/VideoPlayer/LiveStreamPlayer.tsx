@@ -145,6 +145,7 @@ import { useTranslation as useCopy } from "react-i18next";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { EDGE } from "../common/ViewerChrome";
 import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
+import { stopGiftSounds } from "../../libs/gift-sound";
 import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar, { TALL_BAR_EXTRA_HEIGHT, TALL_BAR_EXTRA_LIFT } from "../common/ViewerScrubBar";
 import { bottomGestureGap } from "../../libs/system-edges";
@@ -1848,7 +1849,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // messages read out loud at them.
   useEffect(() => {
     setTipTtsEnabled(!playbackMuted);
+    if (playbackMuted) stopGiftSounds();
   }, [playbackMuted]);
+  const giftVolume = useCallback(() => (playbackMuted ? 0 : 1), [playbackMuted]);
   const toggleMute = useCallback(() => setIsMuted((m) => !m), []);
 
   /*
@@ -3398,7 +3401,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         ) : null}
 
         {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}
-        <GiftShowOverlay items={tipEffects} warm={isLiveEffective} />
+        <GiftShowOverlay items={tipEffects} warm={isLiveEffective} sound={giftVolume} />
         <TipCoinFlight items={tipEffects} />
 
         {streamEntity?.privateLive?.status === "accepted" && streamId ? (

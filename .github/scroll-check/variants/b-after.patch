@@ -132,12 +132,30 @@ index e54bdf60..c6dc6813 100644
        active={playerMounted}
        onUnmute={videoUrl ? onPosterUnmute : undefined}
      >
+diff --git a/context/UserProfileSheetContext.tsx b/context/UserProfileSheetContext.tsx
+index 7f4db4fd..f8303caf 100644
+--- a/context/UserProfileSheetContext.tsx
++++ b/context/UserProfileSheetContext.tsx
+@@ -487,8 +487,11 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
+                 display: none collapsed every layout in it, so on Back the
+                 lists and bars measured themselves again from zero and drew
+                 nothing for a frame. Moved aside, nothing is drawn and
+-                nothing is measured again. */}
+-            <View style={covered ? COVERED_PAGE : SHOWN_PAGE}
++                nothing is measured again.
++                Never flattened: blocking its touches would bring the view
++                back and re-attach the whole page, and a playing clip showed
++                its cover for a frame as the profile came in. */}
++            <View collapsable={false} style={covered ? COVERED_PAGE : SHOWN_PAGE}
+               pointerEvents={blocked ? 'none' : 'auto'}
+               accessibilityElementsHidden={blocked}
+               importantForAccessibility={blocked ? 'no-hide-descendants' : 'auto'}>
 diff --git a/hooks/useKeepWhileCovering.ts b/hooks/useKeepWhileCovering.ts
 new file mode 100644
-index 00000000..80784f31
+index 00000000..224e2ef1
 --- /dev/null
 +++ b/hooks/useKeepWhileCovering.ts
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,23 @@
 +import { useEffect, useState } from "react";
 +
 +/** Long enough for any page to finish sliding or fading in over the feed. */
@@ -146,10 +164,9 @@ index 00000000..80784f31
 +/**
 + * True while `playing` is, and a moment longer when it ends.
 + *
-+ * What ends it is mostly another page opening over the feed, and the feed is
-+ * still in view while that page comes in. Taking its
-+ * clip down right away showed the cover for a frame before it was hidden. The
-+ * caller pauses the clip at once; only its last frame stays.
++ * What ends it is mostly another page opening over the feed, which is still in
++ * view while that page comes in. Taking the clip down right away showed its
++ * cover first. The caller pauses the clip at once; only its last frame stays.
 + */
 +export function useKeepWhileCovering(playing: boolean, key: string): boolean {
 +  const [heldKey, setHeldKey] = useState<string | null>(null);
@@ -162,6 +179,38 @@ index 00000000..80784f31
 +  }, [keeping]);
 +  return playing || keeping;
 +}
+diff --git a/screens/HomeScreen.tsx b/screens/HomeScreen.tsx
+index 0526826f..42286ea4 100644
+--- a/screens/HomeScreen.tsx
++++ b/screens/HomeScreen.tsx
+@@ -1585,6 +1585,7 @@ function StandardHomeScreen() {
+       <FrostedContent>
+       <GestureDetector gesture={homeGestures}>
+         <Animated.View
++          collapsable={false}
+           pointerEvents={imageFeed ? "none" : "auto"}
+           accessibilityElementsHidden={!!imageFeed}
+           importantForAccessibility={imageFeed ? "no-hide-descendants" : "auto"}
+@@ -1594,6 +1595,7 @@ function StandardHomeScreen() {
+           <PagerGestureProvider gestureRef={pagerGestureRef}>
+             <Animated.View
+               style={[styles.pagerRow, { width: pageWidth * TAB_ORDER.length }, pagerStyle, searching ? styles.underSearch : null]}
++              collapsable={false}
+               pointerEvents={searching ? "none" : "auto"}
+             >
+               {TAB_ORDER.map((key, index) => (
+@@ -1618,6 +1620,11 @@ function StandardHomeScreen() {
+                   // showed the video feed and the Video tab an empty slot. The
+                   // hide lives on the inner wrapper instead.
+                   style={{ width: pageWidth }}
++                  // A view that only lays out is flattened away, and turning
++                  // its touches off brings it back: everything inside is taken
++                  // off the screen and put back, and a playing clip shows its
++                  // cover for a frame. Never flattened, nothing inside moves.
++                  collapsable={false}
+                   pointerEvents={index === activeIndex ? "auto" : "none"}
+                 >
+                   <PagerPage index={index} progress={progress}>
 diff --git a/screens/ShortsViewerScreen.tsx b/screens/ShortsViewerScreen.tsx
 index 6fff370d..2da3de9a 100644
 --- a/screens/ShortsViewerScreen.tsx

@@ -50,11 +50,14 @@ export function SentGiftHost() {
   if (!showing && !items.length) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.stage]}>
-      <GiftShowOverlay items={items} onIdle={done} warm />
+      <GiftShowOverlay items={items} onIdle={done} warm sound={fullVolume} />
       <TipCoinFlight items={items} lift={insets.bottom + 88} />
     </View>
   );
 }
+
+/** Your own gift, sent with a tap a moment ago. */
+const fullVolume = () => 1;
 
 const styles = StyleSheet.create({ stage: { zIndex: 10000, elevation: 10000 } });
 
