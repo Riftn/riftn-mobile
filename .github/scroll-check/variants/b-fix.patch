@@ -334,7 +334,7 @@ index 8a201118..0660cde1 100644
    [ScreenNames.ImageFeed]: {
      initialIndex?: number;
 diff --git a/screens/ShortsViewerScreen.tsx b/screens/ShortsViewerScreen.tsx
-index 7258d1e0..7ab30da1 100644
+index 7258d1e0..599e9f48 100644
 --- a/screens/ShortsViewerScreen.tsx
 +++ b/screens/ShortsViewerScreen.tsx
 @@ -90,8 +90,10 @@ import {
@@ -445,7 +445,34 @@ index 7258d1e0..7ab30da1 100644
    const rotationProbeUrl = videoUrl && /\.m3u8(\?|$)/i.test(videoUrl) ? getVideoUrl(tokenId) : videoUrl;
    useEffect(() => {
      let cancelled = false;
-@@ -1135,6 +1202,17 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -1067,6 +1134,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+    * box switches the backdrop is still black behind it, so the switch itself
+    * draws nothing.
+    */
++  const growing = !!opening && !opening.done;
+   const pictureStyle = useAnimatedStyle(() => {
+     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
+     const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
+@@ -1077,7 +1145,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+       return {
+         // Hidden: an upright clip drawn to fill (see videoBoxStyle) is cut at the frame.
+         position: 'absolute', left: 0, top: 0, width: SCREEN_WIDTH, height: frameHeight,
+-        overflow: 'hidden', borderRadius: 0, opacity: 1,
++        // Growing out of a card, the sides cut here are still in view on the card.
++        overflow: growing ? 'visible' : 'hidden', borderRadius: 0, opacity: 1,
+         transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }],
+       };
+     }
+@@ -1090,7 +1159,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+       opacity: miniHandoffFade.value,
+       transform: [{ translateX: move.translateX }, { translateY: move.translateY }, { scale: drag.scale }],
+     };
+-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture]);
++  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture, growing]);
+   /** The full frame inside the picture box, so the video stays where it was. */
+   const pictureContentStyle = useAnimatedStyle(() => {
+     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
+@@ -1135,6 +1204,17 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
      };
    }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watch, shortsWhole]);
    const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
@@ -463,7 +490,7 @@ index 7258d1e0..7ab30da1 100644
    // A tiny poster is enough to blur, and cheap to decode for every row.
    const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;
    const miniChromeStyle = useAnimatedStyle(() => ({ opacity: 1 - miniReveal.value }));
-@@ -1166,6 +1244,14 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -1166,6 +1246,14 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
    useEffect(() => {
      if (!ownsVideo) setFirstFrameRendered(false);
    }, [ownsVideo]);
@@ -478,7 +505,7 @@ index 7258d1e0..7ab30da1 100644
    const [captionExpanded, setCaptionExpanded] = useState(false);
    const captionGlide = useTextGlide(setCaptionExpanded, [tokenId]);
    engagedRef.current = showComments || showShareToDm || showTipModal || captionExpanded;
-@@ -1188,7 +1274,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -1188,7 +1276,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
  
    /** Faded rather than unmounted, so the chrome does not re-layout on the way
     *  back in — web animates the same 250ms easeOut opacity. */
@@ -488,7 +515,7 @@ index 7258d1e0..7ab30da1 100644
    /** Touch origin for the swipe-down, read on the UI thread by hidePan. */
    const panStart = useSharedValue({ x: 0, y: 0 });
    const overlayHeight = useSharedValue(0);
-@@ -2809,11 +2896,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -2809,11 +2898,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
  
    useEffect(() => {
      Animated.timing(chromeOpacity, {
@@ -503,7 +530,7 @@ index 7258d1e0..7ab30da1 100644
  
    // Only the short being watched drives the screen-level chrome, and the
    // cleanup puts it back — otherwise swiping away mid-hold would strand the
-@@ -3091,6 +3179,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -3091,6 +3181,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
  
    return (
      <View ref={frameRef} collapsable={false} style={{ width: SCREEN_WIDTH, height: itemHeight }}>
@@ -511,7 +538,7 @@ index 7258d1e0..7ab30da1 100644
        <GestureDetector gesture={screenGesture}>
          <Reanimated.View
            style={[styles.playerFrame, showComments && { backgroundColor: "#000" }, cleanStage ? { backgroundColor: "#000" } : photoMedia && { backgroundColor: photoBackdrop }, playerStyle]}
-@@ -3132,7 +3221,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -3132,7 +3223,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
            // new one decoded, which read as an extra step in opening a Short.
            directSurface ? null : (
              <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
@@ -520,7 +547,7 @@ index 7258d1e0..7ab30da1 100644
              </Reanimated.View>
            )
          ) : pictureKnown && backdropSource ? null : (
-@@ -3160,7 +3249,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -3160,7 +3251,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
              poster has to sit on top until the first frame is up. */}
          {directSurface && !noVideo && thumbnail && !firstFrameRendered ? (
            <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
@@ -529,7 +556,7 @@ index 7258d1e0..7ab30da1 100644
            </Reanimated.View>
          ) : null}
          </Reanimated.View>
-@@ -3204,7 +3293,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -3204,7 +3295,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
            }}><Text style={{ color: '#fff' }}>{t('common.retry')}</Text></Pressable>}
          </Reanimated.View>
        </GestureDetector>
@@ -539,7 +566,7 @@ index 7258d1e0..7ab30da1 100644
          <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + EDGE, left: 68, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
            {canMinimize ? (
              <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.minimise")}
-@@ -3220,7 +3310,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
+@@ -3220,7 +3312,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
        )}
        {/* Right under the picture. A long caption pushes it up over the
            picture instead of hiding it. */}
@@ -548,7 +575,7 @@ index 7258d1e0..7ab30da1 100644
          <Reanimated.View pointerEvents="box-none" style={[styles.watchFullscreen, watchFullscreenStyle]}>
            <Pressable accessibilityRole="button" onPress={() => openFullscreen()} style={styles.watchFullscreenTap}>
              {/* Over the video, so the white label stays white on a light tone. */}
-@@ -4202,8 +4292,46 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -4202,8 +4294,46 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
    const [paused, setPaused] = useState(false);
    const revealTools = useCallback(() => setToolsVisible(true), []);
    useEffect(() => { setToolsVisible(false); }, [activeIndex]);
@@ -596,7 +623,7 @@ index 7258d1e0..7ab30da1 100644
    }), [SCREEN_HEIGHT]);
    // The edge back (see makeEdgeBack in ShortItem). This screen draws its own,
    // so the screen-wide release-to-go-back one stands down.
-@@ -4248,7 +4376,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -4248,7 +4378,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
    const [hasMeasuredViewport, setHasMeasuredViewport] = useState(false);
    // The tapped picture stays under the pager until the short has had time to
    // put up its own poster or first frame.
@@ -609,7 +636,7 @@ index 7258d1e0..7ab30da1 100644
    useEffect(() => {
      const timer = setTimeout(() => setOpenCover(false), 2500);
      return () => clearTimeout(timer);
-@@ -4353,15 +4485,16 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -4353,15 +4487,16 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
      setActiveWatch(watch);
    }, []);
    const [commentsVisible, setCommentsVisible] = useState(false);
@@ -629,7 +656,7 @@ index 7258d1e0..7ab30da1 100644
  
    // Follow / visibility overrides keyed by creator address and token, so an
    // action taken in the options menu sticks while the viewer stays open.
-@@ -5016,7 +5149,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -5016,7 +5151,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
    // already opened on a card plays straight away.
    // Kept by post, not by row: a row fetched again must not go back under its cover.
    const { showMatureContent } = useMatureContent();
@@ -637,7 +664,7 @@ index 7258d1e0..7ab30da1 100644
    const showMature = showMatureContent && !matureWarning;
    const [openMature, setOpenMature] = useState(openedMature);
    const revealMature = useCallback((id: string) => {
-@@ -5156,6 +5288,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -5156,6 +5290,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
          onOpenLocked={openLocked}
          registerPeek={registerPeek}
          thumbnailOverride={index === initialIndex ? initialThumbnail : undefined}
@@ -645,7 +672,7 @@ index 7258d1e0..7ab30da1 100644
          isActive={index === activeIndex}
          isNearby={nearby}
          warmPicture={Platform.OS !== "ios" || index >= activeIndex}
-@@ -5198,9 +5331,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -5198,9 +5333,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
        />
        );
      },
@@ -660,7 +687,7 @@ index 7258d1e0..7ab30da1 100644
    const keyExtractor = useCallback(
      (item: UnifiedFeedItem, index: number) => String(item.tokenId ?? item.id ?? index),
      [],
-@@ -5213,7 +5350,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -5213,7 +5352,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
    }), [containerHeight]);
  
    return (
@@ -669,7 +696,7 @@ index 7258d1e0..7ab30da1 100644
        <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, backScrimStyle]} />
        <Reanimated.View style={[styles.container, backPageStyle]} onLayout={handleContainerLayout}>
        <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, viewerBackdrop]} />
-@@ -5225,9 +5362,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -5225,9 +5364,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
            draws its own poster a beat after the pager mounts, and without
            this the gap showed as a black screen between the open animation
            and the picture. */}
@@ -681,7 +708,7 @@ index 7258d1e0..7ab30da1 100644
        /> : null}
  
        {/* The Native gesture is what makes the pager nameable in a relation —
-@@ -5237,7 +5374,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
+@@ -5237,7 +5376,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
        <GestureDetector gesture={pagerGesture}>
          <FlatList
            ref={listRef}
@@ -690,7 +717,7 @@ index 7258d1e0..7ab30da1 100644
            keyExtractor={keyExtractor}
            renderItem={renderItem}
            pagingEnabled
-@@ -5970,10 +6107,11 @@ function ReelLockCard({ subscribers, line, onPress }: { subscribers: boolean; li
+@@ -5970,10 +6109,11 @@ function ReelLockCard({ subscribers, line, onPress }: { subscribers: boolean; li
   */
  function ShortItemWithSet(props: ShortItemProps) {
    const set = useVideoSetIndex(props.item);
