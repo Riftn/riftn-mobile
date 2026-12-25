@@ -1,3 +1,5 @@
+import { personName } from "../libs/person-name";
+import { linkWords } from "../libs/link-words";
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../components/common/BadgeArtwork";
 import { PremiumMark } from "../components/Premium/PremiumMark";
@@ -74,7 +76,7 @@ const UserRow: React.FC<{
 }> = ({ user, trailing, onPress }) => {
   const { t } = useTranslation();
   const avatarUrl = getAvatarUrl(user.avatarUrl || "");
-  const displayName = user.displayName || user.username || user.address?.slice(0, 10) || t("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+  const displayName = personName(user);
   const badgeImg = getBadgeUrlFor(user);
 
   return (
@@ -242,7 +244,7 @@ const LiveChatInfoScreen: React.FC = () => {
 
   const handleUnban = useCallback(
     (user: LiveChatUser) => {
-      const name = user.displayName || user.username || user.address?.slice(0, 10) || t("liveChat.thisUser");
+      const name = personName(user, t("liveChat.thisUser"));
       showConfirm({
         title: t("publicChat.unbanUser"),
         description: t("liveChat.unbanConfirm", { name }),
@@ -370,7 +372,7 @@ const LiveChatInfoScreen: React.FC = () => {
                       </Text>
                     </View>
                     <Text className="text-white/70 text-sm" numberOfLines={2}>
-                      {msg.content || (msg.gif ? "GIF" : msg.media?.length ? t("settings.media") : "")}
+                      {linkWords(msg.content || "") || (msg.gif ? "GIF" : msg.media?.length ? t("settings.media") : "")}
                     </Text>
                   </View>
                 </React.Fragment>

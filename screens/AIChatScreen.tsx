@@ -628,7 +628,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     if (error instanceof AIServiceError) {
       switch (error.errorCode) {
         case 'RATE_LIMIT':
-          return _copy("copy.6bcb0cd5c1ee", { defaultValue: "Too many requests — try again shortly." });
+          return _copy("copy.6bcb0cd5c1ee", { defaultValue: "Too many requests. Try again shortly." });
         case 'CREDITS_EXHAUSTED':
         case 'INSUFFICIENT_CREDITS':
           // The App Store build never points at a top-up.

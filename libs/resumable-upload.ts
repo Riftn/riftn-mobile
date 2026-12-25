@@ -461,7 +461,7 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
       }
       if (err instanceof SessionGoneError) {
         // Expired (an hour in the background) or swept: start again from byte zero.
-        if (++restarts > 2) throw new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed — please check your connection and try again" }));
+        if (++restarts > 2) throw new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed. Please check your connection and try again" }));
         sessionUrl = null;
         offset = 0;
         resync = false;
@@ -488,7 +488,7 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
       chunk = Math.max(MIN_CHUNK_BYTES, Math.floor(chunk / 2 / MIN_CHUNK_BYTES) * MIN_CHUNK_BYTES);
       if (Date.now() - lastProgressAt > GIVE_UP_AFTER_MS) {
         cancel();
-        throw new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed — please check your connection and try again" }));
+        throw new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed. Please check your connection and try again" }));
       }
       await waitToRetry(failures, retryBaseMs, abortRef).catch((cancelled) => {
         cancel();

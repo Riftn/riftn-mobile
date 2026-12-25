@@ -437,7 +437,7 @@ export function useUploadPost() {
       const isSolanaPost = postingOnSolana && !!p.solanaAddress;
 
       if (postingOnSolana && !p.solanaAddress) {
-        toastError(_copy("copy.ceae840b1f84", { defaultValue: "Solana wallet unavailable — this device does not hold your wallet key. Sign in again to restore it." }));
+        toastError(_copy("copy.ceae840b1f84", { defaultValue: "Solana wallet unavailable. This device does not hold your wallet key. Sign in again to restore it." }));
         return null;
       }
 

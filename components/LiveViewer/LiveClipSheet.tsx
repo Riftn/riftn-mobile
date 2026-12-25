@@ -85,7 +85,7 @@ function Preview({ uri, loopFrom, loopTo, tall }: { uri: string; loopFrom?: numb
       <VideoView
         player={player}
         nativeControls={false}
-        contentFit="contain"
+        contentFit={tall ? "cover" : "contain"}
         style={tall ? { width: "60%", aspectRatio: 9 / 16, alignSelf: "center" } : { width: "100%", aspectRatio: 16 / 9 }}
       />
       {!playing && (

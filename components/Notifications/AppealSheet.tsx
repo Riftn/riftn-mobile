@@ -174,7 +174,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
                   defaultValue: "Characters still needed: {{count}}",
                   count: MIN_REASON - trimmed.length,
                 })
-              : `${reason.length}/${MAX_REASON}`}
+              : reason.length >= MAX_REASON * 0.8 ? `${reason.length}/${MAX_REASON}` : " "}
           </Text>
 
           <Pressable

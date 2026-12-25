@@ -3,6 +3,7 @@ import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native
 import * as FileSystem from 'expo-file-system/legacy';
 import { useTranslation } from 'react-i18next';
 import { selectedCalendar, type EventTime } from '../../libs/community-calendar';
+import { useSceneText } from '../../theme/sceneText';
 import { localRange, planEvents, plannerLabels, togglePlan } from '../../libs/event-planner';
 import { formatCount } from '../../libs/format-count';
 import { sessionLabels } from '../../libs/community-sessions';
@@ -16,6 +17,7 @@ export function EventPlanner({ events }: { events: readonly EventTime[] }) {
   const [titles, setTitles] = useState(false);
   const [limit, setLimit] = useState(8);
   const labels = plannerLabels(language);
+  const onScene = useSceneText();
   const { eligible, count, conflicts } = useMemo(() => planEvents(events, selected), [events, selected]);
   const clear = () => { setSelected(new Set()); setTitles(false); setLimit(8); };
   const pending = useRef(false);
@@ -53,7 +55,7 @@ export function EventPlanner({ events }: { events: readonly EventTime[] }) {
     <View style={styles.wrap}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)} style={styles.button}>
-        <Text style={styles.title}>{open ? labels.close : labels.title}</Text>
+        <Text style={[styles.title, onScene]}>{open ? labels.close : labels.title}</Text>
       </Pressable>
       {open && <>
         <Text style={styles.hint}>{labels.hint} {labels.duration}</Text>

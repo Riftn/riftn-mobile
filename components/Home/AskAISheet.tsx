@@ -356,7 +356,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
       if (postContext.likes) details.push(_copy("copy.6bcb1ec0c4fb", { defaultValue: "{{count}} likes", count: postContext.likes }));
       if (postContext.comments) details.push(_copy("copy.3313c3ed57ad", { defaultValue: "{{count}} comments", count: postContext.comments }));
       const fallback = details.length
-        ? _copy("copy.2e9e2f7fadca", { defaultValue: "Here's what I can see about this post {{value1}} — {{value2}}. What would you like to know?", value1: lines.join(" "), value2: details.join(", ") })
+        ? _copy("copy.2e9e2f7fadca", { defaultValue: "Here's what I can see about this post {{value1}}: {{value2}}. What would you like to know?", value1: lines.join(" "), value2: details.join(", ") })
         : _copy("copy.c81062cf08d3", { defaultValue: "Here's what I can see about this post {{value1}}. What would you like to know?", value1: lines.join(" ") });
       const greeting: AIChatMessage = { role: "assistant", content: fallback };
       setMessages([greeting]);

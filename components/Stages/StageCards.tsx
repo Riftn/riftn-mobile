@@ -114,8 +114,8 @@ function formatScheduledFor(dateStr?: string | null): string {
 
 export const shareStage = (space: AudioSpace, when?: string) => {
   const headline = when
-    ? _translateCopy("copy.cc68579c7d58", { defaultValue: "🎙️ {{value1}} — live on Stages {{value2}}", value1: space.title, value2: when })
-    : _translateCopy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}} — live on Stages", value1: space.title });
+    ? _translateCopy("copy.cc68579c7d58", { defaultValue: "🎙️ {{value1}}: live on Stages {{value2}}", value1: space.title, value2: when })
+    : _translateCopy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}}: live on Stages", value1: space.title });
   shareWithRef({
     message: `${headline}\n\n${ShareLinks.stage(space)}`,
   }, undefined, "stage").catch(() => {});

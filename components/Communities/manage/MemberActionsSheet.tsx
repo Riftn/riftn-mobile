@@ -222,10 +222,10 @@ export function MemberActionsSheet({
             defaultValue: "Banned until {{date}}",
             date: formatRestrictionDate(member.banned_until),
           })
-        : t("communities.manage.bannedPermanent", { defaultValue: "Banned — permanent" });
+        : t("communities.manage.bannedPermanent", { defaultValue: "Banned, permanent" });
     if (member.ban_reason) {
       restriction = t("communities.manage.restrictionWithReason", {
-        defaultValue: "{{state}} — {{reason}}",
+        defaultValue: "{{state}}: {{reason}}",
         state: restriction,
         reason: member.ban_reason,
       });
@@ -238,7 +238,7 @@ export function MemberActionsSheet({
             defaultValue: "Muted until {{date}}",
             date: formatRestrictionDate(member.muted_until),
           })
-        : t("communities.manage.mutedPermanent", { defaultValue: "Muted — permanent" });
+        : t("communities.manage.mutedPermanent", { defaultValue: "Muted, permanent" });
   }
 
   const nothingToDo = !canRestrict && !canDelete && !canPromote;

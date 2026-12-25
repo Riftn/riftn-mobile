@@ -369,7 +369,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
       const txHash: string = String(
         receipt?.transactionHash || receipt?.hash || submittedHash,
       ).toLowerCase();
-      if (!txHash) throw new Error(_copy("copy.19193d550a1f", { defaultValue: "The transfer went through but its hash is unknown — contact support." }));
+      if (!txHash) throw new Error(_copy("copy.19193d550a1f", { defaultValue: "The transfer went through but its hash is unknown. Contact support." }));
 
       // The receipt is the point of no return: from here the money is the
       // payer's to spend even if the generation never runs. Never fatal — the

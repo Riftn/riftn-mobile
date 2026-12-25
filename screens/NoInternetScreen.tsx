@@ -60,16 +60,12 @@ export default function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
           </Text>
 
           <Text className="text-theme-neutrals-300 text-base text-center mb-8 leading-6 max-w-sm">
-            {copy.noInternetBody}
+            {copy.noInternetHint.replace('{{action}}', () => copy.tryAgain)}
           </Text>
 
           <View className="w-full max-w-sm mb-4">
             <PrimaryButton title={copy.tryAgain} onPress={() => { void retry(); }} icon="RefreshCw" large loading={retrying} />
           </View>
-
-          <Text className="text-theme-neutrals-400 text-sm text-center max-w-xs">
-            {copy.noInternetHint.replace('{{action}}', () => copy.tryAgain)}
-          </Text>
         </ScrollView>
       </SafeAreaView>}
     </View>

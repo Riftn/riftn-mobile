@@ -48,7 +48,7 @@ export function useMintExistingPost() {
         // than a reverted transaction.
         if (fee?.chargeable && fee.amount > 0) {
           if (await isShortOfMintFee(fee, chainId)) {
-            toastError(_copy("copy.d30dc251d1dc", { defaultValue: "Minting costs {{value1}} {{value2}} — top up and try again.", value1: formatMintFee(fee.amount), value2: fee.symbol }));
+            toastError(_copy("copy.d30dc251d1dc", { defaultValue: "Minting costs {{value1}} {{value2}}. Top up and try again.", value1: formatMintFee(fee.amount), value2: fee.symbol }));
             return false;
           }
         }

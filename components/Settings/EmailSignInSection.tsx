@@ -126,7 +126,7 @@ export function EmailSignInSection() {
       setCode('');
       setAwaitingCode(false);
       toastSuccess(
-        t('settings.emailSignInRemoved', 'Removed — this email can no longer sign you in'),
+        t('settings.emailSignInRemoved', 'Removed. This email can no longer sign you in'),
       );
     } catch (e) {
       toastError(e, t('common.somethingWentWrong'));

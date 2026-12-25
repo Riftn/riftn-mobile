@@ -1,3 +1,4 @@
+import { CharCount } from "../components/ui/CharCount";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQueryClient } from "@tanstack/react-query";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -627,9 +628,7 @@ const EditProfileScreen = () => {
                 style={{ textAlignVertical: "top" }}
               />
               <View className="flex-row justify-end mt-1">
-                <Text className={`text-[10px] ${aboutMe.length >= BIO_MAX ? "text-white/80" : "text-neutral-400"}`}>
-                  {aboutMe.length}/{BIO_MAX}
-                </Text>
+                <CharCount className={`text-[10px] ${aboutMe.length >= BIO_MAX ? "text-white/80" : "text-neutral-400"}`} length={aboutMe.length} max={BIO_MAX} />
               </View>
             </View>
 

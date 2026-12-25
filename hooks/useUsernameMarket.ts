@@ -262,7 +262,7 @@ export function useBuyUsername(withTokens = false) {
       if (!canPayHere) {
         throw new Error(_copy("copy.613d346e145b", { defaultValue: "Switch to Base or BNB Chain in Settings to buy a handle." }));
       }
-      if (!tokenContract) throw new Error(_copy("copy.652a874aec99", { defaultValue: "Your wallet is not ready yet — try again in a moment." }));
+      if (!tokenContract) throw new Error(_copy("copy.652a874aec99", { defaultValue: "Your wallet is not ready yet. Try again in a moment." }));
       if (!quote.chains.some((c) => c.chainId === activeChainId)) {
         throw new Error(_copy("copy.d37ad7829165", { defaultValue: "Tokens cannot be sent on this network." }));
       }

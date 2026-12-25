@@ -219,7 +219,7 @@ export function buildInviteLink(code: string, name?: string | null, profile?: un
 export function buildInviteMessage(code: string, link: string, message?: string | null): string {
   const note = ownLandingMessage(message);
   if (note) return `${note}\n\n${link}`;
-  return `${_translateCopy("copy.3cb89ca24818", { defaultValue: "Use invite code {{value1}} to join Riftn — the decentralised creator network for video, music, social, jobs and Web3.", value1: code })}\n\n${link}`;
+  return `${_translateCopy("copy.3cb89ca24818", { defaultValue: "Use invite code {{value1}} to join Riftn, the decentralised creator network for video, music, social, jobs and Web3.", value1: code })}\n\n${link}`;
 }
 
 export async function resolveInviteCode(

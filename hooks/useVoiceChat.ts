@@ -138,7 +138,7 @@ export function useVoiceChat({ walletAddress, payForSession, onTranscript }: Opt
     } catch (error) {
       log.error('transcription failed:', error);
       if (isPaymentRequired(error)) {
-        toastError(_copy('copy.cf69d7e172fd', { defaultValue: 'Voice session used up — start voice mode again to buy another.' }));
+        toastError(_copy('copy.cf69d7e172fd', { defaultValue: 'Voice session used up. Start voice mode again to buy another.' }));
         sessionTx.current = null;
         voiceMode.current = false;
         if (mounted.current) { setIsVoiceMode(false); setExchangesLeft(undefined); }
@@ -270,7 +270,7 @@ export function useVoiceChat({ walletAddress, payForSession, onTranscript }: Opt
       try {
         sessionTx.current = await latest.current.payForSession(VOICE_EXCHANGE_DHB * VOICE_SESSION_EXCHANGES);
         if (mounted.current) setExchangesLeft(VOICE_SESSION_EXCHANGES);
-        toastSuccess(_copy('copy.1a19c3a9fe4b', { defaultValue: 'Voice mode activated — {{value1}} exchanges paid for.', value1: VOICE_SESSION_EXCHANGES }));
+        toastSuccess(_copy('copy.1a19c3a9fe4b', { defaultValue: 'Voice mode activated, {{value1}} exchanges paid for.', value1: VOICE_SESSION_EXCHANGES }));
       } catch (error) {
         toastError(error instanceof Error ? error.message : _copy('copy.0cf23e6e3094', { defaultValue: 'Could not pay for a voice session.' }));
         return;

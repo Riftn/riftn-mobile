@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
@@ -202,7 +203,7 @@ export default function ArticleEditor(p: ArticleEditorProps) {
           placeholderTextColor={look.ink3}
           style={[s.summary, { color: look.ink, borderColor: look.line, borderRadius: look.radius ? 12 : 0 }]}
         />
-        <Text style={[s.count, { color: look.ink3 }]}>{p.summary.length}/{p.summaryMax}</Text>
+        <CharCount style={[s.count, { color: look.ink3 }]} length={p.summary.length} max={p.summaryMax} />
       </View>
 
       <View style={{ gap: 8 }}>

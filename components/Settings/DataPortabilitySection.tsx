@@ -87,7 +87,7 @@ const DataPortabilitySection: React.FC = () => {
         toastError(
           t('settings.importPartial', {
             defaultValue:
-              '{{count}} accounts could not be followed — run the import again to retry them.',
+              '{{count}} accounts could not be followed. Run the import again to retry them.',
             count: result.followFailed,
           }),
         );

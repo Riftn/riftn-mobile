@@ -70,7 +70,7 @@ describe("parseTxError — an STF revert is not a sponsorship outage", () => {
   it("still recognises a locked wallet", () => {
     const err: any = new Error("wallet is locked");
     expect(parseTxError(err, "send")).toBe(
-      "Your wallet is locked — unlock it to continue",
+      "Your wallet is locked. Unlock it to continue",
     );
   });
 

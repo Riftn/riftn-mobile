@@ -33,6 +33,8 @@ import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } fr
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
 import { usePersonName } from "../../hooks/usePersonName";
+import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
+import { chatListWindow } from "../../libs/chatListWindow";
 
 const CHAT_MAX_LENGTH = 240;
 
@@ -176,6 +178,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   const restore = useRef(createChatRestorer()).current;
   const inputRef = useRef<TextInput>(null);
   const listRef = useRef<FlatList<ProducerChatActivity> | null>(null);
+  const holdPlace = useHoldChatPlace();
   const { showUserProfile } = useUserProfileSheet();
   // Measured against the keys, like every other composer. Lifting by the raw
   // keyboard height ignored where the box sat and, on iPhone, ran alongside
@@ -295,8 +298,8 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           inverted
           showsVerticalScrollIndicator={false}
           initialNumToRender={12}
-          maxToRenderPerBatch={16}
-          windowSize={5}
+          {...chatListWindow}
+          {...holdPlace}
           removeClippedSubviews={false}
           keyboardShouldPersistTaps="handled"
         />

@@ -637,7 +637,7 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
             selectionColor={WHITE}
             style={[{ alignSelf: "stretch", padding: 0, borderWidth: 0, color: WHITE, fontSize: size, lineHeight: Math.round(size * 1.18), fontWeight: "800", textAlign: "center" }, WORD_SHADOW, NO_OUTLINE]}
           />
-          <Text style={{ color: "rgba(255,255,255,0.65)", fontSize: 12 }}>{t("notes.charsLeft", { defaultValue: "{{count}} left", count: NOTE_TEXT_MAX - text.length })}</Text>
+          <Text style={{ color: "rgba(255,255,255,0.65)", fontSize: 12, opacity: text.length >= NOTE_TEXT_MAX * 0.8 ? 1 : 0 }}>{t("notes.charsLeft", { defaultValue: "{{count}} left", count: NOTE_TEXT_MAX - text.length })}</Text>
           {!!song && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, maxWidth: "100%" }}>
               <View style={{ flexShrink: 1 }}><StatusSong song={song} /></View>

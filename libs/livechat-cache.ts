@@ -30,6 +30,26 @@ export function writeRecentChat(roomId: string | undefined, messages: LiveChatMe
   }
 }
 
+const PINS = "livechat:pins:global";
+
+/** The public chat's pins, so their bar is there from the first frame and never pushes the lines down. */
+export function readRecentPins(): LiveChatMessageData[] {
+  try {
+    const parsed = JSON.parse(storage.getString(PINS) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((m) => m && typeof m._id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeRecentPins(pins: LiveChatMessageData[]): void {
+  try {
+    storage.set(PINS, JSON.stringify(pins));
+  } catch {
+    // Only costs the bar arriving late next time.
+  }
+}
+
 /**
  * The text under a reply's quote. A photo, GIF or voice note has none, and the
  * quote used to be dropped for them, which made the reply look like it had not

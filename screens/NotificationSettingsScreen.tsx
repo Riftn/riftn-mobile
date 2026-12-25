@@ -97,6 +97,9 @@ type TypeRowProps = {
   pushDisabled: boolean;
 };
 
+/** In-app and push line up in two columns; the words sit once above them. */
+const switchColumn = { width: 62, alignItems: 'center' } as const;
+
 const TypeRow: React.FC<TypeRowProps> = ({
   config, inAppValue, pushValue, onInAppToggle, onPushToggle, inAppDisabled, pushDisabled,
 }) => {
@@ -106,7 +109,7 @@ const TypeRow: React.FC<TypeRowProps> = ({
   const pushLabel = t('settings.notifPush');
   return (
     <View className="px-4 py-3">
-      <View className="flex-row items-center mb-2.5">
+      <View className="flex-row items-center">
         <View className="mr-3 w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center" style={tile}>
           <Icon name={config.icon} size={16} color={config.iconColor} />
         </View>
@@ -114,10 +117,7 @@ const TypeRow: React.FC<TypeRowProps> = ({
           <Text className="flex-shrink text-sm font-medium text-white">{config.label}</Text>
           {config.info ? <SettingInfoButton label={config.label} info={config.info} /> : null}
         </View>
-      </View>
-      <View className="flex-row justify-end items-center ml-11 gap-5">
-        <View className="flex-row items-center">
-          <Text className="text-xs mr-2.5 text-theme-neutrals-400">{inAppLabel}</Text>
+        <View style={switchColumn}>
           <CustomSwitch
             value={inAppDisabled ? false : inAppValue}
             onValueChange={onInAppToggle}
@@ -125,8 +125,7 @@ const TypeRow: React.FC<TypeRowProps> = ({
             accessibilityLabel={`${config.label}, ${inAppLabel}`}
           />
         </View>
-        <View className="flex-row items-center">
-          <Text className="text-xs mr-2.5 text-theme-neutrals-400">{pushLabel}</Text>
+        <View style={switchColumn}>
           <CustomSwitch
             value={pushDisabled ? false : pushValue}
             onValueChange={onPushToggle}
@@ -600,17 +599,16 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           </View>
         </SettingsAnchor>
 
-        {(!pushPermissionGranted || !prefs.pushEnabled || !prefs.inAppEnabled) && (
+        {/* Phone-level push being off already has its own row at the top. */}
+        {((pushPermissionGranted && !prefs.pushEnabled) || !prefs.inAppEnabled) && (
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={pushPermissionGranted ? () => revealSetting('master-controls') : openSystemSettings}
+            onPress={() => revealSetting('master-controls')}
             className="mt-4 flex-row items-center justify-between rounded-xl bg-white/5 p-3"
             style={openRow}
           >
             <Text className="flex-1 text-sm text-white mr-2">
-              {pushPermissionGranted
-                ? t('settings.enableNotificationChannels')
-                : t('settings.enableDevicePush')}
+              {t('settings.enableNotificationChannels')}
             </Text>
             <Icon name="ChevronRight" size={16} color="#8B8D90" />
           </TouchableOpacity>
@@ -622,6 +620,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               <View className="flex-row items-center mb-2 ml-1">
                 <Icon name={category.icon} size={13} color="#9ca3af" />
                 <Text className="text-theme-neutrals-500 text-[11px] uppercase ml-1.5 tracking-widest font-semibold">{category.label}</Text>
+                <View className="flex-1" />
+                <View style={switchColumn}><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View>
+                <View style={switchColumn}><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View>
               </View>
               <View className="-mx-4">
                 {typesByCategory[category.key]?.map((type, i) => (

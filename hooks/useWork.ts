@@ -522,7 +522,7 @@ export function useAwardApplicant() {
       qc.invalidateQueries({ queryKey: ["work-job"] });
       // Not "funds escrowed": with no contract deployed this awards the work and
       // nothing else. Money moves when the submission is approved and paid.
-      toastSuccess(_copy("copy.3f0abb77152a", { defaultValue: "Awarded — they can start work" }));
+      toastSuccess(_copy("copy.3f0abb77152a", { defaultValue: "Awarded. They can start work" }));
     },
     onError: (e: any) => {
       log.error("Award failed:", e);
@@ -661,7 +661,7 @@ export function useApproveSubmission() {
     onSuccess: (result, v) => {
       qc.invalidateQueries({ queryKey: ["work-subs", v.job_id] });
       qc.invalidateQueries({ queryKey: ["work-job"] });
-      toastSuccess(result.paid ? _copy("copy.7a755d6e296a", { defaultValue: "Approved and paid" }) : result.pending ? _copy("copy.918dd78b3f8b", { defaultValue: "Payment submitted — confirmation pending" }) : _copy("copy.94ee5aa18bc4", { defaultValue: "Approved — not paid yet" }));
+      toastSuccess(result.paid ? _copy("copy.7a755d6e296a", { defaultValue: "Approved and paid" }) : result.pending ? _copy("copy.918dd78b3f8b", { defaultValue: "Payment submitted, confirmation pending" }) : _copy("copy.94ee5aa18bc4", { defaultValue: "Approved, not paid yet" }));
     },
     onSettled: (_result, _error, variables) => {
       qc.invalidateQueries({ queryKey: ['work-subs', variables.job_id] });
@@ -695,7 +695,7 @@ export function usePaySubmission() {
     onSuccess: (_d, v) => {
       qc.invalidateQueries({ queryKey: ["work-subs", v.job_id] });
       qc.invalidateQueries({ queryKey: ["work-job"] });
-      toastSuccess(_copy("copy.d3381af6ba42", { defaultValue: "Payment checked — refresh the submission for its confirmed status" }));
+      toastSuccess(_copy("copy.d3381af6ba42", { defaultValue: "Payment checked. Refresh the submission for its confirmed status" }));
     },
     onSettled: (_result, _error, variables) => {
       qc.invalidateQueries({ queryKey: ['work-subs', variables.job_id] });
@@ -812,7 +812,7 @@ export function useOpenDispute() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["work-job"] });
       qc.invalidateQueries({ queryKey: ["work-disputes-admin"] });
-      toastSuccess(_copy("copy.ef16819dcd3e", { defaultValue: "Dispute opened — admin will review" }));
+      toastSuccess(_copy("copy.ef16819dcd3e", { defaultValue: "Dispute opened. Admin will review" }));
     },
     onError: (e: any) => {
       log.error("Open dispute failed:", e);

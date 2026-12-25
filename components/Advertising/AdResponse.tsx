@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import React from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -53,7 +54,7 @@ export function AdResponse({ serve, advertiser, pause }: {
             <Text style={s.text}>{f.report ? copy.review : copy.comment + ' ' + t('common.optionalSuffix')}</Text>
             <TextInput multiline textAlignVertical="top" accessibilityLabel={f.report ? copy.review : copy.comment}
               value={f.note} maxLength={240} editable={!f.sending} onChangeText={f.setNote} style={s.input}/>
-            <View style={s.row}><Text style={s.muted}>{copy.privacy}</Text><Text style={s.muted}>{f.note.length}/240</Text></View>
+            <View style={s.row}><Text style={s.muted}>{copy.privacy}</Text><CharCount style={s.muted} length={f.note.length} max={240} /></View>
             {!!f.error && <Text accessibilityRole="alert" style={s.text}>{f.error === 'unavailable' ? copy.wait : t('common.somethingWentWrong') + ' · ' + t('common.tryAgain')}</Text>}
             <Pressable accessibilityRole="button" disabled={!f.canSend} onPress={() => void f.send()} style={[s.send, !f.canSend && { opacity: 0.45 }]}>
               <Text style={s.label}>{f.sending ? copy.sending : f.report ? copy.sendReport : copy.send}</Text>

@@ -1,3 +1,4 @@
+import { CharCount } from "../ui/CharCount";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -82,7 +83,7 @@ export default function AltTextSheet({ visible, onClose, kind, previewUri, initi
           style={{ minHeight: 110, textAlignVertical: "top" }}
         />
         <View className="flex-row items-center justify-between mt-3">
-          <Text className="text-theme-neutrals-500 text-xs">{draft.length} / {ALT_TEXT_MAX}</Text>
+          <CharCount className="text-theme-neutrals-500 text-xs" length={draft.length} max={ALT_TEXT_MAX} />
           <View className="flex-row">
             <TouchableOpacity onPress={onClose} className="rounded-xl px-4 py-2.5 mr-2" accessibilityRole="button">
               <Text className="text-white/80 text-sm">{t("common.cancel")}</Text>

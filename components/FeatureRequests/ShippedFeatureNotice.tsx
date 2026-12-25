@@ -96,8 +96,8 @@ export default function ShippedFeatureNotice() {
         </Text>
         <Text className="text-sm leading-5 mb-4" style={{ color: muted }}>
           {isPlural
-            ? _copy("copy.905392fbed15", { defaultValue: "Thanks for helping make Riftn better — {{value1}} things you asked for are now live:", value1: items.length })
-            : _copy("copy.2971f9103f78", { defaultValue: "Thanks for helping make Riftn better — something you asked for is now live:" })}
+            ? _copy("copy.905392fbed15", { defaultValue: "Thanks for helping make Riftn better. {{value1}} things you asked for are now live:", value1: items.length })
+            : _copy("copy.2971f9103f78", { defaultValue: "Thanks for helping make Riftn better. Something you asked for is now live:" })}
         </Text>
 
         <View

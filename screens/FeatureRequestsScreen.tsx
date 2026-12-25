@@ -1,3 +1,4 @@
+import { CharCount } from "../components/ui/CharCount";
 import { Modal as NightOfficeModal } from "react-native";
 import type * as DeskSpeechModule from "expo-speech";
 import { speechAvailable as deskSpeechAvailable } from "../hooks/useVoiceDub";
@@ -1098,7 +1099,7 @@ const PromptComposer: React.FC<{
           beforeStart={() => { if (isSignedIn && !needsUsername) return false; openSignIn(); return true; }}
           onText={addSpoken} />
         <View style={{ flex: 1 }} />
-        <Text style={styles.promptCount}>{description.length}/{DESC_MAX}</Text>
+        <CharCount style={styles.promptCount} length={description.length} max={DESC_MAX} />
       </View>
       <View style={styles.privateRow}>
         <View style={{ transform: [{ scale: 0.87 }] }}>

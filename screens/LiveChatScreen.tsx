@@ -1,3 +1,4 @@
+import { readRecentPins, writeRecentPins } from "../libs/livechat-cache";
 import { openSignInPage } from "../libs/signInPage";
 import { useReactionJump } from "../hooks/useReactionJump";
 import { outsidePosition } from "../libs/global-chat-reactions";
@@ -284,6 +285,12 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   } = useLiveChat(roomId === 'global' ? undefined : roomId);
   // Community moderation (downvotes) is Public Chat's only, never a topic room.
   const isPublicRoom = roomId === 'global';
+  // Last visit's pins until the room answers, so the bar never drops in late.
+  const [savedPins] = useState(() => (isPublicRoom ? readRecentPins() : []));
+  const pins = room?.roomId === roomId ? room.pinnedMessages : savedPins;
+  useEffect(() => {
+    if (isPublicRoom && room?.roomId === roomId) writeRecentPins(room.pinnedMessages || []);
+  }, [isPublicRoom, room, roomId]);
   const communityMuted = isPublicRoom && !!communityMute && communityMute.until > Date.now();
   const handleDownvote = useCallback((messageId: string) => toggleDownvote(messageId), [toggleDownvote]);
   // Signed out, a line has no downvote button (the server would refuse it).
@@ -1612,9 +1619,9 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
 
       <View style={{ flex: 1, display: whalesOn ? "none" : "flex" }} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
 
-      {room?.pinnedMessages && room.pinnedMessages.length > 0 && (
+      {!!pins?.length && (
         <PinnedMessagesBar
-          pinnedMessages={room.pinnedMessages}
+          pinnedMessages={pins}
           onPinnedPress={handlePinnedPress}
           isModerator={isModerator}
           onUnpin={handleUnpinFromBar}

@@ -544,8 +544,8 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           formatCount
           accessibilityLabel={
             myReaction
-              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
-              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
+              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}}: hold to change your reaction", value1: reactionMeta(myReaction).label })
+              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}}: hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
           }
         />
       </View>
