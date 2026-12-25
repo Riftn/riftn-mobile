@@ -20,6 +20,8 @@ const FULL = require("../../navigation/screenBonesFull.json") as {
   android: Record<string, [number, number, number, string]>;
 };
 
+const PHONE = require("../../navigation/screenBonesPhone.json") as Record<string, [string, string]>;
+
 function load() {
   let mod!: typeof import("../../components/skeleton/ScreenBones");
   jest.isolateModules(() => { mod = require("../../components/skeleton/ScreenBones"); });
@@ -41,21 +43,34 @@ it("gives Android the whole page where iPhone only has the notice", () => {
     expect(entry).toEqual(FULL.android[route]);
     expect(entry?.[3]).not.toBe(notice);
   }
-  // A page measured on iPhone that is the same page on Android keeps that layout.
-  expect(screenBonesFor("Leaderboard")).toEqual(BONES.Leaderboard);
+  // A page only ever measured on iPhone keeps that layout.
+  expect(screenBonesFor("Top100")).toEqual(BONES.Top100);
+});
+
+it("draws today's page, without boxes on the plain themes", () => {
+  mockOS = "android";
+  const { screenBonesFor } = load();
+  expect(screenBonesFor("Earnings", true)).toEqual([390, 844, 0, PHONE.Earnings[0]]);
+  expect(screenBonesFor("Earnings", false)).toEqual([390, 844, 0, PHONE.Earnings[1]]);
+  // Panels are the glass of the themes with a live background.
+  const panels = (raw: string) => raw.split(";").filter((bone) => bone.endsWith(",s")).length;
+  expect(panels(PHONE.Earnings[1])).toBeLessThan(panels(PHONE.Earnings[0]));
 });
 
 it("keeps the iPhone layout on iPhone and fills in the pages it never measured", () => {
   mockOS = "ios";
   const { screenBonesFor } = load();
+  expect(BONES.Pricing[3]).toBe(notice);
   expect(screenBonesFor("Pricing")).toEqual(BONES.Pricing);
+  expect(screenBonesFor("Earnings")?.[3]).toBe(BONES.Earnings ? BONES.Earnings[3] : PHONE.Earnings[0]);
   for (const route of Object.keys(FULL.both)) expect(screenBonesFor(route)).toEqual(BONES[route] ?? FULL.both[route]);
   // An iPhone-only notice page with nothing measured must not borrow the whole page.
   for (const route of Object.keys(FULL.android)) if (!BONES[route]) expect(screenBonesFor(route)).toBeUndefined();
 });
 
 it("every measured layout is well formed", () => {
-  for (const entry of [...Object.values(FULL.both), ...Object.values(FULL.android)]) {
+  const phone = Object.values(PHONE).flatMap((looks) => looks.map((raw) => [390, 844, 0, raw] as const));
+  for (const entry of [...Object.values(FULL.both), ...Object.values(FULL.android), ...phone]) {
     expect(entry).toHaveLength(4);
     expect(entry[2]).toBe(0);
     for (const bone of entry[3].split(";")) {

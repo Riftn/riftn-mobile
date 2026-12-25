@@ -24,7 +24,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import Icon from '../components/ui/Icon';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, ScenePane } from '../components/page/PageKit';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useUser } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs/toast';
@@ -319,7 +319,6 @@ const PlayCoinsScreen = () => {
     <View className="bg-theme-background" style={{ flex: 1 }}>
       <ScreenHeader title={t('games.playcoins.title')} icon="wallet" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.subtitle}>{t('games.playcoins.subtitle')}</Text>
         {isLoading ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : error && !data ? (
@@ -331,7 +330,6 @@ const PlayCoinsScreen = () => {
                 <PageEmpty
                   icon="wallet"
                   title={t('games.playcoins.signedOutTitle')}
-                  body={t('games.playcoins.signedOutBody')}
                   action={<KitButton label={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
                 />
               </PageSection>
@@ -389,14 +387,13 @@ const PlayCoinsScreen = () => {
             </PageSection>
           </>
         )}
-        <Text style={styles.disclaimer}>{t('games.playcoins.disclaimer')}</Text>
+        <ScenePane><Text style={styles.disclaimer}>{t('games.playcoins.disclaimer')}</Text></ScenePane>
       </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  subtitle: { color: MUTED, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   rowArt: { width: 40, height: 40, borderRadius: 20 },
   rowTitle: { color: INK, fontSize: 14, fontWeight: '600' },
@@ -415,7 +412,7 @@ const styles = StyleSheet.create({
   own: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ownArt: { width: 88, height: 88 },
   ownName: { color: INK, fontSize: 16, fontWeight: '700' },
-  disclaimer: { color: MUTED, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 20, paddingTop: 12 },
+  disclaimer: { color: MUTED, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 12 },
 });
 
 export default PlayCoinsScreen;

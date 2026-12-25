@@ -629,7 +629,6 @@ const SillyCoinScreen = () => {
         )}
       />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.intro}>{t('games.sillycoin.intro')}</Text>
         {isLoading && wallet ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
@@ -645,7 +644,6 @@ const SillyCoinScreen = () => {
 const styles = StyleSheet.create({
   transferNotifications: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 12 },
   transferNotificationsLabel: { flex: 1, color: LILAC, fontSize: 14 },
-  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
   hero: { alignItems: 'center', paddingTop: 18, paddingBottom: 16, marginHorizontal: 8, marginBottom: 10, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'hsla(311, 100%, 58%, 0.4)' },
   balanceLabel: { color: CYAN, fontSize: 11, fontWeight: '800', letterSpacing: 2.2, textTransform: 'uppercase', textShadowColor: 'hsla(188, 100%, 59%, 0.8)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } },
   balance: { color: WHITE, fontSize: 40, fontWeight: '800', marginTop: 2, paddingHorizontal: 16, fontVariant: ['tabular-nums'], textShadowColor: 'hsla(311, 100%, 58%, 0.95)', textShadowRadius: 14, textShadowOffset: { width: 0, height: 0 } },

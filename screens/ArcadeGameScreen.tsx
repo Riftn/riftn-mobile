@@ -37,6 +37,7 @@
 import { saveGameFrame } from '../libs/arcade-live';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, AppState, Alert } from "react-native";
+import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 import { Image } from "expo-image";
 import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
@@ -736,7 +737,7 @@ const ArcadeGameScreen = () => {
       {/* Boot readout. A percentage and a bar, nothing else: the only question
           somebody staring at a black screen has is "is this doing anything". */}
       {!failed && showBoot ? (
-        <View style={[styles.boot, riftoff && styles.riftBoot]} pointerEvents="box-none">
+        <Animated.View exiting={FadeOut.duration(200)} style={[styles.boot, riftoff && styles.riftBoot]} pointerEvents="box-none">
           {riftoff ? (
             <>
               <Image source={{ uri: game.art }} style={styles.riftScene} contentFit="cover" contentPosition="top" accessible={false} />
@@ -765,7 +766,7 @@ const ArcadeGameScreen = () => {
           <Pressable onPress={dismiss} hitSlop={10}>
             <Text style={[styles.bootHide, riftoff && styles.riftText]}>{t("arcade.hideThis")}</Text>
           </Pressable>
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
@@ -848,7 +849,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 14,
-    backgroundColor: "rgba(0,0,0,0.85)",
+    backgroundColor: "#000000",
   },
   bootTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   bootTrack: {

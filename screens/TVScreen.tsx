@@ -49,7 +49,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import { openExternalLink } from "../libs/links.utils";
 import { TV_APP_URL } from "../libs/tvApp";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ScenePane, useTilePane } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { formatCount } from "../libs/format-count";
 import useKeyboard from "../hooks/useKeyboard";
@@ -305,6 +305,7 @@ const TVTopBar: React.FC<{
   onSearchPick: (channel: TVChannel) => void;
 }> = ({ filter, currentId, top, maxHeight, onBack, onFilter, onSearchPick }) => {
   const { t } = useTranslation();
+  const chipPane = useTilePane();
   const starred = useStarredChannelIds();
   const [search, setSearch] = useSurfaceDraft("screens/TVScreen.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
@@ -415,7 +416,7 @@ const TVTopBar: React.FC<{
           accessibilityLabel={`${t("tv.filterCountry")}: ${chipLabel}`}
           style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
         >
-          <View style={[styles.chipFill, chipOpen && styles.chipFillOpen]}>
+          <View style={[styles.chipFill, chipPane, chipOpen && styles.chipFillOpen]}>
             {filter === TV_FILTER_STARRED && (
               <Icon name="Star" size={13} color={chipOpen ? "#111114" : "#FFFFFF"} fill={chipOpen ? "#111114" : "#FFFFFF"} />
             )}
@@ -707,6 +708,7 @@ export default function TVScreen() {
 
       {channel ? (
         <>
+          <ScenePane edge style={styles.info}>
           <View style={styles.meta}>
             <ChannelLogo channel={channel} size={40} />
             <View style={styles.rowText}>
@@ -755,6 +757,7 @@ export default function TVScreen() {
               )}
             />
           </View>
+          </ScenePane>
 
           {/* Live chat fills the space under the strip, one room per channel.
               The screen runs edge to edge, and on Android the keyboard height
@@ -774,6 +777,7 @@ export default function TVScreen() {
       ) : waiting ? (
         // The same rows, waiting: nothing moves when the channel arrives.
         <View pointerEvents="none">
+          <ScenePane edge style={styles.info}>
           <View style={styles.meta}>
             <View style={[styles.logo, { width: 40, height: 40 }]} />
             <View style={[styles.rowText, { gap: 8 }]}>
@@ -786,6 +790,7 @@ export default function TVScreen() {
               <View key={i} style={styles.stripItem}><View style={[styles.logo, { width: 44, height: 44 }]} /></View>
             ))}
           </View>
+          </ScenePane>
         </View>
       ) : channels.isError ? (
         <PageEmpty
@@ -833,6 +838,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
     flexShrink: 0,
   },
+  info: { marginTop: 8 },
   meta: {
     flexDirection: "row",
     alignItems: "center",

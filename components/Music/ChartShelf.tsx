@@ -1,5 +1,5 @@
 import { useAppTheme } from "../../context/ThemeContext";
-import { PageTabs } from "../page/PageKit";
+import { PageTabs, ScenePane } from "../page/PageKit";
 import { spaceMusicChart } from '../Home/spaceMusicArtists';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { glowLine } from "../ui/glow";
@@ -125,16 +125,23 @@ function ChartShelf<S extends string>({
     if (listRows.length > 1) setSelectedId(listRows[(selectedIndex + 1) % listRows.length].id);
   };
 
+  // The player's picture where it opens by itself, then the list's own rows.
   const skeleton = (
-    <ScrollView horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.skeleton}>
-      {[0, 1, 2].map(i => (
-        <View key={i} style={styles.skeletonCard}>
-          <SkeletonBlock style={styles.skeletonMedia} />
-          <SkeletonBlock style={styles.skeletonLine} />
-          <SkeletonBlock style={styles.skeletonLineShort} />
-        </View>
-      ))}
-    </ScrollView>
+    <View style={styles.body}>
+      {!compact && <SkeletonBlock style={styles.skeletonMedia} />}
+      <View style={styles.list}>
+        {[0, 1, 2, 3, 4].map(i => (
+          <View key={i} style={styles.row}>
+            <SkeletonBlock style={styles.skeletonRank} />
+            {thumbs !== "none" && <SkeletonBlock style={[styles.thumb, thumbs === "square" && styles.thumbSquare]} />}
+            <View style={styles.rowText}>
+              <SkeletonBlock style={[styles.skeletonLine, { width: i % 2 ? "55%" : "75%" }]} />
+              <SkeletonBlock style={styles.skeletonLineShort} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 
   // A new order starts at its number one, scrolled back to the top.
@@ -174,7 +181,7 @@ function ChartShelf<S extends string>({
   );
 
   return (
-    <View style={styles.section}>
+    <ScenePane style={styles.section}>
       <SectionHeader
         icon={icon}
         title={title}
@@ -271,7 +278,7 @@ function ChartShelf<S extends string>({
           </ListFade>
         </View>
       )}
-    </View>
+    </ScenePane>
   );
 }
 
@@ -310,11 +317,10 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: FEED_SIDE, gap: 12 },
   empty: { paddingHorizontal: FEED_SIDE, paddingVertical: 24, alignItems: "center" },
   emptyText: { color: "rgba(255,255,255,0.6)", fontSize: 14 },
-  skeleton: { flexDirection: "row", gap: 12, paddingLeft: FEED_SIDE, paddingRight: 32, overflow: "hidden" },
-  skeletonCard: { width: 280 },
-  skeletonMedia: { width: 280, aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)" },
-  skeletonLine: { marginTop: 8, height: 12, width: "75%", borderRadius: 4, backgroundColor: "rgba(255,255,255,0.06)" },
-  skeletonLineShort: { marginTop: 4, height: 10, width: "50%", borderRadius: 4, backgroundColor: "rgba(255,255,255,0.06)" },
+  skeletonMedia: { width: "100%", aspectRatio: 16 / 9, borderRadius: 12 },
+  skeletonRank: { width: 16, height: 12, marginRight: 6, borderRadius: 4 },
+  skeletonLine: { height: 13, marginVertical: 4, borderRadius: 4 },
+  skeletonLineShort: { height: 11, width: "35%", marginVertical: 3, borderRadius: 4 },
   list: { height: LIST_HEIGHT },
   listContent: { paddingBottom: 40 },
   row: {

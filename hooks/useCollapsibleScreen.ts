@@ -1,8 +1,14 @@
-import { useCallback } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '../context/ThemeContext';
 import { useCollapsibleHeader } from './useCollapsibleHeader';
 import { usePanelScrollEvents } from './useFeedScrollLifecycle';
+import { recallLayout, recalledSize, rememberLayout } from '../libs/launchLayoutMemo';
+
+// Its rows drawn before the header's height is known sit under the header's
+// own buttons, then jump. They wait for the height instead.
+const WAITING = { opacity: 0 } as const;
 
 /**
  * Everything a screen needs to get the hide-on-scroll header, in one hook.
@@ -18,7 +24,7 @@ import { usePanelScrollEvents } from './useFeedScrollLifecycle';
  *
  * Usage — note that the header is rendered last, over the scroller:
  *
- *   const { headerProps, listProps, refreshOffset } = useCollapsibleScreen();
+ *   const { headerProps, listProps, refreshOffset } = useCollapsibleScreen('stores');
  *   ...
  *   <Animated.FlatList {...listProps({ padding: 16 })}
  *     refreshControl={<RefreshControl progressViewOffset={refreshOffset} … />} />
@@ -28,7 +34,12 @@ import { usePanelScrollEvents } from './useFeedScrollLifecycle';
  * worklet, so it runs on the UI thread and never touches the JS thread while
  * you scroll.
  */
-export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
+export function useCollapsibleScreen(name: string, options?: { bottomPadding?: number }) {
+  const { theme } = useAppTheme();
+  const { width } = useWindowDimensions();
+  // The height from the last visit, so the page opens with its rows in place.
+  const memo = `${name}:${theme}:${Math.round(width)}`;
+  const [initialHeight] = useState(() => recalledSize(recallLayout(memo), 'headerHeight', 0));
   const {
     headerHeight,
     headerAnimatedStyle,
@@ -37,7 +48,8 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
     scrollHandler,
     showHeader,
     translateY,
-  } = useCollapsibleHeader();
+  } = useCollapsibleHeader({ initialHeight });
+  useEffect(() => { if (headerHeight > 0) rememberLayout(memo, { headerHeight }); }, [memo, headerHeight]);
   const insets = useSafeAreaInsets();
   // Hold cache writes through momentum on Leaderboard and Communities.
   // The continuous header animation stays on the UI thread.
@@ -49,6 +61,7 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
   const listProps = useCallback(
     (contentContainerStyle?: StyleProp<ViewStyle>) => ({
       ...panelEvents,
+      style: headerHeight > 0 ? undefined : WAITING,
       onScroll: scrollHandler,
       scrollEventThrottle: 16,
       showsVerticalScrollIndicator: false,
@@ -68,6 +81,8 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
     listProps,
     /** For RefreshControl's progressViewOffset. */
     refreshOffset: headerHeight,
+    /** For what stands in for the list (loading, an error): below the header, and not before its height is known. */
+    standInStyle: headerHeight > 0 ? { paddingTop: headerHeight } : WAITING,
     /** Measured header height, for anything positioned by hand. */
     headerHeight,
     /** Bring the header back — e.g. when focusing an input inside it. */

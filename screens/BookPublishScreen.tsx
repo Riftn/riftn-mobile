@@ -25,7 +25,7 @@ import { Buffer } from "buffer";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import CustomSwitch from "../components/ui/CustomSwitch";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane } from "../components/page/PageKit";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
@@ -708,7 +708,7 @@ export default function BookPublishScreen() {
         <View style={styles.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {[1, 2, 3].map((s) => <View key={s} style={[styles.stepBar, { backgroundColor: s <= step ? "#FFFFFF" : c.hairline }]} />)}
         </View>
-        {step === 1 ? step1 : step === 2 ? step2 : step3}
+        <ScenePane gutter={12}>{step === 1 ? step1 : step === 2 ? step2 : step3}</ScenePane>
         <View style={{ marginTop: 24, gap: 8 }}>
           {step < 3 ? (
             <>

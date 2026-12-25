@@ -52,6 +52,7 @@ import Icon from "../components/ui/Icon";
 import Avatar from "../components/common/Avatar";
 import { getArcadeGame } from "../config/arcade-games";
 import ScreenHeader from "../components/ScreenHeader";
+import { KitButton, PageEmpty, ScenePane, useKitColors } from "../components/page/PageKit";
 import { Image } from "expo-image";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { supabase } from "../services/supabase";
@@ -233,13 +234,14 @@ const ChallengeRow = ({
   const { t } = useTranslation();
   const profile = useWorkProfile(match.created_by);
   const name = workProfileName(profile, match.created_by);
+  const { hairline } = useKitColors();
   const minutes = Math.round(match.clock_initial_ms / 60_000);
   const recordLine =
     !record || record.played === 0
       ? t("arcade.chessOnline.firstBattle")
       : t("arcade.chessOnline.record", { wins: record.wins, losses: record.losses, draws: record.draws });
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { borderBottomColor: hairline }]}>
       <View style={styles.rowWho}>
         <Avatar uri={workProfileAvatar(profile, 40)} size={40} name={name} />
         <View style={styles.rowText}>
@@ -284,10 +286,11 @@ const ChallengeRow = ({
 
 const LadderRow = ({ row, rank, mine }: { row: ChessLadderRow; rank: number; mine: boolean }) => {
   const { t } = useTranslation();
+  const { hairline } = useKitColors();
   const profile = useWorkProfile(row.wallet);
   const name = workProfileName(profile, row.wallet);
   return (
-    <View style={[styles.ladderRow, mine && styles.ladderRowMine]}>
+    <View style={[styles.ladderRow, { borderBottomColor: hairline }, mine && styles.ladderRowMine]}>
       <Text style={[styles.ladderRank, { color: PODIUM[rank - 1] ?? "#52525B" }]}>{rank}</Text>
       <Avatar uri={workProfileAvatar(profile, 32)} size={32} name={name} />
       <View style={styles.rowText}>
@@ -324,9 +327,8 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
     staleTime: 60_000,
   });
   return (
-    <View style={styles.ladder}>
+    <ScenePane gutter={12} style={styles.ladder}>
       <View style={styles.ladderHead}>
-        <Icon name="Trophy" size={18} color="#A1A1AA" />
         <Text style={styles.sectionTitle}>{t("arcade.kingsGambitBoardTitle")}</Text>
       </View>
       <Text style={styles.ladderBlurb}>{t("arcade.kingsGambitBoardBlurb")}</Text>
@@ -341,7 +343,7 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
           <LadderRow key={row.wallet} row={row} rank={index + 1} mine={Boolean(wallet) && row.wallet === wallet} />
         ))
       )}
-    </View>
+    </ScenePane>
   );
 };
 
@@ -804,15 +806,19 @@ const ArcadeChessOnlineScreen = () => {
       >
         <Image source={{ uri: `${WEBSITE_LINK}/arcade/crownfall.svg` }} contentFit="cover"
           style={{ width: "100%", aspectRatio: 3, marginBottom: 16 }} />
-        <Pressable
+        <KitButton
+          variant="quiet"
+          label={t("arcade.chessOnline.playComputer")}
           onPress={() => navigation.navigate(ScreenNames.ArcadeGame, { slug: "kings-gambit" })}
-          hitSlop={8}
-        >
-          <Text style={styles.link}>{t("arcade.chessOnline.playComputer")}</Text>
-        </Pressable>
+        />
 
         {!wallet ? (
-          <Text style={styles.signInTitle}>{t("arcade.chessOnline.signInTitle")}</Text>
+          <ScenePane gutter={12}>
+            <PageEmpty
+              title={t("arcade.chessOnline.signInTitle")}
+              action={<KitButton label={t("games.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
+            />
+          </ScenePane>
         ) : (
           <>
             {myLiveMatch ? (
@@ -865,6 +871,7 @@ const ArcadeChessOnlineScreen = () => {
               </Pressable>
             </ThemePanel>
 
+            <ScenePane gutter={12} style={styles.list}>
             <Text style={[styles.sectionTitle, styles.listTitle]}>{t("arcade.chessOnline.openChallenges")}</Text>
             {lobbyLoading ? (
               <Text style={styles.muted}>{t("arcade.chessOnline.loadingLobby")}</Text>
@@ -883,6 +890,7 @@ const ArcadeChessOnlineScreen = () => {
                 />
               ))
             )}
+            </ScenePane>
           </>
         )}
 
@@ -896,7 +904,6 @@ const ArcadeChessOnlineScreen = () => {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 12, paddingTop: 8, gap: 10 },
-  link: { color: "#A1A1AA", fontSize: 12, textDecorationLine: "underline", paddingHorizontal: 2 },
   card: {
     borderRadius: 16,
     padding: 16,
@@ -905,7 +912,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.06)",
     gap: 12,
   },
-  signInTitle: { color: "#D4D4D8", fontSize: 14, textAlign: "center", paddingVertical: 16 },
   resume: {
     borderRadius: 16,
     paddingHorizontal: 16,
@@ -918,7 +924,8 @@ const styles = StyleSheet.create({
   resumeTitle: { color: "#FDE68A", fontSize: 14, fontWeight: "500" },
   resumeAction: { color: "#FBBF24", fontSize: 12, fontWeight: "600" },
   sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  listTitle: { marginTop: 8, paddingHorizontal: 2 },
+  list: { gap: 4 },
+  listTitle: { marginTop: 8, marginBottom: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#27272A" },
   chipOn: { backgroundColor: "#FFFFFF" },
@@ -941,12 +948,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    borderRadius: 12,
-    paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: "#18181B",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowWho: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 },
   rowText: { flex: 1, minWidth: 0, gap: 1 },
@@ -965,9 +968,9 @@ const styles = StyleSheet.create({
   rowButtonMutedLabel: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
   rowButtonPrimary: { backgroundColor: colors.accent },
   rowButtonPrimaryLabel: { color: colors.accentForeground, fontSize: 12, fontWeight: "600" },
-  ladder: { marginTop: 18, gap: 6 },
-  ladderHead: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 2 },
-  ladderBlurb: { color: "#71717A", fontSize: 11, lineHeight: 16, paddingHorizontal: 2, marginBottom: 2 },
+  ladder: { marginTop: 8 },
+  ladderHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  ladderBlurb: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, marginTop: 2, marginBottom: 4 },
   ladderEmpty: { paddingVertical: 16 },
   ladderEmptyText: { color: "#71717A", fontSize: 12, textAlign: "center" },
   ladderSkeleton: { height: 52, borderRadius: 12, backgroundColor: "#18181B" },
@@ -975,14 +978,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 12,
-    paddingHorizontal: 12,
     paddingVertical: 9,
-    backgroundColor: "#18181B",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  ladderRowMine: { backgroundColor: "rgba(255,255,255,0.07)", borderColor: "rgba(255,255,255,0.2)" },
+  ladderRowMine: { backgroundColor: "rgba(255,255,255,0.07)", marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8, borderBottomColor: "transparent" },
   ladderRank: { width: 22, textAlign: "center", fontSize: 12, fontWeight: "700", fontVariant: ["tabular-nums"] },
   ladderDetail: { color: "#71717A", fontSize: 11 },
   ladderValue: { alignItems: "flex-end" },

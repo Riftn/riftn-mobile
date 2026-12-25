@@ -8,7 +8,7 @@ import { tokenLabel } from '../../libs/token-label';
  * paid them, followers who followed during the broadcast.
  */
 import React, { useState } from "react";
-import { ActivityIndicator, Share, Text, TouchableOpacity, View } from "react-native";
+import { Share, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import PersonAvatar from "../common/PersonAvatar";
@@ -19,6 +19,7 @@ import { formatStreamDuration, getLastEndedStreamId, getStreamRecap, type Stream
 import { formatCount } from '../../libs/format-count';
 import BroadcasterViewersSheet from "../LiveProducer/BroadcasterViewersSheet";
 import { personName } from "../../libs/person-name";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 interface Props {
   address: string | null | undefined;
   /** A stream to recap instead, e.g. the one just ended. */
@@ -57,7 +58,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
     refetchInterval: (q) => (q.state.data && !q.state.data.endedAt ? 30_000 : false),
   });
 
-  if (target.isLoading || recap.isLoading) return <ActivityIndicator color="#a1a1aa" />;
+  if (target.isLoading || recap.isLoading) return <PageContentSkeleton section shape="figures" style={{ paddingHorizontal: 0 }} />;
   if (!id) return <Text className="text-theme-neutrals-500 text-sm">{t("liveRecap.none")}</Text>;
   const r = recap.data;
   if (recap.isError || !r) return <Text className="text-theme-neutrals-400 text-sm">{t("liveRecap.loadFailed")}</Text>;

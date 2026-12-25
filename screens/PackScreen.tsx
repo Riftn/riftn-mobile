@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import SmartImage from "../components/common/SmartImage";
 import Icon from "../components/ui/Icon";
 import ReportModal from "../components/common/ReportModal";
@@ -62,10 +63,6 @@ const KIND_LABEL: Record<PackKind, string> = {
 
 /** How many images one pick may upload at once, as on web. */
 const MAX_PICK = 50;
-
-function shortAddress(a: string) {
-  return `${a.slice(0, 6)}…${a.slice(-4)}`;
-}
 
 export default function PackScreen() {
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Pack>>();
@@ -413,7 +410,14 @@ export default function PackScreen() {
         <PageSection>
 
         {items.isLoading ? (
-          <PageContentSkeleton section />
+          <View style={styles.grid} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {Array.from({ length: Math.min(pack.item_count, 24) }, (_, i) => (
+              <View key={i} style={{ width: gif ? "50%" : "25%", padding: 4 }}>
+                <SkeletonBlock style={[styles.tile, { aspectRatio: gif ? 16 / 9 : 1 }]} />
+                {!gif && <View style={styles.labelRoom} />}
+              </View>
+            ))}
+          </View>
         ) : list.length ? (
           <View style={styles.grid}>
             {list.map((it) => (
@@ -522,5 +526,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "rgba(0,0,0,0.7)",
   },
+  labelRoom: { height: 17 },
   itemLabel: { color: "#A1A1AA", fontSize: 10, textAlign: "center", marginTop: 3 },
 });

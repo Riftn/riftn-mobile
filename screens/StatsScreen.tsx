@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useSceneText } from "../theme/sceneText";
 import {
   KeyboardAvoidingView,
   Pressable,
@@ -253,6 +254,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
  */
 function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { activeMonth: number } | null }) {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const { colors } = useAppTheme();
   const formatDate = useMissionDate();
   const ink = { color: colors.foreground };
@@ -290,7 +292,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
           </View>
         ))}
       </PageSection>
-      <Text style={[styles.source, styles.note, muted]}>{t("insights.date", { time })}</Text>
+      <Text style={[styles.source, styles.note, muted, onScene]}>{t("insights.date", { time })}</Text>
     </>
   );
 }

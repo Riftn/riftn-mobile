@@ -69,6 +69,7 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { openMessageReport } from "../components/common/MessageReportHost";
 import { ConfirmTick } from "../components/ui/ConfirmTick";
 import { haptic } from "../libs/haptics";
+import { usePersonHandle } from "../hooks/usePersonName";
 
 const COMMENT_MAX = 500;
 /** Replies shown before a thread collapses behind "Show N more replies". */
@@ -86,7 +87,6 @@ function timeAgo(iso: string, t: TFunction): string {
   return t("governance.monthsAgo", { count: Math.floor(d / 30) });
 }
 
-const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 // ── Comment row ─────────────────────────────────────────────────────────────
 
@@ -105,7 +105,7 @@ const CommentRow: React.FC<{
 }> = ({ comment, isOwn, isProposalAuthor, highlighted, threadLineAbove, threadLineBelow, onReply, onDelete, onReport, onHighlightMeasured }) => {
   const { t } = useTranslation();
   const { showUserProfile } = useUserProfileSheet();
-  const name = comment.username ? `@${comment.username}` : shortAddr(comment.wallet_address);
+  const name = usePersonHandle(comment.wallet_address, comment);
   // Same translate line as post comments: auto when the reader has it on,
   // otherwise one tap.
   const translationTexts = useMemo(() => ({ content: comment.content || "" }), [comment.content]);
@@ -230,6 +230,8 @@ export default function GovernanceProposalScreen() {
 
   const [draft, setDraft] = useSurfaceDraft("screens/GovernanceProposalScreen.tsx:draft", "");
   const [replyTo, setReplyTo] = useDraftState<ProposalComment | null>(`proposal:${proposalId}:reply`, null);
+  const replyToName = usePersonHandle(replyTo?.wallet_address, replyTo);
+  const authorHandle = usePersonHandle(proposal?.author_wallet_address, { username: proposal?.author_username });
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const scrollRef = useRef<ScrollView>(null);
   const inputRef = useRef<TextInput>(null);
@@ -447,7 +449,7 @@ export default function GovernanceProposalScreen() {
     );
   };
   const authorName = proposal
-    ? proposal.author_username || shortAddr(proposal.author_wallet_address)
+    ? proposal.author_username || authorHandle.replace(/^@/, "")
     : "";
 
   return (
@@ -604,7 +606,7 @@ export default function GovernanceProposalScreen() {
               <View style={styles.replyingBar}>
                 <Text style={styles.replyingText} numberOfLines={1}>
                   {t("governance.discussion.replyingTo", {
-                    name: replyTo.username ? `@${replyTo.username}` : shortAddr(replyTo.wallet_address),
+                    name: replyToName,
                   })}
                 </Text>
                 <Pressable

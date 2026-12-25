@@ -9,7 +9,7 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
+  StyleSheet,
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -17,6 +17,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
+import { ScenePane } from "../components/page/PageKit";
 import ConfirmModal from "../components/common/ConfirmModal";
 import Avatar from "../components/common/Avatar";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -45,8 +46,10 @@ interface RouteParams {
 
 /* ─── Section Header ────────────────────────────────────────── */
 
+const styles = StyleSheet.create({ group: { paddingTop: 24 } });
+
 const SectionHeader: React.FC<{ title: string }> = ({ title }) => (
-  <Text className="text-white text-base font-semibold px-4 pt-6 pb-1">{title}</Text>
+  <Text className="text-white text-base font-semibold px-4 pb-1">{title}</Text>
 );
 
 /* ─── User Row ─────────────────────────────────────────────── */
@@ -275,7 +278,8 @@ const LiveChatInfoScreen: React.FC = () => {
           <DeHubRefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
         }
       >
-        <View className="px-4 pt-4 pb-2">
+        <ScenePane edge openStyle={{ paddingTop: 16 }}>
+        <View className="px-4 pb-2">
           <Text className="text-white text-lg font-semibold">{room?.name || t("publicChat.title")}</Text>
           {room?.description ? (
             <Text className="text-theme-neutrals-400 text-sm mt-1">{room.description}</Text>
@@ -295,9 +299,10 @@ const LiveChatInfoScreen: React.FC = () => {
             value={<>{room.minStakeRequired.toLocaleString()} <DhbCoin size={14} /></>}
           />
         )}
+        </ScenePane>
 
         {room?.pinnedMessages && room.pinnedMessages.length > 0 && (
-          <>
+          <ScenePane edge openStyle={styles.group}>
             <SectionHeader title={t("screens.pinnedMessages")} />
             <View>
               {room.pinnedMessages.map((msg, idx) => (
@@ -322,15 +327,14 @@ const LiveChatInfoScreen: React.FC = () => {
                 </React.Fragment>
               ))}
             </View>
-          </>
+          </ScenePane>
         )}
 
+        <ScenePane edge openStyle={styles.group}>
         <SectionHeader title={t("screens.moderators")} />
         <View>
           {profilesLoading && modProfiles.length === 0 ? (
-            <View className="items-center py-6">
-              <ActivityIndicator size="small" color="rgba(255,255,255,0.3)" />
-            </View>
+            <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
           ) : modProfiles.length === 0 ? (
             <View className="px-4 py-3">
               <Text className="text-theme-neutrals-400 text-sm">{t("liveChat.noModerators")}</Text>
@@ -344,15 +348,14 @@ const LiveChatInfoScreen: React.FC = () => {
             ))
           )}
         </View>
+        </ScenePane>
 
         {passedIsMod && (
-          <>
+          <ScenePane edge openStyle={styles.group}>
             <SectionHeader title={t("screens.bannedUsers")} />
-            <View className="mb-8">
+            <View>
               {profilesLoading && bannedProfiles.length === 0 ? (
-                <View className="items-center py-6">
-                  <ActivityIndicator size="small" color="rgba(255,255,255,0.3)" />
-                </View>
+                <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
               ) : bannedProfiles.length === 0 ? (
                 <View className="px-4 py-3">
                   <Text className="text-theme-neutrals-400 text-sm">{t("liveChat.noBannedUsers")}</Text>
@@ -378,7 +381,7 @@ const LiveChatInfoScreen: React.FC = () => {
                 ))
               )}
             </View>
-          </>
+          </ScenePane>
         )}
 
         <View className="h-10" />

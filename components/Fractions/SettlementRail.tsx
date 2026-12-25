@@ -12,9 +12,10 @@ import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-nati
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
-import { deadlineLabel, fmt, shortAddress, WARN } from "./fractionFormat";
+import { deadlineLabel, fmt, WARN } from "./fractionFormat";
 import { useOpenTrades, useFractionWallet, type FractionTrade } from "../../hooks/useFractionMarket";
 import { useSettleTrade, isFreeClaim } from "../../hooks/useFractionCheckout";
+import { usePersonName } from "../../hooks/usePersonName";
 
 const TradeRow: React.FC<{
   trade: FractionTrade;
@@ -30,13 +31,14 @@ const TradeRow: React.FC<{
   const { t } = useTranslation();
   const { text, overdue } = deadlineLabel(trade.settle_by, t);
   const counterparty = direction === "out" ? trade.buyer_address : trade.seller_address;
+  const counterpartyName = usePersonName(counterparty);
 
   return (
     <View style={[styles.row, overdue && styles.rowOverdue]}>
       <View style={styles.rowHead}>
         <Icon name={direction === "out" ? "ArrowUpRight" : "ArrowDownLeft"} size={13} color="#A1A1AA" />
         <Text style={styles.rowMeta} numberOfLines={1}>
-          {t("fractions.postCounterparty", { id: trade.token_id, address: shortAddress(counterparty) })}
+          {t("fractions.postCounterparty", { id: trade.token_id, address: counterpartyName })}
         </Text>
         {!!text && (
           <View style={styles.deadline}>

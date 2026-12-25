@@ -350,11 +350,20 @@ const AssetRefCardComponent: React.FC<{ assetRef: AssetRef }> = ({
 export const AssetRefCard = memo(AssetRefCardComponent);
 
 /** Cards for the refs a surface found, in order. */
+/**
+ * $RIFT, $RIFTN, $DHB and $DEHUB are one token: a post naming two of them
+ * showed the same card twice.
+ */
+function onceForOwnToken(refs: AssetRef[]): AssetRef[] {
+  const first = refs.findIndex(isOwnTokenRef);
+  return refs.filter((ref, i) => i === first || !isOwnTokenRef(ref));
+}
+
 function AssetRefCardsComponent({ refs }: { refs: AssetRef[] }) {
   if (refs.length === 0) return null;
   return (
     <>
-      {refs.map((ref) => (
+      {onceForOwnToken(refs).map((ref) => (
         <AssetRefCard key={`${ref.kind}:${ref.value}`} assetRef={ref} />
       ))}
     </>

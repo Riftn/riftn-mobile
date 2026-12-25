@@ -1,4 +1,5 @@
 import FreehandShapeControls from "./FreehandShapeControls";
+import { useSceneText } from "../../theme/sceneText";
 import FreehandPointControls from "./FreehandPointControls";
 import ShapeStrokeEdges from "./ShapeStrokeEdges";
 import BrandPresetLibrary from "./BrandPresetLibrary";
@@ -358,6 +359,7 @@ export function TemplateTiles(props: {
   busyId: string | null;
   onPick: (id: string) => void;
 }) {
+  const onScene = useSceneText();
   return (
     <View className="flex-row flex-wrap" style={{ gap: 10 }}>
       {props.templates.map((tpl) => (
@@ -378,8 +380,8 @@ export function TemplateTiles(props: {
               ? <TemplateMiniature ops={tpl.ops} aspect={tpl.aspect} />
               : <View className="rounded-md" style={{ width: "60%", height: "70%", backgroundColor: tpl.preview.bg }} />}
           </View>
-          <Text className="text-xs font-medium text-white/90 px-0.5" numberOfLines={2}>{tpl.title}</Text>
-          <Text className="text-[10px] text-white/60 px-0.5">{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
+          <Text className="text-xs font-medium text-white/90 px-0.5" style={onScene} numberOfLines={2}>{tpl.title}</Text>
+          <Text className="text-[10px] text-white/60 px-0.5" style={onScene}>{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
         </Pressable>
       ))}
     </View>

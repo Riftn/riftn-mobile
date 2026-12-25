@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, ScenePane } from "../components/page/PageKit";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -277,7 +277,7 @@ export default function AppsScreen() {
         </View>
 
         {categories.length > 0 ? (
-          <GlowTabs
+          <ScenePane pinned><GlowTabs
             style={styles.tabs}
             tabs={["all", ...categories].map((c) => ({
               id: c,
@@ -285,7 +285,7 @@ export default function AppsScreen() {
             }))}
             value={category}
             onChange={setCategory}
-          />
+          /></ScenePane>
         ) : null}
 
         {!query && category === "all" && added.length > 0 ? (

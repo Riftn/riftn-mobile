@@ -11,6 +11,7 @@ import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, PanRe
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../../theme/sceneText";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAudioPlayer } from "expo-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -170,6 +171,7 @@ export function NoteTile({ author, note, label, onPress, placeholder, own }: { a
   const avatar = getAvatarUrl(author.avatarImageUrl, 56);
   const left = useNoteLeft(note);
   const gif = note?.gifUrl || null;
+  const onScene = useSceneText();
   const showBubble = !note || !!note.text || (!gif && (!!note.song || !!note.location));
   return (
     <Pressable onPress={onPress} style={{ width: 84, alignItems: "center", gap: 4, paddingTop: 2 }} accessibilityRole="button" accessibilityLabel={label}>
@@ -182,7 +184,7 @@ export function NoteTile({ author, note, label, onPress, placeholder, own }: { a
           : <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={FACE} name={nameOf(author)} />}
         {note ? <NoteRing left={left} /> : null}
       </View>
-      <Text className="text-theme-neutrals-400 text-[11px]" numberOfLines={1} style={{ maxWidth: 80 }}>{label}</Text>
+      <Text className="text-theme-neutrals-400 text-[11px]" numberOfLines={1} style={[{ maxWidth: 80 }, onScene]}>{label}</Text>
     </Pressable>
   );
 }
@@ -736,6 +738,7 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
   author: StoryAuthor; note: Note | null; own?: boolean; label: string; onPress: () => void; onMenu: () => void;
 }) {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const { isLight, pageColors } = useAppTheme();
   const avatar = getAvatarUrl(author.avatarImageUrl, 60);
   const said = useNoteWords(note?.text, own).shown;
@@ -774,7 +777,7 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
           </View>
         ) : null}
       </View>
-      <Text className={own ? "text-theme-neutrals-400" : "text-white"} numberOfLines={1} style={{ marginTop: 6, maxWidth: 82, fontSize: 11.5, fontWeight: "600" }}>{tileLabel}</Text>
+      <Text className={own ? "text-theme-neutrals-400" : "text-white"} numberOfLines={1} style={[{ marginTop: 6, maxWidth: 82, fontSize: 11.5, fontWeight: "600" }, onScene]}>{tileLabel}</Text>
     </Pressable>
   );
 }

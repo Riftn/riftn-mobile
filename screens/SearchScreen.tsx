@@ -62,12 +62,13 @@ import { useIsFocusedLazy } from "../hooks/useIsFocusedLazy";
 import { useQueryClient } from '@tanstack/react-query';
 import ScreenHeader from "../components/ScreenHeader";
 import { PILL_ROW_HEIGHT } from "../components/page/pillMetrics";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, useFlatPage } from "../components/page/PageKit";
 import SwipeableRow from "../components/common/SwipeableRow";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useCollapsibleHeader } from "../hooks/useCollapsibleHeader";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../libs/feedVisibility";
+import { toastError, toastInfo } from "../libs/toast";
 import FeedCard from "../components/Home/FeedCard";
 import { resolveViewCount } from "../libs/numbers.util";
 import SearchAccountCard from "../components/Search/SearchAccountCard";
@@ -189,6 +190,16 @@ async function fetchSearchPage(q: string, tab: TabKey, page: number) {
 /** Last trending list per Explore tab + category, so a tab seen before opens without a placeholder. */
 const trendingCache = new Map<string, { rows: UnifiedFeedItem[]; fetchedAt: number }>();
 
+type IdleList = { key: string; rows: UnifiedFeedItem[]; loading: boolean; failed?: boolean };
+const NO_ROWS: UnifiedFeedItem[] = [];
+const exploreListKey = (tab: TabKey, category: string | null, sort: TrendSort) => `${tab}|${category ?? ""}|${category ? "" : sort}`;
+/** What a tab or topic opens with: its last list, or the placeholder. */
+function openIdleList(key: string, weekly: boolean): IdleList {
+  const cached = trendingCache.get(key);
+  const seen = cached && (!weekly || Date.now() - cached.fetchedAt < DATE_RANGE_MS.week) ? cached.rows : undefined;
+  return { key, rows: seen ?? NO_ROWS, loading: !seen };
+}
+
 /** Scroller's Explore: rows of the wall above the lists, and of the week's posts in them. */
 const WALL_LEAD_ROWS = 4;
 const WALL_WEEK_ROWS = 2;
@@ -291,7 +302,8 @@ const SearchScreen: React.FC = () => {
   usePerfProbe("SearchScreen");
   const panelEvents = usePanelScrollEvents();
   const { t } = useTranslation();
-  const { isMinimal, isLight, theme, skin } = useAppTheme();
+  const { isLight, theme, skin } = useAppTheme();
+  const flat = useFlatPage();
   const scroller = theme === "scroller" && skin;
   const insets = useSafeAreaInsets();
   // The header floats over the KeyboardAvoidingView rather than sitting above
@@ -363,15 +375,18 @@ const SearchScreen: React.FC = () => {
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [inputFocused, setInputFocused] = useState(false);
 
-  // Trending
-  const [trendingVideos, setTrendingVideos] = useState<UnifiedFeedItem[]>([]);
-  const [trendingLoading, setTrendingLoading] = useState(true);
+  // Trending: the rows, and the tab + category they belong to.
+  const [idleList, setIdleList] = useState<IdleList>({ key: "", rows: [], loading: true });
   // Reactions is the list as it always was; PPV and Tips rank the same week by
   // what the posts earned. Live has no earnings tabs.
   const [trendSort, setTrendSort] = useState<TrendSort>("reactions");
   const earnedSort: TrendSort = activeTab === "live" ? "reactions" : trendSort;
   // A category word under the pill: the idle list shows its newest posts.
   const [browseCategory, setBrowseCategory] = useState<string | null>(null);
+  // Pressing a topic drew one frame of the last topic's posts before its own.
+  const idleKey = exploreListKey(activeTab, browseCategory, earnedSort);
+  const idleNow = idleList.key === idleKey ? idleList : openIdleList(idleKey, !browseCategory);
+  const { rows: trendingVideos, loading: trendingLoading, failed: trendingFailed } = idleNow;
 
   // Refs
   const inputRef = useRef<TextInput>(null);
@@ -506,8 +521,8 @@ const SearchScreen: React.FC = () => {
   );
   const videoHasMore = video.results?.hasMore ?? contentPagination?.hasMore;
   useEffect(() => {
-    if (video.notice === "error") Alert.alert(t("explorePage.searchError"));
-    if (video.notice === "end") Alert.alert(t("search.endOfResults"));
+    if (video.notice === "error") toastError(t("explorePage.searchError"));
+    if (video.notice === "end") toastInfo(t("search.endOfResults"));
     if (video.notice === "more") Alert.alert(t("explorePage.noResults"), undefined, [
       { text: t("common.cancel"), style: "cancel" },
       { text: t("common.loadMore"), onPress: () => void video.advance() },
@@ -521,12 +536,13 @@ const SearchScreen: React.FC = () => {
 
   // Fetch trending content based on active tab. A tab or category seen before
   // shows its last list at once (no placeholder) and refreshes quietly.
+  const retryIdle = useRef(() => {});
   const loadExplore = useCallback(() => {
     if (hasSearched) return;
     let cancelled = false;
     let loading = false;
     let timer: ReturnType<typeof setTimeout>;
-    const cacheKey = `${activeTab}|${browseCategory ?? ""}|${browseCategory ? "" : earnedSort}`;
+    const cacheKey = exploreListKey(activeTab, browseCategory, earnedSort);
     const weekly = !browseCategory;
     const tabConfig = TABS.find((t) => t.key === activeTab);
     const feedPostType: FeedPostType =
@@ -534,11 +550,10 @@ const SearchScreen: React.FC = () => {
     const refresh = async () => {
       if (loading || cancelled) return;
       loading = true;
-      const cached = trendingCache.get(cacheKey);
-      const seen = cached && (!weekly || Date.now() - cached.fetchedAt < DATE_RANGE_MS.week)
-        ? cached.rows : undefined;
-      setTrendingVideos(seen ?? []);
-      setTrendingLoading(!seen);
+      const opening = openIdleList(cacheKey, weekly);
+      const seen = opening.loading ? undefined : opening.rows;
+      setIdleList(opening);
+      let failed = true;
       try {
         const res: UnifiedFeedResponse = await getUnifiedFeed(browseCategory ? {
           postType: feedPostType,
@@ -557,16 +572,17 @@ const SearchScreen: React.FC = () => {
           earned: earnedSort === "reactions" ? undefined : earnedSort,
         });
         if (cancelled || res.status === false) return;
+        failed = false;
         const fresh = res.result || [];
         trendingCache.set(cacheKey, { rows: fresh, fetchedAt: Date.now() });
         // Keep surviving rows stable under a tap. Use server order on the next visit.
-        setTrendingVideos(seen ? keepShownOrder(seen, fresh, weekly) : fresh);
+        setIdleList({ key: cacheKey, rows: seen ? keepShownOrder(seen, fresh, weekly) : fresh, loading: false });
       } catch {
         // Only a still-current snapshot can remain on screen after a failure.
       } finally {
         loading = false;
         if (!cancelled) {
-          setTrendingLoading(false);
+          if (failed) setIdleList({ ...opening, loading: false, failed: !seen });
           if (weekly) {
             const fetchedAt = trendingCache.get(cacheKey)?.fetchedAt ?? 0;
             const remaining = fetchedAt + DATE_RANGE_MS.week - Date.now();
@@ -581,6 +597,7 @@ const SearchScreen: React.FC = () => {
       const cached = trendingCache.get(cacheKey);
       if (!cached || Date.now() - cached.fetchedAt >= DATE_RANGE_MS.week) void refresh();
     }
+    retryIdle.current = () => void refresh();
     void refresh();
     const subscription = weekly ? AppState.addEventListener("change", refreshIfDue) : undefined;
     return () => {
@@ -1010,22 +1027,12 @@ const SearchScreen: React.FC = () => {
     }
 
     const activePagination = activeTab === "accounts" ? accountsPagination : video.results ?? contentPagination;
-    const hasItems = activeTab === "accounts" ? accounts.length > 0 : (video.results?.items.length ?? content.length) > 0;
-
     // A keyword page may be empty after narrowing to this author.
     if (scopedSearch && activePagination?.hasMore) {
       return (
         <TouchableOpacity accessibilityRole="button" className="py-4" onPress={handleLoadMore}>
           <Text className="text-center text-theme-neutrals-300">{t("common.loadMore")}</Text>
         </TouchableOpacity>
-      );
-    }
-
-    if (hasItems && !activePagination?.hasMore) {
-      return (
-        <View className="py-6">
-          <Text className="text-center text-theme-neutrals-500 text-xs">{t("search.endOfResults")}</Text>
-        </View>
       );
     }
 
@@ -1096,17 +1103,8 @@ const SearchScreen: React.FC = () => {
       if (activeTab === "accounts") {
         if (accounts.length === 0) {
           return (
-            <View
-              className="flex-1 items-center justify-center px-6"
-              style={{ paddingTop: headerHeight }}
-            >
-              <Icon name="Users" size={48} color="#6B7280" />
-              <Text className="text-theme-neutrals-300 font-semibold text-base mt-4">
-                {t("search.noAccountsFound")}
-              </Text>
-              <Text className="text-theme-neutrals-500 text-sm text-center mt-2">
-                {t("search.tryDifferentKeywords")}
-              </Text>
+            <View style={{ paddingTop: headerHeight }}>
+              <PageEmpty title={t("search.noAccountsFound")} />
             </View>
           );
         }
@@ -1152,17 +1150,8 @@ const SearchScreen: React.FC = () => {
       );
 
       const renderEmptyState = () => (
-        <View
-          className="flex-1 items-center justify-center px-6"
-          style={{ paddingTop: headerHeight }}
-        >
-          <Icon name="Search" size={48} color="#6B7280" />
-          <Text className="text-theme-neutrals-300 font-semibold text-base mt-4">
-            {t("explorePage.noResults")}
-          </Text>
-          <Text className="text-theme-neutrals-500 text-sm text-center mt-2">
-            {t("search.tryDifferentKeywords")}
-          </Text>
+        <View style={{ paddingTop: headerHeight }}>
+          <PageEmpty title={t("explorePage.noResults")} />
         </View>
       );
 
@@ -1203,7 +1192,7 @@ const SearchScreen: React.FC = () => {
             maxToRenderPerBatch={3}
             windowSize={7}
             ListEmptyComponent={
-              <Text className="py-6 text-center text-theme-neutrals-500 text-xs">{t("search.noContentResults")}</Text>
+              <PageEmpty title={t("search.noContentResults")} />
             }
             {...shared}
           />
@@ -1223,11 +1212,7 @@ const SearchScreen: React.FC = () => {
           onViewableItemsChanged={onViewableItemsChanged}
           ListEmptyComponent={
             accounts.length > 0 ? (
-              <View className="py-6">
-                <Text className="text-center text-theme-neutrals-500 text-xs">
-                  {t("search.noContentResults")}
-                </Text>
-              </View>
+              <PageEmpty title={t("search.noContentResults")} />
             ) : null
           }
           {...shared}
@@ -1242,17 +1227,18 @@ const SearchScreen: React.FC = () => {
     // Focused + short query → recent searches
     if (inputFocused && q.length < SUGGEST_THRESHOLD && searchHistory.length > 0) {
       return (
-        // Minimal: no grouped box — the rows run the full width, each with
-        // its own hairline, and only the text keeps the 16pt inset.
+        // Minimal and System: no grouped box, the rows run the full width, each
+        // with its own hairline, and only the text keeps the 16pt inset.
         <ScrollView
-          className={isMinimal ? undefined : "px-4"}
+          className={flat ? undefined : "px-4"}
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: 24 }}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className={`flex-row items-center justify-between mb-2 ${isMinimal ? "px-4" : "px-1"}`}>
+          <ThemePanel className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
+          <View className="flex-row items-center justify-between px-4 pt-3 pb-1">
             <Text className="text-theme-neutrals-400 text-xs font-semibold">
               {t("search.recentSearches")}
             </Text>
@@ -1268,7 +1254,6 @@ const SearchScreen: React.FC = () => {
               </Text>
             </TouchableOpacity>
           </View>
-          <ThemePanel className={isMinimal ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
             {topHistorySubset(searchHistory, 5).map((item, index, shown) => (
               <SwipeableRow
                 key={`history-${item}`}
@@ -1286,7 +1271,7 @@ const SearchScreen: React.FC = () => {
                   className="pl-4 pr-2 py-2.5 flex-row items-center"
                   onPress={() => handleSuggestionClick(item)}
                   activeOpacity={0.8}
-                  style={isMinimal ? minimalRow : {
+                  style={flat ? minimalRow : {
                     borderBottomWidth: index === shown.length - 1 ? 0 : StyleSheet.hairlineWidth,
                     borderBottomColor: "#333",
                   }}
@@ -1315,23 +1300,23 @@ const SearchScreen: React.FC = () => {
     // Focused + >=threshold → suggestions
     if (isTyping && suggestions.length > 0) {
       return (
-        // Minimal: same flat, full-width hairline rows as recent searches.
+        // Same flat, full-width hairline rows as recent searches.
         <ScrollView
-          className={isMinimal ? undefined : "px-4"}
+          className={flat ? undefined : "px-4"}
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: 24 }}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ThemePanel className={isMinimal ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
+          <ThemePanel className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
             {suggestions.map((item, index) => (
               <TouchableOpacity
                 key={`sugg-${index}`}
                 className="px-4 py-3 flex-row items-center"
                 onPress={() => handleSuggestionClick(item)}
                 activeOpacity={0.8}
-                style={isMinimal ? minimalRow : {
+                style={flat ? minimalRow : {
                   borderBottomWidth: index === suggestions.length - 1 ? 0 : StyleSheet.hairlineWidth,
                   borderBottomColor: "#333",
                 }}
@@ -1342,7 +1327,7 @@ const SearchScreen: React.FC = () => {
                 </Text>
                 <TouchableOpacity
                   className="w-8 h-8 rounded-xl bg-theme-neutrals-700 items-center justify-center"
-                  style={isMinimal ? styles.minimalOutlineBtn : undefined}
+                  style={flat ? styles.minimalOutlineBtn : undefined}
                   onPress={() => handleReplaceSearchBox(item)}
                   accessibilityRole="button"
                   accessibilityLabel={t("search.fillQuery", { query: item })}
@@ -1396,7 +1381,7 @@ const SearchScreen: React.FC = () => {
     return (
       <Animated.FlatList
         {...idle}
-        data={trendingLoading ? [] : trendingVideos}
+        data={trendingLoading ? NO_ROWS : trendingVideos}
         renderItem={renderTrendingItem}
         keyExtractor={trendingKeyExtractor}
         viewabilityConfig={trendingViewability.viewabilityConfig}
@@ -1409,15 +1394,14 @@ const SearchScreen: React.FC = () => {
           <View className="px-2 pt-2">
             <FeedCardSkeleton count={3} />
           </View>
+        ) : trendingFailed ? (
+          <PageEmpty title={t("common.failedToLoad")} action={<KitButton label={t("common.retry")} onPress={() => retryIdle.current()} />} />
+        ) : browseCategory ? (
+          <PageEmpty title={t("explorePage.noResults")} />
         ) : earnedRows ? (
           <EarnedEmpty sort={earnedSort} />
         ) : (
-          <View className="flex-1 items-center justify-center px-6 pt-20">
-            <Icon name="TrendingUp" size={48} color="#6B7280" />
-            <Text className="text-theme-neutrals-400 text-sm text-center mt-4">
-              {t("search.noTrendingThisWeek")}
-            </Text>
-          </View>
+          <PageEmpty title={t("search.noTrendingThisWeek")} />
         )}
       />
     );

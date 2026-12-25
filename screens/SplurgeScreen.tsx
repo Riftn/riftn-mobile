@@ -7,7 +7,7 @@ import { randomUUID } from 'expo-crypto';
 import { getLocales } from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageTabs } from '../components/page/PageKit';
+import { PageTabs, ScenePane } from '../components/page/PageKit';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import { useAuth } from '../context/AuthContext';
 import { DarkRoomProvider, useAppTheme } from '../context/ThemeContext';
@@ -127,14 +127,14 @@ function SplurgeGame({ address }: { address: string | null }) {
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
-        <Text style={[styles.caption, { color: colors.mutedForeground }]}>{t('games.splurge.intro')}</Text>
+        <ScenePane gutter={16}><Text style={[styles.caption, { color: colors.mutedForeground }]}>{t('games.splurge.intro')}</Text></ScenePane>
         <PageTabs<SplurgeMode> tabs={modes} value={game.mode} onChange={game.setMode} style={styles.tabs} />
-        {crt ? <DarkRoomProvider>{play}</DarkRoomProvider> : play}
+        {crt ? <DarkRoomProvider>{play}</DarkRoomProvider> : <ScenePane gutter={16}>{play}</ScenePane>}
         {!address && (
-          <View style={styles.guest}>
+          <ScenePane gutter={16} style={styles.guest}>
             <Text style={[styles.caption, { color: colors.mutedForeground }]}>{t('games.splurge.guest')}</Text>
             <PrimaryButton title={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} neutral large />
-          </View>
+          </ScenePane>
         )}
       </ScrollView>
     </KeyboardAvoidingView>

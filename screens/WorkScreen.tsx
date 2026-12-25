@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { theme } from "../theme";
-import { KitButton, PageEmpty,  PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
 import { appLocale, parseDateOnly } from "../libs/date.util";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useUser } from "../context/AuthContext";
@@ -281,7 +281,11 @@ export default function WorkScreen() {
           data={jobs}
           keyboardShouldPersistTaps="handled"
           keyExtractor={(j) => j.id}
-          renderItem={wallRows(({ item }) => <JobCard job={item} onPress={() => openJob(item)} />, "jobs")}
+          renderItem={wallRows(({ item, index }) => (
+            <PaneRow first={index === 0} last={index === jobs.length - 1}>
+              <JobCard job={item} onPress={() => openJob(item)} />
+            </PaneRow>
+          ), "jobs")}
           contentContainerStyle={{
             paddingBottom: insets.bottom + 24,
             paddingTop: 2,
@@ -313,12 +317,12 @@ export default function WorkScreen() {
               />
 
               {showCompletedFallback && completedJobs.length > 0 && (
-                <View>
+                <ScenePane edge>
                   <Text style={styles.sectionHeading}>{t("work.recentlyCompleted")}</Text>
                   {completedJobs.map((j) => (
                     <JobCard key={j.id} job={j} onPress={() => openJob(j)} />
                   ))}
-                </View>
+                </ScenePane>
               )}
             </View>
             )

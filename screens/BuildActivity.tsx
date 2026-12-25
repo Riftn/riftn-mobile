@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { PageSection } from '../components/page/PageKit';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
 
 function Portrait({ person }: { person: Activity }) {
@@ -18,7 +19,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
   if (a.error) return <Pressable onPress={a.retry}><Text style={s.title}>{t('riftnDirectory.activityError')}</Text></Pressable>;
   if (!a.history) return <Text style={s.note}>{t('common.loading')}</Text>;
   return (
-    <View style={s.panel}>
+    <PageSection style={{ gap: 12 }}>
       <View style={s.row}>
         {[t('riftnDirectory.builders'), t('dao.contributors')].map((label, i) => (
           <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected: a.code === Boolean(i) }}
@@ -50,7 +51,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
         <Text style={s.note}>{a.date ? a.date + ' · ' + (p.days[a.date] ?? 0) + ' ' + unit : t('riftnDirectory.day')}</Text>
       </> : <>
         <Text style={s.note}>{t('riftnDirectory.summary', { date: a.history.asOf, total: a.history.commits.toLocaleString() })}</Text>
-        {!preview && <TextInput placeholder={t('photoTags.search')} placeholderTextColor="#9198a1" style={s.input}
+        {!preview && <TextInput placeholder={t('photoTags.search')} placeholderTextColor="#A1A1AA" style={s.input}
           value={a.filter} onChangeText={a.setFilter} autoCapitalize="none" />}
         <View style={preview ? s.avatars : undefined}>
           {a.rows.map(row => <Pressable key={row.id} accessibilityRole="button" onPress={() => a.open(row)}
@@ -62,20 +63,19 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
           {!a.rows.length && <Text style={s.note}>{t('filters.noMatches')}</Text>}
         </View>
       </>}
-    </View>
+    </PageSection>
   );
 }
 
 const s = StyleSheet.create({
-  panel: { marginVertical: 12, padding: 14, gap: 12, borderRadius: 12, borderWidth: 1, borderColor: '#30363d' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   tab: { paddingVertical: 8, borderBottomWidth: 2, borderColor: 'transparent' },
-  active: { borderColor: '#f78166' },
-  avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#263647', alignItems: 'center', justifyContent: 'center' },
+  active: { borderColor: '#FFFFFF' },
+  avatar: { width: 34, height: 34, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' },
   avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  title: { color: '#f0f6fc', fontWeight: '600', fontSize: 14 },
-  note: { color: '#b1bac4', fontSize: 12, lineHeight: 18 },
+  title: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  note: { color: '#A1A1AA', fontSize: 12, lineHeight: 18 },
   grid: { flexDirection: 'column', flexWrap: 'wrap', gap: 3, height: 95, width: 742 },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderColor: '#30363d' },
-  input: { color: 'white', padding: 10, borderRadius: 6, borderWidth: 1, borderColor: '#30363d' },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  input: { color: 'white', padding: 10, borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
 });

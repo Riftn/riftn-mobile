@@ -21,6 +21,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { ScenePane } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { CURVE_KEYS } from "../components/Launchpad/parts";
 import { useUser } from "../context/AuthContext";
@@ -172,7 +173,7 @@ export default function LaunchpadCreateScreen() {
         showsVerticalScrollIndicator={false}
       >
         {step === 1 && (
-          <>
+          <ScenePane gutter={16} style={styles.step}>
             <Field label={t("launchpad.fieldName")}>
               <TextInput
                 value={name}
@@ -264,11 +265,11 @@ export default function LaunchpadCreateScreen() {
               placeholderTextColor="rgba(255,255,255,0.4)"
               style={[styles.input, FIELD_TEXT]}
             />
-          </>
+          </ScenePane>
         )}
 
         {step === 2 && (
-          <>
+          <ScenePane gutter={16} style={styles.step}>
             <Field label={t("launchpad.fieldChain")}>
               <View style={styles.choiceRow}>
                 {LAUNCHPAD_CHAINS.map((c) => (
@@ -298,11 +299,11 @@ export default function LaunchpadCreateScreen() {
                 {` ${t("launchpad.feeSplitInline")}`}
               </Text>
             </View>
-          </>
+          </ScenePane>
         )}
 
         {step === 3 && (
-          <>
+          <ScenePane gutter={16} style={styles.step}>
             <Text style={styles.reviewTitle}>{t("launchpad.review")}</Text>
             <View style={[styles.infoBox, { gap: 8 }]}>
               <Row k={t("launchpad.fieldName")} v={name} />
@@ -313,7 +314,7 @@ export default function LaunchpadCreateScreen() {
               <Row k={t("launchpad.graduatesAt")} v={t("launchpad.graduatesAtValue")} />
             </View>
             <Text style={styles.note}>{t("launchpad.mockNote")}</Text>
-          </>
+          </ScenePane>
         )}
 
         <View style={styles.navRow}>
@@ -359,6 +360,7 @@ export default function LaunchpadCreateScreen() {
 }
 
 const styles = StyleSheet.create({
+  step: { gap: 16 },
   root: { flex: 1, backgroundColor: "#010305" },
   fieldHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   fieldLabel: { color: "rgba(255,255,255,0.5)", fontSize: 12 },

@@ -89,7 +89,9 @@ export function useDiscovery(viewer: string, active: boolean, canTrade: boolean)
   const periods = (['sales', 'volume'].includes(mode) ? ['24h','7d','30d'] : ['1h','24h','7d','30d']).map(v => [v, v.toUpperCase()]);
   const params: Record<string, string> = { mode, chain: network, ...(!slug ? { period } : {}), ...(slug ? { slug } : {}), ...(mode === 'items' ? { sort: order, ...filters } : {}),
     ...(mode === 'search' ? { search } : {}) };
-  const busy = !slug && (input.trim() !== search || search.length === 1);
+  const typed = input.trim();
+  // One letter searches nothing: the board stays until there is more to go on.
+  const busy = !slug && typed !== search && (typed.length >= 2 || search.length >= 2);
   const feed = useInfiniteQuery({
     queryKey: ['nft-market', 'discover', params, viewer],
     initialPageParam: '', queryFn: ({ pageParam }) => request<Page>({ ...params, cursor: pageParam }),
@@ -118,24 +120,20 @@ export function useDiscovery(viewer: string, active: boolean, canTrade: boolean)
     });
   }, [feed.data, busy, mode, watch]);
   const movers = mode === 'gainers' || mode === 'losers';
-  const hint = movers ? 'Floor movement among the top 20 trending collections' :
-    mode === 'creators' ? 'Ranked by public Riftn mints · Open the latest mint' :
-    mode === 'saved' ? 'Collections saved on this device' :
-    mode === 'search' ? 'OpenSea collections and NFTs' :
-    mode === 'activity' ? (feed.data?.pages.length ?? 0) > 1 ? 'Sales and listings · Viewing older activity' : 'Sales and listings · Refreshes every 30 seconds' :
-    mode === 'new' ? 'Recently created on OpenSea' : 'OpenSea';
+  /** Whose numbers these are: OpenSea asks for its name beside them. */
+  const source = mode === 'creators' || mode === 'saved' ? '' : 'OpenSea';
   const canApply = !!draft.trait.trim() === !!draft.value.trim() && (!draft.rarity || /^[1-9]\d{0,8}$/.test(draft.rarity));
   const apply = () => { if (canApply) setFilters({ trait: draft.trait.trim(), value: draft.value.trim(), rarity: draft.rarity }); };
   const filterBy = (trait: string, value: string) => {
     const next = { trait, value, rarity: '' };
     setDraft(next); setFilters(next); setItem(null); setOrder('all');
   };
-  const status = busy ? input.trim().length === 1 ? 'Type at least two characters' : 'Searching…' :
-    mode === 'saved' ? !rows.length ? 'Tap a star to save a collection here' : '' :
-    feed.isLoading ? 'Loading…' : feed.isError ? 'Market data unavailable. Try again.' :
-    !rows.length ? feed.hasNextPage ? 'No visible matches on this page' : 'No results for these filters' : '';
+  const status: '' | 'loading' | 'error' | 'saved' | 'hidden' | 'none' = busy ? 'loading' :
+    mode === 'saved' ? !rows.length ? 'saved' : '' :
+    feed.isLoading ? 'loading' : feed.isError ? 'error' :
+    !rows.length ? feed.hasNextPage ? 'hidden' : 'none' : '';
   const more = () => { if (feed.hasNextPage && !feed.isFetching && !busy && mode !== 'saved') void feed.fetchNextPage(); };
   return { board, select, period, periods, setPeriod, chain, setChain, input, setInput, search, collection, item, open, back,
-    order, setOrder, filters, draft, setDraft, clear, canApply, apply, filterBy, watching, toggle, saveError, mode, movers, hint,
+    order, setOrder, filters, draft, setDraft, clear, canApply, apply, filterBy, watching, toggle, saveError, mode, movers, source,
     rows, feed, details, quote, listing, status, more, busy, params };
 }

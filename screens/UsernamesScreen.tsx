@@ -41,7 +41,7 @@ import Avatar from "../components/common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -362,12 +362,6 @@ export function UsernamesBody({
             ))}
           </ScrollView>
 
-          {!!data && (
-            <Text style={styles.count}>
-              {t("usernames.forSaleCount", { count: data.total })}
-            </Text>
-          )}
-
           {isLoading ? (
             <PageContentSkeleton count={7} />
           ) : isError ? (
@@ -380,8 +374,10 @@ export function UsernamesBody({
             <FlatList
               data={listings}
               keyExtractor={(l) => l.id}
-              renderItem={({ item }) => (
-                <UsernameCard listing={item} onPress={() => openListing(item)} />
+              renderItem={({ item, index }) => (
+                <PaneRow first={index === 0} last={index === listings.length - 1}>
+                  <UsernameCard listing={item} onPress={() => openListing(item)} />
+                </PaneRow>
               )}
               ListHeaderComponent={banner ? <View style={styles.bannerWrap}>{banner}</View> : null}
               contentContainerStyle={{
@@ -497,13 +493,6 @@ const styles = StyleSheet.create({
   chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600", flexShrink: 0 },
   chipTextActive: { color: "#FFFFFF" },
   chipDivider: { width: 1, height: 18, backgroundColor: "rgba(255,255,255,0.14)" },
-  count: {
-    color: "#808089",
-    fontSize: 11,
-    textAlign: "right",
-    paddingHorizontal: H_PADDING,
-    paddingBottom: 8,
-  },
 
   banner: {
     flexDirection: "row",

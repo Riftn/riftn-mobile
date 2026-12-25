@@ -5,7 +5,7 @@
  * one reopens it in the composer to keep editing.
  */
 import React, { useCallback } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useDrafts, type Draft } from "../../hooks/useDrafts";
@@ -13,6 +13,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { DraftItem } from "../../screens/DraftsScreen";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedScrollView } from "./profilePaneScroll";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 export function OnlyYouNote() {
   const { t } = useTranslation();
@@ -41,9 +42,7 @@ export default function OwnerDraftsRoute({ address, listHeader, onScroll }: {
     <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
       {listHeader}
       {loading ? (
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40 }}>
-          <ActivityIndicator color="#fff" />
-        </View>
+        <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
       ) : drafts.length === 0 ? (
         <ProfileEmptyState
           kind="posts"

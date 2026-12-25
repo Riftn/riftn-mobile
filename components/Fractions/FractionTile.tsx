@@ -11,6 +11,7 @@ import React, { memo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
+import { useTilePane } from "../page/PageKit";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
@@ -139,6 +140,7 @@ const FractionTile: React.FC<Props> = ({
   footer,
 }) => {
   const { t } = useTranslation();
+  const pane = useTilePane();
   const [failed, setFailed] = useState<string | null>(null);
   const needsPost = !imageUrl || failed === imageUrl;
   const { data: post } = useFractionPostPreview(tokenId, postType, needsPost);
@@ -150,7 +152,7 @@ const FractionTile: React.FC<Props> = ({
   const postNumber = fractionPostNumber(heading, tokenId);
   const name = heading || t("fractions.postNumber", { id: tokenId });
   return (
-    <View style={[styles.card, selected && styles.cardSelected]}>
+    <View style={[styles.card, pane, selected && styles.cardSelected]}>
       <Pressable
         onPress={onPress}
         onLongPress={onLongPress}

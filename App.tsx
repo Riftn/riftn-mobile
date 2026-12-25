@@ -518,7 +518,9 @@ function MediaSafeArea({ children }: { children: React.ReactNode }) {
       paddingLeft: insets.left,
       paddingRight: insets.right,
       // Home on Android: the page runs under the system buttons (libs/bottomEdgeFree).
-      paddingBottom: bottomFree ? 0 : insets.bottom,
+      // So do the viewers: padded in for them, a short opened over Home lost the
+      // buttons' strip mid-entrance and its picture dropped and rose again.
+      paddingBottom: bottomFree || edgeToEdgeMedia ? 0 : insets.bottom,
     }}>
       {children}
     </View>

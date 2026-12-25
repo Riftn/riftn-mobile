@@ -9,10 +9,13 @@ const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: mockNavigate }) }));
 jest.mock('../../components/NftMarket/CollectedGrid', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
+jest.mock('../../theme/sceneText', () => ({ useSceneText: () => undefined }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/ChromeSurface', () => 'ChromeSurface');
 jest.mock('../../components/ui/GlassModal', () => ({ visible, children }: any) => visible ? children : null);
+jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../components/page/PageKit', () => ({
+  ScenePane: ({ children }: any) => children,
   PageSection: ({ children }: any) => children,
   KitButton: ({ label, onPress }: any) => require('react').createElement('Pressable', { accessibilityLabel: label, onPress }),
   PageTabs: () => null,

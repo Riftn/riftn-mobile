@@ -41,6 +41,26 @@ it.each([false, true])('holds the Android feed frame and schedules only animated
   act(() => ui.unmount());
 });
 
+it('lets the column size a single feed photo, whatever width was guessed', () => {
+  let ui!: ReturnType<typeof create>;
+  act(() => { ui = create(<ContainedFeedImage uri="https://example.com/wide.jpg" fallbackWidth={390} aspect={1.5} />); });
+  const [frame, photo] = ui.root.findAll(node => String(node.type) === 'View');
+  expect(frame.props.style).toMatchObject({ width: '100%', aspectRatio: 1.5 });
+  expect(frame.props.style.height).toBeUndefined();
+  expect(photo.props.style).toMatchObject({ width: '100%', height: '100%' });
+  act(() => ui.unmount());
+});
+
+it('fills the column at the height cap for a very tall feed photo', () => {
+  let ui!: ReturnType<typeof create>;
+  act(() => { ui = create(<ContainedFeedImage uri="https://example.com/tall.jpg" fallbackWidth={390} aspect={0.35} />); });
+  const [frame, photo] = ui.root.findAll(node => String(node.type) === 'View');
+  expect(frame.props.style.height).toBeCloseTo(844 * 0.55, 1);
+  expect(frame.props.style.aspectRatio).toBeUndefined();
+  expect(photo.props.style.width).toBe('100%');
+  act(() => ui.unmount());
+});
+
 it('preserves the leading alignment for ordinary feed images', () => {
   let ui!: ReturnType<typeof create>;
   act(() => {

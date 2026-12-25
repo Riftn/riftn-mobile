@@ -9,7 +9,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
-import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
+import PageContentSkeleton from "../common/PageContentSkeleton";
+import { KitButton, PageEmpty, useKitColors, PageSection, ScenePane } from "../page/PageKit";
 import { NftArt } from "../NftMarket/NftTile";
 import { AuthActionsContext } from "../../context/AuthContext";
 import { useWalletAddress } from "../../hooks/useCommunityAdmin";
@@ -185,13 +186,7 @@ const pendingPoll = (q: { state: { data: unknown } }) =>
   ((q.state.data as { items: EarnNft[] } | undefined)?.items.some((e) => e.claim?.status === "pending") ? 4_000 : false);
 
 function Box({ title, children, testID }: { title: string; children: React.ReactNode; testID?: string }) {
-  const kit = useKitColors();
-  return (
-    <View testID={testID} style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={[styles.box, { borderColor: kit.hairline }]}>{children}</View>
-    </View>
-  );
+  return <View testID={testID}><PageSection title={title} flush>{children}</PageSection></View>;
 }
 
 /**
@@ -270,18 +265,22 @@ export function EarnTab({ onMake, bottomInset = 120, preview }: {
   const loading = !preview && open.isLoading;
   return (
     <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} testID="earn-tab">
-      <View style={styles.introRow}>
-        <Text style={styles.intro}>
-          {t("earnNft.intro", { defaultValue: "Join a group, like a post or buy a product, then claim the NFT free. We pay the fee." })}
-        </Text>
-        <KitButton variant="quiet" label={t("earnNft.make", { defaultValue: "Make one" })} onPress={onMake} />
-      </View>
       {loading ? (
-        <View style={styles.loading}><ActivityIndicator color="rgba(255,255,255,0.6)" /></View>
+        <PageContentSkeleton section />
       ) : openItems.length ? (
+        <>
+        <ScenePane edge>
+          <View style={styles.introRow}>
+            <Text style={styles.intro}>
+              {t("earnNft.intro", { defaultValue: "Join a group, like a post or buy a product, then claim the NFT free. We pay the fee." })}
+            </Text>
+            <KitButton variant="quiet" label={t("earnNft.make", { defaultValue: "Make one" })} onPress={onMake} />
+          </View>
+        </ScenePane>
         <Box title={t("earnNft.toEarn", { defaultValue: "To earn" })} testID="earn-section-open">
           {openItems.map((e, i) => <EarnNftRow key={e.id} item={e} eligible={eligible[e.id] ?? null} last={i === openItems.length - 1} onChanged={refresh} />)}
         </Box>
+        </>
       ) : (
         <PageEmpty
           icon="nfts"
@@ -305,13 +304,9 @@ export function EarnTab({ onMake, bottomInset = 120, preview }: {
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 16, gap: 16 },
-  introRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 4 },
+  wrap: { paddingVertical: 8 },
+  introRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
   intro: { flex: 1, minWidth: 0, color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 18 },
-  loading: { paddingVertical: 64, alignItems: "center" },
-  section: { gap: 8 },
-  sectionTitle: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600", paddingHorizontal: 4 },
-  box: { borderRadius: 16, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", overflow: "hidden" },
   row: { minHeight: 80, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 12 },
   art: { width: 56, height: 56, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
   mid: { flex: 1, minWidth: 0 },

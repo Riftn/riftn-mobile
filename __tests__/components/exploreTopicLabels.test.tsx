@@ -29,6 +29,7 @@ jest.mock('../../hooks/useTranslation', () => ({
 }));
 jest.mock('../../services/supabase', () => ({}));
 jest.mock('../../components/Search/ExploreSection', () => ({}));
+jest.mock('../../components/page/PageKit', () => ({ ScenePane: ({ children }: any) => children, useFlatPage: () => true }));
 jest.mock('../../components/Search/TickerLogo', () => () => null);
 jest.mock('../../hooks/useTrendingCategories', () => ({}));
 jest.mock('../../components/Home/LiveNowBar', () => ({}));

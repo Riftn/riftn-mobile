@@ -22,6 +22,7 @@ import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate
 import AppWideTabBar from "./AppWideTabBar";
 import { frontRouteName, noteFrontRoute } from "../libs/tab-bar-presence";
 import { useBannedAccount } from "../hooks/useBannedAccount";
+import { useGateToHome } from "../hooks/useGateToHome";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
@@ -216,6 +217,21 @@ function WarmOwnProfile() {
     }, 3000);
     return () => clearTimeout(timer);
   }, [avatar, wallet]);
+  return null;
+}
+
+/**
+ * Signed-in pages a link can open. Signed out they had no screen at all, so
+ * riftn.com/app/wallet or a chat link did nothing: now Home comes up with the
+ * sign-in page over it, and the page itself opens once they are in.
+ */
+const GUEST_LINKS = [
+  ScreenNames.Dpay, ScreenNames.Notifications, ScreenNames.Chat, ScreenNames.LiveChat, ScreenNames.AccountSettings,
+  ScreenNames.SavedPosts, ScreenNames.LiveStudio, ScreenNames.TvRequests, ScreenNames.Ads,
+] as const;
+const GUEST_LINK_OPTIONS = { animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
+function SignInFirst() {
+  useGateToHome(false);
   return null;
 }
 
@@ -761,9 +777,15 @@ function AppNavigatorContent() {
           // canvas themes leave pages transparent over their live backdrop,
           // and over the drawer that showed the notification list through
           // the post.
-          options={({ route }) => (route.params as { overDrawer?: boolean } | undefined)?.overDrawer
-            ? { presentation: 'transparentModal', contentStyle: { backgroundColor: overDrawerFill } }
-            : {}}
+          options={({ route }) => {
+            const { overDrawer, inPlace } = (route.params ?? {}) as { overDrawer?: boolean; inPlace?: boolean };
+            return {
+              ...(overDrawer ? { presentation: 'transparentModal', contentStyle: { backgroundColor: overDrawerFill } } : null),
+              // It takes over from the page a link waited on, under the same
+              // bars: an entrance showed those bars twice, a few points apart.
+              ...(inPlace ? { animation: 'none' } : null),
+            };
+          }}
         />
         <Stack.Screen
           name={ScreenNames.PostInfo}
@@ -1048,7 +1070,9 @@ function AppNavigatorContent() {
               }}
             />
           </>
-        ) : null}
+        ) : GUEST_LINKS.map((name) => (
+          <Stack.Screen key={name} name={name} component={SignInFirst} options={GUEST_LINK_OPTIONS} />
+        ))}
       </Stack.Group>
       </Stack.Navigator>
       <AppWideTabBar />

@@ -11,6 +11,9 @@ describe('image size hints', () => {
     expect(hintedImageRatio('https://riftn.com/cdn-cgi/image/format=auto,width=1080/https://cdn.test/feed-images/1-1.jpg')).toBe(1.5);
     expect(hintedImageRatio('https://cdn.test/feed-images/9-1.webp?X-Amz-Signature=abc')).toBe(0.5);
     expect(hintedImageRatio('https://api.dehub.io/api/nfts/images/3-1.jpg')).toBe(1);
+    // The smaller copies a card really loads: same picture, longer name.
+    expect(hintedImageRatio('https://cdn.test/feed-images/1-1.jpg.w800.webp')).toBe(1.5);
+    expect(hintedImageRatio('https://cdn.test/feed-images/9-1.webp.w400.webp?v=2')).toBe(0.5);
     expect(hintedImageRatio('https://cdn.test/feed-images/bad.jpg')).toBeUndefined();
     expect(hintedImageRatio('https://cdn.test/feed-images/other.jpg')).toBeUndefined();
   });

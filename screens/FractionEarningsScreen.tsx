@@ -14,7 +14,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, PaneRow } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { FractionArt } from "../components/Fractions/FractionTile";
@@ -31,6 +31,7 @@ import {
   type FractionEarning,
   type FractionEarningsRole,
 } from "../services/fraction-earnings.service";
+import { personHandle, personName, shortWallet } from "../libs/person-name";
 
 /** Money keeps exact numbers: grouped, never shortened. */
 export function exactTokens(amount: string): string {
@@ -54,10 +55,8 @@ function sourceLabel(t: TFunction, source: string): string {
   return t("fractionEarnings.sourceTip", { defaultValue: "Tip" });
 }
 
-function personName(p: FractionEarning["counterparty"]): string {
-  if (p.username) return `@${p.username}`;
-  if (p.displayName) return p.displayName;
-  return p.address ? `${p.address.slice(0, 6)}…${p.address.slice(-4)}` : "";
+function payerName(p: FractionEarning["counterparty"]): string {
+  return personHandle(p) || personName(p, shortWallet(p.address));
 }
 
 function shortDate(iso: string): string {
@@ -76,7 +75,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
   const title = item.post?.deleted
     ? t("fractionEarnings.removedPost", { defaultValue: "Removed post" })
     : item.post?.name?.trim() || t("fractions.postNumber", { id: item.tokenId });
-  const vars = { fractions: formatCount(item.fractions), supply: formatCount(item.supply), name: personName(item.counterparty) };
+  const vars = { fractions: formatCount(item.fractions), supply: formatCount(item.supply), name: payerName(item.counterparty) };
   const who = role === "holder"
     ? t("fractionEarnings.fromWho", { ...vars, defaultValue: "{{fractions}} of {{supply}} · from {{name}}" })
     : t("fractionEarnings.toWho", { ...vars, defaultValue: "{{fractions}} of {{supply}} · to {{name}}" });
@@ -205,12 +204,14 @@ export default function FractionEarningsScreen() {
       <FlatList
         data={items}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.rowWrap}>
-            <EarningRow item={item} role={role} onOpen={() => navigation.navigate(ScreenNames.FeedDetail, { postId: String(item.tokenId) })} />
-          </View>
+        renderItem={({ item, index }) => (
+          <PaneRow first={index === 0} last={index === items.length - 1}>
+            {index > 0 ? <View style={styles.sep} /> : null}
+            <View style={styles.rowWrap}>
+              <EarningRow item={item} role={role} onOpen={() => navigation.navigate(ScreenNames.FeedDetail, { postId: String(item.tokenId) })} />
+            </View>
+          </PaneRow>
         )}
-        ItemSeparatorComponent={() => <View style={styles.sep} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
           <PageEmpty

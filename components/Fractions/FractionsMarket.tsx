@@ -6,6 +6,7 @@
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ScenePane } from "../page/PageKit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GlowTabs } from "../ui/GlowTabs";
 import CreateNftPanel from "../NftMarket/CreateNftPanel";
@@ -38,7 +39,7 @@ export default function FractionsMarket({ initialView, onOpenListing, onOpenNft,
   const [chains, setChains] = useState<number[]>([]);
   return (
     <View style={styles.root} testID={`fractions-market-${view}`}>
-      <View style={styles.tabs}>
+      <ScenePane pinned style={styles.tabs}>
         <GlowTabs<View_>
           value={view}
           onChange={setView}
@@ -50,7 +51,7 @@ export default function FractionsMarket({ initialView, onOpenListing, onOpenNft,
             { id: "activity", label: t("fractions.tabActivity", { defaultValue: "Activity" }) },
           ]}
         />
-      </View>
+      </ScenePane>
       {view === "browse" ? <BrowseFractionsTab sort={sort} onSort={setSort} chains={chains} onChains={setChains} onOpenListing={onOpenListing} /> : null}
       {view === "create" ? <CreateNftPanel start="fraction" onOpen={onOpenNft} onSignIn={onSignIn} bottomInset={insets.bottom + 120} /> : null}
       {view === "sell" || view === "mine" ? (

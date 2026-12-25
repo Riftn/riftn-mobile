@@ -245,15 +245,10 @@ const CF_CARD_LIP = { borderTopColor: '#6a5aa6' } as const;
 // feed list's padding (8/side) *and* the card's own (12/side) — a hardcoded
 // guess drifted 8px per page here before, which desynced paging from the dots.
 const imageWidthFor = (screenWidth: number) => screenWidth - 40;
-// The single image gets its real width up front: screen minus the list's
-// padding (8/side), the card's padding (12/side) and its 1px border. Left to
-// measure itself, every card mounted at IMAGE_WIDTH and then shrank by 2px
-// once layout reported the truth — a second layout, a scroll correction, and
-// expo-image re-decoding the picture for the new size (traced: 143 image
-// views created on a fling, 149 resize re-renders). At 120Hz that was a
-// frame per card. It is still only a first guess: a list that pads its cards
-// wider than 8/side left the photo hanging past the card's right edge, so the
-// image corrects itself on layout when the guess is off by more than 2pt.
+// The single image's width: screen minus the list's padding (8/side), the
+// card's padding (12/side) and its 1px border. The column sizes the photo
+// itself (ContainedFeedImage); this only decides where the height cap bites,
+// so a list that pads its cards wider costs nothing.
 const singleImageWidthFor = (screenWidth: number) => screenWidth - 42;
 // Feed pictures are fetched at no more than 2x pixels, about what X serves
 // its timeline. At 2.8x a full-width photo came back 1080px wide, and each

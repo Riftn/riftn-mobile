@@ -41,6 +41,7 @@ import { loadShortcodes } from "../../libs/emoji/shortcodes";
 import { localFileSize } from "../../libs/storage-upload";
 import { addPackItems, uploadPackImage } from "../../libs/creator-packs/api";
 import { PackLocked, PackTargetField, packErrorMessage, usePackTarget, usePackWallet } from "../packs/PackGate";
+import PageContentSkeleton from "./PageContentSkeleton";
 
 const MAX_PACK = 500;
 
@@ -205,9 +206,7 @@ export default function AddCustomEmojiPanel({ onDone, onLeave }: { onDone: () =>
       </View>
 
       {target.loading ? (
-        <View className="py-6 items-center justify-center">
-          <ActivityIndicator color="#71717A" size="small" />
-        </View>
+        <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : target.locked ? (
         <PackLocked compact beforeLeave={onLeave} />
       ) : (

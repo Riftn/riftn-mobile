@@ -39,7 +39,7 @@ import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, useKitColors, useTilePane } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   useMyStores,
@@ -123,6 +123,7 @@ export default function StoresScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const kit = useKitColors();
+  const pane = useTilePane();
   // Not debounced — web's BrowseTab passes `search` straight to the query and
   // relies on keepPreviousData to avoid a skeleton flash. Same here.
   const [search, setSearch] = useSurfaceDraft("screens/StoresScreen.tsx:search", "");
@@ -218,7 +219,7 @@ export default function StoresScreen() {
           </ChipRow>
         </View>
         <Pressable onPress={() => setSortOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("stores.sortBy", "Sort by")}>
-          <View style={[styles.sortBtn, { backgroundColor: kit.chipBg, borderColor: kit.hairline }]}>
+          <View style={[styles.sortBtn, { backgroundColor: kit.chipBg, borderColor: kit.hairline }, pane]}>
             <Icon name="SlidersHorizontal" size={16} color="#fff" />
             {sort !== "newest" && <View style={styles.sortDot} />}
           </View>

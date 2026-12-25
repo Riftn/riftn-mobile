@@ -81,6 +81,8 @@ import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { getImageUrl } from "../../libs/misc";
 import { useTranslation } from "react-i18next";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import PageContentSkeleton from "../common/PageContentSkeleton";
+import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -542,7 +544,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   const listEmpty = useMemo(() => {
     if (tab === "radio") {
-      if (loadingStations) return <ActivityIndicator style={styles.loader} color="#FFFFFF" />;
+      if (loadingStations) return <PageContentSkeleton section count={8} style={styles.waiting} />;
       return (
         <View style={styles.empty}>
           <Icon name="Radio" size={26} color="rgba(255,255,255,0.3)" />
@@ -556,7 +558,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       );
     }
     if (tab === "videos") {
-      if (musicVideos.isLoading) return <ActivityIndicator style={styles.loader} color="#FFFFFF" />;
+      if (musicVideos.isLoading) return <View>{[0, 1, 2, 3, 4, 5].map((row) => <CompactVideoCardSkeleton key={row} />)}</View>;
       return (
         <View style={styles.empty}>
           <Icon name="Play" size={26} color="rgba(255,255,255,0.3)" />
@@ -837,6 +839,11 @@ const styles = StyleSheet.create({
   },
   loader: {
     paddingVertical: 24,
+  },
+  waiting: {
+    maxWidth: undefined,
+    paddingTop: 12,
+    gap: 24,
   },
   empty: {
     alignItems: "center",

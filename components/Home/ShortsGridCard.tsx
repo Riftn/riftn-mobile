@@ -1,7 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, PixelRatio, Platform } from "react-native";
-import { Image } from "expo-image";
 import SmartImage from "../common/SmartImage";
 import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -14,7 +13,7 @@ import { markHlsFailed } from "../../libs/hls-fallback";
 import { usePlaybackUrl } from "../../hooks/usePlaybackUrl";
 import Avatar from "../common/Avatar";
 import { formatCompactNumber } from "../../libs/numbers.util";
-import { cdnImage } from "../../libs/cdnImage";
+import { cdnImage, isMediaCdnReachable, probeMediaCdn } from "../../libs/cdnImage";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { resolveViewCount } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -228,9 +227,10 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
   const views = resolveViewCount(item);
   const likes = (item as any).totalVotes?.for || item.likes || 0;
 
-  // The thumbnail is the always-visible base layer; if it can't load (or there's
-  // no poster at all) the cell is just a grey box, so treat the card as broken
-  // and let the grid remove it rather than showing a dead short.
+  // The thumbnail is the always-visible base layer; without one the cell is a
+  // grey box, so the grid removes it. A picture that failed only counts when
+  // the picture server itself answers: on a bad connection every poster fails,
+  // and the whole wall used to leave under "No shorts found".
   const [thumbFailed, setThumbFailed] = useState(false);
 
   useEffect(() => {
@@ -238,12 +238,19 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
   }, [thumbnailUri]);
 
   useEffect(() => {
-    if (thumbFailed) onUnavailable?.(mediaKey);
-  }, [thumbFailed, mediaKey, onUnavailable]);
+    if (!thumbFailed || !onUnavailable) return;
+    if (!thumbnailUri) {
+      onUnavailable(mediaKey);
+      return;
+    }
+    let live = true;
+    void probeMediaCdn().then(() => { if (live && isMediaCdnReachable()) onUnavailable(mediaKey); });
+    return () => { live = false; };
+  }, [thumbFailed, thumbnailUri, mediaKey, onUnavailable]);
   const handlePress = useCallback(() => onPress(index), [onPress, index]);
 
-  // Broken/missing media — render nothing; the grid drops it via onUnavailable.
-  if (thumbFailed) return null;
+  // The grid takes a broken tile out itself, and until it does the tile keeps its place.
+  if (thumbFailed && !onUnavailable) return null;
 
   return (
     // Minimal: the cell behind a loading poster is black, not a grey box.
@@ -294,11 +301,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
             )}
             {/* The creator, as on the tall tiles beside it. */}
             <View style={styles.metadataRow}>
-              <Image
-                source={avatarUri && avatarUri !== "default-avatar" ? avatarUri : undefined}
-                style={[styles.avatar, isMinimal && styles.minimalAvatar]}
-                contentFit="cover"
-              />
+              <Avatar uri={avatarUri} size={24} radius={5} name={displayName} />
               <View style={styles.creatorInfo}>
                 {!!username && <Text style={[styles.username, label]} numberOfLines={1}>@{username}</Text>}
                 <View style={styles.stat}>
@@ -318,13 +321,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
       <View style={styles.bottomInfo} pointerEvents="none">
         <View style={styles.metadataRow}>
           {width == null && (
-          <Image
-            // getAvatarUrl hands back the "default-avatar" sentinel, which expo-image
-            // cannot load, so the creator showed as an empty dot.
-            source={avatarUri && avatarUri !== "default-avatar" ? avatarUri : undefined}
-            style={[styles.avatar, isMinimal && styles.minimalAvatar]}
-            contentFit="cover"
-          />
+          <Avatar uri={avatarUri} size={24} radius={5} name={displayName} />
           )}
           <View style={styles.creatorInfo}>
             {width == null && <Text style={[styles.username, label]}>@{username}</Text>}
@@ -384,7 +381,6 @@ const styles = StyleSheet.create({
   // hsla: stays dark on System Light, where the names on it are white too.
   loadingTile: { position: "absolute", top: 1, left: 1, right: 1, bottom: 1, borderRadius: 11, backgroundColor: "hsla(240, 4%, 14%, 1)" },
   loadingTileMinimal: { backgroundColor: "hsla(0, 0%, 6%, 1)" },
-  minimalAvatar: { backgroundColor: "rgba(255,255,255,0.04)" },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.25)",
@@ -412,12 +408,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-end",
     columnGap: 4,
-  },
-  avatar: {
-    width: 24,
-    height: 24,
-    borderRadius: 5,
-    backgroundColor: "#333",
   },
   creatorInfo: {
     flex: 1,

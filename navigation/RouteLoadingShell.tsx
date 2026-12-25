@@ -15,6 +15,13 @@ function ProfileOpening({ who }: { who?: string | null }) {
   return <Skeleton seed={getProfileIdentitySeed(who)} />;
 }
 
+/** A post keeps the bars it was opened under, so its shell draws the real ones. */
+const POST_ROUTES = new Set(['FeedDetail', 'PostResolver', 'PostResolverNewPost']);
+function PostOpening(props: { onBack: () => void; params?: object }) {
+  const Opening = require('../components/Home/PostPageOpening').default as typeof import('../components/Home/PostPageOpening').default;
+  return <Opening {...props} />;
+}
+
 /**
  * What a page shows while it opens, before its own code has run: the page's
  * measured layout as grey shapes (components/skeleton/ScreenBones), so the
@@ -31,7 +38,7 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
   profile?: boolean;
   /** The profile being opened: its photo and name show at once when a card already loaded them. */
   who?: string | null;
-  route?: { name?: string };
+  route?: { name?: string; params?: object };
 }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -45,8 +52,16 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
   const fill = isLight ? LIGHT_PAGE_FILL : skin ? '#010305' : pageColors.background;
   const { t } = useTranslation();
   const canBack = !!onBack || navigation.canGoBack?.();
+  const post = !profile && !!route?.name && POST_ROUTES.has(route.name);
   const bare = !profile && isBareRoute(route?.name);
-  const bones = profile || bare ? undefined : screenBonesFor(route?.name) ?? HEADER_ONLY_BONES;
+  const bones = profile || bare ? undefined : screenBonesFor(route?.name, !!skin) ?? HEADER_ONLY_BONES;
+  if (post) {
+    return (
+      <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>
+        <PostOpening onBack={onBack ?? (() => navigation.goBack())} params={route?.params} />
+      </View>
+    );
+  }
   return (
     <View testID="route-loading-shell" style={{ flex: 1, paddingTop: insets.top, backgroundColor: fill }}>
       {bones ? <ScreenBones entry={bones} /> : bare ? null : (

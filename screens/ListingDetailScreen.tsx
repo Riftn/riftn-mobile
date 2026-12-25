@@ -40,7 +40,7 @@ import ShareLinkButton from "../components/common/ShareLinkButton";
 import { ShareLinks } from "../navigation/linking.config";
 import Avatar from "../components/common/Avatar";
 import { theme } from "../theme";
-import { useKitColors, PageEmpty } from "../components/page/PageKit";
+import { useKitColors, PageEmpty, ScenePane } from "../components/page/PageKit";
 import { getAvatarUrl } from "../libs/misc";
 import { toastError } from "../libs/toast";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -59,6 +59,8 @@ import {
   averageRating,
   type StoreReview,
 } from "../hooks/useStores";
+import { PersonName } from "../components/common/PersonName";
+import { usePersonName } from "../hooks/usePersonName";
 
 /** Listings settle in DHB on Base, matching web's ListingDetailDrawer. */
 
@@ -67,7 +69,6 @@ function money(n: number): string {
   return `$${v.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 const ListingImage: React.FC<{ uri: string; width: number; height: number }> = ({ uri, width, height }) => {
   const [failed, setFailed] = useState(false);
@@ -109,7 +110,7 @@ const Stars: React.FC<{ value: number; size?: number; onPick?: (n: number) => vo
 const ReviewRow: React.FC<{ review: StoreReview }> = ({ review }) => (
   <View style={styles.reviewRow}>
     <View style={styles.reviewHead}>
-      <Text style={styles.reviewAuthor}>{shortAddr(review.reviewer_address)}</Text>
+      <Text style={styles.reviewAuthor}><PersonName address={review.reviewer_address} /></Text>
       <Stars value={review.rating} size={12} />
     </View>
     {!!review.comment && <Text style={styles.reviewBody}>{review.comment}</Text>}
@@ -162,6 +163,7 @@ export default function ListingDetailScreen() {
   const sellerAddress = (listing?.wallet_address || listing?.stores?.wallet_address || "").toLowerCase();
   const isSelf = !!myWallet && myWallet === sellerAddress;
   const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0;
+  const sellerName = usePersonName(sellerAddress);
   const takesMessages = useSellerTakesMessages(sellerAddress);
   const messageSeller = () => {
     if (!isAuthed) {
@@ -170,7 +172,7 @@ export default function ListingDetailScreen() {
     }
     navigation.navigate(ScreenNames.Chat, {
       targetAddress: sellerAddress,
-      title: listing?.stores?.name || shortAddr(sellerAddress),
+      title: listing?.stores?.name || sellerName,
       targetUser: { address: sellerAddress, displayName: listing?.stores?.name },
     });
   };
@@ -280,7 +282,8 @@ export default function ListingDetailScreen() {
           )}
         </View>
 
-        <View style={{ padding: 16 }}>
+        <ScenePane edge style={{ marginTop: 10 }} openStyle={{ marginTop: 0, paddingVertical: 16 }}>
+        <View style={{ paddingHorizontal: 16 }}>
           <Text style={styles.title}>{listing.title}</Text>
 
           <View style={styles.priceRow}>
@@ -376,7 +379,7 @@ export default function ListingDetailScreen() {
                 <Text style={styles.sellerName} numberOfLines={1}>
                   {listing.stores.name}
                 </Text>
-                <Text style={styles.sellerAddr}>{shortAddr(sellerAddress)}</Text>
+                <Text style={styles.sellerAddr}><PersonName address={sellerAddress} handle /></Text>
               </View>
               <Icon name="ChevronRight" size={16} color="#52525B" />
             </Pressable>
@@ -432,9 +435,9 @@ export default function ListingDetailScreen() {
           )}
           <EarnNftStrip action="buy_product" targetId={listing.id} style={{ marginTop: 16 }} />
           {/* Reviews */}
-          <Text style={styles.sectionTitle}>
-            {t("stores.detail.reviewCount", { count })}
-          </Text>
+          {count > 0 || hasPurchased.data ? (
+            <Text style={styles.sectionTitle}>{t("stores.detail.reviewCount", { count })}</Text>
+          ) : null}
 
           {hasPurchased.data && (
             <View style={styles.reviewComposer}>
@@ -461,12 +464,9 @@ export default function ListingDetailScreen() {
             </View>
           )}
 
-          {(reviews.data ?? []).length === 0 ? (
-            <Text style={styles.emptyText}>{t("stores.detail.noReviews")}</Text>
-          ) : (
-            (reviews.data ?? []).map((r) => <ReviewRow key={r.id} review={r} />)
-          )}
+          {(reviews.data ?? []).map((r) => <ReviewRow key={r.id} review={r} />)}
         </View>
+        </ScenePane>
       </ScrollView>
       </View>
       <CheckoutSheet
@@ -637,5 +637,4 @@ const styles = StyleSheet.create({
   reviewAuthor: { color: "#E4E4E7", fontSize: 12.5, fontWeight: "600" },
   reviewBody: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 5 },
 
-  emptyText: { color: "#A1A1AA", fontSize: 13, marginTop: 8, textAlign: "center" },
 });

@@ -10,6 +10,7 @@ jest.mock("react-native-css-interop/jsx-runtime",()=>jest.requireActual("react/j
 jest.mock("react-native",()=>({View:"View",Text:"Text",TextInput:"TextInput",Pressable:"Pressable",StyleSheet:{flatten:(style:unknown)=>style}}));
 jest.mock("react-i18next",()=>({useTranslation:()=>({t:(key:string)=>key})}));
 jest.mock("../../components/ui/Icon",()=>()=>null);
+jest.mock("../../components/common/PersonName",()=>({PersonName:({address}:{address:string})=>address}));
 const actor="0x"+"b".repeat(40),owner="0x"+"a".repeat(40);
 function setup(role:"viewer"|"editor"){
   const openShared=jest.fn(),openReview=jest.fn();

@@ -162,6 +162,7 @@ import { formatCount } from '../libs/format-count';
 import { BoldText } from "../libs/bold-markup";
 import { personHandle, someone } from "../libs/person-name";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { usePersonHandle } from "../hooks/usePersonName";
 import { wallRows } from "../components/common/RowWall";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
@@ -217,7 +218,6 @@ function timeAgo(iso: string, t: TFunction): string {
   return t("features.monthsAgo", { count: Math.floor(d / 30) });
 }
 
-const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 // ── Attachments ─────────────────────────────────────────────────────────────
 
@@ -395,9 +395,7 @@ const FeatureCard: React.FC<{
   const privacyMutation = useSetFeaturePrivate();
 
   const displayName = authorDisplayName?.trim();
-  const handle = feature.author_username
-    ? `@${feature.author_username}`
-    : shortAddr(feature.author_wallet_address);
+  const handle = usePersonHandle(feature.author_wallet_address, { username: feature.author_username });
 
   const [editTitle, setEditTitle] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:editTitle", feature.title, feature.id);
   const [editDescription, setEditDescription] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:editDescription", feature.description, feature.id);
@@ -1152,7 +1150,6 @@ function FeatureRequestsBoard() {
   const savedInk = scroller && skin ? skin.centreIcon : "#FFFFFF";
   const { flat } = useFlatStyles();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
   // Opened from the menu, a render-time canGoBack() is still false; this
@@ -1485,13 +1482,12 @@ function FeatureRequestsBoard() {
   }, [composeRequest, navigation, openSheet]);
 
   // Keep the label and count visible before making room for decorative icons.
-  const showTabIcons = width >= 360;
 
-  const TABS: { key: PageTab; label: string; icon?: React.ComponentProps<typeof Icon>["name"]; count: number }[] = [
+  const TABS: { key: PageTab; label: string; count: number }[] = [
     { key: "requests", label: t("features.prompts", "Prompts"), count: openCount },
-    { key: "options", label: t("features.options"), icon: "CircleHelp", count: optionsCount },
-    { key: "shipping", label: t("features.queued", "Queued"), icon: "Loader", count: inProgressCount },
-    { key: "shipped", label: t("features.shipped"), icon: "CircleCheck", count: shippedCount },
+    { key: "options", label: t("features.options"), count: optionsCount },
+    { key: "shipping", label: t("features.queued", "Queued"), count: inProgressCount },
+    { key: "shipped", label: t("features.shipped"), count: shippedCount },
   ];
 
   // A search or chip that matches nothing must not read as the board having
@@ -1754,9 +1750,9 @@ function FeatureRequestsBoard() {
         {/* Keep the row style static. An active-only class becomes a style
             callback that can lose its layout in the light theme. */}
         {!scroller && <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
           {TABS.map((tabDef) => {
             const active = tab === tabDef.key;
-            const idleColor = isMinimal ? MINIMAL_TAB_TEXT : "#808089";
             return (
               <TouchableOpacity
                 key={tabDef.key}
@@ -1771,13 +1767,8 @@ function FeatureRequestsBoard() {
                 accessibilityLabel={tabDef.count > 0 ? `${tabDef.label}, ${formatCount(tabDef.count)}` : tabDef.label}
                 accessibilityState={{ selected: active }}
               >
-                {tabDef.icon && showTabIcons && (
-                  <Icon name={tabDef.icon} size={12} color={active ? "#FFFFFF" : idleColor} />
-                )}
                 <Text
                   numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
                   style={[
                     styles.tabText,
                     active && styles.tabTextActive,
@@ -1794,6 +1785,7 @@ function FeatureRequestsBoard() {
               </TouchableOpacity>
             );
           })}
+          </ScrollView>
         </View>}
 
         {/* Keep the author filter reachable when the sort/category strip scrolls. */}
@@ -2107,9 +2099,9 @@ const styles = StyleSheet.create({
 
   // Tab strip — 48pt outer, three 40pt tabs.
   optionsIntro: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginBottom: 12 },
+  tabRow: { flexGrow: 1, gap: 4 },
   tabStrip: {
     flexDirection: "row",
-    gap: 4,
     padding: 4,
     borderRadius: 12,
     backgroundColor: "rgba(39,39,42,0.4)",
@@ -2117,15 +2109,13 @@ const styles = StyleSheet.create({
   },
   tab: {
     flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 0,
     height: 40,
     borderRadius: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
-    paddingHorizontal: 1,
+    gap: 4,
+    paddingHorizontal: 6,
     // Always bordered, transparent when inactive: adding the border only on the
     // active tab would shift its label by a pixel on every switch.
     borderWidth: 1,
@@ -2136,8 +2126,9 @@ const styles = StyleSheet.create({
   // Keeps the 1pt transparent side/top border so the label doesn't shift a
   // pixel when the tab turns active.
   minimalTabIdle: { backgroundColor: "transparent", borderColor: "transparent", borderBottomWidth: 0 },
-  // Only the label yields space. The count always keeps its full width.
-  tabText: { color: "#808089", fontSize: 12, fontWeight: "500", flexShrink: 1, minWidth: 0 },
+  // Words keep their size: a row too long for a phone slides sideways. Android
+  // draws a label that has to shrink cut off first.
+  tabText: { color: "#808089", fontSize: 12, fontWeight: "500" },
   tabTextActive: { color: "#FFFFFF" },
   tabBadge: {
     flexShrink: 0,

@@ -5,10 +5,11 @@
  */
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, View } from "react-native";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty, PageTabs } from "../components/page/PageKit";
 import FeedCard from "../components/Home/FeedCard";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
@@ -103,26 +104,16 @@ export default function RemixListScreen() {
           : kind === "stitch" ? t("remixLinks.stitch.listEmpty", { defaultValue: "No stitches yet." })
             : t("reactions.empty", { defaultValue: "No reactions yet." });
     return (
-      <View className="items-center justify-center px-8 py-16">
-        <Text className="text-theme-neutrals-400 text-base text-center">{text}</Text>
-      </View>
+      <PageEmpty title={text} />
     );
   }, [loading, valid, failed, kind, t]);
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">
-      <ScreenHeader title={tabLabel(kind)} />
-      <View className="flex-row border-b border-theme-neutrals-800">
-        {TABS.map((tab) => {
-          const active = tab === kind;
-          return (
-            <Pressable key={tab} onPress={() => setKind(tab)} className="flex-1 py-4 items-center" accessibilityRole="tab" accessibilityState={{ selected: active }}>
-              <Text className={`font-semibold text-base ${active ? "text-white" : "text-theme-neutrals-400"}`}>{tabLabel(tab)}</Text>
-              {active && <View className="absolute bottom-0 left-4 right-4 h-[2px] bg-white rounded-full" />}
-            </Pressable>
-          );
-        })}
-      </View>
+      <ScreenHeader
+        title={tabLabel(kind)}
+        tabs={<PageTabs value={kind} onChange={setKind} tabs={TABS.map((tab) => ({ id: tab, label: tabLabel(tab) }))} />}
+      />
       {loading ? (
         <PageContentSkeleton count={8} />
       ) : (

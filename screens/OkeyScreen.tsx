@@ -20,7 +20,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, ScenePane } from '../components/page/PageKit';
 import OkeyTileNative from '../components/games/OkeyTileNative';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
@@ -540,7 +540,7 @@ const OkeyScreen = () => {
     <View className="bg-theme-background" style={{ flex: 1 }}>
       <ScreenHeader title={t('games.okey.title')} icon="arcade" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        {!tableId ? <Text style={styles.intro}>{t('games.okey.intro')}</Text> : null}
+        {!tableId ? <ScenePane edge><Text style={styles.intro}>{t('games.okey.intro')}</Text></ScenePane> : null}
         {tableId ? <TableView key={tableId} id={tableId} wallet={wallet} /> : <Lobby wallet={wallet} onOpen={open} />}
       </ScrollView>
     </View>

@@ -16,7 +16,8 @@ import type { CoverHero } from "../../libs/cover-art";
 import { themeScene } from "../../libs/theme-scene";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { STAGE_BACKDROPS } from "../Stages/GeneratedStageCover";
-import { useKitColors } from "./PageKit";
+import { useKitColors, ScenePane } from "./PageKit";
+import { useSceneText } from "../../theme/sceneText";
 
 export const SHOW_GUTTER = 16;
 export const SHOW_GAP = 12;
@@ -160,7 +161,7 @@ export function ShowArtwork({ art, tint }: { art: string; tint?: string }) {
 }
 
 export function ShowHeading({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text accessibilityRole="header" numberOfLines={1} style={[styles.heading, style]}>{children}</Text>;
+  return <Text accessibilityRole="header" numberOfLines={1} style={[styles.heading, useSceneText(), style]}>{children}</Text>;
 }
 
 /** A heading and a row that slides sideways, right across the screen. */
@@ -186,14 +187,14 @@ export function ShowShelf({ title, onAll, children }: { title: string; onAll?: (
 export function ShowLine({ children, action }: { children: React.ReactNode; action: React.ReactNode }) {
   const { hairline } = useKitColors();
   return (
-    <View style={[styles.line, { borderBottomColor: hairline }]}>
+    <ScenePane edge style={[styles.line, { borderBottomColor: hairline }]}>
       <View style={{ flex: 1 }}>{children}</View>
       {action}
-    </View>
+    </ScenePane>
   );
 }
 
-/** A picture with its words under it and no box around them. */
+/** A picture with its words under it: no box, except over a painted scene, where the words need a surface. */
 export function ShowTile({ label, width, wide, art, onPress, onLongPress, children }: {
   label: string;
   width: number;
@@ -204,11 +205,14 @@ export function ShowTile({ label, width, wide, art, onPress, onLongPress, childr
   children: React.ReactNode;
 }) {
   const c = useKitColors();
-  const frame: ViewStyle = { width: "100%", aspectRatio: wide ? 1.6 : 1, borderRadius: c.isMinimal ? 0 : 12, overflow: "hidden", backgroundColor: c.chipBg };
+  const pane = c.flat ? undefined : c.cardMaterial;
+  const frame: ViewStyle = { width: "100%", aspectRatio: wide ? 1.6 : 1, borderRadius: c.isMinimal || pane ? 0 : 12, overflow: "hidden", backgroundColor: c.chipBg };
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}>
-      <View style={frame}>{art}</View>
-      <View style={styles.tileWords}>{children}</View>
+      <View style={pane && [pane, styles.tilePane]}>
+        <View style={frame}>{art}</View>
+        <View style={[styles.tileWords, pane && styles.paneWords]}>{children}</View>
+      </View>
     </Pressable>
   );
 }
@@ -230,4 +234,6 @@ const styles = StyleSheet.create({
   shelf: { gap: SHOW_GAP, paddingHorizontal: SHOW_GUTTER },
   line: { flexDirection: "row", alignItems: "center", gap: 16, marginHorizontal: SHOW_GUTTER, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   tileWords: { paddingTop: 9, gap: 1 },
+  tilePane: { borderRadius: 12, overflow: "hidden" },
+  paneWords: { paddingHorizontal: 10, paddingBottom: 10 },
 });

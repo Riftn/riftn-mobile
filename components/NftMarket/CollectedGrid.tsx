@@ -9,7 +9,7 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import NftTile from "./NftTile";
 import NftSheet from "./NftSheet";
@@ -18,7 +18,7 @@ import { ActionRow } from "../Fractions/FractionActionsSheet";
 import { FractionSheet } from "../Fractions/SheetParts";
 import { GlowTabs } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
-import { KitButton, PageEmpty, PageTabs } from "../page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ScenePane } from "../page/PageKit";
 import Icon from "../ui/Icon";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useWeb3Provider } from "../../hooks/use-web3";
@@ -35,6 +35,7 @@ import { supabase } from "../../services/supabase";
 import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { saveAccountPrefs } from "../../libs/feed-interests";
 import { CHAIN_LABEL, isSpamNft, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /** Chains the in-app sheet trades on; others open where they are listed. */
 const TRADED = new Set([56, 8453, 1, 4663, 137]);
@@ -322,8 +323,10 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
     />
   ) : null;
 
+  const hasControls = (own && showSwitch) || (manage && canEdit) || split || !!chainTabs || editable;
   return (
     <View style={styles.wrap} testID="collected-nfts">
+      {hasControls ? <ScenePane gutter={horizontalInset}><View style={styles.controls}>
       {own && showSwitch ? <HideSwitch /> : null}
       {manage && canEdit ? (
         <ChipRow inset={horizontalInset}>
@@ -361,9 +364,10 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           ]}
         />
       ) : null}
+      </View></ScenePane> : null}
 
       {q.isLoading ? (
-        <View style={styles.center}><ActivityIndicator color="#aaa" /></View>
+        <PageContentSkeleton section shape="tiles" count={4} style={styles.waiting} />
       ) : q.isError ? (
         <PageEmpty
           icon="nfts"
@@ -504,10 +508,11 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
 
 const styles = StyleSheet.create({
   wrap: { gap: GAP },
+  controls: { gap: GAP, paddingHorizontal: 8 },
   tabs: { marginBottom: 2, marginLeft: -12 },
   row: { flexDirection: "row", gap: GAP },
   spacer: { flex: 1 },
-  center: { paddingVertical: 40, alignItems: "center" },
+  waiting: { maxWidth: undefined, paddingHorizontal: 0 },
   chipLine: { flexDirection: "row", alignItems: "center", gap: 8 },
   chipLineChips: { flex: 1, minWidth: 0, overflow: "hidden" },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },

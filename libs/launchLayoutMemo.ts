@@ -81,9 +81,9 @@ export function rememberLayout(key: string, sizes: Sizes): void {
   const current = all[key] ?? {};
   const names = Object.keys(sizes);
   if (names.every(name => current[name] === sizes[name])) return;
-  // One entry per layout seen; a handful at most, and old ones are dropped.
+  // One entry per page and layout seen; old ones are dropped.
   const keys = Object.keys(all);
-  if (!all[key] && keys.length >= 12) delete all[keys[0]];
+  if (!all[key] && keys.length >= 32) delete all[keys[0]];
   all[key] = { ...current, ...sizes };
   if (writeTimer) clearTimeout(writeTimer);
   writeTimer = setTimeout(() => {

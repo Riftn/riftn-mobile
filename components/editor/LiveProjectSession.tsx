@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
@@ -7,6 +7,7 @@ import type { CloudDraftEditor } from "../../libs/editor/cloudDraftController";
 import { useCloudProjectPresence } from "../../libs/editor/useCloudProjectPresence";
 import { nativeCloudProjectSession } from "../../libs/editor/cloudProjectDevice";
 import { ensureWalletSession } from "../../libs/wallet-session";
+import { PersonName } from "../common/PersonName";
 export function LiveProjectSession({ projectId,editor }: { projectId: string;editor:CloudDraftEditor }) {
   const user = useUser(), { t } = useTranslation(), address = user?.walletAddress || user?.address;
   const live = useCloudProjectPresence(address, projectId, nativeCloudProjectSession, ensureWalletSession);
@@ -19,7 +20,7 @@ export function LiveProjectSession({ projectId,editor }: { projectId: string;edi
       <Text accessibilityLiveRegion="polite" className="text-white/70 text-xs">{joined ? t("editor.live.connected", { count: live.participants.length, revision: live.revision }) : live.status === "disconnected" ? t("editor.live.disconnected") : null}</Text>
       {joined && <Pressable accessibilityRole="button" onPress={live.refresh}><Text className="text-white text-xs underline">{t("common.refresh")}</Text></Pressable>}
     </View>
-    {joined && <Text className="text-white/50 text-[10px]" numberOfLines={2}>{live.participants.map(p => `${p.wallet.slice(0, 6)}…${p.wallet.slice(-4)}${p.connections > 1 ? ` (${p.connections})` : ""}`).join(", ")}{" · "}{t("editor.live.privateHint",{defaultValue:"Save to cloud to keep a permanent version."})}</Text>}
+    {joined && <Text className="text-white/50 text-[10px]" numberOfLines={2}>{live.participants.map((p, i) => <Fragment key={p.wallet}>{i > 0 && ", "}<PersonName address={p.wallet} />{p.connections > 1 && ` (${p.connections})`}</Fragment>)}{" · "}{t("editor.live.privateHint",{defaultValue:"Save to cloud to keep a permanent version."})}</Text>}
     {joined && <View className="flex-row flex-wrap items-center" style={{gap:8}}>
       {edits.mode ? <Pressable accessibilityRole="button" onPress={edits.stop}><Text className="text-white text-xs underline">{t("editor.live.stopEdits",{defaultValue:"Stop live edits"})}</Text></Pressable> : <>
         <Pressable accessibilityRole="button" onPress={edits.startReceiving}><Text className="text-white text-xs underline">{t("editor.live.receiveEdits",{defaultValue:"Receive live edits"})}</Text></Pressable>

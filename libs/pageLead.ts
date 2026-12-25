@@ -11,6 +11,8 @@ export const FEED_PAGE_LEAD = 5;
 
 /** The most rows one request may ask for: the server stops at 100 without saying so. */
 const MOST_ROWS = 60;
+/** The same for small tiles, three to a row: 60 of them are one hard flick. */
+export const MOST_TILES = 80;
 
 /**
  * What to ask the server for on a list's nth page (from 0), for a list whose
@@ -21,11 +23,9 @@ const MOST_ROWS = 60;
  * Each bigger page starts exactly where the one before it stopped: 10 rows, 10,
  * 20, then 40 at a time.
  */
-export function growingPage(page: number, size: number): { page: number; limit: number } {
-  const most = size * 4 <= MOST_ROWS ? 4 : size * 2 <= MOST_ROWS ? 2 : 1;
-  if (page < 2 || most === 1) return { page, limit: size };
-  if (page === 2 || most === 2) return { page: page - 1, limit: size * 2 };
-  return { page: page - 2, limit: size * 4 };
+export function growingPage(page: number, size: number, most = MOST_ROWS): { page: number; limit: number } {
+  const doubled = Math.min(Math.max(page - 1, 0), size * 4 <= most ? 2 : size * 2 <= most ? 1 : 0);
+  return { page: page - doubled, limit: size * 2 ** doubled };
 }
 
 /** How many of those pages a list that already has `rows` rows is made of. */

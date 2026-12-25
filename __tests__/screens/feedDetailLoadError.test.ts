@@ -14,7 +14,8 @@ describe("post page when the post fails to load", () => {
   it("waits for the post before drawing media, text or comment placeholders", () => {
     const pending = detail.slice(detail.indexOf(") : loading ? ("), detail.indexOf(") : privateError ? ("));
     expect(pending).toContain("<RouteBusyMark />");
-    expect(pending.match(/<SkeletonBlock\b/g)).toHaveLength(2);
+    expect(pending).toContain("<PostCreatorPlaceholder />");
+    expect(pending).not.toContain("Skeleton");
     expect(detail).toContain("const commentsPending = hasItem &&");
   });
 

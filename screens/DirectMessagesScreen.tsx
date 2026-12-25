@@ -3,6 +3,7 @@ import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
 import {
   FlatList,
   Text,
@@ -1112,39 +1113,27 @@ const DirectMessagesInner: React.FC = () => {
               />
             ) : tabFilter === "groups" ? null : customTab ? (
               !publicInTab && !shownGroups.length ? (
-                <View className="items-center mt-12 px-8" testID="chat-tab-empty">
-                  <Text style={{ fontSize: 26, marginBottom: 10 }}>{customTab.emoji || "🗂️"}</Text>
-                  <Text className="text-theme-neutrals-100 text-base font-semibold">
-                    {t("chatTabs.emptyTitle", { defaultValue: "{{name}} is empty", name: customTab.name })}
-                  </Text>
-                  <Text className="text-theme-neutrals-400 text-sm mt-1 text-center">
-                    {t("chatTabs.emptyBody", { defaultValue: "Add chats here and they stay in All too." })}
-                  </Text>
-                  <TouchableOpacity onPress={() => setTabEditor({ id: customTab.id })} accessibilityRole="button" className="mt-4 px-5 py-2.5 rounded-xl bg-white">
-                    <Text className="text-black text-sm font-bold">{t("chatTabs.addChats", { defaultValue: "Add chats" })}</Text>
-                  </TouchableOpacity>
+                <View testID="chat-tab-empty">
+                  <PageEmpty
+                    icon={customTab.emoji ? <Text style={{ fontSize: 26, marginBottom: 10 }}>{customTab.emoji}</Text> : "messages"}
+                    title={t("chatTabs.emptyTitle", { defaultValue: "{{name}} is empty", name: customTab.name })}
+                    body={t("chatTabs.emptyBody", { defaultValue: "Add chats here and they stay in All too." })}
+                    action={<KitButton label={t("chatTabs.addChats", { defaultValue: "Add chats" })} onPress={() => setTabEditor({ id: customTab.id })} />}
+                  />
                 </View>
               ) : null
             ) : hasConversations ? (rows.length ? null : (
-              <View className="items-center mt-10">
-                <Text className="text-theme-neutrals-400">{t("dm.noConversationsFound")}</Text>
-              </View>
+              <PageEmpty title={t("dm.noConversationsFound")} />
             )) : contactsError ? (
               <LoadErrorState message={t("messages.failedToLoad")} onRetry={refreshContacts} />
             ) : contactsLoading ? (
               <ChatListSkeleton />
             ) : (
-              <View className="items-center mt-16 px-8">
-                <View className="w-16 h-16 items-center justify-center mb-4">
-                  <Image source={{ uri: themeIconUrl(theme, 'messages') }} style={{ width: 64, height: 64 }} contentFit="contain" cachePolicy="disk" />
-                </View>
-                <Text className="text-theme-neutrals-400 text-base font-medium mb-1">
-                  {t("dm.noConversationsYet")}
-                </Text>
-                <TouchableOpacity onPress={openNewDM} accessibilityRole="button" className="mt-3 px-5 py-2 rounded-xl bg-theme-neutrals-800">
-                  <Text className="text-theme-neutrals-100 text-sm font-medium">{t("dm.newDm")}</Text>
-                </TouchableOpacity>
-              </View>
+              <PageEmpty
+                icon="messages"
+                title={t("dm.noConversationsYet")}
+                action={<KitButton label={t("dm.newDm")} onPress={openNewDM} />}
+              />
             )
           }
           ItemSeparatorComponent={itemSeparator}

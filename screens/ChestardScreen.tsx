@@ -531,7 +531,6 @@ const ChestardScreen = () => {
         )}
       />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}>
-        <Text style={styles.intro}>{t('games.chestard.intro')}</Text>
         {(isLoading && wallet) || !fontsLoaded ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
@@ -551,7 +550,6 @@ const ChestardScreen = () => {
 
 const styles = StyleSheet.create({
   px: { fontFamily: PIXEL },
-  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
   crt: { marginHorizontal: 16, marginBottom: 12, padding: 16, borderRadius: 18, backgroundColor: SCREEN, borderWidth: 1, borderColor: CYAN_FAINT },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between' },
   board: { borderWidth: 3, borderColor: CYAN, backgroundColor: 'hsla(0, 0%, 0%, 1)' },

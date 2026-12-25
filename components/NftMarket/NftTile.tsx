@@ -11,7 +11,7 @@ import type { ImageProps } from "expo-image";
 import { SmartImage } from "../common/SmartImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { ethers } from "ethers";
-import { ThemeIcon } from "../page/PageKit";
+import { ThemeIcon, useTilePane } from "../page/PageKit";
 import { cdnImage } from "../../libs/cdnImage";
 import { CHAIN_DOT } from "../../libs/market/chain-dot";
 import { KeepDarkScope } from "../../libs/jsx/tone";
@@ -133,10 +133,11 @@ interface Props {
 
 const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onMore, onPress }) => {
   const { t } = useTranslation();
+  const pane = useTilePane();
   return (
   <Pressable
     onPress={onPress}
-    style={({ pressed }) => [styles.tile, selected && styles.tileSelected, dimmed && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
+    style={({ pressed }) => [styles.tile, pane, selected && styles.tileSelected, dimmed && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
     accessibilityRole="button"
     accessibilityLabel={name}
     accessibilityState={selected === undefined ? undefined : { selected }}

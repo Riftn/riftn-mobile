@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import MarketPulse from "./MarketPulse";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
+import { KitButton, PageEmpty, useKitColors, PaneRow } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { ActivityRow, ActivityRowSkeleton, MARKET_ACTIVITY_PAGE, useMarketActivity } from "./ActivityFeed";
 import type { MarketActivityEvent } from "../../services/collect.service";
@@ -57,11 +57,15 @@ const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpe
   };
   // Kept between renders so a refresh spinner or a price tick does not
   // re-render every row.
-  const renderItem = useCallback(({ item }: { item: MarketActivityEvent }) => (
-    <View style={styles.rowWrap}>
-      <ActivityRow event={item} onOpenPost={onOpenPost} onOpenNft={onOpenNft} />
-    </View>
-  ), [onOpenPost, onOpenNft]);
+  const count = events.length;
+  const renderItem = useCallback(({ item, index }: { item: MarketActivityEvent; index: number }) => (
+    <PaneRow first={index === 0} last={index === count - 1}>
+      {index > 0 ? <Separator /> : null}
+      <View style={styles.rowWrap}>
+        <ActivityRow event={item} onOpenPost={onOpenPost} onOpenNft={onOpenNft} />
+      </View>
+    </PaneRow>
+  ), [onOpenPost, onOpenNft, count]);
 
   const header = only ? null : <MarketPulse />;
 
@@ -70,7 +74,6 @@ const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpe
       data={feed.isLoading ? NO_EVENTS : events}
       keyExtractor={eventKey}
       renderItem={renderItem}
-      ItemSeparatorComponent={Separator}
       ListHeaderComponent={header}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
       showsVerticalScrollIndicator={false}

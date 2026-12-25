@@ -5,7 +5,7 @@
  * change on either shows on both. Each one can be edited, moved or cancelled.
  */
 import React, { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ScheduleSheet from "../Upload/ScheduleSheet";
@@ -21,6 +21,7 @@ import { getMyScheduledPosts, moveScheduledPost, type ScheduledPost } from "../.
 import ProfileEmptyState from "./ProfileEmptyState";
 import { OnlyYouNote } from "./OwnerDraftsRoute";
 import { PaneAnimatedScrollView } from "./profilePaneScroll";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 export default function OwnerScheduledRoute({ address, listHeader, onScroll }: {
   address?: string;
@@ -87,9 +88,7 @@ export default function OwnerScheduledRoute({ address, listHeader, onScroll }: {
     <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
       {listHeader}
       {posts.isLoading ? (
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40 }}>
-          <ActivityIndicator color="#fff" />
-        </View>
+        <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
       ) : list.length === 0 ? (
         <ProfileEmptyState
           kind="posts"

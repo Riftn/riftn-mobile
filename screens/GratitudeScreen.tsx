@@ -560,7 +560,6 @@ const GratitudeScreen = () => {
           contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
-          {!gameId ? <Text style={styles.intro}>{t('games.gratitude.intro')}</Text> : null}
           {gameId ? (
             <GameView id={gameId} wallet={wallet} />
           ) : wallet ? (
@@ -582,7 +581,6 @@ const GratitudeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   status: { fontSize: 14, fontWeight: '600' },
   sub: { color: MUTED, fontSize: 12, marginTop: 2 },

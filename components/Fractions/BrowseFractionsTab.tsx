@@ -8,6 +8,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { memo, useCallback, useMemo } from "react";
 import { View, Text, StyleSheet, Pressable, FlatList, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../../theme/sceneText";
 import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
@@ -112,6 +113,7 @@ const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpe
 
 const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, onOpenListing }) => {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const insets = useSafeAreaInsets();
   const wallet = useFractionWallet();
   const [search, setSearch] = useSurfaceDraft("components/Fractions/BrowseFractionsTab.tsx:search", "");
@@ -179,10 +181,10 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       <ChainChips value={chains} onChange={onChains} />
       {floor !== null && (
         <View style={styles.floorRow}>
-          <Text style={styles.floor}>{t("fractions.listingsFloor", { count: listings.length })} </Text>
-          <Text style={styles.floorValue}>{fmt(floor, 4)} </Text>
+          <Text style={[styles.floor, onScene]}>{t("fractions.listingsFloor", { count: listings.length })} </Text>
+          <Text style={[styles.floorValue, onScene]}>{fmt(floor, 4)} </Text>
           <DhbCoin size={11} />
-          <Text style={styles.floor}> {t("fractions.perFraction")}</Text>
+          <Text style={[styles.floor, onScene]}> {t("fractions.perFraction")}</Text>
         </View>
       )}
     </View>

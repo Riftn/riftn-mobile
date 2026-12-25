@@ -12,6 +12,7 @@ import { navigationRef } from '../App';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { tabBarPillTop } from '../navigation/tabBarLayout';
 import { useBottomEdgeFree } from '../libs/bottomEdgeFree';
+import { useEdgeToEdgeMedia } from '../libs/edgeToEdgeMedia';
 import { useKeyboardLift } from '../hooks/useKeyboardLayout';
 import { useAuthActions, useUser } from '../context/AuthContext';
 import { switchBackFromTeam, useLiveTeamSession } from '../libs/team-session';
@@ -21,7 +22,10 @@ export default function TeamSessionPill() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { lift } = useKeyboardLift();
-  const edgeLift = useBottomEdgeFree() ? insets.bottom : 0;
+  const homeFree = useBottomEdgeFree();
+  // Under a video or a story the window runs down behind Android's buttons too.
+  const viewerUp = useEdgeToEdgeMedia() && Platform.OS === 'android';
+  const edgeLift = homeFree || viewerUp ? insets.bottom : 0;
   const user = useUser();
   const { switchToProfile, openAddProfile } = useAuthActions();
   const session = useLiveTeamSession(user?.address ?? user?.walletAddress ?? null);

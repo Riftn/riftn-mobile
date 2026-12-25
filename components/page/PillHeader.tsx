@@ -15,6 +15,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import { FEED_PILL_RADIUS, FeedPillBrackets, FeedPillSurface } from "../ui/FeedPillSurface";
 import { PageHeaderContext } from "./PageHeaderContext";
+import { useSceneText } from "../../theme/sceneText";
 import { PILL_ROW_HEIGHT, SCROLLER_ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import { usePillGlide } from "./pillGlide";
 import { useOpenPage, useSolidTop } from "./openPage";
@@ -189,6 +190,7 @@ export default function PillHeader({
   const bare = media || page;
   // Both media layouts use the shared light pass for their header ink.
   const ink = "#FFFFFF";
+  const onScene = useSceneText();
   const softInk = media || open ? ink : skin ? skin.tabIcon : "#A1A1AA";
   const corner = bare ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   // The light pass turns Scroller's page colour white and the title dark.
@@ -286,7 +288,7 @@ export default function PillHeader({
               <View style={styles.titleBox}>
                 {/* One line only: a page's subtitle is read out, not drawn. */}
                 <View style={styles.titleLine} accessibilityHint={subtitle || undefined}>
-                  <Text numberOfLines={1} adjustsFontSizeToFit={page} minimumFontScale={0.8} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, open && styles.openTitle, page && styles.pageTitle, { color: ink }]}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit={page} minimumFontScale={0.8} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, open && styles.openTitle, page && styles.pageTitle, { color: ink }, open && onScene]}>
                     {title}
                   </Text>
                   {titleBadge ?? null}

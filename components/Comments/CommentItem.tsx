@@ -1,6 +1,7 @@
 import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
 import { commentTextImageUrls } from "../../libs/comment-image-links";
+import { needsMoreLines } from "../../libs/caption-lines";
 import { commentTime } from "../../libs/video-comment-time";
 import { usePostStage } from "../../libs/postStage";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -8,7 +9,7 @@ import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/st
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
 import { useReplyDelivery } from '../../libs/reply-delivery';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, Pressable, ActivityIndicator, type AccessibilityActionEvent } from "react-native";
+import { View, Text, Pressable, ActivityIndicator, useWindowDimensions, type AccessibilityActionEvent } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import SmartImage from "../common/SmartImage";
 import Animated, {
@@ -117,6 +118,8 @@ function CommentTimeLink({ tokenId, label, seconds }: { tokenId: string | number
   );
 }
 const COMMENT_CLAMP_LINES = 8;
+/** What a comment keeps free beside its text: the face, the gap and both edges. */
+const COMMENT_SIDES = 76;
 
 function formatTipTotal(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
@@ -269,7 +272,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   // Unknown until the hidden copy is measured. A long comment stays clamped
   // from its first frame, so it never paints in full and then snaps shut,
   // which shook the thread and threw the scroll position on iPhone.
-  const [textOverflows, setTextOverflows] = useState<boolean | null>(null);
+  const [measuredOverflow, setTextOverflows] = useState<boolean | null>(null);
   const [textExpanded, setTextExpanded] = useState(false);
   const textGlide = useTextGlide(setTextExpanded, [comment.id]);
   // iOS can keep drawing the body at a width it had before the sheet settled:
@@ -418,6 +421,15 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
     () => stripAssetRefs(linkFreeContent, assetRefs),
     [linkFreeContent, assetRefs],
   );
+
+  // By the look of the words until then, so "see more" is there from the start
+  // and does not push the thread down a line when it arrives.
+  const { width: windowWidth } = useWindowDimensions();
+  const guessedOverflow = useMemo(
+    () => needsMoreLines(assetFreeContent || "", COMMENT_CLAMP_LINES, windowWidth - COMMENT_SIDES, COMMENT_BODY_TEXT.fontSize),
+    [assetFreeContent, windowWidth],
+  );
+  const textOverflows = measuredOverflow ?? guessedOverflow;
 
   const parsedContent = useMemo(() => {
     const content = assetFreeContent || "";
@@ -867,7 +879,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 ...renderLinkEmojis(part.text.slice(time.label.length), { keyPrefix: `lk-${idx}` }),
               ] : renderLinkEmojis(part.text, { keyPrefix: `lk-${idx}` })
             ), { fontSize: 16, keyPrefix: "em" });
-            const clamped = textOverflows !== false && !textExpanded;
+            const clamped = measuredOverflow !== false && !textExpanded;
             return (
               <View
                 style={{ alignSelf: "stretch", minWidth: 0, marginTop: 3 }}
@@ -903,7 +915,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                     {body}
                   </Text>
                 )}</TextGlide>
-                {textOverflows === true && (
+                {textOverflows && (
                   <Pressable
                     onPress={() => textGlide.toggle(!textExpanded)}
                     accessibilityRole="button"

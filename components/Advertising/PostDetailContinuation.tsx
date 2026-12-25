@@ -2,6 +2,7 @@ import React, { startTransition, useEffect, useMemo, useRef, useState, useSyncEx
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useSceneText } from "../../theme/sceneText";
 import FeedCard from "../Home/FeedCard";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -46,6 +47,7 @@ interface PostDetailContinuationProps {
 /** An explicitly paginated continuation of recent posts (no ad on post pages). */
 function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, drawGate = ALWAYS_OPEN }: PostDetailContinuationProps) {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const { isMinimal } = useAppTheme();
   // A post that turns out not to be in the profile list (a pinned post from
   // another creator, say) falls back to the latest posts.
@@ -132,7 +134,7 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <View className="pt-5">
-      <Text className="px-4 pb-1 pt-2 text-sm font-semibold text-theme-neutrals-100">
+      <Text className="px-4 pb-1 pt-2 text-sm font-semibold text-theme-neutrals-100" style={onScene}>
         {t("ads.morePosts")}
       </Text>
 

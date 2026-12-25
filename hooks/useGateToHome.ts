@@ -51,19 +51,6 @@ export function useGateToHome(allow: boolean, opts: GateOptions = {}) {
 
       log.warn('redirecting to home', { strategy });
 
-      if (signIn && Date.now() - lostAt.current > 3000) {
-        // No "Log in required" screen: home, with the sign-in sheet over it.
-        const name = route.name;
-        const params = route.params as Record<string, unknown> | undefined;
-        requireAuth(() => {
-          // Required here, not at the top: App imports half the app, and this
-          // hook is imported by screens App itself pulls in.
-          const { navigationRef } = require('../App');
-          if (!navigationRef?.isReady?.()) return;
-          navigationRef.navigate(name, params);
-        });
-      }
-
       if (strategy === 'reset') {
         navigation.reset({
           index: 0,
@@ -78,6 +65,21 @@ export function useGateToHome(allow: boolean, opts: GateOptions = {}) {
           ScreenNames.Root as never,
           { screen: ScreenNames.Home } as never,
         );
+      }
+
+      // After going home, not before: home is everything above it popped, and
+      // the sign-in page opened first went with it.
+      if (signIn && Date.now() - lostAt.current > 3000) {
+        // No "Log in required" screen: home, with the sign-in sheet over it.
+        const name = route.name;
+        const params = route.params as Record<string, unknown> | undefined;
+        requireAuth(() => {
+          // Required here, not at the top: App imports half the app, and this
+          // hook is imported by screens App itself pulls in.
+          const { navigationRef } = require('../App');
+          if (!navigationRef?.isReady?.()) return;
+          navigationRef.navigate(name, params);
+        });
       }
 
       return undefined;

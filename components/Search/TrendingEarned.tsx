@@ -12,6 +12,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { DhbCoin } from "../common/DhbCoin";
 import { EXPLORE_GUTTER } from "./ExploreSection";
+import { PageEmpty } from "../page/PageKit";
 import { appLocale } from "../../libs/date.util";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 
@@ -110,11 +111,7 @@ export const EarnedLine = memo(function EarnedLine({ item, sort, rank }: { item:
 export function EarnedEmpty({ sort }: { sort: TrendSort }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.empty}>
-      <Text className="text-theme-neutrals-400" style={styles.emptyText}>
-        {t(sort === "tips" ? "search.noEarnedTips" : "search.noEarnedPpv")}
-      </Text>
-    </View>
+    <PageEmpty title={t(sort === "tips" ? "search.noEarnedTips" : "search.noEarnedPpv")} />
   );
 }
 
@@ -128,6 +125,4 @@ const styles = StyleSheet.create({
   rank: { fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"], marginRight: 2 },
   amount: { fontSize: 12.5, fontWeight: "600", fontVariant: ["tabular-nums"] },
   meta: { fontSize: 12.5, flexShrink: 1 },
-  empty: { paddingHorizontal: EXPLORE_GUTTER, paddingTop: 12, paddingBottom: 24 },
-  emptyText: { fontSize: 14, lineHeight: 20 },
 });

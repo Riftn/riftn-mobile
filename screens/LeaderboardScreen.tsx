@@ -17,7 +17,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs, PaneRow } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import LeaderboardCategoryPills, {
@@ -263,7 +263,7 @@ const keptRows = (): LBRow[] | null => {
 
 const LeaderboardScreen = () => {
   const { t } = useTranslation();
-  const { headerProps, listProps, refreshOffset, headerHeight, showHeader } = useCollapsibleScreen();
+  const { headerProps, listProps, refreshOffset, headerHeight, standInStyle, showHeader } = useCollapsibleScreen('leaderboard');
   const navigation = useNavigation<any>();
   const authUser = useUser();
   const { showUserProfile } = useUserProfileSheet();
@@ -629,11 +629,11 @@ const LeaderboardScreen = () => {
   return (
     <View className="flex-1 bg-theme-neutrals-900">
       {(loading && !refreshing) || switching ? (
-        <View style={{ paddingTop: headerHeight }}>
+        <View style={standInStyle}>
           <PaneRow first last><LeaderboardSkeleton /></PaneRow>
         </View>
       ) : error ? (
-        <View className="flex-1 justify-center" style={{ paddingTop: headerHeight }}>
+        <View className="flex-1 justify-center" style={standInStyle}>
           <PageEmpty
             icon="trophy"
             title={t("leaderboard.failedToLoad")}
@@ -671,7 +671,7 @@ const LeaderboardScreen = () => {
           after the list so it draws over it on Android. */}
       <CollapsibleHeader {...headerProps}>
         <ScreenHeader title={t("nav.leaderboard")} icon="trophy" />
-        <View className="bg-theme-neutrals-900">{renderListHeader()}</View>
+        <ScenePane pinned><View className="bg-theme-neutrals-900">{renderListHeader()}</View></ScenePane>
       </CollapsibleHeader>
       <DeHubRefreshMark refreshing={refreshing} topInset={refreshOffset} />
     </View>

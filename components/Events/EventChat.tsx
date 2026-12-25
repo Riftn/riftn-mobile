@@ -23,6 +23,7 @@ import { MessageReportModal, type MessageReport } from "../common/MessageReportH
 import { BoldText, stripBold } from "../../libs/bold-markup";
 import { personName } from "../../libs/person-name";
 import { RowWall } from "../common/RowWall";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const QUICK_REACTIONS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -255,7 +256,7 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
 
       <View style={styles.list}>
         {isLoading ? (
-          <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" style={{ paddingVertical: 16 }} />
+          <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : visible.length === 0 ? (
           <Text style={[styles.faint, { textAlign: "center", paddingVertical: 16 }]}>
             {t("copy.f42e0f66017d", { defaultValue: "No messages yet" })}

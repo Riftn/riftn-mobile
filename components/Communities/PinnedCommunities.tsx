@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useSceneText } from "../../theme/sceneText";
 import {
   View,
   Text,
@@ -40,6 +41,7 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
 import CommunityDescription from "./CommunityDescription";
 import { LATE_ROW_HOLD_MS, useRouteBusy } from "../../context/RouteBusyContext";
+import LateArrival from "../common/LateArrival";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 
@@ -87,6 +89,7 @@ export function warmPinnedCommunities(walletAddress: string) {
 
 const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNavigate, renderHeader }) => {
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const { isMinimal, isLight, theme } = useAppTheme();
   const media = !!renderHeader && (theme === "scroller" || theme === "immersive");
   // Pin banners fill the full-width row behind the text.
@@ -103,6 +106,8 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   // The pins sit above the tabs: a profile opened as a page keeps its opening
   // placeholder until they are in, so the row never arrives after the page.
   useRouteBusy(loading, LATE_ROW_HOLD_MS);
+  // Slower than that, it opens gently instead of knocking the tabs down.
+  const [late] = useState(loading);
 
   const loadPins = useCallback(async () => {
     if (!walletAddress) {
@@ -146,8 +151,11 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   // the community row, which then started at a hard edge.
   const darkStage = !!featured && isLight;
   const rounded = !!featured && !isMinimal && !cinematicPhone;
+  // Never collapsed: Android leaves out a view that only groups, and when the
+  // pins gave this one its corners it came back and re-hung the photo and the
+  // cover inside it, which went blank for a moment.
   const head = (
-    <View className={rounded ? (darkStage ? "rounded-xl overflow-hidden" : "rounded-b-xl overflow-hidden") : undefined}>
+    <View collapsable={false} className={rounded ? (darkStage ? "rounded-xl overflow-hidden" : "rounded-b-xl overflow-hidden") : undefined}>
       {darkStage ? (
         <KeepDarkScope>
           <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, styles.darkStage]} />
@@ -156,12 +164,14 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
       {featured ? <PinnedCommunityDissolve community={featured} /> : null}
       {renderHeader?.(featured)}
       {featured ? (
-        <PinnedCommunityStrip
-          community={featured}
-          onOpen={() => openCommunity(featured.slug)}
-          onManagePins={isOwnProfile ? () => setPickerOpen(true) : undefined}
-          onMore={more.length > 0 ? () => setMoreOpen(true) : undefined}
-        />
+        <LateArrival late={late}>
+          <PinnedCommunityStrip
+            community={featured}
+            onOpen={() => openCommunity(featured.slug)}
+            onManagePins={isOwnProfile ? () => setPickerOpen(true) : undefined}
+            onMore={more.length > 0 ? () => setMoreOpen(true) : undefined}
+          />
+        </LateArrival>
       ) : null}
     </View>
   );
@@ -251,7 +261,7 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
       {isOwnProfile && !featured && pinned.length < MAX_PINS && (
         <TouchableOpacity style={[styles.addPin, isMinimal && { marginTop: 8 }]} onPress={() => setPickerOpen(true)} activeOpacity={0.7}>
           <Icon name="Plus" size={14} color="#808089" />
-          <Text style={styles.addPinText}>{t("communities.pinCommunity")}</Text>
+          <Text style={[styles.addPinText, onScene]}>{t("communities.pinCommunity")}</Text>
         </TouchableOpacity>
       )}
       <PinPickerModal
@@ -268,7 +278,7 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   );
   return media
     ? <ProfilePins.Provider value={controls}>{head}</ProfilePins.Provider>
-    : <>{head}{controls}</>;
+    : <>{head}{isOwnProfile ? controls : <LateArrival late={late}>{controls}</LateArrival>}</>;
 };
 
 /** The rest of a profile's pins, in the same glass sheet as the app's other drawers. */

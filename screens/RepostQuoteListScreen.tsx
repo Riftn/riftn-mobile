@@ -1,5 +1,4 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
-import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +12,6 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
@@ -26,6 +24,7 @@ import { truncate } from "../libs/strings.util";
 import { formatCompactNumber } from "../libs/numbers.util";
 import Avatar from "../components/common/Avatar";
 import ScreenHeader from "../components/ScreenHeader";
+import { PageEmpty, PageTabs, PaneRow } from "../components/page/PageKit";
 import FeedCard from "../components/Home/FeedCard";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -92,7 +91,6 @@ const RepostUserRow: React.FC<RepostUserRowProps> = React.memo(
               {formatCompactNumber(item.followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
           )}
         </View>
-        <Ionicons name="chevron-forward" size={20} color="#A1A1AA" />
       </TouchableOpacity>
     );
   }
@@ -235,10 +233,12 @@ const RepostQuoteListScreen: React.FC = () => {
   }, []);
 
   const renderRepostItem = useCallback(
-    ({ item }: { item: RepostUser }) => (
-      <RepostUserRow item={item} onPress={handleUserPress} />
+    ({ item, index }: { item: RepostUser; index: number }) => (
+      <PaneRow first={index === 0} last={index === repostUsers.length - 1}>
+        <RepostUserRow item={item} onPress={handleUserPress} />
+      </PaneRow>
     ),
-    [handleUserPress]
+    [handleUserPress, repostUsers.length]
   );
 
   const repostKeyExtractor = useCallback(
@@ -275,11 +275,6 @@ const RepostQuoteListScreen: React.FC = () => {
     [quoteKeyExtractor, isItemVisible, isItemAutoplayActive]
   );
 
-  const ItemSeparator = useCallback(
-    () => <View className="h-[1px] bg-theme-neutrals-800/50 ml-[76px]" />,
-    []
-  );
-
   const repostFooter = useMemo(() => {
     if (repostLoadingMore) {
       return (
@@ -305,28 +300,14 @@ const RepostQuoteListScreen: React.FC = () => {
   const repostEmpty = useMemo(() => {
     if (repostLoading) return null;
     return (
-      <View className="flex-1 items-center justify-center py-16">
-        <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4">
-          <Ionicons name="git-compare-outline" size={40} color="#A1A1AA" />
-        </ThemePanel>
-        <Text className="text-gray-400 text-base text-center px-8">
-          {t("screens.noRepostsYet")}
-        </Text>
-      </View>
+      <PageEmpty title={t("screens.noRepostsYet")} />
     );
   }, [repostLoading, t]);
 
   const quoteEmpty = useMemo(() => {
     if (quoteLoading) return null;
     return (
-      <View className="flex-1 items-center justify-center py-16">
-        <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4">
-          <Ionicons name="chatbubble-ellipses-outline" size={40} color="#A1A1AA" />
-        </ThemePanel>
-        <Text className="text-gray-400 text-base text-center px-8">
-          {t("screens.noQuotesYet")}
-        </Text>
-      </View>
+      <PageEmpty title={t("screens.noQuotesYet")} />
     );
   }, [quoteLoading, t]);
 
@@ -335,45 +316,20 @@ const RepostQuoteListScreen: React.FC = () => {
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">
-      <ScreenHeader title={t("screens.repostsQuotes")} />
-
-      {/* Tabs */}
-      <View className="flex-row border-b border-theme-neutrals-800">
-        {TAB_OPTIONS.map((tab) => {
-          const isActive = activeTab === tab.key;
-          const count = tab.key === "reposts" ? repostTotal : quoteTotal;
-          return (
-            <TouchableOpacity
-              key={tab.key}
-              onPress={() => handleTabChange(tab.key)}
-              className="flex-1 py-4 items-center"
-              activeOpacity={0.7}
-            >
-              <View className="flex-row items-center gap-1">
-                <Text
-                  className={`font-semibold text-base ${
-                    isActive ? "text-white" : "text-theme-neutrals-400"
-                  }`}
-                >
-                  {t(tab.labelKey)}
-                </Text>
-                {count > 0 && (
-                  <Text
-                    className={`text-xs ${
-                      isActive ? "text-theme-neutrals-300" : "text-theme-neutrals-400"
-                    }`}
-                  >
-                    {formatCompactNumber(count)}
-                  </Text>
-                )}
-              </View>
-              {isActive && (
-                <View className="absolute bottom-0 left-4 right-4 h-[2px] bg-white rounded-full" />
-              )}
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <ScreenHeader
+        title={t("screens.repostsQuotes")}
+        tabs={
+          <PageTabs
+            value={activeTab}
+            onChange={handleTabChange}
+            tabs={TAB_OPTIONS.map((tab) => ({
+              id: tab.key,
+              label: t(tab.labelKey),
+              count: (tab.key === "reposts" ? repostTotal : quoteTotal) || undefined,
+            }))}
+          />
+        }
+      />
 
       {/* Content */}
       {isLoading ? (
@@ -386,7 +342,6 @@ const RepostQuoteListScreen: React.FC = () => {
           data={repostUsers}
           renderItem={renderRepostItem}
           keyExtractor={repostKeyExtractor}
-          ItemSeparatorComponent={ItemSeparator}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={PAGE_LEAD}
           refreshControl={

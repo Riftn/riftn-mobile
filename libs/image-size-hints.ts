@@ -38,9 +38,12 @@ export function noteImageSizes(response: unknown): void {
   try { noteEach(response, 3); } catch { /* Hints are optional. */ }
 }
 
+/** A ready-made smaller copy (`11353-1.jpg.w800.webp`) has the shape of the picture it was made from. */
+const COPY_SUFFIX = /\.w\d+\.webp$/i;
+
 /** Width / height of a feed picture, when the API has told us. */
 export function hintedImageRatio(url?: string | null): number | undefined {
   if (!url || !ratios.size) return undefined;
   const path = url.split(/[?#]/, 1)[0];
-  return ratios.get(path.slice(path.lastIndexOf('/') + 1));
+  return ratios.get(path.slice(path.lastIndexOf('/') + 1).replace(COPY_SUFFIX, ''));
 }

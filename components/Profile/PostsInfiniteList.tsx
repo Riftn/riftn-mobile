@@ -22,8 +22,11 @@ import { getFolderItems } from "../../services/bookmark.service";
 import { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
+import { PageEmpty } from "../page/PageKit";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
+import { useAskAhead } from "../../hooks/useAskAhead";
 
 type PostVariant = "myPosts" | "liked" | "saved" | "unlocked" | "watched" | "folder";
 
@@ -67,6 +70,9 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   const cinematic = useCinematicPhone();
   const [items, setItems] = useState<PostItem[]>([]);
   const [page, setPage] = useState(0);
+  // What the last page to land said, before the list is drawn with it. Asking
+  // from the drawn state could bring the same page twice.
+  const landed = useRef({ page: 0, more: true });
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -114,11 +120,14 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
       setPageError(false);
       if (targetPage === 0 && !replace) setLoading(true);
       try {
-        const res = await fetcher({ page: targetPage, unit: pageSize });
+        const ask = growingPage(targetPage, pageSize);
+        const res = await fetcher({ page: ask.page, unit: ask.limit });
         const newItems = res?.result || [];
         // Check hasMore from response or fallback to length check
         const responseHasMore = (res as any)?.hasMore;
-        setHasMore(responseHasMore ?? newItems.length === pageSize);
+        const more = responseHasMore ?? newItems.length === ask.limit;
+        landed.current = { page: targetPage, more };
+        setHasMore(more);
         setItems((prev) => (replace ? newItems : [...prev, ...newItems]));
         setPage(targetPage);
         setError(false);
@@ -146,9 +155,9 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   // settles and load page 2 in its place, skipping the first 20 posts.
   // pageError: the footer swap would otherwise re-fire it in a loop offline.
   const onEndReached = useCallback(() => {
-    if (!hasMore || pageError || items.length === 0 || loadingRef.current) return;
-    loadPage(page + 1);
-  }, [hasMore, pageError, items.length, page, loadPage]);
+    if (!landed.current.more || pageError || items.length === 0 || loadingRef.current) return;
+    loadPage(landed.current.page + 1);
+  }, [pageError, items.length, loadPage]);
 
   const searchingMore = !!filter && hasMore && !pageError && !error && items.length > 0 && shownItems.length < MIN_FILTERED_ROWS;
   useEffect(() => {
@@ -168,9 +177,11 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   }, []);
 
   const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
+  const drawn = useAskAhead(shownItems.length, onEndReached);
 
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<PostItem>) => {
+      drawn(index);
       return (
         <VisibleFeedCard
           item={item as any}
@@ -183,7 +194,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
         />
       );
     },
-    [visibilityStore, keyExtractor, cinematic]
+    [visibilityStore, keyExtractor, cinematic, drawn]
   );
 
   // Nothing under the skeleton, empty or first-page error views. The spinner
@@ -248,37 +259,29 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
     // Mirrors the pattern already used in components/Home/InfiniteVideoFeed.tsx.
     if (error) {
       return (
-        <View className="py-16 items-center px-6">
-          <Icon name="WifiOff" size={48} color="#808089" />
-          <Text className="text-theme-neutrals-400 text-base mt-4 text-center">
-            {t("profile.couldNotLoadPosts")}
-          </Text>
-          <Pressable
-            // Show the skeleton while it retries; a replace load never sets it.
-            onPress={() => {
-              setLoading(true);
-              loadPage(0, true);
-            }}
-            hitSlop={8}
-            className="mt-4 rounded-xl px-4 justify-center items-center"
-            style={{ height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.30)" }}
-          >
-            <Text className="text-white text-sm font-medium">{t("common.retry")}</Text>
-          </Pressable>
-        </View>
+        <LoadErrorState
+          message={t("profile.couldNotLoadPosts")}
+          // Show the skeleton while it retries; a replace load never sets it.
+          onRetry={() => {
+            setLoading(true);
+            loadPage(0, true);
+          }}
+        />
       );
     }
     return (
-      <View className="py-16 items-center px-6">
-        <Icon
-          name={variant === "saved" || variant === "folder" ? "Bookmark" : variant === "liked" ? "Heart" : variant === "unlocked" ? "LockOpen" : variant === "watched" ? "History" : "LayoutGrid"}
-          size={48}
-          color="#808089"
-        />
-        <Text className="text-theme-neutrals-400 text-base mt-4 text-center">
-          {items.length > 0 && filteredEmptyMessage ? filteredEmptyMessage : emptyMessage}
-        </Text>
-      </View>
+      <PageEmpty
+        icon={
+          <View style={{ marginBottom: 16 }}>
+            <Icon
+              name={variant === "saved" || variant === "folder" ? "Bookmark" : variant === "liked" ? "Heart" : variant === "unlocked" ? "LockOpen" : variant === "watched" ? "History" : "LayoutGrid"}
+              size={40}
+              color="#A1A1AA"
+            />
+          </View>
+        }
+        title={items.length > 0 && filteredEmptyMessage ? filteredEmptyMessage : emptyMessage}
+      />
     );
   }, [loading, searchingMore, error, variant, emptyMessage, loadPage, t, items.length, filteredEmptyMessage]);
 

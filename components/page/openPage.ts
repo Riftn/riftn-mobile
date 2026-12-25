@@ -33,6 +33,9 @@ export function useSolidTop(): string | null {
 /** Set by the blocks that sit on the page itself, so sheets keep solid buttons. */
 export const OnPageContext = createContext(false);
 
+/** Set by whatever already gives its contents a surface of their own: a pane, a section, a sheet. */
+export const OnPaneContext = createContext(false);
+
 /** A row on the open page: no box, one hairline under it, flush with the title. */
 const OPEN_ROW = { ...minimalRow, borderRadius: 0, paddingHorizontal: 0 } as const;
 /** A card on the open page: its contents stay, its box goes. */

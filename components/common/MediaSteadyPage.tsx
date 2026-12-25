@@ -13,9 +13,10 @@ type Navigation = {
 
 /**
  * Keeps a page where it is while a full-bleed viewer opens over it. The window
- * drops its top safe-area edge for the viewer, which pulled every page under it
- * up by the height of the status bar, header under the clock. The tabs already
- * pad themselves back down; this does the same for the pages of the stack.
+ * drops its top safe-area edge for the viewer (on Android the bottom one too),
+ * which pulled every page under it up by the height of the status bar, header
+ * under the clock. The tabs already pad themselves back down; this does the
+ * same for the pages of the stack.
  */
 export default function MediaSteadyPage({ name, routeKey, presentation, navigation, children }: {
   name: string;
@@ -25,7 +26,7 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
   children: ReactNode;
 }) {
   const edgeToEdge = useEdgeToEdgeMedia();
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const viewer = isEdgeToEdgeRoute(name);
   // iPhone presents modals in a window of their own, which never moves.
   const ownWindow = Platform.OS === "ios" && !!presentation && presentation !== "card";
@@ -59,7 +60,18 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
     });
   }, [navigation, routeKey]);
 
-  return <View style={pads ? { flex: 1, paddingTop: top } : FILL}>{children}</View>;
+  if (Platform.OS === "android" && viewer && KEEPS_OFF_BUTTONS.includes(name)) {
+    return (
+      <View style={{ flex: 1, paddingBottom: bottom }}>
+        {children}
+        {name === ScreenNames.LiveViewer ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: bottom, backgroundColor: "#000" }} /> : null}
+      </View>
+    );
+  }
+  return <View style={pads ? { flex: 1, paddingTop: top, paddingBottom: Platform.OS === "android" ? bottom : 0 } : FILL}>{children}</View>;
 }
 
 const FILL = { flex: 1 } as const;
+
+/** Viewers whose controls reach the bottom edge. The others keep off the system buttons themselves. */
+const KEEPS_OFF_BUTTONS: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.LiveViewer];

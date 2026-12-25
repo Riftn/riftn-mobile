@@ -45,6 +45,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
+import { ScenePane, PaneRow } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
 import GlassModal from '../components/ui/GlassModal';
 import { useAuthState, useUser } from '../context/AuthContext';
@@ -66,6 +67,7 @@ import {
 } from '../services/migration.service';
 
 import { formatCount } from '../libs/format-count';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 /** The last profile address pasted, so coming back does not mean typing a
  * channel URL on a phone keyboard again. */
 const PROFILE_URL_KEY = 'dehub:migrate:profile-url';
@@ -354,7 +356,7 @@ export default function MigrateScreen() {
   /* ---------- rows ---------- */
 
   const renderPickerRow = useCallback(
-    ({ item: v }: { item: MigrationVideo }) => {
+    ({ item: v, index }: { item: MigrationVideo; index: number }) => {
       const checked = v.alreadyImported || selected.has(v.youtubeVideoId);
       const duration = formatDuration(v.durationSeconds);
       const views = formatViews(v.viewCount);
@@ -362,18 +364,13 @@ export default function MigrateScreen() {
       const label = overrides[v.youtubeVideoId]?.name || v.title;
 
       return (
-        <Pressable
+        <PaneRow first={index === 0} last={index === videos.length - 1}><Pressable
           onPress={() => !v.alreadyImported && toggle(v.youtubeVideoId)}
           disabled={v.alreadyImported}
           accessibilityRole="checkbox"
           accessibilityState={{ checked, disabled: v.alreadyImported }}
-          className="flex-row items-center rounded-2xl p-2.5 mb-2"
-          style={{
-            backgroundColor: 'rgba(255,255,255,0.05)',
-            opacity: v.alreadyImported ? 0.4 : 1,
-            borderWidth: 1,
-            borderColor: checked && !v.alreadyImported ? 'rgba(255,255,255,0.6)' : 'transparent',
-          }}
+          className="flex-row items-center px-4 py-2.5 border-b border-white/5"
+          style={{ opacity: v.alreadyImported ? 0.4 : 1 }}
         >
           <View className="w-24 h-14 rounded-xl overflow-hidden bg-theme-neutrals-900 items-center justify-center">
             {thumb ? (
@@ -425,14 +422,15 @@ export default function MigrateScreen() {
           >
             {checked && <Icon name="Check" size={13} color="#000000" />}
           </View>
-        </Pressable>
+        </Pressable></PaneRow>
       );
     },
-    [selected, overrides, toggle, openEditor, hasOverride, t],
+    [selected, overrides, toggle, openEditor, hasOverride, t, videos.length],
   );
 
+  const resultCount = charge?.results.length ?? 0;
   const renderResultRow = useCallback(
-    ({ item: r }: { item: MigrationChargeStatus['results'][number] }) => {
+    ({ item: r, index }: { item: MigrationChargeStatus['results'][number]; index: number }) => {
       const key = r.youtubeVideoId;
       const thumb = thumbByKey.get(key) ?? thumbnailFor(key);
       const label = nameByKey.get(key) || titleByKey.get(key) || key;
@@ -446,10 +444,7 @@ export default function MigrateScreen() {
             : t('migrate.statusImporting');
 
       return (
-        <View
-          className="flex-row items-center rounded-2xl p-2.5 mb-2"
-          style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
-        >
+        <PaneRow first={index === 0} last={index === resultCount - 1}><View className="flex-row items-center px-4 py-2.5 border-b border-white/5">
           <View className="w-24 h-14 rounded-xl overflow-hidden bg-theme-neutrals-900 items-center justify-center">
             {thumb ? (
               <SmartImage source={{ uri: thumb }} recyclingKey={thumb} style={{ width: "100%", height: "100%" }} contentFit="cover" />
@@ -471,10 +466,10 @@ export default function MigrateScreen() {
               </Text>
             )}
           </View>
-        </View>
+        </View></PaneRow>
       );
     },
-    [thumbByKey, nameByKey, titleByKey, t],
+    [thumbByKey, nameByKey, titleByKey, t, resultCount],
   );
 
   /* ---------- sections ---------- */
@@ -583,8 +578,8 @@ export default function MigrateScreen() {
   );
 
   const explainers = (
-    <View className="gap-5 mt-4">
-      <View className="gap-3 border-t border-white/10 pt-5">
+    <ScenePane edge><View className="gap-5 px-4">
+      <View className="gap-3">
         <Text className="text-theme-neutrals-50 text-base font-semibold">{t('migrate.howTitle')}</Text>
         {[t('migrate.how1'), t('migrate.how2'), t('migrate.how3')].map((line, i) => (
           <View key={i} className="flex-row gap-2.5">
@@ -636,7 +631,7 @@ export default function MigrateScreen() {
         )}
         <Text className="text-theme-neutrals-500 text-xs">{t('migrate.costsNote')}</Text>
       </View>
-    </View>
+    </View></ScenePane>
   );
 
   /* ---------- assembly ---------- */
@@ -648,7 +643,7 @@ export default function MigrateScreen() {
   const resultData = showProgress ? charge!.results : [];
 
   const header = (
-    <View className="gap-3 pb-1">
+    <ScenePane edge><View className="gap-3 px-4 pb-1">
       <Text className="text-theme-neutrals-400 text-sm">{t('migrate.subtitle')}</Text>
       <Pressable onPress={() => navigation.navigate(ScreenNames.Converter)} hitSlop={6} className="self-start">
         <Text className="text-theme-neutrals-300 text-xs underline">{t('migrate.justOne')}</Text>
@@ -699,16 +694,16 @@ export default function MigrateScreen() {
           )}
         </View>
       )}
-    </View>
+    </View></ScenePane>
   );
 
   const footer = (
-    <View className="gap-3">
+    <View className="gap-3 pt-3">
       {showPicker && (
         <Pressable
           onPress={handleGetQuote}
           disabled={stage === 'quoting' || !selected.size}
-          className="flex-row items-center justify-center rounded-xl min-h-11 max-w-full self-start px-5 py-2"
+          className="mx-4 flex-row items-center justify-center rounded-xl min-h-11 max-w-full self-start px-5 py-2"
           style={{
             backgroundColor: 'rgba(255,255,255,0.1)',
             opacity: stage === 'quoting' || !selected.size ? 0.5 : 1,
@@ -724,7 +719,7 @@ export default function MigrateScreen() {
       {stage === 'done' && (
         <Pressable
           onPress={() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })}
-          className="rounded-xl h-11 items-center justify-center self-start px-5"
+          className="mx-4 rounded-xl h-11 items-center justify-center self-start px-5"
           style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
         >
           <Text className="text-theme-neutrals-50 text-sm font-medium">{t('migrate.viewFeed')}</Text>
@@ -732,7 +727,7 @@ export default function MigrateScreen() {
       )}
 
       {explainers}
-      <View className="-mx-4"><FeedbackLink source="migration" /></View>
+      <FeedbackLink source="migration" />
     </View>
   );
 
@@ -791,9 +786,7 @@ export default function MigrateScreen() {
 
       <ScreenHeader title={t('migrate.title')} />
       {stage === 'loading' ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="small" color="#d4d4d8" />
-        </View>
+        <PageContentSkeleton count={8} />
       ) : (
         <FlatList
           data={showProgress ? (resultData as any[]) : (listData as any[])}
@@ -803,7 +796,6 @@ export default function MigrateScreen() {
           ListFooterComponent={footer}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
-            paddingHorizontal: 16,
             paddingTop: 12,
             paddingBottom: insets.bottom + 32,
           }}

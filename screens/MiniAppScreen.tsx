@@ -28,6 +28,7 @@ import { Haptics } from "../libs/haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useAuth } from "../context/AuthContext";
@@ -491,17 +492,10 @@ export default function MiniAppScreen() {
             <Icon name="X" size={18} color="#D4D4D8" />
           </Pressable>
         </View>
-        <View style={[styles.body, styles.center, { paddingHorizontal: 24 }]}>
-          <Icon name="TriangleAlert" size={28} color="#52525B" />
-          <Text style={styles.missing}>{dev ? t("miniApps.host.badUrl") : t("miniApps.host.notFound")}</Text>
-          <Pressable
-            onPress={() => navigation.popTo(ScreenNames.Apps)}
-            accessibilityRole="button"
-            style={styles.missingButton}
-          >
-            <Text style={styles.missingButtonLabel}>{t("miniApps.host.backToStore")}</Text>
-          </Pressable>
-        </View>
+        <PageEmpty
+          title={dev ? t("miniApps.host.badUrl") : t("miniApps.host.notFound")}
+          action={<KitButton label={t("miniApps.host.backToStore")} onPress={() => navigation.popTo(ScreenNames.Apps)} />}
+        />
       </View>
     );
   }
@@ -598,7 +592,4 @@ const styles = StyleSheet.create({
   web: { flex: 1, backgroundColor: "#000" },
   splashIcon: { width: 80, height: 80, borderRadius: 18 },
   splashName: { color: "rgba(255,255,255,0.9)", fontSize: 14, fontWeight: "500" },
-  missing: { color: "#A1A1AA", fontSize: 14, textAlign: "center", lineHeight: 20 },
-  missingButton: { marginTop: 4, borderRadius: 8, backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingVertical: 8 },
-  missingButtonLabel: { color: "#000", fontSize: 12, fontWeight: "600" },
 });

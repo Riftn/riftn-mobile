@@ -33,7 +33,7 @@ import {
 } from "../libs/creator-packs/api";
 import { PACK_KINDS, PACK_TIER_ORDER, packLimitsFor } from "../libs/creator-packs/limits";
 import { PackCover } from "../components/packs/PackPickerParts";
-import { KitButton, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageSection, PageTabs, ScenePane } from "../components/page/PageKit";
 import { PackLocked, packErrorMessage, usePackWallet, usePacksNavigation } from "../components/packs/PackGate";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -185,24 +185,26 @@ export default function PacksScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {!IS_APP_STORE_BUILD && <Text style={styles.subtitle}>{t("creatorPacks.subtitle")}</Text>}
-
-        {!IS_APP_STORE_BUILD && signedIn && status.data && (
-          status.data.limits.packs === 0 ? (
-            <PageSection flush><PackLocked /></PageSection>
-          ) : (
-            <Text style={styles.subtitle}>
-              {t("creatorPacks.yourTier", {
-                tier: status.data.tier,
-                packs: status.data.limits.packs,
-                emoji: status.data.limits.items.emoji,
-                stickers: status.data.limits.items.sticker,
-                gifs: status.data.limits.items.gif,
-              })}
-            </Text>
-          )
+        {!IS_APP_STORE_BUILD && (
+          <ScenePane edge>
+            <Text style={styles.subtitle}>{t("creatorPacks.subtitle")}</Text>
+            {signedIn && status.data && status.data.limits.packs > 0 ? (
+              <Text style={styles.subtitle}>
+                {t("creatorPacks.yourTier", {
+                  tier: status.data.tier,
+                  packs: status.data.limits.packs,
+                  emoji: status.data.limits.items.emoji,
+                  stickers: status.data.limits.items.sticker,
+                  gifs: status.data.limits.items.gif,
+                })}
+              </Text>
+            ) : null}
+            <TierTable />
+          </ScenePane>
         )}
-        {!IS_APP_STORE_BUILD && <TierTable />}
+        {!IS_APP_STORE_BUILD && signedIn && status.data?.limits.packs === 0 ? (
+          <PageSection flush><PackLocked /></PageSection>
+        ) : null}
 
         {!signedIn ? (
           IS_APP_STORE_BUILD ? null : (

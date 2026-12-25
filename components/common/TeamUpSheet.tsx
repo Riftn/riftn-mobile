@@ -2,7 +2,6 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 import React, { useDeferredValue, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   StyleSheet,
@@ -37,6 +36,7 @@ import SuperPowerIcon from './SuperPowerIcon';
 import { personName, personHandle } from "../../libs/person-name";
 import { ConfirmTick } from '../ui/ConfirmTick';
 import { haptic } from '../../libs/haptics';
+import PageContentSkeleton from './PageContentSkeleton';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -208,7 +208,7 @@ export default function TeamUpSheet({
             </Pressable>
           </View>
         ) : mine.isLoading ? (
-          <View style={styles.loading}><ActivityIndicator color="#A1A1AA" /></View>
+          <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
         ) : team && !browsing ? (
           <SheetScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
             <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(true)}>
@@ -509,7 +509,7 @@ export default function TeamUpSheet({
             </View>
 
             {teams.isLoading ? (
-              <View style={styles.loading}><ActivityIndicator color="#A1A1AA" /></View>
+              <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
             ) : (teams.data ?? []).length === 0 ? (
               <View style={styles.empty}>
                 <Icon name="Users" size={24} color="#52525B" />
@@ -636,7 +636,6 @@ const styles = StyleSheet.create({
   panelTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
   body: { color: '#D4D4D8', fontSize: 13, lineHeight: 18 },
   muted: { color: '#808089', fontSize: 11.5, lineHeight: 16 },
-  loading: { paddingVertical: 32, alignItems: 'center' },
   grow: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
   right: { alignItems: 'flex-end' },

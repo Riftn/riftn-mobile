@@ -29,6 +29,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { KitButton, PageEmpty, PageSection, PaneRow } from "../components/page/PageKit";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ConfirmModal from "../components/common/ConfirmModal";
 import FlowAuthor from '../components/CreatorFlow/FlowAuthor';
@@ -178,21 +179,19 @@ export default function CreatorFlowScreen() {
       <ScreenHeader title={t("creatorFlow.title")} rightContent={canvasButton} />
 
       {!wallet ? (
-        <View style={styles.center}>
-          <Text style={styles.body}>{t("creatorFlow.signInToSee")}</Text>
-          <Pressable accessibilityRole="button" style={styles.primaryBtn} onPress={() => navigation.navigate(ScreenNames.SignIn)}>
-            <Text style={styles.primaryText}>{t("creatorFlow.signIn")}</Text>
-          </Pressable>
-        </View>
+        <PageEmpty
+          title={t("creatorFlow.signInToSee")}
+          action={<KitButton label={t("creatorFlow.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
+        />
       ) : (
         <FlatList
           data={flows.data ?? []}
           keyExtractor={(row) => row.id}
           refreshing={flows.isRefetching}
           onRefresh={() => void flows.refetch()}
-          contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           ListHeaderComponent={
-            <View style={{ marginBottom: 6, gap: 12 }}>
+            <PageSection style={{ gap: 12 }}>
               <Text style={styles.body}>{t('creatorFlow.formAuthorHint')}</Text>
               <Pressable accessibilityRole="button" style={styles.secondaryBtn} onPress={() => { if (wallet) setAuthor({ wallet }); }}>
                 <Icon name="Plus" size={16} color="#FFFFFF" /><Text style={styles.secondaryText}>{t('creatorFlow.newNativeFlow')}</Text>
@@ -207,22 +206,26 @@ export default function CreatorFlowScreen() {
                   <Text style={styles.secondaryText}>{t("creatorFlow.newFlowOnCanvas")}</Text>
                 </Pressable>
               )}
-            </View>
+            </PageSection>
           }
           ListEmptyComponent={
             flows.isLoading ? (
               <PageContentSkeleton style={{ marginTop: 24 }} />
             ) : flows.isError ? (
-              <Text style={styles.muted}>{t("creatorFlow.loadFailed")}</Text>
+              <PageEmpty
+                title={t("creatorFlow.loadFailed")}
+                action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void flows.refetch()} />}
+              />
             ) : (
-              <Text style={styles.muted}>{t("creatorFlow.noFlows")}</Text>
+              <PageEmpty title={t("creatorFlow.noFlows")} />
             )
           }
-          renderItem={({ item }) => (
+          renderItem={({ item, index }) => (
+            <PaneRow first={index === 0} last={index === (flows.data?.length ?? 0) - 1}>
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate(ScreenNames.CreatorFlowView, { id: item.id, flow: item })}
-              style={styles.row}
+              style={[styles.row, index > 0 && styles.rowLine]}
             >
               <View style={styles.rowIcon}>
                 <Icon name="Network" size={18} color="#FFFFFF" />
@@ -251,6 +254,7 @@ export default function CreatorFlowScreen() {
                 <Icon name="EllipsisVertical" size={18} color="#A1A1AA" />
               </Pressable>
             </Pressable>
+            </PaneRow>
           )}
         />
       )}
@@ -334,10 +338,7 @@ export default function CreatorFlowScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
   body: { color: "#A1A1AA", fontSize: 14, lineHeight: 21 },
-  muted: { color: "#71717A", fontSize: 14, textAlign: "center", marginTop: 24 },
-  primaryBtn: { borderRadius: 12, backgroundColor: "#FFFFFF", paddingHorizontal: 24, paddingVertical: 12 },
   primaryBtnSmall: { borderRadius: 10, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingVertical: 10 },
   primaryText: { color: "#000000", fontSize: 14, fontWeight: "700" },
   secondaryBtn: {
@@ -357,12 +358,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
+  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
   rowIcon: {
     width: 38,
     height: 38,

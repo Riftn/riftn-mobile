@@ -1,5 +1,5 @@
 import { immersiveTabOffset } from "../../libs/immersiveTabs";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -78,7 +78,7 @@ export default function PillTabs<T extends string>({
     scrollRef.current?.scrollTo({ x: offset, animated: animate });
   }, [value, x, w, open]);
 
-  useEffect(() => { place(true); }, [place]);
+  useLayoutEffect(() => { place(true); }, [place]);
 
   const onTabLayout = useCallback((id: string, e: LayoutChangeEvent) => {
     const { x: bx, width } = e.nativeEvent.layout;
@@ -138,7 +138,8 @@ export default function PillTabs<T extends string>({
                 styles.tab,
                 iconOnly ? styles.iconTab : open ? styles.openTab : styles.textTab,
                 scroller && styles.scrollerTab,
-                { opacity: pressed ? 0.6 : 1 },
+                // Lit the moment it is the open one, not when the finger lifts.
+                { opacity: pressed && !active ? 0.6 : 1 },
               ]}
             >
               {(scroller && !iconOnly) || (wordsOnly && tab.label) ? null : typeof tab.icon === "string" ? (

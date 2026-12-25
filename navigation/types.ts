@@ -158,6 +158,8 @@ export type AppStackParamList = {
     postType?: string;
     /** Opened from the notification drawer or a Moment, which stays mounted under it. */
     overDrawer?: boolean;
+    /** Takes over from the page a link waited on, with no entrance. Cleared once it is up. */
+    inPlace?: boolean;
     /** One profile tap carried to the regular post route as the drawer closes. */
     profileAfterDrawer?: { id: string; options?: { initialHeightPct?: number; source?: string } };
     /** Set when the avatar menu was tapped on a post over the notifications drawer. */

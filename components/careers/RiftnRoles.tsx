@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useSceneText } from "../../theme/sceneText";
 import { useDraftState } from '../../hooks/useDraftState';
 /**
  * Riftn's own open roles, shown at riftn.com/careers/riftn. The application
@@ -143,6 +144,7 @@ function ApplyButton({ label, icon, onPress, expanded }: { expanded?: boolean; l
 export function RiftnRoles() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  const onScene = useSceneText();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const [role, setRole] = useState<"bdm" | "ambassador">("bdm");
   const roles = [
@@ -332,9 +334,9 @@ export function RiftnRoles() {
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>
+          <Text style={[styles.footerText, onScene]}>
             {t("careers.footerText")}{" "}
-            <Text style={styles.footerLink} onPress={() => Linking.openURL(`mailto:${SUPPORT_MAIL}`)}>
+            <Text style={[styles.footerLink, onScene]} onPress={() => Linking.openURL(`mailto:${SUPPORT_MAIL}`)}>
               {SUPPORT_MAIL}
             </Text>
           </Text>

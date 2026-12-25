@@ -2576,7 +2576,6 @@
     "2eef6c9af0ae": "Ka kɛɲɛ ni Bibulu ka fɔta ye...",
     "2f41333ad013": "· {{value1}} disagree",
     "30f4d96b8d72": "Fanga min be mɔgɔ la, o ye ka mɔgɔ lafili.",
-    "31a3711c4ab5": "Ka wari bɛɛ bɔ",
     "37bd766fa812": "Mɔgɔ o mɔgɔ bɛ se ka fɔli kɛ. Kɔntribitɛriw bɛ sɔrɔ walima ban ni u ka kɔntribisɔn kɔrɔya ye.",
     "3aefdd5f5915": "O ye n' ka miiriya ye.",
     "3c42f559d757": "I be se ka sɛbɛri kɛ wala i be se ka vote. O cogo kelen na, a ka ɲi ka kɛ cogo o cogo.",
@@ -2620,7 +2619,6 @@
     "6cf2865295e4": "I ka hakɛ ni nɔgɔya fɔ",
     "6e929effed4e": "Ka kuma dɔɔni fɔ, o ye tiɲɛ ye.",
     "700f18a93687": "Sɔrɔ kɔrɔ",
-    "701ef1840612": "I ka jagofɛnw bɛɛ",
     "7082f2b3815d": "O la, an ka kan ka wari caaman sɔrɔ.",
     "721164f0dc70": "Kofɔkuma",
     "72915d37182e": "agree",
@@ -5493,7 +5491,6 @@
   },
   "cinema": {
     "title": "Sini ka koo",
-    "heroTitle": "Ka fɛɛn si ye, o kɔrɔ ko ka fɛɛn dɔ ye",
     "heroBody": "I ka filimu wala filimu dɔ lajɛ ani i ka jamana ka sariyaw bɛɛ lajɛ: a be taga yɔrɔ min na, a be wari min di i ma ka baara kɛ n'a ye ani a be wari min di i ma ka baara kɛ n'a ye.",
     "openingSoon": "Dɔɔni o kɔ, a ka baara daminɛ",
     "openingSoonBody": "O kama, an ka ɲi k'a ɲini k'a lɔn ko an ka ɲi ka mun lo kɛ walisa ka se ka mɔgɔ wɛrɛw dɛmɛ u ka se ka Jehova bato. A be to yen fɔɔ ka taga se a laban ma.",
@@ -6152,7 +6149,6 @@
   "careers": {
     "title": "Baara Riftn la",
     "subtitle": "Don jɛkulu la min bɛ social media min tɛ sigi yɔrɔ kelen na, o siniko jɔ",
-    "intro": "An bɛ mɔgɔ ɲɛnamaw ɲini minnu b'a fɛ ka kɛ social media kɔrɔ kura dɔ ye — min bɛ dabalibagaw ni jɛkuluw bila fɔlɔ. Baara bɛɛ bɛ kɛ yɔrɔjan na ni waati nɔgɔyalenw ye.",
     "fullyRemote": "yɔrɔjan na pewu",
     "flexibleHours": "waati nɔgɔyalenw",
     "open": "Dayɛlɛlen",
@@ -8539,8 +8535,6 @@
     "followerCount": "{{compact}} Followers",
     "countFollowers": "{{compact}} Followers",
     "countFollowing": "{{compact}} ka tugu a kɔ",
-    "noMoreFollowers": "O kama, u tun tɛ se ka tugu u kɔ",
-    "noMoreFollowing": "Ne tɛ tugu a kɔ tugun",
     "noFollowersYet": "Mɔgɔ si ma tugu a kɔ",
     "notFollowingAnyone": "Mɔgɔ si tɛ tugu a kɔ",
     "noMatches": "No Alerts for \"{{query}}\"",
@@ -8552,7 +8546,6 @@
     "decline": "Dimi be ben",
     "removeFollowerTitle": "Yala i b'a fɛ ka tugu a kɔ wa?",
     "removeFollowerBody": "{{name}} tɛna a fɔ ko u bɔra i ka kalandenw la.",
-    "removeFollowerHint": "Aw ye tugu ɲɔgɔn kɔ ka tugu ɲɔgɔn kɔ.",
     "cancel": "Kanali",
     "remove": "Ka bɔ",
     "thisUser": "Mɔgɔ min be baara kɛ",
@@ -10460,7 +10453,6 @@
     "clearHistoryBody": "O bɛna i ka ɲinini kɔsɛninw bɛɛ bɔ.",
     "removeFromHistory": "\"{{query}}\" bɔ tariku la",
     "trendingThisWeek": "Lɔgɔkun hakilila-nyuma",
-    "tryDifferentKeywords": "I be se ka sɛbɛri kɛ ni kumaden dɔw ye wala i be se ka sɛbɛri kɛ ni kumaden dɔw ye.",
     "noTrendingThisWeek": "O lɔgɔkun na, kunnafoniw tun tɛ yen.",
     "open": "Kɔɔ",
     "close": "O kama, an ka ɲi ka miiri koɲuman"
@@ -15565,7 +15557,6 @@
     "seePremiumPlans": "O la, an ka kan ka wari caaman sɔrɔ."
   },
   "connect": {
-    "title": "Riftn jɛnsɛn i ka AI dɛmɛbaga la",
     "subtitle": "ChatGPT walima Claude ka sira di Riftn ma — postiw lajɛ, kumaw ka jɔli kalan, ɲinini kɛ ani profiliw lajɛ — ni i ye URL min bɛ duguma ninnu nɔrɔ i ka dɛmɛbaga ka jɛnsɛnnan labɛnniw kɔnɔ.",
     "serverUrl": "MCP sɛriwɛri URL",
     "urlCopied": "MCP URL kopiyelen don",

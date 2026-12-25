@@ -40,6 +40,7 @@ import CustomSwitch from "../components/ui/CustomSwitch";
 import { readPublicTimeZone } from "../hooks/useProfileLocalTime";
 import { toastError } from "../libs/toast";
 import ScreenHeader from "../components/ScreenHeader";
+import { ScenePane } from "../components/page/PageKit";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useScrollFieldIntoView } from "../hooks/useScrollFieldIntoView";
 import { useDebounceCallback } from "../hooks/useDebounceCallback";
@@ -560,7 +561,7 @@ const EditProfileScreen = () => {
             </TouchableOpacity>
           </View>
 
-          <View className="px-4 gap-5">
+          <ScenePane edge><View className="px-4 gap-5">
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.displayName")}</Text>
               <TextInput
@@ -754,7 +755,7 @@ const EditProfileScreen = () => {
                 <GithubLinkRow />
               </View>
             </View>
-          </View>
+          </View></ScenePane>
         </ScrollView>
       </KeyboardAvoidingView>
       <ProfileImageMenu

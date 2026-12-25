@@ -13,6 +13,9 @@ import { FractionPostNumber } from '../Fractions/FractionPostNumber';
 import { useMarketListings } from '../../hooks/useFractionMarket';
 import { cdnImage } from '../../libs/cdnImage';
 import { PAGE_LEAD } from '../../libs/pageLead';
+import { KitButton, PageEmpty, PaneRow, ScenePane, useTilePane } from '../page/PageKit';
+import PageContentSkeleton from '../common/PageContentSkeleton';
+import SkeletonBlock from '../Feed/SkeletonBlock';
 
 /** Fractions for sale that match an NFT search, above the OpenSea results. */
 function FractionResults({ search }: { search: string }) {
@@ -45,7 +48,24 @@ function Chart({ values }: { values: number[] }) {
     <Polyline points={points} stroke="#438aff" strokeWidth={2} fill="none" strokeLinejoin="round" />
   </Svg>;
 }
+/** What the list says when it has no rows to show. */
+const STATUS = {
+  loading: '', error: 'Couldn’t load the market', saved: 'No collections saved yet', hidden: 'No matches on this page', none: 'Nothing found',
+} as const;
 const fields = [['trait', 'Trait type'], ['value', 'Trait value'], ['rarity', 'Max rank']] as const;
+/** One NFT in a collection's grid. */
+function ItemTile({ entry, width, onPress }: { entry: Entry; width: number; onPress: () => void }) {
+  const { t } = useTranslation();
+  const pane = useTilePane();
+  return <Pressable style={({ pressed }) => [s.tile, { width }, pane && [s.tilePane, pane], pressed && { opacity: 0.85 }]} accessibilityRole="button" onPress={onPress}>
+    <NftArt uri={entry.image} width={Math.ceil(width)} style={[s.art, !!pane && s.artOnPane]} />
+    <View style={[s.tileWords, !!pane && s.tileWordsOnPane]}>
+      <Text style={s.label} numberOfLines={1}>{entry.name}</Text>
+      <Text style={s.sub} numberOfLines={1}>{entry.rarity ? t('market.discovery.rarity', { defaultValue: 'Rarity' }) + ' #' + entry.rarity : '#' + entry.tokenId}</Text>
+    </View>
+  </Pressable>;
+}
+
 export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }: {
   viewer: string; focused: boolean; canTrade: boolean; bottom: number; onBuy: (l: OpenSeaListing) => void; onNative: (r: Entry) => void;
 }) {
@@ -65,27 +85,27 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
   }, [focused, item, collection, d.back]);
   const star = (r: Entry) => <Pressable accessibilityRole="button" accessibilityState={{ selected: d.watching(r) }}
     accessibilityLabel={d.watching(r) ? t('market.discovery.removeWatch', { name: r.name, defaultValue: 'Remove {{name}} from watchlist' }) : t('market.discovery.addWatch', { name: r.name, defaultValue: 'Add {{name}} to watchlist' })} onPress={() => d.toggle(r)} style={s.star}>
-    <Icon name="Star" size={18} color={d.watching(r) ? '#639dff' : '#a1a1aa'} fill={d.watching(r) ? '#639dff' : 'transparent'} strokeWidth={1.6} />
+    <Icon name="Star" size={18} color={d.watching(r) ? '#FFFFFF' : '#a1a1aa'} fill={d.watching(r) ? '#FFFFFF' : 'transparent'} strokeWidth={1.6} />
   </Pressable>;
   const back = <Pressable accessibilityRole="button" style={s.row} onPress={d.back}>
-    <Icon name="ChevronLeft" size={18} color="#8e9bac" /><Text numberOfLines={1} style={[s.label, s.flex]}>{item && collection ? collection.name : t('market.rankings', { defaultValue: 'Rankings' })}</Text>
+    <Icon name="ChevronLeft" size={18} color="#a1a1aa" /><Text numberOfLines={1} style={[s.label, s.flex]}>{item && collection ? collection.name : t('market.rankings', { defaultValue: 'Rankings' })}</Text>
   </Pressable>;
-  if (item) return <ScrollView contentContainerStyle={[s.content, { paddingBottom: bottom }]}>
-    {back}
-    <NftArt uri={item.image} width={width - 32} style={s.art} />
-    <Text style={s.title}>{item.name}</Text>
-    <Text selectable style={s.sub}>{item.chain} · {item.contract} · #{item.tokenId}</Text>
-    {item.rarity != null && <Text style={s.label}>{t('market.discovery.rarity', { defaultValue: 'Rarity' })} #{item.rarity}</Text>}
-    {canTrade && (listing ? <Pressable accessibilityRole="button" style={[s.pill, s.active]} onPress={() => onBuy(listing)}>
-      <Text style={s.label}>{t('market.discovery.review', { defaultValue: 'Review purchase' })} · {formatPrice(listing.price, listing.currencyDecimals)} ETH</Text>
-    </Pressable> : <Text style={s.sub}>{d.quote.isFetching ? t('market.discovery.checking', { defaultValue: 'Checking listing…' }) : t('market.discovery.noListing', { defaultValue: 'No supported ETH listing available' })}</Text>)}
-    {canTrade && d.quote.isError && <Pressable accessibilityRole="button" style={s.pill} onPress={() => d.quote.refetch()}><Text style={s.label}>{t('market.discovery.checkAgain', { defaultValue: 'Check again' })}</Text></Pressable>}
-    {!collection && item.slug && <Pressable accessibilityRole="button" style={s.pill} onPress={() => { d.back(); d.open({ name: item.slug!, slug: item.slug, image: item.image, chain: item.chain }); }}>
-      <Text style={s.label}>{t('market.discovery.view', { defaultValue: 'View collection' })}</Text></Pressable>}
-    <View style={s.wrap}>{item.traits?.map(([name, value], i) => <Pressable key={i} disabled={!collection} style={s.pill} onPress={() => d.filterBy(name, value)}>
-      <Text style={s.label}>{name} · {value}</Text></Pressable>)}</View>
+  if (item) return <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: bottom }}>
+    <ScenePane edge><View style={s.header}>
+      {back}
+      <NftArt uri={item.image} width={width - 32} style={s.art} />
+      <Text style={s.title}>{item.name}</Text>
+      <Text selectable style={s.sub}>{item.chain} · {item.contract} · #{item.tokenId}</Text>
+      {item.rarity != null && <Text style={s.label}>{t('market.discovery.rarity', { defaultValue: 'Rarity' })} #{item.rarity}</Text>}
+      {canTrade && (listing ? <KitButton label={`${t('market.discovery.review', { defaultValue: 'Review purchase' })} · ${formatPrice(listing.price, listing.currencyDecimals)} ETH`} onPress={() => onBuy(listing)} />
+        : <Text style={s.sub}>{d.quote.isFetching ? t('market.discovery.checking', { defaultValue: 'Checking listing…' }) : t('market.discovery.noListing', { defaultValue: 'No supported ETH listing available' })}</Text>)}
+      {canTrade && d.quote.isError && <KitButton variant="quiet" label={t('market.discovery.checkAgain', { defaultValue: 'Check again' })} onPress={() => d.quote.refetch()} />}
+      {!collection && item.slug && <KitButton variant="quiet" label={t('market.discovery.view', { defaultValue: 'View collection' })} onPress={() => { d.back(); d.open({ name: item.slug!, slug: item.slug, image: item.image, chain: item.chain }); }} />}
+      <View style={s.wrap}>{item.traits?.map(([name, value], i) => <Pressable key={i} accessibilityRole="button" disabled={!collection} style={s.pill} onPress={() => d.filterBy(name, value)}>
+        <Text style={s.label}>{name} · {value}</Text></Pressable>)}</View>
+    </View></ScenePane>
   </ScrollView>;
-  const header = <View style={s.header}>
+  const header = <ScenePane edge><View style={s.header}>
     {collection && meta ? <>
       {back}
       <View style={s.row}>
@@ -94,7 +114,6 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
         {star(meta)}
       </View>
     </> : <>
-      <Text style={s.title}>{t('market.discovery.title', { defaultValue: 'Collection rankings' })}</Text>
       <TextInput placeholder={t('market.discovery.search', { defaultValue: 'Search collections and NFTs' })} accessibilityLabel={t('market.discovery.search', { defaultValue: 'Search collections and NFTs' })} placeholderTextColor="#a1a1aa"
         value={d.input} onChangeText={d.setInput} maxLength={100} autoCorrect={false} autoCapitalize="none" style={s.field} clearButtonMode="while-editing" />
       <Tabs options={localize(boards)} value={mode} select={d.select} />
@@ -106,65 +125,70 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
         <View key={label} style={s.stat}><Text style={s.sub}>{label}</Text><Text style={s.label}>{v}</Text></View>)}</View>
       {chart && chart.points.length > 1 ? <>
         <Text style={s.sub}>{t('market.discovery.history', { defaultValue: 'Floor history' })} · {chart.unit} · {changeText(chart.change)}</Text><Chart values={chart.points} />
-      </> : <Text style={s.sub}>{details.isLoading ? t('market.discovery.loadingHistory', { defaultValue: 'Loading history…' }) : t('market.discovery.noHistory', { defaultValue: 'No floor history available' })}</Text>}
+      </> : details.isLoading ? <SkeletonBlock style={s.chartWaiting} /> : null}
       <Tabs options={localize(orders)} value={order} select={d.setOrder} />
       {grid && <>
         <View style={s.row}>{fields.map(([key, label]) => <TextInput key={key} accessibilityLabel={t(`market.discovery.field.${key}`, { defaultValue: label })} placeholder={t(`market.discovery.field.${key}`, { defaultValue: label })}
           placeholderTextColor="#a1a1aa" style={[s.field, s.flex]} value={d.draft[key]} autoCorrect={false} autoCapitalize="none"
           maxLength={key === 'rarity' ? 9 : 100} keyboardType={key === 'rarity' ? 'number-pad' : 'default'} onChangeText={v => d.setDraft({ ...d.draft, [key]: v })} />)}</View>
         <View style={s.row}>
-          <Pressable accessibilityRole="button" style={[s.pill, d.canApply && s.active]} disabled={!d.canApply} onPress={d.apply}><Text style={s.label}>{t('market.discovery.apply', { defaultValue: 'Apply filters' })}</Text></Pressable>
-          <Pressable accessibilityRole="button" style={s.pill} onPress={d.clear}><Text style={s.label}>{t('common.clear', { defaultValue: 'Clear' })}</Text></Pressable>
+          <KitButton label={t('market.discovery.apply', { defaultValue: 'Apply filters' })} disabled={!d.canApply} onPress={d.apply} />
+          <KitButton variant="quiet" label={t('common.clear', { defaultValue: 'Clear' })} onPress={d.clear} />
         </View>
       </>}
     </>}
     {mode === 'search' && !d.busy && <FractionResults search={d.search} />}
     {d.saveError && <Text accessibilityRole="alert" style={s.sub}>{t('market.discovery.saveError', { defaultValue: 'Couldn’t save this watchlist on your device.' })}</Text>}
-    {!grid && <Text style={s.sub}>{d.hint}</Text>}
-    {!grid && stats && <View style={s.row}><Text style={[s.sub, s.flex]}>{t('market.discovery.collection', { defaultValue: 'Collection' })}</Text>
-      <Text style={[s.sub, s.right]}>{t('market.discovery.floorPrice', { defaultValue: 'Floor' })}</Text><Text style={[s.sub, s.right]}>{d.movers ? t('market.discovery.change', { defaultValue: 'Change' }) : mode === 'sales' ? t('nftMarket.actSales', { defaultValue: 'Sales' }) : t('market.discovery.volumeShort', { defaultValue: 'Vol.' })}</Text><View style={s.star} /></View>}
-  </View>;
+    {!grid && (!!d.source || stats) && <View style={s.heads}><Text style={[s.sub, s.flex]}>{d.source}</Text>
+      {stats && <><Text numberOfLines={1} style={[s.sub, s.right]}>{t('market.discovery.floorPrice', { defaultValue: 'Floor' })}</Text><Text numberOfLines={1} style={[s.sub, s.right]}>{d.movers ? t('market.discovery.change', { defaultValue: 'Change' }) : mode === 'sales' ? t('nftMarket.actSales', { defaultValue: 'Sales' }) : t('market.discovery.volumeShort', { defaultValue: 'Vol.' })}</Text><View style={s.star} /></>}</View>}
+  </View></ScenePane>;
+  const retry = <KitButton variant="quiet" label={t('market.retry', { defaultValue: 'Retry' })} onPress={() => feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch()} />;
+  const more = <KitButton variant="quiet" disabled={feed.isFetching} label={feed.isFetchingNextPage ? t('market.discovery.loading', { defaultValue: 'Loading…' }) : t('nftMarket.loadMore', { defaultValue: 'Load more' })} onPress={d.more} />;
+  const empty = d.status === 'loading'
+    ? <ScenePane edge><PageContentSkeleton section shape={grid ? 'tiles' : 'rows'} count={grid ? 4 : 8} style={s.waiting} /></ScenePane>
+    : d.status ? <PageEmpty
+      title={t(`market.discovery.status.${d.status}`, { defaultValue: STATUS[d.status] })}
+      action={d.status === 'error' ? retry : d.status === 'hidden' ? more : undefined} /> : null;
+  const tile = Math.floor((width - 44) / 2);
   return <FlatList<Entry> key={collection ? collection.slug + (grid ? '-grid' : '-activity') : 'rankings'} data={d.rows}
-    numColumns={grid ? 2 : 1} columnWrapperStyle={grid ? s.columns : undefined} contentContainerStyle={[s.content, { paddingBottom: bottom }]}
+    numColumns={grid ? 2 : 1} columnWrapperStyle={grid ? s.columns : undefined} contentContainerStyle={{ paddingTop: 8, paddingBottom: bottom }}
     keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" keyExtractor={keyOf} initialNumToRender={10} windowSize={7}
-    ListHeaderComponent={header} onEndReached={() => { if (d.rows.length && !feed.isError) d.more(); }} onEndReachedThreshold={PAGE_LEAD}
+    ListHeaderComponent={header} ListEmptyComponent={empty} onEndReached={() => { if (d.rows.length && !feed.isError) d.more(); }} onEndReachedThreshold={PAGE_LEAD}
     refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={mode === 'saved' || d.busy ? undefined : () => { void feed.refetch(); if (collection) void details.refetch(); }}
-    renderItem={({ item: r, index }) => grid ? <Pressable style={s.tile} accessibilityRole="button" onPress={() => d.open(r)}>
-      <NftArt uri={r.image} width={Math.ceil((width - 44) / 2)} style={s.art} />
-      <Text style={s.label} numberOfLines={1}>{r.name}</Text><Text style={s.sub} numberOfLines={1}>{r.rarity ? t('market.discovery.rarity', { defaultValue: 'Rarity' }) + ' #' + r.rarity : '#' + r.tokenId}</Text>
-    </Pressable> : <View style={[s.row, s.divider]}>
-      <Pressable accessibilityRole="button" style={[s.row, s.flex]} onPress={() => r.mints ? onNative(r) : d.open(r)}>
-        {mode !== 'activity' && <Text style={s.rank}>{index + 1}</Text>}
-        <NftArt uri={r.image} postTokenId={r.mints ? r.tokenId : undefined} width={36} style={s.thumb} />
-        <View style={s.flex}><View style={s.name}><Text style={[s.label, { flexShrink: 1 }]} numberOfLines={2}>{r.name}</Text>
-          {r.verified && <Icon name="CircleCheck" color="#438aff" size={14} />}</View>
-          <Text style={s.sub} numberOfLines={2}>{r.type ? r.type + ' · ' + dateText(r.at) : r.mints ? 'Riftn' : r.chain || r.slug}</Text></View>
-        {r.mints ? <Text style={s.label}>{t('market.discovery.minted', { n: r.mints, defaultValue: '{{n}} minted' })}</Text> : r.type ? <Text style={s.label}>{display(r.price, r.unit)}</Text> : stats && <>
-          <Text style={[s.label, s.right]} adjustsFontSizeToFit numberOfLines={2}>{display(r.floor, r.unit)}</Text>
-          <Text style={[s.label, s.right]} adjustsFontSizeToFit numberOfLines={2}>{d.movers ? changeText(r.change) : mode === 'sales' ? display(r.sales) : display(r.volume, r.volumeUnit)}</Text>
-        </>}
-      </Pressable>
-      {!r.tokenId && star(r)}
-    </View>}
-    ListFooterComponent={<View style={s.header}>
-      {!!d.status && <Text accessibilityLiveRegion="polite" style={s.sub}>{d.status}</Text>}
-      {feed.isError && mode !== 'saved' ? <Pressable style={s.pill} accessibilityRole="button" onPress={() => feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch()}><Text style={s.label}>{t('market.retry', { defaultValue: 'Retry' })}</Text></Pressable>
-        : feed.hasNextPage && mode !== 'saved' && !d.busy ? <Pressable style={s.pill} accessibilityRole="button" disabled={feed.isFetching} onPress={d.more}><Text style={s.label}>{feed.isFetchingNextPage ? t('market.discovery.loading', { defaultValue: 'Loading…' }) : t('nftMarket.loadMore', { defaultValue: 'Load more' })}</Text></Pressable> : null}
-    </View>}
+    renderItem={({ item: r, index }) => grid ? <ItemTile entry={r} width={tile} onPress={() => d.open(r)} /> : <PaneRow first={index === 0} last={index === d.rows.length - 1}>
+      <View style={[s.listRow, index > 0 && s.divider]}>
+        <Pressable accessibilityRole="button" style={[s.row, s.flex]} onPress={() => r.mints ? onNative(r) : d.open(r)}>
+          {mode !== 'activity' && <Text style={s.rank}>{index + 1}</Text>}
+          <NftArt uri={r.image} postTokenId={r.mints ? r.tokenId : undefined} width={36} style={s.thumb} />
+          <View style={s.flex}><View style={s.name}><Text style={[s.label, { flexShrink: 1 }]} numberOfLines={2}>{r.name}</Text>
+            {r.verified && <Icon name="CircleCheck" color="#438aff" size={14} />}</View>
+            {!r.mints && <Text style={s.sub} numberOfLines={2}>{r.type ? r.type + ' · ' + dateText(r.at) : r.chain || r.slug}</Text>}</View>
+          {r.mints ? <Text style={s.label}>{t('market.discovery.minted', { n: r.mints, defaultValue: '{{n}} minted' })}</Text> : r.type ? <Text style={s.label}>{display(r.price, r.unit)}</Text> : stats && <>
+            <Text style={[s.label, s.right]} numberOfLines={2}>{display(r.floor, r.unit)}</Text>
+            <Text style={[s.label, s.right]} numberOfLines={2}>{d.movers ? changeText(r.change) : mode === 'sales' ? display(r.sales) : display(r.volume, r.volumeUnit)}</Text>
+          </>}
+        </Pressable>
+        {!r.tokenId && star(r)}
+      </View>
+    </PaneRow>}
+    ListFooterComponent={d.rows.length && mode !== 'saved' && (feed.isError || (feed.hasNextPage && !d.busy)) ? <View style={s.footer}>{feed.isError ? retry : more}</View> : null}
   />;
 }
 const s = StyleSheet.create({
-  content: { paddingHorizontal: 16, gap: 8 }, header: { gap: 10, paddingVertical: 8 },
+  header: { gap: 10, paddingHorizontal: 16 }, waiting: { maxWidth: undefined },
   flex: { flex: 1, minWidth: 0 }, row: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 38 },
+  listRow: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 52, paddingVertical: 5, paddingHorizontal: 16 },
+  heads: { flexDirection: 'row', gap: 6, alignItems: 'center' }, footer: { alignItems: 'center', paddingVertical: 12 },
   wrap: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' }, name: { flexDirection: 'row', gap: 3, alignItems: 'center' },
   title: { fontSize: 20, fontWeight: '800', color: '#fff' }, label: { color: '#fff', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sub: { color: '#c0c2cb', fontSize: 12 }, rank: { fontSize: 11, color: '#c0c2cb', minWidth: 14, fontVariant: ['tabular-nums'] },
-  rail: { gap: 6, alignItems: 'center' }, pill: { minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },
-  active: { borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.08)' },
+  pill: { minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },
   field: { paddingHorizontal: 12, paddingVertical: 9, color: '#fff', fontSize: 13, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12 },
-  columns: { gap: 12 }, tile: { width: '48%', gap: 5, marginBottom: 10 }, art: { width: '100%', aspectRatio: 1, borderRadius: 14 },
+  columns: { gap: 12, paddingHorizontal: 16 }, tile: { marginBottom: 12 }, tilePane: { borderRadius: 12, overflow: 'hidden' },
+  tileWords: { gap: 3, paddingTop: 6 }, tileWordsOnPane: { paddingHorizontal: 10, paddingBottom: 10 },
+  art: { width: '100%', aspectRatio: 1, borderRadius: 12 }, artOnPane: { borderRadius: 0 },
   thumb: { width: 36, height: 36, borderRadius: 10 }, star: { width: 34, height: 42, alignItems: 'center', justifyContent: 'center' },
-  divider: { paddingVertical: 5, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(145,145,155,0.28)' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(145,145,155,0.28)' }, chartWaiting: { width: '100%', height: 82, borderRadius: 8 },
   stat: { minWidth: '44%', flexGrow: 1, gap: 3 }, right: { textAlign: 'right', width: '19%' },
   fractions: { gap: 4 },
 });

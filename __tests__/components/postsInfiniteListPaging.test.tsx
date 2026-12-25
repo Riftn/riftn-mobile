@@ -40,6 +40,13 @@ jest.mock('../../components/Home/FeedCard', () => (props: any) =>
 jest.mock('../../components/Feed/FeedCardSkeleton', () => () =>
   require('react').createElement('Skeleton'),
 );
+jest.mock('../../components/page/PageKit', () => {
+  const h = require('react').createElement;
+  return {
+    PageEmpty: ({ title, action }: any) => h('View', null, h('Text', null, title), action),
+    KitButton: ({ label, onPress }: any) => h('Pressable', { onPress, accessibilityRole: 'button' }, h('Text', null, label)),
+  };
+});
 jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('../../hooks/useCinematicPhone', () => ({ __esModule: true, default: () => false }));
 jest.mock('../../hooks/useFeedCardVisibility', () => ({
@@ -116,8 +123,12 @@ it('shows only the error and Retry when the first page fails, and never loads pa
 });
 
 it('puts a Retry row in the footer when a later page fails, and stops reaching the end on its own', async () => {
-  fetchSaved.mockResolvedValueOnce(posts(0, 20));
+  let failPage2!: (e: Error) => void;
+  fetchSaved
+    .mockResolvedValueOnce(posts(0, 20))
+    .mockReturnValueOnce(new Promise((_, reject) => { failPage2 = reject; }));
   act(() => { tree = create(<PostsInfiniteList variant="saved" />); });
+  await flush();
   await flush();
 
   // Spinner and Retry row share one fixed height, so swapping them does not
@@ -125,10 +136,13 @@ it('puts a Retry row in the footer when a later page fails, and stops reaching t
   const spinnerSlot = spinners(tree)[0].parent!;
   expect(spinnerSlot.props.style).toEqual(expect.objectContaining({ height: 56 }));
 
-  fetchSaved.mockRejectedValueOnce(new Error('offline'));
+  // Drawing a row near the end asked for page 2. Reaching the end meanwhile
+  // does not ask twice.
   reachEnd();
-  await flush();
+  expect(fetchSaved).toHaveBeenCalledTimes(2);
   expect(fetchSaved).toHaveBeenLastCalledWith({ page: 1, unit: 20 });
+  await act(async () => { failPage2(new Error('offline')); });
+  await flush();
 
   expect(spinners(tree).length).toBe(0);
   expect(texts(tree)).toEqual(expect.arrayContaining(['profile.couldNotLoadPosts', 'common.retry']));
@@ -149,6 +163,19 @@ it('puts a Retry row in the footer when a later page fails, and stops reaching t
   expect(fetchSaved).toHaveBeenLastCalledWith({ page: 1, unit: 20 });
   expect(tree.root.findAll((n) => n.type === 'FeedCard')).toHaveLength(25);
   expect(texts(tree)).not.toContain('common.retry');
+});
+
+it('asks for bigger pages the further down it is, with no post left out', async () => {
+  fetchSaved
+    .mockResolvedValueOnce(posts(0, 20))
+    .mockResolvedValueOnce(posts(20, 20))
+    .mockResolvedValueOnce(posts(40, 40))
+    .mockResolvedValueOnce(posts(80, 5));
+  act(() => { tree = create(<PostsInfiniteList variant="saved" />); });
+  for (let i = 0; i < 8; i += 1) await flush();
+
+  expect(fetchSaved.mock.calls.map(([ask]) => [ask.page * ask.unit, ask.unit])).toEqual([[0, 20], [20, 20], [40, 40], [80, 40]]);
+  expect(tree.root.findAll((n) => n.type === 'FeedCard').map((n) => n.props.id)).toEqual(Array.from({ length: 85 }, (_, i) => `p${i}`));
 });
 
 it('keeps loading while a filter leaves less than a screen of posts, and stops at the end', async () => {

@@ -2587,7 +2587,6 @@
     "2eef6c9af0ae": "Mek am come.",
     "2f41333ad013": "· {{value1}} disagree",
     "30f4d96b8d72": "Skippable section",
-    "31a3711c4ab5": "A all yu withdraw transaction wey go dey for now.",
     "37bd766fa812": "Anybody can come for propose. Contributor go accept or reject for dem proposal wey dem dey use dem vote power.",
     "3aefdd5f5915": "Kontent unlocked!",
     "3c42f559d757": "Sign in for mark or vote. Skipping work same way.",
@@ -2631,7 +2630,6 @@
     "6cf2865295e4": "Na 5, na 50,000 CFA.",
     "6e929effed4e": "Writing overview…",
     "700f18a93687": "Offer value",
-    "701ef1840612": "All yu stake transaction dem",
     "7082f2b3815d": "All deposit dem don sync finish",
     "721164f0dc70": "Na transcript dis one.",
     "72915d37182e": "agree",
@@ -5518,7 +5516,6 @@
   },
   "cinema": {
     "title": "Cinema",
-    "heroTitle": "Weh side you fit look anything",
     "heroBody": "Search any film or series, and see all the legal way dem weh you fit look am fo your country: weh side dem di stream am, how much e cost fo rent am, and how much e cost fo buy am.",
     "openingSoon": "Opening soon",
     "openingSoonBody": "Cinema dey build and e dey wait for the data partnership wey go give availability and pricing. E go start here the moment dat one finish.",
@@ -6177,7 +6174,6 @@
   "careers": {
     "title": "Careers for Riftn",
     "subtitle": "Join di team wey dey build di future of decentralised social media",
-    "intro": "We dey look for passionate people wey want be part of di next wave of social media. All positions na fully remote with flexible hours.",
     "fullyRemote": "fully remote",
     "flexibleHours": "flexible hours",
     "open": "Opin",
@@ -8560,8 +8556,6 @@
     "followerCount": "{{compact}} follower dem",
     "countFollowers": "{{compact}} follower dem",
     "countFollowing": "{{compact}} following",
-    "noMoreFollowers": "Follower no dey agen",
-    "noMoreFollowing": "No mo following",
     "noFollowersYet": "Follower no dey yet",
     "accept": "Gri",
     "decline": "No gri",
@@ -8583,7 +8577,6 @@
     "privateBodyGeneric": "This user don choose to hide their followers and following list.",
     "noRequests": "No follow request di wait",
     "removeFollowerBody": "We no go tell {{name}} sey you don remove dem from your followers.",
-    "removeFollowerHint": "Press and hold follower to remove am.",
     "loadFailed": "No fit load dis list",
     "new": "Nyu",
     "followBackConfirm": "Follow am bak",
@@ -10455,7 +10448,6 @@
     "clearHistoryBody": "Dis go comot all ya recent searches.",
     "removeFromHistory": "Comot \"{{query}}\" from history",
     "trendingThisWeek": "Weti Di Trend Dis Week",
-    "tryDifferentKeywords": "Try other keywords or check ya spelling",
     "noTrendingThisWeek": "Notin di trend dis week",
     "open": "Sori, search no dey.",
     "close": "Kap Ya Search"
@@ -15573,7 +15565,6 @@
     "seePremiumPlans": "See Premium plans"
   },
   "connect": {
-    "title": "Connect Riftn to your AI helper",
     "subtitle": "Make ChatGPT or Claude fit enter Riftn — to look posts, read comment gist, search and check profile — just paste di URL wey dey down here inside your helper connector settings.",
     "serverUrl": "MCP server URL",
     "urlCopied": "MCP URL don copy",

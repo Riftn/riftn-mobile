@@ -425,7 +425,6 @@ const StreamWichScreen = () => {
         )}
       />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.intro}>{t('games.streamwich.intro')}</Text>
         {isLoading && wallet ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
@@ -438,7 +437,6 @@ const StreamWichScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
   hero: { alignItems: 'center', paddingTop: 18, paddingBottom: 18, marginHorizontal: 8, marginBottom: 10, borderRadius: 16, overflow: 'hidden' },
   balanceLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 2.2, textTransform: 'uppercase' },
   balance: { fontSize: 40, fontWeight: '800', marginTop: 2, paddingHorizontal: 16, fontVariant: ['tabular-nums'] },
