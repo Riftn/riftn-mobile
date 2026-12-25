@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-n
 
 /** Each gift cut out whole on nothing. Bump the number when a picture there changes, so no phone keeps the old one. */
 const GIFT_PICTURES = "https://riftn.com/gift-show/clear";
-const GIFT_PICTURES_V = 2;
+const GIFT_PICTURES_V = 3;
 
 type Props = {
   tierKey: string;

@@ -217,6 +217,7 @@ import { postWarmKey, seedPostDetail, warmRequest } from "../libs/navPrefetch";
 import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWarningSeen";
 import MatureContentGate from "../components/Home/MatureContentGate";
 import { TAB_BAR_PILL_HEIGHT } from "../navigation/tabBarLayout";
+import StandaloneTabBar from "../navigation/StandaloneTabBar";
 import { useKeyedState } from "../hooks/useItemState";
 import { usePostSaveCount } from "../hooks/usePostSaveCount";
 import { followUser } from "../services/user.service";
@@ -269,6 +270,7 @@ import { PhotoBars } from "../components/Post/SoundtrackBadge";
 import { parseSoundtrack } from "../libs/parseSoundtrack";
 import { applyVideoVolume } from "../libs/dub-mix";
 import { BoldText } from "../libs/bold-markup";
+import { TextGlide, useTextGlide } from "../components/common/TextGlide";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import { useSentTipTotal } from "../hooks/useSentTipTotal";
 import NameBadge from "../components/common/NameBadge";
@@ -613,6 +615,8 @@ interface ShortItemProps {
   onSave: () => void;
   onRevealTools: () => void;
   onFeedMenu?: () => void;
+  /** The app's bottom bar sits under the slide, so the video line rests on it. */
+  overBar?: boolean;
   toolsVisible: boolean;
   onPauseChange: (paused: boolean) => void;
   /** Profile reel: the creator's post background, behind text posts. */
@@ -639,7 +643,7 @@ function ShortSubtitles({ progress, duration, enabled, ...props }: {
   return <CaptionOverlay {...props} positionMs={positionMs} hideButton />;
 }
 
-const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, overBar = false, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -1163,6 +1167,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     if (!ownsVideo) setFirstFrameRendered(false);
   }, [ownsVideo]);
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const captionGlide = useTextGlide(setCaptionExpanded, [tokenId]);
   engagedRef.current = showComments || showShareToDm || showTipModal || captionExpanded;
   /** A hold on the right: the rate it plays at until let go (or unlocked). */
   const [holdRate, setHoldRate] = useState<number | null>(null);
@@ -1191,7 +1196,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
 
   // Keep the playback clock out of layout and Fabric commits while paging.
   const progress = useRef(new Animated.Value(0)).current;
-  const lineOnBar = scroller && !!onFeedMenu;
+  const lineOnBar = scroller && (!!onFeedMenu || overBar);
   const scrubHeight = lineOnBar ? BAR_SCRUB_HEIGHT : SCRUB_HEIGHT;
   const trackWidth = Math.max(1, SCREEN_WIDTH - (lineOnBar ? 0 : EDGE * 2));
   useEffect(() => {
@@ -2906,15 +2911,16 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   // Keep the rail separate so the empty space above a short caption still
   // takes normal media taps and vertical swipes.
   const hasPlaybackRow = !!videoUrl && !noVideo;
-  // Scroller's home feed has no button row under the timeline (owner pick): speed, sound,
-  // subtitles and picture in picture are in its ⋯ menu. Subtitles still run.
-  const playbackButtons = hasPlaybackRow && !onFeedMenu;
+  // Over the app's bottom bar (Scroller, on Home and wherever else a Short
+  // opens) there is no button row under the timeline: speed, sound, subtitles
+  // and picture in picture are in the ⋯ menu. Subtitles still run.
+  const playbackButtons = hasPlaybackRow && !onFeedMenu && !overBar;
   // The Scroller feed plays with a bare line: the dot and the time come back on
   // a pause, and the lens with its time while a finger is on the line.
-  const cleanProgress = scroller && !!onFeedMenu && !isPausedByUser;
+  const cleanProgress = lineOnBar && !isPausedByUser;
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
-  const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
+  const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu || (overBar && hasPlaybackRow) ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
   const stackBottom = scrubBottom + (videoUrl ? scrubHeight : onFeedMenu ? 14 : 12);
   const watchFullscreenStyle = useAnimatedStyle(() => ({
     top: Math.min(watchBottom + 6, itemHeight - stackBottom - overlayHeight.value - 48),
@@ -2932,7 +2938,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const railGap = immersiveRail ? immersiveRailGap(itemHeight - stackBottom) : null;
   const side = preferSide && itemHeight - stackBottom >= (onFeedMenu ? 400 : 460);
   const caption = (
-    <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
+    <Pressable onPress={() => captionGlide.toggle(!captionExpanded)} hitSlop={8}>
+      <TextGlide glide={captionGlide}>
       {shownTitle ? (
         <Text
           numberOfLines={captionExpanded ? undefined : 1}
@@ -2949,6 +2956,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           <PostStyledText text={shownDescription} />
         </Text>
       ) : null}
+      </TextGlide>
       {/* Web shows the affordance on a long description; the title
           is clamped to one line here, so a long one earns it too —
           otherwise a clamped caption offers no hint it opens. */}
@@ -3473,7 +3481,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           >
             <Pressable
               style={StyleSheet.absoluteFill}
-              onPress={() => setCaptionExpanded(false)}
+              onPress={() => captionGlide.toggle(false)}
               accessibilityRole="button"
               accessibilityLabel={_copy("copy.4fdd3b6201a2", { defaultValue: "less" })}
             />
@@ -4216,6 +4224,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const backScrimStyle = useAnimatedStyle(() => ({
     opacity: backDrag.value > 0 ? 0.3 * (1 - swipeBackProgress(backDrag.value, SCREEN_WIDTH)) : 0,
   }));
+  // The bottom bar leaves with the page: aside on a back swipe, down on a drag
+  // to close, and out of sight while the video shrinks into the mini player.
+  const barStyle = useAnimatedStyle(() => ({
+    opacity: 1 - miniReveal.value,
+    transform: [{ translateX: backDrag.value }, { translateY: dismissY.value }],
+  }));
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
@@ -4294,6 +4308,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const [standaloneOptions, setStandaloneOptions] = useState(false);
   const showOptionsMenu = home ? !!panel : standaloneOptions;
   const scrollerActions = useRef<ScrollerActions>(null);
+  // Scroller keeps the app's bottom bar under a Short wherever it was opened.
+  const overBar = !home && theme === "scroller";
   const openOptions = useCallback(() => {
     if (home) {
       blockQuickActions();
@@ -5174,14 +5190,15 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         toolsVisible={toolsVisible && !preferSide}
         onRevealTools={revealTools}
         onFeedMenu={home ? openOptions : undefined}
-        scrollerActions={home && index === activeIndex ? scrollerActions : undefined}
+        overBar={overBar}
+        scrollerActions={(home || overBar) && index === activeIndex ? scrollerActions : undefined}
         onPauseChange={setPaused}
         reelBgId={feedParams.reelBgId}
         onPlayToEnd={index === activeIndex ? handlePlayToEnd : undefined}
       />
       );
     },
-    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, overBar, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -5196,7 +5213,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }), [containerHeight]);
 
   return (
-    <View style={[styles.container, home && { paddingBottom: TAB_BAR_PILL_HEIGHT }]}>
+    <View style={[styles.container, (home || overBar) && { paddingBottom: TAB_BAR_PILL_HEIGHT }]}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, backScrimStyle]} />
       <Reanimated.View style={[styles.container, backPageStyle]} onLayout={handleContainerLayout}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, viewerBackdrop]} />
@@ -5473,7 +5490,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             muted: isMuted || volume === 0,
             onToggleMute: toggleSound,
             onPictureInPicture: () => { activeVideoRef.current?.startPictureInPicture().catch(() => {}); },
-            onSubtitles: home && scrollerActions.current?.subtitles ? () => scrollerActions.current?.subtitles?.() : undefined,
+            onSubtitles: (home || overBar) && scrollerActions.current?.subtitles ? () => scrollerActions.current?.subtitles?.() : undefined,
             onFullscreen: home || activeWide ? () => setFullscreenTick((n) => n + 1) : undefined,
           } : undefined}
           creatorDisplayName={activeDisplayName}
@@ -5543,6 +5560,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         />
       )}
       </Reanimated.View>
+      {overBar && (
+        <Reanimated.View style={[StyleSheet.absoluteFill, barStyle]} pointerEvents="box-none">
+          <StandaloneTabBar docked overViewer onBeforeNavigate={closeOptions} />
+        </Reanimated.View>
+      )}
     </View>
   );
 };
@@ -5757,7 +5779,9 @@ const styles = StyleSheet.create({
   creatorFollow: {
     backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 18, paddingHorizontal: 15, minHeight: 34,
     borderWidth: 1, borderColor: "rgba(255,255,255,0.65)",
-    maxWidth: "38%", justifyContent: "center", alignItems: "center",
+    // A share of a row that is only as wide as the name cut the word on a
+    // short name. The name gives way instead.
+    maxWidth: 150, flexShrink: 0, justifyContent: "center", alignItems: "center",
   },
   creatorFollowText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   toolsBar: {

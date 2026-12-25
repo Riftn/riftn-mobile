@@ -1,6 +1,6 @@
 jest.mock('../../services/supabase', () => ({ supabase: { functions: { invoke: jest.fn() } } }));
 import { decodeHtmlEntities } from '../../libs/link-preview';
-import { fetchXPreview, isBareXPreview, parseXPostId } from '../../libs/x-preview';
+import { fetchXPreview, isBareXPreview, parseXPostId, xPostParts } from '../../libs/x-preview';
 const OEMBED = {
   author_name: 'mal',
   author_url: 'https://x.com/maldoteth',
@@ -44,5 +44,14 @@ describe('X post previews', () => {
     expect(isBareXPreview({ ...base, title: 'X' })).toBe(true);
     expect(isBareXPreview({ ...base, title: 'twitter.com' })).toBe(true);
     expect(isBareXPreview({ ...base, title: 'Grateful' })).toBe(false);
+  });
+
+  it('splits a preview into name, handle and words for the grid tile', () => {
+    const base = { url: 'https://x.com/maldoteth/status/21', image: null };
+    expect(xPostParts({ ...base, title: 'Still here', description: 'mal (@maldoteth)', siteName: '@maldoteth · X' }))
+      .toEqual({ name: 'mal', handle: '@maldoteth', text: 'Still here' });
+    expect(xPostParts({ ...base, title: 'mal (@maldoteth)', description: '', siteName: '@maldoteth · X' }))
+      .toEqual({ name: 'mal', handle: '@maldoteth', text: '' });
+    expect(xPostParts({ ...base, title: 'A page', description: '', siteName: 'x.com' })).toBeNull();
   });
 });

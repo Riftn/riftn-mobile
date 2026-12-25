@@ -1,6 +1,8 @@
-import React, { memo } from "react";
+import React, { memo, useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Path } from "react-native-svg";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import EntityCover from "../covers/EntityCover";
@@ -12,7 +14,7 @@ import { getCommunityBySlug, previewCommunityInvite } from "../../services/commu
 import { getAccount } from "../../services/user.service";
 import { useStoreById, useStoreListing } from "../../hooks/useStores";
 import { usePoll } from "../../hooks/usePolls";
-import { fetchLinkPreview, getLinkPreviewImage, peekLinkPreview } from "../../libs/link-preview";
+import { fetchLinkPreview, getLinkPreviewFavicon, getLinkPreviewImage, peekLinkPreview } from "../../libs/link-preview";
 import { storageImageSource } from "../../libs/cdnImage";
 import { getAvatarUrl } from "../../libs/misc";
 import { formatCompactNumber } from "../../libs/numbers.util";
@@ -23,6 +25,8 @@ import { parseSpotifyLink, type SpotifyLink } from "../../libs/spotify";
 import { useSpotifyOnScreen } from "../../libs/spotify-player";
 import type { LinkPreviewData } from "../../libs/link-preview";
 import { outsideImage } from "../../libs/outside-image";
+import { xPostParts } from "../../libs/x-preview";
+import { GRIP_ROOM } from "./GridDrag";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import BlurSafeImage from "../common/BlurSafeImage";
 import { PlayGlyph, SpotifyEq, SpotifyLogo, SpotifyProgress, useSpotifyControls, useSpotifyItem } from "../common/SpotifyCard";
@@ -34,7 +38,7 @@ import { PlayGlyph, SpotifyEq, SpotifyLogo, SpotifyProgress, useSpotifyControls,
  * poll, a quoted or shared post, a link preview, a community, a shop item, a
  * profile) is drawn as a small copy of that card: the card's picture on top,
  * its name under it, and a pill top-left saying what it is. A stage that is on
- * right now gets a red "Live stage" pill.
+ * right now gets a red "Live stage" pill. A link's picture fills the tile.
  *
  * Each face reads the same query the feed's DehubLinkCard reads (same key), so
  * a card seen in the feed is instant here. While a card loads, or if it can't
@@ -64,6 +68,10 @@ interface FaceProps {
   chip?: React.ReactNode;
   fallback: React.ReactElement;
   palette: GridPalette;
+  /** Own profile: a move grip sits bottom right. */
+  hasGrip?: boolean;
+  /** Told when a picture fills the whole tile, so what sits on top of it can turn white. */
+  onPicture?: (on: boolean) => void;
 }
 
 function CoverFace({ kind, live, cover, title, sub, chip, palette }: { kind: GridCardKind; live?: boolean; cover: React.ReactNode; title: string; sub?: string; chip?: React.ReactNode; palette: GridPalette }) {
@@ -231,7 +239,7 @@ const PostFace = ({ kind, tokenId, seed, words, chip, fallback, palette }: FaceP
   return <PostInPost kind={kind} raw={raw} tokenId={Number(tokenId) || 0} words={words} chip={chip} palette={palette} />;
 };
 
-const LinkFace = ({ url, chip, fallback, palette }: FaceProps & { url: string }) => {
+const LinkFace = ({ url, chip, fallback, palette, hasGrip, onPicture }: FaceProps & { url: string }) => {
   const { data } = useQuery({
     queryKey: ["grid-link-preview", url],
     queryFn: () => fetchLinkPreview(url),
@@ -240,20 +248,70 @@ const LinkFace = ({ url, chip, fallback, palette }: FaceProps & { url: string })
     retry: false,
   });
   if (!data?.title) return fallback;
-  const image = getLinkPreviewImage(url, data.image);
-  return (
-    <CoverFace
-      kind="link"
-      chip={chip}
-      palette={palette}
-      title={data.title}
-      sub={data.siteName || linkHost(url)}
-      cover={image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : (
-        <View style={[StyleSheet.absoluteFill, styles.center]}><Text numberOfLines={1} style={[styles.title, { color: palette.sub }]}>{linkHost(url)}</Text></View>
-      )}
-    />
-  );
+  return <LinkFaceBody key={data.image ?? ""} url={url} preview={data} chip={chip} palette={palette} hasGrip={hasGrip} onPicture={onPicture} />;
 };
+
+const XLogo = ({ size, color }: { size: number; color: string }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path fill={color} d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </Svg>
+);
+
+/**
+ * A link in the grid. Its picture fills the tile with the page's name and site
+ * over a dark fade, dark in every theme. With no picture (every X post, or one
+ * that fails to load) the words take the tile instead.
+ */
+function LinkFaceBody({ url, preview, chip, palette, hasGrip, onPicture }: { url: string; preview: LinkPreviewData; chip?: React.ReactNode; palette: GridPalette; hasGrip?: boolean; onPicture?: (on: boolean) => void }) {
+  const [noPicture, setNoPicture] = useState(false);
+  const [noIcon, setNoIcon] = useState(false);
+  const image = noPicture ? null : getLinkPreviewImage(url, preview.image);
+  const pictured = !!image;
+  useEffect(() => {
+    onPicture?.(pictured);
+    return () => onPicture?.(false);
+  }, [pictured, onPicture]);
+  const xPost = xPostParts(preview);
+  const icon = getLinkPreviewFavicon(url);
+  const ink = pictured ? "#FFFFFF" : palette.ink;
+  const site = (
+    <View style={[styles.linkSite, hasGrip && styles.linkSiteGrip]}>
+      {xPost
+        ? <XLogo size={11} color={ink} />
+        : icon && !noIcon && <Image source={{ uri: icon }} style={styles.linkIcon} contentFit="cover" transition={0} onError={() => setNoIcon(true)} />}
+      <Text numberOfLines={1} style={[styles.linkHost, { color: ink }]}>{xPost ? xPost.handle : linkHost(url)}</Text>
+    </View>
+  );
+  if (image) {
+    return (
+      <KeepDarkScope>
+        <View className="dark-surface" style={StyleSheet.absoluteFill}>
+          <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} onError={() => setNoPicture(true)} />
+          <LinearGradient colors={["rgba(0,0,0,0.4)", "rgba(0,0,0,0)", "rgba(0,0,0,0)", "rgba(0,0,0,0.68)", "rgba(0,0,0,0.9)"]} locations={[0, 0.24, 0.3, 0.58, 0.8]} style={StyleSheet.absoluteFill} />
+          <View style={styles.linkFoot}>
+            <Text numberOfLines={3} style={[styles.linkTitle, { color: ink }]}>{preview.title}</Text>
+            {site}
+          </View>
+          {chip}<GridKindPill kind="link" />
+        </View>
+      </KeepDarkScope>
+    );
+  }
+  // The first line stops short of the format icon; under a pinned chip it starts lower and runs full width.
+  const clear = chip ? null : styles.linkClear;
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      {xPost && <View pointerEvents="none" style={styles.linkMark}><XLogo size={78} color={palette.ink} /></View>}
+      <View style={[styles.linkBody, !!chip && styles.linkBodyChip]}>
+        {xPost && <Text numberOfLines={1} style={[styles.linkTitle, styles.linkName, clear, { color: ink }]}>{xPost.name}</Text>}
+        <Text numberOfLines={chip ? 5 : 6} style={[styles.linkTitle, !xPost && clear, { color: ink }]}>{xPost ? xPost.text : preview.title}</Text>
+        <View style={styles.linkSpace} />
+        {site}
+      </View>
+      {chip}<GridKindPill kind="link" palette={palette} />
+    </View>
+  );
+}
 
 /**
  * A Spotify post in the grid: the cover over its own blur, like an audio
@@ -458,6 +516,18 @@ const styles = StyleSheet.create({
   quotedImg: { flex: 1, minHeight: 0, borderRadius: 4 },
   quotedName: { fontSize: 9.5, fontWeight: "800" },
   avatar: { width: "62%", aspectRatio: 1, borderRadius: 999 },
+  linkFoot: { position: "absolute", left: 7, right: 7, bottom: 6, gap: 2 },
+  linkBody: { flex: 1, paddingHorizontal: 7, paddingTop: 7, paddingBottom: 6, gap: 1 },
+  linkBodyChip: { paddingTop: 26 },
+  linkSpace: { flex: 1 },
+  linkTitle: { fontSize: 11, lineHeight: 13.5, fontWeight: "700" },
+  linkName: { fontWeight: "800" },
+  linkClear: { marginRight: 18 },
+  linkSite: { flexDirection: "row", alignItems: "center", gap: 4, paddingTop: 2 },
+  linkSiteGrip: { minHeight: 22, paddingTop: 0, paddingRight: GRIP_ROOM - 7 },
+  linkIcon: { width: 11, height: 11, borderRadius: 2.5 },
+  linkHost: { flexShrink: 1, fontSize: 9.5, fontWeight: "600", opacity: 0.8 },
+  linkMark: { position: "absolute", right: -11, bottom: 10, opacity: 0.07 },
   spotifyBg: { backgroundColor: "#0D0D10" },
   spotifyDim: { backgroundColor: "rgba(0,0,0,0.42)" },
   spotifyCoverWrap: { position: "absolute", top: "15%", left: 0, right: 0, alignItems: "center" },

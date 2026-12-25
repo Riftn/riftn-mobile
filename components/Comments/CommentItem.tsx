@@ -79,6 +79,7 @@ import type { CommentHoldExtra, CommentLayout } from "./CommentContextMenu";
 import { WEBSITE_LINK } from "../../config";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
 import LinkPreviewCard from "../common/LinkPreviewCard";
+import { TextGlide, useTextGlide } from "../common/TextGlide";
 import { renderLinkEmojis } from "../common/LinkEmoji";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCard";
@@ -270,6 +271,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   // which shook the thread and threw the scroll position on iPhone.
   const [textOverflows, setTextOverflows] = useState<boolean | null>(null);
   const [textExpanded, setTextExpanded] = useState(false);
+  const textGlide = useTextGlide(setTextExpanded, [comment.id]);
   // iOS can keep drawing the body at a width it had before the sheet settled:
   // one line runs off the edge and the next is blank. Redraw on a new width.
   const [bodyWidth, setBodyWidth] = useState(0);
@@ -892,7 +894,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 {/* Only a row that is landing glows. A Reanimated style on
                     every comment's text left iOS drawing it on a stale layout:
                     the last line ran off the right edge and the rest vanished. */}
-                {landsNow ? (
+                <TextGlide glide={textGlide}>{landsNow ? (
                   <Animated.Text key={`${bodyWidth}-${clamped ? "c" : "o"}`} style={[COMMENT_BODY_TEXT, highlightAnimStyle]} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
                     {body}
                   </Animated.Text>
@@ -900,10 +902,10 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                   <Text key={`${bodyWidth}-${clamped ? "c" : "o"}`} style={COMMENT_BODY_TEXT} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
                     {body}
                   </Text>
-                )}
+                )}</TextGlide>
                 {textOverflows === true && (
                   <Pressable
-                    onPress={() => setTextExpanded((open) => !open)}
+                    onPress={() => textGlide.toggle(!textExpanded)}
                     accessibilityRole="button"
                     hitSlop={8}
                     style={{ alignSelf: "flex-start", paddingVertical: 2 }}

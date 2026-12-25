@@ -135,7 +135,10 @@ it('keeps Home in the pager and reserves the root safe area once', () => {
   expect(viewer).toContain('onFeedMenu={home?.openMenu}');
   expect(viewer).toContain('followingOnly: home.following');
   expect(viewer).toContain('postType: home.postType');
-  expect(viewer).toContain('home && { paddingBottom: TAB_BAR_PILL_HEIGHT }');
+  expect(viewer).toContain('(home || overBar) && { paddingBottom: TAB_BAR_PILL_HEIGHT }');
+  // A Short opened from anywhere else keeps the same bar in Scroller, only there.
+  expect(viewer).toContain('const overBar = !home && theme === "scroller"');
+  expect(viewer).toContain('<StandaloneTabBar docked overViewer');
   expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('const edgeBar = scroller ||');
   expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: lift');
 });
@@ -149,7 +152,7 @@ it('opens the current post from the picture, caption and action rail while keepi
   expect(viewer).toContain('onPress={home.openMenu} onLongPress={openOptions}');
   expect(viewer).toContain('onLongPress={() => tray.open({ tokenId })}');
   expect(viewer).toContain('!home && !preferSide && (toolsVisible || paused)');
-  expect(viewer).toContain('scrollerActions={home && index === activeIndex ? scrollerActions : undefined}');
+  expect(viewer).toContain('scrollerActions={(home || overBar) && index === activeIndex ? scrollerActions : undefined}');
   expect(read('components/common/PostOptionsMenu.tsx')).toContain('scroller?.filters ??');
   expect(read('components/Shorts/ScrollerControls.tsx')).toContain('onValueChange={onVolume}');
 });

@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Platform } from "react-native";
 import { CommonActions } from "@react-navigation/native";
 import FloatingBottomTabBar from "./FloatingBottomTabBar";
 import { ScreenNames } from "./ScreenNames";
@@ -6,6 +7,7 @@ import { navigationRef } from "../App";
 import { armReturnTrip } from "../libs/returnTrip";
 import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
+import { clearForNavigationThen } from "../libs/clear-for-navigation";
 
 const TAB_ROUTES = [
   ScreenNames.Home,
@@ -41,7 +43,7 @@ function armReturnFromPage() {
   armReturnTrip({ kind: "route", name: route.name, params: route.params as Record<string, unknown> | undefined }, route.key);
 }
 
-const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number; onScreen?: boolean }> = ({ onBeforeNavigate, onScreen = true, appWide = false, docked = false, overKeys = false, keysLift }) => {
+const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number; onScreen?: boolean; overViewer?: boolean }> = ({ onBeforeNavigate, overViewer = false, onScreen = true, appWide = false, docked = false, overKeys = false, keysLift }) => {
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
   // A profile kept built after it closed is out of sight: counting its bar kept
@@ -50,6 +52,10 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
   const isAuthed = isSignedIn && !needsUsername;
 
   const props = useMemo(() => {
+    // On iPhone a page pushed from a presented viewer lands under it, so the
+    // viewer closes first. Notifications are presented too and open on top.
+    const push = (run: () => void) => overViewer && Platform.OS === "ios"
+      ? clearForNavigationThen(navigationRef, run) : run();
     const go = (name: string, params?: Record<string, unknown>) => {
       if (!navigationRef.isReady()) return;
       onBeforeNavigate?.();
@@ -64,7 +70,7 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
         // Signed out: the same sign-in sheet as everywhere else; the log-in
         // then lands on its arrival, not in the composer.
         if (!creatingBounty && !isAuthed) requireAuth(() => {});
-        else navigationRef.navigate(target);
+        else push(() => navigationRef.navigate(target));
       } else if (name === ScreenNames.Profile && isAuthed) {
         armReturnFromPage();
         // Your profile is a kept-loaded tab; pop back to it rather than
@@ -74,14 +80,16 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
         if (name !== ScreenNames.Home) armReturnFromPage();
         navigationRef.navigate({ name: ScreenNames.Root, params: { screen: name, params }, pop: true } as never);
       } else {
-        (navigationRef.navigate as (screen: string, params?: Record<string, unknown>) => void)(name, params);
+        const open = () => (navigationRef.navigate as (screen: string, params?: Record<string, unknown>) => void)(name, params);
+        if (name === ScreenNames.Notifications) open();
+        else push(open);
       }
     };
     return {
       state: { index: -1, routes: TAB_ROUTES },
       navigation: { emit: () => ({ defaultPrevented: false }), navigate: go },
     };
-  }, [appWide, isAuthed, onBeforeNavigate, requireAuth]);
+  }, [appWide, isAuthed, onBeforeNavigate, overViewer, requireAuth]);
 
   // The bar is already on screen when this copy takes over: no entrance.
   return <FloatingBottomTabBar {...(props as any)} noEntrance docked={docked} overKeys={overKeys} keysLift={keysLift} />;
