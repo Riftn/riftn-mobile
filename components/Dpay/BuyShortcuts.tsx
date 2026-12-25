@@ -28,15 +28,26 @@ export function BuyIcon({ method, size = 44 }: { method: BuyMethod; size?: numbe
   return method === 'revolut' ? badge : <KeepDarkScope>{badge}</KeepDarkScope>;
 }
 
-export function BuyShortcuts({ onCrypto, onPeer }: { onCrypto: () => void; onPeer: (method: PeerRoute) => void }) {
+/** A method's name as its button says it. */
+export function useBuyMethodName() {
   const { t } = useTranslation();
+  return (method: BuyMethod) => method === 'crypto' ? t('peerBuy.crypto') :
+    method === 'EUR' ? t('peerBuy.euro') : isFiat(method) ? method : platforms[method];
+}
+
+export function BuyShortcuts({ onCrypto, onPeer, onBack }: { onCrypto: () => void; onPeer: (method: PeerRoute) => void; onBack: () => void }) {
+  const { t } = useTranslation();
+  const name = useBuyMethodName();
   const [expanded, setExpanded] = useState(false);
   const { width, fontScale } = useWindowDimensions();
   const wide = width >= 620 && fontScale <= 1.2;
   const column = expanded ? (wide ? '20%' : '33.33%') : wide ? '12.5%' : '25%';
   return <View>
     <View className="flex-row items-center justify-between gap-2">
-      <Text className="flex-shrink text-base font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.payWith')}</Text>
+      <Pressable accessibilityRole="button" onPress={onBack} className="min-h-11 flex-shrink flex-row items-center gap-2">
+        <ArrowLeft color="#fff" size={18} />
+        <Text className="flex-shrink text-base font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.payWith')}</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}
         className="min-h-11 flex-row items-center gap-1">
         {expanded && <ArrowLeft size={16} color="#b1b1b8" />}
@@ -46,7 +57,7 @@ export function BuyShortcuts({ onCrypto, onPeer }: { onCrypto: () => void; onPee
     </View>
     <View className="flex-row flex-wrap">
       {buyMethods(true, expanded).map(method => {
-        const label = method === 'crypto' ? t('peerBuy.crypto') : method === 'EUR' ? t('peerBuy.euro') : isFiat(method) ? method : platforms[method];
+        const label = name(method);
         return <Pressable key={method} accessibilityRole="button" accessibilityLabel={label}
           style={{ width: column }} className="items-center gap-2 py-3 active:opacity-60"
           onPress={() => method === 'crypto' ? onCrypto() : onPeer(method)}>

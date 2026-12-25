@@ -11,6 +11,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAppTokensEnabled } from "../../hooks/useAppTokens";
 import BuyTokensSheet from "../Wallet/BuyTokensSheet";
+import { BuyTokensHeader } from "../Wallet/BuyTokensDial";
 import PeerEstimate from "./PeerEstimate";
 
 /** Buy Tokens without leaving the screen: the same choices as the wallet's Buy tab, Apple's packs in the App Store build. */
@@ -36,7 +37,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
         <View className="pb-6" style={rootStyle}>
           {appTokens ? (
             <>
-              <Text className="px-4 pb-4 pt-2 text-xl font-bold" style={{ color: '#fff' }}>{t("badgeShowcase.buyTokens")}</Text>
+              <View className="px-4 pb-1 pt-4"><BuyTokensHeader onClose={onClose} /></View>
               {visible && <PeerEstimate appTokens onCredited={delivered} />}
             </>
           ) : <TokenLaunchNotify />}
