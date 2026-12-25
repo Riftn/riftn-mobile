@@ -1,0 +1,8 @@
+01-start | start ; wait 14
+-look | labels 01-welcome
+02-links-cold | stop ; link https://riftn.com/app/leaderboard ; wait 12
+03-link-warm | link https://riftn.com/app/governance ; wait 6
+04-link-warm-post | link https://riftn.com/app/post/10215 ; wait 7
+-look | labels 04-post
+05-back | back ; wait 3 ; back ; wait 3
+-look | labels 05-home

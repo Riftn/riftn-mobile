@@ -1,0 +1,6 @@
+01-start | start ; wait 14
+-look | labels 01-home
+02-scroll | swipe 360 1200 360 400 250 ; wait 1.5 ; swipe 360 1200 360 400 250 ; wait 1.5 ; swipe 360 1200 360 400 250 ; wait 2 ; swipe 360 500 360 1300 250 ; wait 2 ; swipe 360 500 360 1300 250 ; wait 2
+-look | labels 02-after
+03-refresh | swipe 360 400 360 1200 200 ; wait 1 ; swipe 360 400 360 1200 200 ; wait 1 ; swipe 360 300 360 1100 600 ; wait 5
+04-home | start ; wait 14 ; all 40
