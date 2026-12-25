@@ -20,6 +20,9 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: fix }
       - run: cp fix/*.patch app/patches/
+      - name: Compile the patched libraries from source
+        run: |
+          node -e 'const f="app/package.json",p=JSON.parse(require("fs").readFileSync(f));p.expo.autolinking={android:{buildFromSource:["expo-audio","expo-blur","expo-image","expo-video"]}};require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")'
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
@@ -39,6 +42,8 @@ jobs:
             -PDEHUB_UPLOAD_STORE_FILE="$PWD/app/debug.keystore" -PDEHUB_UPLOAD_STORE_PASSWORD=android \
             -PDEHUB_UPLOAD_KEY_ALIAS=androiddebugkey -PDEHUB_UPLOAD_KEY_PASSWORD=android
           find app/build/outputs/apk -name '*.apk' -exec ls -la {} +
+          mkdir -p /tmp/dex && unzip -qo "$(find app/build/outputs/apk/release -name '*arm64*.apk' | head -1)" 'classes*.dex' -d /tmp/dex
+          grep -c setHardwareBitmapsEnabled /tmp/dex/*.dex || true
       - uses: actions/upload-artifact@v4
         with:
           name: back-fix-apk
