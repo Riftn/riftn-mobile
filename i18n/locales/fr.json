@@ -2848,6 +2848,8 @@
     "enableContentWarningsDesc": "Afficher les avertissements avant le contenu sensible",
     "matureContent": "Afficher le contenu pour adultes",
     "matureContentDesc": "Inclut les publications pour adultes et explicites dans vos fils, et retire l'avertissement sur celles que vous voyez déjà. Désactivé par défaut.",
+    "matureWarning": "M'avertir avant les publications pour adultes",
+    "matureWarningDesc": "Garde les publications pour adultes dans vos fils, mais masque chacune jusqu'à ce que vous la touchiez.",
     "feedPreferences": "Préférences du flux",
     "showReposts": "Afficher les republications",
     "showRepostsDesc": "Afficher les publications partagées par vos abonnements",

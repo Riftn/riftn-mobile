@@ -61,6 +61,9 @@ const KEYS = {
   shortsPhotos: 'dehub.shortsPhotos',
   // Shorts show the whole picture instead of filling the phone. Web's key name.
   shortsWhole: 'dehub.shortsWhole',
+  // Mature posts stay covered until tapped, even with Show Mature Content on.
+  // Web's key name.
+  matureWarning: 'dehub.matureWarning',
   // Skip crowdsourced sponsor reads and intros. Web's key, same meaning.
   skipSegments: 'skip-video-segments',
   geoBlockedCountries: 'dehub_geo_blocked',
@@ -126,6 +129,7 @@ export interface AppPrefs {
   hideWatched: boolean;
   shortsPhotos: boolean;
   shortsWhole: boolean;
+  matureWarning: boolean;
   skipSegments: boolean;
   geoBlockedCountries: string[];
   leftHanded: boolean;
@@ -201,6 +205,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   hideWatched: false,
   shortsPhotos: true,
   shortsWhole: false,
+  matureWarning: false,
   // Off by default: skipping a sponsor read is a decision about someone
   // else's income, so it is one the viewer makes deliberately rather than one
   // they discover has been made for them.
@@ -315,6 +320,7 @@ function init() {
         hideWatched: parseBool(get('hideWatched'), DEFAULT_APP_PREFS.hideWatched),
         shortsPhotos: parseBool(get('shortsPhotos'), DEFAULT_APP_PREFS.shortsPhotos),
         shortsWhole: parseBool(get('shortsWhole'), DEFAULT_APP_PREFS.shortsWhole),
+        matureWarning: parseBool(get('matureWarning'), DEFAULT_APP_PREFS.matureWarning),
         skipSegments: parseBool(get('skipSegments'), DEFAULT_APP_PREFS.skipSegments),
         leftHanded: parseBool(get('leftHanded'), DEFAULT_APP_PREFS.leftHanded),
         halloweenOptOut: parseBool(get('halloweenOptOut'), DEFAULT_APP_PREFS.halloweenOptOut),

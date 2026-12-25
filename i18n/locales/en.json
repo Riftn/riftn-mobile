@@ -3089,6 +3089,8 @@
     "enableContentWarningsDesc": "Show warnings before displaying sensitive content",
     "matureContent": "Show Mature Content",
     "matureContentDesc": "Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.",
+    "matureWarning": "Warn me before mature posts",
+    "matureWarningDesc": "Keep mature posts in your feeds, but cover each one until you tap to see it.",
     "feedPreferences": "Feed Preferences",
     "showReposts": "Show Reposts",
     "showRepostsDesc": "Display posts shared by people you follow",

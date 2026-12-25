@@ -394,3 +394,21 @@ it('keeps the ring on a live after it was watched, for as long as it is on', () 
   expect(seen('moment')).not.toContain(false);
   act(() => tree.unmount());
 });
+
+it('grows a viewed face into the place of its ring, and live TV always keeps its ring', () => {
+  mockTv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: 1200 };
+  mockRows = [{ id: 'grow', kind: 'mint', wallet: 'soon', name: 'Otto', at: new Date().toISOString(), open: jest.fn() }];
+  let tree!: ReactTestRenderer;
+  try {
+    act(() => { tree = create(<StoryShelf />); });
+    const face = (name: string) => tree.root.findAll(node => (node.type as unknown) === 'Avatar' && node.props.name === name)[0].props;
+    expect(face('Otto')).toMatchObject({ size: 36, radius: 18 });
+    act(() => markActivityViewed(['mint:grow', 'tv:ch-1']));
+    expect(face('Otto')).toMatchObject({ size: 43, radius: 21.5 });
+    expect(face('TV')).toMatchObject({ size: 36, radius: 18 });
+  } finally {
+    mockRows = [];
+    mockTv = null;
+    act(() => tree.unmount());
+  }
+});

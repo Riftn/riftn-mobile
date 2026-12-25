@@ -4990,6 +4990,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // already opened on a card plays straight away.
   // Kept by post, not by row: a row fetched again must not go back under its cover.
   const { showMatureContent } = useMatureContent();
+  const { matureWarning } = useAppPrefs();
+  const showMature = showMatureContent && !matureWarning;
   const [openMature, setOpenMature] = useState(openedMature);
   const revealMature = useCallback((id: string) => {
     markMatureOpened(id);
@@ -5003,7 +5005,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       && !hiddenOverrides[String(id)] && !isAuthorBlocked(item.minterUser?.address || item.minter || item.owner);
   }, [kidsMode, hiddenOverrides]);
   const isMatureCovered = useCallback((item: UnifiedFeedItem) => item.contentRating === "mature"
-    && !(canOpenMature(item) && (showMatureContent || openMature.has(String(item.tokenId ?? item.id)))), [canOpenMature, showMatureContent, openMature]);
+    && !(canOpenMature(item) && (showMature || openMature.has(String(item.tokenId ?? item.id)))), [canOpenMature, showMature, openMature]);
   /** Put a post that was just paid for or verified in its lock's place. */
   const openLocked = useCallback<OpenLocked>(async (row, how) => {
     const id = String(row.tokenId ?? row.id);

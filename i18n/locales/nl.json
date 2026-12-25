@@ -2848,6 +2848,8 @@
     "enableContentWarningsDesc": "Waarschuwingen tonen vóór gevoelige inhoud",
     "matureContent": "Content voor volwassenen tonen",
     "matureContentDesc": "Neemt berichten voor volwassenen en expliciete berichten op in je feeds, en haalt de waarschuwing weg bij berichten die je al ziet. Standaard uit.",
+    "matureWarning": "Waarschuw me voor 18+ berichten",
+    "matureWarningDesc": "Houd 18+ berichten in je feeds, maar dek elk bericht af tot je erop tikt.",
     "feedPreferences": "Feedvoorkeuren",
     "showReposts": "Reposts tonen",
     "showRepostsDesc": "Berichten tonen die gedeeld zijn door mensen die je volgt",
