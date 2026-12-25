@@ -133,8 +133,9 @@ export async function verifyEmailCode(email: string, code: string): Promise<TvUs
   } finally {
     // Whether the exchange succeeded or not, the Supabase identity has done its
     // job. Dropping it here rather than in the success path means a failed
-    // exchange does not leave a half-session behind on the device.
-    await supabase.auth.signOut().catch(() => {});
+    // exchange does not leave a half-session behind on the device. Only this
+    // television's: the default ends the person's sign-ins everywhere else too.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   }
 }
 
