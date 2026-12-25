@@ -1,0 +1,346 @@
+/**
+ * BooksScreen (menu > Books): the Books shelf, the same page as
+ * riftn.com/app/books. Tabs For you / My library / Serials / Free classics,
+ * the book you're reading, Top this week, what friends read (or the free
+ * classics), New on Riftn, search and Publish.
+ */
+import React, { useCallback, useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ScreenHeader from "../components/ScreenHeader";
+import Icon from "../components/ui/Icon";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
+import { useAuthState } from "../context/AuthContext";
+import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import { formatCount } from "../libs/format-count";
+import { ScreenNames } from "../navigation/ScreenNames";
+import { BOOK_COVER_URL, BOOK_PAGE_URL, booksApi, type Book, type BooksHome, type FeedChapter, type ShelfItem } from "../libs/books-api";
+import {
+  BOOK_INK, BOOK_MUTED, BookCover, SERIF, HeaderButton, PeopleStack, ProgressBar, RowButton, bookByline, bookInputStyle, leftText,
+  useAgo, useBookColors, useBooksCopy, type BooksTx,
+} from "../components/Books/BookParts";
+import ChapterCard from "../components/Books/ChapterCard";
+import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
+import { holdPage } from "../libs/item-menu";
+
+type Tab = "foryou" | "library" | "serials" | "classics";
+
+function priceText(tx: BooksTx, b: Book): string {
+  if (b.classic || b.mode === "free") return b.classic ? tx("freeClassic") : tx("free");
+  if (b.mode === "book" && b.bookPrice) return tx("tokens", { n: formatCount(b.bookPrice) });
+  return b.freeChapters > 0
+    ? `${tx("free")} · ${tx("chaptersCount", { n: formatCount(b.freeChapters) })}`
+    : tx("tokens", { n: formatCount(b.earlyPrice) });
+}
+
+export default function BooksScreen() {
+  const tx = useBooksCopy();
+  const ago = useAgo();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
+  const { isSignedIn } = useAuthState();
+  const openSignIn = useOpenSignIn();
+  const c = useBookColors();
+  const [tab, setTab] = useState<Tab>("foryou");
+  const [home, setHome] = useState<BooksHome | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [list, setList] = useState<ShelfItem[] | null>(null);
+  const [feed, setFeed] = useState<FeedChapter[] | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<ShelfItem[] | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
+  const [epoch, setEpoch] = useState(0);
+
+  const loadHome = useCallback(async () => {
+    try {
+      setHome(await booksApi.home());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => { loadHome(); }, [loadHome, isSignedIn, epoch]);
+
+  useEffect(() => {
+    let live = true;
+    setList(null);
+    if (tab === "foryou") return;
+    booksApi.list({ tab, limit: 48 }).then((r) => live && setList(r.items)).catch(() => live && setList([]));
+    if (tab === "serials") booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
+    return () => { live = false; };
+  }, [tab, isSignedIn, epoch]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) { setFound(null); return; }
+    const timer = setTimeout(() => {
+      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => setFound([]));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    setEpoch((e) => e + 1);
+    await loadHome();
+    setRefreshing(false);
+  };
+
+  const openBook = (b: Book) => navigation.navigate(ScreenNames.Book, { slug: b.slug });
+  const holdBook = (b: Book) => holdPage({ title: b.title, sub: b.byline, image: BOOK_COVER_URL(b.slug), url: BOOK_PAGE_URL(b.slug), open: () => openBook(b) });
+  const readBook = (b: Book, no = 1) => navigation.navigate(ScreenNames.BookReader, { slug: b.slug, no });
+  const publish = () => (isSignedIn ? navigation.navigate(ScreenNames.BookPublish) : openSignIn(() => navigation.navigate(ScreenNames.BookPublish)));
+
+  const current = home?.continue?.[0];
+
+  // Signed out, or nothing started yet: the same hero offers the top book
+  // ("Start reading"), as on riftn.com and in the concept.
+  const starter = !current ? (home?.top || []).find((b) => !b.classic) || home?.top?.[0] || null : null;
+  const heroBook = current?.book || starter;
+  const heroChapter = current?.progress?.chapterNo || 1;
+  const hero = heroBook ? (
+    <View style={[styles.section, { marginTop: 16 }]}>
+      <Text style={styles.sectionLabel}>{current ? tx("continueReading") : tx("startReading")}</Text>
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        <Pressable onPress={() => openBook(heroBook)} onLongPress={() => holdBook(heroBook)} accessibilityRole="button" accessibilityLabel={heroBook.title}>
+          <BookCover book={heroBook} width={100} />
+        </Pressable>
+        <View style={{ flex: 1, minWidth: 0, justifyContent: "center" }}>
+          <Text numberOfLines={2} style={styles.heroTitle}>{heroBook.title}</Text>
+          <Text numberOfLines={1} style={[styles.meta, { marginTop: 2 }]}>
+            {bookByline(heroBook)} · {current
+              ? tx("chapterOf", { n: heroChapter, total: formatCount(heroBook.chapterCount) })
+              : [tx("chaptersCount", { n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx("readersCount", { n: formatCount(heroBook.readers) }) : ""].filter(Boolean).join(" · ")}
+          </Text>
+          {current ? (
+            <>
+              <ProgressBar value={current.progress?.overall || 0} style={{ marginTop: 12, maxWidth: 220 }} />
+              <Text style={[styles.meta, { marginTop: 8 }]}>
+                {tx("progressLine", { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
+                {current.progress?.updatedAt ? ` · ${tx("syncedWhen", { when: ago(current.progress.updatedAt) })}` : ""}
+              </Text>
+            </>
+          ) : heroBook.description ? (
+            <Text numberOfLines={2} style={[styles.meta, { marginTop: 8, fontFamily: SERIF }]}>{heroBook.description}</Text>
+          ) : null}
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+            <KitButton
+              label={tx("read")}
+              icon={<Icon name="BookOpen" size={16} color={c.primaryInk} />}
+              onPress={() => readBook(heroBook, heroChapter)}
+            />
+            {!current ? <KitButton variant="quiet" label={tx("chapters")} onPress={() => openBook(heroBook)} /> : null}
+          </View>
+        </View>
+      </View>
+    </View>
+  ) : null;
+
+  const coverRow = (title: string, books: Book[], more?: () => void) => (books.length ? (
+    <View style={styles.section}>
+      <View style={styles.rowHead}>
+        <Text numberOfLines={1} style={[styles.sectionLabel, { flexShrink: 1 }]}>{title}</Text>
+        {more ? (
+          <Pressable onPress={more} hitSlop={8} accessibilityRole="button" style={{ flexShrink: 0, marginLeft: 12 }}>
+            <Text style={styles.seeAll}>{tx("seeAll")}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }} style={{ marginHorizontal: -12 }}>
+        {books.map((b) => (
+          <Pressable key={b.id} onPress={() => openBook(b)} onLongPress={() => holdBook(b)} accessibilityRole="button" style={{ width: 84 }}>
+            <BookCover book={b} width={84} />
+            <Text numberOfLines={2} style={[styles.coverTitle, { marginTop: 8 }]}>{b.title}</Text>
+            <Text numberOfLines={1} style={styles.small}>{priceText(tx, b)}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  ) : null);
+
+  const bookRow = (b: Book, sub: string, people?: React.ReactNode, last = false) => (
+    <Pressable key={b.id} onPress={() => openBook(b)} onLongPress={() => holdBook(b)} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, { borderBottomColor: c.hairline }, last && { borderBottomWidth: 0, paddingBottom: 0 }, pressed && { opacity: 0.85 }]}>
+      <BookCover book={b} width={44} rounded={6} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={styles.rowTitle}>{b.title}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
+          {people ?? null}
+          <Text numberOfLines={1} style={[styles.meta, { flexShrink: 1 }]}>{sub}</Text>
+        </View>
+      </View>
+      <RowButton label={tx("sample")} onPress={() => readBook(b, 1)} />
+    </Pressable>
+  );
+
+  const friendsBlock = home ? (
+    <View style={styles.section}>
+      <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>{home.friends.length ? tx("friendsReading") : tx("tabClassics")}</Text>
+      {home.friends.length
+        ? home.friends.map((f, i) => bookRow(
+            f.book,
+            f.readerCount > 1
+              ? tx("friendsMore", { name: (f.readers[0]?.displayName || f.readers[0]?.username || "").split(" ")[0], n: formatCount(f.readerCount - 1) })
+              : tx("friendsOne", { name: f.readers[0]?.displayName || f.readers[0]?.username || "", n: f.chapterNo }),
+            <PeopleStack people={f.readers} size={16} />,
+            i === home.friends.length - 1,
+          ))
+        : home.classics.map((b, i) => bookRow(b, [b.byline || b.author?.displayName, tx("chaptersCount", { n: formatCount(b.chapterCount) })].filter(Boolean).join(" · "), undefined, i === home.classics.length - 1))}
+    </View>
+  ) : null;
+
+  const listBlock = list === null ? <ShelfSkeleton /> : list.length ? (
+    <View style={{ marginTop: 8 }}>
+      {list.map(({ book: b, progress }) => bookRow(
+        b,
+        progress
+          ? `${tx("chapterOf", { n: progress.chapterNo, total: formatCount(b.chapterCount) })} · ${Math.round(progress.overall * 100)}%`
+          : `${bookByline(b)} · ${priceText(tx, b)}`,
+      ))}
+    </View>
+  ) : tab === "library" ? (
+    <PageEmpty icon="books" title={tx("emptyLibraryTitle")} body={tx("emptyLibraryBody")} action={<KitButton label={tx("browseBooks")} onPress={() => setTab("foryou")} />} />
+  ) : (
+    <PageEmpty icon="books" title={tx("emptyShelfTitle")} body={tx("emptyShelfBody")} action={<KitButton label={tx("publish")} onPress={publish} />} />
+  );
+
+  let body: React.ReactNode;
+  if (failed && !home) {
+    body = <PageEmpty icon="books" title={tx("errGeneric")} action={<KitButton variant="quiet" label={tx("browseBooks")} onPress={refresh} />} />;
+  } else if (found) {
+    body = found.length
+      ? <View style={{ marginTop: 8 }}>{found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`))}</View>
+      : <PageEmpty icon="books" title={tx("nothingFound")} />;
+  } else if (tab === "foryou") {
+    body = home ? (
+      <>
+        {hero}
+        {coverRow(tx("topThisWeek"), home.top.filter((b) => b.id !== starter?.id || home.top.length < 3), () => setTab("serials"))}
+        {friendsBlock}
+        {coverRow(tx("freshBooks"), home.fresh.filter((b) => !b.classic))}
+      </>
+    ) : <ShelfSkeleton />;
+  } else if (tab === "serials") {
+    body = (
+      <>
+        {feed && feed.length ? (
+          <View style={{ marginHorizontal: -12, marginTop: 8 }}>
+            {feed.map((item) => (
+              <ChapterCard
+                key={`${item.book.id}-${item.chapter.no}`}
+                item={item}
+                onOpen={(it) => readBook(it.book, it.chapter.no)}
+                onUnlock={(it) => setUnlock({ book: it.book, chapterNo: it.chapter.no, chapterTitle: it.chapter.title, freeAt: it.chapter.freeAt })}
+              />
+            ))}
+          </View>
+        ) : null}
+        {listBlock}
+      </>
+    );
+  } else {
+    body = listBlock;
+  }
+
+  return (
+    <View className="bg-theme-background" style={styles.root}>
+      <ScreenHeader
+        title={tx("title")}
+        icon="books"
+        drawerOpen={searchOpen}
+        rightContent={
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <HeaderButton
+              label={tx("search")}
+              active={searchOpen}
+              onPress={() => { setSearchOpen((o) => !o); if (searchOpen) setQuery(""); }}
+              icon={<Icon name="Search" size={18} color={BOOK_INK} />}
+            />
+            <HeaderButton label={tx("publish")} onPress={publish} icon={<Icon name="Plus" size={20} color={BOOK_INK} />} />
+          </View>
+        }
+      >
+        {searchOpen ? (
+          <View style={[bookInputStyle(c.hairline, c.chipBg), { flexDirection: "row", alignItems: "center", gap: 8 }]}>
+            <Icon name="Search" size={16} color={BOOK_MUTED} />
+            <TextInput
+              autoFocus
+              value={query}
+              onChangeText={setQuery}
+              placeholder={tx("search")}
+              placeholderTextColor="#71717A"
+              accessibilityLabel={tx("search")}
+              returnKeyType="search"
+              autoCorrect={false}
+              style={{ flex: 1, color: BOOK_INK, fontSize: 16, paddingVertical: 10 }}
+            />
+          </View>
+        ) : null}
+      </ScreenHeader>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 32 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#FFFFFF" />}
+      >
+        {/* The shelves sit in a chip row under the header, as on web: in the
+            header pill, beside search and Write, the last one was cut off. */}
+        <View style={{ marginHorizontal: -12 }}>
+          <PageTabs<Tab>
+            value={tab}
+            onChange={(next) => { setTab(next); setQuery(""); }}
+            tabs={[
+              { id: "foryou", label: tx("tabForYou") },
+              { id: "library", label: tx("tabLibrary") },
+              { id: "serials", label: tx("tabSerials") },
+              { id: "classics", label: tx("tabClassics") },
+            ]}
+          />
+        </View>
+        {body}
+      </ScrollView>
+      <UnlockSheet
+        target={unlock}
+        onClose={() => setUnlock(null)}
+        onDone={(t) => { setUnlock(null); if (t.chapterNo) readBook(t.book, t.chapterNo); }}
+      />
+    </View>
+  );
+}
+
+function ShelfSkeleton() {
+  const c = useBookColors();
+  return (
+    <View style={{ marginTop: 16 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        <View style={{ width: 100, height: 150, borderRadius: 8, backgroundColor: c.chipBg }} />
+        <View style={{ flex: 1, paddingTop: 24, gap: 8 }}>
+          <View style={{ height: 16, width: "66%", borderRadius: 4, backgroundColor: c.chipBg }} />
+          <View style={{ height: 12, width: "50%", borderRadius: 4, backgroundColor: c.chipBg }} />
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", gap: 12, marginTop: 24 }}>
+        {[0, 1, 2, 3].map((i) => <View key={i} style={{ width: 84, height: 126, borderRadius: 8, backgroundColor: c.chipBg }} />)}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  section: { marginTop: 20 },
+  sectionLabel: { color: BOOK_MUTED, fontSize: 13, fontWeight: "600", marginBottom: 8 },
+  rowHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  seeAll: { color: BOOK_INK, fontSize: 13, fontWeight: "600", marginBottom: 8 },
+  heroTitle: { color: BOOK_INK, fontSize: 17, fontWeight: "600" },
+  meta: { color: BOOK_MUTED, fontSize: 12, lineHeight: 17 },
+  small: { color: BOOK_MUTED, fontSize: 11 },
+  // Two lines held for every title, so the price lines up along the row.
+  coverTitle: { color: BOOK_INK, fontSize: 12, lineHeight: 16, minHeight: 32, fontWeight: "600" },
+  bookRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowTitle: { color: BOOK_INK, fontSize: 15, fontWeight: "600" },
+});
