@@ -1,0 +1,9 @@
+-in | stop ; link https://riftn.com/app ; wait 16
+b1-leaderboard | link https://riftn.com/app/leaderboard ; wait 7 ; back ; wait 3
+b2-debates | link https://riftn.com/debates ; wait 7 ; back ; wait 3
+b3-packs | link https://riftn.com/packs ; wait 7 ; back ; wait 3
+b4-communities | link https://riftn.com/app/communities ; wait 7 ; back ; wait 3
+b5-events | link https://riftn.com/app/events ; wait 7 ; back ; wait 3
+b6-stores | link https://riftn.com/app/stores ; wait 7 ; back ; wait 3
+b7-profile | link https://riftn.com/maldoteth ; wait 9 ; swipe 360 1250 360 650 400 ; wait 1 ; back ; wait 3
+b8-post | link https://riftn.com/app/post/10215 ; wait 7 ; back ; wait 3
