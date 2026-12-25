@@ -18,7 +18,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Avatar from '../components/common/Avatar';
+import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection, useKitColors } from '../components/page/PageKit';
 import Icon, { type IconName } from '../components/ui/Icon';
@@ -46,8 +46,9 @@ type Person = { wallet: string; username: string | null; avatar: string | null }
 const nameOf = (p: Person) => personHandle(p, someone());
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-function Face({ person, size = 36 }: { person: Person; size?: number }) {
-  return <Avatar {...storedAvatarSources(person.avatar, person.wallet, size)} size={size} name={nameOf(person).replace('@', '')} />;
+/** `open`: a tap opens their profile. Off where the tap challenges them. */
+function Face({ person, size = 36, open }: { person: Person; size?: number; open?: boolean }) {
+  return <PersonAvatar person={open ? { username: person.username, address: person.wallet } : null} {...storedAvatarSources(person.avatar, person.wallet, size)} size={size} name={nameOf(person).replace('@', '')} />;
 }
 
 /** A small kit chip: fill on an inner View so the press repaint keeps it. */
@@ -367,7 +368,7 @@ function DebateCard({ debate, board, me, run, onChallenge, single, openOne }: {
       {debate.moderator ? (
         <View style={[styles.wrap, { marginTop: 12, alignItems: 'center' }]}>
           <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.moderators')}</Text>
-          {mods.slice(0, 6).map(p => <Face key={p.wallet} person={p} size={28} />)}
+          {mods.slice(0, 6).map(p => <Face key={p.wallet} person={p} size={28} open />)}
           {mine?.side === 'mod'
             ? <Chip label={t('debates.leaveModerate')} active onPress={() => run(m => setDebateSide(m, debate.id, null))} />
             : <Chip label={t('debates.moderateThis')} onPress={() => run(m => setDebateSide(m, debate.id, 'mod'))} />}
@@ -384,11 +385,11 @@ function DebateCard({ debate, board, me, run, onChallenge, single, openOne }: {
         return (
           <View key={match.id} style={[styles.match, { borderTopColor: c.hairline }]}>
             <View style={[styles.wrap, { alignItems: 'center', flexWrap: 'nowrap' }]}>
-              <Face person={a} size={28} />
+              <Face person={a} size={28} open />
               <Text numberOfLines={1} className="text-theme-neutrals-100" style={[styles.rowText, { flexShrink: 1 }]}>{nameOf(a)}</Text>
               <Text className="text-theme-neutrals-400" style={styles.small}>{t('debates.vs')}</Text>
               <Text numberOfLines={1} className="text-theme-neutrals-100" style={[styles.rowText, { flexShrink: 1 }]}>{nameOf(b)}</Text>
-              <Face person={b} size={28} />
+              <Face person={b} size={28} open />
               <Text className="text-theme-neutrals-100" style={[styles.small, { marginLeft: 'auto', fontWeight: '600' }]}>{label.text}</Text>
             </View>
             <View style={[styles.wrap, { marginTop: 8 }]}>
@@ -552,7 +553,7 @@ export default function DebatesScreen() {
               return (
                 <View key={m.id} style={{ marginBottom: 12 }}>
                   <View style={[styles.wrap, { alignItems: 'center', flexWrap: 'nowrap' }]}>
-                    <Face person={challenger} />
+                    <Face person={challenger} open />
                     <Text className="text-theme-neutrals-100" style={[styles.rowText, { flexShrink: 1, fontWeight: '400' }]}>
                       {t('debates.challengedYou', { name: nameOf(challenger), title: d?.title ?? '' })}
                     </Text>
@@ -583,7 +584,7 @@ export default function DebatesScreen() {
                 : { wallet: m.a_wallet, username: m.a_username, avatar: m.a_avatar };
               return (
                 <View key={m.id} style={[styles.wrap, { alignItems: 'center', flexWrap: 'nowrap', marginBottom: 8 }]}>
-                  <Face person={other} size={32} />
+                  <Face person={other} size={32} open />
                   <Text numberOfLines={1} className="text-theme-neutrals-100" style={[styles.small, { flex: 1 }]}>
                     {t('debates.waitingFor', { name: nameOf(other), title: d?.title ?? '' })}
                   </Text>

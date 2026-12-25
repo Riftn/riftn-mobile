@@ -23,7 +23,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient as Fill } from 'expo-linear-gradient';
 import Icon from '../components/ui/Icon';
 import CustomSwitch from '../components/ui/CustomSwitch';
-import Avatar from '../components/common/Avatar';
+import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
 import ArcadeShareSheet from '../components/games/ArcadeShareSheet';
 import PetSprite from '../components/Pet/PetSprite';
@@ -381,7 +381,7 @@ function StreamWichGame({ wallet, data }: { wallet: string | null; data: StreamW
             {board.map((row) => (
               <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && { backgroundColor: skin.field, borderWidth: 1, borderColor: skin.accent }]}>
                 <Text style={[styles.rank, { color: skin.faint }]}>{row.rank}</Text>
-                <Avatar uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
+                <PersonAvatar person={row.player} uri={row.player.avatarImageUrl} size={28} name={nameOf(row.player).replace('@', '')} />
                 <Text style={[styles.boardName, { color: skin.ink }]} numberOfLines={1}>{nameOf(row.player)}</Text>
                 <Text style={[styles.boardCoins, { color: skin.accent }]}>{short(row.totalEarned)}</Text>
               </View>

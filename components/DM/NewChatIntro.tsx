@@ -15,7 +15,7 @@ import { View, Text } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 
 interface PeerInfo {
   address?: string;
@@ -72,7 +72,7 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
       className="flex-1 items-center justify-center px-6 pb-4"
     >
       <View className="items-center mb-4">
-        <Avatar uri={peer.avatarImageUrl} size={72} name={name} />
+        <PersonAvatar person={peer} uri={peer.avatarImageUrl} size={72} name={name} />
         <Text className="text-white text-[18px] font-semibold mt-3">
           {name}
         </Text>

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
-import Avatar from '../common/Avatar';
+import PersonAvatar from '../common/PersonAvatar';
 import ConfirmBlockModal from '../common/ConfirmBlockModal';
 import { getBlockList, unblockUser, type BlockListItem } from '../../services/block.service';
 import { getAvatarUrl } from '../../libs/misc';
@@ -111,7 +111,9 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
 
     return (
       <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
-        <Avatar
+        <PersonAvatar
+          person={item}
+          onLeave={onClose}
           uri={avatar && avatar !== 'default-avatar' ? avatar : undefined}
           size={36}
           className="mr-3"

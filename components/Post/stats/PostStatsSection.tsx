@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import Avatar from "../../common/Avatar";
+import PersonAvatar from "../../common/PersonAvatar";
 import { getAvatarUrl } from "../../../libs/misc";
 import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../services/post-stats.service";
 import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
@@ -498,7 +498,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
             const name = personName(p);
             return (
               <View key={p.address} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Avatar uri={getAvatarUrl(p.avatarImageUrl)} size={28} name={name} />
+                <PersonAvatar person={p} uri={getAvatarUrl(p.avatarImageUrl)} size={28} name={name} />
                 <Text style={[s.badgeName, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{name}</Text>
                 <Text style={[s.badgeCount, { fontSize: 14, width: undefined }]}>{p.amount.toLocaleString()}</Text>
               </View>

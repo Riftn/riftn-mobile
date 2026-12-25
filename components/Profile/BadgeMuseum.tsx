@@ -350,7 +350,9 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
 
   return (
     <GlassModal visible onClose={onClose} presentation="bottom" maxHeight="88%">
-      <View style={[{ paddingHorizontal: 16, paddingBottom: 28, gap: 12 }, rootStyle]}>
+      {/* flexShrink: the sheet stops at 88% of the screen, and without it the
+          list kept its full height and its last row sat below the edge. */}
+      <View style={[{ paddingHorizontal: 16, paddingBottom: 28, gap: 12, flexShrink: 1 }, rootStyle]}>
         <View style={{ alignItems: "center", paddingTop: 12 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
         </View>
@@ -373,7 +375,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             ) : null}
           </View>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
+        <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 16 }}>
           {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
           {isOwner ? (
             <FanBadgeEntry onLeave={onClose} />

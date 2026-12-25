@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { getAvatarUrl } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
@@ -32,11 +32,12 @@ function moveLabel(m: FractionMove, t: TFunction, lang: string): string {
   return `${date} · ${amountText} · ${how}`;
 }
 
-function Branch({ node, kids, supply, known, isCreator }: {
+function Branch({ node, kids, supply, known, onLeave, isCreator }: {
   node: FractionHistoryNode;
   kids: Map<string, FractionHistoryNode[]>;
   supply: number;
   known: boolean;
+  onLeave: () => void;
   isCreator?: boolean;
 }) {
   const { t, i18n } = useTranslation();
@@ -50,7 +51,7 @@ function Branch({ node, kids, supply, known, isCreator }: {
         <Text style={styles.line}>{t("fractionHistory.noRecord")}</Text>
       ) : null}
       <View style={[styles.card, former && { opacity: 0.45 }]} testID={former ? "history-former" : "history-holder"}>
-        <Avatar uri={getAvatarUrl(node.avatar, 36)} name={nameOf(node)} size={36} />
+        <PersonAvatar person={node} onLeave={onLeave} uri={getAvatarUrl(node.avatar, 36)} name={nameOf(node)} size={36} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.name} numberOfLines={1}>{nameOf(node)}</Text>
           <Text style={styles.sub} numberOfLines={1}>
@@ -71,7 +72,7 @@ function Branch({ node, kids, supply, known, isCreator }: {
       {children.length > 0 && (
         <View style={styles.children}>
           {children.map((c) => (
-            <Branch key={c.address} node={c} kids={kids} supply={supply} known={known} />
+            <Branch key={c.address} node={c} kids={kids} supply={supply} known={known} onLeave={onLeave} />
           ))}
         </View>
       )}
@@ -118,7 +119,7 @@ export default function FractionHistorySheet({ tokenId, visible, onClose }: { to
           <Text style={[styles.sub, { textAlign: "center", paddingVertical: 20 }]}>{t("fractionHistory.unavailable")}</Text>
         ) : (
           <>
-            <Branch node={root} kids={kids} supply={data.supply} known={data.balancesKnown} isCreator />
+            <Branch node={root} kids={kids} supply={data.supply} known={data.balancesKnown} onLeave={onClose} isCreator />
             {data.untracked > 0 && (
               <Text style={styles.line}>{t("fractionHistory.untracked", { count: data.untracked, formatted: formatCount(data.untracked) })}</Text>
             )}

@@ -11,7 +11,7 @@ import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } fr
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import { getAvatarUrl } from "../../libs/misc";
 import { toastError, toastSuccess } from "../../libs";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
@@ -172,7 +172,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
           const name = personName(r.viewer);
           return (
             <View key={r.id} className={`flex-row items-start gap-3 rounded-xl border border-theme-neutrals-700 p-2.5 ${r.status === "pending" ? "" : "opacity-60"}`}>
-              <Avatar uri={getAvatarUrl(r.viewer.avatarImageUrl, 32)} size={32} name={name} />
+              <PersonAvatar person={r.viewer} uri={getAvatarUrl(r.viewer.avatarImageUrl, 32)} size={32} name={name} />
               <View className="flex-1">
                 <Text className="text-white text-sm" numberOfLines={2}>
                   <Text className="font-semibold">{name}</Text>{" "}

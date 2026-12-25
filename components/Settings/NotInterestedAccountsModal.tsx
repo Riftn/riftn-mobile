@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
-import Avatar from '../common/Avatar';
+import PersonAvatar from '../common/PersonAvatar';
 import { getNotInterestedAccounts, removeNotInterestedAccount, type NotInterestedAccount } from '../../services/user.service';
 import { getAvatarUrl } from '../../libs/misc';
 import { toastError } from '../../libs';
@@ -58,7 +58,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
     const label = personName(item);
     return (
       <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
-        <Avatar uri={avatar && avatar !== 'default-avatar' ? avatar : undefined} size={36} className="mr-3" name={label} />
+        <PersonAvatar person={item} onLeave={onClose} uri={avatar && avatar !== 'default-avatar' ? avatar : undefined} size={36} className="mr-3" name={label} />
         <View className="flex-1 min-w-0 mr-3">
           <Text className="text-white text-sm font-medium" numberOfLines={1}>{label}</Text>
           {item.username && (

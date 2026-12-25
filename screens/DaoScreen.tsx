@@ -31,7 +31,7 @@ import Icon from "../components/ui/Icon";
 import GlassModal from "../components/ui/GlassModal";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageSection } from "../components/page/PageKit";
-import Avatar from "../components/common/Avatar";
+import PersonAvatar from "../components/common/PersonAvatar";
 import { theme } from "../theme";
 import { getAvatarUrl } from "../libs/misc";
 import { toastError, toastSuccess } from "../libs/toast";
@@ -86,7 +86,7 @@ const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: bool
   return (
     <View style={[styles.row, isSelf && styles.rowSelf]}>
       <Text style={styles.rank}>{rank}</Text>
-      <Avatar uri={profile.avatar} size={32} name={profile.name} />
+      <PersonAvatar person={{ address: row.address }} uri={profile.avatar} size={32} name={profile.name} />
       <View style={styles.rowBody}>
         <View style={styles.rowTitle}>
           <Text style={styles.rowName} numberOfLines={1}>{profile.name}</Text>

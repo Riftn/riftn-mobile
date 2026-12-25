@@ -16,7 +16,7 @@ import { View, Text, TextInput, TouchableOpacity, Pressable, ActivityIndicator }
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
 import CustomSwitch from '../ui/CustomSwitch';
-import Avatar from '../common/Avatar';
+import PersonAvatar from '../common/PersonAvatar';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import { SettingsSection, Divider } from './SettingsPrimitives';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -87,9 +87,11 @@ function errorText(error: unknown, fallback: string): string {
 
 const handle = (person: TeamPerson) => personName({ username: person.username });
 
-function Face({ person, size = 40 }: { person: TeamPerson; size?: number }) {
+/** `open`: a tap opens their profile. Off where the row's own tap does something. */
+function Face({ person, size = 40, open }: { person: TeamPerson; size?: number; open?: boolean }) {
   return (
-    <Avatar
+    <PersonAvatar
+      person={open ? person : null}
       uri={person.avatarImageUrl ? getAvatarUrl(person.avatarImageUrl) : undefined}
       size={size}
       name={person.displayName || person.username || person.address}
@@ -490,7 +492,7 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
           items.map((draft) => (
             <View key={draft.id} className="rounded-xl border border-theme-neutrals-700/60 bg-theme-neutrals-800/50 p-3 mb-2">
               <View className="flex-row items-center mb-2">
-                <Face person={draft.author} size={24} />
+                <Face person={draft.author} size={24} open />
                 <Text className="text-theme-neutrals-400 text-[13px] ml-2" numberOfLines={1}>
                   {t('teamAccess.draftBy', 'by @{{name}}', { name: handle(draft.author) })}
                 </Text>
@@ -571,7 +573,7 @@ function ActivitySection() {
           ) : (
             items.map((item, i) => (
               <View key={i} className="flex-row items-center py-2">
-                <Face person={item.actor} size={28} />
+                <Face person={item.actor} size={28} open />
                 <Text className="flex-1 text-theme-neutrals-300 text-[13px] mx-3" numberOfLines={1}>
                   <Text className="text-white font-medium">@{handle(item.actor)}</Text>
                   {' · '}
@@ -730,7 +732,7 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
                 <React.Fragment key={invite.owner.address}>
                   {i > 0 && <Divider />}
                   <View className="flex-row items-center p-3">
-                    <Face person={invite.owner} />
+                    <Face person={invite.owner} open />
                     <View className="w-3" />
                     <PersonLine person={invite.owner} extra={roleCopy(t, invite.role).title} />
                     <Pill label={t('teamAccess.decline', 'Decline')} disabled={busy === invite.owner.address} onPress={() => void respond(invite.owner.address, false)} />

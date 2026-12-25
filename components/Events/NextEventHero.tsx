@@ -9,7 +9,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import Avatar from "../common/Avatar";
+import PersonAvatar from "../common/PersonAvatar";
 import Icon from "../ui/Icon";
 import TranslateButton from "../ui/TranslateButton";
 import { KitButton, PageSection, useKitColors } from "../page/PageKit";
@@ -117,7 +117,7 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
             <View style={{ flexDirection: "row" }}>
               {faces.map((face, i) => (
                 <View key={face.address} style={{ marginLeft: i ? -4 : 0, zIndex: faces.length - i }}>
-                  <Avatar {...storedAvatarSources(face.avatar, face.address, 28)} size={28} name={personHandle(face, someone()).replace("@", "")} />
+                  <PersonAvatar person={face} {...storedAvatarSources(face.avatar, face.address, 28)} size={28} name={personHandle(face, someone()).replace("@", "")} />
                 </View>
               ))}
             </View>
