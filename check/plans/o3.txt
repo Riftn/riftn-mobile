@@ -1,0 +1,17 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+01-app_post_10215_duets | link dehub://app/post/10215/duets ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+02-app_post_10215_reactions | link dehub://app/post/10215/reactions ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+03-apps | link dehub://apps ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+04-apps_yoink | link dehub://apps/yoink ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+05-arcade | link dehub://arcade ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+06-arcade_chestard | link dehub://arcade/chestard ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+07-arcade_correspondence-chess | link dehub://arcade/correspondence-chess ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+08-arcade_gratitude | link dehub://arcade/gratitude ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+09-arcade_okey | link dehub://arcade/okey ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+10-arcade_sillycoin | link dehub://arcade/sillycoin ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+11-arcade_spend | link dehub://arcade/spend ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+12-arcade_splurge | link dehub://arcade/splurge ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+13-arcade_streamwich | link dehub://arcade/streamwich ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+14-arcade_kings-gambit_online | link dehub://arcade/kings-gambit/online ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+15-accounts | link dehub://accounts ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+16-advertise | link dehub://advertise ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5

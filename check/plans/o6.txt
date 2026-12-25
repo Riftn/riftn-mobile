@@ -1,0 +1,17 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+01-work_history | link dehub://work/history ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+02-work_disputes | link dehub://work/disputes ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+03-live-studio | link dehub://live-studio ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+04-arnoud | link dehub://arnoud ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+05-maldoteth | link dehub://maldoteth ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+06-app_communities_riftn | link dehub://app/communities/riftn ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+07-signin | link dehub://signin ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+08-settings_tv-requests | link dehub://settings/tv-requests ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+09-app_wrap-up_arnoud | link dehub://app/wrap-up/arnoud ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+10-x_glossary | link dehub://glossary ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+11-x_app_stats | link dehub://app/stats ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+12-x_build | link dehub://build ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+13-x_app_liked | link dehub://app/liked ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+14-x_app_saved | link dehub://app/saved ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+15-x_app_upload | link dehub://app/upload ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+16-x_app_create | link dehub://app/create ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5

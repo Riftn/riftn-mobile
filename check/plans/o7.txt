@@ -1,0 +1,17 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+01-x_guides | link dehub://guides ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+02-x_app_top100 | link dehub://app/top100 ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+03-x_app_drafts | link dehub://app/drafts ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+04-x_app_earnings | link dehub://app/earnings ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+05-x_app_settings | link dehub://app/settings ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+06-x_app_affiliate | link dehub://app/affiliate ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+07-x_affiliate | link dehub://affiliate ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+08-x_tv | link dehub://tv ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+09-x_app_work | link dehub://app/work ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+10-x_files | link dehub://files ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+11-x_app_dex | link dehub://app/dex ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+12-x_app_launchpad_create | link dehub://app/launchpad/create ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+13-x_app_live-chat | link dehub://app/live-chat ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+14-x_app_stages_new | link dehub://app/stages/new ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+15-x_app_settings_notifications | link dehub://app/settings/notifications ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+16-x_app_settings_privacy | link dehub://app/settings/privacy ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5

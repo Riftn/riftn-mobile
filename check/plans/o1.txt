@@ -1,0 +1,17 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+01-app_shorts | link dehub://app/shorts ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+02-app_music | link dehub://app/music ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+03-app_videos | link dehub://app/videos ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+04-app_images | link dehub://app/images ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+05-app_search | link dehub://app/search ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+06-app_leaderboard | link dehub://app/leaderboard ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+07-app_features | link dehub://app/features ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+08-app_governance | link dehub://app/governance ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+09-app_superpowers | link dehub://app/superpowers ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+10-app_communities | link dehub://app/communities ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+11-app_stages | link dehub://app/stages ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+12-app_stores | link dehub://app/stores ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+13-app_jobs | link dehub://app/jobs ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+14-app_careers | link dehub://app/careers ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+15-app_fractions | link dehub://app/fractions ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+16-app_fraction-earnings | link dehub://app/fraction-earnings ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5

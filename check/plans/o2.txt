@@ -1,0 +1,17 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 6
+01-app_agents | link dehub://app/agents ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+02-app_events | link dehub://app/events ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+03-app_books | link dehub://app/books ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+04-app_books_new | link dehub://app/books/new ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+05-app_bridge | link dehub://app/bridge ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+06-app_wallet | link dehub://app/wallet ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+07-app_launchpad | link dehub://app/launchpad ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+08-app_week | link dehub://app/week ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+09-app_public-chat | link dehub://app/public-chat ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+10-app_messages | link dehub://app/messages ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+11-app_assistant | link dehub://app/assistant ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+12-app_notifications | link dehub://app/notifications ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+13-app_planned | link dehub://app/planned ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+14-app_playcoins | link dehub://app/playcoins ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+15-app_post_10215 | link dehub://app/post/10215 ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
+16-app_post_10215_info | link dehub://app/post/10215/info ; wait 5 ; swipe 360 1150 360 450 250 ; wait 1.5 ; back ; wait 2.5
