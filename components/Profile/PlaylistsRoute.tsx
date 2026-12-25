@@ -26,6 +26,7 @@ import {
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
 import ProfilePagingFooter from "./ProfilePagingFooter";
 import { ProfileHeaderBleed } from "./profileHeaderBleed";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 /**
  * Playlists tab — the profile's public bookmark folders.
@@ -373,7 +374,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
         onEndReached={() => { if (page.hasNextPage && !page.isFetching) void page.fetchNextPage(); }}
-        onEndReachedThreshold={0.6}
+        onEndReachedThreshold={PAGE_LEAD}
         ListFooterComponent={<ProfilePagingFooter loading={loadingMore} />}
         showsVerticalScrollIndicator={false}
       />

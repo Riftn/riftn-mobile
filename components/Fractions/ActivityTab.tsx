@@ -13,6 +13,7 @@ import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { ActivityRow, ActivityRowSkeleton, MARKET_ACTIVITY_PAGE, useMarketActivity } from "./ActivityFeed";
 import type { MarketActivityEvent } from "../../services/collect.service";
 import type { NftTarget } from "../../services/nft-market.service";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 interface Props {
   /** Narrows the feed to one market, without the market pulse on top (Fractions > Activity). */
@@ -73,7 +74,7 @@ const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpe
       ListHeaderComponent={header}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
       showsVerticalScrollIndicator={false}
-      onEndReachedThreshold={0.6}
+      onEndReachedThreshold={PAGE_LEAD}
       onEndReached={() => {
         if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
       }}

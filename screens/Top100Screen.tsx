@@ -1,5 +1,6 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
+import { PAGE_LEAD } from "../libs/pageLead";
 /**
  * Top100Screen
  * ============
@@ -205,7 +206,7 @@ export default function Top100Screen() {
               tintColor={theme.colors.accent}
             />
           }
-          onEndReachedThreshold={0.6}
+          onEndReachedThreshold={PAGE_LEAD}
           onEndReached={() => {
             if (visible < filtered.length) setVisible((v) => v + PAGE_SIZE);
           }}

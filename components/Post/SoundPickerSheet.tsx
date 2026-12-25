@@ -37,6 +37,7 @@ import { toastError } from "../../libs/toast";
 import { localFileSize, uploadLocalFileToBucket } from "../../libs/storage-upload";
 import { probeGeneratedMedia } from "../../libs/editor/generatedMediaProbe";
 import type { AttachedSound } from "../../hooks/usePostSound";
+import { PAGE_LEAD } from "../../libs/pageLead";
 
 const MIN_PCT = 0.55;
 const MAX_PCT = 0.92;
@@ -778,7 +779,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                 )
               }
               onEndReached={loadMore}
-              onEndReachedThreshold={0.5}
+              onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loading && results.length > 0 ? (
                   <ActivityIndicator style={{ padding: 16 }} color="#A1A1AA" />

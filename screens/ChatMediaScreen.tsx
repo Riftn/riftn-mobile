@@ -26,6 +26,7 @@ import { fetchChatMedia, type ChatMediaItem, type ChatMediaKind } from "../servi
 import { setPendingChatLink } from "../libs/chatMessageLink";
 import { storageImage } from "../libs/cdnImage";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { PAGE_LEAD } from "../libs/pageLead";
 
 const GAP = 6;
 const SIDE = 16;
@@ -134,7 +135,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
           columnWrapperStyle={{ gap: GAP }}
           contentContainerStyle={{ paddingHorizontal: SIDE, gap: GAP, paddingBottom: insets.bottom + 24 }}
           onEndReached={() => { if (media.hasNextPage && !media.isFetchingNextPage) void media.fetchNextPage(); }}
-          onEndReachedThreshold={0.6}
+          onEndReachedThreshold={PAGE_LEAD}
           renderItem={({ item }) => (
             <Pressable testID={`chat-media-item-${item.kind}`} onPress={() => setViewing(item)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
               <View className="bg-theme-neutrals-800" style={{ width: tile, height: tile, borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
