@@ -29,6 +29,7 @@ jobs:
           - { theme: hacker, mode: film, plan: r12-check, part: 0, parts: 1, ours: 1 }
           - { theme: immersive-light, mode: film, plan: r12-check, part: 0, parts: 1, ours: 1 }
           - { theme: scroller, mode: film, plan: r12-check, part: 0, parts: 1, ours: 1 }
+          - { theme: jungle, mode: film, plan: r9-tour, part: 0, parts: 1, ours: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

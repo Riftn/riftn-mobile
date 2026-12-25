@@ -57,6 +57,9 @@ if [ "${MODE:-pages}" = film ]; then
   [ -n "${SEEN:-}" ] && $A "sqlite3 $DB \"INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('has_seen_onboarding','true');\""
   $A logcat -G 4M; $A logcat -c
   python3 check/film.py "$PLAN" 2>&1
+  echo "== did the app stop by itself"
+  $A "logcat -d -b events" | grep -aE "am_(proc_died|kill|crash|anr|low_memory|proc_start)" | grep -aE "$PKG|webview|am_low_memory" | cut -c1-240 | tail -30
+  $A "logcat -d -b crash" | cut -c1-260 | tail -40
   echo "== what the app said"; $A "logcat -d -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-420 | tail -260
   exit 0
 fi
