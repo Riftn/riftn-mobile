@@ -20234,6 +20234,7 @@
       "minAmount": "Propina mínima para mostrar (tokens)",
       "showMessage": "Mostrar mensaje de propina",
       "confirmedOnly": "Solo después de que se confirme el pago",
+      "styleHint": "El regalo completo se ve en el reproductor de cada espectador, así que no está en tu vídeo. Elige Banderín para mostrar también las propinas en el vídeo.",
       "confirmedOnlyHint": "Espera unos segundos para la cadena, así que una propina que nunca se paga nunca aparece.",
       "duration": "Segundos en pantalla",
       "metric": "Contar",

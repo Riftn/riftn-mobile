@@ -4,8 +4,9 @@
  *
  * The stream's own activity log (paid gifts, joins, reactions) is played into
  * the same widgets at the moment each happened, against the replay's clock.
- * Seeking jumps without replaying what was skipped. Only for overlays drawn in
- * the app: an OBS stream already has them burned into its recording.
+ * Seeking jumps without replaying what was skipped. Overlays drawn into the
+ * creator's video are already in its recording, all but the full gift, which
+ * only players play: that one is added here.
  *
  * A gift is not one of those widgets. It goes to the player (`onGift`), which
  * plays it in full over the picture as it did on the live, instead of inside
@@ -16,7 +17,7 @@ import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../libs";
 import { containedPicture, drawOrder, isPortraitPicture, placeWidget, rectFor } from "../../libs/live-overlay/layout";
-import { drawnInItsBox } from "../../libs/live-overlay/built-in";
+import { addedToReplay, drawnInItsBox } from "../../libs/live-overlay/built-in";
 import { isKnownKind, type OverlayKind } from "../../libs/live-overlay/registry";
 import type { PublicOverlay } from "../../libs/live-overlay/types";
 import type { GiftMeta } from "../../hooks/useTipAnimations";
@@ -48,7 +49,7 @@ interface Props {
   onGift?: (gift: GiftMeta & { amount: number }) => void;
 }
 
-async function loadTimeline(streamId: string): Promise<Timed[]> {
+async function loadTimeline(streamId: string): Promise<{ startedAt: number; moments: Timed[] }> {
   const rows: any[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
     const res: any = await apiClient.get<any>(
@@ -62,7 +63,7 @@ async function loadTimeline(streamId: string): Promise<Timed[]> {
   }
   const start = rows.find((r) => r?.status === "START") ?? rows[0];
   const t0 = start?.createdAt ? new Date(start.createdAt).getTime() : NaN;
-  if (!Number.isFinite(t0)) return [];
+  if (!Number.isFinite(t0)) return { startedAt: 0, moments: [] };
 
   const out: Timed[] = [];
   for (const r of rows) {
@@ -93,7 +94,7 @@ async function loadTimeline(streamId: string): Promise<Timed[]> {
       out.push({ at, events: [{ type: "reaction", reactionType: m.reactionType, user }] });
     }
   }
-  return out;
+  return { startedAt: t0, moments: out };
 }
 
 /** A replayed tip, as the player's gift queue takes it. */
@@ -112,19 +113,26 @@ export function giftOf(event: Extract<LiveRoomEvent, { type: "tip" }>): GiftMeta
 export default function ReplayOverlayLayer({ streamId, overlay, videoSize, positionRef, onGift }: Props) {
   const bus = useMemo(() => createOverlayEventBus(), []);
   const [frame, setFrame] = useState({ width: 0, height: 0 });
-  const { data: timeline } = useQuery({
+  const { data: log } = useQuery({
     queryKey: ["replay-timeline", streamId],
     queryFn: () => loadTimeline(streamId),
     staleTime: 10 * 60_000,
   });
 
+  const timeline = log?.moments;
+  const startedAt = log?.startedAt ?? 0;
+
   const visible = useMemo(
-    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && drawnInItsBox(w))),
-    [overlay],
+    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && drawnInItsBox(w) && addedToReplay(overlay, w, startedAt))),
+    [overlay, startedAt],
   );
   // A ref: the clock below is bound once per timeline.
   const onGiftRef = useRef(onGift);
-  onGiftRef.current = onGift;
+  const addsGift = useMemo(
+    () => overlay.renderIn === "app" || overlay.widgets.some((w) => w.enabled && addedToReplay(overlay, w, startedAt)),
+    [overlay, startedAt],
+  );
+  onGiftRef.current = addsGift ? onGift : undefined;
   // A replay starts from nothing: the goal bar and reaction counter count up as it plays.
   const stats = useMemo(() => ({ ...overlay.stats, totalTips: 0, reactions: 0, startedAt: null }), [overlay.stats]);
 

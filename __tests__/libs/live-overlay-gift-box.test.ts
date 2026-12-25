@@ -1,4 +1,4 @@
-import { drawnInItsBox, playsGift } from "../../libs/live-overlay/built-in";
+import { addedToReplay, drawnInItsBox, playsGift } from "../../libs/live-overlay/built-in";
 
 /**
  * A gift never plays inside the creator's alert box on a viewer's player.
@@ -29,5 +29,24 @@ describe("drawnInItsBox", () => {
       const overlay = { renderIn: "app" as const, widgets: [widget], controls: undefined } as never;
       expect(playsGift(overlay, 25000)).toBe(!drawnInItsBox(widget));
     }
+  });
+});
+
+describe("addedToReplay", () => {
+  const after = Date.UTC(2026, 11, 27);
+  const before = Date.UTC(2026, 11, 20);
+
+  it("adds the full gift a creator's video no longer carries, and nothing it does", () => {
+    expect(addedToReplay({ renderIn: "video" }, alert(), after)).toBe(true);
+    expect(addedToReplay({ renderIn: "video" }, alert({ style: "banner" }), after)).toBe(false);
+    expect(addedToReplay({ renderIn: "video" }, { kind: "goal_bar" }, after)).toBe(false);
+  });
+
+  it("leaves an older recording alone: the gift is already in its picture", () => {
+    expect(addedToReplay({ renderIn: "video" }, alert(), before)).toBe(false);
+  });
+
+  it("adds everything when the video carries nothing", () => {
+    expect(addedToReplay({ renderIn: "app" }, { kind: "goal_bar" }, before)).toBe(true);
   });
 });

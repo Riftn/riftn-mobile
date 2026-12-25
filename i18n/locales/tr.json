@@ -21098,6 +21098,7 @@
       "minAmount": "Gösterilecek en küçük bahşiş (token)",
       "showMessage": "Bahşiş mesajını göster",
       "confirmedOnly": "Sadece ödeme onaylandıktan sonra",
+      "styleHint": "Hediyenin tamamı her izleyicinin oynatıcısında oynar, bu yüzden videonda yer almaz. Bahşişleri videoda da göstermek için Afiş'i seç.",
       "confirmedOnlyHint": "Zincir için birkaç saniye bekler, böylece asla ödenmeyen bir bahşiş asla görünmez.",
       "duration": "Ekrandaki saniye sayısı",
       "metric": "Sayımlar",

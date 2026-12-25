@@ -1500,6 +1500,7 @@ const NotificationScreen = () => {
   const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
   const scroller = themeName === 'scroller';
   const openPage = useOpenPage();
+  const toolsBesideTitle = scroller || openPage;
   const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
@@ -3029,10 +3030,9 @@ const NotificationScreen = () => {
   // refreshes it and a pull on the header closes it (Requests board: pulling
   // to refresh used to close the drawer instead).
   const drawerRefresh = useMemo(() => ({ refreshing, onRefresh }), [refreshing, onRefresh]);
-  // The line sits midway between the last icon and the edge of the first tab;
-  // on the open page the tab brings 10pt of that space itself.
+  // Beside the tabs, a line sits midway between the last icon and the first tab.
   const toolbar = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', ...(scroller ? null : { borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: openPage ? 3 : 11 }) }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', ...(toolsBesideTitle ? null : { borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: 11 }) }}>
       <TouchableOpacity
         onPress={() => {
           setQuickSettingsMounted(true);
@@ -3085,8 +3085,9 @@ const NotificationScreen = () => {
           icon="notifications"
           onBackPress={closeDrawer}
           title={t("notifications.title")}
-          // Scroller has a title row of its own, so the tools sit beside it.
-          rightContent={scroller && !selection && search === null ? toolbar : undefined}
+          // A page with its title on a line of its own keeps the tools beside
+          // it, so the tabs get the whole next line.
+          rightContent={toolsBesideTitle && !selection && search === null ? toolbar : undefined}
           pillLine={search !== null && !selection ? (
             <NotificationSearchLine
               value={search}
@@ -3121,7 +3122,7 @@ const NotificationScreen = () => {
               counts={tabCounts}
               activityCounts={tabActivityCounts}
               actions={
-                scroller ? null : toolbar
+                toolsBesideTitle ? null : toolbar
               }
             />
           )}

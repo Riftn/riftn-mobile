@@ -12344,6 +12344,7 @@
       "minAmount": "Smallest tip to show (tokens)",
       "showMessage": "Show the tip message",
       "confirmedOnly": "Only after the payment confirms",
+      "styleHint": "The full gift plays in every viewer's player, so it is not in your video. Pick Banner to show tips in the video too.",
       "confirmedOnlyHint": "Waits a few seconds for the chain, so a tip that is never paid never appears.",
       "duration": "Seconds on screen",
       "metric": "Counts",

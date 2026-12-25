@@ -970,14 +970,16 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
       )}
     </>
   );
-  // Every gift whole with its cost on it, cheapest first.
+  // Every gift whole with its cost under it, cheapest first. No name is written: the picture says what it is.
   const giftTiles = (tileWidth: number) => GIFT_LADDER.map((tier) => {
     const isSelected = selectedPreset === tier.min;
+    const cost = formatCompactNumber(tier.min);
     return (
       <TouchableOpacity
         key={tier.key}
         testID={`gift-tier-${tier.key}`}
         accessibilityRole="button"
+        accessibilityLabel={`${t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}, ${cost}`}
         accessibilityState={{ selected: isSelected }}
         activeOpacity={0.7}
         onPress={() => pickAmount(tier.min)}
@@ -986,13 +988,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
         <GiftPicture
           tierKey={tier.key}
           emoji={tier.emoji}
-          amount={formatCompactNumber(tier.min)}
+          amount={cost}
           coin={coinImage}
           size={Math.min(tileWidth - 8, shortPhone ? 84 : 120)}
         />
-        <Text style={styles.giftName} numberOfLines={2}>
-          {t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}
-        </Text>
       </TouchableOpacity>
     );
   });
@@ -1233,7 +1232,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                     <>
                       {/* The pick read back, and room to write a line with it. */}
                       {playsTier ? (
-                        <View style={styles.pickedGift}>
+                        <View
+                          style={styles.pickedGift}
+                          accessible
+                          accessibilityLabel={`${t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string}, ${numericAmount.toLocaleString()}`}
+                        >
                           <GiftPicture
                             tierKey={playsTier.key}
                             emoji={playsTier.emoji}
@@ -1241,9 +1244,6 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             coin={coinImage}
                             size={shortPhone ? 72 : 96}
                           />
-                          <Text style={styles.giftName} numberOfLines={1}>
-                            {t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string}
-                          </Text>
                         </View>
                       ) : (
                         <View style={styles.pickedRow}>
@@ -1701,7 +1701,6 @@ const styles = StyleSheet.create({
   },
   giftTile: {
     alignItems: "center",
-    gap: 6,
     paddingTop: 4,
     paddingBottom: 6,
     borderRadius: 12,
@@ -1709,16 +1708,8 @@ const styles = StyleSheet.create({
   giftTileOn: {
     backgroundColor: "rgba(255,255,255,0.12)",
   },
-  giftName: {
-    color: "#F9FBFF",
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "600",
-    textAlign: "center",
-  },
   pickedGift: {
     alignItems: "center",
-    gap: 6,
     marginBottom: 12,
   },
   amountKey: {

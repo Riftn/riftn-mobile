@@ -158,6 +158,9 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
               ]}
               onChange={(v) => set("style", v)}
             />
+            {setting(s, "style", "celebration") === "banner" ? null : (
+              <Text className="text-theme-neutrals-500 text-xs mt-1.5">{t("liveStudio.fields.styleHint")}</Text>
+            )}
           </View>
           <View>
             <Label>{t("liveStudio.fields.minAmount")}</Label>
