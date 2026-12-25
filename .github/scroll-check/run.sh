@@ -59,6 +59,8 @@ trace_stop() {
 measure() { # <build> <round>
   local n
   for n in fast slow stop natural; do
+    # Home again, so whatever the last swipes opened is undone.
+    $A am start -W -a android.intent.action.VIEW -d dehub://app $PKG >/dev/null; sleep 1.5
     trace_start
     case $n in
       fast) for _ in 1 2 3 4 5 6; do fling 90; sleep 0.35; done; sleep 1.5;;
@@ -69,8 +71,6 @@ measure() { # <build> <round>
     trace_stop "$1-$2-$n"
     alive "$1 $2 $n"
     [ "$2" = 1 ] && shot "$1-$n"
-    # Same page again, so a gesture that opened something is undone.
-    $A am start -W -a android.intent.action.VIEW -d dehub://app $PKG >/dev/null; sleep 1
   done
 }
 
@@ -82,7 +82,7 @@ for R in 1 2 3; do
     prepare "$B"
     # Once down and back, so both builds measure pictures that are already here.
     alive "opened $B"
-    for _ in 1 2 3 4 5 6 7 8; do fling 110; sleep 1.2; done
+    for I in 1 2 3 4 5 6 7 8; do fling 110; sleep 1.2; [ -n "${EACH:-}" ] && shot "$B-warm-$I"; done
     alive "warmed up $B"
     $A logcat -d -s ReactNativeJS:W AndroidRuntime:E | tail -5
     measure "$B" "$R"
