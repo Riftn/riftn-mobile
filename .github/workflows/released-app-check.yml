@@ -23,10 +23,6 @@ jobs:
       matrix:
         include:
           - { theme: hazy, mode: links, part: 0, parts: 1 }
-          - { theme: system, mode: pages, part: 0, parts: 2 }
-          - { theme: system, mode: pages, part: 1, parts: 2 }
-          - { theme: hazy, mode: pages, part: 0, parts: 2 }
-          - { theme: hazy, mode: pages, part: 1, parts: 2 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

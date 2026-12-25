@@ -37,18 +37,18 @@ if [ "${MODE:-pages}" = links ]; then
   n=0
   try() { n=$((n+1)); echo "== $n $*"; $A logcat -c; "$@" 2>&1 | tail -8; sleep 14; shot "l$n"; $A "logcat -d -s ReactNativeJS ActivityTaskManager ReactNative" | cut -c1-220 | tail -12; }
   V="am start -W -a android.intent.action.VIEW -p $PKG -d"
-  try $A $V dehub://launch-early/on
-  try $A $V dehub://app/leaderboard
-  $A input keyevent HOME; sleep 3
-  try $A $V dehub://launch-early/off
-  $A input keyevent HOME; sleep 3
-  try $A $V https://riftn.com/app/leaderboard
-  $A am force-stop $PKG; sleep 1
-  $A am start -W -n $PKG/.MainActivity >/dev/null; sleep 25
-  try $A $V dehub://launch-early/on
-  try $A $V https://riftn.com/app/leaderboard
-  try $A $V https://riftn.com/@maldoteth
-  $A dumpsys activity activities | grep -E "Hist|intent=|mResumed|topResumed" | head -20
+  logs() { $A "logcat -d -s ReactNativeJS:V AndroidRuntime:E" | cut -c1-900 | grep -v "429\|Throttler" | tail -${1:-40}; }
+  for WAY in "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER" "" "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER"; do
+    n=$((n+1)); echo "== $n plain start [$WAY]"
+    $A am force-stop $PKG; sleep 1; $A logcat -c
+    $A am start -W $WAY -n $PKG/.MainActivity | grep -E "State|Total"; sleep 25; shot "p$n"; logs 60
+    $A logcat -c; $A $V https://riftn.com/app/leaderboard >/dev/null; sleep 10; shot "p$n-link"; logs 20
+    $A logcat -c; $A $V https://riftn.com/@maldoteth >/dev/null; sleep 10; shot "p$n-profile"; logs 20
+  done
+  echo "== opened by a link, then another"
+  $A am force-stop $PKG; sleep 1; $A $V https://riftn.com/app/leaderboard >/dev/null; sleep 20; shot q0
+  $A logcat -c; $A $V https://riftn.com/app/communities >/dev/null; sleep 10; shot q1; logs 20
+  $A logcat -c; $A $V https://riftn.com/app/post/1 >/dev/null; sleep 10; shot q2; logs 20
   exit 0
 fi
 
