@@ -22,14 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { theme: winter, mode: film, plan: n-profile, part: 0, parts: 1 }
-          - { theme: hazy, mode: film, plan: n-open, part: 0, parts: 1 }
-          - { theme: system, mode: film, plan: n-apps, part: 0, parts: 1 }
-          - { theme: winter, mode: film, plan: n-community, part: 0, parts: 1 }
-          - { theme: system-light, mode: film, plan: n-menu, part: 0, parts: 1 }
-          - { theme: osaka, mode: film, plan: n-money, part: 0, parts: 1 }
-          - { theme: system-light, mode: film, plan: n-discover, part: 0, parts: 1 }
-          - { theme: system, mode: film, plan: n-names, part: 0, parts: 1 }
+          - { theme: winter, mode: film, plan: z-profile, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: z-profile, part: 0, parts: 1, ours: 0 }
+          - { theme: system, mode: film, plan: z-profile, part: 0, parts: 1, ours: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -51,10 +46,10 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
           disable-animations: false
-          script: MODE=${{ matrix.mode }} PLAN=${{ matrix.plan }} SEEN=${{ matrix.seen }} PART=${{ matrix.part }} PARTS=${{ matrix.parts }} bash check/run.sh ${{ matrix.theme }}
+          script: OURS=${{ matrix.ours }} MODE=${{ matrix.mode }} PLAN=${{ matrix.plan }} SEEN=${{ matrix.seen }} PART=${{ matrix.part }} PARTS=${{ matrix.parts }} bash check/run.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.plan }}-${{ matrix.part }}
+          name: app${{ matrix.ours }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.plan }}-${{ matrix.part }}
           path: shots/
           retention-days: 5

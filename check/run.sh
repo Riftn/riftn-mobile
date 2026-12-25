@@ -54,7 +54,9 @@ fi
 if [ "${MODE:-pages}" = film ]; then
   $A am force-stop $PKG
   [ -n "${SEEN:-}" ] && $A "sqlite3 $DB \"INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('has_seen_onboarding','true');\""
+  $A logcat -G 4M; $A logcat -c
   python3 check/film.py "$PLAN" 2>&1
+  echo "== what the app said"; $A "logcat -d -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-420 | tail -260
   exit 0
 fi
 

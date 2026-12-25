@@ -1,0 +1,4 @@
+01-warm | link https://riftn.com/@maldoteth ; wait 12
+02-back | back ; wait 3
+03-other | link https://riftn.com/@mike ; wait 10
+04-cold | stop ; link https://riftn.com/@maldoteth ; wait 16
