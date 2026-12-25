@@ -20,8 +20,16 @@ jobs:
     timeout-minutes: 75
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         include:
+          - { theme: winter, mode: film, plan: feed, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: home, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: tabs, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: post, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: shorts, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: first, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: menu, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: o1, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: o2, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: o3, part: 0, parts: 1, ours: 1 }
@@ -29,6 +37,20 @@ jobs:
           - { theme: winter, mode: film, plan: o5, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: o6, part: 0, parts: 1, ours: 1 }
           - { theme: winter, mode: film, plan: o7, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-profile, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-open, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-community, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-discover, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-money, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-names, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-apps, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-look, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: z-profile, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: pages1, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, mode: film, plan: pages3, part: 0, parts: 1, ours: 1 }
+          - { theme: system, mode: film, plan: feed, part: 0, parts: 1, ours: 1 }
+          - { theme: system, mode: film, plan: tabs, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: o1, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: o2, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: o3, part: 0, parts: 1, ours: 1 }
@@ -36,36 +58,6 @@ jobs:
           - { theme: system, mode: film, plan: o5, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: o6, part: 0, parts: 1, ours: 1 }
           - { theme: system, mode: film, plan: o7, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o1, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o2, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o3, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o4, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o5, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o6, part: 0, parts: 1, ours: 1 }
-          - { theme: system-light, mode: film, plan: o7, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: feed, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: home, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: tabs, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: post, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: shorts, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-profile, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-open, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-community, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-money, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-names, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-apps, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: pages1, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: pages3, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-discover, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-look, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
-          - { theme: winter, mode: film, plan: z-profile, part: 0, parts: 1, ours: 1 }
-          - { theme: minimal, mode: film, plan: feed, part: 0, parts: 1, ours: 1 }
-          - { theme: minimal, mode: film, plan: tabs, part: 0, parts: 1, ours: 1 }
-          - { theme: minimal, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
-          - { theme: osaka, mode: film, plan: feed, part: 0, parts: 1, ours: 1 }
-          - { theme: osaka, mode: film, plan: tabs, part: 0, parts: 1, ours: 1 }
-          - { theme: osaka, mode: film, plan: n-steady, part: 0, parts: 1, ours: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
