@@ -29,17 +29,17 @@ for B in $(cd out && ls *.apk | sed 's/\.apk//' | sort); do
   done
   $A "iptables -A OUTPUT -d u.expo.dev -j DROP" 2>/dev/null
   open_app; sleep 25; shot "$B-home"
-  film "$B-news" 208 150; film "$B-search" 274 760
+  film "$B-news" 208 150; film "$B-shorts" 124 89; $A input tap 73 89; sleep 3
   N=0; LAST=
   for I in $(seq 1 60); do
     $A logcat -c; sleep 2.2
     BH=; ID=; Y=0
     read -r _ ID Y BH _ < <(box) || true
-    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 90 ] && [ $((Y + BH)) -lt $((H-30)) ]; then
-      N=$((N+1)); LAST=$ID
-      case $((N%3)) in 1) K=name; TY=$((Y-38));; 2) K=text; TY=$((Y+BH+19));; 0) K=open; TY=$((Y+BH/2));; esac
-      echo "$B $N $K: $ID y=$Y h=$BH"; shot "$B-$N-$K-before"; film "$B-$N-$K" 100 $TY
-      [ $N -ge 5 ] && break
+    # The app measures below the status bar, 24 px down at this density.
+    if [ -n "${BH:-}" ] && [ "$ID" != "$LAST" ] && [ "$Y" -gt 60 ] && [ $((Y + BH)) -lt $((H-60)) ]; then
+      N=$((N+1)); LAST=$ID; echo "$B $N: $ID y=$Y h=$BH"; shot "$B-$N-before"
+      film "$B-$N-name" 80 $((Y-11)); sleep 2; film "$B-$N-text" 80 $((Y+BH+43)); sleep 1
+      [ $N -ge 2 ] && break
     fi
     $A input swipe 14 $((H*60/100)) 14 $((H*42/100)) 500
   done

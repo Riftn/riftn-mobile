@@ -169,27 +169,9 @@ index 06bbf8bb..eb3e1658 100644
        listen={musicVideoListen}
        songMode={songMode}
 diff --git a/components/Home/FeedVideoPlayer.tsx b/components/Home/FeedVideoPlayer.tsx
-index bc83b8b4..56f845f6 100644
+index bc83b8b4..d6e682dc 100644
 --- a/components/Home/FeedVideoPlayer.tsx
 +++ b/components/Home/FeedVideoPlayer.tsx
-@@ -9,7 +9,7 @@ import DubVolumeSheet from '../VideoPlayerCore/DubVolumeSheet';
- import VolumeLevelTrack from '../VideoPlayerCore/VolumeLevelTrack';
- import WhenOpened from '../ui/WhenOpened';
- import { useMediaVolume, getIsLooping, setIsLooping as persistLooping, useMediaLooping } from '../../libs/video-preferences';
--import { useFeedPlaybackAllowed, useFeedSurfaceActive, useCallInProgress, visualActivity } from "../../libs/visualActivity";
-+import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive, useCallInProgress, visualActivity } from "../../libs/visualActivity";
- import { MediaControlIcon as BareIcon, MediaControlLabel, MediaControlText } from "../common/MediaControlGlyph";
- import { usePostVideoPlayer } from "../../hooks/usePostVideoPlayer";
- import { useVideoSoundtrack } from "../../hooks/useVideoSoundtrack";
-@@ -18,7 +18,7 @@ import { markVideoProcessing, useVideoProcessingProgress, useVideoProcessingStat
- import { useQueryClient } from "@tanstack/react-query";
- import { peekFeedVideoPlace, rememberFeedVideoPlace, usedFeedVideoPlace } from "../../libs/feedVideoResume";
- import { hasPostVideoSession, postMediaIsTransferring, preparePostMediaNavigation } from "../../libs/post-media-session";
--import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-+import React, { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
- import PostTapSurface from "./PostTapSurface";
- import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from "../common/HoldSpeedPill";
- import { useTranslation } from "react-i18next";
 @@ -46,6 +46,7 @@ import { GestureDetector } from "react-native-gesture-handler";
  import { useScrubGesture } from "../../hooks/useScrubGesture";
  import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
@@ -308,15 +290,7 @@ index bc83b8b4..56f845f6 100644
            </Pressable>
          ))}
          {/* Feed previews keep the unmute button in the corner before the
-@@ -2644,6 +2667,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
-   usePerfProbe("CardVideo");
-   const playbackAllowed = useFeedPlaybackAllowed();
-   const surfaceActive = useFeedSurfaceActive();
-+  const pageActive = useContext(FeedPlaybackActiveContext);
-   const callInProgress = useCallInProgress();
-   const { autoplay: autoplayEnabled } = useAppPrefs();
-   const { liteMode } = useDataSaver();
-@@ -2663,6 +2687,8 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+@@ -2663,6 +2686,8 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
      isContentGated || transcodingStatus === "pending" || transcodingStatus === "on" || transcodingStatus === "failed";
    const visible = (isVisible && playbackAllowed) || (inPictureInPicture && !callInProgress);
    const autoplayHere = visible && isAutoplayActive && autoplayEnabled && !liteMode;
@@ -325,7 +299,7 @@ index bc83b8b4..56f845f6 100644
    // Waiting inside the active component is too late: useVideoPlayer(null)
    // still allocates an ExoPlayer. Keep passing cards as posters for the whole
    // dwell window; taps and picture-in-picture bypass that wait.
-@@ -2713,7 +2739,13 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+@@ -2713,7 +2738,13 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
    // ladder is retired the MP4 starts on a fresh one, and a tap carries over
    // through startOnMount. Swapping the source in place stops playback.
    const onLadder = videoUrl !== props.mp4Url;
@@ -333,14 +307,14 @@ index bc83b8b4..56f845f6 100644
 +  // The card keeps its last frame while the viewer grows out of it.
 +  const opening = useVideoIsOpening(videoUrl);
 +  // So does every other page: a profile, a tab, a story or the post itself.
-+  const covered = !isVisible || !pageActive;
++  const covered = !isVisible || !playbackAllowed;
 +  const keptForScroll = useKeepWhileScrolling(mountPlayer, postKey);
 +  const keptForCover = useKeepWhileCovering(mountPlayer, postKey, covered);
 +  const playerMounted = ((keptForScroll || keptForCover) && (mountPlayer || !props.postPage)) || opening;
    const activePlayer = playerMounted ? (
      <FeedVideoPlayerActive
        key={onLadder ? `${postKey}:hls` : postKey}
-@@ -2739,6 +2771,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+@@ -2739,6 +2770,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
      <FeedVideoPoster
        isPPVLocked={props.isPPVLocked}
        inlineWidth={inlineWidth}
@@ -348,7 +322,7 @@ index bc83b8b4..56f845f6 100644
        tokenId={props.tokenId}
        storedAspect={props.storedAspect}
        storedAspectShown={props.storedAspectShown}
-@@ -2752,6 +2785,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
+@@ -2752,6 +2784,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
        onPress={onPosterPress}
        onTapReaction={props.onTapReaction}
        feedPreview={!props.postPage && !!props.onOpenViewer && !isContentGated}
