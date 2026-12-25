@@ -1,15 +1,14 @@
 import { MenuViewport } from "../Chat/MenuViewport";
-import Animated from "react-native-reanimated";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { useTranslation } from "react-i18next";
-import Icon from "../ui/Icon";
 import { apiClient } from "../../libs";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
-import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { ProfilePostsLoading, ProfileTabError } from "./ProfileTabNote";
+import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
 import { PAGE_LEAD } from "../../libs/pageLead";
@@ -27,6 +26,7 @@ interface DislikesRouteProps {
 
 const PAGE_SIZE = 20;
 const CINEMATIC_ROW = { paddingHorizontal: 8 };
+const NO_ITEMS: UnifiedFeedItem[] = [];
 
 /**
  * The profile Dislikes tab: posts this account disliked, newest first. They are
@@ -116,61 +116,32 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     [cinematic],
   );
 
-  if (loading) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40 }}>
-          <ActivityIndicator color="#fff" />
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (error) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-          <Icon name="WifiOff" size={48} color="#808089" />
-          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{error}</Text>
-          <Pressable
-            onPress={load}
-            hitSlop={8}
-            style={{ height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.30)", borderRadius: 12, paddingHorizontal: 16, justifyContent: "center", alignItems: "center" }}
-          >
-            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "500" }}>{t("common.retry")}</Text>
-          </Pressable>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (isPrivate || items.length === 0) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <ProfileEmptyState
-          kind="posts"
-          title={kind === "likes"
-            ? (isPrivate ? t("profile.likesPrivateTitle") : t("profile.likesEmptyTitle"))
-            : (isPrivate ? t("profile.dislikesPrivateTitle") : t("profile.dislikesEmptyTitle"))}
-          subtitle={kind === "likes"
-            ? (isPrivate ? t("profile.likesPrivateDesc") : isOwnProfile ? t("profile.likesEmptyOwn") : t("profile.likesEmptyOther"))
-            : (isPrivate ? t("profile.dislikesPrivateDesc") : isOwnProfile ? t("profile.dislikesEmptyOwn") : t("profile.dislikesEmptyOther"))}
-        />
-      </PaneAnimatedScrollView>
-    );
-  }
+  const blank = loading || !!error || isPrivate;
+  const emptyComponent = loading ? (
+    <ProfilePostsLoading cinematic={cinematic} inset={cinematic ? 8 : 0} />
+  ) : error ? (
+    <ProfileTabError message={error} onRetry={load} />
+  ) : (
+    <ProfileEmptyState
+      kind="posts"
+      title={kind === "likes"
+        ? (isPrivate ? t("profile.likesPrivateTitle") : t("profile.likesEmptyTitle"))
+        : (isPrivate ? t("profile.dislikesPrivateTitle") : t("profile.dislikesEmptyTitle"))}
+      subtitle={kind === "likes"
+        ? (isPrivate ? t("profile.likesPrivateDesc") : isOwnProfile ? t("profile.likesEmptyOwn") : t("profile.likesEmptyOther"))
+        : (isPrivate ? t("profile.dislikesPrivateDesc") : isOwnProfile ? t("profile.dislikesEmptyOwn") : t("profile.dislikesEmptyOther"))}
+    />
+  );
 
   return (
     <MenuViewport>
     <PaneAnimatedFlatList
       ref={listRef}
-      data={items}
+      data={blank ? NO_ITEMS : items}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       ListHeaderComponent={listHeader}
+      ListEmptyComponent={emptyComponent}
       ListHeaderComponentStyle={profileHeaderBleed(cinematic ? 0 : 16, cinematic ? 0 : 8)}
       contentContainerStyle={contentContainerStyle}
       windowSize={7}
@@ -180,7 +151,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       scrollEventThrottle={16}
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
-      onEndReached={endRef.current ? undefined : handleLoadMore}
+      onEndReached={blank || !items.length || endRef.current ? undefined : handleLoadMore}
       onEndReachedThreshold={PAGE_LEAD}
       ListFooterComponent={<ProfilePagingFooter loading={loadingMore} />}
       showsVerticalScrollIndicator={false}

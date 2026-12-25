@@ -31,7 +31,7 @@ import { pageSwipeAllowed, SWIPE_BACK_EDGE } from "../libs/swipe-back";
 import { clearWatchHistory } from "../services/user.service";
 import type { AppStackParamList } from "../navigation/types";
 import type { ScreenNames } from "../navigation/ScreenNames";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
@@ -689,9 +689,7 @@ const SavedPostsScreen: React.FC = () => {
         <GestureDetector gesture={tabSwipe}>
         <View ref={listSurface} collapsable={false} style={{ flex: 1 }} onTouchStart={markSwipeTarget}>
           {loadingFolders ? (
-            <View style={styles.centerSpinner}>
-              <DeHubLoader size={56} />
-            </View>
+            <PageContentSkeleton count={6} />
           ) : (
             <FlatList
               data={folders}
@@ -967,11 +965,6 @@ const styles = StyleSheet.create({
   minimalFolderIcon: {
     backgroundColor: "transparent",
     alignItems: "flex-start",
-  },
-  centerSpinner: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
   },
   gridContainer: {
     paddingHorizontal: 16,

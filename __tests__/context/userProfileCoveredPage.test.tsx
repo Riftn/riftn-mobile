@@ -22,6 +22,7 @@ jest.mock('../../components/UserProfile/UserProfileBottomSheet', () => {
   };
 });
 jest.mock('../../components/UserProfile/ProfileSurface', () => ({ PROFILE_CLOSE_MS: 180 }));
+jest.mock('../../components/UserProfile/UnderProfile', () => ({ __esModule: true, default: (props: any) => require('react').createElement('UnderProfile', props, props.children) }));
 jest.mock('../../libs/deeplink.events', () => ({ setProfileDeepLinkHandler: jest.fn(), setProfileSheetCloser: jest.fn() }));
 jest.mock('../../libs/visualActivity', () => ({ FeedPlaybackActiveContext: require('react').createContext(true) }));
 
@@ -70,6 +71,20 @@ it('keeps the previous page behind profile transitions without unmounting it', (
   expect(coveredPage().props.style.transform).toEqual([{ translateX: 100000 }]);
   act(() => tree.unmount());
   jest.useRealTimers();
+});
+
+it('keeps the person asked for when an old close ends before the profile is drawn', () => {
+  let profile!: ReturnType<typeof useUserProfileSheet>;
+  function Page() { profile = useUserProfileSheet(); return null; }
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<UserProfileSheetProvider><Page /></UserProfileSheetProvider>); });
+  const sheet = () => tree.root.findByType('Profile' as any).props;
+  const closed = sheet().onCloseComplete;
+  // A link opens a profile while the app is still starting.
+  act(() => { profile.showUserProfile('member'); closed(); });
+  expect(sheet().visible).toBe(true);
+  expect(JSON.stringify(sheet())).toContain('member');
+  act(() => tree.unmount());
 });
 
 it('keeps profile presentation available when a profile post opens comments', () => {

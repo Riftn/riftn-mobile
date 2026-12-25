@@ -23,7 +23,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
 import { listingPhoto, shopRows } from "../libs/store-front";
@@ -292,9 +292,7 @@ export default function StoresScreen() {
           }
           ListEmptyComponent={
             shelves ? null : isLoading ? (
-              <View style={styles.center}>
-                <DeHubLoader size={56} />
-              </View>
+              <PageContentSkeleton count={7} />
             ) : isError ? (
               <PageEmpty
                 icon="stores"
@@ -386,5 +384,4 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   sortBtn: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   sortDot: { position: "absolute", top: 6, right: 6, width: 6, height: 6, borderRadius: 3, backgroundColor: "#FFFFFF" },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 64 },
 });

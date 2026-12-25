@@ -268,7 +268,7 @@
     "days": "Dagen",
     "hours": "Uren"
   },
-  "netError": {"friendly": "Verbindingsprobleem. Controleer je internet en probeer het opnieuw."},
+  "netError": {"friendly": "Verbindingsprobleem. Controleer je internet en probeer het opnieuw.", "busy": "Riftn is nu erg druk. Probeer het zo opnieuw."},
   "buildSaved": {"save": "Verzoek opslaan", "unsave": "Verwijderen uit opgeslagen", "chip": "Opgeslagen", "empty": "Nog niets opgeslagen", "emptyHint": "Tik op de bladwijzer bij een verzoek om het hier te bewaren."},
   "feedRepost": {"byName": "{{name}} deelde opnieuw"},
   "hq": {
@@ -6894,6 +6894,7 @@
   },
   "profileOptions": {
     "bioTagRemoved": "Je bent niet meer getagd in deze bio",
+    "lendBadge": "Je badge uitlenen",
     "removeBioTagHint": "Je naam blijft staan, zonder tag",
     "removeBioTag": "Haal me uit hun bio",
     "copyRssFeed": "RSS-feedlink kopiëren",
@@ -8496,6 +8497,7 @@
   },
   "arcade": {
     "lobbyLabel": "Lobby",
+    "leaveTitle": "{{title}} verlaten?",
     "manageGames": "Mijn games beheren",
     "pricePerStart": "RIFT in de app per spelstart",
     "voice": {
@@ -8683,7 +8685,6 @@
       "hint": "Draai je eigen nummers of een playlist en praat wanneer je wilt.",
       "row": "Radio",
       "start": "Start een show",
-      "empty": "Er zijn nu geen radioshows. Start er een: ga live met je microfoon en je eigen muziek.",
       "listening_one": "{{formatted}} luistert",
       "listening_other": "{{formatted}} luisteren",
       "onAir": "In de lucht",
@@ -18552,7 +18553,6 @@
     "8275b5d75713": "Kat Kerstbox",
     "82abafabe468": "Kon code niet verzenden. Probeer het opnieuw.",
     "834667ba954f": "Droomachtige Wolk",
-    "843aa2e9103e": "(HTML ontvangen in plaats van JSON - controleer endpoint-URL / server / proxy / CORS)",
     "84b7e19c6085": "Solana mintgegevens onvolledig van de server. Probeer het opnieuw.",
     "84df5adcc903": "Dit verzoek kreeg een time-out. Probeer het opnieuw.",
     "84e927fbd5fe": "Je betaling is gelukt, maar de handle wordt nog bevestigd. Open deze advertentie over een minuut opnieuw om het claimen af te ronden (transactie {{value1}}).",

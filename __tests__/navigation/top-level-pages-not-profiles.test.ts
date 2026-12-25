@@ -27,5 +27,7 @@ describe('top-level pages are never read as usernames', () => {
       .filter((p): p is string => typeof p === 'string' && /^[a-z0-9-]+$/i.test(p));
     expect(oneWord).toEqual(expect.arrayContaining(['christmasjackpot', 'moderation']));
     expect(oneWord).not.toContain('jackpot');
+    // /debates and /nftmarket opened "This username is free" instead of the page.
+    expect(oneWord.filter((page) => !RESERVED_LINK_SEGMENTS.has(page))).toEqual([]);
   });
 });

@@ -26,7 +26,7 @@ import {
   Alert,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -228,9 +228,7 @@ export default function WorkJobDetailScreen() {
 
   if (isLoading && !job) {
     return (
-      <View style={[styles.root, styles.center]}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton shape="article" count={4} />
     );
   }
 
@@ -899,7 +897,6 @@ const styles = StyleSheet.create({
   },
   editBtnText: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "600" },
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
 
   card: {
     borderRadius: 12,

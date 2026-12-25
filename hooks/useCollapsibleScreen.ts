@@ -33,6 +33,7 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
     headerHeight,
     headerAnimatedStyle,
     onHeaderLayout,
+    headerRef,
     scrollHandler,
     showHeader,
     translateY,
@@ -62,7 +63,7 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
 
   return {
     /** Spread onto <CollapsibleHeader>. */
-    headerProps: { style: headerAnimatedStyle, onLayout: onHeaderLayout },
+    headerProps: { style: headerAnimatedStyle, onLayout: onHeaderLayout, headerRef },
     /** Spread onto the Animated scroller; pass any extra content padding. */
     listProps,
     /** For RefreshControl's progressViewOffset. */

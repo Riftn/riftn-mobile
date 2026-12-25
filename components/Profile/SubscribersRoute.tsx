@@ -1,6 +1,6 @@
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, FlatList, ActivityIndicator, TouchableOpacity, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { View, Text, TouchableOpacity, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import PlanCard from "../Subscription/PlanCard";
 import PlanFormSheet from "../Subscription/PlanFormSheet";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
@@ -8,7 +8,8 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { getPlans, type SubscriptionPlan } from "../../services/subscription.service";
 import ProfileEmptyState from "./ProfileEmptyState";
-import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { PlansLoading, ProfileTabError } from "./ProfileTabNote";
+import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { ProfileHeaderBleed } from "./profileHeaderBleed";
 
 interface SubscribersRouteProps {
@@ -17,6 +18,8 @@ interface SubscribersRouteProps {
   listHeader?: React.ReactElement | null;
   onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }
+
+const NO_PLANS: SubscriptionPlan[] = [];
 
 const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfile, listHeader, onScroll }) => {
   const { t } = useTranslation();
@@ -78,40 +81,10 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
     [isOwnProfile, handleEditPress, handlePlanSuccess],
   );
 
-  if (loading) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40 }}>
-          <ActivityIndicator color="#fff" />
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
-  if (error) {
-    return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-          <Icon name="CircleAlert" size={40} color="#808089" />
-          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{error}</Text>
-          <TouchableOpacity
-            onPress={fetchPlans}
-            activeOpacity={0.7}
-            style={{ backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}
-          >
-            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "600" }}>{t("common.retry")}</Text>
-          </TouchableOpacity>
-        </View>
-      </PaneAnimatedScrollView>
-    );
-  }
-
   return (
     <>
       <PaneAnimatedFlatList
-        data={plans}
+        data={loading || error ? NO_PLANS : plans}
         keyExtractor={(item) => String(item._id || item.id || Math.random())}
         renderItem={renderItem}
         contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 12, paddingBottom: 80 }}
@@ -119,7 +92,11 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          isOwnProfile ? (
+          loading ? (
+            <PlansLoading />
+          ) : error ? (
+            <ProfileTabError message={error} onRetry={fetchPlans} />
+          ) : isOwnProfile ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24 }}>
               <ProfileEmptyState
                 kind="subscribers"
@@ -151,7 +128,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
         ListHeaderComponent={
           <>
             <ProfileHeaderBleed side={8} top={12}>{listHeader}</ProfileHeaderBleed>
-            {isOwnProfile && plans.length > 0 && DIGITAL_PURCHASES_ENABLED ? (
+            {isOwnProfile && !loading && !error && plans.length > 0 && DIGITAL_PURCHASES_ENABLED ? (
               <TouchableOpacity
                 onPress={handleCreatePress}
                 activeOpacity={0.7}

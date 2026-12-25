@@ -34,7 +34,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
 import { DhbCoin } from "../common/DhbCoin";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useMyUsernameMarket, useUsernameMarketConfig } from "../../hooks/useUsernameMarket";
 import {
   useAcceptUsernameOffer,
@@ -338,9 +338,7 @@ const OffersPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
 
   if (isLoading) {
     return (
-      <View style={styles.center}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} />
     );
   }
 
@@ -404,7 +402,6 @@ const styles = StyleSheet.create({
   scroll: {},
   list: { gap: 10 },
 
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 14 },
   emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingHorizontal: 32 },
 
   sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", marginTop: 10 },

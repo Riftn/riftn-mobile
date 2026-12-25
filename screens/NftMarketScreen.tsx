@@ -23,6 +23,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty } from "../components/page/PageKit";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import NftTile, { NftArt, formatPrice } from "../components/NftMarket/NftTile";
@@ -463,7 +464,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     openSignIn();
   };
 
-  const loading = <View style={styles.center}><DeHubLoader size={56} /></View>;
+  const loading = <PageContentSkeleton shape="tiles" count={6} />;
 
   // Browse: the same layout as the Fractions grid. Search, sort chips, the
   // listing count with the floor, then the cards. Prices stay in the coin
@@ -858,7 +859,6 @@ const styles = StyleSheet.create({
   collTitle: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   collCount: { color: "#808089", fontWeight: "400" },
   spacer: { flex: 1 },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56 },
   hint: { color: "#808089", fontSize: 12, paddingVertical: 8 },
   signIn: { paddingHorizontal: 18, height: 40, borderRadius: 10, justifyContent: "center", backgroundColor: "#F4F4F5" },
   signInText: { color: "#09090B", fontWeight: "700", fontSize: 14 },

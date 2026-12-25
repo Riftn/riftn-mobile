@@ -13,6 +13,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import React, {
   memo,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -47,6 +48,7 @@ import { firstExternalUrl } from "../common/LinkPreviewCard";
 import { prefetchLinkPreviews } from "../../libs/link-preview";
 import { runWhenSettled } from "../../libs/run-when-settled";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
+import { RouteBusyContext } from "../../context/RouteBusyContext";
 import { FeedSplitCommentsContext, type FeedSplitComments } from "./feedSplitComments";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
@@ -261,6 +263,11 @@ const sameToken = (item: unknown, tokenId: number) => {
 
 const DEFAULT_CONTENT_STYLE = { paddingHorizontal: 8, paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET };
 const FLUSH_CONTENT_STYLE = { ...DEFAULT_CONTENT_STYLE, paddingTop: 0 };
+const styles = StyleSheet.create({
+  placeholder: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
+  // Still measuring its first screen of posts behind the placeholder.
+  undrawn: { opacity: 0 },
+});
 
 // A cell is only reused for a row of the same type, so a video card is never
 // rebuilt into a gallery. Shorts render as videos in this list.
@@ -290,6 +297,10 @@ function feedRowKey(item: FeedRow): string {
 // page of cards, and the first swipe in draws them stacked at the top until
 // it has re-measured. FlatList stopped at initialNumToRender there instead.
 const NO_ROWS: FeedRow[] = [];
+
+// Longest the placeholder cards may stay over a list that has its posts, in
+// case it never says it has drawn them.
+const LIST_PAINT_CAP_MS = 1500;
 
 // The page on screen gets the live rows. A page that has not been laid out
 // since the list mounted (the warm-up, or a filter change while it is off
@@ -465,6 +476,10 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const listRowsRef = useRef<FeedRow[]>(NO_ROWS);
   // Whether the list's view has been laid out on screen since it mounted.
   const [laidOut, setLaidOut] = useState(false);
+  // Whether the list has drawn its first screen of posts. Until then the
+  // placeholder cards stay up, so a tab never opens as an empty page.
+  const [painted, setPainted] = useState(false);
+  const markPainted = useCallback(() => setPainted(true), []);
   // Where the list is scrolled, for the boost reveal. Home drives onScroll with
   // the header's worklet, so handleScroll never runs there and prevYRef stays
   // 0; read from it, a boosted post that arrived after the reader had started
@@ -1208,6 +1223,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     listRowsRef.current = NO_ROWS;
     firstPostRef.current = null;
     setLaidOut(false);
+    setPainted(false);
   }, [listMounted]);
   // A hidden page is first laid out when a swipe reveals it. The page on
   // screen has its rows already and needs no render for this.
@@ -1617,6 +1633,18 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const unshown = rows === NO_ROWS;
   const listHeader = unshown || rows.length > 0 ? null : headerBlock;
 
+  // Waiting for posts, or for the list to draw the ones it has. A page that is
+  // off screen keeps the placeholder ready, so the first frame of a tab change
+  // already shows it.
+  const waiting = holdForBoost || (initialLoading && cappedItems.length === 0);
+  const drawing = !waiting && !painted && (unshown || rows.length > 0);
+  useEffect(() => {
+    if (!drawing || unshown) return;
+    const id = setTimeout(markPainted, LIST_PAINT_CAP_MS);
+    return () => clearTimeout(id);
+  }, [drawing, unshown, markPainted]);
+  const routeBusy = useContext(RouteBusyContext);
+
   // Handle touch start to close filter panel immediately
   const handleTouchStart = useCallback(() => {
     if (appTheme === "winter") notifyFeedContact();
@@ -1641,26 +1669,6 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // measuring `feedItems` let a boost mask a completely failed feed — the
   // viewer got the paid post and "No more content", with no error and no
   // retry, which turns an outage into a page that is only an advert.
-  if (holdForBoost || (initialLoading && cappedItems.length === 0)) {
-    return (
-      // Minimal: no side padding, so the skeleton rows span the screen the
-      // way minimal FeedCards do once they step out over the list gutter.
-      <View className="flex-1" style={listContentStyle}>
-        {/* Pushed below the collapsible header. The early return drops the
-            list's ListHeaderComponent, which is where the header spacer lives —
-            without this the skeleton starts at y=0 and its first cards render
-            behind the header, so the wait looks broken as well as slow. */}
-        {/* The header row (shortcuts, Moments) is drawn over the skeleton
-            exactly as it sits above the first post, so it is there from the
-            first frame and nothing moves when the posts swap in. With nothing
-            in it, the room it would take goes back to the first card. */}
-        {headerBlock}
-        {headerFilled ? null : <View style={skeletonGapStyle} />}
-        <FeedCardSkeleton count={4} cinematic topChromeInset={headerFilled ? 0 : firstRowInset} edgeInset={8} />
-      </View>
-    );
-  }
-
   if (error && cappedItems.length === 0) {
     return (
       <View className="flex-1 items-center justify-center px-4">
@@ -1678,9 +1686,29 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   }
 
   return (
-    // Keyed apart from the skeleton and error views, so a list that mounts
-    // off screen gets a view of its own and its first layout is reported.
-    <View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>
+    <View className="flex-1">
+    {waiting || drawing ? (
+      // Minimal: no side padding, so the skeleton rows span the screen the
+      // way minimal FeedCards do once they step out over the list gutter.
+      <View key="feed-placeholder" style={[styles.placeholder, listContentStyle]} pointerEvents={waiting ? "auto" : "none"}>
+        {/* The header row (shortcuts, Moments) is drawn over the skeleton
+            exactly as it sits above the first post, so it is there from the
+            first frame and nothing moves when the posts swap in. With nothing
+            in it, the room it would take goes back to the first card. */}
+        {headerBlock}
+        {headerFilled ? null : <View style={skeletonGapStyle} />}
+        {/* Only the wait for posts holds the route's opening shell: a tab
+            waiting off screen must not. */}
+        <RouteBusyContext.Provider value={waiting ? routeBusy : null}>
+          <FeedCardSkeleton count={4} cinematic topChromeInset={headerFilled ? 0 : firstRowInset} edgeInset={8} />
+        </RouteBusyContext.Provider>
+      </View>
+    ) : null}
+    {/* A view of its own, so a list that mounts off screen has its first
+        layout reported. */}
+    {waiting ? null : (
+    <View key="feed-list" className="flex-1" style={drawing ? styles.undrawn : undefined} onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>
+      {unshown ? null : (
       <MenuViewport>
       <FrostFollowContext.Provider value={frost.follow}>
       <AnimatedFlashList
@@ -1730,13 +1758,17 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         onViewableItemsChanged={onViewableItemsChanged}
         refreshControl={refreshControl}
         ListFooterComponent={listFooter}
-        ListEmptyComponent={unshown ? null : listEmpty}
+        ListEmptyComponent={listEmpty}
         onCommitLayoutEffect={frost.follow ? frost.place : undefined}
+        onLoad={markPainted}
       />
       </FrostFollowContext.Provider>
       </MenuViewport>
+      )}
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
       <HeldPostMenu menu={postMenu} />
+    </View>
+    )}
     </View>
   );
 };

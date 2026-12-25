@@ -3,6 +3,9 @@ import { act, create } from 'react-test-renderer';
 import UserProfileBottomSheet from '../../components/UserProfile/UserProfileBottomSheet';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => false }));
+jest.mock('../../navigation/ShellCover', () => 'ShellCover');
+jest.mock('../../navigation/UnderShell', () => ({ __esModule: true, default: (props: any) => require('react').createElement('UnderShell', props, props.children) }));
 jest.mock('react-native', () => ({ View: 'View', TouchableOpacity: 'TouchableOpacity', useWindowDimensions: () => ({ width: 390, height: 844 }), Platform: { OS: 'ios', select: (o: any) => o.ios ?? o.default } }));
 jest.mock('../../components/Profile/ProfilePullRefresh', () => ({
   ProfilePullFrame: ({ children }: { children: unknown }) => children,

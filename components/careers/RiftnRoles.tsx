@@ -206,8 +206,6 @@ export function RiftnRoles() {
 
   return (
     <>
-        <Text style={styles.intro}>{t("careers.intro")}</Text>
-
         <View style={styles.choices}>
           {roles.map(({ id, title, category, icon }) => {
             const selected = id === role;
@@ -346,7 +344,6 @@ export function RiftnRoles() {
 }
 
 const styles = StyleSheet.create({
-  intro: { color: "#D4D4D8", fontSize: 13, lineHeight: 20, marginBottom: 12, paddingHorizontal: 16 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginHorizontal: 16, marginBottom: 12 },
   choice: {
     flexBasis: 256, flexGrow: 1, flexShrink: 1, flexDirection: "row", alignItems: "center",

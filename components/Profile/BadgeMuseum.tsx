@@ -33,6 +33,7 @@ import LateArrival from "../common/LateArrival";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import { earnedByRarity, useMilestones, type Milestone, type Trophy } from "../../hooks/useMilestones";
+import { LATE_ROW_HOLD_MS, useRouteBusy } from "../../context/RouteBusyContext";
 import { formatCount } from "../../libs/format-count";
 import { useMyFanBadge } from "../../hooks/useFanBadge";
 import { fanCountryName, isFanBadge, type FanBadge } from "../../libs/fanBadge";
@@ -506,8 +507,11 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
   const ink = useMedalInk();
   const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
-  const { data } = useMilestones(address);
+  const { data, isLoading } = useMilestones(address);
   const [late] = useState(!data);
+  // Sits above the tabs: the opening placeholder waits a moment for it, so the
+  // row does not push them down after the page has shown.
+  useRouteBusy(isLoading, LATE_ROW_HOLD_MS);
   const fanBadge = useShownFanBadge(address, data);
   const colourful = useColourful();
 

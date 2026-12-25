@@ -81,6 +81,9 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
 }) {
   const [mounted, setMounted] = useState(visible);
   const { progress, grow, style: motion } = useProfileMotion();
+  // Nothing to fade away on a first render that is closed: its "gone" would
+  // reach the app while a profile link is still being opened.
+  const opened = useRef(false);
   // Which try at putting the window up this is (see the open watch below).
   const [attempt, setAttempt] = useState(0);
   const shown = useRef(false);
@@ -89,6 +92,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
 
   useEffect(() => {
     if (visible) {
+      opened.current = true;
       setMounted(true);
       // A close cut short leaves the page in place: it only fades back.
       if (progress.value === 0) grow.value = 0;
@@ -98,6 +102,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
       });
       return;
     }
+    if (!opened.current) return;
     progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
       if (!finished) return;
       runOnJS(setMounted)(false);
@@ -200,6 +205,8 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
   // How much of the profile shows, from the top down.
   const shown = useSharedValue(1);
   const travel = useWindowDimensions().height + insets.top + insets.bottom;
+  // See IosProfileSurface.
+  const opened = useRef(false);
   const wipeRef = useRef(wipe);
   wipeRef.current = wipe;
   const frame = useAnimatedStyle(() => ({ transform: [{ translateY: (shown.value - 1) * travel }] }), [travel]);
@@ -208,6 +215,7 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
   // Before paint, so the first frame of a return is not the whole profile.
   useLayoutEffect(() => {
     if (visible) {
+      opened.current = true;
       setMounted(true);
       if (wipeRef.current) {
         progress.value = 1;
@@ -227,7 +235,7 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
       });
       return;
     }
-    if (held) return;
+    if (held || !opened.current) return;
     if (wipeRef.current) {
       shown.value = withTiming(0, { duration: PROFILE_WIPE_AWAY_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
         if (!finished) return;
@@ -237,7 +245,9 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
       });
       return;
     }
-    progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
+    // Fast at first: the page under it comes back over the second half, and
+    // the words of both were readable at once.
+    progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.out(Easing.quad) }, (finished) => {
       if (!finished) return;
       runOnJS(setMounted)(false);
       if (onCloseComplete) runOnJS(onCloseComplete)();

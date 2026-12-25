@@ -12,7 +12,7 @@ import {
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -377,9 +377,7 @@ const RepostQuoteListScreen: React.FC = () => {
 
       {/* Content */}
       {isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={8} />
       ) : activeTab === "reposts" ? (
         // Each tab keys its own list. Reused in place across a tab switch,
         // FlatList throws on onViewableItemsChanged appearing or going away.

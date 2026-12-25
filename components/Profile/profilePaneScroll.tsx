@@ -2,6 +2,7 @@ import React, { Activity, createContext, forwardRef, useContext, useEffect, useM
 import { FlatList, ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import Animated, { useAnimatedScrollHandler } from "react-native-reanimated";
+import { ProfilePaneArtContext, type ProfileTopArt } from "./usePaneHandover";
 
 /**
  * Keeps a profile steady when you switch tabs.
@@ -129,9 +130,13 @@ export type ProfilePaneScrollHandlers = {
   onAnimatedScroll: ReturnType<typeof useAnimatedScrollHandler>;
 };
 
-export function ProfilePane({ active, tab, scroll, onScrollY, children }: {
+export function ProfilePane({ active, shown = active, tab, onArt, scroll, onScrollY, children }: {
+  /** The selected tab: it runs, even while the tab before it is still on screen. */
   active: boolean;
+  /** The tab on screen (usePaneHandover). */
+  shown?: boolean;
   tab: string;
+  onArt?: (tab: string, art: ProfileTopArt) => void;
   scroll: ProfilePaneScroll | null;
   onScrollY: (tab: string, y: number) => void;
   children: (handlers: ProfilePaneScrollHandlers) => React.ReactNode;
@@ -141,16 +146,19 @@ export function ProfilePane({ active, tab, scroll, onScrollY, children }: {
   const onAnimatedScroll = useAnimatedScrollHandler({
     onScroll: (event) => onScrollY(tab, event.contentOffset.y),
   });
+  const reportArt = useMemo(() => (onArt ? (art: ProfileTopArt) => onArt(tab, art) : null), [onArt, tab]);
   return (
     <ProfilePaneScrollContext.Provider value={scroll}>
       <View
-        style={active ? paneStyles.active : paneStyles.hidden}
-        pointerEvents={active ? "auto" : "none"}
-        accessibilityElementsHidden={!active}
-        importantForAccessibility={active ? "auto" : "no-hide-descendants"}
+        style={shown ? paneStyles.active : paneStyles.hidden}
+        pointerEvents={shown ? "auto" : "none"}
+        accessibilityElementsHidden={!shown}
+        importantForAccessibility={shown ? "auto" : "no-hide-descendants"}
       >
-        <Activity mode={active ? "visible" : "hidden"}>
-          <View nativeID="keep-mounted" style={paneStyles.fill}>{children({ onAnimatedScroll })}</View>
+        <Activity mode={active || shown ? "visible" : "hidden"}>
+          <ProfilePaneArtContext.Provider value={reportArt}>
+            <View nativeID="keep-mounted" style={paneStyles.fill}>{children({ onAnimatedScroll })}</View>
+          </ProfilePaneArtContext.Provider>
         </Activity>
       </View>
     </ProfilePaneScrollContext.Provider>

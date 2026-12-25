@@ -15,7 +15,7 @@ jest.mock("../../hooks/useDraftState", () => ({
   useDraftState: (_key: string, value: string) => require("react").useState(value),
 }));
 jest.mock("../../services/nft.service", () => ({ getCategoriesCached: async () => [] }));
-jest.mock("../../components/Profile/profilePaneScroll", () => ({ PaneAnimatedScrollView: "Pane" }));
+jest.mock("../../components/Profile/ProfileTabNote", () => ({ ProfileTabError: "TabError" }));
 jest.mock("../../components/Profile/ProfileImageGrid", () => ({ ListHeaderComponent, images }: any) => (
   <>{ListHeaderComponent}{images.map((row: any) => row.description)}</>
 ));

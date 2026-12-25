@@ -17,7 +17,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -370,10 +370,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
             )}
 
             {loading ? (
-              <View style={styles.loadingContainer}>
-                <DeHubLoader size={56} />
-                <Text style={styles.loadingText}>{t("addToFolder.loading")}</Text>
-              </View>
+              <PageContentSkeleton section count={4} />
             ) : (
               <FlatList
                 renderScrollComponent={(props) => <SheetScrollView {...props} />}
@@ -549,16 +546,6 @@ const styles = StyleSheet.create({
     color: "#F4F4F5",
     fontSize: 13,
     fontWeight: "600",
-  },
-  loadingContainer: {
-    paddingVertical: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loadingText: {
-    color: "#8B8D90",
-    fontSize: 13,
-    marginTop: 10,
   },
   listContent: {
     paddingHorizontal: 20,

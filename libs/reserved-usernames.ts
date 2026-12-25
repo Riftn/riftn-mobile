@@ -88,6 +88,8 @@ export const RESERVED_LINK_SEGMENTS = new Set<string>([
   "stream",
   "feeds",
   "welcome",
+  "debates",
+  "nftmarket",
   "auth-callback",
   "github-connected",
   "dpay",

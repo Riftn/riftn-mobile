@@ -6,7 +6,7 @@ import ImagesRoute from "../../components/Profile/ImagesRoute";
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ View: "View", ActivityIndicator: "Spinner", Pressable: "Pressable", Text: "Text" }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock("../../components/Profile/profilePaneScroll", () => ({ PaneAnimatedScrollView: "Pane" }));
+jest.mock("../../components/Profile/ProfileTabNote", () => ({ ProfileTabError: "TabError" }));
 jest.mock("../../components/Profile/ProfileImageGrid", () => "Grid");
 jest.mock("../../components/Profile/ProfileEmptyState", () => "Empty");
 jest.mock("../../components/ui/Icon", () => "Icon");

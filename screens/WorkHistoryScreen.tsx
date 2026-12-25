@@ -18,7 +18,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
 import { theme } from "../theme";
@@ -289,9 +289,7 @@ export default function WorkHistoryScreen() {
       ) : (
         <>
           {active.isLoading ? (
-            <View style={styles.center}>
-              <DeHubLoader size={56} />
-            </View>
+            <PageContentSkeleton count={6} />
           ) : active.isError ? (
             <LoadErrorState message={t("work.historyLoadFailed")} onRetry={() => active.refetch()} />
           ) : (
@@ -371,7 +369,6 @@ const styles = StyleSheet.create({
   txRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8 },
   txText: { color: "#808089", fontSize: 11.5 },
 
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   emptyBlock: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 20 },
   connectTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", marginTop: 12 },
   emptyText: {

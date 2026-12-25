@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from '../components/DeHubLoader';
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
 import Icon from '../components/ui/Icon';
@@ -217,9 +217,7 @@ export default function ActiveSessionsScreen() {
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader title={t("settings.activeSessions")} canGoBack />
       {loading ? (
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={4} />
       ) : (
         <ScrollView
           contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 40 }}

@@ -378,13 +378,32 @@ const COLOURFUL_TAB_FILL: Record<string, string> = {
   [COLOURFUL_GROUPS.riftn]: "#1a4c96",
 };
 
+// Menu artwork already on this phone. Its tile waits a moment for it, so a
+// group does not open on plain outlines that turn into the real icons.
+const readyArt = new Set<string>();
+const ART_WAIT_MS = 400;
+const MENU_ART_AFTER_MS = 5000;
+
+function warmMenuArt(urls: (string | undefined)[]) {
+  for (const url of new Set(urls)) {
+    if (!url || readyArt.has(url)) continue;
+    void Image.prefetch(url, { cachePolicy: "memory-disk" }).then((ok) => { if (ok) readyArt.add(url); }).catch(() => {});
+  }
+}
+
 // A cached URL does not mean this native view has displayed a frame.
-// Each mount keeps its glyph until its own artwork is visible.
+// Each mount shows its glyph if its own artwork is not visible in time.
 function TileIcon({ iconUrl, icon, big, colour, filtered }: Pick<TileProps, "iconUrl" | "icon" | "big"> & { colour: string; filtered: boolean }) {
   const [shown, setShown] = useState(false);
+  const [glyph, setGlyph] = useState(() => !iconUrl || !readyArt.has(iconUrl));
+  useEffect(() => {
+    if (glyph || shown) return;
+    const timer = setTimeout(() => setGlyph(true), ART_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [glyph, shown]);
   return (
     <>
-      {!shown && <Icon name={icon} size={big ? 34 : 26} color={colour} strokeWidth={1.6} />}
+      {!shown && glyph && <Icon name={icon} size={big ? 34 : 26} color={colour} strokeWidth={1.6} />}
       {iconUrl && (
         <View style={[StyleSheet.absoluteFill, filtered && { filter: COLOURFUL_ART_FILTER }]}>
           <Image
@@ -393,8 +412,8 @@ function TileIcon({ iconUrl, icon, big, colour, filtered }: Pick<TileProps, "ico
             contentFit="contain"
             cachePolicy="memory-disk"
             transition={0}
-            onDisplay={() => setShown(true)}
-            onError={() => setShown(false)}
+            onDisplay={() => { readyArt.add(iconUrl); setShown(true); }}
+            onError={() => { readyArt.delete(iconUrl); setShown(false); setGlyph(true); }}
           />
         </View>
       )}
@@ -498,31 +517,52 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
  * ~150ms on a Galaxy S24+ before the sheet moved. Now only a tile whose props
  * changed renders.
  */
+type MenuSlotProps = Omit<TileProps, "onPress"> & {
+  id: string;
+  ctx: ReorderCtx;
+  item: DrawerItem;
+  onItemPress: (item: DrawerItem) => void;
+  /** False on the tab pages beside the one on show. */
+  live?: boolean;
+  /** A held tile is over this page: its tiles glide aside for it. */
+  gliding?: boolean;
+};
+
+/**
+ * Lifting a tile changes the drag's state for the page on show only, so the
+ * pages beside it don't render again for that.
+ */
+const sameSlot = (a: MenuSlotProps, b: MenuSlotProps) => {
+  const resting = !(a.live ?? true) && !(b.live ?? true);
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof MenuSlotProps>;
+  for (const key of keys) {
+    if (key === "ctx" && resting) continue;
+    if (!Object.is(a[key], b[key])) return false;
+  }
+  return true;
+};
+
 const MenuSlot = memo(function MenuSlot({
   id,
   ctx,
   item,
   onItemPress,
+  live = true,
+  gliding = false,
   ...tile
-}: Omit<TileProps, "onPress"> & {
-  id: string;
-  ctx: ReorderCtx;
-  item: DrawerItem;
-  onItemPress: (item: DrawerItem) => void;
-}) {
+}: MenuSlotProps) {
   const onPress = useCallback(() => onItemPress(item), [onItemPress, item]);
   return (
-    <ReorderItem id={id} ctx={ctx}>
+    <ReorderItem id={id} ctx={ctx} live={live} restLayout={gliding ? CARRY_SLIDE : undefined}>
       <Tile {...tile} onPress={onPress} />
     </ReorderItem>
   );
-});
+}, sameSlot);
 
 /**
- * A tile outside the drag grid, memoised the same way. Every tab's page stays
- * drawn, so these are most of the tiles in the sheet, and a fresh inline
- * onPress and onLongPress each render re-rendered all of them every time the
- * menu opened.
+ * A tile outside the drag grid (Sections, an open folder), memoised the same
+ * way: a fresh inline onPress and onLongPress each render re-rendered all of
+ * them every time the menu opened.
  */
 const PlainSlot = memo(function PlainSlot({
   item,
@@ -1058,6 +1098,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // A light tick on reaching the side, a firmer one as the page turns.
   const tabPos = useSharedValue(0);
   const tabPageWidth = screenWidth - SHEET_BORDER_X;
+  const drawnTabs = useRef(new Set<string>());
   const edgeProgress = useSharedValue(0);
   const edgeAllowed = useSharedValue(0);
   const heldTabSV = useSharedValue(-1);
@@ -1470,6 +1511,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     const key = colourful && labelKey === "nav.wallet" ? "wallet" : ICON_KEYS[labelKey];
     return key ? themeIconUrl(themeName, key) : undefined;
   };
+  // Every group's artwork, once the app has settled, or right away if the menu
+  // is opened before that.
+  useEffect(() => {
+    const urls = Object.keys(ICON_KEYS).map(iconUrlFor);
+    const timer = setTimeout(() => warmMenuArt(urls), visible ? 0 : MENU_ART_AFTER_MS);
+    return () => clearTimeout(timer);
+    // iconUrlFor only depends on the theme.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, themeName, colourful]);
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
     const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
@@ -1478,7 +1528,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     return group ? COLOURFUL_GROUPS[group as keyof typeof COLOURFUL_GROUPS] : undefined;
   };
 
-  const renderItem = (item: DrawerItem, big = false) => {
+  // `live` false: a tab page beside the one on show, or the one a held tile is over.
+  const renderItem = (item: DrawerItem, big = false, live = true, gliding = false) => {
     const id = navOrderId(item.labelKey);
     return (
       <MenuSlot
@@ -1487,6 +1538,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         ctx={menuReorder.ctx}
         item={item}
         onItemPress={handleItemPress}
+        live={live}
+        gliding={gliding}
         big={big}
         label={t(item.labelKey)}
         labelSize={tileLabel.size}
@@ -1502,7 +1555,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               : item.screen === ScreenNames.Notifications ? user?.notificationCount ?? 0
                 : 0
         }
-        lifted={menuReorder.draggingId === id}
+        lifted={live && menuReorder.draggingId === id}
         disabled={item.disabled}
         soonLabel={t("screens.soon")}
         skin={skin}
@@ -1558,9 +1611,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // The tab a held tile was carried to: its tiles, with a gap where the finger
   // is; the tiles glide aside as the gap moves.
   const carryPage = (group: MenuGroup<DrawerItem>) => {
-    const tiles = sortGroup(group).map((item) => (
-      <Animated.View key={item.labelKey} layout={CARRY_SLIDE}>{renderPlain(item, bigTileWidth, true)}</Animated.View>
-    ));
+    const tiles = sortGroup(group).map((item) => renderItem(item, true, false, true));
     tiles.splice(Math.min(carrySlot, tiles.length), 0, (
       <Animated.View
         key="carry-gap"
@@ -1571,6 +1622,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     ));
     return <View style={styles.grid}>{tiles}</View>;
   };
+  // A tab page that isn't being rearranged: the very same tiles as the drag
+  // grid, so changing tab never takes the icons down and loads them again.
+  const restGrid = (group: MenuGroup<DrawerItem>) => (
+    <View style={styles.grid}>
+      {(group.id === "favorites" ? group.items : sortGroup(group)).map((item) => renderItem(item, true, false))}
+    </View>
+  );
   const dragGrid = (big: boolean) => (
     <View style={styles.grid}>
       {menuReorder.order.map((id) => itemsById.get(id)).filter((item): item is DrawerItem => !!item).map((item) => renderItem(item, big))}
@@ -1894,7 +1952,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                       const dragHere = i === gridTab;
                       // Keep neighbours ready for a swipe and retain the held
                       // tile's grid across a multi-tab carry.
-                      const mounted = Math.abs(i - tabIndex) <= 1 || dragHere || carry?.to === i;
+                      const near = Math.abs(i - tabIndex) <= 1;
+                      // A page once drawn stays: taken down, the way back to it
+                      // showed an empty frame before its tiles were built again.
+                      if (near) drawnTabs.current.add(group.id);
+                      const mounted = near || dragHere || carry?.to === i || drawnTabs.current.has(group.id);
                       return (
                         <View
                           key={group.id}
@@ -1906,9 +1968,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           {!mounted ? null : group.id === "favorites"
                             ? (
                               <View>
-                                {group.items.length > 0 && (dragHere ? dragGrid(true) : (
-                                  <View style={styles.grid}>{group.items.map((item) => renderPlain(item, bigTileWidth, true))}</View>
-                                ))}
+                                {group.items.length > 0 && (dragHere ? dragGrid(true) : restGrid(group))}
                                 {group.items.length === 0 ? (
                                   // Nothing starred yet: say so where the icons go, not a bare pencil over an empty page.
                                   <TouchableOpacity
@@ -1945,23 +2005,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                                 )}
                               </View>
                             )
-                            : dragHere
-                            // The page on show draws its own grid: the Money
-                            // tab's fan badge row goes under it too, or it was
-                            // there mid-swipe and gone once the page settled.
-                            ? (
-                              <>
-                                {dragGrid(true)}
-                                {moneyExtra(group.id)}
-                              </>
-                            )
-                            // The tab a held tile was carried to: a gap opens where it will land.
-                            : carry && carry.to === i
-                            ? carryPage(group)
-                            // Adjacent groups are ready before the swipe starts.
+                            // The same views whether the page is on show, beside it, or has a
+                            // held tile over it (a gap opens where that one will land).
                             : (
                               <View>
-                                <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, bigTileWidth, true))}</View>
+                                {dragHere ? dragGrid(true) : carry && carry.to === i ? carryPage(group) : restGrid(group)}
                                 {moneyExtra(group.id)}
                               </View>
                             )}

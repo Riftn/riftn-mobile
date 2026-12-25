@@ -31,7 +31,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImage, storageImageSource } from "../../libs/cdnImage";
 import * as ImagePicker from "expo-image-picker";
@@ -859,9 +859,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
 
   if (loadingStores || (storesError && stores.length === 0 && refetchingStores)) {
     return (
-      <View style={styles.center}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton count={5} />
     );
   }
 
@@ -1163,7 +1161,6 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
 };
 
 const styles = StyleSheet.create({
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 60 },
   dim: { color: "#A1A1AA", fontSize: 13, textAlign: "center", marginTop: 6 },
   emptyTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: 12 },
 

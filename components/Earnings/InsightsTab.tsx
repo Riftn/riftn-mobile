@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon, { type IconName } from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
 import Avatar from "../common/Avatar";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
 import { changeInk } from "../charts/TrendChart";
@@ -266,7 +266,7 @@ export function InsightsTab({ tz }: { tz: string }) {
     queryFn: () => getEarningsInsights(tz),
     staleTime: 5 * 60_000,
   });
-  if (isLoading) return <View style={styles.center}><DeHubLoader size={56} /></View>;
+  if (isLoading) return <PageContentSkeleton shape="figures" count={6} />;
   if (!data) {
     return (
       <PageEmpty
@@ -294,7 +294,6 @@ export function InsightsTab({ tz }: { tz: string }) {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 48 },
   reverse: { flexDirection: "row-reverse" },
   main: { flex: 1, minWidth: 0, gap: 2 },
   title: { color: INK, fontSize: 14, fontWeight: "600", lineHeight: 19 },

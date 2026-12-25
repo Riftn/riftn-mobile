@@ -1,5 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <!-- What shows between the splash and the first drawn frame. The AppCompat
+         default is grey, or white on a phone in light mode, and flashed on every reopen. -->
+    <item name="android:windowBackground">@color/splashscreen_background</item>
     <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
     <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>

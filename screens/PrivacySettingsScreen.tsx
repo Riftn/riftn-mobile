@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
-import { DeHubLoader } from '../components/DeHubLoader';
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import ScreenHeader from '../components/ScreenHeader';
 import {
   SettingsAnchor,
@@ -585,9 +585,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {loadTimedOut ? (
           <LoadErrorState message={t('settings.failedLoadProfile')} onRetry={retryLoad} />
         ) : (
-          <View className="flex-1 items-center justify-center">
-            <DeHubLoader size={56} />
-          </View>
+          <PageContentSkeleton shape="controls" count={9} />
         )}
       </View>
     );

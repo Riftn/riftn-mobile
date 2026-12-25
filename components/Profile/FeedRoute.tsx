@@ -21,7 +21,7 @@ import { useProfilePostBg } from './PostBackground';
 import { postBgToken } from '../../libs/postBackgrounds';
 import FeedCard from '../Home/FeedCard';
 import HeldPostMenu, { useHeldPostMenu } from '../Home/HeldPostMenu';
-import FeedCardSkeleton from '../Feed/FeedCardSkeleton';
+import { ProfilePostsLoading, ProfileTilesLoading } from './ProfileTabNote';
 import Icon from '../ui/Icon';
 import { isReelSlide, isReplayRow } from '../../libs/profileReel';
 import { useProfileViewMode } from '../../libs/profileViewMode';
@@ -32,8 +32,7 @@ import { loadArrangeRows } from './ProfileArrangeSheet';
 import { moveInOrder, postsBefore } from '../../libs/profileGridMove';
 import { saveProfileOrder } from '../../services/profile-order.service';
 import { toastError, toastSuccess } from '../../libs/toast';
-import { RouteBusyMark } from '../../context/RouteBusyContext';
-import { PAGE_LEAD } from '../../libs/pageLead';
+import { FEED_PAGE_LEAD, growingPage } from '../../libs/pageLead';
 
 // Ten posts fill a list for several screens but only four rows of the grid,
 // so one flick ran off the end of it before the next page was in.
@@ -81,20 +80,6 @@ interface FeedRouteProps {
  * with no postType filter (the `feed-all` postType returns nothing for a
  * minter-scoped query).
  */
-/** Two rows of empty tiles while the first page loads. */
-function GridSkeleton() {
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 1 }}>
-      <RouteBusyMark />
-      {Array.from({ length: 6 }, (_, i) => (
-        <View key={i} style={{ width: '33.333%', aspectRatio: 3 / 4, padding: 1 }}>
-          <View className="flex-1 rounded-[3px] bg-white/5" />
-        </View>
-      ))}
-    </View>
-  );
-}
-
 const FeedRoute: React.FC<FeedRouteProps> = ({
   address,
   listRef,
@@ -329,6 +314,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   const fetchPage = useCallback(
     async (page: number, limit: number): Promise<GetNFTsResponse> => {
       if (!address) return { result: [] };
+      const ask = growingPage(page, limit);
       const isDefaultView =
         (sortBy ?? 'createdAt') === 'createdAt' &&
         (sortOrder ?? 'desc') === 'desc' &&
@@ -341,7 +327,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
           repostsPlaced.current.clear();
         }
         const rows = (own.result || []) as unknown as UnifiedFeedItem[];
-        const hasMore = typeof own.hasMore === 'boolean' ? own.hasMore : rows.length >= limit;
+        const hasMore = typeof own.hasMore === 'boolean' ? own.hasMore : rows.length >= ask.limit;
         const times = rows.map((row) => timeOf(row.createdAt)).filter(Number.isFinite);
         const floor = hasMore && times.length ? Math.min(...times) : -Infinity;
         const ceiling = page === 0 ? Infinity : repostFloors.current.get(page - 1) ?? -Infinity;
@@ -366,7 +352,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       // own unfiltered profile use the authenticated list, which includes
       // scheduled posts so a successful schedule never appears to vanish.
       if (isOwnProfile && isDefaultView) {
-        return withReposts(await getMyPosts({ page, unit: limit }));
+        return withReposts(await getMyPosts({ page: ask.page, unit: ask.limit }));
       }
       const res = await getUnifiedFeed({
         minter: address,
@@ -385,10 +371,10 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         // 'all' resolves to minted+signed server-side; 'minted' alone hides
         // off-chain (mint-opt-out) posts from their own author's profile.
         status: 'all',
-        page: page + 1, // /feed uses 1-indexed pages
-        limit,
+        page: ask.page + 1, // /feed uses 1-indexed pages
+        limit: ask.limit,
       });
-      return withReposts({ result: res.result as unknown as GetNFTsResult[] });
+      return withReposts({ result: res.result as unknown as GetNFTsResult[], hasMore: res.pagination?.hasMore || res.result.length >= ask.limit });
     },
     [address, sortBy, sortOrder, search, category, range, postType, isPPV, hasBounty, isLocked, isOwnProfile, hasCustomOrder, loadReposts],
   );
@@ -435,7 +421,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   // element there rebuilt that header on every render of this tab (a tile
   // held, a drag saving, any change to the signed-in account).
   const loadingComponent = useMemo(
-    () => (isList ? <View className="px-2">{cinematic ? <FeedCardSkeleton count={3} cinematic edgeInset={8} /> : <FeedCardSkeleton count={3} />}</View> : <GridSkeleton />),
+    () => (isList ? <ProfilePostsLoading cinematic={cinematic} inset={8} /> : <ProfileTilesLoading columns={3} count={6} ratio={3 / 4} gap={2} radius={3} inset={1} />),
     [isList, cinematic],
   );
   const emptyComponent = useMemo(
@@ -463,7 +449,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         cacheKey={cacheKey}
         fetchPage={fetchPage}
         pageSize={pageSize}
-        endReachedThreshold={PAGE_LEAD}
+        endReachedThreshold={FEED_PAGE_LEAD}
         isSignedIn={isSignedIn}
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
         numColumns={isList ? undefined : 3}

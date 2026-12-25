@@ -26,7 +26,7 @@ import {
 } from "react-native";
 import { podProviderLabel, parsePodUrl } from "../libs/pod-providers";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -204,9 +204,7 @@ export default function ListingDetailScreen() {
 
   if (isLoading && !listing) {
     return (
-      <View style={[styles.root, styles.center]}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton shape="article" count={3} />
     );
   }
 

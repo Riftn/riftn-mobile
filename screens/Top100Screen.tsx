@@ -24,7 +24,7 @@ import {
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
@@ -181,9 +181,7 @@ export default function Top100Screen() {
       </View>
 
       {isLoading && all.length === 0 ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton count={10} />
       ) : (
         <FlatList
           data={shown}
@@ -272,6 +270,5 @@ const styles = StyleSheet.create({
   price: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
   changeText: { fontSize: 12.5, fontWeight: "600", fontVariant: ["tabular-nums"] },
 
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 60, gap: 10 },
   dim: { color: "#808089", fontSize: 12.5, textAlign: "center" },
 });

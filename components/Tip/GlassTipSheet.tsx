@@ -651,8 +651,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
         } catch (e: any) {
           // The server answered (not enough DHB, tips off…): that attempt is
           // over. A dropped connection keeps the key, so tapping again
-          // finishes the same tip instead of paying twice.
-          if (e?.status) appTipKey.current = null;
+          // finishes the same tip instead of paying twice. So does a server
+          // that is busy or down: it may have taken the tip already.
+          if (e?.status >= 400 && e.status < 500 && e.status !== 429) appTipKey.current = null;
           setPhase("error");
           haptic.error();
           setTipError(e?.message || t("tip.appFailed", "Your tip was not sent. Try again."));

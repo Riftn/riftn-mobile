@@ -24,6 +24,7 @@ import {
 import ChapterCard from "../components/Books/ChapterCard";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
 import { holdPage } from "../libs/item-menu";
+import { RouteBusyMark } from "../context/RouteBusyContext";
 
 type Tab = "foryou" | "library" | "serials" | "classics";
 
@@ -46,7 +47,9 @@ export default function BooksScreen() {
   const [tab, setTab] = useState<Tab>("foryou");
   const [home, setHome] = useState<BooksHome | null>(null);
   const [failed, setFailed] = useState(false);
-  const [list, setList] = useState<ShelfItem[] | null>(null);
+  // Kept per shelf, so going back to one shows its books at once.
+  const [lists, setLists] = useState<Partial<Record<Tab, ShelfItem[]>>>({});
+  const list = lists[tab] ?? null;
   const [feed, setFeed] = useState<FeedChapter[] | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -65,12 +68,13 @@ export default function BooksScreen() {
   }, []);
 
   useEffect(() => { loadHome(); }, [loadHome, isSignedIn, epoch]);
+  // My library belongs to the person signed in.
+  useEffect(() => { setLists({}); }, [isSignedIn]);
 
   useEffect(() => {
     let live = true;
-    setList(null);
     if (tab === "foryou") return;
-    booksApi.list({ tab, limit: 48 }).then((r) => live && setList(r.items)).catch(() => live && setList([]));
+    booksApi.list({ tab, limit: 48 }).then((r) => live && setLists((all) => ({ ...all, [tab]: r.items }))).catch(() => live && setLists((all) => ({ ...all, [tab]: all[tab] ?? [] })));
     if (tab === "serials") booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
     return () => { live = false; };
   }, [tab, isSignedIn, epoch]);
@@ -91,7 +95,7 @@ export default function BooksScreen() {
     setRefreshing(false);
   };
 
-  const openBook = (b: Book) => navigation.navigate(ScreenNames.Book, { slug: b.slug });
+  const openBook = (b: Book) => navigation.navigate(ScreenNames.Book, { slug: b.slug, title: b.title });
   const holdBook = (b: Book) => holdPage({ title: b.title, sub: b.byline, image: BOOK_COVER_URL(b.slug), url: BOOK_PAGE_URL(b.slug), open: () => openBook(b) });
   const readBook = (b: Book, no = 1) => navigation.navigate(ScreenNames.BookReader, { slug: b.slug, no });
   const publish = () => (isSignedIn ? navigation.navigate(ScreenNames.BookPublish) : openSignIn(() => navigation.navigate(ScreenNames.BookPublish)));
@@ -193,7 +197,7 @@ export default function BooksScreen() {
     </View>
   ) : null;
 
-  const listBlock = list === null ? <ShelfSkeleton /> : list.length ? (
+  const listBlock = list === null ? <RowsSkeleton /> : list.length ? (
     <View style={{ marginTop: 8 }}>
       {list.map(({ book: b, progress }) => bookRow(
         b,
@@ -225,9 +229,10 @@ export default function BooksScreen() {
       </>
     ) : <ShelfSkeleton />;
   } else if (tab === "serials") {
-    body = (
+    // New chapters sit above the list, so both land together.
+    body = !feed || !list ? <ChaptersSkeleton /> : (
       <>
-        {feed && feed.length ? (
+        {feed.length ? (
           <View style={{ marginHorizontal: -12, marginTop: 8 }}>
             {feed.map((item) => (
               <ChapterCard
@@ -316,16 +321,62 @@ function ShelfSkeleton() {
   const c = useBookColors();
   return (
     <View style={{ marginTop: 16 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <RouteBusyMark />
+      <View style={{ height: 13, width: 92, borderRadius: 4, backgroundColor: c.chipBg, marginBottom: 14 }} />
       <View style={{ flexDirection: "row", gap: 16 }}>
         <View style={{ width: 100, height: 150, borderRadius: 8, backgroundColor: c.chipBg }} />
-        <View style={{ flex: 1, paddingTop: 24, gap: 8 }}>
-          <View style={{ height: 16, width: "66%", borderRadius: 4, backgroundColor: c.chipBg }} />
-          <View style={{ height: 12, width: "50%", borderRadius: 4, backgroundColor: c.chipBg }} />
+        <View style={{ flex: 1, justifyContent: "center", gap: 8 }}>
+          <View style={{ height: 16, width: "80%", borderRadius: 4, backgroundColor: c.chipBg }} />
+          <View style={{ height: 12, width: "60%", borderRadius: 4, backgroundColor: c.chipBg }} />
+          <View style={{ height: 42, width: "60%", borderRadius: 10, backgroundColor: c.chipBg, marginTop: 12 }} />
         </View>
       </View>
-      <View style={{ flexDirection: "row", gap: 12, marginTop: 24 }}>
+      <View style={{ height: 13, width: 92, borderRadius: 4, backgroundColor: c.chipBg, marginTop: 24, marginBottom: 12 }} />
+      <View style={{ flexDirection: "row", gap: 12, overflow: "hidden" }}>
         {[0, 1, 2, 3].map((i) => <View key={i} style={{ width: 84, height: 126, borderRadius: 8, backgroundColor: c.chipBg }} />)}
       </View>
+    </View>
+  );
+}
+
+/** My library and Free classics: one line per book. */
+function RowsSkeleton() {
+  const c = useBookColors();
+  return (
+    <View style={{ marginTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <View key={i} style={[styles.bookRow, { borderBottomColor: c.hairline }]}>
+          <View style={{ width: 44, height: 66, borderRadius: 6, backgroundColor: c.chipBg }} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <View style={{ height: 14, width: "64%", borderRadius: 4, backgroundColor: c.chipBg }} />
+            <View style={{ height: 11, width: "44%", borderRadius: 4, backgroundColor: c.chipBg }} />
+          </View>
+          <View style={{ width: 68, height: 32, borderRadius: 8, backgroundColor: c.chipBg }} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Serials: new chapters, each with its writer, cover and first lines. */
+function ChaptersSkeleton() {
+  const c = useBookColors();
+  const bar = (width: `${number}%`, height: number, marginTop: number) => <View style={{ width, height, marginTop, borderRadius: 4, backgroundColor: c.chipBg }} />;
+  return (
+    <View style={{ marginTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={{ paddingVertical: 12 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.chipBg }} />
+            <View style={{ flex: 1 }}>{bar("34%", 13, 0)}{bar("52%", 11, 7)}</View>
+          </View>
+          <View style={{ flexDirection: "row", gap: 12, marginTop: 12 }}>
+            <View style={{ width: 58, height: 87, borderRadius: 6, backgroundColor: c.chipBg }} />
+            <View style={{ flex: 1 }}>{bar("56%", 11, 3)}{bar("88%", 15, 10)}{bar("40%", 11, 12)}</View>
+          </View>
+          {bar("100%", 13, 17)}{bar("96%", 13, 10)}{bar("70%", 13, 10)}
+        </View>
+      ))}
     </View>
   );
 }

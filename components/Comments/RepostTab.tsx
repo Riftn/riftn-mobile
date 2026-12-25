@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
-import { DeHubLoader } from "../DeHubLoader";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -180,9 +180,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <DeHubLoader size={56} />
-      </View>
+      <PageContentSkeleton section count={8} />
     );
   }
 

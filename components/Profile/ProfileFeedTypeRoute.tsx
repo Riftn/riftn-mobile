@@ -3,7 +3,7 @@ import { useTranslation as _useCopy } from "react-i18next";
 import { View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import InfiniteFeed, { type InfiniteFeedRenderItemInfo } from "../Feed/InfiniteFeed";
 import FeedCard from "../Home/FeedCard";
-import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
+import { ProfilePostsLoading } from "./ProfileTabNote";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import {
   getUnifiedFeed,
@@ -14,7 +14,7 @@ import type { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service"
 import { useAuthState } from "../../context/AuthContext";
 import ProfileEmptyState, { type ProfileEmptyStateKind } from "./ProfileEmptyState";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
-import { PAGE_LEAD } from "../../libs/pageLead";
+import { FEED_PAGE_LEAD, growingPage } from "../../libs/pageLead";
 
 interface ProfileFeedTypeRouteProps {
   address?: string;
@@ -54,6 +54,7 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
   const fetchPage = useCallback(
     async (page: number, limit: number): Promise<GetNFTsResponse> => {
       if (!address) return { result: [] };
+      const ask = growingPage(page, limit);
       const res = await getUnifiedFeed({
         minter: address,
         postType,
@@ -62,10 +63,10 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
         // 'all' resolves to minted+signed server-side; 'minted' alone hides
         // off-chain (mint-opt-out) posts from their own author's profile.
         status: "all",
-        page: page + 1, // /feed uses 1-indexed pages
-        limit,
+        page: ask.page + 1, // /feed uses 1-indexed pages
+        limit: ask.limit,
       });
-      return { result: res.result as unknown as GetNFTsResult[] };
+      return { result: res.result as unknown as GetNFTsResult[], hasMore: res.pagination?.hasMore || res.result.length >= ask.limit };
     },
     [address, postType],
   );
@@ -93,7 +94,7 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
   // render re-subscribed its listeners and rebuilt the header each time.
   const cacheKey = useMemo(() => ["profile-feed-type", address ?? "", postType], [address, postType]);
   const loadingComponent = useMemo(
-    () => (cinematic ? <View className="px-2"><FeedCardSkeleton count={4} cinematic edgeInset={8} /></View> : undefined),
+    () => <ProfilePostsLoading cinematic={cinematic} inset={8} />,
     [cinematic],
   );
   const emptyComponent = useMemo(
@@ -116,7 +117,7 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
         cacheKey={cacheKey}
         fetchPage={fetchPage}
         pageSize={10}
-        endReachedThreshold={PAGE_LEAD}
+        endReachedThreshold={FEED_PAGE_LEAD}
         isSignedIn={isSignedIn}
         contentContainerStyle={{ paddingBottom: 80, paddingTop: listHeader ? 0 : 8 }}
         enableBackToTop={false}

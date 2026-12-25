@@ -16,7 +16,7 @@ import {
   Platform,
 } from 'react-native';
 import { useFlatStyles } from '../components/page/openPage';
-import { DeHubLoader } from '../components/DeHubLoader';
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import ScreenHeader from '../components/ScreenHeader';
 import {
   SettingsAnchor,
@@ -431,9 +431,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         {!embedded && <ScreenHeader title={t('settings.notifications')} canGoBack />}
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={56} />
-        </View>
+        <PageContentSkeleton shape="controls" count={10} />
       </View>
     );
   }

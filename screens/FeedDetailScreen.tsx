@@ -93,7 +93,7 @@ import CommentsStageHeader from "../components/Comments/CommentsStageHeader";
 import PostStageMiniPlayer, { MINI_PLAYER_HEIGHT } from "../components/Home/PostStageMiniPlayer";
 import { useStageBack } from "../components/Home/PostStage";
 import FrostedPill from "../components/ui/FrostedPill";
-import { FrostedContent } from "../components/ui/FrostedBackdrop";
+import { androidFrostSupported, FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
 import { avatarRadius } from "../libs/avatar-shape";
 import EarnNftStrip from "../components/Earn/EarnNft";
@@ -407,6 +407,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // The ad and the more-posts list under the comments are up to seven more
   // feed cards; mounting them in the first render held the push back.
   const transitionSettled = useTransitionSettled();
+  // Android's blur target drops its children the moment the page is popped, so
+  // the post emptied first and a blank page then faded out. Once it has
+  // arrived, a post page leaves in one step instead.
+  useEffect(() => {
+    if (embeddedTokenId != null || !transitionSettled || !androidFrostSupported) return;
+    navigation.setOptions({ animation: "none" });
+  }, [embeddedTokenId, transitionSettled, navigation]);
   // A post seeded from the tapped card keeps that card through the push. The
   // fresh copy from the fetch (new counts, same post) used to land mid-slide
   // and rebuild the whole card under the animation; it now swaps in once the
@@ -1829,7 +1836,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
 
   // No comments: no header, no "add yours" line. Comment still opens the
   // composer. A search in progress keeps the header so it can be closed.
-  const noComments = !loading && !loadError && comments.length === 0
+  // A post that counts none says so while its (empty) list is still loading,
+  // or the header came up only to go away again.
+  const noComments = (!loading || (!!item && displayCommentCount === 0)) && !loadError && comments.length === 0
     && authorThreadEntries.length === 0 && !commentSearchOpen && !commentQuery;
   useEffect(() => {
     if (noComments) tabRowY.current = 0;
@@ -2029,7 +2038,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       )}
     </View>
   ), [showAllCommentsRow, hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate]);
-  const commentsPending = hasItem && (loading || (!transitionSettled && !embedded && !noComments && !loadError));
+  const commentsPending = hasItem && !noComments && (loading || (!transitionSettled && !embedded && !loadError));
   const listEmpty = useMemo(() => (leanPost ? null : commentsPending ? (
     <View className="px-4 py-3">
       <CommentsSkeleton />

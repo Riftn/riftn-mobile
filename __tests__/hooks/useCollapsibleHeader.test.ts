@@ -32,6 +32,19 @@ describe('collapsible header scroll recovery', () => {
     expect(result.current.translateY.value).toBe(0);
     expect(renders).toBe(beforeScroll);
   });
+  it('has the height of the header on the first frame, before any layout event', () => {
+    const seen: number[] = [];
+    const { result } = renderHook(() => {
+      const header = useCollapsibleHeader();
+      header.headerRef.current = { getBoundingClientRect: () => ({ height: 140 }) };
+      seen.push(header.headerHeight);
+      return header;
+    });
+    expect(result.current.headerHeight).toBe(140);
+    act(() => result.current.onHeaderLayout({ nativeEvent: { layout: { height: 140 } } } as LayoutChangeEvent));
+    // One correction before the first frame is drawn, none after it.
+    expect(seen).toEqual([0, 140]);
+  });
   it.each(['js', 'worklet'])('restores the header after a large jump to the top (%s)', path => {
     const { result } = renderHook(() => useCollapsibleHeader());
     act(() => result.current.onHeaderLayout({ nativeEvent: { layout: { height: 100 } } } as LayoutChangeEvent));

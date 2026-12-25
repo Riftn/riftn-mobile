@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
+import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 
@@ -22,28 +23,35 @@ export default function LoginSign({ text, theme, isLight }: { text: string; them
   const [natural, setNatural] = useState(0);
   const fit = boxW > 2 && natural ? Math.min(1, (boxW - 2) / natural) : 1;
   const size = { fontSize: 30 * fit, lineHeight: 32 * fit };
-  // Avoid a flash of wrapped text while measuring longer translations.
+  // The logo and the words arrive together: the words alone stood in the
+  // logo's place for a few frames. Measuring first also avoids a flash of
+  // wrapped text in longer translations.
+  const [drawn, setDrawn] = useState(false);
   const [late, setLate] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setLate(true), 250);
     return () => clearTimeout(id);
   }, []);
+  const shown = (boxW > 0 && natural > 0 && drawn) || late;
+  const arrived = useSharedValue(0);
+  useEffect(() => { if (shown) arrived.value = withTiming(1, { duration: 180 }); }, [shown, arrived]);
+  const arrival = useAnimatedStyle(() => ({ opacity: arrived.value }));
   return (
     <KeepDarkScope>
-      <View>
+      <Reanimated.View style={arrival}>
         <View style={styles.mark} pointerEvents="none" accessible accessibilityRole="image" accessibilityLabel={t("maintenance.brand")}>
-          <Image source={SHADE} resizeMode="contain" style={[styles.shade, { opacity: shadow }]} {...hidden} />
-          <Image source={WORDMARK} resizeMode="contain" style={[styles.markImg, { tintColor: lip, top: 1 }]} {...hidden} />
-          <Image source={WORDMARK} resizeMode="contain" style={[styles.markImg, { tintColor: ink }]} {...hidden} />
+          <Image source={SHADE} fadeDuration={0} resizeMode="contain" style={[styles.shade, { opacity: shadow }]} {...hidden} />
+          <Image source={WORDMARK} fadeDuration={0} resizeMode="contain" style={[styles.markImg, { tintColor: lip, top: 1 }]} {...hidden} />
+          <Image source={WORDMARK} fadeDuration={0} onLoad={() => setDrawn(true)} resizeMode="contain" style={[styles.markImg, { tintColor: ink }]} {...hidden} />
         </View>
-        <View onLayout={(e) => setBoxW(Math.round(e.nativeEvent.layout.width))} style={{ opacity: (boxW && natural) || late ? 1 : 0 }}>
+        <View onLayout={(e) => setBoxW(Math.round(e.nativeEvent.layout.width))}>
           <View style={styles.measure} pointerEvents="none" {...hidden}>
             <Text style={styles.text} onLayout={(e) => setNatural(Math.ceil(e.nativeEvent.layout.width))}>{text}</Text>
           </View>
           <Text style={[styles.text, size, styles.edge, { color: lip, textShadowColor: `rgba(0,0,0,${shadow})` }]} {...hidden}>{text}</Text>
           <Text style={[styles.text, size, { color: ink }]}>{text}</Text>
         </View>
-      </View>
+      </Reanimated.View>
     </KeepDarkScope>
   );
 }

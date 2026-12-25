@@ -26,6 +26,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState, useUser } from "../context/AuthContext";
+import { useRouteBusy } from "../context/RouteBusyContext";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { WEBSITE_LINK } from "../config/links";
 import { openInApp } from "../libs/links.utils";
@@ -244,6 +245,7 @@ export default function DePinScreen() {
     staleTime: 45_000,
     retry: 1,
   });
+  useRouteBusy(statsQuery.isLoading);
 
   const meQuery = useQuery({
     queryKey: ["depin-me", wallet],

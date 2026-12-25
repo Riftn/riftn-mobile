@@ -25,6 +25,7 @@ import { GlassBauble, useCountdown } from "../components/Jackpot/JackpotParts";
 import { JackpotInvite } from "../components/Jackpot/JackpotInvite";
 import { useAuthActions, useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
+import { useRouteBusy } from "../context/RouteBusyContext";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { WEBSITE_LINK } from "../config/links";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -277,6 +278,7 @@ export default function JackpotScreen() {
   const me = user?.address?.toLowerCase();
   const status = useJackpotStatus(!!user);
   const data = status.data;
+  useRouteBusy(status.isLoading);
   const [q, setQ] = useState("");
   const [shownCount, setShownCount] = useState(20);
   const people = useJackpotPeople(q.trim());

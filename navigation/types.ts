@@ -294,7 +294,7 @@ export type AppStackParamList = {
   [ScreenNames.MyFiles]: undefined;
   /** Riftn Books: the shelf, one book, the reader (chapter `no`) and publishing (`edit` = a book's slug). */
   [ScreenNames.Books]: undefined;
-  [ScreenNames.Book]: { slug: string };
+  [ScreenNames.Book]: { slug: string; title?: string };
   [ScreenNames.BookReader]: { slug: string; no: number };
   [ScreenNames.BookPublish]: { edit?: string } | undefined;
   [ScreenNames.Compare]: { platform?: string; category?: string; q?: string; view?: string } | undefined;

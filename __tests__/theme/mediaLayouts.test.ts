@@ -78,7 +78,7 @@ it("uses the same media summary on both profile entry points", () => {
   expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("Math.ceil(total - elapsed)");
   expect(summary).toContain("open={expanded}><View style={{ paddingTop: 8 }}>{pins}");
   const playlists = source("components/Profile/PlaylistsRoute.tsx");
-  expect(playlists).toMatch(/contentContainerStyle=\{styles\.openPad\}>\s*\{gridHeader\}/);
+  expect(playlists).toContain("ListHeaderComponent={gridHeader}");
   const reveal = source("components/Profile/ProfileReveal.tsx");
   expect(reveal).toContain("useReducedMotion()");
   expect(reveal).toContain("if (next === natural.current) return;");

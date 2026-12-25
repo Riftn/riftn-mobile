@@ -30,7 +30,7 @@ describe("profile tabs switch without rebuilding", () => {
   });
 
   it("keeps opened tabs mounted in a hidden Activity on both profiles", () => {
-    expect(pane).toContain('mode={active ? "visible" : "hidden"}');
+    expect(pane).toContain('mode={active || shown ? "visible" : "hidden"}');
     for (const source of [visitor, own]) {
       expect(source).toContain("<ProfilePane");
       expect(source).toContain("MAX_KEPT_TABS");

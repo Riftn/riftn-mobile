@@ -7,6 +7,7 @@ import { NavigationContainerRefContext } from '@react-navigation/core';
 import { FeedPlaybackActiveContext } from '../libs/visualActivity';
 import UserProfileBottomSheet from '../components/UserProfile/UserProfileBottomSheet';
 import { PROFILE_CLOSE_MS, PROFILE_WIPE_AWAY_MS } from '../components/UserProfile/ProfileSurface';
+import UnderProfile from '../components/UserProfile/UnderProfile';
 import { setProfileDeepLinkHandler, setProfileSheetCloser } from '../libs/deeplink.events';
 import { useAppTheme } from './ThemeContext';
 import { prefetchUserProfile } from '../hooks/useUserProfileData';
@@ -89,8 +90,8 @@ const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.I
 /** The same, with lives. A live never turns a profile's window down for good. */
 const VIEWER_ROUTES: readonly string[] = [...MEDIA_ROUTES, ScreenNames.LiveViewer];
 
-/** Android: what the profile stays up for until it has arrived (libs/profileCover). */
-const COVERED_ENTRANCES: readonly string[] = [ScreenNames.LiveViewer, ScreenNames.ShortsViewer];
+/** Android: what the profile is wiped off from the bottom up; it fades off everything else. */
+const WIPED_ENTRANCES: readonly string[] = [ScreenNames.LiveViewer, ScreenNames.ShortsViewer];
 /** Longest it stays, if the viewer never says it has arrived. */
 const COVER_BACKSTOP_MS = 600;
 
@@ -98,7 +99,8 @@ const COVER_BACKSTOP_MS = 600;
 const IOS_PROFILE_AFTER_VIEWER_MS = 650;
 
 export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { theme } = useAppTheme();
+  const { theme, skin, isLight } = useAppTheme();
+  const canvas = !!skin && !isLight;
   const [visible, setVisible] = useState(false);
   const [openComplete, setOpenComplete] = useState(false);
   const handleOpenComplete = useCallback(() => { setOpenComplete(true); viewerCovered(); }, []);
@@ -108,6 +110,11 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const [windowShown, setWindowShown] = useState(Platform.OS !== 'ios');
   const handleWindowShown = useCallback(() => setWindowShown(true), []);
   const [identifier, setIdentifier] = useState<string | null>(null);
+  // What was last asked for, known before React has drawn it. The app opened
+  // on a profile link is busy starting: the "close has finished" of a sheet
+  // that was never open came in between the ask and its render, and took the
+  // person away. The profile stayed on its grey placeholder for good.
+  const wantedRef = useRef(false);
   const [options, setOptions] = useState<ProfileOpenOptions | null>(null);
   const [presentation, setPresentation] = useState<ProfilePresentation>('modal');
   const feedProfileHostActiveRef = useRef(false);
@@ -193,6 +200,9 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const coverClaimedRef = useRef(false);
   // A viewer is coming or going under the profile: see ProfileSurface.
   const [wipe, setWipe] = useState(false);
+  // The page under the profile fades out of its way (UnderProfile). A viewer
+  // under it is solid itself, and is wiped on and off.
+  const [seeThrough, setSeeThrough] = useState(false);
   useEffect(() => onProfileCoverEnd(() => setHeld(false)), []);
   useEffect(() => {
     if (!held) return;
@@ -206,6 +216,9 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const openProfile = useCallback((id: string, opts: ProfileOpenOptions | undefined, overViewer: boolean) => {
     endProfileCover();
     setWipe(overViewer);
+    let under: string | undefined;
+    try { under = nav?.isReady() ? nav.getCurrentRoute()?.name : undefined; } catch {}
+    setSeeThrough(Platform.OS === 'android' && canvas && !overViewer && !(under && VIEWER_ROUTES.includes(under)));
     perfMark('profile:open');
     prefetchUserProfile(id);
     if (clearTimerRef.current) {
@@ -216,6 +229,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
     returnTimerRef.current = null;
     // Set all state together to prevent flicker
+    wantedRef.current = true;
     dropKept();
     setIdentifier(id);
     setOptions(opts || null);
@@ -224,7 +238,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       resolveProfilePresentation(feedProfileHostActiveRef.current, opts?.source, theme, Platform.OS),
     );
     setVisible(true);
-  }, [theme, dropKept]);
+  }, [theme, canvas, nav, dropKept]);
   const showUserProfile = useCallback((id: string, opts?: ProfileOpenOptions) => {
     dropReturn(currentKey());
     openProfile(id, opts, false);
@@ -247,6 +261,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       beginProfileCover();
       setHeld(true);
     }
+    wantedRef.current = false;
     setWipe(false);
     setOpenComplete(false);
     setVisible(false);
@@ -284,8 +299,11 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       let route: { name?: string; params?: any } | undefined;
       try { route = nav.getCurrentRoute(); key = (route as any)?.key; } catch { return; }
       const onMedia = !!route?.name && VIEWER_ROUTES.includes(route.name);
-      if (route?.name && COVERED_ENTRANCES.includes(route.name)) {
-        if (closingProfileRef.current && Platform.OS === 'android') setWipe(true);
+      const from = closingProfileRef.current;
+      if (from && key !== from.routeKey && Platform.OS === 'android') {
+        if (route?.name && WIPED_ENTRANCES.includes(route.name)) setWipe(true);
+        // The profile stands solid over a viewer until that is in place.
+        if (onMedia) setSeeThrough(false);
         coverClaimedRef.current = true;
       }
       else endProfileCover();
@@ -336,13 +354,13 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       }
     });
   }, [nav, openProfile, endHandoff, cancelReturn, returnFor, dropReturn, currentKey]);
-  // Android: told before the viewer is popped, which waits for the profile to
-  // be over it.
+  // Android: told before what it opened is popped, which waits for the profile
+  // to be over it.
   useEffect(() => onViewerLeaving((routeKey) => {
     const back = returnsRef.current.find((entry) => entry.openedKey === routeKey);
     if (!back || visibleRef.current) return false;
     dropReturn(back.routeKey);
-    openProfile(back.id, back.opts ?? undefined, true);
+    openProfile(back.id, back.opts ?? undefined, back.media);
     return true;
   }), [openProfile, dropReturn]);
   useEffect(() => () => {
@@ -379,7 +397,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   }, [handleOpenComplete, endHandoff]);
   const handleCloseComplete = useCallback(() => {
     // Reopened before the fade ended: that profile keeps its identifier.
-    if (visibleRef.current) return;
+    if (wantedRef.current || visibleRef.current) return;
     if (clearTimerRef.current) {
       clearTimeout(clearTimerRef.current);
       clearTimerRef.current = null;
@@ -472,6 +490,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const pageActiveLater = useDeferredValue(pageActiveNow);
   const pageActive = pageActiveNow || pageActiveLater;
   const blocked = identifier !== null && presentation === 'modal';
+  const away = seeThrough && presentation === 'modal' && (visible || held);
 
   return (
     <UserProfileSheetContext.Provider value={contextValue}>
@@ -495,7 +514,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
               pointerEvents={blocked ? 'none' : 'auto'}
               accessibilityElementsHidden={blocked}
               importantForAccessibility={blocked ? 'no-hide-descendants' : 'auto'}>
-            {children}
+              <UnderProfile away={away} atOnce={!seeThrough}>{children}</UnderProfile>
             </View>
           </FeedPlaybackActiveContext.Provider>
           {handoff ? (
@@ -510,6 +529,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
             held={held}
             wipe={wipe}
             covering={covered}
+            seeThrough={seeThrough}
             usernameOrAddress={identifier ?? kept}
             parked={identifier === null && kept !== null}
             onClose={hideUserProfile}

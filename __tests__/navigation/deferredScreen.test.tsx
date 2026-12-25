@@ -22,6 +22,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => mockReducedMotion }));
 jest.mock('../../navigation/RouteLoadingShell', () => 'LoadingShell');
 jest.mock('../../navigation/ShellCover', () => 'ShellCover');
+jest.mock('../../navigation/UnderShell', () => ({ __esModule: true, default: (props: any) => require('react').createElement('UnderShell', props, props.children) }));
 
 let key = 0;
 beforeEach(() => {

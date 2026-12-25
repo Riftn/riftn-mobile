@@ -90,7 +90,7 @@ jest.mock('../../components/Home/MenuFrost', () => {
   };
 });
 jest.mock('../../components/common/Avatar', () => 'Avatar');
-jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('expo-image', () => ({ Image: Object.assign(() => null, { prefetch: async () => true }) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/Search/SearchRequestPrompt', () => 'SearchRequestPrompt');
 jest.mock('../../components/ui/FrostedPill', () => 'FrostedPill');

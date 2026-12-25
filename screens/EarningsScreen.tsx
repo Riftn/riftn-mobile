@@ -18,6 +18,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { FractionArt } from "../components/Fractions/FractionTile";
@@ -728,7 +729,7 @@ function Audience({ tz, enabled }: { tz: string; enabled: boolean }) {
         action={q.data?.weeks?.length ? <Text style={styles.rowMeta}>{t("audienceWeeks.last7")}</Text> : undefined}
       >
         {q.isLoading ? (
-          <View style={styles.center}><DeHubLoader size={56} /></View>
+          <PageContentSkeleton section shape="figures" count={3} style={{ paddingHorizontal: 0 }} />
         ) : (
           <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
         )}
@@ -845,7 +846,7 @@ export default function EarningsScreen() {
           </View>
         ) : null}
         {isLoading ? (
-          <View style={styles.center}><DeHubLoader size={56} /></View>
+          <PageContentSkeleton shape="figures" count={6} />
         ) : !data ? (
           <PageEmpty
             icon="stats"

@@ -23,6 +23,7 @@ import { KitButton, PageTabs, useKitColors } from "../components/page/PageKit";
 import { NftArt } from "../components/NftMarket/NftTile";
 import NftSheet from "../components/NftMarket/NftSheet";
 import { useAppTheme } from "../context/ThemeContext";
+import { useRouteBusy } from "../context/RouteBusyContext";
 import { useWeb3Provider } from "../hooks/use-web3";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/storefront";
@@ -101,6 +102,7 @@ export default function NftMarketProScreen() {
 
   const listView = tab === "collections" && !slug;
   const rankings = useRankings(board, period, query, focused && listView);
+  useRouteBusy(rankings.isLoading);
   const riftnRow = useRiftnRow(focused);
   const watch = useWatchlist(viewer);
   const [riftnChain, setRiftnChain] = useState<number | null>(null);

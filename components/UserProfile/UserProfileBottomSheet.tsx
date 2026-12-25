@@ -3,7 +3,12 @@ import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState
 import ProfileSurface, { PROFILE_OPEN_MS, PROFILE_WIPE_BACK_MS } from './ProfileSurface';
 import { Platform, StyleSheet, View } from 'react-native';
 import { FeedPlaybackActiveContext, ProfileSongVisibleContext } from '../../libs/visualActivity';
+import { useReducedMotion } from 'react-native-reanimated';
+import { RouteBusyContext } from '../../context/RouteBusyContext';
 import RouteLoadingShell from '../../navigation/RouteLoadingShell';
+import ShellCover from '../../navigation/ShellCover';
+import UnderShell from '../../navigation/UnderShell';
+import { SHELL_REVEAL_MS, useShellCover } from '../../navigation/useShellCover';
 import StandaloneTabBar from '../../navigation/StandaloneTabBar';
 import PageBacking from '../theme/PageBacking';
 
@@ -11,6 +16,8 @@ export interface UserProfileBottomSheetProps {
   visible: boolean;
   /** The page under the profile is out of the way, so nothing can show through it. */
   covering?: boolean;
+  /** Android, canvas themes: the page under it fades away instead, so it never needs to be solid. */
+  seeThrough?: boolean;
   /** Steps aside for a page opened from the profile, which comes back after it. */
   /** Android: closed, but drawn until what was opened from it is in place under it. */
   held?: boolean;
@@ -42,7 +49,7 @@ function content() {
 /** Paint and move the light page before evaluating the profile's feed and hooks. */
 export default function UserProfileBottomSheet(props: UserProfileBottomSheetProps) {
   usePerfProbe("ProfileSheet");
-  const { visible, held, wipe, usernameOrAddress, embedded, onClose, onDismiss = onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false, covering = false } = props;
+  const { visible, held, wipe, usernameOrAddress, embedded, onClose, onDismiss = onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false, covering = false, seeThrough = false } = props;
   const [readyIdentifier, setReadyIdentifier] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibleRef = useRef(visible);
@@ -74,12 +81,17 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
   // the animation starts at once and the page catches up while it runs.
   const contentVisible = useDeferredValue(visible);
   const Content = ready ? content() : null;
+  // The opening placeholder stays over the page until the page has its person,
+  // then dissolves. Swapped at once, a canvas theme showed bare wallpaper with
+  // a second, fainter placeholder on it before the profile came up.
+  const reducedMotion = useReducedMotion();
+  const { busy, covered, fading } = useShellCover(!!Content, { reducedMotion, off: embedded });
   // The profile brings its own bottom bar, but only once it has built. Until
   // then the opening page covered the bar underneath, so the bar blinked out
   // for ~0.4s on every profile open. Hold one in place until the page's own
   // takes over. On Android it sits over the fading page so it never moves;
   // on iPhone it is part of the page's window and fades in with it.
-  const holdBar = visible && !Content;
+  const holdBar = visible && (!Content || covered);
   // On Android the held bar joins one render after the page's first frame:
   // building it (~50ms on a Galaxy S24+) in the same render held the fade
   // back, and the real bar still shows through the page while it fades in.
@@ -90,15 +102,22 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
       <StandaloneTabBar onBeforeNavigate={onDismiss} />
     </View>
   ) : null;
+  const shell = <RouteLoadingShell profile who={usernameOrAddress} onBack={onDismiss} />;
   return <>
     <ProfileSurface visible={visible} held={held} wipe={wipe} keepMounted={!!usernameOrAddress} onClose={onDismiss} onOpenComplete={complete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>
       {/* Until the page under it is out of the way, and from the moment it is
-          back, the profile is solid: a canvas theme's page is see-through. */}
-      <PageBacking solid={!covering} />
+          back, the profile is solid: a canvas theme's page is see-through.
+          Not where that page fades out of the way instead (UnderProfile). */}
+      {seeThrough ? null : <PageBacking solid={!covering} />}
       {/* A parked profile holds no players and runs no ambient motion. */}
       <FeedPlaybackActiveContext.Provider value={!parked}>
         <ProfileSongVisibleContext.Provider value={visible && !parked}>
-          {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile who={usernameOrAddress} onBack={onDismiss} /> : null}
+          {Content ? <RouteBusyContext.Provider value={busy}>
+            <UnderShell covered={covered} fading={fading} duration={SHELL_REVEAL_MS}>
+              <Content {...props} visible={contentVisible} />
+            </UnderShell>
+          </RouteBusyContext.Provider> : visible || usernameOrAddress ? shell : null}
+          {Content && covered ? <ShellCover fading={fading} duration={SHELL_REVEAL_MS}>{shell}</ShellCover> : null}
         </ProfileSongVisibleContext.Provider>
       </FeedPlaybackActiveContext.Provider>
       {Platform.OS === 'android' ? null : bar}
