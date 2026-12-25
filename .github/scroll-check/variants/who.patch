@@ -1,0 +1,24 @@
+diff --git a/context/AuthContext.tsx b/context/AuthContext.tsx
+index 61b649d6..c646a805 100644
+--- a/context/AuthContext.tsx
++++ b/context/AuthContext.tsx
+@@ -745,6 +745,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
+ 
+   const requireAuth = useCallback((action: () => void) => {
+     log.debug("requireAuth:called", { isSignedIn: isSignedInRef.current, needsUsername: needsUsernameRef.current });
++    console.warn("WHO asked to sign in " + new Error("x").stack);
+     if (isSignedInRef.current && !needsUsernameRef.current) {
+       const address = userRef.current?.walletAddress || userRef.current?.address;
+       void (async () => {
+diff --git a/libs/signInPage.ts b/libs/signInPage.ts
+index baa84286..b77a145e 100644
+--- a/libs/signInPage.ts
++++ b/libs/signInPage.ts
+@@ -10,6 +10,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
+  * the whole app in.
+  */
+ export function openSignInPage(): boolean {
++  console.warn("WHO opened sign in " + new Error("x").stack);
+   let navigationRef: any;
+   try {
+     navigationRef = require("../App").navigationRef;

@@ -75,7 +75,8 @@ measure() { # <build> <round>
 }
 
 BUILDS=$(cd out && ls *.apk | sed 's/\.apk//' | sort)
-for R in 1 2 3; do
+EACH=1
+for R in 1; do
   for B in $BUILDS; do
     echo "== $B round $R"
     [ "$R" = 1 ] || true
@@ -84,7 +85,7 @@ for R in 1 2 3; do
     alive "opened $B"
     for I in 1 2 3 4 5 6 7 8; do fling 110; sleep 1.2; [ -n "${EACH:-}" ] && shot "$B-warm-$I"; done
     alive "warmed up $B"
-    $A logcat -d -s ReactNativeJS:W AndroidRuntime:E | tail -5
+    $A logcat -d -s ReactNativeJS:W AndroidRuntime:E | grep -A14 -E 'WHO|FATAL' | tail -60
     measure "$B" "$R"
   done
 done

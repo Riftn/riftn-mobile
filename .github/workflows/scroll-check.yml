@@ -107,9 +107,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: winter, theme: winter }
           - { name: system, theme: system }
-          - { name: winter2, theme: winter }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
