@@ -1,0 +1,14 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 8
+01-stages | link https://riftn.com/app/stages ; wait 5 ; back ; wait 3
+02-stages | link https://riftn.com/app/stages ; wait 5 ; back ; wait 3
+03-stages | link https://riftn.com/app/stages ; wait 5 ; back ; wait 3
+04-stages | link https://riftn.com/app/stages ; wait 5 ; back ; wait 3
+05-stores | link https://riftn.com/app/stores ; wait 6 ; back ; wait 3
+06-stores | link https://riftn.com/app/stores ; wait 6 ; back ; wait 3
+07-stores | link https://riftn.com/app/stores ; wait 6 ; back ; wait 3
+08-post | link https://riftn.com/app/post/10215 ; wait 6 ; back ; wait 3
+09-post | link https://riftn.com/app/post/10215 ; wait 6 ; back ; wait 3
+10-books | link https://riftn.com/app/books ; wait 5 ; back ; wait 3
+11-arcade | link https://riftn.com/arcade ; wait 5 ; back ; wait 3
+12-music | link https://riftn.com/app/music ; wait 6 ; back ; wait 3
+13-signin | tap Sign in ; wait 5 ; back ; wait 3

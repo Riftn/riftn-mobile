@@ -1,0 +1,26 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 8
+01-app_work | link https://riftn.com/app/work ; wait 6 ; back ; wait 3
+02-app_dex | link https://riftn.com/app/dex ; wait 6 ; back ; wait 3
+03-app_live-chat | link https://riftn.com/app/live-chat ; wait 6 ; back ; wait 3
+04-app_settings_notifications | link https://riftn.com/app/settings/notifications ; wait 6 ; back ; wait 3
+05-app_settings_privacy | link https://riftn.com/app/settings/privacy ; wait 6 ; back ; wait 3
+06-app_music | link https://riftn.com/app/music ; wait 6 ; back ; wait 3
+07-app_images | link https://riftn.com/app/images ; wait 6 ; back ; wait 3
+08-app_search | link https://riftn.com/app/search ; wait 6 ; back ; wait 3
+09-app_events | link https://riftn.com/app/events ; wait 6 ; back ; wait 3
+10-app_bridge | link https://riftn.com/app/bridge ; wait 6 ; back ; wait 3
+11-app_public-chat | link https://riftn.com/app/public-chat ; wait 6 ; back ; wait 3
+12-app_assistant | link https://riftn.com/app/assistant ; wait 6 ; back ; wait 3
+13-app_launchpad | link https://riftn.com/app/launchpad ; wait 6 ; back ; wait 3
+14-app_planned | link https://riftn.com/app/planned ; wait 6 ; back ; wait 3
+15-app_careers | link https://riftn.com/app/careers ; wait 6 ; back ; wait 3
+16-app_stages_new | link https://riftn.com/app/stages/new ; wait 6 ; back ; wait 3
+17-app_upload | link https://riftn.com/app/upload ; wait 6 ; back ; wait 3
+18-app_create | link https://riftn.com/app/create ; wait 6 ; back ; wait 3
+19-app_drafts | link https://riftn.com/app/drafts ; wait 6 ; back ; wait 3
+20-app_liked | link https://riftn.com/app/liked ; wait 6 ; back ; wait 3
+21-app_saved | link https://riftn.com/app/saved ; wait 6 ; back ; wait 3
+22-app_earnings | link https://riftn.com/app/earnings ; wait 6 ; back ; wait 3
+23-app_affiliate | link https://riftn.com/app/affiliate ; wait 6 ; back ; wait 3
+24-app_files | link https://riftn.com/app/files ; wait 6 ; back ; wait 3
+25-app_wallet | link https://riftn.com/app/wallet ; wait 6 ; back ; wait 3

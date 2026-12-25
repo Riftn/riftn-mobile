@@ -1,0 +1,13 @@
+-in | stop ; link https://riftn.com/app/leaderboard ; wait 14 ; tap Home ; wait 8
+01-profile | link https://riftn.com/@mike ; wait 8
+02-follow | tap Follow ; wait 5 ; back ; wait 4
+-p | link https://riftn.com/@maldoteth ; wait 8
+03-tabs | tap Posts ; wait 2.5 ; tap Images ; wait 2.5 ; tap Videos ; wait 2.5 ; tap Audio ; wait 2.5
+-c | link https://riftn.com/communities/riftn ; wait 6
+04-chat | link https://riftn.com/communities/riftn ; wait 6 ; swipe 360 500 360 1200 250 ; wait 2 ; back ; wait 3
+05-build | link https://riftn.com/app/features ; wait 6 ; tap Queued ; wait 3 ; tap Shipped ; wait 3 ; back ; wait 3
+06-market | link https://riftn.com/nftmarket ; wait 6 ; tap Rankings ; wait 3 ; tap Activity ; wait 3 ; tap Earn ; wait 3 ; back ; wait 3
+07-leader | link https://riftn.com/app/leaderboard ; wait 6 ; tap maldoteth ; wait 6 ; back ; wait 3
+08-search | tap Explore ; wait 4 ; tap Search Riftn ; wait 3 ; type riftn ; wait 4 ; key 66 ; wait 5 ; back ; wait 2 ; back ; wait 2
+09-music | link https://riftn.com/app/music ; wait 6 ; tap Radio ; wait 4 ; tap Videos ; wait 4
+10-stats | link https://riftn.com/stats ; wait 6 ; swipe 360 1200 360 250 250 ; wait 2 ; back ; wait 3
