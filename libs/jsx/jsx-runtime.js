@@ -15,6 +15,7 @@ const { readableTextProps } = require("./readability");
 const { modalProps } = require("./modal");
 const { caretProps } = require("./caret");
 const { rtlTextProps } = require("./rtl-text");
+const { isPlain, react } = require("./plain");
 
 // This runs for every element the app creates, React Native's own included,
 // so the usual case (a dark theme, not a Modal) is kept free of garbage:
@@ -52,7 +53,7 @@ function wrap(fn) {
 // NativeWind's runtime when the app starts, and a dependency compiled with this
 // runtime can load it before that. Keeping the first one left every dark theme
 // in the phone's own font.
-const late = (name) => (type, props, key) => base[name](type, props, key);
+const late = (name) => (type, props, key) => (isPlain(type, props) ? react : base)[name](type, props, key);
 
 module.exports = {
   ...base,
