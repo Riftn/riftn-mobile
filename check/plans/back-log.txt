@@ -1,0 +1,4 @@
+-in | stop ; link https://riftn.com/app ; wait 16
+b1-stores | link https://riftn.com/app/stores ; wait 7 ; back ; wait 3
+b2-debates | link https://riftn.com/debates ; wait 7 ; back ; wait 3
+b3-events | link https://riftn.com/app/events ; wait 7 ; back ; wait 3

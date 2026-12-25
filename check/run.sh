@@ -60,6 +60,7 @@ if [ "${MODE:-pages}" = film ]; then
   echo "== did the app stop by itself"
   $A "logcat -d -b events" | grep -aE "am_(proc_died|kill|crash|anr|low_memory|proc_start)" | grep -aE "$PKG|webview|am_low_memory" | cut -c1-240 | tail -30
   $A "logcat -d -b crash" | cut -c1-260 | tail -40
+  $A "logcat -d -v time -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-600 > shots/app.log
   echo "== what the app said"; $A "logcat -d -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-420 | tail -260
   exit 0
 fi
