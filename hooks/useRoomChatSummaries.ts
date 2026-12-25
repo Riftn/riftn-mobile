@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { storage } from "../libs/storage";
+import { chatTime, createChatTimes } from "../libs/chat-list-order";
 import { createRoomReadStore, type RoomLastLine } from "../libs/room-chat-read";
 import { getLiveChatMessages } from "../services/livechat.service";
 import { useIsScreenFocused } from "./useFocusedInterval";
@@ -19,6 +20,19 @@ export const roomRead = createRoomReadStore({
   read: (key) => storage.getString(key),
   write: (key, value) => storage.set(key, value),
 });
+
+export const chatTimes = createChatTimes({
+  read: (key) => storage.getString(key),
+  write: (key, value) => storage.set(key, value),
+});
+
+/**
+ * Public Chat's newest message. Before its line has ever loaded here it counts
+ * as just now, because someone is nearly always talking in it.
+ */
+export function publicChatAt(createdAt: string | null | undefined): number {
+  return chatTime(createdAt) || chatTimes.get("public", "public") || Number.MAX_SAFE_INTEGER;
+}
 
 export interface RoomSummary {
   last: RoomLastLine | null;
@@ -65,6 +79,7 @@ export function useRoomChatSummaries(roomIds: string[], walletAddress: string | 
       const out: Record<string, RoomSummary> = {};
       const results = await Promise.allSettled(ids.slice(0, 60).map((id) => readSummary(id, wallet)));
       results.forEach((r, i) => { if (r.status === "fulfilled") out[ids[i]] = r.value; });
+      chatTimes.remember(wallet, Object.fromEntries(Object.entries(out).map(([id, s]) => [id, s.last?.created_at])));
       return out;
     },
   });
@@ -112,6 +127,7 @@ export function usePublicChatLastLine(enabled: boolean): RoomLastLine | null {
         .filter((m: any) => m && m.messageType !== "system" && !m.isDeleted)
         .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
       if (!newest) return null;
+      chatTimes.remember("public", { public: newest.createdAt });
       return {
         content: newest.content,
         message_type: newest.audioUrl || newest.messageType === "voice" ? "audio" : newest.gif ? "gif" : newest.messageType,

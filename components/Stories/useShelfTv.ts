@@ -6,6 +6,9 @@ import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { useKidsModeLock } from "../../hooks/useKidsModeLock";
 import { apiClient } from "../../libs/api.client";
 import { shelfTv, type ShelfTv } from "../../libs/shelf-tv";
+import { tvSound } from "../../libs/tv-sound";
+import { getCachedMuted } from "../../libs/videoMutedState";
+import { storiesState } from "../../store/stories.store";
 import { ScreenNames } from "../../navigation/ScreenNames";
 
 /** The channel most people are watching, with its number kept up to date. */
@@ -29,6 +32,8 @@ export function useShelfTv(enabled: boolean) {
   const id = tv?.id;
   // The App Store build has no TV page, so there it opens the channel's own site.
   const openTv = useCallback(() => {
+    // From the preview, the page opens with the sound the preview had.
+    if (storiesState.viewer) tvSound.off = getCachedMuted();
     if (DIGITAL_PURCHASES_ENABLED) navigation.navigate(ScreenNames.TV, { c: id });
     else void Linking.openURL("https://botflix.tv").catch(() => {});
   }, [navigation, id]);

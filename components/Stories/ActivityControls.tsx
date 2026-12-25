@@ -1,10 +1,10 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, I18nManager, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
-import { BarGlass, INK, OpenKey, ROW_HEIGHT, WHITE, WhiteKey, footStyles } from "./CardFoot";
+import { BarGlass, INK, OpenKey, REACTIONS_HEIGHT, ROW_HEIGHT, WHITE, WhiteKey, footStyles } from "./CardFoot";
 import { MomentHeart } from "./MomentIcons";
 import { tagWord } from "./activity";
 import type { ActivityPlay, ActivityShow } from "./activity-play";
@@ -14,9 +14,10 @@ import { useStages } from "../../context/StageContext";
 import { useStageReminder } from "../../hooks/useStageReminder";
 import { useLiveChat } from "../../hooks/useLiveChat";
 import { getMyRsvps, toggleRsvp } from "../../services/events.service";
-import { postComment, voteOnNFT } from "../../services/nft.service";
+import { getPostReactions, postComment, reactToNFT, voteOnNFT } from "../../services/nft.service";
+import { TRAY_REACTION_LIST, settledReaction, type PostReaction } from "../../libs/reactions";
+import { ReactionEmoji } from "../Home/ReactionEmoji";
 import type { LiveChatMessageData, SendMessagePayload } from "../../services/livechat.service";
-import { sharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { personName } from "../../libs/person-name";
 import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -49,7 +50,7 @@ export function ActivityControls({ play, author, face, own, accent, following, o
   switch (show?.type) {
     case "stage": return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case "lobby": return <LobbyControl show={show} play={play} face={face} />;
-    case "replay": return <ReplayControl play={play} url={show.url} onFocus={onFocus} />;
+    case "replay": if (play.heart) return <PostControl play={play} tokenId={play.heart} giftTo={own ? undefined : author} accent={accent} onFocus={onFocus} />; break;
     case "mint": return <MintControl price={show.price} play={play} />;
     case "jackpot": return <Suspense fallback={<View style={styles.fill} />}><JackpotControl onPress={play.main.run} label={play.main.label} /></Suspense>;
     case "post": if (play.heart) return <PostControl play={play} tokenId={play.heart} accent={accent} onFocus={onFocus} />;
@@ -83,6 +84,55 @@ function HeartKey({ tokenId }: { tokenId: string }) {
     voteOnNFT({ streamTokenId: tokenId, vote: true }).then(r => { if (r?.error) setOn(!next); }).catch(() => setOn(!next));
   });
   return <Key label={t("stories.like", { defaultValue: "Like" })} on={on} onPress={press}><MomentHeart size={22} filled={on} /></Key>;
+}
+
+const FACES = TRAY_REACTION_LIST.filter(reaction => reaction.positive);
+
+/** One tap on a face reacts to the post behind the page, a second tap takes it back. */
+function QuickReactions({ tokenId }: { tokenId: string }) {
+  const { t } = useTranslation();
+  const user = useUser();
+  const { requireAuth } = useAuthActions();
+  // What you hold already: the server takes a reaction off when it is sent twice.
+  const mine = useQuery({ queryKey: ["story-my-reaction", tokenId], queryFn: async () => (await getPostReactions(tokenId)) ?? null, enabled: !!user, staleTime: 30_000, retry: false });
+  const [picked, setPicked] = useState<PostReaction | null | undefined>(undefined);
+  const busy = useRef(false);
+  const held = picked === undefined ? mine.data?.myReaction ?? null : picked;
+  const pick = (reaction: PostReaction) => requireAuth(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    const before = picked;
+    setPicked(held === reaction ? null : reaction);
+    try {
+      const answer = await reactToNFT({ streamTokenId: tokenId, reaction });
+      if (answer?.error) throw new Error(answer.error);
+      const settled = settledReaction(answer, reaction);
+      if (settled !== undefined) setPicked(settled);
+    } catch (error) {
+      setPicked(before);
+      toastError(error, t("feedCard.reactionFailed", { defaultValue: "Failed to update reaction" }));
+    } finally {
+      busy.current = false;
+    }
+  });
+  return (
+    <View style={styles.faces} accessibilityLabel={t("reactionInfo.title", { defaultValue: "Reactions" })}>
+      {FACES.map(({ key, label }) => (
+        <Pressable key={key} onPress={() => pick(key)} style={({ pressed }) => [styles.faceKey, pressed && styles.facePressed]}
+          accessibilityRole="button" accessibilityLabel={t(`reactionInfo.labels.${key}`, { defaultValue: label })} accessibilityState={{ selected: held === key }}>
+          {held === key ? <View pointerEvents="none" style={styles.faceOn} /> : null}
+          <ReactionEmoji reaction={key} animate={held === key} size={30} textStyle={styles.faceText} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Opens the gifts for whoever made it. */
+function GiftKey({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation();
+  const { requireAuth } = useAuthActions();
+  return <Key label={t("stories.do.gift", { defaultValue: "Send a gift" })} onPress={() => requireAuth(onOpen)}><Icon name="Gift" size={22} color={WHITE} /></Key>;
 }
 
 /** The whole bar as one button. */
@@ -197,7 +247,6 @@ function ChatRoom({ tokenId, line }: { tokenId: number; line: React.MutableRefOb
 function LiveControl({ play, streamId, tokenId, author, own, accent, onFocus }: { play: ActivityPlay; streamId: string; tokenId: number; author: StoryAuthor; own: boolean; accent: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
   const user = useUser();
-  const { requireAuth } = useAuthActions();
   const queryClient = useQueryClient();
   const [inRoom, setInRoom] = useState(false);
   const [tipping, setTipping] = useState(false);
@@ -219,11 +268,7 @@ function LiveControl({ play, streamId, tokenId, author, own, accent, onFocus }: 
       <SayField accent={accent} placeholder={t("stories.do.say", { defaultValue: "Say something" })}
         label={t("stories.do.sayTo", { name, defaultValue: "Say something to {{name}}" })} open={<OpenKey play={play} />}
         onTyping={typing => { if (typing) setInRoom(true); onFocus(typing ? "typing" : null); }} onSend={say}>
-        {own ? null : (
-          <Key label={t("stories.do.gift", { defaultValue: "Send a gift" })} onPress={() => requireAuth(() => { setTipUsed(true); setTipping(true); onFocus("sheet"); })}>
-            <Icon name="Gift" size={22} color={WHITE} />
-          </Key>
-        )}
+        {own ? null : <GiftKey onOpen={() => { setTipUsed(true); setTipping(true); onFocus("sheet"); }} />}
         {play.heart ? <HeartKey tokenId={play.heart} /> : null}
       </SayField>
       {tipUsed ? (
@@ -292,93 +337,6 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
         ))}
       </View>
       <OpenKey play={play} disabled={full} onPress={show.seat} />
-    </>
-  );
-}
-
-const clock = (seconds: number) => {
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600);
-  const rest = `${String(s % 60).padStart(2, "0")}`;
-  return h ? `${h}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${rest}` : `${Math.floor(s / 60)}:${rest}`;
-};
-
-const DOT = 12;
-
-/** The replay's own timeline: slide to any moment of it. */
-function ReplayControl({ play, url, onFocus }: { play: ActivityPlay; url: string; onFocus: OnFocus }) {
-  const { t } = useTranslation();
-  const [pos, setPos] = useState({ at: 0, of: 0 });
-  const [drag, setDrag] = useState<number | null>(null);
-  const [width, setWidth] = useState(0);
-  const now = useRef({ width, of: 0, from: 0, to: 0, moved: false, onFocus });
-  now.current.width = width;
-  now.current.of = pos.of;
-  now.current.onFocus = onFocus;
-  useEffect(() => {
-    // The page's preview owns the player; this only reads and moves it.
-    const id = setInterval(() => {
-      const player = sharedLivePlayer(url);
-      if (!player) return;
-      try {
-        const of = Number.isFinite(player.duration) ? player.duration : 0;
-        const at = player.currentTime;
-        setPos(p => (Math.floor(p.at) === Math.floor(at) && p.of === of ? p : { at, of }));
-        // Watched to the end: the page may move on again.
-        if (now.current.moved && of > 0 && at >= of - 0.5) { now.current.moved = false; now.current.onFocus(null); }
-      } catch { /* released with its view */ }
-    }, 250);
-    return () => clearInterval(id);
-  }, [url]);
-  const seek = useRef((to: number) => {
-    const player = sharedLivePlayer(url);
-    try {
-      if (player) { player.currentTime = to; player.play(); }
-    } catch { /* released with its view */ }
-    setPos(p => ({ ...p, at: to }));
-  }).current;
-  const [pan] = useState(() => {
-    const place = (x: number) => {
-      const s = now.current;
-      const rel = Math.min(1, Math.max(0, x / Math.max(1, s.width)));
-      s.to = (I18nManager.isRTL ? 1 - rel : rel) * s.of;
-      setDrag(s.to);
-    };
-    const done = () => { setDrag(null); seek(now.current.to); };
-    return PanResponder.create({
-      onStartShouldSetPanResponder: () => now.current.of > 0,
-      onMoveShouldSetPanResponder: () => now.current.of > 0,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: e => {
-        // Whoever picks a moment is watching: the page stays until it ends.
-        now.current.moved = true;
-        now.current.onFocus("hold");
-        now.current.from = e.nativeEvent.locationX;
-        place(now.current.from);
-      },
-      onPanResponderMove: (_e, g) => place(now.current.from + g.dx),
-      onPanResponderRelease: done,
-      onPanResponderTerminate: done,
-    });
-  });
-  const at = drag ?? pos.at;
-  const part = pos.of ? Math.min(1, at / pos.of) : 0;
-  const step = (by: number) => { now.current.moved = true; onFocus("hold"); seek(Math.min(pos.of, Math.max(0, pos.at + by))); };
-  return (
-    <>
-      <View style={footStyles.bar}>
-        <BarGlass />
-        <Text style={styles.scrubTime}>{clock(at)}</Text>
-        <View {...pan.panHandlers} onLayout={e => setWidth(e.nativeEvent.layout.width)} style={styles.track} testID="activity-replay-track"
-          accessible accessibilityRole="adjustable" accessibilityLabel={t("stories.do.slideMoment", { defaultValue: "Slide to any moment" })}
-          accessibilityValue={{ text: clock(at) }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-          onAccessibilityAction={e => step(e.nativeEvent.actionName === "increment" ? 15 : -15)}>
-          <View pointerEvents="none" style={styles.rail}><View style={[styles.railDone, { width: `${part * 100}%` }]} /></View>
-          <View pointerEvents="none" style={[styles.playhead, { start: Math.max(0, part * (width - DOT)) }]} />
-        </View>
-        {pos.of ? <Text style={styles.scrubTime}>{clock(pos.of)}</Text> : null}
-      </View>
-      <OpenKey play={play} />
     </>
   );
 }
@@ -479,8 +437,11 @@ function StageReminder({ play, spaceId }: { play: ActivityPlay; spaceId: string 
   return <RemindRow play={play} on={hasReminder} busy={isToggling} detail={t("stories.do.beforeStart", { defaultValue: "10 minutes before it starts" })} onPress={() => requireAuth(toggleReminder)} />;
 }
 
-function PostControl({ play, tokenId, accent, onFocus }: { play: ActivityPlay; tokenId: string; accent: string; onFocus: OnFocus }) {
+/** Quick reactions, a reply and a gift for the post behind the page: a post, or the replay of a live. */
+function PostControl({ play, tokenId, giftTo, accent, onFocus }: { play: ActivityPlay; tokenId: string; giftTo?: StoryAuthor; accent: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
+  const [tipping, setTipping] = useState(false);
+  const [tipUsed, setTipUsed] = useState(false);
   const say = async (content: string) => {
     try {
       await postComment({ streamTokenId: tokenId, content });
@@ -492,14 +453,33 @@ function PostControl({ play, tokenId, accent, onFocus }: { play: ActivityPlay; t
     }
   };
   return (
-    <SayField accent={accent} placeholder={t("stories.do.comment", { defaultValue: "Add a comment" })} open={<OpenKey play={play} />} onTyping={typing => onFocus(typing ? "typing" : null)} onSend={say}>
-      <HeartKey tokenId={tokenId} />
-    </SayField>
+    <View style={styles.stack}>
+      <QuickReactions tokenId={tokenId} />
+      <View style={styles.row}>
+        <SayField accent={accent} placeholder={t("stories.do.comment", { defaultValue: "Add a comment" })} open={<OpenKey play={play} />} onTyping={typing => onFocus(typing ? "typing" : null)} onSend={say}>
+          {giftTo ? <GiftKey onOpen={() => { setTipUsed(true); setTipping(true); onFocus("sheet"); }} /> : null}
+        </SayField>
+      </View>
+      {giftTo && tipUsed ? (
+        <Suspense fallback={null}>
+          <GlassTipSheet visible={tipping} onClose={() => { setTipping(false); onFocus(null); }} toAddress={giftTo.address}
+            tokenId={Number(tokenId)} recipientName={personName(giftTo)} tipContext="content" />
+        </Suspense>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  stack: { flex: 1, gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  faces: { height: REACTIONS_HEIGHT, flexDirection: "row", gap: 2 },
+  faceKey: { flex: 1, height: REACTIONS_HEIGHT, alignItems: "center", justifyContent: "center" },
+  facePressed: { transform: [{ scale: 0.9 }] },
+  faceOn: { ...StyleSheet.absoluteFillObject, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.2)" },
+  // Android cuts an emoji off in a box of its own size.
+  faceText: { fontSize: 26, height: 36, lineHeight: 34, textAlignVertical: "center", includeFontPadding: false },
   say: { flex: 1, minWidth: 0, alignSelf: "stretch", justifyContent: "center" },
   placeholder: { color: "rgba(255,255,255,0.8)", fontSize: 15 },
   input: { position: "relative", flex: 1, minWidth: 0, alignSelf: "stretch", height: "100%", color: WHITE, fontSize: 15, paddingTop: 0, paddingBottom: 0, paddingHorizontal: 0, textAlignVertical: "center", includeFontPadding: false },
@@ -509,11 +489,6 @@ const styles = StyleSheet.create({
   seats: { justifyContent: "space-between", gap: 6 },
   seat: { flexShrink: 1, width: 30, aspectRatio: 1, borderRadius: 6, overflow: "hidden", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.45)" },
   seatTaken: { borderWidth: 0, backgroundColor: "rgba(255,255,255,0.22)" },
-  track: { flex: 1, height: 46, justifyContent: "center" },
-  rail: { height: 3, borderRadius: 1.5, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.36)" },
-  railDone: { height: "100%", backgroundColor: WHITE },
-  playhead: { position: "absolute", top: (46 - DOT) / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: WHITE },
-  scrubTime: { color: WHITE, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   answer: { paddingHorizontal: 3, gap: 2 },
   option: { flex: 1, alignSelf: "stretch", paddingVertical: 3 },
   optionInner: { flex: 1, borderRadius: 9, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },

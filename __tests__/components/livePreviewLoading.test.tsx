@@ -80,6 +80,23 @@ describe('live preview loading feedback', () => {
     expect(onStreamAspect).toHaveBeenLastCalledWith(url, 16 / 9);
   });
 
+  it('goes quiet the moment a page opens over a story, and is back with its sound after it', () => {
+    const player = mockPlayer as typeof mockPlayer & { muted?: boolean };
+    visualActivity.setStoryViewerOpen(true);
+    const view = render(<LiveFeedPreview inStory sound url="https://example.com/tv.m3u8" active />);
+    act(() => jest.advanceTimersByTime(400));
+    expect(player.muted).toBe(false);
+    mockPlayer.pause.mockClear();
+    view.rerender(<LiveFeedPreview inStory sound url="https://example.com/tv.m3u8" active={false} />);
+    expect(mockPlayer.pause).toHaveBeenCalled();
+    mockPlayer.play.mockClear();
+    view.rerender(<LiveFeedPreview inStory sound url="https://example.com/tv.m3u8" active />);
+    act(() => jest.advanceTimersByTime(400));
+    expect(mockPlayer.play).toHaveBeenCalled();
+    expect(player.muted).toBe(false);
+    visualActivity.setStoryViewerOpen(false);
+  });
+
   it('waits for a rendered frame, returns on buffering, and clears on error', () => {
     const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active />);
     expect(view.queryByTestId('live-video')).toBeNull();

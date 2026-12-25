@@ -176,7 +176,9 @@ export default function WrapUpScreen() {
           onShouldStartLoadWithRequest={(request) => {
             // Frames inside the page are the page's business; the page itself never leaves the wrap up.
             if (request.isTopFrame === false || request.url === 'about:blank' || isWrapUpPage(request.url)) return true;
-            if (/^https:\/\//i.test(request.url)) void openInApp(request.url);
+            // Sent elsewhere before it ever showed: nobody tapped a link, so offer Retry and Close, not a browser.
+            if (!ready) setFailed(true);
+            else if (/^https:\/\//i.test(request.url)) void openInApp(request.url);
             return false;
           }}
           onError={() => setFailed(true)}

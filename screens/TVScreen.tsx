@@ -36,6 +36,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 
+import LiveBufferRing from "../components/LiveViewer/LiveBufferRing";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { VideoView, type VideoPlayer } from "expo-video";
@@ -72,6 +73,7 @@ import {
   type TVTheme,
 } from "../services/liveTv.service";
 import { storage } from "../libs/storage";
+import { tvSound } from "../libs/tv-sound";
 import { toggleChannelStar, useStarredChannelIds } from "../libs/tvStarred";
 
 const PAGE_LIMIT = 1000;
@@ -93,9 +95,6 @@ const THEME_KEYS: Record<TVTheme, string> = {
   other: "tv.themeOther",
 };
 const SLIDE_EASING = Easing.bezier(0.45, 0, 0.1, 1);
-
-// Sound carries from one channel to the next once it has been turned off or on.
-let soundOff = false;
 
 // ── Small parts ─────────────────────────────────────────────────────────────
 
@@ -156,7 +155,7 @@ const ChannelPicture: React.FC<{
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [muted, setMuted] = useState(soundOff);
+  const [muted, setMuted] = useState(tvSound.off);
   const [fullscreen, setFullscreen] = useState(false);
   const videoRef = useRef<VideoView>(null);
   const startedAt = useRef(Date.now());
@@ -164,7 +163,7 @@ const ChannelPicture: React.FC<{
   const player: VideoPlayer = usePersistentVideoPlayer(channel.streamUrl, (p) => {
     p.staysActiveInBackground = true;
     p.loop = false;
-    p.muted = soundOff;
+    p.muted = tvSound.off;
     p.bufferOptions = FULLSCREEN_BUFFER_OPTIONS;
     if (canStartVideo(p)) p.play();
   });
@@ -210,9 +209,9 @@ const ChannelPicture: React.FC<{
   }, [channel.id, player, inView]);
 
   const toggleMute = useCallback(() => {
-    soundOff = !soundOff;
-    player.muted = soundOff;
-    setMuted(soundOff);
+    tvSound.off = !tvSound.off;
+    player.muted = tvSound.off;
+    setMuted(tvSound.off);
   }, [player]);
 
   const retry = useCallback(() => {
@@ -566,13 +565,34 @@ export default function TVScreen() {
     placeholderData: (prev) => prev,
   });
 
+  // Opened on one channel (the activity bar, a shared riftn.com/tv?c= link).
+  // Until it is found no other channel starts in its place.
+  const linked = useRoute<RouteProp<{ TV: { c?: string } | undefined }, "TV">>().params?.c;
+  const [opening, setOpening] = useState(!!linked);
+  const linkedChannel = useQuery({
+    queryKey: ["tv-channel", linked],
+    queryFn: async () => (await getTVChannelsByCountry(TV_FILTER_STARRED, 1, [linked!]))[0] ?? null,
+    enabled: !!linked,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  useEffect(() => {
+    if (!linked || linkedChannel.isPending) return;
+    if (linkedChannel.data) {
+      setPinned(linkedChannel.data);
+      setCurrentId(linkedChannel.data.id);
+    }
+    setOpening(false);
+  }, [linked, linkedChannel.isPending, linkedChannel.data]);
+  const waiting = opening || channels.isPending;
+
   const list = useMemo(() => {
     const data = channels.data ?? [];
     return pinned && !data.some((c) => c.id === pinned.id) ? [pinned, ...data] : data;
   }, [channels.data, pinned]);
   const found = currentId ? list.findIndex((c) => c.id === currentId) : -1;
   const index = found < 0 ? 0 : found;
-  const channel = list[index] ?? null;
+  const channel = waiting ? null : list[index] ?? null;
   const previous = index > 0 ? list[index - 1] : null;
   const next = index < list.length - 1 ? list[index + 1] : null;
 
@@ -634,19 +654,9 @@ export default function TVScreen() {
     setPinned(picked);
     setCurrentId(picked.id);
   }, []);
-  // Opened on one channel (the activity bar, a shared riftn.com/tv?c= link).
-  const linked = useRoute<RouteProp<{ TV: { c?: string } | undefined }, "TV">>().params?.c;
-  const { data: linkedChannel } = useQuery({
-    queryKey: ["tv-channel", linked],
-    queryFn: async () => (await getTVChannelsByCountry(TV_FILTER_STARRED, 1, [linked!]))[0] ?? null,
-    enabled: !!linked,
-    staleTime: 5 * 60_000,
-  });
-  useEffect(() => {
-    if (linkedChannel) onSearchPick(linkedChannel);
-  }, [linkedChannel, onSearchPick]);
   const onFilter = useCallback((filter: string) => {
     setCountry(filter);
+    setOpening(false);
     setPinned(null);
     setCurrentId(null);
   }, []);
@@ -688,9 +698,9 @@ export default function TVScreen() {
             />
             <ChannelPoster channel={next} width={width} height={height} />
           </Animated.View>
-        ) : channels.isPending ? (
+        ) : waiting ? (
           <View style={styles.center}>
-            <DeHubLoader size={56} />
+            <LiveBufferRing size={52} />
           </View>
         ) : null}
       </View>
@@ -719,7 +729,7 @@ export default function TVScreen() {
             </Pressable>
           </View>
 
-          <View style={[styles.strip, { minHeight: Math.max(68, available - BAR_HEIGHT - height - 64 - screenHeight * 0.44) }]}>
+          <View style={styles.strip}>
             <FlatList
               ref={stripRef}
               data={list}
@@ -754,24 +764,41 @@ export default function TVScreen() {
           <MenuViewport>
             <TVChatPanel
               key={channel.id}
+              transparent
               channelId={channel.id}
               enabled
               bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
             />
           </MenuViewport>
         </>
+      ) : waiting ? (
+        // The same rows, waiting: nothing moves when the channel arrives.
+        <View pointerEvents="none">
+          <View style={styles.meta}>
+            <View style={[styles.logo, { width: 40, height: 40 }]} />
+            <View style={[styles.rowText, { gap: 8 }]}>
+              <View style={[styles.waitingLine, { width: 112 }]} />
+              <View style={[styles.waitingLine, { width: 72 }]} />
+            </View>
+          </View>
+          <View style={[styles.strip, { flexDirection: "row", paddingHorizontal: H_PADDING - 6 }]}>
+            {Array.from({ length: Math.ceil(width / STRIP_ITEM) }, (_, i) => (
+              <View key={i} style={styles.stripItem}><View style={[styles.logo, { width: 44, height: 44 }]} /></View>
+            ))}
+          </View>
+        </View>
       ) : channels.isError ? (
         <PageEmpty
           title={t("tv.loadFailed")}
           action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => channels.refetch()} />}
         />
-      ) : !channels.isPending ? (
+      ) : (
         <PageEmpty
           icon="tv"
           title={t("tv.noChannels")}
           action={country !== "all" ? <KitButton variant="quiet" label={t("tv.filterAll")} onPress={() => onFilter("all")} /> : undefined}
         />
-      ) : null}
+      )}
     </View>
   );
 }
@@ -822,7 +849,8 @@ const styles = StyleSheet.create({
   channelName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   channelCountry: { color: theme.colors.neutrals[400], fontSize: 12, flexShrink: 1 },
 
-  strip: { flexGrow: 0, flexShrink: 0, paddingVertical: 12 },
+  waitingLine: { height: 12, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.08)" },
+  strip: { minHeight: 68, flexGrow: 0, flexShrink: 0, paddingVertical: 12 },
   stripItem: { width: STRIP_ITEM, alignItems: "center" },
 
   bar: {

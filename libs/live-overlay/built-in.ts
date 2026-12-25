@@ -15,6 +15,16 @@ export function overlayDrawsTipBanner(overlay: OverlayRead): boolean {
 }
 
 /**
+ * Whether a widget is drawn in its box on the viewer's player. A gift
+ * celebration never is: it is the full gift over the player, live and on a
+ * replay, so a box in a corner cannot turn a paid gift into a thumbnail. Only
+ * a banner alert is drawn in its place.
+ */
+export function drawnInItsBox(widget: { kind: string; settings?: Record<string, unknown> | null }): boolean {
+  return widget.kind !== "tip_alert" || widget.settings?.style === "banner";
+}
+
+/**
  * Whether a tip plays its full gift over the player. An alert burned into the
  * video never cancels it: that one is small, arrives seconds later, and nobody
  * here can tell whether it is really in the picture. The sender always sees

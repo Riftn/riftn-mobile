@@ -5,6 +5,10 @@ import { openWord, type ActivityPlay } from "./activity-play";
 
 /** The foot of a preview card, the same row on every kind: a glass bar and a white key beside it. */
 export const ROW_HEIGHT = 48;
+/** The room under the row: clear of the system bar, and never tight on a phone without one. Same as web --sv-foot. */
+export const footGap = (insetBottom: number) => Math.max(28, insetBottom + 24);
+/** The quick reactions over the bar, on the pages of a post or a replay: the words move up by as much. */
+export const REACTIONS_HEIGHT = 44;
 // hsla, not hex: System Light flips neutral hex colours.
 export const INK = "hsla(240,8%,7%,1)";
 export const WHITE = "hsla(0,0%,100%,1)";

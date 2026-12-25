@@ -322,11 +322,6 @@ export function isSharedLivePlayerPlaying(url: string | null | undefined): boole
   }
 }
 
-/** The player already open for a URL, without taking a hold on it. */
-export function sharedLivePlayer(url: string): VideoPlayer | null {
-  return entries.get(url)?.player ?? null;
-}
-
 /** The shared player for a live URL, or null when there is no URL. */
 export function useSharedLivePlayer(url: string | null | undefined, source?: VideoSource, suspended = false): VideoPlayer | null {
   const player = useMemo(() => (url ? entryFor(url, source, suspended).player : null), [url, source, suspended]);
