@@ -390,7 +390,6 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   // Faces only when busy, unless the row's menu fixed one look.
   const avatarsOnly = view === "faces" || (view === "auto" && (holding ? seats.faces : upCount > 6));
   if (!holding) look.current = { faces: avatarsOnly, count: upCount };
-  const shelfFace = avatarsOnly ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
     <PersonTile key={entry.author.address} entry={entry} seen={storiesSeen(entry)} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
@@ -398,7 +397,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, viewing(row.kind + ":" + row.id, row.open))}
       onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: viewing(row.kind + ":" + row.id, row.open) } })}>
       <PillFace kind={row.kind} seen={viewed.has(row.kind + ":" + row.id)}>
-        <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
+        {face => <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} {...face} name={row.name} />}
       </PillFace>
       <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
     </Pill>
@@ -432,7 +431,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
           <Pill key={room.code} single={single} label={`${room.host}, ${roomPlace(room).name}, ${room.players}/${room.max}`}
             onPress={() => openPlaylist(room.hostAddress, viewing("lobby:" + room.code, () => select(room.code)))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: viewing("lobby:" + room.code, () => select(room.code)) } })}>
             <PillFace kind="lobby" seen={viewed.has("lobby:" + room.code)}>
-              <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
+              {face => <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} {...face} name={room.host} />}
             </PillFace>
             <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
               line={`${room.players}/${room.max}`} />
@@ -442,7 +441,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
           <Pill single={single} label={`${tagWord("jackpot", t)}, ${jackpotPrize}`} onPress={() => openPlaylist(JACKPOT_KEY, viewing(jackpotKey, openJackpot))}
             onMenu={() => setMenu({ target: { kind: "activity", ids: [JACKPOT_KEY], open: viewing(jackpotKey, openJackpot) } })}>
             <PillFace kind="jackpot" seen={viewed.has(jackpotKey)}>
-              <Avatar uri={JACKPOT_FACE} size={shelfFace.size} radius={shelfFace.radius} name={tagWord("jackpot", t)} />
+              {face => <Avatar uri={JACKPOT_FACE} {...face} name={tagWord("jackpot", t)} />}
             </PillFace>
             <PillText kind="jackpot" name={<TileIdentity fallback={jackpot.winner ? personName(jackpot.winner) : jackpotPrize} />}
               startsAt={jackpot.phase === "open" ? jackpot.drawAt : undefined} line={jackpot.phase === "won" ? amount : t("events.now", { defaultValue: "Now" })} />
@@ -452,8 +451,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         {tv ? (
           <Pill single={single} label={`${tv.name}, ${tagWord("tv", t)}, ${tvLine}`} onPress={() => openPlaylist(tvId, viewing(tvId, openTv))}
             onMenu={() => setMenu({ target: { kind: "activity", ids: [tvId], open: viewing(tvId, openTv) } })}>
-            <PillFace kind="tv" seen={viewed.has(tvId)}>
-              <Avatar uri={TV_FACE} size={shelfFace.size} radius={shelfFace.radius} name={tagWord("tv", t)} />
+            <PillFace kind="tv">
+              {face => <Avatar uri={TV_FACE} {...face} name={tagWord("tv", t)} />}
             </PillFace>
             <PillText kind="tv" name={<TileIdentity fallback={tv.name} />} line={tvLine} />
           </Pill>
@@ -535,11 +534,6 @@ const FACE_SIZE = 36;
 const FACE_RADIUS = FACE_SIZE / 2;
 /** Faces-only row: faces about 20% bigger, in the same row height. */
 const BUSY_FACE = 44;
-/** The face size for the row this tile sits in. */
-function useFace() {
-  const busy = React.useContext(AvatarsOnly);
-  return busy ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
-}
 const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
 const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
@@ -584,19 +578,21 @@ function Pill({ label, onPress, onMenu, children }: {
   );
 }
 
-/** The face with its ring: none once viewed, green for Close Friends on full pills. */
-function PillFace({ children, seen, closeFriends, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
+/** The face with its ring: none once viewed, green for Close Friends on full pills.
+    Without a ring the picture grows into its place, so every tile looks the same size. */
+function PillFace({ children, seen, closeFriends, kind }: { children: (face: { size: number; radius: number }) => React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
   // One even ring for every kind, in its tag's colour. Once viewed only the ring goes, the word tag stays.
   const busy = React.useContext(AvatarsOnly);
   const { tagsHidden } = useActivityShelfPreferences();
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
-  const ring = seen ? "transparent" : closeFriends && !busy ? "#22c55e" : kindRing;
-  const face = useFace();
+  const ring = closeFriends && !busy ? "#22c55e" : kindRing;
+  const outer = busy ? BUSY_FACE + 8 : FACE_SIZE + 7;
+  const size = seen ? outer : busy ? BUSY_FACE : FACE_SIZE;
   const ringed = (
-    <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }]} pointerEvents="none">
-      {children}
+    <View style={[styles.ring, { width: outer, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, seen && styles.noRing]} pointerEvents="none">
+      {children({ size, radius: size / 2 })}
     </View>
   );
   return busy && kind && !tagsHidden ? <TaggedFace kind={kind}>{ringed}</TaggedFace> : ringed;
@@ -741,7 +737,6 @@ function MeTile({
   const c = usePillColors();
   const failed = pending?.state === "failed";
   const avatarsOnly = React.useContext(AvatarsOnly);
-  const face = useFace();
   const line = failed
     ? t("stories.tapRetry", { defaultValue: "Tap to retry" })
     : pending || processing
@@ -755,9 +750,9 @@ function MeTile({
       onMenu={onMenu}
     >
       <PillFace kind="moment" seen={seen}>
-        {failed && !avatarsOnly
+        {face => failed && !avatarsOnly
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
-          : <Avatar uri={avatar} size={face.size} radius={face.radius} name={name} />}
+          : <Avatar uri={avatar} {...face} name={name} />}
       </PillFace>
       <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} lookup={address} />} line={line || elapsed(entry?.latestAt)} />
       {pending && !failed && !avatarsOnly ? (
@@ -771,7 +766,6 @@ function MeTile({
 
 function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
   const { t } = useTranslation();
-  const face = useFace();
   const liveLabel = t("stages.live");
   const line = item.kind === "stage"
     ? [item.count ? t("stories.play.going", { n: item.count, defaultValue: "{{n}} going" }) : ""]
@@ -787,7 +781,7 @@ function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; s
       onMenu={onMenu}
     >
       <PillFace kind={item.kind} seen={seen}>
-        <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
+        {face => <LiveFace item={item} {...face} live={false} />}
       </PillFace>
       <PillText kind={item.kind}
         name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />}
@@ -827,11 +821,10 @@ function TileIdentity({ displayName, fallback, lookup, badge }: {
 
 function PersonTile({ entry, seen, single, onOpen, onMenu }: { entry: ShelfEntry; seen: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
   const name = personHandle(entry.author) || nameOf(entry.author);
-  const face = useFace();
   return (
     <Pill single={single} label={name} onPress={onOpen} onMenu={onMenu}>
       <PillFace kind="moment" seen={seen} closeFriends={!!entry.closeFriends && !entry.own}>
-        <Avatar uri={avatarOf(entry.author, 96)} size={face.size} radius={face.radius} name={name} />
+        {face => <Avatar uri={avatarOf(entry.author, 96)} {...face} name={name} />}
       </PillFace>
       <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
     </Pill>
@@ -869,7 +862,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: FACE_INSET - 3.5 - 1,
     overflow: "hidden",
   },
-  ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
+  ring: { borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
+  busyRing: { borderWidth: 2 },
+  noRing: { borderWidth: 0, padding: 0 },
   text: { flex: 1, minWidth: 0, gap: 3 },
   lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },

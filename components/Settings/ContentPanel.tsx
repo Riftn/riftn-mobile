@@ -88,6 +88,22 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
           disabled={savingMature}
         />
         <Divider />
+        {/* Only means something once mature posts are let in. */}
+        {showMatureContent && (
+        <>
+        <SettingsToggleRow
+          icon="ShieldAlert"
+          label={t('settings.matureWarning', 'Warn me before mature posts')}
+          description={t(
+            'settings.matureWarningDesc',
+            'Keep mature posts in your feeds, but cover each one until you tap to see it.',
+          )}
+          value={prefs.matureWarning}
+          onValueChange={(v) => setAppPref('matureWarning', v)}
+        />
+        <Divider />
+        </>
+        )}
         </>
         )}
         {/* Kids Mode: the only setting in the app that needs a PIN to undo.

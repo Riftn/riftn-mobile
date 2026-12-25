@@ -3703,6 +3703,8 @@
     "enableContentWarningsDesc": "Hassas içerikten önce uyarıları göster",
     "matureContent": "Yetişkin İçeriğini Göster",
     "matureContentDesc": "Akışlarınıza yetişkin ve sert içerikli gönderileri dahil eder ve zaten gördüklerinizdeki uyarıyı kaldırır. Varsayılan olarak kapalı.",
+    "matureWarning": "Yetişkin gönderilerinden önce uyar",
+    "matureWarningDesc": "Yetişkin gönderileri akışında kalsın, ama sen dokunana kadar her birinin üstü kapalı olsun.",
     "feedPreferences": "Akış Tercihleri",
     "showReposts": "Yeniden Paylaşımları Göster",
     "showRepostsDesc": "Takip ettiğiniz kişilerin paylaştığı gönderileri göster",

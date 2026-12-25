@@ -16,6 +16,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import { useMatureContent } from '../../hooks/useMatureContent';
+import { useAppPrefs } from '../../hooks/useAppPrefs';
 import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
 import { useRecyclingState } from '../../hooks/useCellState';
 
@@ -31,6 +32,7 @@ import { useRecyclingState } from '../../hooks/useCellState';
  */
 export function useMatureGate(contentRating?: string, resetKey?: string) {
   const { showMatureContent } = useMatureContent();
+  const { matureWarning } = useAppPrefs();
   // Reset in the same render as the post changes. The reveal swaps the gate
   // for the full post, which changes the row's height, so the list relayout
   // its setter asks for is wanted here.
@@ -46,7 +48,7 @@ export function useMatureGate(contentRating?: string, resetKey?: string) {
   }
 
   return {
-    isGated: contentRating === 'mature' && !showMatureContent && !revealed,
+    isGated: contentRating === 'mature' && (!showMatureContent || matureWarning) && !revealed,
     reveal,
     canReveal: true,
   };
