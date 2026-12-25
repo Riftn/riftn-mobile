@@ -282,7 +282,6 @@ export default function DaoScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("dao.title")}
-        subtitle={t("dao.subtitle")}
         icon="dao"
       />
 

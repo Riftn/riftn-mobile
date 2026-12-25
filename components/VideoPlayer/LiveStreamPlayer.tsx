@@ -2996,6 +2996,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return null;
   }, [streamEntity, isPausedEffective, isLiveEffective, isEndedEffective, isPlayingReplay, isScheduledEffective, isOfflineEffective, offlineConfirmed]);
 
+  // A panel with a button stands where the picture would be: sign in, unlock
+  // or subscribe. It goes over the picture's own taps, or its button would
+  // never get one, and the room's chat stays out of its way.
+  const gated = !!streamEntity && !overlayStatus && !onScreen && !whepLive.stream && !whepLive.pending
+    && (isPlayable ? isLiveEffective && !isSignedIn && !!effectiveVideoUrl : isLiveEffective || isPlayingReplay);
+
   // Give the controls their measured space in the band below a screen share.
   const band = liveChatInset(pictureWidth, viewportHeight || height, roomSize, !!coverPortrait);
   const wideRoom = !availablePanelWidth && roomSize.width > roomSize.height && roomSize.height > 0;
@@ -3004,9 +3010,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const conversation = (
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
-      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom || canSwitch ? EDGE + 64 : 0 }]} pointerEvents="box-none">
+      {gated && !panelWidth ? null : <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom || canSwitch ? EDGE + 64 : 0 }]} pointerEvents="box-none">
         <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
-      </Animated.View>
+      </Animated.View>}
       <SettingsOptionModal
         visible={!!lineMenu}
         onClose={() => setLineMenu(null)}
@@ -3082,6 +3088,49 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     </>
   );
 
+  const videoArea = (
+    <VideoArea
+      isTranscoding={false}
+      isLockedOrPPV={!!isLockedOrPPV}
+      lockedFetchLoading={streamLoading && isLockedOrPPV}
+      /*
+       * A gated stream is handed no URL at all, which is what makes
+       * VideoArea render its unlock panel instead of the player.
+       *
+       * An uploaded video is gated by the backend withholding its URL;
+       * a live stream is served from a public playbackId, so the URL is
+       * always there and the gate has to be applied here. Without this a
+       * PPV stream played for everyone.
+       */
+      effectiveVideoUrl={isPlayable ? effectiveVideoUrl : undefined}
+      accessInfo={resolvedAccessInfo}
+      streamInfo={streamEntity?.streamInfo as any}
+      minter={(streamEntity?.address as any) || (minterProp as any)}
+      tokenId={(streamEntity?.tokenId as any) || (tokenId as any)}
+      onProgress={isPlayingReplay ? handleProgress : undefined}
+      seekRef={isPlayingReplay ? seekRef : undefined}
+      replayControls={isPlayingReplay ? {
+        visible: false,
+        togglePlayRef: toggleReplayRef,
+        onPlayStateChange: setReplayPlaying,
+        onReady: handleReplayReady,
+      } : undefined}
+      liveControlRef={isPlayingReplay ? undefined : liveControlRef}
+      liveStart={isPlayingReplay ? null : liveStart}
+      onPlaybackTrouble={isPlayingReplay ? undefined : onHlsTrouble}
+      /* A replay is a finished file: it gets a scrubber, a live stream does not. */
+      isLive={!isPlayingReplay}
+      suppressLoadingFeedback={isPausedEffective}
+      poster={isPlayingReplay ? loadingPoster : undefined}
+      fullscreen
+      hideTopControls
+      muted={playbackMuted}
+      pictureFit={coverPortrait ? "cover" : "contain"}
+      onVideoSize={onVideoSize}
+      onPPVSuccess={refreshDoor}
+    />
+  );
+
   return (
     <View className="flex-1 dark-surface bg-black"
       onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
@@ -3100,46 +3149,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           /* The shared HLS player is loading while WebRTC tries. Only the
              winning transport plays, so the picture cannot start over. */
           <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
-        ) : onScreen || whepLive.suspended ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
-          <VideoArea
-            isTranscoding={false}
-            isLockedOrPPV={!!isLockedOrPPV}
-            lockedFetchLoading={streamLoading && isLockedOrPPV}
-            /*
-             * A gated stream is handed no URL at all, which is what makes
-             * VideoArea render its unlock panel instead of the player.
-             *
-             * An uploaded video is gated by the backend withholding its URL;
-             * a live stream is served from a public playbackId, so the URL is
-             * always there and the gate has to be applied here. Without this a
-             * PPV stream played for everyone.
-             */
-            effectiveVideoUrl={isPlayable ? effectiveVideoUrl : undefined}
-            accessInfo={resolvedAccessInfo}
-            streamInfo={streamEntity?.streamInfo as any}
-            minter={(streamEntity?.address as any) || (minterProp as any)}
-            tokenId={(streamEntity?.tokenId as any) || (tokenId as any)}
-            onProgress={isPlayingReplay ? handleProgress : undefined}
-            seekRef={isPlayingReplay ? seekRef : undefined}
-            replayControls={isPlayingReplay ? {
-              visible: false,
-              togglePlayRef: toggleReplayRef,
-              onPlayStateChange: setReplayPlaying,
-              onReady: handleReplayReady,
-            } : undefined}
-            liveControlRef={isPlayingReplay ? undefined : liveControlRef}
-            liveStart={isPlayingReplay ? null : liveStart}
-            onPlaybackTrouble={isPlayingReplay ? undefined : onHlsTrouble}
-            /* A replay is a finished file: it gets a scrubber, a live stream does not. */
-            isLive={!isPlayingReplay}
-            suppressLoadingFeedback={isPausedEffective}
-            poster={isPlayingReplay ? loadingPoster : undefined}
-            fullscreen
-            hideTopControls
-            muted={playbackMuted}
-            pictureFit={coverPortrait ? "cover" : "contain"}
-            onVideoSize={onVideoSize}
-          />
+        ) : onScreen || whepLive.suspended || gated ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
+          videoArea
         ) : overlayStatus === "loading" ? (
           <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         ) : (
@@ -3175,7 +3186,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       )}
       {/* Overlay container on top of video */}
       <View style={[StyleSheet.absoluteFill, { right: pictureInset }]} pointerEvents="box-none">
-        {isPlayable && !keysUp && !roomPreview && (isPlayingReplay
+        {isPlayable && !gated && !keysUp && !roomPreview && (isPlayingReplay
           ? <ReplayPausedMark paused={replayDurationMs > 0 && !replayPlaying} />
           : <LivePausedMark timeshift={timeshift} />)}
         {!roomPreview && <LiveSeekFlashMark flash={liveTaps.seekFlash} top={height / 2} />}
@@ -3190,11 +3201,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           />
         )}
         {/* A live's timeline: the last few minutes, live at the red end. */}
-        {!keysUp && !isPlayingReplay && isLiveEffective && !isEndedEffective && !isPausedEffective && isPlayable ? (
+        {!keysUp && !gated && !isPlayingReplay && isLiveEffective && !isEndedEffective && !isPausedEffective && isPlayable ? (
           <LiveTimeshiftBar timeshift={timeshift} />
         ) : null}
 
-        {swipeHint && hasNextRoom && !chromeHidden ? (
+        {swipeHint && hasNextRoom && !chromeHidden && !gated ? (
           <View pointerEvents="none" testID="live-swipe-hint" style={{ position: "absolute", left: 24, right: 24, top: "40%", alignItems: "center", zIndex: 5 }}>
             <View className="dark-surface" style={{ borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "rgba(0,0,0,0.65)" }}>
               <Text style={{ color: "#fff", fontSize: 14, fontWeight: "500" }}>{t("live.swipeHint")}</Text>
@@ -3221,6 +3232,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             )}
           </>
         )}
+        {gated ? <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>{videoArea}</View> : null}
 
         <Animated.View
           style={[StyleSheet.absoluteFill, chromeStyle, roomPreview && PUT_AWAY]}
@@ -3235,11 +3247,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           />
   
           {/* Bottom gradient for readability */}
-          <LinearGradient
-            colors={["rgba(0,0,0,0)", liveRoom ? "rgba(0,0,0,0.60)" : "rgba(0,0,0,0.85)"]}
-            style={{ height: 320, position: "absolute", bottom: 0, left: 0, right: 0 }}
-            pointerEvents="none"
-          />
+          {gated ? null : (
+            <LinearGradient
+              colors={["rgba(0,0,0,0)", liveRoom ? "rgba(0,0,0,0.60)" : "rgba(0,0,0,0.85)"]}
+              style={{ height: 320, position: "absolute", bottom: 0, left: 0, right: 0 }}
+              pointerEvents="none"
+            />
+          )}
   
           {/* Main content layout */}
           <View className="flex-1" pointerEvents="box-none">
@@ -3317,7 +3331,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 {/* A soft shade exactly as tall as the lines, so chat reads over
                     a bright or busy picture (a shared screen) and an empty room
                     leaves the picture alone. */}
-                {!panelWidth && (
+                {!panelWidth && !gated && (
                   <LinearGradient
                     testID="live-chat-shade"
                     colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.56)", "rgba(0,0,0,0.56)"]}
@@ -3350,7 +3364,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   
                 {!panelWidth && conversation}
               </View>
-              {streamId && liveRoom && petTop != null && (panelWidth || barHeight != null) ? (
+              {streamId && liveRoom && !gated && petTop != null && (panelWidth || barHeight != null) ? (
                 <View pointerEvents="box-none" style={{
                   position: "absolute", left: EDGE, right: EDGE,
                   top: petTop + 8, bottom: bottomPadding + (panelWidth ? 0 : barHeight ?? 0) + 8,

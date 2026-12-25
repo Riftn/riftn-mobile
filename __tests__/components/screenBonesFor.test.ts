@@ -20,7 +20,7 @@ const FULL = require("../../navigation/screenBonesFull.json") as {
   android: Record<string, [number, number, number, string]>;
 };
 
-const PHONE = require("../../navigation/screenBonesPhone.json") as Record<string, [string, string]>;
+const PHONE = require("../../navigation/screenBonesPhone.json") as Record<string, [string, string, string?]>;
 
 function load() {
   let mod!: typeof import("../../components/skeleton/ScreenBones");
@@ -50,11 +50,21 @@ it("gives Android the whole page where iPhone only has the notice", () => {
 it("draws today's page, without boxes on the plain themes", () => {
   mockOS = "android";
   const { screenBonesFor } = load();
-  expect(screenBonesFor("Earnings", true)).toEqual([390, 844, 0, PHONE.Earnings[0]]);
-  expect(screenBonesFor("Earnings", false)).toEqual([390, 844, 0, PHONE.Earnings[1]]);
+  expect(screenBonesFor("Earnings", "scene")).toEqual([390, 844, 0, PHONE.Earnings[0]]);
+  expect(screenBonesFor("Earnings", "plain")).toEqual([390, 844, 0, PHONE.Earnings[1]]);
   // Panels are the glass of the themes with a live background.
   const panels = (raw: string) => raw.split(";").filter((bone) => bone.endsWith(",s")).length;
   expect(panels(PHONE.Earnings[1])).toBeLessThan(panels(PHONE.Earnings[0]));
+});
+
+it("draws Scroller's own layout of a page, and the plain one where it has none", () => {
+  mockOS = "android";
+  const { screenBonesFor } = load();
+  expect(PHONE.Communities[2]).toBeTruthy();
+  expect(screenBonesFor("Communities", "scroller")?.[3]).toBe(PHONE.Communities[2]);
+  for (const [route, looks] of Object.entries(PHONE)) {
+    if (!looks[2]) expect(screenBonesFor(route, "scroller")).toEqual(screenBonesFor(route, "plain"));
+  }
 });
 
 it("keeps the iPhone layout on iPhone and fills in the pages it never measured", () => {
@@ -69,7 +79,7 @@ it("keeps the iPhone layout on iPhone and fills in the pages it never measured",
 });
 
 it("every measured layout is well formed", () => {
-  const phone = Object.values(PHONE).flatMap((looks) => looks.map((raw) => [390, 844, 0, raw] as const));
+  const phone = Object.values(PHONE).flatMap((looks) => looks.map((raw = "") => [390, 844, 0, raw] as const));
   for (const entry of [...Object.values(FULL.both), ...Object.values(FULL.android), ...phone]) {
     expect(entry).toHaveLength(4);
     expect(entry[2]).toBe(0);

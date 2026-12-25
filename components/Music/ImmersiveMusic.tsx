@@ -62,6 +62,7 @@ import { formatCompactNumber, resolveViewCount } from "../../libs/numbers.util";
 import { getCuratedCarouselStations, getPrimaryTags, type RadioStation } from "../../libs/radio-browser";
 import { PUT_AWAY } from "../../libs/put-away";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
+import { stationLogo } from "../../libs/radio-logo";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { getNFTs, type GetNFTsResult } from "../../services/nft.service";
@@ -299,11 +300,12 @@ const StationTile: React.FC<{ station: RadioStation }> = ({ station }) => {
   const { station: current, isPlaying } = useRadioPlayer();
   const [failed, setFailed] = useState(false);
   const on = current?.stationuuid === station.stationuuid && isPlaying;
+  const logo = stationLogo(station);
   return (
     <Pressable onPress={() => toggleRadioStation(station)} accessibilityRole="button" accessibilityLabel={`${t(on ? "audioPost.pause" : "audioPost.play")} ${station.name}`} style={({ pressed }) => [styles.station, pressed && { opacity: 0.85 }]}>
       <View style={styles.stationCover}>
-        {station.favicon && !failed
-          ? <Image source={{ uri: station.favicon }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(true)} />
+        {logo && !failed
+          ? <Image source={{ uri: logo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(true)} />
           : <Icon name="Radio" size={28} color={SOFT} />}
         <View className="dark-surface" style={styles.stationKey}><Icon name={on ? "Pause" : "Play"} size={15} color="#ffffff" fill="#ffffff" /></View>
       </View>

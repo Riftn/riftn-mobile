@@ -93,7 +93,9 @@ import {
   MINIMAL_HAIRLINE,
   minimalRow,
 } from "../theme/minimal";
-import { PAGE_LEAD } from "../libs/pageLead";
+import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
+import { newRows } from "../libs/feed-pages";
+import { useAskAhead } from "../hooks/useAskAhead";
 
 /** The filter panel draws its own translated "All" pill, so the list never carries one. */
 const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !== "all");
@@ -101,15 +103,11 @@ const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !
 const trendingRowId = (item: UnifiedFeedItem) => String(item.tokenId ?? item.id);
 
 /** Fresh rows in the order already shown; rows new to the list go last. */
-function keepShownOrder(shown: UnifiedFeedItem[], fresh: UnifiedFeedItem[], weekly: boolean): UnifiedFeedItem[] {
+function keepShownOrder(shown: UnifiedFeedItem[], fresh: UnifiedFeedItem[]): UnifiedFeedItem[] {
   const byId = new Map(fresh.map((item) => [trendingRowId(item), item]));
-  // Category browsing keeps its scroll history. Weekly rankings must contain
-  // only rows still returned by the server, including when the week is empty.
-  const kept = shown
-    .filter((item) => !weekly || byId.has(trendingRowId(item)))
-    .map((item) => byId.get(trendingRowId(item)) ?? item);
-  const shownIds = new Set(shown.map(trendingRowId));
-  return [...kept, ...fresh.filter((item) => !shownIds.has(trendingRowId(item)))];
+  // Only rows still returned by the server, including when the week is empty.
+  const kept = shown.flatMap((item) => byId.get(trendingRowId(item)) ?? []);
+  return [...kept, ...newRows(kept, fresh, trendingRowId)];
 }
 
 type TabKey = "all" | "accounts" | "posts" | "images" | "videos" | "voice" | "live";
@@ -164,6 +162,14 @@ const SEARCH_LOG_TYPE: Record<TabKey, SearchLogType> = {
 };
 
 const PAGE_SIZE = 20;
+/** People still to be drawn when the next page is asked for: a hard flick passes about seventy. */
+const PEOPLE_AHEAD = 48;
+const NO_PAGES: SearchContentResult[][] = [];
+
+/** One page of a bucket, numbered as the screen counts them: later pages are bigger than the server's own. */
+function numbered<T>(bucket: { items: T[]; pagination: SearchPagination } | null, page: number) {
+  return bucket && { ...bucket, pagination: { ...bucket.pagination, page } };
+}
 
 async function fetchSearchPage(q: string, tab: TabKey, page: number) {
   const tabConfig = TABS.find((t) => t.key === tab);
@@ -175,34 +181,41 @@ async function fetchSearchPage(q: string, tab: TabKey, page: number) {
     tab === "accounts" || tab === "all" ? undefined : tabConfig?.postType;
 
   const authorSearch = tab === "accounts" ? null : parseAuthorSearch(q);
-  const response = await search({
+  // Videos keep even pages: pulling to refresh walks on from the same number.
+  const asked = tab === "videos"
+    ? { page: page - 1, limit: PAGE_SIZE }
+    : growingPage(page - 1, PAGE_SIZE, tab === "accounts" ? MOST_TILES : undefined);
+  const found = await search({
     q: authorSearch?.keywords ?? q,
-    page,
-    limit: PAGE_SIZE,
+    page: asked.page + 1,
+    limit: asked.limit,
     type: authorSearch ? "content" : type,
     postType,
   });
 
-  if (!response.status) throw new Error('Search request failed');
+  if (!found.status) throw new Error('Search request failed');
+  const response = { ...found, accounts: numbered(found.accounts, page), content: numbered(found.content, page) };
   return authorSearch ? scopeSearchPage(response, authorSearch.author) : response;
 }
 
-/** Last trending list per Explore tab + category, so a tab seen before opens without a placeholder. */
+/** Last trending list per Explore tab, so a tab seen before opens without a placeholder. */
 const trendingCache = new Map<string, { rows: UnifiedFeedItem[]; fetchedAt: number }>();
 
 type IdleList = { key: string; rows: UnifiedFeedItem[]; loading: boolean; failed?: boolean };
 const NO_ROWS: UnifiedFeedItem[] = [];
-const exploreListKey = (tab: TabKey, category: string | null, sort: TrendSort) => `${tab}|${category ?? ""}|${category ? "" : sort}`;
-/** What a tab or topic opens with: its last list, or the placeholder. */
-function openIdleList(key: string, weekly: boolean): IdleList {
+const exploreListKey = (tab: TabKey, sort: TrendSort) => `${tab}|${sort}`;
+/** What a tab opens with: its last list, or the placeholder. */
+function openIdleList(key: string): IdleList {
   const cached = trendingCache.get(key);
-  const seen = cached && (!weekly || Date.now() - cached.fetchedAt < DATE_RANGE_MS.week) ? cached.rows : undefined;
+  const seen = cached && Date.now() - cached.fetchedAt < DATE_RANGE_MS.week ? cached.rows : undefined;
   return { key, rows: seen ?? NO_ROWS, loading: !seen };
 }
 
 /** Scroller's Explore: rows of the wall above the lists, and of the week's posts in them. */
 const WALL_LEAD_ROWS = 4;
 const WALL_WEEK_ROWS = 2;
+/** Rows of tiles still to be drawn when the next page is asked for: a hard flick passes about ten. */
+const WALL_ROWS_AHEAD = 14;
 
 /** Tabs shown on the default explore screen (no accounts) */
 const EXPLORE_TABS = TABS.filter((t) => t.key !== "accounts");
@@ -300,7 +313,9 @@ function LiveWhileFocused({ content, trending, hasSearched, inputFocused }: {
 
 const SearchScreen: React.FC = () => {
   usePerfProbe("SearchScreen");
-  const panelEvents = usePanelScrollEvents();
+  const reading = useRef(false);
+  const readingEvents = useMemo(() => ({ onScrollBeginDrag: () => { reading.current = true; } }), []);
+  const panelEvents = usePanelScrollEvents(readingEvents);
   const { t } = useTranslation();
   const { isLight, theme, skin } = useAppTheme();
   const flat = useFlatPage();
@@ -360,7 +375,8 @@ const SearchScreen: React.FC = () => {
 
   // Result buckets
   const [accounts, setAccounts] = useState<SearchAccountResult[]>([]);
-  const [content, setContent] = useState<SearchContentResult[]>([]);
+  // Page by page: each is put in order by itself, below the ones already read.
+  const [contentPages, setContentPages] = useState(NO_PAGES);
   const [accountsPagination, setAccountsPagination] = useState<SearchPagination | null>(null);
   const [videoQuery, setVideoQuery] = useState<string | null>(null);
   const [contentPagination, setContentPagination] = useState<SearchPagination | null>(null);
@@ -375,7 +391,7 @@ const SearchScreen: React.FC = () => {
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [inputFocused, setInputFocused] = useState(false);
 
-  // Trending: the rows, and the tab + category they belong to.
+  // Trending: the rows, and the tab they belong to.
   const [idleList, setIdleList] = useState<IdleList>({ key: "", rows: [], loading: true });
   // Reactions is the list as it always was; PPV and Tips rank the same week by
   // what the posts earned. Live has no earnings tabs.
@@ -383,9 +399,9 @@ const SearchScreen: React.FC = () => {
   const earnedSort: TrendSort = activeTab === "live" ? "reactions" : trendSort;
   // A category word under the pill: the idle list shows its newest posts.
   const [browseCategory, setBrowseCategory] = useState<string | null>(null);
-  // Pressing a topic drew one frame of the last topic's posts before its own.
-  const idleKey = exploreListKey(activeTab, browseCategory, earnedSort);
-  const idleNow = idleList.key === idleKey ? idleList : openIdleList(idleKey, !browseCategory);
+  // Pressing a tab drew one frame of the last tab's posts before its own.
+  const idleKey = exploreListKey(activeTab, earnedSort);
+  const idleNow = idleList.key === idleKey ? idleList : openIdleList(idleKey);
   const { rows: trendingVideos, loading: trendingLoading, failed: trendingFailed } = idleNow;
 
   // Refs
@@ -402,7 +418,7 @@ const SearchScreen: React.FC = () => {
     invalidateSearch();
     if (videoQuery !== null) {
       setVideoQuery(null);
-      setContent([]);
+      setContentPages(NO_PAGES);
       setContentPagination(null);
       setHasSearched(false);
     }
@@ -458,11 +474,9 @@ const SearchScreen: React.FC = () => {
   }, []);
 
   /**
-   * The filter rows, applied to the pages already pulled in. Sorting a partial
-   * list is the trade the client-side approach makes: "most liked" means the
-   * most liked of what has loaded, and loading more can promote a new row to
-   * the top. Chronological — the default — is the one everybody reads, and it
-   * behaves the same either way.
+   * The filter rows, applied to each page as it was pulled in: "most liked"
+   * means the most liked of that page. Sorted all together, a page that landed
+   * put its posts in between the ones on screen and pushed those away.
    */
   const filterContent = useCallback((rows: SearchContentResult[]) => {
     let items = rows;
@@ -504,21 +518,19 @@ const SearchScreen: React.FC = () => {
     return [...items].sort((a, b) => value(b) - value(a));
   }, [selectedCategory, filters.dateRange, filters.sortBy]);
 
+  const orderedContent = useMemo(() => contentPages.flatMap(filterContent), [contentPages, filterContent]);
   const videoScope = activeTab === "videos" && hasSearched && !loading && videoQuery !== null && videoQuery === searchQuery.trim()
     ? JSON.stringify([videoQuery, userAddress, selectedCategory, filters])
     : null;
   const video = useVideoRefresh<SearchContentResult>(videoScope, {
     page: contentPagination?.page ?? 1,
     hasMore: !!contentPagination?.hasMore,
-    items: content,
+    items: orderedContent,
   }, async page => {
     const { content: bucket } = await fetchSearchPage(searchQuery.trim(), "videos", page);
     return { page: bucket?.pagination.page ?? page, hasMore: !!bucket?.pagination.hasMore, items: bucket?.items ?? [] };
   }, filterContent);
-  const visibleContent = useMemo(
-    () => filterContent(video.results?.items ?? content),
-    [filterContent, video.results, content],
-  );
+  const visibleContent = video.results?.items ?? orderedContent;
   const videoHasMore = video.results?.hasMore ?? contentPagination?.hasMore;
   useEffect(() => {
     if (video.notice === "error") toastError(t("explorePage.searchError"));
@@ -534,7 +546,7 @@ const SearchScreen: React.FC = () => {
     setSelectedCategory("All");
   }, []);
 
-  // Fetch trending content based on active tab. A tab or category seen before
+  // Fetch trending content based on active tab. A tab seen before
   // shows its last list at once (no placeholder) and refreshes quietly.
   const retryIdle = useRef(() => {});
   const loadExplore = useCallback(() => {
@@ -542,27 +554,19 @@ const SearchScreen: React.FC = () => {
     let cancelled = false;
     let loading = false;
     let timer: ReturnType<typeof setTimeout>;
-    const cacheKey = exploreListKey(activeTab, browseCategory, earnedSort);
-    const weekly = !browseCategory;
+    const cacheKey = exploreListKey(activeTab, earnedSort);
     const tabConfig = TABS.find((t) => t.key === activeTab);
     const feedPostType: FeedPostType =
       activeTab === "all" ? "all" : (tabConfig?.postType as FeedPostType) ?? "all";
     const refresh = async () => {
       if (loading || cancelled) return;
       loading = true;
-      const opening = openIdleList(cacheKey, weekly);
+      const opening = openIdleList(cacheKey);
       const seen = opening.loading ? undefined : opening.rows;
       setIdleList(opening);
       let failed = true;
       try {
-        const res: UnifiedFeedResponse = await getUnifiedFeed(browseCategory ? {
-          postType: feedPostType,
-          category: browseCategory,
-          sortBy: "createdAt",
-          sortOrder: "desc",
-          limit: 20,
-          page: 1,
-        } : {
+        const res: UnifiedFeedResponse = await getUnifiedFeed({
           postType: feedPostType,
           sortBy: "views",
           sortOrder: "desc",
@@ -576,19 +580,17 @@ const SearchScreen: React.FC = () => {
         const fresh = res.result || [];
         trendingCache.set(cacheKey, { rows: fresh, fetchedAt: Date.now() });
         // Keep surviving rows stable under a tap. Use server order on the next visit.
-        setIdleList({ key: cacheKey, rows: seen ? keepShownOrder(seen, fresh, weekly) : fresh, loading: false });
+        setIdleList({ key: cacheKey, rows: seen ? keepShownOrder(seen, fresh) : fresh, loading: false });
       } catch {
         // Only a still-current snapshot can remain on screen after a failure.
       } finally {
         loading = false;
         if (!cancelled) {
           if (failed) setIdleList({ ...opening, loading: false, failed: !seen });
-          if (weekly) {
-            const fetchedAt = trendingCache.get(cacheKey)?.fetchedAt ?? 0;
-            const remaining = fetchedAt + DATE_RANGE_MS.week - Date.now();
-            clearTimeout(timer);
-            timer = setTimeout(refreshIfDue, remaining > 0 ? remaining : DATE_RANGE_MS.day);
-          }
+          const fetchedAt = trendingCache.get(cacheKey)?.fetchedAt ?? 0;
+          const remaining = fetchedAt + DATE_RANGE_MS.week - Date.now();
+          clearTimeout(timer);
+          timer = setTimeout(refreshIfDue, remaining > 0 ? remaining : DATE_RANGE_MS.day);
         }
       }
     };
@@ -599,19 +601,16 @@ const SearchScreen: React.FC = () => {
     }
     retryIdle.current = () => void refresh();
     void refresh();
-    const subscription = weekly ? AppState.addEventListener("change", refreshIfDue) : undefined;
+    const subscription = AppState.addEventListener("change", refreshIfDue);
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      subscription?.remove();
+      subscription.remove();
     };
-  }, [activeTab, hasSearched, browseCategory, earnedSort]);
+  }, [activeTab, hasSearched, earnedSort]);
 
-  // Categories keep their existing mount lifecycle. Explore stays mounted
-  // behind other tabs, so return visits must revalidate the weekly list.
-  useEffect(() => {
-    if (browseCategory) return loadExplore();
-  }, [browseCategory, loadExplore]);
+  // Explore stays mounted behind other tabs, so return visits must revalidate
+  // the weekly list. A topic reads its own posts (useScrollerWall).
   useFocusEffect(useCallback(() => {
     if (!browseCategory) return loadExplore();
   }, [browseCategory, loadExplore]));
@@ -644,14 +643,17 @@ const SearchScreen: React.FC = () => {
       const request = searchRequests.current.begin(scope, page);
       if (!request) return;
       const current = request.current;
-      if (page === 1) setLoadingMore(false);
+      if (page === 1) {
+        setLoadingMore(false);
+        reading.current = false;
+      }
 
       if (page === 1) {
         setVideoQuery(null);
         setLoading(true);
         if (!append) {
           setAccounts([]);
-          setContent([]);
+          setContentPages(NO_PAGES);
         }
       } else {
         setLoadingMore(true);
@@ -662,7 +664,11 @@ const SearchScreen: React.FC = () => {
         if (!current()) return;
         if (res.accounts) {
           if (append) {
-            setAccounts((prev) => [...prev, ...res.accounts!.items]);
+            // The All tab sends the same few people with every page.
+            setAccounts((prev) => {
+              const more = newRows(prev, res.accounts!.items, (a) => a.address.toLowerCase());
+              return more.length ? [...prev, ...more] : prev;
+            });
           } else {
             setAccounts(res.accounts.items);
           }
@@ -674,13 +680,13 @@ const SearchScreen: React.FC = () => {
 
         if (res.content) {
           if (append) {
-            setContent((prev) => [...prev, ...res.content!.items]);
+            setContentPages((prev) => [...prev, newRows(prev.flat(), res.content!.items, (item) => item.tokenId)]);
           } else {
-            setContent(res.content.items);
+            setContentPages([res.content.items]);
           }
           setContentPagination(res.content.pagination);
         } else if (!append) {
-          setContent([]);
+          setContentPages(NO_PAGES);
           setContentPagination(null);
         }
 
@@ -741,6 +747,7 @@ const SearchScreen: React.FC = () => {
   const idleListRef = useRef<FlatList<UnifiedFeedItem>>(null);
   const pickBrowseCategory = useCallback((category: string | null) => {
     setBrowseCategory(category);
+    reading.current = false;
     idleListRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, []);
   const settleTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -752,7 +759,7 @@ const SearchScreen: React.FC = () => {
       showHeader();
       setSearchQuery.initialize("");
       setAccounts([]);
-      setContent([]);
+      setContentPages(NO_PAGES);
       setAccountsPagination(null);
       setContentPagination(null);
       setSuggestions([]);
@@ -857,6 +864,13 @@ const SearchScreen: React.FC = () => {
     }
   }, [loadingMore, activeTab, accountsPagination, contentPagination, searchQuery, executeSearch, videoScope, videoHasMore, video.results, video.pending, video.advance]);
 
+  const scopedSearch = activeTab !== "accounts" && !!parseAuthorSearch(searchQuery);
+  const askMore = useCallback(() => {
+    if (!scopedSearch && !video.notice) handleLoadMore();
+  }, [scopedSearch, video.notice, handleLoadMore]);
+  const personDrawn = useAskAhead(accounts.length, askMore, PEOPLE_AHEAD);
+  const postDrawn = useAskAhead(visibleContent.length, askMore);
+
   const handleRefresh = useCallback(() => {
     if (!searchQuery.trim()) return;
     if (activeTab === "videos") {
@@ -872,7 +886,7 @@ const SearchScreen: React.FC = () => {
     showHeader();
     setSearchQuery.complete(searchQuery, "");
     setAccounts([]);
-    setContent([]);
+    setContentPages(NO_PAGES);
     setAccountsPagination(null);
     setContentPagination(null);
     setSuggestions([]);
@@ -916,15 +930,23 @@ const SearchScreen: React.FC = () => {
     trendingKeyExtractor as (item: unknown, index: number) => string,
     trendingVisibility,
   );
+  const wall = useScrollerWall((!!scroller || !!browseCategory) && !hasSearched, browseCategory,
+    activeTab === "all" ? "all" : (TABS.find((tab) => tab.key === activeTab)?.postType as FeedPostType) ?? "all", !scroller);
+  const wallItems = useMemo(() => (scroller ? wallRows(wall.items) : []), [scroller, wall.items]);
+  // The first rows of the popular wall stand above the lists.
+  const wallListRows = useMemo(() => (browseCategory ? wallItems : wallItems.slice(WALL_LEAD_ROWS)), [browseCategory, wallItems]);
+  const wallRowDrawn = useAskAhead(wallListRows.length, wall.loadMore, WALL_ROWS_AHEAD);
+  const topicDrawn = useAskAhead(wall.items.length, wall.loadMore);
   const earnedRows = !browseCategory && earnedSort !== "reactions";
   const renderTrendingItem = useCallback(
-    ({ item, index }: { item: UnifiedFeedItem; index: number }) => (
-      <>
+    ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
+      if (browseCategory && reading.current) topicDrawn(index);
+      return <>
         {earnedRows ? <EarnedLine item={item} sort={earnedSort} rank={index + 1} /> : null}
         <VisibleExploreCard item={item} rowKey={trendingKeyExtractor(item, index)} store={trendingVisibility} />
-      </>
-    ),
-    [trendingKeyExtractor, trendingVisibility, earnedRows, earnedSort],
+      </>;
+    },
+    [trendingKeyExtractor, trendingVisibility, earnedRows, earnedSort, browseCategory, topicDrawn],
   );
 
   // Only rows in view may hold a native player, and only one autoplays.
@@ -937,19 +959,24 @@ const SearchScreen: React.FC = () => {
 
   const renderContentItem = useCallback(
     ({ item, index }: { item: SearchContentResult; index: number }) => {
+      // A search asks for what fills the screen. The rest once a finger moves it.
+      if (reading.current) postDrawn(index);
       const key = contentKeyExtractor(item, index);
       return <VisibleSearchCard item={item} rowKey={key} store={contentVisibility} />;
     },
-    [contentKeyExtractor, contentVisibility],
+    [contentKeyExtractor, contentVisibility, postDrawn],
   );
 
   const renderAccountItem = useCallback(
-    ({ item }: { item: SearchAccountResult }) => (
-      <View className="px-4">
-        <SearchAccountCard account={item} onFollowChange={handleFollowChange} />
-      </View>
-    ),
-    [handleFollowChange],
+    ({ item, index }: { item: SearchAccountResult; index: number }) => {
+      if (reading.current) personDrawn(index);
+      return (
+        <View className="px-4">
+          <SearchAccountCard account={item} onFollowChange={handleFollowChange} />
+        </View>
+      );
+    },
+    [handleFollowChange, personDrawn],
   );
 
   const accountKeyExtractor = useCallback(
@@ -997,14 +1024,13 @@ const SearchScreen: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
   const { menu: tileMenu, hold: holdTile } = useHeldPostMenu();
   const openTile = useOpenTile();
-  const wall = useScrollerWall(!!scroller && !hasSearched, browseCategory,
-    activeTab === "all" ? "all" : (TABS.find((tab) => tab.key === activeTab)?.postType as FeedPostType) ?? "all");
-  const wallItems = useMemo(() => wallRows(wall.items), [wall.items]);
   const weekRows = useMemo(() => wallRows(trendingVideos), [trendingVideos]);
   const resultRows = useMemo(() => (scroller ? wallRows(visibleContent.map(toFeedItem)) : []), [scroller, visibleContent]);
-  const renderTileRow = useCallback(({ item }: { item: UnifiedFeedItem[] }) => (
-    <ScrollerTileRow items={item} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />
-  ), [screenWidth, openTile, holdTile]);
+  const resultRowDrawn = useAskAhead(resultRows.length, askMore, WALL_ROWS_AHEAD);
+  const renderTileRow = useCallback(({ item, index }: { item: UnifiedFeedItem[]; index: number }) => {
+    if (reading.current) (hasSearched ? resultRowDrawn : wallRowDrawn)(index);
+    return <ScrollerTileRow items={item} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />;
+  }, [screenWidth, openTile, holdTile, hasSearched, resultRowDrawn, wallRowDrawn]);
   const wallLead = useMemo(() => {
     if (!scroller) return null;
     if (wall.loading) return <ScrollerWallLoading screenWidth={screenWidth} />;
@@ -1016,7 +1042,6 @@ const SearchScreen: React.FC = () => {
     ));
   }, [scroller, wall.loading, wall.failed, wall.retry, browseCategory, wallItems, screenWidth, openTile, holdTile, t]);
 
-  const scopedSearch = activeTab !== "accounts" && !!parseAuthorSearch(searchQuery);
   const ListFooter = useMemo(() => {
     if (loadingMore || video.pending === "append") {
       return (
@@ -1037,7 +1062,7 @@ const SearchScreen: React.FC = () => {
     }
 
     return null;
-  }, [loadingMore, video.results, video.pending, activeTab, accountsPagination, contentPagination, accounts.length, content.length, scopedSearch, handleLoadMore, t]);
+  }, [loadingMore, video.results, video.pending, activeTab, accountsPagination, contentPagination, scopedSearch, handleLoadMore, t]);
 
   const handleCleanListLayout = useCallback((e: LayoutChangeEvent) => {
     cleanListY.current = e.nativeEvent.layout.y;
@@ -1169,7 +1194,7 @@ const SearchScreen: React.FC = () => {
       }
 
       const shared = {
-        onEndReached: scopedSearch || video.notice ? undefined : handleLoadMore,
+        onEndReached: askMore,
         onEndReachedThreshold: PAGE_LEAD,
         ListHeaderComponent: showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel,
         ListFooterComponent: ListFooter,
@@ -1366,7 +1391,7 @@ const SearchScreen: React.FC = () => {
         <Animated.FlatList
           key="wall"
           {...idle}
-          data={browseCategory ? wallItems : wallItems.slice(WALL_LEAD_ROWS)}
+          data={wallListRows}
           renderItem={renderTileRow}
           keyExtractor={wallRowKey}
           initialNumToRender={browseCategory ? 4 : 1}
@@ -1378,10 +1403,13 @@ const SearchScreen: React.FC = () => {
         />
       );
     }
+    const list = browseCategory
+      ? { rows: wall.items, loading: wall.loading, failed: wall.failed, retry: wall.retry }
+      : { rows: trendingVideos, loading: trendingLoading, failed: trendingFailed, retry: () => retryIdle.current() };
     return (
       <Animated.FlatList
         {...idle}
-        data={trendingLoading ? NO_ROWS : trendingVideos}
+        data={list.loading ? NO_ROWS : list.rows}
         renderItem={renderTrendingItem}
         keyExtractor={trendingKeyExtractor}
         viewabilityConfig={trendingViewability.viewabilityConfig}
@@ -1390,12 +1418,14 @@ const SearchScreen: React.FC = () => {
         maxToRenderPerBatch={1}
         windowSize={7}
         removeClippedSubviews={false}
-        ListEmptyComponent={trendingLoading ? (
+        onEndReached={browseCategory ? wall.loadMore : undefined}
+        onEndReachedThreshold={PAGE_LEAD}
+        ListEmptyComponent={list.loading ? (
           <View className="px-2 pt-2">
             <FeedCardSkeleton count={3} />
           </View>
-        ) : trendingFailed ? (
-          <PageEmpty title={t("common.failedToLoad")} action={<KitButton label={t("common.retry")} onPress={() => retryIdle.current()} />} />
+        ) : list.failed ? (
+          <PageEmpty title={t("common.failedToLoad")} action={<KitButton label={t("common.retry")} onPress={() => void list.retry()} />} />
         ) : browseCategory ? (
           <PageEmpty title={t("explorePage.noResults")} />
         ) : earnedRows ? (
@@ -1453,7 +1483,7 @@ const SearchScreen: React.FC = () => {
                     if (activeTab === "videos" && next.trim() !== searchQuery.trim()) {
                       invalidateSearch();
                       setVideoQuery(null);
-                      setContent([]);
+                      setContentPages(NO_PAGES);
                       setContentPagination(null);
                     }
                     setSearchQuery(next);

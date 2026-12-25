@@ -36,6 +36,7 @@ jest.mock('../../libs/deeplink.events', () => ({
 }));
 
 import { getActionFromState } from '@react-navigation/core';
+import { TabRouter } from '@react-navigation/routers';
 import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
@@ -63,6 +64,25 @@ const flush = () => new Promise((r) => setImmediate(r));
 beforeEach(() => {
   openBrowser.mockClear();
   openURL.mockClear();
+});
+
+describe('a link to Explore while the app is open', () => {
+  it('turns to the Explore tab and leaves the feed on Home as it was', () => {
+    const state = resolve('/app/explore');
+    expect(target(state).state.routes.map((r: any) => r.name)).toEqual(['Explore']);
+    const root = (getActionFromState(state, linkingConfig.config as any) as any).payload.params;
+    expect(root).toMatchObject({ screen: 'Root', params: { screen: 'Explore' } });
+    expect(root.params.state).toBeUndefined();
+  });
+
+  it('goes back to Home, also when the link started the app', () => {
+    const router = TabRouter({});
+    const options = { routeNames: ['Home', 'Explore'], routeParamList: {}, routeGetIdList: {} };
+    const started = router.getRehydratedState(target(resolve('/app/explore')).state, options);
+    expect(started.routes[started.index].name).toBe('Explore');
+    const back = router.getStateForAction(started, { type: 'GO_BACK' } as any, options) as any;
+    expect(back.routes[back.index].name).toBe('Home');
+  });
 });
 
 describe('a link that starts the app', () => {
@@ -187,7 +207,7 @@ describe('/app routes', () => {
     expect(target(resolve('/app/packs/neon')).params).toEqual({ slug: 'neon' });
   });
 
-  it.each([['arcade', 'Arcade'], ['arcade/okey', 'Okey'], ['stages', 'Root'], ['cinema', 'Cinema']])('opens /app/%s on the same screen as the bare address', async (path, screen) => {
+  it.each([['arcade', 'Arcade'], ['arcade/okey', 'Okey'], ['stages', 'Stages'], ['cinema', 'Cinema']])('opens /app/%s on the same screen as the bare address', async (path, screen) => {
     expect(appStack(resolve(`/app/${path}`)).at(-1)).toBe(screen);
     expect(appStack(resolve(`/${path}`)).at(-1)).toBe(screen);
     await flush();

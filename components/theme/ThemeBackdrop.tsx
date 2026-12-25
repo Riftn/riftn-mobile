@@ -74,8 +74,10 @@ const NO_SCENE = TIER === "veryLow";
  * a phone that keeps taking it away keeps the plain page colour.
  */
 export const SCENE_RETRY_MS = [1500, 10_000, 60_000];
-/** Long enough for the scene's first frames to draw before it is held. */
+/** How long the scene runs on after it is first seen, before it is held. */
 const STILL_AFTER_MS = 1500;
+/** Held by then even if it never said it was drawn. */
+const STILL_AT_LATEST_MS = 60_000;
 
 const ThemeBackdrop: React.FC = () => {
   const { skin, theme, themeHues, brandColors, isLight } = useAppTheme();
@@ -156,16 +158,20 @@ const ThemeBackdrop: React.FC = () => {
 
   // Hold the scene on its first frames for good on a "low" phone.
   const stillTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const onLoadEnd = useCallback(() => {
-    sync();
-    if (!STILL_SCENE) return;
-    stillRef.current = false;
+  const holdIn = useCallback((ms: number) => {
     clearTimeout(stillTimer.current);
     stillTimer.current = setTimeout(() => {
       stillRef.current = true;
       sync();
-    }, STILL_AFTER_MS);
+    }, ms);
   }, [sync]);
+  const onLoadEnd = useCallback(() => {
+    stillRef.current = false;
+    sync();
+    // These are the slow phones: a fixed wait held the scene before its first
+    // frame, which left the page empty behind the cards. It is held once drawn.
+    if (STILL_SCENE) holdIn(STILL_AT_LATEST_MS);
+  }, [holdIn, sync]);
   useEffect(() => () => clearTimeout(stillTimer.current), []);
 
   useEffect(() => {
@@ -207,11 +213,13 @@ const ThemeBackdrop: React.FC = () => {
   const onMessage = useCallback((e: WebViewMessageEvent) => {
     try {
       const msg = JSON.parse(e.nativeEvent.data);
-      if (typeof msg?.frost === "string" && msg.frost.startsWith("data:image/")) setBackdropFrost(msg.frost);
+      if (typeof msg?.frost !== "string" || !msg.frost.startsWith("data:image/")) return;
+      setBackdropFrost(msg.frost);
+      if (STILL_SCENE && msg.drawn && !stillRef.current) holdIn(STILL_AFTER_MS);
     } catch {
       // Not ours.
     }
-  }, []);
+  }, [holdIn]);
 
   // While a feed moves, tick the frost clock every frame so each card keeps
   // the right part of the wallpaper behind it; idle otherwise.

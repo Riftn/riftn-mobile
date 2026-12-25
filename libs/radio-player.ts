@@ -34,6 +34,7 @@ import { createLogger } from "./logger";
 import { toastError } from "./toast";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { registerStationClick, type RadioStation } from "./radio-browser";
+import { stationLogo } from "./radio-logo";
 import { apiClient } from "./api.client";
 import { getAuthToken } from "./auth.utils";
 
@@ -53,7 +54,7 @@ function stationTrack(station: RadioStation) {
     title: station.name,
     artist: subtitle || undefined,
     albumTitle: i18n.t("music.radio", { defaultValue: "Radio" }),
-    artworkUrl: station.favicon || undefined,
+    artworkUrl: stationLogo(station) || undefined,
   };
 }
 

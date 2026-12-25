@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
 import { setRadioVolume, toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
+import { stationLogo } from "../../libs/radio-logo";
 
 type VizStyle = "bars" | "mirror" | "pulse" | "orb";
 
@@ -118,6 +119,7 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
   const tags = station?.tags ? station.tags.split(",").filter(Boolean).slice(0, 3).join(" • ") : "";
 
   if (!station) return null;
+  const logo = stationLogo(station);
 
   const step = (d: number) => setStyleIndex((i) => (i + d + STYLES.length) % STYLES.length);
 
@@ -126,8 +128,8 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
       <View style={[styles.root, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.header}>
           <View style={styles.logo}>
-            {station.favicon && !logoFailed ? (
-              <Image source={{ uri: station.favicon }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setLogoFailed(true)} />
+            {logo && !logoFailed ? (
+              <Image source={{ uri: logo }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setLogoFailed(true)} />
             ) : (
               <Icon name="Radio" size={22} color="#71717A" />
             )}

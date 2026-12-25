@@ -24,6 +24,7 @@ import Icon from "../ui/Icon";
 import { useStages } from "../../context/StageContext";
 import { stopRadio, toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { getCountryFlag, getPrimaryTags } from "../../libs/radio-browser";
+import { stationLogo } from "../../libs/radio-logo";
 import RadioFullscreen from "./RadioFullscreen";
 
 const RadioMiniPlayer: React.FC = () => {
@@ -37,13 +38,14 @@ const RadioMiniPlayer: React.FC = () => {
   if (!station) return null;
 
   const tags = getPrimaryTags(station.tags, 1);
+  const logo = stationLogo(station);
   const liveBarShowing = !!currentSpace && isConnected;
 
   return (
     <View style={[styles.container, theme === 'glass' && skin?.card, liveBarShowing && styles.aboveLiveBar]}>
       <View style={styles.logo}>
-        {station.favicon && failedLogoUri !== station.favicon ? (
-          <Image source={{ uri: station.favicon }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setFailedLogoUri(station.favicon)} />
+        {logo && failedLogoUri !== logo ? (
+          <Image source={{ uri: logo }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setFailedLogoUri(logo)} />
         ) : (
           <Icon name="Radio" size={16} color="#808089" />
         )}

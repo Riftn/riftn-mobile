@@ -32,7 +32,7 @@ describe('live viewer transport', () => {
 
     expect(player).toContain('{whepLive.stream ? (');
     // The ladder is still there, behind the WebRTC branch.
-    expect(player).toMatch(/whepLive\.stream \? \([\s\S]*?<VideoArea/);
+    expect(player).toMatch(/whepLive\.stream \? \([\s\S]*?videoArea\n/);
   });
 
   it('latches failure so the picture cannot flap between transports', () => {
@@ -127,5 +127,16 @@ describe('live viewer silent WebRTC', () => {
     const whep = readSource('libs', 'whep.ts');
     expect(whep).toContain("pc.addEventListener?.('icecandidate', onCandidate);");
     expect(whep).toContain('throw new WhepRefusedError(response.status)');
+  });
+
+  it('gives a locked live its panel, over the taps of the picture', () => {
+    const player = readSource('components', 'VideoPlayer', 'LiveStreamPlayer.tsx');
+    // A locked stream has no URL, so asking for one left the room black.
+    expect(player).toContain('(isPlayable ? isLiveEffective && !isSignedIn && !!effectiveVideoUrl : isLiveEffective || isPlayingReplay)');
+    const taps = player.indexOf('<GestureDetector gesture={pictureGesture}>');
+    const panel = player.indexOf('{gated ? <View pointerEvents="box-none"');
+    expect(taps).toBeGreaterThan(-1);
+    expect(panel).toBeGreaterThan(taps);
+    expect(readSource('components', 'VideoPlayer', 'VideoArea.tsx')).not.toMatch(/<View className=\{gate/);
   });
 });

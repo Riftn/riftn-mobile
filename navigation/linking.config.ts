@@ -60,7 +60,11 @@ const FEED_LINK_TABS: Record<string, PostTypeOption | undefined> = { shorts: 'sh
 /** Other addresses of a page that is declared once below. */
 const SAME_PAGE: Record<string, string> = { careers: '/app/jobs' };
 
-/** Explore on its own tab, or a search open over Home. */
+/**
+ * Explore on its own tab, or a search open over Home. Only the tab is named:
+ * a list of tabs is taken as a fresh set, which threw away the feed Home had
+ * and left Back on a loading page. Back from a single tab still lands on Home.
+ */
 const exploreState = (query?: string) =>
   ({
     routes: [
@@ -69,7 +73,7 @@ const exploreState = (query?: string) =>
         state: {
           routes: query
             ? [{ name: ScreenNames.Root }, { name: ScreenNames.Search, params: { query } }]
-            : [{ name: ScreenNames.Root, state: { routes: [{ name: ScreenNames.Home }, { name: ScreenNames.Explore }], index: 1 } }],
+            : [{ name: ScreenNames.Root, state: { routes: [{ name: ScreenNames.Explore }] } }],
         },
       },
     ],
@@ -426,6 +430,7 @@ export const DeepLinkPaths = {
   APPS: 'apps',
   ARCADE_GAME: 'arcade/:slug',
   ARCADE: 'arcade',
+  STAGES: 'stages',
 
   // DePin — dehub.io/depin, the community node network. Top-level on web.
   DEPIN: 'depin',
@@ -720,6 +725,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           },
 
           [ScreenNames.Arcade]: DeepLinkPaths.ARCADE,
+
+          [ScreenNames.Stages]: DeepLinkPaths.STAGES,
 
           [ScreenNames.MiniAppDev]: {
             path: DeepLinkPaths.MINI_APP_DEV,
@@ -1055,13 +1062,14 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       return homeState();
     }
     if (segments[0] === 'stages') {
-      // Only the numeric shape is one stage; a bare /stages is the hub itself,
-      // which the handler opens with no id to join.
-      const rawShortId = segments[1] && /^\d+$/.test(segments[1]) ? Number(segments[1]) : undefined;
+      // Only the numeric shape is one stage; a bare /stages is the hub, a page
+      // of its own that opens over whatever was showing, like the arcade.
+      if (!segments[1] || !/^\d+$/.test(segments[1])) return getStateFromPath('/stages', options);
+      const rawShortId = Number(segments[1]);
       // Stage 15 was replaced by stage 18; old links open the new one.
       const shortId = rawShortId === 15 ? 18 : rawShortId;
       logger.info('Stage deep link', { shortId });
-      emitStageDeepLink(shortId != null ? { shortId, ...quote } : {});
+      emitStageDeepLink({ shortId, ...quote });
       return homeState();
     }
 

@@ -27,6 +27,19 @@ export function nextFeedPage(page: FeedPage, pageNumber: number, pageSize: numbe
 }
 
 /**
+ * The rows of a landed page that the list does not hold yet. Somebody new at
+ * the top moves everyone down a place, so a page can start with rows already
+ * on screen.
+ */
+export function newRows<T>(rows: readonly T[], landed: readonly T[], keyOf: (row: T) => string | number): T[] {
+  const seen = new Set(rows.map(keyOf));
+  return landed.filter((row) => {
+    const key = keyOf(row);
+    return !seen.has(key) && !!seen.add(key);
+  });
+}
+
+/**
  * Row wrappers, keyed on the raw row they wrap. The list runs every row through
  * here again whenever any cached page changes (the live-count poll patches a
  * handful of rows every ten seconds), and a fresh `{ ...it }` per row handed

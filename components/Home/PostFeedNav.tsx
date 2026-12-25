@@ -21,7 +21,7 @@ export default function PostFeedNav({ onBack, withLogo = false }: { onBack: () =
   const navigation = useNavigation<any>();
   const { openDrawer } = useDrawerActions();
   const { t } = useTranslation();
-  const scroller = useAppTheme().theme === "scroller";
+  const { theme, skin } = useAppTheme();
   const items = useFeedNavItems();
   const [sourceTab] = useState(() => homeTabEvents.visibleTab());
   const activeIndex = Math.max(0, items.findIndex(item => item.postType === sourceTab));
@@ -44,8 +44,9 @@ export default function PostFeedNav({ onBack, withLogo = false }: { onBack: () =
     else openFeed(items[activeIndex].postType);
   }, [navigation, onBack, openFeed, items, activeIndex]);
 
-  // Scroller: a post is a page of its own, with its name over it.
-  if (scroller) {
+  // Scroller and Immersive: a post is a page of its own, with its name over
+  // it. Neither has the pill on its feed.
+  if (theme === "scroller" || (theme === "immersive" && !skin)) {
     return (
       <View testID="post-feed-nav">
         <ScreenHeader title={t("screens.post", "Post")} canGoBack onBackPress={handleBack} />

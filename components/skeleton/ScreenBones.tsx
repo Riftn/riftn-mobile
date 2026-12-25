@@ -18,11 +18,12 @@ const BONES = require('../../navigation/screenBones.json') as Record<string, Scr
 /**
  * Today's pages, measured at 390 points wide from the top of the page: first
  * on the themes with a live background (glass panes), then on the plain ones
- * (no boxes at all). They come first. The files below hold the few pages this
+ * (no boxes at all), then on Scroller where its own layout of the page is
+ * another one. They come first. The files below hold the few pages this
  * pass could not fill with content. Measure again when a page is redrawn: a
  * shape the page does not have is a second layout to watch change.
  */
-const PHONE = require('../../navigation/screenBonesPhone.json') as Record<string, [string, string] | undefined>;
+const PHONE = require('../../navigation/screenBonesPhone.json') as Record<string, [string, string, string?] | undefined>;
 const PHONE_WIDTH = 390;
 const PHONE_HEIGHT = 844;
 
@@ -67,14 +68,16 @@ const BARE_ROUTES = new Set([
 ]);
 export const isBareRoute = (routeName: string | undefined): boolean => !!routeName && BARE_ROUTES.has(routeName);
 
-export function screenBonesFor(routeName: string | undefined, canvas = true): ScreenBonesEntry | undefined {
+export type BonesLook = 'scene' | 'plain' | 'scroller';
+
+export function screenBonesFor(routeName: string | undefined, look: BonesLook = 'scene'): ScreenBonesEntry | undefined {
   if (!routeName) return undefined;
   const entry = BONES[routeName];
   const measured = Array.isArray(entry) && entry[3] ? entry : undefined;
   const phone = PHONE[routeName];
   // iPhone keeps the notice where that is all the page is there.
   if (phone && !(Platform.OS === 'ios' && measured && measured[3] === iosOnlyNotice())) {
-    return [PHONE_WIDTH, PHONE_HEIGHT, 0, phone[canvas ? 0 : 1]];
+    return [PHONE_WIDTH, PHONE_HEIGHT, 0, look === 'scene' ? phone[0] : (look === 'scroller' && phone[2]) || phone[1]];
   }
   if (Platform.OS === 'ios') return measured ?? FULL.both[routeName];
   // Some pages leave parts out on iPhone, so a page measured on Android keeps that layout there.
@@ -96,6 +99,9 @@ function shapes(raw: string) {
   }
   return list;
 }
+
+/** From this many square points on, a picture waits as softly as a card: as strongly as a line of text it is a slab. */
+const BIG_PICTURE = 5000;
 
 /** A page drawn as grey shapes where its text, pictures and cards will be. */
 export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
@@ -124,7 +130,10 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
   return (
     <View ref={box} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      {list.map(([x, y, w, h, r, kind], i) => (
+      {list.map(([x, y, w, h, r, kind], i) => {
+        const card = kind === 's';
+        const soft = card || (kind === 'b' && BIG_PICTURE < (w / 1000) * width * h);
+        return (
         <View key={i} style={{
           position: 'absolute',
           left: (x / 1000) * width,
@@ -132,11 +141,12 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
           width: (w / 1000) * width,
           height: h,
           borderRadius: square ? 0 : r,
-          backgroundColor: kind === 's' ? panel : fill,
-          borderWidth: kind === 's' ? StyleSheet.hairlineWidth : 0,
+          backgroundColor: soft ? panel : fill,
+          borderWidth: card ? StyleSheet.hairlineWidth : 0,
           borderColor: panel,
         }} />
-      ))}
+        );
+      })}
     </View>
   );
 }

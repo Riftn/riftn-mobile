@@ -256,6 +256,8 @@ const singleImageWidthFor = (screenWidth: number) => screenWidth - 42;
 // Galaxy S24+ those copies were most of the slow frames while scrolling.
 // Tapping a picture still opens the full original.
 const feedFetchWidth = (widthPt: number) => widthPt * Math.min(1, maxImageDensity() / PixelRatio.get());
+/** The width a card on this screen asks for its photos at, so whoever asks ahead gets the same copy. */
+export const feedPhotoWidth = (screenWidth: number) => feedFetchWidth(imageWidthFor(screenWidth));
 // Width, in points, of the thumbnail a locked post blurs. 20px of blur on a
 // 96px-wide image reads exactly like 20px of blur on the full one.
 const LOCKED_PREVIEW_WIDTH = 32;

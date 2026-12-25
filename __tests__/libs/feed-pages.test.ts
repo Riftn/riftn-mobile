@@ -1,9 +1,16 @@
-import { createFeedPageReader, flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
+import { createFeedPageReader, flattenFeedPages, newRows, nextFeedPage } from "../../libs/feed-pages";
 
 it('continues beyond short or empty pages when the server has more posts', () => {
   expect(nextFeedPage({ result: [{ tokenId: 1 }], pagination: { hasMore: true } }, 1, 20)).toBe(2);
   expect(nextFeedPage({ result: [], pagination: { hasMore: true } }, 2, 20)).toBe(3);
   expect(nextFeedPage({ result: Array(20).fill({}), pagination: { hasMore: false } }, 3, 20)).toBeUndefined();
+});
+
+it('takes only the rows a list does not hold yet', () => {
+  const row = (tokenId: number) => ({ tokenId });
+  const landed = [row(3), row(4), row(4), row(5)];
+  expect(newRows([row(1), row(2), row(3)], landed, (r) => r.tokenId)).toEqual([row(4), row(5)]);
+  expect(newRows([row(3), row(4), row(5)], landed, (r) => r.tokenId)).toEqual([]);
 });
 
 const none = () => false;

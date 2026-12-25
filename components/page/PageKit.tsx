@@ -56,6 +56,7 @@ export function useKitColors() {
     activeInk: app.skin?.material === 'glass' || themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
     card: app.colors?.card ?? "#18181B",
     cardMaterial: app.skin?.card,
+    page: app.skin?.page,
     primaryMaterial: app.skin?.centre,
     primaryInk: app.skin?.centreIcon ?? '#0B0B0C',
   };
@@ -272,7 +273,7 @@ export function PaneRow({ first, last, children }: { first: boolean; last: boole
  * the open page. `pinned` is for tabs and sort words that stay under the title
  * while rows pass behind them: tighter, and the rows don't show through.
  * `gutter` is the side padding of the list it sits in, so the pane lines up
- * with the others and the words stay where they were. `edge` is for rows that
+ * with the others, its words the usual 12 in from its edge. `edge` is for rows that
  * bring their own side padding. `openStyle` counts on the open page only.
  */
 export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children }: { style?: StyleProp<ViewStyle>; openStyle?: StyleProp<ViewStyle>; pinned?: boolean; edge?: boolean; gutter?: number; children?: React.ReactNode }) {
@@ -281,8 +282,12 @@ export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children
   const frosted = useCardFrost() && !!pane;
   const frost = React.useRef<FrostPlacer>(null);
   if (!pane) return <View style={openStyle ? [style, openStyle] : style}>{children}</View>;
+  // Glass and Lava Lamp have no frost to lay under it: their own page colour
+  // is, or the names of the rows going past stand among the tabs.
+  const backed = pinned && !frosted && !!c.page;
   return (
-    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={[style, pinned ? styles.pinned : styles.pane, edge && { paddingHorizontal: 0 }, gutter > 0 && { marginHorizontal: 8 - gutter, paddingHorizontal: Math.max(4, gutter - 8) }, pane, frosted && { backgroundColor: "transparent" }]}>
+    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={[style, pinned ? styles.pinned : styles.pane, edge && { paddingHorizontal: 0 }, gutter > 0 && { marginHorizontal: 8 - gutter, paddingHorizontal: 12 }, pane, frosted && { backgroundColor: "transparent" }, backed && { backgroundColor: c.page }]}>
+      {backed ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: pane.backgroundColor }]} /> : null}
       {frosted ? <CardFrost page placer={frost} radius={Number(pane.borderRadius ?? 12)} tint={pane.backgroundColor} /> : null}
       <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
     </View>

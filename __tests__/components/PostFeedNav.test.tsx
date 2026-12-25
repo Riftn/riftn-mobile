@@ -43,8 +43,8 @@ beforeEach(() => {
   mockTheme = "system";
 });
 
-it("gives the post its own titled header under Scroller", () => {
-  mockTheme = "scroller";
+it.each(["scroller", "immersive"])("gives the post its own titled header under %s", (name) => {
+  mockTheme = name;
   const onBack = jest.fn();
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<PostFeedNav onBack={onBack} withLogo />); });

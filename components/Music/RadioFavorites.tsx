@@ -17,6 +17,7 @@ import { useUser } from "../../context/AuthContext";
 import { toastSuccess } from "../../libs/toast";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import type { RadioStation } from "../../libs/radio-browser";
+import { stationLogo } from "../../libs/radio-logo";
 import {
   migrateLegacyLikedStations,
   toggleRadioFavorite,
@@ -87,7 +88,7 @@ const FavoriteTile: React.FC<{ station: RadioStation }> = ({ station }) => {
   const [failed, setFailed] = useState(false);
   const isCurrent = current?.stationuuid === station.stationuuid;
   const playing = isCurrent && isPlaying;
-  const logo = !failed && station.favicon ? station.favicon : undefined;
+  const logo = failed ? null : stationLogo(station);
   return (
     <Pressable
       onPress={() => toggleRadioStation(station)}

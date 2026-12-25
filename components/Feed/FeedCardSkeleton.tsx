@@ -8,6 +8,9 @@ import SmartImage from "../common/SmartImage";
 import { useRouteBusy } from '../../context/RouteBusyContext';
 import { avatarRadius } from "../../libs/avatar-shape";
 
+/** A post with several photos: the ones on screen when it opens, side by side. */
+export type PhotoStrip = { height: number; photos: { uri?: string; width: number }[] };
+
 interface FeedCardSkeletonProps {
   count?: number;
   cinematic?: boolean;
@@ -16,7 +19,7 @@ interface FeedCardSkeletonProps {
   /** The feed of written posts: no picture in any of its rows. */
   words?: boolean;
   /** The picture that was tapped to open this post: it is drawn, not promised. */
-  photo?: { uri?: string; ratio: number };
+  photo?: { uri?: string; ratio: number; strip?: PhotoStrip };
   /** Further down a page that is already open: it doesn't hold the page back. */
   below?: boolean;
 }
@@ -48,7 +51,15 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
         // The space under it belongs to the box around it: on the picture itself
         // a margin is taken off its shape, and it came out narrower than the photo.
         const frame = { borderRadius: edge || isMinimal ? 0 : shape };
-        const drawn = !media ? null : photo ? (
+        const drawn = !media ? null : photo?.strip ? (
+          <View style={[frame, { height: photo.strip.height + 2, borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", backgroundColor: "rgba(255,255,255,0.03)", overflow: "hidden", flexDirection: "row", gap: 8 }]}>
+            {photo.strip.photos.map(({ uri, width }, i) => (
+              <View key={i} style={{ width, height: "100%", flexShrink: 0, borderRadius: frame.borderRadius, overflow: "hidden", backgroundColor: "rgba(128,128,128,0.08)" }}>
+                {!!uri && <SmartImage source={uri} contentFit="cover" style={StyleSheet.absoluteFill} />}
+              </View>
+            ))}
+          </View>
+        ) : photo ? (
           <View style={[frame, { aspectRatio: photo.ratio, overflow: "hidden", backgroundColor: "rgba(128,128,128,0.08)" }]}>
             {!!photo.uri && <SmartImage source={photo.uri} contentFit="cover" style={StyleSheet.absoluteFill} />}
           </View>

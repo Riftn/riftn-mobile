@@ -37,3 +37,21 @@ export function fitFeedImageWithin(
     height: heightCap,
   };
 }
+
+/**
+ * How a post with several photos lays them out: one strip as tall as its
+ * tallest photo. A shorter photo is cropped to fill the strip at full width, a
+ * tall one keeps its shape, so the next one peeks in beside it.
+ */
+export function galleryStripSizes(width: number, aspects: readonly (number | undefined)[], maxHeight: number): { height: number; widths: number[] } {
+  const known = aspects.filter((ratio): ratio is number => !!ratio && Number.isFinite(ratio));
+  const tallest = known.length ? Math.min(...known) : undefined;
+  const height = fitFeedImageWithin(width, tallest ?? FEED_IMAGE_FALLBACK_ASPECT, maxHeight).height;
+  return {
+    height,
+    widths: aspects.map(ratio => {
+      const own = fitFeedImageWithin(width, ratio ?? tallest ?? FEED_IMAGE_FALLBACK_ASPECT, maxHeight);
+      return own.height < height - 1 ? width : own.width;
+    }),
+  };
+}

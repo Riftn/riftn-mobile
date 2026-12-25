@@ -224,6 +224,9 @@ const MEDIA_SEARCH = navOrderId("nav.explore");
 const MEDIA_ALERTS = navOrderId("nav.notifications");
 const MEDIA_MESSAGES = navOrderId("nav.messages");
 const MEDIA_PROFILE = navOrderId("nav.profile");
+// Not read from the filtered list: that one leaves notifications out while
+// signed out, and the slot then said Profile a second time.
+const ALERTS_ITEM = SCROLL_NAV_ITEMS.find((item) => navOrderId(item.labelKey) === MEDIA_ALERTS);
 const CREATE_ID = "create";
 const CREATE_SLOT = 2;
 const BAR_ENTRIES: BarEntry[] = [
@@ -1162,7 +1165,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           {barSlots.map((id, index) => {
             if (edgeBar && index < 5) {
               const create = id === CREATE_ID;
-              const alerts = id === MEDIA_ALERTS ? barById.get(id)?.item : undefined;
+              const alerts = id === MEDIA_ALERTS ? ALERTS_ITEM : undefined;
               const shortsKey = id === MEDIA_SEARCH && showShorts;
               const route = id === MEDIA_HOME || shortsKey ? ScreenNames.Home : id === MEDIA_SEARCH ? ScreenNames.Explore
                 : id === MEDIA_PROFILE ? ScreenNames.ProfileTab : create ? ScreenNames.UploadTab : ScreenNames.DM;
@@ -1178,7 +1181,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                   accessibilityLabel={unread ? _copyNav("copy.79cea90fab21", { defaultValue: "{{value1}}, {{value2}} unread", value1: label, value2: unread }) : label}
                   style={[styles.tabButton, { width: tabW }]}
                   onPress={() => {
-                    if (alerts) { handleScrollItemPress(alerts); return; }
+                    if (alerts) { if (isAuthed) handleScrollItemPress(alerts); else requireAuth(() => handleScrollItemPress(alerts)); return; }
                     haptic.select();
                     if (shortsKey || (id === MEDIA_HOME && onShorts)) {
                       navigation.navigate(ScreenNames.Home, { feedTab: shortsKey ? "short" : "all" });

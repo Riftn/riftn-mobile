@@ -299,7 +299,6 @@ export default function MyWeekScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("myWeek.title", { defaultValue: "Earnings" })}
-        subtitle={t("earningsView.activity", { defaultValue: "Views, likes and tips" })}
         icon="stats"
         tabs={isSignedIn && IS_APP_STORE_BUILD ? (
           <PageTabs
