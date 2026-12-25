@@ -13,7 +13,7 @@ import {
 } from '../services/tvRequest.service';
 import { newTipKey, sendTvTip, tvTipRoom, type TvTipRoom } from '../services/tvTip.service';
 import { tokenAmount } from '../lib/format';
-import { colors, radius, spacing, s } from '../config/theme';
+import { buttonPad, colors, radius, spacing, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
 /** Matches the phone app's quick amounts, trimmed to what fits one TV row. */
@@ -478,15 +478,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    ...buttonPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,
   },
   iconButton: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: buttonPad.paddingVertical,
   },
   actionFocused: {
     backgroundColor: colors.controlFocused,

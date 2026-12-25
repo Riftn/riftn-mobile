@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Txt } from './Txt';
 import { Focusable } from './Focusable';
-import { colors, radius, spacing, s } from '../config/theme';
+import { buttonPad, colors, radius, spacing, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
 export function Loading({ label }: { label?: string }) {
@@ -92,13 +92,11 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    ...buttonPad,
     borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),
     borderColor: colors.border,
-    minWidth: s(170),
     alignItems: 'center',
   },
   buttonFocused: {

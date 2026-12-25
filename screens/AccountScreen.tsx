@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Avatar } from '../components/Avatar';
 import { useRings } from '../services/rings.service';
 import env from '../config/env';
-import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
+import { buttonPad, colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import { t } from '../lib/i18n';
 import { TIPS_ENABLED } from '../lib/storefront';
 
@@ -162,8 +162,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    ...buttonPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,

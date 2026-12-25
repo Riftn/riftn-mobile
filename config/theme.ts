@@ -124,6 +124,15 @@ export const spacing = {
   xxl: s(40),
 } as const;
 
+/**
+ * Space inside a button, matched on all four sides to the eye. A line of text
+ * carries about 5 of its own space above and below the letters, so the sides
+ * are 5 wider than the top. Buttons take these instead of their own numbers.
+ */
+export const buttonPad = { paddingVertical: s(12), paddingHorizontal: s(17) } as const;
+/** The same match for rows of small choices. */
+export const chipPad = { paddingVertical: s(8), paddingHorizontal: s(13) } as const;
+
 export const radius = {
   sm: s(6),
   md: s(10),

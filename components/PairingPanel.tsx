@@ -5,7 +5,7 @@ import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { startPairing, pollPairing, type Pairing } from '../services/pairing.service';
 import env from '../config/env';
-import { colors, radius, spacing, s } from '../config/theme';
+import { buttonPad, chipPad, colors, radius, spacing, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
 const POLL_INTERVAL_MS = 2_500;
@@ -203,8 +203,8 @@ const styles = StyleSheet.create({
   },
   codeBox: {
     alignSelf: 'flex-start',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: s(12),
     borderRadius: radius.lg,
     borderWidth: s(2),
     borderColor: colors.border,
@@ -225,9 +225,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     // Pulled left by its own padding so the icon lines up with the text above;
     // the focus fill still gets room around it.
-    marginLeft: -spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    marginLeft: -chipPad.paddingHorizontal,
+    ...chipPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: 'transparent',
@@ -236,8 +235,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    ...buttonPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,

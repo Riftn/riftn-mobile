@@ -8,7 +8,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { useTvTheme } from '../contexts/ThemeContext';
 import { withAlpha } from '../config/themes';
 import { Badge } from './Badge';
-import { colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
+import { buttonPad, colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
 import { formatCount, viewsLabel } from '../lib/format';
 import { t } from '../lib/i18n';
 import { useTranslatedTitle } from '../lib/translateTitle';
@@ -182,13 +182,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   button: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: s(12),
+    ...buttonPad,
     borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),
     borderColor: colors.border,
-    minWidth: s(150),
     alignItems: 'center',
   },
 });

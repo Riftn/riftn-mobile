@@ -4,7 +4,7 @@ import { Focusable } from './Focusable';
 import { Txt } from './Txt';
 import { useFocusColors } from '../lib/useFocusColors';
 import { t } from '../lib/i18n';
-import { colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
+import { chipPad, colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
 
 export interface Pill {
   id: string;
@@ -120,8 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + s(2),
+    ...chipPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,

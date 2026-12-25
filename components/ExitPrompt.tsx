@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { TVFocusGuideView } from '../lib/tv';
-import { colors, radius, spacing, s } from '../config/theme';
+import { buttonPad, colors, radius, spacing, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
 export interface ExitPromptProps {
@@ -84,8 +84,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    ...buttonPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,

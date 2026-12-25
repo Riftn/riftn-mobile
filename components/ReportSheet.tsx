@@ -4,7 +4,7 @@ import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { TVFocusGuideView } from '../lib/tv';
 import { sendReport, type ReportResult, type ReportTarget } from '../services/report.service';
-import { colors, radius, spacing, s } from '../config/theme';
+import { chipPad, colors, radius, spacing, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
 /** The ids the server knows, in the order the phone app lists them. */
@@ -147,8 +147,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   option: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    ...chipPad,
     borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
