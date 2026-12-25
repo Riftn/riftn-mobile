@@ -197,30 +197,31 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
           >
             {displayName}
           </Text>
-          {badgeImage && (
-            <Pressable
-              ref={badgeRef}
-              onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImage), badgeRef.current)}
-              hitSlop={6}
-              style={{
-                flexShrink: 0,
-                height: DISPLAY_NAME_LINE_HEIGHT,
-                marginLeft: HOLDER_BADGE_GAP,
-                justifyContent: "center",
-              }}
-            >
-              {/* The still bitmap is shared; motion mounts only while this badge is active. */}
-              <BadgeArtwork
-                source={badgeImage}
-                style={[
-                  getBadgeOpticalStyle(badgeImage, HOLDER_BADGE_SIZE, 0, DISPLAY_NAME_LINE_HEIGHT),
-                ]}
-                resizeMode="contain"
-                fadeDuration={0}
-              />
-            </Pressable>
-          )}
-          <PremiumMark address={address} style={{ height: DISPLAY_NAME_LINE_HEIGHT, marginLeft: 5 }} />
+          <PremiumMark address={address} style={{ height: DISPLAY_NAME_LINE_HEIGHT, marginLeft: 5 }}>
+            {badgeImage && (
+              <Pressable
+                ref={badgeRef}
+                onPress={() => openBadgeShowcase(tierForBadgeImage(badgeImage), badgeRef.current)}
+                hitSlop={6}
+                style={{
+                  flexShrink: 0,
+                  height: DISPLAY_NAME_LINE_HEIGHT,
+                  marginLeft: HOLDER_BADGE_GAP,
+                  justifyContent: "center",
+                }}
+              >
+                {/* The still bitmap is shared; motion mounts only while this badge is active. */}
+                <BadgeArtwork
+                  source={badgeImage}
+                  style={[
+                    getBadgeOpticalStyle(badgeImage, HOLDER_BADGE_SIZE, 0, DISPLAY_NAME_LINE_HEIGHT),
+                  ]}
+                  resizeMode="contain"
+                  fadeDuration={0}
+                />
+              </Pressable>
+            )}
+          </PremiumMark>
           {address && (
             <View
               style={{

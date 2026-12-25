@@ -131,8 +131,9 @@ export default function NetworkPersonSheet({
             <View className="flex-1 ml-3">
               <View className="flex-row items-center">
                 <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>{name}</Text>
-                <UserBadge user={user} size={15} lineHeight={20} />
-                <PremiumMark address={user.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+                <PremiumMark address={user.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+                  <UserBadge user={user} size={15} lineHeight={20} />
+                </PremiumMark>
               </View>
               {user.username ? (
                 <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{user.username}</Text>

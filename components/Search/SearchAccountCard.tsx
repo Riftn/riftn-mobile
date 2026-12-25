@@ -98,14 +98,15 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
           >
             {displayName}
           </Text>
-          {badgeImg ? (
-            <BadgeArtwork
-              source={badgeImg}
-              style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
-              contentFit="contain"
-            />
-          ) : null}
-          <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }} />
+          <PremiumMark address={account.address} size={14} style={{ height: 20, marginLeft: 3 }}>
+            {badgeImg ? (
+              <BadgeArtwork
+                source={badgeImg}
+                style={getBadgeOpticalStyle(badgeImg, 14, 0, 20)}
+                contentFit="contain"
+              />
+            ) : null}
+          </PremiumMark>
         </View>
         {/* <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
           @{username}

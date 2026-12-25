@@ -72,10 +72,11 @@ const PersonRow = memo(function PersonRow({ item, sub, onPress }: { item: Person
           <Text className="text-white text-[15px] font-semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
             {nameOf(item)}
           </Text>
-          {badgeImg ? (
-            <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-          ) : null}
-          <PremiumMark address={addrOf(item)} size={15} style={{ height: 21 }} />
+          <PremiumMark address={addrOf(item)} size={15} style={{ height: 21 }}>
+            {badgeImg ? (
+              <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
+            ) : null}
+          </PremiumMark>
         </View>
         {sub ? (
           <Text className="text-theme-neutrals-400 text-[12px] mt-0.5" numberOfLines={1}>{sub}</Text>

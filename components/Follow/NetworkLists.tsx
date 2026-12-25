@@ -219,8 +219,9 @@ export default function NetworkLists({
         <View className="flex-1">
           <View className="flex-row items-center">
             <Text className="text-white text-[14px] font-semibold flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>{name}</Text>
-            <UserBadge user={item.user} size={14} lineHeight={20} />
-            <PremiumMark address={item.user.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+            <PremiumMark address={item.user.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+              <UserBadge user={item.user} size={14} lineHeight={20} />
+            </PremiumMark>
           </View>
           {item.user.username ? <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{item.user.username.replace(/^@/, "")}</Text> : null}
         </View>

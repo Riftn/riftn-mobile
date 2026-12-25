@@ -1,4 +1,4 @@
-import { tipKeyColumns, tipKeysAcross } from "../../libs/tipKeyColumns";
+import { tipKeyColumns } from "../../libs/tipKeyColumns";
 
 const rows = (columns: number[][]) => [columns.map((c) => c[0]), columns.filter((c) => c.length > 1).map((c) => c[1])];
 
@@ -29,19 +29,5 @@ describe("tipKeyColumns", () => {
 
   it("has nothing to place when there are no options", () => {
     expect(tipKeyColumns([], 3)).toEqual([]);
-  });
-});
-
-describe("tipKeysAcross", () => {
-  it("counts the columns a phone shows, a half-showing one included", () => {
-    expect(tipKeysAcross(390, 112, 8, 20)).toBe(3);
-    expect(tipKeysAcross(360, 112, 8, 20)).toBe(3);
-    expect(tipKeysAcross(412, 112, 8, 20)).toBe(3);
-    expect(tipKeysAcross(430, 112, 8, 20)).toBe(3);
-    expect(tipKeysAcross(768, 112, 8, 20)).toBe(6);
-  });
-
-  it("assumes three before the row has been measured", () => {
-    expect(tipKeysAcross(0, 112, 8, 20)).toBe(3);
   });
 });

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, type ReactNode } from "react";
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import Svg, { Path } from "react-native-svg";
@@ -22,12 +22,15 @@ function PremiumNote(props: NoteProps) {
   return <Note {...props} />;
 }
 
-/** The blue tick beside a Premium member's name; a tap says what it is. Draws nothing for everyone else. */
-export function PremiumMark({ address, size, style }: { address?: string | null; size?: number; style?: StyleProp<ViewStyle> }) {
+/**
+ * The blue tick beside a paying member's name; a tap says what it is. Wraps the
+ * animal badge, which shows for everyone else: a name carries one or the other.
+ */
+export function PremiumMark({ address, size, style, children }: { address?: string | null; size?: number; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
   const { t } = useTranslation();
   // The note only mounts once the tick has been tapped: a chat draws hundreds of these.
   const [open, setOpen] = useState<boolean | null>(null);
-  if (!useIsPremium(address)) return null;
+  if (!useIsPremium(address)) return <>{children}</>;
   return (
     <View style={[{ flexShrink: 0, justifyContent: "center" }, style]}>
       <Pressable

@@ -65,14 +65,15 @@ const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => 
           >
             {displayName}
           </Text>
-          {!!badgeImage && (
-            <BadgeArtwork
-              source={badgeImage}
-              style={getBadgeOpticalStyle(badgeImage, 14)}
-              contentFit="contain"
-            />
-          )}
-          <PremiumMark address={item.address} size={15} style={{ height: 20 }} />
+          <PremiumMark address={item.address} size={15} style={{ height: 20 }}>
+            {!!badgeImage && (
+              <BadgeArtwork
+                source={badgeImage}
+                style={getBadgeOpticalStyle(badgeImage, 14)}
+                contentFit="contain"
+              />
+            )}
+          </PremiumMark>
           <NewMemberChip address={item.address} />
         </View>
         {hasUsername && (

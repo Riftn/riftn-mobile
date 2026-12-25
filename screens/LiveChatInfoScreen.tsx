@@ -90,10 +90,11 @@ const UserRow: React.FC<{
           <Text className="text-white text-sm font-medium" numberOfLines={1}>
             {displayName}
           </Text>
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
-          )}
-          <PremiumMark address={user.address} size={14} style={{ height: 20 }} />
+          <PremiumMark address={user.address} size={14} style={{ height: 20 }}>
+            {!!badgeImg && (
+              <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 14, 0, 20)} contentFit="contain" />
+            )}
+          </PremiumMark>
           {user.isModerator && (
             <View className="bg-white/10 rounded px-1.5 py-0.5">
               <Text className="text-theme-neutrals-200 text-[10px] font-bold">{t("liveChat.modBadge")}</Text>

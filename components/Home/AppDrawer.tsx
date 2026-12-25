@@ -1697,14 +1697,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <View style={styles.headerText}>
                     <View style={styles.headerNameRow}>
                       <Text style={[styles.headerName, styles.headerNameText]} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>{displayName}</Text>
-                      {badgeImg && (
-                        <BadgeArtwork
-                          source={badgeImg}
-                          style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 2 }]}
-                          contentFit="contain"
-                        />
-                      )}
-                      <PremiumMark address={user.address} style={{ height: 20, marginLeft: 3 }} />
+                      <PremiumMark address={user.address} style={{ height: 20, marginLeft: 3 }}>
+                        {badgeImg && (
+                          <BadgeArtwork
+                            source={badgeImg}
+                            style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 2 }]}
+                            contentFit="contain"
+                          />
+                        )}
+                      </PremiumMark>
                     </View>
                     {typeof user.followers === "number" || typeof user.followings === "number" ? (
                       <View style={styles.headerCounts} testID="drawer-follow-counts">

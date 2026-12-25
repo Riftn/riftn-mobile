@@ -84,10 +84,11 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
             <Text className="text-[15px] text-white font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {name}
             </Text>
-            {badgeImg ? (
-              <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
-            ) : null}
-            <PremiumMark address={other?.address} size={15} style={{ height: 21 }} />
+            <PremiumMark address={other?.address} size={15} style={{ height: 21 }}>
+              {badgeImg ? (
+                <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 15, 0, 21)} contentFit="contain" />
+              ) : null}
+            </PremiumMark>
           </View>
           <Ionicons name="arrow-redo" size={18} color="#A6A9AC" />
         </TouchableOpacity>

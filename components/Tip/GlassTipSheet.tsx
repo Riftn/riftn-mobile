@@ -92,7 +92,8 @@ import { emitPostTipped, commentTipKey, emitTipMessageSent } from "../../libs/ti
 import { registerTipMessage, bindTipMessage, cancelTipMessage, TIP_MESSAGE_MAX_LENGTH } from "../../services/nft.service";
 import CreatorSupportAd from './CreatorSupportAd';
 import { DIRECT_QUICK_AMOUNTS, MIN_DIRECT_TIP, directTipToken } from "../../libs/direct-tip-tokens";
-import { tipKeyColumns, tipKeysAcross } from "../../libs/tipKeyColumns";
+import GiftPicture from "./GiftPicture";
+import TipPages from "./TipPages";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -116,16 +117,6 @@ const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
 /** One picture per gift, served by the site so the app carries no copies of its own. */
 /** The steps of the sheet: the options, an amount of the sender's own, a note, then the confirmation. */
 type TipStage = "pick" | "amount" | "note" | "confirm";
-
-/** Options two to a column, so they sit in two rows that scroll sideways. */
-const pairsOf = <T,>(items: T[]): T[][] =>
-  items.reduce<T[][]>((columns, item, index) => {
-    if (index % 2 === 0) columns.push([item]);
-    else columns[columns.length - 1].push(item);
-    return columns;
-  }, []);
-
-const GIFT_PICTURES = "https://riftn.com/gift-show/thumbs";
 
 // ── Assets ───────────────────────────────────────────────────────────────────
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
@@ -252,12 +243,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  // How wide the rows of options are, to know how many show at once.
-  const [rowWidth, setRowWidth] = useState(0);
   // Tall enough for two rows of gifts on a short phone, so no step has to scroll.
   const SHEET_MAX_HEIGHT = screenHeight * 0.8;
-  const giftTileWidth = screenHeight < 700 ? 136 : 160;
-  const giftTileSize = { width: giftTileWidth, height: giftTileWidth * 0.75 };
+  const shortPhone = screenHeight < 700;
   const user = useUser();
   const { requireAuth, patchUser } = useAuthActions();
   const { provider, account, chainId } = useWeb3Provider();
@@ -982,51 +970,32 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
       )}
     </>
   );
-  // One picture per gift, cheapest first. The last tile types another amount.
-  const giftTiles = showGifts ? [
-    ...GIFT_LADDER.map((tier) => {
-      const isSelected = selectedPreset === tier.min;
-      return (
-        <TouchableOpacity
-          key={tier.key}
-          testID={`gift-tier-${tier.key}`}
-          accessibilityRole="button"
-          accessibilityState={{ selected: isSelected }}
-          activeOpacity={0.7}
-          onPress={() => pickAmount(tier.min)}
-          style={{ width: giftTileWidth }}
-        >
-          <View style={[styles.giftArt, giftTileSize, isSelected && styles.giftArtOn]}>
-            {/* Shows until the picture arrives, and stays if it never does. */}
-            <Text style={styles.giftEmoji}>{tier.emoji}</Text>
-            <Image
-              source={{ uri: `${GIFT_PICTURES}/${tier.key}.webp` }}
-              style={StyleSheet.absoluteFill}
-              resizeMode="cover"
-            />
-          </View>
-          <View style={styles.giftLabel}>
-            <Text style={styles.giftName} numberOfLines={1}>
-              {t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}
-            </Text>
-            <Text style={styles.giftPrice}>{formatCompactNumber(tier.min)}</Text>
-          </View>
-        </TouchableOpacity>
-      );
-    }),
-    <TouchableOpacity
-      key="other"
-      testID="tip-other-amount"
-      accessibilityRole="button"
-      activeOpacity={0.7}
-      onPress={() => goStage("amount")}
-      style={{ width: giftTileWidth }}
-    >
-      <View style={[styles.giftArt, giftTileSize, styles.otherArt]}>
-        <Text style={styles.otherText}>{t("tip.otherAmount", "Other amount")}</Text>
-      </View>
-    </TouchableOpacity>,
-  ] : [];
+  // Every gift whole with its cost on it, cheapest first.
+  const giftTiles = (tileWidth: number) => GIFT_LADDER.map((tier) => {
+    const isSelected = selectedPreset === tier.min;
+    return (
+      <TouchableOpacity
+        key={tier.key}
+        testID={`gift-tier-${tier.key}`}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isSelected }}
+        activeOpacity={0.7}
+        onPress={() => pickAmount(tier.min)}
+        style={[styles.giftTile, isSelected && styles.giftTileOn]}
+      >
+        <GiftPicture
+          tierKey={tier.key}
+          emoji={tier.emoji}
+          amount={formatCompactNumber(tier.min)}
+          coin={coinImage}
+          size={Math.min(tileWidth - 8, shortPhone ? 84 : 120)}
+        />
+        <Text style={styles.giftName} numberOfLines={2}>
+          {t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}
+        </Text>
+      </TouchableOpacity>
+    );
+  });
   // The amounts of a tip that is not a live gift, as keys to tap.
   const amountKeys = showChips ? [
     ...quickAmounts.map((preset) => {
@@ -1148,20 +1117,21 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                     <>
                       {/* Only the options: a live's gifts by their pictures, or the amounts of a tip. */}
                       {recipientPrivate ? null : (
-                        <ScrollView
-                          horizontal
-                          showsHorizontalScrollIndicator={false}
-                          keyboardShouldPersistTaps="handled"
-                          style={styles.rowBleed}
-                          contentContainerStyle={styles.sideRows}
-                          onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
-                        >
-                          {(showGifts ? pairsOf(giftTiles) : tipKeyColumns(amountKeys, tipKeysAcross(rowWidth, 112, 8, 20))).map((pair, column) => (
-                            <View key={column} style={styles.sideColumn}>{pair}</View>
-                          ))}
-                        </ScrollView>
+                        <TipPages width={screenWidth - 40} tiles={showGifts ? giftTiles : () => amountKeys} />
                       )}
                       <View style={styles.footRow}>
+                        {/* The amounts have a key for it; the gifts are pages of pictures, so it is always in reach here. */}
+                        {showGifts && !recipientPrivate ? (
+                          <TouchableOpacity
+                            testID="tip-other-amount"
+                            accessibilityRole="button"
+                            onPress={() => goStage("amount")}
+                            style={styles.footLink}
+                            activeOpacity={0.7}
+                          >
+                            <Text style={styles.footLinkText}>{t("tip.otherAmount", "Other amount")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
                         {useApp && !recipientPrivate ? (
                           <TouchableOpacity
                             testID="tip-buy-tokens"
@@ -1262,21 +1232,25 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                   ) : shownStage === "note" ? (
                     <>
                       {/* The pick read back, and room to write a line with it. */}
-                      <View style={styles.pickedRow}>
-                        {playsTier ? (
-                          <Image source={{ uri: `${GIFT_PICTURES}/${playsTier.key}.webp` }} style={styles.pickedArt} resizeMode="cover" />
-                        ) : !isSolanaTip ? (
-                          <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
-                        ) : null}
-                        <Text style={styles.pickedText} numberOfLines={1}>
-                          {playsTier ? (
-                            <Text style={styles.pickedName}>
-                              {t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string}{" · "}
-                            </Text>
-                          ) : null}
-                          {`${numericAmount.toLocaleString()} ${unitWord}`}
-                        </Text>
-                      </View>
+                      {playsTier ? (
+                        <View style={styles.pickedGift}>
+                          <GiftPicture
+                            tierKey={playsTier.key}
+                            emoji={playsTier.emoji}
+                            amount={numericAmount.toLocaleString()}
+                            coin={coinImage}
+                            size={shortPhone ? 72 : 96}
+                          />
+                          <Text style={styles.giftName} numberOfLines={1}>
+                            {t(`liveGift.tier.${playsTier.key}`, { defaultValue: playsTier.name }) as string}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={styles.pickedRow}>
+                          {!isSolanaTip ? <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" /> : null}
+                          <Text style={styles.pickedText} numberOfLines={1}>{`${numericAmount.toLocaleString()} ${unitWord}`}</Text>
+                        </View>
+                      )}
                       <View style={styles.noteBox}>
                         <TextInput
                           testID="tip-message"
@@ -1344,17 +1318,28 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                           <Text style={styles.headSub}>{t("tip.amountRequested", "Amount requested")}</Text>
                         ) : null}
                         {playsTier ? (
-                          <Image source={{ uri: `${GIFT_PICTURES}/${playsTier.key}.webp` }} style={[styles.confirmArt, giftTileWidth < 160 && { width: 88, height: 66 }]} resizeMode="cover" />
-                        ) : null}
-                        <Text testID="tip-confirm-amount" style={styles.confirmAmount} numberOfLines={1} adjustsFontSizeToFit>
-                          {shownAmount || "0"}
-                        </Text>
-                        <View style={styles.unitRow}>
-                          {!isSolanaTip && (
-                            <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
-                          )}
-                          <Text style={styles.unitText}>{unitWord}</Text>
-                        </View>
+                          <GiftPicture
+                            large
+                            tierKey={playsTier.key}
+                            emoji={playsTier.emoji}
+                            amount={shownAmount || "0"}
+                            amountTestID="tip-confirm-amount"
+                            coin={coinImage}
+                            size={shortPhone ? 112 : 160}
+                          />
+                        ) : (
+                          <>
+                            <Text testID="tip-confirm-amount" style={styles.confirmAmount} numberOfLines={1} adjustsFontSizeToFit>
+                              {shownAmount || "0"}
+                            </Text>
+                            <View style={styles.unitRow}>
+                              {!isSolanaTip && (
+                                <Image source={coinImage} style={styles.unitCoin} resizeMode="contain" />
+                              )}
+                              <Text style={styles.unitText}>{unitWord}</Text>
+                            </View>
+                          </>
+                        )}
                         {playsLine}
                         {voiceClip ? (
                           <TouchableOpacity
@@ -1697,13 +1682,6 @@ const styles = StyleSheet.create({
     marginTop: "auto",
     paddingTop: 12,
   },
-  sideRows: {
-    paddingHorizontal: 20,
-    gap: 8,
-  },
-  sideColumn: {
-    gap: 10,
-  },
   footRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1721,8 +1699,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
   },
+  giftTile: {
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 4,
+    paddingBottom: 6,
+    borderRadius: 12,
+  },
+  giftTileOn: {
+    backgroundColor: "rgba(255,255,255,0.12)",
+  },
+  giftName: {
+    color: "#F9FBFF",
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  pickedGift: {
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 12,
+  },
   amountKey: {
-    width: 112,
     height: 88,
     borderRadius: 12,
     alignItems: "flex-start",
@@ -1765,12 +1764,6 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     maxWidth: 64,
   },
-  otherArt: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    paddingHorizontal: 12,
-  },
   otherText: {
     color: "#D4D4D8",
     fontSize: 13,
@@ -1785,20 +1778,11 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
-  pickedArt: {
-    width: 44,
-    height: 33,
-    borderRadius: 8,
-  },
   pickedText: {
     color: "#D4D4D8",
     fontSize: 13,
     lineHeight: 20,
     flexShrink: 1,
-  },
-  pickedName: {
-    color: "#F9FBFF",
-    fontWeight: "700",
   },
   noteBox: {
     flexGrow: 1,
@@ -1836,12 +1820,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-  },
-  confirmArt: {
-    width: 112,
-    height: 84,
-    borderRadius: 10,
-    marginBottom: 8,
   },
   confirmAmount: {
     alignSelf: "stretch",
@@ -1923,46 +1901,11 @@ const styles = StyleSheet.create({
     color: "#A6A9AC",
     fontSize: 12,
   },
-  // The rows run to the sheet's edges, so a cut-off tile shows there is more to swipe to.
+  // The amounts under the typed one run to the sheet's edges.
   rowBleed: {
     marginHorizontal: -20,
     flexGrow: 0,
     marginBottom: 12,
-  },
-  giftLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    height: 18,
-  },
-  giftArt: {
-    width: 160,
-    height: 120,
-    borderRadius: 12,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 2,
-    borderColor: "transparent",
-    marginBottom: 4,
-  },
-  giftArtOn: {
-    borderColor: "#F9FBFF",
-  },
-  giftEmoji: {
-    fontSize: 30,
-  },
-  giftName: {
-    color: "#F9FBFF",
-    fontSize: 12,
-    fontWeight: "600",
-    flexShrink: 1,
-  },
-  giftPrice: {
-    color: "#A6A9AC",
-    fontSize: 12,
   },
   chipRow: {
     paddingHorizontal: 20,

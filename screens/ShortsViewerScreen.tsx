@@ -3547,15 +3547,16 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
                     <Text numberOfLines={1} style={[styles.creatorName, styles.creatorNameText]}>
                       {scroller && !onFeedMenu && username ? `@${username}` : displayName}
                     </Text>
-                    {badgeImg ? (
-                      <BadgeArtwork
-                        source={badgeImg}
-                        style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 4 }]}
-                        resizeMode="contain"
-                        fadeDuration={0}
-                      />
-                    ) : null}
-                    <PremiumMark address={minterAddress} style={{ height: 20, marginLeft: 4 }} />
+                    <PremiumMark address={minterAddress} style={{ height: 20, marginLeft: 4 }}>
+                      {badgeImg ? (
+                        <BadgeArtwork
+                          source={badgeImg}
+                          style={[getBadgeOpticalStyle(badgeImg, 16, 0, 20), { marginLeft: 4 }]}
+                          resizeMode="contain"
+                          fadeDuration={0}
+                        />
+                      ) : null}
+                    </PremiumMark>
                   </View>
                   {(!scroller || (onFeedMenu && displayName !== username)) && username ? (
                     <Text numberOfLines={1} style={styles.creatorHandle}>

@@ -197,10 +197,11 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
             <Text style={styles.name} numberOfLines={1}>
               {displayName}
             </Text>
-            {badgeImage ? (
-              <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 18.2)} />
-            ) : null}
-            <PremiumMark address={creator?.address} size={14} style={{ height: 18, marginLeft: 3 }} />
+            <PremiumMark address={creator?.address} size={14} style={{ height: 18, marginLeft: 3 }}>
+              {badgeImage ? (
+                <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 14, 0, 18.2)} />
+              ) : null}
+            </PremiumMark>
           </View>
           {startedLabel ? (
             <Text style={styles.meta} numberOfLines={1}>

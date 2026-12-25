@@ -227,10 +227,11 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               onLongPress={onHold ? handleHold : undefined}
             >
               {displayName}
-              {badgeImg ? (
-                <BadgeArtwork source={badgeImg} style={getInlineBadgeOpticalStyle(badgeImg, 15)} contentFit="contain" />
-              ) : null}
-              <PremiumMark address={a.user?.address || a.address} size={14} style={{ marginLeft: 3, transform: [{ translateY: 2 }] }} />
+              <PremiumMark address={a.user?.address || a.address} size={14} style={{ marginLeft: 3, transform: [{ translateY: 2 }] }}>
+                {badgeImg ? (
+                  <BadgeArtwork source={badgeImg} style={getInlineBadgeOpticalStyle(badgeImg, 15)} contentFit="contain" />
+                ) : null}
+              </PremiumMark>
               {creatorBadges ? <Text accessibilityLabel={creatorBadges.label} style={{ fontSize: 12 }}>{" "}{creatorBadges.emojis}</Text> : null}{" "}
             </Text>
             {!a.meta?.gifUrl ? <Text style={{ color: '#FFFFFF' }}>{expandEmojiTokens(renderLinkEmojis(translation.isTranslated ? translation.translatedTexts.content : a.meta?.content, { onLongPress: onHold ? handleHold : undefined }))}</Text> : null}

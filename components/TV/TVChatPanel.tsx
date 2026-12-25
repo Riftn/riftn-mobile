@@ -127,10 +127,11 @@ const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onToggleReaction
           >
             {displayName}
           </Text>
-          {!!badgeImg && (
-            <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
-          )}
-          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }} />
+          <PremiumMark address={message.wallet_address} size={14} style={{ alignSelf: "center" }}>
+            {!!badgeImg && (
+              <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
+            )}
+          </PremiumMark>
           <Text className="text-white/60 text-xs ml-auto">
             {formatTime(message.created_at)}
           </Text>

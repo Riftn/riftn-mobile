@@ -37,6 +37,7 @@ import { useMyFanBadge } from "../../hooks/useFanBadge";
 import { fanCountryName, isFanBadge, type FanBadge } from "../../libs/fanBadge";
 import { FanBadgeArt } from "../FanBadge/FanBadgeArt";
 import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
+import { NameBadgePicker } from "../Premium/NameBadgePicker";
 import { GradientFill, useColourful } from "../DM/ColourfulChat";
 import { faceStops, glyphOn, hsla as rgbHsla, milestoneColour, mixRgb, rosettePath } from "../../libs/badgeColours";
 
@@ -378,7 +379,10 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
         <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 16 }}>
           {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
           {isOwner ? (
-            <FanBadgeEntry onLeave={onClose} />
+            <>
+              <NameBadgePicker />
+              <FanBadgeEntry onLeave={onClose} />
+            </>
           ) : fanBadge ? (
             <View style={{ alignItems: "center", gap: 6, paddingTop: 8 }}>
               <FanBadgeArt badge={fanBadge} size={88} />

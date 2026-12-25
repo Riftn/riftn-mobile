@@ -78,8 +78,9 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Text style={[styles.name, { lineHeight: 20 }]} numberOfLines={1}>{displayName}</Text>
-                    {badge && <BadgeArtwork source={badge} style={getBadgeHoverOpticalStyle(badge, 14, 0, 20)} />}
-                    <PremiumMark address={person.address} size={15} style={{ height: 20, marginLeft: 3 }} />
+                    <PremiumMark address={person.address} size={15} style={{ height: 20, marginLeft: 3 }}>
+                      {badge && <BadgeArtwork source={badge} style={getBadgeHoverOpticalStyle(badge, 14, 0, 20)} />}
+                    </PremiumMark>
                   </View>
                   {!!person.username && (
                     <Text style={styles.handle} numberOfLines={1}>@{person.username.replace("@", "")}</Text>
