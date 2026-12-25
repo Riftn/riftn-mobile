@@ -38,17 +38,20 @@ if [ "${MODE:-pages}" = wall ]; then
   xz -dk check/try.xz -c > try.hbc
   F=$($A "ls -S /data/data/$PKG/files/.expo-internal | head -1" | tr -d '\r'); echo "file $F"
   $A "ls -laS /data/data/$PKG/files/.expo-internal | head -3"
-  for ROUND in published ours; do
-    if [ $ROUND = ours ]; then
-      $A am force-stop $PKG
-      adb push try.hbc /data/local/tmp/try.hbc | tail -1
-      $A "cat /data/local/tmp/try.hbc > /data/data/$PKG/files/.expo-internal/$F"
-    fi
-    for i in 1 2 3; do
-      $A am force-stop $PKG; sleep 1; $A logcat -c
-      $A am start -W -n $PKG/.MainActivity | grep -E "State|Total"; sleep 22; shot "$ROUND-$i"
-      echo "== $ROUND $i"; $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | cut -c1-3500 | tail -14
-    done
+  $A am force-stop $PKG
+  adb push try.hbc /data/local/tmp/try.hbc | tail -1
+  $A "cat /data/local/tmp/try.hbc > /data/data/$PKG/files/.expo-internal/$F"
+  say() { $A "logcat -d -s ReactNativeJS:E AndroidRuntime:E" | cut -c1-3500 | grep -v "	at \|429" | tail -${1:-20}; }
+  for i in 1 2; do
+    $A am force-stop $PKG; sleep 1; $A logcat -c
+    $A am start -W -n $PKG/.MainActivity | grep -E "State|Total"; sleep 18; shot "ours-$i"
+    echo "== ours $i"; say 30
+  done
+  V="am start -W -a android.intent.action.VIEW -p $PKG -d"
+  $A am force-stop $PKG; sleep 1; $A logcat -c; $A $V https://riftn.com/app/leaderboard >/dev/null; sleep 15; shot q0; echo "== q0"; say
+  k=0
+  for L in https://riftn.com/app/communities https://riftn.com/app/post/1 https://riftn.com/app/governance dehub://app/leaderboard; do
+    k=$((k+1)); $A logcat -c; $A $V $L | grep -E "Warn|State|Activity"; sleep 8; shot "q$k"; echo "== q$k $L"; say
   done
   exit 0
 fi
