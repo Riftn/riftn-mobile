@@ -76,6 +76,21 @@ measure() { # <build> <round>
   done
 }
 
+# How often a list runs out of posts under a flick (variants log SCROLLEND lines).
+measure_ends() { # <build> <round>
+  local n L
+  for n in home profile; do
+    case $n in home) L=app;; profile) L=usd;; esac
+    $A am start -W -a android.intent.action.VIEW -d dehub://$L $PKG >/dev/null; sleep 6
+    $A logcat -c
+    for _ in 1 2 3 4 5 6 7 8 9 10; do fling 90; sleep 0.9; done; sleep 2
+    $A logcat -d -s ReactNativeJS:W | grep -o 'SCROLLEND.*' > "shots/$1-$2-$n.txt"
+    echo "$1 $2 $n: end hit $(grep -c hit "shots/$1-$2-$n.txt") times, went $(grep pos "shots/$1-$2-$n.txt" | awk '{if($3>m)m=$3}END{print m}')"
+    [ "$2" = 1 ] && shot "$1-$n-ends"
+    alive "$1 $2 $n"
+  done
+}
+
 # The pretend live chat (variants/chat*.patch): a new line lands every half second.
 drag() { $A input swipe $X "$1" $X "$2" "$3"; }
 measure_chat() { # <build> <round>
@@ -100,6 +115,7 @@ for R in 1 2 3; do
     echo "== $B round $R"
     [ "$R" = 1 ] || true
     prepare "$B"
+    if [ "$MODE" = ends ]; then measure_ends "$B" "$R"; continue; fi
     if [ "$MODE" = chat ]; then measure_chat "$B" "$R"; continue; fi
     # Once down and back, so both builds measure pictures that are already here.
     alive "opened $B"

@@ -1,6 +1,30 @@
-diff --git a/.scroll-now b/.scroll-now
-new file mode 100644
---- /dev/null
-+++ b/.scroll-now
-@@ -0,0 +1 @@
-+main as it is
+diff --git a/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js b/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
+index 66e6fd5..a783d9a 100644
+--- a/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
++++ b/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
+@@ -1552,6 +1552,10 @@ class VirtualizedList extends StateSafePureComponent<
+     let distanceFromEnd =
+       this._listMetrics.getContentLength() - visibleLength - offset;
+ 
++    if (!this.props.horizontal) { const G = global.__ends || (global.__ends = {t: 0, hit: false}); const left = distanceFromEnd; const off = offset; const now = Date.now();
++if (left < 4 && off > 200) { if (!G.hit) { G.hit = true; G.at = now; console.warn('SCROLLEND hit ' + Math.round(off) + ' flat'); } }
++else if (G.hit && left > 40) { G.hit = false; console.warn('SCROLLEND free ' + Math.round(off) + ' after ' + (now - G.at)); }
++if (now - G.t > 250) { G.t = now; console.warn('SCROLLEND pos ' + Math.round(off) + ' left ' + Math.round(left) + ' flat'); } }
+     // Especially when oERT is zero it's necessary to 'floor' very small distance values to be 0
+     // since debouncing causes us to not fire this event for every single "pixel" we scroll and can thus
+     // be at the edge of the list with a distance approximating 0 but not quite there.
+diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/hooks/useBoundDetection.js b/node_modules/@shopify/flash-list/dist/recyclerview/hooks/useBoundDetection.js
+index 034920b..825e5a4 100644
+--- a/node_modules/@shopify/flash-list/dist/recyclerview/hooks/useBoundDetection.js
++++ b/node_modules/@shopify/flash-list/dist/recyclerview/hooks/useBoundDetection.js
+@@ -62,6 +62,10 @@ export function useBoundDetection(recyclerViewManager, scrollViewRef) {
+             if (visibleLength <= 0) {
+                 return;
+             }
++            if (!isHorizontal) { const G = global.__ends || (global.__ends = {t: 0, hit: false}); const left = contentLength - lastScrollOffset - visibleLength; const off = lastScrollOffset; const now = Date.now();
++if (left < 4 && off > 200) { if (!G.hit) { G.hit = true; G.at = now; console.warn('SCROLLEND hit ' + Math.round(off) + ' flash'); } }
++else if (G.hit && left > 40) { G.hit = false; console.warn('SCROLLEND free ' + Math.round(off) + ' after ' + (now - G.at)); }
++if (now - G.t > 250) { G.t = now; console.warn('SCROLLEND pos ' + Math.round(off) + ' left ' + Math.round(left) + ' flash'); } }
+             // Check if we're near the end of the list
+             if (onEndReached) {
+                 const onEndReachedThreshold = onEndReachedThresholdProp !== null && onEndReachedThresholdProp !== void 0 ? onEndReachedThresholdProp : 0.5;
