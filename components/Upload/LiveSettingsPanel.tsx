@@ -10,7 +10,7 @@ import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 import { DhbCoin } from "../common/DhbCoin";
 import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { ScrollView, View, Text, TextInput, TouchableOpacity } from "react-native";
 import MediaActionIcon from "../ui/MediaActionIcon";
 import Animated, {
   useSharedValue,
@@ -82,13 +82,15 @@ const ExpandableSection: React.FC<ExpandableSectionProps> = ({
   maxHeight,
   children,
 }) => {
+  // Keep the usual opening size, but let wrapped or scaled text grow the editor.
+  const [contentHeight, setContentHeight] = useState(0);
   const height = useSharedValue(expanded ? maxHeight : 0);
   const opacity = useSharedValue(expanded ? 1 : 0);
 
   useEffect(() => {
-    height.value = withTiming(expanded ? maxHeight : 0, { duration: 220 });
+    height.value = withTiming(expanded ? Math.max(maxHeight, contentHeight) : 0, { duration: 220 });
     opacity.value = withTiming(expanded ? 1 : 0, { duration: 220 });
-  }, [expanded, maxHeight, height, opacity]);
+  }, [expanded, maxHeight, contentHeight, height, opacity]);
 
   const animStyle = useAnimatedStyle(() => ({
     height: height.value,
@@ -96,7 +98,17 @@ const ExpandableSection: React.FC<ExpandableSectionProps> = ({
     overflow: "hidden" as const,
   }));
 
-  return <Animated.View style={animStyle}>{children}</Animated.View>;
+  return (
+    <Animated.View
+      style={animStyle}
+      accessibilityElementsHidden={!expanded}
+      importantForAccessibility={expanded ? "auto" : "no-hide-descendants"}
+    >
+      <View style={{ flexShrink: 0 }} onLayout={event => setContentHeight(event.nativeEvent.layout.height)}>
+        {children}
+      </View>
+    </Animated.View>
+  );
 };
 
 
@@ -190,7 +202,12 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
 
   return (
-    <View className="border-t border-theme-neutrals-700 mx-4 pt-2 pb-1">
+    <ScrollView
+      className="border-t border-theme-neutrals-700 mx-4"
+      contentContainerClassName="pt-2 pb-1"
+      style={{ flexGrow: 0 }}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* A stream from the creator's own server is open to everyone. */}
       {state.externalHls === undefined && (
         <View className="flex-row items-center justify-between py-3">
@@ -203,7 +220,11 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
               </Text>
             </View>
           </View>
-          <CustomSwitch value={!!state.isPrivate} onValueChange={(val) => onChange({ ...state, isPrivate: val })} />
+          <CustomSwitch
+            accessibilityLabel={t("privateLive.switch", { defaultValue: "Private live" })}
+            value={!!state.isPrivate}
+            onValueChange={(val) => onChange({ ...state, isPrivate: val })}
+          />
         </View>
       )}
       {state.externalHls === undefined && state.isPrivate && (
@@ -212,7 +233,11 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             <MediaActionIcon name="chatbubble-ellipses-outline" size={20} color="#fff" />
             <Text className="text-white text-sm ml-3 flex-1">{t("privateLive.noteSwitch", { defaultValue: "Ask for a short note" })}</Text>
           </View>
-          <CustomSwitch value={!!state.askJoinNote} onValueChange={(val) => onChange({ ...state, askJoinNote: val })} />
+          <CustomSwitch
+            accessibilityLabel={t("privateLive.noteSwitch", { defaultValue: "Ask for a short note" })}
+            value={!!state.askJoinNote}
+            onValueChange={(val) => onChange({ ...state, askJoinNote: val })}
+          />
         </View>
       )}
 
@@ -222,6 +247,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           <Text className="text-white text-sm ml-3">{t("live.liveChat")}</Text>
         </View>
         <CustomSwitch
+          accessibilityLabel={t("live.liveChat")}
           value={state.enableChat}
           onValueChange={handleChatToggle}
         />
@@ -238,6 +264,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           </View>
         </View>
         <CustomSwitch
+          accessibilityLabel={t("live.bigEvent")}
           value={!!state.bigEvent}
           onValueChange={handleBigEventToggle}
         />
@@ -257,6 +284,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           <Text className="text-white text-sm ml-3">{t("upload.schedule")}</Text>
         </View>
         <CustomSwitch
+          accessibilityLabel={t("upload.schedule")}
           value={state.scheduleEnabled}
           onValueChange={handleScheduleToggle}
         />
@@ -306,6 +334,10 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
       </ExpandableSection>
 
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t("live.minTip")}
+        accessibilityValue={{ text: state.minTip || "1000" }}
+        accessibilityState={{ expanded: expandedSection === "minTip" }}
         onPress={handleMinTipRowPress}
         activeOpacity={0.7}
         className="flex-row items-center justify-between py-3"
@@ -330,6 +362,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             {t("dao.amountLabel")}
           </Text>
           <TextInput
+            accessibilityLabel={t("upload.minTipAmount")}
             value={tipDraft}
             onChangeText={setTipDraft}
             placeholder="1000"
@@ -352,7 +385,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           </View>
         </View>
       </ExpandableSection>
-    </View>
+    </ScrollView>
   );
 };
 

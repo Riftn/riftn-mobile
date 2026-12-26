@@ -780,6 +780,7 @@ export default function UploadScreen() {
   const liveSettingsAnimStyle = useAnimatedStyle(() => ({
     opacity: liveSettingsProgress.value,
     maxHeight: liveSettingsProgress.value * 500,
+    flexShrink: 1,
     overflow: "hidden" as const,
   }));
 
@@ -4270,7 +4271,11 @@ export default function UploadScreen() {
       )}
 
       {isLiveMode && (
-        <Animated.View style={liveSettingsAnimStyle}>
+        <Animated.View
+          style={liveSettingsAnimStyle}
+          accessibilityElementsHidden={!showLiveSettings}
+          importantForAccessibility={showLiveSettings ? "auto" : "no-hide-descendants"}
+        >
           <LiveSettingsPanel
             draftScope={draftScope}
             state={liveSettings}
