@@ -53,6 +53,8 @@ export interface StreamPet {
   postFood: number;
   postMealToday: boolean;
   postMealSnacks: number;
+  /** Meals from tips and gifts on the owner's lives. */
+  giftFood: number;
   /** The owner's waiting requests that can still feed it. */
   requestsWaiting: number;
   stageFood: number;
@@ -65,6 +67,8 @@ export interface StreamPet {
   streamedMinutes: number;
   showOnProfile: boolean;
   showOnStream: boolean;
+  /** Drawn in the owner's OBS page too. */
+  showInObs: boolean;
   feeding: { enabled: boolean; cost: number };
 }
 
@@ -104,6 +108,7 @@ export function parsePet(raw: any): StreamPet | null {
     postFood: num(raw.postFood),
     postMealToday: raw.postMealToday === true,
     postMealSnacks: num(raw.postMealSnacks),
+    giftFood: num(raw.giftFood),
     requestsWaiting: num(raw.requestsWaiting),
     stageFood: num(raw.stageFood),
     nextStageFood: raw.nextStageFood == null ? null : num(raw.nextStageFood),
@@ -115,6 +120,7 @@ export function parsePet(raw: any): StreamPet | null {
     streamedMinutes: num(raw.streamedMinutes),
     showOnProfile: raw.showOnProfile !== false,
     showOnStream: raw.showOnStream !== false,
+    showInObs: raw.showInObs === true,
     feeding: { enabled: raw.feeding?.enabled !== false, cost: num(raw.feeding?.cost, 10) },
   };
 }
@@ -127,11 +133,13 @@ export const parseFeeder = (r: any): PetFeeder => ({
   snacks: r?.snacks == null ? undefined : num(r.snacks),
 });
 
+const parseFeeders = (rows: unknown): PetFeeder[] => (Array.isArray(rows) ? rows.map(parseFeeder) : []);
+
 export const feederName = (f: PetFeeder) => personName(f);
 
 export async function getMyPet(): Promise<{ pet: StreamPet | null; feeders: PetFeeder[] }> {
   const res = body(await apiClient.get<any>("/live-overlay/mine/pet", { isAuthRequired: true }));
-  return { pet: parsePet(res?.pet), feeders: Array.isArray(res?.feeders) ? res.feeders.map(parseFeeder) : [] };
+  return { pet: parsePet(res?.pet), feeders: parseFeeders(res?.feeders) };
 }
 
 export async function hatchPet(name: string, color: PetColor, showOnStream = false): Promise<StreamPet | null> {
@@ -143,6 +151,7 @@ export interface PetSettings {
   color?: PetColor;
   showOnProfile?: boolean;
   showOnStream?: boolean;
+  showInObs?: boolean;
   feeding?: { enabled?: boolean; cost?: number };
 }
 
@@ -160,12 +169,43 @@ export interface StreamPetState {
   pet: StreamPet | null;
   /** This viewer's first snack on this live, still to give. Signed out counts as still to give. */
   freeSnack: boolean;
+  /** Who gave it the most in the last day. */
+  topToday: PetFeeder[];
+}
+
+export interface PetUpdate {
+  pet: StreamPet | null;
+  /** Fed by someone: a snack, a treat from chat, or a meal from a tip or gift. */
+  fed?: { by: PetFeeder; cost: number; kind: "snack" | "treat" | "meal"; snacks: number };
+  grew?: { from: PetStage; to: PetStage };
+  /** Sent along with a feed. */
+  topToday?: PetFeeder[];
+}
+
+const isStage = (v: unknown): v is PetStage => (PET_STAGES as readonly unknown[]).includes(v);
+
+/** The `stream.pet` event in a stream's room. */
+export function parsePetUpdate(data: any): PetUpdate {
+  const { fed, grew } = data ?? {};
+  return {
+    pet: parsePet(data?.pet),
+    fed: fed?.by
+      ? {
+          by: parseFeeder(fed.by),
+          cost: num(fed.cost),
+          kind: fed.kind === "treat" || fed.kind === "meal" ? fed.kind : "snack",
+          snacks: num(fed.snacks, 1),
+        }
+      : undefined,
+    grew: isStage(grew?.from) && isStage(grew?.to) ? { from: grew.from, to: grew.to } : undefined,
+    topToday: Array.isArray(data?.topToday) ? parseFeeders(data.topToday) : undefined,
+  };
 }
 
 export async function getStreamPet(streamId: string, signedIn = false): Promise<StreamPetState> {
-  if (!streamId) return { pet: null, freeSnack: false };
+  if (!streamId) return { pet: null, freeSnack: false, topToday: [] };
   const res = body(await apiClient.get<any>(`/live-overlay/stream/${encodeURIComponent(streamId)}/pet`, { isAuthRequired: signedIn }));
-  return { pet: parsePet(res?.pet), freeSnack: res?.freeSnack === true };
+  return { pet: parsePet(res?.pet), freeSnack: res?.freeSnack === true, topToday: parseFeeders(res?.topToday) };
 }
 
 export async function feedStreamPet(streamId: string): Promise<{ pet: StreamPet | null; balance: number; fedToday: number }> {

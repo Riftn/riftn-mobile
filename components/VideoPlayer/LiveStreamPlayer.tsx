@@ -3367,7 +3367,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               {streamId && liveRoom && !gated && petTop != null && (panelWidth || barHeight != null) ? (
                 <View pointerEvents="box-none" style={{
                   position: "absolute", left: EDGE, right: EDGE,
-                  top: petTop + 8, bottom: bottomPadding + (panelWidth ? 0 : barHeight ?? 0) + 8,
+                  top: petTop + 8, // Above the chat, whose top edge clears the screen when held.
+                  bottom: bottomPadding + (panelWidth ? 0 : (barHeight ?? 0) + chatHeight) + 8,
                 }}>
                   <StreamPetCorner
                     key={streamId}
