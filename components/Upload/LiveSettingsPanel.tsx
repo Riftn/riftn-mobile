@@ -1,3 +1,4 @@
+import { RecordingOffSwitch } from "../LiveStudio/QuickControls";
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 /**
  * LiveSettingsPanel
@@ -240,6 +241,14 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           value={!!state.bigEvent}
           onValueChange={handleBigEventToggle}
         />
+      </View>
+
+      <View className="flex-row items-center justify-between py-3">
+        <View className="flex-row items-center">
+          <MediaActionIcon name="videocam-off-outline" size={20} color="#fff" />
+          <Text className="text-white text-sm ml-3">{t("liveStudio.controls.recordingOff")}</Text>
+        </View>
+        <RecordingOffSwitch />
       </View>
 
       <View className="flex-row items-center justify-between py-3">

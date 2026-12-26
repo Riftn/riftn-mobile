@@ -35,6 +35,7 @@ import {
 import { communityErrorMessage } from "../libs/community-permissions";
 import { notifyCommunityMentions } from "../libs/community-mention-notify";
 import { COMMUNITY_CHAT_SEEN_INTERVAL_MS, markCommunityChatSeen, reportCommunityChatMessage, reportCommunityChatReaction } from "../libs/community-chat-notify";
+import { lineWords } from "../libs/group-gift";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
 import type { CommunityChatMessage } from "../types/community";
@@ -118,7 +119,7 @@ export function useCommunityChat(
         ...msg,
         reply_to: {
           id: parent.id,
-          content: parent.content || (parent.message_type === "gif" ? "GIF" : _copy("copy.d357175cfe89", { defaultValue: "Media" })),
+          content: lineWords(parent.content) || (parent.message_type === "gif" ? "GIF" : _copy("copy.d357175cfe89", { defaultValue: "Media" })),
           sender_name: parent.display_name || parent.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" }),
         },
       };
@@ -183,7 +184,7 @@ export function useCommunityChat(
   }, [active, isPrivate, history.isHistoryWindow, communityId, queryClient, key]);
 
   const sendMessage = useCallback(
-    async (content: string, replyToId?: string, media?: { type: "gif" | "voice" | "image" | "video_note"; url: string }) => {
+    async (content: string, replyToId?: string, media?: { type: "gif" | "voice" | "image" | "video_note" | "gift"; url?: string }) => {
       if (!communityId || !walletAddress) throw new Error(_copy("copy.bc30560b2f21", { defaultValue: "Sign in to send a message" }));
       const msg = {
         community_id: communityId,

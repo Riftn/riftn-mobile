@@ -297,6 +297,7 @@ import StoreIcon from "lucide-react-native/dist/esm/icons/store";
 import StrikethroughIcon from "lucide-react-native/dist/esm/icons/strikethrough";
 import SunIcon from "lucide-react-native/dist/esm/icons/sun";
 import SunsetIcon from "lucide-react-native/dist/esm/icons/sunset";
+import SwitchCameraIcon from "lucide-react-native/dist/esm/icons/switch-camera";
 import TableIcon from "lucide-react-native/dist/esm/icons/table";
 import TabletIcon from "lucide-react-native/dist/esm/icons/tablet";
 import TagIcon from "lucide-react-native/dist/esm/icons/tag";
@@ -646,6 +647,7 @@ export const iconRegistry = {
   Strikethrough: StrikethroughIcon,
   Sun: SunIcon,
   Sunset: SunsetIcon,
+  SwitchCamera: SwitchCameraIcon,
   Table: TableIcon,
   Tablet: TabletIcon,
   Tag: TagIcon,

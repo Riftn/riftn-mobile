@@ -6,7 +6,7 @@ import { Video } from "../ui/cut-icons";
 import { VideoOff } from "../ui/cut-icons";
 import { Mic } from "../ui/cut-icons";
 import { MicOff } from "../ui/cut-icons";
-import { RefreshCw } from "../ui/cut-icons";
+import Icon from "../ui/Icon";
 import Server from "lucide-react-native/dist/esm/icons/server";
 import Palette from "lucide-react-native/dist/esm/icons/palette";
 import Clapperboard from "lucide-react-native/dist/esm/icons/clapperboard";
@@ -142,7 +142,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
       <View className="flex-row items-center" style={{ gap: 8 }} pointerEvents="box-none">
         {canToggleCamera && !screenOnly ? (
           <TouchableOpacity onPress={onFlipCamera} activeOpacity={0.85} style={ROUND} accessibilityRole="button" accessibilityLabel={t("calls.flip")}>
-            <RefreshCw color="#fff" size={18} />
+            <Icon name="SwitchCamera" color="#fff" size={20} />
           </TouchableOpacity>
         ) : null}
         {options.length ? (
@@ -173,7 +173,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
             accessibilityRole="button"
             accessibilityLabel={t("calls.flip")}
           >
-            <RefreshCw color="#fff" size={20} />
+            <Icon name="SwitchCamera" color="#fff" size={22} />
           </TouchableOpacity>
         )}
 

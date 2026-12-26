@@ -77,6 +77,7 @@ import { ColourfulAvatarRing } from "./ColourfulProfile";
 import { useColourful } from "../DM/ColourfulChat";
 import TotalReachPill from "./TotalReachPill";
 import MomentArchive from "./MomentArchive";
+import StoryHighlights from "./StoryHighlights";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import ProfileLinksPill from "./ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -731,6 +732,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
 
           {/* The streamer ladder. Renders nothing until a stream has ended,
               so a non-streamer's profile is unchanged. */}
+          <StoryHighlights key={`highlights-${address}`} address={address} />
           <MomentArchive key={address} />
           <StreamerLevelCard address={address} className="mt-4" />
           {/* The creator's stream pet. Nothing until they hatch one. */}

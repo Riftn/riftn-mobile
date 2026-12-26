@@ -1,4 +1,22 @@
 {
+  "groupGift": {
+    "title": "Gift for the group",
+    "people": "How many people",
+    "fewer": "Fewer people",
+    "more": "More people",
+    "each": "Each person gets",
+    "back": "Shares nobody takes come back to you after 24 hours.",
+    "send": "Send gift",
+    "line_one": "Gift: {{amount}} Tokens for {{count}} person",
+    "line_other": "Gift: {{amount}} Tokens for {{count}} people",
+    "split": "{{share}} each for {{people}}, {{taken}} taken",
+    "take": "Get your share",
+    "youGot": "You got {{share}} Tokens",
+    "allTaken": "Every share is taken",
+    "ended": "This gift has ended",
+    "takeFailed": "Couldn't get your share. Try again.",
+    "sendFailed": "Couldn't send the gift. Try again."
+  },
   "winterDefault": {
     "title": "Riftn has a new look for Christmas",
     "body": "Winter Drops is on. Change it any time in Settings.",
@@ -1398,6 +1416,17 @@
     "hideFromPeople": "Hide from selected people",
     "momentArchive": "Story archive",
     "archiveCoverSaved": "Archive cover saved",
+    "highlights": "Highlights",
+    "highlightNew": "New",
+    "highlightNewTitle": "New highlight",
+    "highlightEdit": "Edit highlight",
+    "highlightEditNamed": "Edit {{title}}",
+    "highlightName": "Name",
+    "highlightAdd_one": "Highlight {{count}} story",
+    "highlightAdd_other": "Highlight {{count}} stories",
+    "highlightLimited": "Not for everyone",
+    "highlightOpenFailed": "Couldn't open it. Try again.",
+    "highlightSaveFailed": "Couldn't save it. Try again.",
     "archiveCoverFailed": "Couldn't save the cover. Try again.",
     "changeCover": "Change cover",
     "pickCoverHint": "Tap a story to use it as your cover.",
@@ -12383,6 +12412,7 @@
       "alertsPaused": "Pause alerts",
       "soundsMuted": "Mute alert sounds",
       "readAloudMuted": "Stop read-aloud",
+      "recordingOff": "Turn off recording",
       "failed": "That switch did not change. Try again."
     },
     "polls": {
