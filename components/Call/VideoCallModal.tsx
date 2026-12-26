@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { useCall } from "../../context/CallContext";
 import { CallDuration } from "./CallDuration";
-import { CallStage, CallIdentity, CallControl, CallDock, CallFoot } from "./CallChrome";
+import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallControls, ClearAway, useClearView } from "./CallChrome";
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import type { PeerIdentity } from "./usePeerIdentity";
 import { CallBackgroundPanel, CallFxButton } from "./CallBackgroundPicker";
@@ -48,6 +48,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const clear = useClearView((isCallActive || isConnecting) && peerScreenOn);
 
   const isVideoCall = currentCall?.call_type === "video";
   const isVisible = (isCallActive || isConnecting) && isVideoCall && !!currentCall;
@@ -74,6 +75,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     <CallStage
       peer={peer}
       live={live}
+      clear={clear}
       onRequestClose={() => setMinimized(true)}
       onCorner={() => setMinimized(true)}
       onMessage={isCallActive ? onMessage : undefined}
@@ -87,12 +89,12 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
             <RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} />
           )}
           {/* Name and timer ride over the other person's video once it is up. */}
-          <View style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
+          <ClearAway style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
             <View style={styles.chip}>
               <Text style={styles.chipName} numberOfLines={1}>{peer.name}</Text>
               <Text style={styles.chipTime}>{status}</Text>
             </View>
-          </View>
+          </ClearAway>
           <View style={styles.fill} />
         </>
       ) : (
@@ -101,7 +103,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
       )}
 
       {/* Android uses a texture so the preview follows the tile's clipping and stacking. */}
-      <View
+      <ClearAway
         style={[styles.self, live ? { bottom: footClearance, width: 104, height: 148 } : { top: insets.top + 68, width: 84, height: 120 }]}
         pointerEvents="none"
       >
@@ -112,16 +114,19 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
         ) : (
           <LocalVideoView key={localVideoEpoch} style={StyleSheet.absoluteFill} canvas={localCanvas} />
         )}
-      </View>
+      </ClearAway>
 
       {callBackgroundSupported ? (
-        <CallFxButton open={fxOpen} active={callBackground !== "none"} onToggle={() => setFxOpen(open => !open)} besideMessage={isCallActive} />
+        <ClearAway style={StyleSheet.absoluteFill}>
+          <CallFxButton open={fxOpen} active={callBackground !== "none"} onToggle={() => setFxOpen(open => !open)} besideMessage={isCallActive} />
+        </ClearAway>
       ) : null}
 
       {/* Before their video is up, your own camera sits top right. */}
       <ScreenShareBar top={live ? 108 : 58} right={live ? undefined : 108} />
       <CallFoot onHeight={setFootHeight} overVideo={live}>
         {isCallActive ? <CallCaptionsOverlay /> : null}
+        <CallControls>
         {callBackgroundSupported && fxOpen ? (
           <CallBackgroundPanel value={callBackground} onPick={setCallBackground} onClose={() => setFxOpen(false)} />
         ) : null}
@@ -162,6 +167,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
           direct
           large
         />
+        </CallControls>
       </CallFoot>
     </CallStage>
   );

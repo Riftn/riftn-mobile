@@ -11,7 +11,7 @@ import { AppState, Platform } from "react-native";
  *
  * While a call holds the session the helpers in libs/audioSession leave it
  * alone. expo-video also writes it natively, where nothing here can stop it,
- * so the call puts it back when the sound lands on the speaker unasked, when
+ * so the call puts it back when the sound lands on the wrong side, when
  * Speaker is tapped and when the app comes back to the screen. Never on a
  * timer: every write can be heard as a short gap.
  *
@@ -34,15 +34,15 @@ export interface CallAudioHold {
    * False when there is nothing to do here and the caller sets the route itself.
    */
   restore: () => boolean;
-  /** The sound came out of the speaker while the person wants the earpiece. */
-  strayedToSpeaker: () => void;
+  /** The sound comes out of the ear or the speaker while the person picked the other one. */
+  strayed: () => void;
   release: () => void;
 }
 
-const NOTHING: CallAudioHold = { restore: () => false, strayedToSpeaker: () => {}, release: () => {} };
+const NOTHING: CallAudioHold = { restore: () => false, strayed: () => {}, release: () => {} };
 
-/** Hold the session for a call. `applyRoute` tells the call engine which way to play. */
-export function holdCallAudio(applyRoute: () => void): CallAudioHold {
+/** Hold the session for a call. `applyRoute` tells the call engine which way to play; `speakerOn` is what the person picked. */
+export function holdCallAudio(applyRoute: () => void, speakerOn: () => boolean): CallAudioHold {
   if (Platform.OS !== "ios") return NOTHING;
   let released = false;
   let fixedAt = 0;
@@ -67,8 +67,9 @@ export function holdCallAudio(applyRoute: () => void): CallAudioHold {
         playsInSilentMode: true,
         shouldPlayInBackground: true,
         allowsBackgroundRecording: true,
-        // The call engine turns the speaker on itself; the plain route is the ear.
-        shouldRouteThroughEarpiece: true,
+        // The session's own default has to match the pick: one that says
+        // "earpiece" pulls the voice back to the ear with Speaker on.
+        shouldRouteThroughEarpiece: !speakerOn(),
         interruptionMode: "mixWithOthers",
       });
     } catch {
@@ -84,7 +85,7 @@ export function holdCallAudio(applyRoute: () => void): CallAudioHold {
   });
   return {
     restore,
-    strayedToSpeaker: () => { if (Date.now() - fixedAt > QUIET_AFTER_FIX_MS) restore(); },
+    strayed: () => { if (Date.now() - fixedAt > QUIET_AFTER_FIX_MS) restore(); },
     release: () => {
       if (released) return;
       released = true;

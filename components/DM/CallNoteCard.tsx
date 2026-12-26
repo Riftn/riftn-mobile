@@ -20,7 +20,7 @@ const CallNoteCard: React.FC<{
 }> = ({ content, time, isMine, peerAddress }) => {
   const { t } = useTranslation();
   const { startCall, currentCall } = useCall();
-  const { pageColors: colors, isMinimal } = useAppTheme();
+  const { colors, isMinimal } = useAppTheme();
   const note = describeCallNote(content);
   const kind = callTypeLabel(note, t);
   const icon = note.video ? "Video" : "Phone";

@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef } from "react";
-import { Animated, Easing, Modal, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Animated, Easing, Modal, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -76,6 +76,46 @@ export const OverVideo: React.FC<{ children: React.ReactNode }> = ({ children })
   return <KeepDarkScope><StageContext.Provider value={stage}>{children}</StageContext.Provider></KeepDarkScope>;
 };
 
+/** True while a tap has cleared everything off a shared screen. */
+const ClearContext = createContext(false);
+
+/** Tap a shared screen to see all of it, tap again for the controls. Starts over when the sharing stops. */
+export function useClearView(sharing: boolean): { cleared: boolean; onTap?: () => void } {
+  const [on, setOn] = useState(false);
+  useEffect(() => { if (!sharing) setOn(false); }, [sharing]);
+  return { cleared: sharing && on, onTap: sharing ? () => setOn(value => !value) : undefined };
+}
+
+/** A part of the call screen that fades out of the way when the shared screen is cleared. */
+export const ClearAway: React.FC<{
+  style?: StyleProp<ViewStyle>;
+  pointerEvents?: "none" | "box-none" | "auto";
+  onLayout?: (event: LayoutChangeEvent) => void;
+  children: React.ReactNode;
+}> = ({ style, pointerEvents = "box-none", onLayout, children }) => {
+  const cleared = useContext(ClearContext);
+  const fade = useRef(new Animated.Value(cleared ? 0 : 1)).current;
+  const [away, setAway] = useState(cleared);
+  useEffect(() => {
+    if (!cleared) setAway(false);
+    const run = Animated.timing(fade, { toValue: cleared ? 0 : 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true });
+    run.start(({ finished }) => { if (finished && cleared) setAway(true); });
+    return () => run.stop();
+  }, [cleared, fade]);
+  return (
+    <Animated.View
+      onLayout={onLayout}
+      pointerEvents={cleared ? "none" : pointerEvents}
+      accessibilityElementsHidden={cleared}
+      importantForAccessibility={cleared ? "no-hide-descendants" : "auto"}
+      // Android draws video past its parent's opacity, so a faded one is also moved off the screen.
+      style={[style, { opacity: fade }, away && styles.away]}
+    >
+      {children}
+    </Animated.View>
+  );
+};
+
 export const CallStage: React.FC<{
   peer: PeerIdentity;
   onRequestClose: () => void;
@@ -86,8 +126,10 @@ export const CallStage: React.FC<{
   onMessage?: () => void;
   /** Live video fills the stage, so the blurred picture steps aside. */
   live?: boolean;
+  /** From `useClearView`: a tap beside the controls hides or shows them. */
+  clear?: { cleared: boolean; onTap?: () => void };
   children: React.ReactNode;
-}> = ({ peer, onRequestClose, onCorner, cornerIcon = "ChevronDown", cornerLabel, onMessage, live, children }) => {
+}> = ({ peer, onRequestClose, onCorner, cornerIcon = "ChevronDown", cornerLabel, onMessage, live, clear, children }) => {
   const { themeChoice, accent } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -102,7 +144,12 @@ export const CallStage: React.FC<{
       <StatusBar barStyle={palette.light ? "dark-content" : "light-content"} />
       <KeepDarkScope>
         <StageContext.Provider value={stage}>
-          <View style={[styles.stage, { backgroundColor: live ? "#000000" : palette.bg }]}>
+          <ClearContext.Provider value={!!clear?.cleared}>
+          <View
+            style={[styles.stage, { backgroundColor: live ? "#000000" : palette.bg }]}
+            onStartShouldSetResponder={clear?.onTap ? () => true : undefined}
+            onResponderRelease={clear?.onTap}
+          >
             {!live && (
               <>
                 {peer.avatarUrl ? (
@@ -124,6 +171,8 @@ export const CallStage: React.FC<{
               </>
             )}
             {children}
+            {onCorner || onMessage ? (
+            <ClearAway style={StyleSheet.absoluteFill}>
             {onCorner ? (
               <Pressable
                 onPress={onCorner}
@@ -147,7 +196,10 @@ export const CallStage: React.FC<{
                 <View><Icon name="MessageCircle" size={20} color={palette.fg} /></View>
               </Pressable>
             ) : null}
+            </ClearAway>
+            ) : null}
           </View>
+          </ClearContext.Provider>
         </StageContext.Provider>
       </KeepDarkScope>
     </Modal>
@@ -329,12 +381,19 @@ export const CallFoot: React.FC<{ children: React.ReactNode; onHeight?: (height:
       onLayout={onHeight ? (e) => onHeight(e.nativeEvent.layout.height) : undefined}
     >
       {overVideo ? (
-        <LinearGradient colors={["transparent", "rgba(0,0,0,0.84)"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <ClearAway style={StyleSheet.absoluteFill} pointerEvents="none">
+          <LinearGradient colors={["transparent", "rgba(0,0,0,0.84)"]} style={StyleSheet.absoluteFill} />
+        </ClearAway>
       ) : null}
       {children}
     </View>
   );
 };
+
+/** Everything in the foot except the subtitles, which stay while the rest is cleared. */
+export const CallControls: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <ClearAway style={styles.controls}>{children}</ClearAway>
+);
 
 export const CallRow: React.FC<{ children: React.ReactNode; ringing?: boolean }> = ({ children, ringing }) => (
   <View style={[styles.row, ringing && styles.ringingRow]}>{children}</View>
@@ -345,6 +404,8 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: "hidden",
   },
+  away: { transform: [{ translateX: 4000 }] },
+  controls: { width: "100%", alignItems: "center", gap: 14 },
   backdrop: {
     position: "absolute",
     top: -60,
