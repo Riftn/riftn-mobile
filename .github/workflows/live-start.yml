@@ -11,14 +11,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        net: ['0 0', '12 60', '8 100']
+        net: ['0 0', '10 80']
     steps:
       - uses: actions/checkout@v4
+      - run: brew install nginx
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
       - run: swiftc -O play.swift -o play
       - run: |
-          python3 relay.py & sleep 1
+          python3 relay.py & nginx -c $PWD/ng.conf; sleep 1
           ID=$(cat stream.txt); D=https://live.dehub.io/$ID-aac/index.m3u8
-          curl -s "http://127.0.0.1:8090/plain/$ID-aac/index.m3u8"; V=$(curl -s "http://127.0.0.1:8090/plain/$ID-aac/index.m3u8" | grep '^video'); curl -s "http://127.0.0.1:8090/plain/$ID-aac/$V" | tail -8
           set -- ${{ matrix.net }}
           if [ "$1" != 0 ]; then
             sudo dnctl pipe 1 config bw "$1"Mbit/s delay "$2" queue 100
@@ -27,11 +29,13 @@ jobs:
             sudo pfctl -f pf.conf; sudo pfctl -E
           fi
           curl -s -o /dev/null -w 'connect %{time_connect} total %{time_total}\n' "$D"
+          N=http://127.0.0.1:8091/steady/$ID-aac/index.m3u8
           P=http://127.0.0.1:8090/plain/$ID-aac/index.m3u8
+          ./play "relay-wait" "$P" 0 1 20
           for n in 1 2; do
-            ./play "ll-handover-buf3" "$D" 3 0 25 1
-            ./play "plain-handover-buf3" "$P" 3 0 25 1
+            ./play "steady-wait-buf3" "$N" 3 1 25
+            ./play "steady-wait-buf6" "$N" 6 1 25
+            ./play "steady-app-now" "$N" 3 0 25 1
             ./play "ll-wait-buf3" "$D" 3 1 25
-            ./play "plain-wait-buf3" "$P" 3 1 25
-            ./play "plain-wait-buf6" "$P" 6 1 25
+            ./play "ll-wait-buf6" "$D" 6 1 25
           done

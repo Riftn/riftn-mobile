@@ -41,7 +41,7 @@ let timer = Timer(timeInterval: 0.02, repeats: true) { _ in
     if first >= 0 && t - last > 0.5 { frozen += t - last; longest = max(longest, t - last); freezes += 1 }
     let b = bank.sorted(), o = off.sorted()
     print("RESULT \(label) first=\(r(first)) freezes=\(freezes) frozen=\(r(frozen)) longest=\(r(longest)) frames=\(frames) stalls=\(stalledNotes) bank_p50=\(b.isEmpty ? "-" : r(b[b.count/2])) edge_p50=\(o.isEmpty ? "-" : r(o[o.count/2])) rate=\(player.rate) status=\(player.timeControlStatus.rawValue) reason=\(player.reasonForWaitingToPlay?.rawValue ?? "-")")
-    for e in item.errorLog()?.events ?? [] { print("  err \(e.errorStatusCode) \(e.errorDomain) \(e.errorComment ?? "")") }
+    for e in item.errorLog()?.events ?? [] { print("  err \(e.errorStatusCode) \(e.errorComment ?? "") \((e.uri ?? "").split(separator: "?")[0].split(separator: "/").suffix(2).joined(separator: "/"))") }
     if let e = item.accessLog()?.events.last { print("  access stalls=\(e.numberOfStalls) mbps=\(r(e.observedBitrate/1e6)) startup=\(r(e.startupTime)) dropped=\(e.numberOfDroppedVideoFrames)") }
     exit(0)
   }

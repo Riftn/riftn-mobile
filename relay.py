@@ -17,5 +17,5 @@ class H(BaseHTTPRequestHandler):
         body = re.sub(r'URI="(?!http)([^"]+)"', lambda m: 'URI="%s"' % (m[1] if '.m3u8' in m[1] else base + m[1]), body)
         body = re.sub(r'(?m)^(?!#)(\S+\.(?:mp4|m4s|ts).*)$', lambda m: base + m[1], body)
         b = body.encode()
-        self.send_response(code); self.send_header('Content-Type', 'application/vnd.apple.mpegurl'); self.send_header('Content-Length', str(len(b))); self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(b)
+        sys.stderr.write('  relay %s %s seg=%s\n' % (code, rest.split('?')[0].split('/')[-1] + ' ' + ''.join(re.findall('_HLS[^&]*', self.path)), re.findall(r'seg(\d+)', body)[-1:])); self.send_response(code); self.send_header('Content-Type', 'application/vnd.apple.mpegurl'); self.send_header('Content-Length', str(len(b))); self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(b)
 ThreadingHTTPServer(('127.0.0.1', 8090), H).serve_forever()
