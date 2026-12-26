@@ -1,0 +1,11 @@
+in | stop ; link https://riftn.com/app ; wait 25
+in2 | stop ; link https://riftn.com/app ; wait 22
+d1-status | link dehub://app/messages ; wait 4 ; tap New direct message ; wait 2 ; tap Add status ; wait 6 ; back ; wait 1 ; back ; wait 2
+d2-missing | link dehub://nobodyhasthis12 ; wait 12 ; back ; wait 3
+d3-tabs | link dehub://app/settings ; wait 5 ; tap Notifications ; wait 5 ; tap Appearance ; wait 5 ; back ; wait 2
+d4-wallet | link dehub://app/wallet ; wait 10 ; back ; wait 3
+d5-creator | link dehub://app/creator ; wait 12 ; swipe 360 1200 360 500 300 ; wait 3 ; back ; wait 3
+d6-files | link dehub://app/files ; wait 10 ; back ; wait 3
+d7-saved | link dehub://app/bookmarks ; wait 10 ; back ; wait 3
+d8-shorts | link https://riftn.com/app/shorts ; wait 7 ; swipe 200 600 200 600 60 ; wait 6 ; swipe 360 1200 360 300 160 ; wait 4 ; back ; wait 3
+d9-create | link https://riftn.com/app ; wait 4 ; tap Create ; wait 6 ; back ; wait 4
