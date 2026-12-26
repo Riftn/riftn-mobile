@@ -23,7 +23,8 @@ let mockFacesReady = true;
 const mockAccount = { hideBadgeAndBalance: false };
 // The shelf has already checked everyone who is up.
 const mockHosts = () => [...new Set(['host', ...(mockOnAir ? ['owner'] : []), ...(mockRows as { wallet: string }[]).map(row => row.wallet.toLowerCase())])].sort().join(',');
-jest.mock('../../components/Stories/useFacesReady', () => ({ useFacesReady: () => mockFacesReady }));
+jest.mock('../../components/Stories/useFacesReady', () => ({ useFacesReady: () => mockFacesReady, warmPictures: jest.fn() }));
+jest.mock('../../components/Stories/WaitRing', () => ({ WaitRing: 'WaitRing' }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },

@@ -13,7 +13,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 
 /** The channel most people are watching, with its number kept up to date. */
 export function useTopTv(enabled: boolean): ShelfTv | null {
-  const { data, isError } = useQuery({
+  const { data } = useQuery({
     queryKey: ["shelf-tv"],
     enabled,
     retry: false,
@@ -21,7 +21,8 @@ export function useTopTv(enabled: boolean): ShelfTv | null {
     queryFn: () => apiClient.get<ShelfTv>("/tv/top", { quiet: true }),
     refetchInterval: 30_000,
   });
-  return enabled && (data || isError) ? shelfTv(data) : null;
+  // The channel is always on air, so nothing waits for the number.
+  return enabled ? shelfTv(data) : null;
 }
 
 /** Live TV's tile in the activity bar. */
@@ -37,5 +38,5 @@ export function useShelfTv(enabled: boolean) {
     if (DIGITAL_PURCHASES_ENABLED) navigation.navigate(ScreenNames.TV, { c: id });
     else void Linking.openURL("https://botflix.tv").catch(() => {});
   }, [navigation, id]);
-  return { tv, openTv, loading: enabled && !kids && !tv };
+  return { tv, openTv };
 }

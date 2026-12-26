@@ -18,12 +18,13 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
-import { useFacesReady } from "./useFacesReady";
+import { useFacesReady, warmPictures } from "./useFacesReady";
+import { WaitRing } from "./WaitRing";
 import { PaintedBars, PaintedCutout, PaintedFace, PaintedRing, PaintedSeat, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
 import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
-import { avatarOf, nameOf, playable } from "./story-utils";
+import { avatarOf, nameOf, playable, startIndex } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import NameBadge from "../common/NameBadge";
@@ -102,7 +103,7 @@ function useShelfState() {
   const { hidden } = useActivityShelfPreferences();
   const roomsLoading = useGameLobbiesLoading();
   const { rows: extras, loading: extrasLoading } = useExtraActivity(me, !hidden);
-  const { tv, openTv, loading: tvLoading } = useShelfTv(!hidden);
+  const { tv, openTv } = useShelfTv(!hidden);
   const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const shelfEnabled = storiesEnabled || !!liveHosts;
@@ -113,7 +114,7 @@ function useShelfState() {
   // The shelf checks the hosts of everything else once they are all in, so
   // the row is complete when that check is back.
   const vetting = !!data && !isError && (data.askedHosts ?? "") !== liveHosts;
-  const ready = !waiting && !isFetching && !vetting && !liveLoading && !roomsLoading && !extrasLoading && !tvLoading;
+  const ready = !waiting && !isFetching && !vetting && !liveLoading && !roomsLoading && !extrasLoading;
   const now: ActivityRow = { live, rooms, extras, tv, storiesEnabled, data };
   return { user, me, now, ready, openTv, openLive, canSeeMature };
 }
@@ -188,6 +189,14 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const own = shelf.find((e) => e.own) ?? null;
   const ownWatchable = watchable.find((e) => e.own) ?? null;
   const others = watchable.filter((e) => !e.own);
+  // The first pictures come in with the row, so a tap finds them there.
+  const firstPictures = others.slice(0, 3).map((entry) => {
+    const item = entry.items[startIndex(entry)];
+    return item?.type === "video" ? item.posterUrl : item?.mediaUrl || item?.posterUrl;
+  }).filter(Boolean).join("\n");
+  useEffect(() => {
+    if (!holding && firstPictures) warmPictures(firstPictures.split("\n"));
+  }, [holding, firstPictures]);
 
   const openEntry = useCallback(
     (entry: ShelfEntry) => {
@@ -406,7 +415,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             onAdd={add}
           />
         ) : null}
-        {holding ? Array.from({ length: seats.count }, (_, index) => <LoadingPill key={`loading-${index}`} />) : null}
+        {holding ? Array.from({ length: seats.count }, (_, index) => <LoadingPill key={`loading-${index}`} index={index} />) : null}
         {liveOne.map((item) => (
           <LiveTile key={liveKey(item)} item={item} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
@@ -568,7 +577,7 @@ function PillFace({ children, seen, closeFriends, kind }: { children: (face: { s
   const size = seen ? outer : busy ? BUSY_FACE : FACE_SIZE;
   const ringed = (
     <View collapsable={false} style={[styles.ring, { width: outer, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, (seen || painting) && styles.noRing]} pointerEvents="none">
-      {painting ? <PaintedSeat size={busy ? BUSY_FACE : FACE_SIZE} color={c.wash} /> : null}
+      {painting ? <PaintedSeat size={busy ? BUSY_FACE : FACE_SIZE} outer={outer} width={busy ? 2 : 1.5} color={c.wash} /> : null}
       <PaintedFace>{children({ size, radius: size / 2 })}</PaintedFace>
       {painting && !seen ? <PaintedRing size={outer} width={busy ? 2 : 1.5} color={ring} /> : null}
     </View>
@@ -675,12 +684,22 @@ function LoadingBars() {
   );
 }
 
-function LoadingPill() {
+/** An empty seat with a ring going round it, where the real one is drawn next. */
+function LoadingPill({ index }: { index: number }) {
   const c = usePillColors();
-  if (React.useContext(AvatarsOnly)) return <View style={styles.avatarButton}><View style={[styles.loadingFace, styles.loadingBusyFace, { backgroundColor: c.wash }]} /></View>;
+  if (React.useContext(AvatarsOnly)) {
+    return (
+      <View style={styles.avatarButton}>
+        <View style={[styles.loadingFace, styles.loadingBusyFace, { backgroundColor: c.wash }]} />
+        <View style={styles.loadingBusyRing} pointerEvents="none"><WaitRing size={BUSY_FACE + 8} width={2} color={c.ink} index={index} /></View>
+      </View>
+    );
+  }
   return (
     <View style={[styles.pill, styles.loadingPill, { borderColor: c.line }]}>
-      <View style={[styles.loadingFace, { backgroundColor: c.wash }]} />
+      <View style={[styles.loadingFace, { backgroundColor: c.wash }]}>
+        <View style={styles.loadingRing} pointerEvents="none"><WaitRing size={FACE_SIZE + 7} width={1.5} color={c.ink} index={index} /></View>
+      </View>
       <LoadingBars />
     </View>
   );
@@ -854,6 +873,8 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
   line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
   loadingPill: { flexGrow: 0 },
+  loadingRing: { position: "absolute", left: -3.5, top: -3.5 },
+  loadingBusyRing: { position: "absolute", left: 26 - (BUSY_FACE + 8) / 2, top: (PILL_H - BUSY_FACE - 8) / 2 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
   loadingBusyFace: { width: BUSY_FACE, height: BUSY_FACE, borderRadius: BUSY_FACE / 2, marginLeft: 0 },
   wordsSeat: { position: "absolute", left: 0, top: 0, bottom: 0, justifyContent: "center" },

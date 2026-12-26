@@ -32,3 +32,8 @@ export function useFacesReady(row: ActivityRow, listsReady: boolean) {
   }, [listsReady, ready]);
   return ready;
 }
+
+/** Downloads pictures someone may open next. */
+export function warmPictures(uris: string[]) {
+  void Image.prefetch(uris, { cachePolicy: "memory-disk" }).catch(() => {});
+}

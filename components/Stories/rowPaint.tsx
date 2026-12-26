@@ -75,13 +75,15 @@ export function PaintedFace({ children }: React.PropsWithChildren) {
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/** The empty seat under the picture, gone once the picture is there. */
-export function PaintedSeat({ size, color }: { size: number; color: string }) {
+/** The empty seat under the picture and its ring's track, gone once the picture is there. */
+export function PaintedSeat({ size, outer, width, color }: { size: number; outer: number; width: number; color: string }) {
   const { clock, at } = useTile();
   const style = useAnimatedStyle(() => ({ opacity: 1 - part(clock.value, at, 170, 290) }));
   return (
     <View style={[StyleSheet.absoluteFill, styles.middle]} pointerEvents="none">
-      <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style]} />
+      <Animated.View style={[styles.middle, { width: outer, height: outer, borderRadius: outer / 2, borderWidth: width, borderColor: color }, style]}>
+        <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />
+      </Animated.View>
     </View>
   );
 }

@@ -33,7 +33,7 @@ const LOOK_KEY = "activity-row-look";
 /** Older than this, too much has changed to show it again: empty seats instead. */
 const FRESH_MS = 30 * 60_000;
 /** A list that has not answered by now joins later, all late ones in one go. */
-export const LATE_MS = 5000;
+export const LATE_MS = 3000;
 export const GIVE_UP_MS = 12_000;
 
 /** Whose row it is, so an account switch never shows the other person's. */
@@ -69,8 +69,9 @@ export function expectedRowLook(): RowLook {
   return { faces, count: Math.min(Math.max(Number(count) || (faces ? 7 : 4), 1), faces ? 16 : 6) };
 }
 
+/** Live TV is always there, so on its own it says nothing about the rest. */
 const anythingIn = (row: ActivityRow) =>
-  row.live.length + row.rooms.length + row.extras.length + (row.data?.shelf.length ?? 0) > 0 || !!row.tv;
+  row.live.length + row.rooms.length + row.extras.length + (row.data?.shelf.length ?? 0) > 0;
 
 /**
  * The row to draw: null while there is nothing to show yet, then the saved row

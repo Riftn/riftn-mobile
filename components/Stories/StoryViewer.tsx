@@ -75,6 +75,7 @@ import {
 } from "../../services/stories.service";
 import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
 import { getFilter } from "../../services/made-filters.service";
+import { WaitRing } from "./WaitRing";
 import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
 // Lazy: these read Supabase and the API, which the viewer's own tests never load.
 const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ default: m.ActivityPage })));
@@ -827,7 +828,8 @@ export default function StoryViewer({
           )}
           {!loaded ? (
             <View style={styles.center} pointerEvents="none">
-              <ActivityIndicator color="#fff" />
+              <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.loadingFace} contentFit="cover" />
+              <View style={StyleSheet.absoluteFill}><View style={styles.center}><WaitRing size={80} width={3} color="#fff" /></View></View>
             </View>
           ) : null}
 
@@ -1424,6 +1426,7 @@ const styles = StyleSheet.create({
   mediaFrame: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   around: { position: "absolute", left: "-15%", top: "-15%", width: "130%", height: "130%" },
   aroundShade: { backgroundColor: "rgba(0,0,0,0.4)" },
+  loadingFace: { width: 66, height: 66, borderRadius: 33 },
   center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 140 },
   bottomShade: { position: "absolute", bottom: 0, left: 0, right: 0, height: 300 },
