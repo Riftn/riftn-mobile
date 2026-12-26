@@ -1,7 +1,7 @@
 import { ringerMode, setSystemRingtone } from "../modules/call-screen";
 import { ringbackUri } from "./call-ringback";
 import { loadRingtone, readRingtone, ringsLikePhone } from "./ringtone-choice";
-import { Vibration } from "react-native";
+import { Platform, Vibration } from "react-native";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import * as Notifications from "expo-notifications";
 
@@ -12,16 +12,21 @@ let player: AudioPlayer | null = null;
 interface Ringing { sessionId: string; video: boolean; native: boolean; stop?: () => void }
 let ringing: Ringing | null = null;
 
-// Known before the first call comes in.
-void loadRingtone();
+// Preload once. A slow storage read must not hold up the first ring indefinitely.
+const FIRST_PICK_WAIT_MS = 200;
+let firstPick: Promise<void> | undefined = loadRingtone().finally(() => { firstPick = undefined; });
 
 /** The call screen is up, so the "Incoming call" notifications in the tray are done with. */
-async function clearCallNotifications(): Promise<void> {
+async function clearCallNotifications(ring: Ringing): Promise<void> {
   try {
     const shown = await Notifications.getPresentedNotificationsAsync();
     await Promise.all(
       shown
-        .filter((n) => (n.request?.content?.data as { type?: string } | undefined)?.type === "incoming_call")
+        .filter(n => {
+          const data = n.request?.content?.data;
+          return data?.type === "incoming_call" &&
+            (data.sessionId ? data.sessionId === ring.sessionId : ringing === ring);
+        })
         .map((n) => Notifications.dismissNotificationAsync(n.request.identifier)),
     );
   } catch {
@@ -64,10 +69,35 @@ async function ringPicked(ring: Ringing): Promise<void> {
 
 export function startCallRingtone(sessionId: string, video: boolean): void {
   if (ringing) return;
-  const picked = !ringsLikePhone();
-  const ring: Ringing = { sessionId, video, native: !picked && setSystemRingtone(sessionId, video, true) };
+  const ring: Ringing = { sessionId, video, native: false };
   ringing = ring;
-  void clearCallNotifications();
+  void clearCallNotifications(ring);
+  if (!firstPick || readRingtone().pick) {
+    playRing(ring);
+    return;
+  }
+
+  // The call may be answered or replaced before the saved choice arrives.
+  const timer = setTimeout(() => playRing(ring), FIRST_PICK_WAIT_MS);
+  const cancelWait = () => {
+    clearTimeout(timer);
+    if (Platform.OS === "ios") setSystemRingtone(sessionId, video, false);
+  };
+  ring.stop = cancelWait;
+  void firstPick.then(() => {
+    if (ringing !== ring || ring.stop !== cancelWait) return;
+    clearTimeout(timer);
+    // CallKit may already be ringing from a push while JS was loading.
+    if (Platform.OS === "ios" && !ringsLikePhone()) setSystemRingtone(sessionId, video, false);
+    playRing(ring);
+  });
+}
+
+function playRing(ring: Ringing): void {
+  if (ringing !== ring) return;
+  ring.stop = undefined;
+  const picked = !ringsLikePhone();
+  ring.native = !picked && setSystemRingtone(ring.sessionId, ring.video, true);
   if (ring.native) return;
 
   // The app plays a picked ringtone itself, as quietly as the phone is set to.
