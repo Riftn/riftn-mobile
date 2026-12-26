@@ -174,7 +174,10 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             ? <View style={s.totalRoom}><SkeletonBlock style={s.totalBar} /></View>
             : <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{appTokensOn && !appTokens ? '—' : format(position)}</Text>}
           {!settling && !appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
-          <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10}><Icon name="Copy" size={18} color="#aaa" /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10} style={s.copyAddress}>
+            <Text style={[s.muted, { flexShrink: 1 }]}>{t('dpay.walletAddress')}</Text>
+            <Icon name="Copy" size={18} color="#aaa" />
+          </Pressable>
         </View>
         <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
         {breakdown && !appTokensOn && <View style={s.sectionGap}>
@@ -385,6 +388,7 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 
 const s = StyleSheet.create({
   screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { paddingHorizontal: 16, gap: 16 },
+  copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%' },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
   total: { flex: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flex: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { flexGrow: 1, flexBasis: '30%', minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
