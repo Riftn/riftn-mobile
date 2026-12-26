@@ -1,0 +1,4 @@
+in | stop ; link https://riftn.com/app ; wait 25
+h1-tabs | link https://riftn.com/app ; wait 9 ; xy 247 178 ; wait 6 ; xy 350 178 ; wait 6 ; xy 445 178 ; wait 6 ; xy 552 178 ; wait 6 ; xy 657 178 ; wait 6 ; xy 147 178 ; wait 6
+t1-tip | link https://riftn.com/app/post/10361 ; wait 12 ; swipe 360 1100 360 860 400 ; wait 4 ; xy 64 1145 ; wait 8 ; shot tip ; back ; wait 3
+h4-bell | xy 675 90 ; wait 9 ; shot bell ; back ; wait 4
