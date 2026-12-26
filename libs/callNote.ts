@@ -35,6 +35,18 @@ export function localizeDmCallPreview(
   if (!message?.content || message.undecryptable) return undefined;
   if (message.msgType && message.msgType !== "msg") return undefined;
 
+  // Only the exact unanswered notices written by the call flow have preview labels.
+  switch (message.content) {
+    case "📵 Missed voice call":
+    case "📵 Missed video call":
+    case "📵 Voice call declined":
+    case "📵 Video call declined": {
+      const call = describeCallNote(message.content);
+      const outcome = call.kind === "declined" ? t("calls.declined") : t("calls.missed");
+      return `📵 ${callTypeLabel(call, t)} · ${outcome}`;
+    }
+  }
+
   const note = parseEndedCallNote(message.content);
   if (!note) return undefined;
   const preview = `${note.video ? "📹" : "📞"} ${callTypeLabel(note, t)} · ${endedCallLabel(t)}`;

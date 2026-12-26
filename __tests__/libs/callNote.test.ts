@@ -43,3 +43,19 @@ describe("ended DM call notices", () => {
     expect(localizeDmCallPreview({ content: "Voice call ended", undecryptable: true }, t)).toBeUndefined();
   });
 });
+
+it("localizes unanswered call previews without rewriting the message or translating speech", async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: "tr-TR", resources: { tr: { translation: tr }, en: { translation: en } } });
+  const notice = Object.freeze({ content: "📵 Missed voice call" });
+  expect(localizeDmCallPreview(notice, i18n.t)).toBe("📵 Sesli arama · Cevapsız arama");
+  expect(localizeDmCallPreview({ content: "📵 Missed video call" }, i18n.t)).toBe("📵 Görüntülü arama · Cevapsız arama");
+  expect(localizeDmCallPreview({ content: "📵 Voice call declined" }, i18n.t)).toBe("📵 Sesli arama · Çağrı reddedildi");
+  expect(localizeDmCallPreview({ content: "📵 Video call declined" }, i18n.t)).toBe("📵 Görüntülü arama · Çağrı reddedildi");
+  expect(localizeDmCallPreview({ content: "📞 Voice call ended · 00:07" }, i18n.t)).toBe("📞 Sesli arama · Arama sona erdi · 00:07");
+  expect(localizeDmCallPreview({ content: "📵 Missed voice call yesterday" }, i18n.t)).toBeUndefined();
+  expect(localizeDmCallPreview({ ...notice, undecryptable: true }, i18n.t)).toBeUndefined();
+  expect(localizeDmCallPreview({ ...notice, msgType: "media" }, i18n.t)).toBeUndefined();
+  await i18n.changeLanguage("en");
+  expect(localizeDmCallPreview(notice, i18n.t)).toBe("📵 Voice call · Missed call");
+});
