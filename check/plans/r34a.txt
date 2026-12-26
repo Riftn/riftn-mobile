@@ -1,0 +1,13 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a1-create | xy 360 1412 ; wait 10 ; type hello there ; wait 3 ; shot typed ; xy 176 678 ; wait 5 ; shot music ; back ; wait 5 ; shot musicgone
+a2-discard | xy 656 118 ; wait 6 ; labels ask ; back ; wait 5 ; shot askgone ; xy 656 118 ; wait 5 ; tap Discard ; wait 7 ; shot after
+a3-dm | link https://riftn.com/app/messages ; wait 14 ; shot messages ; xy 360 800 ; wait 12 ; shot dm
+a4-tray | xy 52 1455 ; wait 6 ; shot tray ; back ; wait 5 ; shot traygone
+a5-emoji | xy 154 1455 ; wait 8 ; shot emoji ; back ; wait 5 ; shot emojigone
+a6-hold | swipe 150 400 150 400 900 ; wait 6 ; shot held ; back ; wait 5 ; shot heldgone
+a7-info | xy 360 90 ; wait 8 ; shot info ; back ; wait 5 ; shot infogone
+a8-list | link https://riftn.com/app/messages ; wait 8 ; shot list ; swipe 360 1100 360 500 400 ; wait 3 ; swipe 360 500 360 1100 400 ; wait 3
+a9-filters | xy 545 118 ; wait 6 ; shot filters ; back ; wait 4 ; xy 628 118 ; wait 6 ; shot newchat ; back ; wait 4
+a10-public | xy 360 960 ; wait 12 ; shot public ; xy 52 1455 ; wait 6 ; shot publictray ; back ; wait 5 ; shot publictraygone
+a11-bell | link https://riftn.com/app ; wait 6 ; xy 675 90 ; wait 10 ; labels bell ; swipe 360 1100 360 500 400 ; wait 3 ; back ; wait 4 ; shot home2
+a12-wallet | link https://riftn.com/app/wallet ; wait 12 ; shot wallet ; swipe 360 1200 360 300 400 ; wait 4 ; shot wallet2 ; back ; wait 3
