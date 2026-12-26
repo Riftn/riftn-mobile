@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-share | link https://riftn.com/app/post/10361 ; wait 11 ; xy 157 1349 ; wait 6 ; new 14
+-h1 | link https://riftn.com/app ; wait 7
+c02-more | link https://riftn.com/app/post/10361 ; wait 11 ; tap More options ; wait 6 ; new 18
+-h2 | link https://riftn.com/app ; wait 7
+c03-comments | link https://riftn.com/app/post/10361 ; wait 11 ; xy 279 1349 ; wait 8 ; new 16
+-h3 | link https://riftn.com/app ; wait 7
+c04-info | link https://riftn.com/app/post/10361 ; wait 11 ; xy 656 1349 ; wait 6 ; new 10
+-h4 | link https://riftn.com/app ; wait 7
+c05-tip | link https://riftn.com/app/post/10361 ; wait 11 ; xy 45 1349 ; wait 6 ; new 12
+-h5 | link https://riftn.com/app ; wait 7
+c06-shortmore | link https://riftn.com/app/shorts ; wait 13 ; tap More options ; wait 5 ; new 14

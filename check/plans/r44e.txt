@@ -1,0 +1,11 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+e01-quoteback | link https://riftn.com/app ; wait 9 ; swipe 360 1150 360 450 400 ; wait 3 ; swipe 360 1150 360 450 400 ; wait 3 ; xy 360 700 ; wait 7 ; back ; wait 5 ; swipe 360 1150 360 450 400 ; wait 4
+e02-shortsback | stop ; wait 2 ; link https://riftn.com/app/shorts ; wait 25 ; back ; wait 7 ; swipe 360 1150 360 450 400 ; wait 4 ; swipe 360 1150 360 450 400 ; wait 4
+e03-tvchat | link https://riftn.com/app/tv ; wait 16 ; xy 300 1405 ; wait 5 ; type hello ; wait 3 ; shot typed ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+e04-public | link https://riftn.com/app/chat ; wait 12 ; tap Public chat ; wait 9 ; shot public ; xy 300 1335 ; wait 4 ; type hello ; wait 3 ; shot publictyped ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+e05-publicadd | link https://riftn.com/app/chat ; wait 12 ; tap Public chat ; wait 9 ; tap Add to your message ; wait 5 ; new 14
+-h1 | link https://riftn.com/app ; wait 7
+e06-moment | link https://riftn.com/app ; wait 9 ; xy 300 299 ; wait 6 ; xy 600 700 ; wait 5 ; xy 600 700 ; wait 5 ; back ; wait 4
+e07-live | link https://riftn.com/app/live ; wait 12 ; shot live ; xy 360 600 ; wait 12 ; shot liveopen ; back ; wait 5 ; back ; wait 5
+e08-photo | link https://riftn.com/@mike ; wait 11 ; xy 100 420 ; wait 5 ; shot facebig ; back ; wait 4 ; xy 360 220 ; wait 5 ; back ; wait 4 ; back ; wait 4
+e09-music | link https://riftn.com/app/music ; wait 20 ; xy 360 500 ; wait 8 ; shot playing ; back ; wait 5 ; back ; wait 5

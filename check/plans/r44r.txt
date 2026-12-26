@@ -1,0 +1,17 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+k01-search | link https://riftn.com/app ; wait 8 ; xy 553 1412 ; wait 7 ; type music ; wait 6 ; shot searched ; back ; wait 4 ; back ; wait 4
+k02-signin | link https://riftn.com/app/messages ; wait 9 ; tap Sign in ; wait 8 ; labels signin ; tap Email ; wait 5 ; type hello ; wait 3 ; shot email ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+k03-tvsearch | link https://riftn.com/app/tv ; wait 12 ; tap Search ; wait 4 ; type news ; wait 5 ; shot tvfound ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+k04-communities | link https://riftn.com/app/communities ; wait 12 ; tap Search ; wait 4 ; type riftn ; wait 5 ; shot communities ; back ; wait 4 ; back ; wait 4
+k05-stores | link https://riftn.com/app/stores ; wait 12 ; tap Search ; wait 4 ; type shirt ; wait 6 ; shot stores ; back ; wait 4 ; back ; wait 4
+k06-nft | link https://riftn.com/app/nftmarket ; wait 12 ; tap Search collections ; wait 4 ; type punk ; wait 6 ; shot nft ; back ; wait 4 ; back ; wait 4
+k07-books | link https://riftn.com/app/books ; wait 12 ; tap Search ; wait 4 ; type war ; wait 6 ; shot books ; back ; wait 4 ; back ; wait 4
+k08-music | link https://riftn.com/app/music ; wait 20 ; tap Search ; wait 4 ; type love ; wait 6 ; shot music ; back ; wait 4 ; back ; wait 4
+k09-comments | link https://riftn.com/app/post/10361 ; wait 10 ; xy 279 1349 ; wait 7 ; xy 300 1400 ; wait 5 ; shot comment ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+k10-share | link https://riftn.com/app/post/10361 ; wait 10 ; xy 157 1349 ; wait 5 ; back ; wait 4 ; xy 45 1349 ; wait 6 ; shot tip ; back ; wait 4 ; back ; wait 4
+k11-menu | link https://riftn.com/app ; wait 8 ; xy 40 90 ; wait 5 ; new 30
+-h1 | link https://riftn.com/app ; wait 7
+p01 | link https://riftn.com/app/events ; wait 9 ; back ; wait 5 ; link https://riftn.com/app/stages ; wait 9 ; back ; wait 5 ; link https://riftn.com/app/leaderboard ; wait 9 ; back ; wait 5
+p02 | link https://riftn.com/app/books ; wait 9 ; back ; wait 5 ; link https://riftn.com/creator ; wait 10 ; back ; wait 5 ; link https://riftn.com/arcade ; wait 9 ; back ; wait 5
+p03 | link https://riftn.com/app/features ; wait 10 ; back ; wait 5 ; link https://riftn.com/app/settings ; wait 9 ; back ; wait 5 ; link https://riftn.com/builder ; wait 10 ; back ; wait 5
+p04 | link https://riftn.com/app/post/10361 ; wait 10 ; back ; wait 6 ; link https://riftn.com/@mike ; wait 10 ; back ; wait 6

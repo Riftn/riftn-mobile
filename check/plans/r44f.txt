@@ -1,0 +1,14 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+f01-sort | link https://riftn.com/app/nftmarket ; wait 13 ; tap Top volume ; wait 5 ; tap Gainers ; wait 5 ; tap 7D ; wait 5 ; shot sorted ; back ; wait 5
+f02-collection | link https://riftn.com/app/nftmarket ; wait 13 ; tap Eggs ; wait 9 ; all 12
+-h1 | link https://riftn.com/app ; wait 7
+f03-filter | link https://riftn.com/app/stores ; wait 13 ; labels stores ; swipe 360 1150 360 750 300 ; wait 3 ; back ; wait 4
+f04-clip | link https://riftn.com/creator ; wait 13 ; tap Clips ; wait 8 ; swipe 360 1150 360 450 400 ; wait 3 ; tap Preview ; wait 6 ; back ; wait 5 ; shot kept ; back ; wait 5
+f05-chess | link https://riftn.com/arcade/kings-gambit/online ; wait 12 ; shot chess ; back ; wait 5
+f06-apps | link https://riftn.com/apps ; wait 12 ; shot apps ; xy 360 600 ; wait 9 ; shot app ; back ; wait 5 ; back ; wait 5
+f07-splurge | link https://riftn.com/arcade/splurge ; wait 12 ; shot splurge ; back ; wait 5
+f08-languages | link https://riftn.com/app/languages ; wait 10 ; shot languages ; back ; wait 5
+f09-themes | link https://riftn.com/app/settings ; wait 9 ; xy 284 100 ; wait 7 ; tap War ; wait 7 ; shot war ; tap Minimal ; wait 7 ; shot minimal ; swipe 620 500 120 500 300 ; wait 3 ; labels themes ; back ; wait 5
+f10-builder | link https://riftn.com/builder ; wait 13 ; all 12
+-h2 | link https://riftn.com/app ; wait 7
+f11-books | link https://riftn.com/app/books ; wait 12 ; xy 180 700 ; wait 9 ; tap Read ; wait 9 ; shot reader ; back ; wait 5 ; back ; wait 5 ; back ; wait 5

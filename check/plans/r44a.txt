@@ -1,0 +1,13 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+a01-newdm | link https://riftn.com/app/messages ; wait 12 ; xy 628 118 ; wait 5 ; shot newdm ; type ada ; wait 4 ; shot newdmtyped ; back ; wait 4 ; back ; wait 4
+a02-switches | link https://riftn.com/app/settings ; wait 9 ; xy 444 100 ; wait 6 ; tap Show my likes to everyone ; wait 4 ; tap Show when I'm online ; wait 4 ; shot switches ; back ; wait 4
+a03-looks | link https://riftn.com/app/settings ; wait 9 ; xy 284 100 ; wait 7 ; shot looks ; swipe 360 1150 360 450 400 ; wait 5 ; shot looks2 ; back ; wait 4
+a04-dmmenu | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Open chat menu ; wait 5 ; new 18
+-h1 | link https://riftn.com/app ; wait 7
+a05-dmadd | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Add to your message ; wait 5 ; new 14
+-h2 | link https://riftn.com/app ; wait 7
+a06-dmgif | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap GIF & emoji ; wait 6 ; new 8
+-h3 | link https://riftn.com/app ; wait 7
+a07-dmhold | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; hold See you at the stage ; wait 5 ; new 14
+-h4 | link https://riftn.com/app ; wait 7
+a08-chatopts | link https://riftn.com/app/messages ; wait 12 ; tap Chat options ; wait 5 ; new 14

@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+d01-create | link https://riftn.com/app ; wait 8 ; xy 360 1412 ; wait 6 ; new 30
+-h1 | link https://riftn.com/app ; wait 7
+d02-event | link https://riftn.com/app/events ; wait 12 ; tap Create event ; wait 7 ; new 14
+-h2 | link https://riftn.com/app ; wait 7
+d03-stage | link https://riftn.com/app/stages ; wait 12 ; tap Start a stage ; wait 7 ; new 14
+-h3 | link https://riftn.com/app ; wait 7
+d04-community | link https://riftn.com/app/communities ; wait 12 ; xy 360 1412 ; wait 5 ; back ; wait 3 ; tap Create ; wait 7 ; new 8
+-h4 | link https://riftn.com/app ; wait 7
+d05-assistant | link https://riftn.com/app ; wait 8 ; xy 455 1412 ; wait 8 ; new 20
+-h5 | link https://riftn.com/app ; wait 7
+d06-search | link https://riftn.com/app ; wait 8 ; xy 553 1412 ; wait 7 ; shot search ; type music ; wait 6 ; shot searched ; back ; wait 4 ; back ; wait 4
