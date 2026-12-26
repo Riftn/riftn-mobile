@@ -13,7 +13,6 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { shareWithRef } from "../libs/shareRef";
-import * as Clipboard from "expo-clipboard";
 import * as ImagePicker from "expo-image-picker";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -146,15 +145,6 @@ export default function PackScreen() {
         await invalidate();
       });
     });
-
-  const copyLink = async () => {
-    try {
-      await Clipboard.setStringAsync(shareUrl);
-      toastSuccess(t("creatorPacks.linkCopied"));
-    } catch {
-      toastError(t("creatorPacks.errors.generic"));
-    }
-  };
 
   const shareLink = () => {
     void shareWithRef({ message: shareUrl, url: shareUrl }).catch(() => {});
@@ -320,7 +310,7 @@ export default function PackScreen() {
               {kindLabel} · {t("creatorPacks.itemCount", { count: pack.item_count })}
               {pack.save_count > 0 ? ` · ${t("creatorPacks.saveCount", { count: pack.save_count })}` : null}
             </Text>
-            <Text style={styles.metaSmall}>{t("creatorPacks.by", { owner: ownerName })}</Text>
+            {ownerName && !/^0x/i.test(ownerName) ? <Text style={styles.metaSmall}>{t("creatorPacks.by", { owner: ownerName })}</Text> : null}
           </View>
         </View>
 
@@ -333,7 +323,6 @@ export default function PackScreen() {
               label={wallet ? t(isSaved ? "creatorPacks.removeFromPicker" : "creatorPacks.addToPicker") : t("creatorPacks.signInToAdd")}
             />
           )}
-          <KitButton variant="quiet" onPress={copyLink} icon={<Icon name="Link2" size={16} color="#FFFFFF" />} label={t("creatorPacks.copyLink")} />
           <KitButton variant="quiet" onPress={shareLink} icon={<Icon name="Share2" size={16} color="#FFFFFF" />} label={t("postOptions.share")} />
           {!isOwner && (
             <KitButton

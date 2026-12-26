@@ -14,7 +14,9 @@ type Look = { isLight: boolean; isMinimal: boolean; skin?: unknown; accent?: rea
  */
 export function skeletonFill({ isLight, isMinimal, skin, accent }: Look, part: 'shape' | 'panel' = 'shape'): string {
   if (isLight) return `hsla(0,0%,50%,${part === 'panel' ? 0.13 : 0.34})`;
-  const wallpaper = !!skin && !!accent;
+  // The theme colour can be set to Black, and a black wash is no shape at all.
+  const dark = !!accent && 0.299 * accent[0] + 0.587 * accent[1] + 0.114 * accent[2] < 80;
+  const wallpaper = !!skin && !!accent && !dark;
   const ink = wallpaper ? accent.join(',') : '255,255,255';
   const strength = part === 'panel'
     ? (wallpaper ? 0.1 : 0.055)

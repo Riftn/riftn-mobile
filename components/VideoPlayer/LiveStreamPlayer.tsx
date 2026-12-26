@@ -733,6 +733,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return streamEntity ? liveThumbnailFor(streamEntity as any) : null;
   }, [posterProp, streamEntity]);
 
+  const [replayDrawn, setReplayDrawn] = useState(false);
+  const markReplayDrawn = useCallback(() => setReplayDrawn(true), []);
+
   // Some players (seen on an Android tablet) never report the picture's size,
   // and the creator's widgets then spread over the whole screen instead of the
   // picture. The stream's own frame has the same shape: use it until the
@@ -2661,6 +2664,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const arrivals = new Set<string>();
     const moments = activities.filter((a) => {
       if (a.status === StreamActivityType.MESSAGE) return false;
+      // The reply box already says the stream ended.
+      if (a.status === StreamActivityType.END) return !isEndedEffective;
       if (a.status !== StreamActivityType.JOINED) return true;
       const who = (a.address || a.user?.address || a.user?.username || a.meta?.username || "").toLowerCase();
       if (!who) return true;
@@ -3054,6 +3059,23 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     </>
   );
 
+  // What the picture's place holds, under WebRTC's own picture.
+  const surface: "video" | "poster" | "none" | null =
+    whepLive.stream && !rejoining ? null
+    // The shared HLS player is loading while WebRTC tries. Only the
+    // winning transport plays, so the picture cannot start over.
+    : whepLive.pending && !rejoining && !isPausedEffective ? "poster"
+    : onScreen || (whepLive.suspended && !rejoining) || gated ? null
+    : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? "video"
+    : overlayStatus === "loading" ? "poster" : "none";
+  const replayWaits = surface === "video" && isPlayingReplay && !!loadingPoster && !replayDrawn;
+  useEffect(() => {
+    if (!replayWaits) return;
+    // Never cover a replay whose player has nothing to report.
+    const cap = setTimeout(markReplayDrawn, 1500);
+    return () => clearTimeout(cap);
+  }, [replayWaits, markReplayDrawn]);
+
   const videoArea = (
     <VideoArea
       isTranscoding={false}
@@ -3088,6 +3110,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       isLive={!isPlayingReplay}
       suppressLoadingFeedback={isPausedEffective}
       poster={isPlayingReplay ? loadingPoster : undefined}
+      onPosterShown={markReplayDrawn}
       fullscreen
       hideTopControls
       muted={playbackMuted}
@@ -3106,17 +3129,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
       {/* Shrink the picture and all its controls together without replacing the player. */}
       <Animated.View style={[StyleSheet.absoluteFill, { right: pictureInset }, edgeBounceStyle]}>
-        {whepLive.stream && !rejoining ? null : whepLive.pending && !rejoining && !isPausedEffective ? (
-          /* The shared HLS player is loading while WebRTC tries. Only the
-             winning transport plays, so the picture cannot start over. */
-          <LiveLoadingPoster uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
-        ) : onScreen || (whepLive.suspended && !rejoining) || gated ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
-          videoArea
-        ) : overlayStatus === "loading" ? (
-          <LiveLoadingPoster uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
-        ) : (
-          <View className="flex-1 dark-surface bg-black" />
-        )}
+        {surface === "video" ? videoArea : surface === "none" ? <View className="flex-1 dark-surface bg-black" /> : null}
+        {/* The opening picture, in one place through the hand-over: the replay's
+            player draws the same one, but only a moment after it is mounted. */}
+        {surface === "poster" || replayWaits ? (
+          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+            <LiveLoadingPoster uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
+          </View>
+        ) : null}
         {/* WebRTC's picture. The chrome below is drawn over whatever renders
             it, so it swaps in and out without touching any of it. The last
             one stays up while HLS opens an older moment; a new one loads out

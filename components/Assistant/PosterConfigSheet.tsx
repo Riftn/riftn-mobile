@@ -24,6 +24,7 @@ import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useWindowDimensions,
   KeyboardAvoidingView,
+  Platform,
   Modal,
   StyleSheet,
   Text,
@@ -48,6 +49,7 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 
 
 import { formatCount } from '../../libs/format-count';
+import KeyboardSpace, { useKeyedHeight } from '../ui/KeyboardSpace';
 export type LogoVariant = 'primary' | 'icon' | 'both';
 
 export interface PosterConfig {
@@ -335,6 +337,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const sheetHeight = screenHeight * 0.9;
+  const keyed = useKeyedHeight(sheetHeight, 'maxHeight');
   const [dimension, setDimension] = useState<PosterConfig['dimension']>('portrait');
   const [style, setStyle] = useState('dehub-template');
   const [features, setFeatures] = useState<string[]>([]);
@@ -445,7 +448,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
       </Animated.View>
 
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={s.keyboardWrap}
         pointerEvents="box-none"
       >
@@ -454,7 +457,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
           onPullClose={closeSheet}
           enabled={visible}
           headerHeight={56}
-          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 12 }]}>
+          style={[s.sheet, { paddingBottom: insets.bottom + 12 }, keyed]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
           <View style={s.handleWrap}>
@@ -637,6 +640,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
               <Text style={s.confirmBtnText}>{t("settings.ensContinue")}</Text>
             </TouchableOpacity>
           </View>
+          <KeyboardSpace />
         </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>

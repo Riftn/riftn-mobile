@@ -61,6 +61,7 @@ import PlaylistPlayRow from "../components/Profile/PlaylistPlayRow";
 import { loadAllFolderItems } from "../libs/playlistPlay";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { SceneGlass } from "../components/page/tileGlass";
+import KeyboardSpace from "../components/ui/KeyboardSpace";
 
 // One screen for everything you keep: the bar's Bookmarks, the menu and
 // Settings > Saved posts all land here. The same four tabs as web's Bookmarks
@@ -799,7 +800,7 @@ const SavedPostsScreen: React.FC = () => {
         }}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.modalBackdrop}
         >
           <ThemePanel solid style={styles.modalCard}>
@@ -852,6 +853,7 @@ const SavedPostsScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
           </ThemePanel>
+          <KeyboardSpace bare />
         </KeyboardAvoidingView>
       </Modal>
 
@@ -866,7 +868,7 @@ const SavedPostsScreen: React.FC = () => {
         }}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.modalBackdrop}
         >
           <ThemePanel solid style={styles.modalCard}>
@@ -918,6 +920,7 @@ const SavedPostsScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
           </ThemePanel>
+          <KeyboardSpace bare />
         </KeyboardAvoidingView>
       </Modal>
     </View>

@@ -12,9 +12,11 @@ import { appLocale } from "../../libs/date.util";
 import { ProjectReviewPanel } from "./ProjectReviewPanel";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export function CloudProjects({ visible, onClose, current, onOpen, preserve, onSeek, onReceive }: { visible: boolean; onClose(): void; current(): ProjectSnapshot | null; onOpen(snapshot: ProjectSnapshot): Promise<void> | void; preserve(): Promise<void>; onSeek?(seconds: number): void; onReceive?(snapshot: ProjectSnapshot, expectedKey: string): number | void }) {
-  const { t } = useTranslation(), user = useUser();
+  const { t } = useTranslation(), user = useUser(), insets = useSafeAreaInsets();
   const address = user?.walletAddress || user?.address;
   const [query, setQuery] = useSurfaceDraft("components/editor/CloudProjects.tsx:query", "");
   const cloud = useCloudProjects(address, nativeCloudProjectSession, { current, open: onOpen, preserve, seek: onSeek, receive: onReceive });
@@ -25,7 +27,7 @@ export function CloudProjects({ visible, onClose, current, onOpen, preserve, onS
   const date = (value: string) => new Date(value).toLocaleString(appLocale());
   return <SheetModal visible={visible} onRequestClose={() => { if (!cloud.busy) onClose(); }}>
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end">
-      <View className="overflow-hidden rounded-t-[20px] p-4" style={{ maxHeight: "85%", gap: 14 }}>
+      <View className="overflow-hidden rounded-t-[20px] p-4" style={{ maxHeight: "85%", gap: 14, paddingBottom: Math.max(insets.bottom, 2) }}>
         <DrawerSurface />
         <View className="flex-row items-center" style={{ gap: 10 }}>
           <Icon name="CloudUpload" size={22} color="#fff" />
@@ -87,6 +89,7 @@ export function CloudProjects({ visible, onClose, current, onOpen, preserve, onS
           </View>)}
           {!cloud.review && !cloud.selected && !(cloud.viewShared ? matchingShared.length : matching.length) && cloud.available && !cloud.busy && !cloud.error && <Text className="text-theme-neutrals-400">{t("common.noResults")}</Text>}
         </ScrollView>
+        <KeyboardSpace />
       </View>
     </KeyboardAvoidingView>
   </SheetModal>;

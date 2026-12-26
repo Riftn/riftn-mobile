@@ -7,6 +7,9 @@ import { libraryRequest } from '../../libs/libraryRequest';
 import { ImageLayersPanel } from './ImageLayersPanel';
 import { Tick } from "../ui/TickRow";
 import Icon from "../ui/Icon";
+import ThemeSurface from "../ui/ThemeSurface";
+import PageContentSkeleton from "../common/PageContentSkeleton";
+import { useAppTheme } from "../../context/ThemeContext";
 
 // Declared out here, not inside the component: a component created during a
 // render is a new type each time, so every button was torn down and rebuilt
@@ -15,6 +18,7 @@ const Button = ({ text, onPress, disabled = false, selected: pressed = false }: 
 
 export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
   const { t } = useTranslation();
+  const { skin } = useAppTheme();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<'all' | 'favorites' | 'hidden'>('all');
@@ -66,6 +70,7 @@ export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
     <View className="px-4 py-2"><Button text={t('multiPost.manage')} onPress={() => setOpen(true)} /></View>
     <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
       <View className="flex-1 bg-theme-neutrals-900 px-4 pt-12">
+        {skin ? <ThemeSurface /> : null}
         <View className="flex-row items-center justify-between pb-3"><Text className="text-xl text-theme-neutrals-100">{t('creator.referenceLibrary')}</Text><Button text={t('common.close')} onPress={() => setOpen(false)} /></View>
         <View className="flex-row flex-wrap gap-2 pb-3">
           <Button text={t('filters.all')} selected={filter === 'all'} disabled={busy} onPress={() => setFilter('all')} />
@@ -81,7 +86,7 @@ export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
         </View>
         {error && <View accessibilityLiveRegion="polite"><Text className="text-theme-neutrals-100">{t('common.somethingWentWrong')}</Text><Button text={t('common.retry')} disabled={busy} onPress={() => void read()} /></View>}
         {open && selected.length === 1 && rows.find(row => row.id === selected[0])?.kind === 'image' && <ScrollView style={{ maxHeight: 350 }}><ImageLayersPanel key={`${wallet}:${selected[0]}`} wallet={wallet} source={rows.find(row => row.id === selected[0])!} onOpenEditor={() => setOpen(false)} /></ScrollView>}
-        {busy && <ActivityIndicator color="#A1A1AA" />}
+        {busy && (rows.length ? <ActivityIndicator color="#A1A1AA" /> : <PageContentSkeleton style={{ paddingHorizontal: 0, paddingVertical: 8 }} />)}
         <FlatList data={rows} keyExtractor={row => row.id} renderItem={({ item }) => <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: selected.includes(item.id), disabled: busy }} disabled={busy || (!selected.includes(item.id) && selected.length >= 100)}
           onPress={() => setSelected(previous => previous.includes(item.id) ? previous.filter(id => id !== item.id) : [...previous, item.id])} className="min-h-12 flex-row items-center gap-3 border-b border-white/10 py-3">
           <Tick checked={selected.includes(item.id)} />

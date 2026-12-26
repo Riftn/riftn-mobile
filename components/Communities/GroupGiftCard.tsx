@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { BASE_GIFT_TIER, GIFT_TIERS } from "../../config/gift-tiers";
 import { APP_TOKENS_QUERY_KEY } from "../../hooks/useAppTokens";
+import { getAvatarUrl, getWalletAvatarUrl } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
 import { toastError } from "../../libs/toast";
 import { claimGroupGift, readGroupGift, type GroupGift } from "../../services/group-gifts.service";
@@ -72,7 +73,7 @@ export default function GroupGiftCard({ id, communityId, walletAddress, canTake,
         <View style={styles.faces}>
           {gift.faces.map((person, i) => (
             <View key={person.address} style={i ? { marginLeft: -6 } : undefined}>
-              <Avatar uri={person.avatarImageUrl} size={28} name={personName(person)} />
+              <Avatar uri={getAvatarUrl(person.avatarImageUrl)} fallbackUri={getWalletAvatarUrl(person.address)} size={28} name={personName(person)} />
             </View>
           ))}
         </View>

@@ -9,7 +9,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * and applies the result as one undo step.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ import type { ProjectSnapshot } from "../../libs/editor/types";
 import AssemblyReview from "./AssemblyReview";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace, { useKeyedHeight } from "../ui/KeyboardSpace";
 
 export interface ChatEntry {
   id: string;
@@ -70,6 +71,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isVisible: kbUp } = useKeyboard();
+  const keyed = useKeyedHeight(560, "maxHeight");
   const [draft, setDraft] = useSurfaceDraft("components/editor/AgentSheet.tsx:draft", "", projectId);
   const [visualConsent, setVisualConsent] = useState<string | null>(null);
   const useVisual = visualConsent === visualScope;
@@ -109,9 +111,9 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
           the keyboard nor keeps it off the nav bar. The keyboard view fills the
           modal so its size never changes, and the sheet and its list shrink
           to keep the input above the keys. */}
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <Pressable className="flex-1" onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} />
-        <DraggableSheet onPullClose={onClose} className="overflow-hidden rounded-t-[20px] px-4 pt-4" style={{ maxHeight: 560, flexShrink: 1, paddingBottom: kbUp ? 0 : insets.bottom }}>
+        <DraggableSheet onPullClose={onClose} className="overflow-hidden rounded-t-[20px] px-4 pt-4" style={[{ flexShrink: 1, paddingBottom: kbUp && Platform.OS === "ios" ? 0 : insets.bottom }, keyed]}>
           <DrawerSurface />
           <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
             <Icon name="Sparkles" size={18} color="#fff" />
@@ -271,6 +273,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
               <Icon name="ArrowUp" size={18} color="#000" />
             </Pressable>
           </View>
+          <KeyboardSpace />
         </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>

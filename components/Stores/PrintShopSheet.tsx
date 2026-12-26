@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import CustomSwitch from "../ui/CustomSwitch";
@@ -20,6 +20,7 @@ import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintSh
 import type { PrintShop, PrintShopRow, ShopProvider } from "../../services/print-shop.service";
 import { errorLine } from "../../libs/friendly-error";
 import SheetModal from "../ui/SheetModal";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 /** The seller's listings, to tell what is already in the store and at what price. */
 type Listed = { id: string; price: number }[];
@@ -58,7 +59,7 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
           <SheetModal visible={open} onRequestClose={back}>
             <View style={styles.backdrop}>
               <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t("common.close")} />
-              <KeyboardAvoidingView behavior="padding">
+              <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
                 <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16, maxHeight: height * 0.88 }]}>
                   {glassPanel ? <SheetGlass /> : null}
                   <View style={styles.header}>
@@ -93,6 +94,7 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
                       </>
                     )}
                   </ScrollView>
+                  <KeyboardSpace />
                 </View>
               </KeyboardAvoidingView>
             </View>

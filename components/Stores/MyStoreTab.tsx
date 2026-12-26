@@ -69,6 +69,7 @@ import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, type VariantDraft } from "../
 import { shareWithRef } from "../../libs/shareRef";
 import { ShareLinks } from "../../navigation/linking.config";
 import SheetModal from "../ui/SheetModal";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 type SubTab = "listings" | "orders" | "purchases";
 
@@ -202,7 +203,7 @@ const StoreForm: React.FC<{
   return (
     <SheetModal visible={visible} onRequestClose={onClose} onDismiss={onDismiss}>
       <View style={styles.backdrop}>
-        <KeyboardAvoidingView behavior="padding">
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
             {glassPanel ? <SheetGlass /> : null}
             <View style={styles.sheetHeader}>
@@ -292,6 +293,7 @@ const StoreForm: React.FC<{
                 </Text>
               )}
             </Pressable>
+            <KeyboardSpace />
           </View>
         </KeyboardAvoidingView>
       </View>
@@ -467,7 +469,7 @@ const ListingForm: React.FC<{
   return (
     <SheetModal visible={visible} onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <KeyboardAvoidingView behavior="padding">
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
             {glassPanel ? <SheetGlass /> : null}
             <View style={styles.sheetHeader}>
@@ -679,6 +681,7 @@ const ListingForm: React.FC<{
                 <Text style={styles.primaryBtnText}>{editing ? t("stores.saveListing") : t("stores.publishListing")}</Text>
               )}
             </Pressable>
+            <KeyboardSpace />
           </View>
         </KeyboardAvoidingView>
       </View>

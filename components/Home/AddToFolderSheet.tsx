@@ -44,6 +44,7 @@ import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import EmptyArt from "../ui/EmptyArt";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 interface AddToFolderSheetProps {
   visible: boolean;
@@ -315,7 +316,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
         </Animated.View>
 
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.keyboardAvoider}
           pointerEvents="box-none"
         >
@@ -461,6 +462,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
                 </TouchableOpacity>
               )}
             </View>
+            <KeyboardSpace />
           </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

@@ -41,6 +41,7 @@ import {
   BackHandler,
   FlatList,
   KeyboardAvoidingView,
+  Platform,
   Modal,
   Pressable,
   ScrollView,
@@ -213,6 +214,7 @@ import { appLocale } from "../libs/date.util";
 import { LiveProjectSession } from "../components/editor/LiveProjectSession";
 import { useProjectHistory } from "../libs/editor/useProjectHistory";
 import { CloudProjects } from "../components/editor/CloudProjects";
+import KeyboardSpace from "../components/ui/KeyboardSpace";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, typeof ScreenNames.MediaEditor>;
@@ -2326,7 +2328,7 @@ function TextPrompt(props: {
   useEffect(() => { if (props.visible) setValue.initialize(props.initial); }, [props.visible, props.initial, setValue]);
   return (
     <Modal visible={props.visible} transparent animationType="fade" onRequestClose={props.onCancel}>
-      <KeyboardAvoidingView behavior="padding" className="flex-1 justify-center bg-black/70 px-6 py-4">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-center bg-black/70 px-6 py-4">
         <ThemePanel solid className="rounded-2xl bg-theme-neutrals-800 p-4" style={{ flexShrink: 1, maxHeight: "100%" }}>
           <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
           <Text className="text-white text-base font-semibold">{props.title}</Text>
@@ -2360,6 +2362,7 @@ function TextPrompt(props: {
           </View>
           </ScrollView>
         </ThemePanel>
+        <KeyboardSpace bare />
       </KeyboardAvoidingView>
     </Modal>
   );

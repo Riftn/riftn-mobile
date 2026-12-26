@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { runWhenSettled } from "../libs/run-when-settled";
 import { warmShortsFeed } from "../navigation/warmShortsFeed";
 import {
+  Platform,
   View,
   Text,
   Pressable,
@@ -19,6 +20,7 @@ import {
   PanResponder,
 } from "react-native";
 import { useBackPress } from "../hooks/useBackPress";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { VideoView } from "expo-video";
@@ -189,6 +191,9 @@ const FullscreenVideoScreen = () => {
   // muted clip opened full screen never stops other apps' music on iPhone.
 
   const { width: screenW, height: screenH } = useWindowDimensions();
+  // The page stops at the clock and the system buttons. Its black does not, or
+  // the page behind shows in both strips.
+  const bars = useSafeAreaInsets();
   const winW = useSharedValue(screenW);
   const winH = useSharedValue(screenH);
   useEffect(() => { winW.value = screenW; winH.value = screenH; }, [screenW, screenH, winW, winH]);
@@ -573,7 +578,7 @@ const FullscreenVideoScreen = () => {
 
   return (
     <View style={styles.root}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }, animBg]} />
+      <Animated.View style={[StyleSheet.absoluteFill, Platform.OS === "android" && { top: -bars.top, bottom: -bars.bottom }, { backgroundColor: "#000" }, animBg]} />
 
       <GestureDetector gesture={panGesture}>
         <Animated.View style={[{ flex: 1 }, animContainer]}>

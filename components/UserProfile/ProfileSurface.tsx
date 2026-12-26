@@ -5,6 +5,8 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ItemMenuHost from "../common/ItemMenuHost";
 import SafetyHost from "../Safety/SafetyHost";
+import { FrostRest } from "../theme/frostRest";
+import { coverDockTarget } from "../../libs/magneticDock";
 
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
@@ -53,10 +55,20 @@ export default function ProfileSurface({ visible, held, wipe, keepMounted, onClo
   onNeverShown?: () => void;
   children: React.ReactNode;
 }) {
+  // Glass read its place while the page was still small and on its way in, and
+  // kept it: the blurred picture stopped short of the pane's right edge.
+  const [arrivals, setArrivals] = useState(0);
+  const handleOpened = useCallback(() => {
+    setArrivals((n) => n + 1);
+    onOpenComplete?.();
+  }, [onOpenComplete]);
+  // Before the launch logo asks where to land.
+  useLayoutEffect(() => (visible ? coverDockTarget() : undefined), [visible]);
+  const page = <FrostRest.Provider value={arrivals}>{children}</FrostRest.Provider>;
   if (Platform.OS !== "android") {
-    return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>{children}</IosProfileSurface>;
+    return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={handleOpened} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>{page}</IosProfileSurface>;
   }
-  return <AndroidProfileSurface visible={visible} held={held} wipe={wipe} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
+  return <AndroidProfileSurface visible={visible} held={held} wipe={wipe} keepMounted={keepMounted} onClose={onClose} onOpenComplete={handleOpened} onCloseComplete={onCloseComplete}>{page}</AndroidProfileSurface>;
 }
 
 /**

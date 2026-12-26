@@ -15,6 +15,7 @@ import { MAX_CHAT_TAB_NAME } from "../../services/dm/dm.api";
 import type { ChatTabView } from "../../hooks/useChatTabs";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 /*
  * Tabs above the chat list: All, Direct, Groups, Requests and the tabs
@@ -195,6 +196,7 @@ function Sheet({ visible, title, onClose, children, footer }: { visible: boolean
           )}
           <ScrollView style={{ paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
           {footer && <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 20, paddingTop: 12 }}>{footer}</View>}
+          <KeyboardSpace />
         </View>
       </KeyboardAvoidingView>
     </SheetModal>

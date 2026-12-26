@@ -21,6 +21,9 @@ import StoryCreator from "./StoryCreator";
 /** iPhone: how long the viewer's page takes to leave before a window can go up over the app. */
 const IOS_AFTER_VIEWER_MS = 450;
 
+/** Launch is well over by then: the code behind a live, a stage or an event in the row is read ahead of the tap. */
+const WARM_AFTER_MS = 6000;
+
 type NavState = { key?: string; type?: string; index?: number; routes?: { key: string; name: string; state?: NavState }[] };
 
 /** The stack holding the viewer's page and where it is in it, if it is open. */
@@ -39,6 +42,14 @@ export default function StoriesHost() {
   const { creator } = useSnapshot(storiesState);
   const nav = useContext(NavigationContainerRefContext);
   const [viewerLeftAt, setViewerLeftAt] = useState(0);
+
+  // Read at the tap, it left the opened page empty of words for a moment.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void import("./ActivityPage").then(() => import("../common/LiveFeedPreview")).catch(() => {});
+    }, WARM_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // The viewer's page follows the store, and the store follows the page.
   useEffect(() => {

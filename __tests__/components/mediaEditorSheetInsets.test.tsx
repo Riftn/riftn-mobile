@@ -1,5 +1,6 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
+jest.mock("../../components/ui/KeyboardSpace", () => ({ __esModule: true, default: 'KeyboardSpace', useKeyedHeight: (base: number, side: string) => ({ [side]: base }) }));
 jest.mock('../../components/ui/SheetModal', () => ({ __esModule: true, default: 'Modal' }));
 jest.mock('../../components/ui/CustomSwitch', () => ({ __esModule: true, default: require('react-native').Switch }));
 jest.mock('@react-navigation/native', () => ({ NavigationRouteContext: require('react').createContext(undefined) }));
@@ -102,7 +103,7 @@ describe('media editor AI sheet', () => {
     expect(control().props.disabled).toBe(true);
   });
 
-  it('lifts on Android from a keyboard view that fills the modal, backdrop included', () => {
+  it('keeps room for the Android keyboard inside the sheet, last, with the backdrop filling the modal', () => {
     const screen = renderSheet();
     const modal = screen.UNSAFE_getByType('Modal' as any);
     const { kav } = sheetOf(screen);
@@ -112,7 +113,10 @@ describe('media editor AI sheet', () => {
     while (first !== root && first.children.length === 1) first = first.children[0] as typeof root;
     expect(first === root).toBe(true);
     expect(kav.parent === root).toBe(true);
-    expect(kav.props.behavior).toBe('padding');
+    // The iPhone is lifted by the keyboard view, Android by the sheet's own room.
+    expect(kav.props.behavior).toBeUndefined();
+    const { sheet } = sheetOf(screen);
+    expect(sheet.children[sheet.children.length - 1].type).toBe('KeyboardSpace');
     expect(kav.props.style).toEqual({ flex: 1 });
     expect((kav.children[0] as any).props.accessibilityLabel).toBe('common.close');
   });
@@ -120,16 +124,22 @@ describe('media editor AI sheet', () => {
   it('shrinks the sheet and its list instead of pushing the input under the keys', () => {
     const screen = renderSheet();
     const { sheet } = sheetOf(screen);
-    expect(sheet.props.style).toMatchObject({ maxHeight: 560, flexShrink: 1 });
+    expect(Object.assign({}, ...sheet.props.style)).toMatchObject({ maxHeight: 560, flexShrink: 1 });
     expect(screen.UNSAFE_getByType('ScrollView' as any).props.style).toEqual({ maxHeight: 360, flexShrink: 1 });
   });
 
-  it('clears the nav bar when the keyboard is down and drops the inset when it is up', () => {
+  it('clears the nav bar, and only the iPhone drops the inset while the keyboard is up', () => {
     const down = sheetOf(renderSheet()).sheet;
-    expect(down.props.style.paddingBottom).toBe(48);
+    expect(down.props.style[0].paddingBottom).toBe(48);
     mockKeyboard.isVisible = true;
     const up = sheetOf(renderSheet()).sheet;
-    expect(up.props.style.paddingBottom).toBe(0);
+    expect(up.props.style[0].paddingBottom).toBe(48);
+    const { Platform } = jest.requireMock('react-native') as { Platform: { OS: string } };
+    Platform.OS = 'ios';
+    const phone = sheetOf(renderSheet());
+    Platform.OS = 'android';
+    expect(phone.kav.props.behavior).toBe('padding');
+    expect(phone.sheet.props.style[0].paddingBottom).toBe(0);
   });
 });
 
@@ -148,8 +158,8 @@ describe('media editor screen insets', () => {
   });
 
   it('lifts the text and rename prompt on Android too', () => {
-    expect(editor).not.toContain('Platform.OS === "ios" ? "padding" : undefined');
-    expect(editor).toMatch(/<KeyboardAvoidingView behavior="padding" className="flex-1 justify-center bg-black\/70 px-6(?: [^"]+)?">/);
+    const prompt = editor.slice(editor.indexOf('<KeyboardAvoidingView behavior='));
+    expect(prompt.slice(0, prompt.indexOf('</KeyboardAvoidingView>'))).toContain('<KeyboardSpace');
   });
 });
 

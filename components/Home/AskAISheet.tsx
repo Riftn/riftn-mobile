@@ -64,6 +64,7 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 
 import { formatCount } from '../../libs/format-count';
 import { avatarRadius } from "../../libs/avatar-shape";
+import KeyboardSpace from "../ui/KeyboardSpace";
 const AI_AVATAR = require("../../assets/web-icons/profile-icon.png");
 
 const STORAGE_PREFIX = "ai_chat_";
@@ -507,7 +508,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
         </Animated.View>
 
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.keyboardWrap}
           pointerEvents="box-none"
         >
@@ -597,6 +598,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
                   />
                 </TouchableOpacity>
               </View>
+            <KeyboardSpace />
           </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

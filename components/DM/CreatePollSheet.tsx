@@ -15,7 +15,7 @@ import {
   Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeIn, FadeOut, SlideInUp, SlideOutDown } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import Icon from "../ui/Icon";
 import PollDurationChips from "../Post/PollDurationChips";
 import { useCreatePoll } from "../../hooks/usePolls";
@@ -25,6 +25,7 @@ import { useThemeRootStyle } from "../../context/ThemeContext";
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 interface CreatePollSheetProps {
   visible: boolean;
@@ -131,10 +132,10 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
       <Pressable style={{ flex: 1 }} onPress={onClose} />
 
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <DraggableSheet onPullClose={onClose} headerHeight={52}
-          entering={SlideInUp.duration(300)}
+          entering={SlideInDown.duration(300)}
           exiting={SlideOutDown.duration(200)}
           className="overflow-hidden rounded-t-[20px] border-t border-white/10 max-h-[80%]"
           style={[{ paddingBottom: insets.bottom + 16 }, rootStyle]}
@@ -273,6 +274,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
               />
             </View>
           </SheetScrollView>
+          <KeyboardSpace />
         </DraggableSheet>
       </KeyboardAvoidingView>
       </>}

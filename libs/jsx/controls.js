@@ -18,6 +18,18 @@ function darkNeutral(hex) {
   const h = hex.length === 4 ? hex.slice(1).split('').map((c) => c + c).join('') : hex.slice(1);
   return parseInt(h.slice(0, 2), 16) < 96;
 }
+/** Black, or one of the near blacks words on a main button are written in (#111215). */
+function darkInk(hex) {
+  if (hex === 'black') return true;
+  const six = /^#[\da-f]{3}$/.test(hex) ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1);
+  return /^[\da-f]{6}$/.test(six) && [0, 2, 4].every((i) => parseInt(six.slice(i, i + 2), 16) < 0x40);
+}
+/** White, or one of the near whites main buttons are written in (#FAFAFA, #F4F4F5). */
+function paleNeutral(hex) {
+  if (hex === 'white') return true;
+  if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/.test(hex) || !neutral(hex)) return false;
+  return parseInt(hex.length === 4 ? hex[1] + hex[1] : hex.slice(1, 3), 16) >= 0xf0;
+}
 let styleCache = new WeakMap();
 let darkCache = new WeakMap();
 
@@ -231,6 +243,32 @@ function withPicked(style) {
   return typeof style === 'function' ? (state) => [style(state), material.picked] : [style, material.picked];
 }
 
+const WHITE_CLASS = /(?:^|\s)bg-white(?=\s|$)/;
+const DARK_LABEL = /(?:^|\s)text-(?:black|zinc-[89]00|theme-(?:background|neutrals-[89]00))(?=\s|$)/;
+
+/** Dark words, or the spinner in their place, straight inside the key: a page's main action. */
+function hasDarkLabel(children) {
+  if (Array.isArray(children)) return children.some(hasDarkLabel);
+  if (!React.isValidElement(children)) return false;
+  const { style, className, color: own } = children.props;
+  const color = own ?? flatten(style).color;
+  if (typeof color === 'string') return darkInk(color.toLowerCase());
+  return typeof className === 'string' && DARK_LABEL.test(className);
+}
+
+/**
+ * A solid white key with dark words is the one main action. System Light
+ * (`material.keepsMain`) gave it the faint wash of the buttons around it, so
+ * Continue and Post looked like Cancel. Left alone there, the colour pass
+ * turns it into solid ink with white words, like the shared main button.
+ */
+function isMainKey(props, fill) {
+  if (!material.keepsMain || props.accessibilityState?.selected !== undefined || props.accessibilityState?.checked !== undefined) return false;
+  const white = typeof fill === 'string' ? paleNeutral(fill.toLowerCase())
+    : fill === undefined && typeof props.className === 'string' && WHITE_CLASS.test(props.className);
+  return white && hasDarkLabel(props.children);
+}
+
 function controlProps(props) {
   if (!material || !props || (typeof props.onPress !== 'function' && props.accessibilityRole !== 'button')) return props;
   // Picture controls own their dark fill as well as their white labels.
@@ -249,6 +287,7 @@ function controlProps(props) {
   const ownsSurface = material.ownedSurfaces?.some((surface) => fill !== undefined
     && fill === surface.backgroundColor && flat.borderColor === surface.borderColor);
   if (ownsSurface && !ownMaterial) return props;
+  if (isMainKey(props, fill)) return props;
   // The regex can only match a class name with "bg-" in it.
   const classFill = fill === undefined && typeof props.className === 'string'
     && props.className.includes('bg-') && NEUTRAL_FILL.test(props.className);

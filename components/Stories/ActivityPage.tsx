@@ -49,8 +49,11 @@ export function ActivityPage({ play, cover, face, own, paused, muted, onReady }:
   muted: boolean;
   onReady: () => void;
 }) {
+  // A live without a picture stands on the viewer's own backdrop (their face,
+  // blurred) until its video is there. Black in between read as a broken page.
+  const bare = !!play.live && !cover;
   return (
-    <View style={[StyleSheet.absoluteFill, styles.root]}>
+    <View style={[StyleSheet.absoluteFill, styles.root, bare && styles.clear]}>
       {play.live ? (
         <LiveSlide play={play} own={own} cover={cover} paused={paused} muted={muted} onReady={onReady} />
       ) : play.show ? (
@@ -386,6 +389,7 @@ function PostSlide({ text, video, views, play, cover, face, paused, onReady }: {
 const styles = StyleSheet.create({
   tv: { width: "100%", aspectRatio: 16 / 9, overflow: "hidden", backgroundColor: BLACK },
   root: { backgroundColor: BLACK, overflow: "hidden" },
+  clear: { backgroundColor: "transparent" },
   faceArea: { ...StyleSheet.absoluteFillObject, bottom: "36%", alignItems: "center", justifyContent: "center" },
   face: { width: 128, height: 128, borderRadius: 26, backgroundColor: "rgba(255,255,255,0.12)" },
   chat: { gap: 7, width: "100%", marginBottom: 8 },

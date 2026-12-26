@@ -128,6 +128,7 @@ import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import KeyboardSpace, { useKeyboardSpace } from "../ui/KeyboardSpace";
 
 const CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
 
@@ -544,7 +545,9 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
 
   // No early return: the Modal stays mounted so closing fades it out.
 
-  const sheetHeight = useAnimatedStyle(() => ({ height: heightAnim.value * SCREEN_H }));
+  // The keys take their room from under the list, so the sheet grows by as much.
+  const keys = useKeyboardSpace();
+  const sheetHeight = useAnimatedStyle(() => ({ height: Math.min(Math.max(heightAnim.value, 0.94) * SCREEN_H, heightAnim.value * SCREEN_H + keys.value) }));
 
   const credit = picked && picked.library !== "riftn"
     ? [picked.creator ? `© ${picked.creator}` : "", picked.license, SOUND_SOURCE_NAMES[picked.library]].filter(Boolean).join(" · ")
@@ -559,7 +562,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
     }}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
       <SheetBackdrop backdrop={backdrop} />
@@ -789,6 +792,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
             />
           </>
         )}
+        <KeyboardSpace />
       </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>

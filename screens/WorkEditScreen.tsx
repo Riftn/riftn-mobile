@@ -21,12 +21,11 @@ import {
   Platform,
 } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, PageSection } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -67,7 +66,6 @@ function budgetLockReasonKey(job: WorkJob): string {
 
 export default function WorkEditScreen() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const keyboardOffset = useKeyboardOffset();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.WorkEdit>>();
@@ -203,10 +201,11 @@ export default function WorkEditScreen() {
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <PageSection>
           <Field label={t("work.fields.title")}>
             <TextInput
               value={title}
@@ -378,6 +377,7 @@ export default function WorkEditScreen() {
               )}
             </Pressable>
           </View>
+          </PageSection>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -427,13 +427,7 @@ const styles = StyleSheet.create({
   currencyText: { color: "#A1A1AA", fontSize: 13.5, fontWeight: "600" },
   currencyTextActive: { color: "#000000" },
 
-  totalBox: {
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    padding: 14,
-  },
+  totalBox: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)", paddingTop: 14 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   totalLabel: { color: "#A1A1AA", fontSize: 13 },
   totalValue: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

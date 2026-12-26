@@ -12,6 +12,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
 import { Tick } from "../ui/TickRow";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 type Imported = Awaited<ReturnType<typeof importClipFile>>;
 const POLL_MS = 2500;
@@ -89,6 +90,7 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
             {busy && <ActivityIndicator size="small" color="#000" />}
             <Text className="text-sm font-semibold text-black">{status ?? t("editor.linkImport.go")}</Text>
           </Pressable>
+          <KeyboardSpace />
         </Pressable>
       </DraggableSheet>
       </Pressable>

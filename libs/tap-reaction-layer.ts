@@ -28,7 +28,7 @@ export function chatDoubleTapEmoji(allowed?: readonly string[]): string {
   return allowed && !allowed.includes(emoji) ? "❤️" : emoji;
 }
 
-const HEART_TILTS = [-45, -30, -15, 15, 30, 45];
+const HEART_TILTS = [-24, -16, -8, 8, 16, 24];
 let lastTilt = 0;
 /** How far the next tap's heart leans, in degrees. Never the same twice in a row. */
 export function nextHeartTilt(): number {

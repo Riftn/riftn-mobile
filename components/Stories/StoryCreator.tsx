@@ -708,7 +708,8 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
               {closeFriends === null ? <ActivityIndicator color="#fff" /> : null}
               {(closeFriends ?? []).map(user => (
                 <TouchableOpacity key={user.address} style={[styles.chip, styles.darkGlass]} onPress={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>
-                  <Text style={styles.chipText}>{personHandle(user, personName(user))} ×</Text>
+                  <Text style={styles.chipText}>{personHandle(user, personName(user))}</Text>
+                  <Icon name="X" size={14} color="#fff" />
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.chip, styles.darkGlass]} disabled={closeFriends === null || closeFriends.length >= 500} onPress={() => setPickingAudiencePerson(true)}>
@@ -718,7 +719,8 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
             {restrictPeople && <>
               {audiencePeople.map(user => (
                 <TouchableOpacity key={user.address} style={[styles.chip, styles.darkGlass]} onPress={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>
-                  <Text style={styles.chipText}>@{user.username} ×</Text>
+                  <Text style={styles.chipText}>@{user.username}</Text>
+                  <Icon name="X" size={14} color="#fff" />
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.chip, styles.darkGlass]} disabled={audiencePeople.length >= 50} onPress={() => setPickingAudiencePerson(true)}>

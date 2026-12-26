@@ -2210,7 +2210,7 @@
     "community": "La comunidad primero. Siempre."
   },
   "viralTemplates": {
-    "title": "Tu próximo momento viral.",
+    "title": "Efectos",
     "intro": "Elige un efecto o personaje y añade tu foto.",
     "browse": "Ver las {{count}} plantillas",
     "featured": "Volver a destacados",
@@ -2225,18 +2225,16 @@
     "sports": "Deportes",
     "products": "Productos",
     "seasonal": "Temporada",
-    "results": "{{count}} plantillas",
     "empty": "No hay plantillas. Prueba otra búsqueda o categoría.",
     "more": "Mostrar más",
     "source": "Vídeos de ejemplo de",
-    "ready": "{{name}} seleccionado. Añade una foto para crear un vídeo de 5 segundos. El encuadre sigue tu foto.",
+    "ready": "Añade una foto para crear un vídeo de 5 segundos.",
     "chooseFirst": "Elige un efecto antes de generar.",
     "back": "Volver a plantillas",
     "close": "Cerrar plantillas",
-    "eyebrow": "{{count}} plantillas de vídeo",
     "use": "Usar esta plantilla",
     "motion": "Copiar este movimiento",
-    "motionReady": "{{name}} seleccionado. Añade tu foto para reproducir los movimientos del vídeo."
+    "motionReady": "Añade tu foto para reproducir los movimientos del vídeo."
   },
   "maboroshiShowcase": {
     "title": "Tu escena. Otro tú.",
@@ -3064,7 +3062,6 @@
     "pushNotificationsDeviceDesc": "Enviar notificaciones a tu dispositivo",
     "pushNotificationsDisabled": "Notificaciones push desactivadas",
     "tapEnableSystemSettings": "Toca para activarlo en los ajustes del sistema",
-    "enableNotificationChannels": "Activa los canales de notificaciones en Controles principales",
     "enableDevicePush": "Activa las notificaciones push en los ajustes del sistema",
     "pushNotRegistered": "Las notificaciones no llegan a este teléfono",
     "pushNotRegisteredDesc": "Instala la última versión desde riftn.com/apk para arreglarlo.",
@@ -3114,7 +3111,6 @@
     "pendingFollowRequestPlural": "Tienes {{count}} solicitudes de seguimiento pendientes.",
     "acceptAllGoPublic": "Aceptar todo y hacer pública",
     "declineAllGoPublic": "Rechazar todo y hacer pública",
-    "privacySettingUpdated": "Ajuste de privacidad actualizado",
     "noneBlocked": "Ninguna bloqueada",
     "signingOut": "Cerrando sesión…",
     "signOutFailed": "Error al cerrar sesión.",
@@ -3201,8 +3197,6 @@
     "freeDmSelected": "Seleccionado",
     "freeDmGrantFailed": "No se pudo conceder el acceso",
     "freeAccessListDesc": "Estas personas pueden escribirte sin pagar.",
-    "newMemberShown": "Se muestra como miembro nuevo",
-    "newMemberHidden": "Oculto para miembros nuevos",
     "signInTv": "Iniciar sesión en un televisor",
     "signInTvDesc": "Escribe el código que muestra tu televisor",
     "tvApp": "Consigue la app de TV",
@@ -3299,9 +3293,9 @@
     },
     "smsNotificationsDesc": "Obtén los que importan como mensaje de texto",
     "smsNotificationsNeedsNumber": "Añade y verifica un número de teléfono para empezar",
-    "smsNotificationsEmpty": "Sin crédito: recarga para seguir recibiendo mensajes de texto",
+    "smsNotificationsEmpty": "Sin tokens. Recarga para seguir recibiendo mensajes de texto",
     "smsUnavailable": "Las notificaciones por texto no están disponibles en este momento",
-    "smsUnlockExplainer": "El saldo no caduca.",
+    "smsUnlockExplainer": "No caducan.",
     "smsPricesHeading": "Cuánto cuesta un mensaje",
     "smsBand": {
       "domestic": "Reino Unido",
@@ -3399,9 +3393,8 @@
     "badgeDelegationNoBadge": "Las ranuras de delegación vienen con una insignia de staking. Haz stake de tokens Riftn para obtener una.",
     "badgeDelegationEarn": "Haz stake de tokens Riftn para obtener una insignia, y viene con una ranura por cada nivel que subas.",
     "smsNotificationsDescReady": "Enviado a {{phone}} — {{dhb}} tokens cada uno, quedan aproximadamente {{count}}",
-    "smsNotificationsLocked": "Desbloquea con {{dhb}} tokens (${{usd}}) de crédito",
-    "smsDialogIntro": "Los SMS se pagan con los tokens que recargues aquí.",
-    "smsUnlockPrice": "{{dhb}} tokens (${{usd}}) desbloquean mensajes y se convierten en tu primer saldo.",
+    "smsNotificationsLocked": "{{dhb}} tokens (${{usd}}) para empezar",
+    "smsUnlockPrice": "{{dhb}} tokens (${{usd}}) activan los mensajes de texto y son tu primer saldo.",
     "smsPricePerMessage": "{{dhb}} tokens (${{usd}})",
     "smsDepositAction": "Enviar {{dhb}} tokens",
     "smsNeedDhb": "Necesitas {{dhb}} tokens para desbloquear notificaciones de texto.",
@@ -7332,8 +7325,8 @@
     "chars_other": "{{count}} caracteres",
     "sorts": {
       "newest": "Más recientes",
-      "priceAsc": "Precio ↑",
-      "priceDesc": "Precio ↓",
+      "priceAsc": "Más baratos",
+      "priceDesc": "Más caros",
       "shortest": "Más cortos"
     },
     "bands": {
@@ -7609,8 +7602,8 @@
     "clearSearch": "Borrar búsqueda",
     "sorts": {
       "newest": "Más recientes",
-      "priceAsc": "Precio ↑",
-      "priceDesc": "Precio ↓",
+      "priceAsc": "Más baratos",
+      "priceDesc": "Más caros",
       "followers": "Seguidores",
       "uploads": "Subidas"
     },
@@ -9102,9 +9095,7 @@
     "logInToChat": "Inicia sesión para chatear",
     "locationPlaceholder": "Añade un lugar o un enlace",
     "location": "Ubicación",
-    "interestedWithCount": "Me interesa ({{count}})",
     "guests": "Invitados",
-    "goingWithCount": "Asistiré ({{count}})",
     "eventNamePlaceholder": "Ponle nombre a tu evento",
     "eventName": "Nombre del evento *",
     "entryFeeCoins_other": "Entrada de {{count}} monedas",
@@ -15684,7 +15675,6 @@
   },
   "creatorPacks": {
     "title": "Paquetes",
-    "subtitle": "Hechos por quienes tienen insignia. Añade un pack para usarlo en chats, comentarios y reacciones.",
     "tabStickers": "Pegatinas",
     "tab": {
       "emoji": "Emoji",
@@ -15707,7 +15697,6 @@
     "pack": "Paquete",
     "newPackOption": "+ Nuevo pack",
     "packNamePlaceholder": "Nombre del pack",
-    "yourTier": "Insignia {{tier}}: {{packs}} packs de cada tipo, hasta {{emoji}} emojis, {{stickers}} stickers o {{gifs}} GIFs en cada uno.",
     "tierTable": "Lo que obtiene cada nivel de insignia",
     "tierTableHint": "Las otras columnas son cuántos caben en un pack. Si baja tu nivel, tus packs se quedan.",
     "col": {
@@ -15734,8 +15723,6 @@
     "removeFromPicker": "Eliminar de mi selector",
     "addedToPicker": "Paquete añadido a tu selector",
     "removedFromPicker": "Paquete eliminado de tu selector",
-    "copyLink": "Copiar enlace",
-    "linkCopied": "Enlace copiado",
     "rename": "Renombrar",
     "save": "Guardar",
     "deletePack": "Eliminar paquete",
@@ -22104,7 +22091,7 @@
     "pinnedToast": "Fijado arriba",
     "unpinnedToast": "Desfijado",
     "deletedTop": "Carpeta eliminada. Lo que había dentro volvió a Mensajes guardados",
-    "emptyFolder": "Esta carpeta está vacía. Usa el menú de un mensaje guardado para moverlo aquí",
+    "emptyFolder": "Esta carpeta está vacía",
     "move": "Mover",
     "copyText": "Copiar texto",
     "copied": "Copiado",
@@ -22923,7 +22910,7 @@
   "square": {
     "title": "Plaza de asambleas",
     "enter": "Entrar",
-    "entryHint": "Un lugar 3D en directo. Escucha o presenta como holograma gigante.",
+    "entryHint": "Un lugar 3D en directo para escuchar o presentar.",
     "here": "{{people}} aquí"
   },
   "postShot": {

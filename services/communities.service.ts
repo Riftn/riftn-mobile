@@ -50,6 +50,13 @@ async function rpc<T = unknown>(
   return data as T;
 }
 
+/** Communities any list has read, by slug: a tapped one opens on them at once. */
+const known = new Map<string, Community>();
+const remember = (rows: (Community | null | undefined)[]) => {
+  for (const row of rows) if (row?.slug) known.set(row.slug, row);
+};
+export const knownCommunity = (slug: string): Community | null => known.get(slug) ?? null;
+
 // ─── Discovery ───────────────────────────────────────────────────────────────
 
 export async function discoverCommunities(): Promise<Community[]> {
@@ -59,7 +66,9 @@ export async function discoverCommunities(): Promise<Community[]> {
     .order("member_count", { ascending: false })
     .limit(100);
   if (error) throw error;
-  return (data ?? []) as unknown as Community[];
+  const rows = (data ?? []) as unknown as Community[];
+  remember(rows);
+  return rows;
 }
 
 export async function getCommunityActivityScores(
@@ -91,7 +100,9 @@ export async function getUserCommunities(walletAddress: string): Promise<UserCom
     walletAddress,
   );
   if (error) throw error;
-  return (data ?? []) as unknown as UserCommunityRow[];
+  const rows = (data ?? []) as unknown as UserCommunityRow[];
+  remember(rows.map((row) => row.communities));
+  return rows;
 }
 
 /**
@@ -112,7 +123,10 @@ export async function getCommunityBySlug(slug: string): Promise<Community | null
     .eq(UUID.test(slug) ? "id" : "slug", slug)
     .maybeSingle();
   if (error) throw error;
-  return (data as unknown as Community) ?? null;
+  const row = (data as unknown as Community) ?? null;
+  if (row) remember([row]);
+  else known.delete(slug);
+  return row;
 }
 
 // ─── Membership reads ────────────────────────────────────────────────────────

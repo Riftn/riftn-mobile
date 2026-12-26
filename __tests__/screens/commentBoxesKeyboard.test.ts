@@ -35,7 +35,7 @@ describe("job detail page", () => {
   it("keeps a KeyboardAvoidingView only inside its modal", () => {
     const source = read("screens/WorkJobDetailScreen.tsx");
     expect(source.match(/<KeyboardAvoidingView/g)).toHaveLength(1);
-    expect(source).toContain('<KeyboardAvoidingView behavior="padding" style={styles.modalBackdrop}>');
+    expect(source).toContain('<KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalBackdrop}>');
   });
 });
 
