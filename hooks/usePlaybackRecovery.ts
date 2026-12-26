@@ -2,7 +2,7 @@ import { useShortFrameWatch } from './useShortFrameWatch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
-import { createPlaybackRecovery, playbackSourceIdentity, type PlaybackPhase } from '../libs/playback-recovery';
+import { createPlaybackRecovery, playbackSourceIdentity, playerErrorCode, type PlaybackPhase } from '../libs/playback-recovery';
 import { isPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { isOfflineNow, onBackOnline } from '../libs/network-online';
 import { replaceVideoSource } from '../libs/video-source';
@@ -147,6 +147,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
   // The play request being seen through (see START_TICK_MS).
   const ask = useRef({ at: 0, asks: 0, moved: false, quietUntil: 0 });
   const watchStart = useRef<(() => void) | null>(null);
+  /** What the player itself said about its last error, for the report. */
+  const lastError = useRef<string | undefined>(undefined);
   const recovery = useMemo(() => createPlaybackRecovery({
     allowed: () => !!source && !(live && latest.current.livePaused) && latest.current.allowed(),
     rebufferTimeoutMs: live ? 5000 : undefined,
@@ -202,6 +204,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
         level: event === 'failed' ? 'error' : 'info',
         metadata: {
           ...detail, postId: latest.current.postId, status: player.status,
+          ...(detail.reason === 'source-error' && lastError.current ? { playerError: lastError.current } : {}),
           ...(live ? { live: true, transport: 'hls' } : { source: playbackSourceIdentity(source ?? '') }),
         },
       });
@@ -354,6 +357,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       player.addListener('statusChange', ({ status, error }) => {
         if (status === 'error') {
           const code = error?.message?.match(/(?:response code|status code):?\s*(\d{3})/i)?.[1];
+          lastError.current = playerErrorCode(error?.message);
           recovery.fail(code ? `http-${code}` : 'source-error');
         }
         if (status === 'loading') recovery.waiting();

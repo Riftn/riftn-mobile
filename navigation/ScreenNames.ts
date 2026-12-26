@@ -107,6 +107,8 @@ export enum ScreenNames {
   Connect = 'Connect',
   ConnectChatGPT = 'ConnectChatGPT',
   ConnectClaude = 'ConnectClaude',
+  /** Yes or no to an app that asks to use the account, or to pay with its Tokens. */
+  ConnectApproval = 'ConnectApproval',
   Arcade = 'Arcade',
   Music = 'Music',
   ArcadeGame = 'ArcadeGame',

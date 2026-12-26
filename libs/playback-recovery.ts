@@ -216,3 +216,16 @@ export function createPlaybackRecovery(options: Options) {
 export function playbackSourceIdentity(source: string): string {
   return source.replace(/[?#].*$/, '').replace(/\/\/[^/@]+@/, '//').slice(0, 240);
 }
+
+/**
+ * The part of a player's error that says what went wrong, with nothing from
+ * the address it was playing: Apple's own code when there is one, otherwise
+ * the first words.
+ */
+export function playerErrorCode(message: string | null | undefined): string | undefined {
+  if (!message) return undefined;
+  const text = message.replace(/\S*(?::\/\/|\?)\S*/g, '');
+  const code = text.match(/\berror (-?\d{3,6})\b/i)?.[1];
+  if (code) return code;
+  return text.replace(/\s+/g, ' ').trim().slice(0, 80) || undefined;
+}

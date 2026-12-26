@@ -306,6 +306,7 @@ export type AppStackParamList = {
   [ScreenNames.Connect]: undefined;
   [ScreenNames.ConnectChatGPT]: undefined;
   [ScreenNames.ConnectClaude]: undefined;
+  [ScreenNames.ConnectApproval]: { authorization?: string; payment?: string };
   [ScreenNames.Arcade]: undefined;
   [ScreenNames.Music]: undefined;
   /** `slug` keys into ARCADE_GAMES; an unknown one renders the "no such game" panel. */

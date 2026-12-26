@@ -16,7 +16,7 @@ import { PageRow } from "../components/page/PageRow";
 import ScreenHeader from "../components/ScreenHeader";
 import { openExternalLink } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { ACCOUNT_CONNECTIONS_URL, AI_APPS } from "../config/connect-ai";
+import { AI_APPS } from "../config/connect-ai";
 
 export default function ConnectGuideScreen() {
   const { t } = useTranslation();
@@ -28,15 +28,20 @@ export default function ConnectGuideScreen() {
   const other = isClaude ? AI_APPS.chatgpt : AI_APPS.claude;
   const app = ai.name;
 
-  const steps = [
+  const steps = isClaude ? [
+    { title: t("connect.claudeStep1"), body: t("connect.claudeAdd") },
+    { title: t("connect.claudeStep2"), body: t("connect.claudeStep2Body") },
+    { title: t("connect.claudeStep3"), body: t("connect.claudeStep3Body") },
+  ] : [
     { title: t("connect.step1Title", { app }), body: t("connect.step1Body", { app }) },
-    { title: t("connect.step2Title"), body: t('accountConnect.step') },
+    { title: t("connect.step2Title"), body: t("accountConnect.chatgptInstructions") },
     { title: t("connect.step3Title"), body: t("connect.step3Body", { app }) },
   ];
-  const prompts = [t("connect.prompt1"), t("connect.prompt2"), t("connect.prompt3"), t('accountConnect.profilePrompt'), t('accountConnect.generatePrompt'), t('accountConnect.libraryPrompt')];
+  // ChatGPT can't pay, so it gets no prompts that spend Tokens.
+  const prompts = [t("connect.try1"), t("connect.try2"), t("connect.try3"), t("connect.try5"), ...(isClaude ? [t("connect.try4"), t("connect.try6")] : [t("accountConnect.profilePrompt")])];
   const faqs = [
-    { q: t("connect.faqFreeQ", { app }), a: t("connect.faqFreeA", { app }) },
-    { q: t("connect.faqWhatQ"), a: t('accountConnect.what') },
+    { q: t("connect.faqFreeQ", { app }), a: isClaude ? t("connect.claudeFaqFree") : t("connect.faqFreeA", { app }) },
+    { q: t("connect.faqWhatQ"), a: isClaude ? t("connect.claudeFaqCan") : t("accountConnect.what") },
     {
       q: t("connect.faqAccountQ"),
       a: t('accountConnect.account'),
@@ -51,10 +56,10 @@ export default function ConnectGuideScreen() {
         showsVerticalScrollIndicator={false}
       >
         <PageSection>
-          <Text style={styles.body}>{t('accountConnect.intro')}</Text>
+          <Text style={styles.body}>{t("connect.canDo")}</Text>
           <View style={styles.actions}>
-            <KitButton label={t("connect.openIn", { app })} onPress={() => openExternalLink(ai.appUrl)} />
-            <KitButton variant="quiet" label={t('accountConnect.manage')} onPress={() => openExternalLink(ACCOUNT_CONNECTIONS_URL)} />
+            <KitButton label={t(isClaude ? "connect.addTo" : "connect.openIn", { app })} onPress={() => openExternalLink(ai.appUrl)} />
+            <KitButton variant="quiet" label={t("connect.linkedApps")} onPress={() => navigation.navigate(ScreenNames.Connect)} />
           </View>
         </PageSection>
 

@@ -1,9 +1,9 @@
 /**
  * ConnectScreen
  * =============
- * Native port of the web ConnectPage (/connect): the public MCP server URL
- * with a copy button, and the manual steps for adding it to ChatGPT and
- * Claude. The one-tap guides for each assistant live in ConnectGuideScreen.
+ * Native port of the web ConnectPage (/connect): the MCP server URL with a
+ * copy button, the apps already linked to the account, and how to add Riftn to
+ * ChatGPT and Claude. The guide for each assistant is ConnectGuideScreen.
  */
 import React, { useCallback } from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
@@ -14,10 +14,11 @@ import * as Clipboard from "expo-clipboard";
 import { KitButton, PageSection } from "../components/page/PageKit";
 import { PageRow } from "../components/page/PageRow";
 import ScreenHeader from "../components/ScreenHeader";
+import LinkedApps from "../components/Connect/LinkedApps";
 import { toastError, toastSuccess } from "../libs";
 import { openExternalLink } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { ACCOUNT_CONNECTIONS_URL, AI_APPS, MCP_URL, PERSONAL_KEYS_URL } from "../config/connect-ai";
+import { AI_APPS, MCP_URL, PERSONAL_KEYS_URL } from "../config/connect-ai";
 
 function Steps({ items }: { items: string[] }) {
   return (
@@ -56,7 +57,7 @@ export default function ConnectScreen() {
         showsVerticalScrollIndicator={false}
       >
         <PageSection>
-          <Text style={styles.lead}>{t("connect.subtitleAccount")}</Text>
+          <Text style={styles.lead}>{t("connect.canDo")}</Text>
           <View style={styles.urlRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.urlLabel}>{t("connect.serverUrl")}</Text>
@@ -66,6 +67,8 @@ export default function ConnectScreen() {
           </View>
           <Text style={styles.note}>{t("connect.otherClients")}</Text>
         </PageSection>
+
+        <LinkedApps />
 
         <PageSection title={t("connect.agentsTitle")}>
           <Text style={styles.sectionBody}>{t("connect.agentsBody")}</Text>
@@ -94,14 +97,14 @@ export default function ConnectScreen() {
         <PageSection title={claude.name}>
           <Steps
             items={[
-              t("connect.openSettings", { app: claude.name }),
-              t("connect.nameAndPaste"),
-              t("connect.claudeEnable"),
+              t("connect.claudeAdd"),
+              t("connect.claudeStep2Body"),
+              t("connect.claudeStep3Body"),
             ]}
           />
           <PageRow
-            label={t("connect.openSettings", { app: claude.name })}
-            onPress={() => openExternalLink(claude.settingsUrl)}
+            label={t("connect.addTo", { app: claude.name })}
+            onPress={() => openExternalLink(claude.appUrl)}
             external
           />
           <PageRow
@@ -115,11 +118,6 @@ export default function ConnectScreen() {
           <PageRow
             label={t("connect.keysMake")}
             onPress={() => openExternalLink(PERSONAL_KEYS_URL)}
-            external
-          />
-          <PageRow
-            label={t("connect.manageLinked")}
-            onPress={() => openExternalLink(ACCOUNT_CONNECTIONS_URL)}
             external
           />
         </PageSection>

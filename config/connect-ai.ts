@@ -3,11 +3,10 @@
  * walk through. Mirrors dehubweb's ConnectPage, ConnectChatGPTPage and
  * ConnectClaudePage constants; keep the URLs in step with those.
  */
-// OAuth connects the person's own account (and, with that permission, the
+// Sign-in connects the person's own account (and, with that permission, the
 // agents they own). Personal keys are made on the web page. Agent connectors
 // keep their separate key-based endpoint in agents.service.ts.
 export const MCP_URL = 'https://riftn.com/mcp';
-export const ACCOUNT_CONNECTIONS_URL = 'https://riftn.com/connect/chatgpt?manage=1';
 export const PERSONAL_KEYS_URL = 'https://riftn.com/connect#keys';
 
 export type AiAppId = "chatgpt" | "claude";
@@ -16,7 +15,7 @@ export interface AiApp {
   id: AiAppId;
   /** Product name — never translated. */
   name: string;
-  /** Opens the published Riftn connector inside the assistant. */
+  /** Opens the assistant on Riftn, ready to add. */
   appUrl: string;
   /** Where a custom connector is added by hand. */
   settingsUrl: string;
@@ -34,7 +33,7 @@ export const AI_APPS: Record<AiAppId, AiApp> = {
     id: "claude",
     name: "Claude",
     appUrl:
-      "https://claude.ai/new#settings/customize-connectors/10c6ee66-064b-4d66-b544-139cdc732b0f",
+      `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Riftn&connectorUrl=${encodeURIComponent(MCP_URL)}`,
     settingsUrl: "https://claude.ai/customize/connectors?modal=add-custom-connector",
   },
 };

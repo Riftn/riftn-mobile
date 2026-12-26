@@ -412,6 +412,10 @@ function AppNavigatorContent() {
           name={ScreenNames.ConnectClaude}
           getComponent={() => deferredScreen('../screens/ConnectGuideScreen#default', () => require("../screens/ConnectGuideScreen").default)}
         />
+        <Stack.Screen
+          name={ScreenNames.ConnectApproval}
+          getComponent={() => deferredScreen('../screens/ConnectApprovalScreen#default', () => require("../screens/ConnectApprovalScreen").default)}
+        />
         {/* Music opened from the menu: a page of its own, so Back returns to
             the menu like every other menu page. Home's Music tab is untouched. */}
         <Stack.Screen
