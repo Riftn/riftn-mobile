@@ -8503,6 +8503,7 @@
     "listingsLoadError": "No se pudieron cargar algunos juegos del Arcade.",
     "gameCount_one": "{{count}} juego",
     "gameCount_other": "{{count}} juegos",
+    "walkStreet": "Recorrer la calle",
     "submitAccessibility": "Envía un juego a la sala de juegos",
     "submitTitle": "¿Has hecho un juego?",
     "submitDescription": "Envíanos un enlace reproducible para que lo revisemos.",

@@ -8507,6 +8507,7 @@
     "listingsLoadError": "Certains jeux de l’Arcade n’ont pas pu être chargés.",
     "gameCount_one": "{{count}} jeu",
     "gameCount_other": "{{count}} jeux",
+    "walkStreet": "Parcourir la rue",
     "submitAccessibility": "Soumettre un jeu à l'arcade",
     "submitTitle": "Vous avez créé un jeu ?",
     "submitDescription": "Envoyez-nous un lien jouable pour examen.",
