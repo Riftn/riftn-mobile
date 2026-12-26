@@ -1,15 +1,12 @@
 /**
- * Pause, rewind and back-to-live on a live: the LIVE tag (red at the edge,
- * white with how far back once behind, tap to catch up) and the timeline. These controls
- * and the pause mark share one player read every 500 ms without updating
- * the viewer screen.
+ * The LIVE tag on a live: red at the edge, white with how far back once
+ * behind, tap to catch up. The tag, the timeline (LiveScrubBar) and the pause
+ * mark share one player read every 500 ms without updating the viewer screen.
  */
 import { LiveDot } from "../common/LiveDot";
-import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { memo, useLayoutEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
-import ViewerScrubBar from "../common/ViewerScrubBar";
 import { formatBehind, isBehindLive, subscribeTimeshift, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
 
 export function useTimeshiftSnap(timeshift: LiveTimeshift | null | undefined): TimeshiftSnap | null {
@@ -52,28 +49,6 @@ export const LiveTimeshiftTag = memo(function LiveTimeshiftTag({ timeshift }: { 
       )}
     </View>
   );
-});
-
-/**
- * The timeline on the floor of the screen: the same bar the shorts viewer
- * and a replay draw, with a red end for live. Drag back up to three minutes.
- */
-export const LiveTimeshiftBar = memo(function LiveTimeshiftBar({ timeshift }: { timeshift: LiveTimeshift }) {
-  const snap = useTimeshiftSnap(timeshift);
-  const progress = useSharedValue(1);
-  const scrubbing = useRef(false);
-  useEffect(() => {
-    if (snap && !scrubbing.current) progress.value = snap.ratio;
-  }, [snap, progress]);
-  const onSeek = useCallback(
-    (ratio: number) => (ratio >= 0.99 ? timeshift.goLive() : timeshift.seek(ratio)),
-    [timeshift]
-  );
-  const onScrubbingChange = useCallback((on: boolean) => {
-    scrubbing.current = on;
-  }, []);
-  if (!snap) return null;
-  return <ViewerScrubBar progress={progress} onSeek={onSeek} onScrubbingChange={onScrubbingChange} liveEnd />;
 });
 
 const styles = StyleSheet.create({

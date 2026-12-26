@@ -24,15 +24,15 @@ describe('live viewer transport', () => {
     expect(player).toContain('const whepLive = useWhepStream({');
     // Same three conditions the HLS URL is built under: playable, live, and
     // not a replay. A paywall that the transport can step around is not one.
-    expect(player).toContain('enabled: !external && Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted');
+    expect(player).toContain('enabled: !external && Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && (!timeshifted || rejoining)');
   });
 
   it('keeps HLS as the fallback rather than replacing it', () => {
     const player = readSource('components', 'VideoPlayer', 'LiveStreamPlayer.tsx');
 
-    expect(player).toContain('{whepLive.stream ? (');
-    // The ladder is still there, behind the WebRTC branch.
-    expect(player).toMatch(/whepLive\.stream \? \([\s\S]*?videoArea\n/);
+    // The ladder draws whenever WebRTC does not, and while WebRTC comes back.
+    expect(player).toMatch(/\{whepLive\.stream && !rejoining \? null :[\s\S]*?videoArea\n/);
+    expect(player).toMatch(/whepPictures\.map\(\(stream\) =>[\s\S]*?<LiveWebRtcView/);
   });
 
   it('latches failure so the picture cannot flap between transports', () => {
@@ -82,8 +82,8 @@ describe('live viewer transport handover', () => {
 
     expect(player).toContain('isSharedLivePlayerPlaying(iosLiveUrl)');
     expect(player).toContain('((!keepSharedHls && !(restoredMiniPlaying && restoredFromMini?.url === effectiveVideoUrl)) || hlsFailedHere)');
-    expect(player).toContain('(whepLive.pending || (whepLive.stream && !whepLive.hasPicture)) ? iosLiveUrl : null');
-    expect(player).toContain('whepLive.pending && !isPausedEffective ? (');
+    expect(player).toContain('(whepLive.pending || (whepLive.stream && !whepLive.hasPicture) || warmHls) ? iosLiveUrl : null');
+    expect(player).toContain('whepLive.pending && !rejoining && !isPausedEffective ? (');
     expect(player).toContain('suppressLoadingFeedback={isPausedEffective}');
     expect(hook).toContain('pending: !!endpoint && !media && !failed');
   });
