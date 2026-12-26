@@ -279,12 +279,12 @@ export const CallControl: React.FC<{
 };
 
 /** The floating glass bar the in-call controls sit in. */
-export const CallDock: React.FC<{ children: React.ReactNode; compact?: boolean; direct?: boolean }> = ({ children, compact, direct }) => {
+export const CallDock: React.FC<{ hidden?: boolean; children: React.ReactNode; compact?: boolean; direct?: boolean }> = ({ children, compact, direct, hidden }) => {
   const { palette } = useStage();
   // Five controls still fit side by side on a 360 wide phone.
   const narrow = useWindowDimensions().width < 380;
   return (
-    <View style={[styles.dock, direct && styles.directDock, { gap: compact ? (narrow ? 1 : 6) : narrow ? 6 : 14, paddingHorizontal: compact ? (narrow ? 8 : 12) : narrow ? 12 : 18, backgroundColor: palette.dock, borderColor: palette.line }]}>
+    <View style={[styles.dock, hidden && { display: "none" }, direct && styles.directDock, { gap: compact ? (narrow ? 1 : 6) : narrow ? 6 : 14, paddingHorizontal: compact ? (narrow ? 8 : 12) : narrow ? 12 : 18, backgroundColor: palette.dock, borderColor: palette.line }]}>
       {children}
     </View>
   );

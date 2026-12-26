@@ -10965,6 +10965,7 @@
     "rotate": "Scherm roteren",
     "bannedHere": "Je mag niet meer chatten in deze livestream.",
     "timedOutHere": "Je bent voorlopig uit deze chat verwijderd.",
+    "hideCallControls": "Oproepbediening verbergen",
     "showControls": "Bediening tonen",
     "clearScreen": "Scherm leegmaken"
   },

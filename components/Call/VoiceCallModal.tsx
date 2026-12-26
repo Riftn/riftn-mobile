@@ -1,3 +1,4 @@
+import { useShareControls } from './useShareControls';
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useCall } from "../../context/CallContext";
@@ -36,6 +37,11 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
   const isAudioCall = currentCall?.call_type === "audio";
   const isVisible = (isCallActive || isConnecting) && isAudioCall && !!currentCall;
 
+  const controls = useShareControls(
+    currentCall && isCallActive && !isMinimized && !isReconnecting && peerScreenOn
+      ? currentCall.id : null,
+  );
+
   if (!isVisible || isMinimized) return null;
 
   const status = isRinging
@@ -56,14 +62,14 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     >
       {peerScreenOn ? (
         <>
-          <CallPeerScreen peer={peer} />
+          <CallPeerScreen target={controls.target} peer={peer} />
           <View style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
             <View style={styles.chip}>
               <Text style={styles.chipName} numberOfLines={1}>{peer.name}</Text>
               <Text style={styles.chipTime}>{status}</Text>
             </View>
           </View>
-          <View style={styles.fill} />
+          <View style={styles.fill} pointerEvents={peerScreenOn ? "none" : "auto"} />
         </>
       ) : (
         <CallIdentity kindIcon="Phone" kindLabel={t("calls.voiceCall")} peer={peer} status={status} ringing={isRinging} direct>
@@ -74,7 +80,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
       <CallFoot overVideo={peerScreenOn}>
         {isCallActive ? <CallCaptionsOverlay /> : null}
         {isCallActive && screenShareAvailable ? <CallCaptionsControl variant="chip" /> : null}
-        <CallDock direct>
+        <CallDock hidden={controls.hidden} direct>
           <CallControl
             icon={isSpeakerOn ? "Volume2" : "Volume1"}
             label={t("calls.speaker")}

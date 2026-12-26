@@ -10832,6 +10832,7 @@
     "rotate": "Faire pivoter l'écran",
     "bannedHere": "Tu es banni de ce direct.",
     "timedOutHere": "Vous êtes temporairement exclu de cette conversation.",
+    "hideCallControls": "Masquer les commandes de l’appel",
     "showControls": "Afficher les commandes",
     "clearScreen": "Épurer l’écran"
   },

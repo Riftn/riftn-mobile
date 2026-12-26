@@ -1,3 +1,4 @@
+import { useShareControls } from './useShareControls';
 import { PUBLIC_CHAT_CALL_ID } from "../../libs/groupCall";
 import React from "react";
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from "react-native";
@@ -62,6 +63,11 @@ const GroupCallModal: React.FC = () => {
   const insets = useSafeAreaInsets();
   const caller = usePeerIdentity(isIncoming ? peerAddress : "");
   const self = usePeerIdentity((user?.walletAddress || user?.address || "").toLowerCase());
+
+  const controls = useShareControls(
+    currentCall && isCallActive && !isMinimized && !isReconnecting && !fxOpen && groupScreen && chatCallId !== currentCall.id
+      ? `${currentCall.id}:${groupScreen.uid}` : null,
+  );
 
   if (!currentCall?.group_id) return null;
   if (!isIncoming && (isMinimized || !(isCallActive || isConnecting))) return null;
@@ -161,7 +167,7 @@ const GroupCallModal: React.FC = () => {
           participants={groupParticipants}
           readGroupLevels={readGroupLevels}
           onModerate={onModerate}
-          screen={groupScreen ? <GroupScreenShot screen={groupScreen} canvas={groupScreenCanvas} epoch={groupScreenEpoch} /> : undefined}
+          screen={groupScreen ? <GroupScreenShot target={controls.target} screen={groupScreen} canvas={groupScreenCanvas} epoch={groupScreenEpoch} /> : undefined}
         />
       ) : (
         <TileGrid
@@ -184,26 +190,30 @@ const GroupCallModal: React.FC = () => {
         ) : null}
         {isVideo || screenShareAvailable ? <CallCaptionsControl variant="chip" /> : null}
         <CallDock compact={isVideo}>
-          {!isVideo ? (
-            <CallControl icon={isSpeakerOn ? "Volume2" : "Volume1"} label={t("calls.speaker")} onPress={toggleSpeaker} active={isSpeakerOn} />
-          ) : null}
-          <CallControl icon={isMuted ? "MicOff" : "Mic"} label={isMuted ? t("calls.unmute") : t("calls.mute")} onPress={toggleMute} active={isMuted} compact={isVideo} />
-          {isVideo ? (
+          {!controls.hidden && (
             <>
-              {/* Every camera slot taken: the button says so, and a tap explains how to get one. */}
-              <CallControl
-                icon={isCameraOff ? "VideoOff" : "Video"}
-                label={isCameraOff && groupCamerasFull ? t("calls.camerasFull", { defaultValue: "Cameras full" }) : t("calls.camera")}
-                onPress={toggleCamera}
-                active={isCameraOff}
-                dimmed={isCameraOff && groupCamerasFull}
-                compact
-              />
-              <CallControl icon="SwitchCamera" label={t("calls.flip")} onPress={switchCamera} compact />
+              {!isVideo ? (
+                <CallControl icon={isSpeakerOn ? "Volume2" : "Volume1"} label={t("calls.speaker")} onPress={toggleSpeaker} active={isSpeakerOn} />
+              ) : null}
+              <CallControl icon={isMuted ? "MicOff" : "Mic"} label={isMuted ? t("calls.unmute") : t("calls.mute")} onPress={toggleMute} active={isMuted} compact={isVideo} />
+              {isVideo ? (
+                <>
+                  {/* Every camera slot taken: the button says so, and a tap explains how to get one. */}
+                  <CallControl
+                    icon={isCameraOff ? "VideoOff" : "Video"}
+                    label={isCameraOff && groupCamerasFull ? t("calls.camerasFull", { defaultValue: "Cameras full" }) : t("calls.camera")}
+                    onPress={toggleCamera}
+                    active={isCameraOff}
+                    dimmed={isCameraOff && groupCamerasFull}
+                    compact
+                  />
+                  <CallControl icon="SwitchCamera" label={t("calls.flip")} onPress={switchCamera} compact />
+                </>
+              ) : null}
+              <ScreenShareControl compact={isVideo} />
+              {isVideo || screenShareAvailable ? null : <CallCaptionsControl />}
             </>
-          ) : null}
-          <ScreenShareControl compact={isVideo} />
-          {isVideo || screenShareAvailable ? null : <CallCaptionsControl />}
+          )}
           <CallControl icon="PhoneOff" label={t("calls.leave", { defaultValue: "Leave" })} onPress={endCall} primary compact={isVideo} />
         </CallDock>
       </CallFoot>
@@ -234,13 +244,14 @@ function ChatButton({ open, top, onPress, label }: { open: boolean; top: number;
 }
 
 /** A screen someone shares into the room, fitted on black, with who is sharing in the corner. */
-function GroupScreenShot({ screen, canvas, epoch }: { screen: GroupScreen; canvas: React.ComponentProps<typeof RtcSurfaceView>["canvas"]; epoch: number }) {
+function GroupScreenShot({ screen, canvas, epoch, target }: { target?: React.ReactNode; screen: GroupScreen; canvas: React.ComponentProps<typeof RtcSurfaceView>["canvas"]; epoch: number }) {
   const { t } = useTranslation();
   const sharer = usePeerIdentity(screen.wallet ?? "");
   return (
     <View style={[StyleSheet.absoluteFill, styles.screen]}>
       <RtcSurfaceView key={`group-screen-${screen.uid}-${epoch}`} style={StyleSheet.absoluteFill} canvas={canvas} />
-      <View style={styles.shareLabel} pointerEvents="none">
+      {target}
+      <View style={styles.shareLabel} pointerEvents="box-only">
         <Icon name="MonitorUp" size={13} color="rgba(255,255,255,0.9)" />
         <Text style={styles.shareLabelText} numberOfLines={1}>
           {screen.wallet

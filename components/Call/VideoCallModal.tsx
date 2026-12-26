@@ -1,3 +1,4 @@
+import { useShareControls } from './useShareControls';
 import React from "react";
 import { View, Text, StyleSheet, Platform } from "react-native";
 import { RtcSurfaceView, RtcTextureView } from "react-native-agora";
@@ -57,6 +58,11 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
   const [footHeight, setFootHeight] = React.useState(0);
   const [fxOpen, setFxOpen] = React.useState(false);
 
+  const controls = useShareControls(
+    currentCall && isCallActive && !isMinimized && !isReconnecting && !fxOpen && peerScreenOn
+      ? currentCall.id : null,
+  );
+
   if (!isVisible || isMinimized) return null;
   const LocalVideoView = localVideoView();
 
@@ -82,7 +88,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
         <>
           {peerScreenOn ? (
             // Their screen big, their camera in the corner.
-            <CallPeerScreen peer={peer} face={<RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} zOrderMediaOverlay />} />
+            <CallPeerScreen target={controls.target} peer={peer} face={<RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} zOrderMediaOverlay />} />
           ) : (
             <RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} />
           )}
@@ -93,7 +99,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
               <Text style={styles.chipTime}>{status}</Text>
             </View>
           </View>
-          <View style={styles.fill} />
+          <View style={styles.fill} pointerEvents={peerScreenOn ? "none" : "auto"} />
         </>
       ) : (
         // Nobody on the far side yet: show who is being called, not an empty camera.
@@ -103,7 +109,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
       {/* Android uses a texture so the preview follows the tile's clipping and stacking. */}
       <View
         style={[styles.self, live ? { bottom: footClearance, width: 104, height: 148 } : { top: insets.top + 68, width: 84, height: 120 }]}
-        pointerEvents="none"
+        pointerEvents={peerScreenOn ? "box-only" : "none"}
       >
         {isCameraOff ? (
           <View style={styles.selfOff} accessibilityLabel={t("calls.cameraOff")}>
@@ -126,7 +132,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
           <CallBackgroundPanel value={callBackground} onPick={setCallBackground} onClose={() => setFxOpen(false)} />
         ) : null}
         {isCallActive ? <CallCaptionsControl variant="chip" /> : null}
-        <CallDock compact direct>
+        <CallDock hidden={controls.hidden} compact direct>
           <CallControl
             icon={isSpeakerOn ? "Volume2" : "Volume1"}
             label={t("calls.speaker")}

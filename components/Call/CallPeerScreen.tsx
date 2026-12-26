@@ -14,7 +14,7 @@ import type { PeerIdentity } from "./usePeerIdentity";
  * "@name is sharing" label and their face in the top corner, their camera on
  * a video call or their picture on a voice call.
  */
-export const CallPeerScreen: React.FC<{ peer: PeerIdentity; face?: React.ReactNode }> = ({ peer, face }) => {
+export const CallPeerScreen: React.FC<{ peer: PeerIdentity; target?: React.ReactNode; face?: React.ReactNode }> = ({ peer, face, target }) => {
   const { peerScreenCanvas, peerScreenEpoch } = useCall();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -24,13 +24,14 @@ export const CallPeerScreen: React.FC<{ peer: PeerIdentity; face?: React.ReactNo
       <View style={styles.screen} pointerEvents="none">
         <RtcSurfaceView key={`screen-${peerScreenCanvas.uid}-${peerScreenEpoch}`} style={StyleSheet.absoluteFill} canvas={peerScreenCanvas} />
       </View>
-      <View style={[styles.label, { top: rowTop }]} pointerEvents="none">
+      {target}
+      <View style={[styles.label, { top: rowTop }]} pointerEvents="box-only">
         <Icon name="MonitorUp" size={13} color="rgba(255,255,255,0.9)" />
         <Text style={styles.labelText} numberOfLines={1}>
           {t("calls.peerSharing", { defaultValue: "{{name}} is sharing", name: peer.name })}
         </Text>
       </View>
-      <View style={[styles.face, { top: rowTop }]} pointerEvents="none">
+      <View style={[styles.face, { top: rowTop }]} pointerEvents="box-only">
         {face ?? <Avatar uri={peer.avatarUrl} size={96} radius={0} name={peer.name.replace(/^@/, "")} />}
       </View>
     </>

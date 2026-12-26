@@ -10828,6 +10828,7 @@
     "rotate": "Girar pantalla",
     "bannedHere": "Tienes prohibido chatear en esta transmisión en vivo.",
     "timedOutHere": "Se te ha suspendido temporalmente de este chat.",
+    "hideCallControls": "Ocultar controles de llamada",
     "showControls": "Mostrar controles",
     "clearScreen": "Despejar pantalla"
   },
