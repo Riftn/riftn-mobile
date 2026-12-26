@@ -1,0 +1,685 @@
+{
+  "source": {
+    "appId": "6770382811",
+    "version": "1.21.1",
+    "locale": "en-US",
+    "url": "https://itunes.apple.com/lookup?id=6770382811&country=us",
+    "description": "Riftn (formerly DeHub) is the ultimate user centric social platform for scrollers, streamers, gamers and creators of all creeds!\n\nSHARE AND DISCOVER\nPost content and short videos free from algorithmic control, create your own categories and watch the world unfold in real-time.\n\nFIND YOUR COMMUNITY\nJoin or create communities around your interests with event management tools included.\n\nGO LIVE\nLive video streams and audio rooms with built in automated moderation, overlays, soundboards and other host tools.\n\nSTAY IN TOUCH\nKeep conversations going with open source end to end encrypted messages.\n\nEXPLORE MORE\nEnjoy games and experiences in the arcade, unlock the power of a cutting edge AI assistant and creator tools, and discover endless handy features.\n\nYOUR WALLET, YOUR KEYS\nA built-in self-custody wallet lets you view and send what you already hold.\n\nMANAGE YOUR EXPERIENCE\nSelf moderate as a community with up or down votes to decide what gets shown on feeds. Report and block anyone from any post, comment, profile or chat.\n\nWATCH YOUR IDEAS COME TO LIFE\nPrompt what features you want to see and watch them get built in real time.\n\nLearn more at riftn.com/docs or contact us at riftn.com/docs/contact"
+  },
+  "localizationReference": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/",
+  "locales": {
+    "ar-SA": {
+      "language": "Arabic",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "ARE",
+        "BHR",
+        "DZA",
+        "EGY",
+        "IRQ",
+        "JOR",
+        "KWT",
+        "LBN",
+        "LBY",
+        "MAR",
+        "MRT",
+        "OMN",
+        "QAT",
+        "SAU",
+        "TUN",
+        "USA",
+        "YEM"
+      ],
+      "description": "Riftn (سابقًا DeHub) منصة اجتماعية تضعك في المقام الأول، سواء كنت تتصفح أو تبث أو تلعب أو تبدع، أيًا كانت خلفيتك.\n\nشارك واكتشف\nانشر المحتوى والفيديوهات القصيرة من دون تحكم الخوارزميات، وأنشئ فئاتك الخاصة وتابع ما يجري في العالم لحظة بلحظة.\n\nاعثر على مجتمعك\nانضم إلى مجتمعات تشاركك اهتماماتك أو أنشئها، واستفد من أدوات إدارة الفعاليات.\n\nابدأ البث\nبث فيديو مباشر وغرف صوتية مع إشراف آلي وطبقات مرئية ولوحات مؤثرات صوتية وأدوات أخرى للمضيفين.\n\nابقَ على تواصل\nواصل محادثاتك عبر نظام مراسلة مفتوح المصدر بتشفير من طرف إلى طرف.\n\nاكتشف المزيد\nاستمتع بالألعاب والتجارب في صالة الألعاب، واستعن بمساعد ذكاء اصطناعي متطور وأدوات الإبداع واكتشف مزايا مفيدة لا حصر لها.\n\nمحفظتك ومفاتيحك\nتتيح لك المحفظة المدمجة التي تتحكم بمفاتيحها عرض ما تملكه وإرساله.\n\nتحكّم بتجربتك\nقرّروا معًا ما يظهر في الخلاصات بالتصويت مع المحتوى أو ضده. يمكنك الإبلاغ عن أي شخص وحظره من أي منشور أو تعليق أو ملف شخصي أو دردشة.\n\nشاهد أفكارك تتحقق\nاكتب وصفًا للمزايا التي تريدها وتابع تطويرها لحظة بلحظة.\n\nاعرف المزيد على riftn.com/docs أو تواصل معنا عبر riftn.com/docs/contact"
+    },
+    "bn-BD": {
+      "language": "Bangla",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (আগের DeHub) এমন এক সামাজিক প্ল্যাটফর্ম যেখানে আপনিই সবার আগে। স্ক্রল করুন, স্ট্রিম করুন, গেম খেলুন বা কনটেন্ট বানান, এখানে সবার জায়গা আছে।\n\nশেয়ার করুন ও খুঁজে দেখুন\nঅ্যালগরিদমের নিয়ন্ত্রণ ছাড়াই কনটেন্ট ও ছোট ভিডিও পোস্ট করুন। নিজের বিভাগ তৈরি করুন আর বিশ্বে কী ঘটছে সঙ্গে সঙ্গে দেখুন।\n\nনিজের কমিউনিটি খুঁজুন\nআগ্রহ অনুযায়ী কমিউনিটিতে যোগ দিন বা তৈরি করুন। ইভেন্ট পরিচালনার সরঞ্জামও পাবেন।\n\nলাইভ করুন\nলাইভ ভিডিও ও অডিও রুমে হোস্টদের জন্য আছে স্বয়ংক্রিয় মডারেশন, ওভারলে, সাউন্ডবোর্ড ও অন্যান্য সরঞ্জাম।\n\nযোগাযোগ রাখুন\nওপেন সোর্স মেসেজিংয়ে এন্ড-টু-এন্ড এনক্রিপশনসহ কথা চালিয়ে যান।\n\nআরও দেখুন\nআর্কেডে গেম খেলুন ও নতুন অভিজ্ঞতা নিন। উন্নত এআই সহকারী ও নির্মাতাদের সরঞ্জাম ব্যবহার করুন আর আবিষ্কার করুন অসংখ্য দরকারি সুবিধা।\n\nআপনার ওয়ালেট, আপনার চাবি\nঅ্যাপের ওয়ালেটের চাবি আপনার কাছেই থাকে। আপনার কাছে যা আছে তা দেখুন আর পাঠান।\n\nনিজের অভিজ্ঞতা সাজান\nকমিউনিটির সবাই মিলে পক্ষে বা বিপক্ষে ভোট দিয়ে ঠিক করুন ফিডে কী দেখাবে। যেকোনো পোস্ট, মন্তব্য, প্রোফাইল বা চ্যাট থেকে কাউকে রিপোর্ট বা ব্লক করুন।\n\nভাবনাকে বাস্তব হতে দেখুন\nকী সুবিধা চান লিখে জানান আর তৈরির কাজ সরাসরি দেখুন।\n\nআরও জানুন riftn.com/docs অথবা যোগাযোগ করুন riftn.com/docs/contact"
+    },
+    "ca": {
+      "language": "Catalan",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "ESP"
+      ],
+      "description": "Riftn (abans DeHub) és la plataforma social que et posa al centre, tant si navegues com si emets en directe, jugues o crees, siguis qui siguis.\n\nComparteix i descobreix\nPublica contingut i vídeos curts sense el control dels algoritmes. Crea categories pròpies i segueix el món en temps real.\n\nTroba la teva comunitat\nUneix-te a comunitats que comparteixen els teus interessos o crea’n amb eines per gestionar esdeveniments.\n\nEmet en directe\nVídeo en directe i sales d’àudio amb moderació automàtica, superposicions, taulers de sons i altres eines per a qui presenta.\n\nMantén el contacte\nContinua parlant amb missatgeria de codi obert i xifratge d’extrem a extrem.\n\nExplora més\nGaudeix de jocs i experiències a la sala recreativa. Prova l’assistent d’IA avançat, les eines de creació i moltes més funcions útils.\n\nLa teva cartera, les teves claus\nAmb la cartera integrada d’autocustòdia pots consultar i enviar els actius que ja tens.\n\nGestiona la teva experiència\nVoteu a favor o en contra per decidir en comunitat què apareix als canals. Denuncia o bloqueja qualsevol persona des de publicacions, comentaris, perfils o xats.\n\nVeu com les idees prenen forma\nEscriu quines funcions vols i segueix-ne el desenvolupament en temps real.\n\nMés informació a riftn.com/docs o contacta amb nosaltres a riftn.com/docs/contact"
+    },
+    "zh-Hans": {
+      "language": "Chinese (Simplified)",
+      "defaultStorefronts": [
+        "CHN"
+      ],
+      "additionalStorefronts": [
+        "SGP",
+        "USA"
+      ],
+      "description": "Riftn（原名 DeHub）是以你为中心的社交平台。无论你来自哪里，喜欢刷动态、开直播、玩游戏还是创作，都能在这里找到自己的天地。\n\n分享与发现\n发布内容和短视频，不受算法控制。自己创建分类，实时了解世界各地的动态。\n\n找到你的社区\n加入或创建兴趣社区，用内置工具管理活动。\n\n开启直播\n视频直播和语音房提供自动内容管理、画面叠加、音效面板等主持工具。\n\n保持联系\n使用开源的端到端加密消息功能，随时接着聊。\n\n探索更多\n在游戏厅畅玩游戏、体验新玩法，试试先进的 AI 助手和创作工具，发现更多实用功能。\n\n你的钱包，密钥由你掌握\n通过内置的自托管钱包查看和发送已持有的资产。\n\n掌控你的体验\n社区成员通过赞成票和反对票共同决定动态中显示的内容。你可以从任何帖子、评论、个人资料或聊天中举报或屏蔽用户。\n\n看着想法变成现实\n输入你想要的功能，实时关注开发过程。\n\n访问 riftn.com/docs 了解更多，或通过 riftn.com/docs/contact 联系我们。"
+    },
+    "zh-Hant": {
+      "language": "Chinese (Traditional)",
+      "defaultStorefronts": [
+        "HKG",
+        "MAC",
+        "TWN"
+      ],
+      "additionalStorefronts": [
+        "USA"
+      ],
+      "description": "Riftn（前身為 DeHub）是以你為中心的社群平台。不論背景，愛滑動態、開直播、玩遊戲或創作的人都能在這裡找到自己的天地。\n\n分享與探索\n發表內容和短影音，不受演算法控制。自訂分類，即時掌握世界動態。\n\n找到你的社群\n加入或建立同好社群，使用內建工具管理活動。\n\n開直播\n影片直播和語音室提供自動內容管理、畫面疊加、音效面板等主持工具。\n\n保持聯絡\n透過開放原始碼的端對端加密訊息功能，隨時接著聊。\n\n探索更多\n到遊戲廳玩遊戲、體驗新玩法，試用先進的 AI 助理和創作工具，發掘更多實用功能。\n\n你的錢包，金鑰由你保管\n使用內建的自主管理錢包查看及傳送你已持有的資產。\n\n掌握你的使用體驗\n社群成員投下贊成票或反對票，共同決定動態消息顯示的內容。從任何貼文、留言、個人檔案或聊天室都能檢舉或封鎖使用者。\n\n看著點子成真\n寫下你想要的功能，即時追蹤開發過程。\n\n前往 riftn.com/docs 瞭解更多，或透過 riftn.com/docs/contact 聯絡我們。"
+    },
+    "hr": {
+      "language": "Croatian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "BIH",
+        "HRV",
+        "MNE",
+        "SRB"
+      ],
+      "description": "Riftn (prije DeHub) društvena je platforma koja te stavlja na prvo mjesto, bilo da pregledavaš objave, prenosiš uživo, igraš ili stvaraš, bez obzira na uvjerenja.\n\nDijeli i otkrivaj\nObjavljuj sadržaj i kratke videozapise bez nadzora algoritama. Stvori svoje kategorije i prati svijet u stvarnom vremenu.\n\nPronađi zajednicu\nPridruži se zajednicama prema interesima ili ih osnuj uz alate za upravljanje događajima.\n\nPrenosi uživo\nVideoprijenosi i glasovne sobe uključuju automatsko moderiranje, grafičke slojeve, ploče sa zvukovima i druge alate za voditelje.\n\nOstani u kontaktu\nNastavi razgovor putem sustava otvorenog koda s porukama šifriranim od kraja do kraja.\n\nIstraži više\nUživaj u igrama i doživljajima u igraonici, isprobaj naprednog AI pomoćnika, alate za stvaranje i brojne korisne značajke.\n\nTvoj novčanik, tvoji ključevi\nU ugrađenom novčaniku čije ključeve čuvaš samostalno možeš pregledati i slati imovinu koju već imaš.\n\nUpravljaj svojim iskustvom\nGlasovima za i protiv zajedno odlučujte što se prikazuje u sažecima objava. Prijavi ili blokiraj bilo koga iz objave, komentara, profila ili razgovora.\n\nGledaj kako ideje oživljavaju\nOpiši željene značajke i prati njihov razvoj u stvarnom vremenu.\n\nViše saznaj na riftn.com/docs ili nam se javi na riftn.com/docs/contact"
+    },
+    "cs": {
+      "language": "Czech",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "CZE"
+      ],
+      "description": "Riftn (dříve DeHub) je sociální platforma, kde jsi na prvním místě. Pro každého, kdo si prohlíží příspěvky, vysílá, hraje nebo tvoří.\n\nSdílej a objevuj\nZveřejňuj obsah a krátká videa bez diktátu algoritmů. Vytvoř si vlastní kategorie a sleduj svět v reálném čase.\n\nNajdi svou komunitu\nPřidej se ke komunitám podle svých zájmů nebo založ vlastní. K dispozici máš i nástroje pro správu akcí.\n\nVysílej živě\nVideopřenosy a hlasové místnosti nabízejí automatické moderování, grafické vrstvy, panely zvuků a další nástroje pro moderátory.\n\nZůstaň v kontaktu\nPokračuj v konverzaci přes zprávy s koncovým šifrováním v systému s otevřeným zdrojovým kódem.\n\nObjev další možnosti\nVyzkoušej hry a zážitky v herně, pokročilého AI asistenta, tvůrčí nástroje i spoustu užitečných funkcí.\n\nTvoje peněženka, tvoje klíče\nV integrované peněžence máš klíče pod kontrolou a můžeš prohlížet a posílat aktiva, která už vlastníš.\n\nRozhoduj o obsahu\nJako komunita hlasujte pro nebo proti a určujte, co se zobrazí v přehledech. Z každého příspěvku, komentáře, profilu či chatu můžeš kohokoli nahlásit nebo zablokovat.\n\nSleduj, jak nápady ožívají\nNapiš, jaké funkce chceš, a sleduj jejich vývoj v reálném čase.\n\nVíce na riftn.com/docs nebo nás kontaktuj na riftn.com/docs/contact"
+    },
+    "da": {
+      "language": "Danish",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "DNK"
+      ],
+      "description": "Riftn (tidligere DeHub) er en social platform med dig i centrum. Her er plads til alle, der scroller, streamer, spiller eller skaber indhold.\n\nDel og opdag\nDel indhold og korte videoer uden algoritmernes styring. Lav dine egne kategorier og følg verden i realtid.\n\nFind dit fællesskab\nFind eller opret fællesskaber om dine interesser med indbyggede værktøjer til at styre arrangementer.\n\nSend live\nVideostreams og lydrum har automatisk moderation, grafiske lag, lydpaneler og andre værktøjer til værter.\n\nHold kontakten\nFortsæt samtalen med end-to-end-krypterede beskeder i et system med åben kildekode.\n\nUdforsk mere\nPrøv spil og oplevelser i arkaden, en avanceret AI-assistent, kreative værktøjer og masser af nyttige funktioner.\n\nDin tegnebog, dine nøgler\nDu opbevarer selv nøglerne til den indbyggede tegnebog, hvor du kan se og sende det, du allerede ejer.\n\nBestem, hvad du ser\nStem for eller imod i fællesskabet og afgør sammen, hvad der vises i jeres feeds. Anmeld eller bloker enhver fra et opslag, en kommentar, en profil eller en chat.\n\nSe dine idéer blive til virkelighed\nBeskriv de funktioner, du ønsker, og følg udviklingen i realtid.\n\nLæs mere på riftn.com/docs eller kontakt os på riftn.com/docs/contact"
+    },
+    "nl-NL": {
+      "language": "Dutch",
+      "defaultStorefronts": [
+        "NLD"
+      ],
+      "additionalStorefronts": [
+        "BEL",
+        "SUR"
+      ],
+      "description": "Riftn (voorheen DeHub) is een sociaal platform waar jij centraal staat. Iedereen die scrolt, streamt, gamet of zelf iets maakt is welkom.\n\nDeel en ontdek\nPlaats berichten en korte video’s zonder sturing door algoritmen. Maak je eigen categorieën en volg de wereld op de voet.\n\nVind je community\nSluit je aan bij groepen rond je interesses of begin er zelf een. Beheer evenementen met de ingebouwde tools.\n\nGa live\nVideostreams en audioruimtes bieden automatische moderatie, overlays, geluidspanelen en meer voor presentatoren.\n\nHoud contact\nPraat verder via opensourcesoftware voor berichten met end-to-endversleuteling.\n\nOntdek meer\nVerken de games en ervaringen in de arcade, probeer de geavanceerde AI-assistent en creatieve tools en ontdek talloze handige functies.\n\nJouw wallet, jouw sleutels\nMet de ingebouwde wallet beheer je zelf je sleutels en kun je zien en versturen wat je al bezit.\n\nBepaal wat je ziet\nStem als community voor of tegen berichten om samen de inhoud van de feeds te bepalen. Meld of blokkeer iemand vanuit elk bericht, elke reactie, elk profiel of elke chat.\n\nZie je ideeën tot leven komen\nBeschrijf de functies die je wilt en volg de ontwikkeling in realtime.\n\nLees meer op riftn.com/docs of neem contact op via riftn.com/docs/contact"
+    },
+    "en-AU": {
+      "language": "English (Australia)",
+      "defaultStorefronts": [
+        "AUS",
+        "NZL"
+      ],
+      "additionalStorefronts": [],
+      "description": "Riftn (formerly DeHub) is the ultimate user centric social platform for scrollers, streamers, gamers and creators of all creeds!\n\nSHARE AND DISCOVER\nPost content and short videos free from algorithmic control, create your own categories and watch the world unfold in real-time.\n\nFIND YOUR COMMUNITY\nJoin or create communities around your interests with event management tools included.\n\nGO LIVE\nLive video streams and audio rooms with built in automated moderation, overlays, soundboards and other host tools.\n\nSTAY IN TOUCH\nKeep conversations going with open source end to end encrypted messages.\n\nEXPLORE MORE\nEnjoy games and experiences in the arcade, unlock the power of a cutting edge AI assistant and creator tools, and discover endless handy features.\n\nYOUR WALLET, YOUR KEYS\nA built-in self-custody wallet lets you view and send what you already hold.\n\nMANAGE YOUR EXPERIENCE\nSelf moderate as a community with up or down votes to decide what gets shown on feeds. Report and block anyone from any post, comment, profile or chat.\n\nWATCH YOUR IDEAS COME TO LIFE\nPrompt what features you want to see and watch them get built in real time.\n\nLearn more at riftn.com/docs or contact us at riftn.com/docs/contact"
+    },
+    "en-CA": {
+      "language": "English (Canada)",
+      "defaultStorefronts": [
+        "CAN"
+      ],
+      "additionalStorefronts": [],
+      "description": "Riftn (formerly DeHub) is the ultimate user centric social platform for scrollers, streamers, gamers and creators of all creeds!\n\nSHARE AND DISCOVER\nPost content and short videos free from algorithmic control, create your own categories and watch the world unfold in real-time.\n\nFIND YOUR COMMUNITY\nJoin or create communities around your interests with event management tools included.\n\nGO LIVE\nLive video streams and audio rooms with built in automated moderation, overlays, soundboards and other host tools.\n\nSTAY IN TOUCH\nKeep conversations going with open source end to end encrypted messages.\n\nEXPLORE MORE\nEnjoy games and experiences in the arcade, unlock the power of a cutting edge AI assistant and creator tools, and discover endless handy features.\n\nYOUR WALLET, YOUR KEYS\nA built-in self-custody wallet lets you view and send what you already hold.\n\nMANAGE YOUR EXPERIENCE\nSelf moderate as a community with up or down votes to decide what gets shown on feeds. Report and block anyone from any post, comment, profile or chat.\n\nWATCH YOUR IDEAS COME TO LIFE\nPrompt what features you want to see and watch them get built in real time.\n\nLearn more at riftn.com/docs or contact us at riftn.com/docs/contact"
+    },
+    "en-GB": {
+      "language": "English (U.K.)",
+      "defaultStorefronts": [
+        "AFG",
+        "AGO",
+        "AIA",
+        "ALB",
+        "ARE",
+        "ARM",
+        "ATG",
+        "AZE",
+        "BEL",
+        "BEN",
+        "BFA",
+        "BGR",
+        "BHR",
+        "BHS",
+        "BIH",
+        "BLR",
+        "BLZ",
+        "BMU",
+        "BRB",
+        "BRN",
+        "BTN",
+        "BWA",
+        "COD",
+        "COG",
+        "CPV",
+        "CYM",
+        "CYP",
+        "CZE",
+        "DMA",
+        "DNK",
+        "DZA",
+        "EGY",
+        "EST",
+        "FIN",
+        "FJI",
+        "FSM",
+        "GBR",
+        "GEO",
+        "GHA",
+        "GMB",
+        "GNB",
+        "GRC",
+        "GRD",
+        "GUY",
+        "HRV",
+        "HUN",
+        "IDN",
+        "IND",
+        "IRL",
+        "IRQ",
+        "ISL",
+        "ISR",
+        "JAM",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KGZ",
+        "KHM",
+        "KNA",
+        "KWT",
+        "LAO",
+        "LBN",
+        "LBR",
+        "LBY",
+        "LCA",
+        "LKA",
+        "LTU",
+        "LUX",
+        "LVA",
+        "MAR",
+        "MDA",
+        "MDG",
+        "MDV",
+        "MKD",
+        "MLI",
+        "MLT",
+        "MMR",
+        "MNE",
+        "MNG",
+        "MOZ",
+        "MRT",
+        "MSR",
+        "MUS",
+        "MWI",
+        "MYS",
+        "NAM",
+        "NER",
+        "NGA",
+        "NOR",
+        "NPL",
+        "NRU",
+        "OMN",
+        "PAK",
+        "PHL",
+        "PLW",
+        "PNG",
+        "POL",
+        "QAT",
+        "ROU",
+        "RWA",
+        "SAU",
+        "SEN",
+        "SGP",
+        "SLB",
+        "SLE",
+        "SRB",
+        "STP",
+        "SUR",
+        "SVK",
+        "SVN",
+        "SWZ",
+        "SYC",
+        "TCA",
+        "TCD",
+        "THA",
+        "TJK",
+        "TKM",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TZA",
+        "UGA",
+        "UKR",
+        "URY",
+        "UZB",
+        "VCT",
+        "VGB",
+        "VNM",
+        "VUT",
+        "XKS",
+        "YEM",
+        "ZAF",
+        "ZMB",
+        "ZWE"
+      ],
+      "additionalStorefronts": [
+        "ARG",
+        "AUS",
+        "AUT",
+        "BOL",
+        "BRA",
+        "CHE",
+        "CHL",
+        "CHN",
+        "CIV",
+        "CMR",
+        "COL",
+        "CRI",
+        "DEU",
+        "DOM",
+        "ECU",
+        "ESP",
+        "FRA",
+        "GAB",
+        "GTM",
+        "HKG",
+        "HND",
+        "ITA",
+        "KOR",
+        "MAC",
+        "MEX",
+        "NIC",
+        "NLD",
+        "NZL",
+        "PAN",
+        "PER",
+        "PRT",
+        "PRY",
+        "RUS",
+        "SLV",
+        "SWE",
+        "TWN",
+        "VEN"
+      ],
+      "description": "Riftn (formerly DeHub) is the ultimate user centric social platform for scrollers, streamers, gamers and creators of all creeds!\n\nSHARE AND DISCOVER\nPost content and short videos free from algorithmic control, create your own categories and watch the world unfold in real-time.\n\nFIND YOUR COMMUNITY\nJoin or create communities around your interests with event management tools included.\n\nGO LIVE\nLive video streams and audio rooms with built in automated moderation, overlays, soundboards and other host tools.\n\nSTAY IN TOUCH\nKeep conversations going with open source end to end encrypted messages.\n\nEXPLORE MORE\nEnjoy games and experiences in the arcade, unlock the power of a cutting edge AI assistant and creator tools, and discover endless handy features.\n\nYOUR WALLET, YOUR KEYS\nA built-in self-custody wallet lets you view and send what you already hold.\n\nMANAGE YOUR EXPERIENCE\nSelf moderate as a community with up or down votes to decide what gets shown on feeds. Report and block anyone from any post, comment, profile or chat.\n\nWATCH YOUR IDEAS COME TO LIFE\nPrompt what features you want to see and watch them get built in real time.\n\nLearn more at riftn.com/docs or contact us at riftn.com/docs/contact"
+    },
+    "en-US": {
+      "language": "English (U.S.)",
+      "defaultStorefronts": [
+        "USA"
+      ],
+      "additionalStorefronts": [
+        "JPN"
+      ],
+      "description": "Riftn (formerly DeHub) is the ultimate user centric social platform for scrollers, streamers, gamers and creators of all creeds!\n\nSHARE AND DISCOVER\nPost content and short videos free from algorithmic control, create your own categories and watch the world unfold in real-time.\n\nFIND YOUR COMMUNITY\nJoin or create communities around your interests with event management tools included.\n\nGO LIVE\nLive video streams and audio rooms with built in automated moderation, overlays, soundboards and other host tools.\n\nSTAY IN TOUCH\nKeep conversations going with open source end to end encrypted messages.\n\nEXPLORE MORE\nEnjoy games and experiences in the arcade, unlock the power of a cutting edge AI assistant and creator tools, and discover endless handy features.\n\nYOUR WALLET, YOUR KEYS\nA built-in self-custody wallet lets you view and send what you already hold.\n\nMANAGE YOUR EXPERIENCE\nSelf moderate as a community with up or down votes to decide what gets shown on feeds. Report and block anyone from any post, comment, profile or chat.\n\nWATCH YOUR IDEAS COME TO LIFE\nPrompt what features you want to see and watch them get built in real time.\n\nLearn more at riftn.com/docs or contact us at riftn.com/docs/contact"
+    },
+    "fi": {
+      "language": "Finnish",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "FIN"
+      ],
+      "description": "Riftn (entinen DeHub) on sosiaalinen alusta, jossa sinä olet etusijalla. Kaikki selaajat, striimaajat, pelaajat ja sisällöntuottajat ovat tervetulleita.\n\nJaa ja löydä\nJulkaise sisältöä ja lyhytvideoita ilman algoritmien ohjausta. Luo omia luokkia ja seuraa maailman tapahtumia reaaliajassa.\n\nLöydä yhteisösi\nLiity kiinnostaviin yhteisöihin tai perusta oma. Mukana on työkaluja tapahtumien hallintaan.\n\nLähetä suorana\nVideolähetyksissä ja äänihuoneissa on automaattinen moderointi, grafiikkatasot, äänitehostepaneelit ja muita työkaluja juontajille.\n\nPidä yhteyttä\nJatka keskustelua avoimen lähdekoodin viestipalvelussa, jossa viestit salataan päästä päähän.\n\nTutustu muuhunkin\nKokeile pelihallin pelejä ja elämyksiä, edistynyttä tekoälyavustajaa, luovia työkaluja ja lukuisia käteviä toimintoja.\n\nOma lompakko, omat avaimet\nHallitset itse sovelluksen lompakon avaimia. Voit tarkastella ja lähettää jo omistamiasi varoja.\n\nVaikuta sisältöön\nPäättäkää yhteisönä syötteiden sisällöstä äänestämällä puolesta tai vastaan. Voit ilmoittaa kenestä tahansa tai estää hänet julkaisusta, kommentista, profiilista tai chatista.\n\nNäe ideasi toteutuvan\nKuvaile toivomasi ominaisuudet ja seuraa niiden kehitystä reaaliajassa.\n\nLue lisää osoitteessa riftn.com/docs tai ota yhteyttä osoitteessa riftn.com/docs/contact"
+    },
+    "fr-FR": {
+      "language": "French",
+      "defaultStorefronts": [
+        "CIV",
+        "CMR",
+        "FRA",
+        "GAB"
+      ],
+      "additionalStorefronts": [
+        "BEL",
+        "BEN",
+        "BFA",
+        "CHE",
+        "COD",
+        "COG",
+        "DZA",
+        "EGY",
+        "GNB",
+        "GUY",
+        "KHM",
+        "LAO",
+        "LBN",
+        "LUX",
+        "MAR",
+        "MDG",
+        "MLI",
+        "MRT",
+        "MUS",
+        "NER",
+        "RWA",
+        "SEN",
+        "SYC",
+        "TCD",
+        "TTO",
+        "TUN",
+        "USA",
+        "VUT"
+      ],
+      "description": "Riftn (anciennement DeHub) est la plateforme sociale qui vous met au premier plan. Que vous parcouriez le fil, diffusiez en direct, jouiez ou créiez, tout le monde y a sa place.\n\nPartagez et découvrez\nPubliez du contenu et des vidéos courtes sans dépendre des algorithmes. Créez vos catégories et suivez le monde en temps réel.\n\nTrouvez votre communauté\nRejoignez ou créez des communautés selon vos centres d’intérêt et gérez vos événements avec les outils intégrés.\n\nPassez en direct\nLes directs vidéo et les salons audio intègrent modération automatique, incrustations, banques de sons et autres outils d’animation.\n\nGardez le contact\nPoursuivez vos échanges sur une messagerie libre à code source ouvert avec chiffrement de bout en bout.\n\nExplorez davantage\nDécouvrez les jeux et expériences de la salle d’arcade, un assistant IA de pointe, des outils de création et une foule de fonctions pratiques.\n\nVotre portefeuille, vos clés\nVous gardez vos clés et pouvez consulter et envoyer les actifs que vous détenez déjà depuis le portefeuille intégré.\n\nChoisissez ce que vous voyez\nEn communauté, votez pour ou contre les publications afin de décider de leur visibilité dans les fils. Signalez ou bloquez toute personne depuis une publication, un commentaire, un profil ou un chat.\n\nVoyez vos idées prendre vie\nDécrivez les fonctions que vous souhaitez et suivez leur développement en temps réel.\n\nPour en savoir plus, consultez riftn.com/docs ou contactez-nous sur riftn.com/docs/contact"
+    },
+    "fr-CA": {
+      "language": "French (Canada)",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "CAN"
+      ],
+      "description": "Riftn (autrefois DeHub) est un réseau social qui vous place au cœur de l’expérience. Tout le monde y est bienvenu, que ce soit pour parcourir le fil, diffuser en direct, jouer ou créer.\n\nPartagez et découvrez\nPubliez du contenu et de courtes vidéos sans laisser les algorithmes décider. Créez vos catégories et suivez ce qui se passe dans le monde en temps réel.\n\nTrouvez votre communauté\nJoignez-vous à des communautés selon vos intérêts ou créez la vôtre. Des outils de gestion d’événements sont inclus.\n\nDiffusez en direct\nProfitez de la modération automatisée, de superpositions graphiques, de tableaux d’effets sonores et d’autres outils pour animer vos directs vidéo et salons audio.\n\nGardez le contact\nPoursuivez la conversation grâce à une messagerie à code source ouvert avec chiffrement de bout en bout.\n\nAllez plus loin\nExplorez les jeux et expériences de l’arcade, un assistant d’IA de pointe, des outils de création et une foule de fonctions pratiques.\n\nVotre portefeuille, vos clés\nGardez vous-même les clés du portefeuille intégré pour consulter et envoyer les actifs que vous possédez déjà.\n\nPersonnalisez votre expérience\nVotez pour ou contre le contenu en communauté pour choisir ce qui paraît dans les fils. Signalez ou bloquez quelqu’un depuis une publication, un commentaire, un profil ou une séance de clavardage.\n\nVoyez vos idées se concrétiser\nDécrivez les fonctions voulues et suivez leur développement en temps réel.\n\nRenseignez-vous à riftn.com/docs ou écrivez-nous à riftn.com/docs/contact"
+    },
+    "de-DE": {
+      "language": "German",
+      "defaultStorefronts": [
+        "AUT",
+        "CHE",
+        "DEU"
+      ],
+      "additionalStorefronts": [
+        "LUX"
+      ],
+      "description": "Riftn (früher DeHub) ist die soziale Plattform, auf der du im Mittelpunkt stehst. Hier sind alle willkommen, die scrollen, streamen, spielen oder kreativ werden.\n\nTeilen und entdecken\nPoste Inhalte und Kurzvideos ohne algorithmische Vorgaben. Erstelle eigene Kategorien und verfolge in Echtzeit, was auf der Welt passiert.\n\nFinde deine Community\nTritt Communitys zu deinen Interessen bei oder gründe eigene. Tools zur Veranstaltungsplanung sind dabei.\n\nGeh live\nFür Videostreams und Audioräume gibt es automatische Moderation, Einblendungen, Soundboards und weitere Werkzeuge für Hosts.\n\nBleib in Kontakt\nSchreib über einen quelloffenen Nachrichtendienst mit Ende-zu-Ende-Verschlüsselung weiter.\n\nEntdecke mehr\nErlebe Spiele und mehr in der Spielhalle. Probiere den fortschrittlichen KI-Assistenten, Kreativwerkzeuge und viele praktische Funktionen aus.\n\nDeine Wallet, deine Schlüssel\nDu verwahrst die Schlüssel selbst. In der integrierten Wallet kannst du deine vorhandenen Bestände ansehen und versenden.\n\nGestalte deine Feeds\nEntscheidet als Community mit positiven und negativen Stimmen, was in den Feeds erscheint. Melde oder blockiere Personen direkt aus Beiträgen, Kommentaren, Profilen oder Chats.\n\nSieh zu, wie deine Ideen Gestalt annehmen\nBeschreibe deine Wunschfunktionen und verfolge ihre Entwicklung in Echtzeit.\n\nMehr unter riftn.com/docs oder kontaktiere uns über riftn.com/docs/contact"
+    },
+    "el": {
+      "language": "Greek",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "CYP",
+        "GRC"
+      ],
+      "description": "Το Riftn (πρώην DeHub) είναι η κοινωνική πλατφόρμα που βάζει εσένα στο επίκεντρο. Εδώ χωρούν όλοι όσοι περιηγούνται, μεταδίδουν, παίζουν ή δημιουργούν.\n\nΜοιράσου και ανακάλυψε\nΔημοσίευσε περιεχόμενο και σύντομα βίντεο χωρίς τον έλεγχο αλγορίθμων. Φτιάξε κατηγορίες και δες τι συμβαίνει στον κόσμο σε πραγματικό χρόνο.\n\nΒρες την κοινότητά σου\nΜπες σε κοινότητες ή δημιούργησε δικές σου με βάση τα ενδιαφέροντά σου, με εργαλεία διαχείρισης εκδηλώσεων.\n\nΒγες ζωντανά\nΜεταδόσεις βίντεο και δωμάτια ήχου με αυτόματο συντονισμό, γραφικά επικάλυψης, πίνακες ήχων και άλλα εργαλεία για παρουσιαστές.\n\nΜείνε σε επαφή\nΣυνέχισε τη συζήτηση με μηνύματα σε λογισμικό ανοιχτού κώδικα με κρυπτογράφηση από άκρο σε άκρο.\n\nΑνακάλυψε περισσότερα\nΔοκίμασε παιχνίδια και εμπειρίες στην αίθουσα παιχνιδιών, έναν προηγμένο βοηθό τεχνητής νοημοσύνης και πλήθος δημιουργικών και πρακτικών εργαλείων.\n\nΤο πορτοφόλι σου, τα κλειδιά σου\nΣτο ενσωματωμένο πορτοφόλι κρατάς εσύ τα κλειδιά και μπορείς να δεις και να στείλεις όσα ήδη κατέχεις.\n\nΔιαμόρφωσε την εμπειρία σου\nΜε θετικές ή αρνητικές ψήφους η κοινότητα επιλέγει τι εμφανίζεται στις ροές. Κάνε αναφορά ή απέκλεισε οποιονδήποτε από ανάρτηση, σχόλιο, προφίλ ή συνομιλία.\n\nΔες τις ιδέες σου να ζωντανεύουν\nΠεριέγραψε τις λειτουργίες που θέλεις και δες την ανάπτυξή τους σε πραγματικό χρόνο.\n\nΜάθε περισσότερα στο riftn.com/docs ή επικοινώνησε μαζί μας στο riftn.com/docs/contact"
+    },
+    "gu-IN": {
+      "language": "Gujarati",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (અગાઉ DeHub) એવું સામાજિક પ્લેટફોર્મ છે જ્યાં તમે કેન્દ્રમાં છો. પોસ્ટ જોનારા, સ્ટ્રીમ કરનારા, ગેમ રમનારા અને સર્જકો સૌનું સ્વાગત છે.\n\nશેર કરો અને શોધો\nઅલ્ગોરિધમના નિયંત્રણ વિના સામગ્રી અને ટૂંકા વિડિયો પોસ્ટ કરો. પોતાની શ્રેણીઓ બનાવો અને દુનિયામાં શું થાય છે તે તરત જુઓ.\n\nતમારો સમુદાય શોધો\nરુચિ પ્રમાણે સમુદાયમાં જોડાઓ અથવા બનાવો. કાર્યક્રમો સંભાળવા માટેનાં સાધનો પણ મળે છે.\n\nલાઇવ થાઓ\nલાઇવ વિડિયો અને ઑડિયો રૂમમાં આપમેળે થતું મોડરેશન, ઓવરલે, સાઉન્ડબોર્ડ અને સંચાલકો માટે બીજાં સાધનો છે.\n\nસંપર્કમાં રહો\nઓપન સોર્સ મેસેજિંગમાં એન્ડ-ટુ-એન્ડ એન્ક્રિપ્શન સાથે વાત ચાલુ રાખો.\n\nવધુ શોધો\nઆર્કેડમાં ગેમ અને નવા અનુભવો માણો. અદ્યતન AI સહાયક, સર્જનનાં સાધનો અને અનેક ઉપયોગી સુવિધાઓ અજમાવો.\n\nતમારું વૉલેટ, તમારી ચાવીઓ\nઍપના વૉલેટની ચાવીઓ તમારી પાસે રહે છે. તમારી પાસે જે છે તે જોઈ અને મોકલી શકો છો.\n\nતમારો અનુભવ ઘડો\nસમુદાયમાં તરફેણ કે વિરોધમાં મત આપીને નક્કી કરો કે ફીડમાં શું દેખાય. કોઈ પણ પોસ્ટ, ટિપ્પણી, પ્રોફાઇલ કે ચેટમાંથી કોઈની પણ જાણ કરો અથવા તેને બ્લૉક કરો.\n\nવિચારોને સાકાર થતા જુઓ\nઇચ્છિત સુવિધાઓ વિશે લખો અને તે બનતી જાય તેમ જુઓ.\n\nવધુ જાણો riftn.com/docs પર અથવા અમારો સંપર્ક કરો riftn.com/docs/contact પર."
+    },
+    "he": {
+      "language": "Hebrew",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "ISR"
+      ],
+      "description": "Riftn (לשעבר DeHub) היא רשת חברתית שמציבה אותך במרכז. יש כאן מקום לכל מי שגולל, משדר, משחק או יוצר, מכל רקע.\n\nמשתפים ומגלים\nמפרסמים תוכן וסרטונים קצרים בלי שליטה של אלגוריתמים, יוצרים קטגוריות משלכם ועוקבים בזמן אמת אחרי מה שקורה בעולם.\n\nמוצאים קהילה\nמצטרפים לקהילות או מקימים אותן לפי תחומי עניין, עם כלים מובנים לניהול אירועים.\n\nעולים לשידור\nשידורי וידאו חיים וחדרי שמע עם ניהול תוכן אוטומטי, שכבות גרפיות, לוחות צלילים וכלים נוספים למנחים.\n\nשומרים על קשר\nממשיכים לשוחח במערכת הודעות בקוד פתוח עם הצפנה מקצה לקצה.\n\nמגלים עוד\nנהנים ממשחקים ומחוויות באולם המשחקים, נעזרים בעוזר בינה מלאכותית מתקדם ובכלי יצירה ומגלים שלל תכונות שימושיות.\n\nהארנק שלך, המפתחות שלך\nהמפתחות לארנק המובנה נשארים אצלך. אפשר לצפות בנכסים שכבר ברשותך ולשלוח אותם.\n\nמעצבים את החוויה\nהקהילה מצביעה בעד או נגד וקובעת מה יופיע בפיד. אפשר לדווח על כל אדם או לחסום אותו מכל פוסט, תגובה, פרופיל או צ׳אט.\n\nרואים רעיונות מתגשמים\nכתבו אילו תכונות תרצו וראו איך הן נבנות בזמן אמת.\n\nלמידע נוסף בקרו בכתובת riftn.com/docs או פנו אלינו בכתובת riftn.com/docs/contact"
+    },
+    "hi": {
+      "language": "Hindi",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (पहले DeHub) एक ऐसा सोशल प्लेटफ़ॉर्म है जहाँ आप सबसे पहले हैं। स्क्रॉल करने वालों से लेकर स्ट्रीमर, गेमर और क्रिएटर तक, यहाँ सबका स्वागत है।\n\nशेयर करें और खोजें\nएल्गोरिदम के नियंत्रण के बिना कॉन्टेंट और छोटे वीडियो पोस्ट करें। अपनी श्रेणियाँ बनाएँ और दुनिया में जो हो रहा है उसे उसी समय देखें।\n\nअपना समुदाय खोजें\nअपनी रुचि के समुदायों से जुड़ें या नए बनाएँ। इवेंट मैनेज करने के टूल भी मिलते हैं।\n\nलाइव जाएँ\nलाइव वीडियो और ऑडियो रूम में होस्ट के लिए ऑटोमैटिक मॉडरेशन, ओवरले, साउंडबोर्ड और दूसरे टूल हैं।\n\nसंपर्क में रहें\nओपन सोर्स मैसेजिंग में एंड-टु-एंड एन्क्रिप्शन के साथ बातचीत जारी रखें।\n\nऔर जानें\nआर्केड में गेम और नए अनुभवों का मज़ा लें। उन्नत AI असिस्टेंट, क्रिएटर टूल और ढेरों काम की सुविधाएँ आज़माएँ।\n\nआपका वॉलेट, आपकी चाबियाँ\nऐप के वॉलेट की चाबियाँ आपके पास रहती हैं। अपनी मौजूदा संपत्तियाँ देखें और भेजें।\n\nअपना अनुभव तय करें\nसमुदाय में पक्ष या विपक्ष में वोट देकर तय करें कि फ़ीड में क्या दिखे। किसी भी पोस्ट, टिप्पणी, प्रोफ़ाइल या चैट से किसी को भी रिपोर्ट या ब्लॉक करें।\n\nअपने विचारों को साकार होते देखें\nलिखें कि कौन सी सुविधाएँ चाहते हैं और उन्हें बनते हुए उसी समय देखें।\n\nअधिक जानकारी के लिए riftn.com/docs पर जाएँ या riftn.com/docs/contact पर संपर्क करें।"
+    },
+    "hu": {
+      "language": "Hungarian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "HUN"
+      ],
+      "description": "A Riftn (korábban DeHub) olyan közösségi platform, ahol te vagy a középpontban. Mindenkit szívesen látunk, aki böngészik, közvetít, játszik vagy alkot.\n\nOssz meg és fedezz fel\nTegyél közzé tartalmakat és rövid videókat algoritmusok irányítása nélkül. Hozz létre saját kategóriákat, és kövesd élőben a világ eseményeit.\n\nTaláld meg a közösséged\nCsatlakozz az érdeklődésednek megfelelő közösségekhez, vagy alapíts sajátot. Eseménykezelő eszközöket is kapsz.\n\nKözvetíts élőben\nÉlő videók és hangszobák automatikus moderálással, grafikai rétegekkel, hangpanelekkel és további műsorvezetői eszközökkel.\n\nMaradj kapcsolatban\nFolytasd a beszélgetést nyílt forráskódú, végpontok között titkosított üzenetküldéssel.\n\nFedezz fel többet\nPróbáld ki a játékterem játékait és élményeit, a fejlett MI-asszisztenst, az alkotóeszközöket és számtalan hasznos funkciót.\n\nA te tárcád, a te kulcsaid\nA beépített tárca kulcsait te őrzöd. Megnézheted és elküldheted a már meglévő eszközeidet.\n\nAlakítsd az élményt\nA közösség pozitív és negatív szavazatokkal dönt arról, mi jelenjen meg a hírfolyamban. Bármely bejegyzésből, hozzászólásból, profilról vagy csevegésből jelenthetsz vagy letilthatsz bárkit.\n\nNézd, ahogy az ötleteid életre kelnek\nÍrd le, milyen funkciókat szeretnél, és kövesd valós időben a fejlesztésüket.\n\nTovábbi információ a riftn.com/docs oldalon. A riftn.com/docs/contact oldalon írhatsz nekünk."
+    },
+    "id": {
+      "language": "Indonesian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IDN"
+      ],
+      "description": "Riftn (dulu DeHub) adalah platform sosial yang mengutamakan kamu. Siapa pun bisa menikmati konten, bersiaran, bermain gim, atau berkarya di sini.\n\nBagikan dan temukan\nUnggah konten dan video pendek tanpa kendali algoritma. Buat kategori sendiri dan ikuti kejadian di dunia saat itu juga.\n\nTemukan komunitasmu\nGabung atau buat komunitas sesuai minat dengan alat pengelolaan acara yang sudah tersedia.\n\nMulai siaran langsung\nSiaran video dan ruang audio dilengkapi moderasi otomatis, hamparan grafis, panel efek suara, dan alat lain untuk pembawa acara.\n\nTetap terhubung\nLanjutkan obrolan lewat layanan pesan bersumber terbuka dengan enkripsi ujung ke ujung.\n\nJelajahi lebih banyak\nNikmati gim dan pengalaman di arkade. Coba asisten AI canggih, alat kreator, dan beragam fitur praktis.\n\nDompetmu, kuncimu\nKamu memegang sendiri kunci dompet bawaan untuk melihat dan mengirim aset yang sudah kamu miliki.\n\nAtur pengalamanmu\nSebagai komunitas, beri suara setuju atau tidak untuk menentukan isi beranda. Laporkan atau blokir siapa pun dari postingan, komentar, profil, atau obrolan mana pun.\n\nLihat idemu terwujud\nTulis fitur yang kamu inginkan dan ikuti langsung proses pembuatannya.\n\nPelajari lebih lanjut di riftn.com/docs atau hubungi kami di riftn.com/docs/contact"
+    },
+    "it": {
+      "language": "Italian",
+      "defaultStorefronts": [
+        "ITA"
+      ],
+      "additionalStorefronts": [
+        "CHE"
+      ],
+      "description": "Riftn (prima DeHub) è la piattaforma social che mette te al centro. Qui c’è spazio per tutti, da chi scorre il feed a chi trasmette, gioca o crea.\n\nCondividi e scopri\nPubblica contenuti e brevi video senza il controllo degli algoritmi. Crea le tue categorie e segui il mondo in tempo reale.\n\nTrova la tua comunità\nEntra nelle comunità che ti interessano o creane di nuove con strumenti integrati per gestire gli eventi.\n\nVai in diretta\nDirette video e stanze audio con moderazione automatica, grafiche in sovrimpressione, pannelli sonori e altri strumenti per chi conduce.\n\nResta in contatto\nContinua a parlare con un sistema di messaggistica open source con crittografia end-to-end.\n\nEsplora ancora\nProva i giochi e le esperienze della sala giochi, l’assistente IA avanzato, gli strumenti creativi e tante funzioni utili.\n\nIl tuo portafoglio, le tue chiavi\nCustodisci tu le chiavi del portafoglio integrato, dove puoi visualizzare e inviare gli asset che già possiedi.\n\nScegli cosa vedere\nLa comunità decide cosa appare nei feed con voti favorevoli o contrari. Segnala o blocca chiunque da qualsiasi post, commento, profilo o chat.\n\nGuarda le tue idee prendere vita\nDescrivi le funzioni che desideri e seguine lo sviluppo in tempo reale.\n\nScopri di più su riftn.com/docs o contattaci su riftn.com/docs/contact"
+    },
+    "ja": {
+      "language": "Japanese",
+      "defaultStorefronts": [
+        "JPN"
+      ],
+      "additionalStorefronts": [],
+      "description": "Riftn（旧DeHub）は、あなたが主役のソーシャルプラットフォーム。投稿を見る人も、配信者も、ゲーマーも、クリエイターも、誰もが楽しめます。\n\n共有と発見\nアルゴリズムに縛られず、コンテンツやショート動画を投稿。自分でカテゴリーを作り、世界の動きをリアルタイムで追えます。\n\n仲間を見つけよう\n興味のあるコミュニティに参加したり、自分で作ったりできます。イベント管理ツールも用意しています。\n\nライブ配信\n動画配信や音声ルームでは、自動モデレーション、画面オーバーレイ、効果音パネルなど、配信者向けの機能が使えます。\n\nつながりを保とう\nエンドツーエンドで暗号化されるオープンソースのメッセージ機能で、会話を続けられます。\n\nもっと楽しもう\nアーケードでゲームやさまざまな体験を楽しみ、先進的なAIアシスタントや制作ツール、数々の便利な機能をお試しください。\n\nウォレットの鍵は自分で管理\n内蔵の自己管理型ウォレットで、すでに保有している資産を確認、送信できます。\n\n表示内容を決めよう\nコミュニティの賛成票と反対票でフィードに表示する内容を決めます。どの投稿、コメント、プロフィール、チャットからでもユーザーを通報、ブロックできます。\n\nアイデアが形になるまで\n欲しい機能を入力すると、開発の様子をリアルタイムで見られます。\n\n詳しくは riftn.com/docs をご覧ください。お問い合わせは riftn.com/docs/contact へ。"
+    },
+    "kn-IN": {
+      "language": "Kannada",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (ಹಿಂದೆ DeHub) ನಿಮಗೆ ಮೊದಲ ಸ್ಥಾನ ನೀಡುವ ಸಾಮಾಜಿಕ ವೇದಿಕೆ. ಪೋಸ್ಟ್ ನೋಡುವವರು, ಪ್ರಸಾರ ಮಾಡುವವರು, ಆಟಗಾರರು ಮತ್ತು ಸೃಷ್ಟಿಕರ್ತರು ಎಲ್ಲರಿಗೂ ಇಲ್ಲಿ ಜಾಗವಿದೆ.\n\nಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ಅನ್ವೇಷಿಸಿ\nಅಲ್ಗಾರಿದಮ್‌ಗಳ ನಿಯಂತ್ರಣವಿಲ್ಲದೆ ವಿಷಯ ಮತ್ತು ಕಿರು ವೀಡಿಯೊಗಳನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿ. ನಿಮ್ಮದೇ ವಿಭಾಗ ರಚಿಸಿ, ಜಗತ್ತಿನ ಆಗುಹೋಗುಗಳನ್ನು ಆಗಲೇ ನೋಡಿ.\n\nನಿಮ್ಮ ಸಮುದಾಯ ಹುಡುಕಿ\nಆಸಕ್ತಿಗೆ ತಕ್ಕ ಸಮುದಾಯ ಸೇರಿ ಅಥವಾ ರಚಿಸಿ. ಕಾರ್ಯಕ್ರಮ ನಿರ್ವಹಣೆಯ ಸಾಧನಗಳೂ ಇವೆ.\n\nನೇರ ಪ್ರಸಾರ ಮಾಡಿ\nವೀಡಿಯೊ ಪ್ರಸಾರ ಮತ್ತು ಧ್ವನಿ ಕೊಠಡಿಗಳಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತ ಮಾಡರೇಶನ್, ಓವರ್‌ಲೇಗಳು, ಸೌಂಡ್‌ಬೋರ್ಡ್‌ಗಳು ಹಾಗೂ ನಿರೂಪಕರಿಗೆ ಇತರ ಸಾಧನಗಳಿವೆ.\n\nಸಂಪರ್ಕದಲ್ಲಿರಿ\nಮುಕ್ತ ಮೂಲದ ಸಂದೇಶ ವ್ಯವಸ್ಥೆಯಲ್ಲಿ ತುದಿಯಿಂದ ತುದಿಗೆ ಎನ್‌ಕ್ರಿಪ್ಷನ್‌ನೊಂದಿಗೆ ಮಾತು ಮುಂದುವರಿಸಿ.\n\nಇನ್ನಷ್ಟು ಅನ್ವೇಷಿಸಿ\nಆರ್ಕೇಡ್‌ನಲ್ಲಿ ಆಟಗಳು ಮತ್ತು ಹೊಸ ಅನುಭವಗಳನ್ನು ಆನಂದಿಸಿ. ಸುಧಾರಿತ AI ಸಹಾಯಕ, ಸೃಜನಶೀಲ ಸಾಧನಗಳು ಮತ್ತು ಹಲವು ಉಪಯುಕ್ತ ಸೌಲಭ್ಯಗಳನ್ನು ಬಳಸಿ.\n\nನಿಮ್ಮ ವಾಲೆಟ್, ನಿಮ್ಮ ಕೀಲಿಗಳು\nಅಂತರ್ನಿರ್ಮಿತ ವಾಲೆಟ್‌ನ ಕೀಲಿಗಳು ನಿಮ್ಮಲ್ಲೇ ಇರುತ್ತವೆ. ಈಗಾಗಲೇ ನಿಮ್ಮಲ್ಲಿರುವ ಸ್ವತ್ತುಗಳನ್ನು ನೋಡಿ ಮತ್ತು ಕಳುಹಿಸಿ.\n\nನಿಮ್ಮ ಅನುಭವ ರೂಪಿಸಿ\nಪರ ಅಥವಾ ವಿರುದ್ಧ ಮತ ಹಾಕಿ ಫೀಡ್‌ನಲ್ಲಿ ಏನು ಕಾಣಬೇಕು ಎಂದು ಸಮುದಾಯವಾಗಿ ನಿರ್ಧರಿಸಿ. ಯಾವುದೇ ಪೋಸ್ಟ್, ಕಾಮೆಂಟ್, ಪ್ರೊಫೈಲ್ ಅಥವಾ ಚಾಟ್‌ನಿಂದ ಯಾರನ್ನಾದರೂ ವರದಿ ಮಾಡಿ ಅಥವಾ ನಿರ್ಬಂಧಿಸಿ.\n\nಕಲ್ಪನೆ ಸಾಕಾರವಾಗುವುದನ್ನು ನೋಡಿ\nಬೇಕಾದ ಸೌಲಭ್ಯಗಳನ್ನು ಬರೆದು ಅವು ರೂಪುಗೊಳ್ಳುವುದನ್ನು ನೇರವಾಗಿ ನೋಡಿ.\n\nಹೆಚ್ಚಿನ ಮಾಹಿತಿಗೆ riftn.com/docs ನೋಡಿ ಅಥವಾ riftn.com/docs/contact ಮೂಲಕ ಸಂಪರ್ಕಿಸಿ."
+    },
+    "ko": {
+      "language": "Korean",
+      "defaultStorefronts": [
+        "KOR"
+      ],
+      "additionalStorefronts": [
+        "USA"
+      ],
+      "description": "Riftn(구 DeHub)은 사용자가 중심이 되는 소셜 플랫폼입니다. 피드를 보는 사람부터 스트리머, 게이머, 크리에이터까지 누구나 함께할 수 있어요.\n\n공유하고 발견하기\n알고리즘의 통제 없이 콘텐츠와 짧은 영상을 올리세요. 직접 카테고리를 만들고 세계 곳곳의 소식을 실시간으로 확인하세요.\n\n커뮤니티 찾기\n관심사에 맞는 커뮤니티에 가입하거나 직접 만들어 보세요. 행사 관리 도구도 제공돼요.\n\n라이브 시작하기\n영상 방송과 음성방에서 자동 관리 기능, 오버레이, 사운드보드 등 진행자용 도구를 이용하세요.\n\n연락 이어 가기\n종단 간 암호화를 지원하는 오픈 소스 메시지 기능으로 대화를 이어 가세요.\n\n더 둘러보기\n아케이드에서 게임과 다양한 체험을 즐기고, 첨단 AI 도우미와 창작 도구를 비롯한 수많은 편의 기능을 만나 보세요.\n\n내 지갑과 키는 내가 관리\n키를 직접 관리하는 내장 지갑에서 이미 보유한 자산을 확인하고 전송할 수 있어요.\n\n이용 환경 관리하기\n커뮤니티 구성원이 찬반 투표로 피드에 표시할 내용을 정해요. 어느 게시물, 댓글, 프로필, 채팅에서든 사용자를 신고하거나 차단할 수 있어요.\n\n아이디어가 현실이 되는 과정\n원하는 기능을 입력하고 개발 과정을 실시간으로 지켜보세요.\n\n자세한 내용은 riftn.com/docs 에서 확인하고 문의는 riftn.com/docs/contact 로 보내 주세요."
+    },
+    "ms": {
+      "language": "Malay",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "MYS"
+      ],
+      "description": "Riftn (dahulunya DeHub) ialah platform sosial yang mengutamakan anda. Semua dialu-alukan, sama ada anda melayari suapan, bersiaran, bermain atau berkarya.\n\nKongsi dan terokai\nSiarkan kandungan dan video pendek tanpa kawalan algoritma. Cipta kategori sendiri dan ikuti perkembangan dunia dalam masa nyata.\n\nCari komuniti anda\nSertai atau bina komuniti mengikut minat anda dengan alat pengurusan acara yang tersedia.\n\nBersiaran langsung\nSiaran video dan bilik audio dilengkapi penyederhanaan kandungan automatik, tindanan grafik, papan bunyi dan alat lain untuk hos.\n\nKekal berhubung\nTeruskan perbualan melalui sistem pemesejan sumber terbuka dengan penyulitan hujung ke hujung.\n\nTerokai lagi\nNikmati permainan dan pengalaman di arked, cuba pembantu AI canggih, alat pencipta dan pelbagai ciri berguna.\n\nDompet anda, kunci anda\nAnda sendiri menyimpan kunci dompet terbina dalam untuk melihat dan menghantar aset yang sudah anda miliki.\n\nUrus pengalaman anda\nUndi menyokong atau menentang bersama komuniti untuk menentukan kandungan suapan. Laporkan atau sekat sesiapa sahaja daripada sebarang hantaran, komen, profil atau sembang.\n\nLihat idea anda menjadi nyata\nNyatakan ciri yang anda inginkan dan ikuti pembangunannya dalam masa nyata.\n\nKetahui lebih lanjut di riftn.com/docs atau hubungi kami di riftn.com/docs/contact"
+    },
+    "ml-IN": {
+      "language": "Malayalam",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (മുമ്പ് DeHub) നിങ്ങൾക്ക് മുൻഗണന നൽകുന്ന സാമൂഹിക വേദിയാണ്. പോസ്റ്റുകൾ കാണുന്നവർക്കും തത്സമയം സംപ്രേഷണം ചെയ്യുന്നവർക്കും ഗെയിമർമാർക്കും സ്രഷ്ടാക്കൾക്കും ഇവിടെ ഇടമുണ്ട്.\n\nപങ്കിടൂ, കണ്ടെത്തൂ\nഅൽഗോരിതങ്ങളുടെ നിയന്ത്രണമില്ലാതെ ഉള്ളടക്കവും ഹ്രസ്വ വീഡിയോകളും പോസ്റ്റ് ചെയ്യൂ. സ്വന്തം വിഭാഗങ്ങൾ സൃഷ്ടിച്ച് ലോകത്തെ സംഭവങ്ങൾ തത്സമയം കാണൂ.\n\nനിങ്ങളുടെ കൂട്ടായ്മ കണ്ടെത്തൂ\nതാൽപ്പര്യമനുസരിച്ച് കൂട്ടായ്മകളിൽ ചേരൂ അല്ലെങ്കിൽ തുടങ്ങൂ. പരിപാടികൾ നിയന്ത്രിക്കാനുള്ള ഉപകരണങ്ങളുമുണ്ട്.\n\nതത്സമയം സംപ്രേഷണം ചെയ്യൂ\nതത്സമയ വീഡിയോയിലും ഓഡിയോ മുറികളിലും സ്വയമേവയുള്ള മോഡറേഷൻ, ഓവർലേകൾ, സൗണ്ട്ബോർഡുകൾ തുടങ്ങിയ അവതരണ ഉപകരണങ്ങളുണ്ട്.\n\nബന്ധം നിലനിർത്തൂ\nഓപ്പൺ സോഴ്‌സ് സന്ദേശ സംവിധാനത്തിൽ എൻഡ് ടു എൻഡ് എൻക്രിപ്ഷനോടെ സംഭാഷണം തുടരൂ.\n\nകൂടുതൽ കണ്ടെത്തൂ\nആർക്കേഡിലെ കളികളും അനുഭവങ്ങളും ആസ്വദിക്കൂ. നൂതന AI സഹായിയും സൃഷ്ടിക്കുള്ള ഉപകരണങ്ങളും ഒട്ടേറെ പ്രയോജനകരമായ സൗകര്യങ്ങളും പരീക്ഷിക്കൂ.\n\nനിങ്ങളുടെ വാലറ്റ്, നിങ്ങളുടെ താക്കോലുകൾ\nആപ്പിലെ വാലറ്റിന്റെ താക്കോലുകൾ നിങ്ങളുടെ കൈയിലാണ്. നിലവിൽ കൈവശമുള്ള ആസ്തികൾ കാണാനും അയയ്ക്കാനും കഴിയും.\n\nഅനുഭവം ക്രമീകരിക്കൂ\nഅനുകൂലിച്ചോ എതിർത്തോ വോട്ട് ചെയ്ത് ഫീഡിൽ എന്തു കാണണമെന്ന് കൂട്ടായി തീരുമാനിക്കൂ. ഏതു പോസ്റ്റിൽനിന്നും കമന്റിൽനിന്നും പ്രൊഫൈലിൽനിന്നും ചാറ്റിൽനിന്നും ആരെയും റിപ്പോർട്ട് ചെയ്യുകയോ ബ്ലോക്ക് ചെയ്യുകയോ ചെയ്യാം.\n\nആശയങ്ങൾ യാഥാർഥ്യമാകുന്നത് കാണൂ\nവേണ്ട സൗകര്യങ്ങൾ എഴുതി അറിയിച്ച് അവ രൂപപ്പെടുന്നത് തത്സമയം കാണൂ.\n\nകൂടുതലറിയാൻ riftn.com/docs സന്ദർശിക്കൂ അല്ലെങ്കിൽ riftn.com/docs/contact വഴി ബന്ധപ്പെടൂ."
+    },
+    "mr-IN": {
+      "language": "Marathi",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (पूर्वीचे DeHub) हे तुम्हाला केंद्रस्थानी ठेवणारे सोशल प्लॅटफॉर्म आहे. पोस्ट पाहणारे, स्ट्रीमर, गेमर आणि निर्माते अशा सर्वांचे इथे स्वागत आहे.\n\nशेअर करा आणि शोधा\nअल्गोरिदमच्या नियंत्रणाशिवाय सामग्री आणि छोटे व्हिडिओ पोस्ट करा. स्वतःचे विभाग बनवा आणि जगात काय घडतेय ते लगेच पाहा.\n\nतुमचा समुदाय शोधा\nआवडीनुसार समुदायात सामील व्हा किंवा स्वतःचा बनवा. कार्यक्रमांच्या व्यवस्थापनासाठी साधनेही आहेत.\n\nथेट प्रसारण करा\nथेट व्हिडिओ आणि ऑडिओ रूममध्ये स्वयंचलित मॉडरेशन, ओव्हरले, साउंडबोर्ड आणि सूत्रसंचालकांसाठी इतर साधने आहेत.\n\nसंपर्कात राहा\nओपन सोर्स संदेश सेवेत एंड-टू-एंड एन्क्रिप्शनसह गप्पा सुरू ठेवा.\n\nआणखी शोधा\nआर्केडमधील खेळ आणि अनुभवांचा आनंद घ्या. प्रगत AI सहाय्यक, निर्मात्यांची साधने आणि अनेक उपयुक्त सुविधा वापरून पाहा.\n\nतुमचे वॉलेट, तुमच्या किल्ल्या\nअॅपमधील वॉलेटच्या किल्ल्या तुमच्याकडेच राहतात. तुमच्याकडील मालमत्ता पाहा आणि पाठवा.\n\nतुमचा अनुभव घडवा\nसमुदायात बाजूने किंवा विरोधात मत देऊन फीडमध्ये काय दिसेल ते ठरवा. कोणत्याही पोस्ट, टिप्पणी, प्रोफाइल किंवा चॅटमधून कोणाचीही तक्रार करा किंवा त्यांना ब्लॉक करा.\n\nकल्पना साकार होताना पाहा\nहव्या असलेल्या सुविधा लिहून कळवा आणि त्या तयार होताना थेट पाहा.\n\nअधिक माहितीसाठी riftn.com/docs पाहा किंवा riftn.com/docs/contact वर संपर्क साधा."
+    },
+    "no": {
+      "language": "Norwegian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "NOR"
+      ],
+      "description": "Riftn (tidligere DeHub) er en sosial plattform med deg i sentrum. Her er det plass til alle som skroller, strømmer, spiller eller lager innhold.\n\nDel og oppdag\nLegg ut innhold og korte videoer uten at algoritmer styrer. Lag egne kategorier og følg med på verden i sanntid.\n\nFinn fellesskapet ditt\nBli med i eller start fellesskap rundt interessene dine med innebygde verktøy for arrangementer.\n\nSend direkte\nVideosendinger og lydrom har automatisk moderering, grafiske overlegg, lydpaneler og andre verktøy for verter.\n\nHold kontakten\nFortsett samtalen med ende-til-ende-krypterte meldinger i et system med åpen kildekode.\n\nUtforsk mer\nPrøv spill og opplevelser i spillehallen, en avansert KI-assistent, kreative verktøy og en rekke nyttige funksjoner.\n\nDin lommebok, dine nøkler\nDu oppbevarer selv nøklene til den innebygde lommeboken og kan se og sende det du allerede eier.\n\nPåvirk det du ser\nStem opp eller ned i fellesskap for å bestemme hva som vises i strømmene. Rapporter eller blokker hvem som helst fra et innlegg, en kommentar, en profil eller en chat.\n\nSe ideene dine bli til virkelighet\nBeskriv funksjonene du ønsker deg og følg utviklingen i sanntid.\n\nLes mer på riftn.com/docs eller kontakt oss på riftn.com/docs/contact"
+    },
+    "or-IN": {
+      "language": "Odia",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (ପୂର୍ବରୁ DeHub) ଏକ ସାମାଜିକ ମଞ୍ଚ ଯେଉଁଠି ଆପଣଙ୍କୁ ପ୍ରଥମ ସ୍ଥାନ ମିଳେ। ପୋଷ୍ଟ ଦେଖୁଥିବା ଲୋକ, ଷ୍ଟ୍ରିମର୍, ଗେମର୍ ଓ ସ୍ରଷ୍ଟା ସମସ୍ତଙ୍କୁ ସ୍ୱାଗତ।\n\nସେୟାର କରନ୍ତୁ ଓ ଖୋଜନ୍ତୁ\nଆଲଗୋରିଦମର ନିୟନ୍ତ୍ରଣ ବିନା ବିଷୟବସ୍ତୁ ଓ ଛୋଟ ଭିଡିଓ ପୋଷ୍ଟ କରନ୍ତୁ। ନିଜର ବିଭାଗ ତିଆରି କରି ବିଶ୍ୱର ଘଟଣାଗୁଡ଼ିକ ତୁରନ୍ତ ଦେଖନ୍ତୁ।\n\nନିଜ ସମୁଦାୟ ଖୋଜନ୍ତୁ\nରୁଚି ଅନୁସାରେ ସମୁଦାୟରେ ଯୋଗ ଦିଅନ୍ତୁ କିମ୍ବା ଗଢ଼ନ୍ତୁ। କାର୍ଯ୍ୟକ୍ରମ ପରିଚାଳନା ପାଇଁ ସାଧନ ମଧ୍ୟ ଅଛି।\n\nଲାଇଭ୍ କରନ୍ତୁ\nଲାଇଭ୍ ଭିଡିଓ ଓ ଅଡିଓ ରୁମ୍‌ରେ ସ୍ୱୟଂଚାଳିତ ମଡରେସନ୍, ଓଭରଲେ, ସାଉଣ୍ଡବୋର୍ଡ ଓ ସଞ୍ଚାଳକଙ୍କ ପାଇଁ ଅନ୍ୟ ସାଧନ ଅଛି।\n\nସମ୍ପର୍କରେ ରୁହନ୍ତୁ\nଓପନ୍ ସୋର୍ସ ବାର୍ତ୍ତା ସେବାରେ ଏଣ୍ଡ୍-ଟୁ-ଏଣ୍ଡ୍ ଏନକ୍ରିପ୍ସନ୍ ସହ କଥା ଜାରି ରଖନ୍ତୁ।\n\nଆହୁରି ଦେଖନ୍ତୁ\nଆର୍କେଡ୍‌ରେ ଖେଳ ଓ ନୂଆ ଅନୁଭୂତି ଉପଭୋଗ କରନ୍ତୁ। ଉନ୍ନତ AI ସହାୟକ, ସୃଜନ ସାଧନ ଓ ଅନେକ ଉପଯୋଗୀ ସୁବିଧା ବ୍ୟବହାର କରନ୍ତୁ।\n\nଆପଣଙ୍କ ୱାଲେଟ୍, ଆପଣଙ୍କ ଚାବି\nଆପ୍‌ର ୱାଲେଟ୍ ଚାବି ଆପଣଙ୍କ ପାଖରେ ରହେ। ନିଜ ପାଖରେ ଥିବା ସମ୍ପତ୍ତି ଦେଖନ୍ତୁ ଓ ପଠାନ୍ତୁ।\n\nନିଜ ଅନୁଭୂତି ନିଜେ ଗଢ଼ନ୍ତୁ\nସପକ୍ଷ କିମ୍ବା ବିପକ୍ଷରେ ଭୋଟ ଦେଇ ଫିଡ୍‌ରେ କ’ଣ ଦେଖାଯିବ ସମସ୍ତେ ମିଶି ସ୍ଥିର କରନ୍ତୁ। ଯେକୌଣସି ପୋଷ୍ଟ, ମନ୍ତବ୍ୟ, ପ୍ରୋଫାଇଲ୍ କିମ୍ବା ଚାଟ୍‌ରୁ କାହାକୁ ବି ରିପୋର୍ଟ କିମ୍ବା ବ୍ଲକ୍ କରନ୍ତୁ।\n\nକଳ୍ପନା ସାକାର ହେବା ଦେଖନ୍ତୁ\nକେଉଁ ସୁବିଧା ଚାହାନ୍ତି ଲେଖନ୍ତୁ ଓ ତାହା ତିଆରି ହେବା ସିଧାସଳଖ ଦେଖନ୍ତୁ।\n\nଅଧିକ ଜାଣିବାକୁ riftn.com/docs ଦେଖନ୍ତୁ କିମ୍ବା riftn.com/docs/contact ରେ ଯୋଗାଯୋଗ କରନ୍ତୁ।"
+    },
+    "pl": {
+      "language": "Polish",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "POL"
+      ],
+      "description": "Riftn (dawniej DeHub) to platforma społecznościowa, na której jesteś na pierwszym miejscu. Dla wszystkich, którzy przewijają wpisy, nadają, grają lub tworzą.\n\nUdostępniaj i odkrywaj\nPublikuj treści i krótkie filmy bez kontroli algorytmów. Twórz własne kategorie i śledź na bieżąco wydarzenia na świecie.\n\nZnajdź swoją społeczność\nDołącz do grup związanych z Twoimi zainteresowaniami lub załóż własną. Korzystaj z narzędzi do zarządzania wydarzeniami.\n\nNadaj na żywo\nTransmisje wideo i pokoje głosowe mają automatyczną moderację, nakładki, panele dźwiękowe i inne narzędzia dla prowadzących.\n\nBądź w kontakcie\nRozmawiaj dalej w komunikatorze o otwartym kodzie źródłowym z szyfrowaniem od końca do końca.\n\nPoznaj więcej możliwości\nOdkryj gry i atrakcje w salonie gier, zaawansowanego asystenta AI, narzędzia dla twórców i mnóstwo przydatnych funkcji.\n\nTwój portfel, Twoje klucze\nSamodzielnie przechowujesz klucze do wbudowanego portfela. Możesz przeglądać i wysyłać posiadane aktywa.\n\nDecyduj o treściach\nGłosujcie za lub przeciw, by wspólnie ustalać, co pojawi się w kanałach. Zgłoś lub zablokuj dowolną osobę z poziomu wpisu, komentarza, profilu lub czatu.\n\nZobacz, jak pomysły nabierają kształtu\nOpisz potrzebne funkcje i śledź ich powstawanie w czasie rzeczywistym.\n\nDowiedz się więcej na riftn.com/docs lub skontaktuj się z nami przez riftn.com/docs/contact"
+    },
+    "pt-BR": {
+      "language": "Portuguese (Brazil)",
+      "defaultStorefronts": [
+        "BRA"
+      ],
+      "additionalStorefronts": [
+        "USA"
+      ],
+      "description": "Riftn (antes DeHub) é a plataforma social que coloca você em primeiro lugar. Aqui tem espaço para todo mundo que navega pelo feed, faz lives, joga ou cria.\n\nCompartilhe e descubra\nPublique conteúdo e vídeos curtos sem o controle de algoritmos. Crie suas categorias e acompanhe o mundo em tempo real.\n\nEncontre sua comunidade\nParticipe de comunidades ou crie uma com base nos seus interesses. Use as ferramentas integradas para gerenciar eventos.\n\nFaça uma live\nTransmissões de vídeo e salas de áudio com moderação automática, sobreposições, painéis de efeitos sonoros e outros recursos para quem apresenta.\n\nMantenha contato\nContinue a conversa em um serviço de mensagens de código aberto com criptografia de ponta a ponta.\n\nExplore mais\nCurta jogos e experiências no fliperama, experimente o assistente avançado de IA, as ferramentas de criação e muitas outras funções úteis.\n\nSua carteira, suas chaves\nCom a carteira integrada de autocustódia, você pode consultar e enviar os ativos que já possui.\n\nEscolha o que aparece\nA comunidade vota a favor ou contra para decidir o que entra nos feeds. Denuncie ou bloqueie qualquer pessoa a partir de publicações, comentários, perfis ou conversas.\n\nVeja suas ideias ganharem vida\nDescreva os recursos que você quer e acompanhe o desenvolvimento em tempo real.\n\nSaiba mais em riftn.com/docs ou fale com a gente em riftn.com/docs/contact"
+    },
+    "pt-PT": {
+      "language": "Portuguese (Portugal)",
+      "defaultStorefronts": [
+        "PRT"
+      ],
+      "additionalStorefronts": [],
+      "description": "O Riftn (antes DeHub) é a plataforma social que te põe em primeiro lugar. Há espaço para todos, desde quem percorre o feed a quem faz diretos, joga ou cria.\n\nPartilha e descobre\nPublica conteúdos e vídeos curtos sem o controlo dos algoritmos. Cria categorias próprias e acompanha o mundo em tempo real.\n\nEncontra a tua comunidade\nJunta-te a comunidades que partilham os teus interesses ou cria a tua com ferramentas para gerir eventos.\n\nFaz um direto\nOs diretos de vídeo e as salas de áudio incluem moderação automática, sobreposições, painéis de sons e outras ferramentas para quem apresenta.\n\nMantém o contacto\nContinua a conversa num serviço de mensagens de código aberto com cifragem de ponta a ponta.\n\nExplora mais\nExperimenta os jogos e as experiências do salão de jogos, o assistente de IA avançado, as ferramentas de criação e muitas outras funções úteis.\n\nA tua carteira, as tuas chaves\nGuardas as chaves da carteira integrada, onde podes consultar e enviar os ativos que já tens.\n\nGere a tua experiência\nVotem a favor ou contra em comunidade para decidir o que aparece nos feeds. Denuncia ou bloqueia qualquer pessoa a partir de uma publicação, comentário, perfil ou conversa.\n\nVê as tuas ideias ganhar vida\nDescreve as funcionalidades que queres e acompanha o desenvolvimento em tempo real.\n\nSabe mais em riftn.com/docs ou contacta-nos em riftn.com/docs/contact"
+    },
+    "pa-IN": {
+      "language": "Punjabi",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (ਪਹਿਲਾਂ DeHub) ਇੱਕ ਸੋਸ਼ਲ ਪਲੇਟਫਾਰਮ ਹੈ ਜਿੱਥੇ ਤੁਹਾਨੂੰ ਪਹਿਲ ਮਿਲਦੀ ਹੈ। ਪੋਸਟਾਂ ਦੇਖਣ ਵਾਲਿਆਂ, ਸਟ੍ਰੀਮਰਾਂ, ਗੇਮਰਾਂ ਤੇ ਸਿਰਜਣਹਾਰਾਂ ਸਾਰਿਆਂ ਦਾ ਸੁਆਗਤ ਹੈ।\n\nਸਾਂਝਾ ਕਰੋ ਤੇ ਖੋਜੋ\nਐਲਗੋਰਿਦਮ ਦੇ ਕੰਟਰੋਲ ਤੋਂ ਬਿਨਾਂ ਸਮੱਗਰੀ ਤੇ ਛੋਟੀਆਂ ਵੀਡੀਓ ਪਾਓ। ਆਪਣੀਆਂ ਸ਼੍ਰੇਣੀਆਂ ਬਣਾਓ ਤੇ ਦੁਨੀਆ ਵਿੱਚ ਜੋ ਹੋ ਰਿਹਾ ਹੈ ਉਸੇ ਵੇਲੇ ਦੇਖੋ।\n\nਆਪਣਾ ਭਾਈਚਾਰਾ ਲੱਭੋ\nਆਪਣੀ ਪਸੰਦ ਦੇ ਭਾਈਚਾਰੇ ਨਾਲ ਜੁੜੋ ਜਾਂ ਨਵਾਂ ਬਣਾਓ। ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਪ੍ਰਬੰਧ ਲਈ ਸਾਧਨ ਵੀ ਹਨ।\n\nਲਾਈਵ ਹੋਵੋ\nਲਾਈਵ ਵੀਡੀਓ ਤੇ ਆਡੀਓ ਰੂਮਾਂ ਵਿੱਚ ਆਪਣੇ ਆਪ ਹੁੰਦੀ ਮੌਡਰੇਸ਼ਨ, ਓਵਰਲੇਅ, ਸਾਊਂਡਬੋਰਡ ਤੇ ਮੇਜ਼ਬਾਨਾਂ ਲਈ ਹੋਰ ਸਾਧਨ ਹਨ।\n\nਸੰਪਰਕ ਵਿੱਚ ਰਹੋ\nਓਪਨ ਸੋਰਸ ਮੈਸੇਜਿੰਗ ਵਿੱਚ ਐਂਡ-ਟੂ-ਐਂਡ ਇਨਕ੍ਰਿਪਸ਼ਨ ਨਾਲ ਗੱਲਬਾਤ ਜਾਰੀ ਰੱਖੋ।\n\nਹੋਰ ਜਾਣੋ\nਆਰਕੇਡ ਵਿੱਚ ਖੇਡਾਂ ਤੇ ਨਵੇਂ ਤਜਰਬਿਆਂ ਦਾ ਆਨੰਦ ਲਓ। ਉੱਨਤ AI ਸਹਾਇਕ, ਸਿਰਜਣਾ ਦੇ ਸਾਧਨ ਤੇ ਹੋਰ ਕਈ ਲਾਹੇਵੰਦ ਸਹੂਲਤਾਂ ਅਜ਼ਮਾਓ।\n\nਤੁਹਾਡਾ ਵਾਲਿਟ, ਤੁਹਾਡੀਆਂ ਚਾਬੀਆਂ\nਐਪ ਦੇ ਵਾਲਿਟ ਦੀਆਂ ਚਾਬੀਆਂ ਤੁਹਾਡੇ ਕੋਲ ਰਹਿੰਦੀਆਂ ਹਨ। ਆਪਣੀਆਂ ਮੌਜੂਦਾ ਸੰਪਤੀਆਂ ਦੇਖੋ ਤੇ ਭੇਜੋ।\n\nਆਪਣਾ ਤਜਰਬਾ ਆਪ ਘੜੋ\nਭਾਈਚਾਰੇ ਵਿੱਚ ਪੱਖ ਜਾਂ ਵਿਰੋਧ ਵਿੱਚ ਵੋਟ ਪਾ ਕੇ ਤੈਅ ਕਰੋ ਕਿ ਫੀਡ ਵਿੱਚ ਕੀ ਦਿਸੇ। ਕਿਸੇ ਵੀ ਪੋਸਟ, ਟਿੱਪਣੀ, ਪ੍ਰੋਫਾਈਲ ਜਾਂ ਚੈਟ ਤੋਂ ਕਿਸੇ ਨੂੰ ਵੀ ਰਿਪੋਰਟ ਜਾਂ ਬਲੌਕ ਕਰੋ।\n\nਸੋਚ ਨੂੰ ਹਕੀਕਤ ਬਣਦੇ ਦੇਖੋ\nਲਿਖੋ ਕਿ ਕਿਹੜੀਆਂ ਸਹੂਲਤਾਂ ਚਾਹੁੰਦੇ ਹੋ ਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਬਣਦੇ ਸਮੇਂ ਹੀ ਦੇਖੋ।\n\nਹੋਰ ਜਾਣਕਾਰੀ ਲਈ riftn.com/docs ਦੇਖੋ ਜਾਂ riftn.com/docs/contact ’ਤੇ ਸੰਪਰਕ ਕਰੋ।"
+    },
+    "ro": {
+      "language": "Romanian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "ROU"
+      ],
+      "description": "Riftn (fostul DeHub) este platforma socială care te pune pe primul loc. Toți cei care răsfoiesc postări, transmit, se joacă sau creează sunt bineveniți.\n\nDistribuie și descoperă\nPublică materiale și clipuri scurte fără controlul algoritmilor. Creează categorii proprii și urmărește lumea în timp real.\n\nGăsește-ți comunitatea\nIntră în comunități sau creează unele noi în jurul intereselor tale, cu instrumente de gestionare a evenimentelor.\n\nIntră în direct\nTransmisiuni video și camere audio cu moderare automată, grafică suprapusă, panouri de efecte sonore și alte instrumente pentru gazde.\n\nPăstrează legătura\nContinuă conversația prin mesagerie cu sursă deschisă și criptare de la un capăt la altul.\n\nExplorează mai mult\nDescoperă jocuri și experiențe în sala de jocuri, un asistent IA avansat, instrumente de creație și multe funcții utile.\n\nPortofelul tău, cheile tale\nPăstrezi chiar tu cheile portofelului integrat, unde poți vedea și trimite activele pe care le deții deja.\n\nAlege ce vezi\nComunitatea decide prin voturi pro și contra ce apare în fluxuri. Raportează sau blochează pe oricine din orice postare, comentariu, profil sau chat.\n\nVezi cum ideile prind viață\nDescrie funcțiile dorite și urmărește dezvoltarea lor în timp real.\n\nAflă mai multe la riftn.com/docs sau contactează-ne la riftn.com/docs/contact"
+    },
+    "ru": {
+      "language": "Russian",
+      "defaultStorefronts": [
+        "RUS"
+      ],
+      "additionalStorefronts": [
+        "UKR",
+        "USA"
+      ],
+      "description": "Riftn (ранее DeHub) — социальная платформа, где вы на первом месте. Здесь рады всем, кто листает ленту, ведёт эфиры, играет или создаёт контент.\n\nДелитесь и открывайте новое\nПубликуйте материалы и короткие видео без диктата алгоритмов. Создавайте свои категории и следите за событиями в мире в реальном времени.\n\nНайдите своё сообщество\nВступайте в сообщества по интересам или создавайте свои. Встроенные инструменты помогут организовать мероприятия.\n\nВыходите в эфир\nДля видеотрансляций и аудиокомнат есть автоматическая модерация, графические наложения, панели звуковых эффектов и другие инструменты ведущего.\n\nОставайтесь на связи\nПродолжайте общение в мессенджере с открытым исходным кодом и сквозным шифрованием.\n\nУзнайте больше\nПопробуйте игры и развлечения в игровом зале, передового ИИ-помощника, инструменты для авторов и множество полезных функций.\n\nВаш кошелёк, ваши ключи\nКлючи от встроенного кошелька храните вы. В нём можно просматривать и отправлять уже имеющиеся активы.\n\nОпределяйте, что видеть\nГолосуйте за или против, чтобы вместе решать, что попадёт в ленты. Из любой публикации, комментария, профиля или чата можно пожаловаться на пользователя или заблокировать его.\n\nНаблюдайте, как идеи воплощаются в жизнь\nОпишите нужные функции и следите за их разработкой в реальном времени.\n\nПодробнее на riftn.com/docs или свяжитесь с нами через riftn.com/docs/contact"
+    },
+    "sk": {
+      "language": "Slovak",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "SVK"
+      ],
+      "description": "Riftn (predtým DeHub) je sociálna platforma, kde si na prvom mieste. Víta každého, kto si prezerá príspevky, vysiela, hrá alebo tvorí.\n\nZdieľaj a objavuj\nZverejňuj obsah a krátke videá bez kontroly algoritmov. Vytvor si kategórie a sleduj svet v reálnom čase.\n\nNájdi svoju komunitu\nPridaj sa ku komunitám podľa záujmov alebo založ vlastnú. K dispozícii máš nástroje na správu podujatí.\n\nVysielaj naživo\nVideoprenosy a hlasové miestnosti ponúkajú automatické moderovanie, grafické vrstvy, zvukové panely a iné nástroje pre moderátorov.\n\nZostaň v kontakte\nPokračuj v rozhovore cez správy s koncovým šifrovaním v systéme s otvoreným zdrojovým kódom.\n\nPreskúmaj viac\nVyskúšaj hry a zážitky v herni, pokročilého asistenta s umelou inteligenciou, tvorivé nástroje aj množstvo užitočných funkcií.\n\nTvoja peňaženka, tvoje kľúče\nKľúče od vstavanej peňaženky si uchovávaš sám. Môžeš si pozrieť a poslať aktíva, ktoré už vlastníš.\n\nRozhoduj o obsahu\nV komunite hlasujte za alebo proti a určujte, čo sa zobrazí v prehľadoch. Z každého príspevku, komentára, profilu či četu môžeš kohokoľvek nahlásiť alebo zablokovať.\n\nSleduj, ako nápady ožívajú\nOpíš želané funkcie a sleduj ich vývoj v reálnom čase.\n\nViac na riftn.com/docs alebo nás kontaktuj na riftn.com/docs/contact"
+    },
+    "sl-SI": {
+      "language": "Slovenian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "SVN"
+      ],
+      "description": "Riftn (prej DeHub) je družbena platforma, ki te postavlja na prvo mesto. Dobrodošli so vsi, ki brskajo po objavah, oddajajo, igrajo ali ustvarjajo.\n\nDeli in odkrivaj\nObjavljaj vsebine in kratke videe brez nadzora algoritmov. Ustvari svoje kategorije in sproti spremljaj dogajanje po svetu.\n\nPoišči svojo skupnost\nPridruži se skupnostim glede na zanimanja ali ustanovi svojo. Na voljo so tudi orodja za upravljanje dogodkov.\n\nOddajaj v živo\nVideoprenosi in zvočne sobe vključujejo samodejno moderiranje, grafične plasti, plošče z zvočnimi učinki in druga orodja za voditelje.\n\nOstani v stiku\nNadaljuj pogovor v odprtokodnem sistemu za sporočanje s šifriranjem od konca do konca.\n\nRazišči več\nPreizkusi igre in doživetja v igralnici, naprednega pomočnika z umetno inteligenco, ustvarjalna orodja in številne uporabne funkcije.\n\nTvoja denarnica, tvoji ključi\nKljuče vgrajene denarnice hraniš pri sebi. V njej si lahko ogledaš in pošiljaš sredstva, ki jih že imaš.\n\nOblikuj svojo izkušnjo\nZ glasovi za ali proti skupaj odločajte, kaj se prikaže v virih objav. Iz vsake objave, komentarja, profila ali klepeta lahko kogarkoli prijaviš ali blokiraš.\n\nSpremljaj uresničevanje zamisli\nOpiši želene funkcije in spremljaj njihov razvoj v realnem času.\n\nVeč izveš na riftn.com/docs ali pa nam piši prek riftn.com/docs/contact"
+    },
+    "es-MX": {
+      "language": "Spanish (Mexico)",
+      "defaultStorefronts": [
+        "ARG",
+        "BOL",
+        "CHL",
+        "COL",
+        "CRI",
+        "DOM",
+        "ECU",
+        "GTM",
+        "HND",
+        "MEX",
+        "NIC",
+        "PAN",
+        "PER",
+        "PRY",
+        "SLV",
+        "VEN"
+      ],
+      "additionalStorefronts": [
+        "BLZ",
+        "URY",
+        "USA"
+      ],
+      "description": "Riftn (antes DeHub) es la plataforma social que te pone en primer lugar. Aquí caben todos, desde quienes recorren el feed hasta quienes transmiten, juegan o crean.\n\nComparte y descubre\nPublica contenido y videos cortos sin que los algoritmos tomen el control. Crea tus categorías y sigue lo que pasa en el mundo en tiempo real.\n\nEncuentra tu comunidad\nÚnete a comunidades según tus intereses o crea una con herramientas para organizar eventos.\n\nTransmite en vivo\nLas transmisiones de video y las salas de audio incluyen moderación automática, gráficos superpuestos, paneles de efectos de sonido y más herramientas para anfitriones.\n\nSigue en contacto\nSigue platicando por un servicio de mensajería de código abierto con cifrado de extremo a extremo.\n\nExplora más\nDisfruta los juegos y experiencias de la sala de juegos. Prueba el asistente avanzado de IA, las herramientas de creación y un sinfín de funciones prácticas.\n\nTu cartera, tus claves\nCon la cartera integrada de autocustodia puedes consultar y enviar los activos que ya tienes.\n\nDecide qué ves\nVoten a favor o en contra para decidir en comunidad qué aparece en los feeds. Reporta o bloquea a cualquiera desde cualquier publicación, comentario, perfil o chat.\n\nVe cómo tus ideas cobran vida\nEscribe qué funciones quieres y sigue su desarrollo en tiempo real.\n\nConoce más en riftn.com/docs o contáctanos en riftn.com/docs/contact"
+    },
+    "es-ES": {
+      "language": "Spanish (Spain)",
+      "defaultStorefronts": [
+        "ESP"
+      ],
+      "additionalStorefronts": [],
+      "description": "Riftn (antes DeHub) es la plataforma social que te pone en el centro. Todo el mundo tiene cabida, tanto si te gusta navegar como si haces directos, juegas o creas.\n\nComparte y descubre\nPublica contenido y vídeos cortos sin el control de los algoritmos. Crea tus propias categorías y sigue la actualidad en tiempo real.\n\nEncuentra tu comunidad\nÚnete a comunidades que compartan tus intereses o crea la tuya con herramientas para gestionar eventos.\n\nEmite en directo\nLos directos de vídeo y las salas de audio incorporan moderación automática, gráficos superpuestos, paneles de sonido y otras herramientas para quien presenta.\n\nMantén el contacto\nSigue conversando mediante un servicio de mensajería de código abierto con cifrado de extremo a extremo.\n\nDescubre más\nDisfruta de los juegos y experiencias del salón recreativo. Prueba el asistente de IA de última generación, las herramientas de creación y un sinfín de funciones útiles.\n\nTu monedero, tus claves\nEl monedero integrado de autocustodia te permite consultar y enviar los activos que ya tienes.\n\nDecide qué ves\nVotad a favor o en contra en comunidad para decidir qué se muestra en los feeds. Denuncia o bloquea a cualquier persona desde una publicación, comentario, perfil o chat.\n\nMira cómo tus ideas cobran vida\nDescribe las funciones que quieres y sigue su desarrollo en tiempo real.\n\nMás información en riftn.com/docs o contacta con nosotros en riftn.com/docs/contact"
+    },
+    "sv": {
+      "language": "Swedish",
+      "defaultStorefronts": [
+        "SWE"
+      ],
+      "additionalStorefronts": [],
+      "description": "Riftn (tidigare DeHub) är en social plattform med dig i centrum. Här är alla som skrollar, streamar, spelar eller skapar välkomna.\n\nDela och upptäck\nPublicera innehåll och korta videor utan att styras av algoritmer. Skapa egna kategorier och följ världen i realtid.\n\nHitta din gemenskap\nGå med i eller skapa grupper kring dina intressen med inbyggda verktyg för att hantera evenemang.\n\nSänd live\nVideosändningar och ljudrum har automatisk moderering, grafiska överlägg, ljudpaneler och andra verktyg för värdar.\n\nHåll kontakten\nFortsätt samtalet med totalsträckskrypterade meddelanden i ett system med öppen källkod.\n\nUtforska mer\nUpptäck spel och upplevelser i spelhallen, en avancerad AI-assistent, kreativa verktyg och mängder av praktiska funktioner.\n\nDin plånbok, dina nycklar\nDu har själv hand om nycklarna till den inbyggda plånboken där du kan se och skicka tillgångar du redan äger.\n\nPåverka det du ser\nRösta upp eller ner för att tillsammans bestämma vad som visas i flödena. Anmäl eller blockera vem som helst från inlägg, kommentarer, profiler eller chattar.\n\nSe dina idéer bli verklighet\nBeskriv vilka funktioner du vill ha och följ utvecklingen i realtid.\n\nLäs mer på riftn.com/docs eller kontakta oss på riftn.com/docs/contact"
+    },
+    "ta-IN": {
+      "language": "Tamil",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (முன்பு DeHub) உங்களுக்கு முன்னுரிமை தரும் சமூகத் தளம். பதிவுகளைப் பார்ப்பவர்கள், நேரலை நடத்துபவர்கள், விளையாடுபவர்கள், படைப்பாளர்கள் என அனைவருக்கும் இங்கு இடமுண்டு.\n\nபகிருங்கள், கண்டறியுங்கள்\nஅல்காரிதங்களின் கட்டுப்பாடின்றி உள்ளடக்கத்தையும் குறுங்காணொளிகளையும் பதிவிடுங்கள். உங்கள் சொந்தப் பிரிவுகளை உருவாக்கி உலக நிகழ்வுகளை உடனுக்குடன் பாருங்கள்.\n\nஉங்கள் சமூகத்தைக் கண்டறியுங்கள்\nஆர்வத்துக்கு ஏற்ற சமூகங்களில் சேருங்கள் அல்லது உருவாக்குங்கள். நிகழ்வுகளை நிர்வகிக்கும் கருவிகளும் உண்டு.\n\nநேரலை நடத்துங்கள்\nகாணொளி நேரலைகளிலும் குரல் அறைகளிலும் தானியங்கிக் கண்காணிப்பு, திரை அடுக்குகள், ஒலிப் பலகைகள் போன்ற தொகுப்பாளர் கருவிகள் உள்ளன.\n\nதொடர்பில் இருங்கள்\nதிறந்த மூலச் செய்திச் சேவையில் முனை முதல் முனை வரையிலான குறியாக்கத்துடன் உரையாடலைத் தொடருங்கள்.\n\nமேலும் ஆராயுங்கள்\nவிளையாட்டரங்கில் விளையாட்டுகளையும் புதிய அனுபவங்களையும் ரசிக்கலாம். மேம்பட்ட AI உதவியாளர், படைப்புக் கருவிகள் மற்றும் பல பயனுள்ள வசதிகளை முயலுங்கள்.\n\nஉங்கள் பணப்பை, உங்கள் சாவிகள்\nசெயலியில் உள்ள பணப்பையின் சாவிகள் உங்களிடமே இருக்கும். ஏற்கெனவே உங்களிடம் உள்ள சொத்துகளைப் பார்க்கவும் அனுப்பவும் முடியும்.\n\nஅனுபவத்தை வடிவமைக்கவும்\nஆதரவாகவோ எதிராகவோ வாக்களித்து ஊட்டத்தில் என்ன தோன்ற வேண்டும் எனச் சமூகமாக முடிவெடுங்கள். எந்தப் பதிவு, கருத்து, சுயவிவரம் அல்லது அரட்டையிலிருந்தும் யாரையும் புகாரளிக்கலாம் அல்லது தடுக்கலாம்.\n\nஎண்ணங்கள் நனவாவதைப் பாருங்கள்\nவிரும்பும் வசதிகளை எழுதுங்கள். அவை உருவாவதை நேரடியாகப் பாருங்கள்.\n\nமேலும் அறிய riftn.com/docs செல்லுங்கள் அல்லது riftn.com/docs/contact வழியாகத் தொடர்பு கொள்ளுங்கள்."
+    },
+    "te-IN": {
+      "language": "Telugu",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND"
+      ],
+      "description": "Riftn (గతంలో DeHub) మీకు ప్రాధాన్యం ఇచ్చే సామాజిక వేదిక. పోస్ట్‌లు చూసేవారు, స్ట్రీమర్లు, గేమర్లు, సృష్టికర్తలు అందరికీ ఇక్కడ చోటుంది.\n\nపంచుకోండి, అన్వేషించండి\nఅల్గారిథమ్‌ల నియంత్రణ లేకుండా కంటెంట్, చిన్న వీడియోలు పోస్ట్ చేయండి. మీ సొంత విభాగాలు సృష్టించి ప్రపంచంలో జరిగేవి ఎప్పటికప్పుడు చూడండి.\n\nమీ సమూహాన్ని కనుగొనండి\nఆసక్తులకు తగిన సమూహాల్లో చేరండి లేదా సృష్టించండి. కార్యక్రమాల నిర్వహణకు సాధనాలూ ఉన్నాయి.\n\nలైవ్ ప్రారంభించండి\nప్రత్యక్ష వీడియోలు, ఆడియో గదుల్లో ఆటోమేటిక్ మోడరేషన్, ఓవర్‌లేలు, సౌండ్‌బోర్డులు, హోస్ట్‌లకు ఇతర సాధనాలు ఉన్నాయి.\n\nసంప్రదింపులు కొనసాగించండి\nఓపెన్ సోర్స్ మెసేజింగ్‌లో ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్షన్‌తో సంభాషణ కొనసాగించండి.\n\nమరిన్ని అన్వేషించండి\nఆర్కేడ్‌లో ఆటలు, కొత్త అనుభవాలు ఆస్వాదించండి. అధునాతన AI సహాయకుడు, సృజనాత్మక సాధనాలు, ఎన్నో ఉపయోగకరమైన ఫీచర్లు ప్రయత్నించండి.\n\nమీ వాలెట్, మీ కీలు\nయాప్‌లోని వాలెట్ కీలు మీ దగ్గరే ఉంటాయి. ఇప్పటికే మీకున్న ఆస్తులను చూడవచ్చు, పంపవచ్చు.\n\nమీ అనుభవాన్ని మలచుకోండి\nఅనుకూలంగా లేదా వ్యతిరేకంగా ఓటు వేసి ఫీడ్‌లో ఏం కనిపించాలో సమూహంగా నిర్ణయించండి. ఏ పోస్ట్, వ్యాఖ్య, ప్రొఫైల్ లేదా చాట్ నుంచైనా ఎవరినైనా రిపోర్ట్ చేయండి లేదా బ్లాక్ చేయండి.\n\nఆలోచనలు నిజమవడం చూడండి\nకావాల్సిన ఫీచర్లు రాసి అవి రూపుదిద్దుకోవడం ప్రత్యక్షంగా చూడండి.\n\nమరింత తెలుసుకోవడానికి riftn.com/docs చూడండి లేదా riftn.com/docs/contact ద్వారా మమ్మల్ని సంప్రదించండి."
+    },
+    "th": {
+      "language": "Thai",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "THA"
+      ],
+      "description": "Riftn (เดิมคือ DeHub) เป็นแพลตฟอร์มโซเชียลที่ให้คุณมาก่อน ไม่ว่าจะชอบเลื่อนดูฟีด สตรีม เล่นเกม หรือสร้างผลงาน ทุกคนก็มีที่นี่เป็นพื้นที่ของตัวเอง\n\nแชร์และค้นพบ\nโพสต์เนื้อหาและวิดีโอสั้นโดยไม่มีอัลกอริทึมมาควบคุม สร้างหมวดหมู่เองและติดตามเรื่องราวทั่วโลกได้แบบเรียลไทม์\n\nค้นหาชุมชนของคุณ\nเข้าร่วมหรือสร้างชุมชนตามความสนใจ พร้อมเครื่องมือจัดการกิจกรรม\n\nเริ่มไลฟ์\nไลฟ์วิดีโอและห้องเสียงมาพร้อมระบบดูแลเนื้อหาอัตโนมัติ ภาพซ้อน แผงเสียง และเครื่องมืออื่น ๆ สำหรับผู้จัด\n\nพูดคุยกันต่อ\nส่งข้อความผ่านระบบโอเพนซอร์สที่เข้ารหัสแบบต้นทางถึงปลายทาง\n\nสำรวจเพิ่มเติม\nสนุกกับเกมและประสบการณ์ในอาร์เคด ลองใช้ผู้ช่วย AI ล้ำสมัย เครื่องมือสำหรับครีเอเตอร์ และฟีเจอร์ที่มีประโยชน์อีกมากมาย\n\nกระเป๋าของคุณ กุญแจของคุณ\nคุณเก็บกุญแจกระเป๋าเงินในแอปไว้เอง ดูและส่งสินทรัพย์ที่คุณมีอยู่แล้วได้\n\nกำหนดสิ่งที่คุณเห็น\nร่วมโหวตเห็นด้วยหรือไม่เห็นด้วยในชุมชนเพื่อตัดสินว่าอะไรจะแสดงบนฟีด รายงานหรือบล็อกใครก็ได้จากทุกโพสต์ ความคิดเห็น โปรไฟล์ หรือแชท\n\nดูไอเดียกลายเป็นจริง\nพิมพ์บอกว่าต้องการฟีเจอร์อะไรแล้วติดตามการพัฒนาได้แบบเรียลไทม์\n\nดูเพิ่มเติมที่ riftn.com/docs หรือติดต่อเราที่ riftn.com/docs/contact"
+    },
+    "tr": {
+      "language": "Turkish",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "CYP",
+        "TUR"
+      ],
+      "description": "Riftn (eski adıyla DeHub), seni merkeze alan bir sosyal platform. Akışa göz atan, yayın yapan, oyun oynayan veya içerik üreten herkese açık.\n\nPaylaş ve keşfet\nAlgoritmaların kontrolü olmadan içerik ve kısa videolar paylaş. Kendi kategorilerini oluştur ve dünyadaki gelişmeleri anlık takip et.\n\nTopluluğunu bul\nİlgi alanlarına göre topluluklara katıl veya kendi topluluğunu kur. Etkinlik yönetimi araçları da hazır.\n\nCanlı yayına geç\nGörüntülü yayınlarda ve sesli odalarda otomatik moderasyon, ekran katmanları, ses panoları ve yayıncılara yönelik başka araçlar var.\n\nİletişimde kal\nAçık kaynaklı, uçtan uca şifreli mesajlaşma ile sohbeti sürdür.\n\nDaha fazlasını keşfet\nOyun salonunda oyunların ve farklı deneyimlerin keyfini çıkar. Gelişmiş yapay zekâ asistanını, içerik üretim araçlarını ve birçok pratik özelliği dene.\n\nCüzdanın, anahtarların\nUygulamaya entegre cüzdanın anahtarlarını kendin saklarsın. Mevcut varlıklarını görebilir ve gönderebilirsin.\n\nDeneyimini şekillendir\nTopluluk olarak olumlu veya olumsuz oy verip akışlarda nelerin görüneceğini belirleyin. Herhangi bir gönderiden, yorumdan, profilden veya sohbetten dilediğin kişiyi bildir ya da engelle.\n\nFikirlerinin hayata geçişini izle\nİstediğin özellikleri yaz ve nasıl geliştirildiklerini anlık olarak izle.\n\nDaha fazla bilgi için riftn.com/docs adresine git veya riftn.com/docs/contact üzerinden bize ulaş."
+    },
+    "uk": {
+      "language": "Ukrainian",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "RUS",
+        "UKR"
+      ],
+      "description": "Riftn (раніше DeHub) — соціальна платформа, де ви на першому місці. Тут раді всім, хто гортає стрічку, веде трансляції, грає чи створює контент.\n\nДіліться та відкривайте нове\nПублікуйте матеріали й короткі відео без контролю алгоритмів. Створюйте власні категорії та стежте за подіями у світі в реальному часі.\n\nЗнайдіть свою спільноту\nДолучайтеся до спільнот за інтересами або створюйте власні за допомогою вбудованих інструментів для керування подіями.\n\nВиходьте в ефір\nВідеотрансляції та аудіокімнати мають автоматичну модерацію, графічні накладки, панелі звукових ефектів та інші інструменти для ведучих.\n\nЗалишайтеся на зв’язку\nПродовжуйте розмову в месенджері з відкритим кодом і наскрізним шифруванням.\n\nДосліджуйте далі\nСпробуйте ігри та розваги в ігровій залі, сучасного ШІ-помічника, інструменти для творчості й безліч корисних функцій.\n\nВаш гаманець, ваші ключі\nВи самі зберігаєте ключі від вбудованого гаманця й можете переглядати та надсилати наявні активи.\n\nКеруйте вмістом стрічки\nГолосуйте за чи проти, щоб спільно вирішувати, що потрапляє у стрічки. З будь-якого допису, коментаря, профілю чи чату можна поскаржитися на людину або заблокувати її.\n\nПобачте, як ідеї втілюються в життя\nОпишіть бажані функції та стежте за їх розробкою в реальному часі.\n\nДізнайтеся більше на riftn.com/docs або зв’яжіться з нами через riftn.com/docs/contact"
+    },
+    "ur-PK": {
+      "language": "Urdu",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "IND",
+        "PAK"
+      ],
+      "description": "Riftn (سابقہ DeHub) ایک سماجی پلیٹ فارم ہے جہاں آپ کو ترجیح ملتی ہے۔ فیڈ دیکھنے والوں، اسٹریمرز، گیمرز اور تخلیق کاروں سمیت ہر پس منظر کے لوگوں کا خیرمقدم ہے۔\n\nشیئر کریں اور دریافت کریں\nالگورتھم کے کنٹرول کے بغیر مواد اور مختصر ویڈیوز پوسٹ کریں۔ اپنی کیٹیگریز بنائیں اور دنیا کے حالات لمحہ بہ لمحہ دیکھیں۔\n\nاپنی کمیونٹی تلاش کریں\nاپنی دلچسپی کے مطابق کمیونٹیز میں شامل ہوں یا بنائیں۔ تقریبات کے انتظام کے لیے ٹولز بھی موجود ہیں۔\n\nلائیو جائیں\nلائیو ویڈیو اور آڈیو رومز میں خودکار نگرانی، اوورلے، ساؤنڈ بورڈ اور میزبانوں کے لیے دیگر ٹولز شامل ہیں۔\n\nرابطے میں رہیں\nاوپن سورس میسجنگ میں اینڈ ٹو اینڈ انکرپشن کے ساتھ گفتگو جاری رکھیں۔\n\nمزید دریافت کریں\nآرکیڈ میں گیمز اور نئے تجربات سے لطف اٹھائیں۔ جدید AI اسسٹنٹ، تخلیقی ٹولز اور بے شمار کارآمد سہولتیں آزمائیں۔\n\nآپ کا والیٹ، آپ کی چابیاں\nایپ کے والیٹ کی چابیاں آپ کے پاس رہتی ہیں۔ اپنے موجودہ اثاثے دیکھیں اور بھیجیں۔\n\nاپنا تجربہ خود طے کریں\nکمیونٹی میں حق یا مخالفت میں ووٹ دے کر طے کریں کہ فیڈ میں کیا دکھائی دے۔ کسی بھی پوسٹ، تبصرے، پروفائل یا چیٹ سے کسی کو بھی رپورٹ یا بلاک کریں۔\n\nخیالات کو حقیقت بنتے دیکھیں\nمطلوبہ خصوصیات لکھیں اور انہیں بنتے ہوئے براہ راست دیکھیں۔\n\nمزید معلومات کے لیے riftn.com/docs دیکھیں یا riftn.com/docs/contact پر ہم سے رابطہ کریں۔"
+    },
+    "vi": {
+      "language": "Vietnamese",
+      "defaultStorefronts": [],
+      "additionalStorefronts": [
+        "USA",
+        "VNM"
+      ],
+      "description": "Riftn (trước đây là DeHub) là nền tảng xã hội đặt bạn lên hàng đầu. Dù thích lướt bảng tin, phát trực tiếp, chơi game hay sáng tạo, ai cũng được chào đón.\n\nChia sẻ và khám phá\nĐăng nội dung và video ngắn mà không bị thuật toán chi phối. Tạo danh mục riêng và theo dõi thế giới theo thời gian thực.\n\nTìm cộng đồng của bạn\nTham gia hoặc tạo cộng đồng theo sở thích với các công cụ quản lý sự kiện có sẵn.\n\nPhát trực tiếp\nVideo trực tiếp và phòng thoại có tính năng kiểm duyệt tự động, lớp phủ hình ảnh, bảng hiệu ứng âm thanh và các công cụ khác cho người dẫn.\n\nGiữ liên lạc\nTiếp tục trò chuyện bằng hệ thống nhắn tin mã nguồn mở có mã hóa đầu cuối.\n\nKhám phá thêm\nThưởng thức trò chơi và trải nghiệm trong khu trò chơi, thử trợ lý AI tiên tiến, công cụ sáng tạo và vô số tính năng hữu ích.\n\nVí của bạn, khóa của bạn\nBạn tự giữ khóa của ví tích hợp và có thể xem, gửi tài sản mình đang sở hữu.\n\nLàm chủ trải nghiệm\nCộng đồng bỏ phiếu ủng hộ hoặc phản đối để quyết định nội dung trên bảng tin. Báo cáo hoặc chặn bất kỳ ai từ mọi bài đăng, bình luận, hồ sơ hay cuộc trò chuyện.\n\nXem ý tưởng thành hiện thực\nNhập tính năng bạn mong muốn và theo dõi quá trình phát triển theo thời gian thực.\n\nTìm hiểu thêm tại riftn.com/docs hoặc liên hệ với chúng tôi tại riftn.com/docs/contact"
+    }
+  }
+}
