@@ -49,7 +49,7 @@ export function useAppTokensEnabled(): boolean {
 }
 
 /** The signed-in account's app-token balance and latest movements. */
-export function useAppTokens(enabled = true) {
+export function useAppTokens(enabled = true, purpose?: "tip") {
   const { isSignedIn } = useAuthState();
   const user = useUser();
   const address = user?.walletAddress || user?.address;
@@ -57,7 +57,8 @@ export function useAppTokens(enabled = true) {
     queryKey: [APP_TOKENS_QUERY_KEY, address?.toLowerCase() ?? null],
     queryFn: getMyAppTokens,
     enabled: enabled && isSignedIn && !!address,
-    staleTime: 15_000,
+    // Recheck on opening a tip, even if the last read was a recent zero.
+    staleTime: purpose === "tip" ? 0 : 15_000,
     retry: false,
   });
 }

@@ -402,8 +402,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const useApp = appTokensOn && !isSolanaTip && !directToken;
   // Not known yet which balance pays: no "0" from the wrong one, and the Buy tokens key keeps its place.
   const payerUnknown = useAppTokensConfig().isLoading && !isSolanaTip && !directToken;
-  const appQuery = useAppTokens(useApp && visible);
-  const appAccount = appQuery.data;
+  const appQuery = useAppTokens(useApp && visible, "tip");
+  const appAccount = appQuery.isEnabled && appQuery.isSuccess && appQuery.fetchStatus === "idle" ? appQuery.data : undefined;
   const appBalance = useApp && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
   const queryClient = useQueryClient();
   /** One key per tip attempt, kept across a retry so the tip can't be paid twice. */
@@ -1105,7 +1105,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                   </View>
                   <Text style={styles.headSub} numberOfLines={1}>{heldLine}</Text>
                 </View>
-                {useApp && appBalance == null && !appQuery.isFetching && appQuery.isError && (
+                {useApp && appBalance == null && appQuery.isEnabled && !appQuery.isFetching && appQuery.isError && (
                   <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => void appQuery.refetch()} style={{ alignSelf: "center" }}>
                     <Text style={styles.retryText}>{t("common.retry", "Retry")}</Text>
                   </TouchableOpacity>
@@ -1436,6 +1436,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             onChange={changePayWith}
                             direct
                             quiet
+                            tokenBalance={appTokensOn || payerUnknown ? appBalance : undefined}
                             directChainId={chainId}
                             recipientName={recipientName}
                           />

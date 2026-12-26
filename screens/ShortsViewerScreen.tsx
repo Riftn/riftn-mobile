@@ -193,7 +193,7 @@ import {
   resolveThumbCount,
   type PostReaction,
 } from "../libs/reactions";
-import { doubleTapReaction, type TapBurstReaction } from "../libs/tap-reaction-layer";
+import { doubleTapReaction, nextHeartTilt, type TapBurstReaction } from "../libs/tap-reaction-layer";
 import { ReactionEmoji } from "../components/Home/ReactionEmoji";
 import { ThumbNodIf } from "../components/Home/ThumbNod";
 import { cacheConfirmedReaction } from "../libs/liveCounts";
@@ -1349,6 +1349,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const [tapAnimReaction, setTapAnimReaction] = useState<TapBurstReaction | null>(null);
   const [tapAnimPos, setTapAnimPos] = useState({ x: 0, y: 0 });
   const [tapAnimRun, setTapAnimRun] = useState(0);
+  const [tapAnimTilt, setTapAnimTilt] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const longPressActiveRef = useRef(false);
   const activeLongPressKindRef = useRef<"speed" | "rewind" | "tools" | null>(null);
@@ -2169,6 +2170,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   ) => {
     if (reduceMotion) return;
     setTapAnimReaction(reaction);
+    setTapAnimTilt(reaction === "love" || reaction === "like" ? nextHeartTilt() : 0);
     setTapAnimPos({ x: x - TAP_HEART / 2, y: y - TAP_HEART / 2 - TAP_LIFT });
     setTapAnimRun((run) => run + 1);
   }, [reduceMotion]);
@@ -3397,6 +3399,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
                     outputRange: [0.76, 1.08, 1, 0.92],
                   }),
                 },
+                { rotate: `${tapAnimTilt}deg` },
               ],
             }}
           >
