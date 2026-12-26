@@ -1,0 +1,8 @@
+in | stop ; link https://riftn.com/app ; wait 25
+w1-photo | link https://riftn.com/app/images ; wait 16 ; xy 200 600 ; wait 14 ; back ; wait 6
+w2-live | link https://riftn.com/app ; wait 12 ; tap Live ; wait 18 ; xy 360 700 ; wait 16 ; back ; wait 6
+w3-story | link https://riftn.com/app ; wait 14 ; xy 300 300 ; wait 10 ; back ; wait 5
+w4-bell | link https://riftn.com/app ; wait 8 ; xy 665 85 ; wait 10 ; back ; wait 4
+w5-person | link dehub://app/features ; wait 14 ; tap By person ; wait 7 ; back ; wait 3
+w6-create | link https://riftn.com/app ; wait 8 ; xy 360 1405 ; wait 6 ; back ; wait 3
+w7-shorts | link https://riftn.com/app/shorts ; wait 14 ; xy 200 600 ; wait 12 ; swipe 360 1200 360 300 160 ; wait 9 ; back ; wait 5
