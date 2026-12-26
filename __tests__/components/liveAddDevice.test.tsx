@@ -14,6 +14,7 @@ const mockStream = (tracks: Track[]) => ({
 });
 const mockOpen = jest.fn(async (c: { video?: unknown; audio?: unknown }) =>
   mockStream([...(c.video ? [mockTrack('video')] : []), ...(c.audio ? [mockTrack('audio')] : [])]));
+const mockReplace = jest.fn(async (_track: Track) => true);
 const mockPeers: { sent: Track[]; connectionState: string; close: jest.Mock; onconnectionstatechange?: () => void }[] = [];
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -27,7 +28,15 @@ jest.mock('react-native-webrtc', () => ({
   RTCPeerConnection: function () {
     const pc = {
       sent: [] as Track[], connectionState: 'new', iceGatheringState: 'new', localDescription: { sdp: 'v=0' }, close: jest.fn(),
-      addTransceiver: (track: Track) => { pc.sent.push(track); return { sender: { track, replaceTrack: jest.fn() } }; },
+      addTransceiver: (track: Track) => {
+        const index = pc.sent.push(track) - 1;
+        return { sender: {
+          get track() { return pc.sent[index]; },
+          async replaceTrack(next: Track) {
+            if (await mockReplace(next)) pc.sent[index] = next;
+          },
+        } };
+      },
       createOffer: async () => ({ sdp: 'v=0' }), setLocalDescription: async () => undefined, setRemoteDescription: async () => undefined,
       addEventListener: (_: string, done: () => void) => { pc.iceGatheringState = 'complete'; done(); }, removeEventListener: () => undefined,
       getStats: async () => new Map(),
@@ -62,8 +71,8 @@ const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsy
 let tree: ReactTestRenderer;
 const refused = jest.fn();
 const failed = jest.fn();
-const show = async (props: { micMuted: boolean; cameraOff: boolean; active: boolean }) => {
-  const element = <WebRTCPublisher streamKey="key" facing="front" onDeviceRefused={refused} onError={failed} {...props} />;
+const show = async (props: { micMuted: boolean; cameraOff: boolean; active: boolean }, facing: "front" | "back" = "front") => {
+  const element = <WebRTCPublisher streamKey="key" facing={facing} onDeviceRefused={refused} onError={failed} {...props} />;
   await act(async () => { if (tree) tree.update(element); else tree = create(element); });
   await wait(50);
 };
@@ -132,4 +141,50 @@ it('carries on when the phone says no', async () => {
   expect(mockPeers).toHaveLength(1);
   expect(mockPeers[0].close).not.toHaveBeenCalled();
   expect(failed).not.toHaveBeenCalled();
+});
+
+it.each(['silent failure', 'rejection', 'success'])('keeps the live sender and muted mic through a camera flip: %s', async (outcome) => {
+  const props = { micMuted: false, cameraOff: false, active: true };
+  await show({ ...props, active: false });
+  await show(props);
+  await connect();
+  const peer = mockPeers[0];
+  const [camera, mic] = peer.sent;
+  const local = await mockOpen.mock.results[0].value;
+  props.micMuted = true;
+  await show(props);
+  if (outcome === 'silent failure') mockReplace.mockResolvedValueOnce(false);
+  if (outcome === 'rejection') mockReplace.mockRejectedValueOnce(new Error('replace failed'));
+  await show(props, 'back');
+  await wait(400);
+  const next = (await mockOpen.mock.results[1].value).getVideoTracks()[0];
+  const kept = outcome === 'success' ? next : camera;
+  const released = outcome === 'success' ? camera : next;
+  expect(mockOpen.mock.calls[1][0]).toMatchObject({ video: { facingMode: 'environment' }, audio: false });
+  expect(mockReplace).toHaveBeenCalledWith(next);
+  expect(peer.sent[0]).toBe(kept);
+  expect(local.getVideoTracks()).toEqual([kept]);
+  expect(kept.stop).not.toHaveBeenCalled();
+  expect(released.stop).toHaveBeenCalledTimes(1);
+  expect(peer.sent[1]).toBe(mic);
+  expect(mic.enabled).toBe(false);
+  expect(mic.stop).not.toHaveBeenCalled();
+  expect(mockPeers).toHaveLength(1);
+  expect(peer.close).not.toHaveBeenCalled();
+  expect(failed).not.toHaveBeenCalled();
+});
+
+it('switches the preview before going live without starting a peer or opening a mic', async () => {
+  const props = { micMuted: true, cameraOff: false, active: false };
+  await show(props);
+  const local = await mockOpen.mock.results[0].value;
+  const first = local.getVideoTracks()[0];
+  await show(props, 'back');
+  await wait(400);
+  expect(mockPeers).toHaveLength(0);
+  expect(mockOpen.mock.calls[1][0]).toMatchObject({ video: { facingMode: 'environment' }, audio: false });
+  expect(local.getVideoTracks()).toHaveLength(1);
+  expect(local.getVideoTracks()[0]).not.toBe(first);
+  expect(first.stop).toHaveBeenCalledTimes(1);
+  expect(local.getAudioTracks()).toHaveLength(0);
 });
