@@ -1647,6 +1647,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     if (tokenId != null) setPostShotClosed(tokenId, !canScreenshot);
   }, [tokenId, canScreenshot]);
 
+  const canTip = !!minterAddress && (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance;
   const handleTipPress = useCallback(() => {
     if (!minterAddress) return;
     requireAuth?.(() => {
@@ -2712,7 +2713,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onInfo: handleInfoPress,
           onComment: handleCommentPress,
           onShare: handleOpenShare,
-          onTip: (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+          onTip: canTip ? handleTipPress : undefined,
           onShowReactionInfo: isOwnerPost ? handleShowReactionInfo : undefined,
           onUserPress: handleUserPress,
         };
@@ -2736,7 +2737,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       onComment={handleCommentPress}
       onCommentPressIn={handleCommentPressIn}
       onShare={handleOpenShare}
-      onTip={(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+      onTip={canTip ? handleTipPress : undefined}
       tokenId={tokenId}
       viewerAddress={userAddress}
       onSave={handleSavePress}
@@ -2914,7 +2915,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             onRepost: isPublicPost ? handleConfirmRepost : undefined,
             onUndoRepost: handleUndoRepost,
             onQuote: quoteId != null ? handleQuotePress : undefined,
-            onTip: !isOwnerPost && (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+            onTip: !isOwnerPost && canTip ? handleTipPress : undefined,
             text: [localTitle, captionText].filter(Boolean).join("\n\n"),
             look: menuHost?.look,
           } : undefined}
@@ -3277,7 +3278,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             reactionCounts={reactionCounts}
             onComment={handleCommentPress}
             onShare={handleOpenRepostSheet}
-            onTip={(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+            onTip={canTip ? handleTipPress : undefined}
             tokenId={tokenId}
             viewerAddress={userAddress}
             onSave={handleSavePress}
