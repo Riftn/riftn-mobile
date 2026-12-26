@@ -19,8 +19,7 @@ import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
 import { useFacesReady, warmPictures } from "./useFacesReady";
-import { WaitRing } from "./WaitRing";
-import { PaintedBars, PaintedCutout, PaintedFace, PaintedRing, PaintedSeat, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
+import { EmptyLines, EmptySeat, PaintedCutout, PaintedFace, PaintedRing, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
 import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
@@ -416,7 +415,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             onAdd={add}
           />
         ) : null}
-        {holding ? Array.from({ length: seats.count }, (_, index) => <LoadingPill key={`loading-${index}`} index={index} />) : null}
+        {holding ? Array.from({ length: seats.count }, (_, index) => <LoadingPill key={`loading-${index}`} />) : null}
         {liveOne.map((item) => (
           <LiveTile key={liveKey(item)} item={item} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
@@ -509,8 +508,8 @@ function usePillColors() {
   return useMemo(() => {
     const acc = skin && accent ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.65)` : null;
     return isLight
-      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", wash: "hsla(240,5%,50%,0.2)" }
-      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", wash: "rgba(127,127,135,0.25)" };
+      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", wash: "hsla(240,5%,50%,0.2)", light: 0.6 }
+      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", wash: "rgba(127,127,135,0.25)", light: 0.34 };
   }, [isLight, skin, accent]);
 }
 
@@ -578,7 +577,7 @@ function PillFace({ children, seen, closeFriends, kind }: { children: (face: { s
   const size = seen ? outer : busy ? BUSY_FACE : FACE_SIZE;
   const ringed = (
     <View collapsable={false} style={[styles.ring, { width: outer, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, (seen || painting) && styles.noRing]} pointerEvents="none">
-      {painting ? <PaintedSeat size={busy ? BUSY_FACE : FACE_SIZE} outer={outer} width={busy ? 2 : 1.5} color={c.wash} /> : null}
+      {painting ? <EmptySeat size={outer} color={c.ink} light={c.light} /> : null}
       <PaintedFace>{children({ size, radius: size / 2 })}</PaintedFace>
       {painting && !seen ? <PaintedRing size={outer} width={busy ? 2 : 1.5} color={ring} /> : null}
     </View>
@@ -626,7 +625,7 @@ function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode;
   const detail = left ? t("stories.activity.inTime", { time: left, defaultValue: "in {{time}}" }) : line;
   return (
     <View style={styles.text} pointerEvents="none">
-      {painting ? <PaintedBars style={styles.wordsSeat}><LoadingBars /></PaintedBars> : null}
+      {painting ? <EmptyLines color={c.ink} light={c.light} style={styles.wordsSeat} /> : null}
       <PaintedWords style={styles.nameRow}>
         {name}
       </PaintedWords>
@@ -675,33 +674,14 @@ function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.Re
   );
 }
 
-function LoadingBars() {
-  const { wash } = usePillColors();
-  return (
-    <View style={styles.loadingBars}>
-      <View style={[styles.loadingBar, { backgroundColor: wash }]} />
-      <View style={[styles.loadingBar, styles.loadingBarShort, { backgroundColor: wash }]} />
-    </View>
-  );
-}
-
-/** An empty seat with a ring going round it, where the real one is drawn next. */
-function LoadingPill({ index }: { index: number }) {
+/** An empty seat, where the real tile is drawn next. */
+function LoadingPill() {
   const c = usePillColors();
-  if (React.useContext(AvatarsOnly)) {
-    return (
-      <View style={styles.avatarButton}>
-        <View style={[styles.loadingFace, styles.loadingBusyFace, { backgroundColor: c.wash }]} />
-        <View style={styles.loadingBusyRing} pointerEvents="none"><WaitRing size={BUSY_FACE + 8} width={2} color={c.ink} index={index} /></View>
-      </View>
-    );
-  }
+  if (React.useContext(AvatarsOnly)) return <View style={styles.avatarButton}><EmptySeat size={BUSY_FACE + 8} color={c.ink} light={c.light} /></View>;
   return (
-    <View style={[styles.pill, styles.loadingPill, { borderColor: c.line }]}>
-      <View style={[styles.loadingFace, { backgroundColor: c.wash }]}>
-        <View style={styles.loadingRing} pointerEvents="none"><WaitRing size={FACE_SIZE + 7} width={1.5} color={c.ink} index={index} /></View>
-      </View>
-      <LoadingBars />
+    <View style={[styles.pill, styles.loadingPill, { borderColor: c.line, backgroundColor: c.fill }]}>
+      <View style={styles.loadingFace}><EmptySeat size={FACE_SIZE + 7} color={c.ink} light={c.light} /></View>
+      <EmptyLines color={c.ink} light={c.light} />
     </View>
   );
 }
@@ -871,14 +851,8 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
   line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
   loadingPill: { flexGrow: 0 },
-  loadingRing: { position: "absolute", left: -3.5, top: -3.5 },
-  loadingBusyRing: { position: "absolute", left: 26 - (BUSY_FACE + 8) / 2, top: (PILL_H - BUSY_FACE - 8) / 2 },
-  loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
-  loadingBusyFace: { width: BUSY_FACE, height: BUSY_FACE, borderRadius: BUSY_FACE / 2, marginLeft: 0 },
+  loadingFace: { width: FACE_SIZE + 7, height: FACE_SIZE + 7 },
   wordsSeat: { position: "absolute", left: 0, top: 0, bottom: 0, justifyContent: "center" },
-  loadingBars: { gap: 6 },
-  loadingBar: { width: 64, height: 8, borderRadius: 4 },
-  loadingBarShort: { width: 44 },
   progressTrack: { position: "absolute", left: 8, right: 8, bottom: 4, height: 2, borderRadius: 2, overflow: "hidden" },
   progressFill: { height: 2 },
   retry: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, alignItems: "center", justifyContent: "center" },

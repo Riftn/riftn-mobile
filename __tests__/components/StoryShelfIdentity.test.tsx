@@ -24,7 +24,6 @@ const mockAccount = { hideBadgeAndBalance: false };
 // The shelf has already checked everyone who is up.
 const mockHosts = () => [...new Set(['host', ...(mockOnAir ? ['owner'] : []), ...(mockRows as { wallet: string }[]).map(row => row.wallet.toLowerCase())])].sort().join(',');
 jest.mock('../../components/Stories/useFacesReady', () => ({ useFacesReady: () => mockFacesReady, warmPictures: jest.fn() }));
-jest.mock('../../components/Stories/WaitRing', () => ({ WaitRing: 'WaitRing' }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
@@ -43,7 +42,7 @@ jest.mock('../../components/Stories/StoryCreateBar', () => ({
 jest.mock('../../components/Christmas/XmasDecor', () => ({ XmasSnowCap: () => null, useXmasPageSnow: () => false }));
 jest.mock('react-native-gesture-handler', () => ({ GestureDetector: 'GestureDetector' }));
 jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
-jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path', Circle: 'Circle' }));
+jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path', Circle: 'Circle', Defs: 'Defs', RadialGradient: 'RadialGradient', Stop: 'Stop' }));
 let mockStill = true;
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
@@ -51,6 +50,7 @@ jest.mock('react-native-reanimated', () => ({
   Easing: { bezierFn: () => (k: number) => k, linear: (k: number) => k },
   useAnimatedProps: (read: () => unknown) => read(), useAnimatedStyle: (read: () => unknown) => read(),
   useReducedMotion: () => mockStill, useSharedValue: (value: unknown) => require('react').useRef({ value }).current, withTiming: (to: number) => to,
+  withRepeat: (to: number) => to, cancelAnimation: () => {}, ReduceMotion: { Never: 'never' },
 }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));

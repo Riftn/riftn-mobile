@@ -33,7 +33,7 @@ const LOOK_KEY = "activity-row-look";
 /** Older than this, too much has changed to show it again: empty seats instead. */
 const FRESH_MS = 30 * 60_000;
 /** A list that has not answered by now joins later, all late ones in one go. */
-export const LATE_MS = 3000;
+export const LATE_MS = 4000;
 export const GIVE_UP_MS = 12_000;
 
 /** Whose row it is, so an account switch never shows the other person's. */
