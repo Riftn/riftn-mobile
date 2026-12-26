@@ -1,0 +1,43 @@
+import React, { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { PROFILE_CLOSE_MS } from './ProfileSurface';
+
+/** Gone before the profile's words can be read over it. */
+const AWAY_MS = 60;
+/** On the way back the profile is all but gone by here, so the page starts then. */
+const BACK_AFTER_MS = PROFILE_CLOSE_MS * 0.5;
+const BACK_MS = 90;
+
+/**
+ * Android, canvas themes: the page a profile opens over fades out as the
+ * profile comes in, and back in as it leaves. Both are see-through, so the
+ * live wallpaper stays still behind them and only one set of words is ever
+ * readable. The profile used to turn solid for its whole way in and out
+ * instead: the wallpaper went dark and came back on every profile.
+ */
+export default function UnderProfile({ away, atOnce, children }: {
+  /** A see-through profile is over the page. */
+  away: boolean;
+  /** Back in view in one step: the profile is solid and is being wiped off it. */
+  atOnce: boolean;
+  children: ReactNode;
+}) {
+  const shown = useSharedValue(1);
+  const was = useRef(false);
+  const atOnceRef = useRef(atOnce);
+  atOnceRef.current = atOnce;
+  useLayoutEffect(() => {
+    if (was.current === away) return;
+    was.current = away;
+    if (away) shown.value = withTiming(0, { duration: AWAY_MS, easing: Easing.out(Easing.quad) });
+    else if (atOnceRef.current) shown.value = 1;
+    else shown.value = withDelay(BACK_AFTER_MS, withTiming(1, { duration: BACK_MS, easing: Easing.out(Easing.quad) }));
+  }, [away, shown]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.value }));
+  // Faded as one picture. Android otherwise fades every layer by itself, and
+  // the page under a sign in that opened from a profile showed through it.
+  return <Animated.View needsOffscreenAlphaCompositing style={[styles.fill, style]}>{children}</Animated.View>;
+}
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });
