@@ -1,0 +1,23 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+s01-post | link https://riftn.com/app/post/10361 ; wait 10 ; shot post ; back ; wait 6 ; shot under
+s02-person | link https://riftn.com/@mike ; wait 10 ; back ; wait 6 ; shot under
+s03-cold | stop ; wait 2 ; link https://riftn.com/@mike ; wait 25 ; shot cold ; back ; wait 6 ; shot under
+s04-photo | link https://riftn.com/app/post/10361 ; wait 10 ; xy 360 600 ; wait 6 ; shot photo ; back ; wait 5 ; back ; wait 5
+s05-signin | link https://riftn.com/app/messages ; wait 9 ; tap Sign in ; wait 8 ; labels signin ; back ; wait 4 ; back ; wait 4
+s06-tv | link https://riftn.com/app/tv ; wait 12 ; labels tv ; back ; wait 5
+s07-tvsearch | link https://riftn.com/app/tv ; wait 12 ; tap Search ; wait 4 ; type news ; wait 5 ; shot found ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+s08-music | link https://riftn.com/app/music ; wait 20 ; xy 360 500 ; wait 8 ; shot playing ; back ; wait 5
+s09-chestard | link https://riftn.com/arcade/chestard ; wait 12 ; shot top ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 3 ; shot end ; back ; wait 5
+s10-crownfall | link https://riftn.com/arcade/kings-gambit/online ; wait 12 ; shot page ; back ; wait 5
+s11-dao | link https://riftn.com/dao ; wait 10 ; shot page ; back ; wait 5
+s12-gallery | link https://riftn.com/creator/gallery ; wait 10 ; shot page ; back ; wait 5
+s13-invite | link https://riftn.com/app/communities/join/test1234 ; wait 10 ; shot page ; back ; wait 5
+s14-leaders | link https://riftn.com/app/leaderboard ; wait 9 ; xy 300 700 ; wait 9 ; shot leader ; back ; wait 5 ; back ; wait 5
+s15-stores | link https://riftn.com/app/stores ; wait 10 ; shot stores ; back ; wait 5
+s16-ads | link https://riftn.com/advertise ; wait 9 ; shot ads ; back ; wait 5
+s17-nft | link https://riftn.com/app/nftmarket ; wait 11 ; tap Riftn Posts ; wait 9 ; back ; wait 5 ; shot kept ; back ; wait 5
+s18-public | link https://riftn.com/app/chat ; wait 10 ; shot public ; back ; wait 5
+s19-badges | link https://riftn.com/app/superpowers ; wait 12 ; shot powers ; back ; wait 5
+s20-team | link https://riftn.com/app/jobs ; wait 10 ; shot careers ; back ; wait 5
+s21-shorts | link https://riftn.com/app/shorts ; wait 12 ; swipe 360 1100 360 300 200 ; wait 6 ; swipe 360 1100 360 300 200 ; wait 6 ; back ; wait 4
+s22-comments | link https://riftn.com/app/post/10361 ; wait 10 ; xy 279 1349 ; wait 7 ; labels comments ; back ; wait 4 ; back ; wait 5
