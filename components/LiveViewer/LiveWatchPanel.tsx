@@ -24,14 +24,18 @@ export function liveChatInset(width: number, height: number, size: { width: numb
 }
 
 /**
- * How tall the chat over the picture may grow. Beside a wide picture it fills
- * the band below (`bandSpace`), right up to the picture's edge. An upright one
- * gives it 55% of the screen, the same as the phone web viewer.
+ * How tall the chat over the picture may grow for a viewer, who is here for the
+ * picture. Under a wide one it stays in the band below (`bandSpace`), 244 at
+ * most. An upright one gives it 42% of the screen, the same as the phone web
+ * viewer. The streamer's own chat climbs higher (producerChatHeight).
  */
 export function liveChatHeight(screen: number, typing: boolean, bandSpace: number | null) {
-  if (bandSpace != null) return Math.max(typing ? 48 : 64, Math.floor(bandSpace));
-  return typing ? 112 : Math.round(screen * 0.55);
+  if (bandSpace != null) return Math.max(typing ? 48 : 64, Math.min(244, Math.floor(bandSpace)));
+  return typing ? 112 : Math.round(screen * 0.42);
 }
+
+/** The streamer reads the room, so their chat may take 60% of the screen. */
+export const producerChatHeight = (screen: number) => Math.round(Math.max(200, screen * 0.6));
 
 interface Props {
   width: number;

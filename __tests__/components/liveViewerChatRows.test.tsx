@@ -58,6 +58,7 @@ jest.mock("../../components/ChatReactions/ReactionArrival", () => ({
 }));
 
 let mockReading = false;
+jest.mock("../../libs/haptics", () => ({ haptic: { select: jest.fn() } }));
 jest.mock("../../hooks/useHoldChatPlace", () => ({
   useHoldChatPlace: () => ({ maintainVisibleContentPosition: mockReading ? { minIndexForVisible: 0 } : undefined }),
 }));

@@ -34,6 +34,7 @@ import { PointsIcon } from "../LiveViewer/PointsIcon";
 import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
 import { usePersonName } from "../../hooks/usePersonName";
 import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
+import { producerChatHeight } from "../LiveViewer/LiveWatchPanel";
 import { chatListWindow } from "../../libs/chatListWindow";
 import { wallRows } from "../common/RowWall";
 
@@ -185,10 +186,8 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   // keyboard height ignored where the box sat and, on iPhone, ran alongside
   // the screen's own keyboard pan, which left the box under the keys.
   const composerKeyboard = useComposerKeyboard(0);
-  // 42% of the screen, the same chat zone viewers get, so a busy chat reads
-  // at a glance while the picture above stays clear.
   const { height: windowHeight } = useWindowDimensions();
-  const listMaxHeight = Math.round(Math.max(200, windowHeight * 0.42));
+  const listMaxHeight = producerChatHeight(windowHeight);
 
   const handleUserPress = useCallback(
     (identifier: string) => {
