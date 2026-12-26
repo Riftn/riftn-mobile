@@ -1,0 +1,9 @@
+in | stop ; link https://riftn.com/app ; wait 25
+w1-golive | link https://riftn.com/app ; wait 8 ; xy 360 1405 ; wait 9 ; shot create ; back ; wait 3
+w2-photo | link https://riftn.com/app/post/10361 ; wait 14 ; shot photopost ; swipe 360 1200 360 300 300 ; wait 5 ; shot photopost2 ; back ; wait 3
+w3-text | link https://riftn.com/app/post/9756 ; wait 12 ; swipe 360 1100 360 500 300 ; wait 5 ; shot textpost ; back ; wait 3
+w4-short | link https://riftn.com/app/shorts ; wait 14 ; xy 200 600 ; wait 10 ; labels short ; tap Comments ; wait 9 ; shot comments ; back ; wait 3
+w5-book | link https://riftn.com/app/book/the-only-exit-is-execution ; wait 12 ; shot book ; swipe 360 1200 360 300 300 ; wait 4 ; shot book2 ; back ; wait 3
+w6-week | link https://riftn.com/app/week ; wait 10 ; back ; wait 3
+w7-saved | link https://riftn.com/app/bookmarks ; wait 12 ; shot saved ; back ; wait 3
+w8-people | link dehub://app/communities ; wait 10 ; back ; wait 3
