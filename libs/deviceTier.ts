@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import * as Device from 'expo-device';
+import { phoneMemory } from './phoneFacts';
 
 /**
  * Older and low-memory Android phones.
@@ -14,7 +14,7 @@ import * as Device from 'expo-device';
  * A low-end phone gets a lighter app: fewer rows mounted, smaller and
  * cheaper pictures, no looping grid previews, no decorative loops and a still
  * theme scene. Newer phones are untouched. Everything here reads constants
- * the installed binary already exposes (expo-device), so it ships over the air.
+ * the installed binary already exposes (libs/phoneFacts), so it ships over the air.
  */
 
 const GB = 1024 * 1024 * 1024;
@@ -29,7 +29,7 @@ export type DeviceTier = 'full' | 'low' | 'veryLow';
 
 function totalMemory(): number | null {
   try {
-    const bytes = Device.totalMemory;
+    const bytes = phoneMemory();
     return typeof bytes === 'number' && bytes > 0 ? bytes : null;
   } catch {
     return null;

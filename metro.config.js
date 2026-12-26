@@ -173,4 +173,11 @@ const _inner = (context, moduleName, platform) => {
 	return context.resolveRequest(context, moduleName, platform);
 };
 
-module.exports = withNativeWind(config, { input: './global.css' });
+const _final = withNativeWind(config, { input: './global.css' });
+
+// English is made section by section, when a screen first reads it.
+module.exports = {
+	..._final,
+	transformerPath: require.resolve('./metro/words-transformer.js'),
+	transformer: { ..._final.transformer, words_innerTransformerPath: _final.transformerPath },
+};

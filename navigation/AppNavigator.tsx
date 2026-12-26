@@ -20,6 +20,7 @@ import { minimalPage } from "../theme/minimal";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
 import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
+import { useAfterLaunch } from "../libs/bootReveal";
 import { frontRouteName, noteFrontRoute } from "../libs/tab-bar-presence";
 import { useBannedAccount } from "../hooks/useBannedAccount";
 import { useGateToHome } from "../hooks/useGateToHome";
@@ -1163,6 +1164,9 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
   }, [openDrawer]);
 }
 
+// The closed menu is built once the feed has had this long to itself.
+const MENU_AFTER_LAUNCH_MS = 1200;
+
 /**
  * The drawer reads its open state here, not in AppNavigatorContent: opening it
  * there re-rendered the whole stack navigator before the drawer could move.
@@ -1170,8 +1174,15 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
 function AppDrawerHost() {
   const { drawerOpen, closeDrawer, openDrawer } = useDrawer();
   useReturnTrips(openDrawer, closeDrawer);
+  // Closed, it stays mounted so a tap opens it at once. At launch it is a few
+  // hundred parts nobody can see, so it comes after the first screen, or with
+  // the tap when that is sooner.
+  const launched = useAfterLaunch(MENU_AFTER_LAUNCH_MS);
+  const wanted = useRef(false);
+  if (drawerOpen || launched) wanted.current = true;
   const user = useUser();
   const account = (user?.walletAddress || user?.address)?.toLowerCase();
+  if (!wanted.current) return null;
   return <AppDrawer key={account} visible={drawerOpen} onClose={closeDrawer} />;
 }
 

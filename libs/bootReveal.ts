@@ -9,7 +9,7 @@
  * in the session (auth stack replace, sign-out/in) happen after the flag is
  * set and keep their entrance.
  */
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { settleMinimalLaunch } from "./minimalBootGuard";
 
 export let bootRevealed = false;
@@ -27,11 +27,13 @@ export function markBootRevealed(): void {
  * off-screen rows) waits for this instead of holding the logo up.
  */
 let launchMotionStarted = false;
+let launchMotionAt = 0;
 const motionListeners = new Set<() => void>();
 
 export function markLaunchMotionStarted(): void {
   if (launchMotionStarted) return;
   launchMotionStarted = true;
+  launchMotionAt = Date.now();
   motionListeners.forEach(listener => listener());
 }
 
@@ -45,7 +47,28 @@ export function useLaunchMotionStarted(): boolean {
   return useSyncExternalStore(subscribeMotion, readMotion, readMotion);
 }
 
+const launchOver = (afterMs: number) => launchMotionStarted && Date.now() - launchMotionAt >= afterMs;
+
+/**
+ * False until the first screen has been in view for `afterMs`, then true for
+ * the rest of the session. For parts nobody can see at launch (the closed
+ * menu, the feed tabs beside the open one): built together with the first
+ * screen, they held the logo up. Anything mounted later in the session is not
+ * held back.
+ */
+export function useAfterLaunch(afterMs: number): boolean {
+  const started = useLaunchMotionStarted();
+  const [over, setOver] = useState(() => launchOver(afterMs));
+  useEffect(() => {
+    if (over || !started) return;
+    const timer = setTimeout(() => setOver(true), Math.max(0, launchMotionAt + afterMs - Date.now()));
+    return () => clearTimeout(timer);
+  }, [over, started, afterMs]);
+  return over;
+}
+
 export function __resetLaunchMotionForTests(): void {
   launchMotionStarted = false;
+  launchMotionAt = 0;
   motionListeners.clear();
 }

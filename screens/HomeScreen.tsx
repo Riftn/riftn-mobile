@@ -85,6 +85,7 @@ import {
 } from "../context/UserProfileSheetContext";
 import { FeedPlaybackActiveContext } from "../libs/visualActivity";
 import { usePerfProbe, usePerfWhy } from "../libs/perfTrace";
+import { useAfterLaunch } from "../libs/bootReveal";
 import { recallLayout, recalledSize, rememberLayout } from "../libs/launchLayoutMemo";
 import { homeHeaderY, homePillBottom } from "../libs/homeChromeMetrics";
 import UserProfileBottomSheet from "../components/UserProfile/UserProfileBottomSheet";
@@ -154,6 +155,8 @@ function FeedPostLayer({ tokenId, onClose, style }: { tokenId: string | null; on
 const FEED_POST_MAX_WIDTH = 640;
 
 const FALLBACK_CATEGORIES: string[] = [];
+// The feed tabs beside the open one are built this long after the app is in view.
+const TABS_BESIDE_AFTER_LAUNCH_MS = 500;
 const SHUFFLE_SEED_EXPIRY_MS = 30 * 60 * 1000;
 const SEED_CHECK_INTERVAL_MS = 60_000;
 /** Past this, the lit tab tapped again glides to the top before it opens search. */
@@ -479,13 +482,14 @@ function StandardHomeScreen() {
   // Pages mount on first approach and stay mounted. Keep unvisited pages out
   // of startup work, matching web's navigation-intent loading. PagerPage
   // controls drawing while preserving each visited list's state.
-  // Starts with the open tab and its neighbours, which is what the effect
-  // below asked for one render later on every launch.
+  // At launch only the open tab: the ones beside it are off screen and used to
+  // hold the logo up. They follow as soon as the feed is in view.
+  const besideDue = useAfterLaunch(TABS_BESIDE_AFTER_LAUNCH_MS);
   const [mountedTabs, setMountedTabs] = useState<ReadonlySet<TabKey>>(() => {
     const first = new Set<TabKey>(["all"]);
     first.add(TAB_ORDER[activeIndex]);
-    if (activeIndex > 0) first.add(TAB_ORDER[activeIndex - 1]);
-    if (activeIndex < LAST_INDEX) first.add(TAB_ORDER[activeIndex + 1]);
+    if (besideDue && activeIndex > 0) first.add(TAB_ORDER[activeIndex - 1]);
+    if (besideDue && activeIndex < LAST_INDEX) first.add(TAB_ORDER[activeIndex + 1]);
     return first;
   });
 
@@ -495,10 +499,10 @@ function StandardHomeScreen() {
   const visibleTabs = useMemo(() => {
     const next = new Set(mountedTabs);
     next.add(TAB_ORDER[activeIndex]);
-    if (activeIndex > 0) next.add(TAB_ORDER[activeIndex - 1]);
-    if (activeIndex < LAST_INDEX) next.add(TAB_ORDER[activeIndex + 1]);
+    if (besideDue && activeIndex > 0) next.add(TAB_ORDER[activeIndex - 1]);
+    if (besideDue && activeIndex < LAST_INDEX) next.add(TAB_ORDER[activeIndex + 1]);
     return next;
-  }, [mountedTabs, activeIndex, TAB_ORDER, LAST_INDEX]);
+  }, [mountedTabs, activeIndex, besideDue, TAB_ORDER, LAST_INDEX]);
 
   useEffect(() => {
     if (visibleTabs.size !== mountedTabs.size) setMountedTabs(visibleTabs);

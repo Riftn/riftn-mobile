@@ -2,7 +2,7 @@ import { redactDiagnostic } from './redactDiagnostic';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import * as Application from 'expo-application';
-import * as Device from "expo-device";
+import { phoneMemory, phoneModel } from "./phoneFacts";
 import { AppState, Platform } from "react-native";
 import env from "../config/env";
 import { restartApp, takeCrashMarker } from "./crashRecovery";
@@ -131,10 +131,10 @@ function deviceContext(): Record<string, unknown> {
         ? expo?.android?.versionCode
         : expo?.ios?.buildNumber,
     ...runningBundle(),
-    model: Device.modelName,
+    model: phoneModel(),
     // The number an OutOfMemoryError report is meaningless without: the same
     // feed behaves differently on a 3GB phone and an 8GB one.
-    totalMemory: Device.totalMemory,
+    totalMemory: phoneMemory(),
   };
   return cachedDevice;
 }
