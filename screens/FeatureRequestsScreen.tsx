@@ -1288,7 +1288,12 @@ function FeatureRequestsBoard() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = requests;
 
 
-  const shipped = useShippedFeatures(authorWallet);
+  // While a search or category chip is on, Queued and Shipped count only what
+  // matches, so a prompt that moved off Prompts shows where it went.
+  const countsFollowFilters = debouncedSearch.trim().length > 0 || listCategory !== "all";
+  const shipped = useShippedFeatures(authorWallet, tab === "shipped" || countsFollowFilters);
+  // The newest rows alone can't answer a search, a category or Most liked.
+  const needsAllShipped = !shipped.complete && !shipped.isLoadingError && (countsFollowFilters || sort === "most_voted");
   const inProgress = useInProgressFeatures(authorWallet);
   const options = useOptionFeatures();
   const notFeasible = useNotFeasibleFeatures(authorWallet);
@@ -1433,13 +1438,13 @@ function FeatureRequestsBoard() {
     [namesFetching, authorDisplayNames]);
 
   const openCount = (counts?.open ?? requestItems.length) + privateByStatus.requests.length;
-  // While a search or category chip is on, Queued and Shipped count only what
-  // matches, so a prompt that moved off Prompts shows where it went.
-  const countsFollowFilters = debouncedSearch.trim().length > 0 || listCategory !== "all";
   const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
     ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
     : (rows?.length ?? 0) + privateRows.length;
-  const shippedCount = tabCount(shipped.data, privateByStatus.shipped);
+  // The newest rows alone say nothing about how many there are.
+  const shippedCount = countsFollowFilters
+    ? tabCount(shipped.data, privateByStatus.shipped)
+    : (counts?.shipped ?? 0) + privateByStatus.shipped.length;
   const inProgressCount = tabCount(inProgress.data, privateByStatus.shipping);
   const optionsCount = tabCount(options.data && optionRows, NO_ROWS);
   const notFeasibleCount = (notFeasible.data?.length ?? 0) + privateByStatus.declined.length;
@@ -1479,7 +1484,10 @@ function FeatureRequestsBoard() {
 
   const { loading, refreshing, onRefresh, showListError, paged } = featureRequestList(
     section, savedOnly,
-    { requests, options, shipping: inProgress, shipped, declined: notFeasible, saved: savedRows },
+    {
+      requests, options, shipping: inProgress, declined: notFeasible, saved: savedRows,
+      shipped: { ...shipped, isLoading: shipped.isLoading || needsAllShipped },
+    },
     { loadState, retryLoad }, wallet ? refreshPrivate : undefined,
   );
 
@@ -2023,7 +2031,7 @@ function FeatureRequestsBoard() {
             if (paged && hasNextPage && !isFetchingNextPage) void fetchNextPage();
           }}
           ListFooterComponent={
-            paged && isFetchingNextPage ? (
+            (paged && isFetchingNextPage) || (section === "shipped" && !savedOnly && !loading && !showListError && !shipped.complete && items.length > 0) ? (
               <BoardSkeleton count={1} below />
             ) : null
           }

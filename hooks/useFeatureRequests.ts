@@ -13,6 +13,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *  - RLS headers go through libs/supabase-wallet-client's `withWalletHeader`
  *    rather than calling .setHeader() inline.
  */
+import { useMemo } from "react";
 import {
   useQuery,
   useInfiniteQuery,
@@ -27,6 +28,7 @@ import { toastError, toastSuccess, toastWarning } from "../libs/toast";
 import { isNetworkFailure } from "../libs/friendly-error";
 import { createLogger } from "../libs/logger";
 import { collectAppDeviceInfo } from "../libs/deviceInfo";
+import { readAllRows } from "../libs/read-all-rows";
 import { useOptionalThemeName } from "../context/ThemeContext";
 import { waitingOptionsSince, type OptionComment } from "../libs/request-options";
 import i18n from "../i18n";
@@ -150,6 +152,8 @@ export function patchFeatureRow(
 const BOARD_REFRESH_MS = 60_000;
 /** Past this many loaded pages the reader is deep in the list: leave it still. */
 const BOARD_REFRESH_PAGES = 2;
+/** The whole of Shipped is megabytes. Its newest rows are a list of their own, and that one is kept current. */
+const BOARD_REFRESH_ROWS = 500;
 
 /**
  * Keeps an open board current. The screen stays mounted once visited, so
@@ -164,8 +168,9 @@ export function useBoardRefresh() {
         void queryClient.refetchQueries({
           queryKey,
           type: "active",
-          predicate: ({ state }) =>
-            ((state.data as { pages?: unknown[] } | undefined)?.pages?.length ?? 0) <= BOARD_REFRESH_PAGES,
+          predicate: ({ state }) => Array.isArray(state.data)
+            ? state.data.length <= BOARD_REFRESH_ROWS
+            : ((state.data as { pages?: unknown[] } | undefined)?.pages?.length ?? 0) <= BOARD_REFRESH_PAGES,
         });
       }
       void queryClient.refetchQueries({ queryKey: ["feature-requests-total-count"], type: "active" });
@@ -393,29 +398,59 @@ export function useSavedFeatureRows(ids: string[], enabled: boolean) {
   });
 }
 
-async function fetchStatusRows(statuses: FeatureStatus[], authorWallet?: string): Promise<FeatureRequest[]> {
-  const rows: FeatureRequest[] = [];
-  const pageSize = 500;
-  // The REST API caps each response. Apply status and author on every page.
-  for (let offset = 0; ; offset += pageSize) {
-    let query = supabase.from("feature_requests").select("*").in("status", statuses);
-    if (authorWallet) query = query.ilike("author_wallet_address", authorWallet);
-    const { data, error } = await query.order(statuses.includes("shipped") ? "created_at" : "updated_at", { ascending: false })
-      .order("id", { ascending: false }).range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    const page = (data ?? []) as FeatureRequest[];
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
-  }
+function readStatusRows(statuses: FeatureStatus[], authorWallet: string | undefined, from: number, to: number) {
+  let query = supabase.from("feature_requests").select("*").in("status", statuses);
+  if (authorWallet) query = query.ilike("author_wallet_address", authorWallet);
+  return query.order(statuses.includes("shipped") ? "created_at" : "updated_at", { ascending: false })
+    .order("id", { ascending: false }).range(from, to);
 }
 
-export function useShippedFeatures(authorWallet?: string) {
-  return useQuery({
-    queryKey: ["feature-requests-shipped", authorWallet],
-    queryFn: () => fetchStatusRows(SHIPPED_STATUSES, authorWallet),
+// The REST API caps each response, so the whole list comes in pages.
+const fetchStatusRows = (statuses: FeatureStatus[], authorWallet?: string): Promise<FeatureRequest[]> =>
+  readAllRows((from, to) => readStatusRows(statuses, authorWallet, from, to) as PromiseLike<{ data: FeatureRequest[] | null; error: unknown }>, 500);
+
+/** The newest shipped requests that come with the screen. */
+const FIRST_SHIPPED = 60;
+
+/**
+ * Shipped holds nearly the whole board, about 3 MB. The screen comes with the
+ * newest rows, so the tab opens at once; the rest is only read with `all`
+ * (the tab is open, or something counts, searches or sorts the whole list).
+ * `complete` says whether the rows are all of them. Same as web.
+ */
+export function useShippedFeatures(authorWallet?: string, all = true) {
+  const first = useQuery({
+    queryKey: ["feature-requests-shipped", "first", authorWallet],
+    queryFn: async () => {
+      const { data, error } = await readStatusRows(SHIPPED_STATUSES, authorWallet, 0, FIRST_SHIPPED - 1);
+      if (error) throw error;
+      return (data ?? []) as FeatureRequest[];
+    },
     staleTime: 60_000,
     gcTime: 5 * 60_000,
   });
+  const few = !!first.data && first.data.length < FIRST_SHIPPED;
+  const rest = useQuery({
+    queryKey: ["feature-requests-shipped", authorWallet],
+    queryFn: () => fetchStatusRows(SHIPPED_STATUSES, authorWallet),
+    enabled: all && !few,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+  const data = useMemo(() => {
+    if (!first.data || !rest.data) return rest.data ?? first.data;
+    const newest = new Set(first.data.map((row) => row.id));
+    return [...first.data, ...rest.data.filter((row) => !newest.has(row.id))];
+  }, [first.data, rest.data]);
+  return {
+    data,
+    complete: !!rest.data || few,
+    isLoading: !rest.data && first.isLoading,
+    isRefetching: first.isRefetching || rest.isRefetching,
+    isError: first.isError || rest.isError,
+    isLoadingError: !rest.data && (first.isLoadingError || rest.isLoadingError),
+    refetch: () => Promise.all([first.refetch(), ...(all && !few ? [rest.refetch()] : [])]),
+  };
 }
 
 export function useInProgressFeatures(authorWallet?: string) {
@@ -478,13 +513,15 @@ export function useFeatureCounts(authorWallet?: string) {
         const query = supabase.from("feature_requests").select("*", { count: "exact", head: true });
         return authorWallet ? query.ilike("author_wallet_address", authorWallet) : query;
       };
-      const [totalRes, openRes] = await Promise.all([
+      const [totalRes, openRes, shippedRes] = await Promise.all([
         count(),
         count().not("status", "in", RESOLVED_STATUSES),
+        count().in("status", SHIPPED_STATUSES),
       ]);
       if (totalRes.error) throw totalRes.error;
       if (openRes.error) throw openRes.error;
-      return { total: totalRes.count ?? 0, open: openRes.count ?? 0 };
+      if (shippedRes.error) throw shippedRes.error;
+      return { total: totalRes.count ?? 0, open: openRes.count ?? 0, shipped: shippedRes.count ?? 0 };
     },
     staleTime: 60_000,
     gcTime: 5 * 60_000,
