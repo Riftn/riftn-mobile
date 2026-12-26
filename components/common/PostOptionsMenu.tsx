@@ -1037,13 +1037,18 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
         onDismiss={openPendingSubModal}
         presentation="bottom"
         scrollable
-        maxHeight={scroller ? "82%" : "70%"}
-        blurIntensity={50}
+        dragFromContent
+        surface="glass"
+        maxHeight={scroller ? "61%" : "52%"}
+        header={
+          <>
+            <View className="items-center pt-3 pb-3">
+              <View className="w-10 h-1 rounded-full bg-white/40" />
+            </View>
+            {!whyOpen && !niTopics ? scroller?.header : null}
+          </>
+        }
       >
-        {/* Grab handle */}
-        <View className="items-center pt-3 pb-1">
-          <View className="w-10 h-1 rounded-full bg-white/20" />
-        </View>
 
         {whyOpen && !niTopics ? (
           <View className="pb-6">
@@ -1109,7 +1114,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           </View>
         ) : (
         <View className="pb-6">
-          {scroller?.header}
           {scroller?.filters ?? <>
           {scroller?.controls(action => openSubModal(() => { closeAll(); action(); }))}
           {shortsLayout && (

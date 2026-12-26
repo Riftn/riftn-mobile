@@ -63,8 +63,12 @@ export interface GlassModalProps {
    * sheet (see useYieldToWalletUnlock). Off only for the unlock sheet itself.
    */
   yieldToWalletUnlock?: boolean;
-  /** Floating panels use the same active-theme material as web. */
-  surface?: 'theme' | 'solid';
+  /** Floating panels use the same active-theme material as web. `glass` is the
+   *  frosted hold menu, see-through in every theme but Minimal. */
+  surface?: 'theme' | 'solid' | 'glass';
+  /** Stays put above a `scrollable` drawer's list. Dragging it down always
+   *  pulls the drawer, wherever the list is scrolled to. */
+  header?: React.ReactNode;
   /** Continue the same pull after scrolling back to the top. Also enables
    * full-panel drag on static content without an internal scroll view. */
   dragFromContent?: boolean;
@@ -115,6 +119,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   surface = 'theme',
   opaque = false,
   dragFromContent = false,
+  header,
 }) => {
   usePerfProbe("GlassModal");
   const insets = useSafeAreaInsets();
@@ -138,7 +143,10 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   // The Modal only renders this while it is up, so nothing samples the page
   // once it has faded out.
   const backdrop = useSheetBackdrop(blurBackdrop);
-  const MessageSurface = surface === 'theme' ? require("../DM/MessageSurface").default : null;
+  const holdGlass = surface === 'glass' && !isMinimal;
+  const HoldMenuGlass = holdGlass ? require("../common/HoldMenuGlass").default : null;
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const MessageSurface = surface !== 'solid' ? require("../DM/MessageSurface").default : null;
   const { height: windowHeight } = useWindowDimensions();
   // Drawers start below the screen and slide up once the panel has measured
   // itself; they slide back down before the window goes away.
@@ -397,6 +405,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                 offset={translateY}
                 enabled={shown && dismissible}
                 dragArea={dragArea}
+                headerHeight={headerHeight}
                 onPullClose={dragClose}
                 onLayout={onPanelLayout}
                 style={[
@@ -408,6 +417,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                   theme === 'scroller' && (isBottom
                     ? { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopColor: '#39393D' }
                     : { borderRadius: 18, borderColor: '#343438' }),
+                  holdGlass && { backgroundColor: "transparent", borderTopColor: skin?.card.borderTopColor ?? "rgba(255,255,255,0.22)" },
                   {
                     maxHeight: maxHeight as any,
                     height: panelHeight as any,
@@ -415,7 +425,10 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                   },
                 ]}
               >
-                {glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null}
+                {HoldMenuGlass ? <HoldMenuGlass backdropBlurred={backdrop.blurred} /> : glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null}
+                {header ? (
+                  <View collapsable={false} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>{header}</View>
+                ) : null}
                 {scrollable ? (
                   <ContentScroll
                     ref={scrollRef}

@@ -62,6 +62,7 @@ jest.mock('react-native-gesture-handler', () => ({
 jest.mock('../../components/common/SwipeBackBoundary', () => 'SwipeBackBoundary');
 jest.mock('../../components/DM/MessageSurface', () => ({ __esModule: true, default: 'MessageSurface' }));
 jest.mock('../../components/ui/SheetGlass', () => ({ __esModule: true, default: 'SheetGlass' }));
+jest.mock('../../components/common/HoldMenuGlass', () => ({ __esModule: true, default: 'HoldMenuGlass' }));
 let mockBackdropBlur: 'ios' | 'android' | null = 'ios';
 jest.mock('../../components/ui/SheetBackdrop', () => ({
   __esModule: true, default: 'SheetBackdrop',
@@ -246,6 +247,27 @@ it.each([false, true])('only hands an ongoing scroll to opted-in drawers, handof
   expect(close).not.toHaveBeenCalled();
   begin();
   move(105);
+  end();
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('pulls the drawer by its pinned header while the list under it is scrolled', () => {
+  const close = jest.fn();
+  const screen = render(
+    <GlassModal visible presentation="bottom" scrollable dragFromContent surface="glass" header={<View testID="grip" />} onClose={close}><View testID="rows" /></GlassModal>,
+  );
+  const list = screen.UNSAFE_getByType(ScrollView);
+  expect(list.findAllByProps({ testID: 'rows' }).length).toBeGreaterThan(0);
+  expect(list.findAllByProps({ testID: 'grip' })).toHaveLength(0);
+  expect(screen.UNSAFE_getByType('HoldMenuGlass' as any)).toBeTruthy();
+  fireEvent(screen.getByTestId('grip').parent!, 'layout', { nativeEvent: { layout: { height: 28 } } });
+  const { pan, offset, move, end } = panel(screen);
+  mockScroll.value = 200;
+  pan.onBegin({ absoluteY: 300, y: 10 });
+  pan.onStart();
+  move(60);
+  expect(offset.value).toBe(60);
+  move(90);
   end();
   expect(close).toHaveBeenCalledTimes(1);
 });
