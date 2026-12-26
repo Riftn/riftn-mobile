@@ -24,8 +24,12 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: system, nav: gestural, mode: film, plan: r35s, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system-light, nav: gestural, mode: film, plan: r35u, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: film, plan: r35a, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: system-light, nav: gestural, mode: film, plan: r35a, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: film, plan: r35p1, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: system, nav: gestural, mode: film, plan: r35p2, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: hazy, nav: gestural, mode: film, plan: r35p3, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: system-light, nav: gestural, mode: film, plan: r35p4, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

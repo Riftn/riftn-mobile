@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a1-gif | link https://riftn.com/app/messages ; wait 14 ; xy 360 800 ; wait 12 ; labels dm ; xy 154 1455 ; wait 8 ; shot gif ; back ; wait 5 ; shot gifgone
+a2-hold | swipe 200 520 200 520 1100 ; wait 6 ; labels held ; back ; wait 5 ; shot heldgone
+a3-info | xy 360 90 ; wait 8 ; labels info ; back ; wait 5 ; shot infogone
+a4-comments | link https://riftn.com/app/post/10361 ; wait 14 ; xy 279 1349 ; wait 9 ; shot comments ; back ; wait 5 ; shot commentsgone ; back ; wait 3
+a5-cinema | link https://riftn.com/cinema ; wait 14 ; tap Country ; wait 6 ; shot country ; back ; wait 5 ; shot countrygone ; back ; wait 3
+a6-folder | link https://riftn.com/app/bookmarks ; wait 12 ; labels bookmarks ; tap New folder ; wait 6 ; shot folder ; back ; wait 4 ; back ; wait 4 ; shot foldergone
+a7-build | link https://riftn.com/build ; wait 12 ; shot build ; swipe 360 1200 360 400 400 ; wait 4 ; shot build2 ; back ; wait 3
+a8-send | link https://riftn.com/app/wallet ; wait 12 ; tap Send ; wait 7 ; labels send ; back ; wait 4 ; labels wallet
+a9-story | link https://riftn.com/app ; wait 6 ; xy 130 200 ; wait 6 ; shot story ; wait 4 ; swipe 360 500 360 1200 300 ; wait 5 ; shot storygone
+a10-maker | xy 47 210 ; wait 9 ; labels maker ; back ; wait 5 ; shot makergone
+a11-assistant | link https://riftn.com/app/assistant ; wait 10 ; labels assistant ; back ; wait 3
