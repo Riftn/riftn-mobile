@@ -58,6 +58,7 @@ import * as backgrounds from '../../libs/callBackground';
 import { useCall } from '../../hooks/useCall';
 import { visualActivity } from '../../libs/visualActivity';
 import { AppState } from 'react-native';
+import { setAudioModeAsync } from 'expo-audio';
 
 const session = { id: 'call-1', caller_address: 'alice', recipient_address: 'bob', status: 'ringing', call_type: 'audio', created_at: new Date().toISOString() };
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
@@ -206,6 +207,94 @@ it('does not send an unsigned push or block audio when the session is unavailabl
   await act(async () => { await result.current.startCall('bob'); });
   expect(mockPush).not.toHaveBeenCalled();
   expect(engine.joinChannel).toHaveBeenCalled();
+});
+
+it.each([true, false])('keeps the requested speaker setting %s through an iOS session reset', async wanted => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  expect(result.current.isSpeakerOn).toBe(false);
+  if (!wanted) await act(async () => { result.current.toggleSpeaker(); });
+  const mode = deferred<void>();
+  jest.mocked(setAudioModeAsync).mockReturnValueOnce(mode.promise);
+  engine.isSpeakerphoneEnabled = jest.fn(() => !wanted);
+  engine.setEnableSpeakerphone.mockClear();
+  act(() => {
+    result.current.toggleSpeaker();
+    // iOS reports the old route before the recording session has settled.
+    handler.onAudioRoutingChanged(wanted ? 1 : 3);
+  });
+  expect(engine.setEnableSpeakerphone).not.toHaveBeenCalled();
+  await act(async () => { mode.resolve(); });
+  expect(engine.setEnableSpeakerphone).toHaveBeenCalledWith(wanted);
+  expect(result.current.isSpeakerOn).toBe(wanted);
+  // A real system route change after the switch still updates the button.
+  act(() => handler.onAudioRoutingChanged(wanted ? 1 : 3));
+  expect(result.current.isSpeakerOn).toBe(!wanted);
+});
+
+it.each([0, 2, 5, 10])('lets headset route %i take over during a speaker switch', async route => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  const mode = deferred<void>();
+  jest.mocked(setAudioModeAsync).mockReturnValueOnce(mode.promise);
+  engine.setEnableSpeakerphone.mockClear();
+  act(() => { result.current.toggleSpeaker(); handler.onAudioRoutingChanged(route); });
+  await act(async () => { mode.resolve(); });
+  expect(engine.setEnableSpeakerphone).not.toHaveBeenCalled();
+  expect(result.current.isSpeakerOn).toBe(false);
+});
+
+it.each([1, -1])('keeps a headset in control until iOS returns to route %i', async route => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  act(() => handler.onAudioRoutingChanged(5));
+  engine.setEnableSpeakerphone.mockClear();
+  await act(async () => { result.current.toggleSpeaker(); });
+  expect(engine.setEnableSpeakerphone).not.toHaveBeenCalled();
+  expect(result.current.isSpeakerOn).toBe(false);
+  act(() => handler.onAudioRoutingChanged(route));
+  await act(async () => { result.current.toggleSpeaker(); });
+  expect(engine.setEnableSpeakerphone).toHaveBeenCalledWith(true);
+});
+
+it('shows the actual earpiece route when the SDK refuses a speaker switch', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  engine.isSpeakerphoneEnabled = jest.fn(() => false);
+  engine.setEnableSpeakerphone.mockReturnValueOnce(-1);
+  await act(async () => { result.current.toggleSpeaker(); });
+  expect(result.current.isSpeakerOn).toBe(false);
+  expect(engine.setDefaultAudioRouteToSpeakerphone).toHaveBeenLastCalledWith(false);
+  await act(async () => { result.current.toggleSpeaker(); });
+  expect(engine.setEnableSpeakerphone).toHaveBeenLastCalledWith(true);
+  expect(result.current.isSpeakerOn).toBe(true);
+});
+
+it('only applies the latest speaker tap when session restores overlap', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  const first = deferred<void>();
+  const last = deferred<void>();
+  jest.mocked(setAudioModeAsync).mockReturnValueOnce(first.promise).mockReturnValueOnce(last.promise);
+  engine.setEnableSpeakerphone.mockClear();
+  act(() => { result.current.toggleSpeaker(); result.current.toggleSpeaker(); });
+  await act(async () => { first.resolve(); });
+  expect(engine.setEnableSpeakerphone).not.toHaveBeenCalled();
+  await act(async () => { last.resolve(); });
+  expect(engine.setEnableSpeakerphone.mock.calls).toEqual([[false]]);
+  expect(result.current.isSpeakerOn).toBe(false);
+});
+
+it('does not apply a pending speaker tap after hangup', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  const mode = deferred<void>();
+  jest.mocked(setAudioModeAsync).mockReturnValueOnce(mode.promise);
+  act(() => result.current.toggleSpeaker());
+  await act(async () => { await result.current.endCall(); });
+  engine.setEnableSpeakerphone.mockClear();
+  await act(async () => { mode.resolve(); });
+  expect(engine.setEnableSpeakerphone).not.toHaveBeenCalled();
 });
 
 it('keeps the speaker button on the current route when earlier events arrive late', async () => {
