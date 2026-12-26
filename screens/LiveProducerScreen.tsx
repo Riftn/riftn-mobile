@@ -96,6 +96,8 @@ type RouteParams = {
   autoStart?: boolean;
   /** Devices picked on the post screen. Unset means off. */
   cameraOn?: boolean;
+  /** Which camera opens the live; the flip button takes over from there. */
+  cameraSide?: "front" | "back";
   micOn?: boolean;
   /**
    * Set by useUploadLive for an immediate (non-scheduled) launch: leaving the
@@ -143,7 +145,7 @@ const LiveProducerScreen: React.FC = () => {
   );
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
-  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, autoStart, cameraOn = false, micOn = false } =
+  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, autoStart, cameraOn = false, micOn = false, cameraSide = "front" } =
     (route.params || {}) as RouteParams;
   const {
     on: socketOn,
@@ -185,7 +187,7 @@ const LiveProducerScreen: React.FC = () => {
    */
   const [fetchedIngest, setFetchedIngest] = useState<{ id: string; url: string } | null>(null);
   const fetchedIngestUrl = fetchedIngest && fetchedIngest.id === streamId ? fetchedIngest.url : null;
-  const [cameraFacing, setCameraFacing] = useState<"front" | "back">("front");
+  const [cameraFacing, setCameraFacing] = useState<"front" | "back">(cameraSide);
   const [videoLook, setVideoLook] = useState<VideoLookId>("none");
   const [looksOpen, setLooksOpen] = useState(false);
   const [permission, requestPermission, getPermission] = useCameraPermissions();

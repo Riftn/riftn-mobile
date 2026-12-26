@@ -12194,6 +12194,8 @@
     "flipFailed": "Impossible de changer de caméra",
     "camera": "Caméra",
     "microphone": "Micro",
+    "frontCamera": "Caméra avant",
+    "backCamera": "Caméra arrière",
     "selectDevice": "Activez la caméra ou le micro",
     "streamKey": "Clé de flux",
     "ingestUrl": "URL d'ingestion",

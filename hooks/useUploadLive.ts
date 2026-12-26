@@ -428,6 +428,7 @@ export function useUploadLive() {
                   // screen, so the producer goes on air by itself.
                   autoStart: picksLiveDevices(p.settings, p.game),
                   cameraOn: !!p.settings.cameraOn,
+                  cameraSide: p.settings.cameraSide,
                   micOn: !!p.settings.micOn,
                   // A producer left without ever airing should take its dead
                   // post with it — but only for an immediate launch. A
