@@ -7,8 +7,10 @@
  * through services/block.service, which records it here; cards, comment rows
  * and conversation rows read it and draw nothing for a blocked author.
  *
- * In-memory, like libs/unlocked-tokens: seeded from the account's own block
- * list (AuthContext) and from Settings' list, and cleared on sign-out so one
+ * A block works both ways, so people who blocked the viewer are left out too.
+ *
+ * In-memory, like libs/unlocked-tokens: loaded at sign-in (AuthContext, through
+ * loadBlockedAuthors in services/block.service), and cleared on sign-out so one
  * account's blocks never hide anything for the next. A block also prunes the
  * author's rows from the react-query caches, so the persisted feed is written
  * without them.
@@ -17,6 +19,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { queryClient } from "../config/queryClient";
 
 const blocked = new Set<string>();
+const blockedBy = new Set<string>();
 const listeners = new Set<() => void>();
 let version = 0;
 
@@ -36,7 +39,12 @@ export function subscribeBlockedAuthors(fn: () => void): () => void {
 
 export function isAuthorBlocked(address?: string | null): boolean {
   const key = keyOf(address);
-  return !!key && blocked.has(key);
+  return !!key && (blocked.has(key) || blockedBy.has(key));
+}
+
+/** How many accounts the viewer blocked themselves. */
+export function blockedAuthorCount(): number {
+  return blocked.size;
 }
 
 export function setAuthorBlocked(address: string | null | undefined, isBlocked: boolean): void {
@@ -61,9 +69,19 @@ export function seedBlockedAuthors(addresses: Array<string | null | undefined> |
   if (changed) emit();
 }
 
+/** The accounts that blocked the viewer, as the server has them now. */
+export function setBlockedByAuthors(addresses: Array<string | null | undefined>): void {
+  const next = addresses.map(keyOf).filter(Boolean);
+  if (next.length === blockedBy.size && next.every((key) => blockedBy.has(key))) return;
+  blockedBy.clear();
+  next.forEach((key) => blockedBy.add(key));
+  emit();
+}
+
 export function clearBlockedAuthors(): void {
-  if (!blocked.size) return;
+  if (!blocked.size && !blockedBy.size) return;
   blocked.clear();
+  blockedBy.clear();
   emit();
 }
 

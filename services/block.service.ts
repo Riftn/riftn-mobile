@@ -1,5 +1,5 @@
 import { apiClient } from '../libs/api.client';
-import { seedBlockedAuthors, setAuthorBlocked } from '../libs/blocked-authors';
+import { seedBlockedAuthors, setAuthorBlocked, setBlockedByAuthors } from '../libs/blocked-authors';
 
 /** Item returned in the paginated block list */
 export interface BlockListItem {
@@ -81,3 +81,24 @@ export const getBlockList = async (page = 1, limit = 20): Promise<BlockListRespo
   return res;
 };
 
+/** Every address on one of the two lists. The server gives 50 a page. */
+async function allAddresses(path: string): Promise<string[]> {
+  const found: string[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const res = await apiClient.get<BlockListResponse>(`${path}?page=${page}&limit=50`);
+    found.push(...(res?.items ?? []).map((item) => item.address));
+    if (page >= (res?.pages ?? 0)) break;
+  }
+  return found;
+}
+
+/**
+ * Reads who the account blocked and who blocked it, so both stay off screen
+ * after a restart. `isCurrent` drops an answer that lands after an account switch.
+ */
+export const loadBlockedAuthors = async (isCurrent: () => boolean): Promise<void> => {
+  const [mine, theirs] = await Promise.allSettled([allAddresses('/block'), allAddresses('/block/blocked-by')]);
+  if (!isCurrent()) return;
+  if (mine.status === 'fulfilled') seedBlockedAuthors(mine.value);
+  if (theirs.status === 'fulfilled') setBlockedByAuthors(theirs.value);
+};

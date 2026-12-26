@@ -1,9 +1,11 @@
 import { queryClient } from '../../config/queryClient';
 import {
+  blockedAuthorCount,
   clearBlockedAuthors,
   isAuthorBlocked,
   seedBlockedAuthors,
   setAuthorBlocked,
+  setBlockedByAuthors,
 } from '../../libs/blocked-authors';
 
 const BLOCKED = '0xAbC0000000000000000000000000000000000001';
@@ -28,6 +30,17 @@ describe('libs/blocked-authors', () => {
     seedBlockedAuthors([BLOCKED, null, undefined]);
     expect(isAuthorBlocked(BLOCKED)).toBe(true);
     expect(isAuthorBlocked(OTHER)).toBe(true);
+  });
+
+  it('leaves out people who blocked the viewer, and keeps them out of the count', () => {
+    setAuthorBlocked(OTHER, true);
+    setBlockedByAuthors([BLOCKED, undefined]);
+    expect(isAuthorBlocked(BLOCKED.toLowerCase())).toBe(true);
+    expect(blockedAuthorCount()).toBe(1);
+    setAuthorBlocked(BLOCKED, false);
+    expect(isAuthorBlocked(BLOCKED)).toBe(true);
+    setBlockedByAuthors([]);
+    expect(isAuthorBlocked(BLOCKED)).toBe(false);
   });
 
   it("prunes the author's posts from cached feeds and keeps their timestamps", () => {

@@ -44,6 +44,7 @@ import {
 } from '../services/user.service';
 import { getAvatarUrl } from '../libs/misc';
 import { ScreenNames } from '../navigation/ScreenNames';
+import { blockedAuthorCount, useBlockedAuthorsVersion } from '../libs/blocked-authors';
 import BlockedAccountsModal from '../components/Settings/BlockedAccountsModal';
 import MutedAccountsModal from '../components/Settings/MutedAccountsModal';
 import HiddenAccountsModal from '../components/Settings/HiddenAccountsModal';
@@ -174,7 +175,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [hiddenModalVisible, setHiddenModalVisible] = useState(false);
   const [notInterestedModalVisible, setNotInterestedModalVisible] = useState(false);
   const [mutedWordsVisible, setMutedWordsVisible] = useState(false);
-  const blockedCount = ((user as any)?.blocklist?.blocked?.length || 0) as number;
+  useBlockedAuthorsVersion();
+  const blockedCount = blockedAuthorCount();
 
   /**
    * Web stores follow visibility and default post visibility inside the

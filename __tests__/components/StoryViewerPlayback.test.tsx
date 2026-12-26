@@ -67,6 +67,7 @@ jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({
   momentStill: (item: { mediaUrl: string } | undefined) => item?.mediaUrl ?? null,
+  markStoryViewed: jest.fn(async () => undefined),
   deleteStory: jest.fn(async () => ({ ok: true })),
   getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
 }));
@@ -194,6 +195,20 @@ it('sends the composer draft privately and opens public comments separately', as
 it('keeps sideways swipes for changing person instead of the page swipe back', () => {
   const { dispose } = mount([30_000]);
   expect(mockOwnEdgeSwipe).toHaveBeenCalled();
+  dispose();
+});
+
+it('advances photo progress without rebuilding the cube during a turn', () => {
+  const { viewer, load, dispose } = mount([1000], 'owner', 'other');
+  act(() => mockReduceMotion(false));
+  fireEvent.press(viewer.UNSAFE_getAllByType(Pressable).filter(node => node.props.delayLongPress === 180)[1]);
+  load();
+  const pageStyle = viewer.getByTestId('story-page').props.style;
+  for (const now of [10, 20, 30]) {
+    act(() => jest.advanceTimersByTime(100));
+    expect(viewer.getByRole('progressbar').props.accessibilityValue.now).toBe(now);
+    expect(viewer.getByTestId('story-page').props.style).toBe(pageStyle);
+  }
   dispose();
 });
 

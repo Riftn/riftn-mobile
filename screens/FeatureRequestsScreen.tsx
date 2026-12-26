@@ -56,6 +56,7 @@ import { ClientSource } from "./ClientSource";
 import { BuildActivity } from './BuildActivity';
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
 import { shareWithRef } from "../libs/shareRef";
+import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { skeletonFill } from "../libs/skeleton-fill";
@@ -1308,7 +1309,16 @@ function FeatureRequestsBoard() {
     [focusedRequestId, focusedCommentId, scrollToFocusedComment],
   );
   const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: commentScroll.onScrollBeginDrag });
-  const { data: focusedRequest } = useFeatureRequest(authorWallet || savedOnly ? undefined : focusedRequestId);
+  // A block hides requests both ways. The team still sees every one.
+  const blockedVersion = useBlockedAuthorsVersion();
+  const seesEveryone = isFeatureStatusEditor(wallet);
+  const mayShow = useCallback(
+    (row: FeatureRequest) => seesEveryone || !isAuthorBlocked(row.author_wallet_address),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [seesEveryone, blockedVersion],
+  );
+  const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? undefined : focusedRequestId);
+  const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : undefined;
   const { data: privateData, refetch: refreshPrivate } = usePrivateFeatureRequests();
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
   const initialTab: PageTab | "git" | undefined = route.params?.tab;
@@ -1396,8 +1406,8 @@ function FeatureRequestsBoard() {
     [savedOnly, savedRows.data, savedIds, section, optionRows, showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
   );
   const items = useMemo(
-    () => (showLinked && focusedRequest ? rawItems.filter((f) => f.id !== focusedRequest.id) : rawItems),
-    [rawItems, showLinked, focusedRequest],
+    () => rawItems.filter((f) => mayShow(f) && !(showLinked && f.id === focusedRequest?.id)),
+    [rawItems, showLinked, focusedRequest?.id, mayShow],
   );
 
 

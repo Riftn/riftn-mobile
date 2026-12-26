@@ -6,7 +6,7 @@
  * length. Like and reply (a reply is a DM); owners see views and likes and who
  * watched, and can delete. Dark in every theme.
  */
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -122,6 +122,33 @@ const ImageTranslationSheet = React.lazy(() => import("../common/ImageTranslatio
 
 type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate" | "tip";
 
+// A clock tick should not rebuild the media tree or the native cube transforms.
+function StoryProgress({ progressRef, items, itemIdx, top, label }: {
+  progressRef: React.Ref<(fraction: number) => void>;
+  items: ShelfEntry["items"];
+  itemIdx: number;
+  top: number;
+  label: string;
+}) {
+  const [progress, setProgress] = useState(0);
+  useImperativeHandle(progressRef, () => setProgress, []);
+  const progressPercent = Math.min(100, Math.round(progress * 100));
+  return (
+    <View style={[styles.timing, { top }]} pointerEvents="none"
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: progressPercent }}
+    >
+      {items.map((x, i) => (
+        <View key={x.id} style={[styles.timingBar, i < itemIdx && styles.timingPlayed]}>
+          {i === itemIdx ? <View style={[styles.timingFill, { width: `${progressPercent}%` }]} /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export default function StoryViewer({
   entries,
   index: firstIndex,
@@ -191,7 +218,7 @@ export default function StoryViewer({
   const house = entry?.items[itemIdx]?.activity?.house;
   const canFollow = !own && !house && !following && (!me || (!!followState && !followState.isFollowRequestPending));
 
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef<((fraction: number) => void) | null>(null);
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loaded = !!item && loadedId === item.id;
   const [held, setHeld] = useState(false);
@@ -285,7 +312,7 @@ export default function StoryViewer({
     (dir: 1 | -1) => {
       if (!entry) return;
       const next = itemIdx + dir;
-      if (next < 0) return dir === -1 && authorIdx > 0 ? goAuthor(-1) : setProgress(0);
+      if (next < 0) return dir === -1 && authorIdx > 0 ? goAuthor(-1) : progressRef.current?.(0);
       if (next >= entry.items.length) return goAuthor(1);
       setItemIdx(next);
     },
@@ -297,7 +324,7 @@ export default function StoryViewer({
   // needs a fresh clock and reply, even when neither list index changes.
   useEffect(() => {
     elapsed.current = 0;
-    setProgress(0);
+    progressRef.current?.(0);
     setReply("");
     setTyping(false);
     setOpeningOriginal(false);
@@ -312,7 +339,7 @@ export default function StoryViewer({
     const id = setInterval(() => {
       elapsed.current += TICK_MS;
       const p = Math.min(1, elapsed.current / Math.max(1000, item.durationMs || DEFAULT_PHOTO_MS));
-      setProgress(p);
+      progressRef.current?.(p);
       if (p >= 1) {
         clearInterval(id);
         goItemRef.current(1);
@@ -337,7 +364,7 @@ export default function StoryViewer({
       }),
       player.addListener("timeUpdate", ({ currentTime }: { currentTime: number }) => {
         const d = player.duration || item.durationMs / 1000;
-        if (d > 0) setProgress(Math.min(1, currentTime / d));
+        if (d > 0) progressRef.current?.(Math.min(1, currentTime / d));
       }),
       player.addListener("playToEnd", () => { if (!pausedRef.current) goItemRef.current(1); }),
     ];
@@ -799,7 +826,6 @@ export default function StoryViewer({
       <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,1)", "rgba(0,0,0,1)", "rgba(0,0,0,0)"]} locations={edgeFade(edge, viewport.height)} style={StyleSheet.absoluteFill} />
     )}>{picture}</MaskedView>
   ) : picture;
-  const progressPercent = Math.min(100, Math.round(progress * 100));
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
   // A photo covers the ring itself the moment it is drawn: on top, the ring
@@ -916,18 +942,13 @@ export default function StoryViewer({
         </View>
 
         {/* One thin bar per moment, the current one filling as it plays (as on web). */}
-        <View style={[styles.timing, { top: insets.top + 5 }]} pointerEvents="none"
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={t("stories.nOfM", { n: itemIdx + 1, m: entry.items.length, defaultValue: "{{n}} of {{m}}" })}
-          accessibilityValue={{ min: 0, max: 100, now: progressPercent }}
-        >
-          {entry.items.map((x, i) => (
-            <View key={x.id} style={[styles.timingBar, i < itemIdx && styles.timingPlayed]}>
-              {i === itemIdx ? <View style={[styles.timingFill, { width: `${progressPercent}%` }]} /> : null}
-            </View>
-          ))}
-        </View>
+        <StoryProgress
+          progressRef={progressRef}
+          items={entry.items}
+          itemIdx={itemIdx}
+          top={insets.top + 5}
+          label={t("stories.nOfM", { n: itemIdx + 1, m: entry.items.length, defaultValue: "{{n}} of {{m}}" })}
+        />
 
         {/* Who posted it, straight on the picture like the live player: the
             face with Follow as a small glass +, name and age, then bare icons. */}
