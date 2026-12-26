@@ -7,6 +7,15 @@ import { onWeakConnection, isLightCopyUrl, lightCopyUrlFor, stallCounter, STALL_
 
 const id = "0123456789abcdef01234567";
 
+it("uses only a known slow Wi-Fi receive rate and rechecks it after recovery", async () => {
+  for (const rxLinkSpeed of [1, 2, 3, 200, 0, -1, null, undefined]) {
+    (NetInfo.fetch as jest.Mock).mockResolvedValueOnce({
+      type: "wifi", isConnected: true, details: { rxLinkSpeed, txLinkSpeed: 1 },
+    });
+    expect(await onWeakConnection()).toBe(rxLinkSpeed === 1 || rxLinkSpeed === 2);
+  }
+});
+
 describe("the light copy of a live", () => {
   it("sits beside the original and the AAC copy on the same host", () => {
     expect(lightCopyUrlFor(`https://live.example/${id}/index.m3u8`)).toBe(`https://live.example/${id}-lo/index.m3u8`);
