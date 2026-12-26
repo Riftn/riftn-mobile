@@ -46,6 +46,7 @@ export function holdCallAudio(applyRoute: () => void): CallAudioHold {
   if (Platform.OS !== "ios") return NOTHING;
   let released = false;
   let fixedAt = 0;
+  let restoreId = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
   holders += 1;
   try {
@@ -56,6 +57,7 @@ export function holdCallAudio(applyRoute: () => void): CallAudioHold {
   }
   const restore = () => {
     if (released) return false;
+    const id = ++restoreId;
     fixedAt = Date.now();
     let write: Promise<void>;
     try {
@@ -72,7 +74,8 @@ export function holdCallAudio(applyRoute: () => void): CallAudioHold {
     } catch {
       write = Promise.resolve();
     }
-    void write.catch(() => {}).then(() => { if (!released) applyRoute(); });
+    // A later tap or foreground restore owns the route while its write is pending.
+    void write.catch(() => {}).then(() => { if (!released && id === restoreId) applyRoute(); });
     return true;
   };
   const appState = AppState.addEventListener("change", state => {
