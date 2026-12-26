@@ -76,6 +76,8 @@ export interface AIChatMessage {
   modelUrl?: string;
   /** Base64 or file URI of an image the user attached to this turn. */
   attachedImage?: string;
+  /** The turn being made right now, before there is anything to save (never saved). */
+  making?: { kind: 'image' | 'video' | 'model3d'; prompt: string; maker: string };
   /** True while a video is still rendering; `videoPredictionId` polls it. */
   isVideoGenerating?: boolean;
   videoPredictionId?: string;

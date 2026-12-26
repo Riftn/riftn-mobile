@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import SmartImage from "../common/SmartImage";
 import Ionicons from '@expo/vector-icons/Ionicons';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -26,18 +26,22 @@ import MarkdownText from '../ui/MarkdownText';
 import Icon from '../ui/Icon';
 import GeneratedAudioPlayer from './GeneratedAudioPlayer';
 import { openInApp } from '../../libs/links.utils';
-import { AiToolProcessingSkeleton, VideoGenerationSkeleton } from './GenerationSkeleton';
+import { AiToolProcessingSkeleton } from './GenerationSkeleton';
+import { Painting, type PaintingProps } from './PaintingStage';
+import { MODEL3D_MODELS } from '../../config/model3d-models.constants';
 import type { AIChatMessage } from '../../services/ai.service';
 import { useTranslation } from 'react-i18next';
 import { avatarRadius } from "../../libs/avatar-shape";
+import { MOTION } from '../../theme/motion';
 
 const AI_AVATAR = require('../../assets/web-icons/ai-assistant-avatar.png');
 // One object for every bubble: MarkdownText is memoised, and a fresh style
 // each render made it parse the whole reply again for nothing.
 const MARKDOWN_STYLE = { fontSize: 14 };
 // Screen width minus padding + avatar gutter. Read per render so it follows
-// split-screen and fold changes.
-const useMediaWidth = () => useWindowDimensions().width - 32 - 36;
+// split-screen and fold changes. In the Creator what is made gets the whole
+// width, as wide as the box it is asked for in.
+const useMediaWidth = (wide?: boolean) => useWindowDimensions().width - 32 - (wide ? 0 : 36);
 
 const MD_IMAGE_RE = /!\[[^\]]*\]\((https?:\/\/[^)]+)\)/g;
 const BARE_IMAGE_RE =
@@ -58,8 +62,12 @@ function stripImageMarkdown(text: string): string {
     .trim();
 }
 
+interface MediaAction { icon: string; label: string; onPress: () => void; busy?: boolean; disabled?: boolean }
+
 interface AssistantBubbleProps {
   message: AIChatMessage;
+  /** The Creator: what is made takes the whole width. */
+  wide?: boolean;
   onImagePress?: (url: string, allUrls: string[]) => void;
   /** Attach a generated image back into the composer to edit it. */
   onAttachImage?: (url: string) => void;
@@ -77,7 +85,7 @@ interface AssistantBubbleProps {
 
 /** The floating action row web overlays on generated media. */
 const MediaActions: React.FC<{
-  actions: { icon: string; label: string; onPress: () => void; busy?: boolean; disabled?: boolean }[];
+  actions: MediaAction[];
   /** Top-right for a video: the native controller owns the bottom-right corner. */
   placement?: 'bottom' | 'top';
 }> = ({ actions, placement = 'bottom' }) => (
@@ -98,17 +106,17 @@ const MediaActions: React.FC<{
   </View>
 );
 
-const GeneratedVideo: React.FC<{
-  url: string;
-  onSave?: () => void;
-  onPost?: () => void;
-  onEdit?: () => void;
-  editing?: boolean;
-  editDisabled?: boolean;
-}> = ({ url, onSave, onPost, onEdit, editing, editDisabled }) => {
-  const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
-  const mediaWidth = useMediaWidth();
+type Made = Pick<PaintingProps, 'start' | 'turnId'> & { width: number };
+
+/** What can be done with it comes once the dots have gone. */
+function useArrival(url: string | undefined) {
+  const [arriving] = useState(!url);
+  const [there, setThere] = useState(!arriving);
+  const onOver = useCallback(() => setThere(true), []);
+  return { there, onOver, entering: arriving ? FadeIn.duration(MOTION.quick) : undefined };
+}
+
+const GeneratedFilm: React.FC<{ url: string; width: number; height: number; onShows: () => void; pauser: React.MutableRefObject<(() => void) | null> }> = ({ url, width, height, onShows, pauser }) => {
   // Muted + looping autoplay, as web's <video> does. Sound would be a surprise
   // in a chat thread; the controls unmute it.
   const player = useVideoPlayer(url, (p) => {
@@ -118,29 +126,99 @@ const GeneratedVideo: React.FC<{
     p.bufferOptions = FEED_BUFFER_OPTIONS;
     p.play();
   });
+  useEffect(() => {
+    pauser.current = () => player.pause();
+    return () => { pauser.current = null; };
+  }, [player, pauser]);
+  return (
+    <VideoView
+      player={player}
+      style={{ width, height }}
+      contentFit="cover"
+      nativeControls
+      fullscreenOptions={{ enable: true }}
+      onFirstFrameRender={onShows}
+    />
+  );
+};
+
+const GeneratedVideo: React.FC<Made & {
+  /** Left out while it is being made. */
+  url?: string;
+  onSave?: () => void;
+  onPost?: () => void;
+  onEdit?: () => void;
+  editing?: boolean;
+  editDisabled?: boolean;
+}> = ({ url, onSave, onPost, onEdit, editing, editDisabled, width, ...wait }) => {
+  const { t: _copy } = _useCopy();
+  const { t } = useTranslation();
+  const [shows, setShows] = useState(false);
+  const pauser = useRef<(() => void) | null>(null);
+  const { there, onOver, entering } = useArrival(url);
+  const height = (width * 9) / 16;
 
   const actions = [
-    ...(onEdit ? [{ icon: 'Scissors', label: t('creator.editInTimeline'), onPress: () => { player.pause(); onEdit(); }, busy: editing, disabled: editDisabled }] : []),
+    ...(onEdit ? [{ icon: 'Scissors', label: t('creator.editInTimeline'), onPress: () => { pauser.current?.(); onEdit(); }, busy: editing, disabled: editDisabled }] : []),
     ...(onSave ? [{ icon: 'Download', label: _copy("copy.f416afe76d99", { defaultValue: "Save video" }), onPress: onSave }] : []),
     ...(onPost ? [{ icon: 'Plus', label: _copy("copy.da5ef19d8108", { defaultValue: "Post video" }), onPress: onPost }] : []),
   ];
 
   return (
     <View style={s.mediaWrap}>
-      <VideoView
-        player={player}
-        style={[s.media, { height: (mediaWidth * 9) / 16 }]}
-        contentFit="cover"
-        nativeControls
-        fullscreenOptions={{ enable: true }}
-      />
-      {actions.length > 0 && <MediaActions actions={actions} placement="top" />}
+      <Painting kind="video" waiting={!url} ready={shows} onOver={onOver} width={width} height={height} {...wait}>
+        {!!url && <GeneratedFilm url={url} width={width} height={height} onShows={() => setShows(true)} pauser={pauser} />}
+      </Painting>
+      {there && actions.length > 0 && (
+        <Animated.View pointerEvents="box-none" entering={entering} style={StyleSheet.absoluteFill}>
+          <MediaActions actions={actions} placement="top" />
+        </Animated.View>
+      )}
     </View>
+  );
+};
+
+/** A picture, from the wait for it to what can be done with it. */
+const GeneratedPicture: React.FC<Made & { url?: string; onPress: (url: string) => void; actions: MediaAction[] }> = ({ url, width, onPress, actions, ...wait }) => {
+  const [loaded, setLoaded] = useState(false);
+  const { there, onOver, entering } = useArrival(url);
+  return (
+    <View style={s.mediaWrap}>
+      <Pressable accessible={!!url} disabled={!url} onPress={() => { if (url) onPress(url); }}>
+        <Painting kind="image" waiting={!url} picture={url} ready={loaded} onOver={onOver} width={width} height={width} {...wait}>
+          {!!url && <SmartImage source={{ uri: url }} recyclingKey={url} style={{ width, height: width }} contentFit="cover" onLoad={() => setLoaded(true)} />}
+        </Painting>
+      </Pressable>
+      {there && (
+        <Animated.View pointerEvents="box-none" entering={entering} style={StyleSheet.absoluteFill}>
+          <MediaActions actions={actions} />
+        </Animated.View>
+      )}
+    </View>
+  );
+};
+
+/** A 3D model: its picture, and the way into it. */
+const GeneratedModel: React.FC<Made & { url?: string; imageUrl?: string }> = ({ url, imageUrl, width, ...wait }) => {
+  const { t } = useTranslation();
+  const [loaded, setLoaded] = useState(false);
+  const [square] = useState(!url);
+  return (
+    <Pressable accessible={!!url} disabled={!url} accessibilityRole="button" accessibilityLabel={t('creator.studioOpenModel')}
+      onPress={() => { if (url) void openInApp(url); }} style={[s.mediaWrap, { width }]}>
+      <Painting kind="model3d" waiting={!url} ready={loaded || !imageUrl} width={width} height={square || imageUrl ? width : width * 0.6} {...wait}>
+        {imageUrl
+          ? <SmartImage source={{ uri: imageUrl }} recyclingKey={imageUrl} style={{ width, height: width }} contentFit="contain" onLoad={() => setLoaded(true)} />
+          : !!url && <View style={s.modelMark}><Ionicons name="cube-outline" size={32} color="#A1A1AA" /></View>}
+      </Painting>
+      {!!url && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 }}><Ionicons name="cube-outline" size={16} color="#A1A1AA" /><Text style={{ color: '#F9FBFF', fontSize: 13 }}>{t('creator.studioOpenModel')}</Text></View>}
+    </Pressable>
   );
 };
 
 const AssistantBubble: React.FC<AssistantBubbleProps> = ({
   message,
+  wide,
   onImagePress,
   onAttachImage,
   onCopyImage,
@@ -154,7 +232,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const mediaWidth = useMediaWidth();
+  const mediaWidth = useMediaWidth(wide);
   const isUser = message.role === 'user';
 
   const imageUrls = useMemo(() => {
@@ -200,8 +278,12 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
 
   /* ── Assistant turn ──────────────────────────────────────────────────── */
 
-  // Async work still running — these replace the text entirely, as on web.
-  if (message.isToolProcessing) {
+  // What is being made waits in the very views its result will be in.
+  const waiting = message.making?.kind ?? (message.isVideoGenerating && !message.videoUrl ? 'video'
+    : message.isToolProcessing && message.toolType && MODEL3D_MODELS[message.toolType] ? 'model3d' : null);
+
+  // Async work still running — this replaces the text entirely, as on web.
+  if (message.isToolProcessing && !waiting) {
     return (
       <Animated.View entering={FadeInDown.duration(200)} style={[s.bubble, s.aiBubble]}>
         <Image source={AI_AVATAR} style={s.avatar} />
@@ -212,40 +294,40 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
     );
   }
 
-  if (message.isVideoGenerating && !message.videoUrl) {
-    return (
-      <Animated.View entering={FadeInDown.duration(200)} style={[s.bubble, s.aiBubble]}>
-        <Image source={AI_AVATAR} style={s.avatar} />
-        <View style={s.wideColumn}>
-          <VideoGenerationSkeleton content={message.content} />
-        </View>
-      </Animated.View>
-    );
-  }
+  const hasMedia = !!waiting || imageUrls.length > 0 || !!message.videoUrl || !!message.audioUrl || !!message.modelUrl;
 
-  const hasMedia = imageUrls.length > 0 || !!message.videoUrl || !!message.audioUrl || !!message.modelUrl;
+  const pictured = wide && hasMedia;
+  const made = { start: message.making, turnId: message.id, width: mediaWidth };
+  const pictures: (string | undefined)[] = waiting === 'image' ? [undefined] : imageUrls;
+  const words = (
+    <>
+      {displayText.length > 0 && (
+        <View style={[s.content, s.aiContent]}>
+          <MarkdownText content={message.isError ? displayText.replace(/\bDHB\b/g, t('tip.tokensUnit')) : displayText} style={MARKDOWN_STYLE} selectable />
+        </View>
+      )}
+
+      {displayText.length > 0 && !message.isError && !message.isStreaming && (
+        <CopyTextButton text={displayText} label={t('common.copy')} copiedLabel={t('postInfo.copied')} />
+      )}
+    </>
+  );
 
   return (
     <Animated.View entering={FadeInDown.duration(200)} style={[s.bubble, s.aiBubble]}>
-      <Image source={AI_AVATAR} style={s.avatar} />
+      {!pictured && <Image source={AI_AVATAR} style={s.avatar} />}
       <View style={hasMedia ? s.wideColumn : s.column}>
-        {displayText.length > 0 && (
-          <View style={[s.content, s.aiContent]}>
-            <MarkdownText content={message.isError ? displayText.replace(/\bDHB\b/g, t('tip.tokensUnit')) : displayText} style={MARKDOWN_STYLE} selectable />
-          </View>
-        )}
+        {/* A picture lands where its wait was, so its words come after it. */}
+        {!waiting && !message.imageUrl && words}
 
-        {displayText.length > 0 && !message.isError && !message.isStreaming && (
-          <CopyTextButton text={displayText} label={t('common.copy')} copiedLabel={t('postInfo.copied')} />
-        )}
-
-        {message.videoUrl && (
+        {(waiting === 'video' || !!message.videoUrl) && (
           <GeneratedVideo
+            {...made}
             url={message.videoUrl}
             onSave={onSaveMedia ? () => onSaveMedia(message.videoUrl!, 'video') : undefined}
             onPost={onPostMedia ? () => onPostMedia(message.videoUrl!, 'video') : undefined}
             onEdit={onEditMedia ? () => onEditMedia(message.videoUrl!, 'video') : undefined}
-            editing={editingMediaUrl === message.videoUrl}
+            editing={!!message.videoUrl && editingMediaUrl === message.videoUrl}
             editDisabled={!!editingMediaUrl}
           />
         )}
@@ -257,26 +339,15 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
             editing={editingMediaUrl === message.audioUrl} editDisabled={!!editingMediaUrl} />
         )}
 
-        {message.modelUrl && <Pressable accessibilityRole="button" accessibilityLabel={t('creator.studioOpenModel')}
-          onPress={() => void openInApp(message.modelUrl!)} style={[s.mediaWrap, { width: mediaWidth }]}>
-          {message.imageUrl
-            ? <SmartImage source={{ uri: message.imageUrl }} recyclingKey={message.imageUrl} style={[s.media, { height: mediaWidth }]} contentFit="contain" />
-            : <View style={{ height: mediaWidth * 0.6, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="cube-outline" size={32} color="#A1A1AA" /></View>}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 }}><Ionicons name="cube-outline" size={16} color="#A1A1AA" /><Text style={{ color: '#F9FBFF', fontSize: 13 }}>{t('creator.studioOpenModel')}</Text></View>
-        </Pressable>}
+        {(waiting === 'model3d' || !!message.modelUrl) && <GeneratedModel {...made} url={message.modelUrl} imageUrl={message.imageUrl} />}
 
-        {imageUrls.map((url) => (
-          <View key={url} style={s.mediaWrap}>
-            <Pressable onPress={() => handlePress(url)}>
-              <SmartImage
-                source={{ uri: url }}
-                recyclingKey={url}
-                style={[s.media, { height: mediaWidth }]}
-                contentFit="cover"
-              />
-            </Pressable>
-            <MediaActions
-              actions={[
+        {pictures.map((url) => (
+            <GeneratedPicture
+              key={!url || url === message.imageUrl ? 'made' : url}
+              {...made}
+              url={url}
+              onPress={handlePress}
+              actions={!url ? [] : [
                 ...(onEditMedia ? [{ icon: 'Scissors', label: t('creator.editInTimeline'),
                   onPress: () => onEditMedia(url, 'image'), busy: editingMediaUrl === url, disabled: !!editingMediaUrl }] : []),
                 ...(onAttachImage
@@ -311,8 +382,9 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
                   : []),
               ]}
             />
-          </View>
         ))}
+
+        {!!message.imageUrl && words}
 
         {actionIds.map((id) => <AssistantActionCard key={id} actionId={id} />)}
 
@@ -401,11 +473,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     alignSelf: 'stretch',
   },
-  media: {
-    width: '100%',
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-  },
+  modelMark: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   mediaActions: {
     position: 'absolute',
     bottom: 10,

@@ -1,8 +1,8 @@
 import SkeletonBlock from '../Feed/SkeletonBlock';
 /**
- * What stands in for a picture, a video or a sound while it is made: what is
- * happening, then the shape of what comes, at the size it comes in. The makers
- * report no progress, so none is shown.
+ * What stands in for a sound while it is made: what is happening, then the
+ * shape of what comes, at the size it comes in. Pictures, films and models wait
+ * on the painting stage (PaintingStage.tsx).
  */
 
 import React, { memo, useEffect } from 'react';
@@ -16,12 +16,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import MarkdownText from '../ui/MarkdownText';
-import { useTranslation } from 'react-i18next';
 
 const STATUS_TEXT = { fontSize: 14 };
 
-/** The theme's placeholder wash with a slow light passing over it, so a long wait still looks alive. */
-const WaitingShape: React.FC<{ style: StyleProp<ViewStyle>; children?: React.ReactNode }> = ({ style, children }) => {
+/** A slow light passing over what waits, so a long wait still looks alive. */
+export const PassingLight: React.FC = () => {
   const width = useSharedValue(0);
   const pass = useSharedValue(0);
   useEffect(() => {
@@ -33,35 +32,25 @@ const WaitingShape: React.FC<{ style: StyleProp<ViewStyle>; children?: React.Rea
     transform: [{ translateX: -width.value + pass.value * width.value * 2 }],
   }));
   return (
-    <View style={[s.shape, style]} onLayout={(event) => { width.value = event.nativeEvent.layout.width; }}>
-      <SkeletonBlock style={[StyleSheet.absoluteFill, s.wash]} />
-      <Animated.View pointerEvents="none" style={[s.light, light]} />
-      {children}
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(event) => { width.value = event.nativeEvent.layout.width; }}>
+      <Animated.View style={[s.light, light]} />
     </View>
   );
 };
+
+/** The theme's placeholder wash with that light on it. */
+export const WaitingShape: React.FC<{ style: StyleProp<ViewStyle> }> = ({ style }) => (
+  <View style={[s.shape, style]}>
+    <SkeletonBlock style={[StyleSheet.absoluteFill, s.wash]} />
+    <PassingLight />
+  </View>
+);
 
 const Status: React.FC<{ content: string }> = ({ content }) => content ? (
   <View style={s.statusBubble}>
     <MarkdownText content={content} style={STATUS_TEXT} />
   </View>
 ) : null;
-
-export const ImageGenerationSkeleton: React.FC<{ size?: number }> = memo(({ size = 240 }) => {
-  const { t } = useTranslation();
-  return (
-    <WaitingShape style={{ width: size, height: size }}>
-      <Text style={s.words}>{t('assistant.generatingImage')}</Text>
-    </WaitingShape>
-  );
-});
-
-export const VideoGenerationSkeleton: React.FC<{ content: string }> = memo(({ content }) => (
-  <View style={s.block}>
-    <Status content={content} />
-    <WaitingShape style={s.video} />
-  </View>
-));
 
 export const AiToolProcessingSkeleton: React.FC<{ content: string }> = memo(({ content }) => (
   <View style={s.block}>
@@ -85,11 +74,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  shape: { borderRadius: 12, overflow: 'hidden', justifyContent: 'flex-end' },
+  shape: { borderRadius: 12, overflow: 'hidden' },
   wash: { borderRadius: 0 },
   light: { position: 'absolute', top: 0, bottom: 0, left: 0, backgroundColor: 'rgba(255,255,255,0.05)' },
-  words: { padding: 12, color: '#A6A9AC', fontSize: 13 },
-  video: { width: '100%', aspectRatio: 16 / 9 },
   player: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   play: { width: 40, height: 40, borderRadius: 20 },
   lines: { flex: 1, gap: 8 },
