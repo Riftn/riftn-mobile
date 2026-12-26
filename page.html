@@ -8,6 +8,6 @@ setInterval(()=>{const t=now(),f=v.getVideoPlaybackQuality?v.getVideoPlaybackQua
  lt=v.currentTime;R.frames=f;R.t=t;R.rs=v.readyState;R.bank=v.buffered.length?v.buffered.end(v.buffered.length-1)-v.currentTime:0},50);
 v.addEventListener('error',()=>R.errs.push('media '+(v.error&&v.error.code)));
 if(q.get('m')=='native'){v.src=u;v.play().catch(e=>R.errs.push(e.name))}
-else{const h=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:60,liveSyncDuration:3});h.on('hlsError',(_,d)=>R.errs.push(d.details));h.loadSource(u);h.attachMedia(v);v.play().catch(e=>R.errs.push(e.name));h.on('hlsManifestParsed',()=>v.play().catch(()=>{}))}
+else{const h=new Hls(Object.assign({enableWorker:true,lowLatencyMode:true,backBufferLength:60,liveSyncDuration:3},JSON.parse(q.get('c')||'{}')));h.on('hlsError',(_,d)=>R.errs.push(d.details));['hlsManifestParsed','hlsMediaAttached','hlsBufferCodecs','hlsBufferCreated','hlsBufferAppending','hlsBufferAppended','hlsFragLoading','hlsFragLoaded'].forEach(e=>{let n=0;h.on(e,(_,d)=>{if(n++<3){const x=new XMLHttpRequest();x.open('GET','/log?ev='+e+'&n='+n+'&t='+now().toFixed(2)+'&d='+encodeURIComponent(d&&d.frag?d.frag.type+' '+d.frag.sn+' '+(d.part?d.part.index:''):d&&d.type||''),false);x.send()}})});h.loadSource(u);h.attachMedia(v);v.play().catch(e=>R.errs.push(e.name));h.on('hlsManifestParsed',()=>v.play().catch(()=>{}))}
 setInterval(()=>fetch('/log?m='+q.get('m')+'&r='+encodeURIComponent(JSON.stringify({...R,errs:R.errs.slice(-3)}))),2000);
 </script>

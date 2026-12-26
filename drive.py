@@ -13,11 +13,14 @@ class H(SimpleHTTPRequestHandler):
         super().do_GET()
 s=ThreadingHTTPServer(('127.0.0.1',8000),H); threading.Thread(target=s.serve_forever,daemon=True).start()
 u='https://live.dehub.io/%s-aac/index.m3u8'%open('stream.txt').read().strip()
-for m in ('hls','native','hls','native'):
-    last.clear(); subprocess.run(['open','-a','Safari','http://localhost:8000/page.html?m=%s&u=%s'%(m,u)]); time.sleep(35)
+import sys
+CASES=json.loads(sys.argv[1])
+for c in CASES:
+    m='hls'
+    last.clear(); print('note case',c,flush=True); subprocess.run(['open','-a','Safari','http://localhost:8000/page.html?m=hls&c=%s&u=%s'%(urllib.parse.quote(json.dumps(c)),u)]); time.sleep(22)
     r=last.get(m)
-    if r:
-        if r['first']>=0 and r['t']-r['last']>0.5: r['frozen']+=r['t']-r['last']; r['longest']=max(r['longest'],r['t']-r['last']); r['freezes']+=1
-        print('RESULT',m,{k:(round(x,2) if isinstance(x,float) else x) for k,x in r.items()},flush=True)
-    else: print('RESULT',m,'no word',flush=True)
-    subprocess.run(['pkill','-x','Safari']); time.sleep(3)
+    if r: print('RESULT',c,{k:(round(x,2) if isinstance(x,float) else x) for k,x in r.items()},flush=True)
+    else: print('RESULT',c,'no word',flush=True)
+    if not r or r['t']<15:
+        p=subprocess.run("for p in $(pgrep -f 'WebKit.WebContent'); do sudo sample $p 1 2>/dev/null | grep -E '^ +[0-9]+ ' | head -60 | cut -c1-150; done",shell=True,capture_output=True,text=True).stdout; print('SAMPLE',p[:5000],flush=True)
+    subprocess.run(['pkill','-9','-x','Safari']); subprocess.run(['pkill','-9','-f','WebKit.WebContent']); time.sleep(2)
