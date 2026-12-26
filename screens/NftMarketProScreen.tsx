@@ -25,6 +25,8 @@ import { KitButton, PageEmpty, PageTabs, useKitColors, PaneRow, ScenePane, useTi
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
+import SmartImage from "../components/common/SmartImage";
+import { KeepDarkScope } from "../libs/jsx/tone";
 import { NftArt } from "../components/NftMarket/NftTile";
 import NftSheet from "../components/NftMarket/NftSheet";
 import { useAppTheme } from "../context/ThemeContext";
@@ -37,7 +39,7 @@ import { formatCount } from "../libs/format-count";
 import { CHAIN_LABEL, WrongChainError, type NftTarget, type Signer } from "../services/nft-market.service";
 import type { MarketActivityEvent } from "../services/collect.service";
 import {
-  RIFTN, buyLots, changeText, depth, pickSweep, priceText, tapeKindOf, unitText,
+  RIFTN, buyLots, changeText, depth, moveOf, pickSweep, priceText, tapeKindOf, unitText,
   useDesk, useRankings, useRiftnRow, useTape, useWatchlist,
   type Lot, type ProBoard, type ProPeriod, type Ranked, type TapeKind,
 } from "../libs/market/proMarket";
@@ -181,7 +183,7 @@ export default function NftMarketProScreen() {
               key={openSlug}
               slug={openSlug}
               fallback={openSlug === RIFTN
-                ? { name: t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" }), image: riftnRow.image, verified: true }
+                ? { name: t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" }), image: null, verified: true }
                 : fromTable ?? null}
               period={period}
               signer={signer}
@@ -246,17 +248,19 @@ function Rankings({
         <PaneRow first last><Row
           rank=""
           name={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })}
-          image={riftn.image}
-          verified
+          image={null}
+          riftn
           // Blank until known: "0 minted" is never true, and it stood there first.
           sub={riftn.loading || !(riftn.minted || riftn.listed) ? " " : t("nftPro.riftnSub", { defaultValue: "{{minted}} minted · {{listed}} for sale", minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })}
-          price={riftn.loading ? " " : `${priceText(riftn.floor)} ${riftn.unit}`}
+          price={riftn.loading || riftn.floor == null ? " " : `${priceText(riftn.floor)} ${riftn.unit}`}
           change={null}
           onPress={() => onOpen(RIFTN)}
         /></PaneRow>
       ) : null}
     </View>
   );
+  // A tick on every row says nothing: only where some collections have none.
+  const mixed = rows.some((r) => !r.verified);
   return (
     <FlatList<Ranked>
       data={rows}
@@ -274,12 +278,12 @@ function Rankings({
           rank={String(index + 1)}
           name={r.name}
           image={r.image}
-          verified={r.verified}
+          verified={mixed && r.verified}
           sub={[
             r.volume != null ? `${t("nftPro.volShort", { defaultValue: "Vol" })} ${priceText(r.volume)} ${unitText(r.volumeUnit)}` : "",
             r.owners != null ? t("nftPro.ownersShort", { defaultValue: "{{n}} owners", n: formatCount(r.owners) }) : "",
           ].filter(Boolean).join(" · ")}
-          price={`${priceText(r.floor)} ${unitText(r.unit)}`}
+          price={r.floor == null ? " " : `${priceText(r.floor)} ${unitText(r.unit)}`}
           change={r.change ?? null}
           onPress={() => r.slug && onOpen(r.slug)}
           star={r.slug ? { on: watch.has(r), toggle: () => watch.toggle(r) } : undefined}
@@ -297,8 +301,8 @@ function Rankings({
   );
 }
 
-function Row({ rank, name, image, verified, sub, price, change, onPress, star }: {
-  rank: string; name: string; image: string | null; verified?: boolean; sub: string; price: string; change: number | null;
+function Row({ rank, name, image, riftn, verified, sub, price, change, onPress, star }: {
+  rank: string; name: string; image: string | null; riftn?: boolean; verified?: boolean; sub: string; price: string; change: number | null;
   onPress: () => void; star?: { on: boolean; toggle: () => void };
 }) {
   const { t } = useTranslation();
@@ -307,7 +311,7 @@ function Row({ rank, name, image, verified, sub, price, change, onPress, star }:
     <View style={[styles.row, { borderTopColor: c.hairline }]}>
       <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.85 : 1 }]}>
         <Text style={[styles.rank, { color: c.muted2 }]}>{rank}</Text>
-        <NftArt uri={image} width={36} style={styles.thumb} />
+        {riftn ? <RiftnArt size={36} radius={7} /> : <NftArt uri={image} width={36} style={styles.thumb} />}
         <View style={styles.flex}>
           <View style={styles.nameLine}>
             <Text numberOfLines={1} style={[styles.name, { color: c.ink }]}>{name}</Text>
@@ -317,7 +321,7 @@ function Row({ rank, name, image, verified, sub, price, change, onPress, star }:
         </View>
         <View style={styles.right}>
           <Text numberOfLines={1} style={[styles.price, { color: c.ink }]}>{price}</Text>
-          <Text style={[styles.change, { color: change == null ? c.muted2 : change >= 0 ? c.up : c.down }]}>{changeText(change)}</Text>
+          {change == null ? null : <Text style={[styles.change, { color: c[moveOf(change)] }]}>{changeText(change)}</Text>}
         </View>
       </Pressable>
       {star ? (
@@ -420,7 +424,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
   const header = (
     <ScenePane edge style={kit.flat ? undefined : styles.paneTop}><View style={[{ paddingHorizontal: 12, gap: 10 }, kit.flat && { paddingBottom: 10 }]}>
       <View style={styles.headLine}>
-        <NftArt uri={head.image} width={48} style={styles.headArt} />
+        {riftn ? <RiftnArt size={48} radius={10} /> : <NftArt uri={head.image} width={48} style={styles.headArt} />}
         <View style={styles.flex}>
           <View style={styles.nameLine}>
             <Text numberOfLines={1} style={[styles.headName, { color: c.ink }]}>{head.name}</Text>
@@ -440,12 +444,13 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
         </View>
       </View>
       <View style={styles.stats}>
-        {stat(t("nftPro.colFloor", { defaultValue: "Floor" }), `${priceText(s?.floor)} ${s?.unit ?? ""}`)}
-        {stat(period === "24h" ? "1D" : period.toUpperCase(), changeText(s?.change), s?.change == null ? c.muted2 : s.change >= 0 ? c.up : c.down)}
+        {stat(t("nftPro.colFloor", { defaultValue: "Floor" }), desk.loading && s?.floor == null ? " " : `${priceText(s?.floor)} ${s?.unit ?? ""}`)}
+        {/* Our own posts have no day change, volume or owner count to show. */}
+        {riftn ? null : stat(period === "24h" ? "1D" : period.toUpperCase(), changeText(s?.change), c[moveOf(s?.change)])}
         {stat(t("nftPro.colTopOffer", { defaultValue: "Top offer" }), desk.book?.top != null ? `${priceText(desk.book.top)} ${unitText(desk.book.unit)}` : !desk.book && fallback?.offer != null ? `${priceText(fallback.offer)} ${unitText(fallback.offerUnit)}` : "—")}
-        {stat(t("nftPro.volume"), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : "—")}
-        {stat(t("nftPro.colOwners", { defaultValue: "Owners" }), s?.owners != null ? formatCount(s.owners) : "—")}
-        {stat(t("nftPro.listed", { defaultValue: "For sale" }), desk.loading ? "—" : formatCount(buyable.length))}
+        {riftn ? null : stat(t("nftPro.volume"), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : "—")}
+        {riftn ? null : stat(t("nftPro.colOwners", { defaultValue: "Owners" }), s?.owners != null ? formatCount(s.owners) : "—")}
+        {stat(t("nftPro.listed", { defaultValue: "For sale" }), desk.loading ? " " : formatCount(buyable.length))}
       </View>
       <View style={styles.paneTabs}>
         <Chips<"items" | "offers">
@@ -475,7 +480,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
             return <LotTile lot={l} width={tile} on={picked.includes(l.key)} onPress={() => toggle(l)} onLongPress={() => open(l)} />;
           }}
           ListEmptyComponent={desk.loading ? (
-            <View style={styles.skelGrid}>{Array.from({ length: 9 }, (_, i) => <SkeletonBlock key={i} style={{ width: tile, aspectRatio: 0.7, borderRadius: 10 }} />)}</View>
+            <View style={styles.skelGrid}>{Array.from({ length: 9 }, (_, i) => <TileWaiting key={i} width={tile} />)}</View>
           ) : desk.error ? (
             <LoadErrorState onRetry={desk.refetch} />
           ) : (
@@ -576,6 +581,28 @@ function LotTile({ lot, width, on, onPress, onLongPress }: { lot: Lot; width: nu
   );
 }
 
+/** A tile on its way, on the glass its picture will sit on: a bare wash was lost in the scenery. */
+function TileWaiting({ width }: { width: number }) {
+  const { pane, frost } = useTileGlass(10);
+  return (
+    <View style={[styles.tile, { width, aspectRatio: 0.7, borderColor: "transparent" }, pane]}>
+      {frost}
+      <SkeletonBlock style={{ flex: 1, borderRadius: 0 }} />
+    </View>
+  );
+}
+
+/** Riftn posts wear our own mark: the newest mint stood in for it, and that is often a black frame. */
+function RiftnArt({ size, radius }: { size: number; radius: number }) {
+  return (
+    <KeepDarkScope>
+      <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: "#000", alignItems: "center", justifyContent: "center" }}>
+        <SmartImage source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain" style={{ width: size * 0.6, height: size * 0.6 }} />
+      </View>
+    </KeepDarkScope>
+  );
+}
+
 function Tape({ active }: { active: boolean }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -638,7 +665,7 @@ function Tape({ active }: { active: boolean }) {
           </View>
         </Pressable></PaneRow>
       )}
-      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton /> : <PageEmpty icon="nftmarket" title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
+      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton count={8} /> : tape.isLoadingError ? <LoadErrorState onRetry={tape.refetch} /> : <PageEmpty icon="nftmarket" title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
     />
   );
 }

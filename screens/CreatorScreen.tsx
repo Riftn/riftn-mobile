@@ -31,7 +31,8 @@ import { themeIconUrl } from '../theme/icons';
 import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList, CreatorTab } from '../navigation/types';
-import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import SkeletonBlock from '../components/Feed/SkeletonBlock';
+import { useRouteBusy } from '../context/RouteBusyContext';
 import { SceneGlass } from '../components/page/tileGlass';
 
 const GAP = 10;
@@ -92,6 +93,11 @@ export default function CreatorScreen() {
     getNextPageParam: (page) => page.nextOffset ?? undefined,
     enabled: !!wallet,
   });
+
+  // The spinner answers a pull. A saved library catching up by itself shows nothing.
+  const [pulled, setPulled] = useState(false);
+  const { refetch } = query;
+  const onPull = useCallback(() => { setPulled(true); void refetch().finally(() => setPulled(false)); }, [refetch]);
 
   const jobs = useMemo(() => query.data?.pages.flatMap(page => page.jobs) ?? [], [query.data]);
   const previewJobs = useMemo(() => jobs.map(item => ({ ...item, posterUrl: item.posterUrl ?? previews[item.id] })), [jobs, previews]);
@@ -187,7 +193,7 @@ export default function CreatorScreen() {
       >
         <SceneGlass radius={16} />
         {iconUrl ? (
-          <SmartImage source={{ uri: iconUrl }} recyclingKey={iconUrl} style={{ width: 40, height: 40 }} contentFit="contain" />
+          <SmartImage source={{ uri: iconUrl }} recyclingKey={iconUrl} transition={140} style={{ width: 40, height: 40 }} contentFit="contain" />
         ) : <View style={{ width: 40, height: 40 }} />}
         <Text className="text-[15px] font-bold text-theme-neutrals-100">{item.label}</Text>
       </Pressable>
@@ -213,7 +219,7 @@ export default function CreatorScreen() {
       
       <KitButton style={{ marginHorizontal: PAD, marginBottom: 12 }} variant="quiet" label={t('creator.gallery.browse')} onPress={() => nav.navigate(ScreenNames.CreatorGallery)} />
       <CreatorLibraryManager wallet={wallet} />
-      {query.isLoading && <PageContentSkeleton />}
+      {query.isLoading && <LibraryCardsLoading width={half} />}
     </View>
   );
   return (
@@ -270,7 +276,7 @@ export default function CreatorScreen() {
         keyExtractor={(item) => item.id}
         numColumns={2}
         ListHeaderComponent={header}
-        refreshControl={<DeHubRefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
+        refreshControl={<DeHubRefreshControl refreshing={pulled} onRefresh={onPull} />}
         onEndReached={() => { if (tab === 'library' && query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage(); }}
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: PAD }}
         contentContainerStyle={{ paddingBottom: 32, gap: GAP }}
@@ -341,6 +347,28 @@ const island = StyleSheet.create({
   row: { paddingHorizontal: 10, paddingVertical: 10, borderRadius: 10 },
   rowText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '600' },
 });
+
+/** The library's own cards with nothing in them yet, standing where the real ones land. */
+function LibraryCardsLoading({ width }: { width: number }) {
+  const { t } = useTranslation();
+  const { skin } = useAppTheme();
+  useRouteBusy();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD, paddingTop: GAP }}>
+      {[0, 1, 2, 3, 4, 5].map((card) => (
+        <View key={card} className="overflow-hidden rounded-xl border border-white/10 bg-theme-neutrals-800" style={[skin?.material === 'glass' && skin.card, { width, borderRadius: 12 }]}>
+          <View style={{ height: width, backgroundColor: 'rgba(255,255,255,0.04)' }} />
+          <View style={{ padding: 12, gap: 8, height: 82 }}>
+            <SkeletonBlock style={{ width: '88%', height: 11 }} />
+            <SkeletonBlock style={{ width: '46%', height: 11 }} />
+            <SkeletonBlock style={{ width: '64%', height: 9 }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 const CreatorLibraryCard = memo(function CreatorLibraryCard({ item, posterUrl, width }: { item: CreatorAsset; posterUrl?: string; width: number }) {
   const { t } = useTranslation();

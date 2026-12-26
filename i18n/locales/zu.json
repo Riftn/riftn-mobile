@@ -7232,7 +7232,6 @@
       "signInBody": "I-lobby idinga ukwazi ukuthi yiluphi uphawu lwakho olulubhalayo.",
       "battleUnderway": "Impi yakho no-{{name}} isiqalile",
       "challengeStillOpen": "Inselele yakho isavulekile",
-      "returnToBoard": "Buyela ebhodini →",
       "openChallengeTitle": "Vula inselele",
       "minutes": "{{count}} imiz",
       "kingsGambitOpening": "Ukuvula kwe-King's Gambit",
@@ -7252,7 +7251,6 @@
     "gamesRecord_one": "{{count}} umdlalo · {{wins}}W {{losses}}L {{draws}}D",
     "gamesRecord_other": "{{count}} imidlalo · {{wins}}W {{losses}}L {{draws}}D",
     "kingsGambitBoardTitle": "Isilinganiso",
-    "kingsGambitBoardBlurb": "I-Elo kuyo yonke imidlalo eku-inthanethi. Wonke umuntu uqala ku-1200; ukunqoba umdlali onamandla kubaluleke kakhulu kunokunqoba obuthaka, ngakho isikhundla asikwazi ukukhushulwa ngesikhwama sesibili.",
     "kingsGambitBoardEmpty": "Awukho umdlalo oku-inthanethi osuphelile okwamanje. Vula inselelo."
   },
   "videoLooks": {
@@ -9160,7 +9158,6 @@
     "toLabel": "Ku:",
     "suggested": "Kunconyiwe",
     "noAccountsFound": "Azikho izinkontileka ezitholiwe",
-    "trySearching": "Zama ukusesha ngegama lomsebenzisi wabo noma ikheli le-wallet",
     "searchHint": "Sesha umsebenzisi ngegama lomsebenzisi noma unamathisele ikheli le-wallet yabo ukuze uqale ukuxoxa",
     "pinnedMessage": "Umyalezo Okhethekile",
     "unpinMessage": "Khipha umyalezo okhethekile",
@@ -9206,10 +9203,7 @@
       "youFollow": "Abantu obalandelayo",
       "chattedBefore": "Niyakhulumisana",
       "mutual": "Nilandelana",
-      "dmsOff": "Ama-DM avaliwe",
-      "keepTyping": "Qhubeka uthayipha ukuze useshe wonke umuntu",
-      "sayHi": "Bingelela othile",
-      "typeAny": "Thayipha noma yiliphi igama noma @igamalomsebenzisi"
+      "dmsOff": "Ama-DM avaliwe"
     },
     "download": "Landa",
     "retrySend": "Zama futhi",

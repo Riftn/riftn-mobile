@@ -7128,7 +7128,6 @@
       "signInBody": "ロビーはあなたがどの旗を掲げているかを知る必要があります。",
       "battleUnderway": "{{name}}さんとの対戦が始まりました",
       "challengeStillOpen": "あなたの挑戦はまだ開いています",
-      "returnToBoard": "ボードに戻る →",
       "openChallengeTitle": "挑戦を開く",
       "minutes": "{{count}}分",
       "kingsGambitOpening": "キングスギャンビット オープニング",
@@ -7148,7 +7147,6 @@
     "gamesRecord_one": "{{count}}試合 · {{wins}}勝 {{losses}}敗 {{draws}}分",
     "gamesRecord_other": "{{count}}試合 · {{wins}}勝 {{losses}}敗 {{draws}}分",
     "kingsGambitBoardTitle": "レーティング",
-    "kingsGambitBoardBlurb": "全オンライン対局のElo。全員1200からスタート。強い相手に勝つほど多く得られるので、別のウォレットで順位を稼ぐことはできません。",
     "kingsGambitBoardEmpty": "まだオンライン対局が終わっていません。チャレンジを作成しよう。"
   },
   "videoLooks": {
@@ -9150,7 +9148,6 @@
     "toLabel": "宛先:",
     "suggested": "おすすめ",
     "noAccountsFound": "アカウントが見つかりません",
-    "trySearching": "ユーザー名で検索するか、ウォレットアドレスを貼り付けてください",
     "searchHint": "ユーザー名を検索するか、ウォレットアドレスを貼り付けてチャットを開始してください",
     "pinnedMessage": "ピン留めされたメッセージ",
     "unpinMessage": "メッセージのピン留めを解除",
@@ -9213,10 +9210,7 @@
       "youFollow": "フォロー中のユーザー",
       "chattedBefore": "あなた",
       "mutual": "相互フォロー",
-      "dmsOff": "DM不可",
-      "keepTyping": "入力して全員を検索",
-      "sayHi": "誰かに挨拶する",
-      "typeAny": "名前または @ユーザー名を検索"
+      "dmsOff": "DM不可"
     },
     "download": "ダウンロード",
     "retrySend": "再試行",

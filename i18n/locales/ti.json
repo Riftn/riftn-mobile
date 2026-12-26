@@ -7219,7 +7219,6 @@
       "signInBody": "እቲ ሎቢ ፡ ኣየናይ ባንዴራ ኸም እትበርር ኪፈልጥ ኣለዎ ።",
       "battleUnderway": "ውግእካ ምስ {{name}} ኣብ መገዲ ኣሎ",
       "challengeStillOpen": "እቲ ብድሆኻ ገና ተኸፊቱ ኣሎ",
-      "returnToBoard": "ናብ ቤት ጽሕፈት ተመለስ →",
       "openChallengeTitle": "ብድሆ ክፉት",
       "minutes": "{{count}} ደቒቕ",
       "kingsGambitOpening": "ንጉስ ጋምቢት",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "{{count}} ጸወታ · {{wins}}ዓ {{losses}}ስ {{draws}}ማ",
     "gamesRecord_other": "{{count}} ጸወታታት · {{wins}}ዓ {{losses}}ስ {{draws}}ማ",
     "kingsGambitBoardTitle": "ደረጃ ነጥቢ",
-    "kingsGambitBoardBlurb": "ኣብ ኩሉ ናይ መስመር ጸወታታት Elo። ኩሉ ካብ 1200 ይጅምር፤ ንሓያል ተጻዋታይ ምስዓር ካብ ንድኹም ምስዓር ዝያዳ ዋጋ ኣለዎ፣ ስለዚ በቲ ካልኣይ ዋሌት ደረጃ ክብ ክበሃል ኣይክእልን።",
     "kingsGambitBoardEmpty": "ገና ዝተወድአ ናይ መስመር ጸወታ የለን። ብድሆ ክፈት።"
   },
   "videoLooks": {
@@ -9147,7 +9145,6 @@
     "newMessage": "ሓዳስ መልእኽቲ",
     "toLabel": "ን:",
     "suggested": "ተመሪጹ",
-    "trySearching": "ብስም ተጠቀምቲ ወይ ዋለትን ኣድራሻኡ ብምስካይ ፈትን",
     "searchHint": "ብስም ተጠቀምቲ ስለምልኪ ስካይ ወይ ዋለትን ኣድራሻኡ ለጥፍ ንምጅማር ምልኪ",
     "pinnedMessage": "ኣብ ልዕሊ ዝተሰፈፈ መልእኽቲ",
     "unpinMessage": "መልእኽቲ ኣህድኦ",
@@ -9193,10 +9190,7 @@
       "youFollow": "እትኽተሎም ሰባት",
       "chattedBefore": "ተዘራሪብኩም",
       "mutual": "ሓባራዊ",
-      "dmsOff": "DM ተዓጽዩ",
-      "keepTyping": "ንኹሉ ንምድላይ ምጽሓፍ ቀጽል",
-      "sayHi": "ንሓደ ሰብ ሰላም በል",
-      "typeAny": "ዝኾነ ስም ወይ @ስም ተጠቃሚ ጽሓፍ"
+      "dmsOff": "DM ተዓጽዩ"
     },
     "download": "ኣውርድ",
     "retrySend": "እንደገና ፈትን",

@@ -7237,7 +7237,6 @@
       "signInBody": "Lobbida qaysi banner ostida o'ynayotganingizni bilishi kerak.",
       "battleUnderway": "Sizning {{name}} bilan jangovar uchrashuvingiz boshlandi",
       "challengeStillOpen": "Sizning chaqirig'ingiz hali ham ochiq",
-      "returnToBoard": "Doska → ga qaytish",
       "openChallengeTitle": "Chaqiruvni ochish",
       "minutes": "{{count}} daqika",
       "kingsGambitOpening": "King's Gambit ochilishi",
@@ -7257,7 +7256,6 @@
     "gamesRecord_one": "{{count}} o'yin · {{wins}}G' {{losses}}M {{draws}}D",
     "gamesRecord_other": "{{count}} o'yin · {{wins}}G' {{losses}}M {{draws}}D",
     "kingsGambitBoardTitle": "Reyting",
-    "kingsGambitBoardBlurb": "Barcha onlayn o'yinlar bo'yicha Elo. Hamma 1200 dan boshlaydi; kuchli o'yinchini yengish kuchsizni yengishdan qimmatroq, shuning uchun reytingni ikkinchi hamyon bilan oshirib bo'lmaydi.",
     "kingsGambitBoardEmpty": "Hali birorta onlayn o'yin tugamadi. Chaqiriq oching."
   },
   "videoLooks": {
@@ -9164,7 +9162,6 @@
     "toLabel": "Kimga:",
     "suggested": "Taklif qilingan",
     "noAccountsFound": "Hisoblar topilmadi",
-    "trySearching": "Foydalanuvchi nomi yoki hamyon manzili bilan qidirishni sinab ko'ring",
     "searchHint": "Suhbatni boshlash uchun foydalanuvchini foydalanuvchi nomi bo'yicha qidiring yoki uning hamyon manzilini joylashtiring",
     "pinnedMessage": "Belgilangan xabar",
     "unpinMessage": "Belgilashni olib tashlash",
@@ -9211,10 +9208,7 @@
       "youFollow": "Siz kuzatadiganlar",
       "chattedBefore": "Suhbatlashgansiz",
       "mutual": "O'zaro",
-      "dmsOff": "DM o'chiq",
-      "keepTyping": "Hammadan qidirish uchun yozishda davom eting",
-      "sayHi": "Kimgadir salom yozing",
-      "typeAny": "Istalgan ism yoki @username kiriting"
+      "dmsOff": "DM o'chiq"
     },
     "download": "Yuklab olish",
     "retrySend": "Qayta urinish",

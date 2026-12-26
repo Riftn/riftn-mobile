@@ -17,7 +17,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { postEmbedCode } from "../../libs/embed-code";
 import { MomentAdd } from "../Stories/MomentIcons";
-import { usePostShotStep } from "../PostShot/usePostShotStep";
+import { QUOTE_WAIT_MS, usePostShotStep } from "../PostShot/usePostShotStep";
 
 // Brand name, the same in every language.
 const BRAND_WHATSAPP = "WhatsApp";
@@ -171,7 +171,7 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
           label={t("transcript.quote")}
           onPress={() => {
             onClose();
-            setTimeout(() => onQuote(), 300);
+            setTimeout(() => onQuote(), QUOTE_WAIT_MS);
           }}
         />
         )}

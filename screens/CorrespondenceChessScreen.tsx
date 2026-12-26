@@ -69,7 +69,7 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
       ) : (
         <Avatar uri={player?.avatarImageUrl} size={30} name={name.replace('@', '')} />
       )}
-      <Text style={[styles.chipName, { color: colors.foreground }]} numberOfLines={1}>{name || '…'}</Text>
+      <Text style={[styles.chipName, { color: colors.foreground }]} numberOfLines={1}>{name}</Text>
       {clock ? <Text style={[styles.clock, { color: active ? '#FFFFFF' : MUTED }]}>{clock}</Text> : null}
     </View>
   );

@@ -9,11 +9,14 @@ import '../../i18n/registerMotionLibrary';
 import PageSafeArea from '../common/PageSafeArea';
 import ThemeSurface from '../ui/ThemeSurface';
 import SmartImage from '../common/SmartImage';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import SkeletonBlock from '../Feed/SkeletonBlock';
+import LoadErrorState from '../ui/LoadErrorState';
+import StepOver from '../ui/StepOver';
 import { useSceneText } from '../../theme/sceneText';
 import { KitButton } from '../page/PageKit';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
-import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '../../libs/motionLibrary';
+import { featuredMotionClips, loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '../../libs/motionLibrary';
 import { SceneGlass } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
 
@@ -46,23 +49,35 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
   const searchField = useSearchFieldMaterial();
   const onScene = useSceneText();
   const { width } = useWindowDimensions();
-  const [clips, setClips] = useState<MotionClip[]>([]);
-  const [total, setTotal] = useState(0);
+  const [clips, setClips] = useState<MotionClip[]>(() => featuredMotionClips()?.clips ?? []);
+  // The full library is a list of its own. Put in place of the page's looks, it
+  // emptied the page behind it and moved the chips about.
+  const [catalog, setCatalog] = useState<MotionClip[]>([]);
+  const [total, setTotal] = useState(() => featuredMotionClips()?.total ?? clips.length);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [library, setLibrary] = useState(false);
   const [preview, setPreview] = useState<MotionClip | null>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+  const [shelf, setShelf] = useState('All');
   const rail = useRef<ScrollView>(null);
   const railOffset = useRef(0);
   useEffect(() => { let cancelled = false; setError(false);
-    (library ? loadMotionCatalog() : loadFeaturedMotionClips()).then(data => { if (!cancelled) { setClips(data.clips); setTotal(data.total ?? data.clips.length); } }).catch(() => { if (!cancelled) setError(true); });
+    loadFeaturedMotionClips().then(data => { if (!cancelled) { setClips(data.clips); setTotal(data.total ?? data.clips.length); } }).catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [attempt, library]);
+  }, [attempt]);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  useEffect(() => {
+    if (!library || catalog.length) return;
+    let cancelled = false; setCatalogFailed(false);
+    loadMotionCatalog().then(data => { if (!cancelled) setCatalog(data.clips); }).catch(() => { if (!cancelled) setCatalogFailed(true); });
+    return () => { cancelled = true; };
+  }, [attempt, library, catalog.length]);
   const featured = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, 12);
-  const results = searchMotionClips(clips, query, category);
+  const results = searchMotionClips(catalog, query, shelf);
   const categories = ['All', ...new Set(clips.map(clip => clip.category))];
+  const shelves = catalog.length ? ['All', ...new Set(catalog.map(clip => clip.category))] : categories;
   const choose = (clip: MotionClip, workflow: 'swap' | 'motion') => { setLibrary(false); setPreview(null); onPick(clip, workflow); };
   // One step at a time: a clip opened from the list goes back to it.
   const leave = () => { if (!preview) setLibrary(false); setPreview(null); };
@@ -75,7 +90,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
     <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)}>
       <SkeletonBlock style={{ position: 'absolute', left: 0, top: 0, width: size, height: size * 4 / 3, borderRadius: 14 }} />
       <SmartImage source={{ uri: clip.poster }} recyclingKey={clip.id} contentFit="cover" style={{ width: size, height: size * 4 / 3, borderRadius: 14 }} />
-      <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Ionicons name="play" color="white" size={16} /></View>
+      <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Ionicons name="play" color="hsla(0,0%,100%,1)" size={16} /></View>
     </Pressable>
     <Text className={`mt-3 text-base font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`} numberOfLines={1}>{clip.name}</Text>
     <Text className={`mt-1 text-xs ${modal ? 'text-white/60' : 'text-theme-neutrals-400'}`}>{t(`motionLibrary.category${clip.category}`)} · {Math.ceil(clip.seconds)}s</Text>{modal ? null : actions(clip)}
@@ -85,12 +100,15 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
       <ThemeSurface page />
       <PageSafeArea above>
         <View className="flex-row items-center justify-between px-4 py-2"><Text className="flex-1 text-xl font-bold text-white" numberOfLines={2}>{preview?.name ?? t('motionLibrary.title')}</Text><Pressable accessibilityRole="button" accessibilityLabel={t(preview && library ? 'motionLibrary.back' : 'common.close')} onPress={leave} className="h-12 w-12 items-center justify-center"><Ionicons name={preview && library ? 'arrow-back' : 'close'} color="white" size={24} /></Pressable></View>
-        {preview ? <ScrollView contentContainerStyle={{ padding: 16 }}><MotionClipPlayer key={preview.id} clip={preview} width={width - 32} />{actions(preview, true)}</ScrollView> : <>
+        <StepOver over={preview ? <ScrollView contentContainerStyle={{ padding: 16 }}><MotionClipPlayer key={preview.id} clip={preview} width={width - 32} />{actions(preview, true)}</ScrollView> : null}>{library ? <>
           <TextInput value={query} onChangeText={setQuery} onFocus={searchField.onFocus} onBlur={searchField.onBlur} style={searchField.surface} placeholder={t('motionLibrary.search')} accessibilityLabel={t('motionLibrary.search')} placeholderTextColor="#a1a1aa" className="mx-4 my-2 min-h-12 rounded-xl px-4 text-white" />
-          <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{categories.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} className={`min-h-11 justify-center rounded-xl px-4 ${item === category ? 'bg-white' : 'border border-white/20'}`}><Text style={{ color: category === item ? '#09090b' : '#d4d4d8' }}>{t(`motionLibrary.category${item}`)}</Text></Pressable>)}</ScrollView></View>
+          <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{shelves.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: shelf === item }} onPress={() => setShelf(item)} className={`min-h-11 justify-center rounded-xl px-4 ${item === shelf ? 'bg-white' : 'border border-white/20'}`}><Text style={{ color: shelf === item ? '#09090b' : '#d4d4d8' }}>{t(`motionLibrary.category${item}`)}</Text></Pressable>)}</ScrollView></View>
           <FlatList data={results} numColumns={2} keyExtractor={clip => clip.id} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={5} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 24 }} columnWrapperStyle={{ gap: 12 }}
-            ListEmptyComponent={<Text className="py-8 text-white/60">{t('explorePage.noResults')}</Text>} renderItem={({ item }) => card(item, (width - 44) / 2, true)} />
-        </>}
+            ListEmptyComponent={catalogFailed ? <LoadErrorState compact onRetry={() => setAttempt(value => value + 1)} />
+              : catalog.length ? <Text className="py-8 text-white/60">{t('explorePage.noResults')}</Text>
+              : <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />}
+            renderItem={({ item }) => card(item, (width - 44) / 2, true)} />
+        </> : null}</StepOver>
         <KeyboardSpace />
       </PageSafeArea>
     </Modal>
@@ -115,7 +133,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
     };
     return <View className="pt-3">
       {head(t('creator.startFromLook', { defaultValue: 'Start from a look' }))}
-      {error ? <Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)} className="min-h-11 px-4"><Text className="text-theme-neutrals-100">{t('motionLibrary.failed')} {t('common.retry')}</Text></Pressable> : <>
+      {error ? <LoadErrorState compact onRetry={() => setAttempt(value => value + 1)} /> : <>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: inset, paddingBottom: 12 }}>
           {extraChip}
           {categories.slice(0, 8).map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)}>
@@ -125,6 +143,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
               <Text className={`text-[13px] font-semibold ${item === category ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}`}>{t(`motionLibrary.category${item}`)}</Text>
             </View>
           </Pressable>)}
+          {!clips.length && [46, 62, 62, 68, 54].map((chip, index) => <SkeletonBlock key={index} style={{ width: chip, height: 32, borderRadius: 8 }} />)}
         </ScrollView>
         <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: inset }}>
           {[0, 1].map(side => <View key={side} style={{ width: column }}>
@@ -158,7 +177,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
             <View style={{ height: 44, borderRadius: 10, backgroundColor: 'hsla(0,0%,100%,1)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: 'hsla(240,10%,4%,1)', fontSize: 14, fontWeight: '700' }}>{t('creator.useThisLook', { defaultValue: 'Use this look' })}</Text></View>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: pick.name })} onPress={() => setPreview(pick)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-            <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'hsla(0,0%,0%,0.35)', borderWidth: 1, borderColor: 'hsla(0,0%,100%,0.3)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" color="white" size={18} /></View>
+            <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'hsla(0,0%,0%,0.35)', borderWidth: 1, borderColor: 'hsla(0,0%,100%,0.3)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" color="hsla(0,0%,100%,1)" size={18} /></View>
           </Pressable>
         </View>
         <View style={{ flexDirection: 'row', gap: 5, marginTop: 14 }}>
@@ -181,7 +200,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
   }
   return <View className="py-6">
     {!compact && <View className="px-4"><Text className="text-[30px] font-black leading-[33px] text-theme-neutrals-100">{t('motionLibrary.title')}</Text><Text className="mt-3 text-sm text-theme-neutrals-400">{t('motionLibrary.intro')}</Text></View>}
-    {error ? <Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)} className="min-h-11 px-4"><Text className="text-theme-neutrals-100">{t('motionLibrary.failed')} {t('common.retry')}</Text></Pressable> : <>
+    {error ? <LoadErrorState compact onRetry={() => setAttempt(value => value + 1)} /> : <>
       <View className={`${compact ? 'mb-2' : 'my-4'} flex-row items-center justify-between px-4`}><Pressable accessibilityRole="button" onPress={() => setLibrary(true)} className={compact ? 'min-h-11 justify-center px-3' : 'min-h-11 justify-center'}>{compact ? <SceneGlass radius={10} /> : null}<Text className="text-sm font-semibold text-theme-neutrals-100 underline">{clips.length ? t('motionLibrary.browse', { count: total }) : t('common.loading')}</Text></Pressable>
         {!compact && <View className="flex-row gap-2">{[-1, 1].map(direction => <Pressable key={direction} accessibilityRole="button" accessibilityLabel={t(direction < 0 ? 'maboroshiShowcase.previous' : 'maboroshiShowcase.next')} onPress={() => rail.current?.scrollTo({ x: Math.max(0, railOffset.current + direction * width * .8), animated: true })} className="h-11 w-11 items-center justify-center rounded-full border border-white/20"><Ionicons name={direction < 0 ? 'arrow-back' : 'arrow-forward'} color="white" size={18} /></Pressable>)}</View>}
       </View>

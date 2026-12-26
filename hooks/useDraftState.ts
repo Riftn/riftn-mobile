@@ -39,7 +39,12 @@ export function useStoredDraftState<T>(key: string | null, initial: T | (() => T
     try { if (raw) { const saved = JSON.parse(raw); if (saved && Object.prototype.hasOwnProperty.call(saved, 'value')) return { value: saved.value as T }; } } catch { /* Ignore invalid saved data. */ }
     return null;
   };
-  const read = () => parseRaw(key ? readDraft(key) : '')?.value ?? initialValue();
+  const read = () => {
+    const saved = parseRaw(key ? readDraft(key) : '')?.value;
+    // A lone space left behind is not a draft: it only hid the field's own hint.
+    if (typeof saved === 'string' && saved && !saved.trim()) return '' as T;
+    return saved ?? initialValue();
+  };
   const [state, setState] = useState(() => ({ key, value: read() }));
   // Reconcile during render: another account/item never paints the previous draft.
   let value = state.value;

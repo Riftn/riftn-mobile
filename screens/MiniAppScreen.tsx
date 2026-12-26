@@ -21,7 +21,7 @@ import { tokenLabel } from '../libs/token-label';
  * gets the session token: sign-in mints an app-scoped token on this side.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
 import { Image } from "expo-image";
@@ -530,15 +530,17 @@ export default function MiniAppScreen() {
         </Pressable>
         {app.iconUrl ? <Image source={{ uri: app.iconUrl }} style={styles.headerIcon} /> : null}
         <View style={styles.headerText}>
-          <Text numberOfLines={1} style={styles.headerName}>{app.name}</Text>
+          <View style={styles.nameRow}>
+            <Text numberOfLines={1} style={styles.headerName}>{app.name}</Text>
+            {app.badge === "verified" && (
+              <View accessible accessibilityLabel={t("miniApps.badge.verified")}>
+                <Icon name="CircleCheck" size={13} color="#D4D4D8" />
+              </View>
+            )}
+          </View>
           <Text numberOfLines={1} style={styles.headerDomain}>{app.url.host}</Text>
         </View>
-        {app.badge === "verified" ? (
-          <View style={[styles.badge, styles.badgeVerified]}>
-            <Icon name="CircleCheck" size={12} color="#7DD3FC" />
-            <Text style={[styles.badgeLabel, { color: "#7DD3FC" }]}>{t("miniApps.badge.verified")}</Text>
-          </View>
-        ) : app.badge === "unreviewed" ? (
+        {app.badge === "unreviewed" ? (
           <View style={[styles.badge, styles.badgeUnreviewed]}>
             <Icon name="ShieldAlert" size={12} color="#FCD34D" />
             <Text style={[styles.badgeLabel, { color: "#FCD34D" }]}>{t("miniApps.badge.unreviewed")}</Text>
@@ -571,7 +573,7 @@ export default function MiniAppScreen() {
             {app.iconUrl ? (
               <Image source={{ uri: app.iconUrl }} style={styles.splashIcon} />
             ) : (
-              <ActivityIndicator color={onAccent(app.splashBackground)} />
+              <Icon name="Blocks" size={48} color={onAccent(app.splashBackground)} />
             )}
             {/* The app picks this colour, so its name takes whichever ink reads on it. */}
             <Text style={[styles.splashName, { color: onAccent(app.splashBackground) }]}>{app.name}</Text>
@@ -599,10 +601,10 @@ const styles = StyleSheet.create({
   closeButton: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   headerIcon: { width: 24, height: 24, borderRadius: 6 },
   headerText: { flex: 1, minWidth: 0 },
-  headerName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  headerName: { flexShrink: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   headerDomain: { color: "#A1A1AA", fontSize: 11, fontFamily: "monospace" },
   badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeVerified: { backgroundColor: "rgba(14,165,233,0.15)" },
   badgeUnreviewed: { backgroundColor: "rgba(245,158,11,0.15)" },
   badgeDev: { backgroundColor: "rgba(255,255,255,0.1)" },
   badgeLabel: { fontSize: 11, fontWeight: "500" },

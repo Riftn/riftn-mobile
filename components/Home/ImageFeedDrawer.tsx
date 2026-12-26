@@ -39,7 +39,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Icon from "../ui/Icon";
-import FeedCard, { feedPhotoWidth } from "./FeedCard";
+import FeedCard from "./FeedCard";
+import { feedPhotoWidth } from "../../libs/feed-photo-width";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { useMatureCovered } from "./MatureTileCover";
 import { knownImageAspect } from "../../hooks/useImageAspect";

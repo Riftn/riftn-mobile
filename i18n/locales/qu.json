@@ -7249,7 +7249,6 @@
       "signInBody": "Kamachiyqa yachananmi maypi kaqniyki.",
       "battleUnderway": "Kamachiyki {{name}}wan qallarisqa",
       "challengeStillOpen": "Kamachiyki kachkanmi",
-      "returnToBoard": "Añayman kutiriy →",
       "openChallengeTitle": "Kamachiyta kichariy",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Kamachiy Paqariyta qallariy",
@@ -7269,7 +7268,6 @@
     "gamesRecord_one": "{{count}} pukllay · {{wins}}A {{losses}}Q {{draws}}K",
     "gamesRecord_other": "{{count}} pukllaykuna · {{wins}}A {{losses}}Q {{draws}}K",
     "kingsGambitBoardTitle": "Chaninchay",
-    "kingsGambitBoardBlurb": "Elo llapa kawsay-ñiqpi pukllaykunapi. Llapanku 1200manta qallarinku; kallpasapa pukllaqta atipayqa pisi kallpayuqta atipaymanta aswan chaniyuq, chayrayku iskay kaq qullqi-wayaqawan ñiqita mana wicharichiy atikunchu.",
     "kingsGambitBoardEmpty": "Manaraq ima kawsay-ñiqpi pukllaypas tukunchu. Huk atipanakuyta kichay.",
     "needsConnection": "Pukllayqa riftn.com kaqmanta sirwisqa chaymanta kichaptiyki uraykachisqa, chayrayku huk llamk'aq tinkiyta ñawpaq kuti necesitan. Qampa kaqniykita qhaway hinaspa hukmanta kallpachakuy."
   },
@@ -9179,7 +9177,6 @@
     "toLabel": "Mayman:",
     "suggested": "Yuyaychasqa",
     "noAccountsFound": "Manam cuentakunata tarirqanchu",
-    "trySearching": "Suti sutinwan icha qullqi waqaychanan sutinwan maskayta qaway",
     "searchHint": "Rimayta qallarinaykipaq ruraqpa sutinwan maskay icha qullqi waqaychanan sutinta kaspay",
     "pinnedMessage": "Qillqasqa Watiqasqa",
     "unpinMessage": "Qillqasqa watiqasqata hurquy",
@@ -9224,10 +9221,7 @@
       "youFollow": "Qatisqayki runakuna",
       "chattedBefore": "Rimanakunkichik",
       "mutual": "Iskaynin",
-      "dmsOff": "DMkuna wisq'asqa",
-      "keepTyping": "Qillqaypuni llapanta maskanaykipaq",
-      "sayHi": "Pimanpas napaykuy",
-      "typeAny": "Ima sutitapas utaq @runa sutitapas qillqay"
+      "dmsOff": "DMkuna wisq'asqa"
     },
     "download": "Uraykachiy",
     "retrySend": "Yapamanta ruway",

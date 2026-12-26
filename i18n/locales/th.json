@@ -7270,7 +7270,6 @@
       "signInBody": "ล็อบบี้จำเป็นต้องรู้ว่าคุณใช้ธงของใคร",
       "battleUnderway": "การต่อสู้ของคุณกับ {{name}} กำลังดำเนินอยู่",
       "challengeStillOpen": "การท้าทายของคุณยังคงเปิดอยู่",
-      "returnToBoard": "กลับไปที่กระดาน →",
       "openChallengeTitle": "เปิดการท้าทาย",
       "minutes": "{{count}} นาที",
       "kingsGambitOpening": "การเปิดแบบคิงส์แกมบิต",
@@ -7290,7 +7289,6 @@
     "gamesRecord_one": "{{count}} เกม · ชนะ {{wins}} แพ้ {{losses}} เสมอ {{draws}}",
     "gamesRecord_other": "{{count}} เกม · ชนะ {{wins}} แพ้ {{losses}} เสมอ {{draws}}",
     "kingsGambitBoardTitle": "เรตติ้ง",
-    "kingsGambitBoardBlurb": "Elo จากทุกแมตช์ออนไลน์ ทุกคนเริ่มที่ 1200 ชนะผู้เล่นที่เก่งกว่าได้คะแนนมากกว่าชนะผู้เล่นที่อ่อนกว่า จึงปั่นอันดับด้วยกระเป๋าที่สองไม่ได้",
     "kingsGambitBoardEmpty": "ยังไม่มีแมตช์ออนไลน์ที่จบลง เปิดคำท้าเลย"
   },
   "videoLooks": {
@@ -9199,7 +9197,6 @@
     "toLabel": "ถึง:",
     "suggested": "แนะนำ",
     "noAccountsFound": "ไม่พบ บัญชี",
-    "trySearching": "ลองค้นหาด้วยชื่อผู้ใช้หรือที่อยู่กระเป๋าเงินของพวกเขา",
     "searchHint": "ค้นหาผู้ใช้ด้วยชื่อผู้ใช้ หรือวางที่อยู่กระเป๋าเงินของพวกเขาเพื่อเริ่มแชท",
     "pinnedMessage": "ข้อความปักหมุด",
     "unpinMessage": "เลิกปักหมุดข้อความ",
@@ -9257,10 +9254,7 @@
       "youFollow": "คนที่คุณติดตาม",
       "chattedBefore": "เคยคุยกัน",
       "mutual": "ติดตามกันและกัน",
-      "dmsOff": "ปิด DM",
-      "keepTyping": "พิมพ์ต่อเพื่อค้นหาทุกคน",
-      "sayHi": "ทักทายใครสักคน",
-      "typeAny": "พิมพ์ชื่อหรือ @username ใดก็ได้"
+      "dmsOff": "ปิด DM"
     },
     "download": "ดาวน์โหลด",
     "retrySend": "ลองใหม่",

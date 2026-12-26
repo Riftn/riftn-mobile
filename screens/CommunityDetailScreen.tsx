@@ -66,6 +66,7 @@ import CommunityEventsTab from "../components/Events/CommunityEventsTab";
 import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
 import { CommunityManageSheet, type ManageTabKey } from "../components/Communities/manage/CommunityManageSheet";
 import Avatar from "../components/common/Avatar";
+import { avatarRadius } from "../libs/avatar-shape";
 import { getAvatarUrl } from "../libs/misc";
 import { getAccountSummaries, type AccountSummary } from "../services/user.service";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -1129,11 +1130,13 @@ const CommunityDetailScreen: React.FC = () => {
                 className="mx-4 py-3 border-b border-white/5 flex-row items-center justify-between gap-2"
               >
                 <View className="flex-row items-center gap-3 flex-1 min-w-0">
-                  <Avatar
-                    uri={avatar && avatar !== "default-avatar" ? avatar : undefined}
-                    size={36}
-                    name={name}
-                  />
+                  {waiting ? <SkeletonBlock style={styles.faceWaiting} /> : (
+                    <Avatar
+                      uri={avatar && avatar !== "default-avatar" ? avatar : undefined}
+                      size={36}
+                      name={name}
+                    />
+                  )}
                   <View className="flex-1 min-w-0">
                     <View className="flex-row items-center gap-1.5">
                       {m.role === "owner" && <Icon name="Crown" size={13} color="#fff" />}
@@ -1315,6 +1318,7 @@ const CommunityDetailScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  faceWaiting: { width: 36, height: 36, borderRadius: avatarRadius(36) },
   nameWaiting: { width: 112, height: 12, borderRadius: 4, marginVertical: 4 },
   handleWaiting: { width: 76, height: 10, borderRadius: 4, marginTop: 5, marginBottom: 3 },
   joinFirst: { padding: 12 },

@@ -186,7 +186,7 @@ function RemoteStageShot({ participant, level }: { participant: GroupParticipant
 
 function StageName({ participant, selfName, muted, talking }: { participant: GroupParticipant | null; selfName: string | null; muted: boolean; talking: boolean }) {
   const peer = usePeerIdentity(participant?.wallet ?? "");
-  const shown = selfName ?? (participant?.wallet ? peer.name : "…");
+  const shown = selfName ?? (participant?.wallet ? peer.name : "");
   return (
     <View style={styles.name} pointerEvents="none">
       {muted ? <Icon name="MicOff" size={14} color="#FFFFFF" /> : <Meter on={talking} />}
@@ -261,7 +261,7 @@ const RemoteStripTile = React.memo(function RemoteStripTile({ participant, talki
   const onPress = React.useCallback(() => onPin(uid), [onPin, uid]);
   return (
     <StripTile
-      name={participant.wallet ? peer.name : "…"}
+      name={participant.wallet ? peer.name : ""}
       avatarUrl={peer.avatarUrl}
       muted={!participant.audio}
       talking={talking}

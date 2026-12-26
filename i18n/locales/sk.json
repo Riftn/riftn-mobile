@@ -7327,7 +7327,6 @@
       "signInBody": "Lobby potrebuje vedieť, aký banner máš.",
       "battleUnderway": "Tvoja bitka s {{name}} je v plnom prúde",
       "challengeStillOpen": "Tvoja výzva je stále otvorená",
-      "returnToBoard": "Návrat k šachovnici →",
       "openChallengeTitle": "Otvoriť výzvu",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Šachová výzva kráľa",
@@ -7347,7 +7346,6 @@
     "gamesRecord_one": "{{count}} partia · {{wins}}V {{losses}}P {{draws}}R",
     "gamesRecord_other": "{{count}} partií · {{wins}}V {{losses}}P {{draws}}R",
     "kingsGambitBoardTitle": "Hodnotenie",
-    "kingsGambitBoardBlurb": "Elo zo všetkých online partií. Všetci začínajú na 1200; výhra nad silnejším hráčom má väčšiu hodnotu než nad slabším, takže rebríček sa nedá nahnať druhou peňaženkou.",
     "kingsGambitBoardEmpty": "Zatiaľ sa neskončila žiadna online partia. Vyzvi niekoho."
   },
   "videoLooks": {
@@ -9256,7 +9254,6 @@
     "toLabel": "Komu:",
     "suggested": "Navrhované",
     "noAccountsFound": "Nenašli sa žiadne účty",
-    "trySearching": "Skúste vyhľadať podľa ich používateľského mena alebo adresy peňaženky",
     "searchHint": "Vyhľadajte používateľa podľa používateľského mena alebo prilepte jeho adresu peňaženky, aby ste mohli začať chatovať",
     "pinnedMessage": "Pripnutá správa",
     "unpinMessage": "Odopnúť správu",
@@ -9301,10 +9298,7 @@
       "youFollow": "Ľudia, ktorých sledujete",
       "chattedBefore": "Píšete si",
       "mutual": "Vzájomné",
-      "dmsOff": "DM vypnuté",
-      "keepTyping": "Píšte ďalej a hľadajte medzi všetkými",
-      "sayHi": "Pozdravte niekoho",
-      "typeAny": "Zadajte akékoľvek meno alebo @používateľa"
+      "dmsOff": "DM vypnuté"
     },
     "download": "Stiahnuť",
     "retrySend": "Skúsiť znova",

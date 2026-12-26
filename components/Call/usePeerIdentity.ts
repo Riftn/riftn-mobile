@@ -128,8 +128,10 @@ export function introducePeer(peerAddress: string, name: string, avatarPath?: st
  * phone with `0x1234...abcd`. While it is in flight the name from an earlier
  * call shows, or "Someone"; never the wallet address.
  */
-export function usePeerIdentity(peerAddress: string): PeerIdentity {
-  const address = peerAddress.toLowerCase();
+export function usePeerIdentity(peerAddress: string | null | undefined): PeerIdentity {
+  // A call that is just starting or ending may not know its other side: a
+  // missing address took the whole app down with it.
+  const address = (peerAddress ?? "").toLowerCase();
   const [identity, setIdentity] = useState<Resolved | null>(null);
 
   useEffect(() => {

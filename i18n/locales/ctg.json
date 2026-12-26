@@ -7308,7 +7308,6 @@
       "signInBody": "লবি আপনার ব্যানার জানতে চায়।",
       "battleUnderway": "{{name}} এর সাথে আপনার যুদ্ধ চলছে",
       "challengeStillOpen": "আপনার চ্যালেঞ্জ এখনও খোলা আছে",
-      "returnToBoard": "বোর্ডে ফিরে যান →",
       "openChallengeTitle": "একটি চ্যালেঞ্জ খুলুন",
       "minutes": "{{count}} মিনিট",
       "kingsGambitOpening": "কিং'স গ্যাম্বিট ওপেনিং",
@@ -7328,7 +7327,6 @@
     "gamesRecord_one": "{{count}} গেম · {{wins}}জ {{losses}}হা {{draws}}ড্র",
     "gamesRecord_other": "{{count}} গেম · {{wins}}জ {{losses}}হা {{draws}}ড্র",
     "kingsGambitBoardTitle": "রেটিং",
-    "kingsGambitBoardBlurb": "সব অনলাইন ম্যাচর Elo। সবাই ১২০০ থেকি শুরু গরে; শক্ত খেলোয়াড়রে হারাইলে দুর্বলরে হারাইবার চেয়ে বেশি পাইবা, তাই দ্বিতীয় ওয়ালেট দি র‍্যাঙ্ক বাড়ানি ন যায়।",
     "kingsGambitBoardEmpty": "এখনো কোনো অনলাইন ম্যাচ শেষ ন অয়। একখান চ্যালেঞ্জ খোলন।"
   },
   "videoLooks": {
@@ -9241,7 +9239,6 @@
     "unblockToSend": "মেসেজ পাঠাইবার লাগি আনব্লক কর",
     "newMessage": "নতুন বার্তা",
     "suggested": "সাজেশন",
-    "trySearching": "ওইনর ইউজারনেম বা ওয়ালেট অ্যাড্রেস দিয়া সার্চ করিয়ুন",
     "searchHint": "User name-র লগে সার্চ করবা বা তার ওয়ালেট এড্রেস পেস্ট করবা চ্যাট শুরু করনের লাই",
     "pinnedMessage": "পিন করা মেসেজ",
     "unpinMessage": "মেসেজ আনপিন কর",
@@ -9289,10 +9286,7 @@
       "youFollow": "যারারে তুঁই ফলো গরো",
       "chattedBefore": "তোঁয়ারা কথা কও",
       "mutual": "মিউচুয়াল",
-      "dmsOff": "DM বন্ধ",
-      "keepTyping": "বেয়াগ্গুনরে খুজিবার লাই লেখি যাও",
-      "sayHi": "কেউরে হাই কও",
-      "typeAny": "যিয়ান নাম বা @username লেখো"
+      "dmsOff": "DM বন্ধ"
     },
     "download": "ডাউনলোড",
     "retrySend": "আবার চেষ্টা গরো",

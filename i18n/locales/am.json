@@ -7231,7 +7231,6 @@
       "signInBody": "ሎቢው የማንን ባንዲራ እንደምታውለበልብ ማወቅ አለበት።",
       "battleUnderway": "ከ{{name}} ጋር የነበረህ ጦርነት በመካሄድ ላይ ነው።",
       "challengeStillOpen": "ያቀረብከው ፈተና ክፍት ነው።",
-      "returnToBoard": "ወደ ሰሌዳው ተመለስ →",
       "openChallengeTitle": "ፈተና ክፈት",
       "minutes": "{{count}} ደቂቃ",
       "kingsGambitOpening": "የኪንግስ ጋምቢት መክፈቻ",
@@ -7251,7 +7250,6 @@
     "gamesRecord_one": "{{count}} ጨዋታ · {{wins}}ድ {{losses}}ሽ {{draws}}አ",
     "gamesRecord_other": "{{count}} ጨዋታዎች · {{wins}}ድ {{losses}}ሽ {{draws}}አ",
     "kingsGambitBoardTitle": "ደረጃ ነጥብ",
-    "kingsGambitBoardBlurb": "በሁሉም የመስመር ላይ ጨዋታዎች ላይ Elo። ሁሉም ከ1200 ይጀምራሉ፤ ጠንካራ ተጫዋችን ማሸነፍ ደካማን ከማሸነፍ የበለጠ ዋጋ አለው፣ ስለዚህ በሁለተኛ ዋሌት ደረጃውን ማሳደግ አይቻልም።",
     "kingsGambitBoardEmpty": "እስካሁን ምንም የመስመር ላይ ጨዋታ አልተጠናቀቀም። ፈተና ይክፈቱ።"
   },
   "videoLooks": {
@@ -9168,7 +9166,6 @@
     "toLabel": "ወደ፡",
     "suggested": "የሚመከሩ",
     "noAccountsFound": "መለያዎች አልተገኙም።",
-    "trySearching": "በተጠቃሚ ስማቸው ወይም የኪስ ቦርሳ አድራሻቸው ለመፈለግ ይሞክሩ።",
     "searchHint": "በተጠቃሚ ስም ተጠቃሚን ይፈልጉ ወይም ለመወያየት ለመጀመር የኪስ ቦርሳ አድራሻቸውን ይለጥፉ።",
     "pinnedMessage": "የተሰካ መልዕክት",
     "unpinMessage": "መልዕክቱን ይንቀሉ",
@@ -9213,10 +9210,7 @@
       "youFollow": "የሚከተሏቸው ሰዎች",
       "chattedBefore": "ትወያያላችሁ",
       "mutual": "የጋራ",
-      "dmsOff": "DMs ጠፍተዋል",
-      "keepTyping": "ሁሉንም ለመፈለግ መተየብዎን ይቀጥሉ",
-      "sayHi": "ለአንድ ሰው ሰላም ይበሉ",
-      "typeAny": "ማንኛውንም ስም ወይም @የተጠቃሚ ስም ይተይቡ"
+      "dmsOff": "DMs ጠፍተዋል"
     },
     "download": "አውርድ",
     "retrySend": "እንደገና ሞክር",

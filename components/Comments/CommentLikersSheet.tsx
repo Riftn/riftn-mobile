@@ -17,7 +17,7 @@ import { PAGE_LEAD } from "../../libs/pageLead";
  * Same glass chrome as ReactionInfoSheet so the two read as one family.
  */
 
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -58,6 +58,7 @@ import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import LoadErrorState from "../ui/LoadErrorState";
 import { personName } from "../../libs/person-name";
 const SHEET_FRACTION = 0.6;
 const PAGE_LIMIT = 50;
@@ -152,6 +153,11 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
   const [anonymousCount, setAnonymousCount] = useState(0);
   const [canView, setCanView] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  // As many waiting rows as there are people: one reaction showed six.
+  const waitingRows = useMemo(() => localReactions
+    ? Math.min(6, Math.max(1, new Set(Object.values(localReactions).flat().map((who) => who.toLowerCase())).size))
+    : 6, [localReactions]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -205,6 +211,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           setPeople(rows);
           setPage(0);
           setHasMore(false);
+          setFailed(false);
           return;
         }
         const chat = chatMessageId != null
@@ -218,9 +225,10 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
         setPeople((prev) => (pageNum === 0 ? res.data : [...prev, ...res.data]));
         setPage(pageNum);
         setHasMore(!!res.pagination?.hasMore);
+        setFailed(false);
       } catch (e) {
         console.error("[CommentLikersSheet] fetch error:", e);
-        if (pageNum === 0) setPeople([]);
+        if (pageNum === 0) { setPeople([]); setFailed(true); }
         setHasMore(false);
       } finally {
         setLoading(false);
@@ -329,7 +337,9 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           ) : null}
 
           {loading ? (
-            <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} />
+            <PageContentSkeleton section count={waitingRows} style={{ paddingTop: 12 }} />
+          ) : failed ? (
+            <LoadErrorState compact onRetry={() => fetchPage(0)} />
           ) : !canView ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
               <Text style={{ color: "#6F7174", fontSize: 14, textAlign: "center" }}>

@@ -7,10 +7,13 @@ export interface MotionClip {
 export interface MotionCatalog { captured: string; total?: number; clips: MotionClip[] }
 let catalogRequest: Promise<MotionCatalog> | undefined;
 let featuredRequest: Promise<MotionCatalog> | undefined;
+let featured: MotionCatalog | undefined;
+/** The featured clips when they are already here, so a page opened again starts with them on it. */
+export const featuredMotionClips = (): MotionCatalog | undefined => featured;
 export function loadFeaturedMotionClips(): Promise<MotionCatalog> {
   if (!featuredRequest) featuredRequest = fetch('https://riftn.com/creator-clips/featured.json').then(async response => {
     if (!response.ok) throw new Error('Motion library could not load.');
-    return await response.json() as MotionCatalog;
+    return featured = await response.json() as MotionCatalog;
   }).catch(error => { featuredRequest = undefined; throw error; });
   return featuredRequest;
 }

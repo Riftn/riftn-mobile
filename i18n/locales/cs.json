@@ -7225,7 +7225,6 @@
       "signInBody": "Lobby musí vědět, jakou vlajku nosíte.",
       "battleUnderway": "Vaše bitva s {{name}} je v průběhu",
       "challengeStillOpen": "Vaše výzva je stále otevřená",
-      "returnToBoard": "Vrátit se na desku →",
       "openChallengeTitle": "Otevřít výzvu",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Otevření Královského gambitu",
@@ -7245,7 +7244,6 @@
     "gamesRecord_one": "{{count}} partie · {{wins}}V {{losses}}P {{draws}}R",
     "gamesRecord_other": "{{count}} partií · {{wins}}V {{losses}}P {{draws}}R",
     "kingsGambitBoardTitle": "Hodnocení",
-    "kingsGambitBoardBlurb": "Elo ze všech online partií. Všichni začínají na 1200; výhra nad silnějším hráčem má větší hodnotu než nad slabším, takže žebříček nejde nahnat druhou peněženkou.",
     "kingsGambitBoardEmpty": "Zatím neskončila žádná online partie. Vyzvi někoho."
   },
   "videoLooks": {
@@ -9162,7 +9160,6 @@
     "toLabel": "Komu:",
     "suggested": "Navrhované",
     "noAccountsFound": "Žádné účty nenalezeny",
-    "trySearching": "Zkuste vyhledat podle jejich uživatelského jména nebo adresy peněženky",
     "searchHint": "Vyhledejte uživatele podle uživatelského jména nebo vložte jejich adresu peněženky a začněte chatovat",
     "pinnedMessage": "Připnutá zpráva",
     "unpinMessage": "Odstranit připnutí zprávy",
@@ -9207,10 +9204,7 @@
       "youFollow": "Lidé, které sledujete",
       "chattedBefore": "Píšete si",
       "mutual": "Vzájemní",
-      "dmsOff": "DM vypnuté",
-      "keepTyping": "Pište dál a hledejte mezi všemi",
-      "sayHi": "Pozdravte někoho",
-      "typeAny": "Napište jakékoli jméno nebo @uživatelské jméno"
+      "dmsOff": "DM vypnuté"
     },
     "download": "Stáhnout",
     "retrySend": "Zkusit znovu",

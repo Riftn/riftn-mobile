@@ -7227,7 +7227,6 @@
       "signInBody": "લોબીને જાણવાની જરૂર છે કે તમે કોનો ધ્વજ ઉડાવો છો.",
       "battleUnderway": "{{name}} સાથેની તમારી લડાઈ ચાલુ છે",
       "challengeStillOpen": "તમારો પડકાર હજુ ખુલ્લો છે",
-      "returnToBoard": "બોર્ડ પર પાછા ફરો →",
       "openChallengeTitle": "પડકાર ખોલો",
       "minutes": "{{count}} મિન",
       "kingsGambitOpening": "કિંગ્સ ગેમ્બિટ ઓપનિંગ",
@@ -7247,7 +7246,6 @@
     "gamesRecord_one": "{{count}} ગેમ · {{wins}}જી {{losses}}હા {{draws}}ડ્રો",
     "gamesRecord_other": "{{count}} ગેમ · {{wins}}જી {{losses}}હા {{draws}}ડ્રો",
     "kingsGambitBoardTitle": "રેટિંગ",
-    "kingsGambitBoardBlurb": "બધી ઓનલાઇન મેચોનું Elo. બધા 1200થી શરૂ કરે છે; મજબૂત ખેલાડીને હરાવવું નબળાને હરાવવા કરતાં વધુ મૂલ્યવાન છે, તેથી બીજા વૉલેટથી રેન્ક વધારી શકાતો નથી.",
     "kingsGambitBoardEmpty": "હજુ કોઈ ઓનલાઇન મેચ પૂરી થઈ નથી. ચેલેન્જ ખોલો."
   },
   "videoLooks": {
@@ -9164,7 +9162,6 @@
     "toLabel": "પ્રતિ:",
     "suggested": "સૂચવેલ",
     "noAccountsFound": "કોઈ એકાઉન્ટ મળ્યા નથી",
-    "trySearching": "તેમના વપરાશકર્તા નામ અથવા વોલેટ સરનામાં સાથે શોધવાનો પ્રયાસ કરો",
     "searchHint": "વપરાશકર્તા નામ દ્વારા વપરાશકર્તા શોધો અથવા ચેટ શરૂ કરવા માટે તેમનું વોલેટ સરનામું પેસ્ટ કરો",
     "pinnedMessage": "પિન કરેલો સંદેશ",
     "unpinMessage": "સંદેશ અનપિન કરો",
@@ -9209,10 +9206,7 @@
       "youFollow": "તમે ફોલો કરો છો તે લોકો",
       "chattedBefore": "તમે વાત કરો છો",
       "mutual": "પરસ્પર",
-      "dmsOff": "DM બંધ",
-      "keepTyping": "બધામાં શોધવા માટે ટાઇપ કરતા રહો",
-      "sayHi": "કોઈને હાય કહો",
-      "typeAny": "કોઈપણ નામ અથવા @username ટાઇપ કરો"
+      "dmsOff": "DM બંધ"
     },
     "download": "ડાઉનલોડ",
     "retrySend": "ફરી પ્રયાસ કરો",

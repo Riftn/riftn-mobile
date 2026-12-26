@@ -7231,7 +7231,6 @@
       "signInBody": "A lobbinak tudnia kell, melyik zászlót lengeted.",
       "battleUnderway": "A csatád {{name}} ellen elkezdődött",
       "challengeStillOpen": "A kihívásod még nyitva van",
-      "returnToBoard": "Vissza a táblához →",
       "openChallengeTitle": "Nyiss meg egy kihívást",
       "minutes": "{{count}} perc",
       "kingsGambitOpening": "King's Gambit megnyitás",
@@ -7251,7 +7250,6 @@
     "gamesRecord_one": "{{count}} játszma · {{wins}}Gy {{losses}}V {{draws}}D",
     "gamesRecord_other": "{{count}} játszma · {{wins}}Gy {{losses}}V {{draws}}D",
     "kingsGambitBoardTitle": "Értékelés",
-    "kingsGambitBoardBlurb": "Elo minden online játszma alapján. Mindenki 1200-ról indul; egy erősebb játékos legyőzése többet ér, mint egy gyengébbé, így a ranglista nem tolható fel egy második tárcával.",
     "kingsGambitBoardEmpty": "Még egyetlen online játszma sem ért véget. Nyiss egy kihívást."
   },
   "videoLooks": {
@@ -9168,7 +9166,6 @@
     "toLabel": "Címzett:",
     "suggested": "Javasolt",
     "noAccountsFound": "Nem található fiók",
-    "trySearching": "Próbáld meg a felhasználónévük vagy a pénztárcacímük alapján keresni",
     "searchHint": "Keress felhasználót felhasználónév alapján, vagy illessz be egy pénztárcacímüket a csevegés megkezdéséhez",
     "pinnedMessage": "Rögzített üzenet",
     "unpinMessage": "Üzenet rögzítésének megszüntetése",
@@ -9213,10 +9210,7 @@
       "youFollow": "Akiket követsz",
       "chattedBefore": "Beszélgettetek",
       "mutual": "Kölcsönös",
-      "dmsOff": "DM kikapcsolva",
-      "keepTyping": "Gépelj tovább a mindenki közötti kereséshez",
-      "sayHi": "Köszönj valakinek",
-      "typeAny": "Írj be bármilyen nevet vagy @felhasználónevet"
+      "dmsOff": "DM kikapcsolva"
     },
     "download": "Letöltés",
     "retrySend": "Újra",

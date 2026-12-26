@@ -7239,7 +7239,6 @@
       "signInBody": "Lobby-ul trebuie să știe ce banner poartă.",
       "battleUnderway": "Bătălia ta cu {{name}} este în desfășurare",
       "challengeStillOpen": "Provocarea ta este încă deschisă",
-      "returnToBoard": "Întoarce-te la tablă →",
       "openChallengeTitle": "Deschide o provocare",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Deschidere Gambit Reginei",
@@ -7259,7 +7258,6 @@
     "gamesRecord_one": "{{count}} partidă · {{wins}}V {{losses}}Î {{draws}}R",
     "gamesRecord_other": "{{count}} partide · {{wins}}V {{losses}}Î {{draws}}R",
     "kingsGambitBoardTitle": "Rating Elo",
-    "kingsGambitBoardBlurb": "Elo pe toate partidele online. Toți pornesc de la 1200; o victorie împotriva unui jucător mai puternic valorează mai mult decât una împotriva unuia mai slab, așa că clasamentul nu poate fi umflat cu un al doilea portofel.",
     "kingsGambitBoardEmpty": "Nicio partidă online nu s-a încheiat încă. Deschide o provocare."
   },
   "videoLooks": {
@@ -9166,7 +9164,6 @@
     "toLabel": "Către:",
     "suggested": "Sugerat",
     "noAccountsFound": "Nu au fost găsite conturi",
-    "trySearching": "Încearcă să cauți după numele de utilizator sau adresa portofelului",
     "searchHint": "Caută un utilizator după numele de utilizator sau lipește adresa portofelului pentru a începe conversația",
     "pinnedMessage": "Mesaj fixat",
     "unpinMessage": "Elimină fixarea mesajului",
@@ -9213,10 +9210,7 @@
       "youFollow": "Persoane pe care le urmărești",
       "chattedBefore": "Vorbiți",
       "mutual": "Reciproc",
-      "dmsOff": "DM-uri dezactivate",
-      "keepTyping": "Continuă să scrii ca să cauți pe toată lumea",
-      "sayHi": "Salută pe cineva",
-      "typeAny": "Scrie orice nume sau @username"
+      "dmsOff": "DM-uri dezactivate"
     },
     "download": "Descarcă",
     "retrySend": "Încearcă din nou",

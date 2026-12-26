@@ -7205,7 +7205,6 @@
       "signInBody": "Lobbyen skal vide, hvilket banner du bærer.",
       "battleUnderway": "Din kamp mod {{name}} er i gang",
       "challengeStillOpen": "Din udfordring er stadig åben",
-      "returnToBoard": "Tilbage til brættet →",
       "openChallengeTitle": "Åbn en udfordring",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Kongens Gambit åbning",
@@ -7225,7 +7224,6 @@
     "gamesRecord_one": "{{count}} parti · {{wins}}V {{losses}}T {{draws}}U",
     "gamesRecord_other": "{{count}} partier · {{wins}}V {{losses}}T {{draws}}U",
     "kingsGambitBoardTitle": "Ratingtal",
-    "kingsGambitBoardBlurb": "Elo på tværs af alle online-partier. Alle starter på 1200; at slå en stærkere spiller er mere værd end at slå en svagere, så stigen kan ikke pumpes op med en ekstra wallet.",
     "kingsGambitBoardEmpty": "Intet online-parti er afsluttet endnu. Åbn en udfordring."
   },
   "videoLooks": {
@@ -9142,7 +9140,6 @@
     "toLabel": "Til:",
     "suggested": "Foreslået",
     "noAccountsFound": "Ingen konti fundet",
-    "trySearching": "Prøv at søge med deres brugernavn eller wallet-adresse",
     "searchHint": "Søg efter en bruger efter brugernavn eller indsæt deres wallet-adresse for at starte en chat",
     "pinnedMessage": "Fastgjort besked",
     "unpinMessage": "Fjern fastgørelse af besked",
@@ -9187,10 +9184,7 @@
       "youFollow": "Folk du følger",
       "chattedBefore": "I skriver sammen",
       "mutual": "Gensidig",
-      "dmsOff": "DM'er slået fra",
-      "keepTyping": "Skriv videre for at søge blandt alle",
-      "sayHi": "Sig hej til nogen",
-      "typeAny": "Skriv et navn eller @brugernavn"
+      "dmsOff": "DM'er slået fra"
     },
     "retrySend": "Prøv igen",
     "discardSend": "Fjern",

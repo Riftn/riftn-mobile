@@ -24,6 +24,20 @@ export function useLookCardWidth(): number {
   return Math.round(Math.min(inside * 0.6, 260));
 }
 
+/** Where the row opens: on the picked card, or at its end when the last cards all fit. */
+export function startOffset(activeIndex: number, count: number, step: number, cardW: number, viewport: number): number {
+  const end = Math.max(0, (count - 1) * step + cardW + BENTO_PAD * 2 - viewport);
+  return Math.min(end, Math.max(0, activeIndex * step));
+}
+
+/** First and last card in view. A card counts once a quarter of it shows. */
+export function cardsInView(x: number, viewport: number, cardW: number, step: number, count: number): [number, number] {
+  return [
+    Math.max(0, Math.ceil((x - BENTO_PAD - cardW * 0.75) / step)),
+    Math.min(count - 1, Math.floor((x - BENTO_PAD + viewport - cardW * 0.25) / step)),
+  ];
+}
+
 export default function LookCarousel({
   count,
   activeIndex,
@@ -36,20 +50,26 @@ export default function LookCarousel({
 }) {
   const cardW = useLookCardWidth();
   const step = cardW + GAP;
+  const { width: windowW } = useWindowDimensions();
   const scroller = useRef<ScrollView>(null);
   const [viewport, setViewport] = useState(0);
-  const [range, setRange] = useState<[number, number]>([0, -1]);
-  const [seen, setSeen] = useState<Set<number>>(() => new Set());
+  // The row opens ON the picked card, drawn. Scrolled there after its first layout, it
+  // showed the first cards for a moment and then jumped.
+  const [start] = useState(() => ({ x: startOffset(activeIndex, count, step, cardW, windowW), y: 0 }));
+  const [range, setRange] = useState<[number, number]>(() => cardsInView(start.x, windowW, cardW, step, count));
+  const [seen, setSeen] = useState<Set<number>>(() => {
+    const first = new Set<number>();
+    for (let i = range[0]; i <= range[1]; i++) first.add(i);
+    return first;
+  });
   const opened = useRef(false);
   const events = usePanelScrollEvents();
-  const visible = useRef<[number, number]>([0, -1]);
+  const visible = useRef<[number, number]>(range);
 
   const update = useCallback(
     (x: number, w: number) => {
       if (!w) return;
-      // A card counts as in view once a quarter of it shows.
-      const first = Math.max(0, Math.ceil((x - BENTO_PAD - cardW * 0.75) / step));
-      const last = Math.min(count - 1, Math.floor((x - BENTO_PAD + w - cardW * 0.25) / step));
+      const [first, last] = cardsInView(x, w, cardW, step, count);
       if (visible.current[0] === first && visible.current[1] === last) return;
       visible.current = [first, last];
       setRange(visible.current);
@@ -70,12 +90,12 @@ export default function LookCarousel({
       setViewport(w);
       if (opened.current) return;
       opened.current = true;
-      // Open on the picked card, so a pick far along the row isn't lost.
-      const x = activeIndex > 0 ? Math.max(0, activeIndex * step) : 0;
-      if (x > 0) scroller.current?.scrollTo({ x, animated: false });
+      // Now the row's real width is known. Usually the same place it already opened on.
+      const x = startOffset(activeIndex, count, step, cardW, w);
+      if (Math.abs(x - start.x) > 1) scroller.current?.scrollTo({ x, animated: false });
       update(x, w);
     },
-    [activeIndex, step, update],
+    [activeIndex, count, step, cardW, start, update],
   );
 
   const onScroll = useCallback(
@@ -90,6 +110,7 @@ export default function LookCarousel({
       ref={scroller}
       {...events}
       horizontal
+      contentOffset={start}
       accessibilityRole="radiogroup"
       showsHorizontalScrollIndicator={false}
       decelerationRate="fast"

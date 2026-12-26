@@ -7227,7 +7227,6 @@
       "signInBody": "Predvorje treba znati čiji barjak vijoriš.",
       "battleUnderway": "Tvoja bitka s {{name}} je u tijeku",
       "challengeStillOpen": "Tvoj izazov je još otvoren",
-      "returnToBoard": "Vrati se na ploču →",
       "openChallengeTitle": "Otvori izazov",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Kraljev gambit otvaranje",
@@ -7247,7 +7246,6 @@
     "gamesRecord_one": "{{count}} partija · {{wins}}P {{losses}}I {{draws}}R",
     "gamesRecord_other": "{{count}} partija · {{wins}}P {{losses}}I {{draws}}R",
     "kingsGambitBoardTitle": "Rejting",
-    "kingsGambitBoardBlurb": "Elo kroz sve online partije. Svi počinju od 1200; pobjeda nad jačim igračem vrijedi više od pobjede nad slabijim, pa se ljestvica ne može napumpati drugim novčanikom.",
     "kingsGambitBoardEmpty": "Nijedna online partija još nije završila. Otvori izazov."
   },
   "videoLooks": {
@@ -9164,7 +9162,6 @@
     "toLabel": "Za:",
     "suggested": "Predloženo",
     "noAccountsFound": "Nema pronađenih računa",
-    "trySearching": "Pokušajte pretraživati ​​njihovim korisničkim imenom ili adresom novčanika",
     "searchHint": "Pretražite korisnika po korisničkom imenu ili zalijepite njihovu adresu novčanika da biste započeli razgovor",
     "pinnedMessage": "Prikvačena poruka",
     "unpinMessage": "Odlijepi poruku",
@@ -9209,10 +9206,7 @@
       "youFollow": "Ljudi koje pratite",
       "chattedBefore": "Dopisujete se",
       "mutual": "Uzajamno",
-      "dmsOff": "DM-ovi isključeni",
-      "keepTyping": "Nastavite tipkati za pretragu svih",
-      "sayHi": "Pozdravite nekoga",
-      "typeAny": "Upišite bilo koje ime ili @korisničko ime"
+      "dmsOff": "DM-ovi isključeni"
     },
     "download": "Preuzmi",
     "retrySend": "Pokušaj ponovno",

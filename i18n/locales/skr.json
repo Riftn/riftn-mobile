@@ -7221,7 +7221,6 @@
       "signInBody": "لابِي کي خبر هجڻ گهرجي ته توهان ڪهڙو بينر کڻو ٿا.",
       "battleUnderway": "{{name}} سان توهان جي جنگ جاري آهي",
       "challengeStillOpen": "توهان جو چيلينج اڃا کليل آهي",
-      "returnToBoard": "بورڊ ڏانهن واپس وڃو →",
       "openChallengeTitle": "چيلينج کوليو",
       "minutes": "{{count}} منٽ",
       "kingsGambitOpening": "ڪنگز گيمبٽ اوپننگ",
@@ -7241,7 +7240,6 @@
     "gamesRecord_one": "{{count}} گیم · {{wins}}ج {{losses}}ہ {{draws}}ب",
     "gamesRecord_other": "{{count}} گیماں · {{wins}}ج {{losses}}ہ {{draws}}ب",
     "kingsGambitBoardTitle": "ریٹنگ",
-    "kingsGambitBoardBlurb": "سبھ آن لائن میچاں دا ایلو۔ سبھ 1200 توں شروع کریندن؛ مضبوط کھلاڑی کوں ہراوݨ کمزور کوں ہراوݨ توں ودھ قیمتی ہے، ایں کیتے ٻئے والٹ نال درجہ بندی نئیں ودھائی ونڄ سڳدی۔",
     "kingsGambitBoardEmpty": "ہجے کوئی آن لائن میچ پورا کائنی تھیا۔ چیلنج کھولو۔"
   },
   "videoLooks": {
@@ -9150,7 +9148,6 @@
     "toLabel": "نالے:",
     "suggested": "سجھایا گیا",
     "noAccountsFound": "کوئی اکاؤنٹ نہ لبھیا",
-    "trySearching": "اوہناں دے یوزر نیم یا والٹ ایڈریس نال تلاش کرن دی کوشش کرو",
     "searchHint": "یوزر نیم نال صارف دی تلاش کرو یا گال بات شروع کرن واسطے اوہناں دا والٹ ایڈریس پیسٹ کرو",
     "pinnedMessage": "پن کیتا گیا میسج",
     "unpinMessage": "پن ختم کرو",
@@ -9195,10 +9192,7 @@
       "youFollow": "جنہاں کوں تساں فالو کریندے ہو",
       "chattedBefore": "تساں ڳالھ کریندے ہو",
       "mutual": "باہمی",
-      "dmsOff": "DM بند",
-      "keepTyping": "سبھ کوں ڳولݨ کیتے لکھدے رہو",
-      "sayHi": "کہیں کوں سلام آکھو",
-      "typeAny": "کوئی وی ناں یا @یوزرنیم لکھو"
+      "dmsOff": "DM بند"
     },
     "download": "ڈاؤنلوڈ",
     "retrySend": "ولدا کوشش کرو",

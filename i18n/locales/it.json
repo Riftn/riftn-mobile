@@ -7265,7 +7265,6 @@
       "signInBody": "La lobby ha bisogno di sapere quale stendardo sventoli.",
       "battleUnderway": "La tua battaglia con {{name}} è in corso",
       "challengeStillOpen": "La tua sfida è ancora aperta",
-      "returnToBoard": "Torna alla scacchiera →",
       "openChallengeTitle": "Apri una sfida",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Apertura King's Gambit",
@@ -7285,7 +7284,6 @@
     "gamesRecord_one": "{{count}} partita · {{wins}}V {{losses}}S {{draws}}P",
     "gamesRecord_other": "{{count}} partite · {{wins}}V {{losses}}S {{draws}}P",
     "kingsGambitBoardTitle": "Punteggio",
-    "kingsGambitBoardBlurb": "Elo su tutte le partite online. Tutti partono da 1200; battere un giocatore più forte vale più che batterne uno più debole, quindi la classifica non si può gonfiare con un secondo wallet.",
     "kingsGambitBoardEmpty": "Nessuna partita online è ancora finita. Apri una sfida."
   },
   "videoLooks": {
@@ -9290,7 +9288,6 @@
     "toLabel": "A:",
     "suggested": "Suggeriti",
     "noAccountsFound": "Nessun account trovato",
-    "trySearching": "Prova a cercare con il loro nome utente o indirizzo del wallet",
     "searchHint": "Cerca un utente per nome utente o incolla il loro indirizzo del wallet per iniziare a chattare",
     "pinnedMessage": "Messaggio fissato",
     "unpinMessage": "Rimuovi dai preferiti",
@@ -9352,10 +9349,7 @@
       "youFollow": "Persone che segui",
       "chattedBefore": "Vi siete scritti",
       "mutual": "Reciproco",
-      "dmsOff": "DM disattivati",
-      "keepTyping": "Continua a scrivere per cercare tra tutti",
-      "sayHi": "Saluta qualcuno",
-      "typeAny": "Scrivi un nome o un @nomeutente"
+      "dmsOff": "DM disattivati"
     },
     "download": "Scarica",
     "retrySend": "Riprova",

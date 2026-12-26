@@ -9,6 +9,7 @@ import {
 import type { ImageSourcePropType } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ButtonLoader } from "../DeHubLoader";
+import ThemePanel from "./ThemePanel";
 
 type GlassToastType = "success" | "error" | "info" | "warning" | "loading";
 
@@ -38,9 +39,10 @@ const GlassToast: React.FC<GlassToastProps> = ({
   if (!title) return null;
 
   return (
-    <View
-      className="w-[92%] self-center rounded-2xl my-2 p-4"
-      style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "#101014" }}
+    <ThemePanel
+      solid
+      className="w-[92%] self-center my-2 p-4"
+      style={{ borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "#101014" }}
     >
       <View className={`flex-row gap-3 ${type === "loading" ? "items-center" : "items-start"}`}>
         {type === "loading" && <ButtonLoader size={18} />}
@@ -74,7 +76,7 @@ const GlassToast: React.FC<GlassToastProps> = ({
           <Text className="shrink text-center text-sm font-medium text-white">{actionLabel}</Text>
         </TouchableOpacity>
       )}
-    </View>
+    </ThemePanel>
   );
 };
 

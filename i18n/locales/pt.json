@@ -7168,7 +7168,6 @@
       "signInBody": "O lobby precisa saber qual bandeira você representa.",
       "battleUnderway": "Sua batalha contra {{name}} está em andamento",
       "challengeStillOpen": "Seu desafio ainda está aberto",
-      "returnToBoard": "Voltar para o tabuleiro →",
       "openChallengeTitle": "Abrir um desafio",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Abertura King's Gambit",
@@ -7188,7 +7187,6 @@
     "gamesRecord_one": "{{count}} partida · {{wins}}V {{losses}}D {{draws}}E",
     "gamesRecord_other": "{{count}} partidas · {{wins}}V {{losses}}D {{draws}}E",
     "kingsGambitBoardTitle": "Pontuação",
-    "kingsGambitBoardBlurb": "Elo em todas as partidas online. Todos começam em 1200; vencer um jogador mais forte vale mais do que vencer um mais fraco, então a classificação não pode ser inflada com uma segunda carteira.",
     "kingsGambitBoardEmpty": "Nenhuma partida online terminou ainda. Abra um desafio."
   },
   "videoLooks": {
@@ -9185,7 +9183,6 @@
     "toLabel": "Para:",
     "suggested": "Sugestões",
     "noAccountsFound": "Nenhuma conta encontrada",
-    "trySearching": "Tente pesquisar pelo nome de usuário ou endereço da carteira",
     "searchHint": "Procure um usuário por nome de usuário ou cole o endereço da carteira para começar a conversar",
     "pinnedMessage": "Mensagem Fixada",
     "unpinMessage": "Desafixar mensagem",
@@ -9247,10 +9244,7 @@
       "youFollow": "Pessoas que você segue",
       "chattedBefore": "Você fala",
       "mutual": "Mútuo",
-      "dmsOff": "DMs desativadas",
-      "keepTyping": "Continue digitando para pesquisar todos",
-      "sayHi": "Diga oi para alguém",
-      "typeAny": "Digite qualquer nome ou @nome de usuário"
+      "dmsOff": "DMs desativadas"
     },
     "download": "Baixar",
     "retrySend": "Tentar novamente",

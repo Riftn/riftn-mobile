@@ -57,7 +57,7 @@ import LoadErrorState from "../components/ui/LoadErrorState";
 import { formatCount } from "../libs/format-count";
 import useKeyboard from "../hooks/useKeyboard";
 import { useKeyboardLiftValue } from "../hooks/useKeyboardLiftValue";
-import Reanimated, { useAnimatedStyle } from "react-native-reanimated";
+import Reanimated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import TVChatPanel from "../components/TV/TVChatPanel";
 import { theme } from "../theme";
 import { MOTION } from "../theme/motion";
@@ -297,6 +297,10 @@ const ChannelPicture: React.FC<{
 // that drops a picker under the row. Typing lists matching channels there.
 
 const BAR_HEIGHT = 52;
+/** What the chat keeps over the keyboard: its title, a line or two and the typing box. */
+const TYPING_ROOM = 184;
+/** The keyboard's height at which the channel row is fully folded away. */
+const FOLDED_AT = 160;
 
 type TopPanel = null | "search" | "filters";
 
@@ -550,14 +554,30 @@ export default function TVScreen() {
   // the keyboard's height counts that edge too.
   const edge = Platform.OS === "ios" ? insets.bottom : 0;
   const lift = kbVisible ? Math.max(0, kbHeight - edge) : 0;
-  const available = screenHeight - insets.top - edge - lift;
+  const resting = screenHeight - insets.top - edge;
   // The page's lower edge moves with the keys, frame by frame. As state it
   // jumped a whole keyboard once they were up, and stayed there a while after
   // they had gone.
   const keys = useKeyboardLiftValue(insets.bottom);
   const aboveKeys = useAnimatedStyle(() => ({ marginBottom: keys.value }));
   // Preserve room for the channel row and the composer on short screens.
-  const height = Math.max(84, Math.min(Math.round(width * 9 / 16), available - 248 - BAR_HEIGHT));
+  const tall = Math.max(84, Math.min(Math.round(width * 9 / 16), resting - 248 - BAR_HEIGHT));
+  // Typing takes more than half of the screen away. The channel row folds up
+  // and the picture gives what is left to the chat, both with the keys: with
+  // them in place the typing box was squeezed to nothing, and Android then
+  // pushed the whole page out of view to reach it.
+  const height = lift > 0 ? Math.max(84, Math.min(tall, resting - lift - BAR_HEIGHT - TYPING_ROOM)) : tall;
+  const infoHeight = useSharedValue(0);
+  const infoFold = useAnimatedStyle(() => {
+    if (!infoHeight.value) return { opacity: 1 };
+    const left = Math.max(0, 1 - keys.value / FOLDED_AT);
+    return { height: infoHeight.value * left, opacity: left };
+  });
+  const videoFold = useAnimatedStyle(() => {
+    const typed = Math.min(1, keys.value / FOLDED_AT);
+    const room = resting - keys.value - BAR_HEIGHT - infoHeight.value * (1 - typed) - TYPING_ROOM * typed;
+    return { height: keys.value > 0 ? Math.max(84, Math.min(tall, room)) : tall };
+  }, [resting, tall]);
   const [picked, setCountry] = useState<string | null>(null);
   const starred = useStarredChannelIds();
   // Choose the initial list once. Starring the first channel while
@@ -704,7 +724,7 @@ export default function TVScreen() {
         onFilter={onFilter}
         onSearchPick={onSearchPick}
       />
-      <View style={[styles.videoWrap, { height }]} {...pan.panHandlers}>
+      <Reanimated.View style={[styles.videoWrap, videoFold]} {...pan.panHandlers}>
         {channel ? (
           <Animated.View style={[styles.track, { width: width * 3, marginLeft: -width, transform: [{ translateX: x }] }]}>
             <ChannelPoster channel={previous} width={width} height={height} />
@@ -722,11 +742,13 @@ export default function TVScreen() {
             <LiveBufferRing size={52} />
           </View>
         ) : null}
-      </View>
+      </Reanimated.View>
 
       {channel ? (
         <>
-          <ScenePane edge style={styles.info}>
+          <Reanimated.View style={[styles.fold, infoFold]}>
+          <View onLayout={({ nativeEvent }) => { infoHeight.value = nativeEvent.layout.height; }} style={styles.infoRoom}>
+          <ScenePane edge>
           <View style={styles.meta}>
             <ChannelLogo channel={channel} size={40} />
             <View style={styles.rowText}>
@@ -770,12 +792,14 @@ export default function TVScreen() {
                   style={({ pressed }) => [styles.stripItem, { justifyContent: "center" }, pressed && styles.pressed]}
                 >
                   <ChannelLogo channel={item} size={44} dim={item.id !== channel.id} />
-                  {!kbVisible && available - height > 360 && <Text numberOfLines={1} style={{ maxWidth: STRIP_ITEM - 4, fontSize: 11, marginTop: 4, color: "#fff" }}>{item.name}</Text>}
+                  {resting - tall > 360 && <Text numberOfLines={1} style={{ maxWidth: STRIP_ITEM - 4, fontSize: 11, marginTop: 4, color: "#fff" }}>{item.name}</Text>}
                 </Pressable>
               )}
             />
           </View>
           </ScenePane>
+          </View>
+          </Reanimated.View>
 
           {/* Live chat fills the space under the strip, one room per channel. */}
           <MenuViewport>
@@ -852,6 +876,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   info: { marginTop: 8 },
+  infoRoom: { paddingTop: 8 },
+  fold: { overflow: "hidden", flexShrink: 0 },
   chat: { flex: 1, minHeight: 0 },
   meta: {
     flexDirection: "row",
@@ -881,7 +907,7 @@ const styles = StyleSheet.create({
     paddingLeft: H_PADDING - 6,
     paddingRight: H_PADDING,
   },
-  chip: { height: 40, maxWidth: "40%", flexShrink: 0 },
+  chip: { height: 40, maxWidth: "46%", flexShrink: 0 },
   chipFill: {
     height: 40,
     flexDirection: "row",

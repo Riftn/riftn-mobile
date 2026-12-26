@@ -7219,7 +7219,6 @@
       "signInBody": "Lobiņam ir jāzina, kādu karogu jūs pārstāvat.",
       "battleUnderway": "Jūsu cīņa pret {{name}} ir sākusies",
       "challengeStillOpen": "Jūsu izaicinājums joprojām ir atvērts",
-      "returnToBoard": "Atgriezties pie galdiņa →",
       "openChallengeTitle": "Atvērt izaicinājumu",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit atklāšana",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "{{count}} partija · {{wins}}U {{losses}}Z {{draws}}N",
     "gamesRecord_other": "{{count}} partijas · {{wins}}U {{losses}}Z {{draws}}N",
     "kingsGambitBoardTitle": "Reitings",
-    "kingsGambitBoardBlurb": "Elo pēc visām tiešsaistes partijām. Visi sāk no 1200; uzvara pār spēcīgāku spēlētāju ir vērtīgāka nekā pār vājāku, tāpēc reitingu nevar uzpumpēt ar otru maku.",
     "kingsGambitBoardEmpty": "Neviena tiešsaistes partija vēl nav beigusies. Izveido izaicinājumu."
   },
   "videoLooks": {
@@ -9148,7 +9146,6 @@
     "toLabel": "Kam:",
     "suggested": "Ieteicams",
     "noAccountsFound": "Nav atrasti konti",
-    "trySearching": "Mēģiniet meklēt pēc lietotājvārda vai maka adreses",
     "searchHint": "Meklējiet lietotāju pēc lietotājvārda vai ielīmējiet viņa maka adresi, lai sāktu tērzēšanu",
     "pinnedMessage": "Piesprausts ziņojums",
     "unpinMessage": "Atspraust ziņojumu",
@@ -9193,10 +9190,7 @@
       "youFollow": "Cilvēki, kuriem sekojat",
       "chattedBefore": "Jūs sarunājaties",
       "mutual": "Savstarpēji",
-      "dmsOff": "DM izslēgtas",
-      "keepTyping": "Turpiniet rakstīt, lai meklētu visus",
-      "sayHi": "Sasveiciniet kādu",
-      "typeAny": "Ierakstiet jebkuru vārdu vai @lietotājvārdu"
+      "dmsOff": "DM izslēgtas"
     },
     "download": "Lejupielādēt",
     "retrySend": "Mēģināt vēlreiz",

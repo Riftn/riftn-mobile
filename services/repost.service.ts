@@ -1,4 +1,5 @@
 import { apiClient } from "../libs";
+import { rememberPeople } from "../libs/known-people";
 
 
 export interface ToggleRepostResponse {
@@ -157,8 +158,10 @@ export async function getRepostUsers(params: GetRepostUsersParams): Promise<GetR
     });
     const wrapper = res?.data ?? res;
     const rawItems: RepostUserRaw[] = Array.isArray(wrapper?.result) ? wrapper.result : [];
+    const people = rawItems.map(normaliseRepostUser);
+    rememberPeople(people);
     return {
-      result: rawItems.map(normaliseRepostUser),
+      result: people,
       pagination: wrapper?.pagination,
     };
   } catch (e) {

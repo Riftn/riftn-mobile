@@ -10,6 +10,7 @@ import PageSafeArea from '../common/PageSafeArea';
 import ThemeSurface from '../ui/ThemeSurface';
 import SmartImage from '../common/SmartImage';
 import SkeletonBlock from '../Feed/SkeletonBlock';
+import StepOver from '../ui/StepOver';
 import { VIRAL_TEMPLATES, TEMPLATE_FEATURED_IDS, type ViralTemplate } from '../../config/viral-templates';
 import { SceneGlass } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
@@ -62,7 +63,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
       {featured.map(effect => <View key={effect.id} style={{ width: cardWidth }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('viralTemplates.preview', { name: effect.displayName ?? effect.name })} onPress={() => { setPreview(effect); setLibrary(true); }}>
           <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} contentFit="cover" style={{ width: cardWidth, height: cardWidth * 4 / 3, borderRadius: 12 }} />
-          <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Ionicons name="play" color="white" size={16} /></View>
+          <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Ionicons name="play" color="hsla(0,0%,100%,1)" size={16} /></View>
         </Pressable>
         <Text className="mt-3 text-xs text-theme-neutrals-400">{t(`viralTemplates.${effect.category}`)}</Text>
         <Text numberOfLines={1} className="mt-1 text-base font-semibold text-theme-neutrals-100">{effect.displayName ?? effect.name}</Text>
@@ -78,11 +79,11 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
             <Ionicons name={preview ? 'arrow-back' : 'close'} size={24} color="white" />
           </Pressable>
         </View>
-        {preview ? <ScrollView contentContainerStyle={{ padding: 16 }}>
+        <StepOver over={preview ? <ScrollView contentContainerStyle={{ padding: 16 }}>
           {preview.preview && <Preview key={preview.id} effect={preview} width={width - 32} />}
           <Text className="mt-4 text-sm text-white/60">{t(preview.motionSeconds ? 'viralTemplates.motionReady' : 'viralTemplates.ready', { name: preview.displayName ?? preview.name })}</Text>
           {renderUseButton(preview)}
-        </ScrollView> : <>
+        </ScrollView> : null}>
           <TextInput value={query} onChangeText={setQuery} onFocus={searchField.onFocus} onBlur={searchField.onBlur} style={searchField.surface} placeholder={t('viralTemplates.search')} accessibilityLabel={t('viralTemplates.search')}
             placeholderTextColor="#a1a1aa" className="mx-4 my-2 min-h-12 rounded-xl px-4 text-white" />
           <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{categories.map(item => <Pressable key={item} accessibilityRole="button"
@@ -99,13 +100,13 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
                 {plays && <View>
                   <SkeletonBlock style={{ position: 'absolute', left: 0, top: 0, width: 54, height: 72, borderRadius: 8 }} />
                   <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} style={{ width: 54, height: 72, borderRadius: 8 }} contentFit="cover" />
-                  <Ionicons name="play-circle" size={20} color="white" style={{ position: 'absolute', bottom: 4, left: 4 }} />
+                  <Ionicons name="play-circle" size={20} color="hsla(0,0%,100%,1)" style={{ position: 'absolute', bottom: 4, left: 4 }} />
                 </View>}
                 <View style={{ flex: 1 }}><Text className="font-semibold text-white">{name}</Text><Text className="mt-1 text-xs text-white/50">{t(`viralTemplates.${effect.category}`)}{!effect.preview ? ` · ${t('viralTemplates.previewUnavailable')}` : ''}</Text></View>
                 <Ionicons name="chevron-forward" color="#a1a1aa" size={16} />
               </Pressable>;
             }} />
-        </>}
+        </StepOver>
         <KeyboardSpace />
       </PageSafeArea>
     </Modal>

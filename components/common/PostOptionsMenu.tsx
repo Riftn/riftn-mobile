@@ -1131,7 +1131,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               label={t("stories.shareToMoment", "Share to Moment")}
               onPress={() => openSubModal(() => {
                 onClose();
-                const open = () => openPostMoment(numericTokenId);
+                const open = () => openPostMoment(numericTokenId, post);
                 if (requireAuth) requireAuth(open);
                 else open();
               })}

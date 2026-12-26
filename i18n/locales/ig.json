@@ -7200,7 +7200,6 @@
       "signInBody": "Ụlọ nkwụnye chọrọ ịma onye ngosi gị na-efe.",
       "battleUnderway": "Mmeri gị na {{name}} na-aga n’ihu",
       "challengeStillOpen": "Kpọọ gị ka ọ bụrụ onye na-eme egwuregwu",
-      "returnToBoard": "Weghachite na tebụl →",
       "openChallengeTitle": "Mepee kpọọ",
       "minutes": "{{count}} nkeji",
       "kingsGambitOpening": "Mbido Gambit Ọchịchị",
@@ -7220,7 +7219,6 @@
     "gamesRecord_one": "egwuregwu {{count}} · {{wins}}M {{losses}}D {{draws}}N",
     "gamesRecord_other": "egwuregwu {{count}} · {{wins}}M {{losses}}D {{draws}}N",
     "kingsGambitBoardTitle": "Ọkwa ntụle",
-    "kingsGambitBoardBlurb": "Elo n'egwuregwu ịntanetị niile. Onye ọ bụla na-amalite na 1200; imeri onye ọkpụkpọ siri ike bara uru karịa imeri onye na-adịghị ike, ya mere a pụghị iji akpa ego nke abụọ bulie ọkwa.",
     "kingsGambitBoardEmpty": "Ọ dịbeghị egwuregwu ịntanetị gwụchara. Mepee ịma aka."
   },
   "videoLooks": {
@@ -9137,7 +9135,6 @@
     "toLabel": "Rị:",
     "suggested": "A tụrụ aro",
     "noAccountsFound": "Enweghị akaụntụ achọtara",
-    "trySearching": "Nwaa ịchọ site na aha njirimara ha ma ọ bụ adreesị akpa ego",
     "searchHint": "Chọọ onye ọrụ site na aha njirimara ma ọ bụ mado adreesị akpa ego ha ka ịmalite ịkparịta ụka",
     "pinnedMessage": "Ozi e tinyere",
     "unpinMessage": "Wepụ ozi e tinyere",
@@ -9180,9 +9177,6 @@
       "chattedBefore": "Unu na-akparịta",
       "mutual": "Unu abụọ na-eso",
       "dmsOff": "DMs gbanyụrụ",
-      "keepTyping": "Gaa n'ihu na-ede ka ịchọọ onye ọ bụla",
-      "sayHi": "Kelee mmadụ",
-      "typeAny": "Pịnye aha ọ bụla ma ọ bụ @username",
       "recent": "Ndị na-adịbeghị anya",
       "suggested": "A tụrụ arịa",
       "youFollow": "Ndị ị na-eso"

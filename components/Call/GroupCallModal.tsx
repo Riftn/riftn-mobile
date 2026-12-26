@@ -316,7 +316,7 @@ const RemoteTile = React.memo(function RemoteTile({ participant, width, height, 
   const peer = usePeerIdentity(participant.wallet ?? "");
   const { t } = useTranslation();
   return (
-    <Tile width={width} height={height} name={participant.wallet ? peer.name : "…"} avatarUrl={peer.avatarUrl} muted={!participant.audio} speaking={participant.speaking}>
+    <Tile width={width} height={height} name={participant.wallet ? peer.name : ""} avatarUrl={peer.avatarUrl} muted={!participant.audio} speaking={participant.speaking}>
       {participant.video ? (
         <RtcSurfaceView
           style={StyleSheet.absoluteFill}

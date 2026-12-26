@@ -7219,7 +7219,6 @@
       "signInBody": "Di lobby need for sabi whose flag you di carry.",
       "battleUnderway": "Ya fight wit {{name}} don start",
       "challengeStillOpen": "Ya challenge still open",
-      "returnToBoard": "Go back for di board →",
       "openChallengeTitle": "Open challenge",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit opening",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "{{count}} game · {{wins}}W {{losses}}L {{draws}}D",
     "gamesRecord_other": "{{count}} games · {{wins}}W {{losses}}L {{draws}}D",
     "kingsGambitBoardTitle": "Rating",
-    "kingsGambitBoardBlurb": "Elo for all online match. All man start for 1200; for beat man weh e strong pass you e worth pass for beat man weh e weak, so you no fit pump di ladder with second wallet.",
     "kingsGambitBoardEmpty": "No online match don finish yet. Open challenge."
   },
   "videoLooks": {
@@ -9122,7 +9120,6 @@
     "toLabel": "To:",
     "suggested": "Suggested",
     "noAccountsFound": "No account wey we see",
-    "trySearching": "Try search with their username or wallet address",
     "searchHint": "Search for user with username or paste their wallet address make una start chat",
     "pinnedMessage": "Message wey dem pin",
     "unpinMessage": "Komot pin fo mesej",
@@ -9186,9 +9183,6 @@
       "chattedBefore": "Una di tok",
       "mutual": "Mutual",
       "dmsOff": "DM off",
-      "keepTyping": "Continue type fo search everybody",
-      "sayHi": "Say hi to somebody",
-      "typeAny": "Type any name or @username",
       "recent": "Recent",
       "suggested": "We suggest",
       "youFollow": "People wey you follow"

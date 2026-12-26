@@ -7230,7 +7230,6 @@
       "signInBody": "اللوبي يحتاج لمعرفة أي علم ترفع.",
       "battleUnderway": "معركتك مع {{name}} بدأت",
       "challengeStillOpen": "تحديك ما زال مفتوحاً",
-      "returnToBoard": "العودة إلى الرقعة →",
       "openChallengeTitle": "فتح تحدي",
       "minutes": "{{count}} دقيقة",
       "kingsGambitOpening": "افتتاحية كينغز غامبيت",
@@ -7250,7 +7249,6 @@
     "gamesRecord_one": "{{count}} ماتش · {{wins}}ف {{losses}}خ {{draws}}ت",
     "gamesRecord_other": "{{count}} ماتشات · {{wins}}ف {{losses}}خ {{draws}}ت",
     "kingsGambitBoardTitle": "التصنيف",
-    "kingsGambitBoardBlurb": "تصنيف إيلو على كاع الماتشات أونلاين. كولشي كيبدا من 1200؛ الفوز على لاعب قوي كيجيب كتر من الفوز على ضعيف، إذن ما يمكنش تطلع الترتيب بمحفظة تانية.",
     "kingsGambitBoardEmpty": "مازال حتى ماتش أونلاين ما سالا. حل تحدي."
   },
   "videoLooks": {
@@ -9167,7 +9165,6 @@
     "toLabel": "إلى:",
     "suggested": "مقترح",
     "noAccountsFound": "لم يتم العثور على حسابات",
-    "trySearching": "حاول البحث باسم المستخدم الخاص بهم أو عنوان المحفظة",
     "searchHint": "ابحث عن مستخدم باسم المستخدم الخاص به أو الصق عنوان محفظته لبدء الدردشة",
     "pinnedMessage": "رسالة مثبتة",
     "unpinMessage": "إلغاء تثبيت الرسالة",
@@ -9212,10 +9209,7 @@
       "youFollow": "ناس كتتابعهم",
       "chattedBefore": "كتهضرو",
       "mutual": "متبادل",
-      "dmsOff": "الرسائل طافية",
-      "keepTyping": "زيد كتب باش تقلب على كلشي",
-      "sayHi": "سلّم على شي واحد",
-      "typeAny": "كتب أي سمية ولا @username"
+      "dmsOff": "الرسائل طافية"
     },
     "download": "تحميل",
     "retrySend": "عاود جرب",

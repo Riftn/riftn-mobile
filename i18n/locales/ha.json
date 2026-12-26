@@ -7197,7 +7197,6 @@
       "signInBody": "Lobby yana buƙatar sanin tutar wacce kake ɗauka.",
       "battleUnderway": "Yakin ku da {{name}} yana ci gaba",
       "challengeStillOpen": "Kalubalenku yana nan a buɗe",
-      "returnToBoard": "Komawa kan allon →",
       "openChallengeTitle": "Bude kalubale",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit farko",
@@ -7217,7 +7216,6 @@
     "gamesRecord_one": "wasa {{count}} · {{wins}}N {{losses}}R {{draws}}C",
     "gamesRecord_other": "wasanni {{count}} · {{wins}}N {{losses}}R {{draws}}C",
     "kingsGambitBoardTitle": "Ƙima",
-    "kingsGambitBoardBlurb": "Elo a kan kowane wasa na kan layi. Kowa yana farawa daga 1200; doke ƙwararren ɗan wasa ya fi darajar doke mai rauni, don haka ba za a iya ƙara matsayi da walat na biyu ba.",
     "kingsGambitBoardEmpty": "Babu wasan kan layi da ya ƙare tukuna. Buɗe ƙalubale."
   },
   "videoLooks": {
@@ -9133,7 +9131,6 @@
     "toLabel": "Ga:",
     "suggested": "Shawara",
     "noAccountsFound": "Babu asusu da aka samu",
-    "trySearching": "Cigaba da bincike da sunan mai amfani ko adireshin walat ɗinsu",
     "searchHint": "Bincika mai amfani ta hanyar sunan mai amfani ko liƙa adireshin walat ɗinsu don fara hira",
     "pinnedMessage": "Sako Mai Zare",
     "unpinMessage": "Cire zare daga sako",
@@ -9179,10 +9176,7 @@
       "youFollow": "Mutanen da kake bi",
       "chattedBefore": "Kuna magana",
       "mutual": "Juna",
-      "dmsOff": "DM a kashe",
-      "keepTyping": "Ci gaba da rubutu don neman kowa",
-      "sayHi": "Gaishe wani",
-      "typeAny": "Rubuta kowane suna ko @sunan mai amfani"
+      "dmsOff": "DM a kashe"
     },
     "download": "Sauke",
     "retrySend": "Sake gwadawa",

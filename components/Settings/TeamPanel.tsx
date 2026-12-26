@@ -461,9 +461,11 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
 
   if (!canApprove && !canWrite) return null;
   const items = drafts.data?.items ?? [];
+  // Someone who only approves has nothing to do here until a draft comes in.
+  if (!canWrite && items.length === 0 && !drafts.isLoadingError) return null;
 
   return (
-    <SettingsSection label={t('teamAccess.draftsHeading', 'Drafts waiting')} icon="FileText" anchor="team-drafts">
+    <SettingsSection label={canWrite ? t('settings.drafts') : t('teamAccess.draftsHeading', 'Drafts waiting')} icon="FileText" anchor="team-drafts">
       <View className="px-4 py-3">
         {canWrite && (
           <View className="mb-3">
@@ -488,46 +490,43 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
             </View>
           </View>
         )}
-        {items.length === 0 ? (
-          <Text className="text-theme-neutrals-400 text-[13px]">{t('teamAccess.noDrafts', 'No drafts waiting.')}</Text>
-        ) : (
-          items.map((draft) => (
-            <View key={draft.id} className="border-b border-white/[0.06] py-3">
-              <View className="flex-row items-center mb-2">
-                <Face person={draft.author} size={24} open />
-                <Text className="text-theme-neutrals-400 text-[13px] ml-2" numberOfLines={1}>
-                  {t('teamAccess.draftBy', 'by @{{name}}', { name: handle(draft.author) })}
-                </Text>
-              </View>
-              <Text className="text-white text-sm">{draft.text}</Text>
-              <View className="flex-row justify-end mt-3">
-                {drafts.data?.canApprove ? (
-                  <>
-                    <Pill
-                      label={t('teamAccess.decline', 'Decline')}
-                      disabled={!!busy}
-                      onPress={() => void run(draft.id, () => declineTeamDraft(draft.id), t('teamAccess.draftDeclined', 'Draft turned down'))}
-                    />
-                    <View className="w-2" />
-                    <Pill
-                      label={t('teamAccess.approvePost', 'Approve and post')}
-                      primary
-                      disabled={!!busy && busy !== draft.id}
-                      loading={busy === draft.id}
-                      onPress={() => void run(draft.id, () => publishTeamDraft(draft.id), t('teamAccess.draftPosted', 'Posted'))}
-                    />
-                  </>
-                ) : (
-                  <Pill
-                    label={t('teamAccess.withdraw', 'Take back')}
-                    disabled={!!busy}
-                    onPress={() => void run(draft.id, () => withdrawTeamDraft(draft.id), t('teamAccess.draftWithdrawn', 'Draft taken back'))}
-                  />
-                )}
-              </View>
+        {drafts.isLoadingError ? <LoadErrorState compact onRetry={() => void drafts.refetch()} /> : null}
+        {items.map((draft) => (
+          <View key={draft.id} className="border-b border-white/[0.06] py-3">
+            <View className="flex-row items-center mb-2">
+              <Face person={draft.author} size={24} open />
+              <Text className="text-theme-neutrals-400 text-[13px] ml-2" numberOfLines={1}>
+                {t('teamAccess.draftBy', 'by @{{name}}', { name: handle(draft.author) })}
+              </Text>
             </View>
-          ))
-        )}
+            <Text className="text-white text-sm">{draft.text}</Text>
+            <View className="flex-row justify-end mt-3">
+              {drafts.data?.canApprove ? (
+                <>
+                  <Pill
+                    label={t('teamAccess.decline', 'Decline')}
+                    disabled={!!busy}
+                    onPress={() => void run(draft.id, () => declineTeamDraft(draft.id), t('teamAccess.draftDeclined', 'Draft turned down'))}
+                  />
+                  <View className="w-2" />
+                  <Pill
+                    label={t('teamAccess.approvePost', 'Approve and post')}
+                    primary
+                    disabled={!!busy && busy !== draft.id}
+                    loading={busy === draft.id}
+                    onPress={() => void run(draft.id, () => publishTeamDraft(draft.id), t('teamAccess.draftPosted', 'Posted'))}
+                  />
+                </>
+              ) : (
+                <Pill
+                  label={t('teamAccess.withdraw', 'Take back')}
+                  disabled={!!busy}
+                  onPress={() => void run(draft.id, () => withdrawTeamDraft(draft.id), t('teamAccess.draftWithdrawn', 'Draft taken back'))}
+                />
+              )}
+            </View>
+          </View>
+        ))}
       </View>
     </SettingsSection>
   );
@@ -570,6 +569,8 @@ function ActivitySection() {
         <View className="px-4 pb-3">
           {activity.isLoading ? (
             <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 0 }} />
+          ) : activity.isLoadingError ? (
+            <LoadErrorState compact onRetry={() => void activity.refetch()} />
           ) : items.length === 0 ? (
             <Text className="text-theme-neutrals-400 text-[13px]">{t('teamAccess.noActivity', 'Nothing yet.')}</Text>
           ) : (

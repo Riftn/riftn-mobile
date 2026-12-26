@@ -142,7 +142,7 @@ export default function StoriesHost() {
       onRequestClose={requestCloseStoryCreator}
     >
       {creator ? (
-        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} filter={creator.filter as MadeFilter | undefined} photo={creator.photo} />
+        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} post={creator.post} filter={creator.filter as MadeFilter | undefined} photo={creator.photo} />
       ) : null}
     </Modal>
   );

@@ -38,13 +38,12 @@ const MORPH_MS = 560;
 const PILL_MS = 520;
 /** If the card has not reported where it is by now, fly to where it usually sits. */
 const TARGET_WAIT_MS = 450;
-const PILL_FILL = 'rgba(10,10,10,0.95)';
 
 function Flight({ jobId, style, onDone }: { jobId: string; style: PostLandingStyle; onDone: () => void }) {
   const { t } = useTranslation();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { colors } = useAppTheme();
+  const { colors, skin } = useAppTheme();
   const { jobs } = useSnapshot(uploadState);
   const job = jobs.find((j) => j.id === jobId) as UploadJob | undefined;
   const morph = style === 'morph';
@@ -99,7 +98,8 @@ function Flight({ jobId, style, onDone }: { jobId: string; style: PostLandingSty
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const startFill = morph ? colors.background : PILL_FILL;
+  // The strip's own colour, so it does not change as it lifts off.
+  const startFill = morph ? colors.background : skin?.page ?? colors.background;
   const panelStyle = useAnimatedStyle(() => ({
     left: interpolate(p.value, [0, 1], [start.x, tx.value]),
     top: interpolate(p.value, [0, 1], [start.y, ty.value]),

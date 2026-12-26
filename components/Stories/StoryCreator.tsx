@@ -45,6 +45,7 @@ import MentionSuggestions from "../common/MentionSuggestions";
 import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { optionalSkia } from "../../libs/skia";
+import { feedPhotoWidth } from "../../libs/feed-photo-width";
 import { toastError, toastInfo } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
@@ -53,7 +54,7 @@ import { setCreatorBackGuard, type StoryPhoto, type StoryRemixSource } from "../
 import { CAPTION_FONTS, captionFonts, captionFontStyle } from "./caption-fonts";
 import { useCloseFriends } from "./useCloseFriends";
 import { shareMoment } from "./story-upload";
-import { loadPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
+import { loadPostMoment, peekPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
 import type { TextLayer } from "./story-compose";
 import { madeFilterMatrix, PHOTO_BACKDROPS, PHOTO_LOOKS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
@@ -77,16 +78,15 @@ const SHARE_COLORS: Partial<Record<string, { from: string; to: string; ink: stri
 const MAX_MENTIONS = 10;
 
 /** `postTokenId`: shared from one of your posts. A video one plays from the CDN and the server cuts it. */
-type Picked = { kind: "photo" | "video"; uri: string; mimeType: string; width: number; height: number; duration: number; postTokenId?: number; details?: PostMomentDetails };
+type Picked = { kind: "photo" | "video"; uri: string; mimeType: string; width: number; height: number; duration: number; postTokenId?: number; /** The copy the feed already drew: it stays until the file itself is on screen. */ poster?: string; details?: PostMomentDetails };
 
 const PhotoStudio = optionalSkia(() => (require("../Upload/PhotoStudio") as typeof import("../Upload/PhotoStudio")).default);
 const compose = optionalSkia(() => require("./story-compose") as typeof import("./story-compose"));
 const PhotoPreview = optionalSkia(() => (require("./StoryPhotoPreview") as typeof import("./StoryPhotoPreview")).default);
 const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof import("./MadeFilterLayer")).default);
 
-export default function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, filter, photo }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter; photo?: StoryPhoto }) {
+export default function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, post, filter, photo }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; post?: Record<string, any>; filter?: MadeFilter; photo?: StoryPhoto }) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const [picked, setPicked] = useState<Picked | null>(() => (photo ? { ...photo, kind: photo.mimeType.startsWith("video/") ? "video" : "photo", duration: photo.seconds ?? 0 } : null));
   const { data: storyCapabilities } = useQuery({
     queryKey: ["story-posting-capabilities"],
@@ -98,12 +98,15 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
     ? t("stories.remixing", { name: remixSource.name, defaultValue: "Remixing {{name}}'s story" })
     : filter ? t("madeFilters.using", { name: filter.name, defaultValue: "Using the {{name}} filter" }) : undefined;
 
+  const { width } = useWindowDimensions();
+  const shown = useMemo(() => (post ? peekPostMoment(post, postImageIndex, feedPhotoWidth(width)) : null), [post, postImageIndex, width]);
+
   // "Share to Moment": start in the editor with the post already in it.
   React.useEffect(() => {
     if (postTokenId == null) return;
     let alive = true;
     loadPostMoment(postTokenId, postImageIndex)
-      .then((m) => { if (alive) setPicked(m); })
+      .then((m) => { if (alive) setPicked({ ...m, poster: shown?.picture }); })
       .catch((err) => {
         if (!alive) return;
         const reason = err instanceof PostMomentError ? err.reason : "load";
@@ -165,12 +168,7 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
         {picked ? (
           <Editor picked={picked} onBack={() => (fromPost ? setConfirmDiscard(true) : setPicked(null))} onClose={onClose} showClose={!fromPost} remixSourceId={remixSource?.id} remixLabel={remixSource ? remixLabel : undefined} initialFilter={filter} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} />
         ) : postTokenId != null ? (
-          <View style={[styles.root, { alignItems: "center", justifyContent: "center" }]}>
-            <ActivityIndicator color="#fff" accessibilityRole="progressbar" accessibilityLabel={t("common.loading", { defaultValue: "Loading" })} />
-            <TouchableOpacity className="dark-surface" onPress={onClose} style={[styles.iconBtn, styles.darkGlass, { position: "absolute", top: insets.top + 8, left: 12 }]} accessibilityLabel={t("common.close", { defaultValue: "Close" })}>
-              <Icon name="X" size={20} color="#fff" />
-            </TouchableOpacity>
-          </View>
+          <WaitingPost shown={shown} onClose={onClose} />
         ) : (
           <CameraStart onClose={onClose} remixLabel={remixLabel} onPick={(from) => void take(from)} onPhoto={setPicked} />
         )}
@@ -188,6 +186,36 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
   );
 }
 
+
+/** The 9:16 stage, as large as fits between the top and bottom bars. */
+function useStage() {
+  const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
+  const stageH = Math.min(winH - insets.top - insets.bottom - 96, (winW * 16) / 9);
+  return { insets, stageH, stageW: (stageH * 9) / 16 };
+}
+
+/** The shared post, already where the editor will put it, while its own file is fetched. */
+function WaitingPost({ shown, onClose }: { shown: ReturnType<typeof peekPostMoment> | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { insets, stageW, stageH } = useStage();
+  return (
+    <View style={{ flex: 1, paddingTop: insets.top + 8 }} accessibilityState={{ busy: true }}>
+      <View style={[styles.stage, { width: stageW, height: stageH }]}>
+        {shown ? (
+          <SharedMomentCard stageW={stageW} stageH={stageH} kind={shown.details.kind} ratio={clampMomentRatio(shown.ratio, shown.details.kind)} details={shown.details}>
+            {shown.picture ? <Image source={{ uri: shown.picture }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+          </SharedMomentCard>
+        ) : null}
+        <View style={styles.stageTop}>
+          <TouchableOpacity className="dark-surface" onPress={onClose} style={[styles.iconBtn, styles.darkGlass]} accessibilityLabel={t("stories.back", { defaultValue: "Back" })}>
+            <Icon name="ChevronLeft" size={22} color="#fff" />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+}
 
 /**
  * Step 1, as on web: the camera fills a rounded stage, tap the shutter for a
@@ -318,12 +346,8 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
   customPhotoDuration: boolean;
 }) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
-  const { width: winW, height: winH } = useWindowDimensions();
-  // The 9:16 stage, as large as fits between the top and bottom bars.
-  const stageH = Math.min(winH - insets.top - insets.bottom - 96, (winW * 16) / 9);
-  const stageW = (stageH * 9) / 16;
+  const { insets, stageW, stageH } = useStage();
   const [cropping, setCropping] = useState(false);
   const [edit, setEdit] = useState<import("../Upload/PhotoStudio").StudioResult>();
   const picked = edit ? { ...original, uri: edit.uri, mimeType: edit.mimeType, width: edit.width, height: edit.height } : original;
@@ -523,21 +547,25 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
 
   const fit = picked.width > picked.height * 1.34 ? "contain" : "cover";
   const hiddenCount = layers.filter((l) => l.hidden && l.text.trim()).length;
+  const [videoDrawn, setVideoDrawn] = useState(false);
   const { theme, isLight } = useAppTheme();
   const shareColors = isLight ? undefined : SHARE_COLORS[theme];
   // Kept between renders: dragging a text layer or typing re-renders this editor
   // on every move, and the video, the photos and the drawn look do not change then.
   const preview = useMemo(() => picked.kind === "video" ? (
-    <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details && !postFill ? "cover" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} />
+    <>
+      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details && !postFill ? "cover" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} onFirstFrameRender={() => setVideoDrawn(true)} />
+      {picked.poster && !videoDrawn ? <Image source={{ uri: picked.poster }} style={StyleSheet.absoluteFill} contentFit={postFill ? fit : "cover"} /> : null}
+    </>
   ) : (
     <>
       <Image source={{ uri: picked.uri }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={24} />
-      <Image source={{ uri: picked.uri }} style={StyleSheet.absoluteFill} contentFit="contain" />
+      <Image source={{ uri: picked.uri }} placeholder={picked.poster ? { uri: picked.poster } : undefined} placeholderContentFit="contain" style={StyleSheet.absoluteFill} contentFit="contain" />
       {PhotoPreview && (look !== "none" || backdrop !== "blur" || (canFilter && filterMatrix)) ? (
         <PhotoPreview uri={picked.uri} width={editorW} height={editorH} look={look} backdrop={backdrop} filterMatrix={canFilter ? filterMatrix : null} />
       ) : null}
     </>
-  ), [picked.kind, picked.uri, picked.details, player, postFill, fit, look, backdrop, canFilter, filterMatrix, editorW, editorH]);
+  ), [picked.kind, picked.uri, picked.poster, picked.details, videoDrawn, player, postFill, fit, look, backdrop, canFilter, filterMatrix, editorW, editorH]);
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 10 }}>

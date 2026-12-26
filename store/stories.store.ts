@@ -37,7 +37,7 @@ export interface StoryPhoto {
 
 interface StoriesState {
   viewer: { entries: ShelfEntry[]; index: number; resumeItem?: number; standalone: boolean; openComments: boolean } | null;
-  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter; photo?: StoryPhoto } | null;
+  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; post?: Record<string, any>; filter?: MadeFilter; photo?: StoryPhoto } | null;
   pending: PendingMoment | null;
 }
 
@@ -65,11 +65,12 @@ export function openFilterInCreator(filter: MadeFilter) {
 
 /**
  * "Share to Moment": the creator opens on one of your own posts. A photo post
- * with several pictures uses the one its card or pager is swiped to.
+ * with several pictures uses the one its card or pager is swiped to. `post` is
+ * what the card already holds: it is drawn while the post's file is fetched.
  */
-export function openPostMoment(postTokenId: number, postImageIndex = galleryIndex(String(postTokenId))) {
+export function openPostMoment(postTokenId: number, post?: Record<string, any> | null, postImageIndex = galleryIndex(String(postTokenId))) {
   closeStoryViewer();
-  storiesState.creator = { postTokenId, postImageIndex };
+  storiesState.creator = { postTokenId, postImageIndex, post: post ? ref({ ...post }) : undefined };
 }
 
 /** The creator opens with this picture already in it. */

@@ -7217,7 +7217,6 @@
       "signInBody": "Lobby-ga wuxuu u baahan yahay inuu ogaado calanka aad qaadato.",
       "battleUnderway": "Dagaalkii aad la gashay {{name}} wuu socdaa",
       "challengeStillOpen": "Caqabadaada weli waa furan tahay",
-      "returnToBoard": "Ku noqo guddiga →",
       "openChallengeTitle": "Fur caqabad",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit furitaanka",
@@ -7237,7 +7236,6 @@
     "gamesRecord_one": "{{count}} ciyaar · {{wins}}G {{losses}}L {{draws}}B",
     "gamesRecord_other": "{{count}} ciyaarood · {{wins}}G {{losses}}L {{draws}}B",
     "kingsGambitBoardTitle": "Qiimeyn",
-    "kingsGambitBoardBlurb": "Elo dhammaan ciyaaraha internetka. Qof walba wuxuu ka bilaabaa 1200; ka adkaanshaha ciyaaryahan xoog badan wuxuu ka qiimo badan yahay mid tabar yar, sidaas darteed liiska laguma kordhin karo boorso labaad.",
     "kingsGambitBoardEmpty": "Weli ciyaar internet ah ma dhammaan. Fur tartan."
   },
   "videoLooks": {
@@ -9146,7 +9144,6 @@
     "toLabel": "Si:",
     "suggested": "La soo jeediyay",
     "noAccountsFound": "Ma jiraan koontooyin la helay",
-    "trySearching": "Isku day inaad ku raadiso magaca isticmaalaha ama cinwaanka jeebka",
     "searchHint": "Raadi isticmaale magaca isticmaalaha ama ku dheji cinwaanka jeebka si aad u bilowdo wada hadalka",
     "pinnedMessage": "Fariin la qabtay",
     "unpinMessage": "Ka saar qabashada fariinta",
@@ -9189,9 +9186,6 @@
       "chattedBefore": "Waad wada sheekaysataan",
       "mutual": "Wadaag",
       "dmsOff": "DM waa dansan yahay",
-      "keepTyping": "Sii qor si aad u raadiso qof kasta",
-      "sayHi": "Qof salaan",
-      "typeAny": "Qor magac kasta ama @username",
       "recent": "Dhowaan",
       "suggested": "La soo jeediyay",
       "youFollow": "Dadka aad raacdo"

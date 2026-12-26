@@ -7220,7 +7220,6 @@
       "signInBody": "लॉबी को पता होना चाहिए कि आप किसका बैनर फहराते हैं।",
       "battleUnderway": "{{name}} के साथ आपकी लड़ाई जारी है",
       "challengeStillOpen": "आपकी चुनौती अभी भी खुली है",
-      "returnToBoard": "बोर्ड पर वापस जाएं →",
       "openChallengeTitle": "एक चुनौती खोलें",
       "minutes": "{{count}} मिनट",
       "kingsGambitOpening": "किंग्स गैम्बिट ओपनिंग",
@@ -7240,7 +7239,6 @@
     "gamesRecord_one": "{{count}} क्रीडा · {{wins}}ज {{losses}}प {{draws}}स",
     "gamesRecord_other": "{{count}} क्रीडाः · {{wins}}ज {{losses}}प {{draws}}स",
     "kingsGambitBoardTitle": "मूल्याङ्कनम्",
-    "kingsGambitBoardBlurb": "सर्वासु अन्तर्जालक्रीडासु Elo। सर्वे 1200 तः आरभन्ते; बलवतः क्रीडकस्य पराजयः दुर्बलस्य पराजयात् अधिकमूल्यः, अतः द्वितीयेन वॉलेटेन क्रमः न वर्धयितुं शक्यते।",
     "kingsGambitBoardEmpty": "अद्यापि कापि अन्तर्जालक्रीडा न समाप्ता। आह्वानम् उद्घाटयतु।"
   },
   "videoLooks": {
@@ -9146,7 +9144,6 @@
     "toLabel": "प्रतिः",
     "suggested": "अनुशंसित",
     "noAccountsFound": "न लेखाः प्राप्ताः",
-    "trySearching": "अपना उपयोगकर्ता नाम/अपना उपयोगकर्ता नाम/अपना उपयोगकर्ता पता खोजें",
     "searchHint": "उपयोगकर्ता नाम द्वारा उपयोगकर्ता खोजें या अपना बटुआ पता चिपकाएं चैट शुरू करने के लिए",
     "pinnedMessage": "पञ्जीकृतं सन्देशम्",
     "unpinMessage": "अनपिन सन्देश",
@@ -9192,9 +9189,6 @@
       "chattedBefore": "भवन्तौ सम्भाषेथे",
       "mutual": "परस्परम्",
       "dmsOff": "DMs निष्क्रियाः",
-      "keepTyping": "सर्वान् अन्वेष्टुं लिखन् तिष्ठतु",
-      "sayHi": "कस्मैचित् नमस्कुरु",
-      "typeAny": "किमपि नाम @username वा लिखतु",
       "recent": "अद्यतनाः",
       "suggested": "सूचिताः",
       "youFollow": "भवता अनुसृताः जनाः"

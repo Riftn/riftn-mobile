@@ -2,7 +2,7 @@ import { recordAcceptedFollow } from '../libs/accepted-follow-requests';
 import { IS_APP_STORE_BUILD } from '../config/storefront';
 import { CC_LICENSE_NAMES, DEFAULT_LICENSE_KEY, POST_LICENSES, getDefaultLicense, type PostLicense } from '../libs/post-license';
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   View,
@@ -126,7 +126,11 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   // screen used to spin forever; after a while it offers a retry instead.
   const [loadTimedOut, setLoadTimedOut] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [saving, setSaving] = useState(false);
+  // How many changes are on their way. They go one after the other, because each
+  // sends the whole of `customs`; the switches stay free meanwhile.
+  const [saves, setSaves] = useState(0);
+  const saving = saves > 0;
+  const lastSave = useRef<Promise<unknown>>(Promise.resolve());
 
   const [hideFollowers, setHideFollowers] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
@@ -308,6 +312,10 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     void syncFromServer();
   }, [syncFromServer]);
 
+  // Two taps in a row: the second builds on the first, saved or not.
+  const latestCustoms = useRef(customs);
+  useEffect(() => { if (!saving) latestCustoms.current = customs; }, [customs, saving]);
+
   const optimisticPatch = useCallback(
     (updates: Record<string, any>) => {
       patchUser((prev: any) => ({ ...updates })).catch(() => {});
@@ -326,38 +334,24 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     updates: Record<string, any>,
     customsUpdates?: Record<string, string>,
   ) => {
-    setSaving(true);
-    const mergedCustoms = customsUpdates ? { ...customs, ...customsUpdates } : undefined;
+    setSaves((n) => n + 1);
+    const mergedCustoms = customsUpdates ? { ...latestCustoms.current, ...customsUpdates } : undefined;
+    if (mergedCustoms) latestCustoms.current = mergedCustoms;
     try {
       optimisticPatch(mergedCustoms ? { ...updates, customs: mergedCustoms } : updates);
-      await AuthService.updateProfile(
+      const sent = lastSave.current.then(() => AuthService.updateProfile(
         mergedCustoms ? { ...updates, customs: JSON.stringify(mergedCustoms) } : updates
-      );
+      ));
+      lastSave.current = sent.catch(() => {});
+      await sent;
     } catch (error) {
       logger.error('Failed to update setting', error);
       toastError(error, t('settings.failedUpdateSetting'));
-      optimisticPatch(initial);
-      setHideFollowers(initial.hideFollowers);
-      setIsPrivate(initial.isPrivate);
-      setHideBadgeAndBalance(initial.hideBadgeAndBalance);
-      setFollowerVisibility(initial.followerVisibility);
-      setDefaultPostVisibility(initial.defaultPostVisibility);
-    setDefaultLicense(initial.defaultLicense);
-      setAiScraping(initial.aiScraping);
-      setShowOnline(initial.showOnline);
-      setShowLastSeen(initial.showLastSeen);
-      setShowListening(initial.showListening);
-      setTvTips(initial.tvTips);
-      setAutoChapters(initial.autoChapters);
-      setShowDislikes(initial.showDislikes);
-      setShowTipName(initial.showTipName);
-      setShowLikes(initial.showLikes);
-      setShowVisits(initial.showVisits);
-      setShowReplies(initial.showReplies);
-      setFollowLists(initial.followLists);
-      setDefaultProfileTab(initial.defaultProfileTab);
+      // Back to what the account really has: the switches follow it once nothing is on its way.
+      const { hideFollowers, isPrivate, hideBadgeAndBalance } = initial;
+      optimisticPatch({ hideFollowers, isPrivate, hideBadgeAndBalance, customs });
     } finally {
-      setSaving(false);
+      setSaves((n) => n - 1);
     }
   }, [optimisticPatch, initial, customs, t]);
 
@@ -400,13 +394,13 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   }, [saveSetting]);
 
   const saveProfileView = useCallback(async (profileViewOthers: ProfileViewReaderPref, defaultProfileView?: ProfileViewMode) => {
-    setSaving(true);
+    setSaves((n) => n + 1);
     try {
       await writeProfileView(defaultProfileView ? { defaultProfileView, profileViewOthers } : { profileViewOthers });
     } catch (error) {
       toastError(error, t('settings.failedUpdateSetting'));
     } finally {
-      setSaving(false);
+      setSaves((n) => n - 1);
     }
   }, [writeProfileView, t]);
 
@@ -622,7 +616,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     </Text>
                   </View>
                 </View>
-                <CustomSwitch value={isPrivate} onValueChange={handleTogglePrivate} disabled={saving} accessibilityLabel={t('settings.privateAccount')} />
+                <CustomSwitch value={isPrivate} onValueChange={handleTogglePrivate} accessibilityLabel={t('settings.privateAccount')} />
               </View>
               <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
                 <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
@@ -636,7 +630,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     </Text>
                   </View>
                 </View>
-                <CustomSwitch value={hideBadgeAndBalance} onValueChange={handleTogglePrivateBalance} disabled={saving} />
+                <CustomSwitch value={hideBadgeAndBalance} onValueChange={handleTogglePrivateBalance} />
               </View>
               <ActivityPrivacyToggle address={userAddressKey} />
               {hideBadgeAndBalance && (
@@ -659,7 +653,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showOnline')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showOnline} onValueChange={handleToggleShowOnline} disabled={saving} />
+                  <CustomSwitch value={showOnline} onValueChange={handleToggleShowOnline} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-last-seen">
@@ -672,7 +666,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showLastSeen')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showLastSeen} onValueChange={handleToggleShowLastSeen} disabled={saving} />
+                  <CustomSwitch value={showLastSeen} onValueChange={handleToggleShowLastSeen} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-listening">
@@ -685,7 +679,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showListening')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showListening} onValueChange={handleToggleShowListening} disabled={saving} />
+                  <CustomSwitch value={showListening} onValueChange={handleToggleShowListening} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="auto-chapters">
@@ -698,7 +692,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.autoChapters')} />
                     </View>
                   </View>
-                  <CustomSwitch value={autoChapters} onValueChange={handleToggleAutoChapters} disabled={saving} />
+                  <CustomSwitch value={autoChapters} onValueChange={handleToggleAutoChapters} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-likes">
@@ -711,7 +705,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showLikes')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showLikes} onValueChange={handleToggleShowLikes} disabled={saving} />
+                  <CustomSwitch value={showLikes} onValueChange={handleToggleShowLikes} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="tip-name">
@@ -724,7 +718,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showTipName')} info={t('settings.showTipNameDesc')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showTipName} onValueChange={handleToggleShowTipName} disabled={saving} />
+                  <CustomSwitch value={showTipName} onValueChange={handleToggleShowTipName} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-dislikes">
@@ -737,7 +731,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showDislikes')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showDislikes} onValueChange={handleToggleShowDislikes} disabled={saving} />
+                  <CustomSwitch value={showDislikes} onValueChange={handleToggleShowDislikes} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-replies">
@@ -750,7 +744,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showReplies')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showReplies} onValueChange={handleToggleShowReplies} disabled={saving} />
+                  <CustomSwitch value={showReplies} onValueChange={handleToggleShowReplies} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-visits">
@@ -763,7 +757,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                       <SettingTitle label={t('settings.showVisits')} />
                     </View>
                   </View>
-                  <CustomSwitch value={showVisits} onValueChange={handleToggleShowVisits} disabled={saving} />
+                  <CustomSwitch value={showVisits} onValueChange={handleToggleShowVisits} />
                 </View>
               </SettingsAnchor>
 
@@ -807,7 +801,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 onPress={() => setShowPostVisModal(true)}
                 activeOpacity={0.7}
                 className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
-                disabled={saving}
               >
                 <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name="Eye" size={20} color="#8B8D90" />
@@ -824,7 +817,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 onPress={() => setShowLicenseModal(true)}
                 activeOpacity={0.7}
                 className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
-                disabled={saving}
                 testID="settings-default-license"
               >
                 <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
@@ -855,7 +847,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 onPress={() => setShowProfileTabModal(true)}
                 activeOpacity={0.7}
                 className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
-                disabled={saving}
               >
                 <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name="LayoutGrid" size={20} color="#8B8D90" />
@@ -875,7 +866,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 onPress={() => setShowProfileViewModal(true)}
                 activeOpacity={0.7}
                 className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
-                disabled={saving}
               >
                 <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name={defaultProfileView === 'list' ? 'List' : 'LayoutGrid'} size={20} color="#8B8D90" />
@@ -896,7 +886,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 onPress={() => setShowReaderViewModal(true)}
                 activeOpacity={0.7}
                 className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
-                disabled={saving}
               >
                 <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name={readerProfileView === 'list' ? 'List' : 'LayoutGrid'} size={20} color="#8B8D90" />
@@ -935,7 +924,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     </Text>
                   </View>
                 </View>
-                <CustomSwitch value={aiScraping === 'allow'} onValueChange={handleToggleAiScraping} disabled={saving} />
+                <CustomSwitch value={aiScraping === 'allow'} onValueChange={handleToggleAiScraping} />
               </View>
             </View>
           </View>
@@ -957,7 +946,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <SettingTitle label={t('settings.showFollowersList')} />
                   </View>
                 </View>
-                <CustomSwitch value={followLists.followers} onValueChange={(v: boolean) => handleFollowListToggle('followers', v)} disabled={saving} />
+                <CustomSwitch value={followLists.followers} onValueChange={(v: boolean) => handleFollowListToggle('followers', v)} />
               </View>
               <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
                 <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
@@ -968,7 +957,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <SettingTitle label={t('settings.showFollowingList')} />
                   </View>
                 </View>
-                <CustomSwitch value={followLists.following} onValueChange={(v: boolean) => handleFollowListToggle('following', v)} disabled={saving} />
+                <CustomSwitch value={followLists.following} onValueChange={(v: boolean) => handleFollowListToggle('following', v)} />
               </View>
               <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
                 <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
@@ -979,7 +968,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     <SettingTitle label={t('settings.showFollowCounts')} />
                   </View>
                 </View>
-                <CustomSwitch value={followLists.counts} onValueChange={(v: boolean) => handleFollowListToggle('counts', v)} disabled={saving} />
+                <CustomSwitch value={followLists.counts} onValueChange={(v: boolean) => handleFollowListToggle('counts', v)} />
               </View>
             </View>
           </View>
@@ -1066,7 +1055,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               info={t('settings.tvTipsDesc')}
               value={tvTips}
               onValueChange={handleToggleTvTips}
-              disabled={saving}
             />
           </SettingsAnchor>
           <Divider />

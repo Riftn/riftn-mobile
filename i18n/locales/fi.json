@@ -7201,7 +7201,6 @@
       "signInBody": "Aulan on tiedettävä, minkä lipun alla taistelet.",
       "battleUnderway": "Taistelusi {{name}}:ta vastaan on käynnissä",
       "challengeStillOpen": "Haasteesi on edelleen avoinna",
-      "returnToBoard": "Palaa laudalle →",
       "openChallengeTitle": "Avaa haaste",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Kuningasgambiitti avaus",
@@ -7221,7 +7220,6 @@
     "gamesRecord_one": "{{count}} peli · {{wins}}V {{losses}}H {{draws}}T",
     "gamesRecord_other": "{{count}} peliä · {{wins}}V {{losses}}H {{draws}}T",
     "kingsGambitBoardTitle": "Luokitus",
-    "kingsGambitBoardBlurb": "Elo kaikista verkkopeleistä. Kaikki aloittavat 1200:sta; vahvemman pelaajan voittaminen on arvokkaampaa kuin heikomman, joten tikapuita ei voi nostaa toisella lompakolla.",
     "kingsGambitBoardEmpty": "Yhtään verkkopeliä ei ole vielä päättynyt. Avaa haaste."
   },
   "videoLooks": {
@@ -9138,7 +9136,6 @@
     "toLabel": "Vastaanottaja:",
     "suggested": "Ehdotetut",
     "noAccountsFound": "Tilejä ei löytynyt",
-    "trySearching": "Kokeile etsiä käyttäjänimellä tai lompakkosoitteella",
     "searchHint": "Etsi käyttäjää käyttäjänimellä tai liitä hänen lompakkosoitteensa aloittaaksesi keskustelun",
     "pinnedMessage": "Kiinnitetty viesti",
     "unpinMessage": "Poista viestin kiinnitys",
@@ -9183,10 +9180,7 @@
       "youFollow": "Seuraamasi ihmiset",
       "chattedBefore": "Olette keskustelleet",
       "mutual": "Molemminpuolinen",
-      "dmsOff": "Yksityisviestit pois",
-      "keepTyping": "Jatka kirjoittamista hakeaksesi kaikista",
-      "sayHi": "Tervehdi jotakuta",
-      "typeAny": "Kirjoita mikä tahansa nimi tai @käyttäjänimi"
+      "dmsOff": "Yksityisviestit pois"
     },
     "download": "Lataa",
     "retrySend": "Yritä uudelleen",

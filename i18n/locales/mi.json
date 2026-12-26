@@ -7219,7 +7219,6 @@
       "signInBody": "Me mōhio te rūma ki te tangata e whiti ana i tō panui.",
       "battleUnderway": "Ko tō rangatira ki {{name}} kei te haere tonu",
       "challengeStillOpen": "Ko tō whakatutuki tonu i te wāhi",
-      "returnToBoard": "Hoki ki te papa →",
       "openChallengeTitle": "Whakatuhi i tētahi whakatutuki",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit whakatū",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "{{count}} kēmu · {{wins}}W {{losses}}H {{draws}}T",
     "gamesRecord_other": "{{count}} kēmu · {{wins}}W {{losses}}H {{draws}}T",
     "kingsGambitBoardTitle": "Whakatauranga",
-    "kingsGambitBoardBlurb": "Elo puta noa i ngā tukinga tuihono katoa. Ka tīmata te katoa i te 1200; he nui ake te uara o te wikitoria ki tētahi kaitākaro kaha i tētahi ngoikore, nō reira kāore e taea te whakapiki i te arawhata mā tētahi pūkoro tuarua.",
     "kingsGambitBoardEmpty": "Kāore anō he tukinga tuihono kia oti. Whakatuwheratia he wero."
   },
   "videoLooks": {
@@ -9148,7 +9146,6 @@
     "toLabel": "Ki te:",
     "suggested": "Tūtohutia",
     "noAccountsFound": "Kāore he pūkete i kitea",
-    "trySearching": "Whakamātauhia te rapu mā tō ingoa kaiwhakamahi, tō wāhitau putea rānei",
     "searchHint": "Rapua tētahi kaiwhakamahi mā te ingoa kaiwhakamahi, whakapirihia rānei tō wāhitau putea kia tīmata ai te kōrerorero",
     "pinnedMessage": "Karere Piri",
     "unpinMessage": "Whakawāteahia te piri o te karere",
@@ -9193,10 +9190,7 @@
       "youFollow": "Ngā tāngata e whai ana koe",
       "chattedBefore": "Kua kōrero kōrua",
       "mutual": "Tahi",
-      "dmsOff": "Kua weto ngā DM",
-      "keepTyping": "Patohia tonu kia rapua te katoa",
-      "sayHi": "Mihi atu ki tētahi",
-      "typeAny": "Patohia tētahi ingoa, @ingoakaiwhakamahi rānei"
+      "dmsOff": "Kua weto ngā DM"
     },
     "download": "Tango",
     "retrySend": "Ngana anō",

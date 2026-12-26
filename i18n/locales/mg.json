@@ -7224,7 +7224,6 @@
       "signInBody": "Ny lobby dia mila mahalala hoe inona ny saina tianao.",
       "battleUnderway": "Eo am-pandrosoana ny adinao amin'i {{name}}",
       "challengeStillOpen": "Mbola misokatra ny fanohitranao",
-      "returnToBoard": "Miverina amin'ny birao →",
       "openChallengeTitle": "Manokatra fanohitra",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Fanokafana King's Gambit",
@@ -7244,7 +7243,6 @@
     "gamesRecord_one": "lalao {{count}} · {{wins}}R {{losses}}L {{draws}}S",
     "gamesRecord_other": "lalao {{count}} · {{wins}}R {{losses}}L {{draws}}S",
     "kingsGambitBoardTitle": "Isa",
-    "kingsGambitBoardBlurb": "Elo amin'ny lalao an-tserasera rehetra. Manomboka amin'ny 1200 ny rehetra; sarobidy kokoa ny mandresy mpilalao matanjaka noho ny mandresy malemy, ka tsy azo ampiakarina amin'ny poketra faharoa ny laharana.",
     "kingsGambitBoardEmpty": "Mbola tsy nisy lalao an-tserasera vita. Manokafa fanamby."
   },
   "videoLooks": {
@@ -9152,7 +9150,6 @@
     "toLabel": "Ho an'ny:",
     "suggested": "Soso-kevitra",
     "noAccountsFound": "Tsy misy kaonty hita",
-    "trySearching": "Mba andramo mitady amin'ny anarany na ny adiresin'ny poketrao",
     "searchHint": "Mitadiava mpampiasa amin'ny anarany na apetaho ny adiresin'ny poketrao mba hanombohana ny firesahana",
     "pinnedMessage": "Hafatra voapetraka",
     "unpinMessage": "Esory ny petaka",
@@ -9198,10 +9195,7 @@
       "youFollow": "Olona arahinao",
       "chattedBefore": "Efa nifampiresaka ianareo",
       "mutual": "Mifanaraka",
-      "dmsOff": "Maty ny DM",
-      "keepTyping": "Tohizo ny manoratra mba hitadiavana ny rehetra",
-      "sayHi": "Miarahaba olona iray",
-      "typeAny": "Soraty izay anarana na @anarana"
+      "dmsOff": "Maty ny DM"
     },
     "download": "Alao",
     "retrySend": "Andramo indray",

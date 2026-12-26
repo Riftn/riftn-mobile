@@ -7194,7 +7194,6 @@
       "signInBody": "लॉबी को पता होना चाहिए कि आप किसका झंडा फहराते हैं।",
       "battleUnderway": "{{name}} के साथ आपकी लड़ाई जारी है",
       "challengeStillOpen": "आपकी चुनौती अभी भी खुली है",
-      "returnToBoard": "बोर्ड पर वापस जाएं →",
       "openChallengeTitle": "चुनौती खोलें",
       "minutes": "{{count}} मिनट",
       "kingsGambitOpening": "किंग्स गैम्बिट ओपनिंग",
@@ -7214,7 +7213,6 @@
     "gamesRecord_one": "{{count}} गेम · {{wins}}जी {{losses}}हा {{draws}}ड्रॉ",
     "gamesRecord_other": "{{count}} गेम · {{wins}}जी {{losses}}हा {{draws}}ड्रॉ",
     "kingsGambitBoardTitle": "रेटिंग",
-    "kingsGambitBoardBlurb": "जम्मो ऑनलाइन मैच के Elo। सब 1200 ले शुरू करथें; मजबूत खिलाड़ी ला हराना कमजोर ला हराए ले जादा मायने रखथे, एकर सेती दूसर वॉलेट ले रैंक नइ बढ़ाय जा सकय।",
     "kingsGambitBoardEmpty": "अभी कोनो ऑनलाइन मैच पूरा नइ होइस। चैलेंज खोलव।"
   },
   "videoLooks": {
@@ -9132,7 +9130,6 @@
     "toLabel": "प्रति:",
     "suggested": "सुझाए गए",
     "noAccountsFound": "कोई अकाउंट नहीं मिली",
-    "trySearching": "उमन के यूजरनेम या वॉलेट एड्रेस से खोजे के कोशिश कर",
     "searchHint": "चैटिंग शुरू करे खातिर यूजरनेम से यूजर खोज या उमन के वॉलेट एड्रेस पेस्ट कर",
     "pinnedMessage": "पिन कय गे संदेश",
     "unpinMessage": "संदेश अनपिन कर",
@@ -9174,9 +9171,6 @@
       "chattedBefore": "तुमन गोठियाथव",
       "mutual": "आपस म",
       "dmsOff": "DM बंद",
-      "keepTyping": "सबो ला खोजे बर टाइप करत रहव",
-      "sayHi": "कोनो ला नमस्ते कहव",
-      "typeAny": "कोनो भी नाँव या @username टाइप करव",
       "recent": "हाल के",
       "suggested": "सुझाव",
       "youFollow": "जेला तुमन फॉलो करथव"

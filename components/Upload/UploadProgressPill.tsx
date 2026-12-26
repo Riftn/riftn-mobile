@@ -1,6 +1,8 @@
 import React, { memo, useEffect, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -12,21 +14,47 @@ import Reanimated, {
   withTiming,
   withSpring,
   withDelay,
-  Easing,
+  FadeOut,
 } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSnapshot } from "valtio";
 import Icon from "../ui/Icon";
 import SmartImage from "../common/SmartImage";
+import ThemePanel from "../ui/ThemePanel";
 import { uploadState, uploadActions, type UploadJob, MAX_RETRIES } from "../../store/upload.store";
 import { navigationRef } from "../../App";
 import { postLandingState, uploadPillRect } from "../../libs/postLanding";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { NO_TAB_BAR, TAB_PAGES } from "../../navigation/tabBarPages";
+import { onFrontRoute } from "../../libs/tab-bar-presence";
+import { useLaunchMotionStarted } from "../../libs/bootReveal";
 
 import { formatCount } from '../../libs/format-count';
 const PILL_BOTTOM_OFFSET = 80;
 const DISMISS_DELAY = 3000;
+const PILL_OUT = FadeOut.duration(180);
+
+/**
+ * The pill sits on the bottom bar, so it shows only where the bar does. Over
+ * the logo at launch, the composer, an open story, a chat or the uploads page
+ * itself it lay across their buttons and words.
+ */
+function usePillHasRoom(): boolean {
+  const launched = useLaunchMotionStarted();
+  const [route, setRoute] = useState<string | undefined>(() =>
+    navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined);
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  useEffect(() => {
+    const sync = () => setRoute(navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined);
+    sync();
+    const offs = [onFrontRoute(setRoute), navigationRef.addListener("state", sync)];
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", () => setKeyboardUp(true));
+    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardUp(false));
+    return () => { offs.forEach((off) => off()); show.remove(); hide.remove(); };
+  }, []);
+  return launched && !keyboardUp && !!route && (TAB_PAGES.has(route) || !NO_TAB_BAR.has(route));
+}
 
 const BADGE_SIZE = 44;
 const BADGE_STROKE = 3;
@@ -68,19 +96,22 @@ const UploadProgressPill: React.FC = () => {
 
   const shouldShow = !landingCovers && !!(videoJob || currentJob || failedJobs.length > 0 || recentlyDone);
 
+  const hasRoom = usePillHasRoom();
   const translateY = useSharedValue(100);
   const opacity = useSharedValue(0);
 
   useEffect(() => {
-    if (shouldShow) {
+    if (!shouldShow) {
+      setMinimized(false);
+      translateY.value = 100;
+      opacity.value = 0;
+    } else if (hasRoom) {
       translateY.value = withSpring(0, { damping: 26, stiffness: 160 });
       opacity.value = withTiming(1, { duration: 200 });
     } else {
-      setMinimized(false);
-      translateY.value = withTiming(100, { duration: 250, easing: Easing.in(Easing.ease) });
-      opacity.value = withTiming(0, { duration: 200 });
+      opacity.value = withTiming(0, { duration: 90 });
     }
-  }, [shouldShow]);
+  }, [shouldShow, hasRoom]);
 
   useEffect(() => {
     if (recentlyDone && !currentJob && failedJobs.length === 0) {
@@ -180,7 +211,11 @@ const UploadProgressPill: React.FC = () => {
           { bottom: PILL_BOTTOM_OFFSET + Math.max(insets.bottom, 8) },
           animStyle,
         ]}
-        pointerEvents="box-none"
+        exiting={PILL_OUT}
+        collapsable={false}
+        pointerEvents={hasRoom ? "box-none" : "none"}
+        accessibilityElementsHidden={!hasRoom}
+        importantForAccessibility={hasRoom ? "auto" : "no-hide-descendants"}
       >
         <Pressable
           onPress={handleExpand}
@@ -192,7 +227,7 @@ const UploadProgressPill: React.FC = () => {
               : t("upload.pillA11yProgress", { percent: progressPercent })
           }
         >
-          <View style={styles.badgeCircle}>
+          <ThemePanel solid style={styles.badgeCircle}>
             <Svg width={BADGE_SIZE} height={BADGE_SIZE} style={StyleSheet.absoluteFill}>
               <Circle
                 cx={BADGE_SIZE / 2}
@@ -221,7 +256,7 @@ const UploadProgressPill: React.FC = () => {
               size={18}
               color={isFailed ? "#F4F4F5" : "#fff"}
             />
-          </View>
+          </ThemePanel>
         </Pressable>
       </Reanimated.View>
     );
@@ -234,10 +269,14 @@ const UploadProgressPill: React.FC = () => {
         { bottom: PILL_BOTTOM_OFFSET + Math.max(insets.bottom, 8) },
         animStyle,
       ]}
-      pointerEvents="box-none"
+      exiting={PILL_OUT}
+      collapsable={false}
+      pointerEvents={hasRoom ? "box-none" : "none"}
+      accessibilityElementsHidden={!hasRoom}
+      importantForAccessibility={hasRoom ? "auto" : "no-hide-descendants"}
     >
       <Pressable onPress={handlePressPill} style={styles.pressable}>
-        <View ref={pillRef} collapsable={false} onLayout={measurePill} style={styles.pill}>
+        <ThemePanel solid ref={pillRef} collapsable={false} onLayout={measurePill} style={styles.pill}>
           <View style={styles.inner}>
             <View style={styles.iconWrap}>
               {thumbnailUri ? (
@@ -297,7 +336,7 @@ const UploadProgressPill: React.FC = () => {
               ]}
             />
           </Reanimated.View>
-        </View>
+        </ThemePanel>
       </Pressable>
     </Reanimated.View>
   );

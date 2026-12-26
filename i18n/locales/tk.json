@@ -7216,7 +7216,6 @@
       "signInBody": "Lobbi siziň haýsy baýdagyňyzyň astynda oýnaýandygyňyzy bilmelidir.",
       "battleUnderway": "Siziň {{name}} bilen söweşiňiz başlady",
       "challengeStillOpen": "Siziň çakylygyňyz henizem açyk",
-      "returnToBoard": "Tahtasyna dolan →",
       "openChallengeTitle": "Çakylyk aç",
       "minutes": "{{count}} dakika",
       "kingsGambitOpening": "King's Gambit açylyşy",
@@ -7236,7 +7235,6 @@
     "gamesRecord_one": "{{count}} oýun · {{wins}}Ý {{losses}}U {{draws}}D",
     "gamesRecord_other": "{{count}} oýun · {{wins}}Ý {{losses}}U {{draws}}D",
     "kingsGambitBoardTitle": "Reýting",
-    "kingsGambitBoardBlurb": "Ähli onlaýn oýunlar boýunça Elo. Hemmeler 1200-den başlaýar; güýçli oýunçyny ýeňmek gowşagy ýeňmekden gymmatly, şonuň üçin reýtingi ikinji gapjyk bilen ýokarlandyryp bolmaýar.",
     "kingsGambitBoardEmpty": "Entek hiç bir onlaýn oýun tamamlanmady. Çagyryş açyň."
   },
   "videoLooks": {
@@ -9145,7 +9143,6 @@
     "toLabel": "Ugruna:",
     "suggested": "Maslahat berlen",
     "noAccountsFound": "Hasap tapylmady",
-    "trySearching": "Ulanyjy ady ýa-da portmonet salgysy bilen gözläp görüň",
     "searchHint": "Ulanyjy ady boýunça ulanyjy gözläň ýa-da söhbetdeşlige başlamak üçin portmonet salgysyny goýuň",
     "pinnedMessage": "Goýlan hat",
     "unpinMessage": "Hat goýmakdan aýyrmak",
@@ -9190,10 +9187,7 @@
       "youFollow": "Yzarlaýan adamlaryňyz",
       "chattedBefore": "Gürleşýärsiňiz",
       "mutual": "Özara",
-      "dmsOff": "DM öçük",
-      "keepTyping": "Hemmeleri gözlemek üçin ýazmagy dowam ediň",
-      "sayHi": "Birine salam aýdyň",
-      "typeAny": "Islendik ady ýa-da @ulanyjy adyny ýazyň"
+      "dmsOff": "DM öçük"
     },
     "download": "Göçürip almak",
     "retrySend": "Gaýtadan synanyş",

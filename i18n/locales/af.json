@@ -7233,7 +7233,6 @@
       "signInBody": "Die onthaal moet weet watter banier jy vlieg.",
       "battleUnderway": "Jou geveg met {{name}} is aan die gang",
       "challengeStillOpen": "Jou uitdaging is nog oop",
-      "returnToBoard": "Keer terug na die bord →",
       "openChallengeTitle": "Open 'n uitdaging",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Open die uitdaging",
@@ -7253,7 +7252,6 @@
     "gamesRecord_one": "{{count}} spel · {{wins}}W {{losses}}V {{draws}}G",
     "gamesRecord_other": "{{count}} spelle · {{wins}}W {{losses}}V {{draws}}G",
     "kingsGambitBoardTitle": "Gradering",
-    "kingsGambitBoardBlurb": "Elo oor elke aanlyn wedstryd. Almal begin by 1200; om 'n sterker speler te klop tel meer as om 'n swakker een te klop, so die leer kan nie met 'n tweede beursie opgejaag word nie.",
     "kingsGambitBoardEmpty": "Geen aanlyn wedstryd is nog voltooi nie. Open 'n uitdaging."
   },
   "videoLooks": {
@@ -9170,7 +9168,6 @@
     "toLabel": "Aan:",
     "suggested": "Voorgestel",
     "noAccountsFound": "Geen rekeninge gevind nie",
-    "trySearching": "Probeer soek met hul gebruikersnaam of beursie-adres",
     "searchHint": "Soek na 'n gebruiker volgens gebruikersnaam of plak hul beursie-adres om te begin gesels",
     "pinnedMessage": "Gepen boodskap",
     "unpinMessage": "Verwyder pen van boodskap",
@@ -9215,10 +9212,7 @@
       "youFollow": "Mense wat jy volg",
       "chattedBefore": "Julle gesels",
       "mutual": "Wedersyds",
-      "dmsOff": "DM's af",
-      "keepTyping": "Hou aan tik om almal te soek",
-      "sayHi": "Sê hallo vir iemand",
-      "typeAny": "Tik enige naam of @gebruikersnaam"
+      "dmsOff": "DM's af"
     },
     "download": "Laai af",
     "notSent": "Nie gestuur nie",

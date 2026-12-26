@@ -2313,6 +2313,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
                   paddingTop: composerOpen ? 10 : 2,
                   paddingBottom: composerOpen ? 6 : 2,
                   minHeight: COMPOSER.control + 4,
+                  // The words are in place at once while the box still grows.
+                  overflow: "hidden",
                 }}
               >
                 {replyStrip}

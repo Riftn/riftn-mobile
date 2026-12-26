@@ -28,9 +28,11 @@ async function fetchWorkProfile(address: string): Promise<WorkProfile | null> {
   return res?.data?.result || res?.result || null;
 }
 
+const NOBODY: WorkProfile = {};
+
 export function useWorkProfile(address?: string | null) {
   const key = address?.toLowerCase();
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ["work-wallet-profile", key],
     queryFn: () => fetchWorkProfile(key!),
     enabled: !!key,
@@ -38,10 +40,11 @@ export function useWorkProfile(address?: string | null) {
     staleTime: 5 * 60_000,
     retry: 1,
   });
-  return data ?? undefined;
+  // Undefined only while asking: someone nobody knows, or who could not be looked up, is an empty profile.
+  return data ?? (data === null || isError ? NOBODY : undefined);
 }
 
-/** Display name, falling back through username to a shortened address. */
+/** Display name or username. Blank while it is being looked up. */
 export function workProfileName(
   profile: WorkProfile | undefined,
   wallet: string | null | undefined,
@@ -50,6 +53,7 @@ export function workProfileName(
     return profile.displayName || profile.username!;
   }
   if (!wallet) return "anon";
+  if (!profile) return "";
   return someone();
 }
 

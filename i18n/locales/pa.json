@@ -7223,7 +7223,6 @@
       "signInBody": "ਲੌਬੀ ਨੂੰ ਪਤਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿਹੜਾ ਬੈਨਰ ਉਡਾ ਰਹੇ ਹੋ।",
       "battleUnderway": "ਤੁਹਾਡੀ {{name}} ਨਾਲ ਲੜਾਈ ਚੱਲ ਰਹੀ ਹੈ",
       "challengeStillOpen": "ਤੁਹਾਡੀ ਚੁਣੌਤੀ ਹਾਲੇ ਵੀ ਖੁੱਲੀ ਹੈ",
-      "returnToBoard": "ਬੋਰਡ ਤੇ ਵਾਪਸ ਜਾਓ →",
       "openChallengeTitle": "ਚੁਣੌਤੀ ਖੋਲ੍ਹੋ",
       "minutes": "{{count}} ਮਿੰਟ",
       "kingsGambitOpening": "ਕਿੰਗਜ਼ ਗੈਂਬਿਟ ਓਪਨਿੰਗ",
@@ -7243,7 +7242,6 @@
     "gamesRecord_one": "{{count}} ਗੇਮ · {{wins}}ਜ {{losses}}ਹ {{draws}}ਬ",
     "gamesRecord_other": "{{count}} ਗੇਮਾਂ · {{wins}}ਜ {{losses}}ਹ {{draws}}ਬ",
     "kingsGambitBoardTitle": "ਰੇਟਿੰਗ",
-    "kingsGambitBoardBlurb": "ਸਾਰੇ ਆਨਲਾਈਨ ਮੈਚਾਂ ਦਾ Elo। ਸਾਰੇ 1200 ਤੋਂ ਸ਼ੁਰੂ ਕਰਦੇ ਹਨ; ਤਕੜੇ ਖਿਡਾਰੀ ਨੂੰ ਹਰਾਉਣਾ ਕਮਜ਼ੋਰ ਨੂੰ ਹਰਾਉਣ ਨਾਲੋਂ ਵੱਧ ਕੀਮਤੀ ਹੈ, ਇਸ ਲਈ ਦੂਜੇ ਵਾਲਿਟ ਨਾਲ ਰੈਂਕ ਨਹੀਂ ਵਧਾਇਆ ਜਾ ਸਕਦਾ।",
     "kingsGambitBoardEmpty": "ਹਾਲੇ ਕੋਈ ਆਨਲਾਈਨ ਮੈਚ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਚੈਲੇਂਜ ਖੋਲ੍ਹੋ।"
   },
   "videoLooks": {
@@ -9152,7 +9150,6 @@
     "toLabel": "ਨੂੰ:",
     "suggested": "ਸੁਝਾਏ ਗਏ",
     "noAccountsFound": "ਕੋਈ ਖਾਤਾ ਨਹੀਂ ਮਿਲਿਆ",
-    "trySearching": "ਉਨ੍ਹਾਂ ਦੇ ਉਪਭੋਗਤਾ ਨਾਮ ਜਾਂ ਵਾਲਿਟ ਪਤੇ ਨਾਲ ਖੋਜਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "searchHint": "ਉਪਭੋਗਤਾ ਨਾਮ ਦੁਆਰਾ ਉਪਭੋਗਤਾ ਦੀ ਖੋਜ ਕਰੋ ਜਾਂ ਚੈਟ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਉਨ੍ਹਾਂ ਦਾ ਵਾਲਿਟ ਪਤਾ ਪੇਸਟ ਕਰੋ",
     "pinnedMessage": "ਪਿੰਨ ਕੀਤਾ ਸੁਨੇਹਾ",
     "unpinMessage": "ਸੁਨੇਹਾ ਅਨਪਿੰਨ ਕਰੋ",
@@ -9197,10 +9194,7 @@
       "youFollow": "ਜਿਨ੍ਹਾਂ ਨੂੰ ਤੁਸੀਂ ਫਾਲੋ ਕਰਦੇ ਹੋ",
       "chattedBefore": "ਤੁਸੀਂ ਗੱਲ ਕਰਦੇ ਹੋ",
       "mutual": "ਆਪਸੀ",
-      "dmsOff": "DM ਬੰਦ",
-      "keepTyping": "ਸਾਰਿਆਂ ਨੂੰ ਖੋਜਣ ਲਈ ਟਾਈਪ ਕਰਦੇ ਰਹੋ",
-      "sayHi": "ਕਿਸੇ ਨੂੰ ਹੈਲੋ ਕਹੋ",
-      "typeAny": "ਕੋਈ ਵੀ ਨਾਮ ਜਾਂ @username ਟਾਈਪ ਕਰੋ"
+      "dmsOff": "DM ਬੰਦ"
     },
     "download": "ਡਾਊਨਲੋਡ",
     "retrySend": "ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ",

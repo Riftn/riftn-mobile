@@ -1,5 +1,3 @@
-import SkeletonBlock from '../components/Feed/SkeletonBlock';
-import ThemePanel from '../components/ui/ThemePanel';
 import LoadErrorState from "../components/ui/LoadErrorState";
 /**
  * ArcadeChessOnlineScreen
@@ -64,13 +62,14 @@ import { toastError } from "../libs";
 // The chess build is served from dehub.io (see config/arcade-games.ts).
 const WEBSITE_LINK = "https://dehub.io";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
-import { colors } from "../theme/colors";
+import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
   useWorkProfile,
   workProfileAvatar,
   workProfileName,
   type WorkProfile,
 } from "../hooks/useWorkProfiles";
+import { someone } from "../libs/person-name";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useRouteBusy } from "../context/RouteBusyContext";
 
@@ -252,35 +251,15 @@ const ChallengeRow = ({
             {name}
             {mine ? <Text style={styles.rowYou}> {t("arcade.chessOnline.you")}</Text> : null}
           </Text>
-          <Text style={styles.rowMeta} numberOfLines={1}>
-            {profile?.username ? `@${profile.username} · ` : ""}
-            {recordLine}
-          </Text>
-          <Text style={styles.rowMeta} numberOfLines={1}>
+          <Text style={styles.rowMeta} numberOfLines={2}>
             {t("arcade.chessOnline.minutes", { count: minutes })} ·{" "}
-            {match.start_fen ? t("arcade.chessOnline.kingsGambitOpening") : t("arcade.chessOnline.standard")}
+            {match.start_fen ? t("arcade.chessOnline.kingsGambitOpening") : t("arcade.chessOnline.standard")} · {recordLine}
           </Text>
         </View>
       </View>
-      {mine ? (
-        <Pressable
-          disabled={busy}
-          onPress={() => onCancel(match)}
-          style={[styles.rowButton, styles.rowButtonMuted, busy && styles.disabled]}
-        >
-          <Icon name="X" size={14} color="#D4D4D8" />
-          <Text style={styles.rowButtonMutedLabel}>{t("arcade.chessOnline.withdraw")}</Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          disabled={busy}
-          onPress={() => onJoin(match)}
-          style={[styles.rowButton, styles.rowButtonPrimary, busy && styles.disabled]}
-        >
-          <Icon name="Crown" size={14} color={colors.accentForeground} />
-          <Text style={styles.rowButtonPrimaryLabel}>{t("arcade.chessOnline.accept")}</Text>
-        </Pressable>
-      )}
+      {mine
+        ? <KitButton variant="quiet" fit label={t("arcade.chessOnline.withdraw")} disabled={busy} onPress={() => onCancel(match)} />
+        : <KitButton fit label={t("arcade.chessOnline.accept")} disabled={busy} onPress={() => onJoin(match)} />}
     </View>
   );
 };
@@ -292,9 +271,14 @@ const LadderRow = ({ row, rank, mine }: { row: ChessLadderRow; rank: number; min
   const { hairline } = useKitColors();
   const profile = useWorkProfile(row.wallet);
   const name = workProfileName(profile, row.wallet);
+  const { showUserProfile } = useUserProfileSheet();
   return (
-    <View style={[styles.ladderRow, { borderBottomColor: hairline }, mine && styles.ladderRowMine]}>
-      <Text style={[styles.ladderRank, { color: PODIUM[rank - 1] ?? "#52525B" }]}>{rank}</Text>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => showUserProfile(profile?.username || row.wallet)}
+      style={[styles.ladderRow, { borderBottomColor: hairline }]}
+    >
+      <Text style={[styles.ladderRank, { color: PODIUM[rank - 1] ?? "#A1A1AA" }]}>{rank}</Text>
       <Avatar uri={workProfileAvatar(profile, 32)} size={32} name={name} />
       <View style={styles.rowText}>
         <Text style={styles.rowName} numberOfLines={1}>
@@ -316,7 +300,7 @@ const LadderRow = ({ row, rank, mine }: { row: ChessLadderRow; rank: number; min
           <Text style={styles.ladderProvisional}>{t("leaderboard.provisional")}</Text>
         ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 };
 
@@ -331,12 +315,9 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
   });
   return (
     <ScenePane gutter={12} style={styles.ladder}>
-      <View style={styles.ladderHead}>
-        <Text style={styles.sectionTitle}>{t("arcade.kingsGambitBoardTitle")}</Text>
-      </View>
-      <Text style={styles.ladderBlurb}>{t("arcade.kingsGambitBoardBlurb")}</Text>
+      <Text style={styles.sectionTitle}>{t("arcade.kingsGambitBoardTitle")}</Text>
       {isLoading ? (
-        [0, 1, 2].map((i) => <SkeletonBlock key={i} style={styles.ladderSkeleton} />)
+        <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0 }} />
       ) : isLoadingError ? (
         <LoadErrorState compact onRetry={refetch} />
       ) : rows.length === 0 ? (
@@ -515,7 +496,7 @@ const ArcadeChessOnlineScreen = () => {
         color,
         clockMs: current.clock_initial_ms,
         fen: current.ply > 0 ? current.fen : current.start_fen ?? undefined,
-        opponent: workProfileName(opponentProfile, opponentWallet),
+        opponent: workProfileName(opponentProfile, opponentWallet) || someone(),
       });
       postToFrame({ type: "clock", whiteMs: clocks.whiteMs, blackMs: clocks.blackMs });
       relayedPly.current = current.ply - 1;
@@ -800,9 +781,7 @@ const ArcadeChessOnlineScreen = () => {
         ) : null}
         {finished ? (
           <View style={styles.bottomBar} pointerEvents="box-none">
-            <Pressable onPress={() => setMatch(null)} style={styles.lobbyButton}>
-              <Text style={styles.lobbyButtonLabel}>{t("arcade.chessOnline.backToLobby")}</Text>
-            </Pressable>
+            <KitButton label={t("arcade.chessOnline.backToLobby")} onPress={() => setMatch(null)} />
           </View>
         ) : null}
       </View>
@@ -816,14 +795,15 @@ const ArcadeChessOnlineScreen = () => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Image source={{ uri: `${WEBSITE_LINK}/arcade/crownfall.svg` }} contentFit="cover"
-          onDisplay={bannerIn} onError={bannerIn}
-          style={{ width: "100%", aspectRatio: 3, marginBottom: 16 }} />
-        <KitButton
-          variant="quiet"
-          label={t("arcade.chessOnline.playComputer")}
-          onPress={() => navigation.navigate(ScreenNames.ArcadeGame, { slug: "kings-gambit" })}
-        />
+        <ScenePane gutter={12} style={styles.banner}>
+          <Image source={{ uri: `${WEBSITE_LINK}/arcade/crownfall.svg` }} contentFit="cover"
+            onDisplay={bannerIn} onError={bannerIn} style={styles.bannerImage} />
+          <KitButton
+            variant="quiet"
+            label={t("arcade.chessOnline.playComputer")}
+            onPress={() => navigation.navigate(ScreenNames.ArcadeGame, { slug: "kings-gambit" })}
+          />
+        </ScenePane>
 
         {!wallet ? (
           <ScenePane gutter={12}>
@@ -835,54 +815,33 @@ const ArcadeChessOnlineScreen = () => {
         ) : (
           <>
             {myLiveMatch ? (
-              <Pressable onPress={() => enterMatch(myLiveMatch)} style={styles.resume}>
+              <ScenePane gutter={12}>
+              <Pressable accessibilityRole="button" onPress={() => enterMatch(myLiveMatch)} style={styles.resume}>
                 <Text style={styles.resumeTitle}>
                   {myLiveMatch.status === "active"
                     ? t("arcade.chessOnline.battleUnderway", {
-                        name: workProfileName(liveOpponent, otherPlayer(myLiveMatch, wallet)),
+                        name: workProfileName(liveOpponent, otherPlayer(myLiveMatch, wallet)) || someone(),
                       })
                     : t("arcade.chessOnline.challengeStillOpen")}
                 </Text>
-                <Text style={styles.resumeAction}>{t("arcade.chessOnline.returnToBoard")}</Text>
+                <Icon name="ChevronRight" size={16} color="#A1A1AA" />
               </Pressable>
+              </ScenePane>
             ) : null}
 
-            <ThemePanel frost style={styles.card}>
+            <ScenePane gutter={12} style={styles.card}>
               <Text style={styles.sectionTitle}>{t("arcade.chessOnline.openChallengeTitle")}</Text>
               <View style={styles.chips}>
                 {CLOCK_CHOICES.map((ms) => (
-                  <Pressable accessibilityState={{ selected: clockMs === ms }}
-                    key={ms}
-                    onPress={() => setClockMs(ms)}
-                    style={[styles.chip, clockMs === ms && styles.chipOn]}
-                  >
-                    <Text style={[styles.chipLabel, clockMs === ms && styles.chipLabelOn]}>
-                      {t("arcade.chessOnline.minutes", { count: ms / 60_000 })}
-                    </Text>
-                  </Pressable>
+                  <KitButton key={ms} fit selected={clockMs === ms} onPress={() => setClockMs(ms)}
+                    label={t("arcade.chessOnline.minutes", { count: ms / 60_000 })} />
                 ))}
-                <Pressable accessibilityState={{ selected: variant === "kings-gambit" }}
+                <KitButton fit selected={variant === "kings-gambit"}
                   onPress={() => setVariant(variant === "kings-gambit" ? "standard" : "kings-gambit")}
-                  style={[styles.chip, variant === "kings-gambit" && styles.chipOn]}
-                >
-                  <Text style={[styles.chipLabel, variant === "kings-gambit" && styles.chipLabelOn]}>
-                    {t("arcade.chessOnline.kingsGambitOpening")}
-                  </Text>
-                </Pressable>
+                  label={t("arcade.chessOnline.kingsGambitOpening")} />
               </View>
-              <Pressable
-                disabled={busy}
-                onPress={() => void createChallenge()}
-                style={[styles.primary, busy && styles.disabled]}
-              >
-                {busy ? (
-                  <ActivityIndicator size="small" color={colors.accentForeground} />
-                ) : (
-                  <Icon name="Plus" size={14} color={colors.accentForeground} />
-                )}
-                <Text style={styles.primaryLabel}>{t("arcade.chessOnline.openTheChallenge")}</Text>
-              </Pressable>
-            </ThemePanel>
+              <KitButton label={t("arcade.chessOnline.openTheChallenge")} disabled={busy} onPress={() => void createChallenge()} />
+            </ScenePane>
 
             <ScenePane gutter={12} style={styles.list}>
             <Text style={[styles.sectionTitle, styles.listTitle]}>{t("arcade.chessOnline.openChallenges")}</Text>
@@ -919,44 +878,16 @@ const ArcadeChessOnlineScreen = () => {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 12, paddingTop: 8, gap: 10 },
-  card: {
-    borderRadius: 16,
-    padding: 16,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
-    gap: 12,
-  },
-  resume: {
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: "rgba(245,158,11,0.1)",
-    borderWidth: 1,
-    borderColor: "rgba(245,158,11,0.3)",
-    gap: 4,
-  },
-  resumeTitle: { color: "#FDE68A", fontSize: 14, fontWeight: "500" },
-  resumeAction: { color: "#FBBF24", fontSize: 12, fontWeight: "600" },
+  banner: { gap: 12 },
+  bannerImage: { width: "100%", aspectRatio: 3, borderRadius: 10 },
+  card: { gap: 12 },
+  resume: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 28 },
+  resumeTitle: { flex: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
   sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   list: { gap: 4 },
   listTitle: { marginTop: 8, marginBottom: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "rgba(255,255,255,0.12)" },
-  chipOn: { backgroundColor: "#FFFFFF" },
-  chipLabel: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
-  chipLabelOn: { color: "#000000" },
-  primary: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: 10,
-    paddingVertical: 11,
-    backgroundColor: colors.accent,
-  },
-  primaryLabel: { color: colors.accentForeground, fontSize: 12, fontWeight: "600" },
-  muted: { color: "#71717A", fontSize: 12, paddingHorizontal: 2 },
+  muted: { color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingVertical: 12 },
   disabled: { opacity: 0.5 },
   row: {
     flexDirection: "row",
@@ -969,26 +900,11 @@ const styles = StyleSheet.create({
   rowWho: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 },
   rowText: { flex: 1, minWidth: 0, gap: 1 },
   rowName: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
-  rowYou: { color: "#71717A", fontSize: 10, fontWeight: "400" },
-  rowMeta: { color: "#71717A", fontSize: 12 },
-  rowButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  rowButtonMuted: { backgroundColor: "rgba(255,255,255,0.12)" },
-  rowButtonMutedLabel: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
-  rowButtonPrimary: { backgroundColor: colors.accent },
-  rowButtonPrimaryLabel: { color: colors.accentForeground, fontSize: 12, fontWeight: "600" },
+  rowYou: { color: "#A1A1AA", fontSize: 12, fontWeight: "400" },
+  rowMeta: { color: "#A1A1AA", fontSize: 12 },
   ladder: { marginTop: 8 },
-  ladderHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  ladderBlurb: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, marginTop: 2, marginBottom: 4 },
   ladderEmpty: { paddingVertical: 16 },
-  ladderEmptyText: { color: "#71717A", fontSize: 12, textAlign: "center" },
-  ladderSkeleton: { height: 52, borderRadius: 12, backgroundColor: "#18181B" },
+  ladderEmptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
   ladderRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -996,12 +912,11 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  ladderRowMine: { backgroundColor: "rgba(255,255,255,0.07)", marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8, borderBottomColor: "transparent" },
   ladderRank: { width: 22, textAlign: "center", fontSize: 12, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  ladderDetail: { color: "#71717A", fontSize: 11 },
+  ladderDetail: { color: "#A1A1AA", fontSize: 12 },
   ladderValue: { alignItems: "flex-end" },
   ladderRating: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
-  ladderProvisional: { color: "#52525B", fontSize: 10 },
+  ladderProvisional: { color: "#A1A1AA", fontSize: 12 },
   matchScreen: { flex: 1, backgroundColor: "#000" },
   web: { flex: 1, backgroundColor: "#000" },
   exit: {
@@ -1022,7 +937,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    borderRadius: 999,
+    borderRadius: 12,
     paddingLeft: 16,
     paddingRight: 6,
     paddingVertical: 6,
@@ -1030,11 +945,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
   },
-  waitingText: { color: "#D4D4D8", fontSize: 12 },
-  pillButton: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
-  pillButtonLabel: { color: "#E4E4E7", fontSize: 12, fontWeight: "600" },
-  lobbyButton: { borderRadius: 10, paddingHorizontal: 20, paddingVertical: 9, backgroundColor: "#FFFFFF" },
-  lobbyButtonLabel: { color: "#000000", fontSize: 12, fontWeight: "600" },
+  waitingText: { color: "#E4E4E7", fontSize: 13 },
+  pillButton: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "rgba(255,255,255,0.12)" },
+  pillButtonLabel: { color: "#E4E4E7", fontSize: 13, fontWeight: "600" },
 });
 
 export default ArcadeChessOnlineScreen;
