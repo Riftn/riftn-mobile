@@ -78,9 +78,14 @@ export async function onWeakConnection(): Promise<boolean> {
   if (isLiteMode()) return true;
   try {
     const state = await NetInfo.fetch();
-    const details: any = state.details ?? {};
+    if (state.type === "wifi") {
+      // Android reports the Wi-Fi receive rate in Mbps. This bounds the
+      // download speed but cannot tell us how fast the internet connection is.
+      const rx = state.details?.rxLinkSpeed;
+      return state.isConnected && typeof rx === "number" && rx > 0 && rx < 3;
+    }
     // Match useDataSaver. A 3g label alone cannot establish throughput.
-    return details.cellularGeneration === "2g";
+    return state.type === "cellular" && state.details?.cellularGeneration === "2g";
   } catch {
     return false;
   }

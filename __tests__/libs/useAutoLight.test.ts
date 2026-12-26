@@ -3,11 +3,41 @@ jest.mock("@react-native-community/netinfo", () => ({ fetch: jest.fn(async () =>
 jest.mock("../../hooks/useDataSaver", () => ({ isLiteMode: () => false }));
 
 import React from 'react';
+import NetInfo from '@react-native-community/netinfo';
 import { act, create } from 'react-test-renderer';
 import { qualitySession, useAutoLight } from '../../libs/useAutoLight';
 
 let mockHot = false;
 jest.mock('../../modules/media-bridge', () => ({ isThermallyConstrained: () => mockHot }));
+
+it('requests light on slow Wi-Fi only in Auto and returns to source after stable recovery', async () => {
+  jest.useFakeTimers();
+  const fetchState = NetInfo.fetch as jest.Mock;
+  const wifi = (rxLinkSpeed: number) => ({ type: 'wifi', isConnected: true, details: { rxLinkSpeed } });
+  fetchState.mockResolvedValueOnce(wifi(2)).mockResolvedValueOnce(wifi(40));
+  let quality!: ReturnType<typeof useAutoLight>;
+  // The viewer passes no automatic candidate for either manual choice.
+  const Probe = ({ url, light }: { url: string | null; light: boolean }) => {
+    quality = useAutoLight(url, light, () => true);
+    return null;
+  };
+  const url = 'https://live.example/a-lo/index.m3u8';
+  let tree!: ReturnType<typeof create>;
+  try {
+    await act(async () => { tree = create(React.createElement(Probe, { url: null, light: false })); });
+    expect(quality.wanted).toBe(false);
+    await act(async () => { tree.update(React.createElement(Probe, { url, light: false })); });
+    expect(quality.wanted).toBe(true);
+    await act(async () => { tree.update(React.createElement(Probe, { url, light: true })); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(85_000); });
+    expect(quality.wanted).toBe(true);
+    await act(async () => { await jest.advanceTimersByTimeAsync(5_000); });
+    expect(quality.wanted).toBe(false);
+  } finally {
+    act(() => tree?.unmount());
+    jest.useRealTimers();
+  }
+});
 
 it('ignores duplicate waits and only counts nearby interruptions', () => {
   let time = 0;
