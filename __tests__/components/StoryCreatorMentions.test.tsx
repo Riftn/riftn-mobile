@@ -1,8 +1,9 @@
 import React from "react";
 import { BlurView } from "expo-blur";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { renderHook, act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useCloseFriends } from "../../components/Stories/useCloseFriends";
 import StoryCreator from "../../components/Stories/StoryCreator";
 import { composePhoto } from "../../components/Stories/story-compose";
 import { shareMoment } from "../../components/Stories/story-upload";
@@ -10,6 +11,7 @@ import { mentionSearch, type MentionUser } from "../../services/mention.service"
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({
+  ActivityIndicator: "ActivityIndicator",
   View: "View",
   ScrollView: "ScrollView",
   Text: "Text",
@@ -51,7 +53,15 @@ jest.mock("../../components/common/MentionSuggestions", () => {
 jest.mock("../../context/ThemeContext", () => ({ DarkRoomProvider: ({ children }: React.PropsWithChildren) => children, useAppTheme: () => ({ theme: "hazy", isLight: false }) }));
 jest.mock("../../libs/skia", () => ({ optionalSkia: (load: () => unknown) => load() }));
 jest.mock("../../libs/toast", () => ({ toastError: jest.fn() }));
-jest.mock("../../services/stories.service", () => ({ getStoryShelf: async () => ({ shelf: [], supportsCustomAudience: true, supportsPhotoDuration: true }) }));
+let mockOwner = "owner";
+const mockFriends = { get: jest.fn(), set: jest.fn() };
+jest.mock("../../context/AuthContext", () => ({ useUser: () => ({ walletAddress: mockOwner }) }));
+jest.mock("../../libs/auth.utils", () => ({
+  getAuthUser: async () => ({ walletAddress: mockOwner }), userMatchesLiveSession: async () => true,
+}));
+jest.mock("../../services/stories.service", () => ({
+  getCloseFriends: () => mockFriends.get(), setCloseFriends: (addresses: string[]) => mockFriends.set(addresses),
+  getStoryShelf: async () => ({ shelf: [], supportsCustomAudience: true, supportsPhotoDuration: true }) }));
 jest.mock("../../services/mention.service", () => ({ mentionSearch: jest.fn() }));
 jest.mock("../../components/Stories/story-upload", () => ({ shareMoment: jest.fn() }));
 jest.mock("@shopify/react-native-skia", () => ({
@@ -263,4 +273,110 @@ it("reopens the original story photo with its edits and shares the last applied 
   await waitFor(() => expect(jest.mocked(composePhoto).mock.lastCall?.[0]).toBe("file:///square.jpg"));
   editor.unmount();
   client.clear();
+});
+
+beforeEach(() => {
+  mockOwner = "owner";
+  mockFriends.get.mockReset().mockResolvedValue({ friends: [] });
+  mockFriends.set.mockReset();
+});
+
+it("keeps the editor open after a failed Close Friends removal", async () => {
+  jest.mocked(shareMoment).mockClear();
+  mockFriends.get.mockResolvedValue({ friends: [{ address, username: "alice" }, { address: "b", username: "bob" }] });
+  mockFriends.set.mockRejectedValue(new Error());
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const onClose = jest.fn();
+  const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={onClose} /></QueryClientProvider>);
+  fireEvent.press(editor.getByLabelText("Pick from device"));
+  fireEvent.press(await editor.findByText("Everyone"));
+  fireEvent.press(await editor.findByText(/Close friends/));
+  fireEvent.press(await editor.findByText("@alice ×"));
+  fireEvent.press(editor.getByText("Done"));
+  await act(async () => { fireEvent.press(editor.getByText("Share")); });
+  expect(mockFriends.set).toHaveBeenCalledWith(["b"]);
+  expect(shareMoment).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+  editor.unmount();
+  client.clear();
+});
+
+it("ignores unowned legacy data and makes no writes on load", async () => {
+  const read = jest.mocked(AsyncStorage.getItem);
+  read.mockClear();
+  const { result } = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  expect(read).not.toHaveBeenCalledWith("riftn.stories.closeFriends");
+  expect(mockFriends.set).not.toHaveBeenCalled();
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+});
+
+it("serializes replacements and checks the latest membership again on upload", async () => {
+  const { result } = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  const alice = { address, username: "alice" } as NonNullable<typeof result.current.closeFriends>[number];
+  const bob = { ...alice, address: "b" };
+  let finish!: () => void;
+  mockFriends.set.mockImplementationOnce(() => new Promise(resolve => {
+    finish = () => resolve({ friends: [alice, bob] });
+  })).mockResolvedValueOnce({ friends: [bob] });
+  act(() => result.current.changeCloseFriends([alice, bob]));
+  await waitFor(() => expect(mockFriends.set).toHaveBeenCalledTimes(1), { timeout: 2000 });
+  act(() => result.current.changeCloseFriends([bob]));
+  const confirmation = result.current.confirmCloseFriends();
+  expect(mockFriends.set).toHaveBeenCalledTimes(1);
+  finish();
+  const verify = await confirmation;
+  expect(mockFriends.set).toHaveBeenLastCalledWith(["b"]);
+  mockFriends.get.mockResolvedValueOnce({ friends: [bob] }).mockResolvedValueOnce({ friends: [alice, bob] });
+  await expect(verify()).resolves.toBeUndefined();
+  await expect(verify()).rejects.toThrow();
+  mockOwner = "different";
+  await expect(verify()).rejects.toThrow();
+});
+
+it("blocks a replacement after a failed read", async () => {
+  mockFriends.get.mockRejectedValueOnce(new Error());
+  const error = jest.fn();
+  const { result } = renderHook(() => useCloseFriends(true, error));
+  await waitFor(() => expect(error).toHaveBeenCalled());
+  act(() => result.current.changeCloseFriends([]));
+  expect(mockFriends.set).not.toHaveBeenCalled();
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+});
+
+it("rejects a mismatched save response and skips superseded edits", async () => {
+  const error = jest.fn();
+  const { result } = renderHook(() => useCloseFriends(true, error));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  const alice = { address, username: "alice" } as NonNullable<typeof result.current.closeFriends>[number];
+  mockFriends.set.mockResolvedValue({ friends: [alice, { address: "extra" }] });
+  act(() => result.current.changeCloseFriends([alice, { ...alice, address: "extra" }]));
+  act(() => result.current.changeCloseFriends([alice]));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  expect(mockFriends.set).toHaveBeenCalledTimes(1);
+  expect(mockFriends.set).toHaveBeenCalledWith([address]);
+  expect(error).toHaveBeenCalled();
+});
+
+it("does not send a queued edit under another account", async () => {
+  const { result } = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  const alice = { address, username: "alice" } as NonNullable<typeof result.current.closeFriends>[number];
+  act(() => result.current.changeCloseFriends([alice]));
+  mockOwner = "different";
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  expect(mockFriends.set).not.toHaveBeenCalled();
+});
+
+it("discards a membership read that completes after an account switch", async () => {
+  const error = jest.fn();
+  mockFriends.get.mockImplementationOnce(async () => {
+    mockOwner = "different";
+    return { friends: [{ address }] };
+  });
+  const { result } = renderHook(() => useCloseFriends(true, error));
+  await waitFor(() => expect(error).toHaveBeenCalled());
+  expect(result.current.closeFriends).toBeNull();
+  expect(mockFriends.set).not.toHaveBeenCalled();
 });

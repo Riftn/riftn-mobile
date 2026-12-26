@@ -48,9 +48,10 @@ import { optionalSkia } from "../../libs/skia";
 import { toastError, toastInfo } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
-import { getCloseFriends, getStoryShelf, setCloseFriends as saveCloseFriends, STORY_LIFETIMES, type StoryAudience, type StoryLifetime } from "../../services/stories.service";
+import { getStoryShelf, STORY_LIFETIMES, type StoryAudience, type StoryLifetime } from "../../services/stories.service";
 import { setCreatorBackGuard, type StoryPhoto, type StoryRemixSource } from "../../store/stories.store";
 import { CAPTION_FONTS, captionFonts, captionFontStyle } from "./caption-fonts";
+import { useCloseFriends } from "./useCloseFriends";
 import { shareMoment } from "./story-upload";
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
@@ -61,8 +62,6 @@ import { emptyDraft, FilterActions, FilterMaker, FilterRow, type MakerDraft } fr
 import { personName, personHandle } from "../../libs/person-name";
 
 const AUDIENCE_KEY = "riftn.stories.audience";
-/** The saved Close friends list, reused for "Only selected people". */
-const CLOSE_FRIENDS_KEY = "riftn.stories.closeFriends";
 /** Stickers are big glyph layers: emoji keep their colours, the shapes take the text colour. */
 const STICKER_EMOJI = ["🔥", "😂", "😍", "🥳", "👀", "💯", "🎉", "❤️", "✨", "👏", "🙌", "😎", "🤯", "🫶", "🙏", "💀", "🚀", "⚡", "🌙", "☀️"];
 const STICKER_SHAPES = ["→", "←", "↑", "↓", "↗", "↘", "➜", "○", "✓", "✗", "★", "♥", "!", "?"];
@@ -376,9 +375,6 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
   const [audienceOpen, setAudienceOpen] = useState(false);
   const [pickingAudiencePerson, setPickingAudiencePerson] = useState(false);
   const [audiencePeople, setAudiencePeople] = useState<MentionUser[]>([]);
-  // Your Close Friends list, kept on your account (null while loading).
-  const [closeFriends, setCloseFriends] = useState<MentionUser[] | null>(null);
-  const closeFriendsSave = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [effectsOpen, setEffectsOpen] = useState(false);
   const [look, setLook] = useState<PhotoLook>("none");
@@ -391,37 +387,6 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
   const activeLook = activeFilter?.look;
   const filterMatrix = useMemo(() => madeFilterMatrix(activeLook), [activeLook]);
   const canFilter = !!compose && !!PhotoPreview && !!FilterLayer && (picked.kind === "photo" || !picked.details);
-  React.useEffect(() => {
-    if (!customAudience) return;
-    let active = true;
-    const asUser = (f: { address: string; username: string | null; displayName: string | null; avatarImageUrl: string | null }) =>
-      ({ address: f.address, username: f.username || "", displayName: f.displayName || "", avatarImageUrl: f.avatarImageUrl || "", isFollowing: false }) as MentionUser;
-    (async () => {
-      let list: MentionUser[] = [];
-      try {
-        list = (await getCloseFriends()).friends.map(asUser);
-        // A list saved only on this phone before moves to the account once.
-        if (!list.length) {
-          const raw = await AsyncStorage.getItem(CLOSE_FRIENDS_KEY).catch(() => null);
-          const local = raw ? JSON.parse(raw) : [];
-          if (Array.isArray(local) && local.length) {
-            const keep = local.filter((u: MentionUser) => u && typeof u.address === "string");
-            const saved = await saveCloseFriends(keep.map((u: MentionUser) => u.address)).catch(() => null);
-            list = saved ? saved.friends.map(asUser) : keep;
-          }
-        }
-      } catch { /* older server: empty list */ }
-      if (active) setCloseFriends(list);
-    })();
-    return () => { active = false; };
-  }, [customAudience]);
-  const changeCloseFriends = (next: MentionUser[]) => {
-    setCloseFriends(next);
-    if (closeFriendsSave.current) clearTimeout(closeFriendsSave.current);
-    closeFriendsSave.current = setTimeout(() => {
-      saveCloseFriends(next.map((u) => u.address)).catch(() => {});
-    }, 500);
-  };
   const restrictPeople = audience === "selected" || audience === "except";
   const audienceLabels = {
     everyone: t("stories.everyone", { defaultValue: "Everyone" }),
@@ -431,6 +396,10 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
     close_friends: t("stories.closeFriends", { defaultValue: "Close friends" }),
   };
   const isCloseFriends = audience === "close_friends";
+  const { closeFriends, changeCloseFriends, confirmCloseFriends } = useCloseFriends(
+    customAudience && (audienceOpen || isCloseFriends),
+    () => toastError(t("common.somethingWentWrong", { defaultValue: "Something went wrong" })),
+  );
   const audienceBlocked = (restrictPeople && !audiencePeople.length) || (isCloseFriends && !closeFriends?.length);
   const player = useVideoPlayer(picked.kind === "video" ? picked.uri : null, (p) => {
     mixWhileSilent(p);
@@ -504,8 +473,10 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
       } else if (words) {
         caption = words.slice(0, 300);
       }
+      const verifyCloseFriends = isCloseFriends ? await confirmCloseFriends() : undefined;
       shareMoment(
         {
+          verifyCloseFriends,
           kind: picked.kind,
           uri: fromPostVideo ? "" : uri,
           mimeType,
