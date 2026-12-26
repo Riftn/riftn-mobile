@@ -318,7 +318,7 @@ function TextPoster({ still, width, height, top = TOP, foot = FOOT, sideRail, is
     );
   }
   return (
-    <View style={StyleSheet.absoluteFill} className={bg ? "dark-surface" : undefined}>
+    <View style={StyleSheet.absoluteFill} className={bg ? "page-surface dark-surface" : "page-surface"}>
       {bg ? (
         <PostBgLayer bg={bg} active={isActive} seed={still.text} />
       ) : (

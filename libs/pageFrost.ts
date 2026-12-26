@@ -11,7 +11,7 @@ import { createFrostFollow, type FrostFollow, type HostView } from './frostFollo
  * wallpaper behind it when it came into view.
  */
 type Node = HostView & { parentNode?: Node | null; tagName?: string };
-type Page = { follow: FrostFollow; panes: number; release(): void };
+type Page = { follow: FrostFollow; panes: number; moved(): void; release(): void };
 
 const pages = new WeakMap<Node, Page>();
 
@@ -38,10 +38,20 @@ function openPage(scroller: Node): Page {
   const grabbed = new Animated.Value(0);
   const listener = grabbed.addListener(follow.place);
   const drag = nativeEvents.attachNativeEvent(scroller, 'onScrollBeginDrag', [{ nativeEvent: { contentOffset: { y: grabbed } } }]);
+  // A pane that comes, goes or changes size moves the ones under it, and they
+  // hear nothing of it: their own box is the same as before. "New members" on
+  // Explore moved up when the suggestions above it had nobody to show, and
+  // stood on the bare forest until the next drag.
+  let frame = 0;
   const page: Page = {
     follow,
     panes: 0,
+    moved() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; follow.place(); });
+    },
     release() {
+      cancelAnimationFrame(frame);
       drag.detach();
       grabbed.removeListener(listener);
       follow.attach(null);
@@ -61,11 +71,16 @@ export const pageFrost = {
     const pane = page.follow.add(box, picture, settled);
     // The page can already be scrolled when its first pane arrives.
     if (++page.panes === 1) page.follow.settle();
+    else page.moved();
     return {
-      place: pane.place,
+      place() {
+        pane.place();
+        page.moved();
+      },
       remove() {
         pane.remove();
         if (--page.panes === 0) page.release();
+        else page.moved();
       },
     };
   },

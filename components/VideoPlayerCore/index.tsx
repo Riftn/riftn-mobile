@@ -959,7 +959,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
 
   return (
     <View
-      className={fullscreen ? '' : fillContainer ? 'flex-1 dark-surface bg-black overflow-hidden' : 'w-full aspect-video dark-surface bg-black overflow-hidden'}
+      className={fullscreen ? 'page-surface' : fillContainer ? 'page-surface flex-1 dark-surface bg-black overflow-hidden' : 'page-surface w-full aspect-video dark-surface bg-black overflow-hidden'}
       style={fullscreenStyle}
     >
       {/* Video View — always mounted, never moves between trees */}

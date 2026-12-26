@@ -167,12 +167,12 @@ function paintLabel(child) {
  * over a picture keeps its white label).
  */
 function relabel(child, next) {
-  const { isLightToneOn, tone, ToneFill } = require('./tone');
+  const { isLightToneOn, tone, ToneFill, ToneBox } = require('./tone');
   if (!isLightToneOn()) return React.cloneElement(child, next);
   let type = child.type;
   let props = child.props;
-  if (type === ToneFill) {
-    const { __toneType, __toned, ...own } = props;
+  if (type === ToneFill || type === ToneBox) {
+    const { __toneType, __toned, __over, ...own } = props;
     type = __toneType;
     props = own;
   }
@@ -186,9 +186,12 @@ function relabel(child, next) {
  * (GestureDetector, TouchableWithoutFeedback) throws on an array of one. A
  * gallery's GestureDetector inside a neutral card took the Home feed down
  * that way on 2026-10-01.
+ *
+ * And each keeps its own key: `React.Children.map` writes new ones, so a
+ * button built its picture and label again every time it was picked or not.
  */
 function paintChildren(children) {
-  return Array.isArray(children) ? React.Children.map(children, paintLabel) : paintLabel(children);
+  return Array.isArray(children) ? children.map(paintChildren) : paintLabel(children);
 }
 
 /**

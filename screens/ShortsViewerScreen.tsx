@@ -99,7 +99,7 @@ import Reanimated, { cancelAnimation, Easing as ReEasing, FadeIn, FadeOut, Slide
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import type { GestureType, NativeGesture } from "react-native-gesture-handler";
 import { useRoute, useNavigation, useIsFocused } from "@react-navigation/native";
-import { VideoView, useVideoPlayer } from "expo-video";
+import { VideoView, useVideoPlayer, type VideoPlayer } from "expo-video";
 import { downloadGalleryImage } from "../libs/downloadGalleryImage";
 import { reportPostDownload } from "../services/post-stats.service";
 import { galleryIndex } from "../libs/media-presentation";
@@ -712,6 +712,14 @@ function GrowingStage({ opening, clip, width, height, children }: {
   );
 }
 
+/** Reading a released player throws. */
+function isMoving(player: VideoPlayer): boolean {
+  try { return player.playing; } catch { return false; }
+}
+function isLoadingMore(player: VideoPlayer): boolean {
+  try { return player.status === "loading"; } catch { return false; }
+}
+
 const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, overBar = false, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
@@ -763,6 +771,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const insets = useSafeAreaInsets();
   const scroller = appTheme.theme === "scroller";
   const photoBackdrop = appTheme.isLight ? LIGHT_PAGE_FILL : "#000";
+  // Clear until its photo is drawn, so the tapped picture under the pager stays
+  // in view: this backdrop alone made a white (or black) page in between.
+  const [photoShown, setPhotoShown] = useState(false);
   // A gated short's file is private: an entitled viewer plays a signed URL,
   // anyone else is refused one and keeps the poster.
   const viewer = useUser();
@@ -1118,6 +1129,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     : appTheme.theme === 'osaka' || appTheme.theme === 'glass' ? 'floor' as const
     : 'glow' as const;
   const cleanStage = wideStage === 'clean';
+  const fillsWide = !!wideStage && !cleanStage && !!WideVideoFill && !showComments;
   const storyboard = useMemo(() => toStoryboard(item.storyboard), [item.storyboard]);
   const restPicture = useMemo(
     () => viewerPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height),
@@ -2886,7 +2898,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     let timer: ReturnType<typeof setTimeout> | undefined;
     const schedule = () => {
       clearTimeout(timer);
-      if (!pickerOpen.current) timer = setTimeout(() => setAutoHidden(true), AUTO_HIDE_MS);
+      if (pickerOpen.current) return;
+      timer = setTimeout(() => {
+        // Still loading: nothing has been watched yet. Cleared now, the buttons
+        // went away and came straight back as the clip began.
+        if (videoUrl && !isMoving(player)) schedule(); else setAutoHidden(true);
+      }, AUTO_HIDE_MS);
     };
     restartAutoHide.current = schedule;
     schedule();
@@ -2896,14 +2913,15 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     };
   }, [
     appTheme.theme, scroller, toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
-    captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm,
+    captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm, videoUrl, player,
   ]);
 
   // Pausing is a request to look at the frame, not to keep it clear — whatever
-  // stopped playback (a tap, a sheet, losing focus) puts the chrome back.
+  // stopped playback (a tap, a sheet, losing focus) puts the chrome back. A
+  // clip that waits for more of itself was not stopped by anyone.
   useEffect(() => {
-    if (!isPlaying) setAutoHidden(false);
-  }, [isPlaying]);
+    if (!isPlaying && (isPausedByUser || !isLoadingMore(player))) setAutoHidden(false);
+  }, [isPlaying, isPausedByUser, player]);
 
   useEffect(() => {
     Animated.timing(chromeOpacity, {
@@ -3020,7 +3038,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu || (overBar && hasPlaybackRow) ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
-  const stackBottom = scrubBottom + (videoUrl ? scrubHeight : onFeedMenu ? 14 : 12);
+  // A photo's song finds its address late: its bar keeps its seat, or the caption and buttons jump up.
+  const stackBottom = scrubBottom + (videoUrl || photoSongUrl ? scrubHeight : onFeedMenu ? 14 : 12);
   const watchFullscreenStyle = useAnimatedStyle(() => ({
     top: Math.min(watchBottom + 6, itemHeight - stackBottom - overlayHeight.value - 48),
   }), [watchBottom, itemHeight, stackBottom]);
@@ -3200,7 +3219,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       <OpeningStage opening={opening} clip={restClip} width={SCREEN_WIDTH} height={itemHeight}>
       <GestureDetector gesture={screenGesture}>
         <Reanimated.View
-          style={[styles.playerFrame, showComments && { backgroundColor: "#000" }, cleanStage ? { backgroundColor: "#000" } : photoMedia && { backgroundColor: photoBackdrop }, playerStyle]}
+          style={[styles.playerFrame, showComments && { backgroundColor: "#000" }, cleanStage ? { backgroundColor: "#000" } : photoMedia && (photoShown || photoMedia.audioPost) && { backgroundColor: photoBackdrop }, playerStyle]}
         >
         <Reanimated.View style={pictureStyle}>
         <Reanimated.View style={pictureContentStyle}>
@@ -3209,23 +3228,26 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
             hard line across the caption and action row. */}
         {!surfaceActive || !isNearby ? null : cleanStage ? (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]} pointerEvents="none" />
-        ) : wideStage && WideVideoFill && !showComments ? (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]} pointerEvents="none">
-            <WideVideoFill
-              look={wideStage}
-              width={SCREEN_WIDTH}
-              height={itemHeight}
-              picture={restPicture}
-              poster={typeof thumbnail === 'string' ? thumbnail : undefined}
-              storyboard={storyboard}
-              player={player}
-              live={isActive && isPlaying}
-            />
-          </View>
-        ) : !noVideo && backdropSource ? (
-          <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <BlurSafeImage source={backdropSource} autoplay={false} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
+        ) : fillsWide || (!noVideo && backdropSource) ? (
+          <View style={[StyleSheet.absoluteFill, fillsWide && { backgroundColor: "#000" }]} pointerEvents="none">
+            {/* The glow of a wide clip needs its own download and arrives late,
+                so the small poster stays under it and the bars never go black. */}
+            {!noVideo && backdropSource && !(fillsWide && wideStage === 'floor') ? <>
+              <BlurSafeImage source={backdropSource} autoplay={false} startSize={{ width: SCREEN_WIDTH, height: itemHeight }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
+            </> : null}
+            {fillsWide && wideStage ? (
+              <WideVideoFill
+                look={wideStage}
+                width={SCREEN_WIDTH}
+                height={itemHeight}
+                picture={restPicture}
+                poster={typeof thumbnail === 'string' ? thumbnail : undefined}
+                storyboard={storyboard}
+                player={player}
+                live={isActive && isPlaying}
+              />
+            ) : null}
           </View>
         ) : null}
         {/* useVideoPlayer never returns null, so a thumbnail-instead-of-player
@@ -3283,7 +3305,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         {photoMedia?.audioPost && <ShortsAudioStage id={String(tokenId)} cover={photoMedia.thumbnail} artist={displayName} width={SCREEN_WIDTH}
           top={onFeedMenu ? insets.top + 96 : topChromeBand} bottom={stackBottom} stackHeight={overlayHeight} active={isActive}
           sounding={isPlaying && !isMuted && volume > 0} progress={progress} getDuration={getClipDuration} onSeek={seekSong} onToggle={toggleSong} touchAt={stageTouchAt} pagerGesture={pagerGesture} />}
-        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={onFeedMenu ? insets.top + 108 : topChromeBand + 4} />}
+        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} onShown={() => setPhotoShown(true)} galleryKey={String(tokenId)} width={SCREEN_WIDTH} height={itemHeight} pagerGesture={pagerGesture} counterTop={onFeedMenu ? insets.top + 108 : topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
@@ -4144,7 +4166,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
-  const { theme } = useAppTheme();
+  const { theme, isLight } = useAppTheme();
   const [position, setPosition] = useState<"side" | "bottom" | null>(savedShortsLayout);
   const [immersiveSide, setImmersiveSide] = useState(savedImmersiveSide ?? true);
   const preferSide = theme === "immersive" ? immersiveSide : position ? position === "side" : theme === "scroller";
@@ -4400,6 +4422,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const { matureWarning, shortsWhole } = useAppPrefs();
   // The shape the short itself will take, so it doesn't jump when it arrives.
   const coverAspect = shownAspect(initialItems[initialIndex]);
+  const [opensOnPhoto] = useState(() => {
+    const first = initialItems[initialIndex];
+    const photo = first && !reelStillOf(first) ? shortsPhotoMedia(first, true) : undefined;
+    return !!photo && !photo.audioPost;
+  });
   const coverFills = !!coverAspect && coverAspect < WIDE_CLIP_ASPECT && !shortsWhole && theme !== 'scroller';
   useEffect(() => {
     const timer = setTimeout(() => setOpenCover(false), 2500);
@@ -5386,10 +5413,16 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           draws its own poster a beat after the pager mounts, and without
           this the gap showed as a black screen between the open animation
           and the picture. */}
-      {!openFrom && (!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
-        source={{ uri: initialThumbnail }} autoplay={false} style={StyleSheet.absoluteFill}
-        contentFit={coverFills ? "cover" : "contain"} transition={0} pointerEvents="none"
-      /> : null}
+      {!openFrom && (!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <>
+        {/* A photo comes with the blurred edges its own page has. */}
+        {opensOnPhoto ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: isLight ? LIGHT_PAGE_FILL : "#000" }]}>
+          <BlurSafeImage source={{ uri: initialThumbnail }} startSize={{ width: SCREEN_WIDTH, height: viewportHeight }} autoplay={false} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={40} transition={0} />
+        </View> : null}
+        <Image
+          source={{ uri: initialThumbnail }} autoplay={false} style={StyleSheet.absoluteFill}
+          contentFit={coverFills && !opensOnPhoto ? "cover" : "contain"} transition={0} pointerEvents="none"
+        />
+      </> : null}
 
       {/* The Native gesture is what makes the pager nameable in a relation —
           see pagerGesture. It wraps the list without changing how it scrolls. */}

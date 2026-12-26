@@ -104,8 +104,12 @@ describe('media editor AI sheet', () => {
     const screen = renderSheet();
     const modal = screen.UNSAFE_getByType('Modal' as any);
     const { kav } = sheetOf(screen);
-    expect(modal.children[0]).toBe(screen.UNSAFE_getByType('GestureRoot' as any));
-    expect(kav.parent).toBe(modal.children[0]);
+    // Between them only the box that holds a pop-up at the window's height.
+    const root = screen.UNSAFE_getByType('GestureRoot' as any);
+    let first = modal.children[0] as typeof root;
+    while (first !== root && first.children.length === 1) first = first.children[0] as typeof root;
+    expect(first === root).toBe(true);
+    expect(kav.parent === root).toBe(true);
     expect(kav.props.behavior).toBe('padding');
     expect(kav.props.style).toEqual({ flex: 1 });
     expect((kav.children[0] as any).props.accessibilityLabel).toBe('common.close');

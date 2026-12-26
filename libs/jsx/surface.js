@@ -20,6 +20,7 @@
 const React = require("react");
 const { squareProps, routeProps, isVeiled, isPageFill, surfaceColour } = require("./shape");
 const { isLightToneOn } = require("./tone");
+const { modalChildren } = require("./modal");
 
 const SolidSurface = React.createContext(false);
 
@@ -62,7 +63,7 @@ function withBacking(props) {
 /** The type and props an element is really created with. */
 function prepare(type, props) {
   if (props && isModal(type)) {
-    props = { ...withBacking(props), children: jsxAny(SolidSurface.Provider, { value: true, children: props.children }) };
+    props = { ...withBacking(props), children: jsxAny(SolidSurface.Provider, { value: true, children: modalChildren(props.children) }) };
   }
   if (isVeiled() && isPageFill(props)) {
     return [PageFill, { ...props, __fillType: type }];

@@ -43,6 +43,7 @@ const named = (box: unknown, tagName: string, nth = 0) => {
 };
 
 beforeEach(() => jest.clearAllMocks());
+if (!globalThis.requestAnimationFrame) Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {} });
 
 it('finds the page scroller and passes by a sideways row', () => {
   const box = inside('RN:View', 'RN:AndroidHorizontalScrollContentView', 'RN:ScrollView', 'RN:View', 'RN:ScrollView', 'RN:RootView');
@@ -75,4 +76,34 @@ it('shares one follow between the panes of a page and lets go with the last', ()
 
   pageFrost.add(box, 'c', jest.fn());
   expect(mockMade).toHaveBeenCalledTimes(2);
+});
+
+it('lines the other panes up again when one of them comes, goes or changes size', () => {
+  const frames: (() => void)[] = [];
+  const ask = jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((fn) => frames.push(fn as () => void));
+  const cancel = jest.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {});
+  const draw = () => { frames.splice(0).forEach((fn) => fn()); };
+  const box = inside('RN:View', 'RN:ScrollView');
+  const first = pageFrost.add(box, 'a', jest.fn())!;
+  expect(frames).toHaveLength(0);
+  const second = pageFrost.add(box, 'b', jest.fn())!;
+  const third = pageFrost.add(box, 'c', jest.fn())!;
+  // Once for all of them, however many arrive together.
+  expect(frames).toHaveLength(1);
+  draw();
+  expect(mockPlace).toHaveBeenCalledTimes(1);
+
+  first.place();
+  draw();
+  expect(mockPlace).toHaveBeenCalledTimes(2);
+
+  second.remove();
+  draw();
+  expect(mockPlace).toHaveBeenCalledTimes(3);
+
+  first.remove();
+  third.remove();
+  expect(cancel).toHaveBeenCalled();
+  ask.mockRestore();
+  cancel.mockRestore();
 });
