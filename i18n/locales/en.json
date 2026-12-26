@@ -1128,6 +1128,17 @@
     "brightness": "Brightness"
   },
   "streamPet": {
+    "free": "Free",
+    "freeHint": "Your first snack on each live is free",
+    "invite": {
+      "title": "Bring a pet?",
+      "body": "It lives on your live and grows as you stream. Viewers can feed it.",
+      "bring": "Bring it",
+      "showTitle": "Show {{pet}} on this live?",
+      "show": "Show it",
+      "notNow": "Not now",
+      "done": "{{pet}} will be on your live"
+    },
     "chat": {
       "open": "{{pet}}, {{stage}} pet",
       "happy": "Happy",
@@ -1161,13 +1172,13 @@
       "coral": "Coral"
     },
     "mood": {
-      "egg": "Still an egg. It hatches on the next stream.",
-      "eggOwn": "Still an egg. Stream for 5 minutes to hatch it.",
+      "egg": "Still an egg. Its first snack hatches it.",
+      "eggOwn": "Still an egg. Stream for 5 minutes, chat or post to hatch it.",
       "streaming": "Eating while the stream is on",
       "happy": "Happy and full",
       "hungry": "Getting hungry. Falls asleep in {{hours}}h",
-      "asleep": "Asleep until the next stream",
-      "asleepOwn": "Asleep. Go live to wake it up"
+      "asleep": "Asleep. A snack wakes it up",
+      "asleepOwn": "Asleep. Stream, chat or post to wake it up"
     },
     "snacks_one": "{{formatted}} snack",
     "snacks_other": "{{formatted}} snacks",
@@ -1201,7 +1212,7 @@
       "namePlaceholder": "Name your pet",
       "color": "Colour",
       "hatch": "Hatch egg",
-      "hatched": "Your egg is ready. Go live to hatch it.",
+      "hatched": "Your egg is ready. Go live, chat or post to hatch it.",
       "save": "Save",
       "saved": "Saved",
       "showOnProfile": "Show on my profile",

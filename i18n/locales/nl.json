@@ -23069,6 +23069,17 @@
     "dailyHint": "Eén quiz per dag. Wie je quizzen dagen achter elkaar speelt, bouwt een reeks op en verdient bonuspunten."
   },
   "streamPet": {
+    "free": "Gratis",
+    "freeHint": "Je eerste snack in elke live is gratis",
+    "invite": {
+      "title": "Een huisdier meenemen?",
+      "body": "Het leeft in je live en groeit terwijl je streamt. Kijkers kunnen het voeren.",
+      "bring": "Meenemen",
+      "showTitle": "{{pet}} tonen in deze live?",
+      "show": "Tonen",
+      "notNow": "Niet nu",
+      "done": "{{pet}} komt in je live"
+    },
     "chat": {
       "open": "{{pet}}, huisdier {{stage}}",
       "happy": "Blij",
@@ -23102,13 +23113,13 @@
       "coral": "Koraal"
     },
     "mood": {
-      "egg": "Nog een ei. Het komt uit bij de volgende stream.",
-      "eggOwn": "Nog een ei. Stream 5 minuten om het uit te broeden.",
+      "egg": "Nog een ei. De eerste snack broedt het uit.",
+      "eggOwn": "Nog een ei. Stream 5 minuten, chat of post om het uit te broeden.",
       "streaming": "Eet terwijl de stream loopt",
       "happy": "Blij en vol",
       "hungry": "Krijgt honger. Valt over {{hours}} u in slaap",
-      "asleep": "Slaapt tot de volgende stream",
-      "asleepOwn": "Slaapt. Ga live om het wakker te maken"
+      "asleep": "Slaapt. Een snack maakt het wakker",
+      "asleepOwn": "Slaapt. Stream, chat of post om het wakker te maken"
     },
     "snacks_one": "{{formatted}} snack",
     "snacks_other": "{{formatted}} snacks",
@@ -23142,7 +23153,7 @@
       "namePlaceholder": "Geef je huisdier een naam",
       "color": "Kleur",
       "hatch": "Ei uitbroeden",
-      "hatched": "Je ei is klaar. Ga live om het uit te broeden.",
+      "hatched": "Je ei is klaar. Ga live, chat of post om het uit te broeden.",
       "save": "Opslaan",
       "saved": "Opgeslagen",
       "showOnProfile": "Tonen op mijn profiel",

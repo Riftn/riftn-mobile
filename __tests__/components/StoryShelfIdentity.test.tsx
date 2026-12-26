@@ -28,6 +28,7 @@ jest.mock('../../components/Stories/WaitRing', () => ({ WaitRing: 'WaitRing' }))
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
+  PixelRatio: { getFontScale: () => 1 },
   AppState: { addEventListener: () => ({ remove: () => {} }) },
   ScrollView: 'ScrollView', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View',
   Animated: { View: 'AnimatedView', Value: function MockValue() { return {}; }, loop: () => ({ start: () => {}, stop: () => {} }), sequence: () => ({}), timing: () => ({}) },

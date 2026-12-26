@@ -23,6 +23,7 @@ import {
   parseFeeder,
   parsePet,
   petMoodKey,
+  type StreamPetState,
 } from "../../services/stream-pet.service";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import PetSprite from "./PetSprite";
@@ -53,8 +54,10 @@ interface Props {
 export default function StreamPetCorner({ streamId, socketOn, own = false, signedIn = false, onSignIn, initiallyOpen = false }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const key = ["stream-pet", streamId];
-  const { data: pet } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
+  const key = ["stream-pet", streamId, signedIn];
+  const { data } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId, signedIn), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
+  const pet = data?.pet ?? null;
+  const free = !!data?.freeSnack;
   const [open, setOpen] = useState(initiallyOpen);
   const [chomp, setChomp] = useState(0);
   const [fedLine, setFedLine] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
     const off = socketOn("stream.pet", (data: any) => {
       if (String(data?.streamId ?? "") !== streamId) return;
       const next = parsePet(data?.pet);
-      qc.setQueryData(key, next);
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: next, freeSnack: !!prev?.freeSnack }));
       if (data?.fed?.by) {
         setChomp((n) => n + 1);
         setFedLine(t("streamPet.fedBy", { name: feederName(parseFeeder(data.fed.by)), pet: next?.name ?? "" }));
@@ -78,7 +81,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
     return () => {
       if (typeof off === "function") off();
     };
-  }, [streamId, socketOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [streamId, signedIn, socketOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Animated.timing(panel, { toValue: open ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
@@ -95,7 +98,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   const feed = useMutation({
     mutationFn: () => feedStreamPet(streamId),
     onSuccess: (res) => {
-      if (res.pet) qc.setQueryData(key, res.pet);
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: res.pet ?? prev?.pet ?? null, freeSnack: false }));
       void qc.invalidateQueries({ queryKey: ["live-points", streamId] });
       toastSuccess(t("streamPet.fed", { pet: pet?.name ?? "" }));
     },
@@ -166,7 +169,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   if (!pet || gone) return null;
   const mood = petMoodKey(pet, own);
   const balance = points.data?.balance ?? null;
-  const short = balance != null && balance < pet.feeding.cost;
+  const short = !free && balance != null && balance < pet.feeding.cost;
   const disabled = feed.isPending || short;
 
   return (
@@ -210,12 +213,12 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                       >
                         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(255,255,255,0.15)", paddingVertical: 9 }}>
                           <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>{t("streamPet.feed")}</Text>
-                          <PointsIcon size={12} color="rgba(255,255,255,0.8)" />
-                          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{formatCount(pet.feeding.cost)}</Text>
+                          {free ? null : <PointsIcon size={12} color="rgba(255,255,255,0.8)" />}
+                          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{free ? t("streamPet.free") : formatCount(pet.feeding.cost)}</Text>
                         </View>
                       </Pressable>
                       <Text style={{ marginTop: 6, textAlign: "center", color: "rgba(255,255,255,0.55)", fontSize: 10 }}>
-                        {!signedIn ? t("streamPet.signIn") : balance == null ? t("streamPet.pointsHint") : t("streamPet.balance", { formatted: formatCount(balance) })}
+                        {!signedIn ? t("streamPet.signIn") : free ? t("streamPet.freeHint") : balance == null ? t("streamPet.pointsHint") : t("streamPet.balance", { formatted: formatCount(balance) })}
                       </Text>
                     </>
                   ) : null}
@@ -250,8 +253,8 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                 onPress={() => setOpen((v) => !v)}
                 style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
               >
-                <View style={{ width: SIZE, height: SIZE, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "flex-end" }}>
-                  <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={58} chomp={chomp} />
+                <View style={{ width: SIZE, height: SIZE, alignItems: "center", justifyContent: "flex-end" }}>
+                  <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={SIZE} chomp={chomp} />
                 </View>
               </Pressable>
             </Motion.View>

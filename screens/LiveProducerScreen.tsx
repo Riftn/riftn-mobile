@@ -56,6 +56,7 @@ import ProducerFloatingChat from "../components/LiveProducer/ProducerFloatingCha
 import ProducerBottomBar from "../components/LiveProducer/ProducerBottomBar";
 import ProducerShopButton from "../components/LiveProducer/ProducerShopButton";
 import StreamWichMeterChip from "../components/games/StreamWichMeterChip";
+import PetInvite from "../components/Pet/PetInvite";
 import StreamDetailsTooltip from "../components/LiveProducer/StreamDetailsTooltip";
 import { useTipAnimations } from "../hooks/useTipAnimations";
 import { useStreamOverlay } from "../hooks/useStreamOverlay";
@@ -1939,6 +1940,7 @@ const LiveProducerScreen: React.FC = () => {
                         </Text>
                       </View>
                     ) : null}
+                    {stage === "idle" || stage === "creating" || stage === "ready" ? <PetInvite /> : null}
                     <ProducerBottomBar {...bottomBarProps} />
                   </View>
                 ) : null}

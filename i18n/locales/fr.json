@@ -22823,6 +22823,17 @@
     "dailyHint": "Un quiz par jour. Ceux qui jouent à tes quiz plusieurs jours d’affilée font une série et gagnent des points bonus."
   },
   "streamPet": {
+    "free": "Gratuit",
+    "freeHint": "Ton premier en-cas de chaque live est gratuit",
+    "invite": {
+      "title": "Amener un animal ?",
+      "body": "Il vit dans ton live et grandit quand tu diffuses. Les spectateurs peuvent le nourrir.",
+      "bring": "L'amener",
+      "showTitle": "Afficher {{pet}} dans ce live ?",
+      "show": "L'afficher",
+      "notNow": "Pas maintenant",
+      "done": "{{pet}} sera dans ton live"
+    },
     "chat": {
       "open": "{{pet}}, animal {{stage}}",
       "happy": "Content",
@@ -22856,13 +22867,13 @@
       "coral": "Corail"
     },
     "mood": {
-      "egg": "Encore un œuf. Il éclot au prochain live.",
-      "eggOwn": "Encore un œuf. Diffuse 5 minutes pour le faire éclore.",
+      "egg": "Encore un œuf. Son premier en-cas le fait éclore.",
+      "eggOwn": "Encore un œuf. Diffuse 5 minutes, discute ou publie pour le faire éclore.",
       "streaming": "Il mange pendant le live",
       "happy": "Heureux et rassasié",
       "hungry": "Il commence à avoir faim. S'endort dans {{hours}} h",
-      "asleep": "Endormi jusqu'au prochain live",
-      "asleepOwn": "Endormi. Lance un live pour le réveiller"
+      "asleep": "Endormi. Un en-cas le réveille",
+      "asleepOwn": "Endormi. Diffuse, discute ou publie pour le réveiller"
     },
     "snacks_one": "{{formatted}} en-cas",
     "snacks_other": "{{formatted}} en-cas",
@@ -22896,7 +22907,7 @@
       "namePlaceholder": "Donne un nom à ton animal",
       "color": "Couleur",
       "hatch": "Faire éclore l'œuf",
-      "hatched": "Ton œuf est prêt. Lance un live pour le faire éclore.",
+      "hatched": "Ton œuf est prêt. Lance un live, discute ou publie pour le faire éclore.",
       "save": "Enregistrer",
       "saved": "Enregistré",
       "showOnProfile": "Afficher sur mon profil",
