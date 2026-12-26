@@ -840,7 +840,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // "unknown", and unknown renders.
   const liveStreams = useLiveStreams(active && isFocused && surfaceActive);
 
+  // The live bar refreshes independently of the posts. Keep the same array
+  // so an unrelated broadcast doesn't rebuild the ranked rows and FlashList.
+  const hasLivePosts = useMemo(() => watchedFiltered.some(isLiveItem), [watchedFiltered]);
+
   const items = useMemo<FeedItem[]>(() => {
+    if (!hasLivePosts) return watchedFiltered;
     // Nothing to fold in, and nothing proven about what is missing.
     if (!liveStreams.complete && liveStreams.byToken.size === 0) return watchedFiltered;
 
@@ -887,7 +892,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       }
     }
     return out;
-  }, [watchedFiltered, liveStreams, params?.followingOnly, publicPost]);
+  }, [watchedFiltered, hasLivePosts, liveStreams, params?.followingOnly, publicPost]);
 
   // Tiered home-feed visibility, matching web's HomeFeed. Posting is unlimited,
   // profiles show everything, and followers keep seeing all of it — but the

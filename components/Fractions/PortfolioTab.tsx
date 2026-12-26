@@ -23,6 +23,9 @@ import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import SettlementRail from "./SettlementRail";
 import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
 import { OwnedFractions, OwnedFractionsBar, useOwnedFractions } from "./OwnedFractions";
+import { useMyNftAsks } from "../../hooks/useMyNftAsks";
+import { postAsks } from "../../libs/my-asks";
+import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../../config/web3.constants";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { hasDeletedPosition } from "../../libs/fractionPostStatus";
 import { useFractionPortfolio, livePositions, wholeDeletedPositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
@@ -138,6 +141,8 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const held = part === "owned" || part === "sell";
   const portfolio = useFractionPortfolio(wallet, { refreshOnMount: held, includeWallet: held });
   const listings = useMyListings(wallet);
+  const { asks } = useMyNftAsks(wallet, !!wallet && held);
+  const nftPrices = useMemo(() => postAsks(asks, STREAM_COLLECTION_CONTRACT_ADDRESSES), [asks]);
   const offers = useMyOffers(wallet);
   const openTrades = useOpenTrades(wallet);
   const cancelListing = useCancelListing();
@@ -151,7 +156,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const allPositions = useMemo(() => portfolio.data || [], [portfolio.data]);
   const positions = useMemo(() => livePositions(allPositions), [allPositions]);
   const deletedPosts = useMemo(() => wholeDeletedPositions(allPositions), [allPositions]);
-  const owned = useOwnedFractions(wallet, positions, deletedPosts, listings.data);
+  const owned = useOwnedFractions(wallet, positions, deletedPosts, listings.data, nftPrices);
 
   if (!wallet) {
     return (

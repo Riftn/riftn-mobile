@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
-import { isAudioPostItem } from '../../services/feed.unified.service';
+import { isAudioPostItem, isLiveItem } from '../../services/feed.unified.service';
 import { shortsBatchIndex } from '../../libs/shortsRotation';
 
 // The feed module cannot be imported here: @shopify/flash-list throws at import
@@ -110,6 +110,44 @@ describe('home feed on FlashList: module scope', () => {
     expect(feedRowType({ postType: 'feed-images', imageUrls: ['a'], __listKey: 'k' })).toBe('image');
     expect(feedRowType({ postType: 'feed-images', thumbnailUrl: 't', __listKey: 'k' })).toBe('image');
     expect(feedRowType({ postType: 'feed-text', __listKey: 'k' })).toBe('text');
+  });
+});
+
+describe('Home live stream updates', () => {
+  const fold = run(
+    '(watchedFiltered, streams) => {\n' +
+      'const useLiveStreams = () => streams, active = true, isFocused = true, surfaceActive = true;\n' +
+      slice(feed, '  const liveStreams = useLiveStreams(', '  // Tiered home-feed visibility') +
+      '\nreturn items; }',
+    {
+      useMemo: (read: () => unknown) => read(),
+      isLiveItem,
+      liveRowCache: new WeakMap(),
+      publicPost: (stream: { hidden?: boolean }) => !stream.hidden,
+      params: {},
+    },
+  );
+
+  it('keeps cached posts in place when unrelated streams arrive or disappear', () => {
+    const posts = Array.from({ length: 100 }, (_, tokenId) => ({ tokenId, postType: 'video' }));
+    expect(fold(posts, { complete: false, byToken: new Map() })).toBe(posts);
+    expect(fold(posts, { complete: true, byToken: new Map([['1', { startedAt: 1 }]]) })).toBe(posts);
+    expect(fold(posts, { complete: true, byToken: new Map() })).toBe(posts);
+  });
+
+  it('still joins, updates and filters live rows without dropping unknown offline posts', () => {
+    const post = { tokenId: 1, postType: 'video' };
+    const live = { tokenId: 2, postType: 'live' };
+    const posts = [post, live];
+    const update = (stream: object) => fold(posts, { complete: true, byToken: new Map([['2', stream]]) });
+    expect(fold(posts, { complete: false, byToken: new Map() })).toEqual(posts);
+    expect(fold(posts, { complete: true, byToken: new Map() })).toEqual([post]);
+    for (const viewers of [1, 2]) {
+      const stream = { startedAt: 1, viewers };
+      expect(update(stream)).toEqual([post, { ...live, stream }]);
+    }
+    expect(update({ startedAt: 1, hidden: true })).toEqual([post]);
+    expect(update({})).toEqual([post]);
   });
 });
 

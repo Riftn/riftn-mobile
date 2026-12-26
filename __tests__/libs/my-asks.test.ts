@@ -1,4 +1,4 @@
-import { fractionAsks, nftAsks, nftKey } from "../../libs/my-asks";
+import { fractionAsks, nftAsks, nftKey, postAsks } from "../../libs/my-asks";
 
 const nft = { chainId: 8453, contract: '0xAB', tokenId: '7' };
 const eth = { currencyDecimals: 18, currencySymbol: 'ETH' };
@@ -23,5 +23,13 @@ describe('what you own that is for sale', () => {
     expect(nftAsks([], [{ ...a, topBid: '80' }]).get(nftKey(nft))?.amount).toBe('80');
     expect(nftAsks([], [a]).get(nftKey(nft))?.amount).toBe('50');
     expect(nftAsks([], [{ ...a, status: 'ended' }]).size).toBe(0);
+  });
+
+  it('puts the NFT market price of a post on its fractions, and leaves other collections out', () => {
+    const asks = nftAsks([
+      { ...nft, ...eth, price: '250', status: 'active' },
+      { ...nft, contract: '0xCD', tokenId: '8', ...eth, price: '9', status: 'active' },
+    ], []);
+    expect([...postAsks(asks, { 8453: '0xAb' })]).toEqual([['8453:7', { amount: '250', decimals: 18, symbol: 'ETH' }]]);
   });
 });
