@@ -754,6 +754,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
       />
       <ImageViewerModal images={viewerImages} onClose={() => setViewerImages(null)} />
       <ProfileImageMenu
+        owner={address}
         target={imageMenu.target}
         onClose={imageMenu.close}
         canEdit

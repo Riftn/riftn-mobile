@@ -755,6 +755,7 @@ const EditProfileScreen = () => {
         </ScrollView>
       </KeyboardAvoidingView>
       <ProfileImageMenu
+        owner={user?.address || user?.walletAddress}
         target={imageMenu.target}
         onClose={imageMenu.close}
         canEdit

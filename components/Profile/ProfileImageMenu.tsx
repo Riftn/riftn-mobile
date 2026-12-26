@@ -6,15 +6,16 @@
  * Paste reads an image off the clipboard and sends it through the same
  * cropper as a picked photo, so it lands in the profile's shape.
  */
-import React, { useCallback, useRef, useState } from "react";
-import { View } from "react-native";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Alert, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import * as FileSystem from "expo-file-system/legacy";
 import ImageCropPicker from "react-native-image-crop-picker";
 import HoldSheet, { type HoldLayout, type HoldTile } from "../ui/HoldSheet";
 import { AVATAR_UPLOAD_SIDE } from "../../libs/assets.util";
-import { copyImage } from "../../libs/assistantMedia";
+import { Buffer } from "buffer";
+import { copyImage, materialise } from "../../libs/assistantMedia";
 import { toastError, toastInfo } from "../../libs/toast";
 
 export type ProfileImageKind = "avatar" | "cover";
@@ -104,6 +105,7 @@ interface ProfileImageMenuProps {
   onClose: () => void;
   /** The profile owner: Change, Paste, Delete. */
   canEdit: boolean;
+  owner?: string;
   /** Full-size picture to copy; undefined hides Copy. */
   imageUrl: (kind: ProfileImageKind) => string | undefined;
   /** A real uploaded picture (not the default art): Delete shows only then. */
@@ -118,7 +120,7 @@ interface ProfileImageMenuProps {
   onMoment?: () => void;
 }
 
-export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, hasImage, onChange, onPasted, onRemove, onView, onMoment }: ProfileImageMenuProps) {
+export default function ProfileImageMenu({ target, onClose, canEdit, owner, imageUrl, hasImage, onChange, onPasted, onRemove, onView, onMoment }: ProfileImageMenuProps) {
   const { t } = useTranslation();
   const kind = target?.kind ?? "avatar";
   const url = target ? imageUrl(kind) : undefined;
@@ -132,6 +134,55 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
       toastError(e, t("converter.errorClipboard"));
     }
   }, [kind, onClose, onPasted, t]);
+
+  // Closing the menu clears target. Track the owner and picture separately
+  // while the native cropper and Save prompt are open.
+  const avatar = canEdit && owner && onPasted && hasImage("avatar") ? imageUrl("avatar") : undefined;
+  const session = useRef(0);
+  const busy = useRef(false);
+  useLayoutEffect(() => () => { session.current++; }, [owner, avatar]);
+
+  async function reposition() {
+    if (!avatar || busy.current) return;
+    const id = session.current;
+    busy.current = true;
+    onClose();
+    let path: string | undefined;
+    try {
+      path = await materialise(avatar, "image");
+      const data = await FileSystem.readAsStringAsync(path, {
+        encoding: FileSystem.EncodingType.Base64, position: 0, length: 65536,
+      });
+      if (session.current !== id) return;
+      const header = Buffer.from(data, "base64").toString("latin1");
+      // A CDN filename alone need not identify an animated image.
+      if (!(header.startsWith("\xff\xd8\xff") ||
+        (header.startsWith("\x89PNG") && !header.includes("acTL")) ||
+        (header.startsWith("RIFF") && header.slice(8, 12) === "WEBP" && !header.includes("ANIM")))) {
+        toastInfo(t("profileImage.cropFailed", { defaultValue: "This picture could not be edited." }));
+        return;
+      }
+      const result = await ImageCropPicker.openCropper({
+        path, ...PROFILE_IMAGE_CROP.avatar, mediaType: "photo",
+        cropperCircleOverlay: false, compressImageQuality: 0.9, forceJpg: true,
+      });
+      if (!result.path || result.path === path) return;
+      const discard = () => { void FileSystem.deleteAsync(result.path, { idempotent: true }).catch(() => {}); };
+      if (session.current !== id) return discard();
+      Alert.alert(t("profileImage.saveCrop", { defaultValue: "Save this profile picture?" }), undefined, [
+        { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel", onPress: discard },
+        { text: t("common.save", { defaultValue: "Save" }), onPress: () => {
+          if (session.current === id) onPasted?.("avatar", result.path);
+          else discard();
+        } },
+      ]);
+    } catch (e) {
+      if (!isCancel(e) && session.current === id) toastError(e, t("settings.avatarUpdateFailed"));
+    } finally {
+      busy.current = false;
+      if (path && path !== avatar) void FileSystem.deleteAsync(path, { idempotent: true }).catch(() => {});
+    }
+  }
 
   const tiles: HoldTile[] = [];
   if (target?.choose) {
@@ -148,6 +199,10 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
   }
   if (canEdit && onChange) {
     tiles.push({ key: "change", icon: "ImagePlus", label: t("profileImage.change"), prime: true, onPress: () => { onClose(); onChange(kind); } });
+  }
+  if (kind === "avatar" && avatar && !/\.gif(?:[?#]|$)/i.test(avatar) &&
+    (avatar.startsWith("https://") || (FileSystem.cacheDirectory && avatar.startsWith(FileSystem.cacheDirectory)))) {
+    tiles.push({ key: "reposition", icon: "Crop", label: t("profileImage.reposition", { defaultValue: "Reposition" }), onPress: () => { void reposition(); } });
   }
   if (canEdit && onPasted) {
     tiles.push({ key: "paste", icon: "ClipboardPaste", label: t("common.paste"), onPress: () => { void paste(); } });
