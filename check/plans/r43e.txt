@@ -1,0 +1,11 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+e01-dm | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; all 18
+-h1 | link https://riftn.com/app ; wait 7
+e02-dmhold | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; hold See you at the stage ; wait 5 ; all 12
+-h2 | link https://riftn.com/app ; wait 7
+e03-public | link https://riftn.com/app/chat ; wait 12 ; all 16
+-h3 | link https://riftn.com/app ; wait 7
+e04-messages | link https://riftn.com/app/messages ; wait 12 ; all 16
+-h4 | link https://riftn.com/app ; wait 7
+e05-tvchat | link https://riftn.com/app/tv ; wait 16 ; xy 300 1405 ; wait 5 ; type hello ; wait 3 ; shot typed ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+e06-tv | link https://riftn.com/app/tv ; wait 16 ; all 14

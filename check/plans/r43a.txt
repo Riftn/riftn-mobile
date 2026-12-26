@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+a01-own | link https://riftn.com/app/settings ; wait 22 ; all 22
+-h1 | link https://riftn.com/app ; wait 7
+a02-notif | link https://riftn.com/app/settings ; wait 20 ; xy 364 100 ; wait 7 ; all 18
+-h2 | link https://riftn.com/app ; wait 7
+a03-security | link https://riftn.com/app/settings ; wait 20 ; xy 444 100 ; wait 7 ; all 18
+-h3 | link https://riftn.com/app ; wait 7
+a04-privacy | link https://riftn.com/app/settings ; wait 20 ; xy 524 100 ; wait 7 ; all 18
+-h4 | link https://riftn.com/app ; wait 7
+a05-messages | link https://riftn.com/app/settings ; wait 20 ; xy 604 100 ; wait 7 ; all 14
+-h5 | link https://riftn.com/app ; wait 7
+a06-wallet | link https://riftn.com/app/wallet ; wait 13 ; all 8
+-h6 | link https://riftn.com/app ; wait 7
+a07-git | link https://riftn.com/app/features ; wait 12 ; tap Riftn Git ; wait 10 ; shot git ; back ; wait 5
+-h7 | link https://riftn.com/app ; wait 7
+a08-moderation | link https://riftn.com/app/moderation ; wait 12 ; shot mod ; back ; wait 5

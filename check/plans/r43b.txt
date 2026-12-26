@@ -1,0 +1,6 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+b01-menu | link https://riftn.com/app ; wait 8 ; xy 40 90 ; wait 5 ; all 34
+-h1 | link https://riftn.com/app ; wait 7
+b02-own | link https://riftn.com/app ; wait 8 ; xy 40 90 ; wait 5 ; tap Profile ; wait 11 ; all 20
+-h2 | link https://riftn.com/app ; wait 7
+b03-bell | link https://riftn.com/app ; wait 8 ; xy 675 90 ; wait 7 ; all 10

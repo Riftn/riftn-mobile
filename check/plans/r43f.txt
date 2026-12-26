@@ -1,0 +1,15 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+f01-book | link https://riftn.com/app/books ; wait 12 ; xy 180 700 ; wait 9 ; shot book ; back ; wait 5 ; back ; wait 5
+f02-git | link https://riftn.com/app/features ; wait 12 ; tap Riftn Git ; wait 10 ; all 10
+-h1 | link https://riftn.com/app ; wait 7
+f03-members | link https://riftn.com/app/communities ; wait 12 ; xy 300 420 ; wait 9 ; tap Members ; wait 7 ; shot members ; back ; wait 5 ; back ; wait 5
+f04-clips | link https://riftn.com/creator ; wait 13 ; tap Clips ; wait 8 ; all 10
+-h2 | link https://riftn.com/app ; wait 7
+f05-premium | link https://riftn.com/app/premium ; wait 13 ; all 12
+-h3 | link https://riftn.com/app ; wait 7
+f06-earn | link https://riftn.com/app/fraction-earnings ; wait 12 ; shot earn ; back ; wait 5
+f07-game | link https://riftn.com/arcade ; wait 13 ; all 14
+-h4 | link https://riftn.com/app ; wait 7
+f08-market | link https://riftn.com/app/nftmarket ; wait 13 ; all 14
+-h5 | link https://riftn.com/app ; wait 7
+f09-turn | link https://riftn.com/app/shorts ; wait 13 ; turn 1 ; wait 6 ; shot side ; turn 0 ; wait 6 ; back ; wait 5

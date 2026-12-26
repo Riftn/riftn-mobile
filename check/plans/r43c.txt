@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-post | link https://riftn.com/app/post/10361 ; wait 11 ; all 22
+-h1 | link https://riftn.com/app ; wait 7
+c02-share | link https://riftn.com/app/post/10361 ; wait 11 ; xy 157 1349 ; wait 6 ; all 12
+-h2 | link https://riftn.com/app ; wait 7
+c03-shorts | link https://riftn.com/app/shorts ; wait 13 ; all 16
+-h3 | link https://riftn.com/app ; wait 7
+c04-comments | link https://riftn.com/app/post/10361 ; wait 11 ; xy 279 1349 ; wait 8 ; all 14
+-h4 | link https://riftn.com/app ; wait 7
+c05-person | link https://riftn.com/@mike ; wait 11 ; all 18
