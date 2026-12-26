@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import FractionTile from "./FractionTile";
 import { padGrid } from "./fractionFormat";
+import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { cardKey } from "../../libs/hidden-cards";
 import type { PortfolioPosition } from "../../hooks/useFractionPortfolio";
 
@@ -27,9 +28,11 @@ interface TileProps {
   /** The tiles picked so far; null or left out = not selecting. */
   picked?: Set<string> | null;
   onToggle?: (position: PortfolioPosition) => void;
+  /** Your own list: asking prices by card key. The count then sits under the title, leaving the picture to the price. */
+  asks?: Map<string, number>;
 }
 
-export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend, onMore, onHold, picked, onToggle }) => {
+export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend, onMore, onHold, picked, onToggle, asks }) => {
   const { t } = useTranslation();
   if (!p) return <View style={styles.spacer} />;
   const selecting = !!picked;
@@ -39,7 +42,8 @@ export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell,
       title={p.title}
       imageUrl={p.imageUrl}
       postType={p.postType}
-      units={p.balance}
+      units={asks ? undefined : p.balance}
+      ask={asks?.get(cardKey(p))}
       showYours={p.isCreator}
       onPress={() => (selecting ? onToggle?.(p) : onOpen(p.tokenId))}
       onLongPress={onHold && !selecting ? () => onHold(p) : undefined}
@@ -75,7 +79,9 @@ export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell,
         ) : undefined
       }
     >
-      <Text style={styles.pct}>{t("fractions.pctOfPost", { pct: p.percentage.toFixed(1) })}</Text>
+      <Text style={styles.pct}>
+        {asks ? `${p.balance.toLocaleString()} / ${TOTAL_FRACTIONS.toLocaleString()}` : t("fractions.pctOfPost", { pct: p.percentage.toFixed(1) })}
+      </Text>
     </FractionTile>
   );
 };

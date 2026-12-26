@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useTileGlass } from "../page/PageKit";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
+import AskTag from "../NftMarket/AskTag";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { getNFT } from "../../services/nft.service";
 import { fractionImageFor, firstFeedImage } from "../../libs/fractionThumb";
@@ -52,8 +53,10 @@ interface Props {
   title: string | null;
   imageUrl: string | null;
   postType?: string | null;
-  /** The number on the chip: fractions available, or held. */
-  units: number;
+  /** The number on the chip: fractions available, or held. Left out: no chip. */
+  units?: number;
+  /** Asking price per fraction, on the picture of one of yours that is for sale. */
+  ask?: number;
   showYours?: boolean;
   /** A free giveaway listing. */
   showFree?: boolean;
@@ -129,6 +132,7 @@ const FractionTile: React.FC<Props> = ({
   imageUrl,
   postType,
   units,
+  ask,
   showYours,
   showFree,
   onPress,
@@ -188,11 +192,14 @@ const FractionTile: React.FC<Props> = ({
             </View>
           )}
           <View style={styles.chipRow}>
-            <View style={styles.chip}>
-              <Text style={styles.chipText}>
-                {units} / {TOTAL_FRACTIONS}
-              </Text>
-            </View>
+            {ask !== undefined ? <AskTag amount={ask.toLocaleString()} currency="DHB" /> : null}
+            {units !== undefined ? (
+              <View style={styles.chip}>
+                <Text style={styles.chipText}>
+                  {units} / {TOTAL_FRACTIONS}
+                </Text>
+              </View>
+            ) : null}
             {showYours && (
               <View style={[styles.chip, styles.chipYours]}>
                 <Text style={[styles.chipText, styles.chipYoursText]}>{t("fractions.yours")}</Text>

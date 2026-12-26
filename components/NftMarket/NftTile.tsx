@@ -16,6 +16,7 @@ import { cdnImage } from "../../libs/cdnImage";
 import { CHAIN_DOT } from "../../libs/market/chain-dot";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import Icon from "../ui/Icon";
+import AskTag from "./AskTag";
 import { CHAIN_LABEL } from "../../services/nft-market.service";
 import { getNFT } from "../../services/nft.service";
 import { fractionImageFor } from "../../libs/fractionThumb";
@@ -119,6 +120,8 @@ interface Props {
   price?: { amount: string; decimals: number; symbol: string } | null;
   priceLabel?: string;
   badge?: string | null;
+  /** Asking price on the art, when the tile marks one of yours as for sale. */
+  ask?: { amount: string; decimals: number; symbol: string } | null;
   /** Art only with the price on the image: the 3-across grid inside a collection. */
   compact?: boolean;
   /** On-screen width of the tile in points, for the CDN size. */
@@ -132,7 +135,7 @@ interface Props {
   onPress: () => void;
 }
 
-const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onMore, onPress }) => {
+const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, ask, compact, artWidth, selected, dimmed, onMore, onPress }) => {
   const { t } = useTranslation();
   const { pane, frost } = useTileGlass();
   return (
@@ -150,6 +153,11 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
       <NftArt uri={image} postTokenId={postTokenId} style={styles.art} width={artWidth} />
       {compact ? (
         <View style={[styles.dot, { backgroundColor: CHAIN_DOT[chainId] ?? "#FFFFFF" }]} accessibilityLabel={CHAIN_LABEL[chainId] ?? String(chainId)} />
+      ) : null}
+      {ask ? (
+        <View style={[styles.ask, !!badge && styles.askBadge]}>
+          <AskTag amount={formatPrice(ask.amount, ask.decimals)} currency={ask.symbol} />
+        </View>
       ) : null}
       {selected !== undefined ? (
         <View style={[styles.check, selected ? styles.checkOn : styles.checkOff]}>
@@ -209,6 +217,8 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.62)",
   },
   badgeRight: { right: 8 },
+  ask: { position: "absolute", top: 8, left: 8, right: 8, flexDirection: "row" },
+  askBadge: { right: 44 },
   badgeSmall: { top: 6, right: 6, fontSize: 9 },
   pricePill: {
     position: "absolute",

@@ -12,6 +12,7 @@ import {
   type MintParams,
 } from "../store/upload.store";
 import { unwrapUploadResponse, xhrUploadFormData, isRateLimitUploadError, type XhrUploadError } from "../libs/xhr-upload";
+import { sendAgainWhenLost } from "../libs/upload-again";
 import { getContractsForMint } from "../libs/contract.factory";
 import { createAuthAdapter } from "../services/auth/authAdapter";
 import { mintNftOnChainWithFee, mintWithBounty } from "../services/mint.service";
@@ -73,12 +74,11 @@ async function uploadMintFormData(
     if (abortRef.current) throw new Error("Upload cancelled");
 
     try {
-      return await xhrUploadFormData<any>({
-        endpoint,
-        formData: fd,
-        onProgress,
-        abortRef,
-      });
+      // Every post carries an idempotencyKey, so sending it again never makes two.
+      return await sendAgainWhenLost(
+        () => xhrUploadFormData<any>({ endpoint, formData: fd, onProgress, abortRef }),
+        () => abortRef.current,
+      );
     } catch (e: any) {
       lastError = e instanceof Error ? e : new Error(String(e?.message || e));
       const canRetry =

@@ -105,7 +105,9 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const cacheKey = JSON.stringify([variant, address, pageSize, sortBy, sortOrder, search, category, range, isPPV, hasBounty, isLocked]);
-  const cached = useMemo(() => readTabList<VideoItem>(cacheKey), [cacheKey]);
+  // The Live list can change between visits, even within the tab cache TTL.
+  const cacheable = variant !== "live";
+  const cached = useMemo(() => cacheable ? readTabList<VideoItem>(cacheKey) : undefined, [cacheKey, cacheable]);
   const [items, setItems] = useState<VideoItem[]>(() => cached?.items ?? []);
   const [page, setPage] = useState(() => cached?.page ?? 0);
   const [hasMore, setHasMore] = useState(() => (cached ? !cached.end : true));
@@ -164,7 +166,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
 
   useEffect(() => {
     // Back on a tab it showed a moment ago: keep that, no spinner, no refetch.
-    const hit = readTabList<VideoItem>(cacheKey);
+    const hit = cacheable ? readTabList<VideoItem>(cacheKey) : undefined;
     if (hit && isTabListFresh(hit)) {
       setItems(hit.items);
       setPage(hit.page);
@@ -177,8 +179,8 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   }, [loadPage]);
 
   useEffect(() => {
-    if (!loading && items.length > 0) writeTabList(cacheKey, items, page, !hasMore);
-  }, [cacheKey, items, page, hasMore, loading]);
+    if (cacheable && !loading && items.length > 0) writeTabList(cacheKey, items, page, !hasMore);
+  }, [cacheable, cacheKey, items, page, hasMore, loading]);
 
   const onEndReached = useCallback(() => {
     if (!hasMore || loadingRef.current) return;

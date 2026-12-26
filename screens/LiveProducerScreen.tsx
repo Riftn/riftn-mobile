@@ -73,7 +73,8 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { createViewCountUpdater, seedViewerStats } from "../libs/viewers.util";
 import PrivateLiveRequestsButton from "../components/LiveProducer/PrivateLiveRequests";
 import { updateStreamSettings, getIngestUrl, fallbackToLivepeer } from "../services/live.service";
-import { deletePost, getNFT } from "../services/nft.service";
+import { getNFT } from "../services/nft.service";
+import { removeIfNeverAired } from "../libs/live-never-aired";
 import { useQuery } from "@tanstack/react-query";
 import { resolveLikeCount } from "../libs/reactions";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -892,8 +893,8 @@ const LiveProducerScreen: React.FC = () => {
     const tid = tokenId ?? (streamEntity as any)?.tokenId;
     if (tid == null) return;
     discardedRef.current = true;
-    console.log("[LiveProducer] discarding never-aired live post", tid);
-    deletePost(tid).catch(() => {});
+    // This screen's own flags can be behind, so the server has the last word.
+    removeIfNeverAired(tid, streamId ? String(streamId) : undefined).catch(() => {});
   };
   // Read through a ref so the unmount cleanup (whose closure is frozen at
   // mount) sees the current streamEntity/tokenId.

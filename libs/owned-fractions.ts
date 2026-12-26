@@ -4,7 +4,7 @@
  */
 import { cardKey } from './hidden-cards';
 
-export type OwnedFilter = 'all' | 'photos' | 'videos' | 'music' | 'earning' | 'hidden' | 'deleted';
+export type OwnedFilter = 'all' | 'photos' | 'videos' | 'music' | 'earning' | 'sale' | 'unsold' | 'hidden' | 'deleted';
 
 interface Owned {
   tokenId: string;
@@ -18,11 +18,12 @@ const KINDS: Partial<Record<OwnedFilter, RegExp>> = {
   music: /audio|music/,
 };
 
-/** Hidden posts only ever show under Hidden. `earning`: token ids of the posts that earned you something. */
-export function filterOwned<T extends Owned>(positions: T[], filter: OwnedFilter, hidden: Set<string>, earning: Set<string> | null): T[] {
+/** Hidden posts only ever show under Hidden. `earning`: token ids of the posts that earned you something. `asks`: card keys of the ones you listed. */
+export function filterOwned<T extends Owned>(positions: T[], filter: OwnedFilter, hidden: Set<string>, earning: Set<string> | null, asks?: { has: (key: string) => boolean }): T[] {
   return positions.filter((p) => {
     if (hidden.has(cardKey(p)) !== (filter === 'hidden')) return false;
     if (filter === 'earning') return !!earning?.has(p.tokenId);
+    if (filter === 'sale' || filter === 'unsold') return !!asks?.has(cardKey(p)) === (filter === 'sale');
     const kind = KINDS[filter];
     return !kind || kind.test(p.postType ?? '');
   });
