@@ -239,7 +239,11 @@ function reportStalls(player: VideoPlayer, url: string): () => void {
         try {
           player.bufferOptions = {
             ...LIVE_BUFFER_OPTIONS,
-            preferredForwardBufferDuration: stalls === 1 ? 8 : 12,
+            // AVPlayer waits to have this much before it goes on, and after a
+            // stall it sits about six seconds back, so it can never have more.
+            // Asking for more only made the wait longer (3.6 to 4.5 s against
+            // 1.4 s, timed on a slow line 2026-12-26).
+            preferredForwardBufferDuration: Platform.OS === "ios" ? 5 : stalls === 1 ? 8 : 12,
             maxBufferBytes: 20 * 1024 * 1024,
           };
         } catch {

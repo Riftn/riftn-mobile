@@ -128,12 +128,22 @@ export const FULLSCREEN_BUFFER_OPTIONS: BufferOptions = {
   maxBufferBytes: 32 * 1024 * 1024,
 };
 
-/** Keep HLS close to the live edge when WebRTC is unavailable. */
+/**
+ * Keep HLS close to the live edge when WebRTC is unavailable.
+ *
+ * The wait stays ON for iPhone (Android has no such setting). A live is asked
+ * to play before any of it has arrived. With the wait off, AVPlayer tries to
+ * start exactly once, at that moment, and then gives up: it paints the first
+ * frame, drops its rate to 0 and never starts, however much arrives after.
+ * Timed on a real broadcast with AVPlayer itself, 2026-12-26: one frame, then
+ * frozen until the recovery's reload, on a fast line as well as a slow one.
+ * With the wait on, the same broadcast ran from its first frame.
+ */
 export const LIVE_BUFFER_OPTIONS: BufferOptions = {
   preferredForwardBufferDuration: 3,
   maxBufferBytes: 12 * 1024 * 1024,
   minBufferForPlayback: 0.5,
-  waitsToMinimizeStalling: false,
+  waitsToMinimizeStalling: true,
 };
 
 /**

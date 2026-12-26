@@ -275,7 +275,9 @@ export default function CreatorScreen() {
         contentContainerStyle={{ paddingBottom: 32, gap: GAP }}
         ListEmptyComponent={tab !== 'library' ? null : !wallet ? (
           <PageEmpty icon="creator" title={t('creator.signInToSee')} action={<KitButton label={t('common.signIn')} onPress={() => openSignIn()} />} />
-        ) : <Text className="px-4 text-theme-neutrals-400">{query.error instanceof Error ? query.error.message : query.isLoading ? '' : t('creator.libraryEmpty')}</Text>}
+        ) : query.isLoading ? null : query.error ? (
+          <PageEmpty icon="creator" title={t('common.somethingWentWrong')} action={<KitButton label={t('common.retry')} onPress={() => void query.refetch()} />} />
+        ) : <PageEmpty icon="creator" title={t('creator.libraryEmpty')} />}
         renderItem={renderAsset}
         initialNumToRender={6}
         maxToRenderPerBatch={6}

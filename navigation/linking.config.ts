@@ -447,6 +447,7 @@ export const DeepLinkPaths = {
   // are declared first, the more specific pattern before the bare hub.
   CONNECT_CHATGPT: 'connect/chatgpt',
   CONNECT_CLAUDE: 'connect/claude',
+  CONNECT_APPROVAL: 'connect/approve',
   CONNECT: 'connect',
 
   // Premium and the AI plans — dehub.io/premium and /pricing, both top-level
@@ -743,6 +744,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
 
           [ScreenNames.ConnectChatGPT]: DeepLinkPaths.CONNECT_CHATGPT,
           [ScreenNames.ConnectClaude]: DeepLinkPaths.CONNECT_CLAUDE,
+          [ScreenNames.ConnectApproval]: DeepLinkPaths.CONNECT_APPROVAL,
           [ScreenNames.Connect]: DeepLinkPaths.CONNECT,
 
           [ScreenNames.DePin]: DeepLinkPaths.DEPIN,
@@ -1090,6 +1092,17 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     if (segments[0] === 'auth-callback' && hasHeldCallback()) {
       logger.info('Sign-in page came back to a fresh launch; opening sign-in to finish it');
       return signInState();
+    }
+    // An assistant asking to use the account, or to pay with its Tokens. Web
+    // answers both on /connect/chatgpt; here they are one screen of their own.
+    if (segments[0] === 'connect' && (mediaQuery.get('authorization') || mediaQuery.get('payment'))) {
+      return getStateFromPath(`/connect/approve?${queryString}`, options);
+    }
+    // Android hands over every riftn.com link, so the page an assistant starts
+    // sign-in on lands here too. It is the server's, not a screen.
+    if (segments[0] === 'mcp') {
+      openOnWeb(`https://riftn.com/${pathOnly}${queryString ? `?${queryString}` : ''}`);
+      return undefined;
     }
     // Verified GitHub (components/Profile/GithubLinkRow) comes back here; the
     // in-app browser that opened GitHub already read it.

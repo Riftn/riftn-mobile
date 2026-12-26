@@ -39,6 +39,9 @@ jest.mock('../../libs/deeplink.events', () => ({
   emitStageDeepLink: jest.fn(),
 }));
 
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
+
+import { openBrowserAsync } from 'expo-web-browser';
 import { getStateFromPath as defaultGetStateFromPath } from '@react-navigation/native';
 import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../../libs/deeplink.events';
 import linkingConfig, { ShareLinks, parseDeepLink } from '../../navigation/linking.config';
@@ -141,6 +144,21 @@ describe('getStateFromPath — one-segment paths', () => {
     expect(screens.Connect).toBe('connect');
     expect(screens.ConnectChatGPT).toBe('connect/chatgpt');
     expect(screens.ConnectClaude).toBe('connect/claude');
+  });
+
+  it('opens an app asking for the account, or for a payment, on its own screen', () => {
+    resolve('/connect/chatgpt?authorization=abc');
+    expect(fallback).toHaveBeenLastCalledWith('/connect/approve?authorization=abc', expect.anything());
+    resolve('/connect/chatgpt?payment=xyz');
+    expect(fallback).toHaveBeenLastCalledWith('/connect/approve?payment=xyz', expect.anything());
+    expect((linkingConfig.config as any).screens.App.screens.ConnectApproval).toBe('connect/approve');
+  });
+
+  it('opens the sign-in address of an assistant in the browser, never as a post or a profile', async () => {
+    expect(resolve('/mcp/oauth/authorize?client_id=abc&state=x%2Fy')).toBeUndefined();
+    await new Promise((done) => setTimeout(done, 0));
+    expect(openBrowserAsync).toHaveBeenLastCalledWith('https://riftn.com/mcp/oauth/authorize?client_id=abc&state=x%2Fy', expect.anything());
+    expect(emitProfile).not.toHaveBeenCalled();
   });
 
   it('rewrites the legacy /work/:uuid/edit onto the /bounty edit route', () => {
