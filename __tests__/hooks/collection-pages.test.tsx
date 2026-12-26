@@ -5,6 +5,7 @@ import { nftMarket, type CollectedPage, type MarketOrder } from "../../services/
 import { useCollectedNfts } from "../../hooks/useCollectedNfts";
 import { useMyNftListings } from "../../hooks/useMyNftListings";
 
+jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("../../services/nft-market.service", () => ({ nftMarket: { orders: jest.fn(), collected: jest.fn() } }));
 const orders = jest.mocked(nftMarket.orders);
 const collected = jest.mocked(nftMarket.collected);
