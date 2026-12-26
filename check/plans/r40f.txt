@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+create | link https://riftn.com/app ; wait 7 ; xy 360 1412 ; wait 10 ; all 34
+golive | link https://riftn.com/app ; wait 7 ; xy 360 1412 ; wait 10 ; back ; wait 2 ; xy 302 118 ; wait 4 ; all 24
+article | link https://riftn.com/app ; wait 7 ; xy 360 1412 ; wait 10 ; back ; wait 2 ; xy 532 118 ; wait 4 ; all 18
+comment | link https://riftn.com/app/post/10361 ; wait 9 ; xy 279 1349 ; wait 5 ; all 22
+tip | link https://riftn.com/app/post/10361 ; wait 9 ; xy 45 1349 ; wait 5 ; all 16
+share | link https://riftn.com/app/post/10361 ; wait 9 ; xy 157 1349 ; wait 5 ; all 20
+ask | link https://riftn.com/app/assistant ; wait 9 ; all 24
+reopen | link https://riftn.com/app ; wait 8 ; back ; wait 3 ; link https://riftn.com/app ; wait 6 ; back ; wait 3 ; link https://riftn.com/app ; wait 6
+aftermusic | link https://riftn.com/app/music ; wait 20 ; labels music ; xy 360 520 ; wait 8 ; shot playing ; back ; wait 6 ; shot aftermusic
+video | link https://riftn.com/app ; wait 8 ; xy 360 700 ; wait 9 ; all 20
+fund | link https://riftn.com/app/bounty ; wait 8 ; all 10

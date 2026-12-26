@@ -1,0 +1,19 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+sprof0 | link https://riftn.com/app/settings ; wait 7 ; xy 204 100 ; wait 3 ; all 17
+sprof1 | link https://riftn.com/app/settings ; wait 7 ; xy 204 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+sprof2 | link https://riftn.com/app/settings ; wait 7 ; xy 204 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+slook0 | link https://riftn.com/app/settings ; wait 7 ; xy 284 100 ; wait 3 ; all 17
+slook1 | link https://riftn.com/app/settings ; wait 7 ; xy 284 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+slook2 | link https://riftn.com/app/settings ; wait 7 ; xy 284 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+snot0 | link https://riftn.com/app/settings ; wait 7 ; xy 364 100 ; wait 3 ; all 17
+snot1 | link https://riftn.com/app/settings ; wait 7 ; xy 364 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+snot2 | link https://riftn.com/app/settings ; wait 7 ; xy 364 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+ssec0 | link https://riftn.com/app/settings ; wait 7 ; xy 444 100 ; wait 3 ; all 17
+ssec1 | link https://riftn.com/app/settings ; wait 7 ; xy 444 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+ssec2 | link https://riftn.com/app/settings ; wait 7 ; xy 444 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+spriv0 | link https://riftn.com/app/settings ; wait 7 ; xy 524 100 ; wait 3 ; all 17
+spriv1 | link https://riftn.com/app/settings ; wait 7 ; xy 524 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+spriv2 | link https://riftn.com/app/settings ; wait 7 ; xy 524 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+smsg0 | link https://riftn.com/app/settings ; wait 7 ; xy 604 100 ; wait 3 ; all 17
+smsg1 | link https://riftn.com/app/settings ; wait 7 ; xy 604 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12
+smsg2 | link https://riftn.com/app/settings ; wait 7 ; xy 604 100 ; wait 3 ; swipe 360 1150 360 250 200 ; wait 2 ; swipe 360 1150 360 250 200 ; wait 2 ; all 12

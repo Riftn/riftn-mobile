@@ -116,8 +116,10 @@ def step(line):
             got = {n["words"] for n in nodes(ui()) if n["click"]}
             return front() == PKG and len(want & got) >= .6 * max(1, len(want))
         for n in every:
+            # The bar at the bottom is the same on every page: film it once, on Home.
+            if n['y'] > 1370 and name != 'home' and re.fullmatch(r'(home|messages|create|assistant|search|explore|profile)[^a-z]*', n['words'], re.I): continue
             key = (n["words"], n["box"][0] // 20, n["box"][1] // 20)
-            if key in seen or i >= int(m[0].split()[1]) or re.search(r'log ?out|sign out|restart|add account', n['words'], re.I): continue
+            if key in seen or i >= int(m[0].split()[1]) or re.search(r'log ?out|sign out|restart|add account|^(system|minimal|glass|cosmic|hazy|swarms|lava lamp|winter|war|osaka|jungle|island|hacker|horror|immersive|scroller)\b|light mode|dark mode', n['words'], re.I): continue
             seen.add(key); i += 1; word = re.sub(r"[^a-z0-9]+", "-", n["words"].lower())[:34].strip("-") or f"at-{n['x']}-{n['y']}"
             if front() != PKG:
                 for a in base: act(a)

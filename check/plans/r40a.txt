@@ -1,0 +1,8 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+home | link https://riftn.com/app ; wait 9 ; all 45
+post | link https://riftn.com/app/post/10361 ; wait 9 ; all 40
+postlow | link https://riftn.com/app/post/10361 ; wait 9 ; swipe 360 1150 360 250 200 ; wait 2 ; all 18
+profile | link https://riftn.com/@mike ; wait 9 ; all 40
+own | link https://riftn.com/app ; wait 7 ; xy 40 90 ; wait 3 ; tap Profile ; wait 8 ; all 40
+msgs | link https://riftn.com/app/messages ; wait 8 ; all 24
+dm | link https://riftn.com/app/messages ; wait 8 ; tap See you at the stage ; wait 7 ; all 24

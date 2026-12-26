@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+stages | link https://riftn.com/app/stages ; wait 8 ; all 24
+comms | link https://riftn.com/app/communities ; wait 8 ; all 24
+comm | link https://riftn.com/app/communities/gaming ; wait 8 ; all 26
+events | link https://riftn.com/app/events ; wait 8 ; all 18
+books | link https://riftn.com/app/books ; wait 8 ; all 20
+work | link https://riftn.com/app/work ; wait 8 ; all 20
+music | link https://riftn.com/app/music ; wait 8 ; all 26
+tv | link https://riftn.com/app/tv ; wait 8 ; all 18
+chat | link https://riftn.com/app/public-chat ; wait 8 ; all 18
+leader | link https://riftn.com/app/leaderboard ; wait 8 ; all 16
+stats | link https://riftn.com/app/stats ; wait 8 ; all 16

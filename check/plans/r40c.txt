@@ -1,0 +1,9 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+wallet | link https://riftn.com/app/wallet ; wait 9 ; all 30
+walletlow | link https://riftn.com/app/wallet ; wait 9 ; swipe 360 1150 360 250 200 ; wait 2 ; all 20
+nft | link https://riftn.com/app/nftmarket ; wait 9 ; all 30
+nftlow | link https://riftn.com/app/nftmarket ; wait 9 ; swipe 360 1150 360 250 200 ; wait 2 ; all 14
+find | link https://riftn.com/app/explore ; wait 9 ; all 40
+bell | link https://riftn.com/app/notifications ; wait 8 ; all 20
+menu | link https://riftn.com/app ; wait 7 ; xy 40 90 ; wait 3 ; all 45
+menulow | link https://riftn.com/app ; wait 7 ; xy 40 90 ; wait 3 ; swipe 300 1200 300 300 200 ; wait 2 ; all 30

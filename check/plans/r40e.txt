@@ -1,0 +1,17 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+shorts | link https://riftn.com/app/shorts ; wait 8 ; all 20
+builder | link https://riftn.com/app/builder ; wait 8 ; all 22
+creator | link https://riftn.com/app/creator ; wait 8 ; all 26
+live | link https://riftn.com/app/live ; wait 8 ; all 20
+premium | link https://riftn.com/app/premium ; wait 8 ; all 12
+agents | link https://riftn.com/app/agents ; wait 8 ; all 16
+files | link https://riftn.com/app/files ; wait 8 ; all 18
+saved | link https://riftn.com/app/saved ; wait 8 ; all 14
+week | link https://riftn.com/app/week ; wait 8 ; all 14
+planned | link https://riftn.com/app/planned ; wait 8 ; all 10
+affil | link https://riftn.com/app/affiliate ; wait 8 ; all 14
+pack | link https://riftn.com/app/packs ; wait 8 ; all 12
+launch | link https://riftn.com/app/launchpad ; wait 8 ; all 14
+gov | link https://riftn.com/app/governance ; wait 8 ; all 12
+names | link https://riftn.com/app/usernames ; wait 8 ; all 12
+store | link https://riftn.com/app/stores ; wait 8 ; all 14
