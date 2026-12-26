@@ -25,10 +25,11 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
 import { getAccountProfile, getAccountSummaries } from "../../services/user.service";
 import {
-  fetchBuilderRows, rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP, REPLY_POINTS, REPLY_CAP,
+  rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP, REPLY_POINTS, REPLY_CAP,
   type BuilderPeriod, type BuilderProfile, type BuilderRequestRow, type BuilderCommentRow, type TopBuilder,
 } from "../../libs/top-builders";
 
+import { readAllRows } from "../../libs/read-all-rows";
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
 import { holdPerson } from "../../libs/item-menu";
@@ -110,6 +111,9 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
   );
 }
 
+/** The most the database hands out at once. */
+const ROWS_PER_READ = 1000;
+
 function useTopBuilderRows(since: number) {
   return useQuery({
     queryKey: ["feature-top-builders", "activity", since],
@@ -117,30 +121,25 @@ function useTopBuilderRows(since: number) {
       // Older database deployments still serve the board during rollout.
       let legacy = false;
       const [requests, commentRows]: [BuilderRequestRow[], BuilderCommentRow[]] = await Promise.all([
-        fetchBuilderRows<BuilderRequestRow>(async (limit, afterId) => {
+        readAllRows<BuilderRequestRow>(async (from, to) => {
           if (!legacy) {
-            const activity = supabase.rpc('builder_request_activity', {
+            const result = await supabase.rpc('builder_request_activity', {
               p_since: since ? new Date(since).toISOString() : null,
-            }).order('id').limit(limit);
-            const result = await (afterId === null ? activity : activity.gt('id', afterId));
+            }).order('id').range(from, to);
             if (result.error?.code !== 'PGRST202') return result;
             legacy = true;
           }
-          const query = supabase
+          return supabase
             .from("feature_requests")
             .select("id,author_wallet_address,status,vote_count,created_at,updated_at")
             .order("id")
-            .limit(limit);
-          return afterId === null ? query : query.gt("id", afterId);
-        }),
-        fetchBuilderRows((limit, afterId) => {
-          const query = supabase
-            .from("feature_request_comments")
-            .select("id,wallet_address,feature_request_id,created_at")
-            .order("id")
-            .limit(limit);
-          return afterId === null ? query : query.gt("id", afterId);
-        }),
+            .range(from, to);
+        }, ROWS_PER_READ),
+        readAllRows((from, to) => supabase
+          .from("feature_request_comments")
+          .select("wallet_address,feature_request_id,created_at")
+          .order("id")
+          .range(from, to), ROWS_PER_READ),
       ]);
       const profiles = await lookupProfiles([
         ...requests.map(row => row.author_wallet_address),
