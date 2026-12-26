@@ -15,7 +15,7 @@ jobs:
           npm init -y >/dev/null && npm i --silent playwright && npx playwright install webkit >/dev/null
           (which ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg) >/dev/null 2>&1
           mkdir -p out
-          DIST=$PWD/dist node run.cjs 2>&1 | sed 's/^/RESULT /'
+          ENG=webkit DIST=$PWD/dist node unl.cjs 2>&1 | sed 's/^/RESULT /'
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: out, path: out}
