@@ -54,6 +54,15 @@ const subscribe = (tell: () => void) => { listeners.add(tell); return () => { li
 /** A Public Chat line has a diamond too. Its place is kept apart from the posts'. */
 export const chatLineGem = (messageId: string): string => `chat:${messageId}`;
 
+/** A story's diamond, kept apart from the posts' the same way. */
+export const storyGem = (storyId: string): string => `story:${storyId}`;
+
+let inAir = "";
+/** A gift is on its way to this diamond. A story waits for it to land. */
+export function useGiftInAir(gemId: string): boolean {
+  return useSyncExternalStore(subscribe, () => inAir === gemId);
+}
+
 /** The last gift this person sent to a post from this phone. */
 export function usePostGift(postId?: string | number | null): TipTierKey | undefined {
   const id = postId == null ? "" : String(postId);
@@ -123,9 +132,12 @@ export function postGiftComing(): void {
 /** Flies the gift to its post. `onLand` always runs, once, with the gift already in the diamond's place. */
 export function flyGiftToPost(postId: string, key: TipTierKey, gem: Gem, onLand: () => void): void {
   let landed = false;
+  inAir = postId;
+  listeners.forEach((tell) => tell());
   const land = () => {
     if (landed) return;
     landed = true;
+    if (inAir === postId) inAir = "";
     wearPostGift(postId, key);
     onLand();
   };

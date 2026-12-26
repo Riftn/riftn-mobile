@@ -72,6 +72,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { getAccountSummaries } from "../services/user.service";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "../components/ui/Icon";
+import { FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import AccentButtonGradient from "../components/ui/AccentButtonGradient";
 import CustomSwitch from "../components/ui/CustomSwitch";
@@ -1193,6 +1194,8 @@ function FeatureRequestsBoard() {
   const savedInk = scroller && skin ? skin.centreIcon : "#FFFFFF";
   const { flat } = useFlatStyles();
   const insets = useSafeAreaInsets();
+  // A small phone has no room for a box around Riftn Git with both sorts whole.
+  const narrow = useWindowDimensions().width < 380;
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
   // Opened from the menu, a render-time canGoBack() is still false; this
@@ -1884,13 +1887,8 @@ function FeatureRequestsBoard() {
               {person ? personHandle(person, someone()) : t("features.byPerson", "By person")}
             </Text>
           </Pressable>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          // flexGrow: 0 — without it the strip expands to fill the column
-          // and squashes the list underneath it.
-          style={[styles.strip, styles.bentoFooterSorts]}
+        <FadeEdgeRow
+          style={styles.bentoFooterSorts}
           contentContainerStyle={[styles.stripContent, styles.sorts]}
         >
           {!showNotFeasible && <>
@@ -1949,8 +1947,8 @@ function FeatureRequestsBoard() {
               )}
             </Pressable>
           )}
-        </ScrollView>
-          <Pressable onPress={() => setSourceOpen(true)} accessibilityRole="button" hitSlop={8} style={styles.sourceLink}>
+        </FadeEdgeRow>
+          <Pressable onPress={() => setSourceOpen(true)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }} style={[styles.chip, styles.sourceLink, narrow && styles.sourceLinkBare]}>
             <Text style={styles.chipText}>{t('nav.riftnGit')}</Text>
           </Pressable>
         </View>
@@ -2223,7 +2221,6 @@ const styles = StyleSheet.create({
   tabBadgeText: { color: "rgba(255,255,255,0.7)", fontSize: 9.5, fontWeight: "600" },
 
   // Category pills + sort tabs.
-  strip: { flexGrow: 0 },
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },
   bentoFooter: { flexDirection: "row", alignItems: "center", gap: 8 },
   personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
@@ -2233,7 +2230,9 @@ const styles = StyleSheet.create({
   sorts: { gap: 4 },
   sortChip: { paddingHorizontal: 10 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
-  sourceLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },
+  // The same key as "By person" at the other end, on the same line as the chips between them.
+  sourceLink: { marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
+  sourceLinkBare: { paddingHorizontal: 0, borderWidth: 0 },
   chip: {
     flexShrink: 0,
     paddingHorizontal: 12,

@@ -88,6 +88,8 @@ import { BarGlass, WhiteKey, footStyles, footGap } from "./CardFoot";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
+import { TipGemIcon } from "../Home/TipGemIcon";
+import { measureGem, openPostGem, storyGem, useGiftInAir, usePostGift } from "../../libs/post-gifts";
 import MomentCaption from "./MomentCaption";
 import type { ImageTranslateResponse } from "../../services/translation.service";
 import { MomentComment, MomentHeart } from "./MomentIcons";
@@ -288,7 +290,18 @@ export default function StoryViewer({
   const activityRef = useRef<ActivityPlay | undefined>(undefined);
   activityRef.current = item?.activity;
   // An activity keeps playing while its own controls are in use; only its clock waits.
-  const still = covered || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  // The gift lands in the story it was sent to, before the next one comes.
+  const gemId = item ? storyGem(item.id) : "";
+  const gift = usePostGift(gemId);
+  const giftInAir = useGiftInAir(gemId);
+  const [giftLandings, setGiftLandings] = useState(0);
+  useEffect(() => { if (giftInAir) return () => setGiftLandings((n) => n + 1); }, [giftInAir]);
+  const gem = useRef<View>(null);
+  useEffect(() => {
+    if (!gemId || own) return;
+    return openPostGem(gemId, { light: false, measure: measureGem(() => gem.current) });
+  }, [gemId, own]);
+  const still = giftInAir || covered || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
   const paused = still || focus !== null;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -1171,7 +1184,9 @@ export default function StoryViewer({
             {/* Makes room for the words while a reply is being typed. */}
             {!own && !typing && !reply && !sending ? (
               <Pressable onPress={() => requireAuth(() => { setTipUsed(true); setSheet("tip"); })} style={footStyles.barKey} accessibilityRole="button" accessibilityLabel={t("comments.tip", { defaultValue: "Tip" })}>
-                <Icon name="Gem" size={22} color="#fff" />
+                <View ref={gem} collapsable={false}>
+                  <TipGemIcon tipped={false} burstKey={giftLandings} gift={gift} size={22} color="#fff" />
+                </View>
               </Pressable>
             ) : null}
             {!own ? (
@@ -1219,7 +1234,7 @@ export default function StoryViewer({
         {!own && tipUsed ? (
           <React.Suspense fallback={null}>
             <GlassTipSheet key={entry.author.address} visible={sheet === "tip"} onClose={() => setSheet(null)}
-              toAddress={entry.author.address} recipientName={personName(entry.author)} tipContext="user" />
+              toAddress={entry.author.address} recipientName={personName(entry.author)} tipContext="user" gemSpot={gemId} />
           </React.Suspense>
         ) : null}
         {sheet === "share-dm" && (
