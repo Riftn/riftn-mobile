@@ -1,10 +1,10 @@
 /** The first activity row after a launch is drawn in, tile by tile: a brush goes
     round each ring, the face comes up inside it, the word tag lands last.
     Same timing as web (stories.css). */
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useId, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -22,7 +22,7 @@ function part(clock: number, at: number, delay: number, length: number) {
   return Math.min(1, Math.max(0, (clock - at - delay) / length));
 }
 
-interface RowPaint { clock: SharedValue<number>; painting: boolean }
+interface RowPaint { clock: SharedValue<number>; light: SharedValue<number>; painting: boolean }
 const Paint = createContext<RowPaint | null>(null);
 const TileAt = createContext(0);
 
@@ -33,6 +33,15 @@ export function useRowPaint(holding: boolean): RowPaint {
   const still = useReducedMotion();
   const [painting, setPainting] = useState(() => !painted && !still);
   const clock = useSharedValue(painting ? 0 : DONE);
+  // One light for the whole row, so it runs on from the empty seats into the tiles.
+  const light = useSharedValue(0);
+  const waiting = holding || painting;
+  useEffect(() => {
+    if (!waiting) return;
+    // It only brightens and dims, so it stays on with system animations off.
+    light.value = withRepeat(withTiming(1, { duration: 1500, easing: Easing.linear, reduceMotion: ReduceMotion.Never }), -1, false, undefined, ReduceMotion.Never);
+    return () => { cancelAnimation(light); light.value = 0; };
+  }, [waiting, light]);
   useEffect(() => {
     if (holding || !painting) return;
     painted = true;
@@ -40,7 +49,7 @@ export function useRowPaint(holding: boolean): RowPaint {
     const id = setTimeout(() => setPainting(false), DONE + 50);
     return () => clearTimeout(id);
   }, [holding, painting, clock]);
-  return React.useMemo(() => ({ clock, painting }), [clock, painting]);
+  return React.useMemo(() => ({ clock, light, painting }), [clock, light, painting]);
 }
 
 export const RowPaintProvider = Paint.Provider;
@@ -62,7 +71,8 @@ function useTile() {
   const paint = useContext(Paint);
   const at = useContext(TileAt);
   const finished = useSharedValue(DONE);
-  return { clock: paint?.clock ?? finished, at };
+  const dark = useSharedValue(0);
+  return { clock: paint?.clock ?? finished, light: paint?.light ?? dark, at };
 }
 
 /** The picture: fades up and grows to its size. */
@@ -75,16 +85,57 @@ export function PaintedFace({ children }: React.PropsWithChildren) {
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/** The empty seat under the picture and its ring's track, gone once the picture is there. */
-export function PaintedSeat({ size, outer, width, color }: { size: number; outer: number; width: number; color: string }) {
-  const { clock, at } = useTile();
-  const style = useAnimatedStyle(() => ({ opacity: 1 - part(clock.value, at, 170, 290) }));
+/** The light passing over an empty seat, 0 to 1. Each tile gets it a little after the one before. */
+function glow(light: number, at: number) {
+  "worklet";
+  const turn = (((light - (at / STEP) * 0.08) % 1) + 1) % 1;
+  return turn < 0.6 ? 0.5 - 0.5 * Math.cos((turn / 0.6) * 2 * Math.PI) : 0;
+}
+
+/** An out-of-focus circle. */
+function SoftDisc({ size, color, opacity }: { size: number; color: string; opacity: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <View style={[StyleSheet.absoluteFill, styles.middle]} pointerEvents="none">
-      <Animated.View style={[styles.middle, { width: outer, height: outer, borderRadius: outer / 2, borderWidth: width, borderColor: color }, style]}>
-        <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />
-      </Animated.View>
-    </View>
+    <Svg width={size} height={size}>
+      <Defs>
+        <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+          <Stop offset="0.6" stopColor={color} stopOpacity={opacity} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
+/** The empty seat: a blurry circle with a light passing over it. A tile keeps the
+    same one while the row loads and until its own picture comes up. */
+export function EmptySeat({ size, color, light }: { size: number; color: string; light: number }) {
+  const { clock, light: passing, at } = useTile();
+  const leaving = useAnimatedStyle(() => ({ opacity: 1 - part(clock.value, at, 200, 380) }));
+  const shine = useAnimatedStyle(() => ({ opacity: glow(passing.value, at) }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.middle, leaving]} pointerEvents="none">
+      <SoftDisc size={size} color={color} opacity={0.17} />
+      <Animated.View style={[StyleSheet.absoluteFill, styles.middle, shine]}><SoftDisc size={size} color="hsla(0,0%,100%,1)" opacity={light} /></Animated.View>
+    </Animated.View>
+  );
+}
+
+/** The two soft lines beside it on a full pill. */
+export function EmptyLines({ color, light, style }: { color: string; light: number; style?: StyleProp<ViewStyle> }) {
+  const { clock, light: passing, at } = useTile();
+  const leaving = useAnimatedStyle(() => ({ opacity: 1 - part(clock.value, at, 200, 380) }));
+  const shine = useAnimatedStyle(() => ({ opacity: glow(passing.value - 0.06, at) }));
+  return (
+    <Animated.View style={[styles.lines, style, leaving]} pointerEvents="none">
+      {[64, 44].map((width) => (
+        <View key={width} style={[styles.line, { width }]}>
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: color, opacity: 0.17 }]} />
+          <Animated.View style={[StyleSheet.absoluteFill, shine]}><View style={[StyleSheet.absoluteFill, { backgroundColor: "hsla(0,0%,100%,1)", opacity: light }]} /></Animated.View>
+        </View>
+      ))}
+    </Animated.View>
   );
 }
 
@@ -158,14 +209,10 @@ export function PaintedWords({ children, style }: React.PropsWithChildren<{ styl
   return <Animated.View style={[style, slide]} pointerEvents="none">{children}</Animated.View>;
 }
 
-export function PaintedBars({ children, style }: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
-  const { clock, at } = useTile();
-  const fade = useAnimatedStyle(() => ({ opacity: 1 - part(clock.value, at, 300, 240) }));
-  return <Animated.View style={[style, fade]} pointerEvents="none">{children}</Animated.View>;
-}
-
 const styles = StyleSheet.create({
   middle: { alignItems: "center", justifyContent: "center" },
   ring: { position: "absolute" },
+  lines: { gap: 6 },
+  line: { height: 8, borderRadius: 4, overflow: "hidden" },
   turned: { transform: [{ rotate: "-90deg" }] },
 });

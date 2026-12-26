@@ -289,7 +289,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
   if (stuck) body = failedPanel(clip ? error : startError);
   else if (!clip) body = waiting(t("liveClips.starting", { defaultValue: "Starting your clip…" }));
   else if (clip.status === "capturing") body = waiting(t("liveClips.capturing", { defaultValue: "Grabbing the last minute of the stream…" }));
-  else if (clip.status === "rendering") body = waiting(t("liveClips.rendering", { defaultValue: "Cutting your clip. This takes about half a minute…" }));
+  else if (clip.status === "rendering") body = waiting(t("liveClips.rendering", { defaultValue: "Cutting your clip. This can take a few minutes…" }));
   else if (clip.status === "failed") body = failedPanel(clip.error);
   else if (clip.status === "dismissed") {
     body = <Text className="text-theme-neutrals-400 text-sm text-center py-8">{clip.error || t("liveClips.failed", { defaultValue: "This clip could not be made." })}</Text>;
