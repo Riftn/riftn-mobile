@@ -6,11 +6,12 @@ import {
   getUserLanguage,
 } from '../services/translation.service';
 import { ensureAiConsent, hasAiConsent } from '../libs/ai-consent';
+import { cdnImageSource } from '../libs/cdnImage';
 
 const cache = new Map<string, ImageTranslateResponse>();
 
 function cacheKey(imageUrl: string, lang: string): string {
-  return `${imageUrl.slice(-60)}::${lang}`;
+  return JSON.stringify([cdnImageSource(imageUrl), lang]);
 }
 
 export function useImageTranslation() {
