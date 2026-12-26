@@ -30,7 +30,7 @@ jest.mock("../../context/AuthContext", () => ({ useUser: () => ({ walletAddress:
 jest.mock("../../libs/profileViewMode", () => ({ useProfileViewMode: () => "grid", useSetProfileViewMode: () => jest.fn() }));
 jest.mock("../../libs/deleted-posts-store", () => ({ isPostDeletedSync: () => false, useDeletedPostsVersion: () => 0 }));
 jest.mock("../../config/storefront", () => ({ DIGITAL_PURCHASES_ENABLED: true }));
-jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({}) }));
+jest.mock("@react-navigation/native", () => ({ NavigationContext: require("react").createContext(undefined), useNavigation: () => ({}) }));
 const mockGet = jest.fn();
 jest.mock("../../libs", () => ({ apiClient: { get: (url: string) => mockGet(url) } }));
 jest.mock("../../hooks/useAppPrefs", () => ({ getAppPrefs: () => ({}) }));

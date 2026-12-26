@@ -15,7 +15,7 @@ jest.mock("../../libs/deleted-posts-store", () => ({ isPostDeletedSync: () => fa
 jest.mock("../../navigation/ScreenNames", () => ({ ScreenNames: { ImageFeed: "viewer", Events: "events" } }));
 jest.mock("../../config/storefront", () => ({ DIGITAL_PURCHASES_ENABLED: true }));
 const mockNavigate = jest.fn();
-jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ navigate: mockNavigate }) }));
+jest.mock("@react-navigation/native", () => ({ NavigationContext: require("react").createContext(undefined), useNavigation: () => ({ navigate: mockNavigate }) }));
 const mockFetch = jest.fn();
 jest.mock("../../services/feed.unified.service", () => ({ getUnifiedFeed: (params: unknown) => mockFetch(params) }));
 

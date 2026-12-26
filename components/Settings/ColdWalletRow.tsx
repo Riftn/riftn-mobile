@@ -7,7 +7,7 @@
  * ColdWalletSettings.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,19 +30,13 @@ import {
 import {
   ColdWalletService, type ColdWalletChallenge, type ColdWalletProof, type ColdWalletStatus, type TwoFactorProof,
 } from '../../services/cold-wallet.service';
+import { openPairing, PHONE_WALLETS } from '../../libs/wallet-app-links';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { FIELD_TEXT } from '../../theme/inputs';
 
 type Step = 'link' | 'home' | 'send' | 'move' | 'unlink' | 'recovery' | 'code' | 'recover' | 'waiting';
 
 const EMPTY: ColdWalletStatus = { wallet: null, linkedAt: null, recovery: { enabled: false, usableFrom: null }, incoming: null, outgoing: null };
-/** Opens the pairing inside the wallet app on the same phone. */
-const PHONE_WALLETS = [
-  { name: 'MetaMask', link: 'https://metamask.app.link/wc?uri=', open: 'metamask://' },
-  { name: 'Trust Wallet', link: 'https://link.trustwallet.com/wc?uri=', open: 'trust://' },
-  { name: 'SafePal', link: 'https://link.safepal.io/wc?uri=', open: 'safepalwallet://' },
-];
-
 export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 export const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 /** Six digits come from the authenticator app; anything longer is a backup code. */
@@ -205,7 +199,7 @@ function WalletPicker({ onProvider, onOffline }: {
           <>
             <View style={s.pair}>
               {PHONE_WALLETS.map(app => (
-                <Pressable key={app.name} accessibilityRole="link" style={s.grow} onPress={() => { pickOutsideApp(app.open); void Linking.openURL(`${app.link}${encodeURIComponent(uri)}`).catch(() => {}); }}>
+                <Pressable key={app.name} accessibilityRole="link" style={s.grow} onPress={() => { pickOutsideApp(app.open); void openPairing(app, uri); }}>
                   <View style={s.appButton}><Text numberOfLines={1} style={s.small}>{app.name}</Text></View>
                 </Pressable>
               ))}

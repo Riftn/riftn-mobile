@@ -2,6 +2,7 @@ import { MenuViewport } from "../Chat/MenuViewport";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
+import { useRefreshOnReturn } from "../../hooks/useRefreshOnReturn";
 import { useTranslation } from "react-i18next";
 import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
@@ -469,6 +470,17 @@ const InfiniteFeedBase: React.FC<
     refetch();
   }, [refetch]);
 
+  // Without the spinner, and back to the first page: only for a reader who is
+  // still near the top of the list.
+  const refreshQuietly = useCallback(() => {
+    queryClient.setQueryData(queryKey, (old: any) =>
+      old?.pages?.length > 1
+        ? { ...old, pages: old.pages.slice(0, 1), pageParams: old.pageParams.slice(0, 1) }
+        : old,
+    );
+    void refetch();
+  }, [queryClient, queryKey, refetch]);
+
   // Listen for feed refresh requests (e.g., after a new post is uploaded), so
   // profile and community feeds pick up a new post the way Home does.
   useEffect(() => {
@@ -477,20 +489,25 @@ const InfiniteFeedBase: React.FC<
         onRefresh();
         return;
       }
-      // A post of the reader's own: fetched in without the spinner, and only
-      // while they are still at the top of the list.
+      // A post of the reader's own: fetched in only while they are still at
+      // the top of the list.
       if (prevYRef.current > QUIET_REFRESH_MAX_OFFSET) {
         void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
         return;
       }
-      queryClient.setQueryData(queryKey, (old: any) =>
-        old?.pages?.length > 1
-          ? { ...old, pages: old.pages.slice(0, 1), pageParams: old.pageParams.slice(0, 1) }
-          : old,
-      );
-      void refetch();
+      refreshQuietly();
     });
-  }, [onRefresh, queryClient, queryKey, refetch]);
+  }, [onRefresh, refreshQuietly, queryClient, queryKey]);
+
+  // A profile's own header is most of a screen, so its first posts are still
+  // in view that far down.
+  useRefreshOnReturn(
+    () => queryClient.getQueryState(queryKey)?.dataUpdatedAt,
+    () => {
+      const offset = listRef.current?.getAbsoluteLastScrollOffset?.() ?? prevYRef.current;
+      if (offset <= screenHeight) refreshQuietly();
+    },
+  );
 
   useEffect(() => {
     if (!navigationForTabPress) return;
