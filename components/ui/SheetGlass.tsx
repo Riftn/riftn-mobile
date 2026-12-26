@@ -92,9 +92,19 @@ function LightGlassLayers({ blur = true, backdropBlurred = false }: LayerProps) 
 type LayerProps = { blur?: boolean; backdropBlurred?: boolean };
 
 /** The panel it sits in must have a transparent background of its own. */
-export default function SheetGlass({ blur = true, backdropBlurred = false }: LayerProps) {
-  const { theme, colors } = useAppTheme();
-  if (theme === "immersive" && blur) {
+export default function SheetGlass({ blur = true, backdropBlurred = false, everyTheme = false }: LayerProps & {
+  /** Glass in the themes whose drawers are otherwise solid, pale where the theme is light. */
+  everyTheme?: boolean;
+}) {
+  const { theme, colors, isLight } = useAppTheme();
+  if (everyTheme && isLight) {
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <LightGlassLayers blur={blur} backdropBlurred={backdropBlurred} />
+      </View>
+    );
+  }
+  if (theme === "immersive" && blur && !everyTheme) {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card }]} />;
   }
   return (

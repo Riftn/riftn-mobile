@@ -5616,8 +5616,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       {/* Options menu — bookmark, follow, report, block and the owner actions,
           matching the web viewer's options drawer. */}
       {home && showOptionsMenu && !hasPost && (
-        <GlassModal visible onClose={closeOptions} presentation="bottom" dismissible scrollable>
-          <ScrollerTabs filtersOnly onClose={closeOptions} />
+        <GlassModal visible onClose={closeOptions} presentation="bottom" dismissible scrollable
+          dragFromContent surface="glass" maxHeight="61%"
+          header={<ScrollerTabs filtersOnly onClose={closeOptions} />}>
           {filters}
         </GlassModal>
       )}
