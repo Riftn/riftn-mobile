@@ -15,6 +15,8 @@ import { useTileGlass } from "../page/PageKit";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import AskTag from "../NftMarket/AskTag";
+import { formatPrice } from "../NftMarket/NftTile";
+import type { NftAsk } from "../../libs/my-asks";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { getNFT } from "../../services/nft.service";
 import { fractionImageFor, firstFeedImage } from "../../libs/fractionThumb";
@@ -56,7 +58,7 @@ interface Props {
   /** The number on the chip: fractions available, or held. Left out: no chip. */
   units?: number;
   /** Asking price per fraction, on the picture of one of yours that is for sale. */
-  ask?: number;
+  ask?: number | NftAsk;
   showYours?: boolean;
   /** A free giveaway listing. */
   showFree?: boolean;
@@ -192,7 +194,8 @@ const FractionTile: React.FC<Props> = ({
             </View>
           )}
           <View style={styles.chipRow}>
-            {ask !== undefined ? <AskTag amount={ask.toLocaleString()} currency="DHB" /> : null}
+            {typeof ask === "number" ? <AskTag amount={ask.toLocaleString()} currency="DHB" />
+              : ask ? <AskTag amount={formatPrice(ask.amount, ask.decimals)} currency={ask.symbol} /> : null}
             {units !== undefined ? (
               <View style={styles.chip}>
                 <Text style={styles.chipText}>

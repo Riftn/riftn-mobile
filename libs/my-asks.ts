@@ -40,3 +40,13 @@ export function fractionAsks(listings: { token_id: string; chain_id: number; pri
   }
   return asks;
 }
+
+/** Prices of whole posts on the NFT market, by card key, so the fractions list can show them too. */
+export function postAsks(asks: Map<string, NftAsk>, postContracts: Readonly<Record<number, string>>): Map<string, NftAsk> {
+  const out = new Map<string, NftAsk>();
+  for (const [key, ask] of asks) {
+    const [chainId, contract, tokenId] = key.split(":");
+    if (postContracts[Number(chainId)]?.toLowerCase() === contract) out.set(cardKey({ chainId, tokenId }), ask);
+  }
+  return out;
+}

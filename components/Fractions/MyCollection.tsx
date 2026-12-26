@@ -9,7 +9,7 @@
  * Trades with a clock on them sit above every part, so a delivery window
  * cannot run out while you look at another one.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
@@ -30,14 +30,14 @@ import PortfolioTab from "./PortfolioTab";
 import { collect } from "../../services/collect.service";
 import { listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
 import { useCollectedNfts } from "../../hooks/useCollectedNfts";
-import { useMyNftListings } from "../../hooks/useMyNftListings";
+import { useMyNftAsks } from "../../hooks/useMyNftAsks";
 import { useFractionWallet, useMyListings, TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { useFractionPortfolio, livePositions, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useHiddenCards } from "../../hooks/useHiddenCards";
 import { collectionView, type CollectionKind, type CollectionPart } from "../../libs/collection-view";
 import { formatCount } from "../../libs/format-count";
 import { fractionPostNumber } from "../../libs/fractionPostNumber";
-import { nftAsks } from "../../libs/my-asks";
+import { nftKey } from "../../libs/my-asks";
 import { cardKey } from "../../libs/hidden-cards";
 
 interface GridItem {
@@ -141,30 +141,17 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
     enabled: !!wallet && part === "created",
     staleTime: 15_000,
   });
-  // Owned marks what is for sale, so it reads these too.
-  const nftSelling = !!wallet && kind === "nfts" && (part === "selling" || part === "owned");
-  const nftListings = useMyNftListings(wallet, nftSelling);
-  // A price can be on any page of them; the For sale part pages by itself.
-  const { hasNextPage: moreAsks, isFetching: readingAsks, isFetchNextPageError: asksFailed, fetchNextPage: nextAsks } = nftListings;
-  useEffect(() => {
-    if (part === "owned" && moreAsks && !readingAsks && !asksFailed) void nextAsks();
-  }, [part, moreAsks, readingAsks, asksFailed, nextAsks]);
-  const auctions = useQuery({
-    queryKey: ["nft-market", "auctions", "seller", wallet],
-    queryFn: () => collect.auctions({ seller: wallet, limit: 40 }),
-    enabled: nftSelling,
-    staleTime: 30_000,
-  });
+  // Read for every part: Owned marks what is for sale, and the NFTs count needs it.
+  const { listings: nftListings, auctions, asks, isLoading: asksLoading } = useMyNftAsks(wallet, !!wallet);
 
   const allPositions = useMemo(() => portfolio.data ?? [], [portfolio.data]);
   const positions = useMemo(() => livePositions(allPositions), [allPositions]);
-  // A post held as fractions is not shown again as an NFT.
+  // A post held as fractions is not shown again as an NFT, unless it is for sale as one.
   const asFractions = useMemo(() => new Set(allPositions.map((p) => cardKey(p))), [allPositions]);
-  const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n))).length;
+  const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n)) || asks.has(nftKey(n))).length;
   const fractionTotal = positions.filter((p) => !hidden.has(cardKey(p))).length;
   const nftOrders = nftListings.orders;
   const liveAuctions = auctions.data?.items ?? [];
-  const asks = useMemo(() => nftAsks((nftListings.data?.pages ?? []).flatMap((page) => page.items), auctions.data?.items ?? []), [nftListings.data, auctions.data]);
 
   // Created: what was made in the market's maker, then (fractions) the posts
   // you minted that are not already in that list.
@@ -250,7 +237,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   let refreshed: { refetch: () => unknown; isRefetching: boolean } = portfolio;
   if (part === "owned") {
     refreshed = collected;
-    body = <View style={styles.pad}><CollectedGrid address={wallet} own manage skip={asFractions} asks={asks} horizontalInset={16} /></View>;
+    body = <View style={styles.pad}><CollectedGrid address={wallet} own manage skip={asFractions} asks={asks} waiting={portfolio.isLoading || asksLoading} horizontalInset={16} /></View>;
   } else if (part === "earnings") {
     body = kind === "fractions" ? <FractionEarnings me={wallet} onOpenPost={onOpenPost} /> : <NftEarnings me={wallet} onOpenNft={onOpenNft} />;
   } else if (part === "created") {
@@ -353,7 +340,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
         <KindTab
           kind="nfts"
           label={t("nftMarket.shortTitle", { defaultValue: "NFTs" })}
-          total={collected.isLoading || portfolio.isLoading ? null : `${formatCount(nftTotal)}${collected.hasNextPage ? "+" : ""}`}
+          total={collected.isLoading || portfolio.isLoading || asksLoading ? null : `${formatCount(nftTotal)}${collected.hasNextPage ? "+" : ""}`}
           active={kind === "nfts"}
           onPress={() => show({ kind: "nfts" })}
         />

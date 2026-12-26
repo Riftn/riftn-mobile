@@ -12,6 +12,7 @@ import FractionTile from "./FractionTile";
 import { padGrid } from "./fractionFormat";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { cardKey } from "../../libs/hidden-cards";
+import type { NftAsk } from "../../libs/my-asks";
 import type { PortfolioPosition } from "../../hooks/useFractionPortfolio";
 
 interface TileProps {
@@ -29,7 +30,7 @@ interface TileProps {
   picked?: Set<string> | null;
   onToggle?: (position: PortfolioPosition) => void;
   /** Your own list: asking prices by card key. The count then sits under the title, leaving the picture to the price. */
-  asks?: Map<string, number>;
+  asks?: Map<string, number | NftAsk>;
 }
 
 export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend, onMore, onHold, picked, onToggle, asks }) => {
