@@ -32,16 +32,8 @@ export interface ShopListing extends FrontListing {
   stores?: { name?: string | null } | null;
 }
 
-/** The newest few, then a row for each store with something to browse. One-product stores share the last grid. */
-export function shopRows<T extends ShopListing>(newestFirst: readonly T[], freshMax = 8) {
-  const byStore = new Map<string, T[]>();
-  for (const listing of newestFirst) byStore.set(listing.store_id, [...(byStore.get(listing.store_id) ?? []), listing]);
-  const shops: { id: string; name: string; listings: T[] }[] = [];
-  const rest: T[] = [];
-  for (const [id, listings] of byStore) {
-    const name = listings[0].stores?.name;
-    if (name && listings.length > 1) shops.push({ id, name, listings });
-    else rest.push(...listings);
-  }
-  return { fresh: newestFirst.slice(0, freshMax), shops, rest };
+export type ShopSummary = { id: string; name: string; avatar_url: string | null };
+
+export function shopInitials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
 }

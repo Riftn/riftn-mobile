@@ -11,7 +11,7 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFi
  * Store behind the bag button. Same Supabase marketplace tables — see
  * hooks/useStores.ts.
  */
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -26,7 +26,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
-import { listingPhoto, shopRows } from "../libs/store-front";
+import { listingPhoto } from "../libs/store-front";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -34,7 +34,8 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { ChipRow, MarketChip } from "../components/NftMarket/MarketChips";
 import { ListingTile, listingPrice } from "../components/Stores/ListingTile";
-import { SHOW_TILE, ShowHeading, ShowHeroWait, ShowShelf } from "../components/page/Showroom";
+import ShopLinks from "../components/Stores/ShopLinks";
+import { ShowHeroWait } from "../components/page/Showroom";
 import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
@@ -139,8 +140,10 @@ export default function StoresScreen() {
     isFetching,
   } = useBrowseListings(category, sort, search, browseOnly);
 
-  // Two columns, accounting for the outer padding and the inter-column gap.
-  const cardWidth = (screenW - H_PADDING * 2 - GRID_GAP) / 2;
+  const plain = category === "all" && sort === "newest" && !search.trim();
+  // Keep the list key stable as the first search character is entered.
+  const columns = searching || !plain ? 2 : screenW >= 1024 ? 4 : screenW >= 640 ? 3 : 2;
+  const cardWidth = (screenW - H_PADDING * 2 - GRID_GAP * (columns - 1)) / columns;
 
   const openListing = useCallback(
     (listing: StoreListing) => {
@@ -158,14 +161,6 @@ export default function StoresScreen() {
     [navigation],
   );
   const selling = canSell && tab === "my-store";
-  // The large picture and the rows belong to the shop front, not to a search.
-  const rows = useMemo(() => shopRows(listings), [listings]);
-  const plain = category === "all" && sort === "newest" && !search.trim();
-  const front = plain && listings.length > 0;
-  const shelves = front && rows.shops.length > 0;
-  const tile = (listing: StoreListing) => (
-    <ListingTile key={listing.id} showStore listing={listing} width={SHOW_TILE} onPress={() => openListing(listing)} />
-  );
   const toggleSearch = () => {
     if (searching && search) setSearch.complete(search, "");
     setSearching(!searching);
@@ -210,6 +205,7 @@ export default function StoresScreen() {
           />
         </View>
       ) : null}
+      {plain && !browseOnly && <ShopLinks onOpen={openStore} />}
       <View style={styles.filters}>
         <View style={{ flex: 1 }}>
           <ChipRow inset={0}>
@@ -225,17 +221,6 @@ export default function StoresScreen() {
           </View>
         </Pressable>
       </View>
-      {shelves ? (
-        <>
-          <View style={styles.bleed}><ShowShelf title={t("stores.justDropped")}>{rows.fresh.map(tile)}</ShowShelf></View>
-          {rows.shops.map((shop) => (
-            <View key={shop.id} style={styles.bleed}>
-              <ShowShelf title={shop.name} onAll={browseOnly ? undefined : () => openStore(shop.id)}>{shop.listings.map(tile)}</ShowShelf>
-            </View>
-          ))}
-          {rows.rest.length > 0 ? <ShowHeading>{t("stores.moreToSee")}</ShowHeading> : null}
-        </>
-      ) : null}
     </View>
   );
 
@@ -269,11 +254,12 @@ export default function StoresScreen() {
 
       {!selling ? (
         <FlatList
-          data={shelves ? rows.rest : listings}
+          key={columns}
+          data={listings}
           ListHeaderComponent={listHeader}
           ListFooterComponent={hasNextPage ? <KitButton label={t("explorePage.loadMore")} disabled={isFetching} onPress={() => fetchNextPage()} /> : null}
           keyExtractor={(l) => l.id}
-          numColumns={2}
+          numColumns={columns}
           columnWrapperStyle={{ gap: GRID_GAP }}
           keyboardShouldPersistTaps="handled"
           renderItem={wallRows(({ item }) => (
@@ -293,7 +279,7 @@ export default function StoresScreen() {
             />
           }
           ListEmptyComponent={
-            shelves ? null : isLoading ? (
+            isLoading ? (
               <PageContentSkeleton count={7} />
             ) : isError ? (
               <PageEmpty

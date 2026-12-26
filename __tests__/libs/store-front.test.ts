@@ -1,4 +1,4 @@
-import { featuredListings, shopRows } from '../../libs/store-front';
+import { featuredListings, shopInitials } from '../../libs/store-front';
 
 const item = (id: string, store_id: string, change = {}) => ({ id, store_id, title: id, images: [`/${id}.jpg`], stock_quantity: null, ...change });
 
@@ -14,12 +14,7 @@ describe('store front banner', () => {
   });
 });
 
-describe('store front rows', () => {
-  it('gives a store with several products its own row and shares the rest', () => {
-    const from = (id: string, store: string) => item(id, store, { stores: { name: store } });
-    const { fresh, shops, rest } = shopRows([from('a', 's1'), from('b', 's2'), from('c', 's1'), item('d', 's3'), item('e', 's3')], 2);
-    expect(fresh.map((row) => row.id)).toEqual(['a', 'b']);
-    expect(shops.map((shop) => [shop.id, shop.listings.map((row) => row.id)])).toEqual([['s1', ['a', 'c']]]);
-    expect(rest.map((row) => row.id)).toEqual(['b', 'd', 'e']);
-  });
+it('uses the first two words for an avatar, including non-Latin names', () => {
+  expect(shopInitials('  blue  door studio ')).toBe('BD');
+  expect(shopInitials('東京')).toBe('東');
 });
