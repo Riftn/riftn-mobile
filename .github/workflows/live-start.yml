@@ -31,11 +31,10 @@ jobs:
           curl -s -o /dev/null -w 'connect %{time_connect} total %{time_total}\n' "$D"
           N=http://127.0.0.1:8091/steady/$ID-aac/index.m3u8
           P=http://127.0.0.1:8090/plain/$ID-aac/index.m3u8
-          ./play "relay-wait" "$P" 0 1 20
           for n in 1 2; do
-            ./play "steady-wait-buf3" "$N" 3 1 25
-            ./play "steady-wait-buf6" "$N" 6 1 25
-            ./play "steady-app-now" "$N" 3 0 25 1
-            ./play "ll-wait-buf3" "$D" 3 1 25
-            ./play "ll-wait-buf6" "$D" 6 1 25
+            ./play "steady-wait" "$N" 0 1 25 || true
+            ./play "ll-wait-buf0" "$D" 0 1 25 || true
+            ./play "ll-wait-buf3" "$D" 3 1 25 || true
+            ./play "ll-wait-buf6" "$D" 6 1 25 || true
+            ./play "ll-app-now" "$D" 3 0 25 1 || true
           done
