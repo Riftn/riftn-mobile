@@ -6,7 +6,7 @@
  * length. Like and reply (a reply is a DM); owners see views and likes and who
  * watched, and can delete. Dark in every theme.
  */
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -29,7 +29,6 @@ import {
 import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
-import MaskedView from "@react-native-masked-view/masked-view";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useAudioPlayer } from "expo-audio";
@@ -77,6 +76,7 @@ import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../st
 import { getFilter } from "../../services/made-filters.service";
 import { WaitRing } from "./WaitRing";
 import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
+import { cubeTurn, pageStyles, SoftEdges, StoryCover, storyFit } from "./StoryTurn";
 // Lazy: these read Supabase and the API, which the viewer's own tests never load.
 const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ default: m.ActivityPage })));
 const ActivityControls = React.lazy(() => import("./ActivityControls").then(m => ({ default: m.ActivityControls })));
@@ -112,7 +112,8 @@ function ShadowedIcon({ name, size }: { name: React.ComponentProps<typeof Icon>[
 }
 
 const DEFAULT_PHOTO_MS = 5000;
-const TICK_MS = 50;
+/** One person to the next, start to finish. */
+const TURN_MS = 340;
 /** Taps this close to the left or right edge skip Moments, even on a shared post. */
 const POST_EDGE = 0.18;
 
@@ -121,6 +122,41 @@ const GlassTipSheet = React.lazy(() => import("../Tip/GlassTipSheet"));
 const ImageTranslationSheet = React.lazy(() => import("../common/ImageTranslationSheet"));
 
 type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate" | "tip";
+
+// The bar itself fills off the main thread. Only its spoken value ticks, in
+// steps of a tenth, and only this piece redraws for it.
+function StoryProgress({ fill, played, items, itemIdx, top, label }: {
+  fill: Animated.Value;
+  played: React.RefObject<() => number>;
+  items: ShelfEntry["items"];
+  itemIdx: number;
+  top: number;
+  label: string;
+}) {
+  const [now, setNow] = useState(0);
+  const item = items[itemIdx];
+  const id = item?.id;
+  const step = Math.max(1000, item?.durationMs || DEFAULT_PHOTO_MS) / 10;
+  useEffect(() => {
+    setNow(0);
+    const clock = setInterval(() => setNow(Math.round(10 * Math.min(1, played.current())) * 10), step);
+    return () => clearInterval(clock);
+  }, [id, step, played]);
+  return (
+    <View style={[styles.timing, { top }]} pointerEvents="none"
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now }}
+    >
+      {items.map((x, i) => (
+        <View key={x.id} style={[styles.timingBar, i < itemIdx && styles.timingPlayed]}>
+          {i === itemIdx ? <Animated.View style={[styles.timingFill, { transform: [{ scaleX: fill }] }]} /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function StoryViewer({
   entries,
@@ -191,9 +227,12 @@ export default function StoryViewer({
   const house = entry?.items[itemIdx]?.activity?.house;
   const canFollow = !own && !house && !following && (!me || (!!followState && !followState.isFollowRequestPending));
 
-  const [progress, setProgress] = useState(0);
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loaded = !!item && loadedId === item.id;
+  // How far along this Story is. Drawn off the main thread: filling the bar
+  // used to redraw this whole page 20 times a second.
+  const [fill] = useState(() => new Animated.Value(0));
+  const played = useRef<() => number>(() => 0);
   const [held, setHeld] = useState(false);
   // A Moment made from a post keeps "Go to post" out of the way until the
   // viewer taps the post in the middle of the screen; that tap also holds
@@ -269,23 +308,64 @@ export default function StoryViewer({
   useOwnEdgeSwipe();
 
   // ── Moving through moments ──
+  // Where the cube points (see StoryTurn), and the person it is on its way to.
+  const [turn] = useState(() => new Animated.Value(firstIndex));
+  const heading = useRef<number | null>(null);
+  // The covers beside this person, made once the page itself is up.
+  const near = useDeferredValue(authorIdx);
+  const pointing = useRef(firstIndex);
+  const [reduceMotion, setReduceMotion] = useState(true);
+  const show = useCallback((next: number, dir: number) => {
+    setAuthorIdx(next);
+    setItemIdx(dir > 0 ? startIndex(list[next]) : 0);
+  }, [list]);
+  const turnTo = useCallback((to: number, done?: () => void) => {
+    const away = Math.min(1, Math.abs(to - pointing.current));
+    pointing.current = to;
+    Animated.timing(turn, { toValue: to, duration: Math.max(180, TURN_MS * away), easing: Easing.bezier(0.3, 0.7, 0.2, 1), useNativeDriver: true })
+      .start(({ finished }) => { if (finished) done?.(); });
+  }, [turn]);
   const goAuthor = useCallback(
     (dir: 1 | -1) => {
-      const next = authorIdx + dir;
+      // Flicked again before the last turn landed: that person counts as seen.
+      const from = heading.current ?? authorIdx;
+      const next = from + dir;
       if (next < 0 || next >= list.length) {
         onClose();
         return;
       }
-      setAuthorIdx(next);
-      setItemIdx(dir === 1 ? startIndex(list[next]) : 0);
+      if (reduceMotion) return show(next, dir);
+      if (from !== authorIdx) show(from, from - authorIdx);
+      heading.current = next;
+      turnTo(next, () => {
+        heading.current = null;
+        show(next, dir);
+      });
     },
-    [authorIdx, list, onClose],
+    [authorIdx, list, onClose, reduceMotion, show, turnTo],
   );
+  // The page on screen is where the cube points, also after someone is hidden or
+  // removed, and when motion is switched off halfway through a turn.
+  useLayoutEffect(() => {
+    const next = heading.current;
+    if (next !== null && !reduceMotion) return;
+    heading.current = null;
+    if (next !== null) show(next, next - authorIdx);
+    turn.stopAnimation();
+    pointing.current = next ?? authorIdx;
+    turn.setValue(pointing.current);
+  }, [turn, authorIdx, reduceMotion, show]);
   const goItem = useCallback(
     (dir: 1 | -1) => {
       if (!entry) return;
+      const person = heading.current ?? authorIdx;
+      // A tap while the cube turns is about people, not about the page turning away.
+      if (heading.current !== null) return dir > 0 || person > 0 ? goAuthor(dir) : undefined;
       const next = itemIdx + dir;
-      if (next < 0) return dir === -1 && authorIdx > 0 ? goAuthor(-1) : setProgress(0);
+      if (next < 0) {
+        if (person > 0) goAuthor(-1);
+        return;
+      }
       if (next >= entry.items.length) return goAuthor(1);
       setItemIdx(next);
     },
@@ -297,29 +377,35 @@ export default function StoryViewer({
   // needs a fresh clock and reply, even when neither list index changes.
   useEffect(() => {
     elapsed.current = 0;
-    setProgress(0);
+    played.current = () => 0;
+    fill.setValue(0);
     setReply("");
     setTyping(false);
     setOpeningOriginal(false);
     return () => { originalRequest.current = null; setFocus(null); };
-  }, [snapshot?.id]);
+  }, [snapshot?.id, fill]);
 
   // Photo clock.
   const goItemRef = useRef(goItem);
   goItemRef.current = goItem;
   useEffect(() => {
     if (!item || item.type === "video" || paused) return;
-    const id = setInterval(() => {
-      elapsed.current += TICK_MS;
-      const p = Math.min(1, elapsed.current / Math.max(1000, item.durationMs || DEFAULT_PHOTO_MS));
-      setProgress(p);
-      if (p >= 1) {
-        clearInterval(id);
-        goItemRef.current(1);
-      }
-    }, TICK_MS);
-    return () => clearInterval(id);
-  }, [item, paused]);
+    const length = Math.max(1000, item.durationMs || DEFAULT_PHOTO_MS);
+    const left = Math.max(0, length - elapsed.current);
+    const from = Date.now();
+    const id = setTimeout(() => { if (heading.current === null) goItemRef.current(1); }, left);
+    const before = elapsed.current;
+    played.current = () => (before + Date.now() - from) / length;
+    fill.setValue(before / length);
+    Animated.timing(fill, { toValue: 1, duration: left, easing: Easing.linear, useNativeDriver: true }).start();
+    return () => {
+      clearTimeout(id);
+      elapsed.current = before + Date.now() - from;
+      const at = elapsed.current / length;
+      played.current = () => at;
+      fill.stopAnimation();
+    };
+  }, [item, paused, fill]);
 
   // Video.
   const videoUri = item?.type === "video" ? item.mediaUrl : null;
@@ -337,12 +423,15 @@ export default function StoryViewer({
       }),
       player.addListener("timeUpdate", ({ currentTime }: { currentTime: number }) => {
         const d = player.duration || item.durationMs / 1000;
-        if (d > 0) setProgress(Math.min(1, currentTime / d));
+        if (d <= 0) return;
+        const at = Math.min(1, currentTime / d);
+        played.current = () => at;
+        Animated.timing(fill, { toValue: at, duration: 100, easing: Easing.linear, useNativeDriver: true }).start();
       }),
-      player.addListener("playToEnd", () => { if (!pausedRef.current) goItemRef.current(1); }),
+      player.addListener("playToEnd", () => { if (!pausedRef.current && heading.current === null) goItemRef.current(1); }),
     ];
     return () => subs.forEach((s) => s.remove());
-  }, [player, videoUri, item]);
+  }, [player, videoUri, item, fill]);
   useEffect(() => {
     if (!videoUri) return;
     try {
@@ -426,7 +515,6 @@ export default function StoryViewer({
   const edgeBottom = insets.bottom + bottomGestureGap(insets.bottom);
 
   // Stay still until the system preference is known. A live change wins over the initial query.
-  const [reduceMotion, setReduceMotion] = useState(true);
   useEffect(() => {
     let pending = true;
     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", reduced => {
@@ -442,29 +530,19 @@ export default function StoryViewer({
     };
   }, []);
 
-  const previousAuthor = useRef(authorIdx);
-  // Going to the next person turns a cube: the picture you leave is one face,
-  // the page that opens is the next. 0 = just left, 1 = arrived.
-  const [turn] = useState(() => new Animated.Value(1));
-  const [leaving, setLeaving] = useState<{ uri: string | null; direction: number } | null>(null);
-  const lastStill = useRef<string | null>(null);
-  useLayoutEffect(() => {
-    const direction = Math.sign(authorIdx - previousAuthor.current);
-    previousAuthor.current = authorIdx;
-    if (!direction || reduceMotion) return;
-    turn.setValue(0);
-    setLeaving({ uri: lastStill.current, direction });
-    const arrival = Animated.timing(turn, { toValue: 1, duration: 420, easing: Easing.bezier(0.3, 0.7, 0.2, 1), useNativeDriver: true });
-    arrival.start(({ finished }) => { if (finished) setLeaving(null); });
-    return () => {
-      arrival.stop();
-      turn.setValue(1);
-      setLeaving(null);
-    };
-  }, [turn, authorIdx, reduceMotion]);
-  // Runs after the turn above has read the one being left.
-  useLayoutEffect(() => { lastStill.current = momentStill(item); }, [item]);
+  // The next pictures are here before anyone asks for them.
+  useEffect(() => {
+    const after = list[authorIdx + 1];
+    const before = list[authorIdx - 1];
+    const soon = [entry?.items[itemIdx + 1], after?.items[startIndex(after)], before?.items[0], entry?.items[itemIdx - 1]]
+      .map(momentStill).filter((uri): uri is string => !!uri);
+    if (soon.length) void Image.prefetch(soon, "memory-disk");
+  }, [list, entry, authorIdx, itemIdx]);
 
+  // The picture before stays under the next one until that one is drawn.
+  const [behind, setBehind] = useState<{ uri: string; person: string; fit: "cover" | "contain" } | null>(null);
+
+  const width = Dimensions.get("window").width;
   // The Moment follows the finger down while it is dragged to close.
   const dragY = useRef(new Animated.Value(0)).current;
   // The black behind the story thins out as it is pulled away, so the app is
@@ -477,6 +555,8 @@ export default function StoryViewer({
   const settleDrag = useCallback(() => {
     Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
   }, [dragY]);
+  /** Where a sideways drag began; null while the finger goes up or down. */
+  const sideways = useRef<number | null>(null);
   // Swipe up on your moment for viewers, down to close, or sideways to change person.
   const pan = useMemo(
     () => {
@@ -498,10 +578,28 @@ export default function StoryViewer({
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => setHeld(true),
         onPanResponderMove: (_e, g) => {
+          if (sideways.current === null && heading.current === null && Math.abs(g.dx) > Math.abs(g.dy)) sideways.current = g.dx;
+          if (sideways.current !== null) {
+            const pulled = (sideways.current - g.dx) / width;
+            const nobody = pulled < 0 ? authorIdx === 0 : authorIdx === list.length - 1;
+            pointing.current = authorIdx + (reduceMotion ? 0 : Math.max(-1, Math.min(1, pulled)) * (nobody ? 0.15 : 1));
+            turn.setValue(pointing.current);
+            return;
+          }
           dragY.setValue(g.dy > 0 && g.dy > Math.abs(g.dx) ? g.dy : 0);
         },
         onPanResponderRelease: (_e, g) => {
           setHeld(false);
+          const pulling = sideways.current !== null;
+          sideways.current = null;
+          const turning = heading.current !== null && Math.abs(g.dx) > Math.abs(g.dy);
+          // Far enough, or a quick flick.
+          const way = g.dx < 0 ? 1 : -1;
+          if (pulling || turning) {
+            if ((Math.abs(g.dx) > 70 && g.vx * way < 0.1) || (Math.abs(g.dx) > 24 && g.vx * way < -0.35)) goAuthor(way);
+            else if (pulling) turnTo(authorIdx);
+            return;
+          }
           if (g.dy > 90 && Math.abs(g.dy) > Math.abs(g.dx)) {
             Animated.timing(dragY, { toValue: Dimensions.get("window").height, duration: 160, useNativeDriver: true }).start(() => onClose());
             return;
@@ -514,11 +612,13 @@ export default function StoryViewer({
         },
         onPanResponderTerminate: () => {
           setHeld(false);
+          if (sideways.current !== null) turnTo(authorIdx);
+          sideways.current = null;
           settleDrag();
         },
       });
     },
-    [onClose, goAuthor, own, sheet, typing, focus, openingOriginal, edgeTop, edgeBottom, dragY, settleDrag],
+    [onClose, goAuthor, turnTo, turn, authorIdx, list.length, reduceMotion, width, own, sheet, typing, focus, openingOriginal, edgeTop, edgeBottom, dragY, settleDrag],
   );
 
   // "Hide live", "Hide story"...: the same hide as the row's menu, and on to the next page.
@@ -543,7 +643,6 @@ export default function StoryViewer({
     setItemIdx(Math.min(itemIdx, left[authorIdx].items.length - 1));
   };
   if (!entry || !item) return null;
-  const width = Dimensions.get("window").width;
   const isLiked = liked[item.id] ?? item.liked;
   const shareable = item.shareable && Date.parse(item.expiresAt) > Date.now();
   const momentUrl = `${WEBSITE_LINK}/app/moment/${encodeURIComponent(item.id)}`;
@@ -697,7 +796,7 @@ export default function StoryViewer({
   // so text and stickers near the sides are never cut on tall phones.
   const ratio = item.width && item.height ? item.width / item.height : 9 / 16;
   const screenRatio = viewport.width && viewport.height ? viewport.width / viewport.height : ratio;
-  const fit = ratio <= 1 && Math.abs(ratio - screenRatio) / screenRatio <= 0.1 ? "cover" : "contain";
+  const fit = storyFit(ratio, screenRatio);
   // Mentions follow the same 9:16 crop as the picture.
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === "video" ? "video" : "photo");
   const cardRatio = clampMomentRatio(ratio, linkedKind);
@@ -714,7 +813,7 @@ export default function StoryViewer({
       : Math.max(viewport.width, viewport.height * 9 / 16);
   const mentionFrameHeight = boxedPhoto ? mentionFrameWidth / cardRatio : mentionFrameWidth * 16 / 9;
 
-  const mediaFit = linkedPostId != null && !item.postFill && linkedKind !== "text" ? "cover" : fit;
+  const mediaFit: "cover" | "contain" = linkedPostId != null && !item.postFill && linkedKind !== "text" ? "cover" : fit;
 
   /**
    * One tap on a shared post opens it (a private creator: their profile).
@@ -764,7 +863,11 @@ export default function StoryViewer({
       source={{ uri: item.mediaUrl || item.posterUrl || undefined }}
       style={StyleSheet.absoluteFill}
       contentFit={mediaFit}
-      onLoad={() => setLoadedId(item.id)}
+      onLoad={() => {
+        setLoadedId(item.id);
+        const uri = momentStill(item);
+        if (uri) setBehind({ uri, person: entry.author.address, fit: mediaFit });
+      }}
       onError={() => setLoadedId(item.id)}
     />
   );
@@ -794,41 +897,25 @@ export default function StoryViewer({
       ? t("stories.spot.views", { n: formatCount(linkedPost.data.views), defaultValue: "{{n}} views" }) : null].filter(Boolean).join(", ")
     : item.caption ? nameOf(entry.author) : entry.author.username ? `@${entry.author.username}` : null;
   // The live video keeps its own surface; a photo fades at its edges.
-  const media = edge > 0 && item.type !== "video" ? (
-    <MaskedView style={StyleSheet.absoluteFill} pointerEvents="none" maskElement={(
-      <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,1)", "rgba(0,0,0,1)", "rgba(0,0,0,0)"]} locations={edgeFade(edge, viewport.height)} style={StyleSheet.absoluteFill} />
-    )}>{picture}</MaskedView>
-  ) : picture;
-  const progressPercent = Math.min(100, Math.round(progress * 100));
+  const media = edge > 0 && item.type !== "video" ? <SoftEdges edge={edge} height={viewport.height}>{picture}</SoftEdges> : picture;
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
   // A photo covers the ring itself the moment it is drawn: on top, the ring
   // went on turning over a picture that was already there.
   const ringOnTop = !!item.activity || item.type === "video" || linkedPostId != null;
-  const waitRing = !loaded ? (
-    <View testID="story-wait" style={styles.center} pointerEvents="none">
-      <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.loadingFace} contentFit="cover" />
-      <View style={StyleSheet.absoluteFill}><View style={styles.center}><WaitRing size={80} width={3} color="#fff" /></View></View>
-    </View>
-  ) : null;
+  const waitRing = !loaded ? <Waiting key={item.id} face={avatarOf(entry.author, 96)} /> : null;
 
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
       <Animated.View testID="story-backdrop" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]} />
-      {leaving ? (
-        <Animated.View testID="story-cube-leaving" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cubeFace, { transform: cubeTurn(turn, width, -leaving.direction, true) }]}>
-          {leaving.uri ? <Image source={{ uri: leaving.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-        </Animated.View>
-      ) : null}
-      <Animated.View testID="story-page" style={[StyleSheet.absoluteFill, styles.oneSided, leaving ? styles.cubeFace : null, { transform: [{ translateY: dragY }, ...(leaving ? cubeTurn(turn, width, leaving.direction, false) : [])] }]}>
+      <Animated.View testID="story-page" style={[StyleSheet.absoluteFill, styles.cubeFace, { transform: [{ translateY: dragY }, ...cubeTurn(turn, authorIdx, width)] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
           {/* Their face, already here from the row, until the picture is: never a black page. */}
           <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.around} contentFit="cover" blurRadius={40} pointerEvents="none" />
           <View style={[StyleSheet.absoluteFill, styles.aroundShade]} pointerEvents="none" />
-          {ringOnTop ? null : waitRing}
           {item.activity ? (
             <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : null}
@@ -839,12 +926,20 @@ export default function StoryViewer({
               <View style={[StyleSheet.absoluteFill, styles.aroundShade]} />
             </View>
           ) : null}
+          {behind && !item.activity && linkedPostId == null && behind.person === entry.author.address ? (
+            <Image source={{ uri: behind.uri }} style={StyleSheet.absoluteFill} contentFit={behind.fit} pointerEvents="none" />
+          ) : null}
+          {ringOnTop ? null : waitRing}
           {!item.activity && (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
           {/* A card melts into its own colour, under its own words. */}
           {item.activity || words ? null : (
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           )}
+          {/* A film's first picture, until the film itself is drawn. */}
+          {!loaded && item.type === "video" && !item.activity && linkedPostId == null && item.posterUrl ? (
+            <Image source={{ uri: item.posterUrl }} style={StyleSheet.absoluteFill} contentFit={mediaFit} pointerEvents="none" />
+          ) : null}
           {ringOnTop ? waitRing : null}
 
           {/* Tap zones: left third back, the rest forward; hold anywhere pauses. An activity opens from its middle and skips from its edges. */}
@@ -916,18 +1011,14 @@ export default function StoryViewer({
         </View>
 
         {/* One thin bar per moment, the current one filling as it plays (as on web). */}
-        <View style={[styles.timing, { top: insets.top + 5 }]} pointerEvents="none"
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={t("stories.nOfM", { n: itemIdx + 1, m: entry.items.length, defaultValue: "{{n}} of {{m}}" })}
-          accessibilityValue={{ min: 0, max: 100, now: progressPercent }}
-        >
-          {entry.items.map((x, i) => (
-            <View key={x.id} style={[styles.timingBar, i < itemIdx && styles.timingPlayed]}>
-              {i === itemIdx ? <View style={[styles.timingFill, { width: `${progressPercent}%` }]} /> : null}
-            </View>
-          ))}
-        </View>
+        <StoryProgress
+          fill={fill}
+          played={played}
+          items={entry.items}
+          itemIdx={itemIdx}
+          top={insets.top + 5}
+          label={t("stories.nOfM", { n: itemIdx + 1, m: entry.items.length, defaultValue: "{{n}} of {{m}}" })}
+        />
 
         {/* Who posted it, straight on the picture like the live player: the
             face with Follow as a small glass +, name and age, then bare icons. */}
@@ -1220,6 +1311,12 @@ export default function StoryViewer({
           />
         ) : null}
       </Animated.View>
+      {[near - 1, near, near + 1].map((at) => {
+        const person = list[at];
+        if (!person) return null;
+        const first = person.items[at < authorIdx ? 0 : at === authorIdx ? itemIdx : startIndex(person)];
+        return <StoryCover key={`${person.author.address}-${person.items[0]?.id}`} entry={person} item={first} at={at} turn={turn} width={width} height={viewport.height} insets={insets} here={at === authorIdx} ready={loaded} />;
+      })}
       </View>
     </DarkRoomProvider>
   );
@@ -1402,28 +1499,20 @@ function SheetRow({ icon, label, onPress, danger, disabled, loading }: { icon?: 
   );
 }
 
-/**
- * One face of the cube. `side` is where the face sits when turned away (1 =
- * right), and it swings on the edge it shares with the other face.
- */
-function cubeTurn(turn: Animated.Value, width: number, side: number, leaving: boolean) {
-  const away = leaving ? [0, 1] : [1, 0];
-  const at = (value: number) => away.map((k) => k * value);
-  const edge = (side * width) / 2;
-  return [
-    { perspective: Math.max(900, width * 2.5) },
-    { translateX: turn.interpolate({ inputRange: [0, 1], outputRange: at(side * width) }) },
-    { translateX: -edge },
-    { rotateY: turn.interpolate({ inputRange: [0, 1], outputRange: at(side * 90).map((deg) => `${deg}deg`) }) },
-    { translateX: edge },
-  ];
-}
-
-/** A picture shown whole fades into the blur around it instead of ending in a line. */
-function edgeFade(edge: number, height: number): [number, number, number, number] {
-  const at = Math.min(0.5, edge / height);
-  const soft = Math.min(0.5, at + 40 / height);
-  return [at, soft, 1 - soft, 1 - at];
+/** Their face with a turning ring, only for a Story that keeps you waiting. */
+function Waiting({ face }: { face: string | null }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setLate(true), 250);
+    return () => clearTimeout(id);
+  }, []);
+  if (!late) return null;
+  return (
+    <View testID="story-wait" style={styles.center} pointerEvents="none">
+      <Image source={{ uri: face ?? undefined }} style={styles.loadingFace} contentFit="cover" />
+      <View style={StyleSheet.absoluteFill}><View style={styles.center}><WaitRing size={80} width={3} color="#fff" /></View></View>
+    </View>
+  );
 }
 
 /** What you can do with a Story, in one glass bar, so its row matches every other card. */
@@ -1431,19 +1520,12 @@ function FootBar({ active, children }: { active: boolean; children: React.ReactN
   return <View style={[footStyles.bar, active && footStyles.barOn]}><BarGlass />{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = { ...pageStyles, ...StyleSheet.create({
   root: { flex: 1 },
   backdrop: { backgroundColor: "#000" },
-  cubeFace: { backgroundColor: "#000", backfaceVisibility: "hidden", overflow: "hidden" },
-  // The page keeps this between turns: Android crashes when a view that has
-  // backfaceVisibility is told to drop it (its setter does not take null).
-  oneSided: { backfaceVisibility: "hidden" },
   mediaFrame: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
-  around: { position: "absolute", left: "-15%", top: "-15%", width: "130%", height: "130%" },
-  aroundShade: { backgroundColor: "rgba(0,0,0,0.4)" },
   loadingFace: { width: 66, height: 66, borderRadius: 33 },
   center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
-  topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 140 },
   bottomShade: { position: "absolute", bottom: 0, left: 0, right: 0, height: 300 },
   zones: { ...StyleSheet.absoluteFillObject, flexDirection: "row" },
   /** Web's dark glass over a photo: see-through dark, thin light rim. */
@@ -1452,22 +1534,11 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.16)",
   },
-  timing: { position: "absolute", left: 16, right: 16, height: 3, flexDirection: "row", gap: 3 },
-  timingBar: {
-    flex: 1,
-    minWidth: 0,
-    height: 3,
-    borderRadius: 2,
-    overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.4)",
-  },
   timingPlayed: { backgroundColor: "#fff" },
-  timingFill: { height: 3, backgroundColor: "#fff" },
+  timingFill: { height: 3, backgroundColor: "#fff", transformOrigin: "left" },
   hidden: { opacity: 0 },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0 },
   bottomInner: { paddingHorizontal: 16, paddingTop: 8 },
-  head: { position: "absolute", left: 0, right: 0, minHeight: 48, paddingLeft: 12, paddingRight: 8, flexDirection: "row", alignItems: "center", gap: 4 },
-  faceSlot: { marginRight: 6 },
   followBadge: {
     position: "absolute",
     right: -6,
@@ -1477,9 +1548,6 @@ const styles = StyleSheet.create({
   },
   // On its own layer: theme button material repaints a filled pressable.
   followFill: { width: 22, height: 22, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: "#E51950", borderWidth: 1.5, borderColor: "hsla(0,0%,100%,1)" },
-  who: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" },
-  whoName: { color: "#fff", fontSize: 14, fontWeight: "800", ...TEXT_SHADOW },
-  whoSub: { color: "rgba(255,255,255,0.8)", fontSize: 11, fontWeight: "600", marginTop: 1, ...TEXT_SHADOW },
   iconBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   status: { position: "absolute", left: 0, right: 0, height: 28, flexGrow: 0 },
   statusRow: { paddingHorizontal: 8, gap: 8, alignItems: "center" },
@@ -1540,4 +1608,4 @@ const styles = StyleSheet.create({
   viewerRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, paddingHorizontal: 8 },
   viewerName: { flex: 1, minWidth: 0, overflow: "hidden", color: "#fff", fontSize: 14 },
   sheetRowDisabled: { opacity: 0.65 },
-});
+}) };

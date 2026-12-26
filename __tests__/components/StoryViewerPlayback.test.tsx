@@ -14,7 +14,6 @@ jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 let mockReduceMotion: (value: boolean) => void;
 const mockStart = jest.fn();
-const mockStop = jest.fn();
 jest.mock('react-native', () => ({
   AccessibilityInfo: {
     isReduceMotionEnabled: () => Promise.resolve(true),
@@ -31,16 +30,23 @@ jest.mock('react-native', () => ({
   PanResponder: { create: () => ({ panHandlers: {} }) },
   Animated: {
     View: 'Animated.View',
-    Value: function Value() { return { setValue: () => undefined, interpolate: () => 0 }; },
+    Value: function Value() { return { setValue: () => undefined, stopAnimation: () => undefined, interpolate: () => 0 }; },
     spring: () => ({ start: (done?: () => void) => done?.() }),
-    timing: () => ({ start: mockStart, stop: mockStop }),
+    // Turns between people; the bars filling and the covers letting go are not counted.
+    timing: (_: unknown, { duration, easing }: { duration: number; easing?: { linear?: boolean } }) => (easing && !easing.linear && duration <= 340
+      ? { start: mockStart, stop: () => undefined } : { start: () => undefined, stop: () => undefined }),
   },
-  Easing: { bezier: () => (value: number) => value },
+  Easing: { bezier: () => (value: number) => value, linear: Object.assign((value: number) => value, { linear: true }) },
   Platform: { OS: 'ios', select: (options: any) => options.ios },
   StyleSheet: { absoluteFill: {}, create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
 }));
 jest.mock('../../components/Stories/WaitRing', () => ({ WaitRing: 'WaitRing' }));
-jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('expo-image', () => {
+  // A host element that also answers Image.prefetch.
+  const { forwardRef, createElement } = jest.requireActual('react');
+  return { Image: Object.assign(forwardRef((props: object, ref: unknown) => createElement('Image', { ...props, ref })), { prefetch: (urls: string[], cache: string) => mockPrefetch(urls, cache) }) };
+});
+const mockPrefetch = jest.fn(async (_urls: string[], _cache: string) => true);
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('expo-clipboard', () => ({}));
 const mockPlayer = { addListener: jest.fn(() => ({ remove: jest.fn() })), play: jest.fn(), pause: jest.fn() };
@@ -67,6 +73,7 @@ jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({
   momentStill: (item: { mediaUrl: string } | undefined) => item?.mediaUrl ?? null,
+  markStoryViewed: jest.fn(async () => undefined),
   deleteStory: jest.fn(async () => ({ ok: true })),
   getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
 }));
@@ -197,6 +204,20 @@ it('keeps sideways swipes for changing person instead of the page swipe back', (
   dispose();
 });
 
+it('advances photo progress without rebuilding the cube during a turn', () => {
+  const { viewer, load, dispose } = mount([1000], 'owner', 'other');
+  act(() => mockReduceMotion(false));
+  fireEvent.press(viewer.UNSAFE_getAllByType(Pressable).filter(node => node.props.delayLongPress === 180)[1]);
+  load();
+  const pageStyle = viewer.getByTestId('story-page').props.style;
+  for (const now of [10, 20, 30]) {
+    act(() => jest.advanceTimersByTime(100));
+    expect(viewer.getByRole('progressbar').props.accessibilityValue.now).toBe(now);
+    expect(viewer.getByTestId('story-page').props.style).toBe(pageStyle);
+  }
+  dispose();
+});
+
 it('animates only author changes and stops immediately when motion is reduced', () => {
   const { viewer, dispose } = mount([1000, 1000], 'owner', 'other');
   act(() => mockReduceMotion(false));
@@ -206,10 +227,20 @@ it('animates only author changes and stops immediately when motion is reduced', 
   expect(mockStart).not.toHaveBeenCalled();
   tap(1);
   expect(mockStart).toHaveBeenCalledTimes(1);
+  const page = () => within(viewer.getByTestId('story-page'));
+  expect(page().getByLabelText('owner')).toBeTruthy();
   act(() => mockReduceMotion(true));
-  expect(mockStop).toHaveBeenCalledTimes(1);
+  expect(page().getByLabelText('other')).toBeTruthy();
   tap(0);
   expect(mockStart).toHaveBeenCalledTimes(1);
+  dispose();
+});
+
+it('has the next picture and the next person ready before anyone asks', () => {
+  const { viewer, dispose } = mount([30_000, 30_000], 'owner', 'other');
+  expect(mockPrefetch).toHaveBeenCalledWith(['https://example.com/1.jpg', 'https://example.com/0.jpg'], 'memory-disk');
+  // One cover for the person here (let go of) and one for the person next.
+  expect(viewer.getAllByTestId('story-cover', { includeHiddenElements: true })).toHaveLength(2);
   dispose();
 });
 
@@ -237,9 +268,6 @@ it('never takes backfaceVisibility off the page while people are flicked through
     if (flick % 3) step(settle);
   }
   expect(mockStart).toHaveBeenCalledTimes(20);
-  // The turn really does put its style on and take it off again.
-  expect(sent.some(update => update.backgroundColor === '#000')).toBe(true);
-  expect(sent.some(update => update.backgroundColor === null)).toBe(true);
   expect(sent.filter(update => update.backfaceVisibility === null)).toEqual([]);
   dispose();
 });
