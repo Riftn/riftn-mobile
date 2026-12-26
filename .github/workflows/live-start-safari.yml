@@ -23,6 +23,6 @@ jobs:
             sudo pfctl -f pf.conf; sudo pfctl -E
           fi
           sudo safaridriver --enable
-          python3 -m http.server 8000 >/dev/null 2>&1 &
+          python3 -c 'from http.server import *; ThreadingHTTPServer(("127.0.0.1",8000),SimpleHTTPRequestHandler).serve_forever()' 2>&1 &
           safaridriver -p 5555 &
           sleep 3; python3 drive.py
