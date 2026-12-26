@@ -1,0 +1,4 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+u1-shorts | link https://riftn.com/app/shorts ; wait 18 ; xy 536 535 ; wait 26 ; shot one ; back ; wait 5
+u2-post | link https://riftn.com/app/post/10361 ; wait 18 ; shot post ; back ; wait 4
+u3-explore | link https://riftn.com/app/search ; wait 14 ; swipe 360 1200 360 700 900 ; wait 3 ; shot members

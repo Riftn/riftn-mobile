@@ -1,0 +1,8 @@
+in | stop ; link https://riftn.com/app ; wait 25
+m1-menu | xy 62 86 ; wait 6 ; labels menu ; shot menu ; tap Discover ; wait 3 ; shot discover ; tap Money ; wait 3 ; shot money ; tap Create ; wait 3 ; shot menucreate ; back ; wait 3
+c1-messages | xy 455 1412 ; wait 9 ; labels messages ; xy 360 520 ; wait 9 ; shot chat ; labels chat ; back ; wait 4
+c2-new | tap New ; wait 7 ; shot newchat ; back ; wait 3 ; back ; wait 3
+w1-settings | link https://riftn.com/app/settings ; wait 12 ; labels settings ; tap Appearance ; wait 8 ; shot appearance ; back ; wait 4 ; tap Privacy ; wait 8 ; shot privacy ; back ; wait 4 ; tap Notifications ; wait 8 ; shot notifset ; back ; wait 4
+n1-music | link https://riftn.com/app/music ; wait 13 ; shot music ; xy 360 700 ; wait 9 ; shot playing ; back ; wait 4
+n2-communities | link https://riftn.com/app/communities ; wait 12 ; shot communities ; xy 360 640 ; wait 12 ; shot community ; back ; wait 4
+n3-events | link https://riftn.com/app/events ; wait 12 ; shot events ; xy 360 900 ; wait 10 ; shot event ; back ; wait 4

@@ -1,0 +1,9 @@
+in | stop ; link https://riftn.com/app ; wait 25
+s1-short | link https://riftn.com/app/shorts ; wait 16 ; xy 536 535 ; wait 26 ; shot one ; back ; wait 5
+t1-tip | link https://riftn.com/app/post/10361 ; wait 16 ; swipe 360 900 360 700 400 ; wait 3 ; xy 64 1145 ; wait 8 ; shot tip ; back ; wait 3
+t2-info | xy 652 1145 ; wait 8 ; shot info ; back ; wait 3
+t3-repost | xy 178 1145 ; wait 7 ; shot repost ; back ; wait 3
+t4-comments | xy 304 1145 ; wait 9 ; shot comments ; back ; wait 3
+t5-menu | swipe 360 700 360 1100 300 ; wait 3 ; xy 662 288 ; wait 7 ; shot postmenu ; back ; wait 3
+e1-explore | link https://riftn.com/app/search ; wait 14 ; swipe 360 1200 360 700 900 ; wait 3 ; shot members ; swipe 360 1200 360 700 900 ; wait 3 ; swipe 360 600 360 1200 900 ; wait 3
+p1-profile | link https://riftn.com/mikehalesuk ; wait 14 ; shot profile ; tap Followers ; wait 7 ; shot followers ; back ; wait 3 ; tap More options ; wait 6 ; shot profilemenu ; back ; wait 3
