@@ -1,0 +1,21 @@
+in | stop ; wait 2 ; link dehub://app ; wait 40 ; shot home
+01-creators | link dehub://creators ; wait 9 ; shot creators ; swipe 360 1150 360 350 350 ; wait 3 ; shot creators2 ; back ; wait 4
+02-debates | link dehub://debates ; wait 9 ; shot debates ; swipe 360 1150 360 350 350 ; wait 3 ; shot debates2 ; back ; wait 4
+03-dex | link dehub://app/dex ; wait 9 ; shot dex ; swipe 360 1150 360 350 350 ; wait 3 ; shot dex2 ; back ; wait 4
+04-drafts | link dehub://app/drafts ; wait 9 ; shot drafts ; swipe 360 1150 360 350 350 ; wait 3 ; shot drafts2 ; back ; wait 4
+05-earnings | link dehub://app/earnings ; wait 9 ; shot earnings ; swipe 360 1150 360 350 350 ; wait 3 ; shot earnings2 ; back ; wait 4
+06-events | link dehub://app/events ; wait 9 ; shot events ; swipe 360 1150 360 350 350 ; wait 3 ; shot events2 ; back ; wait 4
+07-fractions | link dehub://app/fractions ; wait 9 ; shot fractions ; swipe 360 1150 360 350 350 ; wait 3 ; shot fractions2 ; back ; wait 4
+08-fraction-earnings | link dehub://app/fraction-earnings ; wait 9 ; shot fraction-earnings ; swipe 360 1150 360 350 350 ; wait 3 ; shot fraction-earnings2 ; back ; wait 4
+09-governance | link dehub://app/governance ; wait 9 ; shot governance ; swipe 360 1150 360 350 350 ; wait 3 ; shot governance2 ; back ; wait 4
+10-images | link dehub://app/images ; wait 9 ; shot images ; swipe 360 1150 360 350 350 ; wait 3 ; shot images2 ; back ; wait 4
+11-launchpad | link dehub://app/launchpad ; wait 9 ; shot launchpad ; swipe 360 1150 360 350 350 ; wait 3 ; shot launchpad2 ; back ; wait 4
+12-leaderboard | link dehub://app/leaderboard ; wait 9 ; shot leaderboard ; swipe 360 1150 360 350 350 ; wait 3 ; shot leaderboard2 ; back ; wait 4
+13-liked | link dehub://app/liked ; wait 9 ; shot liked ; swipe 360 1150 360 350 350 ; wait 3 ; shot liked2 ; back ; wait 4
+14-moderation | link dehub://moderation ; wait 9 ; shot moderation ; swipe 360 1150 360 350 350 ; wait 3 ; shot moderation2 ; back ; wait 4
+15-music | link dehub://app/music ; wait 9 ; shot music ; swipe 360 1150 360 350 350 ; wait 3 ; shot music2 ; back ; wait 4
+16-files | link dehub://files ; wait 9 ; shot files ; swipe 360 1150 360 350 350 ; wait 3 ; shot files2 ; back ; wait 4
+17-week | link dehub://app/week ; wait 9 ; shot week ; swipe 360 1150 360 350 350 ; wait 3 ; shot week2 ; back ; wait 4
+18-nftmarket | link dehub://nftmarket ; wait 9 ; shot nftmarket ; swipe 360 1150 360 350 350 ; wait 3 ; shot nftmarket2 ; back ; wait 4
+19-nfts | link dehub://nfts ; wait 9 ; shot nfts ; swipe 360 1150 360 350 350 ; wait 3 ; shot nfts2 ; back ; wait 4
+20-live-studio | link dehub://live-studio ; wait 9 ; shot live-studio ; swipe 360 1150 360 350 350 ; wait 3 ; shot live-studio2 ; back ; wait 4

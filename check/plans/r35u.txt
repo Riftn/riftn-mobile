@@ -1,0 +1,5 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+u1-light | link https://riftn.com/app/post/10361 ; wait 14 ; shot postlight ; link https://riftn.com/app/settings ; wait 9 ; shot setlight ; xy 284 100 ; wait 8 ; labels looks
+u2-hazy | tap Hazy ; wait 8 ; labels hazy ; xy 204 100 ; wait 6 ; shot sethazy ; link https://riftn.com/app/post/10361 ; wait 12 ; shot posthazy
+u3-system | link https://riftn.com/app/settings ; wait 8 ; xy 284 100 ; wait 8 ; tap System ; wait 8 ; labels sys ; xy 204 100 ; wait 6 ; shot setsys ; link https://riftn.com/app/post/10361 ; wait 12 ; shot postsys
+u4-flip | link https://riftn.com/app/settings ; wait 8 ; xy 586 100 ; wait 6 ; shot setflip ; link https://riftn.com/app/post/10361 ; wait 12 ; shot postflip

@@ -1,0 +1,21 @@
+in | stop ; wait 2 ; link dehub://app ; wait 40 ; shot home
+01-work | link dehub://app/work ; wait 9 ; shot work ; swipe 360 1150 360 350 350 ; wait 3 ; shot work2 ; back ; wait 4
+02-work-history | link dehub://work/history ; wait 9 ; shot work-history ; swipe 360 1150 360 350 350 ; wait 3 ; shot work-history2 ; back ; wait 4
+03-work-disputes | link dehub://work/disputes ; wait 9 ; shot work-disputes ; swipe 360 1150 360 350 350 ; wait 3 ; shot work-disputes2 ; back ; wait 4
+04-wallet | link dehub://app/wallet ; wait 9 ; shot wallet ; swipe 360 1150 360 350 350 ; wait 3 ; shot wallet2 ; back ; wait 4
+05-settings | link dehub://app/settings ; wait 9 ; shot settings ; swipe 360 1150 360 350 350 ; wait 3 ; shot settings2 ; back ; wait 4
+06-jobs | link dehub://app/jobs ; wait 9 ; shot jobs ; swipe 360 1150 360 350 350 ; wait 3 ; shot jobs2 ; back ; wait 4
+07-features | link dehub://app/features ; wait 9 ; shot features ; swipe 360 1150 360 350 350 ; wait 3 ; shot features2 ; back ; wait 4
+08-feedback | link dehub://feedback ; wait 9 ; shot feedback ; swipe 360 1150 360 350 350 ; wait 3 ; shot feedback2 ; back ; wait 4
+09-ads | link dehub://ads ; wait 9 ; shot ads ; swipe 360 1150 360 350 350 ; wait 3 ; shot ads2 ; back ; wait 4
+10-advertise | link dehub://advertise ; wait 9 ; shot advertise ; swipe 360 1150 360 350 350 ; wait 3 ; shot advertise2 ; back ; wait 4
+11-top100 | link dehub://app/top100 ; wait 9 ; shot top100 ; swipe 360 1150 360 350 350 ; wait 3 ; shot top1002 ; back ; wait 4
+12-communities-riftn | link dehub://app/communities/riftn ; wait 9 ; shot communities-riftn ; swipe 360 1150 360 350 350 ; wait 3 ; shot communities-riftn2 ; back ; wait 4
+13-messages | link dehub://app/messages ; wait 9 ; shot messages ; swipe 360 1150 360 350 350 ; wait 3 ; shot messages2 ; back ; wait 4
+14-arnoud | link dehub://arnoud ; wait 9 ; shot arnoud ; swipe 360 1150 360 350 350 ; wait 3 ; shot arnoud2 ; back ; wait 4
+15-creator-flow | link dehub://creator/flow ; wait 9 ; shot creator-flow ; swipe 360 1150 360 350 350 ; wait 3 ; shot creator-flow2 ; back ; wait 4
+16-creator-learn | link dehub://creator/learn ; wait 9 ; shot creator-learn ; swipe 360 1150 360 350 350 ; wait 3 ; shot creator-learn2 ; back ; wait 4
+17-creator-remake | link dehub://creator/remake ; wait 9 ; shot creator-remake ; swipe 360 1150 360 350 350 ; wait 3 ; shot creator-remake2 ; back ; wait 4
+18-settings-tv-requests | link dehub://settings/tv-requests ; wait 9 ; shot settings-tv-requests ; swipe 360 1150 360 350 350 ; wait 3 ; shot settings-tv-requests2 ; back ; wait 4
+19-upload | link dehub://app/upload ; wait 9 ; shot upload ; swipe 360 1150 360 350 350 ; wait 3 ; shot upload2 ; back ; wait 4
+20-explore | link dehub://app/explore ; wait 9 ; shot explore ; swipe 360 1150 360 350 350 ; wait 3 ; shot explore2 ; back ; wait 4

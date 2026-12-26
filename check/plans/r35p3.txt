@@ -1,0 +1,21 @@
+in | stop ; wait 2 ; link dehub://app ; wait 40 ; shot home
+01-packs | link dehub://packs ; wait 9 ; shot packs ; swipe 360 1150 360 350 350 ; wait 3 ; shot packs2 ; back ; wait 4
+02-packs-money-moves | link dehub://packs/money-moves ; wait 9 ; shot packs-money-moves ; swipe 360 1150 360 350 350 ; wait 3 ; shot packs-money-moves2 ; back ; wait 4
+03-planned | link dehub://app/planned ; wait 9 ; shot planned ; swipe 360 1150 360 350 350 ; wait 3 ; shot planned2 ; back ; wait 4
+04-playcoins | link dehub://app/playcoins ; wait 9 ; shot playcoins ; swipe 360 1150 360 350 350 ; wait 3 ; shot playcoins2 ; back ; wait 4
+05-post-10215 | link dehub://app/post/10215 ; wait 9 ; shot post-10215 ; swipe 360 1150 360 350 350 ; wait 3 ; shot post-102152 ; back ; wait 4
+06-post-10215-info | link dehub://app/post/10215/info ; wait 9 ; shot post-10215-info ; swipe 360 1150 360 350 350 ; wait 3 ; shot post-10215-info2 ; back ; wait 4
+07-post-10215-duets | link dehub://app/post/10215/duets ; wait 9 ; shot post-10215-duets ; swipe 360 1150 360 350 350 ; wait 3 ; shot post-10215-duets2 ; back ; wait 4
+08-post-10215-reactions | link dehub://app/post/10215/reactions ; wait 9 ; shot post-10215-reactions ; swipe 360 1150 360 350 350 ; wait 3 ; shot post-10215-reactions2 ; back ; wait 4
+09-premium | link dehub://premium ; wait 9 ; shot premium ; swipe 360 1150 360 350 350 ; wait 3 ; shot premium2 ; back ; wait 4
+10-pricing | link dehub://pricing ; wait 9 ; shot pricing ; swipe 360 1150 360 350 350 ; wait 3 ; shot pricing2 ; back ; wait 4
+11-saved | link dehub://app/saved ; wait 9 ; shot saved ; swipe 360 1150 360 350 350 ; wait 3 ; shot saved2 ; back ; wait 4
+12-raffle | link dehub://raffle ; wait 9 ; shot raffle ; swipe 360 1150 360 350 350 ; wait 3 ; shot raffle2 ; back ; wait 4
+13-search | link dehub://app/search ; wait 9 ; shot search ; swipe 360 1150 360 350 350 ; wait 3 ; shot search2 ; back ; wait 4
+14-tv | link dehub://tv ; wait 9 ; shot tv ; swipe 360 1150 360 350 350 ; wait 3 ; shot tv2 ; back ; wait 4
+15-stages | link dehub://app/stages ; wait 9 ; shot stages ; swipe 360 1150 360 350 350 ; wait 3 ; shot stages2 ; back ; wait 4
+16-stats | link dehub://app/stats ; wait 9 ; shot stats ; swipe 360 1150 360 350 350 ; wait 3 ; shot stats2 ; back ; wait 4
+17-stores | link dehub://app/stores ; wait 9 ; shot stores ; swipe 360 1150 360 350 350 ; wait 3 ; shot stores2 ; back ; wait 4
+18-notifications | link dehub://app/notifications ; wait 9 ; shot notifications ; swipe 360 1150 360 350 350 ; wait 3 ; shot notifications2 ; back ; wait 4
+19-creator | link dehub://creator ; wait 9 ; shot creator ; swipe 360 1150 360 350 350 ; wait 3 ; shot creator2 ; back ; wait 4
+20-creator-gallery | link dehub://creator/gallery ; wait 9 ; shot creator-gallery ; swipe 360 1150 360 350 350 ; wait 3 ; shot creator-gallery2 ; back ; wait 4

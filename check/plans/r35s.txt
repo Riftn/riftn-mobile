@@ -1,0 +1,6 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+s1-dark | link https://riftn.com/app/post/10361 ; wait 14 ; shot postdark ; link https://riftn.com/app/settings ; wait 9 ; shot setdark
+s2-flip | xy 586 100 ; wait 6 ; shot setlight ; swipe 360 1200 360 400 400 ; wait 3 ; shot setlight2 ; link https://riftn.com/app/post/10361 ; wait 12 ; shot postlight ; xy 279 1349 ; wait 7 ; shot commentslight ; back ; wait 4
+s3-home | link https://riftn.com/app ; wait 6 ; shot homelight ; xy 40 90 ; wait 7 ; shot menulight ; back ; wait 4
+s4-back | link https://riftn.com/app/settings ; wait 8 ; xy 586 100 ; wait 6 ; shot setdark2 ; link https://riftn.com/app/post/10361 ; wait 12 ; shot postdark2
+s5-again | link https://riftn.com/app/settings ; wait 8 ; xy 586 100 ; wait 6 ; shot setlight3 ; link https://riftn.com/app/post/10361 ; wait 12 ; shot postlight3

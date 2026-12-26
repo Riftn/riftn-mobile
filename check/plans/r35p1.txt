@@ -1,0 +1,21 @@
+in | stop ; wait 2 ; link dehub://app ; wait 40 ; shot home
+01-assistant | link dehub://app/assistant ; wait 9 ; shot assistant ; swipe 360 1150 360 350 350 ; wait 3 ; shot assistant2 ; back ; wait 4
+02-accounts | link dehub://accounts ; wait 9 ; shot accounts ; swipe 360 1150 360 350 350 ; wait 3 ; shot accounts2 ; back ; wait 4
+03-settings-notifications | link dehub://app/settings/notifications ; wait 9 ; shot settings-notifications ; swipe 360 1150 360 350 350 ; wait 3 ; shot settings-notifications2 ; back ; wait 4
+04-settings-privacy | link dehub://app/settings/privacy ; wait 9 ; shot settings-privacy ; swipe 360 1150 360 350 350 ; wait 3 ; shot settings-privacy2 ; back ; wait 4
+05-affiliate | link dehub://app/affiliate ; wait 9 ; shot affiliate ; swipe 360 1150 360 350 350 ; wait 3 ; shot affiliate2 ; back ; wait 4
+06-agents | link dehub://app/agents ; wait 9 ; shot agents ; swipe 360 1150 360 350 350 ; wait 3 ; shot agents2 ; back ; wait 4
+07-apps | link dehub://apps ; wait 9 ; shot apps ; swipe 360 1150 360 350 350 ; wait 3 ; shot apps2 ; back ; wait 4
+08-arcade | link dehub://arcade ; wait 9 ; shot arcade ; swipe 360 1150 360 350 350 ; wait 3 ; shot arcade2 ; back ; wait 4
+09-music-binary-metal | link dehub://music/binary-metal ; wait 9 ; shot music-binary-metal ; swipe 360 1150 360 350 350 ; wait 3 ; shot music-binary-metal2 ; back ; wait 4
+10-books | link dehub://app/books ; wait 9 ; shot books ; swipe 360 1150 360 350 350 ; wait 3 ; shot books2 ; back ; wait 4
+11-bridge | link dehub://app/bridge ; wait 9 ; shot bridge ; swipe 360 1150 360 350 350 ; wait 3 ; shot bridge2 ; back ; wait 4
+12-builder | link dehub://builder ; wait 9 ; shot builder ; swipe 360 1150 360 350 350 ; wait 3 ; shot builder2 ; back ; wait 4
+13-public-chat | link dehub://app/public-chat ; wait 9 ; shot public-chat ; swipe 360 1150 360 350 350 ; wait 3 ; shot public-chat2 ; back ; wait 4
+14-cinema | link dehub://cinema ; wait 9 ; shot cinema ; swipe 360 1150 360 350 350 ; wait 3 ; shot cinema2 ; back ; wait 4
+15-superpowers | link dehub://app/superpowers ; wait 9 ; shot superpowers ; swipe 360 1150 360 350 350 ; wait 3 ; shot superpowers2 ; back ; wait 4
+16-usernames | link dehub://usernames ; wait 9 ; shot usernames ; swipe 360 1150 360 350 350 ; wait 3 ; shot usernames2 ; back ; wait 4
+17-communities | link dehub://app/communities ; wait 9 ; shot communities ; swipe 360 1150 360 350 350 ; wait 3 ; shot communities2 ; back ; wait 4
+18-communities-gaming | link dehub://app/communities/gaming ; wait 9 ; shot communities-gaming ; swipe 360 1150 360 350 350 ; wait 3 ; shot communities-gaming2 ; back ; wait 4
+19-careers | link dehub://app/careers ; wait 9 ; shot careers ; swipe 360 1150 360 350 350 ; wait 3 ; shot careers2 ; back ; wait 4
+20-connect-claude | link dehub://connect/claude ; wait 9 ; shot connect-claude ; swipe 360 1150 360 350 350 ; wait 3 ; shot connect-claude2 ; back ; wait 4
