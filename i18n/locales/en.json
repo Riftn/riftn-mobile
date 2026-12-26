@@ -662,6 +662,7 @@
     "chains": "Chains",
     "showOnProfile": "Show on my profile",
     "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.",
+    "walletProfileHint": "You can also change this under {{profile}} → {{tab}}.",
     "showOnProfileOff": "Only you can see your Collected tab.",
     "private": "Collected is private",
     "privateBody": "This person keeps the NFTs they hold to themselves.",
