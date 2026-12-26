@@ -41,6 +41,7 @@ import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow
 import { FRAME_INSET } from "../ui/HoldSheet";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
 import LiveChatVideo from "./LiveChatVideo";
+import GroupGiftCard from "../Communities/GroupGiftCard";
 import ImageViewerModal from "../common/ImageViewerModal";
 import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
@@ -266,7 +267,8 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   // object and no body at all. Resolve both, then keep that URL out of the text
   // branch below — left there it renders as a tappable link, not a picture.
   const gif = useMemo(() => resolveChatGif(message), [message]);
-  const bodyText = useMemo(() => gifCaption(message, gif), [message, gif]);
+  const giftId = message.giftId;
+  const bodyText = useMemo(() => (giftId ? "" : gifCaption(message, gif)), [giftId, message, gif]);
   // Whatever we drew as the GIF must not be drawn a second time as an
   // attachment: web mirrors the same URL into `media`.
   const attachments = useMemo(
@@ -462,6 +464,9 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
           <Text className="text-white/30 text-sm italic">{t("liveChat.messageDeleted")}</Text>
         ) : (
           <>
+            {!!giftId && (
+              <GroupGiftCard id={giftId} communityId="global" walletAddress={myAddress} canTake={!!myAddress} onLongPress={handleLongPress} />
+            )}
             {!!shownBody && (
               // Keyed by what it shows: on iPhone a line swapped to its translation in
               // place kept the old text frame and drew one long line off the screen.

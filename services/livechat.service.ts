@@ -57,7 +57,9 @@ export interface LiveChatMessageData {
   sender?: LiveChatUser;
   senderAddress: string;
   content: string;
-  messageType: "text" | "media" | "gif" | "system" | "audio" | "voice";
+  messageType: "text" | "media" | "gif" | "system" | "audio" | "voice" | "gift";
+  /** The shared gift this line carries (libs/livechat-normalize). */
+  giftId?: string | null;
   systemType?: "announcement" | "milestone";
   audioUrl?: string;
   audioDuration?: number;
@@ -160,7 +162,7 @@ export interface LiveChatRoomJoinedPayload {
 
 export interface SendMessagePayload {
   content?: string;
-  messageType?: "text" | "media" | "gif" | "audio" | "voice";
+  messageType?: "text" | "media" | "gif" | "audio" | "voice" | "gift";
   audioUrl?: string;
   audioDuration?: number;
   media?: {

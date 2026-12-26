@@ -1,5 +1,7 @@
 {
   "groupGift": {
+    "titleChat": "Cadeau voor de chat",
+    "newAccount": "Je account moet een week oud zijn om hier een cadeau te krijgen",
     "title": "Cadeau voor de groep",
     "people": "Hoeveel mensen",
     "fewer": "Minder mensen",

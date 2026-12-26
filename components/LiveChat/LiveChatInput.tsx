@@ -79,6 +79,8 @@ interface LiveChatInputProps {
   onSendGif?: (url: string) => Promise<boolean>;
   /** Opens the photo library. The screen owns the pick, upload and send. */
   onPickFile?: () => void;
+  /** A gift for everyone in the room to share. */
+  onPickGift?: () => void;
   attachmentName?: string;
   onPickImage?: () => void;
   /** Sends the copied picture on the clipboard, as the DM composer does. */
@@ -110,6 +112,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   onGifPress,
   onSendGif,
   onPickFile,
+  onPickGift,
   attachmentName,
   onPickImage,
   onPasteImage,
@@ -634,6 +637,10 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
             onPickFile={onPickFile && (() => {
               setAttachOpen(false);
               setTimeout(onPickFile, 250);
+            })}
+            onPickGift={onPickGift && (() => {
+              setAttachOpen(false);
+              setTimeout(onPickGift, 250);
             })}
             onPickImage={handlePickImage}
             onPickGif={handlePickGif}

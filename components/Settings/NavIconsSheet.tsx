@@ -45,7 +45,7 @@ function Cell({ id, locked, lifted }: { id: string; locked: boolean; lifted?: bo
 export default function NavIconsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%">
+    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%" opaque>
       <NavIconsGrid title={t("settings.navIcons", "Bottom bar icons")} />
     </GlassModal>
   );

@@ -122,6 +122,8 @@ jest.mock("../../libs/clipboard-image", () => () => null);
 jest.mock("../../libs/permissions.util", () => () => null);
 jest.mock("../../libs/toast", () => () => null);
 jest.mock("../../components/DM/ForwardPickerModal", () => () => null);
+jest.mock("../../components/Communities/GroupGiftSheet", () => () => null);
+jest.mock("../../hooks/useAppTokens", () => ({ useAppTokensEnabled: () => true }));
 jest.mock("../../services/dm/dm.api", () => () => null);
 jest.mock("../../navigation/linking.config", () => () => null);
 jest.mock("../../services/nft.service", () => () => null);

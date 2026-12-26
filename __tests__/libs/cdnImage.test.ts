@@ -101,6 +101,12 @@ describe('libs/cdnImage', () => {
       for (const width of [360, 393, 440, 480]) expect(cdnImage(CDN, { width })).toBe(copy(800));
     });
 
+    it('has a copy of older profile pictures that kept no picture ending', () => {
+      const face = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/avatars/0xa.octet-stream';
+      expect(cdnImage(`${face}?v=2`, { width: 32 })).toBe(`${face}.w160.webp?v=2`);
+      expect(cdnImage(face.replace('avatars', 'images'), { width: 32 })).not.toContain('.webp');
+    });
+
     it('keeps a query string after the copy name and never builds a paid resize', () => {
       expect(cdnImage(`${CDN}?v=2`, { width: 32 })).toBe(`${CDN}.w160.webp?v=2`);
       for (const width of [16, 48, 100, 200, 400, 1000]) expect(cdnImage(CDN, { width })).not.toContain('/cdn-cgi/');

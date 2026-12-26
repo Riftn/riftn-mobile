@@ -94,7 +94,7 @@ export default function GroupGiftSheet({ communityId, walletAddress, post, onClo
   return (
     <GlassModal visible onClose={() => { if (!sending) onClose(); }} presentation="bottom" maxHeight="88%">
       <View style={styles.head}>
-        <Text accessibilityRole="header" style={styles.title}>{t("groupGift.title", { defaultValue: "Gift for the group" })}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{communityId === "global" ? t("groupGift.titleChat", { defaultValue: "Gift for the chat" }) : t("groupGift.title", { defaultValue: "Gift for the group" })}</Text>
         {balance !== null && <CoinAmount amount={show(Math.floor(balance))} size={14} style={styles.balance} />}
       </View>
       <SheetScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}

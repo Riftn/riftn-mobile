@@ -1,5 +1,7 @@
 {
   "groupGift": {
+    "titleChat": "Gift for the chat",
+    "newAccount": "Your account has to be a week old to take a gift here",
     "title": "Gift for the group",
     "people": "How many people",
     "fewer": "Fewer people",

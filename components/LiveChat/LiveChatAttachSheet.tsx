@@ -42,6 +42,8 @@ interface LiveChatAttachSheetProps {
   onPickFile?: () => void;
   onPickImage: () => void;
   onPickGif: () => void;
+  /** A gift for everyone in the room to share. */
+  onPickGift?: () => void;
   onPickEmoji: (emoji: string) => void;
   /** Opens the full emoji picker (every emoji, custom ones included). */
   onMoreEmoji?: () => void;
@@ -78,6 +80,7 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
   onPickFile,
   onPickImage,
   onPickGif,
+  onPickGift,
   onPickEmoji,
   onMoreEmoji,
 }) => {
@@ -112,6 +115,11 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
           label={t('liveChat.attachGif', 'GIF')}
           onPress={onPickGif}
         />
+        {onPickGift && <AttachAction
+          icon="Gift"
+          label={t('groupGift.titleChat', 'Gift for the chat')}
+          onPress={onPickGift}
+        />}
 
         {/* The picker stays open on a tap: people send two or three of these in
             a row, and closing after each one costs a trip back through the
