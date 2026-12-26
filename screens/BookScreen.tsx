@@ -21,6 +21,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import {
   BOOK_PAGE_URL, booksApi, bookErrorStatus, bookErrorText, type BookDetail, type BookStats, type ChapterRow,
+  knownBook,
 } from "../libs/books-api";
 import {
   BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, BookTag, BooksSheet, HeaderButton, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF,
@@ -30,6 +31,7 @@ import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet"
 import { RouteBusyMark } from "../context/RouteBusyContext";
 import { holdPerson } from "../libs/item-menu";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 function daysUntil(iso: string | null): number {
   if (!iso) return 0;
@@ -49,6 +51,7 @@ export default function BookScreen() {
   const c = useBookColors();
   const [data, setData] = useState<BookDetail | null>(null);
   const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
   const [adding, setAdding] = useState(false);
@@ -60,16 +63,17 @@ export default function BookScreen() {
       const d = await booksApi.detail(slug);
       setData(d);
       setMissing(false);
+      setFailed(false);
       if (d.viewer.isAuthor) booksApi.stats(d.book.id).then(setStats).catch(() => undefined);
     } catch (err) {
       if (bookErrorStatus(err) === 404) setMissing(true);
-      else toastError(tx("errGeneric"));
+      else setFailed(true);
     }
-  }, [slug, tx]);
+  }, [slug]);
 
   useEffect(() => { setData(null); load(); }, [load, isSignedIn]);
 
-  const book = data?.book;
+  const book = data?.book ?? knownBook(slug);
   const readChapter = (no: number) => navigation.navigate(ScreenNames.BookReader, { slug, no });
 
   const share = () => {
@@ -131,6 +135,15 @@ export default function BookScreen() {
     );
   }
 
+  if (failed && !data) {
+    return (
+      <View className="bg-theme-background" style={styles.root}>
+        <ScreenHeader title={tx("title")} icon="books" />
+        <LoadErrorState onRetry={load} />
+      </View>
+    );
+  }
+
   const v = data?.viewer;
   const owned = !!(v?.wholeBook || v?.isAuthor);
   const scheduled = data?.chapters.filter((ch) => ch.access === "scheduled") || [];
@@ -185,8 +198,8 @@ export default function BookScreen() {
         {[
           book.genres[0] ? genreLabel(tx, book.genres[0]) : null,
           book.mode === "serial" ? tx("serialTag") : null,
-          tx("chaptersCount", { n: formatCount(book.chapterCount) }),
-          book.readers ? tx("readersCount", { n: formatCount(book.readers) }) : null,
+          tx("chaptersCount", { count: book.chapterCount, n: formatCount(book.chapterCount) }),
+          book.readers ? tx("readersCount", { count: book.readers, n: formatCount(book.readers) }) : null,
           book.mode === "serial" && book.schedule ? tx("newEvery", { schedule: book.schedule }) : null,
         ].filter(Boolean).join(" · ")}
       </Text>
@@ -197,7 +210,12 @@ export default function BookScreen() {
         {book.ageRating !== "all" ? <BookTag label={tx(book.ageRating === "18" ? "age_18" : "age_teen")} /> : null}
         {book.status === "draft" ? <BookTag strong label={tx("draft")} /> : null}
       </View>
-      <View style={styles.actions}>
+      {!data ? (
+        // What you can do with it depends on you, so the buttons wait for the answer in their own size.
+        <View style={styles.actions} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {(book.bookPrice && book.mode !== "free" ? [0, 1, 2] : [0, 1]).map((i) => <View key={i} style={{ height: 42, borderRadius: 10, backgroundColor: c.chipBg }} />)}
+        </View>
+      ) : <View style={styles.actions}>
         <KitButton
           fit
           label={data?.progress?.chapterNo
@@ -220,7 +238,7 @@ export default function BookScreen() {
         {book.bookPrice && book.mode !== "free" && !owned ? (
           <KitButton fit variant="quiet" label={tx("buyWhole", { n: formatCount(book.bookPrice) })} onPress={() => setUnlock({ book, chapterNo: 0 })} />
         ) : v?.wholeBook && !v.isAuthor ? <Text style={[styles.meta, { textAlign: "center" }]}>{tx("ownBook")}</Text> : null}
-      </View>
+      </View>}
     </View>
   ) : (
     // The page's first placeholder stays until the book is here.

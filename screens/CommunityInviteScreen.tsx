@@ -38,6 +38,7 @@ import { ButtonLoader } from "../components/DeHubLoader";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { RouteBusyMark } from "../context/RouteBusyContext";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 const CommunityInviteScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -153,11 +154,7 @@ const CommunityInviteScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <PageEmpty
-          icon="communities"
-          title={t("common.somethingWentWrong")}
-          action={<KitButton label={t("common.retry")} onPress={() => setReloadKey((k) => k + 1)} />}
-        />
+        <LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />
       </View>
     );
   }

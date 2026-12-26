@@ -32,6 +32,7 @@ import { fileBoardRequest, isFeatureStatusEditor, patchFeatureRow } from "./useF
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { pingFeatureComments, watchFeatureComments } from "../libs/feature-comment-live";
 import { isAssistantAddress } from "../libs/assistant";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const log = createLogger("useFeatureRequestThread");
 
@@ -152,7 +153,7 @@ export function useFeatureRequestThread(featureRequestId: string | null, private
     staleTime: 10_000,
     // The app never refetches on focus, so an open thread polls while the app
     // is in the foreground. react-query pauses this in the background.
-    refetchInterval: POLL_MS,
+    refetchInterval: pollLoaded(POLL_MS),
     // A copy saved to disk by an older build has its rows Map turned into a
     // plain object; show nothing from it until the fresh fetch lands.
     select: (data: FeatureThreadData): FeatureThreadData =>

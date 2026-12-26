@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AppState, Keyboard, Platform, type KeyboardEvent } from "react-native";
-import { Easing, KeyboardState, useAnimatedReaction, useAnimatedKeyboard, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import { Easing, KeyboardState, useAnimatedReaction, useAnimatedKeyboard, useDerivedValue, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 
 /**
  * useKeyboardLift (hooks/useKeyboardLayout.ts) as a shared value, for a
@@ -19,35 +19,45 @@ import { Easing, KeyboardState, useAnimatedReaction, useAnimatedKeyboard, useDer
  * bottom edge comes off.
  */
 const ANDROID_KEYS = { duration: 220, easing: Easing.bezier(0.2, 0, 0, 1) };
+/** Longer than the keys take to leave, for an inset that was left behind. */
+const KEYS_GONE_MS = 320;
 
 function useAndroidLift(bottomInset: number): SharedValue<number> {
   const keyboard = useAnimatedKeyboard();
-  const hidden = useSharedValue(!Keyboard.isVisible());
+  // 1 while the keys count, 0 once they are gone.
+  const counts = useSharedValue(Keyboard.isVisible() ? 1 : 0);
 
-  // Android can leave a nonzero animated inset behind after dismissal.
+  // Android can leave a nonzero animated inset behind after dismissal, or drop
+  // the keys without moving the inset at all. Whatever is left then is eased
+  // out: taken away at once, the bar hung in the air and fell in one frame.
   // Resume on the first opening frame, before keyboardDidShow reaches JS.
   useAnimatedReaction(
     () => keyboard.state.value,
     (state, previous) => {
-      if (state === KeyboardState.OPENING && state !== previous) hidden.value = false;
+      if (state === previous) return;
+      if (state === KeyboardState.OPENING) counts.value = 1;
+      else if (state === KeyboardState.CLOSED && previous !== null) counts.value = withTiming(0, ANDROID_KEYS);
     },
   );
 
   useEffect(() => {
-    const sync = () => { hidden.value = !Keyboard.isVisible(); };
-    const show = Keyboard.addListener("keyboardDidShow", () => { hidden.value = false; });
-    const hide = Keyboard.addListener("keyboardDidHide", () => { hidden.value = true; });
-    const resume = AppState.addEventListener("change", state => {
-      if (state === "active") sync();
+    // While the keys slide away the inset already leads the bar down.
+    const leave = () => {
+      const sliding = keyboard.state.value === KeyboardState.CLOSING;
+      counts.value = sliding ? withDelay(KEYS_GONE_MS, withTiming(0, ANDROID_KEYS)) : withTiming(0, ANDROID_KEYS);
+    };
+    const show = Keyboard.addListener("keyboardDidShow", () => {
+      if (keyboard.state.value !== KeyboardState.CLOSED) counts.value = 1;
     });
-    sync();
+    const hide = Keyboard.addListener("keyboardDidHide", leave);
+    const resume = AppState.addEventListener("change", state => {
+      if (state === "active") counts.value = Keyboard.isVisible() ? 1 : 0;
+    });
+    counts.value = Keyboard.isVisible() ? 1 : 0;
     return () => { show.remove(); hide.remove(); resume.remove(); };
-  }, [hidden]);
+  }, [counts, keyboard]);
 
-  return useDerivedValue(() => {
-    if (hidden.value || keyboard.state.value === KeyboardState.CLOSED) return 0;
-    return Math.max(0, keyboard.height.value - bottomInset);
-  }, [bottomInset, hidden, keyboard]);
+  return useDerivedValue(() => Math.max(0, keyboard.height.value - bottomInset) * counts.value, [bottomInset, counts, keyboard]);
 }
 
 export const useKeyboardLiftValue = Platform.OS === "android" ? useAndroidLift : useEventLift;

@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
@@ -8,7 +8,7 @@ import { useCloudProjectPresence } from "../../libs/editor/useCloudProjectPresen
 import { nativeCloudProjectSession } from "../../libs/editor/cloudProjectDevice";
 import { ensureWalletSession } from "../../libs/wallet-session";
 import { PersonName } from "../common/PersonName";
-export function LiveProjectSession({ projectId,editor }: { projectId: string;editor:CloudDraftEditor }) {
+export function LiveProjectSession({ projectId,editor,title }: { projectId: string;editor:CloudDraftEditor; /** The project's name, at the start of the row. */ title?: ReactNode }) {
   const user = useUser(), { t } = useTranslation(), address = user?.walletAddress || user?.address;
   const live = useCloudProjectPresence(address, projectId, nativeCloudProjectSession, ensureWalletSession);
   const edits=useCloudDraftController(address,projectId,nativeCloudProjectSession,editor,live);
@@ -16,6 +16,7 @@ export function LiveProjectSession({ projectId,editor }: { projectId: string;edi
   const joined = live.status === "connected", waiting = live.status === "connecting";
   return <View className="border-b border-white/10 px-3 py-1" style={{ gap: 4 }}>
     <View className="flex-row flex-wrap items-center" style={{ gap: 8 }}>
+      {title}
       <Pressable accessibilityRole="button" disabled={waiting} onPress={() => joined ? live.leave() : void live.join()} className="rounded-lg border border-white/15 px-2 py-1"><Text className="text-white text-xs">{t(waiting ? "editor.live.joining" : joined ? "editor.live.leave" : "editor.live.join")}</Text></Pressable>
       <Text accessibilityLiveRegion="polite" className="text-white/70 text-xs">{joined ? t("editor.live.connected", { count: live.participants.length, revision: live.revision }) : live.status === "disconnected" ? t("editor.live.disconnected") : null}</Text>
       {joined && <Pressable accessibilityRole="button" onPress={live.refresh}><Text className="text-white text-xs underline">{t("common.refresh")}</Text></Pressable>}

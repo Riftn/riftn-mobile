@@ -13,6 +13,7 @@ import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
 import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "../Profile/ProfilePullRefresh";
 import { useProfilePaneArt } from "../Profile/usePaneHandover";
+import { useFaceHold } from "../Profile/useFaceHold";
 import { LinearGradient } from "expo-linear-gradient";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
@@ -194,6 +195,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const paneArt = useProfilePaneArt();
   const hasFace = !!avatarUrl && avatarUrl !== "default-avatar";
   useEffect(() => { if (!hasFace) paneArt?.("avatar"); }, [hasFace, paneArt]);
+  const faceDrawn = useFaceHold(hasFace);
   const avatarPop = useProfileAvatarPop();
   const cinematicPhone = useCinematicPhone();
   const { width: windowWidth } = useWindowDimensions();
@@ -366,7 +368,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             liveOrbit="flush"
             onPress={lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
             onLongPress={() => imageMenu.open("avatar")}
-            onLoad={paneArt ? () => paneArt("avatar") : undefined}
+            onLoad={() => { faceDrawn(); paneArt?.("avatar"); }}
           />
           {lobby.details}
           {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}

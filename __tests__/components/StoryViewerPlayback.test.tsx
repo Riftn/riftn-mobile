@@ -11,6 +11,7 @@ import { markActivityViewed } from '../../libs/activity-viewed';
 import { hasAudioFocus, requestAudioFocus } from '../../libs/audioFocus';
 import { requestFeedVideoFocus } from '../../libs/feedVideoFocus';
 
+jest.mock("../../components/ui/LoadErrorState", () => ({ __esModule: true, default: () => null }));
 jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 let mockReduceMotion: (value: boolean) => void;

@@ -62,6 +62,7 @@ import ChartShelf, { type ChartShelfRow } from "./ChartShelf";
 import { useChartSearch } from "../../hooks/useChartSearch";
 import RadioStage from "./RadioStage";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
+import { useRouteBusy } from "../../context/RouteBusyContext";
 import { useUser } from "../../context/AuthContext";
 import { getNFTs, type GetNFTsResult } from "../../services/nft.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -86,6 +87,7 @@ import { useAskAhead } from "../../hooks/useAskAhead";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
 import { SceneGlass } from "../page/tileGlass";
+import LoadErrorState from "../ui/LoadErrorState";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -204,7 +206,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   // ── Data ──────────────────────────────────────────────────────────────────
 
   const publicPost = useHomePostFilter();
-  const { data: audioUploads = [], isLoading: loadingAudio } = useQuery({
+  const { data: audioUploads = [], isLoading: loadingAudio, isLoadingError: audioFailed, refetch: refetchAudio } = useQuery({
     select: rows => rows.filter(publicPost),
     queryKey: ["music-audio-uploads", address, chartSort],
     queryFn: async () => {
@@ -219,6 +221,9 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
     staleTime: 5 * 60_000,
   });
 
+  // On its own page the opening shape stays until the first chart is here.
+  useRouteBusy(loadingAudio);
+
   // The chart shows one page; the heading counts every audio upload.
   const { data: audioTotal = 0 } = useQuery({
     queryKey: ["music-audio-uploads-total", address],
@@ -231,7 +236,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   });
 
   // Music video charts, ranked on the server (same orders as web).
-  const { data: videoChart = [], isLoading: loadingVideoChart } = useQuery({
+  const { data: videoChart = [], isLoading: loadingVideoChart, isLoadingError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
     select: rows => rows.filter(publicPost),
     queryKey: ["music-video-chart", address, videoChartSort],
     queryFn: async () => (await fetchMusicVideoChart(videoChartSort, address)).filter(isVisibleInMusic),
@@ -244,20 +249,20 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   const videoFound = useChartSearch("music-videos", videoSearch, async query =>
     ((await getNFTs({ category: "Music", postType: "video", search: query, unit: CHART_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter(isVisibleInMusic));
 
-  const { data: curatedStations = [] } = useQuery({
+  const { data: curatedStations = [], isLoadingError: curatedFailed, refetch: refetchCurated } = useQuery({
     queryKey: ["radio-stations-curated"],
     queryFn: () => getCuratedCarouselStations(),
     staleTime: 10 * 60_000,
   });
 
-  const { data: genreStations = [], isLoading: loadingGenre } = useQuery({
+  const { data: genreStations = [], isLoading: loadingGenre, isLoadingError: genreFailed, refetch: refetchGenre } = useQuery({
     queryKey: ["radio-stations", genre],
     queryFn: () => getStationsByGenre(genre, 50),
     enabled: tab === "radio" && !isSearchingRadio,
     staleTime: 5 * 60_000,
   });
 
-  const { data: searchedStations = [], isLoading: loadingSearch } = useQuery({
+  const { data: searchedStations = [], isLoading: loadingSearch, isLoadingError: searchFailed, refetch: refetchSearch } = useQuery({
     queryKey: ["radio-search", debouncedSearch],
     queryFn: () => searchStations(debouncedSearch.trim(), 50),
     enabled: tab === "radio" && isSearchingRadio,
@@ -292,6 +297,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   const stations: RadioStation[] = isSearchingRadio ? searchedStations : genreStations;
   const loadingStations = isSearchingRadio ? loadingSearch : loadingGenre;
+  const retryStations = isSearchingRadio ? (searchFailed ? refetchSearch : undefined) : genreFailed ? refetchGenre : undefined;
 
   // Pull-to-refresh has to invalidate this page's own queries. HomeScreen's
   // handler only re-seeds the shuffle for the feed lists, which this page is
@@ -356,6 +362,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               moreRows={videoFound.items.map(videoRow)}
               searchingMore={videoFound.isSearching}
               loading={loadingVideoChart}
+              onRetry={videoChartFailed ? refetchVideoChart : undefined}
               emptyText={t("music.noMusicVideos")}
               thumbs="wide"
               renderSelected={id => {
@@ -369,7 +376,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return (
             <View>
               <RadioFavoritesRow style={styles.favorites} inset={FEED_SIDE} />
-              <RadioChart curated={curatedStations} />
+              <RadioChart curated={curatedStations} onRetryPicks={curatedFailed ? refetchCurated : undefined} />
             </View>
           );
         case "audio":
@@ -393,6 +400,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               moreRows={audioFound.items.map(audioRow)}
               searchingMore={audioFound.isSearching}
               loading={loadingAudio}
+              onRetry={audioFailed ? refetchAudio : undefined}
               emptyText={t("music.noAudioUploads")}
               renderSelected={(id, { folded }) => {
                 const item = audioUploads.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id)
@@ -405,7 +413,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return <StagesChart />;
       }
     },
-    [curatedStations, audioUploads, audioTotal, loadingAudio, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
+    [curatedStations, curatedFailed, refetchCurated, audioUploads, audioTotal, loadingAudio, audioFailed, refetchAudio, videoChartFailed, refetchVideoChart, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
       audioSearch, audioFound, videoSearch, videoFound, audioRow, videoRow],
   );
 
@@ -566,6 +574,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   const listEmpty = useMemo(() => {
     if (tab === "radio") {
       if (loadingStations) return <PageContentSkeleton section count={8} style={styles.waiting} />;
+      if (retryStations) return <LoadErrorState compact onRetry={retryStations} />;
       return (
         <View style={styles.empty}>
           <Icon name="Radio" size={26} color="rgba(255,255,255,0.3)" />
@@ -580,6 +589,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
     }
     if (tab === "videos") {
       if (musicVideos.isLoading) return <View>{[0, 1, 2, 3, 4, 5].map((row) => <CompactVideoCardSkeleton key={row} />)}</View>;
+      if (musicVideos.isLoadingError) return <LoadErrorState compact onRetry={musicVideos.refetch} />;
       return (
         <View style={styles.empty}>
           <Icon name="Play" size={26} color="rgba(255,255,255,0.3)" />
@@ -588,7 +598,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       );
     }
     return null;
-  }, [tab, loadingStations, isSearchingRadio, musicVideos.isLoading, t]);
+  }, [tab, loadingStations, retryStations, isSearchingRadio, musicVideos.isLoading, musicVideos.isLoadingError, musicVideos.refetch, t]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -705,10 +715,10 @@ type RadioChartSort = "picks" | "played" | "voted" | "trending";
  * ranked by plays, votes or how fast it is climbing. The picked station
  * plays from its card.
  */
-export const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) => {
+export const RadioChart: React.FC<{ curated: RadioStation[]; onRetryPicks?: () => unknown }> = ({ curated, onRetryPicks }) => {
   const { t } = useTranslation();
   const [sort, setSort] = useState<RadioChartSort>("picks");
-  const { data: top = [], isLoading } = useQuery({
+  const { data: top = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["radio-stations-top"],
     queryFn: () => getTopStations(30),
     enabled: sort !== "picks",
@@ -751,7 +761,8 @@ export const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) =
       onSearchChange={setSearch}
       moreRows={found.items.map(stationRow)}
       searchingMore={found.isSearching}
-      loading={sort === "picks" ? curated.length === 0 : isLoading}
+      loading={sort === "picks" ? curated.length === 0 && !onRetryPicks : isLoading}
+      onRetry={sort === "picks" ? onRetryPicks : isLoadingError ? refetch : undefined}
       emptyText={t("music.noStationsAvailable", { defaultValue: "No stations available" })}
       thumbs="square"
       renderSelected={(id, { next }) => {

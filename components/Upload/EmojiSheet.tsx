@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon, { type IconName } from "../ui/Icon";
+import EmptyArt from "../ui/EmptyArt";
 import {
   DEHUB_PICKS,
   SKIN_TONE_SWATCHES,
@@ -527,7 +528,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
           </View>
         ) : results && !results.length && !customMatches.length ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyIcon}>🔍</Text>
+            <EmptyArt icon="search" />
             <Text style={styles.emptyText}>{t("emojiPicker.noEmoji")}</Text>
           </View>
         ) : (
@@ -622,7 +623,6 @@ const styles = StyleSheet.create({
   customEmpty: { flex: 1, alignSelf: "center", paddingHorizontal: 6, color: "#71717a", fontSize: 11, lineHeight: 14 },
   addWrap: { flex: 1 },
   empty: { alignItems: "center", justifyContent: "center", paddingVertical: 48, gap: 6 },
-  emptyIcon: { fontSize: 30, opacity: 0.5 },
   emptyText: { color: "#71717a", fontSize: 14 },
   previewWrap: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   preview: {

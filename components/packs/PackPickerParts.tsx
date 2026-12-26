@@ -16,6 +16,7 @@ import Icon from "../ui/Icon";
 import { usePickerPacks, type CreatorPack, type PackItem, type PackKind } from "../../libs/creator-packs/api";
 import { usePackWallet, usePacksNavigation } from "./PackGate";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
+import LoadErrorState from "../ui/LoadErrorState";
 
 export function PackCover({ pack, size }: { pack: Pick<CreatorPack, "cover_url" | "name">; size: number }) {
   return pack.cover_url ? (
@@ -170,7 +171,7 @@ function EmptyPacks({ kind, beforeLeave }: { kind: PackKind; beforeLeave?: () =>
 /** The Stickers tab. */
 export function StickerPanel({ onSelect, beforeLeave }: { onSelect: (url: string) => void; beforeLeave?: () => void }) {
   const wallet = usePackWallet();
-  const { packs, items, loading } = usePickerPacks(wallet, "sticker");
+  const { packs, items, loading, failed, refetch } = usePickerPacks(wallet, "sticker");
   const [active, setActive] = useState<string | null>(null);
   const current = active && packs.some((p) => p.id === active) ? active : packs[0]?.id ?? null;
 
@@ -179,6 +180,7 @@ export function StickerPanel({ onSelect, beforeLeave }: { onSelect: (url: string
       <PageContentSkeleton section shape="grid" columns={4} count={12} style={{ paddingHorizontal: 8, paddingTop: 8 }} />
     );
   }
+  if (failed && !(current && items[current])) return <LoadErrorState compact onRetry={refetch} />;
   if (!packs.length) return <EmptyPacks kind="sticker" beforeLeave={beforeLeave} />;
   return (
     <View className="flex-1">

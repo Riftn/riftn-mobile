@@ -3,6 +3,7 @@
  * let people in, turn them down, or take someone out again.
  */
 import React, { useRef, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useQueryClient } from "@tanstack/react-query";
@@ -113,11 +114,7 @@ export function PrivateLiveList({ streamId, data, failed, onRetry }: { streamId:
       </View>
       {!data ? (
         failed ? (
-          <Pressable accessibilityRole="button" onPress={onRetry} className="py-5">
-            <Text className="text-sm text-theme-neutrals-300">
-              {t("privateLive.listFailed", { defaultValue: "Could not load the list." })} <Text className="font-semibold text-white">{t("common.retry", "Retry")}</Text>
-            </Text>
-          </Pressable>
+          <LoadErrorState compact onRetry={() => onRetry?.()} />
         ) : <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : people.length ? people.map((person) => row(person, tab)) : (
         <Text className="py-5 text-[13px] leading-5 text-theme-neutrals-300">

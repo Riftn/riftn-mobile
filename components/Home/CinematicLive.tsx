@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { LiveDot } from "../common/LiveDot";
@@ -480,14 +481,12 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
         </View>
       ))}
     </View>
+  ) : streams.length === 0 && isError ? (
+    <LoadErrorState onRetry={refetch} />
   ) : streams.length === 0 ? (
     <View style={styles.emptyState}>
       <EmptyArt icon="live" />
-      <Text style={styles.emptyTitle}>{t("live.noLiveStreams")}</Text>
-      <Text style={styles.emptyBody}>{isError ? t("live.loadStreamsFailed") : t("live.noOneStreaming")}</Text>
-      <Pressable onPress={() => refetch()} accessibilityRole="button" style={styles.emptyButton}>
-        <Text style={styles.emptyButtonText}>{t("dao.refresh")}</Text>
-      </Pressable>
+      <Text style={styles.emptyTitle}>{t("live.noOneStreaming")}</Text>
     </View>
   ) : (
     <View style={styles.emptyState}>
@@ -618,14 +617,6 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: "center", gap: 8, paddingHorizontal: 24, paddingVertical: 40 },
   emptyTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "600", marginTop: 8 },
   emptyBody: { color: MUTED, fontSize: 14, textAlign: "center" },
-  emptyButton: {
-    marginTop: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.1)",
-  },
-  emptyButtonText: { color: "#FFFFFF", fontSize: 14 },
   glassButton: { marginTop: 4, height: 36, borderRadius: 10, paddingHorizontal: 16, justifyContent: "center" },
   glassButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

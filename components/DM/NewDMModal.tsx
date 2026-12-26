@@ -7,6 +7,7 @@
  * keyboard stays up. Mirrors dehubweb NewMessageDrawer.
  */
 import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -99,6 +100,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Person[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const { field: searchRef, onRise, autoFocus } = useRiseFocus();
   const searchIdRef = useRef(0);
   const { conversations } = useDM();
@@ -108,6 +110,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
     if (!open) return;
     setQuery("");
     setResults([]);
+    setFailed(false);
     setLoading(false);
     searchIdRef.current++;
     if (Platform.OS === "android") return; // onRise
@@ -176,6 +179,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
 
   const performSearch = useCallback(async (text: string) => {
     const term = (text || "").trim().replace(/^@/, "");
+    setFailed(false);
     if (term.length < 2) { setLoading(false); setResults([]); return; }
     const reqId = ++searchIdRef.current;
     try {
@@ -185,7 +189,10 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
       const arr = (res?.data?.result || res?.result || []) as Person[];
       setResults(Array.isArray(arr) ? arr.filter((u) => addrOf(u) !== me) : []);
     } catch (e) {
-      if (searchIdRef.current === reqId) console.warn("[NewDMModal] usersSearch failed", e);
+      if (searchIdRef.current === reqId) {
+        console.warn("[NewDMModal] usersSearch failed", e);
+        setFailed(true);
+      }
     } finally {
       if (searchIdRef.current === reqId) setLoading(false);
     }
@@ -340,6 +347,8 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
                 ? <Text className="text-theme-neutrals-500 text-[12px]">{t("dm.newDrawer.keepTyping", { defaultValue: "Keep typing to search everyone" })}</Text>
                 : <ActivityIndicator size="small" color="#9CA3AF" />}
             </View>
+          ) : failed ? (
+            <LoadErrorState compact onRetry={() => performSearch(query)} />
           ) : (
             <View className="py-10 items-center px-6">
               <EmptyArt icon="accounts" />

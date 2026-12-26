@@ -55,7 +55,7 @@ describe("community page back navigation and load errors", () => {
     expect(errorBranch).toBeLessThan(detail.indexOf('t("communities.communityNotFound")'));
     const branch = detail.slice(errorBranch, detail.indexOf("</View>", errorBranch));
     expect(branch).toContain('<ScreenHeader title={t("communities.title")} />');
-    expect(branch).toContain('message={t("communities.loadFailed")}');
+    expect(branch).toContain('<LoadErrorState');
     expect(branch).toContain("setLoading(true);");
     expect(branch).toContain("void load();");
   });
@@ -84,14 +84,12 @@ describe("community page back navigation and load errors", () => {
     expect(errorBranch).toBeGreaterThan(-1);
     expect(errorBranch).toBeLessThan(invite.indexOf("if (failed || !preview || !preview.is_valid) {"));
     const branch = invite.slice(errorBranch, invite.indexOf("if (failed ||", errorBranch));
-    expect(branch).toContain('t("common.somethingWentWrong")');
-    expect(branch).toContain('t("common.retry")');
-    expect(branch).toContain("setReloadKey((k) => k + 1)");
+    expect(branch).toContain("<LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />");
     expect(branch).toContain("<ScreenHeader");
   });
 
   it("only uses strings that already exist", () => {
-    ["communities.loadFailed", "common.somethingWentWrong", "common.retry", "common.tryAgain"].forEach(
+    ["common.failedToLoad", "common.somethingWentWrong", "common.retry", "common.tryAgain"].forEach(
       (key) => expect(hasKey(key)).toBe(true),
     );
   });

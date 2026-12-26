@@ -44,6 +44,7 @@ import {
 } from "../../hooks/useUsernameMarket";
 import type { MyUsernameListing, UsernameSale } from "../../services/username-market.service";
 import { sanitizeAmountInput } from "../../libs/amount-input";
+import LoadErrorState from "../ui/LoadErrorState";
 
 interface Props {
   isAuthed: boolean;
@@ -62,7 +63,7 @@ const SellUsernamePanel: React.FC<Props> = ({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { data: config } = useUsernameMarketConfig();
-  const { data: mine, isLoading } = useMyUsernameMarket(isAuthed);
+  const { data: mine, isLoading, refetch } = useMyUsernameMarket(isAuthed);
   const createListing = useCreateUsernameListing();
   const cancelListing = useCancelUsernameListing();
 
@@ -108,6 +109,8 @@ const SellUsernamePanel: React.FC<Props> = ({
       <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
     );
   }
+
+  if (!mine) return <LoadErrorState onRetry={refetch} />;
 
   if (!mine?.currentUsername) {
     return (

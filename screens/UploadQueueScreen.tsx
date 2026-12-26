@@ -207,7 +207,7 @@ const UploadQueueScreen: React.FC<any> = () => {
         rightContent={
           hasCompleted ? (
             <TouchableOpacity onPress={handleClearCompleted} activeOpacity={0.7}>
-              <Text className="text-blue-400 text-sm font-medium">{t("library.clear")}</Text>
+              <Text className="text-white text-sm font-medium">{t("library.clear")}</Text>
             </TouchableOpacity>
           ) : undefined
         }

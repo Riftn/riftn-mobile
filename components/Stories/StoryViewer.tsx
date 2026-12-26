@@ -938,9 +938,9 @@ export default function StoryViewer({
   const media = edge > 0 && item.type !== "video" ? <SoftEdges edge={edge} height={viewport.height}>{picture}</SoftEdges> : picture;
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
-  // A photo covers the ring itself the moment it is drawn: on top, the ring
-  // went on turning over a picture that was already there.
-  const ringOnTop = !!item.activity || item.type === "video" || linkedPostId != null;
+  // A photo or an activity's page covers the ring itself the moment it is
+  // drawn: on top, the ring went on turning over a picture already there.
+  const ringOnTop = !item.activity && (item.type === "video" || linkedPostId != null);
   const waitRing = !loaded ? <Waiting key={item.id} face={avatarOf(entry.author, 96)} overWords={!!item.activity || !!words} /> : null;
 
   return (
@@ -957,8 +957,9 @@ export default function StoryViewer({
           {/* Their face, already here from the row, until the picture is: never a black page. */}
           <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.around} contentFit="cover" blurRadius={40} pointerEvents="none" />
           <View style={[StyleSheet.absoluteFill, styles.aroundShade]} pointerEvents="none" />
+          {item.activity ? waitRing : null}
           {item.activity ? (
-            <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
+            <React.Suspense fallback={null}><ActivityPage key={item.id} play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : null}
           {/* Whatever the picture leaves free is its own blur, never a black bar. */}
           {(boxed || edge > 0) && (item.posterUrl || item.mediaUrl) ? (
@@ -970,7 +971,7 @@ export default function StoryViewer({
           {behind && !item.activity && linkedPostId == null && behind.person === entry.author.address ? (
             <Image source={{ uri: behind.uri }} style={StyleSheet.absoluteFill} contentFit={behind.fit} pointerEvents="none" />
           ) : null}
-          {ringOnTop ? null : waitRing}
+          {ringOnTop || item.activity ? null : waitRing}
           {!item.activity && (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
           {/* A card melts into its own colour, under its own words. */}

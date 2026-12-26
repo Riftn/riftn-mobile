@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -143,10 +144,7 @@ function CallList({ onLeave, owner, list, loading, failed, retry }: {
       {waiting ? (
         <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : broken ? (
-        <View style={styles.note}>
-          <Text style={styles.help}>{t("common.failedToLoad", "Couldn't load")}</Text>
-          <PrimaryButton neutral title={t("common.retry", "Retry")} onPress={() => { if (failed) retry(); else void matches.refetch(); }} />
-        </View>
+        <LoadErrorState compact onRetry={() => { if (failed) retry(); else void matches.refetch(); }} />
       ) : people.length === 0 ? (
         <View style={styles.note}>
           <Text style={[styles.help, styles.centre]} accessibilityLiveRegion="polite">

@@ -39,6 +39,7 @@ import type { AppStackParamList } from "../navigation/types";
 import {
   BOOK_PAGE_URL, booksApi, bookErrorStatus, bookErrorText, highlightsMarkdown,
   type Book, type ChapterRead, type ChapterRow, type Highlight, type HighlightColor,
+  knownBook,
 } from "../libs/books-api";
 import {
   BOOK_INK, BOOK_MUTED, BookChip, BookCover, BooksSheet, EASY, HeaderButton, SANS, SERIF, authorName, bookByline, bookInputStyle, booksStyles,
@@ -50,6 +51,7 @@ import { useOwnEdgeSwipe } from "../hooks/useSwipeBack";
 import { useAppTheme } from "../context/ThemeContext";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 const GlassTipSheet = React.lazy(() => import("../components/Tip/GlassTipSheet"));
 
@@ -150,6 +152,7 @@ export default function BookReaderScreen() {
   const [contents, setContents] = useState<ChapterRow[] | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [prefs, setPrefs] = useState<ReaderPrefs>(readPrefs);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [highlights, setHighlights] = useState<Highlight[]>([]);
@@ -191,14 +194,14 @@ export default function BookReaderScreen() {
       const d = await booksApi.chapter(slug, n);
       setChapters((all) => ({ ...all, [n]: d }));
       setHighlights((list) => [...list.filter((h) => h.chapterNo !== n), ...(d.highlights || [])]);
-      if (!quiet) setMissing(false);
+      if (!quiet) { setMissing(false); setFailed(false); }
     } catch (err) {
       asked.current.delete(n);
       if (quiet) return;
       if (bookErrorStatus(err) === 404) setMissing(true);
-      else toastError(tx("errGeneric"));
+      else setFailed(true);
     }
-  }, [slug, tx]);
+  }, [slug]);
 
   /** After an unlock every chapter may read differently, so ask again. */
   const reload = async () => {
@@ -217,7 +220,7 @@ export default function BookReaderScreen() {
   }, [slug, isSignedIn]);
 
   useEffect(() => {
-    setShowOriginal(false); setPicked(null); setMissing(false);
+    setShowOriginal(false); setPicked(null); setMissing(false); setFailed(false);
     lastPct.current = -1;
     if (!paged) scrollRef.current?.scrollTo({ y: 0, animated: false });
     fetchChapter(no);
@@ -225,7 +228,7 @@ export default function BookReaderScreen() {
   }, [no, fetchChapter, isSignedIn]);
 
   const paras = useMemo(() => (data ? paragraphsOf(data.chapter.body) : []), [data]);
-  const book = data?.book || Object.values(chapters)[0]?.book;
+  const book = data?.book || Object.values(chapters)[0]?.book || knownBook(slug);
   const ch = data?.chapter;
   const uiLang = getUserLanguage();
   const bookLang = (book?.language || "en").slice(0, 2);
@@ -393,6 +396,15 @@ export default function BookReaderScreen() {
       <View className="bg-theme-background" style={styles.root}>
         <ScreenHeader title={tx("title")} icon="books" />
         <PageEmpty icon="books" title={tx("notFoundTitle")} body={tx("notFoundBody")} action={<KitButton label={tx("backToBook")} onPress={toBook} />} />
+      </View>
+    );
+  }
+
+  if (failed && !chapters[no]) {
+    return (
+      <View className="bg-theme-background" style={styles.root}>
+        <ScreenHeader title={tx("title")} icon="books" />
+        <LoadErrorState onRetry={() => fetchChapter(no)} />
       </View>
     );
   }

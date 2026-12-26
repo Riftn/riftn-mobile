@@ -67,6 +67,6 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
   text: { flexShrink: 1, minWidth: 0 },
   name: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
-  addr: { color: "rgba(255,255,255,0.40)", fontSize: 10, fontVariant: ["tabular-nums"] },
-  reputation: { color: 'rgba(255,255,255,0.60)',fontSize:10 },
+  addr: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontVariant: ["tabular-nums"] },
+  reputation: { color: 'rgba(255,255,255,0.60)',fontSize:11 },
 });

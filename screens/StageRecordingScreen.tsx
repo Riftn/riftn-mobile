@@ -46,6 +46,7 @@ import { myStagesKeys } from "../hooks/useMyStages";
 import { getStagePlaybackState, stopStageRecording } from "../libs/stage-playback";
 
 import { formatCount } from '../libs/format-count';
+import LoadErrorState from "../components/ui/LoadErrorState";
 type Route = RouteProp<AppStackParamList, ScreenNames.StageRecording>;
 
 export default function StageRecordingScreen() {
@@ -58,7 +59,7 @@ export default function StageRecordingScreen() {
   const deleteInk = isLight ? "#991B1B" : "#F87171";
   const [transcriptOpen, setTranscriptOpen] = useState(false);
 
-  const { data: fetched, isLoading } = useQuery({
+  const { data: fetched, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["stage-recording", params.spaceId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -116,8 +117,8 @@ export default function StageRecordingScreen() {
     return (
       <View className="bg-theme-neutrals-900" style={[styles.root, theme === 'glass' && { backgroundColor: 'transparent' }]}>
         <ScreenHeader icon="stages" title={t("stages.stageRecording")} />
-        <View style={styles.center}>
-          {isLoading ? <DeHubLoader size={56} /> : <PageEmpty icon="stages" title={t("live.replayFailed", { defaultValue: "Recording unavailable" })} />}
+        <View style={[styles.center, !isLoading && styles.wide]}>
+          {isLoading ? <DeHubLoader size={56} /> : isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="stages" title={t("live.replayFailed", { defaultValue: "Recording unavailable" })} />}
         </View>
       </View>
     );
@@ -266,6 +267,7 @@ export default function StageRecordingScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  wide: { alignItems: "stretch", justifyContent: "flex-start" },
   body: { padding: 16, gap: 12 },
   chip: {
     alignSelf: "flex-start",

@@ -33,6 +33,8 @@ import {
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -207,7 +209,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     return fenBoard(game.fen).find((s) => s.piece === king)?.square ?? null;
   }, [game]);
 
-  if (error) return <PageEmpty title={t('games.chess.notFound')} />;
+  if (error) return <PageEmpty icon="arcade" title={t('games.chess.notFound')} />;
   if (!game) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const flipped = game.you === 'b';
@@ -413,7 +415,7 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
   const [level, setLevel] = useState<ChessLevel>('normal');
   const [pickMode, setPickMode] = useState(!!startComputer);
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: 30_000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: pollLoaded(30_000) });
 
   const send = async () => {
     setBusy(true);
@@ -519,7 +521,7 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
           </View>
         </PageSection>
       ) : null))}
-      {!isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty title={t('games.chess.emptyComputer')} /> : null}
+      {isLoadingError ? <LoadErrorState onRetry={refetch} /> : !isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty icon="arcade" title={t('games.chess.emptyComputer')} /> : null}
     </View>
   );
 }

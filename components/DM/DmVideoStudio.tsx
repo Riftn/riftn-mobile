@@ -942,7 +942,7 @@ function DmVideoStudio({
                         <View style={{ width: 48, height: 58, borderRadius: 8, overflow: "hidden", borderWidth: 2, borderColor: on ? WHITE : "transparent", backgroundColor: "#18181B" }}>
                           {f && VideoLookFrame ? <VideoLookFrame uri={f} width={44} height={54} matrix={studioColorMatrix(l.id, 100, DEFAULT_ADJUST)} /> : null}
                         </View>
-                        <Text style={{ color: on ? WHITE : MUTED, fontSize: 10, fontWeight: on ? "700" : "500" }}>{_copy(`upload.studio.look.${l.id}`, { defaultValue: l.name })}</Text>
+                        <Text style={{ color: on ? WHITE : MUTED, fontSize: 11, fontWeight: on ? "700" : "500" }}>{_copy(`upload.studio.look.${l.id}`, { defaultValue: l.name })}</Text>
                       </Pressable>
                     );
                   })}
@@ -1061,7 +1061,7 @@ function DmVideoStudio({
                       <Icon name={o.icon} size={13} color={WHITE} />
                       <Text style={{ color: WHITE, fontSize: 11, fontWeight: "600", flexShrink: 1 }} numberOfLines={2}>{o.title}</Text>
                     </View>
-                    {o.body ? <Text style={{ color: MUTED, fontSize: 10, lineHeight: 13 }}>{o.body}</Text> : null}
+                    {o.body ? <Text style={{ color: MUTED, fontSize: 11, lineHeight: 15 }}>{o.body}</Text> : null}
                   </Pressable>
                 ))}
               </View>

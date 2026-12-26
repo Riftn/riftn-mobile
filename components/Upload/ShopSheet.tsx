@@ -43,6 +43,7 @@ import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useMyListings } from "../../hooks/useStores";
 import type { ShopLink } from "../../services/nft.service";
+import LoadErrorState from "../ui/LoadErrorState";
 
 export interface ShopBoardDraft {
   links: ShopLink[];
@@ -95,7 +96,7 @@ export default function ShopSheet({
   const [rows, setRows] = useDraftState<ShopLink[]>(`${draftScope}:shop:rows`, value.links);
   const [listingIds, setListingIds] = useDraftState<string[]>(`${draftScope}:shop:listings`, value.listingIds);
 
-  const { data: listings = [], isLoading: listingsLoading } = useMyListings();
+  const { data: listings = [], isLoading: listingsLoading, isLoadingError: listingsFailed, refetch: refetchListings } = useMyListings();
   const sellable = useMemo(
     () => (listings as any[]).filter((l) => l.status === "active"),
     [listings],
@@ -156,6 +157,8 @@ export default function ShopSheet({
         <Text className="text-white/70 text-sm mb-2">{t("upload.shopFromYours")}</Text>
         {listingsLoading ? (
           <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingBottom: 12 }} />
+        ) : listingsFailed ? (
+          <LoadErrorState compact onRetry={refetchListings} />
         ) : sellable.length === 0 ? (
           <Text className="text-theme-neutrals-500 text-xs mb-3">
             {t("upload.shopNothingOnSale")}

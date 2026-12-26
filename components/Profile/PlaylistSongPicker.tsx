@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { View, Text, TextInput, Pressable, FlatList, ActivityIndicator, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -110,6 +111,8 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
         />
         {results.isFetching && !items.length ? (
           <PageContentSkeleton section count={6} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+        ) : results.isLoadingError ? (
+          <LoadErrorState compact onRetry={results.refetch} />
         ) : !items.length ? (
           <Text style={[styles.sub, styles.empty]}>{t("bookmarks.playlist.noSongs", { defaultValue: "No songs or music videos found." })}</Text>
         ) : (

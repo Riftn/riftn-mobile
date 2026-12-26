@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { useStages } from "../../context/StageContext";
+import { useStagesFailed, useStagesLoading } from "../../hooks/useStages";
 import { storedAvatarSources } from "../../libs/misc";
 import StageCoverArt from "../Stages/StageCoverArt";
 import { ScheduledStageCard, formatStageDate } from "../Stages/StageCards";
@@ -91,7 +92,7 @@ const RecordedPanel: React.FC<{ space: RankedStage }> = ({ space }) => {
  */
 const StagesChart: React.FC = () => {
   const { t } = useTranslation();
-  const { liveSpaces, scheduledSpaces, pastSpaces, openModal, joinSpace, guestListenSpace, currentSpace } = useStages();
+  const { liveSpaces, scheduledSpaces, pastSpaces, refreshSpaces, openModal, joinSpace, guestListenSpace, currentSpace } = useStages();
   const fallback: StagesChartSort = liveSpaces.length ? "live" : scheduledSpaces.length ? "upcoming" : "listened";
   const [picked, setPicked] = useState<StagesChartSort | null>(null);
   const sort = picked ?? fallback;
@@ -183,7 +184,13 @@ const StagesChart: React.FC = () => {
 
   const liveCount = liveSpaces.length || undefined;
   const searchingMore = found.isSearching;
-  const loading = sort === "listened" && mostListened.isLoading;
+  const stagesLoading = useStagesLoading();
+  const stagesFailed = useStagesFailed();
+  const loading = sort === "listened" ? mostListened.isLoading : stagesLoading && !spaces.length;
+  const refetchListened = mostListened.refetch;
+  const retry = sort === "listened"
+    ? (mostListened.isLoadingError ? refetchListened : undefined)
+    : stagesFailed ? refreshSpaces : undefined;
 
   // One element until something the chart shows changes, so a reaction or a
   // speaker update in the room you are in does not rebuild the whole chart.
@@ -202,12 +209,13 @@ const StagesChart: React.FC = () => {
         moreRows={moreRows}
         searchingMore={searchingMore}
         loading={loading}
+        onRetry={retry}
         emptyText={t("music.noStages", { defaultValue: "No stages here yet" })}
         thumbs="square"
         renderSelected={renderSelected}
       />
     ),
-    [t, liveCount, sorts, sort, rows, search, moreRows, searchingMore, loading, renderSelected],
+    [t, liveCount, sorts, sort, rows, search, moreRows, searchingMore, loading, retry, renderSelected],
   );
 };
 

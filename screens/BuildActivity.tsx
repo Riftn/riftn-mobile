@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { PageSection } from '../components/page/PageKit';
+import { PageSection, PageTabs } from '../components/page/PageKit';
+import LoadErrorState from '../components/ui/LoadErrorState';
+import Icon from '../components/ui/Icon';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
@@ -17,21 +19,24 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
   const p = a.selected;
   const grid = p ? contributionGrid(p, a.year) : null;
   const unit = a.code ? t('riftnDirectory.commits') : t('riftnDirectory.actions');
-  if (a.error) return <Pressable onPress={a.retry}><Text style={s.title}>{t('riftnDirectory.activityError')}</Text></Pressable>;
+  if (a.error) return <LoadErrorState compact={preview} onRetry={a.retry} />;
   if (!a.history) return <PageContentSkeleton round count={4} />;
   return (
     <PageSection style={{ gap: 12 }}>
-      <View style={s.row}>
-        {[t('riftnDirectory.builders'), t('dao.contributors')].map((label, i) => (
-          <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected: a.code === Boolean(i) }}
-            onPress={() => a.changeTab(Boolean(i))} style={[s.tab, a.code === Boolean(i) && s.active]}>
-            <Text style={s.title}>{label} {i ? a.authors.length : a.builders.length}</Text>
-          </Pressable>
-        ))}
+      <View style={{ marginHorizontal: -16 }}>
+        <PageTabs
+          tabs={[
+            { id: 'builders', label: t('riftnDirectory.builders'), count: a.builders.length },
+            { id: 'code', label: t('dao.contributors'), count: a.authors.length },
+          ]}
+          value={a.code ? 'code' : 'builders'}
+          onChange={(id) => a.changeTab(id === 'code')}
+        />
       </View>
       {p && grid ? <>
-        <Pressable accessibilityRole="button" onPress={() => a.open(null)} hitSlop={6}>
-          <Text style={s.note}>‹ {a.code ? t('riftnDirectory.allContributors') : t('riftnDirectory.allBuilders')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => a.open(null)} hitSlop={6} style={s.back}>
+          <Icon name="ChevronLeft" size={16} color="#A1A1AA" />
+          <Text style={s.note}>{a.code ? t('riftnDirectory.allContributors') : t('riftnDirectory.allBuilders')}</Text>
         </Pressable>
         <View style={s.row}><Portrait person={p} /><Text style={s.title}>{p.name} · {p.total.toLocaleString()} {unit}</Text></View>
         <Text style={s.note}>{breakdown(p, t)}</Text>
@@ -70,13 +75,12 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
-  tab: { paddingVertical: 8, borderBottomWidth: 2, borderColor: 'transparent' },
-  active: { borderColor: '#FFFFFF' },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   avatar: { width: 34, height: 34, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' },
   avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   title: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
   note: { color: '#A1A1AA', fontSize: 12, lineHeight: 18 },
   grid: { flexDirection: 'column', flexWrap: 'wrap', gap: 3, height: 95, width: 742 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  input: { color: 'white', padding: 10, borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  input: { color: 'white', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
 });

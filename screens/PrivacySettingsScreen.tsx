@@ -582,7 +582,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       <View className="flex-1 bg-theme-neutrals-900">
         {!embedded && <ScreenHeader title={t('settings.accountPrivacy')} canGoBack />}
         {loadTimedOut ? (
-          <LoadErrorState message={t('settings.failedLoadProfile')} onRetry={retryLoad} />
+          <LoadErrorState onRetry={retryLoad} />
         ) : (
           <SettingsScrollView className="flex-1">
             <PageContentSkeleton shape="controls" count={9} style={{ paddingHorizontal: 0 }} />

@@ -1,4 +1,5 @@
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * PacksScreen — dehub.io/packs
@@ -280,15 +281,7 @@ export default function PacksScreen() {
                 />
               ))
             ) : popular.isError ? (
-              <>
-                <Text style={styles.muted}>{t("creatorPacks.errors.generic")}</Text>
-                <KitButton
-                  label={t("common.retry")}
-                  variant="quiet"
-                  disabled={popular.isFetching}
-                  onPress={() => void popular.refetch()}
-                />
-              </>
+              <LoadErrorState compact onRetry={popular.refetch} />
             ) : (
               <Text style={styles.muted}>{t("creatorPacks.noneYet")}</Text>
             )}

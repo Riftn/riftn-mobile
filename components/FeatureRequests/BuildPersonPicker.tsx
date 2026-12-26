@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -60,9 +61,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
           ListEmptyComponent={isLoading ? (
             <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : isError ? (
-            <Pressable accessibilityRole="button" onPress={() => void refetch()}>
-              <Text className="py-3 text-sm text-theme-neutrals-100">{t("features.loadFailed")} · {t("common.retry")}</Text>
-            </Pressable>
+            <LoadErrorState compact onRetry={refetch} />
           ) : (
             <Text className="py-3 text-sm text-theme-neutrals-500">{t("features.noPeople", "Nobody found")}</Text>
           )}

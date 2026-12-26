@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
@@ -82,6 +83,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
   const queryClient = useQueryClient();
   const [rows, setRows] = useState<ArrangeRow[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [asking, setAsking] = useState(false);
   const [working, setWorking] = useState<{ on: "hide" | "show" | "delete"; done: number; total: number } | null>(null);
@@ -100,7 +102,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
       .then((loaded) => { if (live) { setRows(loaded); setState("ready"); } })
       .catch(() => { if (live) setState("failed"); });
     return () => { live = false; };
-  }, [visible, address, preview]);
+  }, [visible, address, preview, attempt]);
 
   const order = useMemo(() => rows.map((row) => row.tokenId), [rows]);
   const chosen = selected.size;
@@ -208,7 +210,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
             </Text>
           </Pressable>
         </View>
-        {state === "failed" && <Text className="text-white/80 text-sm text-center" style={styles.note}>{t("profile.arrange.loadFailed", "Could not load your posts. Close this and try again.")}</Text>}
+        {state === "failed" && <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />}
         {state === "ready" && rows.length === 0 && <Text className="text-white/80 text-sm text-center" style={styles.note}>{t("profile.select.empty", "You have no posts yet.")}</Text>}
         {state === "loading" && rows.length === 0 && <PageContentSkeleton section count={5} />}
         {rows.length > 0 && (

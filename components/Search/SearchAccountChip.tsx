@@ -86,13 +86,13 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
         <NameBadge address={account.address} badge={badgeImage} size={14} lineHeight={20} />
       </View>
       <Text
-        className="text-theme-neutrals-400 text-[10px] text-center"
+        className="text-theme-neutrals-400 text-[11px] text-center"
         numberOfLines={1}
       >
         @{username}
       </Text>
       {showCount ? (
-      <Text className="text-theme-neutrals-500 text-[10px] mt-0.5">
+      <Text className="text-theme-neutrals-500 text-[11px] mt-0.5">
         {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
       ) : null}
 

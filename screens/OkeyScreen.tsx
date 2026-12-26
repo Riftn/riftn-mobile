@@ -35,6 +35,8 @@ import {
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { avatarRadius } from "../libs/avatar-shape";
 import { personHandle } from "../libs/person-name";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/okey`;
 const OPEN_POINTS = 101;
@@ -158,7 +160,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [key, queryClient]);
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
-  if (error && !table) return <PageEmpty title={t('games.okey.notFound')} />;
+  if (error && !table) return <PageEmpty icon="arcade" title={t('games.okey.notFound')} />;
   if (!table) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const base = me ?? 0;
@@ -470,7 +472,7 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const requestInFlight = useRef(false);
-  const { data, isLoading } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: 5000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: pollLoaded(5000) });
 
   const create = async (withBots: boolean) => {
     if (!wallet) { navigation.navigate(ScreenNames.SignIn); return; }
@@ -514,7 +516,7 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
         <View style={{ gap: 8 }}>
           {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => onOpen(r.id)} />)}
         </View>
-        {!isLoading && !tables.length ? <Text style={[styles.rowSub, { textAlign: 'center', paddingVertical: 8 }]}>{t('games.okey.noRooms')}</Text> : null}
+        {isLoadingError ? <LoadErrorState compact onRetry={refetch} /> : !isLoading && !tables.length ? <Text style={[styles.rowSub, { textAlign: 'center', paddingVertical: 8 }]}>{t('games.okey.noRooms')}</Text> : null}
       </PageSection>
 
       <PageSection title={t('games.okey.rulesTitle')}>

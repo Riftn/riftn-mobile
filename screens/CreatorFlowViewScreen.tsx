@@ -24,8 +24,10 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { ShareLinks } from "../navigation/linking.config";
 import { toastError, toastSuccess } from "../libs";
+import { isMissing } from "../libs/missing";
 import { copyOfFlow, fetchPublicFlow, listFlows, saveFlows } from "../services/creator-flows.service";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -103,7 +105,9 @@ export default function CreatorFlowViewScreen() {
       />
       {!flow ? (
         <View style={styles.center}>
-          {shared.isError || routeOwn && !owned.isLoading ? (
+          {(routeOwn ? owned.isLoadingError : shared.isLoadingError && !isMissing(shared.error)) ? (
+            <LoadErrorState onRetry={routeOwn ? owned.refetch : shared.refetch} />
+          ) : shared.isError || routeOwn && !owned.isLoading ? (
             <Text style={styles.muted}>{t("creatorFlow.notFound")}</Text>
           ) : (
             <PageContentSkeleton />

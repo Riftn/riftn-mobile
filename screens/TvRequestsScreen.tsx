@@ -1,4 +1,5 @@
 import ThemePanel from '../components/ui/ThemePanel';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -52,6 +53,7 @@ export default function TvRequestsScreen() {
   const insets = useSafeAreaInsets();
   const [requests, setRequests] = useState<TvRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [active, setActive] = useState<TvRequest | null>(null);
   const [resolving, setResolving] = useState<string | null>(null);
@@ -59,7 +61,9 @@ export default function TvRequestsScreen() {
 
   const load = useCallback(async () => {
     const rows = await getPendingTvRequests();
-    setRequests(rows.filter((r) => secondsRemaining(r) > 0));
+    // Not reached: keep what is on screen and say so, "nothing waiting" would be a guess.
+    setFailed(rows === null);
+    if (rows) setRequests(rows.filter((r) => secondsRemaining(r) > 0));
     setLoading(false);
   }, []);
 
@@ -148,6 +152,8 @@ export default function TvRequestsScreen() {
         ListEmptyComponent={
           onTv ? null : loading ? (
             <PageContentSkeleton style={{ paddingTop: 0 }} />
+          ) : failed ? (
+            <LoadErrorState onRetry={load} />
           ) : (
             <PageEmpty icon="tv" title={t('tv.nothingWaiting')} body={t('tv.nothingWaitingBody')} />
           )

@@ -4,7 +4,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { View, Text, StyleSheet, Platform, Modal, useWindowDimensions, type TextStyle } from "react-native";
+import { View, Text, StyleSheet, Platform, Modal, type TextStyle } from "react-native";
 import CustomSwitch from "../../components/ui/CustomSwitch";
 import { usePhoneCheck } from "../../components/auth/usePhoneCheck";
 import { toastInfo, toastSuccess } from "../../libs";
@@ -13,7 +13,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { useComposerSheet } from "../../hooks/useComposerSheet";
 import { Trans, useTranslation } from "react-i18next";
 import { AuthErrorNotice, authColors, authText } from "../../components/auth/AuthControls";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { ChainId } from "../../config/constants";
@@ -141,7 +141,9 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const [passkeySuggestCreate, setPasskeySuggestCreate] = useState(false);
   const [authStep, setAuthStep] = useState<"main" | "email-code" | "phone-code">("main");
   const insets = useSafeAreaInsets();
-  const { height: windowHeight } = useWindowDimensions();
+  // The whole window: Android's own window height leaves a bar out of it, and
+  // the sign-in options then moved down by that much after their first frame.
+  const { height: windowHeight } = useSafeAreaFrame();
   const [loginViewportHeight, setLoginViewportHeight] = useState<number | undefined>(() =>
     lastViewport?.window === windowHeight ? lastViewport.height : windowHeight - insets.top - insets.bottom - LEGAL_H);
   const [loginFormHeight, setLoginFormHeight] = useState(lastFormHeight);

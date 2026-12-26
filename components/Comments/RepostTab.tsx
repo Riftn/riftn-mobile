@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { memo, useCallback, useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -90,6 +91,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
 
   const [users, setUsers] = useState<RepostUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
@@ -110,9 +112,11 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
           setUsers((prev) => [...prev, ...res.result]);
         }
         setHasMore(res.pagination?.hasMore ?? false);
+        setFailed(false);
         setPage(pageNum);
       } catch (e) {
         console.error("[RepostTab] fetchReposts error:", e);
+        if (pageNum === 1) setFailed(true);
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -198,7 +202,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
         />
       }
       ListFooterComponent={footer}
-      ListEmptyComponent={
+      ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => fetchReposts(1)} /> :
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 }}>
           <Text style={{ color: "#8B8D90", fontSize: 14 }}>{t("comments.noRepostsYet")}</Text>
         </View>

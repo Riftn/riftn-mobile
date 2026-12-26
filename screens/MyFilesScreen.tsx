@@ -12,6 +12,7 @@
  *
  * Dark values only: System Light's tone pass flips the neutrals.
  */
+import LoadErrorState from "../components/ui/LoadErrorState";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -540,7 +541,7 @@ function MyFilesSignedIn() {
             {trashHead}
             {loading && !listing && filter !== "with-me" ? <PageContentSkeleton count={6} /> : null}
             {failed ? (
-              <PageEmpty title={t("myFiles.errGeneric")} action={<KitButton label={t("myFiles.retry")} variant="quiet" onPress={() => { setLoading(true); void load(); }} />} />
+              <LoadErrorState onRetry={() => { setLoading(true); void load(); }} />
             ) : null}
             {withMeRows}
             {folderRows}
@@ -893,7 +894,7 @@ const styles = StyleSheet.create({
   search: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 16 },
   spaceHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   spaceUsed: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
-  textButton: { minHeight: 44, justifyContent: "center" },
+  textButton: { minHeight: 28, justifyContent: "center" },
   link: { color: "#A1A1AA", fontSize: 13, fontWeight: "500" },
   bar: { height: 6, borderRadius: 8, overflow: "hidden" },
   barFill: { height: "100%", borderRadius: 8 },

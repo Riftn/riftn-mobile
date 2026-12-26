@@ -168,7 +168,7 @@ function convertColor(color, fill, text, cap) {
   if (!rgba || rgba[3] === 0) return color;
   // Text also counts the cool slate greys some screens use for muted copy
   // (Dex #919CA9), which would otherwise stay pale on white.
-  if (!grey(rgba) && !((text || cap) && chroma(rgba) <= 32)) return color;
+  if (!grey(rgba) && !((text || cap) && chroma(rgba) <= 32)) return text || cap ? deepen(rgba, color, text ? 4.5 : 3) : color;
   const lum = (rgba[0] + rgba[1] + rgba[2]) / 3;
   if (fill && lum <= 2) return color;
   // Light text (the dark theme's body and muted copy) turns into ink on white;
@@ -179,6 +179,39 @@ function convertColor(color, fill, text, cap) {
   // enough to read. Near-black (a label on a white key) still turns around.
   if ((text || cap) && lum >= 45 && rgba[3] >= 0.2) return formatCapped(lum, rgba[3], cap || SOFT_TEXT_MAX_L);
   return format(lum, rgba[3]);
+}
+
+function channel(v) {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+function brightness(r, g, b) {
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+// The palest card System Light draws (#eeeeee).
+const PALE_CARD = brightness(238, 238, 238) + 0.05;
+
+/**
+ * Coloured words and marks (a pale red error, a mint "paid", an amber
+ * warning) are pastels made for black: 1.3:1 to 2:1 on white. The same hue,
+ * only as dark as it has to be to read on a pale card.
+ */
+function deepen([r, g, b, a], color, min) {
+  if (a < 0.2) return color;
+  const reads = (R, G, B) => PALE_CARD / (brightness(R, G, B) + 0.05) >= min;
+  if (reads(r, g, b)) return color;
+  const max = Math.max(r, g, b), low = Math.min(r, g, b), d = max - low;
+  const h = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  const light = (max + low) / 510;
+  const s = Math.min(0.9, Math.max(0.55, d / 255 / (1 - Math.abs(2 * light - 1) || 1)));
+  for (let l = Math.min(light, 0.6); l > 0.08; l -= 0.02) {
+    const at = (n) => {
+      const k = (n + h / 30) % 12;
+      return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+    };
+    if (reads(at(0), at(8), at(4))) return `hsla(${Math.round(h)},${Math.round(s * 100)}%,${Math.round(l * 100)}%,1)`;
+  }
+  return color;
 }
 
 /** Muted copy 5:1+ on white, placeholders 4.5:1+, icons 4:1+. */
@@ -265,10 +298,13 @@ const PROP_CAP = { placeholderTextColor: PLACEHOLDER_MAX_L, tintColor: ICON_MAX_
 const PROP_FILL = ["backgroundColor", "fill", "thumbColor", "underlayColor"];
 
 /** The props with every grey turned around, or the same props. */
-function toneProps(props) {
+function toneProps(props, onAccent) {
   let next = null;
   const style = props.style !== undefined ? toneStyle(props.style) : undefined;
   if (style !== props.style) (next || (next = { ...props })).style = style;
+  // First, so a colour the element names itself still wins over its class.
+  const pastel = onAccent || typeof style === "function" ? null : pastelClassInk(props.className);
+  if (pastel) (next || (next = { ...props })).style = style === undefined ? pastel : [pastel, style];
   for (let i = 0; i < STYLE_PROPS.length; i++) {
     const key = STYLE_PROPS[i];
     if (props[key] === undefined) continue;
@@ -303,6 +339,22 @@ function toneProps(props) {
   }
   if (props.keyboardAppearance === "dark") (next || (next = { ...props })).keyboardAppearance = "light";
   return next || props;
+}
+
+// Class pastels (`text-red-300`), at the strength that reads on white. Amber
+// is a grey of the palette and turns around by itself.
+const PASTEL_CLASS = /(?:^|\s)text-(red|rose|orange|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink)-[1-4]00(?=\s|$)/;
+const PASTEL_INK = {
+  red: "#fca5a5", rose: "#fda4af", orange: "#fdba74", yellow: "#fde047", lime: "#bef264", green: "#86efac",
+  emerald: "#6ee7b7", teal: "#5eead4", cyan: "#67e8f9", sky: "#7dd3fc", blue: "#93c5fd", indigo: "#a5b4fc",
+  violet: "#c4b5fd", purple: "#d8b4fe", fuchsia: "#f0abfc", pink: "#f9a8d4",
+};
+const pastelInks = {};
+function pastelClassInk(className) {
+  if (typeof className !== "string" || className.indexOf("text-") === -1) return null;
+  const hue = PASTEL_CLASS.exec(className)?.[1];
+  if (!hue) return null;
+  return pastelInks[hue] || (pastelInks[hue] = { color: toneColor(PASTEL_INK[hue], false, true, 0) });
 }
 
 const DARK_SURFACE = /(?:^|\s)dark-surface(?=\s|$)/;
@@ -348,13 +400,17 @@ function inkProps(toned, raw, ink) {
     const f = flat(raw.style);
     let over = null;
     for (let i = 0; i < TEXT_KEYS.length; i++) {
-      if (isGreyColor(f[TEXT_KEYS[i]])) (over || (over = {}))[TEXT_KEYS[i]] = ink;
+      const own = f[TEXT_KEYS[i]];
+      if (isGreyColor(own)) (over || (over = {}))[TEXT_KEYS[i]] = ink;
+      // A coloured label was chosen for the fill it stands on.
+      else if (typeof own === "string") (over || (over = {}))[TEXT_KEYS[i]] = own;
     }
     if (over) (next || (next = { ...toned })).style = [toned.style, over];
   }
   for (let i = 0; i < PROP_TEXT.length; i++) {
     const k = PROP_TEXT[i];
     if (isGreyColor(raw[k])) (next || (next = { ...toned }))[k] = ink;
+    else if (toned[k] !== raw[k]) (next || (next = { ...toned }))[k] = raw[k];
   }
   return next || toned;
 }
@@ -374,11 +430,7 @@ function accentFillInk(style) {
   if (typeof bg !== "string") return null;
   const rgba = parse(bg);
   if (!rgba || rgba[3] < 0.85 || chroma(rgba) <= 40) return null;
-  const lin = (v) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  };
-  const l = 0.2126 * lin(rgba[0]) + 0.7152 * lin(rgba[1]) + 0.0722 * lin(rgba[2]);
+  const l = brightness(rgba[0], rgba[1], rgba[2]);
   // Only fills a black label clearly wins on (7:1+): the accent keys. Status
   // reds and deep brand fills keep their white labels as written.
   return l >= 0.3 ? INK_BLACK : null;
@@ -390,7 +442,7 @@ function chosenProps(rest, dark, room, ink) {
   // Toned from the props as they arrive here, not as they were when the
   // element was made: a parent can clone in more (ScrollView hands its
   // refreshControl a `style`), and the earlier copy would drop them.
-  const chosen = dark ? (room ? darkRoomProps(rest) : rest) : ink ? inkProps(toneProps(rest), rest, ink) : toneProps(rest);
+  const chosen = dark ? (room ? darkRoomProps(rest) : rest) : ink ? inkProps(toneProps(rest, true), rest, ink) : toneProps(rest);
   // A Pressable's `style={({ pressed }) => ...}` needs `cssInterop: false` to
   // get past NativeWind (./shape.js routeProps). That flag was set on this
   // ToneFill element, and NativeWind deletes it from the props it is handed,

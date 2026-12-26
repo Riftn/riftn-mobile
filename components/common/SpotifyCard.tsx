@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   brand: { color: '#a1a1aa', fontSize: 11, fontWeight: '500', flexShrink: 1 },
   brandOn: { color: '#e4e4e7' },
   previewChip: { borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.3)', borderRadius: 8, paddingHorizontal: 5 },
-  previewText: { color: '#d4d4d8', fontSize: 9, fontWeight: '700', lineHeight: 14 },
+  previewText: { color: '#d4d4d8', fontSize: 11, fontWeight: '700', lineHeight: 14 },
   playBtn: {
     backgroundColor: SPOTIFY_GREEN,
     alignItems: 'center',

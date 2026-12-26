@@ -59,7 +59,7 @@ import { StageTranscriptSheet } from "../components/Stages/StageTranscriptSheet"
 import { useAuth } from "../context/AuthContext";
 import { useStages } from "../context/StageContext";
 import { myStagesKeys, useMyStages } from "../hooks/useMyStages";
-import { sameWallet, type AudioSpace } from "../hooks/useStages";
+import { sameWallet, useStagesFailed, useStagesLoading, type AudioSpace } from "../hooks/useStages";
 import { getStagePlaybackState, stopStageRecording } from "../libs/stage-playback";
 import { theme } from "../theme";
 import { matchesStageSearch, STAGE_TOPICS, type StageTopic } from "../libs/stage-topics";
@@ -69,6 +69,7 @@ import { useSceneText } from "../theme/sceneText";
 import { MINIMAL_INSET } from "../theme/minimal";
 import { wallRows } from "../components/common/RowWall";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 type StagesTab = "live" | "upcoming" | "recorded" | "hosting";
 
@@ -128,7 +129,6 @@ export default function StagesScreen() {
     pastSpaces,
     scheduledSpaces,
     currentSpace,
-    isLoading,
     joinSpace,
     guestListenSpace,
     openModal,
@@ -143,7 +143,9 @@ export default function StagesScreen() {
   const { user } = useAuth();
   const userAddress = user?.walletAddress || user?.address || "";
 
-  const { stages: myStages, isLoading: isLoadingMine, hasAny: isAStageHost } = useMyStages();
+  const stagesLoading = useStagesLoading();
+  const stagesFailed = useStagesFailed();
+  const { stages: myStages, isLoading: isLoadingMine, failed: mineFailed, refetch: refetchMine, hasAny: isAStageHost } = useMyStages();
 
   const [roomFilter, setRoomFilter] = useState<StageTopic | null>(null);
   const [roomSearch, setRoomSearch] = useState("");
@@ -575,7 +577,9 @@ export default function StagesScreen() {
   const showFirstLoad =
     activeTab === "hosting"
       ? isLoadingMine && myStages.length === 0
-      : isLoading && nothingLoadedYet;
+      : stagesLoading && nothingLoadedYet;
+  const firstLoadFailed =
+    activeTab === "hosting" ? mineFailed : stagesFailed && nothingLoadedYet && !currentSpace;
 
   return (
     <View className="bg-theme-neutrals-900" style={styles.root}>
@@ -629,6 +633,8 @@ export default function StagesScreen() {
           {activeTab === "live" ? <View style={{ paddingTop: 4 }}><SquareDoor /></View> : null}
           <PageContentSkeleton count={activeTab === "live" ? 4 : 6} />
         </>
+      ) : firstLoadFailed ? (
+        <LoadErrorState onRetry={activeTab === "hosting" ? refetchMine : refreshSpaces} />
       ) : (
         <FlatList
           data={rows}

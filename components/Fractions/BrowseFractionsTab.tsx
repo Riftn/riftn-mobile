@@ -1,4 +1,5 @@
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../../hooks/useSearchFieldMaterial";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * Every open listing across every post — the market's front door. Before this
@@ -207,15 +208,13 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       ListEmptyComponent={
         isLoading ? (
           <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
+        ) : isError ? (
+          <LoadErrorState onRetry={refetch} />
         ) : (
           <PageEmpty
             icon="fractions"
-            title={
-              isError
-                ? t("fractions.loadFailed")
-                : t(debounced ? "fractions.noSearchMatch" : "fractions.noneForSale")
-            }
-            body={!debounced && !isError ? t("fractions.startTheMarketHint") : undefined}
+            title={t(debounced ? "fractions.noSearchMatch" : "fractions.noneForSale")}
+            body={debounced ? undefined : t("fractions.startTheMarketHint")}
           />
         )
       }
@@ -246,8 +245,8 @@ const styles = StyleSheet.create({
   inline: { flexDirection: "row", alignItems: "center", gap: 4 },
   creator: { flex: 1, color: "#A1A1AA", fontSize: 11 },
   price: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", flexShrink: 0 },
-  unit: { color: "#808089", fontSize: 10, flexShrink: 0 },
-  meta: { color: "#808089", fontSize: 10, lineHeight: 14 },
+  unit: { color: "#808089", fontSize: 11, flexShrink: 0 },
+  meta: { color: "#808089", fontSize: 11, lineHeight: 14 },
   emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
   emptyHint: { color: "#808089", fontSize: 12, textAlign: "center", paddingHorizontal: 24 },
 });

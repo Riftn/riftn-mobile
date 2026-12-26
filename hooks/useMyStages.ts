@@ -121,6 +121,8 @@ export function useMyStages() {
   return {
     stages,
     isLoading: query.isLoading,
+    failed: query.isLoadingError,
+    refetch: query.refetch,
     hasAny: stages.length > 0,
   };
 }

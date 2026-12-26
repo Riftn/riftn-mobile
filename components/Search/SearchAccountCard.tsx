@@ -108,7 +108,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
           </Text>
         ) : null}
         {showCount ? (
-        <Text className="text-theme-neutrals-600 text-[10px] mt-1">
+        <Text className="text-theme-neutrals-600 text-[11px] mt-1">
           {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
         ) : null}
       </View>

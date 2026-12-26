@@ -6,6 +6,7 @@
  * what.
  */
 import React, { useEffect, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ import { toastError, toastSuccess } from "../../libs";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import { formatCount } from "../../libs/format-count";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { pollLoaded } from "../../libs/poll-loaded";
 import {
   GIVING_CAP_MAX,
   getMyGifts,
@@ -50,9 +52,10 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
     queryKey: ["my-points-gifts"],
     queryFn: getMyGifts,
     enabled: !!draft?.enabled || !!saved.data?.enabled,
-    refetchInterval: 15_000,
+    refetchInterval: pollLoaded(15_000),
   });
 
+  if (saved.isLoadingError) return <LoadErrorState compact onRetry={saved.refetch} />;
   if (saved.isLoading || !saved.data || !draft) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
   const capValid = draft.dailyCap >= 1 && draft.dailyCap <= GIVING_CAP_MAX;
   const capDirty = saved.data.dailyCap !== draft.dailyCap;
@@ -102,6 +105,8 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
           <Text className="text-white text-sm font-semibold mt-1">{t("livePoints.give.studio.log")}</Text>
           {gifts.isLoading ? (
             <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
+          ) : gifts.isLoadingError ? (
+            <LoadErrorState compact onRetry={gifts.refetch} />
           ) : !gifts.data?.length ? (
             <Text className="text-theme-neutrals-500 text-sm">{t("livePoints.give.studio.logEmpty")}</Text>
           ) : (

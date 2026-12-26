@@ -46,6 +46,7 @@ import type { UsernameOffer } from "../../services/username-offers.service";
 import type { UsernameListing } from "../../services/username-market.service";
 import { personName, personUsername } from "../../libs/person-name";
 import BuyUsernameSheet from "./BuyUsernameSheet";
+import LoadErrorState from "../ui/LoadErrorState";
 
 interface Props {
   isAuthed: boolean;
@@ -322,7 +323,7 @@ function PastRow({ offer }: { offer: UsernameOffer }) {
 const OffersPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { data, isLoading } = useMyUsernameOffers(isAuthed);
+  const { data, isLoading, refetch } = useMyUsernameOffers(isAuthed);
   const [paying, setPaying] = useState<UsernameListing | null>(null);
 
   if (!isAuthed) {
@@ -340,6 +341,8 @@ const OffersPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
       <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} />
     );
   }
+
+  if (!data) return <LoadErrorState onRetry={refetch} />;
 
   const incoming = (data?.incoming ?? []).filter(isLive);
   const outgoing = (data?.outgoing ?? []).filter(isLive);

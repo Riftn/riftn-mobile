@@ -7,6 +7,7 @@
  * into the creator's private control room and play on the preview here; they
  * never reach a stream's viewers.
  */
+import LoadErrorState from "../components/ui/LoadErrorState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Animated, Easing, ScrollView, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -46,6 +47,7 @@ import { copyToClipboard, toastError, toastSuccess } from "../libs";
 import { OVERLAY_LINK_BASE } from "../config/links";
 import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } from "../libs/live-overlay/registry";
 import type { OverlayRect, OverlayWidget } from "../libs/live-overlay/types";
+import { pollLoaded } from "../libs/poll-loaded";
 import {
   getMyOverlay,
   getMyPoll,
@@ -89,12 +91,12 @@ export default function LiveStudioScreen() {
   const user = useUser();
   const myAddress = (user as any)?.address || (user as any)?.walletAddress || null;
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery<CreatorOverlay>({
+  const { data, isLoading, refetch } = useQuery<CreatorOverlay>({
     queryKey: MY_OVERLAY_KEY,
     queryFn: getMyOverlay,
     staleTime: 15_000,
     // Keeps "OBS connected" honest while the screen is open.
-    refetchInterval: 30_000,
+    refetchInterval: pollLoaded(30_000),
   });
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
@@ -281,11 +283,12 @@ export default function LiveStudioScreen() {
       </View>
     );
   }
-  if (isError || !data) {
+  // A check that fails behind loaded widgets keeps them.
+  if (!data) {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("liveStudio.title")} canGoBack />
-        <PageEmpty title={t("liveStudio.loadFailed")} />
+        <LoadErrorState onRetry={refetch} />
       </View>
     );
   }

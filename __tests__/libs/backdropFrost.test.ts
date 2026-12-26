@@ -1,7 +1,7 @@
 jest.mock('react-native-reanimated', () => ({ __esModule: true, makeMutable: (value: number) => ({ value }) }));
 
 import { Image, Platform } from 'react-native';
-import { getBackdropFrost, scaleAlpha, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from '../../libs/backdropFrost';
+import { frostJustCame, getBackdropFrost, scaleAlpha, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from '../../libs/backdropFrost';
 import { FROST_EVERY_MS, FROST_REST_MS, FROST_SNAPSHOT_SCRIPT } from '../../libs/backdropFrostScript';
 import { setFeedScrolling } from '../../libs/scrollActivity';
 
@@ -36,6 +36,19 @@ describe('backdrop frost', () => {
       jest.advanceTimersByTime(1000);
     });
     afterEach(() => { Platform.OS = os; setFeedScrolling(false); jest.restoreAllMocks(); jest.useRealTimers(); });
+
+    it('fades in over panes that were waiting for the first one, and only for them', () => {
+      expect(frostJustCame()).toBe(false);
+      setBackdropFrost(null);
+      showBackdropFrost(uri(1));
+      decoded[uri(1)]();
+      expect(frostJustCame()).toBe(true);
+      jest.advanceTimersByTime(1000);
+      expect(frostJustCame()).toBe(false);
+      showBackdropFrost(uri(2));
+      decoded[uri(2)]();
+      expect(frostJustCame()).toBe(false);
+    });
 
     it('reaches the cards once it is decoded, so they never stand empty', () => {
       showBackdropFrost(uri(1));

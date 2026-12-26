@@ -47,6 +47,7 @@ export const NO_TAB_BAR = new Set<string>([
   ScreenNames.LiveChat,
   ScreenNames.StageRecording,
   ScreenNames.ArcadeGame,
+  ScreenNames.Chestard,
   ScreenNames.ArcadeChessOnline,
   ScreenNames.Okey,
   ScreenNames.MiniApp,

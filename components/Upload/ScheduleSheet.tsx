@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   fansToggleState: { color: "rgba(255,255,255,0.45)", fontSize: 12, fontWeight: "600" },
   fansGrid: { marginTop: 8, gap: 3 },
   fansRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  fansDay: { width: 36, color: "rgba(255,255,255,0.55)", fontSize: 10, fontWeight: "500" },
+  fansDay: { width: 36, color: "rgba(255,255,255,0.55)", fontSize: 11, fontWeight: "500" },
   fansCells: { flex: 1, flexDirection: "row", gap: 2 },
   fansCell: { flex: 1, height: 16, borderRadius: 3, backgroundColor: "#FFFFFF" },
   fansCellPicked: { borderWidth: 1, borderColor: "#FFFFFF", opacity: 1 },

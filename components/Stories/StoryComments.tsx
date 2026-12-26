@@ -1,5 +1,6 @@
 /** Public comments under a moment: everyone who can see it can read them. */
 import React, { useEffect, useRef, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
@@ -25,6 +26,8 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
   const [rows, setRows] = useState<StoryComment[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const [next, setNext] = useState<string | null>(null);
   const [count, setCount] = useState(item.commentCount ?? 0);
   const [allow, setAllow] = useState(item.allowReplies);
@@ -44,9 +47,9 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
         setCount(r.commentCount);
         setAllow(r.allowComments);
       })
-      .catch(() => alive && setRows([]));
+      .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, [item.id, signedIn]);
+  }, [item.id, signedIn, tries]);
 
   const setTotal = (n: number) => { setCount(n); onCount(n); };
 
@@ -149,7 +152,9 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
             <Icon name="X" size={20} color="#fff" />
           </TouchableOpacity>
         </View>
-        {rows === null ? (
+        {rows === null && failed ? (
+          <LoadErrorState compact onRetry={() => { setFailed(false); setTries((n) => n + 1); }} />
+        ) : rows === null ? (
           <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : rows.length === 0 ? (
           <Text style={styles.empty}>{t("stories.noCommentsYet", { defaultValue: "No comments yet." })}</Text>

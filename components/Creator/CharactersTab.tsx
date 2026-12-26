@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import LoadErrorState from '../ui/LoadErrorState';
 import { Alert, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -102,7 +103,7 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
           placeholderTextColor="#a1a1aa" style={[{ borderRadius: 10 }, searchField.surface]} className="mx-4 mt-1 min-h-11 px-4 text-theme-neutrals-100" />
       )}
       {query.isLoading ? <PageContentSkeleton /> : query.isError ? (
-        <PageEmpty icon="profile" title={t('moderationPage.loadFailed')} action={<KitButton variant="quiet" label={t('common.retry')} onPress={() => void query.refetch()} />} />
+        <LoadErrorState onRetry={query.refetch} />
       ) : shown.length ? (
         <View className="flex-row flex-wrap px-4 pt-3" style={{ columnGap: GAP, rowGap: 20 }}>{shown.map(card)}</View>
       ) : (

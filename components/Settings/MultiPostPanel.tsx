@@ -1,4 +1,5 @@
 import WebPurchaseLink from "../common/WebPurchaseLink";
+import LoadErrorState from "../ui/LoadErrorState";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from "react-native";
@@ -214,7 +215,7 @@ const MultiPostPanel: React.FC = () => {
         {status.isLoading ? (
           <PageContentSkeleton section shape="controls" count={3} />
         ) : status.isError ? (
-          <Text className="text-red-400 text-sm p-4">{t("multiPost.loadFailed")}</Text>
+          <LoadErrorState compact onRetry={status.refetch} />
         ) : accounts.length === 0 ? (
           <Text className="text-theme-neutrals-500 text-sm p-4">{t("multiPost.noAccounts")}</Text>
         ) : (

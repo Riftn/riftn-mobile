@@ -1,4 +1,5 @@
 import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +30,7 @@ import { getOtherParticipant } from "../../services/dm/dm.types";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config";
 import { useUser } from "../../context/AuthContext";
+import { useRetryContacts } from "../../context/DMContext";
 import type { DmConversation } from "../../services/dm/dm.types";
 import { useQuery } from "@tanstack/react-query";
 import { getUserCommunities } from "../../services/communities.service";
@@ -147,6 +149,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
     }
   }, [visible, tokenId, url]);
   const conversations = useDmContacts();
+  const retryContacts = useRetryContacts();
   const [search, setSearch] = useSurfaceDraft("components/DM/ShareToDmSheet.tsx:search", "");
   const [caption, setCaption] = useSurfaceDraft("components/DM/ShareToDmSheet.tsx:caption", "", String(url ?? tokenId ?? incoming?.id));
   const searchMaterial = useSearchFieldMaterial();
@@ -601,7 +604,9 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           />
         </View>
 
-        {rows.length === 0 && !search.trim() ? (
+        {rows.length === 0 && !search.trim() && retryContacts ? (
+          <LoadErrorState compact onRetry={retryContacts} />
+        ) : rows.length === 0 && !search.trim() ? (
           <View className="items-center py-10 px-6">
             <EmptyArt icon="messages" />
             <Text className="text-theme-neutrals-500 text-sm text-center mt-3">

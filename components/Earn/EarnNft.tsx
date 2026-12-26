@@ -19,6 +19,7 @@ import { earnNfts, type EarnAction, type EarnNft } from "../../services/earn.ser
 import { decodePart } from "../../libs/decode-part";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
+import { pollLoaded } from "../../libs/poll-loaded";
 
 type T = ReturnType<typeof useTranslation>["t"];
 
@@ -178,7 +179,7 @@ function useEligibility(items: EarnNft[], me: string, refreshKey?: unknown, enab
     enabled: enabled && !!me && ids.length > 0,
     staleTime: 10_000,
     // You might like, join or buy while the card is on screen.
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
 }
 

@@ -62,6 +62,7 @@ import {
 import { PersonName } from "../components/common/PersonName";
 import { usePersonHandle, usePersonName } from "../hooks/usePersonName";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 /** Listings settle in DHB on Base, matching web's ListingDetailDrawer. */
 
@@ -133,7 +134,7 @@ export default function ListingDetailScreen() {
   const myWallet: string = (user?.walletAddress || user?.address || "").toLowerCase();
   const { showUserProfile } = useUserProfileSheet();
 
-  const { data: listing, isLoading, refetch, isRefetching } = useStoreListing(listingId, seed);
+  const { data: listing, isLoading, isLoadingError, refetch, isRefetching } = useStoreListing(listingId, seed);
   const { data: prices } = useTokenPrices();
   const reviews = useListingReviews(listingId);
   const hasPurchased = useHasPurchased(listingId);
@@ -216,7 +217,7 @@ export default function ListingDetailScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("stores.detail.listing")} />
-        <PageEmpty icon="stores" title={t("stores.detail.unavailable")} />
+        {isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="stores" title={t("stores.detail.unavailable")} />}
       </View>
     );
   }

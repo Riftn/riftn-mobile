@@ -5,6 +5,7 @@
  * claim, and we pay that fee. Port of web CreateEarnNftForm.
  */
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -85,6 +86,7 @@ export default function CreateEarnNft({ onBack, onDone, onSignIn, bottomInset = 
     },
   });
 
+  const source = action === "join_community" ? groups : listings;
   const myGroups: Target[] = preview?.targets ?? (groups.data ?? [])
     .filter((m) => m.communities && (m.role === "owner" || m.role === "admin" || String(m.communities.creator_wallet_address ?? "").toLowerCase() === me))
     .map((m) => ({ id: m.communities!.id, name: m.communities!.name, image: m.communities!.avatar_url }));
@@ -255,7 +257,11 @@ export default function CreateEarnNft({ onBack, onDone, onSignIn, bottomInset = 
                       <View style={{ width: 20, alignItems: "center" }}>{on ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}</View>
                     </Pressable>
                   );
-                }) : (
+                }) : source.isLoadingError ? (
+                  <LoadErrorState compact onRetry={source.refetch} />
+                ) : source.isLoading ? (
+                  <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 4 }} />
+                ) : (
                   <Text style={styles.hint}>
                     {action === "join_community"
                       ? t("earnNft.noGroups", { defaultValue: "You do not run a group yet. Make one in Communities first." })

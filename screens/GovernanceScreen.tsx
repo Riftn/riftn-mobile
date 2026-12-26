@@ -169,8 +169,8 @@ export default function GovernanceScreen() {
       ) : isError ? (
         <PageEmpty
           icon="governance"
-          title={t("governance.loadFailed")}
-          action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
+          title={t("common.failedToLoad")}
+          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
         />
       ) : (
         <FlatList

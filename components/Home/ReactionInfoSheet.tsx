@@ -1,4 +1,5 @@
 import BadgeArtwork from "../common/BadgeArtwork";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import { PAGE_LEAD } from "../../libs/pageLead";
 /**
@@ -141,13 +142,14 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
   const [weightedTotal, setWeightedTotal] = useState<number | undefined>();
   const [canView, setCanView] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
 
   const fetchPage = useCallback(
     async (pageNum: number) => {
-      if (pageNum === 0) setLoading(true);
+      if (pageNum === 0) { setLoading(true); setFailed(false); }
       else setLoadingMore(true);
       try {
         const res = await getPostLikers({ tokenId, page: pageNum, limit: PAGE_LIMIT });
@@ -160,7 +162,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
         setHasMore(!!res.pagination?.hasMore);
       } catch (e) {
         console.error("[ReactionInfoSheet] fetch error:", e);
-        if (pageNum === 0) setPeople([]);
+        if (pageNum === 0) { setPeople([]); setFailed(true); }
         setHasMore(false);
       } finally {
         setLoading(false);
@@ -301,6 +303,8 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
                 {t("reactionInfo.privateDescription")}
               </Text>
             </View>
+          ) : failed ? (
+            <LoadErrorState compact onRetry={() => fetchPage(0)} />
           ) : sections.length === 0 && anonymousCount === 0 ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
               <Text style={{ color: "#6F7174", fontSize: 14 }}>{t("reactionInfo.empty")}</Text>

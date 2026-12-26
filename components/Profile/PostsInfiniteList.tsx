@@ -215,7 +215,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
             style={{ flexShrink: 1 }}
             numberOfLines={2}
           >
-            {t("profile.couldNotLoadPosts")}
+            {t("common.failedToLoad")}
           </Text>
           <Text className="text-white text-sm font-medium">{t("common.retry")}</Text>
         </Pressable>
@@ -260,7 +260,6 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
     if (error) {
       return (
         <LoadErrorState
-          message={t("profile.couldNotLoadPosts")}
           // Show the skeleton while it retries; a replace load never sets it.
           onRetry={() => {
             setLoading(true);

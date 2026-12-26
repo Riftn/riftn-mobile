@@ -58,7 +58,7 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
   const canBack = !!onBack || navigation.canGoBack?.();
   const post = !profile && !!route?.name && POST_ROUTES.has(route.name);
   const bare = !profile && isBareRoute(route?.name);
-  const bones = profile || bare ? undefined : screenBonesFor(route?.name, skin ? 'scene' : theme === 'scroller' ? 'scroller' : 'plain') ?? HEADER_ONLY_BONES;
+  const bones = profile || bare ? undefined : screenBonesFor(route?.name, skin ? 'scene' : theme === 'scroller' ? 'scroller' : isLight ? 'light' : 'plain') ?? HEADER_ONLY_BONES;
   if (post) {
     return (
       <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>

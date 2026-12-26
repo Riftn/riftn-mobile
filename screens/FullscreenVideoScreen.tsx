@@ -1,4 +1,5 @@
 import { MediaControlIcon, MediaControlLabel } from '../components/common/MediaControlGlyph';
+import { KeepDarkScope } from '../libs/jsx/tone';
 import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from '../components/common/HoldSpeedPill';
 import { VIDEO_CONTROL_STRIP_HEIGHT } from '../components/Home/VideoScrubZone';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -631,6 +632,8 @@ const FullscreenVideoScreen = () => {
           <MediaControlIcon name="X" />
         </Pressable>
       </Animated.View>
+      {/* The film is always on black: its controls never turn to ink on a light theme. */}
+      <KeepDarkScope>
       <Animated.View style={[styles.splitStrip, animChrome]}>
         <GestureDetector gesture={scrubGesture}>
           <Animated.View style={styles.bottomSeek}>
@@ -686,6 +689,7 @@ const FullscreenVideoScreen = () => {
 
       {/* Siblings of the strip rather than its children, so Android cannot clip them. */}
       {volumeAdjusting && <VolumeLevelTrack level={isMuted ? 0 : volume} style={styles.volumeTrack} />}
+      </KeepDarkScope>
       <WhenOpened open={dubVolumeOpen && dubAvailable}>
         {() => (
           <DubVolumeSheet visible={dubVolumeOpen && dubAvailable} onClose={() => setDubVolumeOpen(false)}
@@ -693,6 +697,7 @@ const FullscreenVideoScreen = () => {
             onUnmute={() => { if (isMuted || volume === 0) applyVolume(volume || 0.8); }} />
         )}
       </WhenOpened>
+      <KeepDarkScope>
       <StoryboardPreview
         storyboard={storyboard}
         fraction={videoDuration > 0 ? currentTime / videoDuration : 0}
@@ -709,6 +714,7 @@ const FullscreenVideoScreen = () => {
           <ActivityIndicator size="large" color="#fff" />
         </View>
       )}
+      </KeepDarkScope>
     </View>
   );
 };

@@ -36,6 +36,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { useRouteBusy } from "../context/RouteBusyContext";
 
 import LiveBufferRing from "../components/LiveViewer/LiveBufferRing";
 import { DeHubLoader } from "../components/DeHubLoader";
@@ -52,8 +53,11 @@ import { openExternalLink } from "../libs/links.utils";
 import { TV_APP_URL } from "../libs/tvApp";
 import { KitButton, PageEmpty, PageTabs, ScenePane, useTileGlass } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { formatCount } from "../libs/format-count";
 import useKeyboard from "../hooks/useKeyboard";
+import { useKeyboardLiftValue } from "../hooks/useKeyboardLiftValue";
+import Reanimated, { useAnimatedStyle } from "react-native-reanimated";
 import TVChatPanel from "../components/TV/TVChatPanel";
 import { theme } from "../theme";
 import { MOTION } from "../theme/motion";
@@ -301,11 +305,10 @@ const TVTopBar: React.FC<{
   currentId: string | null;
   /** Where the dropdown starts, from the top of the page. */
   top: number;
-  maxHeight: number;
   onBack: () => void;
   onFilter: (filter: string) => void;
   onSearchPick: (channel: TVChannel) => void;
-}> = ({ filter, currentId, top, maxHeight, onBack, onFilter, onSearchPick }) => {
+}> = ({ filter, currentId, top, onBack, onFilter, onSearchPick }) => {
   const { t } = useTranslation();
   const { pane: chipPane, frost: chipFrost } = useTileGlass();
   const starred = useStarredChannelIds();
@@ -435,7 +438,8 @@ const TVTopBar: React.FC<{
       {(panel === "filters" || (panel === "search" && searching)) && (
         <>
           <Pressable style={[styles.backdrop, { top }]} onPress={close} accessibilityLabel={t("common.close")} />
-          <ThemePanel style={[styles.dropdown, { top, maxHeight }]}>
+          <View style={[styles.dropdownRoom, { top }]} pointerEvents="box-none">
+          <ThemePanel solid style={styles.dropdown}>
             {panel === "filters" && !options.length ? (
               <PageContentSkeleton section shape="controls" count={5} style={{ paddingVertical: 16 }} />
             ) : panel === "filters" ? (
@@ -493,7 +497,9 @@ const TVTopBar: React.FC<{
                 }
               />
             ) : results.isPending ? (
-              <PageContentSkeleton section shape="tiles" count={6} style={{ paddingVertical: 12 }} />
+              <PageContentSkeleton section count={8} style={{ paddingVertical: 12 }} />
+            ) : results.isError && !results.data ? (
+              <LoadErrorState compact onRetry={results.refetch} />
             ) : (
               <FlatList
                 data={results.data ?? []}
@@ -521,6 +527,7 @@ const TVTopBar: React.FC<{
               />
             )}
           </ThemePanel>
+          </View>
         </>
       )}
     </>
@@ -544,6 +551,11 @@ export default function TVScreen() {
   const edge = Platform.OS === "ios" ? insets.bottom : 0;
   const lift = kbVisible ? Math.max(0, kbHeight - edge) : 0;
   const available = screenHeight - insets.top - edge - lift;
+  // The page's lower edge moves with the keys, frame by frame. As state it
+  // jumped a whole keyboard once they were up, and stayed there a while after
+  // they had gone.
+  const keys = useKeyboardLiftValue(insets.bottom);
+  const aboveKeys = useAnimatedStyle(() => ({ marginBottom: keys.value }));
   // Preserve room for the channel row and the composer on short screens.
   const height = Math.max(84, Math.min(Math.round(width * 9 / 16), available - 248 - BAR_HEIGHT));
   const [picked, setCountry] = useState<string | null>(null);
@@ -590,6 +602,9 @@ export default function TVScreen() {
     setOpening(false);
   }, [linked, linkedChannel.isPending, linkedChannel.data]);
   const waiting = opening || channels.isPending;
+  // The opening shape stays until there is a channel to show: this page's own
+  // waiting rows came after it, a second placeholder in other places.
+  useRouteBusy(waiting);
 
   const list = useMemo(() => {
     const data = channels.data ?? [];
@@ -677,15 +692,14 @@ export default function TVScreen() {
   }, [navigation]);
 
   return (
-    <View
+    <Reanimated.View
       className="bg-theme-neutrals-900"
-      style={[styles.root, { marginBottom: lift }]}
+      style={[styles.root, aboveKeys]}
     >
       <TVTopBar
         filter={country}
         currentId={channel?.id ?? null}
         top={BAR_HEIGHT}
-        maxHeight={Math.max(160, available - BAR_HEIGHT - 12)}
         onBack={goBack}
         onFilter={onFilter}
         onSearchPick={onSearchPick}
@@ -795,10 +809,7 @@ export default function TVScreen() {
           <ScenePane edge style={styles.chat} />
         </View>
       ) : channels.isError ? (
-        <PageEmpty
-          title={t("tv.loadFailed")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => channels.refetch()} />}
-        />
+        <LoadErrorState onRetry={channels.refetch} />
       ) : (
         <PageEmpty
           icon="tv"
@@ -806,7 +817,7 @@ export default function TVScreen() {
           action={country !== "all" ? <KitButton variant="quiet" label={t("tv.filterAll")} onPress={() => onFilter("all")} /> : undefined}
         />
       )}
-    </View>
+    </Reanimated.View>
   );
 }
 
@@ -886,11 +897,10 @@ const styles = StyleSheet.create({
   chipText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
   chipTextOpen: { color: "#111114" },
   backdrop: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 19 },
+  /** Down to just above the page's lower edge, which rides on the keyboard. */
+  dropdownRoom: { position: "absolute", left: H_PADDING, right: H_PADDING, bottom: 12, zIndex: 20 },
   dropdown: {
-    position: "absolute",
-    left: H_PADDING,
-    right: H_PADDING,
-    zIndex: 20,
+    maxHeight: "100%",
     borderRadius: 12,
     overflow: "hidden",
     backgroundColor: theme.colors.neutrals[800],

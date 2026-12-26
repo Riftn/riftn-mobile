@@ -16,6 +16,7 @@
  * speaker button mutes them.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -42,7 +43,6 @@ import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '../li
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName, personHandle } from "../libs/person-name";
-import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 // Skia draws the snapshot; binaries without it just don't offer one.
 const snapshotLib = optionalSkia(() => require('../libs/chestardSnapshot') as typeof import('../libs/chestardSnapshot'));
@@ -235,7 +235,7 @@ function Stat({ label, value, accent = WHITE, terminal }: { label: string; value
   );
 }
 
-function ChestardGame({ wallet, data, snapshotRef, handle }: { wallet: string | null; data: ChestardState | undefined; snapshotRef: SnapshotRef; handle: string | null }) {
+function ChestardGame({ wallet, data, retry, snapshotRef, handle }: { wallet: string | null; data: ChestardState | undefined; retry?: () => unknown; snapshotRef: SnapshotRef; handle: string | null }) {
   const [terminal, setTerminal] = useState<boolean | null>(null);
   useEffect(() => {
     void AsyncStorage.getItem(DISPLAY_KEY)
@@ -469,7 +469,9 @@ function ChestardGame({ wallet, data, snapshotRef, handle }: { wallet: string | 
       {boards.map(({ key, title, description, rows }) => (
         <PageSection key={key} title={title}>
           {description ? <Text style={styles.how}>{description}</Text> : null}
-          {rows.length ? (
+          {!data ? (
+            retry ? <LoadErrorState compact onRetry={retry} /> : <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+          ) : rows.length ? (
             <View style={{ gap: 6 }}>
               {rows.map((row) => (
                 <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && styles.boardMine]}>
@@ -503,7 +505,7 @@ const ChestardScreen = () => {
   const [shareOpen, setShareOpen] = useState(false);
   const snapshotRef: SnapshotRef = useRef(null);
   const handle = user?.username ? `@${String(user.username).replace(/^@+/, '')}` : null;
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['chestard', wallet],
     queryFn: () => chestardState(!!wallet),
     staleTime: 15_000,
@@ -531,11 +533,11 @@ const ChestardScreen = () => {
           </Pressable>
         )}
       />
-      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
+      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 24 }}>
         {(isLoading && wallet) || !fontsLoaded ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
-          <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} snapshotRef={snapshotRef} handle={handle} />
+          <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isLoadingError ? refetch : undefined} snapshotRef={snapshotRef} handle={handle} />
         )}
       </ScrollView>
       <ArcadeShareSheet

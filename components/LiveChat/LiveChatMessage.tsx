@@ -598,7 +598,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
                 // A bright ring marks your own reaction; theme passes repaint the fill.
                 style={addrs.includes(myAddress) ? { borderWidth: 1.5, borderColor: "#F9FBFF" } : undefined}
                 className={`flex-row items-center rounded-full px-2 py-0.5 ${
-                  addrs.includes(myAddress) ? "bg-blue-500/20 border border-blue-500/30" : "bg-white/5"
+                  addrs.includes(myAddress) ? "bg-white/20 border border-white/30" : "bg-white/5"
                 }`}
               >
                 <ReactionGlyph messageId={message._id} emoji={emoji} addresses={addrs} me={myAddress} size={14} still={<InlineEmoji value={emoji} size={14} />} />

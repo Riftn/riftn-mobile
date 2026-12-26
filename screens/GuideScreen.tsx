@@ -227,7 +227,7 @@ export default function GuideScreen() {
             );
           })}</ScenePane>
         ) : (
-          <PageEmpty title={t("screens.noResultsFor", { query })} />
+          <PageEmpty icon="search" title={t("screens.noResultsFor", { query })} />
         )}
       </ScrollView>
     </View>

@@ -103,7 +103,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
     creator,
     t("liveViewer.creator"),
   );
-  const displayName = creatorLoading ? "…" : resolvedCreatorName;
+  const displayName = creatorLoading ? " " : resolvedCreatorName;
 
   const badgeImage = getBadgeUrlFor(creator as any);
 

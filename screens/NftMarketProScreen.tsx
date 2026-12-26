@@ -10,6 +10,7 @@
  * iOS is view only (App Store 3.1.1), like the rest of the NFT market.
  */
 import React, { useEffect, useMemo, useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, Alert, BackHandler } from "react-native";
 import { useNavigation, useRoute, useIsFocused } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -286,9 +287,10 @@ function Rankings({
       )}
       ListEmptyComponent={loading ? (
         <PageContentSkeleton count={8} />
+      ) : error ? (
+        <LoadErrorState onRetry={refresh} />
       ) : (
-        <PageEmpty title={error ? t("nftPro.loadError", { defaultValue: "Market data is busy. Try again in a moment." })
-          : board === "saved" ? t("nftPro.watchEmpty", { defaultValue: "Tap a star to keep a collection here." })
+        <PageEmpty icon="nftmarket" title={board === "saved" ? t("nftPro.watchEmpty", { defaultValue: "Tap a star to keep a collection here." })
           : t("nftPro.noResults", { defaultValue: "Nothing matches this yet." })} />
       )}
     />
@@ -474,8 +476,10 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
           }}
           ListEmptyComponent={desk.loading ? (
             <View style={styles.skelGrid}>{Array.from({ length: 9 }, (_, i) => <SkeletonBlock key={i} style={{ width: tile, aspectRatio: 0.7, borderRadius: 10 }} />)}</View>
+          ) : desk.error ? (
+            <LoadErrorState onRetry={desk.refetch} />
           ) : (
-            <PageEmpty title={desk.error ? t("nftPro.loadError", { defaultValue: "Market data is busy. Try again in a moment." }) : t("nftPro.noneListed", { defaultValue: "Nothing for sale right now." })} />
+            <PageEmpty icon="nftmarket" title={t("nftPro.noneListed", { defaultValue: "Nothing for sale right now." })} />
           )}
         />
       ) : (
@@ -634,7 +638,7 @@ function Tape({ active }: { active: boolean }) {
           </View>
         </Pressable></PaneRow>
       )}
-      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton /> : <PageEmpty title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
+      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton /> : <PageEmpty icon="nftmarket" title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
     />
   );
 }

@@ -5,6 +5,7 @@
  * banner, identity and its active listings.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import {
   View,
   StyleSheet,
@@ -172,11 +173,7 @@ export default function StoreDetailScreen() {
       {storeLoading || (isLoading && listings.length === 0) ? (
         <PageContentSkeleton shape="tiles" count={6} />
       ) : storeError && !store ? (
-        <PageEmpty
-          icon="stores"
-          title={t("common.somethingWentWrong")}
-          action={<KitButton label={t("common.retry")} onPress={onRefresh} />}
-        />
+        <LoadErrorState onRetry={onRefresh} />
       ) : store === null ? (
         <PageEmpty
           icon="stores"
@@ -207,11 +204,7 @@ export default function StoreDetailScreen() {
           }
           ListEmptyComponent={
             listingsError ? (
-              <PageEmpty
-                icon="stores"
-                title={t("stores.loadFailed")}
-                action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
-              />
+              <LoadErrorState onRetry={refetch} />
             ) : (
               <PageEmpty icon="stores" title={t("stores.noActiveListings")} />
             )

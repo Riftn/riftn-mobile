@@ -54,6 +54,7 @@ import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
 import { packErrorMessage, usePackWallet, usePacksNavigation } from "../components/packs/PackGate";
 import { usePersonName } from "../hooks/usePersonName";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: "creatorPacks.kind.emoji",
@@ -78,7 +79,7 @@ export default function PackScreen() {
   const { openPacks } = usePacksNavigation();
   const invalidate = useInvalidatePacks();
 
-  const { data: pack, isLoading } = usePackBySlug(slug);
+  const { data: pack, isLoading, isLoadingError, refetch } = usePackBySlug(slug);
   const ownerName = usePersonName(pack?.owner);
   const items = usePackItems(pack ? [pack] : undefined);
   const saved = useSavedPacks(wallet);
@@ -104,10 +105,10 @@ export default function PackScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("creatorPacks.title")} />
-        <PageEmpty
+        {isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="images"
           title={t("creatorPacks.notFound")}
           action={<KitButton variant="quiet" label={t("creatorPacks.browse")} onPress={openPacks} />}
-        />
+        />}
       </View>
     );
   }
@@ -517,5 +518,5 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.7)",
   },
   labelRoom: { height: 17 },
-  itemLabel: { color: "#A1A1AA", fontSize: 10, textAlign: "center", marginTop: 3 },
+  itemLabel: { color: "#A1A1AA", fontSize: 11, textAlign: "center", marginTop: 3 },
 });

@@ -145,5 +145,5 @@ const s = StyleSheet.create({
   unit: { color: '#919ca9', paddingRight: 12, fontSize: 11 },
   alert: { color: '#ff9eac', backgroundColor: '#25151b', borderColor: '#743443', borderWidth: 1, padding: 12, marginTop: 10, borderRadius: 6, fontSize: 12, lineHeight: 18 },
   submit: { marginTop: 14, padding: 14, borderRadius: 6, alignItems: 'center', gap: 8, flexDirection: 'row', justifyContent: 'center' },
-  help: { color: '#919ca9', fontSize: 10, lineHeight: 16, marginTop: 10 },
+  help: { color: '#919ca9', fontSize: 11, lineHeight: 16, marginTop: 10 },
 });

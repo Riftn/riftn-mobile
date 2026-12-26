@@ -38,6 +38,11 @@ interface AvatarProps {
   liveOrbit?: boolean | "flush";
   /** An animated avatar (GIF/WebP) plays; false holds its first frame. */
   animate?: boolean;
+  /**
+   * The same person for as long as it is mounted (their own page): when the
+   * photo's address changes, the old one stays until the new one is there.
+   */
+  steady?: boolean;
   onLoad?: () => void;
 }
 
@@ -91,6 +96,7 @@ const Avatar: React.FC<AvatarProps> = ({
   live = false,
   liveOrbit = false,
   animate,
+  steady = false,
   onLoad,
 }) => {
   // There used to be a `loaded` flag set from the Image's onLoad, purely to
@@ -200,7 +206,7 @@ const Avatar: React.FC<AvatarProps> = ({
           // Same avatar across many rows is the common case, so the memory half
           // of the cache does most of the work here; the recycling key keeps a
           // reused row from flashing the previous user's face.
-          recyclingKey={current}
+          recyclingKey={steady ? undefined : current}
           autoplay={animate}
           transition={0}
           onLoad={() => { rememberFace(current); onLoad?.(); }}

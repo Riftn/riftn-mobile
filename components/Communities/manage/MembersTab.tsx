@@ -1,4 +1,5 @@
 import { useSurfaceDraft, draftIdentity } from '../../../hooks/useSurfaceDraft';
+import LoadErrorState from "../../ui/LoadErrorState";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../../hooks/useSearchFieldMaterial';
 /**
  * MembersTab
@@ -256,6 +257,8 @@ export function MembersTab({ community, membership }: MembersTabProps) {
         </View>
         {membersQuery.isLoading ? (
           <PageContentSkeleton section round count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+        ) : membersQuery.isLoadingError ? (
+          <LoadErrorState compact onRetry={() => membersQuery.refetch()} />
         ) : shown.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
             {search.trim() || filter !== "all"

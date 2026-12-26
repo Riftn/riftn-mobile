@@ -9,19 +9,30 @@ import ChromeSurface from "../ui/ChromeSurface";
 import Icon from "../ui/Icon";
 import { MOTION } from "../../theme/motion";
 
+/** Long enough to read. It lies over the page's header, so it does not stay there. */
+const SHOWN_MS = 5000;
+
 /**
- * A slim "Offline" pill at the top while the phone is really offline (the
+ * A slim "Offline" pill at the top when the phone has really gone offline (the
  * caller debounces, so a Wi-Fi handoff never shows it). It never blocks the
- * app: loaded videos keep playing and pick up again by themselves.
+ * app: loaded videos keep playing and pick up again by themselves, and a page
+ * that cannot load says so itself.
  */
-export default function OfflinePill({ visible }: { visible: boolean }) {
+export default function OfflinePill({ visible: offline }: { visible: boolean }) {
   const { t } = useTranslation();
   const { isLight, skin } = useAppTheme();
   // Only the unskinned light pill has pale frost. Skinned cards stay dark inside KeepDarkScope.
   const ink = isLight && !skin ? "#0B0B0D" : "#FFFFFF";
   const insets = useSafeAreaInsets();
   const shown = useSharedValue(0);
-  const [mounted, setMounted] = useState(visible);
+  const [visible, setVisible] = useState(offline);
+  const [mounted, setMounted] = useState(offline);
+  useEffect(() => {
+    setVisible(offline);
+    if (!offline) return;
+    const timer = setTimeout(() => setVisible(false), SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [offline]);
   useEffect(() => {
     if (visible) setMounted(true);
     shown.value = withTiming(visible ? 1 : 0, {
@@ -42,7 +53,7 @@ export default function OfflinePill({ visible }: { visible: boolean }) {
     <Animated.View pointerEvents="none" style={[styles.wrap, { top: insets.top + 6 }, animated]}
       accessibilityLiveRegion="polite" accessibilityRole="text">
       <KeepDarkScope>
-        <View style={styles.pill}>
+        <View style={[styles.pill, { backgroundColor: isLight && !skin ? "#FFFFFF" : "#101014" }]}>
           <ChromeSurface radius={8} />
           <Icon name="WifiOff" size={14} color={ink} strokeWidth={2} />
           <Text style={[styles.label, { color: ink }]} numberOfLines={1}>{t("common.offlinePill", { defaultValue: "Offline" })}</Text>

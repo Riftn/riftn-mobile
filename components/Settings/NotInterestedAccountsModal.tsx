@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import LoadErrorState from '../ui/LoadErrorState';
 import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRenderItemInfo } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
@@ -93,12 +94,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
           {loading ? (
             <PageContentSkeleton section count={4} style={{ paddingVertical: 12 }} />
           ) : loadError && items.length === 0 ? (
-            <View className="px-4 py-8 items-center justify-center">
-              <Icon name="WifiOff" size={32} color="#4b5563" />
-              <TouchableOpacity onPress={() => load()} accessibilityRole="button" className="mt-3 px-5 py-2 rounded-xl bg-theme-neutrals-800">
-                <Text className="text-theme-neutrals-100 text-sm font-medium">{t('common.tryAgain')}</Text>
-              </TouchableOpacity>
-            </View>
+            <LoadErrorState compact onRetry={() => load()} />
           ) : items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
               <Icon name="CircleCheck" size={32} color="#4b5563" />

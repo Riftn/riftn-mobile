@@ -81,7 +81,7 @@ export default function CaptionTranslationPanel({ project, disabled, onBusyChang
     </Pressable>
     {languageOpen && <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 220 }} className="rounded-xl border border-white/10 bg-theme-background">
       {SUPPORTED_LANGUAGES.map(item => <Pressable key={item.code} accessibilityRole="button" accessibilityState={{ selected: item.code === language }} disabled={disabled || !!progress} onPress={() => { setLanguage(item.code); setLanguageOpen(false); }} className="border-b border-white/10 px-4 py-3">
-        <Text className="text-white">{item.nativeName === item.name ? item.name : `${item.nativeName} · ${item.name}`}</Text>
+        <Text className={item.code === language ? "font-semibold text-white" : "text-white/70"}>{item.nativeName === item.name ? item.name : `${item.nativeName} · ${item.name}`}</Text>
       </Pressable>)}
     </ScrollView>}
     <Pressable accessibilityRole="button" disabled={disabled || !count || !!progress} onPress={() => { void start(); }} className="rounded-xl border border-white/10 px-4 py-3" style={{ opacity: count && !disabled && !progress ? 1 : 0.4 }}>

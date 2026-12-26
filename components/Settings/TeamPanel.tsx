@@ -9,6 +9,7 @@
  * The server enforces every switch; this screen only edits and explains them.
  */
 import PageContentSkeleton from '../common/PageContentSkeleton';
+import LoadErrorState from '../ui/LoadErrorState';
 import { searchAccounts } from '../../services/search.service';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import React, { useMemo, useState } from 'react';
@@ -709,9 +710,9 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
     >
       {!overview ? (
         query.isError ? (
-          <Text className="mt-6 text-center text-theme-neutrals-400 text-sm">{t('teamAccess.openFailed', "Couldn't open that account. Try again.")}</Text>
+          <LoadErrorState compact onRetry={() => query.refetch()} />
         ) : (
-          <PageContentSkeleton section count={5} />
+          <PageContentSkeleton section count={5} style={{ paddingTop: 16 }} />
         )
       ) : overview.acting ? (
         <ActingView overview={overview} />

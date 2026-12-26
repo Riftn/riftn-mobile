@@ -7,6 +7,7 @@
  * it, and puts it on the Arcade ("Publish to Arcade") once its owner is happy.
  */
 import React, { useCallback, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Alert, Pressable, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -105,10 +106,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
         ) : builds.isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingTop: 12 }} />
         ) : builds.isError ? (
-          <View style={{ gap: 8, alignItems: "flex-start" }}>
-            <Text style={dim}>{t("builderSpace.loadError", "Couldn't load your builds.")}</Text>
-            <PrimaryButton size="sm" neutral title={t("common.retry", "Retry")} onPress={() => void builds.refetch()} />
-          </View>
+          <LoadErrorState compact onRetry={builds.refetch} />
         ) : projects.length === 0 ? (
           <View style={{ gap: 4 }}>
             <Text style={ink}>{t("builderSpace.emptyTitle", "No builds yet")}</Text>

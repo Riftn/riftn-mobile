@@ -3,10 +3,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { formatCount } from '../../libs/format-count';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import '../../i18n/registerMotionLibrary';
+import PageSafeArea from '../common/PageSafeArea';
+import ThemeSurface from '../ui/ThemeSurface';
 import SmartImage from '../common/SmartImage';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { useSceneText } from '../../theme/sceneText';
@@ -72,6 +73,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
   </View>;
   const card = (clip: MotionClip, size: number, modal = false) => <View style={{ width: size }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)}>
+      <SkeletonBlock style={{ position: 'absolute', left: 0, top: 0, width: size, height: size * 4 / 3, borderRadius: 14 }} />
       <SmartImage source={{ uri: clip.poster }} recyclingKey={clip.id} contentFit="cover" style={{ width: size, height: size * 4 / 3, borderRadius: 14 }} />
       <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Ionicons name="play" color="white" size={16} /></View>
     </Pressable>
@@ -80,7 +82,8 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
   </View>;
   const modal = <>
     <Modal visible={library || !!preview} animationType="slide" onRequestClose={leave}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#111214' }}>
+      <ThemeSurface page />
+      <PageSafeArea above>
         <View className="flex-row items-center justify-between px-4 py-2"><Text className="flex-1 text-xl font-bold text-white" numberOfLines={2}>{preview?.name ?? t('motionLibrary.title')}</Text><Pressable accessibilityRole="button" accessibilityLabel={t(preview && library ? 'motionLibrary.back' : 'common.close')} onPress={leave} className="h-12 w-12 items-center justify-center"><Ionicons name={preview && library ? 'arrow-back' : 'close'} color="white" size={24} /></Pressable></View>
         {preview ? <ScrollView contentContainerStyle={{ padding: 16 }}><MotionClipPlayer key={preview.id} clip={preview} width={width - 32} />{actions(preview, true)}</ScrollView> : <>
           <TextInput value={query} onChangeText={setQuery} onFocus={searchField.onFocus} onBlur={searchField.onBlur} style={searchField.surface} placeholder={t('motionLibrary.search')} accessibilityLabel={t('motionLibrary.search')} placeholderTextColor="#a1a1aa" className="mx-4 my-2 min-h-12 rounded-xl px-4 text-white" />
@@ -89,7 +92,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
             ListEmptyComponent={<Text className="py-8 text-white/60">{t('explorePage.noResults')}</Text>} renderItem={({ item }) => card(item, (width - 44) / 2, true)} />
         </>}
         <KeyboardSpace />
-      </SafeAreaView>
+      </PageSafeArea>
     </Modal>
   </>;
   const [hero, setHero] = useState(0);

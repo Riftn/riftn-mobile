@@ -31,6 +31,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import ScreenHeader from "../components/ScreenHeader";
 import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
 import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
@@ -493,14 +494,9 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                 </View>
               )}
               {!loading && !stats?.code && (
-                <Pressable
-                  style={styles.shareImagePlaceholder}
-                  onPress={onRefresh}
-                  disabled={refreshing}
-                  accessibilityRole="button"
-                >
-                  <Text style={[styles.cardSub, styles.shareImageMessage]}>{t("affiliate.noCode")}</Text>
-                </Pressable>
+                <View style={styles.shareImagePlaceholder}>
+                  <LoadErrorState compact onRetry={onRefresh} />
+                </View>
               )}
               {imgFailed && (
                 <Pressable accessibilityRole="button" style={styles.shareImagePlaceholder} onPress={onRefresh} disabled={refreshing}>
@@ -908,7 +904,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.04)",
   },
-  shareImageMessage: { textAlign: "center", paddingHorizontal: 16, marginTop: 0 },
 
   intro: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 6 },
 

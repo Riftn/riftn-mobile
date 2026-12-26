@@ -852,8 +852,8 @@ export default function EarningsScreen() {
         ) : !data ? (
           <PageEmpty
             icon="stats"
-            title={t("earnings.loadFailed", { defaultValue: "Couldn't load your earnings" })}
-            action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => refetch()} />}
+            title={t("common.failedToLoad")}
+            action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
           />
         ) : tab === "overview" ? (
           <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} tz={tz} onPost={(id, mine) => (mine
@@ -873,10 +873,14 @@ export default function EarningsScreen() {
         {data?.truncated ? (
           <Text style={[styles.note, { textAlign: "center" }]}>{t("earnings.truncated", { defaultValue: "Showing the latest 20K payments. Pick a shorter range for the rest." })}</Text>
         ) : null}
-        <Text style={styles.note}>
-          {t("earnings.howCounted", { defaultValue: "Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals." })}{" "}
-          <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.MyWeek)}>{t("earnings.viewsLink", { defaultValue: "Views and likes: Your week" })}</Text>
-        </Text>
+        {data ? (
+          <ScenePane style={{ marginTop: 10 }} openStyle={{ paddingHorizontal: 4 }}>
+            <Text style={styles.counted}>
+              {t("earnings.howCounted", { defaultValue: "Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals." })}{" "}
+              <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.MyWeek)}>{t("earnings.viewsLink", { defaultValue: "Views and likes: Your week" })}</Text>
+            </Text>
+          </ScenePane>
+        ) : null}
         {/* The spreadsheet export sits under the note that describes it,
             not above the content where it pushed everything down. */}
         {data ? (
@@ -950,5 +954,6 @@ const styles = StyleSheet.create({
   link: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   csv: { alignItems: "flex-start", paddingHorizontal: 16, paddingTop: 12 },
   note: { color: MUTED, fontSize: 12, lineHeight: 17, paddingHorizontal: 16, paddingTop: 12 },
+  counted: { color: MUTED, fontSize: 12, lineHeight: 17, paddingHorizontal: 12 },
   pressed: { opacity: 0.85 },
 });

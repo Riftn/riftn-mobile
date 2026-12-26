@@ -24,7 +24,8 @@ import CommunityCard from "../components/Communities/CommunityCard";
 import { CommunityTile, CommunityTilesLoading } from "../components/Communities/CommunityTile";
 import CreateCommunitySheet from "../components/Communities/CreateCommunitySheet";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { theme } from "../theme";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import {
@@ -278,20 +279,11 @@ const CommunitiesScreen: React.FC = () => {
               ))}
             </View>
           ) : listError ? (
-            <PageEmpty
-              title={t("communities.loadFailed")}
-              action={
-                <KitButton
-                  variant="quiet"
-                  label={t("common.tryAgain")}
-                  onPress={() => {
+            <LoadErrorState onRetry={() => {
                     if (showGroups) { void directory.refetch(); return; }
                     setLoading(true);
                     load();
-                  }}
-                />
-              }
-            />
+                  }} />
           ) : (
             <PageEmpty icon="communities" title={showGroups ? t("filters.noMatches") : t("communities.noCommunities")} />
           )

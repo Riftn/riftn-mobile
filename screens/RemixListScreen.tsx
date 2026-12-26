@@ -4,6 +4,7 @@
  * Stitches sheet; the two web paths deep-link here on their tab.
  */
 import { MenuViewport } from "../components/Chat/MenuViewport";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
 import { useRoute, type RouteProp } from "@react-navigation/native";
@@ -96,17 +97,15 @@ export default function RemixListScreen() {
 
   const empty = useMemo(() => {
     if (loading) return null;
+    if (valid && failed) return <LoadErrorState onRetry={() => load(kind, 0)} />;
     const text = !valid ? t("duet.notFound", { defaultValue: "This video is not available." })
-      : failed ? (kind === "stitch"
-        ? t("remixLinks.stitch.listFailed", { defaultValue: "Could not load stitches. Try again." })
-        : t("common.somethingWentWrong", { defaultValue: "Something went wrong" }))
         : kind === "duet" ? t("duet.empty", { defaultValue: "No duets yet." })
           : kind === "stitch" ? t("remixLinks.stitch.listEmpty", { defaultValue: "No stitches yet." })
             : t("reactions.empty", { defaultValue: "No reactions yet." });
     return (
-      <PageEmpty title={text} />
+      <PageEmpty icon="videos" title={text} />
     );
-  }, [loading, valid, failed, kind, t]);
+  }, [loading, valid, failed, kind, load, t]);
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">

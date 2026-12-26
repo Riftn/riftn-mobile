@@ -2489,7 +2489,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Who's here: host, top tippers, most active, and everyone watching.
   const [audienceOpen, setAudienceOpen] = useState(false);
-  const { data: audience, isLoading: audienceLoading } = useLiveAudience(streamId, {
+  const { data: audience } = useLiveAudience(streamId, {
     open: audienceOpen,
     enabled: !chromeHidden || audienceOpen,
   });
@@ -3464,7 +3464,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         onClose={() => setAudienceOpen(false)}
         onOpenProfile={openAudienceProfile}
         audience={audience}
-        loading={audienceLoading}
       />
 
       {showOptionsMenu && (
@@ -3651,6 +3650,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           balance={pointsQuery.data}
           rewards={rewardsQuery.data?.rewards ?? []}
           loading={rewardsQuery.isLoading}
+          onRetry={rewardsQuery.isLoadingError ? rewardsQuery.refetch : undefined}
           onGive={giving ? () => {
             setRewardsOpen(false);
             if (modTimer.current) clearTimeout(modTimer.current);

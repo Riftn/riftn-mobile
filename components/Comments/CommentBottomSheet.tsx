@@ -37,6 +37,7 @@ import {
 } from "../../theme/minimal";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import { useKeyboardSpace } from "../ui/KeyboardSpace";
 import { topGestureGap } from "../../libs/system-edges";
 
 const SHEET_FRACTION = 0.82;
@@ -173,11 +174,17 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const [activeTab, setActiveTab] = useState<SheetTab>("comments");
   /** Something unsent in the composer — CommentSection tells us. */
   const [hasUnsent, setHasUnsent] = useState(false);
-  // CommentSection lifts the composer by the keyboard height; at 82% of the
-  // screen that left only ~100dp of comments above it on a small phone, so the
-  // modal sheet grows to the full height below the status bar while typing.
+  // While typing, the sheet grows by the room the keys take, up to the clock, so
+  // the comments above the box stay in view. On Android it does that with the
+  // keys, off the JS thread: lifted by a render, the box stood under them for a
+  // moment and then jumped, and hung in the air when they left.
+  const rides = Platform.OS === "android" && !inline;
+  const keys = useKeyboardSpace();
   const { isVisible: kbVisible } = useKeyboard();
-  const expandForKeyboard = !inline && kbVisible;
+  const expandForKeyboard = !inline && !rides && kbVisible;
+  const sheetMost = Math.max(SHEET_HEIGHT, screenHeight - insets.top - topGestureGap(insets.top));
+  const grown = useAnimatedStyle(() => ({ height: Math.min(sheetMost, SHEET_HEIGHT + keys.value) }), [sheetMost, SHEET_HEIGHT]);
+  const keysRoom = useAnimatedStyle(() => ({ height: keys.value }));
 
   useEffect(() => {
     if (visible) {
@@ -317,6 +324,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
             expandForKeyboard
               ? { top: insets.top + topGestureGap(insets.top), paddingBottom: insets.bottom }
               : { height: SHEET_HEIGHT, paddingBottom: inline ? 0 : insets.bottom },
+            rides && grown,
           ]}
         >
           {/* One surface top to bottom: the body is painted the same solid
@@ -391,6 +399,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
                 postCreator={postCreator}
                 onDirtyChange={onDirtyChange}
                 keyboardHandled={inline}
+                keys={rides ? keys : undefined}
                 placeholder={placeholder}
               />
             </MenuViewport>
@@ -405,6 +414,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
           {activeTab === "reposts" && (
             <RepostTab tokenId={tokenId} />
           )}
+          {rides && <Animated.View pointerEvents="none" style={[glassStyles.keysRoom, keysRoom]} />}
         </DraggableSheet>
       </GestureHandlerRootView>
   );
@@ -439,6 +449,7 @@ const glassStyles = StyleSheet.create({
     borderTopRightRadius: 20,
     overflow: "hidden",
   },
+  keysRoom: { flexShrink: 0 },
   overlay: {
     // The composer bar's colour (CommentSection), so the two never differ.
     backgroundColor: "#0C0C0E",

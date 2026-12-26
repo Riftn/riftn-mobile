@@ -33,6 +33,7 @@ import { WEBSITE_LINK } from "../../../config";
 import { copyToClipboard } from "../../../libs";
 import { toastSuccess } from "../../../libs/toast";
 import type { Community, CommunityInviteLink, CommunityMember } from "../../../types/community";
+import LoadErrorState from "../../ui/LoadErrorState";
 
 /** How many links render before "Show more" — these sheets have no virtualisation. */
 const PAGE_SIZE = 30;
@@ -216,7 +217,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
   const canInvite = abilities.can("invite_users");
 
   const moderation = useCommunityModeration(community.id);
-  const { data, isLoading } = useCommunityInvitesQuery(community.id, canInvite);
+  const { data, isLoading, isError, refetch } = useCommunityInvitesQuery(community.id, canInvite);
 
   const [name, setName] = useSurfaceDraft("components/Communities/manage/InviteLinksTab.tsx:name", "", draftIdentity(community));
   const [expiryKey, setExpiryKey] = useState("never");
@@ -395,6 +396,8 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
       <View className="mt-5">
         {isLoading ? (
           <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
+        ) : isError && !data ? (
+          <LoadErrorState compact onRetry={refetch} />
         ) : invites.length === 0 ? (
           <Text className="text-zinc-400 text-sm text-center py-10">
             {t("communities.manage.noInvites", {

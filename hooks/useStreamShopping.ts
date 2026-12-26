@@ -229,7 +229,7 @@ export function useStreamProducts(
   );
   const pinned = useMemo(() => sellable.find((p) => p.is_pinned) || null, [sellable]);
 
-  return { products, sellable, pinned, isLoading: query.isLoading, refetch: query.refetch };
+  return { products, sellable, pinned, isLoading: query.isLoading, failed: query.isLoadingError, refetch: query.refetch };
 }
 
 /**

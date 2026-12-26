@@ -176,7 +176,7 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
           </View>
         )}
 
-        <Text className="text-white/45 text-[10px] mt-3 leading-4">{t("live.progress.rule")}</Text>
+        <Text className="text-white/45 text-[11px] mt-3 leading-4">{t("live.progress.rule")}</Text>
       </View>
 
       <GlassModal visible={cardsOpen} onClose={() => setCardsOpen(false)} presentation="bottom" scrollable>
@@ -255,12 +255,12 @@ const CardGrid: React.FC<{
               <Text className="text-xs font-semibold mt-1.5 text-center" style={{ color: material.text }}>
                 {t(`live.progress.card.${id}.name`)}
               </Text>
-              <Text className="text-[10px] mt-1 text-center leading-3.5" style={{ color: material.muted }}>
+              <Text className="text-[11px] mt-1 text-center leading-3.5" style={{ color: material.muted }}>
                 {t(`live.progress.card.${id}.hint`)}
               </Text>
               <View className="flex-row items-center justify-center mt-auto pt-1.5">
                 {!earned && <Icon name="Lock" size={10} color={material.muted} />}
-                <Text className="text-[10px] text-center ml-1" style={{ color: material.muted }}>
+                <Text className="text-[11px] text-center ml-1" style={{ color: material.muted }}>
                   {earned
                     ? t("live.progress.earnedOn", { date: formatDate(card?.earnedAt ?? null, locale) })
                     : t("live.progress.locked")}
@@ -312,7 +312,7 @@ const RecentList: React.FC<{ progress: StreamerProgress; locale: string }> = ({ 
                 <Text className={`text-xs ${s.qualified ? "text-white" : "text-white/50"}`} numberOfLines={1}>
                   {s.title || "—"}
                 </Text>
-                <Text className="text-white/40 text-[10px]" numberOfLines={1}>
+                <Text className="text-white/40 text-[11px]" numberOfLines={1}>
                   {t("live.progress.minutes", { count: s.minutes })}
                   {" · "}
                   {t("live.progress.viewers", { count: s.peakViewers })}
@@ -324,7 +324,7 @@ const RecentList: React.FC<{ progress: StreamerProgress; locale: string }> = ({ 
                 <Text className="text-white/80 text-xs ml-2">{t("live.progress.xp", { xp: `+${s.minutes}` })}</Text>
               ) : (
                 <View className="rounded-full border border-white/10 px-2 py-0.5 ml-2">
-                  <Text className="text-white/50 text-[10px]">{t("live.progress.notCounted")}</Text>
+                  <Text className="text-white/50 text-[11px]">{t("live.progress.notCounted")}</Text>
                 </View>
               )}
             </View>

@@ -19,6 +19,7 @@ import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../../ui/Icon";
+import LoadErrorState from "../../ui/LoadErrorState";
 import { useEndAhead, type AskForMore } from "../../../hooks/useEndAhead";
 import { memberLabel, useCommunityAdminLogQuery, useMemberIdentities } from "../../../hooks/useCommunityAdmin";
 import type { AccountSummary } from "../../../services/user.service";
@@ -272,7 +273,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   );
   const canView = abilities.can("restrict_members");
 
-  const { data, isLoading, hasOlder, loadingOlder, olderFailed, loadOlder } = useCommunityAdminLogQuery(community.id, canView);
+  const { data, isLoading, failed, refetch, hasOlder, loadingOlder, olderFailed, loadOlder } = useCommunityAdminLogQuery(community.id, canView);
 
   const onPerson = useCallback((address: string) => {
     setPerson(address);
@@ -379,12 +380,14 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
         })}
       </ScrollView>
 
-      {!isLoading && <Text className="text-zinc-400 text-xs mt-2">{copy.matches} · {entries.length} / {data?.length ?? 0}</Text>}
+      {data && searching && <Text className="text-zinc-400 text-xs mt-2">{copy.matches} · {entries.length} / {data.length}</Text>}
       {isLoading ? (
         <PageContentSkeleton section round count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+      ) : failed ? (
+        <LoadErrorState compact onRetry={refetch} />
       ) : searching && !visible.length ? null : visible.length === 0 ? (
         <View className="py-10 items-center gap-2">
-          <Icon name="History" size={24} color="#3f3f46" />
+          <Icon name="History" size={24} color="#A1A1AA" />
           <Text className="text-zinc-400 text-sm text-center">
             {t("communities.manage.log.empty", {
               defaultValue: "Nothing here yet.",

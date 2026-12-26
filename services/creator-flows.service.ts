@@ -111,7 +111,7 @@ async function invokeFlows<T>(body: Record<string, unknown>, wallet: string | nu
     if (!headers['x-dehub-token'] || !wallet) throw new Error(SIGN_IN_REQUIRED);
   }
   const { data, error } = await supabase.functions.invoke('creator-flows', { body, headers });
-  if (error) throw new Error(await readError(error, data));
+  if (error) throw Object.assign(new Error(await readError(error, data)), { status: (error as { context?: { status?: number } }).context?.status });
   if (data?.error) throw new Error(String(data.error));
   return data as T;
 }

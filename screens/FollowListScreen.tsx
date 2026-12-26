@@ -1457,7 +1457,7 @@ const FollowListScreen: React.FC = () => {
   const ListEmptyComponent = useMemo(() => {
     if (loading) return null;
     if (loadError) {
-      return <LoadErrorState message={t("follow.loadFailed")} onRetry={() => fetchData(1)} />;
+      return <LoadErrorState onRetry={() => fetchData(1)} />;
     }
     const message = debouncedSearch
       ? t("follow.noMatches", { query: debouncedSearch })

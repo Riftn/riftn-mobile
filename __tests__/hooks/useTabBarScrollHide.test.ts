@@ -66,7 +66,7 @@ describe("useTabBarScrollHide", () => {
 
 describe("profile pages carry the home nav", () => {
   it("own profile renders the bar and drives it from every tab", () => {
-    expect(read("screens/ProfileScreen.tsx").match(/<StandaloneTabBar \/>/g)).toHaveLength(3);
+    expect(read("screens/ProfileScreen.tsx").match(/<StandaloneTabBar \/>/g)).toHaveLength(2);
     const tabs = read("components/Profile/ProfileTabs.tsx");
     expect(tabs.match(/listHeader=\{listHeader\} onScroll=\{workletScroll\}/g)).toHaveLength(16);
     for (const route of ["OwnerDraftsRoute", "OwnerScheduledRoute"]) {

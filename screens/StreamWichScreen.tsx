@@ -15,6 +15,7 @@
  * so the System Light tone pass leaves it alone.
  */
 import React, { useEffect, useMemo, useState } from 'react';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +41,7 @@ import {
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName, personHandle } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const NOTE_MAX = 80;
 /** Text outside the game card follows the theme (the tone pass flips this grey). */
@@ -106,7 +108,7 @@ function SkinButton({ skin, label, onPress, disabled, busy, icon, small }: {
   );
 }
 
-function StreamWichGame({ wallet, data }: { wallet: string | null; data: StreamWichState | undefined }) {
+function StreamWichGame({ wallet, data, retry }: { wallet: string | null; data: StreamWichState | undefined; retry?: () => unknown }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
@@ -121,7 +123,7 @@ function StreamWichGame({ wallet, data }: { wallet: string | null; data: StreamW
   const live = me?.live ?? null;
   const now = useNow(!!live?.earning);
 
-  const { data: myPet } = useQuery({
+  const { data: myPet, isLoading: petLoading, isLoadingError: petFailed, refetch: retryPet } = useQuery({
     queryKey: ['my-stream-pet'],
     queryFn: getMyPet,
     enabled: signedIn,
@@ -329,6 +331,10 @@ function StreamWichGame({ wallet, data }: { wallet: string | null; data: StreamW
               }, t('games.streamwich.petFed', { pet: pet.name }))}
             />
           </View>
+        ) : petLoading ? (
+          <PageContentSkeleton section round count={1} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+        ) : petFailed ? (
+          <LoadErrorState compact onRetry={retryPet} />
         ) : (
           <View style={{ gap: 10 }}>
             <Text style={[styles.body, { color: skin.dim }]}>{t('games.streamwich.petNone')}</Text>
@@ -375,7 +381,9 @@ function StreamWichGame({ wallet, data }: { wallet: string | null; data: StreamW
       </Panel>
 
       <Panel skin={skin} title={t('games.streamwich.boardTitle')} icon="Trophy">
-        {board.length ? (
+        {!data ? (
+          retry ? <LoadErrorState compact onRetry={retry} /> : <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+        ) : board.length ? (
           <View style={{ gap: 6 }}>
             {board.map((row) => (
               <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && { backgroundColor: skin.field, borderWidth: 1, borderColor: skin.accent }]}>
@@ -404,11 +412,11 @@ const StreamWichScreen = () => {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const wallet = (user?.walletAddress || user?.address)?.toLowerCase() ?? null;
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['streamwich', wallet],
     queryFn: () => streamWichState(!!wallet),
     staleTime: 15_000,
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -427,7 +435,7 @@ const StreamWichScreen = () => {
         {isLoading && wallet ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
-          <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} />
+          <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isLoadingError ? refetch : undefined} />
         )}
       </ScrollView>
       <ArcadeShareSheet open={shareOpen} onClose={() => setShareOpen(false)} slug="streamwich" title={t('games.streamwich.title')} />

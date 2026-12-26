@@ -179,8 +179,8 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
                 ? <Image source={{ uri: still }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" />
                 : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="film-outline" size={22} color="hsla(0,0%,100%,0.7)" /></View>}
               <View style={{ position: 'absolute', top: 8, left: 8, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, alignItems: 'center', backgroundColor: 'hsla(0,0%,0%,0.6)' }}>
-                <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700', lineHeight: 12 }}>{day}</Text>
-                <Text style={{ color: 'hsla(0,0%,100%,0.85)', fontSize: 9, fontWeight: '600', lineHeight: 11 }}>{month}</Text>
+                <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 13, fontWeight: '700', lineHeight: 15 }}>{day}</Text>
+                <Text style={{ color: 'hsla(0,0%,100%,0.85)', fontSize: 11, fontWeight: '600', lineHeight: 13 }}>{month}</Text>
               </View>
               {stats.length > 0 && (
                 <View style={{ position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'hsla(0,0%,0%,0.45)', borderRadius: 8, paddingHorizontal: 5, paddingVertical: 2 }}>

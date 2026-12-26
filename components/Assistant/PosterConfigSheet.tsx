@@ -698,7 +698,7 @@ const s = StyleSheet.create({
   },
   chipEmoji: { fontSize: 14, marginBottom: 2 },
   chipLabel: { color: '#A6A9AC', fontSize: 13, fontWeight: '600' },
-  chipHint: { color: '#6F7174', fontSize: 10, marginTop: 2 },
+  chipHint: { color: '#6F7174', fontSize: 11, marginTop: 2 },
   selector: {
     flexDirection: 'row',
     alignItems: 'center',

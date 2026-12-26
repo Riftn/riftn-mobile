@@ -807,7 +807,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", lo
                             <LookThumb image={thumb} lookId={l.id} w={tw - 4} h={th - 4} />
                           )}
                         </View>
-                        <Text style={{ color: selected ? WHITE : DIM, fontSize: 10.5, fontWeight: "500", marginTop: 4 }}>
+                        <Text style={{ color: selected ? WHITE : DIM, fontSize: 11, fontWeight: "500", marginTop: 4 }}>
                           {t(`upload.studio.look.${l.id}`, { defaultValue: l.name })}
                         </Text>
                       </Pressable>
@@ -999,7 +999,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", lo
                   accessibilityLabel={x.label}
                 >
                   <Icon name={x.icon} size={19} color={on ? WHITE : DIM} />
-                  <Text style={{ color: on ? WHITE : DIM, fontSize: 10.5, fontWeight: on ? "600" : "500", marginTop: 4 }}>{x.label}</Text>
+                  <Text style={{ color: on ? WHITE : DIM, fontSize: 11, fontWeight: on ? "600" : "500", marginTop: 4 }}>{x.label}</Text>
                   <View style={{ width: 16, height: 2, borderRadius: 1, marginTop: 3, backgroundColor: on ? WHITE : "transparent" }} />
                 </Pressable>
               );

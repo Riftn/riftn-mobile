@@ -1,3 +1,4 @@
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { tokenLabel } from '../libs/token-label';
 /**
@@ -117,6 +118,8 @@ export default function MiniAppScreen() {
   const { showUserProfile } = useUserProfileSheet();
   const webRef = useRef<WebView>(null);
   const [app, setApp] = useState<HostedApp | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [ready, setReady] = useState(false);
   const last = useRef<Record<string, number>>({});
   const signingIn = useRef(false);
@@ -154,6 +157,7 @@ export default function MiniAppScreen() {
       );
       return;
     }
+    setFailed(false);
     fetchAppBySlug(params.slug ?? "").then((row) => {
       if (!live) return;
       const url = row ? launchUrl(row.home_url, appQuery(params)) : null;
@@ -172,12 +176,14 @@ export default function MiniAppScreen() {
             }
           : null,
       );
+    }).catch(() => {
+      if (live) setFailed(true);
     });
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dev, params.slug, params.url, params.name, params.query]);
+  }, [dev, params.slug, params.url, params.name, params.query, attempt]);
 
   useEffect(() => {
     if (!app || ready) return;
@@ -485,7 +491,7 @@ export default function MiniAppScreen() {
     );
   }
 
-  if (app === null) {
+  if (app === null || failed) {
     // popTo returns to the store already underneath, or swaps this dead page
     // for one (a cold link), so back never lands here again.
     return (
@@ -501,10 +507,10 @@ export default function MiniAppScreen() {
             <Icon name="X" size={18} color="#D4D4D8" />
           </Pressable>
         </View>
-        <PageEmpty
+        {failed ? <LoadErrorState onRetry={() => setAttempt((n) => n + 1)} /> : <PageEmpty icon="stores"
           title={dev ? t("miniApps.host.badUrl") : t("miniApps.host.notFound")}
           action={<KitButton label={t("miniApps.host.backToStore")} onPress={() => navigation.popTo(ScreenNames.Apps)} />}
-        />
+        />}
       </View>
     );
   }

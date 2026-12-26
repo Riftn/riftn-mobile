@@ -368,8 +368,8 @@ export function UsernamesBody({
           ) : isError ? (
             <PageEmpty
               icon="usernames"
-              title={t("usernames.loadFailed")}
-              action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
+              title={t("common.failedToLoad")}
+              action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
             />
           ) : (
             <FlatList
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   cardDesc: { color: "#A1A1AA", fontSize: 11, lineHeight: 15 },
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },
-  cardPriceUnit: { color: "#808089", fontSize: 10, fontWeight: "500", flexShrink: 0 },
+  cardPriceUnit: { color: "#808089", fontSize: 11, fontWeight: "500", flexShrink: 0 },
   sellerRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   sellerName: { flexShrink: 1, color: "#A1A1AA", fontSize: 11 },
   sellerBadge: { width: 11, height: 11 },

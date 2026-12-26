@@ -2,6 +2,8 @@ import React from 'react';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
+jest.mock("../../components/common/PageContentSkeleton", () => ({ __esModule: true, default: () => null }));
+jest.mock("../../components/ui/LoadErrorState", () => ({ __esModule: true, default: () => null }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => {
   const R = require('react');
@@ -24,6 +26,7 @@ jest.mock('../../components/Music/SectionHeader', () => 'SectionHeader');
 jest.mock('../../components/Stages/StageMiniPlayer', () => 'StageMiniPlayer');
 jest.mock('../../libs/tab-bar-presence', () => ({ useOwnTabBarCount: () => 0 }));
 jest.mock('../../components/Stages/StageCoverArt', () => 'StageCoverArt');
+jest.mock('../../hooks/useStages', () => ({ useStagesFailed: () => false, useStagesLoading: () => false }));
 jest.mock('../../context/StageContext', () => ({ useStages: () => mockStage }));
 jest.mock('../../context/PagerGestureContext', () => ({ useHorizontalScrollGuard: () => null }));
 jest.mock('../../hooks/useKidsMode', () => ({ useKidsMode: () => ({ isKidsMode: false }) }));

@@ -291,7 +291,7 @@ export default function WorkHistoryScreen() {
           {active.isLoading ? (
             <PageContentSkeleton count={6} />
           ) : active.isError ? (
-            <LoadErrorState message={t("work.historyLoadFailed")} onRetry={() => active.refetch()} />
+            <LoadErrorState onRetry={() => active.refetch()} />
           ) : (
             <FlatList
               data={rows as any[]}

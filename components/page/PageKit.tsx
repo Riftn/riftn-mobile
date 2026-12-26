@@ -27,6 +27,7 @@ import { useTabPick } from './useTabPick';
 import { CardFrost, useCardFrost, type FrostPlacer } from "../theme/CardFrost";
 
 import { formatCount } from '../../libs/format-count';
+import { asHeading } from '../../libs/heading';
 type Rgb = [number, number, number];
 
 const HAIRLINE = "rgba(255,255,255,0.08)";
@@ -166,7 +167,7 @@ export function PageTabs<T extends string>({
                   </Text>
                 )}
                 {typeof tab.count === "number" ? (
-                  <Text style={[styles.chipLabel, { opacity: 0.6, fontSize: 12, color: ink }]}>{formatCount(tab.count)}</Text>
+                  <Text style={[styles.chipLabel, { opacity: 0.8, fontSize: 12, color: ink }]}>{formatCount(tab.count)}</Text>
                 ) : null}
               </View>
             </Pressable>
@@ -266,6 +267,8 @@ export function PaneRow({ first, last, children }: { first: boolean; last: boole
         borderTopRightRadius: first ? radius : 0,
         borderBottomLeftRadius: last ? radius : 0,
         borderBottomRightRadius: last ? radius : 0,
+        // The same gap as between two sections, for whatever follows the list.
+        marginBottom: last ? 10 : 0,
       }}
     >
       {frosted ? <CardFrost page placer={frost} radius={0} tint={pane.backgroundColor} /> : null}
@@ -320,7 +323,7 @@ export function PageEmpty({
   const empty = (
     <View style={[styles.empty, onGlass && styles.emptyOnGlass]}>
       {typeof icon === "string" ? <ThemeIcon icon={icon} size={56} style={{ marginBottom: 16 }} /> : icon ?? null}
-      <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{title}</Text>
+      <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{asHeading(title)}</Text>
       {body ? <Text className="text-theme-neutrals-400" style={[styles.emptyBody, immersive && { fontSize: 14, lineHeight: 20 }]}>{body}</Text> : null}
       {action ? <View style={{ marginTop: 20 }}><OnPageContext.Provider value>{action}</OnPageContext.Provider></View> : null}
     </View>
@@ -409,7 +412,7 @@ const styles = StyleSheet.create({
   chipLine: { position: "absolute", bottom: 0, height: 2 },
   // Icon chips stretch across the row, so their line keeps to the icon.
   iconLine: { left: "50%", width: 20, marginLeft: -10 },
-  sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, marginBottom: 12 },
+  sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 },
   eyebrow: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.55)" },
   heading: { fontSize: 18, lineHeight: 23 },
   sectionTitle: { fontSize: 15, fontWeight: "600" },

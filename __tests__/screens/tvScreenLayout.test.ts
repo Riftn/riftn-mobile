@@ -26,7 +26,8 @@ describe("Live TV layout", () => {
     expect(source).toMatch(/import \{[^}]*\bPlatform\b[^}]*\} from "react-native"/);
     expect(source).toContain('const edge = Platform.OS === "ios" ? insets.bottom : 0;');
     expect(source).toContain("const lift = kbVisible ? Math.max(0, kbHeight - edge) : 0;");
-    expect(source).toContain("marginBottom: lift");
+    expect(source).toContain("const keys = useKeyboardLiftValue(insets.bottom);");
+    expect(source).toContain("marginBottom: keys.value");
     expect(source).not.toContain("bottomInset=");
     expect(source).not.toContain("paddingTop: insets.top");
   });

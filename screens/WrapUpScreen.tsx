@@ -248,7 +248,7 @@ export default function WrapUpScreen() {
             </>
           ) : failed ? (
             <>
-              <Text style={styles.title}>{t('wrapUp.loadFailed', { defaultValue: "Couldn't load your year" })}</Text>
+              <Text style={styles.title}>{t('common.failedToLoad')}</Text>
               <KitButton variant="primary" label={t('common.retry')} onPress={again} />
               <KitButton variant="quiet" label={t('common.close')} onPress={close} />
             </>

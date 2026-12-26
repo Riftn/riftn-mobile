@@ -91,7 +91,7 @@ const StageRadioNowPlaying: React.FC<{ spaceId?: string }> = ({ spaceId }) => {
           {station.name}
         </Text>
         {!!sub && (
-          <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10 }} numberOfLines={1}>
+          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 11 }} numberOfLines={1}>
             {sub}
           </Text>
         )}

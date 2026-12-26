@@ -7,6 +7,7 @@
  * riftn.com/app/fraction-earnings, from /api/fraction-earnings.
  */
 import React, { useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -147,7 +148,7 @@ export default function FractionEarningsScreen() {
         { id: "holder", label: t("fractionEarnings.tabReceived", { defaultValue: "Received" }) },
         { id: "creator", label: t("fractionEarnings.tabPaidOut", { defaultValue: "Paid out" }) },
       ]}
-      style={{ marginBottom: 4 }}
+      style={{ marginBottom: 4, flexGrow: 0 }}
     />
   );
 
@@ -161,16 +162,12 @@ export default function FractionEarningsScreen() {
       />
     );
   } else if (query.isLoading) {
-    body = <>{tabs}<PageContentSkeleton shape="figures" count={5} /></>;
+    body = <><View>{tabs}</View><PageContentSkeleton shape="figures" count={5} /></>;
   } else if (!first) {
     body = (
       <>
-        {tabs}
-        <PageEmpty
-          icon="fractions"
-          title={t("fractionEarnings.loadFailed", { defaultValue: "Couldn't load your fraction earnings" })}
-          action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => query.refetch()} />}
-        />
+        <View>{tabs}</View>
+        <LoadErrorState onRetry={query.refetch} />
       </>
     );
   } else {

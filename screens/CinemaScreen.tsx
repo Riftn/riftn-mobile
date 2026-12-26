@@ -1,4 +1,6 @@
 import ThemePanel from '../components/ui/ThemePanel';
+import LoadErrorState from "../components/ui/LoadErrorState";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * CinemaScreen
@@ -17,7 +19,6 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Platform,
-  ActivityIndicator,
   FlatList,
   Pressable,
   ScrollView,
@@ -218,7 +219,7 @@ export default function CinemaScreen() {
     </Pressable>
   );
 
-  const openingSoon = <PageEmpty title={t("cinema.openingSoon")} body={t("cinema.openingSoonBody")} />;
+  const openingSoon = <PageEmpty icon="videos" title={t("cinema.openingSoon")} body={t("cinema.openingSoonBody")} />;
 
   const picker = (
     <CountryPicker visible={pickerOpen} selected={locale} onSelect={pickLocale} onClose={() => setPickerOpen(false)} />
@@ -246,7 +247,7 @@ export default function CinemaScreen() {
             <PageSection>
               <View style={{ marginBottom: 16 }}>{countryButton}</View>
               {offers.isError ? (
-                <Text style={styles.body}>{t("cinema.titleUnavailable")}</Text>
+                <LoadErrorState compact onRetry={offers.refetch} />
               ) : (
                 <OfferPanel
                   detail={openTitle}
@@ -299,21 +300,13 @@ export default function CinemaScreen() {
             })}
           </View>
           {countryButton}
-          <Text style={styles.small}>{t("cinema.pricesFor", { country: countryName })}</Text>
 
           <View style={{ marginTop: 8, marginBottom: 12 }}>
             {search.isLoading ? (
-              <View style={styles.row}>
-                <ActivityIndicator size="small" color="#71717A" />
-                <Text style={styles.small}>{t("cinema.searching")}</Text>
-              </View>
+              <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
             ) : search.isError ? (
-              <Text style={styles.body}>{t("cinema.searchUnavailable")}</Text>
-            ) : debounced.length < 2 ? (
-              <Text style={styles.small}>
-                {searchType === "movie" ? t("cinema.startTypingFilms") : t("cinema.startTypingSeries")}
-              </Text>
-            ) : results.length === 0 ? (
+              <LoadErrorState compact onRetry={search.refetch} />
+            ) : debounced.length < 2 ? null : results.length === 0 ? (
               <Text style={styles.body}>{t("cinema.nothingFound", { query: debounced })}</Text>
             ) : null}
           </View>
@@ -355,7 +348,6 @@ const styles = StyleSheet.create({
   headerBtn: { padding: 6 },
   body: { color: "#A1A1AA", fontSize: 15, lineHeight: 23 },
   small: { color: "#71717A", fontSize: 12, lineHeight: 18 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",

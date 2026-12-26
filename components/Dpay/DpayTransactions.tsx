@@ -1,4 +1,5 @@
 import { tokenLabel } from '../../libs/token-label';
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { useEffect, useCallback } from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -45,6 +46,8 @@ const DpayTransactions: React.FC = () => {
   const { t } = useTranslation();
   const [loading, setLoading] = React.useState<boolean>(true);
   const [items, setItems] = React.useState<Tx[]>([]);
+  const [failed, setFailed] = React.useState(false);
+  const [tries, setTries] = React.useState(0);
   // "Show all" expands the list here instead of sending people to another site.
   const [limit, setLimit] = React.useState<number>(10);
 
@@ -52,6 +55,7 @@ const DpayTransactions: React.FC = () => {
     let cancelled = false;
     async function load() {
       setLoading(true);
+      setFailed(false);
       try {
         const res: any = await getDpayTnx({ page: 1, limit });
         const list: any[] = res?.data?.tnxs || res?.tnxs || res?.result || res?.data || [];
@@ -72,14 +76,14 @@ const DpayTransactions: React.FC = () => {
           : [];
         if (!cancelled) setItems(mapped);
       } catch (e) {
-        if (!cancelled) setItems([]);
+        if (!cancelled) setFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
     load();
     return () => { cancelled = true; };
-  }, [limit]);
+  }, [limit, tries]);
   const showingAll = limit > 10;
   const onShowAll = React.useCallback(() => {
     setLimit(100);
@@ -143,6 +147,8 @@ const DpayTransactions: React.FC = () => {
     >
       {loading ? (
         <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
+      ) : failed && items.length === 0 ? (
+        <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} />
       ) : items.length === 0 ? (
         <View className="items-center py-10">
           <EmptyArt icon="wallet" />

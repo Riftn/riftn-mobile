@@ -70,6 +70,20 @@ it("draws Scroller's own layout of a page, and the plain one where it has none",
   }
 });
 
+it("draws System Light's own layout where it has one, and the plain one elsewhere", () => {
+  const { screenBonesFor } = load();
+  const LIGHT = require("../../navigation/screenBonesLight.json") as Record<string, string>;
+  expect(Object.keys(LIGHT).length).toBeGreaterThan(0);
+  for (const [route, looks] of Object.entries(PHONE)) {
+    expect(screenBonesFor(route, "light")?.[3]).toBe(LIGHT[route] ?? looks[1]);
+  }
+  // A layout for a page the other list does not know would never be drawn.
+  for (const [route, raw] of Object.entries(LIGHT)) {
+    expect(PHONE[route]).toBeDefined();
+    for (const bone of raw.split(";")) expect(bone).toMatch(/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){4},[sbti]$/);
+  }
+});
+
 it("keeps the iPhone layout on iPhone and fills in the pages it never measured", () => {
   mockOS = "ios";
   const { screenBonesFor } = load();

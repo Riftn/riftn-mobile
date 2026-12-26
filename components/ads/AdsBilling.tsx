@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
@@ -28,7 +29,9 @@ export function AdsBilling() {
       </PagePanel>
       <Text accessibilityRole="header" style={[tileStyles.heading, { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 }]}>{t("ads.paymentHistory")}</Text>
       <PagePanel>
-        {payments.isLoading ? <PageContentSkeleton section /> : !payments.data?.length ? (
+        {payments.isLoading ? <PageContentSkeleton section /> : payments.isLoadingError ? (
+          <LoadErrorState compact onRetry={payments.refetch} />
+        ) : !payments.data?.length ? (
           <Text style={[adStyles.muted, { paddingVertical: 12 }]}>{t("ads.noPayments")}</Text>
         ) : payments.data.map((payment, index) => (
           <View key={payment.id} style={[adStyles.between, styles.payment, index > 0 && styles.next]}>

@@ -29,6 +29,7 @@ import { storageImage } from "../libs/cdnImage";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { PAGE_LEAD } from "../libs/pageLead";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 const GAP = 6;
 const SIDE = 16;
@@ -47,7 +48,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { isLight } = useAppTheme();
-  const { data: memberships, isLoading: loadingChats } = useQuery({
+  const { data: memberships, isLoading: loadingChats, isLoadingError: chatsFailed, refetch: refetchChats } = useQuery({
     queryKey: ["communities", "user", myAddress],
     queryFn: () => getUserCommunities(myAddress),
     enabled: !!myAddress,
@@ -121,6 +122,8 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
       </View>
       {loading ? (
         <PageContentSkeleton section shape="grid" columns={3} count={12} style={{ paddingTop: 12 }} />
+      ) : chatsFailed || media.isLoadingError ? (
+        <LoadErrorState onRetry={chatsFailed ? refetchChats : media.refetch} />
       ) : !items.length ? (
         <PageEmpty
           icon="images"

@@ -60,7 +60,7 @@ import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { toastSuccess, toastError } from "../libs/toast";
 import { setAppPref, useAppPrefs } from "../hooks/useAppPrefs";
 import { toast } from "sonner-native";
-import NotesSheet, { StatusRow } from "../components/DM/NotesSheet";
+import NotesSheet, { StatusRow, useStatusRowPlacing } from "../components/DM/NotesSheet";
 import type { NoteEntry } from "../services/notes.service";
 import type { StoryAuthor } from "../services/stories.service";
 import { scheduleDelete, undoDelete, usePendingDeletes, UNDO_WINDOW_MS } from "../libs/undoable-delete";
@@ -921,7 +921,9 @@ const DirectMessagesInner: React.FC = () => {
   // groups and Public Chat all share it (libs/chat-list-order). The first load
   // waits for the private chats, so rows never shuffle into place.
   const publicShown = !inRequests && publicInTab && (tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions)));
-  const firstLoad = !query.trim() && ((!!contactsLoading && !hasConversations && !contactsError) || (publicShown && publicPlacing));
+  const chatsLoading = (!!contactsLoading && !hasConversations && !contactsError) || (publicShown && publicPlacing);
+  const statusPlacing = useStatusRowPlacing(!!myAddress && !inRequests && !showingArchive, !chatsLoading);
+  const firstLoad = !query.trim() && (chatsLoading || statusPlacing);
   const rows = useMemo<ChatListRow[]>(() => (firstLoad ? [] : sortChats<ChatListRow>([
     ...(publicShown ? [{ kind: "public" as const, id: PUBLIC_CHAT_PREF_ID, pinnedAt: 0, lastAt: publicChatAt(publicLastLine?.created_at) }] : []),
     ...(inRequests ? [] : shownGroups).map((c) => ({
@@ -1122,9 +1124,9 @@ const DirectMessagesInner: React.FC = () => {
                 </View>
               ) : null
             ) : hasConversations ? (rows.length ? null : (
-              <PageEmpty title={t("dm.noConversationsFound")} />
+              <PageEmpty icon="messages" title={t("dm.noConversationsFound")} />
             )) : contactsError ? (
-              <LoadErrorState message={t("messages.failedToLoad")} onRetry={refreshContacts} />
+              <LoadErrorState onRetry={refreshContacts} />
             ) : contactsLoading ? (
               <ChatListSkeleton />
             ) : (

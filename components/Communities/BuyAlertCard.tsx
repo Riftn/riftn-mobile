@@ -109,7 +109,7 @@ export const BuyAlertCard = memo(function BuyAlertCard({ data, time }: { data: B
             ? t("communities.buyAlert.title", { defaultValue: "{{amount}} BUY", amount: tokens(amount) })
             : t("communities.buyAlert.titleToken", { defaultValue: "{{amount}} ${{symbol}} BUY", amount: tokens(amount), symbol: data.symbol })}
         </Text>
-        <Text className="text-zinc-500 text-[10px] ml-auto">{time}</Text>
+        <Text className="text-zinc-500 text-[11px] ml-auto">{time}</Text>
       </View>
       <View className="gap-1.5">
         <Row label={t("communities.buyAlert.spent", { defaultValue: "Spent:" })}>

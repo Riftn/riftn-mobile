@@ -512,11 +512,11 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
           <View style={{ gap: 3 }}>
             <View style={{ flexDirection: "row", gap: 3 }}>
               <View style={{ width: 28 }} />
-              {HOURS.map((h) => <Text key={h} style={[s.sub, { flex: 1, textAlign: "center", fontSize: 9 }]}>{h}</Text>)}
+              {HOURS.map((h) => <Text key={h} style={[s.sub, { flex: 1, textAlign: "center", fontSize: 10 }]}>{h}</Text>)}
             </View>
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
               <View key={d} style={{ flexDirection: "row", gap: 3, alignItems: "center" }}>
-                <Text style={[s.sub, { width: 28, fontSize: 9 }]}>{day(d)}</Text>
+                <Text style={[s.sub, { width: 28, fontSize: 10 }]}>{day(d)}</Text>
                 {blocks[d].map((v, b) => {
                   const isBest = !!bestCell && bestCell[0] === d && bestCell[1] === b;
                   return (

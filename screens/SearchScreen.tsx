@@ -62,7 +62,8 @@ import { useIsFocusedLazy } from "../hooks/useIsFocusedLazy";
 import { useQueryClient } from '@tanstack/react-query';
 import ScreenHeader from "../components/ScreenHeader";
 import { PILL_ROW_HEIGHT } from "../components/page/pillMetrics";
-import { KitButton, PageEmpty, PageTabs, useFlatPage } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, useFlatPage } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import SwipeableRow from "../components/common/SwipeableRow";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useCollapsibleHeader } from "../hooks/useCollapsibleHeader";
@@ -1038,7 +1039,7 @@ const SearchScreen: React.FC = () => {
     if (!scroller) return null;
     if (wall.loading) return <ScrollerWallLoading screenWidth={screenWidth} />;
     if (wall.failed) {
-      return <PageEmpty title={t("common.failedToLoad")} action={<KitButton label={t("common.retry")} onPress={() => void wall.retry()} />} />;
+      return <LoadErrorState onRetry={() => void wall.retry()} />;
     }
     return browseCategory ? null : wallItems.slice(0, WALL_LEAD_ROWS).map((row) => (
       <ScrollerTileRow key={wallRowKey(row)} items={row} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />
@@ -1132,7 +1133,7 @@ const SearchScreen: React.FC = () => {
         if (accounts.length === 0) {
           return (
             <View style={{ paddingTop: headerHeight }}>
-              <PageEmpty title={t("search.noAccountsFound")} />
+              <PageEmpty icon="accounts" title={t("search.noAccountsFound")} />
             </View>
           );
         }
@@ -1179,7 +1180,7 @@ const SearchScreen: React.FC = () => {
 
       const renderEmptyState = () => (
         <View style={{ paddingTop: headerHeight }}>
-          <PageEmpty title={t("explorePage.noResults")} />
+          <PageEmpty icon="search" title={t("explorePage.noResults")} />
         </View>
       );
 
@@ -1220,7 +1221,7 @@ const SearchScreen: React.FC = () => {
             maxToRenderPerBatch={3}
             windowSize={7}
             ListEmptyComponent={
-              <PageEmpty title={t("search.noContentResults")} />
+              <PageEmpty icon="search" title={t("search.noContentResults")} />
             }
             {...shared}
           />
@@ -1240,7 +1241,7 @@ const SearchScreen: React.FC = () => {
           onViewableItemsChanged={onViewableItemsChanged}
           ListEmptyComponent={
             accounts.length > 0 ? (
-              <PageEmpty title={t("search.noContentResults")} />
+              <PageEmpty icon="search" title={t("search.noContentResults")} />
             ) : null
           }
           {...shared}
@@ -1402,7 +1403,7 @@ const SearchScreen: React.FC = () => {
           windowSize={7}
           onEndReached={wall.loadMore}
           onEndReachedThreshold={PAGE_LEAD}
-          ListEmptyComponent={browseCategory && !wall.loading && !wall.failed ? <PageEmpty title={t("explorePage.noResults")} /> : null}
+          ListEmptyComponent={browseCategory && !wall.loading && !wall.failed ? <PageEmpty icon="search" title={t("explorePage.noResults")} /> : null}
         />
       );
     }
@@ -1428,13 +1429,13 @@ const SearchScreen: React.FC = () => {
             <FeedCardSkeleton count={3} />
           </View>
         ) : list.failed ? (
-          <PageEmpty title={t("common.failedToLoad")} action={<KitButton label={t("common.retry")} onPress={() => void list.retry()} />} />
+          <LoadErrorState onRetry={() => void list.retry()} />
         ) : browseCategory ? (
-          <PageEmpty title={t("explorePage.noResults")} />
+          <PageEmpty icon="search" title={t("explorePage.noResults")} />
         ) : earnedRows ? (
           <EarnedEmpty sort={earnedSort} />
         ) : (
-          <PageEmpty title={t("search.noTrendingThisWeek")} />
+          <PageEmpty icon="search" title={t("search.noTrendingThisWeek")} />
         )}
       />
     );

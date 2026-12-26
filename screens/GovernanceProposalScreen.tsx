@@ -468,7 +468,7 @@ export default function GovernanceProposalScreen() {
       ) : isError || !proposal ? (
         <PageEmpty
           icon="governance"
-          title={t("governance.loadFailed")}
+          title={t("common.failedToLoad")}
           action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
         />
       ) : (
@@ -741,9 +741,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.12)",
     flexShrink: 0,
   },
-  authorChipText: { color: "rgba(255,255,255,0.75)", fontSize: 9, fontWeight: "600" },
-  commentTime: { color: "#808089", fontSize: 10, flexShrink: 0 },
-  commentEdited: { color: "#52525B", fontSize: 10, flexShrink: 0 },
+  authorChipText: { color: "rgba(255,255,255,0.75)", fontSize: 11, fontWeight: "600" },
+  commentTime: { color: "#808089", fontSize: 11, flexShrink: 0 },
+  commentEdited: { color: "#52525B", fontSize: 11, flexShrink: 0 },
   commentBody: { color: "#D4D4D8", fontSize: 13, lineHeight: 18, marginTop: 2 },
   commentActions: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: 6 },
   commentAction: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 20 },

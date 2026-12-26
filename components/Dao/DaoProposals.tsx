@@ -5,6 +5,7 @@
  * page for that proposal, where the multi-chain payment flow lives.
  */
 import { openWebPurchase } from "../common/WebPurchaseLink";
+import LoadErrorState from "../ui/LoadErrorState";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -420,7 +421,7 @@ export function ProposeSheet({ visible, onClose }: { visible: boolean; onClose: 
 export default function DaoProposals({ focusedId }: { focusedId?: string } = {}) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
-  const { proposals: listed, myVotes, myEligibility, isLoading, isError } = useDaoProposals();
+  const { proposals: listed, myVotes, myEligibility, isLoading, isError, refetch } = useDaoProposals();
   const proposals = useMemo(
     () => (focusedId ? [...listed].sort((a, b) => Number(b.id === focusedId) - Number(a.id === focusedId)) : listed),
     [focusedId, listed],
@@ -439,9 +440,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
         {isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : isError ? (
-          <Text style={[styles.reject, { textAlign: "center", paddingVertical: 20 }]}>
-            {t("copy.794c8cef5f67", { defaultValue: "Could not load DAO proposals." })}
-          </Text>
+          <LoadErrorState compact onRetry={refetch} />
         ) : proposals.length === 0 ? (
           <View style={{ alignItems: "center", paddingVertical: 20, gap: 4 }}>
             <Icon name="ShoppingCart" size={22} color="#52525B" />

@@ -42,6 +42,7 @@ import {
 import { topicsForPage } from '../libs/debate-topics';
 import { personHandle, someone } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/debates`;
 type Person = { wallet: string; username: string | null; avatar: string | null };
@@ -164,7 +165,7 @@ function CreateForm({ me, onDone, onSignIn, onType, topic, preview, hideCancel, 
 
   return (
     <PageSection title={heading ?? t('debates.startTitle')}>
-      <Text className="text-theme-neutrals-400" style={styles.body}>{body ?? t('debates.startBody')}</Text>
+      {body ? <Text className="text-theme-neutrals-400" style={styles.body}>{body}</Text> : null}
       <Text className="text-theme-neutrals-100" style={styles.label}>{t('debates.topic')}</Text>
       <TextInput className="text-theme-neutrals-100" style={input} value={title} maxLength={140} onChangeText={type(setTitle)}
         placeholder={t('debates.topicHint')} placeholderTextColor="rgba(255,255,255,0.4)" />
@@ -446,7 +447,7 @@ export default function DebatesScreen() {
   const query = useQuery({
     queryKey: ['debates', single ?? 'all'],
     queryFn: () => loadDebateBoard(single),
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
   useRouteBusy(query.isLoading);
   const board = query.data;

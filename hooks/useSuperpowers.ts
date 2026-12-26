@@ -44,6 +44,7 @@ import {
   type SuperPowerStatus,
 } from '../services/superpower.service';
 import { useUser } from '../context/AuthContext';
+import { pollLoaded } from '../libs/poll-loaded';
 
 export const SUPERPOWERS_KEY = ['superpowers', 'status'] as const;
 export const SUPERPOWERS_SLOT_KEY = ['superpowers', 'slot'] as const;
@@ -109,7 +110,7 @@ export function useBoostQueue(enabled = true) {
     select: stillRunning,
     enabled,
     staleTime: 60 * 1000,
-    refetchInterval: enabled ? 60 * 1000 : false,
+    refetchInterval: pollLoaded(enabled ? 60 * 1000 : false),
     refetchOnWindowFocus: false,
     retry: false,
   });

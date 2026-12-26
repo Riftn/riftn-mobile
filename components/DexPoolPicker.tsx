@@ -11,6 +11,7 @@ import { ScreenNames } from '../navigation/ScreenNames';
 import { listPools, POOL_CHAIN_INFO, type DexPool } from '../libs/dex-pools';
 import DexAddPoolSheet from './DexAddPoolSheet';
 import WhenOpened from './ui/WhenOpened';
+import LoadErrorState from "./ui/LoadErrorState";
 
 const DEHUB_COIN = require('../assets/web-icons/dehub-coin.png');
 // Ticker and venue names, not prose: the same in every language.
@@ -35,7 +36,7 @@ export default function DexPoolPicker({ current, rightContent }: { current: DexP
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useSurfaceDraft("components/DexPoolPicker.tsx:query", '');
-  const { data: pools = [], isLoading } = usePools();
+  const { data: pools = [], isLoading, isLoadingError, refetch } = usePools();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -68,7 +69,8 @@ export default function DexPoolPicker({ current, rightContent }: { current: DexP
               <DexPoolAvatar pool={pool} size={28} /><View style={s.itemText}><Text style={s.itemTitle}>{pool.symbol}{_copy("copy.3d1d43659027", { defaultValue: " / USD" })}</Text><Text style={s.muted} numberOfLines={1}>{pool.name} · {POOL_CHAIN_INFO[pool.chain].name}</Text></View>
             </TouchableOpacity>)}
             {isLoading && <View style={s.note}><ActivityIndicator color="#20c997" /><Text style={s.muted}>{t('dex.pools.loading')}</Text></View>}
-            {!isLoading && !!query && !filtered.length && <Text style={[s.muted, s.note]}>{t('dex.pools.noMatch')}</Text>}
+            {isLoadingError && <LoadErrorState compact onRetry={refetch} />}
+            {!isLoading && !isLoadingError && !!query && !filtered.length && <Text style={[s.muted, s.note]}>{t('dex.pools.noMatch')}</Text>}
           </ScrollView>
           <TouchableOpacity accessibilityRole="button" style={s.add} onPress={() => { close(); setAdding(true); }}><Text style={s.addText}>+ {t('dex.pools.add')}</Text></TouchableOpacity>
         </Pressable>

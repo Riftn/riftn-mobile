@@ -88,7 +88,7 @@ const EpisodeRow = memo(function EpisodeRow({ episode, checked, onToggle }: {
       </View>
       {episode.alreadyImported && (
         <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-          <Text className="text-theme-neutrals-400 text-[10px]">
+          <Text className="text-theme-neutrals-400 text-[11px]">
             {t('converter.podcast.alreadyImported')}
           </Text>
         </View>

@@ -1,3 +1,4 @@
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import React, { useCallback, useEffect, useMemo, useState, useRef, memo } from "react";
@@ -286,7 +287,9 @@ const FeedScreen = () => {
 
   // ── Feed data ──────────────────────────────────────────────
   const [feedData, setFeedData] = useState<UnifiedFeedItem[]>([]);
-  const [feedLoading, setFeedLoading] = useState(false);
+  // The first fetch starts right after the first paint: not "no posts" until it has answered.
+  const [feedLoading, setFeedLoading] = useState(true);
+  const [feedFailed, setFeedFailed] = useState(false);
   const [feedRefreshing, setFeedRefreshing] = useState(false);
   const [feedPage, setFeedPage] = useState(0);
   const [feedHasMore, setFeedHasMore] = useState(true);
@@ -364,7 +367,9 @@ const FeedScreen = () => {
 
         setFeedHasMore(response.pagination?.hasMore ?? newItems.length >= 30);
         setFeedPage(page);
+        setFeedFailed(false);
       } catch (error) {
+        setFeedFailed(true);
         console.error("[FeedScreen] Feed fetch error:", error);
       } finally {
         feedLoadingRef.current = false;
@@ -669,7 +674,7 @@ const FeedScreen = () => {
               ) : null
             }
             ListEmptyComponent={
-              !feedLoading ? (
+              !feedLoading ? feedFailed ? <LoadErrorState onRetry={() => fetchFeedData(0)} /> : (
                 <View className="items-center py-10">
                   <Text className="text-theme-neutrals-400 text-sm mb-1">{t("feed.noPostsYet")}</Text>
                   <Text className="text-theme-neutrals-500 text-xs mb-2">{t("feed.pullToRefresh")}</Text>
@@ -714,6 +719,8 @@ const FeedScreen = () => {
           ListEmptyComponent={
             feedLoading ? (
               <GridSkeleton />
+            ) : feedFailed ? (
+              <LoadErrorState onRetry={() => fetchFeedData(0)} />
             ) : (
               <View className="items-center py-10">
                 <Text className="text-theme-neutrals-400 text-sm mb-1">{t("feed.noPostsYet")}</Text>

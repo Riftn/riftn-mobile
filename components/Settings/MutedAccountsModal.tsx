@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import LoadErrorState from '../ui/LoadErrorState';
 import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRenderItemInfo } from 'react-native';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
@@ -134,17 +135,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
           {loading ? (
             <PageContentSkeleton section round count={4} style={{ paddingVertical: 16 }} />
           ) : loadError && items.length === 0 ? (
-            <View className="px-4 py-8 items-center justify-center">
-              <EmptyArt icon="accounts" />
-              <Text className="text-theme-neutrals-400 text-sm mt-2 text-center">{t('settings.failedLoadMuted')}</Text>
-              <TouchableOpacity
-                onPress={() => fetchMuted(1)}
-                accessibilityRole="button"
-                className="mt-3 px-5 py-2 rounded-xl bg-theme-neutrals-800"
-              >
-                <Text className="text-theme-neutrals-100 text-sm font-medium">{t('common.tryAgain')}</Text>
-              </TouchableOpacity>
-            </View>
+            <LoadErrorState compact onRetry={() => fetchMuted(1)} />
           ) : items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
               <EmptyArt icon="accounts" />

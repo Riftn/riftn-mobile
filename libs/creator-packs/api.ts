@@ -173,11 +173,12 @@ export async function uploadPackImage(image: PickedPackImage, wallet: string, ki
 // Reads
 
 export async function fetchPackBySlug(slug: string): Promise<CreatorPack | null> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('creator_packs' as never)
     .select(PACK_COLS)
     .eq('slug', slug.toLowerCase())
     .maybeSingle();
+  if (error) throw error;
   return (data as unknown as CreatorPack) ?? null;
 }
 
@@ -347,6 +348,8 @@ export function usePickerPacks(wallet: string | null | undefined, kind: PackKind
     packs,
     items: items.data ?? {},
     loading: (!!wallet && (owned.isLoading || saved.isLoading)) || (packs.length > 0 && items.isLoading),
+    failed: owned.isLoadingError || saved.isLoadingError || items.isLoadingError,
+    refetch: () => { void owned.refetch(); void saved.refetch(); if (packs.length) void items.refetch(); },
   };
 }
 

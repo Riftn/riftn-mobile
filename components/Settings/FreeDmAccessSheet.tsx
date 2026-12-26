@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import LoadErrorState from '../ui/LoadErrorState';
 import { ActivityIndicator, FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,6 @@ import PersonAvatar from '../common/PersonAvatar';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
-import PrimaryButton from '../ui/PrimaryButton';
 import { personName } from "../../libs/person-name";
 
 export default function FreeDmAccessSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -124,10 +124,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
         {loading ? (
           <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : failedQuery ? (
-          <View className="items-center gap-2 py-6">
-            <Text className="text-theme-neutrals-400 text-sm">{t('common.failedToLoad', "Couldn't load")}</Text>
-            <PrimaryButton neutral title={t('common.retry', 'Retry')} onPress={() => void failedQuery.refetch()} />
-          </View>
+          <LoadErrorState compact onRetry={failedQuery.refetch} />
         ) : (
           <FlatList<FreeAccessUser>
             renderScrollComponent={(props) => <SheetScrollView {...props} />}

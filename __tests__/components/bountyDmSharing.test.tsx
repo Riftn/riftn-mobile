@@ -11,6 +11,7 @@ const mockDelivery = jest.fn(async () => true);
 const mockStatus = jest.fn(async () => ({ perMessageFee: 0, freeAccessUsers: [] as string[] }));
 const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
+jest.mock("../../components/ui/LoadErrorState", () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/ui/EmptyArt', () => () => null);
 jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null }));
 jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
@@ -45,6 +46,7 @@ jest.mock('../../components/ui/GlassModal', () => ({ children }: { children: Rea
 jest.mock('../../libs', () => ({ getAvatarUrl: () => undefined, toastSuccess: (...args: unknown[]) => mockToastSuccess(...args), toastError: (...args: unknown[]) => mockToastError(...args) }));
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => undefined }));
 jest.mock('../../config', () => ({ WEBSITE_LINK: 'https://dehub.io' }));
+jest.mock('../../context/DMContext', () => ({ useRetryContacts: () => jest.fn() }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ id: 'me', address: '0xme' }) }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: false }) }));
 jest.mock('../../store/dm.store', () => ({ useDmContacts: () => [{ _id: 'conversation' }] }));

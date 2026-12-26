@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,8 @@ interface MultiPostSheetViewProps {
   accounts: SocialAccount[];
   balance: number;
   loading?: boolean;
-  failed?: boolean;
+  /** Set when the accounts could not load. */
+  onRetry?: () => unknown;
   selected: readonly string[];
   onToggle: (accountId: string) => void;
   connecting: string | null;
@@ -49,7 +51,7 @@ const MultiPostSheet: React.FC<{ visible: boolean; onClose: () => void }> = ({ v
       accounts={status.data?.accounts ?? []}
       balance={status.data?.credits ?? 0}
       loading={status.isLoading}
-      failed={status.isError}
+      onRetry={status.isError ? status.refetch : undefined}
       selected={selected}
       onToggle={id => selectCrossPostAccount(wallet, id, !selected.includes(id))}
       connecting={connecting}
@@ -61,7 +63,7 @@ const MultiPostSheet: React.FC<{ visible: boolean; onClose: () => void }> = ({ v
 };
 
 export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
-  visible, onClose, accounts, balance, loading, failed, selected, onToggle, connecting, onConnect, buying, onBuy,
+  visible, onClose, accounts, balance, loading, onRetry, selected, onToggle, connecting, onConnect, buying, onBuy,
 }) => {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -91,8 +93,8 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
         {label(t("multiPost.alsoPostTo"), using > 0 ? t("multiPost.creditsUsed", { count: using, balance }) : undefined)}
         {loading ? (
           <PageContentSkeleton section shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
-        ) : failed ? (
-          <Text className="text-sm text-red-400">{t("multiPost.loadFailed")}</Text>
+        ) : onRetry ? (
+          <LoadErrorState compact onRetry={onRetry} />
         ) : accounts.length === 0 ? (
           <Text className="text-sm" style={{ color: colors.mutedForeground }}>{t("multiPost.noAccounts")}</Text>
         ) : (

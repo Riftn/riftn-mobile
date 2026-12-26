@@ -1,4 +1,5 @@
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import LoadErrorState from "../ui/LoadErrorState";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -86,6 +87,8 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
   const [submitted, setSubmitted] = useState("");
   const [items, setItems] = useState<FreeAsset[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const [picking, setPicking] = useState<string | null>(null);
   const selectionRef = useRef<symbol | null>(null);
 
@@ -109,16 +112,17 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
     if (!visible || !submitted) return;
     const controller = new AbortController();
     setLoading(true);
+    setFailed(false);
     const results = forArticleCover
       ? searchFreeCoverPhotos(submitted, controller.signal, true)
       : searchFreeAssets({ kind: "photo", query: submitted, signal: controller.signal })
         .then(result => result.items.filter(asset => /^image\/(jpeg|png|webp)/.test(asset.mimeType) || !asset.mimeType));
     results
       .then(photos => { if (!controller.signal.aborted) setItems(photos); })
-      .catch(() => { if (!controller.signal.aborted) setItems([]); })
+      .catch(() => { if (!controller.signal.aborted) { setItems([]); setFailed(true); } })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [visible, submitted, forArticleCover]);
+  }, [visible, submitted, forArticleCover, tries]);
 
   const pick = async (asset: FreeAsset) => {
     if (selectionRef.current) return;
@@ -206,7 +210,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
               numColumns={3}
               contentContainerStyle={GRID_CONTENT}
               keyboardShouldPersistTaps="handled"
-              ListEmptyComponent={<Text style={{ textAlign: "center", marginTop: 40, color: themeColors.mutedForeground }}>{t("freeImages.empty")}</Text>}
+              ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} /> : <Text style={{ textAlign: "center", marginTop: 40, color: themeColors.mutedForeground }}>{t("freeImages.empty")}</Text>}
               renderItem={renderTile}
             />
           )}

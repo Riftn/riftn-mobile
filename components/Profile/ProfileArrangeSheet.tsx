@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 import { Image } from "expo-image";
@@ -101,6 +102,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
   const queryClient = useQueryClient();
   const [rows, setRows] = useState<ArrangeRow[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const { width } = useWindowDimensions();
   const tile = Math.floor((Math.min(width, 520) - SIDE * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
@@ -115,7 +117,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
       .then((loaded) => { if (live) { setRows(loaded); setState("ready"); } })
       .catch(() => { if (live) setState("failed"); });
     return () => { live = false; };
-  }, [visible, address, preview]);
+  }, [visible, address, preview, attempt]);
 
   const ids = useMemo(() => rows.map((row) => String(row.tokenId)), [rows]);
   const byId = useMemo(() => new Map(rows.map((row) => [String(row.tokenId), row])), [rows]);
@@ -163,7 +165,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
           keyboardShouldPersistTaps="handled"
         >
           {state === "loading" && <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />}
-          {state === "failed" && <Text className="text-white/70 text-sm text-center" style={styles.note}>{t("profile.arrange.loadFailed", "Could not load your posts. Close this and try again.")}</Text>}
+          {state === "failed" && <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />}
           {state === "ready" && rows.length === 0 && <Text className="text-white/70 text-sm text-center" style={styles.note}>{t("profile.arrange.empty", "Nothing to arrange yet. Post something first.")}</Text>}
           {state === "ready" && rows.length > 0 && (
             <View style={styles.grid}>

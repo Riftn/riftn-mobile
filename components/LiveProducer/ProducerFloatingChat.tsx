@@ -426,9 +426,6 @@ const ChatBubble: React.FC<{
                 {displayName}
               </Text>{" "}{item.meta?.content}
             </Text>
-            {item.optimistic ? (
-              <Text className="text-white/30 text-[9px] ml-1">...</Text>
-            ) : null}
           </View>
           {reactionEntries.length > 0 && item.id ? (
             <View className="mt-1 flex-row flex-wrap gap-1" style={{ marginLeft: 34 }}>

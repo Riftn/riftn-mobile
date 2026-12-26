@@ -587,8 +587,6 @@ function ConverterSession() {
 
   const header = (
     <View className="gap-4 pb-4">
-      <ScenePane edge><Text className="text-theme-neutrals-400 text-sm px-4">{t('converter.subtitle')}</Text></ScenePane>
-
       <PageTabs
         value={intake}
         onChange={setIntake}

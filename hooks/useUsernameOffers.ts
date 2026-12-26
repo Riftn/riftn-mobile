@@ -21,6 +21,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsScreenFocused } from './useFocusedInterval';
 import { toastError, toastSuccess } from '../libs/toast';
+import { pollLoaded } from '../libs/poll-loaded';
 import {
   usernameOffersService,
   type MyUsernameOffers,
@@ -63,7 +64,7 @@ export function useMyUsernameOffers(enabled: boolean, owner?: string) {
     // The other side acts from another device: an owner accepting has to reach
     // the bidder's screen quickly, and a paid offer has to leave it.
     staleTime: 5 * 1000,
-    refetchInterval: focused ? 30 * 1000 : false,
+    refetchInterval: pollLoaded(focused ? 30 * 1000 : false),
   });
 }
 

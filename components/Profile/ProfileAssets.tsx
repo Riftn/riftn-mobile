@@ -225,7 +225,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
                   {formatCompactNumber(dhbPosition)} <DhbCoin />
                 </Text>
               </View>
-              <Text className="text-[10px] leading-4 text-white/50 mt-1">
+              <Text className="text-[11px] leading-4 text-white/50 mt-1">
                 {t("assets.stakedIncludesUnstaking")}
               </Text>
             </View>

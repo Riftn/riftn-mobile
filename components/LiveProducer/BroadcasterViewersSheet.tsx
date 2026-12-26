@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, Text, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -71,14 +72,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
       {query.isPending || waitingForRoom ? (
         <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : query.isError && !roomViewers.length ? (
-        <View className="py-3">
-          <Text accessibilityLiveRegion="polite" className="text-sm text-theme-neutrals-400">
-            {t("liveAudience.viewersFailed", "Could not load viewers.")}
-          </Text>
-          <Pressable accessibilityRole="button" onPress={() => void query.refetch()} className="min-h-11 justify-center">
-            <Text className="text-sm font-medium text-white">{t("common.retry", "Retry")}</Text>
-          </Pressable>
-        </View>
+        <LoadErrorState compact onRetry={query.refetch} />
       ) : viewers.length === 0 ? (
         <Text accessibilityLiveRegion="polite" className="py-4 text-sm text-theme-neutrals-400">
           {t("liveAudience.noViewersSharing", "No viewers to show.")}

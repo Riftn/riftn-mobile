@@ -16,6 +16,7 @@ import {
 } from "../../libs/notificationMute";
 import { Divider } from "./SettingsPrimitives";
 import { personName, personHandle } from "../../libs/person-name";
+import LoadErrorState from "../ui/LoadErrorState";
 
 /**
  * Settings > Notifications > Muted accounts: everyone muted with "Mute
@@ -28,7 +29,7 @@ export default function MutedNotificationAccounts() {
   const me = user?.walletAddress || user?.address;
   const queryClient = useQueryClient();
   const key = mutedAccountsKey(me);
-  const { data, isLoading } = useQuery({ queryKey: key, queryFn: listNotificationMutedAccounts, enabled: !!me, staleTime: 60_000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: key, queryFn: listNotificationMutedAccounts, enabled: !!me, staleTime: 60_000 });
   const unmute = useMutation({
     mutationFn: (address: string) => setNotificationMutedAccount(address, false),
     onMutate: async (address) => {
@@ -57,7 +58,8 @@ export default function MutedNotificationAccounts() {
       <Text className="text-theme-neutrals-500 text-xs mb-2 ml-1">
         {t("notifications.mutedAccountsHint", "Their posts still show. Mute someone from the ⋯ on any notification.")}
       </Text>
-      {!isLoading && items.length === 0 && (
+      {isLoadingError && <LoadErrorState compact onRetry={refetch} />}
+      {!isLoading && !isLoadingError && items.length === 0 && (
         <Text className="text-theme-neutrals-400 text-sm ml-1">{t("notifications.mutedAccountsEmpty", "Nobody muted.")}</Text>
       )}
       <View className="-mx-4">

@@ -6,6 +6,8 @@ import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { useTranslation } from 'react-i18next';
 import { FEED_BUFFER_OPTIONS } from '../../libs/videoBuffering';
 import type { MotionClip } from '../../libs/motionLibrary';
+import SmartImage from '../common/SmartImage';
+import { useKitColors } from '../page/PageKit';
 
 function ComparisonVideo({ url, result, width, height }: { url: string; result: VideoPlayer; width: number; height: number }) {
   const original = useVideoPlayer(url, player => { shareAudioWhenSilent(player); player.bufferOptions = FEED_BUFFER_OPTIONS; player.muted = true; });
@@ -21,6 +23,15 @@ function ComparisonVideo({ url, result, width, height }: { url: string; result: 
   return <VideoView player={original} nativeControls={false} contentFit="contain" surfaceType="textureView" style={{ width, height }} />;
 }
 
+function VersionChip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+  const c = useKitColors();
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress}>
+    <View style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderRadius: c.isMinimal ? 0 : 8, borderColor: on ? 'transparent' : c.hairline, backgroundColor: on ? c.activeBg : 'transparent' }}>
+      <Text style={{ fontWeight: '600', color: on ? c.activeInk : '#FFFFFF' }}>{label}</Text>
+    </View>
+  </Pressable>;
+}
+
 export default function MotionClipPlayer({ clip, width }: { clip: MotionClip; width: number }) {
   const { t } = useTranslation();
   const [version, setVersion] = useState(-1);
@@ -29,9 +40,17 @@ export default function MotionClipPlayer({ clip, width }: { clip: MotionClip; wi
   const sample = clip.variants[Math.max(0, version)];
   const result = useVideoPlayer(version < 0 && !compare ? clip.url : sample?.url ?? clip.url, player => { shareAudioWhenSilent(player); player.bufferOptions = FEED_BUFFER_OPTIONS; player.timeUpdateEventInterval = .25; });
   const height = Math.min(width * 4 / 3, 500);
+  const [playing, setPlaying] = useState(false);
+  // A clip that will not load still needs its buttons.
+  useEffect(() => {
+    const status = result.addListener('statusChange', change => { if (change.status === 'error') setPlaying(true); });
+    return () => status.remove();
+  }, [result]);
   return <View>
     <View style={{ width, height, borderRadius: 14, overflow: 'hidden', backgroundColor: '#09090b' }}>
-      <VideoView player={result} nativeControls contentFit="contain" surfaceType="textureView" style={{ width, height }} />
+      <VideoView player={result} nativeControls={playing || !clip.poster} contentFit="contain" surfaceType="textureView" onFirstFrameRender={() => setPlaying(true)} style={{ width, height }} />
+      {/* The picture that was tapped, until the video has one of its own. */}
+      {playing || !clip.poster ? null : <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}><SmartImage source={{ uri: clip.poster }} contentFit="contain" style={{ width, height }} /></View>}
       {compare && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, height, width: wipe.interpolate({ inputRange: [0, 1], outputRange: [0, width] }), overflow: 'hidden', backgroundColor: '#09090b', borderRightWidth: 1, borderColor: 'white' }}>
         <ComparisonVideo url={clip.url} result={result} width={width} height={height} />
       </Animated.View>}
@@ -40,9 +59,9 @@ export default function MotionClipPlayer({ clip, width }: { clip: MotionClip; wi
       <Slider accessibilityLabel={t('motionLibrary.compare')} minimumValue={0} maximumValue={1} value={.5} onValueChange={value => wipe.setValue(value)} minimumTrackTintColor="white" thumbTintColor="white" style={{ flex: 1, height: 44 }} />
       <Text className="text-xs text-white/70">{t('motionLibrary.remake')}</Text></View>}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ selected: !compare && version < 0 }} onPress={() => { setCompare(false); setVersion(-1); }} className="min-h-11 justify-center rounded-lg border border-white/20 px-4"><Text className="text-white">{t('motionLibrary.original')}</Text></Pressable>
-      {clip.variants.map((_, index) => <Pressable key={index} accessibilityRole="button" accessibilityState={{ selected: !compare && version === index }} onPress={() => { setCompare(false); setVersion(index); }} className="min-h-11 justify-center rounded-lg border border-white/20 px-4"><Text className="text-white">{t('motionLibrary.version', { count: index + 1 })}</Text></Pressable>)}
-      {!!clip.variants.length && <Pressable accessibilityRole="button" accessibilityState={{ selected: compare }} onPress={() => setCompare(value => !value)} className="min-h-11 justify-center rounded-lg border border-white/20 px-4"><Text className="text-white">{t('motionLibrary.compare')}</Text></Pressable>}
+      <VersionChip on={!compare && version < 0} label={t('motionLibrary.original')} onPress={() => { setCompare(false); setVersion(-1); }} />
+      {clip.variants.map((_, index) => <VersionChip key={index} on={!compare && version === index} label={t('motionLibrary.version', { count: index + 1 })} onPress={() => { setCompare(false); setVersion(index); }} />)}
+      {!!clip.variants.length && <VersionChip on={compare} label={t('motionLibrary.compare')} onPress={() => setCompare(value => !value)} />}
     </ScrollView>
   </View>;
 }

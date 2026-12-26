@@ -5,6 +5,7 @@
  * every saved version with one-tap restore.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import * as Clipboard from "expo-clipboard";
@@ -60,6 +61,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
   const [busy, setBusy] = useState(false);
   const [slug, setSlug] = useState(project.slug ?? "");
   const [versions, setVersions] = useState<BuilderVersion[] | null>(null);
+  const [versionsFailed, setVersionsFailed] = useState(false);
   const user = useUser() as any;
   const wallet: string = (user?.walletAddress || user?.address || "").toLowerCase();
   const [onArcade, setOnArcade] = useState(false);
@@ -67,7 +69,8 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
   useEffect(() => setSlug(project.slug ?? ""), [project.slug]);
 
   const loadVersions = useCallback(() => {
-    builderApi.versions(project.id).then((r) => setVersions(r.versions)).catch(() => setVersions([]));
+    setVersionsFailed(false);
+    builderApi.versions(project.id).then((r) => setVersions(r.versions)).catch(() => setVersionsFailed(true));
   }, [project.id]);
 
   useEffect(() => {
@@ -216,7 +219,9 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
 
         <View>
           <Text style={h}>{t("builder.manage.versions")}</Text>
-          {versions === null ? (
+          {versionsFailed ? (
+            <LoadErrorState compact onRetry={loadVersions} />
+          ) : versions === null ? (
             <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : versions.length === 0 ? (
             <Text style={dim}>{t("builder.manage.noVersions")}</Text>

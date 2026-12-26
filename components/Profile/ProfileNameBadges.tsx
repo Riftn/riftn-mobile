@@ -9,8 +9,9 @@
  *
  * Twin of web's components/app/profile/ProfileNameBadges.tsx.
  */
-import React, { FC, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, Text, View } from "react-native";
+import React, { FC, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Stop } from "react-native-svg";
 import Icon, { type IconName } from "../ui/Icon";
@@ -69,15 +70,6 @@ export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undef
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
   const [open, setOpen] = useState(false);
-  const fade = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(fade, {
-      toValue: open ? 1 : 0,
-      duration: open ? 280 : 200,
-      easing: open ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [fade, open]);
 
   const badge = categoryBadgeFor(customs);
   if (!badge) return null;
@@ -139,7 +131,7 @@ export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undef
         </View>
       </View>
       {open ? (
-        <Animated.View style={{ flexShrink: 1, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
+        <Animated.View entering={FadeIn.duration(280)} style={{ flexShrink: 1 }}>
           <Text
             numberOfLines={1}
             style={{

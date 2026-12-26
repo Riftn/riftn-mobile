@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useId, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useId, useState } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -49,17 +49,20 @@ export function ActivityPage({ play, cover, face, own, paused, muted, onReady }:
   muted: boolean;
   onReady: () => void;
 }) {
-  // A live without a picture stands on the viewer's own backdrop (their face,
-  // blurred) until its video is there. Black in between read as a broken page.
-  const bare = !!play.live && !cover;
+  // The card stands on the viewer's own backdrop (their face, blurred) until its
+  // picture is there; a live without one, until its video is. Black in between
+  // read as a broken page.
+  const [arrived, setArrived] = useState(false);
+  const ready = useCallback(() => { setArrived(true); onReady(); }, [onReady]);
+  const bare = !arrived || (!!play.live && !cover);
   return (
     <View style={[StyleSheet.absoluteFill, styles.root, bare && styles.clear]}>
       {play.live ? (
-        <LiveSlide play={play} own={own} cover={cover} paused={paused} muted={muted} onReady={onReady} />
+        <LiveSlide play={play} own={own} cover={cover} paused={paused} muted={muted} onReady={ready} />
       ) : play.show ? (
-        <ShowSlide show={play.show} play={play} cover={cover} face={face} paused={paused} muted={muted} onReady={onReady} />
+        <ShowSlide show={play.show} play={play} cover={cover} face={face} paused={paused} muted={muted} onReady={ready} />
       ) : (
-        <CoverSlide play={play} cover={cover} face={face} onReady={onReady} />
+        <CoverSlide play={play} cover={cover} face={face} onReady={ready} />
       )}
     </View>
   );
@@ -366,6 +369,8 @@ function PostSlide({ text, video, views, play, cover, face, paused, onReady }: {
   const [broken, setBroken] = useState(false);
   const picture = broken ? null : cover;
   const pictured = !!video || !!picture;
+  // Their mark brings its black page with it: the page first was an empty one.
+  const [marked, setMarked] = useState(!face);
   return (
     <>
       {video ? (
@@ -375,10 +380,11 @@ function PostSlide({ text, video, views, play, cover, face, paused, onReady }: {
       ) : picture ? (
         <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={onReady} onError={() => setBroken(true)} />
       ) : (
-        <>
+        <View collapsable={false} style={[StyleSheet.absoluteFill, { opacity: marked ? 1 : 0 }]}>
           <LinearGradient colors={[BLACK, BLACK, "hsla(240,10%,10%,1)"]} locations={[0, 0.66, 1]} style={StyleSheet.absoluteFill} />
-          {face ? <Image source={{ uri: face }} style={[styles.mark, { top: insets.top + 66 }]} contentFit="contain" onLoad={onReady} /> : null}
-        </>
+          {face ? <Image source={{ uri: face }} style={[styles.mark, { top: insets.top + 66 }]} contentFit="contain"
+            onLoad={() => { setMarked(true); onReady(); }} onError={() => setMarked(true)} /> : null}
+        </View>
       )}
       {pictured ? <CardMelt src={cover} kind={play.kind} /> : null}
       <CardWords lift={play.heart ? REACTIONS_HEIGHT : 0} kind={play.kind} title={play.title || text} size={play.title && pictured ? undefined : "text"} line={viewsLine(views, t) ?? play.detail} />

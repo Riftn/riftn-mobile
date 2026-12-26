@@ -307,8 +307,8 @@ const styles = StyleSheet.create({
   },
   earnBox: { alignItems: "flex-end", width: 88 },
   earnValue: { color: "#D4D4D8", fontSize: 13, fontWeight: "700" },
-  earnDelta: { fontSize: 10, marginTop: 1 },
-  earnDeltaMuted: { color: "#6F7174", fontSize: 10, marginTop: 1 },
+  earnDelta: { fontSize: 11, marginTop: 1 },
+  earnDeltaMuted: { color: "#6F7174", fontSize: 11, marginTop: 1 },
   platformNote: { color: "#A6A9AC", fontSize: 12, marginTop: 6 },
   estimatorBox: {
     borderTopWidth: StyleSheet.hairlineWidth,

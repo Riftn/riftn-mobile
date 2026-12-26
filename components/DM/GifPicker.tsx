@@ -243,7 +243,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                     />
                   )}
                   {/* GIPHY's attribution mark — a brand string, kept in English on web too. */}
-                  <Text className="text-[10px] text-theme-neutrals-500 text-center pt-2">{t("dm.poweredBy", { name: "GIPHY" })}</Text>
+                  <Text className="text-[11px] text-theme-neutrals-500 text-center pt-2">{t("dm.poweredBy", { name: "GIPHY" })}</Text>
                 </>
               )}
             </>

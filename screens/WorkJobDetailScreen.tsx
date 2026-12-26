@@ -133,9 +133,9 @@ export default function WorkJobDetailScreen() {
   // A shared link (dehub.io/bounty/7) carries the job_number, but the child
   // tables key on the job's uuid, so they wait for the job when given a number.
   const jobUuid = /^\d+$/.test(jobId) ? job?.id : jobId;
-  const { data: applications = [] } = useJobApplications(jobUuid);
+  const { data: applications = [], isLoading: applicationsLoading, isLoadingError: applicationsFailed, refetch: refetchApplications } = useJobApplications(jobUuid);
   const applicationComments = useJobApplicationComments(job?.job_type === "contract" ? jobUuid : undefined);
-  const { data: submissions = [] } = useJobSubmissions(jobUuid);
+  const { data: submissions = [], isLoading: submissionsLoading, isLoadingError: submissionsFailed, refetch: refetchSubmissions } = useJobSubmissions(jobUuid);
   const { data: reviews = [] } = useJobReviews(jobUuid);
 
   const applyMutation = useApplyToJob();
@@ -230,7 +230,7 @@ export default function WorkJobDetailScreen() {
         <ScreenHeader title={t("work.bounty")} />
         {/* A fetch error is not a missing bounty — offer a retry instead. */}
         {isError ? (
-          <LoadErrorState message={t("work.jobLoadFailed")} onRetry={() => refetch()} />
+          <LoadErrorState onRetry={() => refetch()} />
         ) : (
           <PageEmpty icon="bounties" title={t("work.detail.notFound")} />
         )}
@@ -355,12 +355,7 @@ export default function WorkJobDetailScreen() {
           {job.job_type === "contract" && (
             <PageSection title={t("work.detail.applicants", { count: applications.length })}>
               {applicationComments.isError && (
-                <View style={{ marginBottom: 12, gap: 6 }}>
-                  <Text accessibilityRole="alert" style={styles.dim}>{t("comments.loadFailed")}</Text>
-                  <Pressable accessibilityRole="button" onPress={() => applicationComments.refetch()}>
-                    <Text style={styles.dim}>{t("common.tryAgain")}</Text>
-                  </Pressable>
-                </View>
+                <LoadErrorState compact onRetry={applicationComments.refetch} />
               )}
               {canApply && (
                 <View style={{ marginBottom: 14, gap: 8 }}>
@@ -391,7 +386,11 @@ export default function WorkJobDetailScreen() {
                 </View>
               )}
 
-              {applications.length === 0 ? (
+              {applicationsLoading ? (
+                <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0 }} />
+              ) : applicationsFailed ? (
+                <LoadErrorState compact onRetry={refetchApplications} />
+              ) : applications.length === 0 ? (
                 <Text style={styles.dim}>{t("work.detail.noApplicants")}</Text>
               ) : (
                 applications.map((a, i) => (
@@ -488,7 +487,11 @@ export default function WorkJobDetailScreen() {
                 </View>
               )}
 
-              {submissions.length === 0 ? (
+              {submissionsLoading ? (
+                <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0 }} />
+              ) : submissionsFailed ? (
+                <LoadErrorState compact onRetry={refetchSubmissions} />
+              ) : submissions.length === 0 ? (
                 <Text style={styles.dim}>{t("work.detail.noSubmissions")}</Text>
               ) : (
                 submissions.map((s, i) => {

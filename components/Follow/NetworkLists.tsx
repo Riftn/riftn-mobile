@@ -297,7 +297,7 @@ export default function NetworkLists({
           {loading ? (
             <PageContentSkeleton section count={6} />
           ) : error ? (
-            <LoadErrorState message={t("network.actionFailed")} onRetry={() => setReloadKey((k) => k + 1)} />
+            <LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />
           ) : (
             <FlatList
               data={shown}

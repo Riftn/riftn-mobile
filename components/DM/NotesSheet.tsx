@@ -786,6 +786,21 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
   );
 }
 
+/**
+ * True for a moment after the chats are ready while it is not known yet whether
+ * the Status row stands above them. Drawn first, they were pushed down by it.
+ */
+export function useStatusRowPlacing(enabled: boolean, chatsReady: boolean): boolean {
+  const { isLoading, failureCount } = useQuery({ queryKey: NOTES_QUERY_KEY, queryFn: getNotes, staleTime: 60_000, enabled });
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!chatsReady) return;
+    const timer = setTimeout(() => setWaited(true), 700);
+    return () => clearTimeout(timer);
+  }, [chatsReady]);
+  return isLoading && failureCount === 0 && !waited;
+}
+
 /** The Status row at the top of Chat, for signed-in people. */
 export function StatusRow({ me, onOpen, bottomSpacing = 0 }: { bottomSpacing?: number; me: StoryAuthor | null; onOpen: (entry: NoteEntry | null) => void }) {
   const { t } = useTranslation();

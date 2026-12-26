@@ -5,6 +5,7 @@
  * an ornament, one-tap entry, the live draw and the provably fair check.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import Svg, { Path } from "react-native-svg";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -215,7 +216,7 @@ function JackpotTree({ tree, winner, me, emptyText, title }: {
             </View>
           </GestureDetector>
         )}
-        {!visible.length && <Text style={styles.treeEmpty}>{emptyText}</Text>}
+        {!visible.length && emptyText ? <Text style={styles.treeEmpty}>{emptyText}</Text> : null}
       </View>
       <View style={styles.treeBar}>
         <View accessibilityLiveRegion="polite" style={{ flex: 1, alignItems: "center" }}>
@@ -392,7 +393,9 @@ export default function JackpotScreen() {
             <Text style={styles.heading}>{tx("heading")}</Text>
             <Text style={styles.body}>{tx("intro")}</Text>
 
-            {!data ? (
+            {status.isLoadingError ? (
+              <LoadErrorState compact onRetry={status.refetch} />
+            ) : !data ? (
               <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 40 }} />
             ) : (
               <>
@@ -508,7 +511,7 @@ export default function JackpotScreen() {
         <PageSection title={tx("treeTitle")}>
             <Text className="text-theme-neutrals-400" style={[styles.sectionBody, { marginBottom: 12 }]}>{tx("treeHint")}</Text>
             <KeepDarkScope>
-              <JackpotTree tree={tree} me={me} winner={winner?.address} emptyText={tx("emptyTree")} title={tx("treeTitle")} />
+              <JackpotTree tree={tree} me={me} winner={winner?.address} emptyText={data ? tx("emptyTree") : ""} title={tx("treeTitle")} />
             </KeepDarkScope>
           </PageSection>
         </View>

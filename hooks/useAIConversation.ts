@@ -292,7 +292,8 @@ async function appendRemoteMessage(
   }
 }
 
-async function fetchRemoteConversations(wallet: string): Promise<ConversationEntry[]> {
+/** Null when the account's list could not be read: that is not the same as having no threads. */
+async function fetchRemoteConversations(wallet: string): Promise<ConversationEntry[] | null> {
   try {
     const { data, error } = await withWalletHeader(
       supabase
@@ -312,7 +313,7 @@ async function fetchRemoteConversations(wallet: string): Promise<ConversationEnt
     }));
   } catch (err) {
     log.error('remote conversation list failed:', err);
-    return [];
+    return null;
   }
 }
 
@@ -399,7 +400,7 @@ export async function fetchAssistantMedia(wallet: string): Promise<AssistantMedi
     return items;
   } catch (err) {
     log.error('media fetch failed:', err);
-    return [];
+    throw err;
   }
 }
 
@@ -432,6 +433,7 @@ export function useAIConversation(userId: string, surface = 'assistant') {
   const [conversations, setConversations] = useState<ConversationEntry[]>([]);
   const [postContext, setPostContext] = useState<AIPostContext | undefined>();
   const [loading, setLoading] = useState(false);
+  const [historyFailed, setHistoryFailed] = useState(false);
   const isMounted = useRef(true);
   /** Remote id for the open thread, so each turn appends to the same row set. */
   const remoteIdRef = useRef<string | null>(null);
@@ -478,12 +480,13 @@ export function useAIConversation(userId: string, surface = 'assistant') {
       const merged = [
         ...index,
         ...postChats.filter((p) => !seenIds.has(p.id)),
-        ...remote.filter((r) => !localRemoteIds.has(r.remoteId!)),
+        ...(remote ?? []).filter((r) => !localRemoteIds.has(r.remoteId!)),
       ];
       merged.sort((a, b) => b.updatedAt - a.updatedAt);
-      if (isMounted.current) setConversations(merged);
+      if (isMounted.current) { setConversations(merged); setHistoryFailed(remote === null); }
     } catch (err) {
       log.error('Failed to load conversations', err);
+      if (isMounted.current) setHistoryFailed(true);
     } finally {
       historyIndexLoaded.current = true;
       if (isMounted.current) setLoading(false);
@@ -805,6 +808,7 @@ export function useAIConversation(userId: string, surface = 'assistant') {
     conversations,
     postContext,
     loading,
+    historyFailed,
     restoring,
     startNewConversation,
     appendLocalMessage,

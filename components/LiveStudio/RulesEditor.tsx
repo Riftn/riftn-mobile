@@ -7,6 +7,7 @@
  * creator's own screens only.
  */
 import React, { useEffect, useRef, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
@@ -43,7 +44,7 @@ const numberIn = (raw: string, min: number, max: number) => Math.min(max, Math.m
 export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: { hasAlertWidget: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+  const { data, isLoading, isError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
   const [rules, setRules] = useState<LiveRule[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -96,7 +97,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
   });
 
   if (isLoading) return <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} />;
-  if (isError) return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.rules.loadFailed")}</Text>;
+  if (isError) return <LoadErrorState compact onRetry={refetch} />;
 
   const needsAlertWidget = !hasAlertWidget && rules.some((r) => r.enabled && r.actions.some((a) => a.type === "alert"));
 

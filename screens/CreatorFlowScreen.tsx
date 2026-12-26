@@ -1,4 +1,5 @@
 import ThemePanel from '../components/ui/ThemePanel';
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * CreatorFlowScreen — /creator/flow
@@ -182,7 +183,7 @@ export default function CreatorFlowScreen() {
       <ScreenHeader title={t("creatorFlow.title")} rightContent={canvasButton} />
 
       {!wallet ? (
-        <PageEmpty
+        <PageEmpty icon="command"
           title={t("creatorFlow.signInToSee")}
           action={<KitButton label={t("creatorFlow.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
         />
@@ -203,12 +204,9 @@ export default function CreatorFlowScreen() {
             flows.isLoading ? (
               <PageContentSkeleton style={{ marginTop: 24 }} />
             ) : flows.isError ? (
-              <PageEmpty
-                title={t("creatorFlow.loadFailed")}
-                action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void flows.refetch()} />}
-              />
+              <LoadErrorState onRetry={flows.refetch} />
             ) : (
-              <PageEmpty title={t("creatorFlow.noFlows")} />
+              <PageEmpty icon="command" title={t("creatorFlow.noFlows")} />
             )
           }
           renderItem={({ item, index }) => (

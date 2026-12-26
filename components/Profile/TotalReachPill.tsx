@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { SvgXml } from "react-native-svg";
+import { BrandMark } from "../ui/BrandMark";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../services/supabase";
@@ -100,11 +100,7 @@ const TotalReachPill: React.FC<TotalReachPillProps> = ({ source, followers, wall
             <ReachRow
               key={entry.platform}
               icon={
-                <SvgXml
-                  xml={PLATFORM_SVG[entry.platform].replace(/currentColor/g, ICON_COLOR)}
-                  width={18}
-                  height={18}
-                />
+                <BrandMark xml={PLATFORM_SVG[entry.platform]} size={18} color={ICON_COLOR} />
               }
               label={entry.verified ? `${entry.label} · ${t("miniApps.badge.verified")}` : entry.label}
               value={entry.count}

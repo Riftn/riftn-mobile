@@ -5,6 +5,7 @@
  * platform's main chat.
  */
 import React, { useEffect, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
@@ -63,7 +64,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: delegatedBansKey }),
     onError: () => toastError(t("liveStudio.moderation.saveFailed")),
   });
-  const { data, isLoading, isError } = useQuery<MyStreamModeration>({
+  const { data, isLoading, isError, refetch } = useQuery<MyStreamModeration>({
     queryKey: myModerationKey,
     queryFn: getMyStreamModeration,
     staleTime: 15_000,
@@ -129,7 +130,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
 
   if (isLoading) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
   if (isError || !data || !settings) {
-    return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.moderation.loadFailed")}</Text>;
+    return <LoadErrorState compact onRetry={refetch} />;
   }
 
   return (
@@ -221,7 +222,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
         <View className="gap-2">
           <Label>{t("liveStudio.moderation.delegatedBans")}</Label>
           {delegated.isError ? (
-            <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.moderation.loadFailed")}</Text>
+            <LoadErrorState compact onRetry={delegated.refetch} />
           ) : delegated.data?.bans.map(({ creator, banned }) => (
             <View key={creator.address}>
               <Text className="text-theme-neutrals-400 text-sm">{nameOf(creator)}</Text>

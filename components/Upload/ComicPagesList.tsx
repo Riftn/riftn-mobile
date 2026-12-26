@@ -26,7 +26,7 @@ const ComicPageRow = React.memo(function ComicPageRow({ page, index: i, onCaptio
     >
       <View style={{ alignItems: "center", gap: 4 }}>
         <Image source={{ uri: page.uri }} style={{ width: 56, height: 72, borderRadius: 8 }} contentFit="cover" />
-        <Text style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, fontFamily: "monospace" }}>
+        <Text style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontFamily: "monospace" }}>
           {i === 0 ? t("comic.editor.cover", { defaultValue: "Cover" }) : String(i + 1).padStart(2, "0")}
         </Text>
       </View>

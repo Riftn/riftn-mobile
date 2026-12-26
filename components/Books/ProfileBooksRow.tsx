@@ -43,7 +43,7 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
             <BookCover book={b} width={44} rounded={5} />
             <View style={styles.details}>
               <Text numberOfLines={2} style={styles.title}>{b.title}</Text>
-              <Text numberOfLines={1} style={styles.small}>{tx("chaptersCount", { n: formatCount(b.chapterCount) })}</Text>
+              <Text numberOfLines={1} style={styles.small}>{tx("chaptersCount", { count: b.chapterCount, n: formatCount(b.chapterCount) })}</Text>
             </View>
           </Pressable>
         ))}

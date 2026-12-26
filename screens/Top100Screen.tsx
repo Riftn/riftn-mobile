@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { PAGE_LEAD } from "../libs/pageLead";
 /**
@@ -214,7 +215,7 @@ export default function Top100Screen() {
             ) : null
           }
           ListEmptyComponent={
-            <PageEmpty icon="stats" title={search ? t("top100.noSearchResults") : t("top100.loadFailed")} />
+            search && all.length ? <PageEmpty icon="stats" title={t("top100.noSearchResults")} /> : <LoadErrorState onRetry={onRefresh} />
           }
         />
       )}

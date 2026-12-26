@@ -36,12 +36,11 @@ describe('affiliate screen after a failed load', () => {
     expect(source).not.toContain('(!stats?.code || !imgLoaded)');
   });
 
-  it('shows the no-code message on the share card, and tapping it retries', () => {
+  it('says on the share card that it could not load, with a retry', () => {
     const start = source.indexOf('{!loading && !stats?.code && (');
     expect(start).toBeGreaterThan(-1);
-    const block = source.slice(start, source.indexOf('</Pressable>', start));
-    expect(block).toContain('onPress={onRefresh}');
-    expect(block).toContain('t("affiliate.noCode")');
+    const block = source.slice(start, source.indexOf('</View>', start));
+    expect(block).toContain('<LoadErrorState compact onRetry={onRefresh} />');
   });
 
   it('shows a dash instead of 0 when there are no stats', () => {

@@ -150,7 +150,7 @@ const GiftTierTile = React.memo(function GiftTierTile({
             {t(`liveGift.tier.${item.key}`, { defaultValue: item.name }) as string}
           </Text>
           <View className="flex-row items-center gap-1">
-            <Text className="text-white/60 text-[10px]">
+            <Text className="text-white/60 text-[11px]">
               {item.min.toLocaleString()}
             </Text>
             <DhbCoin size={11} />

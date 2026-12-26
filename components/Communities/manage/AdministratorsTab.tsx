@@ -21,6 +21,7 @@ import { memberMatches, useCommunityMembersQuery, useMemberIdentities } from "..
 import type { Community, CommunityMember } from "../../../types/community";
 import { AdminRightsSheet } from "./AdminRightsSheet";
 import { MemberIdentity } from "./MemberIdentity";
+import LoadErrorState from "../../ui/LoadErrorState";
 
 /** Rows are plain views in a sheet with no virtualisation — keep them bounded. */
 const PAGE_SIZE = 30;
@@ -37,7 +38,7 @@ function countRights(member: CommunityMember): number {
 
 export function AdministratorsTab({ community, membership }: Props) {
   const { t } = useTranslation();
-  const { data: members, isLoading } = useCommunityMembersQuery(community.id);
+  const { data: members, isLoading, isError, refetch } = useCommunityMembersQuery(community.id);
   const abilities = useMemo(
     () => getCommunityAbilities(community, membership),
     [community, membership],
@@ -84,6 +85,7 @@ export function AdministratorsTab({ community, membership }: Props) {
       <PageContentSkeleton section round count={4} style={{ paddingVertical: 12 }} />
     );
   }
+  if (isError && !members) return <LoadErrorState compact onRetry={refetch} />;
 
   const shownAdmins = roster.admins.slice(0, adminLimit);
   const owner = roster.owner;

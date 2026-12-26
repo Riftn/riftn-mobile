@@ -10,7 +10,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
  */
 const folder = resolve(__dirname, "../../screens");
 /** Pages with no bar over them, plus the Arcade hub, whose layout is being redrawn. */
-const WITHOUT_BAR = new Set(["Arcade", "ArcadeChessOnline", "SignInTv", "AIChat", "CreatorFlow", "CreatorFlowView", "Creator", "LaunchpadCreate", "WorkEdit", "WorkPost", "Maboroshi", "BuilderPreview", "UploadQueue", "LiveStudio", "VideoRemix", "StageRecording", "Builder", "Okey", "TV", "Cinema"]);
+const WITHOUT_BAR = new Set(["Arcade", "Chestard", "ArcadeChessOnline", "SignInTv", "AIChat", "CreatorFlow", "CreatorFlowView", "Creator", "LaunchpadCreate", "WorkEdit", "WorkPost", "Maboroshi", "BuilderPreview", "UploadQueue", "LiveStudio", "VideoRemix", "StageRecording", "Builder", "Okey", "TV", "Cinema"]);
 
 it("every list on a page with the bottom bar ends above it", () => {
   const short = readdirSync(folder)

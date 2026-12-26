@@ -20,6 +20,7 @@ import { TokenPayRows } from "../Subscription/TokenPayRows";
 import BuyTokensSheet from "../Wallet/BuyTokensSheet";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useCreatorPlans } from "../../hooks/useCreatorPlans";
 import { buildContract, useWeb3Provider } from "../../hooks/use-web3";
 import { useAuthActions } from "../../context/AuthContext";
@@ -56,7 +57,7 @@ const planKey = (p: SubscriptionPlan) => String((p as any).id || (p as any)._id)
 
 function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId }: Props) {
   const { t } = useTranslation();
-  const { publishedPlans, isLoading } = useCreatorPlans(visible ? creatorAddress : null);
+  const { publishedPlans, isLoading, failed, refetch } = useCreatorPlans(visible ? creatorAddress : null);
   const buyable = useMemo(() => publishedPlans.filter((p: any) => p.isActive !== false), [publishedPlans]);
   const [planId, setPlanId] = useState<string | null>(null);
   const plan = buyable.find((p) => planKey(p) === planId) ?? buyable[0];
@@ -156,6 +157,8 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
 
         {isLoading ? (
           <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+        ) : failed ? (
+          <LoadErrorState compact onRetry={refetch} />
         ) : !buyable.length ? (
           <Text className="text-theme-neutrals-400 text-sm">
             {t("liveHype.gift.noPlans", { name: creatorName || t("liveOverlay.someone", { defaultValue: "Someone" }) })}

@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
+import LoadErrorState from '../ui/LoadErrorState';
 /**
  * Support Ticket Sheet
  * ====================
@@ -319,7 +320,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
 
             {isLoading && <PageContentSkeleton section={false} shape="controls" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
 
-            {isError && !isLoading && <Text style={s.empty}>{t('support.loadFailed')}</Text>}
+            {isError && !isLoading && <LoadErrorState compact onRetry={refetch} />}
 
             {isEmpty && <Text style={s.empty}>{t('support.noTickets')}</Text>}
 

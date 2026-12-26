@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useSceneText } from "../../theme/sceneText";
 import {
   View,
@@ -318,6 +319,8 @@ function PinPickerModal({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [communities, setCommunities] = useState<Community[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -325,19 +328,20 @@ function PinPickerModal({
     if (!visible || !walletAddress) return;
     let cancelled = false;
     setLoading(true);
+    setFailed(false);
     getUserCommunities(walletAddress)
       .then((rows) => {
         if (cancelled) return;
         setCommunities(rows.map((r) => r.communities).filter((c) => c?.id));
       })
-      .catch(() => setCommunities([]))
+      .catch(() => { if (!cancelled) setFailed(true); })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [visible, walletAddress]);
+  }, [visible, walletAddress, tries]);
 
   const togglePin = async (community: Community) => {
     if (!walletAddress || busyId) return;
@@ -372,6 +376,8 @@ function PinPickerModal({
           <Text style={styles.modalTitle}>{t("communities.pinToProfile")}</Text>
           {loading ? (
             <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+          ) : failed ? (
+            <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} />
           ) : communities.length === 0 ? (
             <Text style={styles.modalEmpty}>{t("communities.noCommunities")}</Text>
           ) : (

@@ -7,6 +7,7 @@
  * Stages and events by day (libs/event-timeline.ts).
  */
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { usePurchaseOfferVisible } from "../config/storefront";
 import { View, Text, StyleSheet, Pressable, FlatList, useWindowDimensions } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -53,6 +54,7 @@ import {
 } from "../services/events.service";
 import { wallRows } from "../components/common/RowWall";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const FILTERS: { key: EventsFilter; labelKey: string }[] = [
   { key: "upcoming", labelKey: "stages.tabUpcoming" },
@@ -177,7 +179,7 @@ export default function EventsScreen() {
   const { data: events = NO_EVENTS, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ["events", filter, wallet],
     queryFn: () => getEvents(filter, wallet),
-    refetchInterval: onUpcoming ? REFRESH_MS : false,
+    refetchInterval: pollLoaded(onUpcoming ? REFRESH_MS : false),
   });
   const { data: past = NO_EVENTS } = useQuery({
     queryKey: ["events", "past", wallet],
@@ -298,10 +300,7 @@ export default function EventsScreen() {
       {isLoading ? (
         <PageContentSkeleton count={6} />
       ) : isError ? (
-        <PageEmpty
-          title={t("events.loadFailed")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-        />
+        <LoadErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={onUpcoming ? NO_EVENTS : events}

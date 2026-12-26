@@ -1,5 +1,6 @@
 /** One job on its own screen (riftn.com/careers/<company>/<job>), under a link anyone can read. */
 import React, { useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { KeyboardAvoidingView, Pressable, ScrollView, Share, Text, View } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
@@ -75,7 +76,7 @@ export default function JobScreen() {
           {error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} body={t("careers.noCompanyBody")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (
-            <PageEmpty icon="careers" title={t("common.somethingWentWrong")} action={<KitButton label={t("common.retry")} onPress={() => { void refetch(); }} />} />
+            <LoadErrorState onRetry={refetch} />
           )) : null}
           {company && !job && (
             <PageEmpty icon="careers" title={t("careers.jobGone")} body={t("careers.jobGoneBody", { company: company.name })} action={<KitButton variant="quiet" label={t("careers.allJobs")} onPress={openCompany} />} />
