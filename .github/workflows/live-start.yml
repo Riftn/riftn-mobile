@@ -32,9 +32,9 @@ jobs:
           N=http://127.0.0.1:8091/steady/$ID-aac/index.m3u8
           P=http://127.0.0.1:8090/plain/$ID-aac/index.m3u8
           for n in 1 2; do
-            ./play "steady-wait" "$N" 0 1 25 || true
-            ./play "ll-wait-buf0" "$D" 0 1 25 || true
-            ./play "ll-wait-buf3" "$D" 3 1 25 || true
-            ./play "ll-wait-buf6" "$D" 6 1 25 || true
-            ./play "ll-app-now" "$D" 3 0 25 1 || true
+            ./play "ll-wait-back3" "$D" 3 1 25 0 3 || true
+            ./play "ll-wait-back6" "$D" 3 1 25 0 6 || true
+            ./play "ll-wait-back6-buf6" "$D" 6 1 25 0 6 || true
+            ./play "ll-wait-back60" "$D" 3 1 25 0 60 || true
+            ./play "ll-wait-lo" "https://live.dehub.io/$ID-lo/index.m3u8" 3 1 25 || true
           done

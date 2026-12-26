@@ -8,6 +8,8 @@ func now() -> Double { Date().timeIntervalSince(t0) }
 func r(_ x: Double) -> String { String(format: "%.2f", x) }
 let item = AVPlayerItem(asset: AVURLAsset(url: url))
 item.preferredForwardBufferDuration = buf
+let back = a.count > 7 ? Double(a[7])! : 0
+if back > 0 { item.automaticallyPreservesTimeOffsetFromLive = true; item.configuredTimeOffsetFromLive = CMTime(seconds: back, preferredTimescale: 600) }
 let out = AVPlayerItemVideoOutput(pixelBufferAttributes: nil)
 item.add(out)
 let player = AVPlayer(playerItem: item)
