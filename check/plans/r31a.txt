@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+b1-photo | link https://riftn.com/app/post/10361 ; wait 16 ; shot post ; xy 360 700 ; wait 7 ; shot photo ; back ; wait 5 ; shot postback
+b2-tip | xy 45 1349 ; wait 8 ; shot tip ; back ; wait 4
+b3-heart | xy 392 1349 ; wait 4 ; shot liked ; xy 392 1349 ; wait 3 ; xy 524 1349 ; wait 4 ; shot marked ; xy 524 1349 ; wait 3
+b4-share | xy 157 1349 ; wait 7 ; shot share ; back ; wait 4
+b5-comments | xy 279 1349 ; wait 9 ; shot comments ; back ; wait 4 ; shot commentsgone ; back ; wait 3
+b6-chat | link https://riftn.com/app/public-chat ; wait 22 ; shot chat ; back ; wait 4
+b7-tabs | xy 265 1412 ; wait 9 ; shot messages ; xy 455 1412 ; wait 9 ; shot assistant ; xy 553 1412 ; wait 9 ; shot search ; xy 166 1412 ; wait 5 ; shot homeagain
+b8-coins | link https://riftn.com/app/playcoins ; wait 9 ; back ; wait 3 ; link https://riftn.com/leaderboard ; wait 10 ; shot leaderboard ; back ; wait 3
+b9-coldchat | stop ; wait 1 ; link https://riftn.com/app/public-chat ; wait 30 ; shot coldchat ; back ; wait 4

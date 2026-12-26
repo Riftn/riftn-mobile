@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+d1-shorts | xy 61 162 ; wait 1 ; link https://riftn.com/app/shorts ; wait 16 ; shot shorts ; swipe 360 1100 360 300 200 ; wait 6 ; shot shorts2
+d2-away | home ; wait 4 ; key 187 ; wait 3 ; xy 360 700 ; wait 7 ; shot shortsback
+d3-lock | key 26 ; wait 4 ; key 26 ; wait 2 ; swipe 360 1200 360 300 200 ; wait 6 ; shot afterlock
+d4-leave | back ; wait 5 ; shot leftshorts
+d5-feedaway | link https://riftn.com/app ; wait 6 ; home ; wait 4 ; key 187 ; wait 3 ; xy 360 700 ; wait 6 ; shot homeback
+d6-stores | link https://riftn.com/app/stores ; wait 10 ; back ; wait 3 ; link https://riftn.com/app/communities ; wait 10 ; shot communities ; xy 360 600 ; wait 10 ; shot community ; back ; wait 3
+d7-settings | link https://riftn.com/app/settings ; wait 10 ; swipe 360 1200 360 300 300 ; wait 3 ; swipe 360 1200 360 300 300 ; wait 3 ; shot settings ; back ; wait 3
+d8-profile | link https://riftn.com/maldoteth ; wait 14 ; shot profile ; swipe 360 1200 360 400 400 ; wait 4 ; shot profile2 ; back ; wait 4
+d9-notes | xy 675 90 ; wait 8 ; shot bell ; back ; wait 4
