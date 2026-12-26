@@ -121,9 +121,11 @@ def step(line):
             for a in base: act(a)
         labels(name); every = [n for n in nodes(ui()) if n["click"] and (n["words"], n["box"]) not in behind and 60 < n["y"] < 1545 and n["box"][3] - n["box"][1] < 1200]
         seen = set(); i = 0
-        want = {n["words"] for n in every if n["words"]}
+        # "7m" becomes "8m" and a badge counts down: compare the words without their numbers.
+        plain = lambda w: re.sub(r"\d+[a-z]?", "", w)
+        want = {plain(n["words"]) for n in every if n["words"]}
         def there():
-            got = {n["words"] for n in nodes(ui()) if n["click"]}
+            got = {plain(n["words"]) for n in nodes(ui()) if n["click"]}
             return front() == PKG and len(want & got) >= .6 * max(1, len(want))
         for n in every:
             # The bar at the bottom is the same on every page: film it once, on Home.
@@ -141,7 +143,7 @@ def step(line):
                 sh("input keyevent 4"); time.sleep(2)
             for again in (0, 1):
                 if there(): break
-                if again: act("stop"); time.sleep(1)
+                if again: act("stop"); time.sleep(1); act("start"); time.sleep(22)
                 for a in base: act(a)
         return
     # Look up the words before filming, so the film holds only the tap.

@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-shortstip | link https://riftn.com/app/shorts ; wait 13 ; tap Tip ; wait 5 ; shot shortstip ; back ; wait 4 ; tap Comments ; wait 6 ; shot shortscomments ; back ; wait 4 ; tap Share ; wait 5 ; shot shortsshare ; back ; wait 4 ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 7
+c02-video | link https://riftn.com/app ; wait 9 ; tap Videos ; wait 8 ; xy 360 600 ; wait 9 ; shot video ; xy 360 400 ; wait 2 ; shot controls ; tap Full screen ; wait 6 ; shot full ; back ; wait 5 ; back ; wait 5
+-h2 | link https://riftn.com/app ; wait 7
+c03-quote | link https://riftn.com/app/post/10361 ; wait 11 ; xy 157 1349 ; wait 5 ; tap Quote ; wait 6 ; shot quote ; type hello ; wait 3 ; shot quotetyped ; back ; wait 3 ; back ; wait 4 ; back ; wait 4
+-h3 | link https://riftn.com/app ; wait 7
+c04-sharestory | link https://riftn.com/app/post/10361 ; wait 11 ; xy 157 1349 ; wait 5 ; tap Share to Story ; wait 9 ; shot sharestory ; back ; wait 5 ; back ; wait 4
+-h4 | link https://riftn.com/app ; wait 7
+c05-profileother | link https://riftn.com/@mike ; wait 12 ; all 20
+-h5 | link https://riftn.com/app ; wait 7
+c06-profilemenu | link https://riftn.com/@mike ; wait 12 ; tap More options ; wait 5 ; new 14
+-h6 | link https://riftn.com/app ; wait 7
+c07-explore | link https://riftn.com/app/explore ; wait 12 ; all 16
+-h7 | link https://riftn.com/app ; wait 7
+c08-saved | link https://riftn.com/app/saved ; wait 12 ; all 10

@@ -1,0 +1,20 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+f01-radio | link https://riftn.com/app/music ; wait 20 ; tap Radio ; wait 9 ; shot radio ; xy 360 500 ; wait 8 ; shot radioplay ; back ; wait 5 ; back ; wait 5
+-h1 | link https://riftn.com/app ; wait 7
+f02-stagesrec | link https://riftn.com/app/stages ; wait 12 ; all 12
+-h2 | link https://riftn.com/app ; wait 7
+f03-work | link https://riftn.com/app/work ; wait 12 ; all 10
+-h3 | link https://riftn.com/app ; wait 7
+f04-superpowers | link https://riftn.com/app/superpowers ; wait 12 ; all 10
+-h4 | link https://riftn.com/app ; wait 7
+f05-dao | link https://riftn.com/app/dao ; wait 12 ; all 10
+-h5 | link https://riftn.com/app ; wait 7
+f06-fractions | link https://riftn.com/app/fractions ; wait 12 ; all 10
+-h6 | link https://riftn.com/app ; wait 7
+f07-converter | link https://riftn.com/converter ; wait 12 ; all 8
+-h7 | link https://riftn.com/app ; wait 7
+f08-affiliate | link https://riftn.com/app/affiliate ; wait 12 ; all 8
+-h8 | link https://riftn.com/app ; wait 7
+f09-stats | link https://riftn.com/stats ; wait 12 ; all 10
+-h9 | link https://riftn.com/app ; wait 7
+f10-build | link https://riftn.com/build ; wait 12 ; all 10

@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+b01-event | link https://riftn.com/app/events ; wait 12 ; tap Create event ; wait 7 ; xy 360 500 ; wait 4 ; shot eventkeys ; back ; wait 3 ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 7
+b02-community | link https://riftn.com/app/communities ; wait 12 ; tap Create community ; wait 7 ; shot communitynew ; xy 360 600 ; wait 4 ; shot communitykeys ; back ; wait 3 ; back ; wait 4
+-h2 | link https://riftn.com/app ; wait 7
+b03-commanage | link https://riftn.com/app/communities ; wait 12 ; all 14
+-h3 | link https://riftn.com/app ; wait 7
+b04-store | link https://riftn.com/app/stores ; wait 13 ; tap My store ; wait 7 ; shot mystore ; tap Create ; wait 6 ; shot storenew ; xy 360 700 ; wait 4 ; shot storekeys ; back ; wait 3 ; back ; wait 4 ; back ; wait 4
+-h4 | link https://riftn.com/app ; wait 7
+b05-filters | link https://riftn.com/app ; wait 12 ; xy 56 177 ; wait 6 ; shot filters ; new 18
+-h5 | link https://riftn.com/app ; wait 7
+b06-bell | link https://riftn.com/app/notifications ; wait 12 ; all 14
+-h6 | link https://riftn.com/app ; wait 7
+b07-poll | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Add to your message ; wait 4 ; tap Poll ; wait 5 ; shot poll ; xy 360 900 ; wait 4 ; shot pollkeys ; back ; wait 3 ; back ; wait 4 ; back ; wait 4
+-h7 | link https://riftn.com/app ; wait 7
+b08-menutiles | link https://riftn.com/app ; wait 8 ; xy 40 90 ; wait 5 ; swipe 360 1150 360 450 400 ; wait 3 ; new 40

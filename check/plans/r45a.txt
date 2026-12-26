@@ -1,0 +1,18 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+a01-tray | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Add to your message ; wait 4 ; shot tray ; xy 300 1130 ; wait 4 ; shot traykeys ; back ; wait 3 ; tap Add to your message ; wait 4 ; xy 300 1130 ; wait 3 ; tap Add to your message ; wait 4 ; shot keystotray ; back ; wait 3 ; shot traydown ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 7
+a02-dmadd | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Add to your message ; wait 5 ; new 14
+-h2 | link https://riftn.com/app ; wait 7
+a03-gifkeys | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap GIF & emoji ; wait 6 ; shot gif ; tap GIPHY ; wait 5 ; xy 300 700 ; wait 5 ; shot gifkeys ; back ; wait 3 ; back ; wait 4 ; back ; wait 4
+-h3 | link https://riftn.com/app ; wait 7
+a04-dmprefs | link https://riftn.com/app/messages ; wait 12 ; tap Chat options ; wait 5 ; new 14
+-h4 | link https://riftn.com/app ; wait 7
+a05-status | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Add to your message ; wait 4 ; tap Your status ; wait 6 ; shot status ; back ; wait 5 ; back ; wait 4
+-h5 | link https://riftn.com/app ; wait 7
+a06-reply | link https://riftn.com/app/post/10361 ; wait 11 ; xy 279 1349 ; wait 8 ; tap Reply ; wait 4 ; shot replykeys ; back ; wait 3 ; back ; wait 4 ; back ; wait 4
+-h6 | link https://riftn.com/app ; wait 7
+a07-composer | link https://riftn.com/app ; wait 8 ; xy 360 1412 ; wait 6 ; new 30
+-h7 | link https://riftn.com/app ; wait 7
+a08-story | link https://riftn.com/app ; wait 9 ; xy 60 299 ; wait 7 ; shot storymaker ; back ; wait 5
+-h8 | link https://riftn.com/app ; wait 7
+a09-overview | link https://riftn.com/app/post/10361 ; wait 11 ; tap Ask ; wait 9 ; shot ask ; back ; wait 4 ; back ; wait 4

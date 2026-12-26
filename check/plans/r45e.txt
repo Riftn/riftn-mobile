@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+e01-builder | link https://riftn.com/builder ; wait 13 ; xy 360 1300 ; wait 5 ; type a small shop ; wait 3 ; shot builderkeys ; back ; wait 3 ; back ; wait 5
+-h1 | link https://riftn.com/app ; wait 7
+e02-live | link https://riftn.com/app/live ; wait 12 ; xy 360 600 ; wait 12 ; shot live ; all 12
+-h2 | link https://riftn.com/app ; wait 7
+e03-golive | link https://riftn.com/app/live-studio ; wait 13 ; all 12
+-h3 | link https://riftn.com/app ; wait 7
+e04-upload | link https://riftn.com/app/upload ; wait 13 ; all 16
+-h4 | link https://riftn.com/app ; wait 7
+e05-wallet | link https://riftn.com/app/wallet ; wait 13 ; all 14
+-h5 | link https://riftn.com/app ; wait 7
+e06-premium | link https://riftn.com/app/premium ; wait 13 ; all 8
+-h6 | link https://riftn.com/app ; wait 7
+e07-assistant | link https://riftn.com/app/chat-ai ; wait 12 ; all 14
+-h7 | link https://riftn.com/app ; wait 7
+e08-nonet | link https://riftn.com/app ; wait 9 ; net off ; wait 3 ; xy 553 1412 ; wait 6 ; shot searchoff ; back ; wait 3 ; back ; wait 3 ; link https://riftn.com/app/books ; wait 9 ; shot booksoff ; net on ; wait 10 ; shot bookson ; back ; wait 4

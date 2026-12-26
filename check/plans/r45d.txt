@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+d01-setprofile | link https://riftn.com/app/settings ; wait 14 ; xy 204 100 ; wait 6 ; all 20
+-h1 | link https://riftn.com/app ; wait 7
+d02-setcontent | link https://riftn.com/app/settings ; wait 14 ; xy 524 100 ; wait 6 ; all 18
+-h2 | link https://riftn.com/app ; wait 7
+d03-setmessages | link https://riftn.com/app/settings ; wait 14 ; xy 604 100 ; wait 6 ; all 14
+-h3 | link https://riftn.com/app ; wait 7
+d04-street | link https://riftn.com/arcade ; wait 3 ; shot streetwait ; wait 14 ; shot street ; back ; wait 5
+-h4 | link https://riftn.com/app ; wait 7
+d05-game | link https://riftn.com/arcade/okey ; wait 14 ; shot okey ; back ; wait 5
+-h5 | link https://riftn.com/app ; wait 7
+d06-agents | link https://riftn.com/app/agents ; wait 12 ; all 14
+-h6 | link https://riftn.com/app ; wait 7
+d07-files | link https://riftn.com/app/files ; wait 12 ; all 10
+-h7 | link https://riftn.com/app ; wait 7
+d08-flow | link https://riftn.com/creator/flow ; wait 16 ; all 12
