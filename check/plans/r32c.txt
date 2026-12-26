@@ -1,0 +1,3 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+c1-profile | link https://riftn.com/app/settings ; wait 9 ; all 14
+c2-looks | link https://riftn.com/app/settings ; wait 7 ; xy 284 100 ; wait 5 ; all 14

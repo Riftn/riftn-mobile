@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+e1-open | xy 360 1412 ; wait 9 ; labels create ; type hello there ; wait 3 ; shot typed
+e2-tabs | xy 302 118 ; wait 7 ; shot live ; xy 428 118 ; wait 7 ; shot stage ; xy 532 118 ; wait 7 ; shot article ; xy 186 118 ; wait 6 ; shot postagain
+e3-attach | xy 110 678 ; wait 7 ; shot attach ; back ; wait 5
+e4-music | xy 176 678 ; wait 8 ; shot music ; back ; wait 5
+e5-sticker | xy 310 678 ; wait 7 ; shot sticker ; back ; wait 5
+e6-more | xy 376 678 ; wait 6 ; shot more ; back ; wait 5
+e7-close | xy 656 118 ; wait 5 ; shot closing ; back ; wait 4 ; shot closed
+e8-profile | link https://riftn.com/app/profile ; wait 12 ; labels me ; swipe 360 1200 360 400 400 ; wait 4 ; shot me2 ; swipe 360 400 360 1200 400 ; wait 3 ; back ; wait 4
+e9-flow | link https://riftn.com/creator/flow ; wait 12 ; labels flow ; back ; wait 4

@@ -1,0 +1,5 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+d1-notify | link https://riftn.com/app/settings ; wait 7 ; xy 364 100 ; wait 5 ; all 10
+d2-security | link https://riftn.com/app/settings ; wait 7 ; xy 444 100 ; wait 5 ; all 10
+d3-privacy | link https://riftn.com/app/settings ; wait 7 ; xy 524 100 ; wait 5 ; all 10
+d4-messages | link https://riftn.com/app/settings ; wait 7 ; xy 604 100 ; wait 5 ; all 8

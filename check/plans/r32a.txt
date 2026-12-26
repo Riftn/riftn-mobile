@@ -1,0 +1,7 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a1-photo | link https://riftn.com/app/post/10361 ; wait 16 ; shot post ; xy 360 700 ; wait 9 ; shot photo ; back ; wait 5 ; shot postback ; back ; wait 3
+a2-chat | link https://riftn.com/app/public-chat ; wait 34 ; shot chat ; back ; wait 4
+a3-settings | link https://riftn.com/app/settings ; wait 10 ; shot settings ; swipe 360 1200 360 300 400 ; wait 3 ; shot settings2 ; swipe 360 1200 360 300 400 ; wait 3 ; shot settings3 ; back ; wait 3
+a4-community | link https://riftn.com/app/communities ; wait 10 ; shot communities ; xy 360 600 ; wait 10 ; shot community ; swipe 360 1200 360 400 400 ; wait 3 ; shot community2 ; back ; wait 4
+a5-shorts | link https://riftn.com/app/shorts ; wait 16 ; shot wall ; xy 180 535 ; wait 12 ; shot one ; swipe 360 1150 360 350 250 ; wait 9 ; shot two ; swipe 360 1150 360 350 250 ; wait 9 ; shot three ; back ; wait 5
+a6-search | xy 553 1412 ; wait 8 ; shot explore ; xy 330 90 ; wait 5 ; type music ; wait 7 ; shot results ; back ; wait 3 ; back ; wait 4 ; shot after

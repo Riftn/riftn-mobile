@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+b1-dm | link https://riftn.com/app/messages ; wait 12 ; shot messages ; xy 360 880 ; wait 9 ; labels dm
+b2-keys | xy 330 1330 ; wait 5 ; shot dmkeys ; type hello ; wait 3 ; shot typed ; back ; wait 4 ; shot keysgone
+b3-attach | xy 52 1422 ; wait 6 ; shot attach ; back ; wait 4
+b4-emoji | xy 154 1422 ; wait 7 ; shot emoji ; back ; wait 4 ; shot emojigone
+b5-voice | xy 360 1422 ; wait 5 ; shot voice ; back ; wait 4
+b6-hold | swipe 360 900 360 900 800 ; wait 5 ; shot held ; back ; wait 4
+b7-leave | back ; wait 5 ; shot list ; swipe 360 1100 360 500 400 ; wait 3 ; swipe 360 500 360 1100 400 ; wait 3
+b8-filters | xy 550 90 ; wait 5 ; shot filters ; back ; wait 3 ; xy 660 90 ; wait 5 ; shot newchat ; back ; wait 4
+b9-bell | link https://riftn.com/app ; wait 5 ; xy 675 90 ; wait 8 ; labels bell ; xy 360 420 ; wait 9 ; shot opened ; back ; wait 5 ; shot bellback ; back ; wait 3
