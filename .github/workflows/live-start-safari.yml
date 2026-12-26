@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         c: ['["load4","load4","load4"]']
-        sel: ['lt(mod(t,8),2)*not(mod(n,15))','not(mod(n,30))','not(mod(n,75))']
+        sel: ['1','not(mod(n,3))']
     steps:
       - uses: actions/checkout@v4
       - run: |
