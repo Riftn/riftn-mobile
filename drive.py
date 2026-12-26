@@ -12,11 +12,11 @@ class H(SimpleHTTPRequestHandler):
             self.send_response(204); self.send_header('Content-Length','0'); self.end_headers(); return
         super().do_GET()
 s=ThreadingHTTPServer(('127.0.0.1',8000),H); threading.Thread(target=s.serve_forever,daemon=True).start()
-u='https://live.dehub.io/%s-aac/index.m3u8'%open('stream.txt').read().strip()
+u='http://localhost:8888/t/index.m3u8'
 import sys
 CASES=json.loads(sys.argv[1])
 for c in CASES:
-    last.clear(); subprocess.run(['open','-a','Safari','http://localhost:8000/page.html?m=native&k=%s&u=%s'%(c,u)]); time.sleep(26)
+    last.clear(); subprocess.run(['open','-a','Safari','http://localhost:8000/page.html?m=native&k=%s&u=%s'%(c,u)]); time.sleep(40)
     r=last.get('native')
     if r:
         if r['first']>=0 and r['t']-r['last']>0.5: r['frozen']+=r['t']-r['last']; r['longest']=max(r['longest'],r['t']-r['last']); r['freezes']+=1

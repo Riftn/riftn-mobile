@@ -1,0 +1,11 @@
+hls: yes
+hlsAddress: 127.0.0.1:8888
+hlsVariant: lowLatency
+hlsPartDuration: 500ms
+hlsAlwaysRemux: yes
+hlsSegmentCount: 60
+rtmp: no
+webrtc: no
+srt: no
+paths:
+  all_others:
