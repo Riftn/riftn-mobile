@@ -1226,44 +1226,41 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         const flipped = await flipInPlace();
         if (flipped) { dbg('replaceTrack(): in-place flip succeeded'); return; }
 
+        const local = streamRef.current;
+        if (cancelled || cameraOffRef.current || screenTrackRef.current || !local) return;
         const s = await mediaDevices.getUserMedia({
           video: cameraVideo(facing),
+          audio: false,
         });
-        dbg('replaceTrack(): acquired new stream for facing', { facing });
-        if (cancelled || cameraOffRef.current) {
+        const newTrack = s.getVideoTracks()[0];
+        if (!newTrack || cancelled || cameraOffRef.current || screenTrackRef.current || local !== streamRef.current) {
           s.getTracks().forEach((track: any) => track.stop());
           return;
         }
-        const newTrack = s.getVideoTracks?.()[0];
-        if (!newTrack) return;
-        const local: any = streamRef.current;
-        const old: any = local.getVideoTracks?.()[0];
-
-        // Add new track first, then replace the sender, then retire old after a brief delay
+        const old = local.getVideoTracks()[0];
+        const sender = pcRef.current ? videoSenderRef.current : null;
         try {
           local.addTrack(newTrack);
-          dbg('replaceTrack(): added newTrack to local stream', { id: (newTrack as any)?.id });
-        } catch {}
-        currentVideoTrackRef.current = newTrack;
-        const sender: any = videoSenderRef.current;
-        if (sender) {
-          try {
+          if (sender) {
             await sender.replaceTrack(newTrack);
-            dbg('replaceTrack(): sender.replaceTrack succeeded');
-          } catch {}
+            // react-native-webrtc can resolve on native failure without
+            // updating sender.track. Keep the camera still serving viewers.
+            if (sender.track !== newTrack) throw new Error("Camera replacement was not applied");
+          }
+        } catch (error) {
+          try { local.removeTrack(newTrack); } catch {}
+          newTrack.stop();
+          throw error;
         }
-        // Respect current cameraOff state on the newly attached track
-        try {
-          newTrack.enabled = !cameraOff;
-          dbg('replaceTrack(): applied cameraOff to newTrack', { cameraOff });
-        } catch {}
+        currentVideoTrackRef.current = newTrack;
+        newTrack.enabled = !cameraOffRef.current;
         // We explicitly requested the new facing
         currentFacingRef.current = facing;
         // A brand new track carries no look; the effect below re-applies it.
         setVideoTrackEpoch((e) => e + 1);
 
         setTimeout(() => {
-          if (cancelled) return;
+          if (streamRef.current !== local) return;
           if (old && old !== newTrack) {
             try {
               local.removeTrack(old);
