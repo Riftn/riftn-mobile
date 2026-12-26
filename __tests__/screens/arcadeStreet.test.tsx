@@ -1,0 +1,107 @@
+import React from 'react';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import ArcadeScreen from '../../screens/ArcadeScreen';
+
+const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn();
+let mockKids = false;
+jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+jest.mock('react-native', () => ({
+  View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar',
+  StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s, absoluteFill: {}, absoluteFillObject: {}, hairlineWidth: 1 },
+  Platform: { OS: 'android', Version: 36, select: (o: Record<string, unknown>) => o.android ?? o.default },
+  Linking: { openURL: jest.fn(async () => true) }, useWindowDimensions: () => ({ width: 390, height: 844 }),
+}));
+jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => undefined) } }));
+jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
+jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useNavigation: () => ({ navigate: mockNavigate, goBack: mockBack, canGoBack: () => true }) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) }));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'tr' } }) }));
+jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }), useMutation: () => ({}), useQueryClient: () => ({}) }));
+jest.mock('../../components/common/Avatar', () => 'Avatar');
+jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/PrimaryButton', () => 'PrimaryButton');
+jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
+jest.mock('../../components/Stages/SquareDoor', () => ({ SquareWorld: 'SquareWorld' }));
+jest.mock('../../components/DM/BuilderSpaceSheet', () => 'BuilderSpaceSheet');
+jest.mock('../../components/page/PageKit', () => ({ PageSection: 'PageSection' }));
+jest.mock('../../screens/ArcadePricing', () => ({ ArcadePricing: 'ArcadePricing' }));
+jest.mock('../../context/UserProfileSheetContext', () => ({ useUserProfileSheet: () => ({ showUserProfile: mockProfile }) }));
+jest.mock('../../context/AuthContext', () => ({ useUser: () => null }));
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system' }) }));
+jest.mock('../../context/RouteBusyContext', () => ({ useRouteBusy: () => undefined }));
+jest.mock('../../theme/sceneText', () => ({ useSceneText: () => null }));
+jest.mock('../../hooks/useKidsModeLock', () => ({ useKidsModeLock: () => mockKids }));
+jest.mock('../../hooks/useSquareNow', () => ({ useSquareNow: () => undefined }));
+jest.mock('../../services/user.service', () => ({}));
+jest.mock('../../services/builder-arcade.service', () => ({}));
+jest.mock('../../services/games.service', () => ({}));
+jest.mock('../../libs/toast', () => ({ toastError: jest.fn() }));
+jest.mock('../../libs/misc', () => ({ getAvatarUrl: (url: string) => url }));
+
+let tree: ReactTestRenderer;
+const all = (type: string) => tree.root.findAll((node) => (node.type as unknown) === type);
+const open = async () => { await act(async () => { tree = create(<ArcadeScreen />, { createNodeMock: () => ({ injectJavaScript: jest.fn(), reload: jest.fn() }) }); }); };
+const say = (data: string, url = 'https://riftn.com/arcade/street?top=47') => act(() => { all('WebView')[0].props.onMessage({ nativeEvent: { url, data } }); });
+
+beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); mockKids = false; });
+afterEach(() => { act(() => tree.unmount()); jest.useRealTimers(); });
+
+it('opens the games and people the street names on the app\'s own screens', async () => {
+  await open();
+  say('arcade:ready');
+  say('arcade:game:tide-crown:/arcade/tide-crown');
+  expect(mockNavigate).toHaveBeenLastCalledWith('ArcadeGame', { slug: 'tide-crown' });
+  say('arcade:game:tide-crown:/arcade/tide-crown?manual=1');
+  expect(mockNavigate).toHaveBeenLastCalledWith('ArcadeGame', { slug: 'tide-crown', manual: true });
+  say('arcade:game:okey:/arcade/okey');
+  expect(mockNavigate).toHaveBeenLastCalledWith('Okey');
+  say('arcade:game:kings-gambit:/arcade/kings-gambit/online');
+  expect(mockNavigate).toHaveBeenLastCalledWith('ArcadeChessOnline');
+  say('arcade:game:kings-gambit:/arcade/correspondence-chess?play=computer');
+  expect(mockNavigate).toHaveBeenLastCalledWith('CorrespondenceChess', { play: 'computer' });
+  say('arcade:person:arnoud');
+  expect(mockProfile).toHaveBeenLastCalledWith('arnoud');
+  say('arcade:person:https://github.com/alexngdev99');
+  expect(Linking.openURL).toHaveBeenCalledWith('https://github.com/alexngdev99');
+  say('arcade:game:square:/square');
+  expect(all('SquareWorld')).toHaveLength(1);
+  say('arcade:back');
+  expect(mockBack).toHaveBeenCalled();
+});
+
+it('only listens to its own page', async () => {
+  await open();
+  say('arcade:game:tide-crown:/arcade/tide-crown', 'https://example.com/arcade/street');
+  expect(mockNavigate).not.toHaveBeenCalled();
+});
+
+it('remembers who prefers the list, and has a way back to the street', async () => {
+  await open();
+  say('arcade:ready');
+  say('arcade:list');
+  expect(all('WebView')).toHaveLength(0);
+  expect(AsyncStorage.setItem).toHaveBeenLastCalledWith('riftn.arcade.list', '1');
+  act(() => { all('PrimaryButton').find((node) => node.props.title === 'arcade.walkStreet')!.props.onPress(); });
+  expect(all('WebView')).toHaveLength(1);
+});
+
+it('shows the list, and no way back, when the street cannot run or takes too long', async () => {
+  await open();
+  say('arcade:list');
+  expect(all('WebView')).toHaveLength(0);
+  expect(AsyncStorage.setItem).not.toHaveBeenCalled();
+  expect(all('PrimaryButton').some((node) => node.props.title === 'arcade.walkStreet')).toBe(false);
+  act(() => tree.unmount());
+  await open();
+  act(() => { jest.advanceTimersByTime(21_000); });
+  expect(all('WebView')).toHaveLength(0);
+});
+
+it('keeps the square off the street in Kids Mode', async () => {
+  mockKids = true;
+  await open();
+  expect(all('WebView')[0].props.source.uri).toContain('without=square');
+});
