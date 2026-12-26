@@ -1,0 +1,8 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a1-assistant | xy 455 1412 ; wait 8 ; xy 166 1412 ; wait 4 ; xy 265 1412 ; wait 7 ; xy 166 1412 ; wait 5
+a2-search | xy 147 180 ; wait 8 ; shot searchopen ; back ; wait 3 ; back ; wait 4 ; link https://riftn.com/app ; wait 5 ; xy 147 180 ; wait 7 ; back ; wait 3 ; back ; wait 4 ; link https://riftn.com/app ; wait 5
+a3-filter | xy 55 180 ; wait 7 ; shot filter ; swipe 360 700 360 400 400 ; wait 3 ; shot filterscrolled ; xy 55 180 ; wait 5
+a4-gif | link https://riftn.com/app/messages ; wait 10 ; tap Ada ; wait 9 ; xy 154 1455 ; wait 8 ; shot gif ; back ; wait 4 ; back ; wait 5
+a5-story | link https://riftn.com/app ; wait 5 ; xy 185 300 ; wait 28 ; back ; wait 5
+a6-maker | xy 50 300 ; wait 9 ; labels maker ; shot maker ; back ; wait 5
+a7-folder | link https://riftn.com/app/bookmarks ; wait 10 ; labels saved ; shot saved ; back ; wait 5

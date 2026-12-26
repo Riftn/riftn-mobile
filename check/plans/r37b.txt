@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+b01-usernames | link https://riftn.com/app/usernames ; wait 6 ; back ; wait 4
+b02-raffle | link https://riftn.com/app/raffle ; wait 6 ; back ; wait 4
+b03-cinema | link https://riftn.com/app/cinema ; wait 6 ; back ; wait 4
+b04-pricing | link https://riftn.com/app/pricing ; wait 6 ; back ; wait 4
+b05-events | link https://riftn.com/events ; wait 7 ; back ; wait 4
+b06-leaderboard | link https://riftn.com/app/leaderboard ; wait 7 ; back ; wait 4
+b07-two | link https://riftn.com/app/stages ; wait 7 ; link https://riftn.com/app/books ; wait 7 ; back ; wait 5 ; shot backone ; back ; wait 5 ; shot backhome
+b08-three | link https://riftn.com/app/premium ; wait 6 ; link https://riftn.com/app/stats ; wait 6 ; link https://riftn.com/work ; wait 6 ; back ; wait 4 ; back ; wait 4 ; back ; wait 5 ; shot backhome3
+b09-nfts | link https://riftn.com/nfts ; wait 9 ; shot nfts ; back ; wait 4
+b10-collection | link https://riftn.com/app/nftmarket ; wait 10 ; xy 360 700 ; wait 9 ; shot collection ; tap Offers and depth ; wait 5 ; shot offers ; back ; wait 4 ; back ; wait 4
+b11-community | link https://riftn.com/communities/riftn ; wait 10 ; shot community ; tap Posts ; wait 5 ; tap Events ; wait 5 ; tap Members ; wait 5 ; shot members ; tap About ; wait 5 ; back ; wait 4 ; back ; wait 4

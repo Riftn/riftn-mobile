@@ -1,0 +1,11 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+c01-live | link https://riftn.com/app/live ; wait 10 ; shot live ; back ; wait 5
+c02-audio | link https://riftn.com/audio ; wait 9 ; shot audio ; back ; wait 5
+c03-link | link https://riftn.com/link?code=ABCD1234 ; wait 9 ; shot tvlink ; back ; wait 5
+c04-workpost | link https://riftn.com/work/post ; wait 9 ; shot workpost ; back ; wait 5
+c05-affiliate | link https://riftn.com/affiliate ; wait 9 ; shot affiliate ; back ; wait 5
+c06-command | link https://riftn.com/command-centre ; wait 9 ; shot command ; back ; wait 5
+c07-activity | link https://riftn.com/activity ; wait 9 ; shot activity ; back ; wait 5
+c08-radio | link https://riftn.com/radio ; wait 9 ; shot radio ; back ; wait 5
+c09-community | link https://riftn.com/communities/riftn ; wait 10 ; tap Posts ; wait 5 ; tap Members ; wait 5 ; shot members ; back ; wait 4 ; back ; wait 4
+c10-create | link https://riftn.com/app ; wait 4 ; xy 360 1412 ; wait 8 ; type hello ; wait 3 ; shot typed ; back ; wait 3 ; back ; wait 4 ; labels ask ; back ; wait 4
