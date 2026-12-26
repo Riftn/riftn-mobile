@@ -61,7 +61,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensConfig, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { noteSentGift, sentGiftComing } from "../../libs/sent-gifts";
-import { flyGiftToPost, gemOnScreen, postGiftComing } from "../../libs/post-gifts";
+import { chatLineGem, flyGiftToPost, gemOnScreen, postGiftComing } from "../../libs/post-gifts";
 import { GIFT_DHB_USD, giftSizeInDhb } from "../../libs/gift-layer";
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from "../../services/app-tokens.service";
 import { limitTip, supportedTokens } from "../../config/constants";
@@ -425,17 +425,19 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     user.walletAddress?.toLowerCase() === toAddress?.toLowerCase();
   const isBusy = phase === "funding" || phase === "approving" || phase === "sending";
   const canMessage = commentId == null && tokenId > 0 && !isSolanaTip && !isLocked;
-  /** A tip on a post that is not on air: the same gifts, and the one sent flies into the post's diamond. */
-  const postGift = canMessage && !giftTiers && tipContext === "content" && requestId == null && chatMessageId == null;
+  /** A tip on a post that is not on air, or on a Public Chat line: the same gifts, and the one sent flies into the diamond there. */
+  const postGift = !giftTiers && requestId == null && (chatMessageId != null || (canMessage && tipContext === "content"));
+  const gemId = chatMessageId != null ? chatLineGem(chatMessageId) : String(tokenId);
   const gifts = giftTiers || postGift;
   useEffect(() => { if (visible && postGift) postGiftComing(); }, [visible, postGift]);
   /** Tells the post it was tipped: as the gift lands when its diamond is on screen, else straight away. */
   const tellPost = async (amountPaid: number, size: number) => {
-    const told = () => emitPostTipped(tokenId, amountPaid || undefined);
-    const gem = postGift ? await gemOnScreen(String(tokenId), { width: screenWidth, height: screenHeight }) : null;
+    // A chat line hears its new total from the room itself.
+    const told = () => { if (chatMessageId == null) emitPostTipped(tokenId, amountPaid || undefined); };
+    const gem = postGift ? await gemOnScreen(gemId, { width: screenWidth, height: screenHeight }) : null;
     if (!gem) return told();
     setFlying(true);
-    flyGiftToPost(String(tokenId), tierFromAmount(size).key, gem, told);
+    flyGiftToPost(gemId, tierFromAmount(size).key, gem, told);
   };
   const messageText = canMessage ? message.trim() : "";
   const messageTooLong = Math.max(messageText.length, TIP_MESSAGE_MAX_LENGTH) !== TIP_MESSAGE_MAX_LENGTH;
@@ -637,7 +639,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           // The server wrote the tip's record with the tip itself; the
           // post's tip figure on screen moves by what was paid right now.
           if (commentId != null) emitPostTipped(commentTipKey(commentId));
-          else if (tokenId) void tellPost(Number(res.amount) || numericAmount, Number(res.amount) || numericAmount);
+          else if (tokenId || chatMessageId != null) void tellPost(Number(res.amount) || numericAmount, Number(res.amount) || numericAmount);
           const sentMessage = tipMessage.current;
           tipMessage.current = null;
           if (sentMessage) {

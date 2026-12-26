@@ -566,6 +566,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
           <LiveChatLineActions
             // Its own per line: a recycled row must not play another line's tip.
             key={message._id}
+            messageId={message._id}
             onReply={onReply ? () => onReply(message) : undefined}
             onTip={onTip && !isMe ? () => onTip(message) : undefined}
             tips={message.tips}
