@@ -53,11 +53,15 @@ jest.mock("../../components/common/MentionSuggestions", () => {
 jest.mock("../../context/ThemeContext", () => ({ DarkRoomProvider: ({ children }: React.PropsWithChildren) => children, useAppTheme: () => ({ theme: "hazy", isLight: false }) }));
 jest.mock("../../libs/skia", () => ({ optionalSkia: (load: () => unknown) => load() }));
 jest.mock("../../libs/toast", () => ({ toastError: jest.fn() }));
+let mockSignedIn = true;
 let mockOwner = "owner";
 const mockFriends = { get: jest.fn(), set: jest.fn() };
 jest.mock("../../context/AuthContext", () => ({ useUser: () => ({ walletAddress: mockOwner }) }));
 jest.mock("../../libs/auth.utils", () => ({
-  getAuthUser: async () => ({ walletAddress: mockOwner }), userMatchesLiveSession: async () => true,
+  getAuthUser: async () => ({ walletAddress: mockOwner }),
+  getAuthToken: async () => mockSignedIn ? "mock" : null,
+  tokenAddress: (value: string | null) => value ? mockOwner : null,
+  userAddresses: () => [mockOwner],
 }));
 jest.mock("../../services/stories.service", () => ({
   getCloseFriends: () => mockFriends.get(), setCloseFriends: (addresses: string[]) => mockFriends.set(addresses),
@@ -163,6 +167,7 @@ it("keeps a text layer's chosen orientation through editing and export", async (
 });
 
 it.each(["Only selected people", "Hide from selected people"])("publishes %s using chosen account addresses", async (mode) => {
+  mockFriends.get.mockRejectedValue(new Error("offline"));
   jest.mocked(shareMoment).mockClear();
   jest.mocked(mentionSearch).mockResolvedValue([{ address, username: "alice", displayName: "Alice", avatarImageUrl: "", isFollowing: false }]);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -277,6 +282,7 @@ it("reopens the original story photo with its edits and shares the last applied 
 
 beforeEach(() => {
   mockOwner = "owner";
+  mockSignedIn = true;
   mockFriends.get.mockReset().mockResolvedValue({ friends: [] });
   mockFriends.set.mockReset();
 });
@@ -379,4 +385,74 @@ it("discards a membership read that completes after an account switch", async ()
   await waitFor(() => expect(error).toHaveBeenCalled());
   expect(result.current.closeFriends).toBeNull();
   expect(mockFriends.set).not.toHaveBeenCalled();
+});
+
+it("waits for an unmounted editor and invalidates its queued share after another edit", async () => {
+  const alice = { address, username: "alice" };
+  const bob = { address: "b", username: "bob" };
+  mockFriends.get.mockResolvedValue({ friends: [alice, bob] });
+  const first = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(first.result.current.closeFriends).toHaveLength(2));
+  const verify = await first.result.current.confirmCloseFriends();
+  first.unmount();
+
+  const second = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(second.result.current.closeFriends).toHaveLength(2));
+  let finish!: () => void;
+  mockFriends.set.mockImplementationOnce(() => new Promise(resolve => {
+    finish = () => resolve({ friends: [alice] });
+  }));
+  act(() => second.result.current.changeCloseFriends(second.result.current.closeFriends!.slice(0, 1)));
+  second.unmount();
+  const reopened = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(mockFriends.set).toHaveBeenCalledTimes(1), { timeout: 2000 });
+  expect(mockFriends.get).toHaveBeenCalledTimes(2);
+  mockFriends.get.mockResolvedValueOnce({ friends: [alice] });
+  finish();
+  await waitFor(() => expect(reopened.result.current.closeFriends).toHaveLength(1));
+  // Even a stale read that matches the original draft must not revive it.
+  await expect(verify()).rejects.toThrow();
+});
+
+it("rejects a queued share and a delayed edit after logout with a cached profile", async () => {
+  mockFriends.get.mockResolvedValue({ friends: [{ address, username: "alice" }] });
+  const { result } = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toHaveLength(1));
+  const verify = await result.current.confirmCloseFriends();
+  mockSignedIn = false;
+  await expect(verify()).rejects.toThrow();
+  act(() => result.current.changeCloseFriends(result.current.closeFriends!));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  expect(mockFriends.set).not.toHaveBeenCalled();
+});
+
+it("allows an explicit clear but never shares an empty or partially saved list", async () => {
+  mockFriends.get.mockResolvedValue({ friends: [{ address }, { address: "b" }] });
+  mockFriends.set.mockResolvedValueOnce({ friends: [{ address }] }).mockResolvedValueOnce({ friends: [] });
+  const { result } = renderHook(() => useCloseFriends(true, jest.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toHaveLength(2));
+  act(() => result.current.changeCloseFriends(result.current.closeFriends!));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  act(() => result.current.changeCloseFriends([]));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  await waitFor(() => expect(mockFriends.set).toHaveBeenLastCalledWith([]), { timeout: 2000 });
+});
+
+it.each(["Everyone", "Followers"])("keeps %s independent of Close Friends availability", async label => {
+  jest.mocked(shareMoment).mockClear();
+  mockFriends.get.mockRejectedValue(new Error("offline"));
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={jest.fn()} /></QueryClientProvider>);
+  fireEvent.press(editor.getByLabelText("Pick from device"));
+  fireEvent.press(await editor.findByText("Everyone"));
+  if (label === "Followers") fireEvent.press(await editor.findByText(label));
+  fireEvent.press(editor.getByText("Done"));
+  fireEvent.press(editor.getByText("Share"));
+  await waitFor(() => expect(shareMoment).toHaveBeenCalledTimes(1));
+  const [draft] = jest.mocked(shareMoment).mock.calls[0];
+  expect(draft.fields.audience).toBe(label.toLowerCase());
+  expect(draft.verifyCloseFriends).toBeUndefined();
+  expect(mockFriends.set).not.toHaveBeenCalled();
+  editor.unmount();
+  client.clear();
 });

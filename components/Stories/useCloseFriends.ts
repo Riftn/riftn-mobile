@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "../../context/AuthContext";
-import { getAuthUser, userMatchesLiveSession } from "../../libs/auth.utils";
+import { getAuthToken, getAuthUser, tokenAddress, userAddresses } from "../../libs/auth.utils";
 import type { MentionUser } from "../../services/mention.service";
 import { getCloseFriends, setCloseFriends, type StoryAuthor } from "../../services/stories.service";
 
@@ -11,23 +11,28 @@ const asPerson = (friend: StoryAuthor) => ({
 
 // A reopened editor must read after the last explicit replacement, even if
 // the previous editor closed while its request was still in flight.
+// Keep the last void promise as a revision marker after it settles. A
+// queued upload from an older editor can outlive the entire next save.
 const writes = new Map<string, Promise<void>>();
 
 async function checkOwner(owner: string) {
   const user = await getAuthUser<{ walletAddress?: string; address?: string }>();
+  const issued = tokenAddress(await getAuthToken());
   if (!owner || (user?.walletAddress || user?.address)?.toLowerCase() !== owner ||
-      !(await userMatchesLiveSession(user))) throw new Error();
+      !issued || !userAddresses(user).includes(issued)) throw new Error();
 }
 
 function matches(friends: StoryAuthor[], expected: string[]) {
   const actual = new Set(friends.map(friend => friend.address.toLowerCase()));
-  return actual.size === expected.length && expected.every(address => actual.has(address));
+  return friends.length === expected.length && actual.size === expected.length && expected.every(address => actual.has(address));
 }
 
 export function useCloseFriends(enabled: boolean, onError: () => void) {
   const user = useUser();
   const owner = (user?.walletAddress || user?.address || "").toLowerCase();
-  const session = useMemo(() => ({ owner, active: false, saved: Promise.resolve(true), flush: () => {} }), [owner]);
+  const session = useMemo(() => ({
+    revision: writes.get(owner), active: false, saved: Promise.resolve(true), flush: () => {},
+  }), [owner]);
   const [list, setList] = useState<{ session: typeof session; people: MentionUser[] }>();
   const people = list?.session === session ? list.people : null;
   const current = useRef(session);
@@ -43,12 +48,16 @@ export function useCloseFriends(enabled: boolean, onError: () => void) {
     if (!enabled || !owner || people !== null) return;
     let cancelled = false;
     async function load() {
-      await writes.get(owner);
+      const revision = writes.get(owner);
+      await revision;
       await checkOwner(owner);
       if (cancelled) return;
       const { friends } = await getCloseFriends();
       await checkOwner(owner);
-      if (!cancelled) setList({ session, people: friends.map(asPerson) });
+      if (cancelled) return;
+      if (revision !== writes.get(owner)) throw new Error();
+      session.revision = revision;
+      setList({ session, people: friends.map(asPerson) });
     }
     load().catch(() => { if (!cancelled) report.current(); });
     return () => { cancelled = true; };
@@ -56,6 +65,7 @@ export function useCloseFriends(enabled: boolean, onError: () => void) {
 
   function changeCloseFriends(next: MentionUser[]) {
     if (!session.active || !owner || !people) return;
+    if (session.revision !== writes.get(owner)) return report.current();
     const addresses = next.map(person => person.address.toLowerCase());
     setList({ session, people: next });
     // Keep the editor's 500 ms debounce. Share flushes it immediately.
@@ -79,10 +89,8 @@ export function useCloseFriends(enabled: boolean, onError: () => void) {
       return false;
     });
     session.saved = saved;
-    const pending = saved.then(() => {
-      if (writes.get(owner) === pending) writes.delete(owner);
-    });
-    writes.set(owner, pending);
+    session.revision = saved.then(() => {});
+    writes.set(owner, session.revision);
   }
 
   // Capture the exact edit at Share. Never substitute a later audience or
@@ -93,14 +101,15 @@ export function useCloseFriends(enabled: boolean, onError: () => void) {
     session.flush();
     if (!(await saved)) throw new Error();
     await checkOwner(owner);
-    if (!session.active || session.saved !== saved) throw new Error();
+    const revision = session.revision;
+    if (!session.active || session.saved !== saved || writes.get(owner) !== revision) throw new Error();
     const expected = people.map(person => person.address.toLowerCase());
     return async () => {
-      await writes.get(owner);
+      if (writes.get(owner) !== revision) throw new Error();
       await checkOwner(owner);
       const { friends } = await getCloseFriends();
       await checkOwner(owner);
-      if (writes.has(owner) || session.saved !== saved || !matches(friends, expected)) throw new Error();
+      if (writes.get(owner) !== revision || !matches(friends, expected)) throw new Error();
     };
   }
 
