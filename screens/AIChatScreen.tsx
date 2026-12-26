@@ -2468,6 +2468,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         isBusy={isGeneratingImage}
         onClose={() => setImagePaywallVisible(false)}
         onConfirm={handleImageConfirm}
+        prompt={pendingPrompt} picture={pendingSourceImage}
         // Posters run their own pipeline and are not covered by free images.
         onConfirmFree={pendingPosterConfig ? undefined : handleImageFree}
         footnote={
@@ -2492,6 +2493,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           ...creatorVideoQuoteHints(pendingStudio, pendingSourceImage) }}
         onClose={() => setVideoPaywallVisible(false)}
         onConfirm={handleVideoConfirm} avatarPrompt={pendingPrompt}
+        prompt={pendingPrompt} picture={pendingSourceImage}
         footnote={_copy("copy.0f1f6dc49d7b", { defaultValue: "Renders take 1-3 minutes and keep going if you leave this screen." })}
       />
 
@@ -2511,6 +2513,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           setPendingToolLyrics(undefined);
         }}
         onConfirm={handleToolConfirm}
+        prompt={pendingPrompt} picture={pendingSourceImage}
       />
       <CreditPaywallSheet
         visible={model3dPaywallVisible}
@@ -2523,6 +2526,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         quoteExtras={{ quality: pendingStudio?.textureQuality ?? 'none' }}
         onClose={() => setModel3dPaywallVisible(false)}
         onConfirm={(txHash) => { if (pendingStudio) void doGenerateModel3d(pendingStudio, txHash); }}
+        prompt={pendingPrompt} picture={pendingSourceImage}
       />
     </View>
   );

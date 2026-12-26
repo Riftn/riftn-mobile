@@ -34,6 +34,17 @@ jest.mock('../../services/ai.service', () => ({
   recordAiPayment: (...a: unknown[]) => mockRecordAiPayment(...a),
   listUnspentAiPayments: (...a: unknown[]) => mockListUnspentAiPayments(...a),
 }));
+const mockGetCredits = jest.fn();
+const mockGetAppTokensConfig = jest.fn();
+const mockGetMyAppTokens = jest.fn();
+const mockAppTokensToAiCredits = jest.fn();
+jest.mock('../../services/credits.service', () => ({ getSubscriptionCredits: () => mockGetCredits() }));
+jest.mock('../../services/app-tokens.service', () => ({
+  getAppTokensConfig: () => mockGetAppTokensConfig(),
+  getMyAppTokens: () => mockGetMyAppTokens(),
+  appTokensToAiCredits: (...a: unknown[]) => mockAppTokensToAiCredits(...a),
+  newAppTokenKey: () => 'one-key',
+}));
 jest.mock('../../hooks/use-web3', () => ({
   useWeb3Provider: () => mockUseWeb3Provider(),
   useERC20Contract: () => mockUseERC20Contract(),
@@ -73,6 +84,8 @@ describe('useJobPayment — a paid transfer is never lost', () => {
     mockUseWeb3Provider.mockReturnValue({ account: ACCOUNT, chainId: ChainId.BASE_MAINNET });
     mockUseERC20Contract.mockReturnValue({ balanceOf: jest.fn().mockResolvedValue('0') });
     mockListUnspentAiPayments.mockResolvedValue([]);
+    mockGetCredits.mockResolvedValue(null);
+    mockGetAppTokensConfig.mockResolvedValue({ enabled: false });
     mockRecordAiPayment.mockResolvedValue({ txHash: HASH, remainingDhb: 24 });
   });
 
@@ -172,5 +185,22 @@ describe('useJobPayment — a paid transfer is never lost', () => {
       await expect(result.current.payForJob(24)).rejects.toThrow(/did not go through/i);
     });
     expect(mockRecordAiPayment).not.toHaveBeenCalled();
+  });
+
+  it('moves only what the Studio balance is missing from the in-app tokens', async () => {
+    mockGetCredits.mockResolvedValue({ usd: 0.02 });
+    mockGetAppTokensConfig.mockResolvedValue({ enabled: true });
+    mockGetMyAppTokens.mockResolvedValue({ balance: '10' });
+    mockAppTokensToAiCredits.mockResolvedValue({});
+    const { result } = setup();
+    await act(async () => {});
+    expect(result.current.inAppDhb).toBe(30);
+    expect(result.current.walletDhb).toBe(30);
+
+    let paidWith = '';
+    await act(async () => { paidWith = await result.current.payForJob(24); });
+    expect(paidWith).toBe('credits');
+    expect(mockAppTokensToAiCredits).toHaveBeenCalledWith(4, expect.anything());
+    expect(mockWriteContractAA).not.toHaveBeenCalled();
   });
 });

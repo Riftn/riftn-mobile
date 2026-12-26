@@ -59,12 +59,13 @@ export function creditsCoverPrice(usd: number, priceDhb: number): boolean {
   return priceDhb > 0 && Math.round(usd * 1_000_000) >= Math.ceil(priceDhb * USD_MICROS_PER_DHB);
 }
 
-async function creditsCover(priceDhb: number, wallet: string): Promise<boolean> {
+/** The Studio balance in micro-dollars. 0 when it can't be read. */
+async function creditMicros(wallet: string): Promise<number> {
   try {
     const credits = await getSubscriptionCredits(wallet);
-    return !!credits && creditsCoverPrice(credits.usd, priceDhb);
+    return credits ? Math.round(credits.usd * 1_000_000) : 0;
   } catch {
-    return false;
+    return 0;
   }
 }
 
@@ -165,9 +166,11 @@ export interface JobPaymentState {
   bankedDhb: number;
   /**
    * What one job can be paid from: the larger of DHB held on the connected
-   * chain and subscription tokens counted at the peg. 0 while unknown.
+   * chain and the in-app balance. 0 while unknown.
    */
   walletDhb: number;
+  /** Studio balance plus in-app tokens: what a top-up adds to. */
+  inAppDhb: number;
   /** Subscription-token balance in dollars, or 0 while unknown. */
   creditsUsd: number;
   isLoading: boolean;
@@ -202,12 +205,12 @@ async function appTokenBalance(): Promise<number> {
 }
 
 /**
- * Pay a job from the in-app balance: the tokens become Studio credits at the
- * paywall's price and the job pays with credits. Works while the token
- * contract is paused. False when the balance can't cover it.
+ * Pay a job from the in-app balance: what the Studio balance is missing moves
+ * over from the tokens, and the job pays with credits. Works while the token
+ * contract is paused. False when the two together can't cover it.
  */
-async function payWithAppTokens(priceDhb: number): Promise<boolean> {
-  const tokens = Math.ceil(priceDhb);
+async function payWithAppTokens(missingMicros: number): Promise<boolean> {
+  const tokens = Math.ceil(missingMicros / USD_MICROS_PER_DHB);
   if ((await appTokenBalance()) < tokens) return false;
   try {
     await appTokensToAiCredits(tokens, newAppTokenKey());
@@ -226,6 +229,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
 
   const [walletDhb, setWalletDhb] = useState(0);
   const [creditsUsd, setCreditsUsd] = useState(0);
+  const [inAppDhb, setInAppDhb] = useState(0);
   const [bankedDhb, setBankedDhb] = useState(0);
   const [balanceAccount, setBalanceAccount] = useState<string | null>(null);
   const liveAccount = useRef(account);
@@ -241,6 +245,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
     if (!account || !enabled) {
       setWalletDhb(0);
       setCreditsUsd(0);
+      setInAppDhb(0);
       setBankedDhb(0);
       setBalanceAccount(null);
       return;
@@ -276,7 +281,10 @@ export function useJobPayment(enabled = true): JobPaymentState {
       setBalanceAccount(account);
       setBankedDhb(banked);
       setCreditsUsd(usd);
-      setWalletDhb(Math.max(onChain, (usd * 1_000_000) / USD_MICROS_PER_DHB, banked, appTokens));
+      // Studio balance and in-app tokens pay together (see payWithAppTokens).
+      const inApp = (usd * 1_000_000) / USD_MICROS_PER_DHB + appTokens;
+      setInAppDhb(inApp);
+      setWalletDhb(Math.max(onChain, inApp, banked));
     } finally {
       if (liveAccount.current === account) setIsLoading(false);
     }
@@ -299,12 +307,12 @@ export function useJobPayment(enabled = true): JobPaymentState {
       // no transfer and no particular chain. The generation function debits
       // the balance and refunds it if the job fails. Anything short falls
       // through to paying with DHB as before.
-      const coveredByCredits = await creditsCover(priceDhb, account);
+      const missing = Math.ceil(priceDhb * USD_MICROS_PER_DHB) - await creditMicros(account);
       if (liveAccount.current !== account) throw new Error(i18n.t('paywall.paymentFailed'));
-      if (coveredByCredits) return CREDITS_PAYMENT;
+      if (missing <= 0) return CREDITS_PAYMENT;
 
-      // Then the in-app balance: no signature, no transfer, no chain.
-      if (await payWithAppTokens(priceDhb)) return CREDITS_PAYMENT;
+      // Then the in-app balance fills the gap: no signature, no transfer, no chain.
+      if (await payWithAppTokens(missing)) return CREDITS_PAYMENT;
       if (liveAccount.current !== account) throw new Error(i18n.t('paywall.paymentFailed'));
 
       // Money already sent for a job that never ran is spent before asking for
@@ -388,5 +396,6 @@ export function useJobPayment(enabled = true): JobPaymentState {
 
   const currentBalance = balanceAccount === account;
   return { walletDhb: currentBalance ? walletDhb : 0, creditsUsd: currentBalance ? creditsUsd : 0,
+    inAppDhb: currentBalance ? inAppDhb : 0,
     bankedDhb: currentBalance ? bankedDhb : 0, isLoading: isLoading || (!!account && !currentBalance), unsupportedChain, payForJob, refresh };
 }
