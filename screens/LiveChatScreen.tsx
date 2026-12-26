@@ -73,6 +73,9 @@ import type { MessageLayout } from "../components/LiveChat/LiveChatContextMenu";
 import PinnedMessagesBar from "../components/LiveChat/PinnedMessagesBar";
 import { useKeyboardRide } from "../hooks/useKeyboardRide";
 import WhenOpened from "../components/ui/WhenOpened";
+import GroupGiftSheet from "../components/Communities/GroupGiftSheet";
+import { useAppTokensEnabled } from "../hooks/useAppTokens";
+import { GROUP_GIFT_MESSAGE_TYPE } from "../libs/group-gift";
 import { useVideoPoster } from "../components/DM/DmVideoTile";
 import { pickWithVideoExport } from "../libs/video-pick-export";
 import { useLiveChat } from "../hooks/useLiveChat";
@@ -942,6 +945,14 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     },
     [sendMessage, scrollToBottom, atBottom, editingMessage, editMessage, attachment, replyingTo, setReplyingTo, hasNewer, goToLatest, t, account, isBanned, requestRecap]
   );
+
+  const giftsOn = useAppTokensEnabled();
+  const [giftOpen, setGiftOpen] = useState(false);
+  const postGift = async (line: string) => {
+    if (hasNewer) await goToLatest();
+    if (!(await sendMessage({ content: line, messageType: GROUP_GIFT_MESSAGE_TYPE }))) throw new Error("not sent");
+    scrollToBottom();
+  };
 
   const handleGifPicked = useCallback(
     async (url: string) => {
@@ -1840,6 +1851,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
             onGifPress={() => setShowGifPicker(true)}
             onSendGif={handleGifPicked}
             onPickFile={handlePickFile}
+            onPickGift={giftsOn && isPublicRoom && account ? () => setGiftOpen(true) : undefined}
             // A video shows its first frame here, like a photo, once there is one.
             attachmentName={attachedVideo && attachedPoster ? undefined : attachment?.name}
             onPickImage={handlePickImage}
@@ -1880,6 +1892,10 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           );
         }}
       </WhenOpened>
+
+      {giftOpen && !!account && (
+        <GroupGiftSheet communityId="global" walletAddress={account} post={postGift} onClose={() => setGiftOpen(false)} />
+      )}
 
       <WhenOpened open={!!forwardLine}>
         {() => (

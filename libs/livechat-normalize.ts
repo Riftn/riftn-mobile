@@ -1,4 +1,5 @@
 import type { LiveChatMessageData } from "../services/livechat.service";
+import { groupGiftId, lineWords } from "./group-gift";
 
 /**
  * Give a live chat message the two fields the screens read it by.
@@ -17,4 +18,9 @@ export const normalizeMsg = (m: any): LiveChatMessageData => ({
   ...m,
   _id: m._id || m.id,
   senderAddress: m.senderAddress || m.sender?.address || "",
+  // A shared gift's line keeps its words; the card is drawn from the id.
+  ...(m.messageType === "gift" && {
+    giftId: m.giftId ?? groupGiftId({ message_type: "gift", content: m.content }),
+    content: lineWords(m.content),
+  }),
 });

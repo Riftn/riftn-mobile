@@ -428,7 +428,8 @@ export const IMAGE_COPY_WIDTHS = [160, 400, 800] as const;
 const LARGEST_COPY = 800;
 const PHONE_SLOT_PT = 480;
 const COPY_SUFFIX = /\.w\d+\.webp(?=[?#]|$)/i;
-const COPY_SOURCE = /\.(?:jpe?g|png|webp)$/i;
+// Older profile pictures kept the ending `.octet-stream`; some are 6 and 14 MB.
+const COPY_SOURCE = /\.(?:jpe?g|png|webp)$|\/(?:avatars|covers)\/[^/]+\.octet-stream$/i;
 
 /** True for a ready-made copy on our CDN. */
 export function isImageCopyUrl(url: string | undefined | null): boolean {

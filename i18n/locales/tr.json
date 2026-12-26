@@ -1,5 +1,7 @@
 {
   "groupGift": {
+    "titleChat": "Sohbete hediye",
+    "newAccount": "Buradan hediye almak için hesabının en az bir haftalık olması gerekir",
     "title": "Gruba hediye",
     "people": "Kaç kişi alabilir",
     "fewer": "Daha az kişi",
