@@ -11,6 +11,7 @@ import ProfileEmptyState from "./ProfileEmptyState";
 import { PlansLoading, ProfileTabError } from "./ProfileTabNote";
 import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { ProfileHeaderBleed } from "./profileHeaderBleed";
+import { errorLine } from "../../libs/friendly-error";
 
 interface SubscribersRouteProps {
   address?: string;
@@ -37,7 +38,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
       const result = await getPlans(address);
       setPlans(result);
     } catch (e: any) {
-      setError(e?.message || t("subscriptions.loadPlansFailed"));
+      setError(errorLine(e, t("subscriptions.loadPlansFailed")));
     } finally {
       setLoading(false);
     }

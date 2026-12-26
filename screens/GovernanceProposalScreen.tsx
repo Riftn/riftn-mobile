@@ -70,6 +70,7 @@ import { openMessageReport } from "../components/common/MessageReportHost";
 import { ConfirmTick } from "../components/ui/ConfirmTick";
 import { haptic } from "../libs/haptics";
 import { usePersonHandle } from "../hooks/usePersonName";
+import { errorLine } from "../libs/friendly-error";
 
 const COMMENT_MAX = 500;
 /** Replies shown before a thread collapses behind "Show N more replies". */
@@ -440,7 +441,7 @@ export default function GovernanceProposalScreen() {
           }
           // The server's reason says whether the badge is lent; the button
           // takes them to buying DHB, which is how they get a vote.
-          Alert.alert(t("governance.holdTokensToVote"), (error as Error).message, purchaseOfferVisible() ? [
+          Alert.alert(t("governance.holdTokensToVote"), errorLine(error), purchaseOfferVisible() ? [
             { text: t("common.cancel"), style: "cancel" },
             { text: t("paywall.buyDhb"), onPress: () => (DIGITAL_PURCHASES_ENABLED ? navigation.navigate(ScreenNames.Dpay, { initialTab: "buy" }) : openWebPurchase("/app/buy")) },
           ] : [{ text: t("common.ok", { defaultValue: "OK" }) }]);

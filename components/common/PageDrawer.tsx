@@ -376,7 +376,7 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
   }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.value }));
   const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
-  const pageColor = isLight && skin ? skin.page : "#000000";
+  const pageColor = skin && (isLight || skin.pillTint) ? skin.page : "#000000";
   const listPullStyle = useAnimatedStyle(() => ({ transform: [{ translateY: pull.value }] }));
   return (
     <View style={styles.root} pointerEvents="box-none">

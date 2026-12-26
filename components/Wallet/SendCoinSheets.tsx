@@ -15,6 +15,7 @@ import { tokenLabel, tokensWord } from '../../libs/token-label';
 import { WALLET_CHAINS, type WalletToken } from '../../libs/wallet-tokens';
 import { isSolanaChain } from '../../config/solana.constants';
 import type { SearchAccountResult } from '../../services/search.service';
+import { errorLine } from '../../libs/friendly-error';
 
 /**
  * Send any coin in the wallet to anyone: a Riftn person or a plain address.
@@ -247,7 +248,7 @@ export function SendCoinSheet({ coin, evmAddress, solanaAddress, sendTo, onClose
       } else if (!covered && /SELF_FUNDED_GAS_INSUFFICIENT|insufficient funds/i.test(String(err?.message))) {
         setError(needsFee(feeSymbol));
       } else {
-        setError(err?.message || t('wallet.transactionFailed'));
+        setError(errorLine(err, t('wallet.transactionFailed')));
       }
     } finally {
       inFlight.current = false;

@@ -308,9 +308,7 @@ function StreamWichGame({ wallet, data }: { wallet: string | null; data: StreamW
       <Panel skin={skin} title={t('games.streamwich.petTitle')} icon="Cookie">
         {pet ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={[styles.petBox, { backgroundColor: skin.field, borderColor: skin.edge }]}>
-              <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={56} />
-            </View>
+            <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={72} alive />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.rowName, { color: skin.ink }]} numberOfLines={1}>{pet.name}</Text>
               <Text style={[styles.small, { color: skin.dim }]}>
@@ -465,7 +463,6 @@ const styles = StyleSheet.create({
   skinTile: { alignItems: 'center', gap: 4, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 6, overflow: 'hidden' },
   skinName: { fontSize: 12, fontWeight: '800' },
   skinCost: { fontSize: 11, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  petBox: { width: 64, height: 64, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'flex-end' },
   input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderWidth: 1 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   transfer: { flexDirection: 'row', alignItems: 'center', gap: 8 },

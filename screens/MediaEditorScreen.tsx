@@ -76,8 +76,8 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { useTilePane } from "../components/page/PageKit";
-import { DeHubLoader } from "../components/DeHubLoader";
+import { useTileGlass } from "../components/page/PageKit";
+import { DeHubLoader, ButtonLoader } from "../components/DeHubLoader";
 import EditorCanvas, { type EditorCanvasHandle, type CaptionProgress } from "../components/editor/EditorCanvas";
 import { captionLayers, type CaptionStyle } from "../libs/editor/captionLayout";
 import { clipSourceSpan, detachAudio, reversedClip, subjectLayer } from "../libs/editor/clipTools";
@@ -244,7 +244,7 @@ function MediaEditorForAccount() {
 function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; onCreate: (p: ProjectSnapshot) => void; onNewVideo: () => void }) {
   const { t } = useTranslation();
   const onScene = useSceneText();
-  const pane = useTilePane();
+  const { pane, frost } = useTileGlass(16);
   const recoveryScope = useAccountDraftKey('editor:recovery') ?? 'guest|editor:recovery';
   const [projects, setProjects] = useState<ProjectSnapshot[] | null>(null);
   const [templateBusy, setTemplateBusy] = useState<string | null>(null);
@@ -297,6 +297,7 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
         ListHeaderComponent={
           <View style={{ gap: 10 }} className="mb-4">
             <Pressable accessibilityRole="button" onPress={() => setCloudOpen(true)} className="flex-row items-center rounded-2xl border border-white/10 px-4 py-3" style={[{ gap: 12 }, pane]}>
+              {frost}
               <Icon name="CloudUpload" size={22} color="#fff" /><Text className="text-white font-semibold">{t("editor.cloud.title")}</Text>
             </Pressable>
             <Pressable
@@ -2192,7 +2193,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
 
       {(busy || rendering !== null) && (
         <View className="absolute inset-0 items-center justify-center bg-black/50" style={{ gap: 12 }}>
-          <DeHubLoader />
+          <ButtonLoader size={36} />
           {rendering !== null && (
             <>
               <Text className="text-white text-sm font-semibold">{t("editor.video.rendering", { percent: Math.round(rendering * 100) })}</Text>

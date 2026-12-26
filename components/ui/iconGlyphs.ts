@@ -80,6 +80,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   CloudUpload: "\ue095",
   CodeXml: "\ue206",
   Coins: "\ue09b",
+  Columns2: "\ue09c",
   Compass: "\ue09f",
   Component: "\ue2ad",
   Contact: "\ue0a0",

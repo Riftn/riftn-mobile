@@ -11,12 +11,11 @@ const posts = read("components/Profile/PostsRoute.tsx");
 
 describe("profile sheet error state", () => {
   it("shows an error state before falling back to the skeleton", () => {
-    const errorBranch = content.indexOf("if (!data && error)");
+    const errorBranch = content.indexOf("if (!data && error && taken !== null)");
     const skeletonBranch = content.indexOf("if (loading || !data)");
     expect(errorBranch).toBeGreaterThan(-1);
     expect(errorBranch).toBeLessThan(skeletonBranch);
     expect(content).toContain('t("profile.notFound")');
-    expect(content).toContain('t("profile.doesNotExist")');
     expect(content).toContain('t("profile.unableToLoad")');
     expect(content).toContain("failed && onRetry");
   });

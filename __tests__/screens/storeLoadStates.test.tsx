@@ -85,7 +85,7 @@ jest.mock('../../theme/minimal', () => ({
   minimalTabStrip: {},
 }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false, colors: { foreground: '#fff', border: '#777' } }) }));
-jest.mock('../../components/theme/CardFrost', () => ({ CardFrost: () => null, useCardFrost: () => false }));
+jest.mock('../../components/theme/CardFrost', () => ({ CardFrost: () => null, FrostCard: 'View', useCardFrost: () => false }));
 jest.mock('../../components/DeHubLoader', () => ({ DeHubLoader: 'DeHubLoader' }));
 jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({

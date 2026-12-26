@@ -12,6 +12,7 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('../../components/ui/ChromeSurface', () => () => null);
+jest.mock('../../components/theme/CardFrost', () => ({ SheetFrost: () => null }));
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,

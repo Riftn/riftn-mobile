@@ -34,7 +34,7 @@ import { useBadgeTierLabel } from "../i18n/badge-tier-label";
 import { localizeSuperPower } from "../i18n/superpower-copy";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, ThemeIcon, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, ThemeIcon, ScenePane, useFlatPage } from "../components/page/PageKit";
 import { badgeImage } from "../libs";
 import { BadgeProgress } from "../components/Badge/BadgeProgress";
 import {
@@ -115,6 +115,7 @@ export default function SuperPowersScreen() {
   const [buyOpen, setBuyOpen] = useState(false);
 
   const { width } = useWindowDimensions();
+  const flat = useFlatPage();
   const orbitSize = Math.min(width - 24, 440);
 
   // Team up is public; every other power is held when the account's tier
@@ -170,6 +171,7 @@ export default function SuperPowersScreen() {
         ) : null}
 
         {/* ── The orbit ────────────────────────────────────────────────── */}
+        <ScenePane edge style={styles.wheel}>
         <SuperPowersOrbit
           size={orbitSize}
           powers={orbitPowers}
@@ -215,7 +217,7 @@ export default function SuperPowersScreen() {
               ? (status?.signalsLeft ?? status?.boostsLeft)
               : status?.boostsLeft;
           return (
-            <View style={styles.detail}>
+            <View style={[styles.detail, !flat && styles.detailOnPane]}>
               <View style={styles.detailTop}>
                 <SuperPowerIcon power={power.key} style={[styles.detailIcon, !unlocked && styles.powerIconOff]} />
                 <View style={styles.detailText}>
@@ -264,6 +266,7 @@ export default function SuperPowersScreen() {
             </View>
           );
         })() : null}
+        </ScenePane>
 
         {/* ── Your allowance ───────────────────────────────────────────── */}
         {loadingStatus ? null : statusFailed && !status ? (
@@ -428,6 +431,7 @@ const styles = StyleSheet.create({
   intro: { color: systemColors.mutedForeground, fontSize: 13, lineHeight: 19, paddingHorizontal: 16, paddingBottom: 12 },
   loading: { paddingVertical: 32, alignItems: "center" },
 
+  wheel: { marginTop: 12 },
   panel: { gap: 12 },
   tierRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   badge: { width: 44, height: 44 },
@@ -477,6 +481,8 @@ const styles = StyleSheet.create({
   coreCount: { color: systemColors.foreground, fontSize: 18, fontWeight: "700", marginTop: 4 },
   coreSub: { color: systemColors.mutedForeground, fontSize: 11, textAlign: "center", marginTop: 4, lineHeight: 14 },
 
+  // On the glass pane it needs no box of its own.
+  detailOnPane: { borderWidth: 0, backgroundColor: "transparent", marginHorizontal: 0, marginTop: 0, marginBottom: 0 },
   detail: {
     marginHorizontal: 16,
     marginTop: 8,

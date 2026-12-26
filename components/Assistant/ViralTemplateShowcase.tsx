@@ -9,6 +9,7 @@ import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { useTranslation } from 'react-i18next';
 import SmartImage from '../common/SmartImage';
 import { VIRAL_TEMPLATES, TEMPLATE_FEATURED_IDS, type ViralTemplate } from '../../config/viral-templates';
+import { SceneGlass } from '../page/tileGlass';
 
 const categories = ['all', 'effects', 'characters', 'dance', 'sports', 'products', 'seasonal'];
 function Preview({ effect, width }: { effect: ViralTemplate; width: number }) {
@@ -37,6 +38,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
   return <View className={chip ? undefined : compact ? 'px-4 py-2' : 'pb-8 pt-3'}>
     {chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }}>
       <View className="h-8 flex-row items-center justify-center gap-1.5 rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 px-3">
+        <SceneGlass radius={8} />
         <Ionicons name="flash" size={13} color="#D4D4D8" />
         <Text className="text-[13px] font-semibold text-theme-neutrals-100">{t('creator.effectsChip', { defaultValue: 'Effects' })}</Text>
       </View>

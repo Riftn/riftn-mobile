@@ -161,7 +161,7 @@ export default function GuideScreen() {
       <ScreenHeader title={t("nav.guide")} />
 
       {/* Search */}
-      <ThemePanel style={styles.searchWrap}>
+      <ThemePanel frost style={styles.searchWrap}>
         <Icon name="Search" size={16} color="#808089" />
         <TextInput
           value={query}

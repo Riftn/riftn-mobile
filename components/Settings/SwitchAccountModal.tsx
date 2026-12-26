@@ -31,6 +31,7 @@ import { useAuthActions } from "../../context/AuthContext";
 import { toastSuccess } from "../../libs";
 import { createLogger } from "../../libs/logger";
 import { useSecureScreen } from "../../hooks/useSecureScreen";
+import { errorLine } from "../../libs/friendly-error";
 
 const log = createLogger("SwitchAccountModal");
 
@@ -173,7 +174,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
       onClose();
     } catch (e: any) {
       log.error("switch:error", e);
-      setError(e?.message || t("switchAccount.failed"));
+      setError(errorLine(e, t("switchAccount.failed")));
     } finally {
       setBusy(false);
     }

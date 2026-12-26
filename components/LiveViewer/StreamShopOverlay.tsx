@@ -56,6 +56,7 @@ import { storefrontSheet } from "../common/StorefrontGate";
 import WhenOpened from "../ui/WhenOpened";
 import { TokenAmount } from "../common/TokenAmount";
 import { useAppTokens } from "../../hooks/useAppTokens";
+import { errorLine } from "../../libs/friendly-error";
 
 /** Below this, say how many are left — urgency is only fair when it's true. */
 const LOW_STOCK_THRESHOLD = 10;
@@ -203,7 +204,7 @@ function CheckoutSheetInner({
         if (!cancelled) setQuote(q);
       })
       .catch((err: Error) => {
-        if (!cancelled) setQuoteError(err.message);
+        if (!cancelled) setQuoteError(errorLine(err));
       });
     return () => {
       cancelled = true;

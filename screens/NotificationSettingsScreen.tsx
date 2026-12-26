@@ -77,6 +77,15 @@ const PUBLIC_CHAT_RATE_STEPS = [1, 3, 6, 12, 20, 30, 45, PUBLIC_CHAT_MAX_PER_HOU
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const formatHour = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
+/** How long the page's first loading shape may wait for the email and text rows' answers. */
+const CHANNELS_WAIT_MS = 900;
+
+/**
+ * What the email and text rows last said, so coming back to this page shows
+ * them at once instead of letting their second lines arrive late.
+ */
+let lastChannels: { address: string; email: string | null; sms: SmsNotificationStatus | null } | null = null;
+
 type NotificationTypeConfig = {
   key: NotificationPreferenceKey;
   label: string;
@@ -201,6 +210,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
     { key: 'content', label: t('settings.categoryContent'), icon: 'Video' },
   ], [t]);
 
+  const known = lastChannels?.address === userAddress ? lastChannels : null;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [privateMessagePreference, setPrivateMessagePreference] = useState<{ address: string; enabled: boolean } | null>(null);
@@ -221,14 +231,14 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
    * the email switch can be flipped at all — a switch sitting on over a
    * channel with no destination is worse than no switch.
    */
-  const [notifyEmail, setNotifyEmail] = useState<string | null>(null);
+  const [notifyEmail, setNotifyEmail] = useState<string | null | undefined>(known?.email);
   /**
    * The paid channel's state: whether it is available at all, unlocked, and
    * pointed at a proven number. The switch below cannot do anything useful
    * without all three, so this decides whether it is even enabled — the same
    * reasoning as notifyEmail above, with money on top.
    */
-  const [smsStatus, setSmsStatus] = useState<SmsNotificationStatus | null>(null);
+  const [smsStatus, setSmsStatus] = useState<SmsNotificationStatus | null>(known?.sms ?? null);
   const [smsSheetOpen, setSmsSheetOpen] = useState(false);
   /** Whether the "what to text" picker is open. */
   const [smsScopePicker, setSmsScopePicker] = useState(false);
@@ -261,6 +271,14 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   }, []);
 
   useEffect(() => {
+    const channels = Promise.all([
+      syncEmailLinkStatus().catch(() => null),
+      smsNotificationsService.status(),
+    ]).then(([link, sms]) => {
+      lastChannels = { address: userAddress, email: link?.notifyEmail ?? null, sms };
+      setNotifyEmail(lastChannels.email);
+      setSmsStatus(sms);
+    });
     const loadPrefs = async () => {
       try {
         const permStatus = await getNotificationPermissionStatus();
@@ -275,15 +293,15 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             logger.warn('Failed to parse notification preferences');
           }
         }
+        // The two rows that ask the server come in with the rest of the page.
+        if (lastChannels?.address !== userAddress) {
+          await Promise.race([channels, new Promise((done) => setTimeout(done, CHANNELS_WAIT_MS))]);
+        }
       } finally {
         setLoading(false);
       }
     };
     loadPrefs();
-    syncEmailLinkStatus().then(status => {
-      setNotifyEmail(status?.notifyEmail ?? null);
-    });
-    smsNotificationsService.status().then(setSmsStatus);
     // Load once per account. The user object is replaced on every patch (the
     // unread-count poll does it every minute), and re-reading the server
     // snapshot then snapped the switches back to it, and the next toggle
@@ -371,10 +389,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
    */
   const smsRowDescription = useMemo(() => {
     if (!smsStatus) return '';
-    if (!smsStatus.available) return t('settings.smsUnavailable');
     if (!smsStatus.unlocked) {
       return t('settings.smsNotificationsLocked', {
-        dhb: smsStatus.minDepositDhb.toLocaleString(appLocale()),
+        dhb: (smsStatus.minDepositDhb ?? 0).toLocaleString(appLocale()),
         usd: smsStatus.minDepositUsd,
       });
     }
@@ -431,7 +448,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         {!embedded && <ScreenHeader title={t('settings.notifications')} canGoBack />}
-        <PageContentSkeleton shape="controls" count={10} />
+        <SettingsScrollView className="flex-1">
+          <PageContentSkeleton shape="controls" count={10} style={{ paddingHorizontal: 0 }} />
+        </SettingsScrollView>
       </View>
     );
   }
@@ -515,7 +534,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.emailNotifications')}</Text>
                     <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {notifyEmail
+                      {notifyEmail === undefined ? ' ' : notifyEmail
                         ? t('settings.emailNotificationsDescLinked', { email: notifyEmail })
                         : t('settings.emailNotificationsNoAddressMobile')}
                     </Text>
@@ -528,7 +547,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 />
               </View>
               {/* Text alerts run on token credit, so the App Store build leaves them out. */}
-              {!IS_APP_STORE_BUILD && (
+              {!IS_APP_STORE_BUILD && smsStatus?.available !== false && (
               <>
               <Divider />
               {/*

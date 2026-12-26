@@ -8,7 +8,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'android' } }));
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 32, bottom: 24, left: 0, right: 0 }) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 32, bottom: 24, left: 0, right: 0 }), useSafeAreaFrame: () => ({ x: 0, y: 0, width: 400, height: 800 }) }));
 
 const stack = () => {
   const on: Record<string, any> = {};
@@ -27,28 +27,48 @@ const page = (name: string, presentation?: string, navigation = stack()) => {
   let tree!: ReturnType<typeof create>;
   act(() => { tree = create(<MediaSteadyPage name={name} routeKey={`${name}-1`} presentation={presentation} navigation={navigation}>page</MediaSteadyPage>); });
   const box = () => tree.root.findAllByType('View' as any)[0].props.style;
-  return { top: () => box().paddingTop ?? 0, bottom: () => box().paddingBottom ?? 0, done: () => act(() => tree.unmount()) };
+  return { top: () => box().marginTop ?? 0, bottom: () => box().marginBottom ?? box().paddingBottom ?? 0, height: () => box().height, done: () => act(() => tree.unmount()) };
 };
 
 afterEach(() => { act(() => setEdgeToEdgeMedia(false)); Platform.OS = 'android'; });
 
-it('holds a page under a viewer down by the status bar, and only that page', () => {
+it('keeps an Android page below the clock whether a viewer is open or not, so nothing moves', () => {
   const post = page(ScreenNames.FeedDetail);
   const live = page(ScreenNames.LiveViewer);
   const tabs = page(ScreenNames.Root);
+  const tops = () => [post.top(), live.top(), tabs.top()];
+  expect(tops()).toEqual([32, 0, 0]);
+  act(() => setEdgeToEdgeMedia(true));
+  expect(tops()).toEqual([32, 0, 0]);
+  act(() => setEdgeToEdgeMedia(false));
+  expect(tops()).toEqual([32, 0, 0]);
+  [post, live, tabs].forEach((p) => p.done());
+});
+
+it('draws an Android viewer at the height of the window from its first frame', () => {
+  const short = page(ScreenNames.ShortsViewer);
+  const story = page(ScreenNames.StoryViewer);
+  const post = page(ScreenNames.FeedDetail);
+  expect([short.height(), story.height(), post.height()]).toEqual([800, 800, undefined]);
+  [short, story, post].forEach((p) => p.done());
+});
+
+it('on iPhone holds a page under a viewer down by the status bar, and only while it is open', () => {
+  Platform.OS = 'ios';
+  const post = page(ScreenNames.FeedDetail);
   expect(post.top()).toBe(0);
   act(() => setEdgeToEdgeMedia(true));
-  expect([post.top(), live.top(), tabs.top()]).toEqual([32, 0, 0]);
+  expect(post.top()).toBe(32);
   act(() => setEdgeToEdgeMedia(false));
   expect(post.top()).toBe(0);
-  [post, live, tabs].forEach((p) => p.done());
+  post.done();
 });
 
 it("keeps a viewer off Android's buttons from its first frame, and the page under it where it was", () => {
   const post = page(ScreenNames.FeedDetail);
   const short = page(ScreenNames.ShortsViewer);
   const story = page(ScreenNames.StoryViewer);
-  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([0, 24, 0]);
+  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([24, 24, 0]);
   act(() => setEdgeToEdgeMedia(true));
   expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([24, 24, 0]);
   [post, short, story].forEach((p) => p.done());

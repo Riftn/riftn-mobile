@@ -33,6 +33,7 @@ import { shareWithRef } from '../libs/shareRef';
 import { SHARE_ORIGIN } from '../libs/dehub-links';
 import { useDraftState } from '../hooks/useDraftState';
 import { RouteBusyMark } from '../context/RouteBusyContext';
+import { errorLine } from '../libs/friendly-error';
 
 // Chat's glass card (components/DM/ChatCard), so the gallery reads as part of Chat in every theme.
 // Written dark; System Light turns the greys around as it renders.
@@ -107,7 +108,7 @@ export default function CreatorGalleryScreen() {
   useEffect(() => { setReply(null); setEditing(null); setFullscreen(false); if (index >= 0) pager.current?.scrollToIndex({ index, animated: false }); }, [id, index, width]);
   const mutation = useMutation({ mutationFn: ({ action, data }: { action: string; data: Record<string, string | boolean | null> }) => writeGeneration(id!, action, { ...data, username: user?.username ?? null, avatar: user?.avatarImageUrl ?? null }, wallet),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['public-generations'] }); void qc.invalidateQueries({ queryKey: ['generation-discussion', id] }); },
-    onError: (error: Error) => Alert.alert(t('common.somethingWentWrong'), error.message) });
+    onError: (error: Error) => Alert.alert(t('common.somethingWentWrong'), errorLine(error)) });
   const act = (action: string, data: Record<string, string | boolean | null>) => { if (!wallet) { nav.navigate(ScreenNames.SignIn); return; } if (!mutation.isPending) mutation.mutate({ action, data }); };
   const showComments = () => { scroll.current?.scrollTo({ y: commentY, animated: true }); input.current?.focus(); };
   const rows = useMemo(() => {

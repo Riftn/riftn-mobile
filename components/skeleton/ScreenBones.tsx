@@ -2,7 +2,11 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../context/ThemeContext';
+import { splitPanes, type Bone } from '../../libs/bonePanes';
 import { skeletonFill } from '../../libs/skeleton-fill';
+import { useSceneText } from '../../theme/sceneText';
+import { FrostAt, useCardFrost } from '../theme/CardFrost';
+import NavPillSurface from '../ui/NavPillSurface';
 
 /**
  * [measured width, height, top inset, "x,y,w,h,radius,kind;…"]: a page's real
@@ -87,7 +91,7 @@ export function screenBonesFor(routeName: string | undefined, look: BonesLook = 
   return FULL.both[routeName];
 }
 
-const parsed = new Map<string, [number, number, number, number, number, string][]>();
+const parsed = new Map<string, Bone[]>();
 function shapes(raw: string) {
   let list = parsed.get(raw);
   if (!list) {
@@ -109,7 +113,12 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
   const insets = useSafeAreaInsets();
   const { isMinimal, isLight, skin, accent } = useAppTheme();
   const [, , measuredTop, raw] = entry;
-  const list = useMemo(() => shapes(raw), [raw]);
+  // On scenery the page's words stand on glass. Its panes are there from the
+  // start: grey bars on the bare picture, then dark panes under the words, read
+  // as two pages.
+  const onScene = !!useSceneText() && !!skin;
+  const frosted = useCardFrost();
+  const { panes, rest } = useMemo(() => (onScene ? splitPanes(shapes(raw)) : { panes: [], rest: shapes(raw) }), [raw, onScene]);
   // The layout was measured from the top of the screen. Pages sit below the
   // status bar, whose height differs by phone, and this view starts wherever
   // its page does: usually right under the status bar, at the very top for a
@@ -130,7 +139,24 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
   return (
     <View ref={box} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      {list.map(([x, y, w, h, r, kind], i) => {
+      {panes.map(({ x, y, w, h, r, bar, runsOn }, i) => {
+        const place = {
+          position: 'absolute' as const,
+          left: (x / 1000) * width,
+          top: y + shift,
+          width: (w / 1000) * width,
+          ...(runsOn ? { bottom: -r } : { height: h }),
+        };
+        if (bar) return <View key={`pane-${i}`} style={place}><NavPillSurface /></View>;
+        const radius = square ? 0 : r;
+        const blurred = frosted && !!skin;
+        return (
+          <View key={`pane-${i}`} style={[skin?.card, place, { borderRadius: radius }, blurred && { backgroundColor: 'transparent' }]}>
+            {blurred ? <FrostAt left={place.left} top={y + insets.top - measuredTop} radius={radius} tint={skin.card.backgroundColor} /> : null}
+          </View>
+        );
+      })}
+      {rest.map(([x, y, w, h, r, kind], i) => {
         const card = kind === 's';
         const soft = card || (kind === 'b' && BIG_PICTURE < (w / 1000) * width * h);
         return (

@@ -90,7 +90,7 @@ const EXPLORER_NAMES: Record<number, string> = { 8453: "BaseScan", 56: "BscScan"
 const Panel: React.FC<{ style?: StyleProp<ViewStyle>; children: React.ReactNode }> = ({ style, children }) => {
   const { flat, hairline } = useKitColors();
   return (
-    <ThemePanel style={[styles.section, style, flat && styles.sectionFlat, flat && { borderColor: hairline }]}>
+    <ThemePanel frost style={[styles.section, style, flat && styles.sectionFlat, flat && { borderColor: hairline }]}>
       {children}
     </ThemePanel>
   );

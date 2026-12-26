@@ -1,7 +1,8 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Platform, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import SkeletonBlock from '../Feed/SkeletonBlock';
 import SmartImage from '../common/SmartImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -221,8 +222,10 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                     className="h-11 px-3 mb-2 rounded-lg bg-theme-neutrals-800 text-theme-neutrals-100"
                   />
                   {loading ? (
-                    <View className="py-8 items-center justify-center">
-                      <ActivityIndicator size="small" color="#F4F4F5" />
+                    <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                        <View key={i} style={{ width: "33.33%", padding: 3.5 }}><SkeletonBlock style={{ aspectRatio: 1, borderRadius: 8 }} /></View>
+                      ))}
                     </View>
                   ) : error ? (
                     <Text className="text-white/80 px-2 py-4">{error}</Text>

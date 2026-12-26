@@ -569,7 +569,7 @@ const AppearancePanel: React.FC = () => {
                   'Change the speed while watching someone and it stays that way for their videos.',
                 )
               : t('settings.channelSpeedCount', {
-                  defaultValue: '{{count}} channel(s) play at their own speed.',
+                  defaultValue: 'Channels with their own speed: {{count}}',
                   count: channelSpeedCount,
                 })
           }

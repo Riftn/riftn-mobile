@@ -14,6 +14,10 @@ function ProfileOpening({ who }: { who?: string | null }) {
   const { getProfileIdentitySeed } = require('../hooks/useUserProfileData') as typeof import('../hooks/useUserProfileData');
   return <Skeleton seed={getProfileIdentitySeed(who)} />;
 }
+function ProfileBack({ onPress }: { onPress: () => void }) {
+  const Back = require('../components/Profile/ProfileCoverBack').default as typeof import('../components/Profile/ProfileCoverBack').default;
+  return <Back onBackPress={onPress} />;
+}
 
 /** A post keeps the bars it was opened under, so its shell draws the real ones. */
 const POST_ROUTES = new Set(['FeedDetail', 'PostResolver', 'PostResolverNewPost']);
@@ -76,10 +80,14 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
         </View>
       ) : null}
       {/* Back works from the first frame, where the page's own arrow lands. */}
-      {canBack ? <Pressable testID="route-loading-back" accessibilityRole="button"
+      {!canBack ? null : profile ? (
+        <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top, left: 0, right: 0, height: 56 }}>
+          <ProfileBack onPress={onBack ?? (() => navigation.goBack())} />
+        </View>
+      ) : <Pressable testID="route-loading-back" accessibilityRole="button"
         accessibilityLabel={t('common.goBack')} hitSlop={8}
         onPress={onBack ?? (() => navigation.goBack())}
-        style={{ position: 'absolute', top: insets.top + 8, left: 8, width: 48, height: 48 }} /> : null}
+        style={{ position: 'absolute', top: insets.top + 8, left: 8, width: 48, height: 48 }} />}
     </View>
   );
 }

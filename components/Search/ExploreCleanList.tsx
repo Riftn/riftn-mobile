@@ -147,7 +147,7 @@ export const ExploreCategoryWords = memo(function ExploreCategoryWords({
         keyExtractor={categoryWordKey}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={pills ? styles.pills : styles.words}
+        contentContainerStyle={pills ? styles.pills : [styles.words, !flat && styles.wordsOnGlass]}
         initialNumToRender={10}
         maxToRenderPerBatch={12}
         windowSize={5}
@@ -384,6 +384,7 @@ const styles = StyleSheet.create({
   pill: { height: 34, paddingHorizontal: 13, borderRadius: 8, justifyContent: "center" },
   pillText: { fontSize: 14, fontWeight: "600" },
   words: { gap: 20, paddingRight: 8 },
+  wordsOnGlass: { paddingHorizontal: 12 },
   word: { paddingTop: 6, paddingBottom: 10 },
   wordText: { fontSize: 15, fontWeight: "500" },
   wordTextOn: { fontSize: 15, fontWeight: "600" },

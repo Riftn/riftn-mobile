@@ -25,6 +25,7 @@ import {
 } from '../../services/assistantActions.service';
 import { avatarRadius } from "../../libs/avatar-shape";
 import { personName, personHandle } from "../../libs/person-name";
+import { errorLine } from "../../libs/friendly-error";
 
 type Choice = PostReaction | 'fitting';
 
@@ -163,7 +164,7 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
       settle(next);
       if (next?.status === 'running' && alive.current) poll.current = setTimeout(load, 1200);
     } catch (e: any) {
-      setError(e?.message || t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' }));
+      setError(errorLine(e, t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' })));
     } finally {
       setBusy(false);
     }

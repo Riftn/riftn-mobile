@@ -11,6 +11,7 @@
  * opens where the person tapped instead of on a screen two tabs away.
  */
 import React, { useState } from "react";
+import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { SettingsLinkRow } from "./SettingsPrimitives";
@@ -29,13 +30,17 @@ const GettingStartedRow: React.FC = () => {
       <SettingsLinkRow
         icon="Compass"
         label={t("onboarding.checklist.title")}
-        description={
-          onboarding.progress
-            ? t("onboarding.checklist.progress", {
-                done: onboarding.settled,
-                total: onboarding.total,
-              })
-            : undefined
+        // Beside the arrow, not under the name: it is only known after a moment,
+        // and a second line arriving then would push the rest of the page down.
+        aside={
+          onboarding.progress ? (
+            <Text
+              className="text-theme-neutrals-400 text-sm"
+              accessibilityLabel={t("onboarding.checklist.progress", { done: onboarding.settled, total: onboarding.total })}
+            >
+              {onboarding.settled}/{onboarding.total}
+            </Text>
+          ) : undefined
         }
         onPress={() => {
           onboarding.reopen();

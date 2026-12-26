@@ -15,6 +15,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useReducer,
   useRef,
   useState,
   useMemo,
@@ -66,7 +67,9 @@ import {
   isLiveItem,
 } from "../../services/feed.unified.service";
 import { secondsToHMMSS } from "../../libs/date.util";
-import { getAvatarUrl, resolveThumbnail, getImageUrl, getBadgeUrl } from "../../libs/misc";
+import { buildFeedImageUrls, getAvatarUrl, resolveThumbnail, getImageUrl, getBadgeUrl } from "../../libs/misc";
+import { settleNewPhotoShapes } from "../../libs/image-size-hints";
+import { measureImageAspect } from "../common/SmartImage";
 import { theme } from "../../theme";
 import {
   createPostViewTracker,
@@ -101,7 +104,7 @@ import { getNFT } from "../../services/nft.service";
 import { useBoostQueue } from "../../hooks/useSuperpowers";
 import { useBoostHold } from "../../hooks/useBoostHold";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import FeedLoadError from "../Feed/FeedLoadError";
 import { subscribe as subscribeStore, useSnapshot } from "valtio";
 import PendingPostCard from "../Upload/PendingPostCard";
 import { tokenIdOf } from "../Upload/PendingPostBody";
@@ -135,7 +138,7 @@ interface InfiniteVideoFeedProps {
   showPendingPost?: boolean;
   contentContainerStyle?: any;
   /**
-   * The list runs under the system buttons (Home on Android, libs/bottomEdgeFree),
+   * The list runs under the system buttons (Home on Android),
    * so its last row also clears the buttons' strip.
    */
   underSystemBar?: boolean;
@@ -300,17 +303,21 @@ function feedRowKey(item: FeedRow): string {
 const NO_ROWS: FeedRow[] = [];
 
 // Longest the placeholder cards may stay over a list that has its posts, in
-// case it never says it has drawn them.
-const LIST_PAINT_CAP_MS = 1500;
+// case it never says it has drawn them. Shorter than a slow phone needs to
+// draw the first cards, and the page goes blank between the two.
+const LIST_PAINT_CAP_MS = 6000;
 
 // The page on screen gets the live rows. A page that has not been laid out
 // since the list mounted (the warm-up, or a filter change while it is off
 // screen) gets none until it is, and a page that has left the screen keeps
 // the rows it had rather than re-laying out on every patch of its cache.
+// A page that leaves before its first posts were drawn (a link to Shorts opens
+// Home on its first tab for a moment) hands its rows back too: kept, they were
+// measured at 0x0, and Back then showed an empty page while they drew again.
 function rowsForList(shown: FeedRow[], live: FeedRow[], active: boolean, laidOut: boolean): FeedRow[] {
   if (active) return live;
-  if (shown === NO_ROWS && laidOut) return live;
-  return shown;
+  if (!laidOut) return NO_ROWS;
+  return shown === NO_ROWS ? live : shown;
 }
 
 // FlashList holds the first row on screen in place, and while any of the
@@ -476,7 +483,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // The rows the list was last handed (see rowsForList).
   const listRowsRef = useRef<FeedRow[]>(NO_ROWS);
   // Whether the list's view has been laid out on screen since it mounted.
-  const [laidOut, setLaidOut] = useState(false);
+  const laidOutRef = useRef(false);
+  const [, drawRows] = useReducer((n: number) => n + 1, 0);
+  const wasActiveRef = useRef(active);
   // Whether the list has drawn its first screen of posts. Until then the
   // placeholder cards stay up, so a tab never opens as an empty page.
   const [painted, setPainted] = useState(false);
@@ -731,6 +740,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (response.status === false || !Array.isArray(response.result)) {
         throw new Error("Invalid Home feed response");
       }
+      if (pageParam === 1) await settleNewPhotoShapes(response.result, url => measureImageAspect(buildFeedImageUrls([url])[0] ?? url, 400));
       // Merging walks every cached feed page of every mounted list. The rows
       // this page renders are fresh already; the other lists can wait until the
       // finger is off the screen.
@@ -1217,7 +1227,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const visibility = params?.followingOnly ? null : publicPost;
   const previousVisibility = useRef(visibility);
   if (previousVisibility.current !== visibility) listRowsRef.current = NO_ROWS;
-  const rows = rowsForList(listRowsRef.current, adRows, active, laidOut);
+  if (wasActiveRef.current && !active && !painted) laidOutRef.current = false;
+  wasActiveRef.current = active;
+  const rows = rowsForList(listRowsRef.current, adRows, active, laidOutRef.current);
   previousVisibility.current = visibility;
   listRowsRef.current = rows;
   // No posts yet, and more are still being asked for.
@@ -1235,7 +1247,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     if (listMounted) return;
     listRowsRef.current = NO_ROWS;
     firstPostRef.current = null;
-    setLaidOut(false);
+    laidOutRef.current = false;
     setPainted(false);
   }, [listMounted]);
   // A hidden page is first laid out when a swipe reveals it. The page on
@@ -1243,7 +1255,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const placeFrost = frost.place;
   const handleListLayout = useCallback((e: LayoutChangeEvent) => {
     placeFrost();
-    if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);
+    if (laidOutRef.current || e.nativeEvent.layout.height <= 0) return;
+    laidOutRef.current = true;
+    if (!activeRef.current) drawRows();
   }, [placeFrost]);
 
   useEffect(() => {
@@ -1649,7 +1663,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // off screen keeps the placeholder ready, so the first frame of a tab change
   // already shows it.
   const waiting = holdForBoost || emptyPending || (initialLoading && cappedItems.length === 0);
-  const drawing = !waiting && !painted && (unshown || rows.length > 0);
+  const drawing = !waiting && (unshown || (!painted && rows.length > 0));
+  // The list is taken away with its rows, so the next one has drawn nothing yet.
+  useEffect(() => { if (unshown) setPainted(false); }, [unshown]);
   useEffect(() => {
     if (!drawing || unshown) return;
     const id = setTimeout(markPainted, LIST_PAINT_CAP_MS);
@@ -1682,19 +1698,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // viewer got the paid post and "No more content", with no error and no
   // retry, which turns an outage into a page that is only an advert.
   if (error && cappedItems.length === 0) {
-    return (
-      <View className="flex-1 items-center justify-center px-4">
-        <Text className="text-theme-neutrals-200 mb-4">{error}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={handleRetry}
-          className={isMinimal ? "px-5 py-2 border active:opacity-80" : "px-5 py-2 rounded-xl bg-theme-neutrals-700 active:opacity-80"}
-          style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : undefined}
-        >
-          <Text className="text-theme-neutrals-50 font-medium">{t("common.retry")}</Text>
-        </Pressable>
-      </View>
-    );
+    return <FeedLoadError message={error} onRetry={handleRetry} />;
   }
 
   // The feed of written posts waits on rows without pictures.

@@ -27,6 +27,7 @@ import LendBadgeSheet from "./LendBadgeSheet";
 import type { ProfileAsk } from "./useProfileChat";
 import ProfileAskAiRows, { AskAiMenuRow } from "./ProfileAskAiRows";
 import Icon from "../ui/Icon";
+import { KitButton, PageEmpty } from "../page/PageKit";
 import { copyToClipboard } from "../../libs";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { getProfileBadgeStyle, PINNED_BADGE_SIZE } from "../../libs/misc";
@@ -433,53 +434,29 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     };
   }, [profileData, hideBadge, isOwnProfile, avatarUrl, isBlocked, isFollowing, isFollowRequestPending, followLoading, onFollow, onOpenUnfollow]);
 
-  // Without this a failed or empty lookup left the skeleton up for good.
+  // A name with nobody behind it. A deactivated account keeps its name, so ask
+  // before saying which of the two it is, on the same placeholder.
+  const lookedUp = (lookupName || "").trim().replace(/^@+/, "");
+  const missing = !data && error === "notFound";
+  const reservable = missing && !viewer && /^[a-z0-9_-]{1,30}$/i.test(lookedUp) && !/^0x[a-f0-9]{40}$/i.test(lookedUp) && !isReservedUsername(lookedUp);
+  const taken = useNameTaken(missing && (reservable || /^[a-z0-9_]{3,30}$/i.test(lookedUp)) ? lookedUp : null);
+
   // A free name opened by somebody signed out: offer "Reserve now".
-  const reserveName = (lookupName || "").trim().replace(/^@+/, "");
-  if (
-    !data &&
-    error === "notFound" &&
-    !viewer &&
-    /^[a-z0-9_-]{1,30}$/i.test(reserveName) &&
-    !/^0x[a-f0-9]{40}$/i.test(reserveName) &&
-    !isReservedUsername(reserveName)
-  ) {
-    return (
-      <MissingProfileGate username={reserveName}>
-        <UsernameReserve username={reserveName} onSignUp={() => requireAuth(() => {})} signedIn={!!viewer} onTaken={onRetry} />
-      </MissingProfileGate>
-    );
+  if (reservable && taken === false) {
+    return <UsernameReserve username={lookedUp} onSignUp={() => requireAuth(() => {})} signedIn={!!viewer} onTaken={onRetry} />;
   }
 
-  if (!data && error) {
+  if (!data && error && taken !== null) {
     const failed = error === "failed";
-    const missing = (
-      <View className="flex-1 items-center justify-center py-20 px-8">
-        <View className="w-16 h-16 rounded-2xl bg-theme-neutrals-800 items-center justify-center mb-4">
-          <Icon name={failed ? "WifiOff" : "UserRound"} size={32} color="#A1A1AA" />
-        </View>
-        <Text className="text-white text-lg font-semibold text-center mb-2">
-          {t("profile.notFound")}
-        </Text>
-        <Text className="text-theme-neutrals-400 text-sm text-center leading-5">
-          {failed ? t("profile.unableToLoad") : t("profile.doesNotExist")}
-        </Text>
-        {failed && onRetry ? (
-          <TouchableOpacity
-            onPress={onRetry}
-            accessibilityRole="button"
-            activeOpacity={0.8}
-            className="mt-5 px-5 py-2 rounded-xl bg-theme-neutrals-800"
-          >
-            <Text className="text-theme-neutrals-100 text-sm font-medium">{t("common.tryAgain")}</Text>
-          </TouchableOpacity>
-        ) : null}
+    return (
+      <View className="flex-1 justify-center py-20">
+        <PageEmpty
+          icon="profile"
+          title={failed ? t("profile.unableToLoad") : taken ? t("profile.unavailable") : t("profile.notFound")}
+          action={failed && onRetry ? <KitButton label={t("common.tryAgain")} onPress={onRetry} /> : undefined}
+        />
       </View>
     );
-    // A deactivated account keeps its name: say "Profile not available".
-    return !failed && /^[a-z0-9_]{3,30}$/i.test(reserveName)
-      ? <MissingProfileGate username={reserveName}>{missing}</MissingProfileGate>
-      : missing;
   }
 
   if (loading || !data) {
@@ -836,35 +813,20 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
   );
 };
 
-/**
- * No profile came back for this name. If the server still counts the name
- * as taken (a deactivated account keeps its username) show "Profile not
- * available" instead of offering it; otherwise render the usual view.
- */
-function MissingProfileGate({ username, children }: { username: string; children: React.ReactNode }) {
-  const { t } = useTranslation();
-  const [taken, setTaken] = useState<boolean | null>(null);
+/** Whether the server still counts a name as taken; null while it is being asked. */
+function useNameTaken(username: string | null): boolean | null {
+  const [answer, setAnswer] = useState<{ username: string; taken: boolean } | null>(null);
   useEffect(() => {
+    if (!username) return;
     let live = true;
-    setTaken(null);
     apiClient
       .get<any>(`/username/check?username=${encodeURIComponent(username)}`, { isAuthRequired: false })
-      .then((res) => { if (live) setTaken(res?.status === true && res.available === false); })
-      .catch(() => { if (live) setTaken(false); });
+      .then((res) => { if (live) setAnswer({ username, taken: res?.status === true && res.available === false }); })
+      .catch(() => { if (live) setAnswer({ username, taken: false }); });
     return () => { live = false; };
   }, [username]);
-  if (taken === null) return <UserProfileSkeleton />;
-  if (!taken) return <>{children}</>;
-  return (
-    <View className="flex-1 items-center justify-center py-20 px-8">
-      <View className="w-16 h-16 rounded-2xl bg-theme-neutrals-800 items-center justify-center mb-4">
-        <Icon name="UserRound" size={32} color="#A1A1AA" />
-      </View>
-      <Text className="text-white text-lg font-semibold text-center">
-        {t("profile.unavailable")}
-      </Text>
-    </View>
-  );
+  if (!username) return false;
+  return answer?.username === username ? answer.taken : null;
 }
 
 export default memo(UserProfileSheetContent);

@@ -18,6 +18,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import {
   CLIP_LENGTH_SLACK, CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, clampRange, liveClipLink, postLiveClip, renderLiveClip, resumeLiveClip, waitForClip, type LiveClip,
 } from "../../services/live-clips.service";
+import { errorLine } from "../../libs/friendly-error";
 
 interface Props {
   clip: LiveClip | null;
@@ -184,7 +185,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
         }
         if (next.status === "draft" && status === "rendering" && next.error) setError(next.error);
       })
-      .catch((e: Error) => { if (!cancelled) setError(e.message); });
+      .catch((e: Error) => { if (!cancelled) setError(errorLine(e)); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, clipId, status, attempt]);
@@ -213,7 +214,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
     try {
       setClip(await renderLiveClip(clip.id, start, end, title));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorLine(e));
     } finally {
       setBusy(false);
     }
@@ -227,7 +228,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
       setClip(await postLiveClip(clip, wallet));
       toastSuccess(t("liveClips.posted", { defaultValue: "Clip posted to Shorts" }));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorLine(e));
     } finally {
       setBusy(false);
     }
@@ -263,7 +264,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
           setClip(next);
           setAttempt((n) => n + 1);
         })
-        .catch((e: Error) => setError(e.message));
+        .catch((e: Error) => setError(errorLine(e)));
     } else if (clip?.status === "capturing" && !onRetry) setAttempt((n) => n + 1);
     else onRetry?.();
   };

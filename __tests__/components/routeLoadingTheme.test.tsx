@@ -3,6 +3,8 @@ import { act, create } from "react-test-renderer";
 import { LinearGradient } from "expo-linear-gradient";
 import RouteLoadingShell from "../../navigation/RouteLoadingShell";
 
+jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", useCardFrost: () => false }));
+jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ canGoBack: () => false }) }));
 jest.mock("react-native", () => ({

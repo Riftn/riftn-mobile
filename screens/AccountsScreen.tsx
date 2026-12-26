@@ -46,6 +46,7 @@ import { DhbCoin } from "../components/common/DhbCoin";
 import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import NameBadge from "../components/common/NameBadge";
+import { SceneGlass } from "../components/page/tileGlass";
 
 const H_PADDING = 16;
 
@@ -215,6 +216,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
       {tab === "browse" ? (
         <>
           <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
+            <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
               value={search}

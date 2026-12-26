@@ -7,7 +7,7 @@
  * live listing without the fractions behind it. Twin of the web drawer.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { FractionSheet, PrimaryButton } from "../Fractions/SheetParts";
@@ -17,6 +17,7 @@ import { useFractionWallet, useMyListings } from "../../hooks/useFractionMarket"
 import { useCardBinder, useCardSigner, useRefreshCards } from "../../hooks/useCards";
 import { offerCardTrade, type TradingCardData } from "../../services/cards.service";
 import { WrongChainError } from "../../services/nft-market.service";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 interface Props {
   /** The card you want (one of theirs). */
@@ -113,7 +114,7 @@ const CardTradeSheet: React.FC<Props> = ({ want, owner, ownerName, onClose }) =>
 
       <Text style={[styles.label, styles.yours]}>{t("cards.yourCards", { defaultValue: "Your cards" })}</Text>
       {isLoading ? (
-        <ActivityIndicator color="#A1A1AA" style={styles.loader} />
+        <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : tradeable.length === 0 ? (
         <Text style={styles.empty}>
           {t("cards.noneToTrade", { defaultValue: "You have no cards to trade yet. Buy a fraction on the market to get your first card." })}
@@ -172,7 +173,6 @@ const styles = StyleSheet.create({
   },
   placeholderText: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
   yours: { marginTop: 18, marginBottom: 8 },
-  loader: { marginVertical: 24 },
   empty: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingVertical: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   cell: { width: "31.5%" },

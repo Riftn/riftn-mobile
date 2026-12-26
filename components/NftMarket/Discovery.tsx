@@ -13,7 +13,7 @@ import { FractionPostNumber } from '../Fractions/FractionPostNumber';
 import { useMarketListings } from '../../hooks/useFractionMarket';
 import { cdnImage } from '../../libs/cdnImage';
 import { PAGE_LEAD } from '../../libs/pageLead';
-import { KitButton, PageEmpty, PaneRow, ScenePane, useTilePane } from '../page/PageKit';
+import { KitButton, PageEmpty, PaneRow, ScenePane, useTileGlass } from '../page/PageKit';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 
@@ -56,8 +56,9 @@ const fields = [['trait', 'Trait type'], ['value', 'Trait value'], ['rarity', 'M
 /** One NFT in a collection's grid. */
 function ItemTile({ entry, width, onPress }: { entry: Entry; width: number; onPress: () => void }) {
   const { t } = useTranslation();
-  const pane = useTilePane();
+  const { pane, frost } = useTileGlass();
   return <Pressable style={({ pressed }) => [s.tile, { width }, pane && [s.tilePane, pane], pressed && { opacity: 0.85 }]} accessibilityRole="button" onPress={onPress}>
+    {frost}
     <NftArt uri={entry.image} width={Math.ceil(width)} style={[s.art, !!pane && s.artOnPane]} />
     <View style={[s.tileWords, !!pane && s.tileWordsOnPane]}>
       <Text style={s.label} numberOfLines={1}>{entry.name}</Text>

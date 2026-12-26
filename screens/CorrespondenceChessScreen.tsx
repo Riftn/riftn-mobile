@@ -62,21 +62,21 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
   return (
     <View style={[styles.chip, active && styles.chipActive]}>
       {player?.address === COMPUTER ? (
-        <View style={[styles.cpu, { width: 30, height: 30 }]}><Icon name="Cpu" size={16} color="hsla(0, 0%, 100%, 1)" /></View>
+        <View style={[styles.cpu, { width: 30, height: 30 }]}><Icon name="Cpu" size={16} color="#FFFFFF" /></View>
       ) : (
         <Avatar uri={player?.avatarImageUrl} size={30} name={name.replace('@', '')} />
       )}
       <Text style={[styles.chipName, { color: colors.foreground }]} numberOfLines={1}>{name || '…'}</Text>
-      {clock ? <Text style={[styles.clock, { color: active ? 'hsla(0, 0%, 100%, 1)' : MUTED }]}>{clock}</Text> : null}
+      {clock ? <Text style={[styles.clock, { color: active ? '#FFFFFF' : MUTED }]}>{clock}</Text> : null}
     </View>
   );
 }
 
 function ActionButton({ label, onPress, disabled, icon, tone = 'quiet' }: { label: string; onPress: () => void; disabled?: boolean; icon?: string; tone?: 'primary' | 'quiet' | 'danger' }) {
-  const ink = tone === 'primary' ? 'hsla(240, 6%, 5%, 1)' : tone === 'danger' ? 'hsla(0, 94%, 82%, 1)' : 'hsla(240, 5%, 90%, 1)';
+  const ink = tone === 'primary' ? '#0B0B0C' : tone === 'danger' ? 'hsla(0, 94%, 82%, 1)' : '#E4E4E7';
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.85 : 1 })}>
-      <View style={[styles.action, { backgroundColor: tone === 'primary' ? 'hsla(0, 0%, 100%, 1)' : 'hsla(240, 4%, 16%, 1)' }]}>
+      <View style={[styles.action, { backgroundColor: tone === 'primary' ? '#FFFFFF' : 'rgba(255,255,255,0.1)' }]}>
         {icon ? <Icon name={icon as never} size={14} color={ink} /> : null}
         <Text style={[styles.actionLabel, { color: ink }]}>{label}</Text>
       </View>
@@ -115,8 +115,8 @@ function ChoicePanel({
             accessibilityState={{ selected: selected === i }}
             style={({ pressed }) => [styles.pickCell, { opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}
           >
-            <View style={[styles.pickButton, { backgroundColor: selected === i ? PICKED : 'hsla(240, 4%, 16%, 1)' }]}>
-              <Text style={styles.pickSan}>{c.san}</Text>
+            <View style={[styles.pickButton, { backgroundColor: selected === i ? PICKED : 'rgba(255,255,255,0.1)' }]}>
+              <Text style={[styles.pickSan, { color: selected === i ? 'hsla(0, 0%, 100%, 1)' : '#FFFFFF' }]}>{c.san}</Text>
             </View>
           </Pressable>
         ))}
@@ -142,13 +142,13 @@ function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
         <Text className="text-theme-neutrals-100" style={[styles.status, { flexShrink: 1 }]}>
           {pick.best ? t('games.chess.pickBest', { san: pick.san }) : t('games.chess.pickNotBest', { best: pick.bestSan, san: pick.san })}
         </Text>
-        <View style={[styles.pill, { backgroundColor: 'hsla(240, 4%, 16%, 1)' }]}>
-          <Text style={[styles.pillText, { color: 'hsla(240, 5%, 84%, 1)' }]}>{t('games.chess.pickPoints', { n: pick.points })}</Text>
+        <View style={[styles.pill, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+          <Text style={[styles.pillText, { color: '#D4D4D8' }]}>{t('games.chess.pickPoints', { n: pick.points })}</Text>
         </View>
       </View>
       <View style={{ gap: 2, marginTop: 6 }}>
         {pick.options.map((o, i) => (
-          <View key={o.san} style={[styles.revealRow, o.picked && { backgroundColor: 'hsla(0, 0%, 100%, 0.1)' }]}>
+          <View key={o.san} style={[styles.revealRow, o.picked && { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
             <Text style={[styles.moveText, { width: 56, color: colors.foreground, fontWeight: '700' }]}>{o.san}</Text>
             <Text style={[styles.moveText, { width: 48, color: i === 0 ? 'hsla(158, 64%, 42%, 1)' : colors.foreground }]}>{o.eval}</Text>
             <Text style={[styles.moveText, { flex: 1, color: MUTED }]} numberOfLines={1}>{o.line.slice(1).join(' ')}</Text>
@@ -372,7 +372,7 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
     <Pressable onPress={() => onOpen(game.id)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={styles.row}>
         {opponent?.address === COMPUTER ? (
-          <View style={[styles.cpu, { width: 36, height: 36 }]}><Icon name="Cpu" size={18} color="hsla(0, 0%, 100%, 1)" /></View>
+          <View style={[styles.cpu, { width: 36, height: 36 }]}><Icon name="Cpu" size={18} color="#FFFFFF" /></View>
         ) : (
           <Avatar uri={opponent?.avatarImageUrl} size={36} name={nameOf(opponent).replace('@', '')} />
         )}
@@ -385,7 +385,7 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
           </Text>
         </View>
         <View style={hot && [styles.pill, { backgroundColor: 'hsla(161, 94%, 30%, 1)' }]}>
-          <Text style={[styles.pillText, { color: hot ? 'hsla(0, 0%, 100%, 1)' : 'hsla(240, 5%, 65%, 1)' }]}>{note}</Text>
+          <Text style={[styles.pillText, { color: hot ? 'hsla(0, 0%, 100%, 1)' : '#A1A1AA' }]}>{note}</Text>
         </View>
       </View>
     </Pressable>
@@ -395,8 +395,8 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: active }}>
-      <View style={[styles.choice, { backgroundColor: active ? 'hsla(0, 0%, 100%, 1)' : 'hsla(240, 4%, 16%, 1)' }]}>
-        <Text style={[styles.choiceText, { color: active ? 'hsla(240, 6%, 5%, 1)' : 'hsla(240, 5%, 84%, 1)' }]}>{label}</Text>
+      <View style={[styles.choice, { backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.1)' }]}>
+        <Text style={[styles.choiceText, { color: active ? '#0B0B0C' : '#D4D4D8' }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -456,9 +456,9 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
               accessibilityState={{ selected: against === a }}
               style={{ flex: 1 }}
             >
-              <View style={[styles.segmentItem, { backgroundColor: against === a ? 'hsla(0, 0%, 100%, 1)' : 'transparent' }]}>
-                <Icon name={a === 'computer' ? 'Cpu' : 'Users'} size={13} color={against === a ? 'hsla(240, 6%, 5%, 1)' : 'hsla(240, 5%, 84%, 1)'} />
-                <Text style={[styles.choiceText, { color: against === a ? 'hsla(240, 6%, 5%, 1)' : 'hsla(240, 5%, 84%, 1)' }]}>
+              <View style={[styles.segmentItem, { backgroundColor: against === a ? '#FFFFFF' : 'transparent' }]}>
+                <Icon name={a === 'computer' ? 'Cpu' : 'Users'} size={13} color={against === a ? '#0B0B0C' : '#D4D4D8'} />
+                <Text style={[styles.choiceText, { color: against === a ? '#0B0B0C' : '#D4D4D8' }]}>
                   {a === 'computer' ? t('games.chess.againstComputer') : t('games.chess.againstFriend')}
                 </Text>
               </View>
@@ -556,8 +556,8 @@ const CorrespondenceChessScreen = () => {
 
 const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
-  chipActive: { backgroundColor: 'hsla(0, 0%, 100%, 0.1)', borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.25)' },
-  chipName: { flex: 1, minWidth: 0, color: 'hsla(0, 0%, 100%, 1)', fontSize: 14, fontWeight: '600' },
+  chipActive: { backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
+  chipName: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
   clock: { fontSize: 12, fontVariant: ['tabular-nums'] },
   status: { fontSize: 14, fontWeight: '600' },
   sub: { color: MUTED, fontSize: 12, marginTop: 2 },
@@ -565,25 +565,25 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
   actionLabel: { fontSize: 12, fontWeight: '600' },
   moveRow: { flexDirection: 'row', paddingVertical: 2 },
-  moveText: { color: 'hsla(240, 5%, 84%, 1)', fontSize: 12, fontFamily: 'monospace' },
+  moveText: { color: '#D4D4D8', fontSize: 12, fontFamily: 'monospace' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   rowTitle: { fontSize: 14, fontWeight: '600' },
   pill: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: '600' },
-  input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: 'hsla(0, 0%, 100%, 1)', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
+  input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.1)' },
   label: { color: MUTED, fontSize: 12, marginTop: 12, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   choice: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   choiceText: { fontSize: 12, fontWeight: '600' },
-  cpu: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
-  segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: 'hsla(240, 4%, 16%, 1)', marginBottom: 12 },
-  segmentItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 999, paddingVertical: 7 },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, padding: 12, borderRadius: 10, backgroundColor: 'hsla(240, 4%, 16%, 0.6)' },
+  cpu: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },
+  segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)', marginBottom: 12 },
+  segmentItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 8, paddingVertical: 7 },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
   pickHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   pickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pickCell: { width: '48%', flexGrow: 1 },
   pickButton: { borderRadius: 10, paddingVertical: 14, alignItems: 'center' },
-  pickSan: { color: 'hsla(0, 0%, 100%, 1)', fontSize: 17, fontWeight: '700', fontFamily: 'monospace' },
+  pickSan: { fontSize: 17, fontWeight: '700', fontFamily: 'monospace' },
   revealHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   revealRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 5 },
 });

@@ -49,6 +49,7 @@ import { useNoPageSwipeWhileTyping } from "../hooks/useNoPageSwipeWhileTyping";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { SceneGlass, ScenePane } from "../components/page/PageKit";
 
 type Stage = "input" | "analysing" | "tune";
 
@@ -260,6 +261,7 @@ export default function PromptScreen() {
               </Text>
 
               <View style={styles.composer}>
+                <SceneGlass radius={12} />
                 <TextInput
                   ref={inputRef}
                   value={text}
@@ -290,6 +292,7 @@ export default function PromptScreen() {
                       style={[styles.suggestion, isMinimal && minimalRow]}
                       onPress={() => submit(label)}
                     >
+                      <SceneGlass radius={12} />
                       <Text style={styles.suggestionText}>{label}</Text>
                     </Pressable>
                   );
@@ -339,7 +342,7 @@ export default function PromptScreen() {
                   <PageContentSkeleton style={{ marginTop: 24 }} />
                 )
               ) : (
-                <View style={styles.sliders}>
+                <ScenePane style={styles.sliders}>
                   {weights.map((w, idx) => (
                     <View key={w.id} style={styles.sliderRow}>
                       <View style={styles.sliderIcon}>
@@ -362,7 +365,7 @@ export default function PromptScreen() {
                       <Text style={styles.sliderValue}>{w.weight}%</Text>
                     </View>
                   ))}
-                </View>
+                </ScenePane>
               )}
 
               {/* With no weights Save would store "" and clear the home category. */}
@@ -417,7 +420,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
-    borderRadius: 20,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -439,7 +442,7 @@ const styles = StyleSheet.create({
     gap: 9,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 12,
     backgroundColor: "rgba(255,255,255,0.04)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",

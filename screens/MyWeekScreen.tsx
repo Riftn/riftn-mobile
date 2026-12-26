@@ -19,7 +19,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
@@ -141,7 +140,7 @@ function ActivityDay({ day, metric, tz }: { day: string; metric: ActivityMetric;
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { data, isLoading, refetch } = useActivity({ from: day, to: day }, tz);
-  if (isLoading) return <View style={styles.dayLoading}><DeHubLoader size={32} /></View>;
+  if (isLoading) return <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />;
   if (!data) return <KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />;
   return (
     <>
@@ -323,7 +322,6 @@ const styles = StyleSheet.create({
   totals: { flexDirection: "row", gap: 12 },
   total: { flex: 1, minWidth: 0 },
   underline: { height: 2, marginTop: 8, backgroundColor: "#FFFFFF" },
-  dayLoading: { alignItems: "center", paddingVertical: 12 },
   totalLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
   totalValue: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", lineHeight: 30 },
   totalSub: { color: "#D4D4D8", fontSize: 12 },

@@ -80,7 +80,8 @@ export async function fetchMyDelegations(): Promise<BadgeDelegationSummary> {
     '/badge/delegations',
     { method: 'GET', isAuthRequired: true },
   );
-  return response.result;
+  // The profile draws from this on every visit: a short answer must not take the page down.
+  return { ...response.result, granted: response.result?.granted ?? [], received: response.result?.received ?? null };
 }
 
 /**

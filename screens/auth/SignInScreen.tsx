@@ -77,6 +77,7 @@ import { useScrollFieldIntoView } from "../../hooks/useScrollFieldIntoView";
 import { steadyHeight } from "../../libs/steady-height";
 import PageSafeArea from "../../components/common/PageSafeArea";
 import { noteSignInPageClosed } from "../../libs/signInPage";
+import { errorLine } from "../../libs/friendly-error";
 
 
 /**
@@ -745,7 +746,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         } else if (e instanceof PasskeyLoginError && e.code === "ALREADY_REGISTERED") {
           setPasskeyError(t("loginModal.passkeyAlreadyRegistered", "That fingerprint already has an account. Use Sign in instead."));
         } else {
-          setPasskeyError(e?.message || t("loginModal.passkeyFailed", "Fingerprint sign-in failed. Please try again."));
+          setPasskeyError(errorLine(e, t("loginModal.passkeyFailed", "Fingerprint sign-in failed. Please try again.")));
         }
         hasNavigatedRef.current = false;
       }

@@ -11,6 +11,8 @@ jest.mock("react-native", () => ({
   View: "View",
   useWindowDimensions: () => ({ width: 390 }),
 }));
+jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", useCardFrost: () => false }));
+jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
 jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({}) }));
 

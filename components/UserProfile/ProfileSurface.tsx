@@ -3,7 +3,6 @@ import { Modal, Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { useBackPress } from "../../hooks/useBackPress";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
 import ItemMenuHost from "../common/ItemMenuHost";
 import SafetyHost from "../Safety/SafetyHost";
 
@@ -197,9 +196,6 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
   children: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  // Over a full-bleed viewer the window already starts at the top of the
-  // screen: reaching up again put the profile's bar under the clock.
-  const fromTop = useEdgeToEdgeMedia();
   const [mounted, setMounted] = useState(visible);
   const { progress, grow, style: motion } = useProfileMotion();
   // How much of the profile shows, from the top down.
@@ -264,7 +260,7 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
       style={[StyleSheet.absoluteFill, {
-        top: fromTop ? 0 : -insets.top, bottom: -insets.bottom,
+        top: -insets.top, bottom: -insets.bottom,
         left: -insets.left, right: -insets.right,
         overflow: "hidden",
       }, frame]}>

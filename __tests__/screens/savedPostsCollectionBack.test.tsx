@@ -3,6 +3,7 @@ import { __resetDraftCacheForTests } from '../../libs/draft-cache';
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 
+jest.mock('../../components/page/tileGlass', () => ({ SceneGlass: () => null, useTileGlass: () => ({ frost: null }), useTilePane: () => undefined }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 
 // Hardware-back listeners currently registered, newest last.
@@ -62,6 +63,7 @@ jest.mock('@react-navigation/native', () => ({
 // Stable like the real t: fetchFoldersList depends on it.
 const mockT = (key: string) => key;
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockT }) }));
+jest.mock('../../components/ui/ThemePanel', () => 'ThemePanel');
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }), useAuthState: () => ({ isSignedIn: true, needsUsername: false }) }));
 jest.mock('../../hooks/useGateToHome', () => ({ useGateToHome: () => {} }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isMinimal: false }) }));

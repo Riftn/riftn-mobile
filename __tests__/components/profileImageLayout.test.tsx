@@ -29,6 +29,7 @@ jest.mock('../../services/feed.unified.service', () => ({}));
 jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(undefined) }));
 jest.mock('react-native', () => ({ Platform: { OS: 'android' }, View: 'View', TouchableOpacity: 'TouchableOpacity', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({width: 390}) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: {FlatList: 'FlatList'} }));
+jest.mock('../../components/Feed/FeedCardSkeleton', () => 'FeedCardSkeleton');
 jest.mock('../../components/common/SmartImage', () => 'SmartImage');
 jest.mock('../../components/Home/CompactVideoInfiniteList', () => 'VideoList');
 jest.mock('../../libs/profileFeedOrigin', () => ({

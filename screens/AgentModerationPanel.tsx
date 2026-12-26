@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { KitButton } from '../components/page/PageKit';
 import { PageRow } from '../components/page/PageRow';
 import { agentTaskRequest } from '../services/agents.service';
+import { errorLine } from '../libs/friendly-error';
 
 export function AgentModerationPanel({ wallet, agentId, refresh }: { wallet: string; agentId: string; refresh: () => void }) {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ export function AgentModerationPanel({ wallet, agentId, refresh }: { wallet: str
       <TextInput accessibilityLabel={t('agents.workspace.timeout', "Seconds")} keyboardType="numeric" style={input} value={seconds} onChangeText={setSeconds} />
       <KitButton label={t('agents.workspace.submitTimeout', "Time out")} disabled={action.isPending || !/^\d+$/.test(post) || !/^0x[0-9a-f]{40}$/i.test(target) || Number(seconds) < 30 || Number(seconds) > 3600} onPress={() => action.mutate()} />
       {action.data && <Text style={{ color: '#fff' }}>{action.data.message ?? t('agents.workspace.handled', "Done.")}</Text>}
-      {action.error && <Text accessibilityRole="alert" style={{ color: '#fca5a5' }}>{action.error.message}</Text>}
+      {action.error && <Text accessibilityRole="alert" style={{ color: '#fca5a5' }}>{errorLine(action.error)}</Text>}
     </>}
   </View>;
 }

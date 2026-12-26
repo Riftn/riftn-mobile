@@ -9,7 +9,8 @@ it("limits animated Shorts images to the active foreground photo", () => {
   const photos = source("components/Post/ShortsPhotoPager.tsx");
   expect(viewer).toContain("images={photoMedia.imageUrls} active={isActive}");
   expect(viewer).toContain("source={backdropSource} autoplay={false}");
-  expect(viewer.match(/source=\{thumbnail\} autoplay=\{false\}/g)).toHaveLength(2);
+  expect(viewer.match(/source=\{thumbnail\} autoplay=\{false\}/g)).toHaveLength(1);
+  expect(source("components/Home/TappedPicture.tsx")).toContain("source={from.picture} autoplay={false}");
   expect(photos).toContain("<BlurSafeImage source={url} autoplay={false}");
   expect(photos).toContain("<Image source={url} autoplay={active}");
   expect(source("components/common/BlurSafeImage.tsx")).toContain("autoplay={autoplay}");

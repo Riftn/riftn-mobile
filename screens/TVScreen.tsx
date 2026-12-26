@@ -49,7 +49,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import { openExternalLink } from "../libs/links.utils";
 import { TV_APP_URL } from "../libs/tvApp";
-import { KitButton, PageEmpty, PageTabs, ScenePane, useTilePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ScenePane, useTileGlass } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { formatCount } from "../libs/format-count";
 import useKeyboard from "../hooks/useKeyboard";
@@ -75,6 +75,7 @@ import {
 import { storage } from "../libs/storage";
 import { tvSound } from "../libs/tv-sound";
 import { toggleChannelStar, useStarredChannelIds } from "../libs/tvStarred";
+import { SceneGlass } from "../components/page/tileGlass";
 
 const PAGE_LIMIT = 1000;
 const H_PADDING = 12;
@@ -305,7 +306,7 @@ const TVTopBar: React.FC<{
   onSearchPick: (channel: TVChannel) => void;
 }> = ({ filter, currentId, top, maxHeight, onBack, onFilter, onSearchPick }) => {
   const { t } = useTranslation();
-  const chipPane = useTilePane();
+  const { pane: chipPane, frost: chipFrost } = useTileGlass();
   const starred = useStarredChannelIds();
   const [search, setSearch] = useSurfaceDraft("screens/TVScreen.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
@@ -384,6 +385,7 @@ const TVTopBar: React.FC<{
           <Icon name="ArrowLeft" size={20} color="#FFFFFF" />
         </Pressable>
         <View style={[styles.searchWrap, searchMaterial.surface]}>
+          <SceneGlass radius={10} />
           <Icon name="Search" size={15} color={theme.colors.neutrals[400]} />
           <TextInput
             ref={inputRef}
@@ -417,6 +419,7 @@ const TVTopBar: React.FC<{
           style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
         >
           <View style={[styles.chipFill, chipPane, chipOpen && styles.chipFillOpen]}>
+            {chipOpen ? null : chipFrost}
             {filter === TV_FILTER_STARRED && (
               <Icon name="Star" size={13} color={chipOpen ? "#111114" : "#FFFFFF"} fill={chipOpen ? "#111114" : "#FFFFFF"} />
             )}

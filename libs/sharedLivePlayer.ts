@@ -17,7 +17,7 @@
  */
 
 import { visualActivity } from "./visualActivity";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Platform } from "react-native";
 import { createVideoPlayer, type VideoPlayer, type VideoSource } from "expo-video";
 import {
@@ -324,21 +324,28 @@ export function isSharedLivePlayerPlaying(url: string | null | undefined): boole
 
 /** The shared player for a live URL, or null when there is no URL. */
 export function useSharedLivePlayer(url: string | null | undefined, source?: VideoSource, suspended = false): VideoPlayer | null {
-  const player = useMemo(() => (url ? entryFor(url, source, suspended).player : null), [url, source, suspended]);
+  const [, renew] = useState(0);
+  const kept = useMemo<{ player: VideoPlayer | null }>(() => ({ player: url ? entryFor(url, source, suspended).player : null }), [url, source, suspended]);
 
   useEffect(() => {
     if (!url) return;
     const entry = entryFor(url, source, suspended);
     entry.refs += 1;
     clearTimeout(entry.timer);
+    // Drawn slowly, or shown again after a while: the player this was drawn
+    // with may be released by now, and a released one throws when it is read.
+    if (kept.player !== entry.player) {
+      kept.player = entry.player;
+      renew((n) => n + 1);
+    }
     setLiveSourceSuspended(entry.player, source ?? url, suspended);
     return () => {
       entry.refs -= 1;
       if (entry.refs <= 0) scheduleRelease(url, entry);
     };
-  }, [url, source, suspended]);
+  }, [url, source, suspended, kept]);
 
-  return player;
+  return kept.player;
 }
 
 /** How many surfaces currently hold this stream's player. */

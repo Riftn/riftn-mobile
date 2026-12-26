@@ -25,6 +25,7 @@ import { getSettingsHighlight, subscribeSettingsHighlight } from '../../libs/set
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../../theme/colors';
 import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
+import LateArrival from '../common/LateArrival';
 
 /** What an (i) button explains: one paragraph, or several. */
 export type SettingInfo = string | string[];
@@ -215,7 +216,8 @@ export const SettingsSection: React.FC<{
   const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
   const body = (
-    <View className={`mt-6 ${inBento ? '' : 'mx-4'} ${className ?? ''}`}>
+    // One top margin only: with two, the larger one wins whatever the caller asked for.
+    <View className={`${/\bmt-/.test(className ?? '') ? '' : 'mt-6'} ${inBento ? '' : 'mx-4'} ${className ?? ''}`}>
       {collapsible ? (
         <TouchableOpacity
           accessibilityRole="button"
@@ -272,15 +274,18 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
   const inBento = useContext(InSettingsBento);
   const rtl = useRtlRows();
   const resolvedIconColor = iconColor === '#A6A9AC' ? colors.neutrals[500] : iconColor;
-  // Web's grid: icon on the title's line (one-line rows just centre), text column, control centred.
+  // The second line of some rows is only known once the server answers (a
+  // linked number, a name): it opens under the title instead of pushing in.
+  const [oneLine] = useState(!description);
+  // Web's grid: icon on the title's line, text column, control centred.
   // Right-to-left languages flip the row: icon beside the words on the
   // right, the control at the left end (libs/rtl-rows).
   return (
-    <View className={`px-4 ${inBento ? 'min-h-[44px] py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} ${description ? 'items-start' : 'items-center'} ${disabled ? 'opacity-40' : ''}`}>
-      <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>
-        {typeof icon === "string" ? <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} /> : icon}
-      </View>
-      <View className={`flex-1 ${rtl ? 'ml-2' : 'mr-2'}`}>
+    <View className={`px-4 ${inBento ? 'min-h-[46px] py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center ${disabled ? 'opacity-40' : ''}`}>
+      <View className={`flex-1 ${rtl ? 'pr-8 ml-2' : 'pl-8 mr-2'}`}>
+        <View className={`absolute top-0 ${rtl ? 'right-0' : 'left-0'} w-5 h-5 items-center justify-center`}>
+          {typeof icon === "string" ? <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} /> : icon}
+        </View>
         <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`} style={{ gap: 6 }}>
           <Text
             className={`flex-shrink text-base leading-5 font-medium ${destructive ? 'text-white/80' : 'text-white'}`}
@@ -291,9 +296,11 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
           {info ? <SettingInfoButton label={label} info={info} /> : null}
         </View>
         {description ? (
-          <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
-            {description}
-          </Text>
+          <LateArrival late={oneLine}>
+            <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
+              {description}
+            </Text>
+          </LateArrival>
         ) : null}
       </View>
       {right ? <View className={`${rtl ? 'mr-2' : 'ml-2'} self-center`}>{right}</View> : null}
@@ -309,8 +316,10 @@ export const SettingsLinkRow: React.FC<
     external?: boolean;
     /** Small attention dot beside the chevron (something here needs doing). */
     dot?: boolean;
+    /** Short state shown before the chevron. */
+    aside?: React.ReactNode;
   }
-> = ({ onPress, value, external, dot, ...rest }) => {
+> = ({ onPress, value, external, dot, aside, ...rest }) => {
   const { colors } = useAppTheme();
   const rtl = useRtlRows();
   const chevron = (
@@ -344,6 +353,11 @@ export const SettingsLinkRow: React.FC<
                 accessibilityElementsHidden
                 importantForAccessibility="no"
               />
+              {chevron}
+            </View>
+          ) : aside ? (
+            <View className={rtl ? 'flex-row-reverse items-center' : 'flex-row items-center'} style={{ gap: 8 }}>
+              {aside}
               {chevron}
             </View>
           ) : (

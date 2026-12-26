@@ -66,13 +66,17 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
   const connected = !!(data?.connected && data.login);
   const unavailable = !!data && !data.available;
 
-  // Settings > Profile: a plain row like its neighbours, the reason behind (i).
+  // GitHub sign-in is switched off and nothing is linked: no row, rather than
+  // a button that can't be pressed.
+  if (unavailable && !connected) return null;
+
+  // Settings > Profile: a plain row like its neighbours.
   if (settingsRow) {
     return (
       <SettingsInfoRow
         icon={<SvgXml xml={GITHUB_ICON_XML} width={20} height={20} />}
         label={GITHUB_BRAND}
-        description={status.isPending ? t("common.loading") : connected ? (
+        description={connected ? (
           <Text
             accessibilityRole="link"
             accessibilityLabel={`${t("githubLink.verifiedAria")} @${data!.login}`}
@@ -80,12 +84,11 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
           >
             @{data!.login} · {t("githubLink.verified")}
           </Text>
-        ) : unavailable ? t("githubLink.unavailable") : undefined}
+        ) : undefined}
         right={status.isPending ? null : (
           <SettingsButton
             label={connected ? t("githubLink.disconnect") : t("githubLink.connect")}
             busy={busy}
-            disabled={!connected && (unavailable || status.isError)}
             onPress={() => void (connected ? disconnect() : connect())}
           />
         )}
@@ -118,12 +121,12 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
         {!status.isPending ? (
           <TouchableOpacity
             accessibilityRole="button"
-            disabled={busy || (!connected && (unavailable || status.isError))}
+            disabled={busy}
             onPress={() => void (connected ? disconnect() : connect())}
             // The button is 32pt tall: reach the full height of the row.
             hitSlop={{ top: 6, bottom: 6 }}
             className="mr-2 rounded-lg border border-theme-neutrals-700 px-3 py-1.5"
-            style={{ opacity: busy || (!connected && (unavailable || status.isError)) ? 0.5 : 1 }}
+            style={{ opacity: busy ? 0.5 : 1 }}
           >
             <Text className="text-theme-neutrals-100 text-sm">
               {connected ? t("githubLink.disconnect") : t("githubLink.connect")}
@@ -131,11 +134,6 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
           </TouchableOpacity>
         ) : null}
       </View>
-      {unavailable && !connected ? (
-        <Text className="text-neutral-500 text-xs mt-2 ml-1">
-          {t("githubLink.unavailable")}
-        </Text>
-      ) : null}
     </View>
   );
 };

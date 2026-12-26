@@ -11,6 +11,7 @@ import { searchPlaylistSongs, type PlaylistSong } from "../../libs/music-search"
 import { addItemToFolder } from "../../services/bookmark.service";
 import { getImageUrl } from "../../libs/misc";
 import { toastError } from "../../libs/toast";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 type Scope = "all" | "mine";
 
@@ -108,7 +109,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
           style={styles.input}
         />
         {results.isFetching && !items.length ? (
-          <View style={styles.center}><ActivityIndicator color="#fff" /></View>
+          <PageContentSkeleton section count={6} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : !items.length ? (
           <Text style={[styles.sub, styles.empty]}>{t("bookmarks.playlist.noSongs", { defaultValue: "No songs or music videos found." })}</Text>
         ) : (
@@ -132,7 +133,6 @@ const styles = StyleSheet.create({
     color: "#F9FBFF", borderColor: "hsla(0,0%,100%,0.18)", borderWidth: 1, borderRadius: 12,
     paddingHorizontal: 12, height: 42, fontSize: 14,
   },
-  center: { paddingVertical: 40, alignItems: "center" },
   empty: { textAlign: "center", paddingVertical: 40 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   cover: {

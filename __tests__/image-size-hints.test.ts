@@ -1,4 +1,4 @@
-import { hintedImageRatio, noteImageSizes } from '../libs/image-size-hints';
+import { hintedImageRatio, noteImageSizes, settleNewPhotoShapes } from '../libs/image-size-hints';
 
 describe('image size hints', () => {
   it('reads sizes from feed pages, single posts and quoted posts, by file name', () => {
@@ -16,5 +16,21 @@ describe('image size hints', () => {
     expect(hintedImageRatio('https://cdn.test/feed-images/9-1.webp.w400.webp?v=2')).toBe(0.5);
     expect(hintedImageRatio('https://cdn.test/feed-images/bad.jpg')).toBeUndefined();
     expect(hintedImageRatio('https://cdn.test/feed-images/other.jpg')).toBeUndefined();
+  });
+
+  it('measures brand new photos before a fresh feed is shown, and never waits long', async () => {
+    const asked: string[] = [];
+    const measure = async (url: string) => { asked.push(url); return 1.6; };
+    await settleNewPhotoShapes([
+      { postType: 'feed-images', imageUrls: ['feed-images/50-1.jpg'], imageSizes: [{ f: '50-1.jpg', w: 10, h: 10 }] },
+      { postType: 'feed-images', imageUrls: ['feed-images/51-1.jpg'] },
+      { postType: 'video', imageUrls: ['feed-images/52-1.jpg'] },
+      { postType: 'feed-images', imageUrls: ['feed-images/53-1.jpg'] },
+    ], measure);
+    expect(asked).toEqual(['feed-images/51-1.jpg']);
+    expect(hintedImageRatio('https://cdn.test/feed-images/51-1.jpg.w400.webp')).toBe(1.6);
+
+    await settleNewPhotoShapes([{ postType: 'feed-images', imageUrls: ['feed-images/54-1.jpg'] }], () => new Promise(() => {}), 5);
+    expect(hintedImageRatio('https://cdn.test/feed-images/54-1.jpg')).toBeUndefined();
   });
 });

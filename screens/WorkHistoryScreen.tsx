@@ -282,9 +282,8 @@ export default function WorkHistoryScreen() {
       {!isSignedIn ? (
         <PageEmpty
           icon="lock"
-          title={t("work.connectTitle")}
-          body={t("work.connectBody")}
-          action={<KitButton label={t("work.connectCta")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
+          title={t("work.connectBody")}
+          action={<KitButton label={t("common.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
         />
       ) : (
         <>

@@ -623,7 +623,11 @@ export default function StagesScreen() {
       />
 
       {showFirstLoad ? (
-        <PageContentSkeleton count={6} />
+        <>
+          {/* It stands above the rooms: arriving with them, it pushed them down. */}
+          {activeTab === "live" ? <View style={{ paddingTop: 4 }}><SquareDoor /></View> : null}
+          <PageContentSkeleton count={activeTab === "live" ? 4 : 6} />
+        </>
       ) : (
         <FlatList
           data={rows}

@@ -20,6 +20,9 @@ import { formatEventRange } from "../../libs/date.util";
 import { placeName, timeLeft } from "../../libs/event-timeline";
 import { formatCount } from "../../libs/format-count";
 import { storedAvatarSources } from "../../libs/misc";
+import { avatarRadius } from "../../libs/avatar-shape";
+import { skeletonFill } from "../../libs/skeleton-fill";
+import { useAppTheme } from "../../context/ThemeContext";
 import { personHandle, someone } from "../../libs/person-name";
 import { getEventRsvps, type CommunityEvent, type RsvpStatus } from "../../services/events.service";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
@@ -62,7 +65,10 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
 }) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
-  const { data: faces = [] } = useEventFaces(event.id);
+  const { data: faces = [], isPending: facesPending } = useEventFaces(event.id);
+  // Their circles stand there from the start, so the numbers beside them don't slide along when they land.
+  const seats = facesPending ? Math.min(FACES, (event.going_count || 0) + (event.interested_count || 0)) : 0;
+  const fill = skeletonFill(useAppTheme());
   const titleTexts = useMemo(() => ({ title: event.title || "" }), [event.title]);
   const translation = useAutoTranslate(titleTexts, undefined, true, true, event.id, { showSuccessToast: false });
   const title = (translation.isTranslated && translation.translatedTexts.title) || event.title;
@@ -120,6 +126,10 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
                   <PersonAvatar person={face} {...storedAvatarSources(face.avatar, face.address, 28)} size={28} name={personHandle(face, someone()).replace("@", "")} />
                 </View>
               ))}
+            </View>
+          ) : seats ? (
+            <View style={{ flexDirection: "row" }}>
+              {Array.from({ length: seats }, (_, i) => <View key={i} style={{ width: 28, height: 28, borderRadius: avatarRadius(28), marginLeft: i ? -4 : 0, backgroundColor: fill }} />)}
             </View>
           ) : null}
           <Text className="text-theme-neutrals-400" style={[styles.small, { flexShrink: 1 }]}>

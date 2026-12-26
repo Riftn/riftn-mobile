@@ -7,6 +7,7 @@
  * full museum (earned and locked, with progress) for yourself either way.
  */
 import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { SettingsAnchor } from './SettingsAnchor';
@@ -28,13 +29,12 @@ export default function BadgeMuseumSection() {
   const user = useUser();
   const queryClient = useQueryClient();
   const address = user?.address || user?.walletAddress;
-  const { data, isFetching, isError } = useMilestones(address, { refreshOnMount: true });
+  const { data, isError } = useMilestones(address, { refreshOnMount: true });
   const [open, setOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
   const mutationKey = ['badge-museum-visibility', address?.toLowerCase()];
   const saving = useIsMutating({ mutationKey }) > 0;
-  const busy = isFetching || saving;
-  const disabled = busy || isError || typeof data?.hidden !== 'boolean';
+  const disabled = saving || isError || typeof data?.hidden !== 'boolean';
   const { mutate } = useMutation({
     mutationKey,
     mutationFn: ({ viewer, show }: { viewer: string; show: boolean }) => AuthService.updateProfile({
@@ -60,7 +60,7 @@ export default function BadgeMuseumSection() {
         label={t('badgeMuseum.showSetting')}
         value={data?.hidden === false}
         disabled={disabled}
-        busy={busy}
+        busy={saving}
         onValueChange={toggle}
       />
       <EarlySupporterRow address={address} username={user?.username ?? null} museumShown={data?.hidden === false} />
@@ -68,9 +68,14 @@ export default function BadgeMuseumSection() {
       <SettingsLinkRow
         icon="Eye"
         label={t('badgeMuseum.viewMine')}
-        description={data
-          ? data.total > 0 ? t('badgeMuseum.summary', { earned: formatCount(data.earned), total: formatCount(data.total) }) : undefined
-          : t('badgeMuseum.loading')}
+        aside={data && data.total > 0 ? (
+          <Text
+            className="text-theme-neutrals-400 text-sm"
+            accessibilityLabel={t('badgeMuseum.summary', { earned: formatCount(data.earned), total: formatCount(data.total) })}
+          >
+            {formatCount(data.earned)}/{formatCount(data.total)}
+          </Text>
+        ) : undefined}
         onPress={() => setOpen(true)}
       />
       <Divider />

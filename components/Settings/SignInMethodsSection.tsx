@@ -62,12 +62,21 @@ function MethodButton({ label, onPress, busy, disabled, primary }: ButtonProps) 
   );
 }
 
+/** The last answer for each profile, so the rows are right from the first frame. */
+const known = new Map<string, LoginMethods | null>();
+
 export function SignInMethodsSection() {
   const { t } = useTranslation();
   const rtl = useRtlRows();
   const user = useUser();
-  const [available, setAvailable] = useState(false);
-  const [methods, setMethods] = useState<LoginMethods | null>(null);
+  const address = user?.address ?? '';
+  // Null until the server answers: the rows stand there without a button.
+  const [available, setAvailable] = useState<boolean | null>(known.has(address) || null);
+  const [methods, setKnown] = useState<LoginMethods | null>(known.get(address) ?? null);
+  const setMethods = (next: LoginMethods | null) => {
+    known.set(address, next);
+    setKnown(next);
+  };
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -86,18 +95,22 @@ export function SignInMethodsSection() {
 
   useEffect(() => {
     let cancelled = false;
-    setMethods(null);
+    setKnown(known.get(address) ?? null);
+    setAvailable(known.has(address) || null);
     void (async () => {
-      if (!(await loginMethodsEnabled())) return;
-      const found = await getLoginMethods().catch(() => null);
+      const on = await loginMethodsEnabled();
+      const found = on ? await getLoginMethods().catch(() => null) : null;
       if (cancelled) return;
-      setMethods(found);
-      setAvailable(true);
+      if (on) {
+        known.set(address, found);
+        setKnown(found);
+      }
+      setAvailable(on);
     })();
     return () => {
       cancelled = true;
     };
-  }, [user?.address]);
+  }, [address]);
 
   const run = async (which: 'phone' | 'telegram', work: () => Promise<void>) => {
     setBusy(which);
@@ -153,11 +166,12 @@ export function SignInMethodsSection() {
       toastSuccess(t('settings.signInWays.telegramRemoved'));
     });
 
-  if (!available) return <EmailSignInSection />;
+  if (available === false) return <EmailSignInSection />;
 
   const active = (
     <Text className="text-emerald-400 text-sm font-medium">{t('settings.signInWays.active')}</Text>
   );
+  const needsEmail = <Text className="text-theme-neutrals-500 text-sm">{t('settings.signInWays.needsEmail')}</Text>;
   const phoneHint = codeSent ? null : phoneEntryHint(typed, digits);
   const phoneReady = isValidNationalDigits(digits);
   const telegram = methods?.telegram;
@@ -167,8 +181,8 @@ export function SignInMethodsSection() {
       <SettingsInfoRow
         icon="Phone"
         label={t('settings.signInWays.phone')}
-        description={methods?.phone ?? (methods ? undefined : t('settings.signInWays.emailFirst'))}
-        right={methods?.phone ? active : methods && !phoneOpen ? (
+        description={methods?.phone ?? undefined}
+        right={!available ? null : !methods ? needsEmail : methods.phone ? active : !phoneOpen ? (
           <SettingsButton label={t('settings.signInWays.add')} onPress={() => setPhoneOpen(true)} />
         ) : null}
       />
@@ -233,8 +247,8 @@ export function SignInMethodsSection() {
       <SettingsInfoRow
         icon={<SvgXml xml={telegramIcon('currentColor')} color="#A6A9AC" width={20} height={20} />}
         label={TELEGRAM_BRAND}
-        description={telegram?.name ? `@${telegram.name}` : methods ? undefined : t('settings.signInWays.emailFirst')}
-        right={!methods ? null : telegram && !telegram.removable ? active : (
+        description={telegram?.name ? `@${telegram.name}` : undefined}
+        right={!available ? null : !methods ? needsEmail : telegram && !telegram.removable ? active : (
           <SettingsButton
             label={t(telegram ? 'settings.emailSignInRemove' : 'settings.signInWays.link')}
             onPress={telegram ? removeTelegram : addTelegram}

@@ -17,7 +17,7 @@ jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Pressable: 'Pressable', StatusBar: 'StatusBar',
   ActivityIndicator: 'ActivityIndicator', Platform: { OS: 'android' }, StyleSheet: { flatten: (style: unknown) => style, create: (styles: unknown) => styles },
 }));
-jest.mock('@react-navigation/native', () => ({ useRoute: () => ({ params: mockParams }), useFocusEffect: () => {} }));
+jest.mock('@react-navigation/native', () => ({ useRoute: () => ({ params: mockParams }), useFocusEffect: () => {}, useNavigation: () => ({ setParams: jest.fn() }) }));
 jest.mock('../../context/ThemeContext', () => ({
   useAppTheme: () => ({ isLight: true }),
   DarkRoomProvider: ({ children }: { children: React.ReactNode }) => children,

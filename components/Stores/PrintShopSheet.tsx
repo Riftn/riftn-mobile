@@ -18,6 +18,7 @@ import { stableListingId } from "../../libs/store-listing-id";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts, useSiteKey } from "../../hooks/usePrintShop";
 import type { PrintShop, PrintShopRow, ShopProvider } from "../../services/print-shop.service";
+import { errorLine } from "../../libs/friendly-error";
 
 /** The seller's listings, to tell what is already in the store and at what price. */
 type Listed = { id: string; price: number }[];
@@ -163,7 +164,7 @@ function Connect({ provider }: { provider: ShopProvider }) {
       {built ? <Text style={styles.body}>{t("printShop.siteLogins")}</Text> : null}
       {site.isError ? (
         <>
-          <Text style={styles.body}>{site.error.message}</Text>
+          <Text style={styles.body}>{errorLine(site.error)}</Text>
           <KitButton variant="quiet" label={t("common.retry")} disabled={site.isFetching} onPress={() => void site.refetch()} />
         </>
       ) : null}
@@ -278,7 +279,7 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
         [0, 1, 2].map((i) => <View key={i} style={styles.bone} />)
       ) : isError ? (
         <>
-          <Text style={styles.body}>{error.message}</Text>
+          <Text style={styles.body}>{errorLine(error)}</Text>
           <KitButton variant="quiet" label={t("common.retry")} disabled={isFetching} onPress={() => void refetch()} />
         </>
       ) : rows.length === 0 ? (

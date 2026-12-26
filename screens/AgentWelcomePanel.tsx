@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '../services/agent-welcome.service';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import { personHandle, someone } from "../libs/person-name";
+import { errorLine } from "../libs/friendly-error";
 
 export const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -69,7 +70,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     </View>
     {(follow || message) && <Text style={styles.text}>{t('agents.welcome.today', { follows: agent.today.follows, messages: agent.today.messages })}</Text>}
     <Text style={styles.muted}>{t('agents.welcome.limits')}</Text>
-    {save.error && <Text accessibilityRole="alert" style={styles.error}>{save.error.message}</Text>}
+    {save.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(save.error)}</Text>}
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLog }} onPress={() => setShowLog(!showLog)}>
       <Text style={[styles.text, styles.link]}>{t(showLog ? 'agents.welcome.hideLog' : 'agents.welcome.showLog')}</Text>
     </Pressable>

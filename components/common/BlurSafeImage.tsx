@@ -43,6 +43,9 @@ export function needsSafeBlur(blurRadius: number | null | undefined): boolean {
   return Platform.OS === "android" && !!blurRadius && blurRadius > 0;
 }
 
+/** The soft blur melts in over the stretched copy instead of snapping over it. */
+const BAKED_FADE_MS = 180;
+
 type SafeBlurProps = Pick<ImageProps, "source" | "style" | "contentFit" | "blurRadius" | "accessible" | "accessibilityLabel" | "testID" | "cachePolicy" | "autoplay"> & {
   onError?: () => void;
   onLoadEnd?: () => void;
@@ -105,7 +108,7 @@ export function AndroidBlurredImage({ source, style, contentFit = "cover", blurR
         />
       ) : null}
       {ready ? (
-        <ExpoImage source={{ uri: ready }} contentFit="fill" transition={0} cachePolicy="none" style={StyleSheet.absoluteFill} />
+        <ExpoImage source={{ uri: ready }} contentFit="fill" transition={BAKED_FADE_MS} cachePolicy="none" style={StyleSheet.absoluteFill} />
       ) : null}
     </View>
   );

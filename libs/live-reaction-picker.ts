@@ -25,3 +25,6 @@ export const STRIP_TO_POST_REACTION: Partial<Record<LiveReactionType, PostReacti
   CRY: 'cry',
   POO: 'poo',
 };
+
+/** Quick reactions on a held chat line, the same six the main live chat offers. */
+export const LIVE_HOLD_REACTIONS = ["\u{1F525}", "\u2764\uFE0F", "\u{1F602}", "\u{1F440}", "\u{1F4AF}", "\u{1F64C}"];

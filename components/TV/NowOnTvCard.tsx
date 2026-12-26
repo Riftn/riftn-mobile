@@ -35,7 +35,7 @@ const NowOnTvCard: React.FC<{ onChange?: (playing: boolean) => void }> = ({ onCh
     <>
       {playing.map((item) => (
         <View key={item.id} className="rounded-xl overflow-hidden mb-3" style={GLASS_SHADOW}>
-          <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-4">
+          <ThemePanel frost={10.5} className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-4">
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3">
                 <Icon name="Tv" size={20} color="#9ca3af" />

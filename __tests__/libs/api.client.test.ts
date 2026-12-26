@@ -42,7 +42,7 @@ describe('libs/api.client', () => {
     });
     it('does not replay a mutation after a transport failure', async () => {
       mockFetch.mockRejectedValue(new TypeError('Network request failed'));
-      await expect(apiClient.post('/purchase', { amount: 1 }, { isAuthRequired: false })).rejects.toThrow('Network request failed');
+      await expect(apiClient.post('/purchase', { amount: 1 }, { isAuthRequired: false })).rejects.toMatchObject({ name: 'NetworkError', message: 'Connection problem. Please check your internet and try again.' });
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
     it('makes GET request with correct headers', async () => {
@@ -97,14 +97,14 @@ describe('libs/api.client', () => {
       await expect(apiClient.post('/mobile/auth', {}, { isAuthRequired: false, retrySession: true })).rejects.toThrow('Wallet refused');
       expect(mockFetch).toHaveBeenCalledTimes(1);
       mockFetch.mockReset().mockRejectedValue(new TypeError('Network request failed'));
-      await expect(apiClient.post('/mobile/auth', {}, { isAuthRequired: false, retrySession: true })).rejects.toThrow('Network request failed');
+      await expect(apiClient.post('/mobile/auth', {}, { isAuthRequired: false, retrySession: true })).rejects.toMatchObject({ name: 'NetworkError', message: 'Connection problem. Please check your internet and try again.' });
       expect(mockFetch).toHaveBeenCalledTimes(2);
     });
 
     it('cannot enable session replay for purchases or refresh token rotation', async () => {
       mockFetch.mockRejectedValue(new TypeError('Network request failed'));
       for (const endpoint of ['/purchase', '/auth/refresh', '/auth/rotate-wallet']) {
-        await expect(apiClient.post(endpoint, {}, { isAuthRequired: false, retrySession: true })).rejects.toThrow('Network request failed');
+        await expect(apiClient.post(endpoint, {}, { isAuthRequired: false, retrySession: true })).rejects.toMatchObject({ name: 'NetworkError', message: 'Connection problem. Please check your internet and try again.' });
       }
       expect(mockFetch).toHaveBeenCalledTimes(3);
     });
@@ -394,16 +394,13 @@ describe('libs/api.client', () => {
       });
     });
 
-    it('names the stalled endpoint without exposing query values', () => {
+    it('keeps the address for us and says it plainly to the person', () => {
       const error = new RequestTimeoutError(
         'https://api.dehub.io/api/web/auth/supabase?session=do-not-display#private',
         20_000,
       );
 
-      expect(error.message).toBe(
-        'Request to api.dehub.io/api/web/auth/supabase timed out after 20000ms',
-      );
-      expect(error.message).not.toContain('do-not-display');
+      expect(error.message).toBe('Connection problem. Please check your internet and try again.');
       expect(error.url).toContain('session=do-not-display');
     });
 

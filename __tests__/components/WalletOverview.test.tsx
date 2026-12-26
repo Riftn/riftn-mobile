@@ -12,6 +12,7 @@ jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../theme/sceneText', () => ({ useSceneText: () => undefined }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/ChromeSurface', () => 'ChromeSurface');
+jest.mock('../../components/Feed/SkeletonBlock', () => 'SkeletonBlock');
 jest.mock('../../components/ui/GlassModal', () => ({ visible, children }: any) => visible ? children : null);
 jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../components/page/PageKit', () => ({
@@ -19,6 +20,7 @@ jest.mock('../../components/page/PageKit', () => ({
   PageSection: ({ children }: any) => children,
   KitButton: ({ label, onPress }: any) => require('react').createElement('Pressable', { accessibilityLabel: label, onPress }),
   PageTabs: () => null,
+  useTileGlass: () => ({ frost: null }),
 }));
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({ DeHubRefreshControl: 'RefreshControl' }));
 const mockAccount = { ownBadgeBalance: 100, balanceData: [], isBanned: false };
@@ -33,10 +35,11 @@ jest.mock('../../libs/toast', () => ({ toastInfo: jest.fn(), toastSuccess: jest.
 jest.mock('../../components/Wallet/TradeSheet', () => 'TradeSheet');
 jest.mock('../../components/Wallet/SendCoinSheets', () => ({ COIN_ICONS: {}, SendCoinPicker: 'SendCoinPicker', SendCoinSheet: 'SendCoinSheet' }));
 jest.mock('../../components/Wallet/AppTokenSheets', () => ({ AppTokenSendSheet: 'AppTokenSendSheet', AppTokenHistorySheet: 'AppTokenHistorySheet' }));
-const mockAppTokens = { enabled: false, symbol: undefined as string | undefined };
+const mockAppTokens = { enabled: false, settling: false, symbol: undefined as string | undefined };
 
 jest.mock('../../hooks/useAppTokens', () => ({
   useAppTokensEnabled: () => mockAppTokens.enabled,
+  useAppTokensSettling: () => mockAppTokens.settling,
   useAppTokens: () => ({
     data: mockAppTokens.enabled || mockAppTokens.symbol
       ? { symbol: mockAppTokens.symbol ?? 'DHB', balance: '1500', entries: [] }
@@ -148,6 +151,19 @@ it('hides legacy holdings while showing the app balance', () => {
   act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
   expect(tree.root.findAll(node => node.type === 'Text' && node.props.children === 'wallet.legacyDhb')).toHaveLength(0);
   expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'Tokens, 1,500')).toHaveLength(1);
+  act(() => tree.unmount());
+});
+
+it('draws a placeholder, never the old holdings or a zero, until the balance is known', () => {
+  mockAppTokens.settling = true;
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
+  const numbers = () => tree.root.findAll(node => node.type === 'Text' && /^[\d,.]+$/.test(String(node.props.children)));
+  expect(numbers()).toHaveLength(0);
+  expect(tree.root.findAllByType('SkeletonBlock' as any).length).toBeGreaterThan(0);
+  mockAppTokens.settling = false;
+  act(() => { tree.update(<WalletOverview onBuy={jest.fn()} onStake={() => undefined} />); });
+  expect(numbers().length).toBeGreaterThan(0);
   act(() => tree.unmount());
 });
 

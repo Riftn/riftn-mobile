@@ -12,6 +12,7 @@ import type { GrowthReport } from '../libs/agent-workspace';
 import { PERMISSIONS, NEWS_TOPICS, BUILDER_ACTIONS, buildAgentPrompt, receiptText, workspaceCounts, workspaceAvailable, type BuilderAction, type AgentSettings, type WorkspaceOverview, type PlanPreview } from '../libs/agent-workspace';
 
 import { formatCount } from '../libs/format-count';
+import { errorLine } from '../libs/friendly-error';
 function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<AgentSettings | null>(null);
@@ -94,7 +95,7 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
     {agentId && <AgentModerationPanel key={`moderate-${agentId}`} wallet={wallet} agentId={agentId} refresh={refresh} />}
     <PageRow label={t('agents.workspace.growth', 'Check follower growth')} disabled={!agentId || report.isPending} onPress={() => report.mutate()} />
     {report.data && <Text style={styles.text}>{t('agents.workspace.growthResult', { defaultValue: '{{followers}} followers · {{following}} following', ...report.data })} · {report.data.follower_change === null ? t('agents.workspace.baseline', 'Check again later to see the change.') : t('agents.workspace.growthChange', { defaultValue: 'Follower change: {{count}} since {{time}}', count: report.data.follower_change, time: new Date(report.data.previous_at!).toLocaleDateString([], { month: 'short', day: 'numeric' }) })}</Text>}
-    {report.error && <Text accessibilityRole="alert" style={styles.error}>{report.error.message}</Text>}
+    {report.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(report.error)}</Text>}
     <PageRow open={builder} label={t('agents.workspace.library', 'New task from a template')} onPress={() => setBuilder(!builder)} />
     {builder && <>
     <View style={styles.row}>{overview.data?.templates.filter(item => item.id !== 'growth').map(item => <KitButton key={item.id} selected={templateId === item.id} label={`${item.name}${item.published ? ' · ' + t('agents.workspace.shared', 'Shared') : ''}`} onPress={() => { changePrompt(item.prompt); setTemplateId(item.id); }} />)}</View>
@@ -120,7 +121,7 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
       {!receipts.length && <Text style={styles.muted}>{t('agents.workspace.empty', 'No matching activity yet.')}</Text>}
       {receipts.map(receipt => <View key={receipt.id} style={styles.card}><Text style={styles.text}>{t(`agents.workspace.${receipt.tool}`, receipt.tool)} · {t(`agents.workspace.status.${receipt.status}`, receipt.status)}</Text><Text style={styles.muted}>{new Date(receipt.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text><Text selectable style={styles.text}>{receiptText(receipt.arguments)}</Text>{receipt.result?.error && <Text style={styles.error}>{receipt.result.error}</Text>}{receipt.reversal && <KitButton variant="quiet" label={receipt.reversal} disabled={reverse.isPending} onPress={() => Alert.alert(receipt.reversal!, t('agents.workspace.confirmCorrection', "This changes the published activity. Comment deletion cannot be undone."), [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm', style: 'destructive', onPress: () => reverse.mutate({ id: receipt.id, agent: receipt.agent_id }) }])} />}{receipt.rollback_status && <Text style={styles.muted}>{t('agents.workspace.correction', 'Correction')}: {receipt.rollback_status}</Text>}{receipt.alert_delivery && <Text style={styles.muted}>{t('agents.workspace.alert', 'Alert')}: {receipt.alert_delivery}</Text>}{['draft', 'approval'].includes(receipt.status) && <View style={styles.row}><KitButton label={t('agents.workspace.approve', 'Approve')} disabled={review.isPending} onPress={() => review.mutate({ id: receipt.id, agent: receipt.agent_id, approve: true })} /><KitButton variant="quiet" label={t('agents.workspace.reject', 'Reject')} disabled={review.isPending} onPress={() => review.mutate({ id: receipt.id, agent: receipt.agent_id, approve: false })} /></View>}</View>)}
     </>}
-    {[overview.error, preview.error, run.error, template.error, review.error, reverse.error].filter(Boolean).map((error, index) => <Text key={index} accessibilityRole="alert" style={styles.error}>{error?.message}</Text>)}
+    {[overview.error, preview.error, run.error, template.error, review.error, reverse.error].filter(Boolean).map((error, index) => <Text key={index} accessibilityRole="alert" style={styles.error}>{errorLine(error)}</Text>)}
   </View></PageSection>;
 }
 const styles = StyleSheet.create({

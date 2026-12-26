@@ -19,7 +19,7 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import type { IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageSection, PageTabs } from "../components/page/PageKit";
+import { PageSection, PageTabs, ScenePane } from "../components/page/PageKit";
 import DpayInfoCards from "../components/Dpay/DpayInfoCards";
 import DpayTopUpForm from "../components/Dpay/DpayTopUpForm";
 import PeerEstimate from "../components/Dpay/PeerEstimate";
@@ -247,7 +247,7 @@ const DpayScreen: React.FC = () => {
         )}
 
         {/* Tab content */}
-        {activeTab === "buy" && DIGITAL_PURCHASES_ENABLED && <PeerEstimate appTokens={appTokensOn} />}
+        {activeTab === "buy" && DIGITAL_PURCHASES_ENABLED && <ScenePane edge openStyle={{ paddingTop: 0 }}><PeerEstimate appTokens={appTokensOn} /></ScenePane>}
         {activeTab === "buy" && !appTokensOn && DHB_SALES_PAUSED && <TokenLaunchNotify />}
         {activeTab === "buy" && !appTokensOn && !DHB_SALES_PAUSED && (
           <>

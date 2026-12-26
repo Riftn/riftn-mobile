@@ -28,7 +28,7 @@ import StageRecordingPlayer from "./StageRecordingPlayer";
 import { seekStageRecordingToTime, useStagePlayback } from "../../libs/stage-playback";
 import { setStageRecordingLanguage, useStageRecordingLanguage } from '../../libs/stage-recording-language';
 import type { AudioSpace, StageTranscript, Segment, Chapter, SpeakerMapEntry, SpeakerOverride } from "../../hooks/useStages";
-import { ButtonLoader, DeHubLoader } from "../DeHubLoader";
+import { ButtonLoader } from "../DeHubLoader";
 import { usePendingAction } from "../../hooks/usePendingAction";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useThemeRootStyle } from "../../context/ThemeContext";
@@ -772,7 +772,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
         {/* Loading / Status overlay */}
         {isTranscriptLoading && !transcript ? (
           <View className="flex-1 items-center justify-center py-20 gap-3">
-            <DeHubLoader size={56} />
+            <ButtonLoader size={36} />
             <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.loading")}</Text>
           </View>
         ) : !space?.recording_url ? (
@@ -782,7 +782,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
           </View>
         ) : status === "pending" || status === "processing" ? (
           <View className="flex-1 items-center justify-center py-20 gap-3">
-            <DeHubLoader size={56} />
+            <ButtonLoader size={36} />
             <Text style={{ color: "#FFFFFF" }} className="font-semibold">{t("transcript.generating")}</Text>
             <Text style={{ color: "#A6A9AC" }} className="text-xs text-center px-6">
               {t("transcript.generatingHint")}

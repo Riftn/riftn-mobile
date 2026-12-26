@@ -7,7 +7,7 @@
  * so nothing here pays out, sells or moves anything.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +31,7 @@ import {
 
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 const draftId = () => Math.random().toString(36).slice(2, 10);
 
 // Memoised: the studio screen re-renders on every drag frame and key typed in
@@ -84,7 +85,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
       <Text className="text-theme-neutrals-500 text-xs">{t("livePoints.studio.intro")}</Text>
 
       {saved.isLoading ? (
-        <ActivityIndicator color="#a1a1aa" />
+        <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
       ) : (
         <>
           {list.length === 0 ? (
@@ -165,7 +166,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
 
       <Text className="text-white text-sm font-semibold mt-2">{t("livePoints.studio.queue")}</Text>
       {queue.isLoading ? (
-        <ActivityIndicator color="#a1a1aa" />
+        <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
       ) : !pending.length && !handled.length ? (
         <Text className="text-theme-neutrals-500 text-sm">{t("livePoints.studio.queueEmpty")}</Text>
       ) : (

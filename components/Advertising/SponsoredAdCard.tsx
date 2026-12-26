@@ -23,6 +23,7 @@ import {
   trackAdEvent,
 } from "../../hooks/useAdServing";
 import { useFocusedInterval } from "../../hooks/useFocusedInterval";
+import { FrostCard } from "../theme/CardFrost";
 import { useAppTheme } from "../../context/ThemeContext";
 import { usePersonLookup } from "../../hooks/usePersonName";
 import { getAvatarUrl } from "../../libs/misc";
@@ -139,7 +140,7 @@ function SponsoredAdCard({ ad, frame }: SponsoredAdCardProps) {
   const hasMedia = ad.kind !== "text" && !!ad.mediaUrl;
 
   return (
-    <View style={frame}>
+    <FrostCard style={frame}>
     <Pressable
       ref={containerRef}
       onPress={openAdvert}
@@ -240,7 +241,7 @@ function SponsoredAdCard({ ad, frame }: SponsoredAdCardProps) {
       </View>
     </Pressable>
     {!!ad.token && <AdResponse key={ad.serveId} serve={ad.serveId} advertiser={name} pause={() => pauseRef.current?.()} />}
-    </View>
+    </FrostCard>
   );
 }
 

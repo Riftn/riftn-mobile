@@ -35,6 +35,7 @@ import {
 import type { Community, UserCommunityRow } from "../types/community";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { wallRows } from "../components/common/RowWall";
+import { SceneGlass } from "../components/page/tileGlass";
 
 type SortMode = "top" | "new" | "hot";
 
@@ -216,6 +217,7 @@ const CommunitiesScreen: React.FC = () => {
   const headerControls = (
     <View>
       <View className="flex-row items-center bg-theme-neutrals-800 rounded-xl px-3 mb-3" style={searchMaterial.surface}>
+        <SceneGlass />
         <Icon name="Search" size={18} color="#A1A1AA" />
         <TextInput
           className="flex-1 text-white py-3 px-2 text-sm"

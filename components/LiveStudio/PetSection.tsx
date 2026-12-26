@@ -1,6 +1,6 @@
 /**
- * Live Studio's stream pet on a phone, the app side of web's PetPanel. Hatch
- * it, name it and pick its colour; it eats a snack for every five minutes on
+ * Live Studio's stream pet on a phone, the app side of web's PetPanel. Pick one
+ * of three eggs, name it and hatch it; it eats a snack for every five minutes on
  * air. Below, where it shows and whether viewers can buy it snacks with their
  * channel points, and who fed it most.
  */
@@ -16,6 +16,7 @@ import { formatCount } from "../../libs/format-count";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import { FIELD } from "./WidgetSettingsForm";
 import { PetCard } from "../Pet/PetCard";
+import PetLookPicker from "../Pet/PetLookPicker";
 import PetSprite from "../Pet/PetSprite";
 import {
   FEED_COST_MAX,
@@ -27,7 +28,9 @@ import {
   PET_NAME_MAX,
   PET_PALETTE,
   saveMyPet,
+  type MyPet,
   type PetColor,
+  type PetLook,
   type PetSettings,
   type StreamPet,
 } from "../../services/stream-pet.service";
@@ -64,12 +67,14 @@ function Toggle({ label, value, onChange, disabled }: { label: string; value: bo
   );
 }
 
-function Hatch({ onHatched }: { onHatched: (pet: StreamPet) => void }) {
+function Hatch({ eggs, onHatched }: { eggs: PetLook[]; onHatched: (pet: StreamPet) => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
+  const [egg, setEgg] = useState(eggs[0]);
+  const look: PetLook = egg ?? "halo";
   const [color, setColor] = useState<PetColor>("violet");
   const hatch = useMutation({
-    mutationFn: () => hatchPet(name.trim(), color),
+    mutationFn: () => hatchPet({ name: name.trim(), look, color }),
     onSuccess: (pet) => {
       if (pet) onHatched(pet);
       toastSuccess(t("streamPet.studio.hatched"));
@@ -79,11 +84,16 @@ function Hatch({ onHatched }: { onHatched: (pet: StreamPet) => void }) {
   const ready = !!name.trim() && !hatch.isPending;
   return (
     <View className="gap-3" testID="stream-pet-hatch">
-      <View className="items-center">
-        <View className="h-28 w-28 items-center justify-end rounded-xl border border-white/10 bg-white/5">
-          <PetSprite color={color} stage="egg" mood="egg" size={100} />
+      {egg ? (
+        <PetLookPicker looks={eggs} value={egg} onChange={setEgg} disabled={hatch.isPending} path />
+      ) : (
+        <View className="flex-row items-center gap-4">
+          <PetSprite look={look} color={color} stage="egg" mood="egg" size={96} />
+          <View className="flex-1">
+            <ColorPicker value={color} onChange={setColor} />
+          </View>
         </View>
-      </View>
+      )}
       <TextInput
         value={name}
         onChangeText={setName}
@@ -93,7 +103,6 @@ function Hatch({ onHatched }: { onHatched: (pet: StreamPet) => void }) {
         accessibilityLabel={t("streamPet.studio.name")}
         className={FIELD}
       />
-      <ColorPicker value={color} onChange={setColor} />
       <TouchableOpacity
         disabled={!ready}
         onPress={() => hatch.mutate()}
@@ -106,6 +115,30 @@ function Hatch({ onHatched }: { onHatched: (pet: StreamPet) => void }) {
   );
 }
 
+/** A pet from before the eggs can become one of their creatures, once. */
+function PetChange({ pet, eggs, saving, onChange }: { pet: StreamPet; eggs: PetLook[]; saving: boolean; onChange: (look: PetLook) => void }) {
+  const { t } = useTranslation();
+  const [look, setLook] = useState(eggs[0]);
+  const title = t("streamPet.change.title");
+  return (
+    <View className="rounded-xl border border-theme-neutrals-700 p-3 gap-3" testID="stream-pet-change">
+      <View className="gap-0.5">
+        <Text className="text-white text-sm font-semibold">{title}</Text>
+        <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.change.hint")}</Text>
+      </View>
+      <PetLookPicker looks={eggs} value={look} onChange={setLook} label={title} stage={pet.stage} disabled={saving} />
+      <TouchableOpacity
+        disabled={saving}
+        onPress={() => onChange(look)}
+        accessibilityRole="button"
+        className={`self-start px-3 h-10 justify-center rounded-xl border border-theme-neutrals-600 ${saving ? "opacity-40" : ""}`}
+      >
+        <Text className="text-white text-xs font-medium">{t("streamPet.change.button")}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 // Memoised: the studio screen re-renders on every drag frame and key typed in
 // its overlay editor, and this section's props do not change with those.
 export const PetSection = React.memo(function PetSection() {
@@ -113,6 +146,7 @@ export const PetSection = React.memo(function PetSection() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: KEY, queryFn: getMyPet, staleTime: 30_000, refetchInterval: 60_000 });
   const pet = data?.pet ?? null;
+  const eggs = data?.eggs ?? [];
   const [name, setName] = useState("");
   const [cost, setCost] = useState(100);
   useEffect(() => {
@@ -122,14 +156,14 @@ export const PetSection = React.memo(function PetSection() {
   }, [pet?.name, pet?.feeding.cost]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const put = (next: StreamPet) => {
-    qc.setQueryData(KEY, (prev: typeof data) => ({ feeders: prev?.feeders ?? [], pet: next }));
+    qc.setQueryData<MyPet>(KEY, (prev) => ({ feeders: prev?.feeders ?? [], eggs: prev?.eggs ?? [], pet: next }));
     void qc.invalidateQueries({ queryKey: ["creator-pet"] });
   };
   const save = useMutation({
     mutationFn: (s: PetSettings) => saveMyPet(s),
-    onSuccess: (next) => {
+    onSuccess: (next, asked) => {
       if (next) put(next);
-      toastSuccess(t("streamPet.studio.saved"));
+      toastSuccess(asked.look ? t("streamPet.change.done", { pet: next?.name ?? "" }) : t("streamPet.studio.saved"));
     },
     onError: (err) => toastError(err, t("streamPet.errors.failed")),
   });
@@ -140,10 +174,11 @@ export const PetSection = React.memo(function PetSection() {
       {isLoading ? (
         <ActivityIndicator color="#a1a1aa" />
       ) : !pet ? (
-        <Hatch onHatched={put} />
+        <Hatch eggs={eggs} onHatched={put} />
       ) : (
         <>
           <PetCard pet={pet} own />
+          {pet.look === "halo" && eggs.length ? <PetChange pet={pet} eggs={eggs} saving={save.isPending} onChange={(look) => save.mutate({ look })} /> : null}
           <View className="rounded-xl border border-theme-neutrals-700 p-3 gap-3">
             <View className="flex-row items-center gap-2">
               <TextInput
@@ -161,7 +196,7 @@ export const PetSection = React.memo(function PetSection() {
                 <Text className="text-white text-xs font-medium">{t("streamPet.studio.save")}</Text>
               </TouchableOpacity>
             </View>
-            <ColorPicker value={pet.color} disabled={save.isPending} onChange={(color) => save.mutate({ color })} />
+            {pet.look === "halo" ? <ColorPicker value={pet.color} disabled={save.isPending} onChange={(color) => save.mutate({ color })} /> : null}
             <Toggle label={t("streamPet.studio.showOnProfile")} value={pet.showOnProfile} disabled={save.isPending} onChange={(v) => save.mutate({ showOnProfile: v })} />
             <Toggle label={t("streamPet.studio.showOnStream")} value={pet.showOnStream} disabled={save.isPending} onChange={(v) => save.mutate({ showOnStream: v })} />
             <View className="gap-1">

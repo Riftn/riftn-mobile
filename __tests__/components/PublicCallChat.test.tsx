@@ -70,6 +70,7 @@ jest.mock("../../store/dm.store", () => ({ useDmContacts: () => [] }));
 jest.mock("../../components/Chat/MessageMenuHost", () => ({ MessageMenuHost: ({ children }: { children: (held: null, close: () => void) => object }) => children(null, () => {}), useMessageMenu: () => ({}) }));
 jest.mock("../../components/LiveChat/LiveChatSearch", () => ({ useChatSearch: () => ({ results: [] }) }));
 jest.mock("../../components/LiveChat/WhaleChat", () => ({ useWhaleChat: () => ({ tab: "public" }), WhaleChatButton: () => null, WhaleChatTabs: () => null }));
+jest.mock("../../components/theme/CardFrost", () => ({ ChatFrost: () => null }));
 jest.mock("../../components/ChatReactions/ReactionArrival", () => ({ ReactionArrivalScope: "View" }));
 jest.mock("../../components/DM/UnreadJump", () => {
   const { Text } = require("react-native");

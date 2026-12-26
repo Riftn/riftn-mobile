@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, PixelRatio, Platform } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import SmartImage from "../common/SmartImage";
 import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -20,6 +21,10 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { isLowEndDevice, maxImageDensity } from "../../libs/deviceTier";
 import NameBadge from "../common/NameBadge";
+import { knownVideoAspect } from "../../hooks/useMediaAspect";
+import { storedVideoAspect, storedVideoSizeShown } from "../../libs/video-aspect";
+import { videoNeedsAccess } from "../../libs/video-access";
+import { measureCardPicture, type OpenFrom } from "../../libs/videoOpening";
 
 // Old and low-memory phones show the poster only: a looping preview per grid
 // cell is an ExoPlayer plus a decoder the phone cannot spare while scrolling.
@@ -68,7 +73,8 @@ interface ShortsGridCardProps {
   item: UnifiedFeedItem;
   index: number;
   isVisible?: boolean;
-  onPress: (index: number) => void;
+  /** `from`: the tile's own picture and place, for the viewer to grow out of. */
+  onPress: (index: number, from?: OpenFrom) => void;
   /** Called when the card has no loadable media (broken/missing upload) so the grid can drop it. */
   onUnavailable?: (key: string) => void;
   /** Fixed card width (a carousel tile); defaults to the two-column grid size. */
@@ -247,7 +253,18 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
     void probeMediaCdn().then(() => { if (live && isMediaCdnReachable()) onUnavailable(mediaKey); });
     return () => { live = false; };
   }, [thumbFailed, thumbnailUri, mediaKey, onUnavailable]);
-  const handlePress = useCallback(() => onPress(index), [onPress, index]);
+  const cardRef = useRef<View>(null);
+  const posterAspect = useRef<number | null>(null);
+  const handlePress = useCallback(() => {
+    // Photos, locked clips and anything behind a warning open their own way.
+    const plain = item.postType !== "feed-images" && !covered && !videoNeedsAccess(item) && !String((item as any).spoilerText ?? "").trim();
+    const stored = storedVideoSizeShown(item.videoInfo) ? storedVideoAspect(item.videoInfo) : undefined;
+    const aspect = plain ? knownVideoAspect(tokenId) ?? stored ?? posterAspect.current : null;
+    measureCardPicture(
+      { frame: cardRef.current, radius: TILE_RADIUS, bottom: 0, cover: { aspect, fit: "cover" } },
+      (from) => onPress(index, from && { ...from, picture: thumbnailUri }),
+    );
+  }, [onPress, index, item, covered, tokenId, thumbnailUri]);
 
   // The grid takes a broken tile out itself, and until it does the tile keeps its place.
   if (thumbFailed && !onUnavailable) return null;
@@ -257,7 +274,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
     // Brick tiles: no fill of their own. Any fill behind the picture's rounded
     // corners shows as a thin rim, so the loading tile below stops a point
     // short of the edge.
-    <Pressable onPress={handlePress} style={[styles.card, { width: CARD_WIDTH, height: CARD_HEIGHT }, !frame && styles.tall, isMinimal && styles.minimalCard, frame && styles.brickCard]}>
+    <Pressable ref={cardRef} collapsable={false} onPress={handlePress} style={[styles.card, { width: CARD_WIDTH, height: CARD_HEIGHT }, !frame && styles.tall, isMinimal && styles.minimalCard, frame && styles.brickCard]}>
       {/* While the poster loads the tile is a dark block, so the tab opens as
           a grid of tiles and not as names floating on an empty page. */}
       {frame && !covered ? <View style={[styles.loadingTile, isMinimal && styles.loadingTileMinimal]} pointerEvents="none" /> : null}
@@ -272,6 +289,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
         recyclingKey={`short-grid-${tokenId}`}
         cachePolicy="memory-disk"
         transition={Platform.OS === "android" ? 0 : 150}
+        onLoad={({ source }) => { posterAspect.current = source.width && source.height ? source.width / source.height : null; }}
         onError={() => setThumbFailed(true)}
       />}
 
@@ -282,8 +300,9 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
       {!covered && previewSettled && previewUrl && !LOW_END && !frame?.still && <CellPreview previewUrl={previewUrl} />}
 
 
-      {/* Bottom gradient + info overlay */}
-      <View style={styles.overlay} pointerEvents="none" />
+      {/* Shade under the words only: the picture keeps its own colours, so it does not brighten when it opens. */}
+      {width != null && <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.6)", "rgba(0,0,0,0)"]} style={styles.topShade} />}
+      <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.75)"]} style={styles.bottomShade} />
 
       {width != null && (
         <View style={styles.topInfo} pointerEvents="none">
@@ -324,7 +343,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
           <Avatar uri={avatarUri} size={24} radius={5} name={displayName} />
           )}
           <View style={styles.creatorInfo}>
-            {width == null && <Text style={[styles.username, label]}>@{username}</Text>}
+            {width == null && <Text style={[styles.username, label]} numberOfLines={1}>@{username}</Text>}
             <View style={styles.statsRow}>
               <View style={styles.stat}>
                 <Icon name="Eye" size={immersive ? 11 : 9} strokeWidth={1.6} color="#EDEDED" />
@@ -366,9 +385,10 @@ const ShortsGridCard = memo(ShortsGridCardComponent, (prev, next) =>
 export default ShortsGridCard;
 export { useShortsCardSize, GRID_GAP };
 
+const TILE_RADIUS = 12;
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
+    borderRadius: TILE_RADIUS,
     overflow: "hidden",
     backgroundColor: "#1A1A1A",
   },
@@ -381,10 +401,8 @@ const styles = StyleSheet.create({
   // hsla: stays dark on System Light, where the names on it are white too.
   loadingTile: { position: "absolute", top: 1, left: 1, right: 1, bottom: 1, borderRadius: 11, backgroundColor: "hsla(240, 4%, 14%, 1)" },
   loadingTileMinimal: { backgroundColor: "hsla(0, 0%, 6%, 1)" },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.25)",
-  },
+  topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 64 },
+  bottomShade: { position: "absolute", bottom: 0, left: 0, right: 0, height: "45%" },
   bottomInfo: {
     position: "absolute",
     bottom: 0,

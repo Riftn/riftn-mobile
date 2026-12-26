@@ -25,7 +25,6 @@ import {
   Pressable,
   FlatList,
   ScrollView,
-  ActivityIndicator,
   useWindowDimensions,
   StyleSheet,
   Platform,
@@ -361,9 +360,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
               onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loadingMore ? (
-                  <View style={{ paddingVertical: 16 }}>
-                    <ActivityIndicator color="#8B8D90" />
-                  </View>
+                  <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
                 ) : null
               }
               contentContainerStyle={LIST_CONTENT}

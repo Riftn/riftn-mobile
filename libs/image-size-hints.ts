@@ -41,9 +41,43 @@ export function noteImageSizes(response: unknown): void {
 /** A ready-made smaller copy (`11353-1.jpg.w800.webp`) has the shape of the picture it was made from. */
 const COPY_SUFFIX = /\.w\d+\.webp$/i;
 
+function fileName(url: string): string {
+  const path = url.split(/[?#]/, 1)[0];
+  return path.slice(path.lastIndexOf('/') + 1).replace(COPY_SUFFIX, '');
+}
+
 /** Width / height of a feed picture, when the API has told us. */
 export function hintedImageRatio(url?: string | null): number | undefined {
-  if (!url || !ratios.size) return undefined;
-  const path = url.split(/[?#]/, 1)[0];
-  return ratios.get(path.slice(path.lastIndexOf('/') + 1).replace(COPY_SUFFIX, ''));
+  return url && ratios.size ? ratios.get(fileName(url)) : undefined;
+}
+
+/** Photos that can be on screen the moment a fresh feed is drawn. */
+const FIRST_POSTS = 3;
+const FIRST_PHOTOS = 3;
+const SHAPE_WAIT_MS = 300;
+
+/**
+ * A post a few seconds old arrives before the server has measured its photos,
+ * so its card was drawn small and then grew over the post under it. The first
+ * few are measured here, before the fresh feed is shown.
+ */
+export async function settleNewPhotoShapes(
+  posts: readonly unknown[], measure: (url: string) => Promise<number | undefined>, waitMs = SHAPE_WAIT_MS,
+): Promise<void> {
+  const first = posts.slice(0, FIRST_POSTS);
+  noteImageSizes(first);
+  const urls = first.flatMap(post => {
+    const { postType, imageUrls } = (post ?? {}) as { postType?: unknown; imageUrls?: unknown };
+    return postType === 'feed-images' && Array.isArray(imageUrls) ? imageUrls.slice(0, FIRST_PHOTOS) : [];
+  }).filter((url): url is string => typeof url === 'string' && !!url && !hintedImageRatio(url));
+  if (!urls.length) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    Promise.all(urls.map(async url => {
+      const ratio = await measure(url).catch(() => undefined);
+      if (ratio && !hintedImageRatio(url)) noteImageSizes([{ imageSizes: [{ f: fileName(url), w: ratio, h: 1 }] }]);
+    })),
+    new Promise<void>(resolve => { timer = setTimeout(resolve, waitMs); }),
+  ]);
+  if (timer) clearTimeout(timer);
 }

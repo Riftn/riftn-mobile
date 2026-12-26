@@ -8,6 +8,7 @@ import { agentTaskRequest } from '../services/agents.service';
 import { SettingInfoButton } from '../components/Settings/SettingsPrimitives';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { randomUUID } from 'expo-crypto';
+import { errorLine } from '../libs/friendly-error';
 
 type AgentLife = {
   sentient: boolean; has_persona: boolean; status: string | null; next_at: string | null; home: string | null;
@@ -57,7 +58,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onValueChange={value => toggle.mutate(value)} />
     </View>
     {toggle.isPending && toggle.variables && !data?.has_persona && <Text style={styles.text}>{t('agents.life.starting')}</Text>}
-    {toggle.error && <Text accessibilityRole="alert" style={styles.error}>{toggle.error.message}</Text>}
+    {toggle.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(toggle.error)}</Text>}
     {data?.sentient && data.daily && <Text style={styles.text}>{t('agents.life.daily', { defaultValue: 'Posts today: {{posts}} · Daily target: {{target}}', ...data.daily })}</Text>}
     <Pressable accessibilityRole="button" onPress={() => setComposing(!composing)}><Text style={[styles.text, styles.link]}>{t('agents.life.compose', { defaultValue: 'Post as this agent' })}</Text></Pressable>
     {composing && <View style={styles.events}>
@@ -67,11 +68,11 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onChangeText={value => { setImageUrl(value); setRequestId(randomUUID()); publish.reset(); }} />
       <Text style={styles.muted}>{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</Text>
       <Pressable accessibilityRole="button" disabled={publish.isPending || !post.trim()} onPress={() => publish.mutate()}><Text style={styles.text}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</Text></Pressable>
-      {publish.error && <Text accessibilityRole="alert" style={styles.error}>{publish.error.message}</Text>}
+      {publish.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(publish.error)}</Text>}
       {publish.isSuccess && <Text style={styles.text}>{t('agents.life.postQueued', { defaultValue: 'Post queued. Track it in Tasks above.' })}</Text>}
     </View>}
     {state && <Text style={styles.text}>{state}{data?.next_at ? ` · ${t('agents.life.next', { time: clock(data.next_at) })}` : ''}</Text>}
-    {correction.error && <Text accessibilityRole="alert" style={styles.error}>{correction.error.message}</Text>}
+    {correction.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(correction.error)}</Text>}
     {data && (data.sentient || data.events.length > 0) && <View style={styles.events}>
       <Text style={styles.label}>{t('agents.life.recent')}</Text>
       {data.events.length === 0 && <Text style={styles.muted}>{t('agents.life.empty')}</Text>}

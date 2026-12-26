@@ -21,6 +21,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { searchSettings, type SettingsSearchHit } from '../../libs/settings-search';
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import SearchRequestPrompt from '../Search/SearchRequestPrompt';
+import { SceneGlass } from '../page/tileGlass';
 
 const TAB_KEYS: Record<string, string> = {
   profile: 'settings.profile',
@@ -58,6 +59,7 @@ const SettingsSearchBar: React.FC<{
   return (
     <View className="mb-4">
       <View className="h-10 flex-row items-center rounded-xl px-3" style={searchField.surface}>
+        <SceneGlass />
         <Icon name="Search" size={16} color="#8B8D90" />
         <TextInput
           className="flex-1 text-white py-0 px-2 text-sm"

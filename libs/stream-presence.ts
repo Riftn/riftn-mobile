@@ -27,3 +27,11 @@ export function acquireStreamViewer(emit: Emit, isConnected: () => boolean, epoc
     if (isConnected()) emit(LivestreamEvents.LeaveStream, { streamId });
   };
 }
+
+/**
+ * One more seat for a moment, while one player hands a live to another: the
+ * streamer sees the same viewer stay, not one leave and one arrive.
+ */
+export function holdStreamSeat(emit: Emit, isConnected: () => boolean, epoch: number, streamId?: string | null, ms = 3000) {
+  if (streamId && isConnected()) setTimeout(acquireStreamViewer(emit, isConnected, epoch, streamId), ms);
+}

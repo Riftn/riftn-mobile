@@ -11,6 +11,7 @@ import * as ImagePicker from "expo-image-picker";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
+import { useRiseFocus } from "../../hooks/useRiseFocus";
 import { useStages } from "../../context/StageContext";
 import {
   contentTypeForExtension,
@@ -58,6 +59,7 @@ const CreateStageModal: React.FC = () => {
     return d;
   });
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const { field, onRise, autoFocus } = useRiseFocus();
 
   const [coverUri, setCoverUri] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -251,7 +253,7 @@ const CreateStageModal: React.FC = () => {
 
   return (
     <>
-    <GlassModal visible={!showDatePicker} onClose={closeModal} presentation="bottom" dragFromContent>
+    <GlassModal visible={!showDatePicker} onClose={closeModal} onRise={onRise} presentation="bottom" dragFromContent>
       <SheetScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
@@ -293,12 +295,13 @@ const CreateStageModal: React.FC = () => {
         </View>
 
         <TextInput
+          ref={field}
           style={styles.input}
           placeholder={t("stages.titlePlaceholder")}
           placeholderTextColor="#8B8D90"
           value={title}
           onChangeText={setTitle}
-          autoFocus
+          autoFocus={autoFocus}
           maxLength={100}
         />
 

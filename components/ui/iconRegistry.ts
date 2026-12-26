@@ -80,6 +80,7 @@ import CloudIcon from "lucide-react-native/dist/esm/icons/cloud";
 import CloudUploadIcon from "lucide-react-native/dist/esm/icons/cloud-upload";
 import CodeXmlIcon from "lucide-react-native/dist/esm/icons/code-xml";
 import CoinsIcon from "lucide-react-native/dist/esm/icons/coins";
+import Columns2Icon from "lucide-react-native/dist/esm/icons/columns-2";
 import CompassIcon from "lucide-react-native/dist/esm/icons/compass";
 import ComponentIcon from "lucide-react-native/dist/esm/icons/component";
 import ContactIcon from "lucide-react-native/dist/esm/icons/contact";
@@ -428,6 +429,7 @@ export const iconRegistry = {
   CloudUpload: CloudUploadIcon,
   CodeXml: CodeXmlIcon,
   Coins: CoinsIcon,
+  Columns2: Columns2Icon,
   Compass: CompassIcon,
   Component: ComponentIcon,
   Contact: ContactIcon,

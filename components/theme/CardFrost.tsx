@@ -1,10 +1,13 @@
 import React, { createContext, memo, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
-import { Image, Platform, StyleSheet, View } from 'react-native';
+import { Image, Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { measure, useAnimatedRef, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { frostClock, readFrostClock, scaleAlpha, useBackdropFrost, type Frost } from '../../libs/backdropFrost';
 import { useFrostFollowSwitch, type FrostFollow, type HostView } from '../../libs/frostFollow';
 import { pageFrost } from '../../libs/pageFrost';
 import { pagerPageIntersectsViewport } from '../../libs/pagerVisibility';
+import { useAppTheme } from '../../context/ThemeContext';
+import { useSceneText } from '../../theme/sceneText';
+import { OnPaneContext } from '../page/openPage';
 
 export const FrostPage = createContext<{ index: number; progress: SharedValue<number> } | null>(null);
 /** Set by a list that carries its rows' frost with its own scroll (hooks/useFrostFollow). */
@@ -44,6 +47,11 @@ export const CardFrost = memo(function CardFrost({ radius, tint, page, placer }:
 });
 
 type ShownFrost = NonNullable<Frost>;
+/** A chip further along a sideways row starts past the picture's edge: it takes the nearest part, so it is never clear glass. */
+function acrossAt(x: number, width: number, picture: number) {
+  'worklet';
+  return -Math.max(0, Math.min(x, picture - width));
+}
 const fitOf = (frost: ShownFrost) => (frost.fit === 'cover' ? 'cover' : 'stretch');
 const pictureBox = (frost: ShownFrost) => ({ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }) as const;
 
@@ -56,16 +64,16 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
   useEffect(readFrostClock, []);
   const shift = useAnimatedStyle(() => {
     // Re-run while a feed moves (the clock ticks) and after layout.
-    if (!IS_WEB && !globalThis._WORKLET) return { opacity: 0 };
+    if (!IS_WEB && !globalThis._WORKLET) return { opacity: page ? 0 : 1 };
     if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
     layout.value;
     frostClock.value;
     const m = measure(box);
-    if (!m) return { opacity: 0 };
+    if (!m) return { opacity: 1 };
     if (!covers) return { opacity: 1, transform: [{ translateX: -m.pageX }, { translateY: -m.pageY }] };
     // Nothing moves this one later, so wherever it starts it is filled to its edges.
     const height = Math.max(frost.height, m.height);
-    return { opacity: 1, height, transform: [{ translateX: -m.pageX }, { translateY: -Math.max(0, Math.min(m.pageY, height - m.height)) }] };
+    return { opacity: 1, height, transform: [{ translateX: page ? -m.pageX : acrossAt(m.pageX, m.width, frost.width) }, { translateY: -Math.max(0, Math.min(m.pageY, height - m.height)) }] };
   });
   // A card that mounts or moves in the list re-reads its spot once.
   // Never read a UI shared value from JS or invalidate every other card
@@ -79,11 +87,45 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
   );
 }
 
+/**
+ * A pane that nothing scrolls. Its place is read before its first frame is
+ * drawn: read on the UI thread it came later, and the sharp wallpaper stood
+ * behind the words until then.
+ */
+function StillPicture({ frost, placer }: { frost: ShownFrost; placer?: Ref<FrostPlacer> }) {
+  const box = useRef<View>(null);
+  const [at, setAt] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const place = useCallback(() => {
+    box.current?.measure((_x, _y, width, height, x, y) => {
+      if (!(width > 0 && height > 0)) return;
+      setAt((was) => (was && was.x === x && was.y === y && was.width === width && was.height === height ? was : { x, y, width, height }));
+    });
+  }, []);
+  useLayoutEffect(place, [place]);
+  useImperativeHandle(placer, () => ({ place }), [place]);
+  const height = Math.max(frost.height, at?.height ?? 0);
+  return (
+    <View ref={box} collapsable={false} onLayout={place} style={StyleSheet.absoluteFill}>
+      <Image
+        source={{ uri: frost.uri }}
+        fadeDuration={0}
+        resizeMode={fitOf(frost)}
+        style={[pictureBox(frost), { height }, at && { transform: [
+          { translateX: acrossAt(at.x, at.width, frost.width) },
+          { translateY: -Math.max(0, Math.min(at.y, height - at.height)) },
+        ] }]}
+      />
+    </View>
+  );
+}
+
 /** A pane on an ordinary page: with the page's own scroller, or still when it isn't in one. */
 function PagePicture({ frost, placer }: { frost: ShownFrost; placer?: Ref<FrostPlacer> }) {
   const follows = useFrostFollowSwitch();
   const [still, setStill] = useState(false);
   const stay = useCallback(() => setStill(true), []);
+  const swiped = !!useContext(FrostPage);
+  if (still && !swiped) return <StillPicture frost={frost} placer={placer} />;
   return follows && !still
     ? <FollowingPicture frost={frost} follow={pageFrost} placer={placer} onStill={stay} />
     : <ClockedPicture frost={frost} covers placer={placer} />;
@@ -104,16 +146,19 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
   const box = useAnimatedRef<View>();
   const picture = useRef<Image>(null);
   const page = useContext(FrostPage);
+  const alone = follow === pageFrost && !page;
   const layout = useSharedValue(0);
   const revision = useRef(0);
   const row = useRef<{ place(): void } | null>(null);
   const across = useAnimatedStyle(() => {
-    if (!IS_WEB && !globalThis._WORKLET) return { opacity: 0 };
+    // Until the first reading the blur stands a few points off: a clear pane
+    // that turned to glass a moment later was the bigger change.
+    if (!IS_WEB && !globalThis._WORKLET) return { opacity: page ? 0 : 1 };
     if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
     layout.value;
     const m = measure(box);
-    if (!m) return { opacity: 0 };
-    return { opacity: 1, transform: [{ translateX: -m.pageX }] };
+    if (!m) return { opacity: 1 };
+    return { opacity: 1, transform: [{ translateX: alone ? acrossAt(m.pageX, m.width, frost.width) : -m.pageX }] };
   });
   const readAcross = useCallback(() => { layout.value = ++revision.current; }, [layout]);
   useLayoutEffect(() => {
@@ -146,6 +191,72 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
 /** True once the frost picture is up: the card then drops its own fill. */
 export function useCardFrost(): boolean {
   return !!useBackdropFrost();
+}
+
+/**
+ * A card on a page in the theme's own material (`skin.card` in `style`), with
+ * the wallpaper blurred behind it like behind a feed card. A plain view where
+ * the theme has no wallpaper, the style has no card, or it is already on a
+ * pane or in a sheet, which have their own glass.
+ */
+export function FrostCard({ style, onLayout, children, ...props }: ViewProps) {
+  const { skin } = useAppTheme();
+  const placer = useRef<FrostPlacer>(null);
+  const frostUp = useCardFrost();
+  const onPane = useContext(OnPaneContext);
+  const { backgroundColor, borderRadius } = StyleSheet.flatten(style) ?? {};
+  if (!frostUp || onPane || !skin || backgroundColor !== skin.card.backgroundColor) return <View {...props} onLayout={onLayout} style={style}>{children}</View>;
+  return (
+    <View {...props} onLayout={(e) => { placer.current?.place(); onLayout?.(e); }} style={[style, { backgroundColor: 'transparent' }]}>
+      <CardFrost page placer={placer} radius={Number(borderRadius ?? 12)} tint={backgroundColor} />
+      <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
+    </View>
+  );
+}
+
+/**
+ * The blurred wallpaper for a pane whose place on the screen is known before it
+ * is laid out (a loading shape). Nothing is measured, so it is there in the
+ * pane's first frame: a shape that is handed from the route to the page went
+ * back to the sharp wallpaper for a moment. Null where the theme has no blur.
+ */
+export function FrostAt({ left, top, radius, tint }: { left: number; top: number; radius: number; tint: unknown }) {
+  const frost = useBackdropFrost();
+  if (!frost) return null;
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
+      <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { left: -left, top: -top }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(tint, VEIL) }]} />
+    </View>
+  );
+}
+
+/**
+ * Behind a sheet or drawer of a frosted theme (Winter): the blurred lower half
+ * of its wallpaper, so a sheet is the same glass as the cards and not a flat
+ * slate. It moves with the sheet, so it never has to be measured again.
+ */
+export function SheetFrost() {
+  const { skin } = useAppTheme();
+  const frost = useBackdropFrost();
+  if (!skin?.pillTint || !frost) return null;
+  return <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { top: undefined, bottom: 0 }]} />;
+}
+
+/**
+ * Behind a whole chat: its lines have no card of their own, so the wallpaper is
+ * blurred under all of them. Themes without a blurred picture use the card's
+ * tint. Nothing on themes without a scene.
+ */
+export function ChatFrost() {
+  const { skin } = useAppTheme();
+  const onScene = !!useSceneText();
+  const frosted = useCardFrost();
+  if (!skin || !onScene) return null;
+  const tint = skin.card.backgroundColor;
+  return frosted
+    ? <CardFrost page radius={0} tint={tint} />
+    : <View testID="chat-tint" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />;
 }
 
 declare global {

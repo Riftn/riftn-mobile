@@ -37,6 +37,8 @@ export interface OpenFrom {
   fit: 'contain' | 'cover';
   radius: number;
   showing: boolean;
+  /** The very picture a tile on a wall is showing, drawn at the tile's size. */
+  picture?: string;
 }
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -76,6 +78,13 @@ export function cardVideoRect(from: OpenFrom): Rect {
   const byHeight = { width: from.height * from.aspect, height: from.height };
   const size = (byWidth.height >= from.height) === (from.fit === 'cover') ? byWidth : byHeight;
   return { ...size, left: from.x + (from.width - size.width) / 2, top: from.y + (from.height - size.height) / 2 };
+}
+
+/** Where a tile's picture lies, and how far it is blown up, once its clip fills a box this wide. */
+export function tileInBox(from: OpenFrom, boxWidth: number): { left: number; top: number; scale: number } {
+  const clip = cardVideoRect({ ...from, x: 0, y: 0 });
+  const scale = boxWidth / clip.width;
+  return { left: -clip.left * scale, top: -clip.top * scale, scale };
 }
 
 /**

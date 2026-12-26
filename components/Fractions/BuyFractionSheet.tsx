@@ -27,6 +27,7 @@ import {
 } from "../../hooks/useFractionMarket";
 import { useTokenPrices } from "../../hooks/useStores";
 import { PersonName } from "../../components/common/PersonName";
+import { errorLine } from "../../libs/friendly-error";
 
 interface Props {
   listing: FractionListing | null;
@@ -79,7 +80,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
         .catch((err: Error) => {
           if (!cancelled) {
             setQuote(null);
-            setQuoteError(err.message);
+            setQuoteError(errorLine(err));
           }
         });
     }, 250);

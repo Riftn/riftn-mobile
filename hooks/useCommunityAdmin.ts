@@ -240,7 +240,7 @@ export function useCommunityModeration(communityId: string | undefined): Moderat
       success?: string,
     ): Promise<boolean> => {
       if (!wallet || !communityId) {
-        toastError(_copy("copy.d4eb6104ebd9", { defaultValue: "Connect your wallet first" }));
+        toastError(_copy("auth.signInToContinue", { defaultValue: "Sign in to continue" }));
         return false;
       }
       setBusy(target ?? "__community__");

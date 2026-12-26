@@ -143,23 +143,15 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <SafeAreaView style={styles.container}>
           <View style={styles.content}>
-            <View style={styles.iconCircle}>
-              <Ionicons
-                name="alert-circle-outline"
-                size={64}
-                color={colors.neutrals[600]}
-              />
-            </View>
+            <Ionicons
+              name="alert-circle-outline"
+              size={56}
+              color={colors.neutrals[400]}
+              style={styles.icon}
+            />
             <Text style={styles.title}>
               {tr('common.somethingWentWrong', 'Something went wrong')}
             </Text>
-            <Text style={styles.message}>
-              {tr(
-                'common.screenProblem',
-                'This screen ran into a problem. The error has been logged.',
-              )}
-            </Text>
-
             <PrimaryButton
               title={tr('common.tryAgain', 'Try again')}
               onPress={this.handleRetry}
@@ -224,25 +216,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 32,
   },
-  iconCircle: {
-    backgroundColor: colors.neutrals[800],
-    borderRadius: 16,
-    padding: 24,
-    marginBottom: 16,
-  },
+  icon: { marginBottom: 16 },
   title: {
     fontSize: 24,
     fontWeight: '700',
     color: colors.neutrals[100],
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  message: {
-    fontSize: 16,
-    color: colors.neutrals[300],
-    textAlign: 'center',
     marginBottom: 24,
-    lineHeight: 24,
+    textAlign: 'center',
   },
   restart: {
     marginTop: 16,

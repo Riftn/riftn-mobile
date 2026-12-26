@@ -141,6 +141,7 @@ import { avatarRadius } from "../libs/avatar-shape";
 import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
 import NameBadge from "../components/common/NameBadge";
 import { wallRows } from "../components/common/RowWall";
+import { errorLine } from "../libs/friendly-error";
 
 type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
@@ -2428,7 +2429,7 @@ const NotificationScreen = () => {
           filter: selectedFilterRef.current,
         });
         if (gen === fetchGenRef.current) {
-          setLoadError((e as Error)?.message || "error");
+          setLoadError(errorLine(e, "error"));
           // Stop the list asking for the next page. onEndReached fires again
           // the moment loadingMore clears, and a failed page leaves the row
           // count unchanged — so with hasMore still true the page counter

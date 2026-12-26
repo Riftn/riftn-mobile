@@ -47,6 +47,7 @@ import LiveChatMessage from "../components/LiveChat/LiveChatMessage";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
 import { isAssistantAddress } from "../libs/assistant";
 import CommunityMuteNotice from "../components/LiveChat/CommunityMuteNotice";
+import { ChatFrost } from "../components/theme/CardFrost";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
 import { LiveChatLens } from "../components/LiveChat/LiveChatLens";
 import { memberCountLabel } from "../libs/member-count";
@@ -1613,6 +1614,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
 
   return (
     <View className="flex-1 bg-theme-background">
+      {/* The lines have no bubble: over a painted scene they were lost in the trees. */}
+      <ChatFrost />
       {!inCall && <ScreenHeader
         appearance={Platform.OS === "android" ? undefined : "flat"}
         title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}

@@ -679,6 +679,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.SillyCoin]: DeepLinkPaths.ARCADE_SILLYCOIN,
           [ScreenNames.PlayCoins]: DeepLinkPaths.PLAYCOINS,
           [ScreenNames.MyWeek]: DeepLinkPaths.MY_WEEK,
+          [ScreenNames.Earnings]: 'app/earnings',
           [ScreenNames.FractionEarnings]: DeepLinkPaths.FRACTION_EARNINGS,
           [ScreenNames.Books]: DeepLinkPaths.BOOKS,
           [ScreenNames.BookPublish]: { path: DeepLinkPaths.BOOK_PUBLISH, parse: { edit: (edit: string) => edit } },
@@ -974,6 +975,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'launchpad',
       'governance', 'books', 'book', 'jobs', 'careers',
     ]);
+    // The App Store build has no Earnings page (its menu opens the week instead).
+    if (!DIGITAL_PURCHASES_ENABLED && (segments[0] === 'app' ? segments[1] : segments[0]) === 'earnings') {
+      return homeState();
+    }
     // riftn.com/chat is web's full-screen Messages. The app's Messages is
     // already full screen, so the link lands there.
     if (segments[0] === 'chat' || (segments[0] === 'app' && segments[1] === 'chat')) {
@@ -1147,6 +1152,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       if (segments[0] === 'app' && segments.length > 1 && RESERVED_PREFIXES.has(segments[1])) {
         const bare = linkingConfig.getStateFromPath?.(`/${segments.slice(1).join('/')}${queryString ? `?${queryString}` : ''}`, options);
         if (bare) return bare;
+      }
+      // And the other way round: riftn.com/week for a screen declared /app/week.
+      if (segments[0] !== 'app' && RESERVED_PREFIXES.has(segments[0])) {
+        const under = getStateFromPath(`/app/${segments.join('/')}${queryString ? `?${queryString}` : ''}`, options);
+        if (under) return under;
       }
       logger.warn('Deep link could not be resolved', { path });
     }

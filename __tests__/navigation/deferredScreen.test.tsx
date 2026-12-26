@@ -135,8 +135,10 @@ it('keeps the shell over a page that is still on its own loader, up to the cap',
   act(() => jest.advanceTimersByTime(600));
   act(() => jest.advanceTimersByTime(2400));
   expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(false);
+  // At the cap the page is let into view first; the shell goes two frames later.
   act(() => jest.advanceTimersByTime(100));
-
+  expect(tree.root.findByType('UnderShell' as any).props.covered).toBe(false);
+  act(() => jest.advanceTimersByTime(40));
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });

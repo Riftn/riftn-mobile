@@ -585,7 +585,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {loadTimedOut ? (
           <LoadErrorState message={t('settings.failedLoadProfile')} onRetry={retryLoad} />
         ) : (
-          <PageContentSkeleton shape="controls" count={9} />
+          <SettingsScrollView className="flex-1">
+            <PageContentSkeleton shape="controls" count={9} style={{ paddingHorizontal: 0 }} />
+          </SettingsScrollView>
         )}
       </View>
     );

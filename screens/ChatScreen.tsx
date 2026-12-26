@@ -12,7 +12,8 @@ import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../hook
 import MessageSurface from "../components/DM/MessageSurface";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "../hooks/useDraftState";
-import { useAppTheme } from "../context/ThemeContext";
+import { ChatFrost } from "../components/theme/CardFrost";
+import ChatBubblesSkeleton from "../components/DM/ChatBubblesSkeleton";
 import React, {
   useCallback,
   useEffect,
@@ -249,7 +250,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 };
 
 const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
-  const { theme: appTheme, skin } = useAppTheme();
   usePerfProbe("ChatScreen");
   const { t: _copy } = _useCopy();
   const navigation = useNavigation<any>();
@@ -1650,7 +1650,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         !tokenContract || !controllerContract ||
         !tokenMeta || !tokenAddress || !controllerAddress
       ) {
-        throw new Error("Wallet not connected. Please connect your wallet first.");
+        throw new Error(t("auth.signInToContinue"));
       }
 
       const amountBN = ethers.utils.parseUnits(
@@ -2728,7 +2728,9 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   const listFooter = useMemo(
     () =>
-      loadingMore ? (
+      // A short chat starts under the header: a row for older messages there
+      // pushed the whole chat down and back up as it opened.
+      loadingMore && scrollYRef.current > 0 ? (
         <View className="py-4 items-center">
           <ActivityIndicator size="small" color="#F4F4F5" />
         </View>
@@ -2777,10 +2779,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   return (
     <View style={{ flex: 1 }} className="bg-theme-neutrals-900">
-      {appTheme === "winter" && skin ? (
-        <View testID="chat-winter-panel" pointerEvents="none"
-          style={[skin.card, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]} />
-      ) : null}
+      <ChatFrost />
       <ScreenHeader
         appearance="centered"
         title={title}
@@ -2895,7 +2894,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
           {/* A brand-new chat has no message list yet, so nothing on the
               screen took a tap away from the composer: the keyboard stayed
               up wherever you touched until you left Messages. A tap on the
-              intro (or the loading spinner) now puts it away, the same as a
+              intro (or the loading chat) now puts it away, the same as a
               tap on the list does once there are messages. */}
           {showNewChatIntro ? (
             <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -2911,10 +2910,10 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 />
               </View>
             </TouchableWithoutFeedback>
-          ) : initialLoading && messageList.length === 0 ? (
+          ) : (initialLoading || (!headLoaded && allow && !!address)) && messageList.length === 0 ? (
             <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-              <View className="flex-1 items-center justify-center">
-                <ActivityIndicator size="small" color="#F4F4F5" />
+              <View className="flex-1">
+                <ChatBubblesSkeleton style={{ paddingBottom: inputBarHeight + 12 }} />
               </View>
             </TouchableWithoutFeedback>
           ) : (

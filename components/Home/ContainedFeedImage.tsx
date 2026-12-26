@@ -1,5 +1,5 @@
 import { usePerfProbe } from "../../libs/perfTrace";
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Image } from "expo-image";
 import { ActivityIndicator, Platform, Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from 'react-i18next';
@@ -11,7 +11,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedBleed } from "./feedBleed";
 import AltTextBadge from "./AltTextBadge";
-import { photoOnHand, rememberPhoto } from "../../libs/photos-on-hand";
+import { photoOnHand, PhotoShownContext, rememberPhoto } from "../../libs/photos-on-hand";
 
 interface ContainedFeedImageProps {
   uri: string;
@@ -56,6 +56,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
   fillHeight,
 }) => {
   usePerfProbe("CardImage");
+  const shown = useContext(PhotoShownContext) ?? undefined;
   const { t } = useTranslation();
   const [result, setResult] = useState<{ uri: string; status: 'loaded' | 'failed'; animated?: boolean }>();
   const [attempt, setAttempt] = useState(0);
@@ -166,7 +167,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
         }}
       >
         {drawBitmap && !!copy && status === 'loading' && (
-          <SmartImage source={copy} contentFit="cover" recyclingKey={copy} autoplay={false} style={{ position: "absolute", width: "100%", height: "100%" }} />
+          <SmartImage source={copy} contentFit="cover" recyclingKey={copy} autoplay={false} onDisplay={shown} style={{ position: "absolute", width: "100%", height: "100%" }} />
         )}
         {drawBitmap && <SmartImage
           key={`${uri}:${attempt}`}
@@ -178,6 +179,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           transition={androidFeed ? 0 : FEED_PHOTO_FADE}
           priority={priority}
           autoplay={animate}
+          onDisplay={shown}
           onLoad={event => {
             onLoad(event);
             rememberPhoto(uri);

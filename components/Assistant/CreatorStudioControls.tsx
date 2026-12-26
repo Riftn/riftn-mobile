@@ -11,6 +11,7 @@ import { CinemaDirectionControls } from './CinemaDirectionControls';
 import CreatorMediaPreview from './CreatorMediaPreview';
 import { MODEL3D_MODELS } from '../../config/model3d-models.constants';
 import { CreatorAudioControls } from './CreatorAudioControls';
+import { SceneGlass } from '../page/tileGlass';
 import {
   CREATOR_MODE_KEYS, creatorAspects, creatorModels,
   normalizeCreatorSettings, type CreatorMode, type CreatorStudioSettings,
@@ -96,6 +97,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
     <Pressable key={label} onPress={action} disabled={disabled} accessibilityRole="button"
       accessibilityState={{ disabled, selected: active }} accessibilityLabel={fullLabel}>
       <View className={`h-8 justify-center rounded-lg border px-3 ${active ? 'border-theme-neutrals-100 bg-theme-neutrals-700' : 'border-theme-neutrals-700 bg-theme-neutrals-800'}`}>
+        {active ? null : <SceneGlass radius={8} />}
         <Text className="max-w-[160px] text-[13px] font-semibold text-theme-neutrals-100" numberOfLines={1}>{label}</Text>
       </View>
     </Pressable>
@@ -106,6 +108,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
           one sideways-scrolling row of equal chips under it, so nothing is ever
           pushed off screen or cut short. */}
       <View className="flex-row rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 p-0.5">
+        <SceneGlass />
         {(Object.keys(CREATOR_MODE_KEYS) as CreatorMode[]).map((mode) => (
           <Pressable key={mode} onPress={() => onMode(mode)} disabled={disabled} accessibilityRole="button"
             accessibilityState={{ disabled, selected: mode === settings.mode }} accessibilityLabel={t(CREATOR_MODE_KEYS[mode])}
@@ -121,6 +124,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
           <Pressable onPress={onAttach} disabled={disabled} accessibilityRole="button"
             accessibilityState={{ disabled }} accessibilityLabel={t('dm.attachImage')}
             className="h-8 w-9 items-center justify-center rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800">
+            <SceneGlass radius={8} />
             <Icon name="Paperclip" size={15} color={disabled ? '#3F3F46' : '#A1A1AA'} />
           </Pressable>
         )}
@@ -128,6 +132,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
         {(settings.mode === 'image' || (settings.mode === 'video' && settings.model !== 'pixverse-effects' && (!VIDEO_MODELS[settings.model]?.requiresVideoInput || VIDEO_MODELS[settings.model]?.referenceMode === 'extend'))) && chip(settings.aspect, () => setPicker('aspect'))}
         {settings.mode === 'video' && settings.model !== 'pixverse-effects' && !VIDEO_MODELS[settings.model]?.requiresVideoInput && (
           <View className="h-8 flex-row items-center rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 px-2">
+            <SceneGlass radius={8} />
             <TextInput
               value={durationDraft}
               onFocus={() => { editingDuration.current = true; }}

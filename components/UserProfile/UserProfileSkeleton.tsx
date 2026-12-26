@@ -12,6 +12,9 @@ import type { ProfileIdentitySeed } from '../../hooks/useUserProfileData';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useCinematicPhone } from '../../hooks/useCinematicPhone';
 import { MINIMAL_HAIRLINE } from '../../theme/minimal';
+import { useSceneText } from '../../theme/sceneText';
+import ProfilePane, { PROFILE_PANE_END } from '../Profile/ProfilePane';
+import NavPillSurface from '../ui/NavPillSurface';
 
 // Skeleton placeholder matching the current UserProfileHeader layout. With a
 // seed from the tapped card it draws the real avatar, name and badge in their
@@ -21,6 +24,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
   useRouteBusy();
   const { theme, themeChoice, isMinimal, colors } = useAppTheme();
   const cinematicPhone = useCinematicPhone();
+  const onScene = !!useSceneText();
   const badgeRef = useRef<View>(null);
   const seedAvatar = seed?.avatarUrl && seed.avatarUrl !== 'default-avatar' ? seed.avatarUrl : undefined;
   const hasIdentity = !!(seed?.displayName || seedAvatar);
@@ -44,6 +48,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
   }
   return (
     <View>
+      <ProfilePane>
       {/* Cover image */}
       {/* Match the full-width cover while the profile loads. */}
       <View
@@ -114,14 +119,27 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
         </View>
         <SkeletonBlock className="mt-3 h-3.5 w-28 rounded animate-pulse" />
       </View>
+      </ProfilePane>
 
       {/* The tab row, then the first posts three across, as every profile opens. */}
-      <View className="flex-row items-center justify-around animate-pulse" style={{ height: 49, marginTop: 28, marginHorizontal: 9 }}>
+      <View className="flex-row items-center justify-around" style={{ height: 49, marginTop: onScene ? 28 - PROFILE_PANE_END : 28, marginHorizontal: 9 }}>
+        {onScene ? <NavPillSurface borderRadius={12} /> : null}
         {Array.from({ length: 6 }).map((_, i) => <SkeletonBlock key={i} style={{ width: 20, height: 20, borderRadius: isMinimal ? 0 : 6 }} />)}
       </View>
-      <View className="flex-row animate-pulse" style={{ marginTop: 64, marginHorizontal: 1, gap: 1 }}>
-        {Array.from({ length: 3 }).map((_, i) => <SkeletonBlock key={i} style={{ flex: 1, aspectRatio: 3 / 4 }} />)}
+      {/* View, order, search and filter, then posts down to the foot of the screen. */}
+      <View className="flex-row items-center animate-pulse" style={{ height: 64, paddingHorizontal: 16, gap: 12 }}>
+        <SkeletonBlock style={{ width: 16, height: 16, borderRadius: 4 }} />
+        <SkeletonBlock style={{ width: 16, height: 16, borderRadius: 4 }} />
+        <SkeletonBlock style={{ width: 84, height: 12, borderRadius: 4 }} />
+        <View style={{ flex: 1 }} />
+        <SkeletonBlock style={{ width: 16, height: 16, borderRadius: 4 }} />
+        <SkeletonBlock style={{ width: 16, height: 16, borderRadius: 4 }} />
       </View>
+      {[0, 1, 2].map((row) => (
+        <View key={row} className="flex-row animate-pulse" style={{ marginHorizontal: 1, marginBottom: 1, gap: 1 }}>
+          {[0, 1, 2].map((i) => <SkeletonBlock key={i} style={{ flex: 1, aspectRatio: 3 / 4 }} />)}
+        </View>
+      ))}
     </View>
   );
 };

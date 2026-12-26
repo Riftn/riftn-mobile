@@ -61,6 +61,7 @@ import {
   type EnsLink,
   type EnsPreview,
 } from '../../services/ens.service';
+import { errorLine } from '../../libs/friendly-error';
 
 const shortAddress = (address: string) =>
   address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -142,7 +143,7 @@ export function EnsHandleSection() {
     } catch (e) {
       if (!alive.current) return;
       setPreview(null);
-      setPreviewError(e instanceof Error ? e.message : String(e));
+      setPreviewError(errorLine(e, String(e)));
     } finally {
       if (alive.current) setChecking(false);
     }

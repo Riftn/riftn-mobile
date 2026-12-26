@@ -15,6 +15,7 @@ import { assessPassword, MIN_PASSWORD_LENGTH } from "../../libs/wallet-core/pass
 import { resetWalletFromSettings, RESET_NEEDS_LOGIN } from "../../libs/wallet-core/settings-reset";
 import { TWO_FACTOR_REQUIRED_CODE } from "../../libs/two-factor-login";
 import { toastSuccess } from "../../libs";
+import { errorLine } from "../../libs/friendly-error";
 
 type Props = { visible: boolean; onClose: () => void; currentAddress: string };
 
@@ -67,7 +68,7 @@ const ResetWalletModal: React.FC<Props> = ({ visible, onClose, currentAddress })
       } else if (e?.code === RESET_NEEDS_LOGIN || e?.code === "WALLET_NOT_LINKED") {
         setNeedsLogin(true);
       } else {
-        setError(e?.message || t("resetWallet.failed", { defaultValue: "Could not reset your wallet. Nothing was moved. Try again." }));
+        setError(errorLine(e, t("resetWallet.failed", { defaultValue: "Could not reset your wallet. Nothing was moved. Try again." })));
       }
     }
     setBusy(false);

@@ -258,7 +258,7 @@ function PoolTerminal({ pool }: { pool: DexPool }) {
   }, [refetchStats, refetchRows, refetchTrades, refetchLive]);
 
   async function ensureReady(): Promise<string | null> {
-    if (!walletAddress) { setFormError(t('dex.connectWallet')); return null; }
+    if (!walletAddress) { setFormError(t('auth.signInToContinue')); return null; }
     if (!isSolana) return walletAddress;
     const address = await solanaTrader();
     setTrader(address);
@@ -397,7 +397,7 @@ function PoolTerminal({ pool }: { pool: DexPool }) {
     confirm: t('dex.stage.confirm'), index: t('dex.stage.index'),
   };
   const submitLabel = busy ? stageText[stage] ?? t('dex.stage.quote')
-    : !walletAddress ? t('dex.connectWallet')
+    : !walletAddress ? t('common.signIn')
     : mode === 'instant' ? instantQuote ? t(side === 'buy' ? 'dex.pool.confirmInstantBuy' : 'dex.pool.confirmInstantSell') : t(side === 'buy' ? 'dex.pool.instantBuy' : 'dex.pool.instantSell')
     : t(side === 'buy' ? 'dex.pool.placeBuy' : 'dex.pool.placeSell', { symbol });
   const sideColor = side === 'buy' ? '#20c997' : '#f05b72';

@@ -33,7 +33,8 @@ import { theme } from "../../theme";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { skeletonFill } from "../../libs/skeleton-fill";
+import FeedLoadError from "../Feed/FeedLoadError";
 import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
@@ -42,11 +43,6 @@ import { RouteBusyMark } from "../../context/RouteBusyContext";
 import { growingPage, MOST_TILES, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
 import { useWarmAhead } from "../../hooks/useWarmAhead";
-
-// Minimal: tiles sit on black while their image loads, and an empty tile or a
-// skeleton cell is a faint lift off black rather than a grey square.
-const MINIMAL_TILE_BG = "#000";
-const MINIMAL_PLACEHOLDER_BG = "rgba(255,255,255,0.04)";
 
 export interface HomeImageGridHandle {
   scrollToTopAndRefresh: () => void;
@@ -136,7 +132,8 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
   const hasMultiple = (item.imageUrls?.length ?? 0) > 1;
   const covered = useMatureCovered(item.contentRating);
   const handlePress = useCallback(() => onPress(index), [onPress, index]);
-  const { isMinimal } = useAppTheme();
+  // The loading grid's own fill: a tile used to turn from a faint pane into a solid slab before its picture.
+  const fill = skeletonFill(useAppTheme());
   const [animatedUri, setAnimatedUri] = useState<string | null>(null);
   const android = Platform.OS === "android";
   // Static thumbnails have no playback to pause at drag start or resume at rest.
@@ -144,13 +141,13 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
   const { isVisible } = useRowVisibility(canAnimate ? store : null, rowKey);
   const settled = useSettledAutoplay(isVisible, imageUri ?? undefined, 400, android);
 
-  if (!imageUri) return <View style={[styles.tile, { width: size, height: size, backgroundColor: isMinimal ? MINIMAL_PLACEHOLDER_BG : "#262626" }]} />;
+  if (!imageUri) return <View style={[styles.tile, { width: size, height: size, backgroundColor: fill }]} />;
 
   return (
     <TouchableOpacity
       activeOpacity={0.85}
       onPress={handlePress}
-      style={[styles.tile, { width: size, height: size, backgroundColor: isMinimal ? MINIMAL_TILE_BG : "#262626" }]}
+      style={[styles.tile, { width: size, height: size, backgroundColor: fill }]}
     >
       {/* SmartImage, not a bare Image: when dehub.io's resizer stalls or
           can't be reached, a tile falls back to the original file instead of
@@ -266,32 +263,30 @@ const GridRow = memo<GridRowProps>(({ row, data, onItemPress, m, store }) => {
 );
 
 const GridSkeleton: React.FC = () => {
-  const { isMinimal } = useAppTheme();
   const { small: SMALL_SIZE, big: BIG_SIZE } = gridMetrics(useWindowDimensions().width);
-  const cell = isMinimal ? [styles.skeletonItem, styles.minimalSkeletonItem] : styles.skeletonItem;
   return (
-    <View style={{ opacity: 0.6 }}>
+    <View>
       <RouteBusyMark />
       {[0, 1].map((p) => (
         <React.Fragment key={p}>
           <View style={styles.patternRow}>
-            <SkeletonBlock style={[cell, { width: BIG_SIZE, height: BIG_SIZE, borderRadius: 0 }]} />
+            <SkeletonBlock style={[styles.skeletonItem, { width: BIG_SIZE, height: BIG_SIZE }]} />
             <View style={styles.stackedColumn}>
-              <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
-              <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
+              <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
+              <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
             </View>
           </View>
           <View style={styles.patternRow}>
             <View style={styles.stackedColumn}>
-              <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
-              <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
+              <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
+              <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
             </View>
-            <SkeletonBlock style={[cell, { width: BIG_SIZE, height: BIG_SIZE, borderRadius: 0 }]} />
+            <SkeletonBlock style={[styles.skeletonItem, { width: BIG_SIZE, height: BIG_SIZE }]} />
           </View>
           <View style={styles.equalRow}>
-            <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
-            <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
-            <SkeletonBlock style={[cell, { width: SMALL_SIZE, height: SMALL_SIZE, borderRadius: 0 }]} />
+            <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
+            <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
+            <SkeletonBlock style={[styles.skeletonItem, { width: SMALL_SIZE, height: SMALL_SIZE }]} />
           </View>
         </React.Fragment>
       ))}
@@ -523,19 +518,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
   }
 
   if (error && items.length === 0) {
-    return (
-      <View className="flex-1 items-center justify-center px-4">
-        <Text className="text-theme-neutrals-200 mb-4">{error}</Text>
-        <TouchableOpacity
-          onPress={() => refetch()}
-          className={isMinimal ? "px-5 py-2 border" : "px-5 py-2 rounded-xl bg-theme-neutrals-700"}
-          // Minimal: outline only, no fill.
-          style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : undefined}
-        >
-          <Text className="text-theme-neutrals-50 font-medium">{t("common.retry")}</Text>
-        </TouchableOpacity>
-      </View>
-    );
+    return <FeedLoadError message={error} onRetry={() => refetch()} />;
   }
 
   return (
@@ -625,9 +608,6 @@ const styles = StyleSheet.create({
   },
   skeletonItem: {
     borderRadius: 12,
-  },
-  minimalSkeletonItem: {
-    backgroundColor: MINIMAL_PLACEHOLDER_BG,
   },
 });
 

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import { useRiseFocus } from "../../hooks/useRiseFocus";
 
 /** The server's limit (dehub-stream-backend src/nft/media-descriptions), and Mastodon's. */
 export const ALT_TEXT_MAX = 1500;
@@ -59,10 +60,11 @@ interface AltTextSheetProps {
 export default function AltTextSheet({ visible, onClose, kind, previewUri, initial, onSave }: AltTextSheetProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(initial ?? "");
+  const { field, onRise, autoFocus } = useRiseFocus();
   useEffect(() => { if (visible) setDraft(initial ?? ""); }, [visible, initial]);
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} onRise={onRise} presentation="bottom">
       <View className="px-5 pt-4 pb-6">
         <Text className="text-white text-[17px] font-bold">
           {kind === "video" ? t("altText.titleVideo") : t("altText.titleImage")}
@@ -72,11 +74,12 @@ export default function AltTextSheet({ visible, onClose, kind, previewUri, initi
           <Image source={{ uri: previewUri }} style={{ width: "100%", height: 140, borderRadius: 12, marginTop: 12 }} resizeMode="contain" />
         ) : null}
         <TextInput
+          ref={field}
           value={draft}
           onChangeText={setDraft}
           maxLength={ALT_TEXT_MAX}
           multiline
-          autoFocus
+          autoFocus={autoFocus}
           placeholder={t("altText.placeholder")}
           placeholderTextColor="rgba(255,255,255,0.4)"
           className="mt-3 rounded-xl border border-white/15 bg-white/5 p-3 text-white text-sm"

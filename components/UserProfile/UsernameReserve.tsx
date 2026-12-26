@@ -10,7 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ThemeIcon, KitButton } from "../page/PageKit";
+import { ThemeIcon, KitButton, ScenePane } from "../page/PageKit";
 import { currentHold, releaseUsername, reserveUsername } from "../../services/usernameHold";
 
 export type ReserveState = "avail" | "held" | "ended" | "busy";
@@ -110,10 +110,10 @@ export default function UsernameReserve({ username, onSignUp, signedIn, onTaken,
     busy: t("profile.reserve.busy", { defaultValue: "Being reserved" }),
   }[state];
   const body = {
-    avail: t("profile.reserve.availableBody", { defaultValue: "riftn.com/{{name}} is free right now. Reserve it and we hold it for one minute while you sign up.", name }),
+    avail: t("profile.reserve.availableBody", { defaultValue: "We hold riftn.com/{{name}} for one minute while you sign up.", name }),
     held: t("profile.reserve.heldBody", { defaultValue: "Nobody else can take @{{name}} until the timer runs out. Finish sign up to keep it.", name }),
-    ended: t("profile.reserve.endedBody", { defaultValue: "Your minute ran out, so @{{name}} is open to everyone again. It is still free.", name }),
-    busy: t("profile.reserve.busyBody", { defaultValue: "Someone is signing up as @{{name}} right now. If they do not finish, it frees up when the timer ends.", name }),
+    ended: t("profile.reserve.endedBody", { defaultValue: "@{{name}} is still free.", name }),
+    busy: t("profile.reserve.busyBody", { defaultValue: "If they do not finish, @{{name}} is free when the timer ends.", name }),
   }[state];
 
   // Long names shrink to one line instead of wrapping a lone letter.
@@ -122,7 +122,8 @@ export default function UsernameReserve({ username, onSignUp, signedIn, onTaken,
 
   return (
     <View className="flex-1 items-center justify-center px-4 py-16" testID={`username-reserve-${state}`}>
-      <View style={{ width: col, alignItems: "center" }}>
+      <ScenePane openStyle={{ width: col }} style={{ width: col + 24, paddingVertical: 24, paddingHorizontal: 12 }}>
+        <View style={{ alignItems: "center" }}>
         <ThemeIcon icon={state === "held" ? "lock" : "usernames"} size={76} />
         <Text className="text-zinc-400 text-xs font-semibold mt-3.5">
           {eyebrow}
@@ -165,7 +166,8 @@ export default function UsernameReserve({ username, onSignUp, signedIn, onTaken,
             </Pressable>
           </View>
         )}
-      </View>
+        </View>
+      </ScenePane>
     </View>
   );
 }

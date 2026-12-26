@@ -8,7 +8,7 @@ import {
   Modal,
   TouchableOpacity,
 } from "react-native";
-import { DeHubLoader } from "../DeHubLoader";
+import { ButtonLoader } from "../DeHubLoader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ImageTranslateResponse } from "../../services/translation.service";
@@ -112,7 +112,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
               {/* Loading */}
               {isLoading && (
                 <View style={{ alignItems: "center", paddingVertical: 40, gap: 12 }}>
-                  <DeHubLoader size={56} />
+                  <ButtonLoader size={36} />
                   <Text style={{ color: "#A6A9AC", fontSize: 14 }}>{t("feedCard.imageTranslating")}</Text>
                 </View>
               )}

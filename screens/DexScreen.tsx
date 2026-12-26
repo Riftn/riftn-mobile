@@ -287,7 +287,7 @@ function DexScreenMarket() {
   }
   async function create() {
     if (busyRef.current || checking || withdrawing) return;
-    if (!address) { setFormError(t('dex.connectToken', { token: tokenLabel(token) })); return; }
+    if (!address) { setFormError(t('auth.signInToContinue')); return; }
     if (!chainId && !pending) { setFormError(t('dex.noFunding', { token: tokenLabel(token), chain: venueName })); return; }
     busyRef.current = true; setBusy(true); setFormError(''); setStage('quote');
     try {

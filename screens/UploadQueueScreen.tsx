@@ -80,7 +80,7 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
   }, [job.id]);
 
   return (
-    <ThemePanel className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700 mb-3" style={openRow}>
+    <ThemePanel frost={10.5} className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700 mb-3" style={openRow}>
       <View className="flex-row items-center px-4 py-3.5" style={openRow && { paddingHorizontal: 0 }}>
         {job.thumbnailUri ? (
           <SmartImage

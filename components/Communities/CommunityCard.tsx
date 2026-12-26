@@ -12,6 +12,7 @@ import { MINIMAL_INSET, minimalRow } from "../../theme/minimal";
 import CommunityDescription from "./CommunityDescription";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
+import { SceneGlass } from "../page/tileGlass";
 
 interface Props {
   community: Community;
@@ -37,6 +38,7 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
       isMinimal && styles.minimalCard,
       themeChoice === "colourful" && (grouped ? styles.group : styles.colourful),
     ]}>
+      <SceneGlass />
       {/* In a box of its own: a picture straight in the card counts as media, and
           the light themes then keep every word on it white. */}
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>

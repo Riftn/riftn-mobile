@@ -43,6 +43,7 @@ import { useFlingSettle } from "../../hooks/useFlingSettle";
 import { useFrostFollow } from "../../hooks/useFrostFollow";
 import { FrostFollowContext } from "../theme/CardFrost";
 import { FEED_PAGE_LEAD } from "../../libs/pageLead";
+import FeedLoadError from "./FeedLoadError";
 
 const noop = () => {};
 
@@ -559,14 +560,7 @@ const InfiniteFeedBase: React.FC<
       );
     } else if (error && !hasItems) {
       sections.push(
-        <View key="feed-error" className="items-center justify-center px-4 py-10">
-          <Text className="text-theme-neutrals-200 mb-4">{error}</Text>
-          <View className="px-5 py-2 rounded-xl bg-theme-neutrals-700">
-            <Text onPress={retry} className="text-theme-neutrals-50 font-medium">
-              {t("common.retry")}
-            </Text>
-          </View>
-        </View>,
+        <FeedLoadError key="feed-error" fill={false} message={error} onRetry={retry} />,
       );
     } else if (isEmpty) {
       sections.push(

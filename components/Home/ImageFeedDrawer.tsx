@@ -43,7 +43,7 @@ import FeedCard, { feedPhotoWidth } from "./FeedCard";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { useMatureCovered } from "./MatureTileCover";
 import { knownImageAspect } from "../../hooks/useImageAspect";
-import { photoOnHand } from "../../libs/photos-on-hand";
+import { photoOnHand, PhotoShownContext } from "../../libs/photos-on-hand";
 import { galleryStripSizes } from "../../libs/feed-image-layout";
 import { buildFeedImageUrls, getImageUrl } from "../../libs/misc";
 import {
@@ -56,6 +56,14 @@ import {
 // left the screen and the card that arrived, and nothing else.
 const PhotoPostSeparator = () => <View style={styles.postSeparator} />;
 
+/** The full picture of a post's first photo, as its card asks for it. */
+const firstPhoto = (item: UnifiedFeedItem) => item.imageUrls?.length
+  ? buildFeedImageUrls([item.imageUrls[0]])[0]
+  : getImageUrl(item.imageUrl || item.thumbnailUrl || "");
+
+/** Longest the tapped photo stands in for its card. */
+const HAND_OVER_MS = 1200;
+
 /**
  * What slides up while the real card is being built: the photo that was just
  * tapped, at the size it will have in its post. The sheet used to rise empty.
@@ -65,9 +73,7 @@ const OpeningPost = memo(function OpeningPost({ item }: { item: UnifiedFeedItem 
   const { isMinimal } = useAppTheme();
   const covered = useMatureCovered(item.contentRating);
   const photo = useMemo(() => {
-    const original = item.imageUrls?.length
-      ? buildFeedImageUrls([item.imageUrls[0]])[0]
-      : getImageUrl(item.imageUrl || item.thumbnailUrl || "");
+    const original = firstPhoto(item);
     // A tall photo stops at 55% of the screen, as it does in its post.
     const tallest = (width - 40) / (height * 0.55);
     const urls = item.imageUrls && item.imageUrls.length > 1 ? buildFeedImageUrls(item.imageUrls, feedPhotoWidth(width)) : [];
@@ -267,6 +273,20 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   // bottom of the screen in that frame. On a slow phone the cards take longer,
   // so the sheet rises with the tapped photo in it (OpeningPost) meanwhile.
   const [contentReady, setContentReady] = useState(false);
+  // The card's own copy of the photo is drawn a few frames after the card, so
+  // the opening post stays on top until it is there: the photo that was just
+  // tapped used to go blank between the two.
+  const [handedOver, setHandedOver] = useState(() => {
+    const tapped = initialItems[initialIndex];
+    return fullscreen || !tapped || !photoOnHand(firstPhoto(tapped));
+  });
+  const handOver = useCallback(() => setHandedOver(true), []);
+  useEffect(() => {
+    if (handedOver || !contentReady) return;
+    // A covered or broken photo never reports itself.
+    const timer = setTimeout(handOver, HAND_OVER_MS);
+    return () => clearTimeout(timer);
+  }, [handedOver, contentReady, handOver]);
   useLayoutEffect(() => {
     sheetY.value = withSpring(0, OPEN_SPRING);
     const raf = requestAnimationFrame(() => setContentReady(true));
@@ -472,7 +492,9 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
       <Animated.View testID="image-feed-surface" style={[styles.sheet, { backgroundColor: sheetBackground }, fullscreen && { borderTopLeftRadius: 0, borderTopRightRadius: 0 }, sheetStyle]}>
         <GestureDetector gesture={contentPan}>
           <View style={styles.fill}>
-            {contentReady ? (
+            {contentReady && (
+              <PhotoShownContext.Provider value={handOver}>
+              <View collapsable={false} style={[styles.fill, !handedOver && styles.waiting]}>
               <AnimatedFlatList
                 ref={listRef}
                 data={orderedItems}
@@ -509,9 +531,12 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
                 // its first frames.
                 initialNumToRender={1}
               />
-            ) : !fullscreen && orderedItems[0] ? (
-              <View style={contentContainerStyle}><OpeningPost item={orderedItems[0]} /></View>
-            ) : null}
+              </View>
+              </PhotoShownContext.Provider>
+            )}
+            {!fullscreen && !(contentReady && handedOver) && !!orderedItems[0] && (
+              <View pointerEvents="none" style={[styles.opening, contentContainerStyle]}><OpeningPost item={orderedItems[0]} /></View>
+            )}
           </View>
         </GestureDetector>
 
@@ -566,6 +591,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   fill: { flex: 1 },
+  waiting: { opacity: 0 },
+  opening: { position: "absolute", top: 0, left: 0, right: 0 },
   postSeparator: { height: 12 },
   grabRow: {
     position: "absolute",

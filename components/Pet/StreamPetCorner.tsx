@@ -1,11 +1,12 @@
 /**
  * The creator's pet in the corner of their live, the app side of web's
- * StreamPetCorner. Everyone watching sees it; a tap opens a small card where
- * a viewer can buy it a snack with the channel points they earned on this
- * channel, and see who fed it most today. When anyone feeds it or it grows up,
- * it plays the moment and a line rises saying what happened (see PetOnAir).
- * Hold it to drag it anywhere over the video; a hard flick throws it off the
- * screen, where it stays gone for this viewer until they open the live again.
+ * StreamPetCorner. Everyone watching sees it wander out into the picture and
+ * back; a tap calls it home and opens a small card where a viewer can buy it a
+ * snack with the channel points they earned on this channel, and see who fed it
+ * most today. When anyone feeds it or it grows up, it plays the moment and a
+ * line rises saying what happened (see PetOnAir). Hold it to drag it anywhere
+ * over the video; a hard flick throws it off the screen, where it stays gone
+ * for this viewer until they open the live again.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -23,15 +24,19 @@ import {
   getStreamPet,
   parsePetUpdate,
   petMoodKey,
+  PET_STAGES,
   type StreamPetState,
 } from "../../services/stream-pet.service";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
 import PetOnAir from "./PetOnAir";
-import { usePetMoments } from "./pet-moments";
+import { petCardSpot } from "./pet-card-spot";
+import { petOnAir, usePetMoments } from "./pet-moments";
+import { petLiveScale, petLiveSize, usePetWalk } from "./use-pet-walk";
 
-const SIZE = 64;
+/** The smallest finger-sized spot to hold and tap. */
+const TOUCH = 44;
 const HOLD_MS = 320;
 /** Release speed (points per second) that counts as a throw; web uses the same 1.1 px/ms. */
 const FLING_SPEED = 1100;
@@ -103,10 +108,24 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   // Fractions keep a dropped pet inside the available space as the composer resizes.
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [cardHeight, setCardHeight] = useState(0);
-  const maxX = Math.max(0, area.width - SIZE);
-  const maxY = Math.max(0, area.height - SIZE);
+  const shown = pet ? petOnAir(pet, queue) : null;
+  const stage = shown ? PET_STAGES.indexOf(shown.stage) : 0;
+  const petScale = petLiveScale(area.width, area.height);
+  const size = Math.max(TOUCH, petLiveSize(stage, petScale));
+  const maxX = Math.max(0, area.width - size);
+  const maxY = Math.max(0, area.height - size);
   const x = useSharedValue(1);
   const y = useSharedValue(1);
+  const { pose, grab, release } = usePetWalk({
+    look: pet?.look ?? "halo",
+    stage,
+    asleep: shown?.mood === "asleep",
+    hold: open || queue.length > 0,
+    room: () => {
+      "worklet";
+      return { left: x.value * maxX, right: (1 - x.value) * maxX, up: y.value * maxY };
+    },
+  });
   const start = useSharedValue({ x: 0, y: 0 });
   const scale = useSharedValue(1);
   const throwX = useSharedValue(0);
@@ -117,7 +136,11 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   const far = Math.max(area.width, area.height, 400) * 2;
   const drag = Gesture.Pan().maxPointers(1).activateAfterLongPress(HOLD_MS)
     .onStart(() => {
-      start.value = { x: x.value * maxX, y: y.value * maxY };
+      // Caught on its walk: the spot it stands on is its home from here.
+      const at = grab();
+      start.value = { x: x.value * maxX + at.x, y: y.value * maxY + at.y };
+      if (maxX) x.value = clamp(start.value.x, maxX) / maxX;
+      if (maxY) y.value = clamp(start.value.y, maxY) / maxY;
       scale.value = withTiming(1.08, { duration: 100 });
       runOnJS(setOpen)(false);
     })
@@ -138,28 +161,19 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
       });
     })
     .onFinalize(() => {
+      release();
       scale.value = withTiming(1, { duration: 120 });
     });
   const petStyle = useAnimatedStyle(() => ({
     opacity: fade.value,
     transform: [
-      { translateX: x.value * maxX + throwX.value },
-      { translateY: y.value * maxY + throwY.value },
+      { translateX: x.value * maxX + pose.value.x + throwX.value },
+      { translateY: y.value * maxY + pose.value.y + throwY.value },
       { rotate: `${spin.value}deg` },
       { scale: scale.value },
     ],
   }));
-  const cardWidth = Math.min(220, area.width);
-  const cardStyle = useAnimatedStyle(() => {
-    const top = y.value * maxY;
-    const below = maxY - top;
-    const showAbove = top >= below;
-    return {
-      left: clamp(x.value * maxX + SIZE - cardWidth, area.width - cardWidth),
-      maxHeight: Math.max(0, Math.max(top, below) - 8),
-      top: showAbove ? Math.max(0, top - cardHeight - 8) : top + SIZE + 8,
-    };
-  });
+  const cardStyle = useAnimatedStyle(() => petCardSpot(area, { x: x.value * maxX, y: y.value * maxY, size }, cardHeight));
 
   if (!pet || gone) return null;
   const mood = petMoodKey(pet, own);
@@ -170,24 +184,23 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   return (
     <View pointerEvents="box-none" className="dark-surface" style={StyleSheet.absoluteFill} testID="stream-pet-corner"
       onLayout={({ nativeEvent: { layout } }) => setArea({ width: layout.width, height: layout.height })}>
-      {area.width >= SIZE && area.height >= SIZE ? (
+      {area.width >= size && area.height >= size ? (
         <>
           {open ? (
-            <Motion.View
-              onLayout={({ nativeEvent }) => setCardHeight(nativeEvent.layout.height)}
-              style={[{ position: "absolute", width: cardWidth, zIndex: 1 }, cardStyle]}>
-              <ScrollView keyboardShouldPersistTaps="handled">
-                <Animated.View
-                  style={{
-                    borderRadius: 16,
-                    borderWidth: 1,
-                    borderColor: "rgba(255,255,255,0.15)",
-                    backgroundColor: "rgba(0,0,0,0.62)",
-                    padding: 12,
-                    opacity: panel,
-                    transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: panel.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
-                  }}
-                >
+            <Motion.View style={[{ position: "absolute", zIndex: 1 }, cardStyle]}>
+              <Animated.View
+                style={{
+                  flexShrink: 1,
+                  overflow: "hidden",
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(255,255,255,0.15)",
+                  backgroundColor: "rgba(0,0,0,0.62)",
+                  opacity: panel,
+                  transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: panel.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
+                }}
+              >
+                <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12 }} onContentSizeChange={(_, height) => setCardHeight(height + 2)}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontSize: 14, fontWeight: "600" }}>{pet.name}</Text>
                     <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 8, paddingVertical: 2 }}>
@@ -229,12 +242,12 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                       ))}
                     </View>
                   ) : null}
-                </Animated.View>
-              </ScrollView>
+                </ScrollView>
+              </Animated.View>
             </Motion.View>
           ) : null}
           <GestureDetector gesture={drag}>
-            <Motion.View style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE }, petStyle]}>
+            <Motion.View style={[{ position: "absolute", left: 0, top: 0, width: size, height: size }, petStyle]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t("streamPet.open", { pet: pet.name })}
@@ -243,8 +256,8 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                 onPress={() => setOpen((v) => !v)}
                 style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
               >
-                <View style={{ width: SIZE, height: SIZE, alignItems: "center", justifyContent: "flex-end" }}>
-                  <PetOnAir pet={pet} queue={queue} size={SIZE} />
+                <View style={{ width: size, height: size, alignItems: "center", justifyContent: "flex-end" }}>
+                  <PetOnAir pet={pet} queue={queue} scale={petScale} pose={pose} />
                 </View>
               </Pressable>
             </Motion.View>

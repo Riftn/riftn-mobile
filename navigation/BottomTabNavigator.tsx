@@ -1,6 +1,6 @@
 import React, { useCallback, useState, useSyncExternalStore } from "react";
 import { Platform, View } from "react-native";
-import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import FloatingBottomTabBar from "./FloatingBottomTabBar";
 import { withScreenBoundary } from "../components/common/ScreenErrorFallback";
@@ -13,7 +13,7 @@ import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
-import { useFreeBottomEdgeWhileFocused } from "../libs/bottomEdgeFree";
+import { AboveButtons } from "../components/common/WindowEdges";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabPeekAwake, tabPeekReveal } from "./tabPeek";
@@ -26,34 +26,11 @@ function HomePeekReveal({ children }: { children: React.ReactNode }) {
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-/** Home runs under the system buttons while it is focused (libs/bottomEdgeFree). */
-function FreeBottomEdge({ navigation }: { navigation: any }) {
-  useFreeBottomEdgeWhileFocused(navigation);
-  return null;
-}
-
-/**
- * Home on Android at its full height, whichever tab is open. The tabs are a
- * strip of system buttons shorter while another tab is, and their height comes
- * back to the page well after Home is drawn: half a second of a black band
- * above the bottom bar, with the end of the feed cut off.
- */
-function FullHeightHome({ children }: { children: React.ReactNode }) {
-  const { height } = useSafeAreaFrame();
-  const { top } = useSafeAreaInsets();
-  return <View style={{ height: height - top }}>{children}</View>;
-}
-
 function withTabScreenBoundary(args: ScreenLayoutArgs<any, any, any, any>) {
   const scene = withScreenBoundary(args);
   if (Platform.OS === 'android') {
-    return (
-      <AndroidTabScene>
-        {args.route.name === ScreenNames.Home
-          ? <><FreeBottomEdge navigation={args.navigation} /><FullHeightHome>{scene}</FullHeightHome></>
-          : scene}
-      </AndroidTabScene>
-    );
+    // Home runs under the system buttons, the other tabs end above them.
+    return <AndroidTabScene>{args.route.name === ScreenNames.Home ? scene : <AboveButtons>{scene}</AboveButtons>}</AndroidTabScene>;
   }
   return args.route.name === ScreenNames.Home ? <HomePeekReveal>{scene}</HomePeekReveal> : scene;
 }
@@ -163,8 +140,9 @@ function BottomTabNavigator() {
 
 function BottomTabNavigatorWithDrawer() {
   // The tabs show through the Shorts viewer while it is dragged away, so they
-  // must not jump up when the window goes edge to edge for it.
-  const edgeToEdge = useEdgeToEdgeMedia();
+  // must not jump up when the window goes edge to edge for it. On Android the
+  // stack always runs the whole window (WholeWindow).
+  const edgeToEdge = useEdgeToEdgeMedia() || Platform.OS === 'android';
   const { top } = useSafeAreaInsets();
   return (
     <TabBarHideProvider>

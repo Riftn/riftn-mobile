@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection, useKitColors, useTilePane } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, useKitColors, useTileGlass } from '../components/page/PageKit';
 import Icon, { type IconName } from '../components/ui/Icon';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuthActions, useUser } from '../context/AuthContext';
@@ -56,11 +56,12 @@ function Face({ person, size = 36, open }: { person: Person; size?: number; open
 /** A small kit chip: fill on an inner View so the press repaint keeps it. */
 function Chip({ label, active, onPress, disabled, trailing }: { label: string; active?: boolean; onPress?: () => void; disabled?: boolean; trailing?: string }) {
   const c = useKitColors();
-  const pane = useTilePane();
+  const { pane, frost } = useTileGlass(8);
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={trailing ? `${label} ${trailing}` : label}
       style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.85 : 1, flexShrink: 1, alignSelf: 'flex-start' })}>
       <View style={[styles.chip, { backgroundColor: active ? c.activeBg : c.chipBg }, !active && c.isMinimal && { borderWidth: 1, borderColor: c.hairline }, !active && pane]}>
+        {active ? null : frost}
         <Text numberOfLines={1} style={[styles.chipLabel, { color: active ? c.activeInk : c.chipInk }]}>{label}</Text>
         {trailing ? <Text style={[styles.chipLabel, { color: active ? c.activeInk : c.chipInk, opacity: 0.6 }]}>{trailing}</Text> : null}
       </View>

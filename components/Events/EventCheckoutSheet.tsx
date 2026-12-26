@@ -16,6 +16,7 @@ import { buildContract, prepareDhbSpend } from '../../hooks/use-web3';
 import { writeContractAA } from '../../libs/aa.write';
 import { runEventCheckout, isEntryHash, type GateOutcome } from '../../libs/event-checkout';
 import { eventGateRequest, type CommunityEvent } from '../../services/events.service';
+import { errorLine } from '../../libs/friendly-error';
 
 export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
   event: CommunityEvent; wallet: string; onClose: () => void; onPaid: () => void;
@@ -69,7 +70,7 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
       if ('hash' in outcome) setHash(outcome.hash ?? '');
       if (outcome.state === 'reverted') setError(t('bounty.txReverted'));
     } catch (e) {
-      if (mounted.current) setError(e instanceof Error ? e.message : t('common.somethingWentWrong'));
+      if (mounted.current) setError(errorLine(e, t('common.somethingWentWrong')));
     } finally {
       inFlight.current = false;
       if (mounted.current) setBusy(false);
@@ -82,7 +83,7 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
         { text: t('common.cancel'), style: 'cancel' },
         { text: t('common.confirm'), onPress: async () => {
           try { await request('release', claim); setResult(null); setHash(''); setError(''); }
-          catch (e) { setError(e instanceof Error ? e.message : t('common.somethingWentWrong')); }
+          catch (e) { setError(errorLine(e, t('common.somethingWentWrong'))); }
         } },
       ]);
   }

@@ -8,7 +8,7 @@
  */
 import { FractionPostNumber } from "./FractionPostNumber";
 import React, { useEffect, useMemo, useState } from "react";
-import { Pressable, Text, View, ActivityIndicator, StyleSheet } from "react-native";
+import { Pressable, Text, View, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { DhbCoin } from "../common/DhbCoin";
 import Icon from "../ui/Icon";
@@ -30,6 +30,7 @@ import { TOTAL_FRACTIONS, useFractionListings, useFractionWallet } from "../../h
 import { useTokenPrices } from "../../hooks/useStores";
 import { WholeSaleForm } from "./WholeSaleSheet";
 import SendFractionsSheet, { type SendTarget } from "./SendFractionsSheet";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 export interface SellTarget {
   tokenId: string;
@@ -121,7 +122,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
 
   let body: React.ReactNode;
   if (loadingBalance) {
-    body = <ActivityIndicator color="#A1A1AA" style={styles.loader} />;
+    body = <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />;
   } else if (balance === null) {
     body = <Note warn text={t("fractions.balanceReadFailed")} />;
   } else if (sellable === 0) {
@@ -286,7 +287,6 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
 };
 
 const styles = StyleSheet.create({
-  loader: { paddingVertical: 28 },
   subtitle: { color: "#A1A1AA", fontSize: 13, marginTop: -8 },
   presets: { flexDirection: "row", gap: 8 },
   preset: {

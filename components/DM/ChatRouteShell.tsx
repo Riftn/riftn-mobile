@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../ScreenHeader";
+import { ChatFrost } from "../theme/CardFrost";
 import Avatar from "../common/Avatar";
 import { useUser } from "../../context/AuthContext";
 import { dmState } from "../../store/dm.store";
@@ -51,6 +52,7 @@ export default function ChatRouteShell({ route }: ChatRouteShellProps) {
   const avatarUri = avatarUrl && avatarUrl !== "default-avatar" ? avatarUrl : undefined;
   return (
     <View style={{ flex: 1 }} className="bg-theme-neutrals-900">
+      <ChatFrost />
       <ScreenHeader
         appearance="centered"
         title={title}

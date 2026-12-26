@@ -46,7 +46,10 @@ jest.mock('expo-clipboard', () => ({}));
 const mockPlayer = { addListener: jest.fn(() => ({ remove: jest.fn() })), play: jest.fn(), pause: jest.fn() };
 jest.mock('expo-video', () => ({ useVideoPlayer: () => mockPlayer, VideoView: 'VideoView' }));
 jest.mock('expo-audio', () => ({ useAudioPlayer: () => ({}) }));
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 40, bottom: 30 }) }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 40, bottom: 30 }),
+  useSafeAreaFrame: () => ({ x: 0, y: 0, width: 390, height: 844 }),
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key }) }));
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({}) }));
 jest.mock('../../context/WebSocketContext', () => ({ useWebSocketApi: () => ({}) }));
@@ -113,6 +116,18 @@ it('pauses both muted feed video and audible background media even for a photo M
   expect(hasAudioFocus()).toBe(true);
   dispose();
   expect(hasAudioFocus()).toBe(false);
+});
+
+it('draws the photo whole from the first frame, not cropped until the page is measured', () => {
+  const { viewer, dispose } = mount([30_000]);
+  const photo = () => viewer.UNSAFE_getAllByType(Image).find(image => image.props.onLoad)!;
+  const first = photo();
+  expect(first.props.contentFit).toBe('contain');
+  const frame = viewer.UNSAFE_root.findAll(node => typeof node.props.onLayout === 'function' && !!node.props.style?.overflow)[0];
+  fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 390, height: 844 } } });
+  expect(photo().instance).toBe(first.instance);
+  expect(photo().props.contentFit).toBe('contain');
+  dispose();
 });
 
 it('waits for the photo to load and honours its selected duration while the menu pauses it', () => {

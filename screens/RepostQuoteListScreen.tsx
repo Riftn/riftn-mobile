@@ -7,7 +7,6 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
-  ActivityIndicator,
 } from "react-native";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -278,9 +277,7 @@ const RepostQuoteListScreen: React.FC = () => {
   const repostFooter = useMemo(() => {
     if (repostLoadingMore) {
       return (
-        <View className="py-6 items-center">
-          <ActivityIndicator size="small" color="#F4F4F5" />
-        </View>
+        <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View className="h-6" />;
@@ -289,9 +286,7 @@ const RepostQuoteListScreen: React.FC = () => {
   const quoteFooter = useMemo(() => {
     if (quoteLoadingMore) {
       return (
-        <View className="py-6 items-center">
-          <ActivityIndicator size="small" color="#F4F4F5" />
-        </View>
+        <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View className="h-6" />;

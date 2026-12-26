@@ -155,7 +155,7 @@ import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
 import { liveFrameSize, replayRatio } from "../../libs/live-frame-size";
-import { clampAspect, knownVideoAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
+import { clampAspect, getMeasuredMediaAspect, knownVideoAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
 import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
@@ -235,6 +235,7 @@ import { formatCount } from '../../libs/format-count';
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { FEED_LINE_SIDE_GAIN, FeedLineContext } from "../../libs/feedSeparator";
 import { parseFollowLists } from "../../libs/profile-privacy";
+import { OnPaneContext } from "../page/openPage";
 /** System Light post bento outline: a thin, subtle grey line (web --sl-bento-line).
  *  Written as hsla so the light-tone colour pass (libs/jsx/tone.js) leaves it as is. */
 const LIGHT_BENTO_LINE = 'hsla(240,8%,5%,0.11)';
@@ -1252,6 +1253,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [tokenId, revealContentWarning]);
   useWarmVideoViewer(!watchPage && isVisible && isVideo && videoViewerReady);
   const cardPicture = useRef(emptyCardPicture());
+  const livePictureRef = useRef<View>(null);
   const handleVideoViewerPress = useCallback(() => {
     if (!videoViewerReady || tokenId == null || scrubBoundary.claimed.value) return;
     if (localContentRating === 'mature') markMatureOpened(tokenId);
@@ -1272,15 +1274,19 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const openLive = useCallback(() => {
     const target = isOwnerPost && stream?.provider !== "external" ? ScreenNames.LiveProducer : ScreenNames.LiveViewer;
     const streamId = stream?._id || stream?.id || (item as any)._id;
-    navigation.navigate(target as never, {
-      isLive: isCurrentlyLive,
-      nft: item,
-      accessInfo,
-      streamId,
-      tokenId,
-      ...(thumbnail ? { poster: thumbnail } : {}),
-    } as never);
-  }, [isOwnerPost, stream, item, navigation, isCurrentlyLive, accessInfo, tokenId, thumbnail]);
+    // The room opens on the picture this card is showing.
+    const aspect = thumbnail ? getMeasuredMediaAspect(thumbnail) ?? streamAspect : null;
+    measureCardPicture({ frame: livePictureRef.current, radius: 0, bottom: 0, cover: { aspect, fit: "cover" } }, (from) =>
+      navigation.navigate(target as never, {
+        isLive: isCurrentlyLive,
+        nft: item,
+        accessInfo,
+        streamId,
+        tokenId,
+        ...(thumbnail ? { poster: thumbnail } : {}),
+        ...(from && thumbnail ? { card: { ...from, picture: thumbnail } } : {}),
+      } as never));
+  }, [isOwnerPost, stream, item, navigation, isCurrentlyLive, accessInfo, tokenId, thumbnail, streamAspect]);
 
   // `toViewer`: a tap on the picture of a video goes straight to the player;
   // a tap on its caption opens the post page, like every other kind of post.
@@ -2411,6 +2417,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const liveMediaHeight = cinematicMedia ? Math.round((SCREEN_WIDTH * 9) / 16) : 192;
   const renderLiveThumbnail = () => (
     <Pressable
+      ref={livePictureRef}
       onPress={handleCardPress}
       // The grey backing is a plain view inside: as the pressable's own fill,
       // the theme pass that styles neutral pressables as buttons gave the
@@ -4001,7 +4008,10 @@ const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
         texts={[item?.name, item?.description, item?.articleBody, item?.spoilerText, ...(item?.mediaDescriptions ?? [])]}
         authorAddress={item?.minter || item?.owner}
       >
-        {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} /> : <FeedCardComponent {...props} />}
+        {/* What sits in the post is on its glass already. */}
+        <OnPaneContext.Provider value>
+          {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} /> : <FeedCardComponent {...props} />}
+        </OnPaneContext.Provider>
       </KeywordFilterGate>
     </RowWall>
   );

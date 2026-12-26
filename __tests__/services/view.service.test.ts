@@ -4,15 +4,16 @@
  * another impression.
  */
 const mockPost = jest.fn();
+const mockGet = jest.fn();
 jest.mock('../../libs', () => ({
-  apiClient: { get: jest.fn(), post: (...args: any[]) => mockPost(...args) },
+  apiClient: { get: (...args: any[]) => mockGet(...args), post: (...args: any[]) => mockPost(...args) },
 }));
 const mockAnon = jest.fn();
 jest.mock('../../services/anonView.service', () => ({
   recordAnonViews: (ids: string[]) => mockAnon(ids),
 }));
 
-import { createPostViewTracker, flushBatchViews } from '../../services/view.service';
+import { createPostViewTracker, flushBatchViews, recordViewIfEligible } from '../../services/view.service';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -55,4 +56,30 @@ it('counts again after the post leaves the screen and comes back', async () => {
   await flushBatchViews();
   expect(mockAnon).toHaveBeenCalledTimes(2);
   expect(mockAnon).toHaveBeenLastCalledWith(['103']);
+});
+
+it('lets a refused video view rest before trying again, and stops once it counts', async () => {
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const tick = () => recordViewIfEligible({ tokenId: 104, positionMs: 500, isSignedIn: true });
+  mockGet.mockReset().mockRejectedValue(new Error('busy'));
+
+  await tick();
+  for (let i = 0; i < 10; i += 1) await tick();
+  expect(mockGet).toHaveBeenCalledTimes(1);
+
+  clock.mockReturnValue(1_010_000);
+  await tick();
+  clock.mockReturnValue(1_020_000); // the second rest is twice as long
+  await tick();
+  expect(mockGet).toHaveBeenCalledTimes(2);
+
+  mockGet.mockResolvedValue({});
+  clock.mockReturnValue(1_030_000);
+  expect(await tick()).toBe(true);
+  clock.mockReturnValue(1_500_000);
+  expect(await tick()).toBe(false);
+  expect(mockGet).toHaveBeenCalledTimes(3);
+  clock.mockRestore();
+  quiet.mockRestore();
 });

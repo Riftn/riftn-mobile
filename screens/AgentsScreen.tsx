@@ -243,8 +243,7 @@ export default function AgentsScreen() {
         <View style={styles.centered}>
           <PageEmpty
             icon="assistant"
-            title={t('agents.connectToManage')}
-            body={t('agents.signInToCreate')}
+            title={t('agents.signInToCreate')}
             action={<KitButton label={t("screens.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
           />
         </View>

@@ -22,7 +22,7 @@ function useGlowAccent(): string {
  * underline, like the Messages tabs (ChatTabs), instead of a filled chip.
  * Colours are written for dark; the System Light tone pass flips them.
  */
-export function GlowTabs<T extends string>({ tabs, value, onChange, style, disabled, before }: {
+export function GlowTabs<T extends string>({ tabs, value, onChange, style, disabled, before, inDarkRoom }: {
   tabs: GlowTab<NoInfer<T>>[];
   value: T;
   onChange: (id: NoInfer<T>) => void;
@@ -30,8 +30,12 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, style, disab
   disabled?: boolean;
   /** Leading controls on the same row. */
   before?: React.ReactNode;
+  /** In a room that is dark in every theme (a live): the line stays white in System Light. */
+  inDarkRoom?: boolean;
 }) {
-  const accent = useGlowAccent();
+  const themeAccent = useGlowAccent();
+  // Hsla is left alone by the System Light tone pass.
+  const accent = inDarkRoom && themeAccent === "#FFFFFF" ? "hsla(0, 0%, 100%, 1)" : themeAccent;
   return (
     <ScrollView
       horizontal
