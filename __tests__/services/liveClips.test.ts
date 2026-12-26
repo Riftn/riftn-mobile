@@ -13,7 +13,7 @@ describe("live clips", () => {
   });
 
   it("waits on a cut as long as the server does before calling it failed", () => {
-    expect(CLIP_WAIT_MS.rendering).toBeGreaterThanOrEqual(5 * 60 * 1000);
+    expect(CLIP_WAIT_MS.rendering).toBeGreaterThanOrEqual(10 * 60 * 1000);
   });
 
   it("credits the streamer and the clipper like web", () => {

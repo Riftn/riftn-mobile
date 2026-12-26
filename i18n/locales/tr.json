@@ -23683,6 +23683,17 @@
     "dailyHint": "Günde bir bilgi yarışması. Yarışmalarına art arda günlerde katılanlar seri yapar ve bonus puan kazanır."
   },
   "streamPet": {
+    "free": "Ücretsiz",
+    "freeHint": "Her canlı yayında ilk atıştırmalığın ücretsiz",
+    "invite": {
+      "title": "Evcil hayvan getir?",
+      "body": "Yayınında yaşar ve sen yayın yaptıkça büyür. İzleyiciler onu besleyebilir.",
+      "bring": "Getir",
+      "showTitle": "{{pet}} bu yayında gösterilsin mi?",
+      "show": "Göster",
+      "notNow": "Şimdi değil",
+      "done": "{{pet}} yayınında olacak"
+    },
     "chat": {
       "open": "{{pet}}, {{stage}} evcil hayvan",
       "happy": "Mutlu",
@@ -23716,13 +23727,13 @@
       "coral": "Mercan"
     },
     "mood": {
-      "egg": "Hâlâ bir yumurta. Bir sonraki yayında çıkacak.",
-      "eggOwn": "Hâlâ bir yumurta. Çıkması için 5 dakika yayın yap.",
+      "egg": "Hâlâ bir yumurta. İlk atıştırmalığıyla çıkacak.",
+      "eggOwn": "Hâlâ bir yumurta. Çıkması için 5 dakika yayın yap, sohbet et veya paylaş.",
       "streaming": "Yayın sürerken yemek yiyor",
       "happy": "Mutlu ve tok",
       "hungry": "Acıkıyor. {{hours}} sa içinde uyuyacak",
-      "asleep": "Bir sonraki yayına kadar uyuyor",
-      "asleepOwn": "Uyuyor. Uyandırmak için canlı yayına geç"
+      "asleep": "Uyuyor. Bir atıştırmalık onu uyandırır",
+      "asleepOwn": "Uyuyor. Uyandırmak için yayın yap, sohbet et veya paylaş"
     },
     "snacks_one": "{{formatted}} atıştırmalık",
     "snacks_other": "{{formatted}} atıştırmalık",
@@ -23756,7 +23767,7 @@
       "namePlaceholder": "Evcil hayvanına ad ver",
       "color": "Renk",
       "hatch": "Yumurtayı kuluçkaya yatır",
-      "hatched": "Yumurtan hazır. Çıkması için canlı yayına geç.",
+      "hatched": "Yumurtan hazır. Çıkması için canlı yayına geç, sohbet et veya paylaş.",
       "save": "Kaydet",
       "saved": "Kaydedildi",
       "showOnProfile": "Profilimde göster",

@@ -115,7 +115,7 @@ export function parsePet(raw: any): StreamPet | null {
     streamedMinutes: num(raw.streamedMinutes),
     showOnProfile: raw.showOnProfile !== false,
     showOnStream: raw.showOnStream !== false,
-    feeding: { enabled: raw.feeding?.enabled !== false, cost: num(raw.feeding?.cost, 100) },
+    feeding: { enabled: raw.feeding?.enabled !== false, cost: num(raw.feeding?.cost, 10) },
   };
 }
 
@@ -134,8 +134,8 @@ export async function getMyPet(): Promise<{ pet: StreamPet | null; feeders: PetF
   return { pet: parsePet(res?.pet), feeders: Array.isArray(res?.feeders) ? res.feeders.map(parseFeeder) : [] };
 }
 
-export async function hatchPet(name: string, color: PetColor): Promise<StreamPet | null> {
-  return parsePet(body(await apiClient.post<any>("/live-overlay/mine/pet/hatch", { name, color }, { isAuthRequired: true }))?.pet);
+export async function hatchPet(name: string, color: PetColor, showOnStream = false): Promise<StreamPet | null> {
+  return parsePet(body(await apiClient.post<any>("/live-overlay/mine/pet/hatch", { name, color, showOnStream }, { isAuthRequired: true }))?.pet);
 }
 
 export interface PetSettings {
@@ -156,9 +156,16 @@ export async function getCreatorPet(creator: string): Promise<StreamPet | null> 
   return parsePet(body(await apiClient.get<any>(`/live-overlay/creator/${encodeURIComponent(creator)}/pet`, { isAuthRequired: false }))?.pet);
 }
 
-export async function getStreamPet(streamId: string): Promise<StreamPet | null> {
-  if (!streamId) return null;
-  return parsePet(body(await apiClient.get<any>(`/live-overlay/stream/${encodeURIComponent(streamId)}/pet`, { isAuthRequired: false }))?.pet);
+export interface StreamPetState {
+  pet: StreamPet | null;
+  /** This viewer's first snack on this live, still to give. Signed out counts as still to give. */
+  freeSnack: boolean;
+}
+
+export async function getStreamPet(streamId: string, signedIn = false): Promise<StreamPetState> {
+  if (!streamId) return { pet: null, freeSnack: false };
+  const res = body(await apiClient.get<any>(`/live-overlay/stream/${encodeURIComponent(streamId)}/pet`, { isAuthRequired: signedIn }));
+  return { pet: parsePet(res?.pet), freeSnack: res?.freeSnack === true };
 }
 
 export async function feedStreamPet(streamId: string): Promise<{ pet: StreamPet | null; balance: number; fedToday: number }> {

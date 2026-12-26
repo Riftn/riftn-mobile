@@ -28,6 +28,7 @@ import { avatarOf, nameOf, playable, startIndex } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import NameBadge from "../common/NameBadge";
+import SnugName from "./SnugName";
 import { useFeedViewMode, type FeedViewMode } from "../../libs/feedViewMode";
 import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
 import { useCreateBackground } from "../../libs/today-bar";
@@ -807,12 +808,9 @@ function TileIdentity({ displayName, fallback, address, badge }: {
   const { account, artwork } = useTileBadge(address, badge);
   const c = usePillColors();
   return (
-    <>
-      <Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>
-        {displayName?.trim() || account?.displayName?.trim() || fallback}
-      </Text>
-      <NameBadge address={address} badge={artwork} size={13.5} lineHeight={18} rowGap={5} />
-    </>
+    <SnugName name={displayName?.trim() || account?.displayName?.trim() || fallback} style={[styles.name, { color: c.ink }]}>
+      <NameBadge address={address} badge={artwork} size={13.5} lineHeight={18} />
+    </SnugName>
   );
 }
 
