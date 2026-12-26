@@ -1,0 +1,14 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+h1-refresh | swipe 360 420 360 1150 500 ; wait 9 ; shot refreshed
+h2-tabs | xy 650 1412 ; wait 10 ; shot profile ; xy 75 1412 ; wait 6 ; shot homeback ; xy 550 1412 ; wait 9 ; shot search ; xy 75 1412 ; wait 5
+h3-moments | swipe 360 1100 360 700 600 ; wait 3 ; labels home2 ; swipe 360 700 360 1100 600 ; wait 3
+p1-post | link https://riftn.com/app/post/10361 ; wait 16 ; shot post ; swipe 360 900 360 700 400 ; wait 3 ; labels post2 ; tap Bookmark ; wait 4 ; shot marked ; tap Bookmark ; wait 4
+p2-heart | xy 428 1145 ; wait 5 ; shot liked ; xy 428 1145 ; wait 5 ; shot unliked
+p3-quote | xy 178 1145 ; wait 6 ; tap Quote ; wait 8 ; shot quote ; back ; wait 4 ; back ; wait 3
+p4-reply | link https://riftn.com/app/post/10361 ; wait 10 ; xy 304 1500 ; wait 6 ; shot replybox ; back ; wait 4 ; shot replyclosed ; back ; wait 3
+m1-messages | link https://riftn.com/app/messages ; wait 12 ; shot messages ; xy 360 520 ; wait 9 ; shot chat ; xy 360 1490 ; wait 6 ; shot chatkeys ; back ; wait 4 ; shot chatclosed
+m2-attach | xy 45 1490 ; wait 5 ; shot attach ; back ; wait 3 ; labels chat2 ; back ; wait 4
+m3-public | link https://riftn.com/app/public-chat ; wait 14 ; shot public ; back ; wait 4
+c1-create | xy 360 1412 ; wait 9 ; shot create ; back ; wait 3
+c2-golive | link https://riftn.com/app/live ; wait 12 ; shot live ; back ; wait 3
+n1-bell | link https://riftn.com/app ; wait 5 ; xy 675 90 ; wait 9 ; shot bell ; back ; wait 4

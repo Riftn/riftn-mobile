@@ -1,0 +1,15 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a01-tv | link https://riftn.com/tv ; wait 16 ; shot tv ; back ; wait 3
+a02-editor | link https://riftn.com/editor ; wait 10 ; shot editor ; swipe 360 1200 360 400 500 ; wait 3 ; shot editor2 ; swipe 360 1200 360 400 500 ; wait 3 ; shot editor3 ; back ; wait 3
+a03-studio | link https://riftn.com/live-studio ; wait 12 ; shot studio ; swipe 360 1200 360 500 500 ; wait 3 ; shot studio2 ; tap Overlay ; wait 4 ; shot overlay ; tap Add widget ; wait 5 ; shot addwidget ; back ; wait 3 ; tap Viewers ; wait 4 ; shot viewers ; tap Chat ; wait 4 ; shot studiochat ; back ; wait 3
+a04-flow | link https://riftn.com/creator/flow ; wait 9 ; shot flow ; back ; wait 3
+a05-playcoins | link https://riftn.com/app/playcoins ; wait 9 ; shot playcoins ; back ; wait 3
+a06-coin | link https://riftn.com/app/launchpad/create ; wait 9 ; shot coin ; back ; wait 3
+a07-glossary | link https://riftn.com/glossary ; wait 8 ; shot glossary ; back ; wait 3
+a08-leaderboard | link https://riftn.com/leaderboard ; wait 10 ; shot leaderboard ; tap Rising this week ; wait 5 ; shot rising ; back ; wait 3
+a09-stages | link https://riftn.com/app/stages ; wait 10 ; shot stages ; back ; wait 3
+a10-stores | link https://riftn.com/app/stores ; wait 10 ; shot stores ; back ; wait 3
+a11-work | link https://riftn.com/work ; wait 10 ; shot work ; back ; wait 3
+a12-dao | link https://riftn.com/dao ; wait 10 ; shot dao ; back ; wait 3
+a13-stats | link https://riftn.com/stats ; wait 10 ; shot stats ; back ; wait 3
+a14-books | link https://riftn.com/app/books ; wait 10 ; shot books ; back ; wait 3

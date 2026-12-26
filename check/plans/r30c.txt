@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+s1-settings | link https://riftn.com/app/settings ; wait 12 ; shot settings ; swipe 360 1200 360 500 500 ; wait 3 ; shot settings2 ; swipe 360 1200 360 500 500 ; wait 3 ; shot settings3 ; labels settings4 ; back ; wait 3
+s2-look | link https://riftn.com/app/settings ; wait 8 ; tap Appearance ; wait 8 ; shot look ; labels look2 ; tap Hazy ; wait 7 ; shot hazy ; tap Osaka ; wait 7 ; shot osaka ; tap Jungle ; wait 7 ; shot jungle ; tap Cosmic ; wait 7 ; shot cosmic ; tap War ; wait 7 ; shot war ; tap Minimal ; wait 7 ; shot minimal ; back ; wait 4 ; shot settingsminimal
+s3-accounts | link https://riftn.com/app/settings ; wait 8 ; tap Privacy ; wait 8 ; shot privacy ; swipe 360 1200 360 400 500 ; wait 3 ; shot privacy2 ; back ; wait 4 ; tap Notifications ; wait 8 ; shot notif ; back ; wait 4
+w1-wallet | link https://riftn.com/app/wallet ; wait 14 ; shot wallet ; labels wallet2 ; tap Receive ; wait 7 ; shot receive ; back ; wait 4 ; tap Send ; wait 7 ; shot send ; back ; wait 4
+w2-tokens | link https://riftn.com/buy ; wait 10 ; shot buy ; back ; wait 3 ; link https://riftn.com/premium ; wait 10 ; shot premium ; back ; wait 3
+g1-games | link https://riftn.com/arcade ; wait 10 ; shot arcade ; back ; wait 3 ; link https://riftn.com/nfts ; wait 10 ; shot nfts ; back ; wait 3
+g2-music | link https://riftn.com/app/music ; wait 13 ; shot music ; xy 360 700 ; wait 9 ; shot playing ; back ; wait 4
+g3-agents | link https://riftn.com/app/agents ; wait 10 ; shot agents ; back ; wait 3 ; link https://riftn.com/app/events ; wait 10 ; shot events ; back ; wait 3 ; link https://riftn.com/app/jobs ; wait 10 ; shot jobs ; back ; wait 3
+g4-video | link https://riftn.com/app/videos ; wait 12 ; shot videos ; xy 360 500 ; wait 14 ; shot video ; back ; wait 4
