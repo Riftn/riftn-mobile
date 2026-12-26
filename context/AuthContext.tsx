@@ -18,6 +18,7 @@ import {
   setHasSeenAuth,
   getAuthUser,
   getAuthToken,
+  isTokenExpired,
   setAuthUser,
   clearAuthData,
   getAuthMethod,
@@ -594,7 +595,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   }), [resetProviderState, showSignIn]);
 
   // Boot hydration
-  useAuthBoot<User>({
+  const retryBootSession = useAuthBoot<User>({
     hasInternet,
     getAuthUser,
     getAuthToken,
@@ -862,9 +863,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
       if (!id) return false;
       const afterLogOut = options?.afterLogOut === true;
       const prevId = await currentProfileId();
-      // No live account is the signed-out sheet's "Continue as": there is nothing
-      // to switch away from, but the saved session still has to be restored.
-      if (id === prevId) return true;
+      // A cached identity can outlive its access token during offline boot.
+      if (id === prevId) {
+        if (afterLogOut) return false;
+        if (isSignedInRef.current) return true;
+        const restored = await retryBootSession();
+        if (restored) setShowSignInModal(false);
+        else toastError?.(_copy("copy.9e046e5e5d10", { defaultValue: "Could not switch account" }));
+        return restored;
+      }
       // Freshen the outgoing account's stash first: refresh tokens rotate on
       // use, and the snapshot must hold the one still live server-side.
       try {
@@ -892,7 +899,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
         try {
           await tokenRefreshManager.ensureFreshToken();
         } catch {}
-        if (!(await getAuthToken())) throw new Error('Saved session was refused');
+        const restoredToken = await getAuthToken();
+        if (!restoredToken || isTokenExpired(restoredToken)) throw new Error('Saved session was refused');
         await rehydrateFromStorage({ deferProvider: true });
         // The new account is on screen: confirm it now. The bookkeeping below
         // is local storage only and nothing the person is waiting on.
@@ -944,16 +952,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
         // a failed switch has to be diagnosed from.
         console.error('[switchToProfile] failed:', String((e as any)?.message ?? e));
         await abortProfileSwitch(prevId);
-        await rehydrateFromStorage();
+        // A failed switch from the signed-out picker must stay signed out.
+        if (isSignedInRef.current) await rehydrateFromStorage();
         // A refused session also asks for sign-in; someone who was signed in
         // before the switch is still signed in as that account.
-        if (prevId) setShowSignInModal(false);
+        if (prevId && isSignedInRef.current) setShowSignInModal(false);
         // After a log out the next saved account is tried instead.
         if (!afterLogOut) toastError?.(_copy("copy.9e046e5e5d10", { defaultValue: "Could not switch account" }));
         return false;
       }
     },
-    [log, openAddProfile, rehydrateFromStorage, enrichAndStoreUser, _copy]
+    [log, openAddProfile, rehydrateFromStorage, enrichAndStoreUser, retryBootSession, _copy]
   );
 
   /**
