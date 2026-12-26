@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+c1-open | xy 360 1412 ; wait 10 ; shot create ; type hello there ; wait 4 ; shot typed ; back ; wait 5 ; labels keysgone
+c2-attach | xy 110 1465 ; wait 7 ; shot attach ; back ; wait 5
+c3-music | xy 176 1465 ; wait 9 ; shot music ; back ; wait 5
+c4-sticker | xy 310 1465 ; wait 8 ; shot sticker ; back ; wait 5
+c5-more | xy 376 1465 ; wait 7 ; shot more ; back ; wait 5
+c6-tabs | xy 302 118 ; wait 8 ; shot live ; xy 428 118 ; wait 8 ; shot stage ; xy 532 118 ; wait 8 ; shot article ; xy 186 118 ; wait 7 ; shot postagain
+c7-close | xy 656 118 ; wait 6 ; shot closing ; tap Discard ; wait 6 ; shot closed
+c8-wallet | link https://riftn.com/app/wallet ; wait 14 ; shot wallet ; swipe 360 1200 360 400 400 ; wait 4 ; shot wallet2 ; back ; wait 4
+c9-premium | link https://riftn.com/app/premium ; wait 12 ; shot premium ; swipe 360 1200 360 400 400 ; wait 4 ; shot premium2 ; back ; wait 4

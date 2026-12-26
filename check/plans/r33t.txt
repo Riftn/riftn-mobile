@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+t1-menu | xy 40 90 ; wait 7 ; shot menu ; back ; wait 4
+t2-post | link https://riftn.com/app/post/10361 ; wait 14 ; shot post ; xy 279 1349 ; wait 7 ; shot comments ; back ; wait 4 ; back ; wait 3
+t3-explore | xy 553 1412 ; wait 10 ; shot explore ; swipe 360 1200 360 400 400 ; wait 4 ; shot explore2 ; back ; wait 3
+t4-messages | link https://riftn.com/app/messages ; wait 12 ; shot messages ; back ; wait 3
+t5-settings | link https://riftn.com/app/settings ; wait 9 ; shot settings ; xy 360 430 ; wait 6 ; shot started ; back ; wait 4 ; xy 284 100 ; wait 8 ; shot looks ; back ; wait 3
+t6-create | link https://riftn.com/app ; wait 6 ; xy 360 1412 ; wait 9 ; shot create ; back ; wait 4 ; back ; wait 4
+t7-profile | link https://riftn.com/maldoteth ; wait 14 ; shot profile ; swipe 360 1200 360 400 400 ; wait 5 ; shot profile2 ; back ; wait 3
+t8-communities | link https://riftn.com/app/communities ; wait 10 ; shot communities ; back ; wait 3
+t9-build | link https://riftn.com/build ; wait 12 ; shot build ; back ; wait 3
