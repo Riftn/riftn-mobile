@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Boblefarge",
     "allTitle": "Boblefarge for alle chatter",
-    "allHint": "Farger dine egne meldinger i alle chatter. En chats egen farge går fortsatt foran.",
     "resetTheme": "Tilbakestill til temaets standard"
   },
   "netError": {"friendly": "Tilkoblingsproblem. Sjekk internettforbindelsen og prøv igjen."},
@@ -772,7 +771,7 @@
     "aa2c45a2661e": "Faster Kling-bewegelse med synkronisert lyd",
     "aa86f8f06a80": "Sosialist",
     "ab9ea682af4e": "Originalspråk",
-    "abfe6d40e5fc": "Tale-til-tekst",
+    "4dfe412f5171": "Tale-til-tekst",
     "ad2cbb28a08f": "Kun for abonnenter",
     "adad75f48d49": "Stem ned",
     "ae16d3d53b5c": "/redaktør",
@@ -3464,14 +3463,6 @@
     "extractDataDesc": "Last ned en kopi av alle dataene dine",
     "download": "Last ned",
     "dataExportSubmitted": "Eksportforespørsel sendt. Du får en e-post når dataene dine er klare.",
-    "geoBlocking": "Geografisk blokkering",
-    "geoBlockingDesc": "Blokkere brukere fra bestemte land fra å se innholdet ditt",
-    "selectCountries": "Velg land å blokkere...",
-    "countryBlocked": "land blokkert",
-    "countriesBlocked": "land blokkert",
-    "blockCountries": "Blokker land",
-    "searchCountries": "Søk etter land...",
-    "noCountriesFound": "Ingen land funnet",
     "theme": "Tema",
     "layout": "Oppsett",
     "media": "Medier",
@@ -3511,8 +3502,6 @@
     "autoPlay": "Autoavspilling",
     "autoplayPausePrompt": "Innstilling for autoavspilling",
     "autoPlayDesc": "Spill av videoer automatisk",
-    "autoPlayMuted": "Start autoavspilling uten lyd",
-    "autoPlayMutedDesc": "Videoer som spilles av av seg selv, starter alltid uten lyd",
     "showAnimations": "Vis animasjoner",
     "showAnimationsDesc": "Aktiver myke overganger",
     "coinPlacement": "Myntplassering",
@@ -3589,10 +3578,6 @@
     "note": "Merknad",
     "loginDescription": "Logg inn for å få tilgang til og administrere kontoen din.",
     "account": "Konto",
-    "activeChain": "Aktiv kjede",
-    "activeChainDesc": "Velg nettverket som skal brukes for opplastinger, saldoer og transaksjoner.",
-    "chainSwitchUnavailable": "Kjedebytting er midlertidig utilgjengelig mens vi ferdigstiller støtte for flere kjeder. Følg med!",
-    "chainActive": "Aktiv",
     "gasSponsorship": "Gassponsing",
     "gasActive": "Aktiv",
     "gasOff": "Av",
@@ -3602,7 +3587,6 @@
     "dataSaverDesc": "Reduser bruk av bilder og video",
     "highQualityImages": "Bilder i høy kvalitet",
     "highQualityImagesDesc": "Last alltid originalene. Fullskjerm gjør det allerede",
-    "comingSoon": "Snart",
     "accountPrivacy": "Kontopersonvern",
     "accountPrivacyDesc": "Privat konto, skjul følgere",
     "activeSessions": "Aktive økter",
@@ -3887,7 +3871,6 @@
       "hintDeny": "AI-systemer og robotsøkere som respekterer dette signalet blir bedt om ikke å trene på lyd, grafikk og tekst. Robotsøkere som ignorerer signalet blokkeres ikke av det.",
       "saved": "AI-opplæringspreferanser lagret"
     },
-    "chainIdLabel": "Kjede-ID: {{id}}",
     "exportPkConfirmPhrase": "JEG FORSTÅR",
     "exportPkCopy": "Kopier privat nøkkel",
     "e2eAutomatic": "Automatisk",
@@ -6064,7 +6047,6 @@
     "loadFailed": "Kunne ikke laste dine flyter. Dra ned for å prøve igjen.",
     "mobileIntro": "Flyter bygges og kjøres på lerretet på nettet. Her kan du lese, dele, gi nytt navn til og organisere flytene på kontoen din.",
     "mobileIntroReadOnly": "Les, del, gi nytt navn til og organiser flytene på kontoen din.",
-    "newFlowOnCanvas": "Ny flyt på lerretet",
     "noFlows": "Ingen flyter på kontoen din ennå.",
     "node": "Node",
     "nodeCount_one": "{{count}} node",
@@ -6088,7 +6070,6 @@
     "audioSavePending": "Lyden er klar, men lagringen i det private biblioteket venter. Fortsett for å hente den.",
     "freeResultUnknown": "Svaret på gratisoppgaven ble avbrutt. Den sendes ikke inn på nytt automatisk. Velg Prøv gratisoppgaven igjen, og fortsett deretter; betalingen og andre jobber beholdes.",
     "formAuthor": "Rediger flow",
-    "formAuthorHint": "Bygg en flow med typede inndata. Lagre den her, eller ordne den på nettlerretet.",
     "chooseSavedMedia": "Velg lagrede medier",
     "formInput": "Inndata: {{handle}}",
     "reviewRun": "Se gjennom kjøringen",
@@ -7109,7 +7090,6 @@
       "rightNotHeld": "Du har ikke denne retten selv",
       "customTitle": "Egendefinert tittel (valgfritt)",
       "customTitlePlaceholder": "Admin",
-      "customTitleHint": "Vises i stedet for standard administratormerket.",
       "saveChanges": "Lagre endringer",
       "promote": "Forfrem",
       "tabs": {
@@ -7171,7 +7151,6 @@
       "muteTitle": "Meld av {{name}}",
       "banTitle": "Utesteng {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} av {{max}}",
       "moveRuleUp": "Flytt regel opp",
       "moveRuleDown": "Flytt regel ned",
       "deleteRule": "Slett regel",
@@ -7259,7 +7238,6 @@
       "inviteExpiryLabel": "Utløper",
       "inviteLimitLabel": "Medlemmestørrelse",
       "inviteRequireApproval": "Krav på administrasjonsgodkjenning",
-      "inviteRequireApprovalHint": "Folk som bruker denne lenken må godkjenne før de kan bli medlemmer.",
       "createLink": "Lag lag",
       "noInvites": "Ingen invitasjonslenker ennå. Lag en for å invitere folk direkte.",
       "permissionsUpdated": "Tilleggstillatelse oppdatert",
@@ -7273,10 +7251,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 time"
       },
-      "slowModeOffHint": "Medlemmer kan sende meldinger uten forsinkelse.",
-      "slowModeOnHint": "Medlemmer kan sende en melding hver {{label}}. Administrere er utesluttet.",
       "defaultPermissions": "Standard medlemstillatelse",
-      "defaultPermissionsHint": "Det som alle kan gjøre her, med mindre en administratørstillatelse sier noe annet.",
       "slowModeTitle": "Sakte modus",
       "log": {
         "verbs": {
@@ -7399,7 +7374,6 @@
       "cleared": "Alle kan bli med igjen",
       "saveFailed": "Kunne ikke lagre holderregelen",
       "title": "Kun for holdere",
-      "explain": "Bare lommebøker som holder dette tokenet kan bli med og chatte. Saldoer leses fra kjeden når noen blir med.",
       "dehubTokens": "Riftn-tokens",
       "otherToken": "Et annet token",
       "token": "Tokenkontrakt",
@@ -7413,18 +7387,11 @@
       "bannedWords": "Bannede ord",
       "floodMax": "{{count}} meldinger",
       "saved": "Lagret",
-      "wordCount": "{{count}} ord",
       "title": "Automoderering",
-      "hint": "Blokkerer en melding før noen ser den og forteller avsenderen hvorfor. Eiere og administratorer blokkeres aldri.",
-      "enabled": "Automoderering på",
-      "bannedWordsHint": "Én per linje eller kommaseparert. Bare hele ord, og oppstykkede stavemåter som s.c.a.m fanges også.",
       "bannedWordsPlaceholder": "svindel\nrug pull",
       "blockLinks": "Blokker lenker",
-      "blockLinksHint": "Eksterne lenker og Telegram/Discord-invitasjoner. Riftn-lenker fungerer fortsatt.",
       "repeats": "Blokker gjentakelser",
-      "repeatsHint": "Hindrer at noen sender samme linje igjen innen 10 minutter.",
       "flood": "Anti-flood",
-      "floodHint": "Maks {{max}} meldinger per {{seconds}} s per person.",
       "noAccess": "Bare eieren og administratorer kan endre disse innstillingene.",
       "saveFailed": "Kunne ikke lagre. Prøv igjen.",
       "saveWords": "Lagre ord",
@@ -7446,10 +7413,8 @@
     "changeBanner": "Endre banner",
     "changeAvatar": "Endre bilde",
     "buyBot": {
-      "title": "Kjøpsbot",
       "any": "Alle størrelser",
       "enabled": "Publiser kjøpsvarsler",
-      "hint": "Publiserer hvert ${{symbol}}-kjøp i denne chatten, omtrent et minutt etter at det skjer.",
       "minUsd": "Minste kjøp som publiseres",
       "noToken": "Koble et token fra gruppeoverskriften (rediger, deretter Ticker), så vises hvert kjøp i denne chatten.",
       "unsupported": "${{symbol}} er på en kjede eller pooltype kjøpsboten ikke følger ennå. Støttet: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism og Avalanche (pooler i Uniswap v2/v3-stil)."
@@ -11130,16 +11095,12 @@
     },
     "checklist": {
       "title": "Komme i gang",
-      "subtitle": "Noen få korte steg for å sette deg opp på Riftn.",
       "progress": "{{done}} av {{total}} fullført",
-      "go": "Ta meg dit",
       "done": "Merk som fullført",
-      "skip": "Hopp over dette steget",
       "dismiss": "Skjul \"Komme i gang\"-stegene",
       "reopen": "Åpne guiden",
       "finishedTitle": "Det var alt – godt gjort.",
-      "finishedBody": "Takk for at du fortalte oss hvordan hvert steg gikk. Svarene dine går rett til personene som bygger dette.",
-      "chip": "Komme i gang"
+      "finishedBody": "Takk for at du fortalte oss hvordan hvert steg gikk. Svarene dine går rett til personene som bygger dette."
     },
     "rating": {
       "question": "Var dette enkelt?",
@@ -11527,7 +11488,6 @@
     "app": {
       "newDesign": "Nytt design",
       "yourDesigns": "Designene dine",
-      "noDesigns": "Design du lager, lagres på denne telefonen og vises her.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Historie",
       "aspectPost": "Innlegg",
@@ -15825,21 +15785,14 @@
   "liveStudio": {
     "controls": {
       "title": "Hurtigkontroller",
-      "intro": "For midtstrømming. Hver bryter holder for alle som ser på, i appen og i OBS, helt til du slår den tilbake.",
       "alertsPaused": "Sett varsler på pause",
-      "alertsPausedHint": "Ingen gave-, følge- eller regelvarsler på skjermen. Tellere, mål og chatteboksen fortsetter å gå.",
       "soundsMuted": "Demp varsellyder",
-      "soundsMutedHint": "Reglene dine stopper avspilling av lyder.",
       "readAloudMuted": "Stopp høytlesningen",
-      "readAloudMutedHint": "Gavemeldinger og regellinjer leses ikke lenger opp.",
       "failed": "Den bryteren endret seg ikke. Prøv på nytt."
     },
     "title": "Livestudio",
-    "subtitle": "Varsler og widgeter for strømmingene dine",
-    "intro": "Alt du legger til her vises over strømmingene dine for alle seere i Riftn-appen – enten du går direkte fra telefonen, nettleseren, et opptakskort eller en koder.",
     "open": "Åpent livestudio",
     "settingsLinkTitle": "Varsler og widgeter",
-    "settingsLinkBody": "Tipsvarsler, mål og mer for strømmingene dine, konfigurert i Live Studio.",
     "preview": "Forhåndsvisning",
     "landscape": "Landskap",
     "portrait": "Portrett",
@@ -15851,7 +15804,6 @@
     "visible": "Vis på strømming",
     "remove": "Fjern widgeten",
     "settings": "Innstillinger",
-    "selectHint": "Velg en widget for å endre den.",
     "noSettings": "Denne widgeten har ingenting å konfigurere.",
     "test": "Testvarsler",
     "testHint": "Testvarsler spilles av her og ingen andre steder. Seerne ser dem aldri.",
@@ -15895,30 +15847,6 @@
       "streamer_level": "Streamer-nivå",
       "tip_jar": "Gavekrukke"
     },
-    "hints": {
-      "spin_wheel": "Der hjulene i reglene dine snurrer",
-      "tip_alert": "Feirer hvert tips, tilpasset nivået",
-      "follow_alert": "Viser hver nye følger",
-      "subscribe_alert": "Viser hver nye abonnent",
-      "share_alert": "Vises når noen deler strømmen din",
-      "join_alert": "Tar imot hver seer når de ankommer",
-      "goal_bar": "Sporer tips eller følgere mot et mål",
-      "top_supporters": "Dine største tipsere denne strømmen",
-      "viewer_count": "Hvor mange ser på",
-      "text": "En tekstlinje eller en nedre tredjedel",
-      "frame": "En kant rundt strømmen din",
-      "stream_timer": "Viser hvor lenge du har kringkastet",
-      "reaction_counter": "Teller alle reaksjoner sendingen din får",
-      "event_feed": "De nyeste gavene, følgerne, abonnentene og personene som deler sendingen din",
-      "chat_box": "Viser chatmeldingene fra kringkastingen din på skjermen",
-      "ticker": "En linje med din egen tekst som ruller over skjermen",
-      "rule_alert": "Hvor varslene fra reglene dine vises",
-      "poll": "Din direkteavstemning, med en stemmeknapp for hvert alternativ",
-      "subathon_timer": "En nedtelling som gir gaver, følgere og abonnementer utfordrer",
-      "points_board": "Dine toppseere etter poeng fra seing og gaver",
-      "streamer_level": "Ditt streamernivå og din ukentlige strømmerekke, fra profilen din",
-      "tip_jar": "En krukke som fylles opp etter hvert som betalte gaver kommer inn"
-    },
     "fields": {
       "style": "Stil",
       "celebration": "Feiring",
@@ -15957,12 +15885,9 @@
     "obs": {
       "title": "Bruk med OBS",
       "connected": "OBS tilkoblet",
-      "notConnected": "OBS ikke tilkoblet",
       "showIn": "Vis widgetene dine",
       "inApp": "I Riftn-appen",
-      "inAppHint": "Hver seers app tegner dem over din strøm. Fungerer fra telefonen din, nettleseren, en fangekort eller OBS, og koster deg ingenting.",
       "inVideo": "I videoen min (OBS)",
-      "inVideoHint": "OBS brenner dem inn i bildet ditt, så de er i opptakene og hvor som helst strømmen blir sett.",
       "warnDoubles": "OBS-overlegget ditt er tilkoblet, men widgetene dine er også satt til å vises i Riftn-appen, slik at seerne ser hvert varsel to ganger.",
       "switchToVideo": "Vis dem i videoen min i stedet",
       "warnNoObs": "Ingen OBS-overlegg er koblet til akkurat nå. Seerne vil ikke se widgetene dine før du legger til nettleserkilden.",
@@ -15980,7 +15905,6 @@
       "wheelSegments": "Hjulsegmenter, ett per linje",
       "wheelHint": "Mellom 2 og 12. Riftn velger hvor hjulet stopper, slik at alle som ser på ser det samme resultatet. Bruk {result} i en varsling, høytlesning eller chat-handling for å navngi den.",
       "title": "Regler",
-      "intro": "Når noe skjer på strømmen din, gjør Riftn det du velger: viser et varsel, spiller av en lyd, leser noe høyt, legger ut innlegg i chatten din eller forteller det til Discord-brukeren din.",
       "add": "Legg til en regel",
       "limit": "Du har nådd grensen for {{count}}-regler.",
       "loadFailed": "Dine regler kunne ikke lastes. Oppfrisk siden for å prøve på nytt.",
@@ -16102,7 +16026,6 @@
       "votes_one": "{{count}} stemme",
       "votes_other": "{{count}} stemmer",
       "replaceHint": "Å starte en ny avstemning lukker den som er åpen.",
-      "widgetHint": "Viser din direkteavstemning. I Riftn-appen trykker seerne på et alternativ for å stemme; i OBS blir folk bedt om å skrive {{command}} og et tall i chatten.",
       "sample": {
         "a": "Noe nytt",
         "b": "En gammel favoritt",
@@ -16111,19 +16034,16 @@
     },
     "moderation": {
       "title": "Chat-moderasjon",
-      "intro": "Regler for chatten under alle dine strømmer. De når aldri Riftns hovedchat: noen du banner her kan fortsatt snakke andre steder.",
       "loadFailed": "Dine moderasjonsinnstillinger kunne ikke lastes. Oppfrisk siden for å prøve på nytt.",
       "save": "Lagre chat-regler",
       "saved": "Chat-reglene er lagret.",
       "saveFailed": "Den endringen kunne ikke lagres.",
       "slowMode": "Sakte modus",
-      "slowModeHint": "Hvor lenge hver tilskuer må vente mellom meldinger. Du og dine moderatorer må ikke vente.",
       "off": "Av",
       "seconds_one": "{{count}} sekund",
       "seconds_other": "{{count}} sekunder",
       "followersOnly": "Bare følgere",
       "subscribersOnly": "Bare abonnenter",
-      "subscribersOnlyHint": "Overskrider bare følgere.",
       "bannedWords": "Bannede ord",
       "bannedWordsHint": "Skille med kommaer. Å stave et ord bokstav for bokstav unngår ikke det.",
       "wordAction": "Når noen bruker ett",
@@ -16156,7 +16076,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "En nedtelling på strømmen din. Hver betalt gave, følger og abonnement legger til tid, slik at rommet holder deg i live.",
       "secondsPerThousand": "Sekunder lagt til per 1000 tokens gitt",
       "secondsPerFollow": "Sekunder lagt til per følger",
       "secondsPerSubscribe": "Sekunder lagt til per abonnement",
@@ -16168,14 +16087,12 @@
       "stop": "Stoppe",
       "addFive": "Legg til 5 minutter",
       "removeFive": "Ta av i 5 minutter",
-      "failed": "Det fungerte ikke. Prøv igjen.",
-      "widgetHint": "Viser nedtellingen til subathonet ditt. Start den fra Subathon-panelet i Live Studio."
+      "failed": "Det fungerte ikke. Prøv igjen."
     },
     "points": {
       "title": "Lojale seere",
       "intro": "Seere tjener et poeng for hvert minutt de ser deg, og ett for hver 100 tokens de gir bort. Chat og reaksjoner gir ingenting, så poeng kan ikke opptjenes.",
-      "empty": "Ingen poeng ennå. De bygger seg opp etter hvert som folk ser på og gir gaver.",
-      "widgetHint": "Legg til Lojale seere-widgeten for å vise denne listen på strømming."
+      "empty": "Ingen poeng ennå. De bygger seg opp etter hvert som folk ser på og gir gaver."
     },
     "destinations": {
       "platform": "Plattform",
@@ -16191,7 +16108,6 @@
         "connecting": "Kobler til"
       },
       "title": "Multistream-mål",
-      "intro": "Gå direkte på Riftn én gang, så sender vi strømmen din gratis til alle plattformer som er slått på her. Den starter innen noen sekunder etter at du går direkte.",
       "add": "Legg til mål",
       "empty": "Ingen mål ennå. Legg til Twitch, YouTube, Kick eller en hvilken som helst RTMP-server.",
       "server": "Server-URL",
@@ -16710,7 +16626,6 @@
       "day": "Dag",
       "month": "Måned",
       "year": "År",
-      "sub": "Bursdagen din forblir privat. Velg et utseende, du kan endre det når som helst.",
       "birthday": "Fødselsdato",
       "pick": "Velg bursdagen din",
       "invalid": "Skriv inn hele fødselsdatoen din.",
@@ -16719,12 +16634,10 @@
     },
     "name": {
       "title": "Navnet ditt",
-      "placeholder": "Navnet ditt",
-      "sub": "Dette er navnet folk ser på innleggene dine."
+      "placeholder": "Navnet ditt"
     },
     "card": {
       "name": "Navnet ditt",
-      "followers": "følgere",
       "interests": "Interessene dine",
       "following": "følger"
     },
@@ -16751,33 +16664,25 @@
     "preview": "Forhåndsvis",
     "username": {
       "title": "Ditt @brukernavn",
-      "sub": "Bokstaver, tall og understreker. Du kan endre det senere.",
       "yours": "@{{name}} er ditt"
     },
     "photo": {
       "title": "Bildet ditt",
-      "sub": "Valgfritt. Folk følger ansikter raskere.",
       "choose": "Velg et bilde",
       "change": "Velg et annet"
     },
     "interests": {
-      "title": "Interessene dine",
-      "sub": "Velg minst 3. De kommer først i kategoriene dine."
+      "title": "Interessene dine"
     },
     "people": {
       "title": "Folkene dine",
-      "sub": "Trykk for å følge. Innleggene deres fyller Følger-feeden din.",
-      "empty": "Ingen forslag akkurat nå. Utforsk har flere folk å finne.",
       "followers": "{{count}} følgere"
     },
     "done": {
-      "title": "Ser bra ut, {{name}}",
-      "sub": "Alle ser dette kortet fra i dag.",
-      "eyebrow": "Profilen er aktiv"
+      "title": "Ser bra ut, {{name}}"
     },
     "enter": "Gå inn i Riftn",
     "pickMore": "Velg {{count}} til",
-    "cardHint": "Slik vil folk se deg",
     "followFailed": "Kunne ikke følge. Prøv igjen."
   },
   "tokenPayments": {

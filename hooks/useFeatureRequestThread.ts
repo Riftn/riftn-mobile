@@ -417,7 +417,7 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
         toastError(t("comments.attachUploadFailed"));
         return;
       }
-      toastError(error, t("copy.791ab06be905", { defaultValue: "Failed to post comment" }));
+      toastError(error, t("copy.791ab06be905", { defaultValue: "Couldn't post comment" }));
     },
   });
 
@@ -450,7 +450,7 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
       void changed();
       patchFeatureRow(queryClient, featureRequestId, (fr) => ({ ...fr, comment_count: Math.max(0, (fr.comment_count || 0) - 1) }));
     },
-    onError: (error) => toastError(error, t("copy.c65a5314ca9e", { defaultValue: "Failed to delete comment" })),
+    onError: (error) => toastError(error, t("copy.c65a5314ca9e", { defaultValue: "Couldn't delete comment" })),
   });
 
   /**
@@ -467,7 +467,7 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
       );
     const { error } = await withWalletHeader(query, wallet);
     if (error) {
-      toastError(error, t("copy.13931898084d", { defaultValue: "Failed to react" }));
+      toastError(error, t("copy.13931898084d", { defaultValue: "Couldn't react" }));
       throw error;
     }
     pingFeatureComments(featureRequestId);

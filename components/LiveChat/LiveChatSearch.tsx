@@ -233,7 +233,7 @@ export default function LiveChatSearch({ filters, text, person, search, activeId
   const filterRow = filters && !q ? (
     <View className="flex-row flex-wrap px-4 pt-3" style={{ gap: 6 }}>
       {filters.map(filter => (
-        <TouchableOpacity key={filter} accessibilityRole="button" className="rounded-full bg-white/10 px-3 py-2"
+        <TouchableOpacity key={filter} accessibilityRole="button" className="rounded-lg bg-white/10 px-3 py-2"
           onPress={() => { onText(filter + " "); inputRef.current?.focus(); }}>
           <Text className="text-xs text-zinc-200">{filter}</Text>
         </TouchableOpacity>

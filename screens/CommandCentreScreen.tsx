@@ -486,20 +486,10 @@ const styles = StyleSheet.create({
   activityAmount: { fontSize: 13, fontWeight: "700" },
 
   statGrid: { flexDirection: "row", gap: 8, marginTop: 12 },
-  statBox: {
-    flex: 1,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    padding: 11,
-  },
+  statBox: { flex: 1 },
   statBoxLabel: { color: "#808089", fontSize: 11 },
   statBoxValue: { color: "#FFFFFF", fontSize: 19, fontWeight: "700", marginTop: 3 },
-  spendBox: {
-    marginTop: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    padding: 13,
-  },
+  spendBox: { marginTop: 10 },
   spendValue: { color: "#FFFFFF", fontSize: 21, fontWeight: "800", marginTop: 4 },
 
   statCell: { flex: 1, alignItems: "center", paddingHorizontal: 4 },

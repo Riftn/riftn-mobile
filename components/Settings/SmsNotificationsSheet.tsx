@@ -180,7 +180,7 @@ function SmsNotificationsSheet({
 
         {status?.available && !status.unlocked && (
           <View>
-            <View className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl p-4 mb-4">
+            <View className="mb-4">
               <Text className="text-white text-sm">
                 {t('settings.smsUnlockPrice', {
                   dhb: nf(status.minDepositDhb),
@@ -212,7 +212,7 @@ function SmsNotificationsSheet({
 
         {status?.available && status.unlocked && (
           <View>
-            <View className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl p-4 mb-4">
+            <View className="mb-4">
               <Text className="text-white text-sm">
                 {t('settings.smsBalance', {
                   dhb: nf(status.balanceDhb),

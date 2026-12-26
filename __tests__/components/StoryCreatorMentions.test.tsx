@@ -7,6 +7,7 @@ import { useCloseFriends } from "../../components/Stories/useCloseFriends";
 import StoryCreator from "../../components/Stories/StoryCreator";
 import { composePhoto } from "../../components/Stories/story-compose";
 import { shareMoment } from "../../components/Stories/story-upload";
+import { requestCloseStoryCreator } from "../../store/stories.store";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
@@ -123,6 +124,22 @@ it("keeps the full photo visible and lets the author close the editor without sh
   fireEvent.press(close);
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(shareMoment).not.toHaveBeenCalled();
+});
+
+it("takes one step back with the phone's Back instead of closing the story", async () => {
+  const onClose = jest.fn();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={onClose} /></QueryClientProvider>);
+  fireEvent.press(editor.getByLabelText("Pick from device"));
+  fireEvent.press(await editor.findByLabelText("Mention"));
+  expect(editor.getByPlaceholderText("Search")).toBeTruthy();
+  act(() => requestCloseStoryCreator());
+  expect(editor.queryByPlaceholderText("Search")).toBeNull();
+  expect(editor.getByText("Share")).toBeTruthy();
+  act(() => requestCloseStoryCreator());
+  expect(editor.queryByText("Share")).toBeNull();
+  expect(editor.getByLabelText("Pick from device")).toBeTruthy();
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 it("tracks one gesture across multiple text position updates and publishes the final position", async () => {

@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Midabka xumbada",
     "allTitle": "Midabka xumbada dhammaan sheekooyinka",
-    "allHint": "Wuxuu midabeeyaa fariimahaaga sheeko kasta. Midabka sheekada laftigeeda ayaa weli guuleysta.",
     "resetTheme": "Dib ugu celi midabka caadiga ah ee mawduuca"
   },
   "netError": {"friendly": "Dhibaato xagga isku xirka ah. Fadlan hubi internetkaaga oo isku day mar kale."},
@@ -2263,7 +2262,7 @@
     "aa21cfda3bbf": "Noocyada Nuxurka",
     "aa86f8f06a80": "Sooshiyaaliste",
     "ab9ea682af4e": "Luuqadda Asalka ah",
-    "abfe6d40e5fc": "Hadalka-Text",
+    "4dfe412f5171": "Hadalka-Text",
     "ad2cbb28a08f": "Diiwaangashanayaasha oo keliya",
     "adad75f48d49": "Dhagayso",
     "ae16d3d53b5c": "/tifaftiraha",
@@ -3450,14 +3449,6 @@
     "extractDataDesc": "Soo dejiso nuqul dhammaan xogtaada",
     "download": "Soo dejiso",
     "dataExportSubmitted": "Codsiga dhoofinta xogta ayaa la diray. Waxaad heli doontaa iimeyl markii xogtaadu diyaar tahay.",
-    "geoBlocking": "Xannibaadda Juquraafiga",
-    "geoBlockingDesc": "Ka xannibaa isticmaalayaasha waddamada gaarka ah inay arkaan nuxurkaaga",
-    "selectCountries": "Dooro waddamada la xannibaayo...",
-    "countryBlocked": "waddan la xannibay",
-    "countriesBlocked": "waddan la xannibay",
-    "blockCountries": "Xannibaa Waddamada",
-    "searchCountries": "Raadi waddamada...",
-    "noCountriesFound": "Waddan lama helin",
     "theme": "Mawduuca",
     "layout": "Qaabeynta",
     "media": "Warbaahinta",
@@ -3497,8 +3488,6 @@
     "autoPlay": "Iskii u ciyaar Fiidiyowyada",
     "autoplayPausePrompt": "Dejinta ciyaarta tooska ah",
     "autoPlayDesc": "Si toos ah u ciyaar fiidiyowyada bogga",
-    "autoPlayMuted": "Ku bilow ciyaarista tooska ah cod la'aan",
-    "autoPlayMutedDesc": "Fiidiyowyada is-ciyaara had iyo jeer waxay ku bilaabmaan cod la'aan",
     "showAnimations": "Muuji Dhaqdhaqaaqyada",
     "showAnimationsDesc": "Shid wareegga iyo saameynta fidsan",
     "coinPlacement": "Goobta Lacagta",
@@ -3575,10 +3564,6 @@
     "note": "Xusuus",
     "loginDescription": "Soo gal si aad u hesho oo aad u maamusho dejinta akoonkaaga.",
     "account": "Xisaab",
-    "activeChain": "Silsilad Firfircoon",
-    "activeChainDesc": "Dooro shabakadda aad isticmaali doonto soo-dejinta, saldhigyada iyo macaamilka.",
-    "chainSwitchUnavailable": "Beddelka silsiladda si ku meel gaar ah uma shaqaynayso inta aanu dhammaystirayno taageerada silsiladaha badan. La soco!",
-    "chainActive": "Firfircoon",
     "gasSponsorship": "Kafaala-qaadka Gaaska",
     "gasActive": "Firfircoon",
     "gasOff": "Dami",
@@ -3588,7 +3573,6 @@
     "dataSaverDesc": "Yaree isticmaalka sawirka & fiidiyowga",
     "highQualityImages": "Sawirro tayo sare leh",
     "highQualityImagesDesc": "Had iyo jeer soo rar kuwii asalka ahaa. Shaashadda buuxda horey ayay u sameysaa",
-    "comingSoon": "Dhowaan",
     "accountPrivacy": "Xisaabta Xasaasiyadda",
     "accountPrivacyDesc": "Xisaab gaar ah, qari kuwa raacsan",
     "activeSessions": "Fadhiyada Firfircoon",
@@ -3873,7 +3857,6 @@
       "hintDeny": "Nidaamyada AI iyo crawlers ixtiraamaya calaamadan waxaa laga codsanayaa inaysan ku tababarin maqalkaaga, farshaxankaaga iyo qoraaga. Crawlers oo iska indho tiraya calaamadda looma xannibo.",
       "saved": "Doorbididda tababarka AI ee la badbaadiyay"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "Waan fahamay",
     "exportPkCopy": "Furaha gaarka ah nuqul ka samee",
     "e2eAutomatic": "Si toos ah",
@@ -6062,7 +6045,6 @@
     "loadFailed": "Kuma guulaysan in la soo dejiyo qulqulkaaga. Jiid hoos si aad mar kale isugu daydo.",
     "mobileIntro": "Qulqulka waxaa lagu dhisaa oo lagu orodaa goobta shaqada ee shabakada. Halkan waxaad ka akhrin kartaa, wadaagi kartaa, magac u bixin kartaa oo aad u hagaajin kartaa qulqulka ku jira xisaabtaada.",
     "mobileIntroReadOnly": "Akhriso, wadaag, magac u bixi oo u hagaaji qulqulka ku jira xisaabtaada.",
-    "newFlowOnCanvas": "Qulqul cusub oo ku yaal goobta shaqada",
     "noFlows": "Weligaa kuma lihid qulqul xisaabtaada.",
     "node": "Node",
     "nodeCount_one": "{{count}} node",
@@ -6086,7 +6068,6 @@
     "audioSavePending": "Codku waa diyaar, laakiin kaydinta maktabaddiisa gaarka ah way sugaysaa. Sii wad si aad u qaadato.",
     "freeResultUnknown": "Jawaabta hawsha bilaashka ah way go'day. Si toos ah dib looma gudbin doono. Dooro Isku day hawsha bilaashka ah mar kale, kadibna sii wad; lacag-bixintaada iyo shaqooyinka kale waa la hayaa.",
     "formAuthor": "Wax ka beddel flow-ga",
-    "formAuthorHint": "Dhis flow leh gelinno nooc leh. Halkan ku kaydi, ama ku habee canvas-ka webka.",
     "chooseSavedMedia": "Dooro warbaahin la kaydiyay",
     "formInput": "Gelin: {{handle}}",
     "reviewRun": "Dib u eeg socodsiinta",
@@ -7107,7 +7088,6 @@
       "rightNotHeld": "Adiga qudhaadu xaq uma lihid.",
       "customTitle": "Cinwaanka Gaarka ah",
       "customTitlePlaceholder": "Maareeyaha",
-      "customTitleHint": "Shown halkii default Admin badge.",
       "saveChanges": "Keydso isbeddellada",
       "promote": "Dhiirrigelinta",
       "tabs": {
@@ -7169,7 +7149,6 @@
       "muteTitle": "Aamus {{name}}",
       "banTitle": "Xannib {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} oo ah {{max}}",
       "moveRuleUp": "U guur qalluumaadka kor",
       "moveRuleDown": "U guur qalluumaadka hoos",
       "deleteRule": "Tirtir qalluumaadka",
@@ -7257,7 +7236,6 @@
       "inviteExpiryLabel": "Wuxuu dhamaanayaa",
       "inviteLimitLabel": "Xadiga xubnaha",
       "inviteRequireApproval": "Oggolaansho maamul ayaa loo baahan yahay",
-      "inviteRequireApprovalHint": "Dadka isticmaalaya xiriirkan waa in la ansixiyaa ka hor inta aysan ku biiri karin.",
       "createLink": "Samee xiriir",
       "noInvites": "Ma jiraan xiriiryo martiqaad ah weli. Samee mid si aad dadka ugu martiqaaddo si toos ah.",
       "permissionsUpdated": "Oggolaanshaha waa la cusbooneysiiyay",
@@ -7271,10 +7249,7 @@
         "fifteenMinutes": "15 daqiiqo",
         "oneHour": "1 saac"
       },
-      "slowModeOffHint": "Xubnuhu waxay u diri karaan fariimaha iyagoo aan lahayn dib u dhac.",
-      "slowModeOnHint": "Xubnuhu waxay u diri karaan hal fariin {{label}} kasta. Maamulayaasha waa laga reebay.",
       "defaultPermissions": "Oggolaanshaha xubnaha caadiga ah",
-      "defaultPermissionsHint": "Wax kasta oo qof walba halkan ka samayn karo haddii aanay oggolaansho maamul ka reebin.",
       "slowModeTitle": "Habka gaabiska ah",
       "log": {
         "verbs": {
@@ -7397,7 +7372,6 @@
       "cleared": "Qof kasta mar kale wuu ku biiri karaa",
       "saveFailed": "Xeerka milkiilayaasha lama kaydin karin",
       "title": "Milkiilayaasha oo keliya",
-      "explain": "Boorsooyinka haysta token-kan oo keliya ayaa ku biiri kara oo sheekeysan kara. Haraagyada waxaa laga akhriyaa chain-ka marka qof ku biiro.",
       "dehubTokens": "Tokens-ka Riftn",
       "otherToken": "Token kale",
       "token": "Qandaraaska token-ka",
@@ -7411,18 +7385,11 @@
       "bannedWords": "Ereyada la mamnuucay",
       "floodMax": "Farriimaha {{count}}",
       "saved": "La keydiyay",
-      "wordCount": "{{count}} erey",
       "title": "Auto-mod",
-      "hint": "Wuxuu xannibaa fariin ka hor inta qofna arkin, wuxuuna dirahaha u sheegaa sababta. Milkiilayaasha iyo maamulayaasha weligood lama xannibo.",
-      "enabled": "Auto-mod waa shidan yahay",
-      "bannedWordsHint": "Mid sadar kasta ama hakad. Erayo dhan oo keliya, qoraallada kala fogfog sida s.c.a.m sidoo kale waa la qabtaa.",
       "bannedWordsPlaceholder": "khiyaano\nrug pull",
       "blockLinks": "Xanni linkiyada",
-      "blockLinksHint": "Linkiyada bannaanka iyo casuumaadaha Telegram/Discord. Linkiyada Riftn weli way shaqeeyaan.",
       "repeats": "Xanni ku celcelinta",
-      "repeatsHint": "Wuxuu joojiyaa qof isla sadarka mar kale dira 10 daqiiqo gudahood.",
       "flood": "Ka-hortag daadka",
-      "floodHint": "Ugu badnaan {{max}} fariimood {{seconds}}s kasta qof kasta.",
       "noAccess": "Milkiilaha iyo maamulayaasha oo keliya ayaa beddeli kara dejintan.",
       "saveFailed": "Lama kaydin karin. Isku day mar kale.",
       "saveWords": "Kaydi erayada",
@@ -7444,10 +7411,8 @@
     "changeBanner": "Beddel banner-ka",
     "changeAvatar": "Beddel sawirka",
     "buyBot": {
-      "title": "Bot-ka iibka",
       "any": "Cabbir kasta",
       "enabled": "Soo dhig digniinaha iibka",
-      "hint": "Wuxuu sheekadan ku soo dhigaa iib kasta oo ${{symbol}} ah, qiyaastii daqiiqad kadib markuu dhaco.",
       "minUsd": "Iibka ugu yar ee la soo dhigayo",
       "noToken": "Ku xir token madaxa kooxda (wax ka beddel, kadib Ticker) oo iib kastaa wuxuu ka muuqanayaa sheekadan.",
       "unsupported": "${{symbol}} wuxuu ku jiraa chain ama nooc pool ah oo bot-ka iibku weli daawan. La taageeray: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism iyo Avalanche (pools qaabka Uniswap v2/v3)."
@@ -11128,16 +11093,12 @@
     },
     "checklist": {
       "title": "Bilowga",
-      "subtitle": "Tallaabooyin gaaban si aad naftaada ugu dejiso Riftn.",
       "progress": "{{done}} oo ah {{total}} la dhammaystiray",
-      "go": "I geey",
       "done": "Calaamadee sidii loo dhammaystiray",
-      "skip": "Ka bood tallaabadan",
       "dismiss": "Qari tallaabooyinka bilowga",
       "reopen": "Fur hagaha",
       "finishedTitle": "Taasi waa wax walba — si wanaagsan loo sameeyay.",
-      "finishedBody": "Mahadsanid inaad noo sheegtay sida tallaabo kasta u dhacday. Jawaabahaagu waxay si toos ah u aadaan dadka wax dhisaya.",
-      "chip": "Bilowga"
+      "finishedBody": "Mahadsanid inaad noo sheegtay sida tallaabo kasta u dhacday. Jawaabahaagu waxay si toos ah u aadaan dadka wax dhisaya."
     },
     "rating": {
       "question": "Ma fududayd?",
@@ -11525,7 +11486,6 @@
     "app": {
       "newDesign": "Naqshad cusub",
       "yourDesigns": "Naqshadahaaga",
-      "noDesigns": "Naqshadaha aad samayso waxaa lagu kaydiyaa taleefankan, halkanna way ka muuqdaan.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Sheeko",
       "aspectPost": "Boost",
@@ -15822,22 +15782,15 @@
   },
   "liveStudio": {
     "preview": "Horudhac",
-    "settingsLinkBody": "Ogeysiisyada gunnada, yoolalka iyo in ka badan oo ku dul yaal baahimahaaga, ku habee Istuudiyaha Tooska ah.",
     "title": "Istuudiyaha Tooska ah",
     "widgets": "Qalabka (Widgets)",
     "controls": {
       "title": "Xakamaynta degdegga ah",
-      "intro": "Wixii badhtamihii. Beddel kasta wuxuu u hayaa qof kasta oo daawanaya, barnaamijka iyo OBS, ilaa aad dib u rogto.",
       "alertsPaused": "Jooji digniinta",
-      "alertsPausedHint": "Ma jiro hadiyad, raac ama xeer digniino shaashadda. La-taliyayaasha, yoolalka iyo sanduuqa sheekaysiga ayaa sii socda.",
       "soundsMuted": "Codadka digniinta Mute",
-      "soundsMutedHint": "Qawaaniintaadu waxay joojiyaan inay ku ciyaaraan dhawaaqyada.",
       "readAloudMuted": "Jooji akhriska-aloud",
-      "readAloudMutedHint": "Farriimaha hadiyadaha iyo khadadka xeerka mar dambe lama akhriyo.",
       "failed": "Beddelkaas isma beddelin ee isku day mar kale."
     },
-    "subtitle": "Digniinta iyo widget-yada durdurradaada",
-    "intro": "Wax kasta oo aad halkan ku darto waxay ka muuqdaan durdurradaada daawadayaasha kasta ee barnaamijka Riftn — haddii aad si toos ah uga tagto taleefankaaga, biraawsarka, kaarka qabashada ama encoder.",
     "open": "Furan Studio Live",
     "settingsLinkTitle": "Digniinta iyo widget-yada",
     "landscape": "Muuqaalka Muuqaalka",
@@ -15849,7 +15802,6 @@
     "visible": "Muuji qulqulka",
     "remove": "Ka saar widget-ka",
     "settings": "Dejinta",
-    "selectHint": "Dooro widget ah si aad u bedesho.",
     "noSettings": "Widget-kan ma laha wax la dejin karo.",
     "test": "Digniinta Imtixaanka",
     "testHint": "Digniino tijaabo ah ayaa halkan iyo meel kale ka ciyaara. Daawadayaashu waligood ma arkaan iyaga.",
@@ -15893,30 +15845,6 @@
       "streamer_level": "Heerka Streamer",
       "tip_jar": "Jar hadiyad ah"
     },
-    "hints": {
-      "spin_wheel": "Halka giraangiraha ku jira xeerarkaaga ay wareegaan",
-      "tip_alert": "Waxay u dabaaldegtaa talooyin kasta, oo si weyn loo cabbiray heerarkeeda",
-      "follow_alert": "Muuji raac kasta oo cusub",
-      "subscribe_alert": "Muuji isticmaale kasta oo cusub",
-      "share_alert": "Muuji marka qof la wadaago durdurkaaga",
-      "join_alert": "Wuxuu soo dhaweynayaa daawadayaasha oo dhan marka ay yimaadaan",
-      "goal_bar": "Talooyinka raadraaca ama kuwa raacsan ee ku wajahan bartilmaameed",
-      "top_supporters": "Tiippers-kaaga ugu weyn ee qulqulkan",
-      "viewer_count": "Imisa qof ayaa daawanaya",
-      "text": "Khadka qoraalka ama saddex meelood oo ka hooseeya",
-      "frame": "Xuduud ku wareegsan durdurkaaga",
-      "stream_timer": "Muuji intee in le 'eg ayaad baahisay",
-      "reaction_counter": "Xisaab falcelin kasta oo baahintaadu hesho",
-      "event_feed": "Hadiyadihii ugu dambeeyay, kuwa raacsan, macaamiisha iyo dadka la wadaagaya baahintaada",
-      "chat_box": "Muuji farriimaha sheekaysiga ee baahintaada shaashadda",
-      "ticker": "Khadka qoraalkaaga oo ku xardhan shaashadda oo dhan",
-      "rule_alert": "Halka digniinta sharciyadaada ay ka muuqato",
-      "poll": "Codadkaaga siidaadka ah, oo leh buton codad oo kasta filah",
-      "subathon_timer": "Countdown oo gift, follow iyo subscription-ka dib u celiya",
-      "points_board": "Daawayaashaada ugu sarreeya points-ka oo ka yimid daawista iyo bixinta",
-      "streamer_level": "Heerkaaga qulqulka iyo isbuuclaha, laga soo bilaabo astaantaada",
-      "tip_jar": "Dheriga oo buuxiya sida hadiyadaha la bixiyo ay u soo galaan"
-    },
     "fields": {
       "plain": "Caadi",
       "style": "Qaabka",
@@ -15956,11 +15884,8 @@
       "inVideo": "Muuqaalkayga (OBS)",
       "title": "Isticmaal OBS",
       "connected": "OBS isku xira",
-      "notConnected": "OBS kuma xirna",
       "showIn": "Muuji widgets-kaaga",
       "inApp": "Badiyadka to Riftn app",
-      "inAppHint": "Codsi kasta oo daawadayaal ah wuxuu ku jiidaa durdurkaaga. Waxay ka shaqeysaa taleefankaaga, biraawsarka, kaarka qabashada ama OBS, mana kugu kacayso wax.",
-      "inVideoHint": "OBS waxay ku gubtaa sawirkaaga, sidaa darteed waxay ku jiraan dib-u-celintaada iyo meel kasta oo durdurkaaga laga daawado.",
       "warnDoubles": "OBS overlay-kaaga ayaa ku xiran, laakiin widgets-kaaga ayaa sidoo kale loo dejiyay inay muujiyaan barnaamijka Riftn, sidaa darteed daawadayaashu waxay arkaan feejignaan kasta laba jeer.",
       "switchToVideo": "Ku muuji fiidiyowgayga halkii",
       "warnNoObs": "No OBS overlay hadda waa la xidhiidha. Ilaa aad ku darto isha biraawsarka, daawadayaashu ma arki doonaan widgets-kaaga.",
@@ -15978,7 +15903,6 @@
       "wheelSegments": "Qaybaha Wheel, hal xariiq",
       "wheelHint": "Inta u dhaxaysa 2 iyo 12. Riftn wuxuu doortaa meesha giraangiraha uu istaago, sidaa darteed qof kasta oo daawanaya wuxuu arkaa natiijo isku mid ah. Isticmaal {result} in digniin ah, akhri-aloud ama ficil wada sheekaysi si aad u magacawdo.",
       "title": "Xeerarka",
-      "intro": "Marka wax ku dhaco durdurkaaga, Riftn wuxuu sameeyaa waxa aad doorato: wuxuu muujinayaa feejignaan, wuxuu ciyaaraa dhawaaq, wuxuu akhriyaa wax cod dheer, qoraallo ku jira sheekadaada ama wuxuu u sheegaa Discord-kaaga.",
       "add": "Ku dar xeer",
       "limit": "Waxaad gaadhay xadka {{count}} rules.",
       "loadFailed": "Qaynuunnadaada lama qaadi karo. Dib u cusboonaysii bogga si aad u tijaabiso mar kale.",
@@ -16100,7 +16024,6 @@
       "votes_one": "{{count}} cod",
       "votes_other": "{{count}} cod",
       "replaceHint": "Codad cusub bilaabista wuxuu xiraa kan furan.",
-      "widgetHint": "Waxaa lagu tusaya codadkaaga siidaadka ah. Riftn app-ka daawayaashu waxay gacan ku dhigaan filah; OBS-ka waxaa lagu sheegaa inay qoraan {{command}} iyo lambar ku chat-ka.",
       "sample": {
         "a": "Wax cusub",
         "b": "Wax duwan oo gaarka ah",
@@ -16110,19 +16033,16 @@
     "moderation": {
       "noModerators": "Weli ma jiraan maamulayaal.",
       "title": "Ilaalinta hadalkaan",
-      "intro": "Xeerarka hadalkaan hoose hadalkaan buuxa. Waxay mar walba gaadhin Riftn's hadalkaan guud: qof aad xad ka dhigtid halkan weli kara hadal meel kasta.",
       "loadFailed": "Xeerarka ilaalinta hadalkaan lama soo qaadi karin. Dib u celceliso bogga si aad isku day mar kale.",
       "save": "Kaydi xeerarka hadalkaan",
       "saved": "Xeerarka hadalkaan waa la kaydiyey.",
       "saveFailed": "Isbeddel taasi lama kaydin karin.",
       "slowMode": "Habka joojiinta",
-      "slowModeHint": "Mudada ay ilaaliyaha kasta u sugto inta u dhexeeya hadalkaan. Adiga iyo moderators-kaaga waxay mar walba sugaan.",
       "off": "Dhameystir",
       "seconds_one": "{{count}} ilbiriqsi",
       "seconds_other": "{{count}} ilbiriqsi",
       "followersOnly": "Ardayda kaliya",
       "subscribersOnly": "Subscribers kaliya",
-      "subscribersOnlyHint": "Waxay ka dhaafisaa ardayda kaliya.",
       "bannedWords": "Ereyada xad lagu dhigay",
       "bannedWordsHint": "Kala sooc komma. Ereyga qofka u silsilaysa xarf xarf lama gudbiso.",
       "wordAction": "Markay qof mid isticmaalo",
@@ -16154,7 +16074,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Countdown oo ku jira stream-kaaga. Hadii la bixiyo gift, follow iyo subscription walbaa waqti ku daree, sidaas darteed roommada kugu jira live.",
       "secondsPerThousand": "Ilbiriqsi oo lagu daree per 1,000 calaamado oo la bixiyay",
       "secondsPerFollow": "Ilbiriqsi oo lagu daree per follow",
       "secondsPerSubscribe": "Ilbiriqsi oo lagu daree per subscription",
@@ -16166,14 +16085,12 @@
       "stop": "Jooji",
       "addFive": "Ku dar 5 daqiiqo",
       "removeFive": "Ka tuur 5 daqiiqo",
-      "failed": "Taas ma shaqeyn. Isku day mar kale.",
-      "widgetHint": "Waxaa muujinaya countdown-ka subathon-kaaga. Billow iska billow Subathon panel-ka Live Studio-ga."
+      "failed": "Taas ma shaqeyn. Isku day mar kale."
     },
     "points": {
       "title": "Daawayaasha sadiqada leh",
       "intro": "Daawayaashu waxay kasab u yeeshaan point mid kasta oo daqiiqad ay kugu daawaan iyo mid kasta oo 100 calaamado ay bixiyaan. Chat iyo reactions waxay waxba kasbaan maayo, sidaas darteed points-ka lama karbaari karo.",
-      "empty": "Waxba oo points ah oo aan jirin. Waxay ku koraan sida ay dadku daawaan iyo bixiyaan.",
-      "widgetHint": "Ku dar Loyal viewers widget-ka si aad muujiso listaanka-ga stream-kaaga."
+      "empty": "Waxba oo points ah oo aan jirin. Waxay ku koraan sida ay dadku daawaan iyo bixiyaan."
     },
     "destinations": {
       "platform": "Madal",
@@ -16189,7 +16106,6 @@
         "connecting": "Waa la xidhayaa"
       },
       "title": "Meelaha multistream-ka",
-      "intro": "Hal mar toos uga bax Riftn, tooskaagana waxaan u gudbinaynaa madal kasta oo halkan ka shidan, bilaash. Wuxuu bilaabmaa dhawr ilbiriqsi gudahood marka aad toos u baxdo.",
       "add": "Ku dar meel",
       "empty": "Weli meelo ma jiraan. Ku dar Twitch, YouTube, Kick ama server RTMP kasta.",
       "server": "URL-ka server-ka",
@@ -16712,7 +16628,6 @@
       "day": "Maalin",
       "month": "Bil",
       "year": "Sannad",
-      "sub": "Dhalashadaadu waa qarsoon tahay. Dooro muuqaal, waad beddeli kartaa waqti kasta.",
       "birthday": "Taariikhda dhalashada",
       "pick": "Dooro dhalashadaada",
       "invalid": "Geli taariikhda dhalashadaada oo dhammaystiran.",
@@ -16721,12 +16636,10 @@
     },
     "name": {
       "title": "Magacaaga",
-      "placeholder": "Magacaaga",
-      "sub": "Kani waa magaca dadku ku arkaan qoraalladaada."
+      "placeholder": "Magacaaga"
     },
     "card": {
       "name": "Magacaaga",
-      "followers": "kuwa raacsan",
       "interests": "Xiisahaaga",
       "following": "la raaco"
     },
@@ -16753,33 +16666,25 @@
     "preview": "Muuqaal hore",
     "username": {
       "title": "@username-kaaga",
-      "sub": "Xarfo, tirooyin iyo underscore. Waad beddeli kartaa goor dambe.",
       "yours": "@{{name}} adigaa leh"
     },
     "photo": {
       "title": "Sawirkaaga",
-      "sub": "Ikhtiyaari. Dadku si dhakhso ah ayay u raacaan wejiyada.",
       "choose": "Dooro sawir",
       "change": "Dooro mid kale"
     },
     "interests": {
-      "title": "Xiisahaaga",
-      "sub": "Dooro ugu yaraan 3. Waxay ku horreeyaan qaybahaaga."
+      "title": "Xiisahaaga"
     },
     "people": {
       "title": "Dadkaaga",
-      "sub": "Taabo si aad u raacdo. Qoraalladooda ayaa buuxinaya feed-kaaga La raaco.",
-      "empty": "Hadda ma jiraan talooyin. Explore waxaa ku jira dad badan oo la helo.",
       "followers": "{{count}} raacayaal"
     },
     "done": {
-      "title": "Waad qurux badan tahay, {{name}}",
-      "sub": "Qof kasta ayaa arkaya kaarkan maanta laga bilaabo.",
-      "eyebrow": "Profile-ku waa shaqaynayaa"
+      "title": "Waad qurux badan tahay, {{name}}"
     },
     "enter": "Gal Riftn",
     "pickMore": "Dooro {{count}} kale",
-    "cardHint": "Sidan ayay dadku kuu arki doonaan",
     "followFailed": "Lama raaci karin. Isku day mar kale."
   },
   "tokenPayments": {

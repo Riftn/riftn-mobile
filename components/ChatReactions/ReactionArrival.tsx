@@ -20,7 +20,7 @@
  * row, where the next row or the list edge would cover them. A chip with no
  * scope above it just pops. Reduced motion: count change only.
  */
-import React, { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { getAppPrefs } from "../../hooks/useAppPrefs";
@@ -371,10 +371,19 @@ export const ReactionGlyph = memo(function ReactionGlyph({ messageId, emoji, add
   const scope = useContext(ScopeContext);
   const reduceMotion = useReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;
-  const shown = useRef(new Animated.Value(1)).current;
+  // React state, not an animated value: the row redraws while the emoji is in
+  // the air, which put an animated 0 back and left the chip empty after landing.
+  const [waiting, setWaiting] = useState(false);
   const before = useRef<readonly string[] | null>(null);
   const player = useClipPlayer();
   const box = Math.round(size * CLIP_BOX);
+  // Read while drawing: a slow phone runs the effect below a second after a
+  // chat opened, and every reaction already there flew in as if it was new.
+  const hostAge = useRef<number | null>(null);
+  if (hostAge.current === null) {
+    const seen = hostSeenAt.get(messageId);
+    hostAge.current = seen === undefined ? 0 : Date.now() - seen;
+  }
 
   const bump = useCallback((strength = 1) => {
     const s = 1 + 0.24 * strength;
@@ -384,7 +393,8 @@ export const ReactionGlyph = memo(function ReactionGlyph({ messageId, emoji, add
     ]).start();
   }, [scale]);
 
-  useEffect(() => {
+  // Before the first frame, so a new chip never shows its emoji ahead of the flight.
+  useLayoutEffect(() => {
     const prev = before.current;
     before.current = addresses;
     let arrived = false;
@@ -393,8 +403,7 @@ export const ReactionGlyph = memo(function ReactionGlyph({ messageId, emoji, add
       const key = `${messageId}|${emoji}`;
       const known = chipsSeen.has(key);
       chipsSeen.add(key);
-      const seen = hostSeenAt.get(messageId);
-      if (!known && seen !== undefined && Date.now() - seen > HOST_SETTLE_MS) {
+      if (!known && (hostAge.current ?? 0) > HOST_SETTLE_MS) {
         arrived = true;
         mine = includes(addresses, me);
       }
@@ -429,12 +438,12 @@ export const ReactionGlyph = memo(function ReactionGlyph({ messageId, emoji, add
       if (armed) player.begin(false);
       return;
     }
-    if (fresh) shown.setValue(0);
+    if (fresh) setWaiting(true);
     let landed = false;
     const land = () => {
       if (landed) return;
       landed = true;
-      shown.setValue(1);
+      setWaiting(false);
       bump(mine ? 1 : 0.7);
       if (armed) player.begin(true);
     };
@@ -453,14 +462,15 @@ export const ReactionGlyph = memo(function ReactionGlyph({ messageId, emoji, add
       });
     });
     // A lost flight must never leave the chip blank.
-    setTimeout(() => { if (!landed) { landed = true; shown.setValue(1); if (armed) player.begin(false); } }, bloom ? (art?.ms ?? 0) + 3000 : 1600);
+    setTimeout(() => { if (!landed) { landed = true; setWaiting(false); if (armed) player.begin(false); } }, bloom ? (art?.ms ?? 0) + 3000 : 1600);
     // Only a change in who reacted can be an arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addresses]);
 
   const clip = player.clip;
   return (
-    <Animated.View ref={ref} collapsable={false} style={{ opacity: shown, transform: [{ scale }], alignItems: "center", justifyContent: "center" }}>
+    <Animated.View ref={ref} collapsable={false} style={{ transform: [{ scale }], alignItems: "center", justifyContent: "center" }}>
+     <View collapsable={false} style={{ opacity: waiting ? 0 : 1, alignItems: "center", justifyContent: "center" }}>
       <Animated.View style={{ opacity: player.stillOpacity }}>
         {still ?? <Text style={[{ fontSize: size, includeFontPadding: false, textAlignVertical: "center" }, textStyle]}>{emoji}</Text>}
       </Animated.View>
@@ -477,6 +487,7 @@ export const ReactionGlyph = memo(function ReactionGlyph({ messageId, emoji, add
           />
         </Animated.View>
       ) : null}
+     </View>
     </Animated.View>
   );
 });

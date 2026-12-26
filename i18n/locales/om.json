@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Halluu ababoo",
     "allTitle": "Halluu ababoo haasaa hundaaf",
-    "allHint": "Ergaawwan kee haasaa hundumaa keessatti halluu kenna. Halluun haasaa sanaa ammas dursa qaba.",
     "resetTheme": "Gara durtii dhimmichaatti deebisi"
   },
   "netError": {"friendly": "Rakkoo walqunnamtii. Maaloo interneetii kee mirkaneessiitii irra deebi'ii yaali."},
@@ -2265,7 +2264,7 @@
     "aa2c45a2661e": "Sochii Kling kan saffisaa sagalee wal-simate waliin",
     "aa86f8f06a80": "Sooshaalistii",
     "ab9ea682af4e": "Afaan Orijinaala",
-    "abfe6d40e5fc": "Haasaa-gara-Barreeffamaatti",
+    "4dfe412f5171": "Haasaa-gara-Barreeffamaatti",
     "ad2cbb28a08f": "Subscriber Qofaaf",
     "adad75f48d49": "Sagalee gadi bu'aa",
     "ae16d3d53b5c": "/gulaala",
@@ -3452,14 +3451,6 @@
     "extractDataDesc": "Deetaa kee hundaa buufi",
     "download": "Buufi",
     "dataExportSubmitted": "Gaaffiin deetaa baasuu ergameera.",
-    "geoBlocking": "Goo-Blokii",
-    "geoBlockingDesc": "Biyyoota addaa irraa dhufan akka sirna kee hin ilaalleen bloke'ii",
-    "selectCountries": "Biyyoota bloke'uu barbaaddan filadhu...",
-    "countryBlocked": "biya bloke'ame",
-    "countriesBlocked": "biyyoota bloke'aman",
-    "blockCountries": "Biyyoota Bloke'i",
-    "searchCountries": "Biyyoota barbaaddan barbaadi...",
-    "noCountriesFound": "Biyyoonni hin argaman",
     "theme": "Mata-duree",
     "layout": "Teessuma",
     "media": "Miidiyaa",
@@ -3499,8 +3490,6 @@
     "autoPlay": "Ofiin Taphadhu",
     "autoplayPausePrompt": "Qindaa'ina ofiin taphachiisuu",
     "autoPlayDesc": "Viidiyoowwan fiidii keessaa ofiin taphadhu",
-    "autoPlayMuted": "Taphachiisa ofumaa sagalee malee jalqabi",
-    "autoPlayMutedDesc": "Viidiyoon ofumaan taphatan yeroo hunda sagalee malee jalqabu",
     "showAnimations": "Sochii Agarsiisi",
     "showAnimationsDesc": "Ce'umsa lallaafaa fi dhiibbaa bansi",
     "coinPlacement": "Muxannoo Muxannoo",
@@ -3577,10 +3566,6 @@
     "note": "Hubachiisa",
     "loginDescription": "Qindaa'ina herregaa bulchuuf seeni.",
     "account": "Herrega",
-    "activeChain": "Sansalata Sochii Qabu",
-    "activeChainDesc": "Neetwork olkaa'uu, madaallii fi daldalaaf itti fayyadamtu filadhu.",
-    "chainSwitchUnavailable": "Yeroo deeggarsa sansalata hedduu xumurrutti jijjiirraan sansalataa yeroodhaaf hin argamu. Nu eegaa!",
-    "chainActive": "Si'aawaa",
     "gasSponsorship": "Ispoonsara Gaasii",
     "gasActive": "Si'aawaa",
     "gasOff": "Dhaamsuu",
@@ -3590,7 +3575,6 @@
     "dataSaverDesc": "Fayyadama suuraa & viidiyoo hir'isuu",
     "highQualityImages": "Suuraawwan qulqullina olaanaa",
     "highQualityImagesDesc": "Yeroo hunda kan jalqabaa fe'i. Iskiriinii guutuun duraanuu ni hojjeta",
-    "comingSoon": "Dhiyootti",
     "accountPrivacy": "Iccitii Herregaa",
     "accountPrivacyDesc": "Akkaawuntii dhuunfaa, hordoftoota dhoksaa",
     "activeSessions": "Kutaawwan Sochii Qaban",
@@ -3890,7 +3874,6 @@
       "hintDeny": "Sirnoonni AI fi crawlers mallattoo kana kabajan sagalee, hojii aartii fi barreeffama keessan irratti akka hin leenjifamne gaafatamna. Crawlers kanneen mallattoo tuffatan ittiin hin ugguraman.",
       "saved": "Filannoon leenjii AI qusatameera"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "ANIBAA",
     "exportPkCopy": "Keyii dhoksaa kopii godhi",
     "e2eAutomatic": "Automaatiikii",
@@ -6077,7 +6060,6 @@
     "loadFailed": "Dhangala'aa kee fe'uu hin dandeenye. Ammas yaaluuf gadi harkisi.",
     "mobileIntro": "Dhangala'oonni kan ijaaramanii fi kanfaasiin weeb irratti hojjetamu. Asirratti dhangala'aa akkaawuntii keessan irratti argamu dubbisuu, qooduu, maqaa jijjiiruu fi qulqulleessuu dandeessu.",
     "mobileIntroReadOnly": "Dhangala'aa akkaawuntii keessan irratti argamu dubbisaa, qoodaa, maqaa jijjiiruu fi qulqulleessaa.",
-    "newFlowOnCanvas": "Dhangala'aa haaraa kanfaasi irratti",
     "noFlows": "Hanga ammaatti akkaawuntii keessan irratti dhangala'aan hin jiru.",
     "node": "Noodii",
     "nodeCount_one": "{{count}} noodi",
@@ -6101,7 +6083,6 @@
     "audioSavePending": "Sagaleen qophaa'eera, garuu kuusaa dhuunfaa keessatti olkaa'uun isaa eegaa jira. Fudhachuuf itti fufi.",
     "freeResultUnknown": "Deebiin hojii bilisaa addaan citeera. Ofumaan ammas hin ergamu. Hojii bilisaa irra deebi'ii yaali filadhu, itti aansee itti fufi; kaffaltiin kee fi hojiiwwan biroo ni eegamu.",
     "formAuthor": "Flow gulaali",
-    "formAuthorHint": "Galchii gosa qaban waliin flow ijaari. Asitti olkaa'i, ykn kanvaasii weebii irratti qindeessi.",
     "chooseSavedMedia": "Miidiyaa olkaa'ame filadhu",
     "formInput": "Galchii: {{handle}}",
     "reviewRun": "Hojii ilaali",
@@ -7122,7 +7103,6 @@
       "rightNotHeld": "Ofii keetii mirga kana hin qabdu",
       "customTitle": "Mata duree aadaa",
       "customTitlePlaceholder": "Ammantaa",
-      "customTitleHint": "Bakka baajii Bulchaa durtii agarsiifameera.",
       "saveChanges": "Jijjiirama qusadhu",
       "promote": "Guddisuu",
       "tabs": {
@@ -7184,7 +7164,6 @@
       "muteTitle": "{{name}} callisi",
       "banTitle": "{{name}} hidhaa",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} irraa {{max}}",
       "moveRuleUp": "Labsii ol fudhi",
       "moveRuleDown": "Labsii gadi fudhi",
       "deleteRule": "Labsii balleesi",
@@ -7272,7 +7251,6 @@
       "inviteExpiryLabel": "Yeroon xumurama",
       "inviteLimitLabel": "Daangaa miseensa",
       "inviteRequireApproval": "Akkamii adminitti mirkanaa'uu",
-      "inviteRequireApprovalHint": "Namootni linki kana fayyadamtan dura galuu keessaniif mirkanaa'uu qabu.",
       "createLink": "Link uumuu",
       "noInvites": "Akkamii linki erga hin qabne. Namoota bilisummaa itti waamuuuf tokko uumi.",
       "permissionsUpdated": "Hayyamootni haaromfamaniiru",
@@ -7286,10 +7264,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "Sa'aatii 1"
       },
-      "slowModeOffHint": "Miseensonni ergaa osoo hin turin erguu danda'u.",
-      "slowModeOnHint": "Miseensonni ergaa tokko {{label}} booda erguu danda'u. Adminni bilisummaa qabu.",
       "defaultPermissions": "Hayyamootni miseensotaa bu'uuraa",
-      "defaultPermissionsHint": "Namootni hundi as irratti maal gochuu danda'an hayyamootni admin yoo itti hin jenne.",
       "slowModeTitle": "Akkamiin bilisummaa",
       "log": {
         "verbs": {
@@ -7412,7 +7387,6 @@
       "cleared": "Namni kamiyyuu irra deebi'ee makamuu danda'a",
       "saveFailed": "Seera abbootii olkaa'uu hin dandeenye",
       "title": "Abbootii qofa",
-      "explain": "Baallamoota token kana qaban qofatu makamee haasa'uu danda'a. Hafteen yeroo namni makamu chain irraa dubbifama.",
       "dehubTokens": "Tokenoota Riftn",
       "otherToken": "Token biraa",
       "token": "Kontiraaktii token",
@@ -7426,18 +7400,11 @@
       "bannedWords": "Jechoota dhorkaman",
       "floodMax": "Ergaa {{count}}",
       "saved": "Eegame",
-      "wordCount": "{{count}} jechoota",
       "title": "Too'annoo ofumaan",
-      "hint": "Ergaa osoo namni tokko hin argin dhorkee ergaa ergeef sababa itti hima. Abbootiin fi bulchitoonni gonkumaa hin dhorkaman.",
-      "enabled": "Too'annoon ofumaan banaa",
-      "bannedWordsHint": "Sararaan tokko yookaan qoodduun. Jechoota guutuu qofa, akkasumas barreeffamni addaan fageessame kan akka s.c.a.m ni qabama.",
       "bannedWordsPlaceholder": "gowwoomsaa\nrug pull",
       "blockLinks": "Liinkiiwwan dhorki",
-      "blockLinksHint": "Liinkiiwwan marsariitii alaa fi afeerraa Telegram/Discord. Liinkiiwwan Riftn ammas ni hojjetu.",
       "repeats": "Irra deebii dhorki",
-      "repeatsHint": "Namni tokko sarara wal fakkaataa daqiiqaa 10 keessatti akka hin ergine dhorka.",
       "flood": "Lolaa ittisi",
-      "floodHint": "Nama tokkoof sekondii {{seconds}} hundaatti ergaa {{max}} hin caalle.",
       "noAccess": "Abbaa fi bulchitoota qofatu qindaa'ina kana jijjiiruu danda'a.",
       "saveFailed": "Olkaa'uu hin dandeenye. Irra deebi'ii yaali.",
       "saveWords": "Jechoota olkaa'i",
@@ -7459,10 +7426,8 @@
     "changeBanner": "Baanara jijjiiri",
     "changeAvatar": "Suuraa jijjiiri",
     "buyBot": {
-      "title": "Boota bittaa",
       "any": "Hammamtaa kamiyyuu",
       "enabled": "Akeekkachiisa bittaa maxxansi",
-      "hint": "Bittaa ${{symbol}} hunda erga raawwatamee daqiiqaa tokko booda haasawa kana keessatti maxxansa.",
       "minUsd": "Bittaa xiqqaa maxxanfamu",
       "noToken": "Mata-duree garee irraa token tokko walqabsiisi (gulaali, achii Ticker) bittaan hundi haasawa kana keessatti mul'ata.",
       "unsupported": "${{symbol}} chain yookaan gosa pool boonni bittaa ammallee hin hordofne irra jira. Kan deeggaraman: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism fi Avalanche (pool akkaataa Uniswap v2/v3)."
@@ -11143,16 +11108,12 @@
     },
     "checklist": {
       "title": "Eegaluu",
-      "subtitle": "Si'a muraasa si ofii kee Riftn irratti qopheessuuf.",
       "progress": "{{done}} irraa {{total}} xumurame",
-      "go": "Ana fudhu",
       "done": "Akkuma xumurame merii godhi",
-      "skip": "Si'a kana dhiisi",
       "dismiss": "Riftn eegaluu kana dhoksu",
       "reopen": "Hujii kana bana",
       "finishedTitle": "Kun hundi xumurameera — gaariidha.",
-      "finishedBody": "Si'a hundumaa maal akka ta'e nuuf himuu kee galatoomi. Deebiin kee nama hojjetaa jiru bira darba.",
-      "chip": "Eegaluu"
+      "finishedBody": "Si'a hundumaa maal akka ta'e nuuf himuu kee galatoomi. Deebiin kee nama hojjetaa jiru bira darba."
     },
     "rating": {
       "question": "Kun salphaa turee?",
@@ -11577,7 +11538,6 @@
     "app": {
       "newDesign": "Dizaayinii haaraa",
       "yourDesigns": "Dizaayinoota kee",
-      "noDesigns": "Dizaayinoonni ati hojjettu bilbila kana irratti olkaa'amanii asitti mul'atu.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Seenaa",
       "aspectPost": "Maxxansa",
@@ -15875,21 +15835,14 @@
   "liveStudio": {
     "controls": {
       "title": "To'annoo saffisaa",
-      "intro": "Walakkaa sululaaf. Tokkoon tokkoon switch nama ilaalu hundaaf, appii keessatti fi OBS keessatti, hanga duubatti garagalchitanitti qabata.",
       "alertsPaused": "Akeekkachiisa dhaabbii",
-      "alertsPausedHint": "Kenna, hordoffii ykn seera akeekkachiisa iskiriinii irratti hin jiru. Lakkaawwattoota, goolii fi saanduqa marii itti fufa.",
       "soundsMuted": "Sagalee akeekkachiisa afaan qabachiisu",
-      "soundsMutedHint": "Seerri kee sagalee taphachuu dhiisa.",
       "readAloudMuted": "Sagalee ol kaastee dubbisuu dhiisi",
-      "readAloudMutedHint": "Ergaan kennaa fi sararoonni seeraa kana booda hin dubbifaman.",
       "failed": "Jijjiirraan sun hin jijjiiramne. Ammas yaalaa."
     },
     "title": "Live Studio",
-    "subtitle": "Alartii fi widijetii keessan",
-    "intro": "Wanti hunduu ati asii dabaltu akka video keessan irra mul'ata, nama ilaaluu hunduu Riftn app keessatti - yoo telefoonka kee, browser, capture card ykn encoder irraa live ta'u.",
     "open": "Live Studio Banaa",
     "settingsLinkTitle": "Alartii fi widijetii",
-    "settingsLinkBody": "Alartii tip, galii fi wanti biroo akka video keessan irra mul'atan, Live Studio keessatti qophaa'u.",
     "preview": "Dursa ilaaluu",
     "landscape": "Ciisaa",
     "portrait": "Suuraa",
@@ -15901,7 +15854,6 @@
     "visible": "Akka video irra mul'atu",
     "remove": "Widijetii haqaa",
     "settings": "Qindaa'inni",
-    "selectHint": "Widijetii tokko filadhu itti jijjiiruu.",
     "noSettings": "Widijetiin kun wanti qophaa'uu hin qabdu.",
     "test": "Alartii qoratuu",
     "testHint": "Alartii qoratuu asitti tajaajila, yoo ta'u hin tajaajilu. Nama ilaaluu alartii kun hin argatu.",
@@ -15945,30 +15897,6 @@
       "streamer_level": "Sadarkaa Streamer",
       "tip_jar": "Jaarsa kennaa"
     },
-    "hints": {
-      "spin_wheel": "Bakka girgiddaan seera kee keessa jiru itti naanna'u",
-      "tip_alert": "Gorsa hunda kabaja, hamma sadarkaa isaatti",
-      "follow_alert": "Tokkoon tokkoon hordoftoota haaraa agarsiisa",
-      "subscribe_alert": "Tokkoon tokkoon maamiloota haaraa agarsiisa",
-      "share_alert": "Yeroo namni tokko stream kee qoodu agarsiisa",
-      "join_alert": "Tokkoon tokkoon daawwataa akkuma dhufaniin simata",
-      "goal_bar": "Gorsa ykn hordoftoota gara galma tokkootti hordofa",
-      "top_supporters": "Tippers keessan gurguddoon sulula kana",
-      "viewer_count": "Namoonni meeqa ilaalaa jiru",
-      "text": "Sarara barruu ykn sadaffaa gadii",
-      "frame": "Daangaa naannoo sulula keetii",
-      "stream_timer": "Yeroo hangamii akka tamsaasaa turte agarsiisa",
-      "reaction_counter": "Deebiin tamsaasa kee argatu hunda lakkaa'a",
-      "event_feed": "Kennaawwan haaraa, hordoftoota, subscribers fi namoota tamsaasa keessan qooddatan",
-      "chat_box": "Ergaawwan marii tamsaasa keessanii iskiriinii irratti agarsiisa",
-      "ticker": "Sarara barruu mataa keetii kan iskiriinii irratti qaxxaamuru",
-      "rule_alert": "Bakka ogeeyyii seera keessan mul'atu",
-      "poll": "Gaaffii live kee, buutina jiddaa filannoo tokkoon tokkoon irratti",
-      "subathon_timer": "Lakkoofsa duubatti deebi'uu kan kennaa, hordofuu fi maallaqa galchuun duubatti dhiibu",
-      "points_board": "Daawwattoota kee olaanoo qabxii ilaaluu fi kennaa kennuu irraa",
-      "streamer_level": "Sadarkaa streamer keessanii fi streak torban torbaniin, profile keessan irraa",
-      "tip_jar": "Jaarsi akka kennaa kaffaltii qabuutti guutu ni seena"
-    },
     "fields": {
       "banner": "Baanarii",
       "style": "Akkaataa",
@@ -16007,12 +15935,9 @@
     "obs": {
       "title": "OBS waliin fayyadamaa",
       "connected": "OBS walitti hidhame",
-      "notConnected": "OBS hin hidhamne",
       "showIn": "Wiijetoota kee agarsiisi",
       "inApp": "Riftn app keessatti",
-      "inAppHint": "Appiin daawwataa tokkoon tokkoon isaanii stream keessan irratti isaan harkisa. Bilbila keessan, browser, capture card ykn OBS irraa kan hojjetu yoo ta'u, gatii homaa isin hin baasu.",
       "inVideo": "Viidiyoo koo (OBS) keessatti",
-      "inVideoHint": "OBS suuraa keessan keessatti guba, kanaaf irra deebi'anii taphachuu keessanii fi bakka kamiyyuu stream keessan ilaalame keessa jiru.",
       "warnDoubles": "OBS overlay kee walitti hidhameera, garuu wiijetoonni kees appii Riftn keessatti akka mul'atan qindaa'aniiru, kanaaf daawwattoonni akeekkachiisa hunda si'a lama ilaalu.",
       "switchToVideo": "Inumaayyuu viidiyoo koo keessatti isaan agarsiisi",
       "warnNoObs": "Yeroo ammaa kana OBS overlay tokkollee hin walqabsiifne. Hanga madda biraawzari itti dabaltutti, daawwattoonni wiijetoota kee hin argan.",
@@ -16031,7 +15956,6 @@
       "wheelHint": "Between 2 and 12. Riftn bakka wiiliin dhaabbatu waan filatuuf namni ilaalu hundi bu'aa wal fakkaatu arga. Maqaa itti moggaasuuf tarkaanfii akeekkachiisaa, sagalee ol kaastee dubbisuu ykn marii keessatti {result} fayyadami.",
       "placeholders": "Barreeffama kee keessatti {name}, {amount} fi {message} fayyadami. Liinkiiwwan ergaa keessaa ni haqamu.",
       "title": "Seerota",
-      "intro": "Wanti tokko yeroo dhuma keessan keessa ta'e, Riftn waan ati filatte hojjeta: ogeeyyii mul'isa, sagalee facaasa, wanti tokko afaan dubbisaa, chaatii keessan keessa barreessa ykn Discord keessan jedha.",
       "add": "Seera dabalaa",
       "limit": "Daangaa seera {{count}} gaadhee jirta.",
       "loadFailed": "Seerota keessan fe'uu hin dandeenye. Fuula irra haaromsa itti yaaliif.",
@@ -16152,7 +16076,6 @@
       "votes_one": "{{count}} jiddaa",
       "votes_other": "{{count}} jiddaa",
       "replaceHint": "Gaaffii haaraa jalqabuu gaaffii banaa ta'e cuusa.",
-      "widgetHint": "Gaaffii live kee agarsiisa. Riftn app keessatti ilaaltooti filannoo tokko cuqaasu; OBS keessatti namoonni {{command}} fi lakkoobsa barreessuu akka gaafatan ibsa.",
       "sample": {
         "a": "Wanti haaraa",
         "b": "Filannoo durii",
@@ -16161,19 +16084,16 @@
     },
     "moderation": {
       "title": "Chat moderation gochuu",
-      "intro": "Seerota chat streams keessan hunda jalatti. Isaan gonkumaa chat ijoo Riftn bira hin ga'an: namni ati asitti ugguru ammallee bakka biraa hundatti haasa'uu danda'a.",
       "loadFailed": "Sajoo jiddugaleessaa kee fe'amuu hin dandeenye. Irra deebi'ii yaaluuf fuula haaromsi.",
       "save": "Seera chat save gochuu",
       "saved": "Seerota chat save.",
       "saveFailed": "Jijjiiramni sun baraaramuu hin dandeenye.",
       "slowMode": "Haala suuta jedhu",
-      "slowModeHint": "Tokkoon tokkoon daawwataa ergaawwan gidduutti yeroo hammamii eega. Ati fi moderators kee gonkumaa hin eegdu.",
       "off": "Dhaamsuu",
       "seconds_one": "{{count}} lammaffaa",
       "seconds_other": "{{count}} sekondii",
       "followersOnly": "Hordoftoota qofa",
       "subscribersOnly": "Subscribers qofa",
-      "subscribersOnlyHint": "Hordoftoota qofa irra darba.",
       "bannedWords": "Jechoota dhorkaman",
       "bannedWordsHint": "Koomaadhaan addaan baasi. Jecha tokko qubee qubeedhaan qubeessuun hin marsu.",
       "wordAction": "Yeroo namni tokko fayyadamu",
@@ -16206,7 +16126,6 @@
     },
     "subathon": {
       "title": "Subathon jedhamuun beekama",
-      "intro": "Lakkoofsa duubatti deebi'uu stream keessan irratti. Kennaan kaffaltii qabu, hordoffii fi maallaqa galchuu hunduu yeroo dabalata, kanaaf kutaan sun akka jiraattu si taasisa.",
       "secondsPerThousand": "tokkenoota 1,000 kennaa kennameef sekondii dabalame",
       "secondsPerFollow": "Sekondii hordoffii tokkotti dabalame",
       "secondsPerSubscribe": "Sekondii maallaqa galchuu tokkoof dabalame",
@@ -16218,14 +16137,12 @@
       "stop": "Dhaabuu",
       "addFive": "Daqiiqaa 5 itti dabali",
       "removeFive": "Daqiiqaa 5 irraa kaasaa",
-      "failed": "Sun hin milkoofne. Ammas yaalaa.",
-      "widgetHint": "Lakkoofsa subathon kee gara duubaatti agarsiisa. Live Studio keessatti paanaalii Subathon irraa jalqabi."
+      "failed": "Sun hin milkoofne. Ammas yaalaa."
     },
     "points": {
       "title": "Daawwattoota amanamoo",
       "intro": "Daawwattoonni daqiiqaa si ilaalan hundaaf qabxii tokko 100 kennaa kennaniif tokko argatu. Chaat fi reactions homaa waan hin arganneef qabxiin qotamuu hin danda'u.",
-      "empty": "Qabxiin hanga ammaatti hin jiru. Namoonni akkuma ilaalanii fi kennanitti ijaaramu.",
-      "widgetHint": "Tarree kana yaa'a irratti agarsiisuuf wiijetii daawwattoota amanamoo dabali."
+      "empty": "Qabxiin hanga ammaatti hin jiru. Namoonni akkuma ilaalanii fi kennanitti ijaaramu."
     },
     "destinations": {
       "platform": "Pilaatifoormii",
@@ -16241,7 +16158,6 @@
         "connecting": "Walitti qabamaa jira"
       },
       "title": "Bakkeewwan tamsaasa baay'ee",
-      "intro": "Riftn irratti al tokko kallattiin seeni, nuti tamsaasa kee waltajjii as irratti banaman hundatti bilisaan ergina. Erga kallattiin seentee sekondii muraasa keessatti jalqaba.",
       "add": "Bakka dabali",
       "empty": "Ammaaf bakki hin jiru. Twitch, YouTube, Kick ykn sarvara RTMP kamiyyuu dabali.",
       "server": "URL sarvaraa",
@@ -16764,7 +16680,6 @@
       "day": "Guyyaa",
       "month": "Ji'a",
       "year": "Waggaa",
-      "sub": "Guyyaan dhaloota kee dhuunfaa ta'ee hafa. Bifa filadhu, yeroo kamiyyuu jijjiiruu dandeessa.",
       "birthday": "Guyyaa dhalootaa",
       "pick": "Guyyaa dhaloota kee filadhu",
       "invalid": "Guyyaa dhaloota kee guutuu galchi.",
@@ -16773,12 +16688,10 @@
     },
     "name": {
       "title": "Maqaa kee",
-      "placeholder": "Maqaa kee",
-      "sub": "Kun maqaa namoonni barreeffamoota kee irratti argan dha."
+      "placeholder": "Maqaa kee"
     },
     "card": {
       "name": "Maqaa kee",
-      "followers": "hordoftoota",
       "interests": "Fedhiiwwan kee",
       "following": "hordofaa jira"
     },
@@ -16805,33 +16718,25 @@
     "preview": "Dursee ilaaluu",
     "username": {
       "title": "@maqaa fayyadamaa kee",
-      "sub": "Qubee, lakkoofsa fi sarara jalaa. Booda jijjiiruu dandeessa.",
       "yours": "@{{name}} kan kee ti"
     },
     "photo": {
       "title": "Suuraa kee",
-      "sub": "Filannoo. Namoonni fuula dafanii hordofu.",
       "choose": "Suuraa filadhu",
       "change": "Kan biraa filadhu"
     },
     "interests": {
-      "title": "Fedhiiwwan kee",
-      "sub": "Yoo xiqqaate 3 filadhu. Ramaddiiwwan kee keessatti dursanii dhufu."
+      "title": "Fedhiiwwan kee"
     },
     "people": {
       "title": "Namoota kee",
-      "sub": "Hordofuuf tuqi. Barreeffamoonni isaanii feed Hordofaa jira kee guutu.",
-      "empty": "Amma yaadni hin jiru. Barbaadi keessa namoota dabalataa argachuu dandeessa.",
       "followers": "Hordoftoota {{count}}"
     },
     "done": {
-      "title": "Gaarii fakkaata, {{name}}",
-      "sub": "Har'a irraa kaasee namni hundi kaardii kana arga.",
-      "eyebrow": "Piroofaayiliin hojii irra jira"
+      "title": "Gaarii fakkaata, {{name}}"
     },
     "enter": "Riftn seeni",
     "pickMore": "Dabalataan {{count}} filadhu",
-    "cardHint": "Namoonni akkanatti si argu",
     "followFailed": "Hordofuu hin dandeenye. Ammas yaali."
   },
   "tokenPayments": {

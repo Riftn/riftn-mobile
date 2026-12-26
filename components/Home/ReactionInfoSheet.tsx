@@ -32,10 +32,10 @@ import {
   Platform,
   Pressable,
   SectionList,
-  ActivityIndicator,
   useWindowDimensions,
   StyleSheet,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -55,7 +55,6 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getPostLikers, type LikerUser } from "../../services/nft.service";
 import { NEGATIVE_REACTIONS, REACTION_LIST, type PostReaction } from "../../libs/reactions";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
-import { truncate } from "../../libs/strings.util";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -64,6 +63,7 @@ import { formatCount } from '../../libs/format-count';
 import ItemMenuHost from "../common/ItemMenuHost";
 import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
+import { personName } from "../../libs/person-name";
 const SHEET_FRACTION = 0.7;
 const PAGE_LIMIT = 50;
 
@@ -84,7 +84,7 @@ interface ReactionSection {
 
 const PersonRow: React.FC<{ item: LikerUser; onPress: (address: string) => void }> = memo(
   ({ item, onPress }) => {
-    const displayName = item.displayName || item.username || truncate(item.address, 12, "..");
+    const displayName = personName(item);
     const weight = engagementWeight(item.badgeBalance, undefined, item.username);
     const badge = item.hideBadgeAndBalance ? null : getBadgeUrlFor(item);
     const handlePress = useCallback(() => onPress(item.address), [onPress, item.address]);
@@ -294,9 +294,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
           </Animated.View>
 
           {loading ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <ActivityIndicator color="#8B8D90" />
-            </View>
+            <PageContentSkeleton section round count={7} style={{ paddingTop: 12 }} />
           ) : !canView ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
               <Text style={{ color: "#6F7174", fontSize: 14, textAlign: "center" }}>
@@ -337,9 +335,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
               onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loadingMore ? (
-                  <View style={{ paddingVertical: 16 }}>
-                    <ActivityIndicator color="#8B8D90" />
-                  </View>
+                  <PageContentSkeleton section round count={1} style={{ paddingVertical: 12 }} />
                 ) : null
               }
               contentContainerStyle={{ paddingBottom: 24 }}

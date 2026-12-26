@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Colore della bolla",
     "allTitle": "Colore della bolla per tutte le chat",
-    "allHint": "Colora i tuoi messaggi in ogni chat. Il colore proprio di una chat ha comunque la precedenza.",
     "resetTheme": "Ripristina il colore del tema"
   },
   "netError": {"friendly": "Problema di connessione. Controlla la connessione a internet e riprova."},
@@ -812,7 +811,7 @@
     "aa2c45a2661e": "Movimento Kling più veloce con suono sincronizzato",
     "aa86f8f06a80": "Socialista",
     "ab9ea682af4e": "Lingua originale",
-    "abfe6d40e5fc": "Trascrizione di discorsi",
+    "4dfe412f5171": "Trascrizione di discorsi",
     "ad2cbb28a08f": "Solo abbonato",
     "adad75f48d49": "Botta di voto",
     "ae16d3d53b5c": "/editor",
@@ -3525,14 +3524,6 @@
     "extractDataDesc": "Scarica una copia di tutti i tuoi dati",
     "download": "Scarica",
     "dataExportSubmitted": "Richiesta di esportazione inviata. Riceverai un'email quando i dati saranno pronti.",
-    "geoBlocking": "Blocco geografico",
-    "geoBlockingDesc": "Blocca utenti da paesi specifici",
-    "selectCountries": "Seleziona paesi da bloccare...",
-    "countryBlocked": "paese bloccato",
-    "countriesBlocked": "paesi bloccati",
-    "blockCountries": "Blocca paesi",
-    "searchCountries": "Cerca paesi...",
-    "noCountriesFound": "Nessun paese trovato",
     "theme": "Tema",
     "layout": "Layout",
     "media": "Mass media",
@@ -3572,8 +3563,6 @@
     "autoPlay": "Riproduzione automatica video",
     "autoPlayDesc": "Riproduci automaticamente i video nel feed",
     "autoplayPausePrompt": "Impostazione riproduzione automatica",
-    "autoPlayMuted": "Avvia la riproduzione automatica senza audio",
-    "autoPlayMutedDesc": "I video che partono da soli iniziano sempre con l'audio disattivato",
     "showAnimations": "Mostra animazioni",
     "showAnimationsDesc": "Abilita transizioni ed effetti fluidi",
     "coinPlacement": "Posizione moneta",
@@ -3650,10 +3639,6 @@
     "note": "Nota",
     "loginDescription": "Accedi per gestire il tuo account e le impostazioni.",
     "account": "Account",
-    "activeChain": "Chain attiva",
-    "activeChainDesc": "Scegli la rete usata per caricamenti, saldi e transazioni.",
-    "chainSwitchUnavailable": "Il cambio di chain è temporaneamente non disponibile mentre completiamo il supporto multi-chain. Resta sintonizzato!",
-    "chainActive": "Attiva",
     "gasSponsorship": "Copertura del gas",
     "gasActive": "Attivo",
     "gasOff": "Disattivato",
@@ -3663,7 +3648,6 @@
     "dataSaverDesc": "Riduce il consumo di immagini e video",
     "highQualityImages": "Immagini in alta qualità",
     "highQualityImagesDesc": "Carica sempre gli originali. A schermo intero avviene già",
-    "comingSoon": "Presto",
     "accountPrivacy": "Privacy dell'account",
     "accountPrivacyDesc": "Account privato, nascondi i follower",
     "activeSessions": "Sessioni attive",
@@ -3963,7 +3947,6 @@
       "hintDeny": "Ai sistemi di intelligenza artificiale e ai crawler che rispettano questo segnale viene chiesto di non allenarsi su audio, grafica e scrittura. I cingoli che ignorano il segnale non vengono bloccati da esso.",
       "saved": "Preferenze di addestramento AI salvate"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "HO CAPITO",
     "exportPkCopy": "Copia chiave privata",
     "e2eAutomatic": "Automatico",
@@ -6109,7 +6092,6 @@
     "loadFailed": "Impossibile caricare i flussi. Tira verso il basso per riprovare.",
     "mobileIntro": "I flussi sono costruiti e scorrono sulla tela sul web. Qui puoi leggere, condividere, rinominare e riordinare i flussi sul tuo account.",
     "mobileIntroReadOnly": "Leggi, condividi, rinomina e riordina i flussi sul tuo account.",
-    "newFlowOnCanvas": "Nuovo flusso sulla tela",
     "noFlows": "Ancora nessun flusso sul tuo account.",
     "node": "Nodo",
     "nodeCount_other": "{{count}} nodi",
@@ -6133,7 +6115,6 @@
     "audioSavePending": "L'audio è pronto, ma il salvataggio nella libreria privata è in sospeso. Riprendi per recuperarlo.",
     "freeResultUnknown": "La risposta dell'attività gratuita è stata interrotta. Non verrà inviata di nuovo automaticamente. Scegli Riprova attività gratuita, poi riprendi; il pagamento e gli altri job vengono conservati.",
     "formAuthor": "Modifica flusso",
-    "formAuthorHint": "Crea un flusso con input tipizzati. Salvalo qui o organizzalo nel canvas web.",
     "chooseSavedMedia": "Scegli media salvati",
     "formInput": "Input: {{handle}}",
     "reviewRun": "Controlla l'esecuzione",
@@ -7155,7 +7136,6 @@
       "rightNotHeld": "Non hai questo diritto tu stesso",
       "customTitle": "Titolo personalizzato",
       "customTitlePlaceholder": "Amministratore",
-      "customTitleHint": "Mostrato al posto del badge amministratore predefinito.",
       "saveChanges": "Salva modifiche",
       "promote": "Promuovi",
       "tabs": {
@@ -7217,7 +7197,6 @@
       "muteTitle": "Muta {{name}}",
       "banTitle": "Banna {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} di {{max}}",
       "moveRuleUp": "Sposta regola su",
       "moveRuleDown": "Sposta regola giù",
       "deleteRule": "Elimina regola",
@@ -7305,7 +7284,6 @@
       "inviteExpiryLabel": "Scade",
       "inviteLimitLabel": "Limite membri",
       "inviteRequireApproval": "Richiedi approvazione admin",
-      "inviteRequireApprovalHint": "Le persone che utilizzano questo link devono essere approvate prima di poter aderire.",
       "createLink": "Crea link",
       "noInvites": "Ancora nessun link di invito. Creane uno per invitare direttamente le persone.",
       "permissionsUpdated": "I permessi sono stati aggiornati",
@@ -7319,10 +7297,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 ora"
       },
-      "slowModeOffHint": "I membri possono inviare messaggi senza indugio.",
-      "slowModeOnHint": "I membri possono inviare un messaggio ogni {{label}}. Gli amministratori sono esenti.",
       "defaultPermissions": "Autorizzazioni membro predefinite",
-      "defaultPermissionsHint": "Cosa possono fare tutti qui a meno che un amministratore non dica diversamente.",
       "slowModeTitle": "Modalità lenta",
       "log": {
         "verbs": {
@@ -7449,7 +7424,6 @@
       "cleared": "Chiunque può di nuovo unirsi",
       "saveFailed": "Impossibile salvare la regola possessori",
       "title": "Solo possessori",
-      "explain": "Solo i portafogli che possiedono questo token possono unirsi e chattare. I saldi vengono letti dalla chain quando qualcuno si unisce.",
       "which": "Token",
       "dehubTokens": "Token Riftn",
       "otherToken": "Un altro token",
@@ -7464,18 +7438,11 @@
       "bannedWords": "Parole bannate",
       "floodMax": "{{count}} messaggi",
       "saved": "Salvato",
-      "wordCount": "{{count}} parole",
       "title": "Auto-mod",
-      "hint": "Blocca un messaggio prima che qualcuno lo veda e spiega il motivo al mittente. Proprietari e admin non vengono mai bloccati.",
-      "enabled": "Auto-mod attivo",
-      "bannedWordsHint": "Una per riga o separate da virgola. Solo parole intere; vengono rilevate anche le grafie spaziate come s.c.a.m.",
       "bannedWordsPlaceholder": "truffa\nrug pull",
       "blockLinks": "Blocca link",
-      "blockLinksHint": "Link esterni e inviti Telegram/Discord. I link Riftn funzionano ancora.",
       "repeats": "Blocca ripetizioni",
-      "repeatsHint": "Impedisce di inviare di nuovo la stessa riga entro 10 minuti.",
       "flood": "Anti-flood",
-      "floodHint": "Al massimo {{max}} messaggi ogni {{seconds}}s per persona.",
       "noAccess": "Solo il proprietario e gli admin possono modificare queste impostazioni.",
       "saveFailed": "Impossibile salvare. Riprova.",
       "saveWords": "Salva parole",
@@ -7492,10 +7459,8 @@
     },
     "jumpToReply": "Vai al messaggio a cui si risponde",
     "buyBot": {
-      "title": "Buy bot",
       "any": "Qualsiasi importo",
       "enabled": "Pubblica avvisi di acquisto",
-      "hint": "Pubblica ogni acquisto di ${{symbol}} in questa chat, circa un minuto dopo che avviene.",
       "minUsd": "Acquisto minimo da pubblicare",
       "noToken": "Collega un token dall'intestazione del gruppo (modifica, poi Ticker) e ogni acquisto apparirà in questa chat.",
       "unsupported": "${{symbol}} è su una chain o un tipo di pool che il buy bot non monitora ancora. Supportati: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism e Avalanche (pool in stile Uniswap v2/v3)."
@@ -11273,16 +11238,12 @@
     },
     "checklist": {
       "title": "Iniziare",
-      "subtitle": "Alcuni brevi passaggi per configurarti su Riftn.",
       "progress": "{{done}} di {{total}} completati",
-      "go": "Portami lì",
       "done": "Segna come completato",
-      "skip": "Salta questo passaggio",
       "dismiss": "Nascondi i passaggi per iniziare",
       "reopen": "Apri la guida",
       "finishedTitle": "Questo è tutto — ben fatto.",
-      "finishedBody": "Grazie per averci detto come è andato ogni passaggio. Le tue risposte vanno direttamente alle persone che lo stanno costruendo.",
-      "chip": "Iniziare"
+      "finishedBody": "Grazie per averci detto come è andato ogni passaggio. Le tue risposte vanno direttamente alle persone che lo stanno costruendo."
     },
     "rating": {
       "question": "È stato facile?",
@@ -11675,7 +11636,6 @@
     "app": {
       "newDesign": "Nuovo progetto",
       "yourDesigns": "I tuoi progetti",
-      "noDesigns": "I progetti che crei vengono salvati su questo telefono e compaiono qui.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Storia",
       "aspectPost": "Pubblica",
@@ -15901,20 +15861,13 @@
     "title": "Live Studio",
     "controls": {
       "title": "Controlli rapidi",
-      "intro": "Per il mid-stream. Ogni interruttore è valido per tutti gli utenti che guardano, nell'app e in OBS, fino a quando non lo capovolgi.",
       "alertsPaused": "Sospendi avvisi",
-      "alertsPausedHint": "Nessun avviso di regalo, follow o regola sullo schermo. I contatori, gli obiettivi e la chat box continuano.",
       "soundsMuted": "Disattiva i suoni di avviso",
-      "soundsMutedHint": "Le tue regole smettono di suonare.",
       "readAloudMuted": "Interrompi lettura ad alta voce",
-      "readAloudMutedHint": "I messaggi regalo e le righe regola non vengono più letti.",
       "failed": "L'interruttore non è cambiato. Riprova."
     },
-    "subtitle": "Avvisi e widget per i tuoi stream",
-    "intro": "Tutto ciò che aggiungi qui appare sui tuoi stream per ogni spettatore nell'app Riftn, sia che tu vada in diretta dal tuo telefono, dal browser, da una scheda di acquisizione o da un encoder.",
     "open": "Apri Live Studio",
     "settingsLinkTitle": "Avvisi e widget",
-    "settingsLinkBody": "Avvisi sulle mance, obiettivi e altro ancora sui tuoi stream, configurati in Live Studio.",
     "preview": "Anteprima",
     "landscape": "Orizzontale",
     "portrait": "Verticale",
@@ -15926,7 +15879,6 @@
     "visible": "Mostra in streaming",
     "remove": "Rimuovi widget",
     "settings": "Impostazioni",
-    "selectHint": "Seleziona un widget per modificarlo.",
     "noSettings": "Questo widget non ha nulla da configurare.",
     "test": "Avvisi di prova",
     "testHint": "Gli avvisi di prova vengono riprodotti qui e da nessun' altra parte. Gli spettatori non li vedono mai.",
@@ -15970,30 +15922,6 @@
       "streamer_level": "Livello streamer",
       "tip_jar": "Vaso regalo"
     },
-    "hints": {
-      "spin_wheel": "Dove girano le ruote nelle tue regole",
-      "tip_alert": "Celebra ogni suggerimento, in base al suo livello",
-      "follow_alert": "Mostra ogni nuovo follower",
-      "subscribe_alert": "Mostra ogni nuovo abbonato",
-      "share_alert": "Mostra quando qualcuno condivide il tuo stream",
-      "join_alert": "Accoglie ogni spettatore al suo arrivo",
-      "goal_bar": "Monitora i suggerimenti o i follower verso un obiettivo",
-      "top_supporters": "I tuoi più grandi mance in questo stream",
-      "viewer_count": "Quante persone stanno guardando",
-      "text": "Una riga di testo o un terzo inferiore",
-      "frame": "Un bordo attorno al tuo stream",
-      "stream_timer": "Mostra da quanto tempo trasmetti",
-      "reaction_counter": "Conta ogni reazione che ottiene la tua trasmissione",
-      "event_feed": "Gli ultimi regali, follower, abbonati e persone che condividono la tua trasmissione",
-      "chat_box": "Mostra i messaggi di chat della trasmissione sullo schermo",
-      "ticker": "Una riga del tuo testo che scorre sullo schermo",
-      "rule_alert": "Dove vengono visualizzati gli avvisi delle tue regole",
-      "poll": "Il tuo sondaggio dal vivo, con un pulsante di voto per ogni opzione",
-      "subathon_timer": "Un countdown che i doni, i follow e gli abbonamenti fanno avanzare",
-      "points_board": "I tuoi spettatori più fedeli per punti da visualizzazioni e donazioni",
-      "streamer_level": "Il tuo livello di streamer e la tua serie settimanale, dal tuo profilo",
-      "tip_jar": "Un barattolo che si riempie quando arrivano i regali pagati"
-    },
     "fields": {
       "banner": "Banner",
       "style": "Stile",
@@ -16032,12 +15960,9 @@
     "obs": {
       "title": "Usa con OBS",
       "connected": "OBS connesso",
-      "notConnected": "OBS non connesso",
       "showIn": "Mostra i tuoi widget",
       "inApp": "Nell’app Riftn",
-      "inAppHint": "Ogni spettatore visualizza i widget sopra il tuo stream tramite la propria app. Funziona dal tuo telefono, dal browser, da una scheda di cattura o OBS e non ti costa nulla.",
       "inVideo": "Nel mio video (OBS)",
-      "inVideoHint": "OBS integra i widget nell’immagine, quindi sono presenti nei replay e ovunque il tuo stream venga visualizzato.",
       "warnDoubles": "Il tuo overlay OBS è connesso, ma i widget sono impostati per essere visualizzati anche nell’app Riftn, quindi gli spettatori vedono ogni alert due volte.",
       "switchToVideo": "Mostrali invece nel mio video.",
       "warnNoObs": "Nessun overlay OBS è collegato in questo momento. Finché non aggiungi l'origine del browser, gli spettatori non vedranno i tuoi widget.",
@@ -16056,7 +15981,6 @@
       "wheelHint": "Tra 2 e 12. Riftn sceglie dove si ferma la ruota, in modo che tutti gli spettatori vedano lo stesso risultato. Usa {result} in un'azione di avviso, lettura ad alta voce o chat per assegnargli un nome.",
       "test": "Prova",
       "title": "Regole",
-      "intro": "Quando succede qualcosa sul tuo stream, Riftn fa ciò che scegli: mostra un avviso, riproduce un suono, legge qualcosa ad alta voce, pubblica nella tua chat o informa il tuo Discord.",
       "add": "Aggiungi una regola",
       "limit": "Hai raggiunto il limite di {{count}} regole.",
       "loadFailed": "Impossibile caricare le regole. Aggiorna la pagina per riprovare.",
@@ -16177,7 +16101,6 @@
       "votes_one": "{{count}} voto",
       "votes_other": "{{count}} voti",
       "replaceHint": "L'avvio di un nuovo sondaggio chiude quello aperto.",
-      "widgetHint": "Mostra il tuo sondaggio in tempo reale. Nell'app Riftn, tocca un'opzione per votare; in OBS dice alle persone di digitare {{command}} e un numero in chat.",
       "sample": {
         "a": "Qualcosa di nuovo",
         "b": "Un vecchio favorito",
@@ -16186,19 +16109,16 @@
     },
     "moderation": {
       "title": "Moderazione chat",
-      "intro": "Regole per la chat sotto tutti i tuoi stream. Non arrivano mai nella chat principale di Riftn: qualcuno che banni qui può comunque parlare altrove.",
       "loadFailed": "Le tue impostazioni di moderazione non sono state caricate. Ricarica la pagina per riprovare.",
       "save": "Salva regole chat",
       "saved": "Regole chat salvate.",
       "saveFailed": "Questa modifica non è stata salvata.",
       "slowMode": "Modalità lenta",
-      "slowModeHint": "Quanto tempo ogni spettatore deve aspettare tra i messaggi. Tu e i tuoi moderatori non dovete aspettare.",
       "off": "Spedito",
       "seconds_one": "{{count}} secondo",
       "seconds_other": "{{count}} secondi",
       "followersOnly": "Solo follower",
       "subscribersOnly": "Solo abbonati",
-      "subscribersOnlyHint": "Sovrascrive \"solo follower\".",
       "bannedWords": "Parole bannate",
       "bannedWordsHint": "Separate con virgole. Scrivere una parola lettera per lettera non la aggira.",
       "wordAction": "Quando qualcuno usa una",
@@ -16231,7 +16151,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Un countdown sul tuo stream. Ogni dono pagato, follow e abbonamento aggiunge tempo, quindi la stanza ti tiene in diretta.",
       "secondsPerThousand": "Secondi aggiunti per ogni 1.000 token donati",
       "secondsPerFollow": "Secondi aggiunti per ogni follow",
       "secondsPerSubscribe": "Secondi aggiunti per ogni abbonamento",
@@ -16243,14 +16162,12 @@
       "stop": "Ferma",
       "addFive": "Aggiungi 5 minuti",
       "removeFive": "Togli 5 minuti",
-      "failed": "Non ha funzionato. Riprova.",
-      "widgetHint": "Mostra il countdown del Subathon. Avvialo dal pannello Subathon in Live Studio."
+      "failed": "Non ha funzionato. Riprova."
     },
     "points": {
       "title": "Spectatori fedeli",
       "intro": "Gli spettatori guadagnano un punto per ogni minuto che guardano te e uno per ogni 100 token che donano. Chat e reazioni non danno punti, quindi i punti non possono essere accumulati in modo artificiale.",
-      "empty": "Ancora nessun punto. Si accumulano mentre le persone guardano e donano.",
-      "widgetHint": "Aggiungi il widget \"Spectatori fedeli\" per mostrare questa lista in stream."
+      "empty": "Ancora nessun punto. Si accumulano mentre le persone guardano e donano."
     },
     "destinations": {
       "platform": "Piattaforma",
@@ -16266,7 +16183,6 @@
         "connecting": "Connessione in corso"
       },
       "title": "Destinazioni multistream",
-      "intro": "Vai in diretta su Riftn una volta sola e inviamo gratis la tua diretta a tutte le piattaforme attivate qui. Parte pochi secondi dopo che sei andato in diretta.",
       "add": "Aggiungi destinazione",
       "empty": "Ancora nessuna destinazione. Aggiungi Twitch, YouTube, Kick o qualsiasi server RTMP.",
       "server": "URL del server",
@@ -16778,7 +16694,6 @@
       "day": "Giorno",
       "month": "Mese",
       "year": "Anno",
-      "sub": "Il tuo compleanno resta privato. Scegli un aspetto, puoi cambiarlo quando vuoi.",
       "birthday": "Data di nascita",
       "pick": "Scegli il tuo compleanno",
       "invalid": "Inserisci la data di nascita completa.",
@@ -16787,14 +16702,12 @@
     },
     "name": {
       "title": "Il tuo nome",
-      "placeholder": "Il tuo nome",
-      "sub": "Questo è il nome che le persone vedono sui tuoi post."
+      "placeholder": "Il tuo nome"
     },
     "card": {
       "name": "Il tuo nome",
       "interests": "I tuoi interessi",
-      "following": "seguiti",
-      "followers": "follower"
+      "following": "seguiti"
     },
     "topic": {
       "music": "Musica",
@@ -16819,33 +16732,25 @@
     "preview": "Anteprima",
     "username": {
       "title": "Il tuo @username",
-      "sub": "Lettere, numeri e trattini bassi. Puoi cambiarlo più tardi.",
       "yours": "@{{name}} è tuo"
     },
     "photo": {
       "title": "La tua foto",
-      "sub": "Facoltativo. Le persone seguono più volentieri un volto.",
       "choose": "Scegli una foto",
       "change": "Scegline un'altra"
     },
     "interests": {
-      "title": "I tuoi interessi",
-      "sub": "Scegline almeno 3. Appariranno per primi nelle tue categorie."
+      "title": "I tuoi interessi"
     },
     "people": {
       "title": "Le tue persone",
-      "sub": "Tocca per seguire. I loro post riempiranno il tuo feed Seguiti.",
-      "empty": "Nessun suggerimento al momento. In Esplora trovi altre persone.",
       "followers": "{{count}} follower"
     },
     "done": {
-      "title": "Stai benissimo, {{name}}",
-      "sub": "Da oggi tutti vedono questa scheda.",
-      "eyebrow": "Profilo attivo"
+      "title": "Stai benissimo, {{name}}"
     },
     "enter": "Entra in Riftn",
     "pickMore": "Scegline altri {{count}}",
-    "cardHint": "Ecco come ti vedranno le persone",
     "followFailed": "Impossibile seguire. Riprova."
   },
   "tokenPayments": {

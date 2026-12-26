@@ -926,7 +926,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const unitWord = isSolanaTip ? "SOL" : directToken?.symbol ?? tokensWord();
   const heldLine = payerUnknown || (useApp && appBalance == null)
     ? payerUnknown || appQuery.isFetching
-      ? t("common.loading", "Loading…")
+      ? "\u00a0"
       : t("tip.balanceUnavailable", "Couldn’t load your Token balance.")
     : isSolanaTip
       ? t("tip.paidInSol", "Paid in SOL on Solana")
@@ -1576,17 +1576,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
   },
-  privateNotice: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginTop: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
+  privateNotice: { flexDirection: "row", alignItems: "flex-start", marginTop: 12 },
   privateNoticeText: {
     flex: 1,
     marginLeft: 8,

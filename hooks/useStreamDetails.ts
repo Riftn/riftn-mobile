@@ -48,7 +48,7 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
       .catch((e: any) => {
         if (requestGeneration !== generation.current) return;
         setFailures((n) => n + 1);
-        setStreamError(e?.message || _copy("copy.9dca8ee026ff", { defaultValue: "Failed to load stream" }));
+        setStreamError(e?.message || _copy("copy.9dca8ee026ff", { defaultValue: "Couldn't load stream" }));
       })
       .finally(() => { if (requestGeneration === generation.current) setStreamLoading(false); });
   }, [streamId, _copy]);
@@ -66,7 +66,7 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
       })
       .catch((e: any) => {
         if (requestGeneration !== generation.current) return;
-        setStreamKeyError(e?.message || _copy("copy.cbda24306ce8", { defaultValue: "Failed to fetch key" }));
+        setStreamKeyError(e?.message || _copy("copy.cbda24306ce8", { defaultValue: "Couldn't fetch key" }));
       })
       .finally(() => { if (requestGeneration === generation.current) setStreamKeyLoading(false); });
   };

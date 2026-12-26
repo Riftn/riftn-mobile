@@ -94,6 +94,7 @@ import useKeyboard from "../hooks/useKeyboard";
 import { storedVideoAspect, storedVideoSizeShown } from "../libs/video-aspect";
 import { isOpenFrom, openingFrame, releaseOpeningVideo, type OpenFrom, type Rect } from "../libs/videoOpening";
 import TappedPicture from "../components/Home/TappedPicture";
+import PhotoAsDrawn from "../components/common/PhotoAsDrawn";
 import { knownVideoAspect, rememberVideoAspect } from "../hooks/useMediaAspect";
 import Reanimated, { cancelAnimation, Easing as ReEasing, FadeIn, FadeOut, SlideInLeft, SlideInRight, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -111,7 +112,6 @@ import { useAppTheme } from "../context/ThemeContext";
 import { TipGemIcon } from "../components/Home/TipGemIcon";
 import { measureGem, openPostGem, usePostGift } from "../libs/post-gifts";
 import { subscribePostTipped } from "../libs/tip-events";
-import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { useSettledVideoSource } from "../hooks/useSettledVideoSource";
 import { useSettledPagerIndex } from "../hooks/useSettledPagerIndex";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
@@ -766,11 +766,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const reelStill = useMemo(() => reelStillOf(item), [item]);
   const photoMedia = useMemo(() => (reelStill ? undefined : shortsPhotoMedia(item, true)), [item, reelStill]);
   const noVideo = !!photoMedia || !!reelStill;
-  // Photo slides sit on a plain theme backdrop: white in System Light, black otherwise.
+  // Black behind a photo in every theme, as behind a video: the buttons and
+  // words over it are white, and nobody could read them on a white backdrop.
   const appTheme = useAppTheme();
   const insets = useSafeAreaInsets();
   const scroller = appTheme.theme === "scroller";
-  const photoBackdrop = appTheme.isLight ? LIGHT_PAGE_FILL : "#000";
+  const photoBackdrop = "#000";
   // Clear until its photo is drawn, so the tapped picture under the pager stays
   // in view: this backdrop alone made a white (or black) page in between.
   const [photoShown, setPhotoShown] = useState(false);
@@ -2109,7 +2110,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       if (next) toastSuccess(t("toasts.reposted"));
       const rollback = () => {
         revertEngagement(engagementKey, { isReposted: wasReposted, repostCount: prevCount });
-        toastError(next ? t("copy.7527dc6722fc", { defaultValue: "Failed to repost" }) : t("copy.06f3a3e5ca20", { defaultValue: "Failed to remove repost" }));
+        toastError(next ? t("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }) : t("copy.06f3a3e5ca20", { defaultValue: "Couldn't remove repost" }));
       };
       toggleRepost(Number(tokenId))
         .then((res) => {
@@ -3305,7 +3306,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         {photoMedia?.audioPost && <ShortsAudioStage id={String(tokenId)} cover={photoMedia.thumbnail} artist={displayName} width={SCREEN_WIDTH}
           top={onFeedMenu ? insets.top + 96 : topChromeBand} bottom={stackBottom} stackHeight={overlayHeight} active={isActive}
           sounding={isPlaying && !isMuted && volume > 0} progress={progress} getDuration={getClipDuration} onSeek={seekSong} onToggle={toggleSong} touchAt={stageTouchAt} pagerGesture={pagerGesture} />}
-        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} onShown={() => setPhotoShown(true)} galleryKey={String(tokenId)} width={SCREEN_WIDTH} height={itemHeight} pagerGesture={pagerGesture} counterTop={onFeedMenu ? insets.top + 108 : topChromeBand + 4} />}
+        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} overPicture={!!thumbnailOverride} onShown={() => setPhotoShown(true)} galleryKey={String(tokenId)} width={SCREEN_WIDTH} height={itemHeight} pagerGesture={pagerGesture} counterTop={onFeedMenu ? insets.top + 108 : topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
@@ -3318,7 +3319,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           />
         )}
         {playbackPhase === 'failed' && isActive && <Pressable accessibilityRole="button"
-          accessibilityLabel={t('common.retry')} style={{ position: 'absolute', top: 140, alignSelf: 'center', minHeight: 44, justifyContent: 'center', borderRadius: 22, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.7)' }}
+          accessibilityLabel={t('common.retry')} style={{ position: 'absolute', top: 140, alignSelf: 'center', minHeight: 44, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.7)' }}
           onPress={() => {
             setIsPausedByUser(false);
             playIfActive();
@@ -4166,7 +4167,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
-  const { theme, isLight } = useAppTheme();
+  const { theme } = useAppTheme();
   const [position, setPosition] = useState<"side" | "bottom" | null>(savedShortsLayout);
   const [immersiveSide, setImmersiveSide] = useState(savedImmersiveSide ?? true);
   const preferSide = theme === "immersive" ? immersiveSide : position ? position === "side" : theme === "scroller";
@@ -5415,9 +5416,10 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           and the picture. */}
       {!openFrom && (!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <>
         {/* A photo comes with the blurred edges its own page has. */}
-        {opensOnPhoto ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: isLight ? LIGHT_PAGE_FILL : "#000" }]}>
+        {opensOnPhoto ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]}>
           <BlurSafeImage source={{ uri: initialThumbnail }} startSize={{ width: SCREEN_WIDTH, height: viewportHeight }} autoplay={false} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={40} transition={0} />
         </View> : null}
+        {opensOnPhoto ? <PhotoAsDrawn uri={initialThumbnail} width={SCREEN_WIDTH} height={viewportHeight} /> : null}
         <Image
           source={{ uri: initialThumbnail }} autoplay={false} style={StyleSheet.absoluteFill}
           contentFit={coverFills && !opensOnPhoto ? "cover" : "contain"} transition={0} pointerEvents="none"
@@ -6149,7 +6151,7 @@ function ReelLockCard({ subscribers, line, onPress }: { subscribers: boolean; li
           {subscribers ? t("feedCard.subscribersOnly") : t("superpowers.locked")}
         </Text>
         {!!line && <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 4, textAlign: "center" }}>{line}</Text>}
-        <View style={{ marginTop: 12, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 999, backgroundColor: "#fff" }}>
+        <View style={{ marginTop: 12, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 8, backgroundColor: "#fff" }}>
           <Text style={{ color: "#000", fontSize: 14, fontWeight: "700" }}>
             {subscribers ? t("subscriptions.subscribe") : t("walletSetup.unlock")}
           </Text>

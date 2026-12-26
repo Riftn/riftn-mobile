@@ -77,7 +77,7 @@ const TotalReachPill: React.FC<TotalReachPillProps> = ({ source, followers, wall
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`${total} ${t("profile.reach.total")}`}
-        className="flex-row items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5"
+        className="flex-row items-center rounded-lg border border-white/15 bg-white/10 px-2.5 py-0.5"
       >
         <Text className="text-xs">
           <Text className="text-white font-bold">{total}</Text>

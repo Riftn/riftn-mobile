@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Boja oblačića",
     "allTitle": "Boja oblačića za sve chatove",
-    "allHint": "Boja vaše poruke u svakom chatu. Vlastita boja chata i dalje ima prednost.",
     "resetTheme": "Vrati na zadanu boju teme"
   },
   "netError": {"friendly": "Problem s vezom. Provjerite internetsku vezu i pokušajte ponovno."},
@@ -797,7 +796,7 @@
     "aa2c45a2661e": "Brži Kling pokret sa sinkroniziranim zvukom",
     "aa86f8f06a80": "Socijalist",
     "ab9ea682af4e": "Izvorni jezik",
-    "abfe6d40e5fc": "Transkripcija govora",
+    "4dfe412f5171": "Transkripcija govora",
     "ad2cbb28a08f": "Samo pretplatnik",
     "adad75f48d49": "Donji glas",
     "ae16d3d53b5c": "/editor",
@@ -3486,14 +3485,6 @@
     "extractDataDesc": "Preuzmite kopiju svih svojih podataka",
     "download": "Preuzmi",
     "dataExportSubmitted": "Zahtjev za izvoz podataka poslan. Primit ćete e-mail kada podaci budu spremni.",
-    "geoBlocking": "Geo-blokiranje",
-    "geoBlockingDesc": "Blokirajte korisnike iz određenih zemalja da vide vaš sadržaj",
-    "selectCountries": "Odaberite zemlje za blokiranje...",
-    "countryBlocked": "zemlja blokirana",
-    "countriesBlocked": "zemalja blokirano",
-    "blockCountries": "Blokiraj zemlje",
-    "searchCountries": "Pretraži zemlje...",
-    "noCountriesFound": "Nema pronađenih zemalja",
     "theme": "Tema",
     "layout": "Raspored",
     "media": "Mediji",
@@ -3533,8 +3524,6 @@
     "autoPlay": "Automatsko pokretanje videa",
     "autoplayPausePrompt": "Postavka automatske reprodukcije",
     "autoPlayDesc": "Automatski pokreni videozapise u feedu",
-    "autoPlayMuted": "Pokreni automatsku reprodukciju bez zvuka",
-    "autoPlayMutedDesc": "Videozapisi koji se sami pokreću uvijek počinju bez zvuka",
     "showAnimations": "Prikaži animacije",
     "showAnimationsDesc": "Omogući glatke prijelaze i efekte",
     "coinPlacement": "Položaj novčića",
@@ -3611,10 +3600,6 @@
     "note": "Napomena",
     "loginDescription": "Prijavite se za pristup i upravljanje postavkama računa.",
     "account": "Račun",
-    "activeChain": "Aktivni lanac",
-    "activeChainDesc": "Odaberite mrežu za korištenje za prijenose, stanja i transakcije.",
-    "chainSwitchUnavailable": "Promjena lanca je privremeno nedostupna dok finaliziramo podršku za više lanaca. Pratite nas!",
-    "chainActive": "Aktivno",
     "gasSponsorship": "Sponzorstvo plina",
     "gasActive": "Aktivno",
     "gasOff": "Isključeno",
@@ -3624,7 +3609,6 @@
     "dataSaverDesc": "Smanjite korištenje slika i videozapisa",
     "highQualityImages": "Slike visoke kvalitete",
     "highQualityImagesDesc": "Uvijek učitaj originale. Puni zaslon to već radi",
-    "comingSoon": "Uskoro",
     "accountPrivacy": "Privatnost računa",
     "accountPrivacyDesc": "Privatni račun, sakrij pratitelje",
     "activeSessions": "Aktivne sesije",
@@ -3910,7 +3894,6 @@
       "hintDeny": "Od sustava umjetne inteligencije i indeksirača koji poštuju ovaj signal traži se da ne vježbaju na vašem zvuku, umjetničkim djelima i pisanju. Alati za indeksiranje koji zanemaruju signal nisu njime blokirani.",
       "saved": "Postavka umjetne inteligencije za obuku je spremljena"
     },
-    "chainIdLabel": "Lanac ID: {{id}}",
     "exportPkConfirmPhrase": "RAZUMIJEM",
     "exportPkCopy": "Kopiraj privatni ključ",
     "e2eAutomatic": "Automatski",
@@ -6072,7 +6055,6 @@
     "loadFailed": "Nije moguće učitati tijekove. Povuci prema dolje i pokušaj ponovno.",
     "mobileIntro": "Tokovi se grade i pokreću na platnu na webu. Ovdje možete pročitati, podijeliti, preimenovati i urediti tijekove na svom računu.",
     "mobileIntroReadOnly": "Pročitaj, podijeli, preimenuj i uredi tijekove na svom računu.",
-    "newFlowOnCanvas": "Novi tijek na platnu",
     "noFlows": "Na tvom računu još nema tijekova.",
     "node": "Čvor",
     "nodeCount_one": "Čvor {{count}}",
@@ -6095,7 +6077,6 @@
     "audioSavePending": "Zvuk je spreman, ali spremanje u privatnu biblioteku je na čekanju. Nastavite kako biste ga preuzeli.",
     "freeResultUnknown": "Odgovor besplatnog zadatka je prekinut. Neće se automatski ponovno poslati. Odaberite Ponovi besplatni zadatak, a zatim nastavite; vaše plaćanje i ostali poslovi su sačuvani.",
     "formAuthor": "Uredi tijek",
-    "formAuthorHint": "Izradite tijek s tipiziranim ulazima. Spremite ga ovdje ili ga složite na web-platnu.",
     "chooseSavedMedia": "Odaberi spremljene medije",
     "model": "Model",
     "formInput": "Ulaz: {{handle}}",
@@ -7117,7 +7098,6 @@
       "rightNotHeld": "Sami nemate to pravo",
       "customTitle": "Prilagođeni naslov",
       "customTitlePlaceholder": "Administrator",
-      "customTitleHint": "Prikazuje se umjesto zadane značke administratora.",
       "saveChanges": "Spremi izmjene",
       "promote": "Promoviraj",
       "tabs": {
@@ -7179,7 +7159,6 @@
       "muteTitle": "Utišaj {{name}}",
       "banTitle": "Zabranite {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} od {{max}}",
       "moveRuleUp": "Pomakni pravilo gore",
       "moveRuleDown": "Pomakni pravilo dolje",
       "deleteRule": "Izbriši pravilo",
@@ -7267,7 +7246,6 @@
       "inviteExpiryLabel": "Istječe",
       "inviteLimitLabel": "Ograničenje za članove",
       "inviteRequireApproval": "Potrebno je odobrenje administratora",
-      "inviteRequireApprovalHint": "Ljudi koji koriste ovaj link moraju biti odobreni prije nego što mogu pridružiti se.",
       "createLink": "Kreiraj link",
       "noInvites": "Još nema pozivnih linkova. Kreiraj jedan za pozive direktno.",
       "permissionsUpdated": "Izmjene pristupa",
@@ -7281,10 +7259,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 sat"
       },
-      "slowModeOffHint": "Članovi mogu slati poruke bez zamora.",
-      "slowModeOnHint": "Članovi mogu slati jednu poruku svakih {{label}}. Administratori su izuzeti.",
       "defaultPermissions": "Standardni članovi",
-      "defaultPermissionsHint": "Što sve može učiniti svaki član osim ako ne postoji administratorski pristup koji kaže drugačije.",
       "slowModeTitle": "Brzina",
       "log": {
         "verbs": {
@@ -7406,7 +7381,6 @@
       "cleared": "Svatko se ponovno može pridružiti",
       "saveFailed": "Nije moguće spremiti pravilo za vlasnike",
       "title": "Samo za vlasnike",
-      "explain": "Pridružiti se i razgovarati mogu samo novčanici koji drže ovaj žeton. Stanja se očitavaju s lanca kad se netko pridruži.",
       "which": "Žeton",
       "dehubTokens": "Riftn žetoni",
       "otherToken": "Drugi žeton",
@@ -7421,18 +7395,11 @@
       "bannedWords": "Zabranjene riječi",
       "floodMax": "{{count}} poruke",
       "saved": "Spremljeno",
-      "wordCount": "{{count}} riječi",
       "title": "Automoderacija",
-      "hint": "Blokira poruku prije nego što je itko vidi i pošiljatelju kaže zašto. Vlasnici i administratori nikad nisu blokirani.",
-      "enabled": "Automoderacija uključena",
-      "bannedWordsHint": "Jedna po retku ili odvojene zarezom. Samo cijele riječi, a hvataju se i razmaknuti zapisi poput p.r.e.v.a.r.a.",
       "bannedWordsPlaceholder": "prevara\nrug pull",
       "blockLinks": "Blokiraj poveznice",
-      "blockLinksHint": "Vanjske poveznice i pozivnice za Telegram/Discord. Riftn poveznice i dalje rade.",
       "repeats": "Blokiraj ponavljanja",
-      "repeatsHint": "Sprječava da netko ponovno pošalje isti redak unutar 10 minuta.",
       "flood": "Zaštita od preplavljivanja",
-      "floodHint": "Najviše {{max}} poruka svakih {{seconds}} s po osobi.",
       "noAccess": "Ove postavke mogu mijenjati samo vlasnik i administratori.",
       "saveFailed": "Spremanje nije uspjelo. Pokušajte ponovno.",
       "saveWords": "Spremi riječi",
@@ -7454,10 +7421,8 @@
     "changeBanner": "Promijeni naslovnu sliku",
     "changeAvatar": "Promijeni sliku",
     "buyBot": {
-      "title": "Bot za kupnje",
       "any": "Bilo koje veličine",
       "enabled": "Objavljuj obavijesti o kupnjama",
-      "hint": "Objavljuje svaku kupnju ${{symbol}} u ovaj razgovor, otprilike minutu nakon što se dogodi.",
       "minUsd": "Najmanja kupnja za objavu",
       "noToken": "Povežite žeton iz zaglavlja grupe (uredi, zatim Ticker) i svaka će se kupnja prikazati u ovom razgovoru.",
       "unsupported": "${{symbol}} je na lancu ili vrsti poola koju bot za kupnje još ne prati. Podržano: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (poolovi u stilu Uniswap v2/v3)."
@@ -11146,16 +11111,12 @@
     },
     "checklist": {
       "title": "Početak",
-      "subtitle": "Nekoliko kratkih koraka za postavljanje na Riftn.",
       "progress": "{{done}} od {{total}} gotovo",
-      "go": "Odvedi me tamo",
       "done": "Označi kao gotovo",
-      "skip": "Preskoči ovaj korak",
       "dismiss": "Sakrij početne korake",
       "reopen": "Otvori vodič",
       "finishedTitle": "To je sve — dobro obavljeno.",
-      "finishedBody": "Hvala vam što ste nam rekli kako je svaki korak prošao. Vaši odgovori idu izravno ljudima koji ovo grade.",
-      "chip": "Početak"
+      "finishedBody": "Hvala vam što ste nam rekli kako je svaki korak prošao. Vaši odgovori idu izravno ljudima koji ovo grade."
     },
     "rating": {
       "question": "Je li ovo bilo lako?",
@@ -11543,7 +11504,6 @@
     "app": {
       "newDesign": "Novi dizajn",
       "yourDesigns": "Tvoji dizajni",
-      "noDesigns": "Dizajni koje izradiš spremaju se na ovaj telefon i prikazuju se ovdje.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Priča",
       "aspectPost": "Objava",
@@ -15841,21 +15801,14 @@
   "liveStudio": {
     "controls": {
       "title": "Brze kontrole",
-      "intro": "Za srednji stream. Svaki prekidač vrijedi za sve koji gledaju, u aplikaciji i u ops, dok ga ne okrenete natrag.",
       "alertsPaused": "Pauziraj obavijesti",
-      "alertsPausedHint": "Na zaslonu nema obavijesti o darovima, praćenju ili pravilima. Brojači, ciljevi i okvir za razgovor se nastavljaju.",
       "soundsMuted": "Isključenje zvuka upozorenja",
-      "soundsMutedHint": "Vaša pravila prestaju reproducirati zvukove.",
       "readAloudMuted": "Zaustavi čitanje naglas",
-      "readAloudMutedHint": "Darovne poruke i pravila više se ne čitaju.",
       "failed": "Taj se prekidač nije promijenio. Pokušajte ponovno."
     },
     "title": "Live Studio",
-    "subtitle": "Upozorenja i widgetovi za vaše streamove",
-    "intro": "Sve što dodate ovdje pojavljuje se preko vaših streamova za sve gledatelje u Riftn aplikaciji — da li živete s telefona, pretraživača, capture kartice ili enkodera.",
     "open": "Otvorite Live Studio",
     "settingsLinkTitle": "Upozorenja i widgetovi",
-    "settingsLinkBody": "Tip upozorenja, ciljevi i više preko vaših streamova, postavljeni u Live Studio.",
     "preview": "Prethodnik",
     "landscape": "Pejsaž",
     "portrait": "Vertikalni",
@@ -15867,7 +15820,6 @@
     "visible": "Prikaži na streamu",
     "remove": "Ukloni widget",
     "settings": "Postavke",
-    "selectHint": "Odaberite widget da biste ga promijenili.",
     "noSettings": "Ovaj widget nema ništa što treba postaviti.",
     "test": "Testirajte upozorenja",
     "testHint": "Test upozorenja igraju se ovdje i nigdje drugdje. Gledatelji ih nikada ne vide.",
@@ -15911,30 +15863,6 @@
       "streamer_level": "Razina streamera",
       "tip_jar": "Posuda za darove"
     },
-    "hints": {
-      "spin_wheel": "Gdje se okreću kotači u vašim pravilima",
-      "tip_alert": "Slavi svaki tip, prilagođen njegovoj razini",
-      "follow_alert": "Prikazuje svakog novog sledbenika",
-      "subscribe_alert": "Prikazuje svakog novog pretplatnika",
-      "share_alert": "Prikazuje kada nekome dijeliš svoj stream",
-      "join_alert": "Dobrodošao svim gledateljima kada se pojave",
-      "goal_bar": "Pravi praćenje tipa ili sledbenika prema cilju",
-      "top_supporters": "Tvoji najveći donatori u ovom streamu",
-      "viewer_count": "Koliko ljudi gleda",
-      "text": "Linija teksta ili donji treći",
-      "frame": "Okvir oko tvojeg streama",
-      "stream_timer": "Prikazuje koliko dugo emitirate",
-      "reaction_counter": "Broji svaku reakciju koju vaše emitiranje dobije",
-      "event_feed": "Najnoviji darovi, pratitelji, pretplatnici i osobe koje dijele vašu emisiju",
-      "chat_box": "Prikazuje poruke chata vašeg emitiranja na zaslonu",
-      "ticker": "Redak vlastitog teksta koji se pomiče po zaslonu",
-      "rule_alert": "Gdje se prikazuju obavijesti o pravilima",
-      "poll": "Vaša anketa uživo, s gumbom za glasanje za svaku opciju",
-      "subathon_timer": "Odbrojavanje koje odbacuje darove, pratnju i pretplate",
-      "points_board": "Vaši najbolji gledatelji po bodovima od gledanja i darivanja",
-      "streamer_level": "Razina streamera i tjedni raspon, s tvog profila",
-      "tip_jar": "Staklenka koja se puni kad stignu plaćeni darovi"
-    },
     "fields": {
       "style": "Stil",
       "celebration": "Slavlje",
@@ -15973,12 +15901,9 @@
     "obs": {
       "title": "Koristi s OBS",
       "connected": "OBS povezan",
-      "notConnected": "OBS ne povezan",
       "showIn": "Prikaži svoje widgetove",
       "inApp": "U Riftn aplikaciji",
-      "inAppHint": "Svaka gledateljska aplikacija crta ih preko vašeg streama. Radi s vašeg telefona, pretraživača, kartice za prijenos ili OBS-a i ne košta vas ništa.",
       "inVideo": "U mojoj videozapisi (OBS)",
-      "inVideoHint": "OBS ih ugrađuje u vašu sliku, pa su prisutni u ponovnim prijenosima i svugdje gdje se vaš stream gleda.",
       "warnDoubles": "Vaš OBS preklop je povezan, ali su vaši widgetovi također postavljeni da se prikažu u Riftn aplikaciji, pa gledatelji vide svaku obavijest dva puta.",
       "switchToVideo": "Prikaži ih umjesto u mojoj videozapisi",
       "warnNoObs": "Trenutno nije povezan nijedan obs sloj. Dok ne dodate izvor preglednika, gledatelji neće vidjeti vaše widgete.",
@@ -15997,7 +15922,6 @@
       "wheelHint": "Između 2 i 12. Riftn odabire gdje se kotač zaustavlja, tako da svi koji gledaju vide isti rezultat. Upotrijebite {result} u upozorenju, glasnom čitanju ili čavrljanju kako biste ga imenovali.",
       "test": "Testiraj",
       "title": "Pravila",
-      "intro": "Kada se nešto dogodi na vašem streamu, Riftn radi ono što odaberete: prikazuje upozorenje, reproducira zvuk, čita nešto naglas, objavljuje u vašem chatu ili govori vašem Discordu.",
       "add": "Dodajte pravilo",
       "limit": "Dosegli ste ograničenje od {{count}} pravila.",
       "loadFailed": "Učitavanje pravila nije uspjelo. Osvježite stranicu i pokušajte ponovno.",
@@ -16118,7 +16042,6 @@
       "votes_one": "{{count}} glas",
       "votes_other": "{{count}} glasova",
       "replaceHint": "Pokretanjem nove ankete zatvara se otvorena anketa.",
-      "widgetHint": "Prikazuje vašu anketu uživo. U aplikaciji Riftn gledatelji dodiruju opciju za glasovanje; u opsu se ljudima govori da upišu {{command}} i broj u razgovoru.",
       "sample": {
         "a": "Nešto novo",
         "b": "Stari favorit",
@@ -16127,19 +16050,16 @@
     },
     "moderation": {
       "title": "Moderacija čata",
-      "intro": "Pravila za čat pod svim vašim streamovima. Nikad ne dosegnu glavni čat Riftna: osoba koju zabranite ovdje može još uvijek govoriti svugdje drugdje.",
       "loadFailed": "Vaša postavka moderacije nije uspjela učitati. Osvježite stranicu i pokušajte ponovno.",
       "save": "Spremi pravila čata",
       "saved": "Pravila čata uspješno spremljena.",
       "saveFailed": "Ova promjena nije uspjela spremiti.",
       "slowMode": "Spori način",
-      "slowModeHint": "Koliko dugo gledatelji čekaju između poruka. Vi i vaši moderatori nikad ne čekate.",
       "off": "Isključeno",
       "seconds_one": "{{count}} sekunda",
       "seconds_other": "{{count}} sekunde",
       "followersOnly": "Samo pretplatnici",
       "subscribersOnly": "Sam samo pretplatnici",
-      "subscribersOnlyHint": "Prebacuje pretplatnike samo.",
       "bannedWords": "Zabranjene riječi",
       "bannedWordsHint": "Odvojite zarezima. Pisanje riječi slovo po slovo neće je izbjeći.",
       "wordAction": "Kad netko koristi jednu",
@@ -16172,7 +16092,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Odbrojavanje na vašem streamu. Svaki plaćeni dar, praćenje i pretplata dodaju vrijeme, tako da soba održava vaš život.",
       "secondsPerThousand": "Dodane sekunde na 1000 darovanih tokena",
       "secondsPerFollow": "Dodane sekunde po pratnji",
       "secondsPerSubscribe": "Dodane sekunde po pretplati",
@@ -16184,14 +16103,12 @@
       "stop": "Zaustavi",
       "addFive": "Dodajte 5 minuta",
       "removeFive": "Poletite za 5 minuta",
-      "failed": "To nije uspjelo. Pokušajte ponovno.",
-      "widgetHint": "Prikazuje odbrojavanje vašeg subatona. Pokrenite ga na ploči Subathon u studiju uživo."
+      "failed": "To nije uspjelo. Pokušajte ponovno."
     },
     "points": {
       "title": "Vjerni gledatelji",
       "intro": "Gledatelji dobivaju poen za svaku minutu gledanja te poen za svaka 100 tokena koja im se daruje. Čat i reakcije ne donose ništa, pa poeni ne mogu se farmati.",
-      "empty": "Još nema bodova. Oni se gomilaju dok ljudi gledaju i poklanjaju.",
-      "widgetHint": "Dodajte widget Loyal viewers za prikaz ovog popisa u streamu."
+      "empty": "Još nema bodova. Oni se gomilaju dok ljudi gledaju i poklanjaju."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16207,7 +16124,6 @@
         "connecting": "Povezivanje"
       },
       "title": "Odredišta za multistreaming",
-      "intro": "Krenite uživo na Riftnu jednom, a mi ćemo vaš prijenos besplatno proslijediti na svaku ovdje uključenu platformu. Počinje nekoliko sekundi nakon što krenete uživo.",
       "add": "Dodaj odredište",
       "empty": "Još nema odredišta. Dodajte Twitch, YouTube, Kick ili bilo koji RTMP poslužitelj.",
       "server": "URL poslužitelja",
@@ -16704,7 +16620,6 @@
       "day": "Dan",
       "month": "Mjesec",
       "year": "Godina",
-      "sub": "Vaš rođendan ostaje privatan. Odaberite izgled, možete ga promijeniti bilo kada.",
       "birthday": "Datum rođenja",
       "pick": "Odaberite rođendan",
       "invalid": "Unesite puni datum rođenja.",
@@ -16713,12 +16628,10 @@
     },
     "name": {
       "title": "Vaše ime",
-      "placeholder": "Vaše ime",
-      "sub": "Ovo je ime koje ljudi vide na vašim objavama."
+      "placeholder": "Vaše ime"
     },
     "card": {
       "name": "Vaše ime",
-      "followers": "pratitelji",
       "interests": "Vaši interesi",
       "following": "prati"
     },
@@ -16745,33 +16658,25 @@
     "preview": "Pregled",
     "username": {
       "title": "Vaše @korisničko ime",
-      "sub": "Slova, brojevi i podvlake. Možete ga kasnije promijeniti.",
       "yours": "@{{name}} je vaše"
     },
     "photo": {
       "title": "Vaša fotografija",
-      "sub": "Neobavezno. Ljudi brže prate lica.",
       "choose": "Odaberite fotografiju",
       "change": "Odaberite drugu"
     },
     "interests": {
-      "title": "Vaši interesi",
-      "sub": "Odaberite barem 3. Prvi su u vašim kategorijama."
+      "title": "Vaši interesi"
     },
     "people": {
       "title": "Vaši ljudi",
-      "sub": "Dodirnite za praćenje. Njihove objave pune vaš feed Praćeno.",
-      "empty": "Trenutačno nema prijedloga. U Istraži ima još ljudi za pronaći.",
       "followers": "{{count}} pratitelja"
     },
     "done": {
-      "title": "Izgleda super, {{name}}",
-      "sub": "Svi vide ovu karticu od danas.",
-      "eyebrow": "Profil je aktivan"
+      "title": "Izgleda super, {{name}}"
     },
     "enter": "Uđi u Riftn",
     "pickMore": "Odaberite još {{count}}",
-    "cardHint": "Ovako će vas ljudi vidjeti",
     "followFailed": "Nije moguće zapratiti. Pokušajte ponovno."
   },
   "tokenPayments": {

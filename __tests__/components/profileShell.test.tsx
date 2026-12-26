@@ -42,6 +42,7 @@ it('opens a light Back-capable shell and mounts the real profile only after UI-t
   expect(tree.root.findAllByType('StandaloneTabBar' as any)).toHaveLength(1);
   // Then the built page brings its own bar, and the held one steps aside.
   act(() => jest.advanceTimersByTime(400));
+  act(() => tree.root.findByType('ShellCover' as any).props.onGone());
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   expect(tree.root.findAllByType('StandaloneTabBar' as any)).toHaveLength(0);
   expect(complete).toHaveBeenCalledTimes(1);

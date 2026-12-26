@@ -47,7 +47,6 @@ import { getChatReactors } from "../../services/livechat.service";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import { InlineEmoji } from "../common/EmojiText";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
-import { truncate } from "../../libs/strings.util";
 import { useTranslation } from "react-i18next";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
@@ -59,6 +58,7 @@ import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { personName } from "../../libs/person-name";
 const SHEET_FRACTION = 0.6;
 const PAGE_LIMIT = 50;
 
@@ -84,7 +84,7 @@ const LIST_CONTENT = { paddingBottom: 24 };
 
 const PersonRow: React.FC<{ item: Person; onPress: (address: string) => void }> = memo(
   ({ item, onPress }) => {
-    const displayName = item.displayName || item.username || truncate(item.address, 12, "..");
+    const displayName = personName(item);
     const badgeImg = item.hideBadgeAndBalance ? undefined : getBadgeUrlFor(item);
     const handlePress = useCallback(() => onPress(item.address), [onPress, item.address]);
 

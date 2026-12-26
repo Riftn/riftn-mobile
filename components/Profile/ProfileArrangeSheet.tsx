@@ -139,7 +139,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
         : t("profile.arrange.resetDone", "Back to newest first"));
       onClose();
     } catch {
-      toastError(t("profile.arrange.saveFailed", "Could not save your order. Please try again."));
+      toastError(t("profile.arrange.saveFailed", "Could not save your order. Try again."));
     } finally {
       setSaving(false);
     }

@@ -249,7 +249,7 @@ export function useTranslation(
           if (toastId !== null) {
             dismissToast(toastId);
             const noTranslation = results.every(([, result]) => result.untranslated);
-            if (partialFailure || (isChat && noTranslation)) toastError(_copy("copy.b9725da1e57f", { defaultValue: "Translation failed. Please try again." }));
+            if (partialFailure || (isChat && noTranslation)) toastError(_copy("copy.b9725da1e57f", { defaultValue: "Translation failed. Try again." }));
             else if (noTranslation) toastError(_copy("copy.noTranslationFound", { defaultValue: "Couldn't translate this one. It may be slang or a name." }));
             else toastSuccess(_copy("copy.caac88c81c38", { defaultValue: "Already in your language" }));
           }
@@ -269,7 +269,7 @@ export function useTranslation(
       } catch {
         if (toastId !== null) {
           dismissToast(toastId);
-          toastError(_copy("copy.b9725da1e57f", { defaultValue: "Translation failed. Please try again." }));
+          toastError(_copy("copy.b9725da1e57f", { defaultValue: "Translation failed. Try again." }));
         }
       } finally {
         // After a reset the flag already belongs to the next post's request.

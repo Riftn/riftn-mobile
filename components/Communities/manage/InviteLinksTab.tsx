@@ -22,6 +22,7 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { shareWithRef } from "../../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import Icon from "../../ui/Icon";
@@ -368,19 +369,11 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
         </View>
 
         <View className="flex-row items-center gap-3 mt-4">
-          <View className="flex-1">
-            <Text className="text-white text-sm font-medium">
-              {t("communities.manage.inviteRequireApproval", {
-                defaultValue: "Require admin approval",
-              })}
-            </Text>
-            <Text className="text-zinc-400 text-xs mt-1">
-              {t("communities.manage.inviteRequireApprovalHint", {
-                defaultValue:
-                  "People who use this link have to be approved before they can join.",
-              })}
-            </Text>
-          </View>
+          <Text className="flex-1 text-white text-sm font-medium">
+            {t("communities.manage.inviteRequireApproval", {
+              defaultValue: "Require admin approval",
+            })}
+          </Text>
           <CustomSwitch value={requiresApproval} onValueChange={setRequiresApproval} disabled={creating} />
         </View>
 
@@ -401,9 +394,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
 
       <View className="mt-5">
         {isLoading ? (
-          <View className="py-10 items-center">
-            <ActivityIndicator size="small" color="#F4F4F5" />
-          </View>
+          <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
         ) : invites.length === 0 ? (
           <Text className="text-zinc-400 text-sm text-center py-10">
             {t("communities.manage.noInvites", {
@@ -441,12 +432,10 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 14,
-    marginBottom: 10,
+    paddingBottom: 14,
+    marginBottom: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.1)",
   },
   cardInactive: { opacity: 0.5 },
   iconBox: {

@@ -27,6 +27,7 @@ jest.mock("../../context/ThemeContext", () => ({
 jest.mock("../../context/AuthContext", () => ({ useAuthState: () => ({ isSignedIn: true }) }));
 jest.mock("../../context/OnboardingChecklistContext", () => ({ useOnboarding: jest.fn() }));
 jest.mock("../../components/ui/Icon", () => () => null);
+jest.mock("../../components/ui/ThemeSurface", () => () => null);
 jest.mock("../../libs/analytics", () => ({ track: jest.fn() }));
 
 import { useOnboarding } from "../../context/OnboardingChecklistContext";

@@ -39,7 +39,7 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
       void queryClient.invalidateQueries({ queryKey: ['user-characters'] });
       toastSuccess(t('copy.05ac5243905f', { defaultValue: 'Character deleted' }));
     },
-    onError: () => toastError(t('copy.f625b14e1b2c', { defaultValue: 'Failed to delete' })),
+    onError: () => toastError(t('copy.f625b14e1b2c', { defaultValue: "Couldn't delete" })),
   });
 
   const inFilter = useMemo(() => (query.data ?? []).filter(item => filter === 'mine'

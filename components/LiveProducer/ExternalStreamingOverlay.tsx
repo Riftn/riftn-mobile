@@ -177,12 +177,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
         className="mt-4 w-full max-w-xs flex-row items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2"
         activeOpacity={0.85}
       >
-        <View className="flex-1">
-          <Text className="text-white text-xs font-medium">{t('liveStudio.settingsLinkTitle')}</Text>
-          <Text className="text-white/50 text-[11px]" numberOfLines={2}>
-            {t('liveStudio.settingsLinkBody')}
-          </Text>
-        </View>
+        <Text className="flex-1 text-white text-xs font-medium">{t('liveStudio.settingsLinkTitle')}</Text>
         <Text className="text-white text-xs font-semibold">{t('liveStudio.open')}</Text>
       </TouchableOpacity>
 

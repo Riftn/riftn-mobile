@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   progressText: { color: "#A1A1AA", fontSize: 12 },
   showing: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   shelves: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  shelf: { paddingHorizontal: 14, height: 32, justifyContent: "center", borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
+  shelf: { paddingHorizontal: 14, height: 32, justifyContent: "center", borderRadius: 8, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   shelfActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
   shelfText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   shelfTextActive: { color: "#000000" },

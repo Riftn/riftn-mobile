@@ -81,19 +81,12 @@ export function HoldersTab({ community, onSaved }: { community: Community; membe
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 pr-2">
-            <Text className="text-white text-sm font-medium">
-              {t("communities.holderGate.title", { defaultValue: "Holders only" })}
-            </Text>
-            <Text className="text-zinc-400 text-xs mt-1">
-              {t("communities.holderGate.explain", {
-                defaultValue: "Only wallets holding this token can join and chat. Balances are read from the chain when someone joins.",
-              })}
-            </Text>
-          </View>
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="flex-1 pr-2 text-white text-sm font-medium">
+            {t("communities.holderGate.title", { defaultValue: "Holders only" })}
+          </Text>
           <CustomSwitch value={enabled} onValueChange={toggle} disabled={saving} />
         </View>
 
@@ -173,11 +166,9 @@ export function HoldersTab({ community, onSaved }: { community: Community; membe
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 14,
+    paddingBottom: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.1)",
   },
   fieldLabel: { color: "#808089", fontSize: 12, marginTop: 14, marginBottom: 8 },
   input: {

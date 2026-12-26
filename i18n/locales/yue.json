@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "泡泡顏色",
     "allTitle": "所有傾偈嘅泡泡顏色",
-    "allHint": "幫你喺每個傾偈入面嘅訊息上色。個別傾偈自己揀嘅顏色仍然優先。",
     "resetTheme": "還原做主題預設"
   },
   "netError": {"friendly": "連線有問題。請檢查吓網絡再試過。"},
@@ -2267,7 +2266,7 @@
     "aa2c45a2661e": "更快嘅 Kling 動作同同步嘅聲音",
     "aa86f8f06a80": "社會主義者",
     "ab9ea682af4e": "原始語言",
-    "abfe6d40e5fc": "語音轉文字",
+    "4dfe412f5171": "語音轉文字",
     "ad2cbb28a08f": "訂戶專用",
     "adad75f48d49": "投反對票",
     "ae16d3d53b5c": "/編輯器",
@@ -3480,14 +3479,6 @@
     "extractDataDesc": "下載你所有資料嘅副本",
     "download": "下載",
     "dataExportSubmitted": "資料匯出請求已提交。資料準備好之後會收到電郵。",
-    "geoBlocking": "地區封鎖",
-    "geoBlockingDesc": "封鎖特定國家嘅用戶瀏覽你嘅內容",
-    "selectCountries": "揀要封鎖嘅國家...",
-    "countryBlocked": "個國家已封鎖",
-    "countriesBlocked": "個國家已封鎖",
-    "blockCountries": "封鎖國家",
-    "searchCountries": "搵國家...",
-    "noCountriesFound": "搵唔到國家",
     "theme": "主題",
     "layout": "版面",
     "media": "媒體",
@@ -3527,8 +3518,6 @@
     "autoPlay": "自動播放影片",
     "autoplayPausePrompt": "自動播放設定",
     "autoPlayDesc": "動態入面嘅影片自動播放",
-    "autoPlayMuted": "自動播放時靜音開始",
-    "autoPlayMutedDesc": "自己播放嘅影片一律靜音開始",
     "showAnimations": "顯示動畫",
     "showAnimationsDesc": "啟用流暢嘅轉場同效果",
     "coinPlacement": "幣嘅位置",
@@ -3605,10 +3594,6 @@
     "note": "備註",
     "loginDescription": "登入嚟管理你嘅帳戶設定。",
     "account": "账号",
-    "activeChain": "当前链",
-    "activeChainDesc": "选择用于上传、余额和交易的网络。",
-    "chainSwitchUnavailable": "多链支持正在收尾，切换链暂时不可用。敬请期待！",
-    "chainActive": "使用中",
     "gasSponsorship": "Gas 代付",
     "gasActive": "已启用",
     "gasOff": "关闭",
@@ -3618,7 +3603,6 @@
     "dataSaverDesc": "减少图片和视频流量",
     "highQualityImages": "高質素圖片",
     "highQualityImagesDesc": "永遠載入原圖。全螢幕本身已經係咁",
-    "comingSoon": "即将推出",
     "accountPrivacy": "账号隐私",
     "accountPrivacyDesc": "私密账号，隐藏粉丝",
     "activeSessions": "活跃会话",
@@ -3904,7 +3888,6 @@
       "hintDeny": "尊重呢個訊號嘅人工智能系統同爬蟲程式被要求唔好訓練你嘅音頻、藝術品同寫作。忽略訊號嘅爬蟲程式唔會被佢阻擋。",
       "saved": "儲存咗 AI 訓練偏好設定"
     },
-    "chainIdLabel": "鏈 ID：{{id}}",
     "exportPkConfirmPhrase": "我明白",
     "exportPkCopy": "複製私鑰",
     "e2eAutomatic": "自動",
@@ -6066,7 +6049,6 @@
     "loadFailed": "載入唔到你嘅流程。拉低試多一次。",
     "mobileIntro": "流程係喺網絡上面嘅畫布上面建立同埋執行。你可以喺呢度閱讀、分享、重命名同埋整理你帳戶嘅流程。",
     "mobileIntroReadOnly": "閱讀、分享、重命名同埋整理帳戶嘅流程。",
-    "newFlowOnCanvas": "畫布上面嘅新流程",
     "noFlows": "你個帳戶仲未有任何流動。",
     "node": "節點",
     "nodeCount_one": "{{count}} 節點",
@@ -6090,7 +6072,6 @@
     "audioSavePending": "音頻已經準備好，但係儲存去私人庫嘅動作仲等緊。繼續就可以攞。",
     "freeResultUnknown": "免費任務嘅回應中斷咗。佢唔會自動再提交。揀重試免費任務，然後繼續；你嘅付款同其他工作會保留。",
     "formAuthor": "編輯 Flow",
-    "formAuthorHint": "用有類型嘅輸入建立 Flow。喺度儲存，或者喺網頁畫布度排列。",
     "chooseSavedMedia": "揀已儲存媒體",
     "formInput": "輸入：{{handle}}",
     "reviewRun": "檢查運行",
@@ -7113,7 +7094,6 @@
       "rightNotHeld": "你自己都冇呢個權利",
       "customTitle": "自訂標題",
       "customTitlePlaceholder": "管理員",
-      "customTitleHint": "顯示而唔係預設嘅管理員徽章。",
       "saveChanges": "儲存變更",
       "promote": "提升",
       "tabs": {
@@ -7173,7 +7153,6 @@
       "bannedUntilShort": "直至 {{date}}",
       "muteTitle": "禁言 {{name}}",
       "banTitle": "封鎖 {{name}}",
-      "rulesCount": "{{used}} 嘅 {{max}}",
       "moveRuleUp": "向上移動規則",
       "moveRuleDown": "向下移動規則",
       "deleteRule": "刪除規則",
@@ -7261,7 +7240,6 @@
       "inviteExpiryLabel": "有效期限",
       "inviteLimitLabel": "成員限制",
       "inviteRequireApproval": "需要管理員批准",
-      "inviteRequireApprovalHint": "使用鏈接加入的人需要得到管理員批准才能加入。",
       "createLink": "創建鏈接",
       "noInvites": "尚未有邀請鏈接。創建鏈接直接邀請人。",
       "permissionsUpdated": "權限更新",
@@ -7275,10 +7253,7 @@
         "fifteenMinutes": "15 分鐘",
         "oneHour": "1 小時"
       },
-      "slowModeOffHint": "成員可以不受延遲發送訊息。",
-      "slowModeOnHint": "成員只能發送一則訊息，{{label}}。管理員除外。",
       "defaultPermissions": "預設成員權限",
-      "defaultPermissionsHint": "除非管理員權限說明，否則任何人都可以在這裡做的東西。",
       "slowModeTitle": "慢模式",
       "log": {
         "verbs": {
@@ -7401,7 +7376,6 @@
       "cleared": "任何人都可以再次加入",
       "saveFailed": "儲存唔到持有人規則",
       "title": "只限持有人",
-      "explain": "只有持有呢個代幣嘅錢包先可以加入同傾偈。有人加入時會喺鏈上讀取結餘。",
       "dehubTokens": "Riftn 代幣",
       "otherToken": "其他代幣",
       "token": "代幣合約",
@@ -7415,18 +7389,11 @@
       "bannedWords": "封禁字詞",
       "floodMax": "{{count}} 訊息",
       "saved": "已儲存",
-      "wordCount": "{{count}} 字",
       "title": "自動管理",
-      "hint": "喺任何人見到之前封鎖訊息，並話俾發送者知原因。擁有者同管理員永遠唔會被封鎖。",
-      "enabled": "自動管理已開啟",
-      "bannedWordsHint": "每行一個或者用逗號分隔。只限完整字詞，好似 s.c.a.m 咁分開串嘅寫法都會被捉到。",
       "bannedWordsPlaceholder": "詐騙\nrug pull",
       "blockLinks": "封鎖連結",
-      "blockLinksHint": "站外連結同 Telegram/Discord 邀請。Riftn 連結仍然可用。",
       "repeats": "封鎖重複",
-      "repeatsHint": "阻止有人喺 10 分鐘內再次發送同一句。",
       "flood": "防洗版",
-      "floodHint": "每人每 {{seconds}} 秒最多 {{max}} 條訊息。",
       "noAccess": "只有擁有者同管理員可以更改呢啲設定。",
       "saveFailed": "儲存唔到。再試一次。",
       "saveWords": "儲存字詞",
@@ -7448,10 +7415,8 @@
     "changeBanner": "更改橫額",
     "changeAvatar": "更改頭像",
     "buyBot": {
-      "title": "買入機械人",
       "any": "任何金額",
       "enabled": "發佈買入提示",
-      "hint": "將每筆 ${{symbol}} 買入發佈到呢個傾偈，大約喺發生後一分鐘。",
       "minUsd": "發佈嘅最細買入金額",
       "noToken": "喺群組標題連結一個代幣（編輯，再揀 Ticker），每筆買入都會喺呢個傾偈出現。",
       "unsupported": "${{symbol}} 所在嘅鏈或者池類型，買入機械人暫時未有監察。支援：Base、Ethereum、BNB Chain、Arbitrum、Polygon、Optimism 同 Avalanche（Uniswap v2/v3 類型嘅池）。"
@@ -11132,16 +11097,12 @@
     },
     "checklist": {
       "title": "開始設定",
-      "subtitle": "幾個簡單步驟，即可喺 Riftn 上完成設定。",
       "progress": "已完成 {{done}} / {{total}}",
-      "go": "帶我去",
       "done": "標記為已完成",
-      "skip": "跳過此步驟",
       "dismiss": "隱藏開始設定步驟",
       "reopen": "開啟指南",
       "finishedTitle": "全部完成喇，做得好。",
-      "finishedBody": "多謝你話我哋知每一步嘅感受。你嘅回覆會直接交俾開發團隊。",
-      "chip": "開始設定"
+      "finishedBody": "多謝你話我哋知每一步嘅感受。你嘅回覆會直接交俾開發團隊。"
     },
     "rating": {
       "question": "呢個係咪好容易？",
@@ -11530,7 +11491,6 @@
       "dimensions": "{{width}} × {{height}}",
       "newDesign": "新設計",
       "yourDesigns": "你嘅設計",
-      "noDesigns": "你整嘅設計會儲存喺呢部手機，並喺度顯示。",
       "aspectStory": "限時動態",
       "aspectPost": "帖文",
       "aspectSquare": "正方形",
@@ -15827,21 +15787,14 @@
   "liveStudio": {
     "controls": {
       "title": "快速控制",
-      "intro": "用嚟中流。每個開關都可以喺應用程式同 OBS 入面，適合所有睇緊嘅人，直至你將佢翻返轉頭。",
       "alertsPaused": "暫停警示",
-      "alertsPausedHint": "無禮物、無追隨者或規則通知顯示。計數器、進度和聊天框繼續更新。",
       "soundsMuted": "靜音警報聲",
-      "soundsMutedHint": "你嘅規則停止播放聲音。",
       "readAloudMuted": "唔好再大聲讀",
-      "readAloudMutedHint": "禮物訊息同規則行唔會再讀出嚟。",
       "failed": "嗰個開關冇變。再試多次。"
     },
     "title": "現場工作室",
-    "subtitle": "你嘅串流嘅警示同小工具",
-    "intro": "你喺呢度加入嘅所有內容都會顯示喺 Riftn 應用程式入面每個觀眾嘅串流入面 — 無論你係透過手機、瀏覽器、捕捉卡定係編碼器直播。",
     "open": "打開即時工作室",
     "settingsLinkTitle": "警示同小工具",
-    "settingsLinkBody": "喺 Live Studio 入面設定串流嘅提示警示、目標等等。",
     "preview": "預覽",
     "landscape": "地形",
     "portrait": "人像",
@@ -15853,7 +15806,6 @@
     "visible": "喺串流上面顯示",
     "remove": "移除小工具",
     "settings": "設定",
-    "selectHint": "揀一個小工具嚟改佢。",
     "noSettings": "呢個小工具冇嘢要設定。",
     "test": "測試警示",
     "testHint": "測試警示會喺呢度播放，而唔係喺其他地方播放。觀眾永遠都唔會見到佢哋。",
@@ -15897,30 +15849,6 @@
       "streamer_level": "流媒體級別",
       "tip_jar": "禮物罐"
     },
-    "hints": {
-      "spin_wheel": "你規則入面嘅輪子喺邊度旋轉",
-      "rule_alert": "你啲規則嘅提示喺邊度出現",
-      "tip_alert": "慶祝每一個提示，按等級大小",
-      "follow_alert": "顯示每一個新追蹤者",
-      "subscribe_alert": "顯示每一個新訂閱者",
-      "share_alert": "顯示有人分享你的直播",
-      "join_alert": "歡迎每一位新觀看者到來",
-      "goal_bar": "追蹤提示或追蹤者向目標前進",
-      "top_supporters": "這次直播最大的捐贈者",
-      "viewer_count": "有多少人正在觀看",
-      "text": "一行文字或下方文字",
-      "frame": "直播畫面的邊框",
-      "stream_timer": "顯示你播咗幾耐",
-      "reaction_counter": "計你個廣播得到嘅每個反應",
-      "event_feed": "最新嘅禮物、追蹤者、訂閱者同埋分享你廣播嘅人",
-      "chat_box": "喺螢幕上面顯示你嘅廣播嘅即時通訊訊息",
-      "ticker": "你自己嘅一行文字，可以喺螢幕上面捲動",
-      "poll": "你嘅即時民調，每個選項都有投票掣",
-      "subathon_timer": "倒數，禮物、追蹤同訂閱都推返轉頭",
-      "points_board": "按觀看同送禮嘅積分，你嘅頂級觀眾",
-      "streamer_level": "從你嘅個人檔案入面，你嘅串流播放器等級同每週連續紀錄",
-      "tip_jar": "一個隨住付費禮物入嚟而填滿嘅罐子"
-    },
     "fields": {
       "style": "風格",
       "celebration": "慶祝",
@@ -15959,12 +15887,9 @@
     "obs": {
       "title": "與OBS使用",
       "connected": "OBS連接",
-      "notConnected": "OBS未連接",
       "showIn": "顯示你的小工具",
       "inApp": "在Riftn應用程式中",
-      "inAppHint": "每位觀眾的應用程式會把它們繪在你的直播上。從手機、瀏覽器、捕捉卡或OBS運作，而且不收費。",
       "inVideo": "在我的影片（OBS）",
-      "inVideoHint": "OBS會把它們燒進你的畫面，所以它們會出現在你的重播和任何觀看直播的地方。",
       "warnDoubles": "你的OBS重疊圖層已連接，但你的小工具也設定顯示在Riftn應用程式中，所以觀眾會看到每個提示兩次。",
       "switchToVideo": "改為在我的影片中顯示他們",
       "warnNoObs": "而家冇連接 OBS 重疊。喺你加入瀏覽器來源之前，觀眾唔會睇到你嘅小工具。",
@@ -15981,7 +15906,6 @@
     "rules": {
       "wheelSegments": "輪段，每行一個",
       "wheelHint": "至 12 之間。 Riftn 會揀車輪停喺邊，所以所有睇緊嘅人都會見到相同嘅結果。喺警示、朗讀或者即時通訊動作入面用 {result} 嚟命名佢。",
-      "intro": "當你嘅直播有嘢發生，Riftn 會照你揀嘅去做：顯示提示、播聲音、讀出內容、喺你嘅聊天室發訊息，或者通知你嘅 Discord。",
       "title": "規矩",
       "add": "加個規則",
       "limit": "你已經達到 {{count}} 規則嘅極限。",
@@ -16104,7 +16028,6 @@
       "votes_one": "{{count}} 投票",
       "votes_other": "{{count}} 票數",
       "replaceHint": "開始新嘅民調會關閉開放嘅民調。",
-      "widgetHint": "顯示你嘅即時民調。喺 Riftn 應用程式入面，觀眾撳一個選項嚟投票；喺 OBS 入面，佢會話畀人知喺即時通訊入面輸入 {{command}} 同埋個號碼。",
       "sample": {
         "a": "有啲新嘢",
         "b": "一個舊嘅最愛",
@@ -16113,19 +16036,16 @@
     },
     "moderation": {
       "title": "聊天管理",
-      "intro": "所有直播間聊天室的規則。他們永遠不能進入Riftn的主聊天室：你在此處禁言的人仍然可以在其他地方講話。",
       "loadFailed": "無法載入你的管理設定。請重新載入頁面嘗試。",
       "save": "儲存聊天規則",
       "saved": "聊天規則已儲存",
       "saveFailed": "無法儲存該變更",
       "slowMode": "慢模式",
-      "slowModeHint": "每位觀眾在發送訊息前需要等待的時間。你和你的管理員不需要等待。",
       "off": "關閉",
       "seconds_one": "{{count}} 秒",
       "seconds_other": "{{count}} 秒",
       "followersOnly": "只有粉絲",
       "subscribersOnly": "只有訂閱者",
-      "subscribersOnlyHint": "覆蓋粉絲限制",
       "bannedWords": "禁言詞彙",
       "bannedWordsHint": "以逗號分隔。逐字拼寫一個字不會被視為禁言。",
       "wordAction": "當有人使用這些詞彙時",
@@ -16159,7 +16079,6 @@
     "subathon": {
       "addFive": "加5分鐘",
       "title": "副馬拉松",
-      "intro": "你嘅串流倒數緊。每次付費禮物、追蹤同訂閱都會增加時間，所以房間可以令你繼續生活。",
       "secondsPerThousand": "每 1,000 個 代幣 天賦者增加秒數",
       "secondsPerFollow": "每次追蹤加入秒數",
       "secondsPerSubscribe": "每次訂閱增加秒數",
@@ -16170,14 +16089,12 @@
       "start": "開始倒數",
       "stop": "停止",
       "removeFive": "起飛5分鐘",
-      "failed": "噉樣做唔到。再試多次。",
-      "widgetHint": "顯示你嘅子馬拉松倒數。喺 Live Studio 嘅 Subathon 面板開始。"
+      "failed": "噉樣做唔到。再試多次。"
     },
     "points": {
       "title": "忠實嘅觀眾",
       "intro": "觀眾每睇你一分鐘就賺到一分，每送100 代幣 就賺到一分。聊天同反應係冇乜賺，所以積分係唔可以耕種嘅。",
-      "empty": "仲未有分。當人哋睇住同送禮物嗰陣，佢哋就會積累起嚟。",
-      "widgetHint": "加入忠實觀眾小工具，就可以喺串流上面顯示呢個清單。"
+      "empty": "仲未有分。當人哋睇住同送禮物嗰陣，佢哋就會積累起嚟。"
     },
     "destinations": {
       "platform": "平台",
@@ -16193,7 +16110,6 @@
         "connecting": "連接緊"
       },
       "title": "多平台直播目的地",
-      "intro": "喺 Riftn 開一次直播，我哋就會免費將你嘅直播推送去呢度開咗嘅每個平台。你開直播之後幾秒內就會開始。",
       "add": "加目的地",
       "empty": "仲未有目的地。加 Twitch、YouTube、Kick 或者任何 RTMP 伺服器。",
       "server": "伺服器網址",
@@ -16721,7 +16637,6 @@
       "day": "日",
       "month": "月",
       "year": "年",
-      "sub": "你嘅生日會保密。揀個造型，隨時都可以改。",
       "birthday": "出生日期",
       "pick": "揀你嘅生日",
       "invalid": "輸入你完整嘅出生日期。",
@@ -16730,12 +16645,10 @@
     },
     "name": {
       "title": "我的名字",
-      "placeholder": "我的名字",
-      "sub": "呢個係大家喺你帖文上見到嘅名。"
+      "placeholder": "我的名字"
     },
     "card": {
       "name": "我的名字",
-      "followers": "追隨者",
       "interests": "你嘅興趣",
       "following": "追蹤緊"
     },
@@ -16762,33 +16675,25 @@
     "preview": "預覽",
     "username": {
       "title": "你嘅 @用戶名",
-      "sub": "字母、數字同底線。之後可以改。",
       "yours": "@{{name}} 係你嘅"
     },
     "photo": {
       "title": "你嘅相片",
-      "sub": "可選。大家見到樣會更快追蹤。",
       "choose": "揀一張相",
       "change": "揀另一張"
     },
     "interests": {
-      "title": "你嘅興趣",
-      "sub": "最少揀 3 個。佢哋會排喺你嘅分類最前面。"
+      "title": "你嘅興趣"
     },
     "people": {
       "title": "你嘅人",
-      "sub": "撳一下追蹤。佢哋嘅帖文會出現喺你嘅追蹤動態。",
-      "empty": "暫時冇建議。探索有更多人等你發掘。",
       "followers": "{{count}} 位追蹤者"
     },
     "done": {
-      "title": "好靚呀，{{name}}",
-      "sub": "由今日起所有人都會見到呢張卡。",
-      "eyebrow": "個人檔案已上線"
+      "title": "好靚呀，{{name}}"
     },
     "enter": "進入 Riftn",
     "pickMore": "再揀 {{count}} 個",
-    "cardHint": "大家會咁樣見到你",
     "followFailed": "追蹤唔到。再試一次。"
   },
   "tokenPayments": {

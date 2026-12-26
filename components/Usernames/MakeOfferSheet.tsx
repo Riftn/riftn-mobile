@@ -198,13 +198,7 @@ const styles = StyleSheet.create({
   equivalent: { flexDirection: "row", alignItems: "center", gap: 6 },
   hint: { color: "#808089", fontSize: 11.5 },
 
-  notice: {
-    padding: 11,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
+  notice: {  },
   noticeText: { color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
   disabled: { opacity: 0.45 },

@@ -549,7 +549,7 @@ async function processJob(job: UploadJob): Promise<void> {
         if (!isSolanaMint || !Number.isFinite(createdTokenId)) {
           throw new Error(
             result?.isSolana
-              ? _translateCopy("copy.84b7e19c6085", { defaultValue: "Solana mint data incomplete from server. Please try again." })
+              ? _translateCopy("copy.84b7e19c6085", { defaultValue: "Couldn't finish the mint. Try again." })
               : _translateCopy("copy.0dffdf8d227e", { defaultValue: "Solana minting is not enabled on the server. Try an EVM chain." }),
           );
         }

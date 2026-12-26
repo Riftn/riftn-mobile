@@ -269,6 +269,6 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.25 },
   grip: { width: 24, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 6 },
-  cancel: { height: 40, paddingHorizontal: 14, justifyContent: "center", borderRadius: 20 },
+  cancel: { height: 40, paddingHorizontal: 14, justifyContent: "center", borderRadius: 10 },
   cancelText: { fontSize: 14 },
 });

@@ -258,7 +258,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
         });
 
         const planId = result?.id || result?._id;
-        if (!planId) throw new Error(t("copy.801658c8e591", { defaultValue: "The plan was not created. Please try again" }));
+        if (!planId) throw new Error(t("copy.801658c8e591", { defaultValue: "The plan was not created. Try again" }));
 
         // A plan only becomes buyable once it is listed on chain. If this leg
         // fails the plan survives unpublished and can be published later,

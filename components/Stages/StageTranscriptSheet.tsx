@@ -828,7 +828,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
 
             {/* AI Summary and chapters panel */}
             {(summary || chapters.length > 0 || transcript?.summary_status === "processing") && (
-              <View className="bg-white/5 border border-white/10 rounded-xl p-3 mb-3 gap-2">
+              <View className="mb-4 gap-2">
                 <View className="flex-row items-center gap-2">
                   <Icon name="Sparkles" size={13} color="#D4D4D8" />
                   <Text className="text-purple-300 font-bold text-xs">{t("stages.aiSummary")}</Text>

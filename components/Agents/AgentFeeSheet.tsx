@@ -103,7 +103,7 @@ export default function AgentFeeSheet({
   ];
 
   return (
-    <GlassModal visible={visible} onClose={() => { if (!busy) onClose(); }} presentation="bottom" scrollable>
+    <GlassModal visible={visible} onClose={() => { if (!busy) onClose(); }} onBack={anyCoin && !busy ? () => setAnyCoin(false) : undefined} presentation="bottom" scrollable>
       <View style={s.wrap}>
         <View style={s.headRow}>
           <Text style={s.title} numberOfLines={1}>
@@ -233,10 +233,7 @@ const s = StyleSheet.create({
   priceNote: { flexShrink: 1, color: "rgba(255,255,255,0.68)", fontSize: 13 },
   tierBtn: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginTop: 8, minHeight: 28 },
   tierText: { color: "rgba(255,255,255,0.85)", fontSize: 12, fontWeight: "600" },
-  ladder: {
-    flexDirection: "row", flexWrap: "wrap", marginTop: 8, padding: 8, borderRadius: 12,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)",
-  },
+  ladder: { flexDirection: "row", flexWrap: "wrap", marginTop: 8 },
   ladderCell: { width: "50%", flexDirection: "row", justifyContent: "space-between", gap: 6, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 8 },
   ladderMine: { backgroundColor: "rgba(255,255,255,0.12)" },
   ladderName: { flexShrink: 1, color: "rgba(255,255,255,0.75)", fontSize: 12 },
@@ -245,11 +242,7 @@ const s = StyleSheet.create({
   included: { marginTop: 16, gap: 6 },
   includedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   includedText: { color: "rgba(255,255,255,0.88)", fontSize: 13 },
-  renewRow: {
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12,
-    paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)",
-  },
+  renewRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 },
   renewText: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   balance: { color: "rgba(255,255,255,0.68)", fontSize: 12, marginTop: 12 },
   primary: { height: 48, marginTop: 12, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },

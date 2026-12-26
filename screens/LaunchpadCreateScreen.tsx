@@ -21,7 +21,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane } from "../components/page/PageKit";
+import { KitButton, ScenePane } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { CURVE_KEYS } from "../components/Launchpad/parts";
 import { useUser } from "../context/AuthContext";
@@ -319,39 +319,12 @@ export default function LaunchpadCreateScreen() {
 
         <View style={styles.navRow}>
           {step > 1 ? (
-            <Pressable
-              onPress={() => setStep((s) => Math.max(1, s - 1))}
-              style={styles.navBtn}
-              accessibilityRole="button"
-            >
-              <Icon name="ChevronLeft" size={16} color="#FFFFFF" />
-              <Text style={styles.navText}>{t("launchpad.back")}</Text>
-            </Pressable>
-          ) : (
-            <View />
-          )}
+            <KitButton variant="quiet" label={t("launchpad.back")} style={styles.navBtn} onPress={() => setStep((s) => Math.max(1, s - 1))} />
+          ) : null}
           {step < 3 ? (
-            <Pressable
-              onPress={() => setStep((s) => s + 1)}
-              disabled={step === 1 && !canNext1}
-              style={[styles.navBtn, styles.navBtnPrimary, step === 1 && !canNext1 && { opacity: 0.4 }]}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.navText, styles.navTextPrimary]}>{t("launchpad.next")}</Text>
-              <Icon name="ChevronRight" size={16} color="#000000" />
-            </Pressable>
+            <KitButton label={t("launchpad.next")} style={styles.navBtn} disabled={step === 1 && !canNext1} onPress={() => setStep((s) => s + 1)} />
           ) : (
-            <Pressable
-              onPress={submit}
-              disabled={!canNext1 || submitting}
-              style={[styles.navBtn, styles.navBtnPrimary, (!canNext1 || submitting) && { opacity: 0.5 }]}
-              accessibilityRole="button"
-            >
-              {submitting && <DeHubLoader size={16} />}
-              <Text style={[styles.navText, styles.navTextPrimary]}>
-                {submitting ? t("launchpad.launching") : t("launchpad.launch")}
-              </Text>
-            </Pressable>
+            <KitButton label={submitting ? t("launchpad.launching") : t("launchpad.launch")} style={styles.navBtn} disabled={!canNext1 || submitting} onPress={submit} />
           )}
         </View>
       </ScrollView>
@@ -419,19 +392,6 @@ const styles = StyleSheet.create({
   rowKey: { color: "rgba(255,255,255,0.5)", fontSize: 14 },
   rowValue: { color: "#FFFFFF", fontSize: 14, flexShrink: 1, textAlign: "right" },
   note: { color: "rgba(255,255,255,0.4)", fontSize: 11 },
-  navRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: 4 },
-  navBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 16,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  navBtnPrimary: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  navText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  navTextPrimary: { color: "#000000" },
+  navRow: { flexDirection: "row", gap: 12, marginTop: 4 },
+  navBtn: { flex: 1 },
 });

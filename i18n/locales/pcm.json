@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Bubble colour",
     "allTitle": "Bubble colour for all chats",
-    "allHint": "E go colour your own messages for every chat. Di colour wey you set inside one chat still dey win.",
     "resetTheme": "Reset am back to theme default"
   },
   "netError": {"friendly": "Connection get wahala. Abeg check your internet come try again."},
@@ -2308,7 +2307,7 @@
     "aa21cfda3bbf": "Content Types",
     "aa86f8f06a80": "Socialist",
     "ab9ea682af4e": "Original Language",
-    "abfe6d40e5fc": "Speech-to-Text",
+    "4dfe412f5171": "Speech to text",
     "ad2cbb28a08f": "Subscriber Only",
     "adad75f48d49": "Downvote",
     "ae16d3d53b5c": "/editor",
@@ -3452,14 +3451,6 @@
     "extractDataDesc": "Download copy of all your data",
     "download": "Download Am",
     "dataExportSubmitted": "Data export request don submit. You go receive email when your data don ready.",
-    "geoBlocking": "Geo-blocking",
-    "geoBlockingDesc": "Block users from some countries make dem no see your content",
-    "selectCountries": "Choose countries wey you wan block...",
-    "countryBlocked": "country don block",
-    "countriesBlocked": "countries don block",
-    "blockCountries": "Block countries",
-    "searchCountries": "Find country...",
-    "noCountriesFound": "No countries dey",
     "theme": "Theme",
     "layout": "Layout",
     "media": "Picture or video",
@@ -3499,8 +3490,6 @@
     "autoPlay": "Auto-play videos",
     "autoplayPausePrompt": "Auto play setting",
     "autoPlayDesc": "Automatically play videos for feed",
-    "autoPlayMuted": "Make autoplay start without sound",
-    "autoPlayMutedDesc": "Video wey dey play by imsef go always start with sound off",
     "showAnimations": "Show animations",
     "showAnimationsDesc": "Turn on smooth transitions and effects",
     "coinPlacement": "Coin placement",
@@ -3577,10 +3566,6 @@
     "note": "Note",
     "loginDescription": "Log in make you fit access and manage your account settings.",
     "account": "Account",
-    "activeChain": "Active chain",
-    "activeChainDesc": "Choose di network wey you wan use for upload, balance and transaction.",
-    "chainSwitchUnavailable": "You no fit change chain for now as we dey finish multi-chain support. Hold on small!",
-    "chainActive": "Active",
     "gasSponsorship": "Gas sponsorship",
     "gasActive": "Active",
     "gasOff": "Nothing",
@@ -3590,7 +3575,6 @@
     "dataSaverDesc": "Use less data for image & video",
     "highQualityImages": "High quality images",
     "highQualityImagesDesc": "Always load di original. Fullscreen don dey do am",
-    "comingSoon": "E dey come",
     "accountPrivacy": "Account privacy",
     "accountPrivacyDesc": "Private account, hide di followers",
     "activeSessions": "Active sessions",
@@ -3834,7 +3818,6 @@
       "hintAllow": "AI systems and crawlers wey respect this signal fit use your audio, artwork and writing train themselves.",
       "hintDeny": "We go tell AI systems and crawlers wey respect this signal make dem no use your audio, artwork and writing train themselves. Crawlers wey no respect the signal, this one no go block dem."
     },
-    "chainIdLabel": "Chain ID na {{id}}",
     "exportPkConfirmPhrase": "I DON UNDERSTAND",
     "exportPkCopy": "Copy di private key",
     "e2eAutomatic": "E dey do am by itself",
@@ -6053,7 +6036,6 @@
     "loadFailed": "We no fit load your flows. Pull am down make you try again.",
     "mobileIntro": "Na for the canvas for web dem dey build and run flows. For here you fit read, share, rename and arrange the flows wey dey your account.",
     "mobileIntroReadOnly": "Read, share, rename and arrange the flows wey dey your account.",
-    "newFlowOnCanvas": "New flow for the canvas",
     "noFlows": "No flow dey your account yet.",
     "node": "Node",
     "nodeCount_one": "{{count}} node",
@@ -6069,7 +6051,6 @@
     "audioSavePending": "The audio don ready, but im private library save still dey pending. Resume make you collect am.",
     "freeResultUnknown": "The free task response stop for middle. We no go submit am again automatically. Choose Try free task again, then resume; your payment and other jobs still dey.",
     "formAuthor": "Edit flow",
-    "formAuthorHint": "Build flow with typed inputs. Save am here, or arrange am for the web canvas.",
     "newNativeFlow": "New flow",
     "chooseSavedMedia": "Choose saved media",
     "formInput": "Input: {{handle}}",
@@ -7095,7 +7076,6 @@
       "noInvites": "No invite link dey yet. Create one make you invite people direct.",
       "rightsSummary": "{{granted}} out of {{total}} rights",
       "searchTruncated": "Na di first {{limit}} we dey show — continue to type make e narrow down.",
-      "slowModeOnHint": "Members fit send one message every {{label}}. Dis rule no touch admins.",
       "dismissAdminTitle": "Comot am as admin",
       "cancel": "Cancel am",
       "dismissAdmin": "Comot am as admin",
@@ -7105,7 +7085,6 @@
       "rightNotHeld": "You no get dis right yourself",
       "customTitle": "Your own title",
       "customTitlePlaceholder": "Oga admin",
-      "customTitleHint": "E go show instead of di normal Admin badge.",
       "saveChanges": "Save di changes",
       "promote": "Promote am",
       "tabs": {
@@ -7167,7 +7146,6 @@
       "muteTitle": "Mute {{name}} for now",
       "banTitle": "Ban {{name}} comot",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} out of {{max}}",
       "moveRuleUp": "Carry di rule go up",
       "moveRuleDown": "Carry di rule come down",
       "deleteRule": "Delete di rule",
@@ -7251,7 +7229,6 @@
       "inviteExpiryLabel": "Expires",
       "inviteLimitLabel": "Member limit",
       "inviteRequireApproval": "Require admin approval",
-      "inviteRequireApprovalHint": "Pipo wey dey use dis link, dem go dey verify before dem fit join.",
       "createLink": "Create link",
       "permissionsUpdated": "Permissions updated",
       "slowModeUpdated": "Slow mode updated",
@@ -7264,9 +7241,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 hour time"
       },
-      "slowModeOffHint": "Members fit go send message without delay.",
       "defaultPermissions": "Default member permissions",
-      "defaultPermissionsHint": "Wetin everybody fit do here unless admin say make you no dey do am.",
       "slowModeTitle": "Slow mode",
       "log": {
         "verbs": {
@@ -7368,22 +7343,15 @@
     "automod": {
       "saved": "E don save",
       "title": "Auto-mod",
-      "hint": "E dey block message before anybody see am, and e go tell the sender why. Owners and admins no dey ever block.",
-      "enabled": "Auto-mod dey on",
       "bannedWords": "Words wey dem ban",
-      "bannedWordsHint": "One for each line or use comma. Na only full words, and spellings wey dem space like s.c.a.m go still catch.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Block links",
-      "blockLinksHint": "Links to other sites and Telegram/Discord invites. Riftn links still dey work.",
       "repeats": "Block repeat",
-      "repeatsHint": "E dey stop person from sending the same line again inside 10 minutes.",
       "flood": "Anti-flood",
-      "floodHint": "Maximum {{max}} messages every {{seconds}}s for each person.",
       "floodMax": "{{count}} messages",
       "noAccess": "Na only the owner and admins fit change these settings.",
       "saveFailed": "E no save. Try again.",
       "saveWords": "Save words",
-      "wordCount": "{{count}} words",
       "bannedWord": "That message get word wey this group no allow.",
       "links": "Links no dey allowed for this group.",
       "repeat": "You just send that one. Try talk something new.",
@@ -7415,7 +7383,6 @@
       "cleared": "Anybody fit join again",
       "saveFailed": "Holder rule no save",
       "title": "Na only holders",
-      "explain": "Na only wallets wey hold this token fit join and chat. We dey read balances from the chain when person join.",
       "chain": "Chain",
       "which": "Token",
       "dehubTokens": "Riftn tokens",
@@ -7435,10 +7402,8 @@
     "changeBanner": "Change banner",
     "changeAvatar": "Change picture",
     "buyBot": {
-      "title": "Buy bot",
       "any": "Any size",
       "enabled": "Post buy alerts",
-      "hint": "E dey post every ${{symbol}} buy for this chat, about one minute after e happen.",
       "minUsd": "Smallest buy to post",
       "noToken": "Link token from the group header (edit, then Ticker) and every buy go show for this chat.",
       "unsupported": "${{symbol}} dey chain or pool type wey buy bot never dey watch. Wetin e support: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools)."
@@ -11092,12 +11057,8 @@
     },
     "checklist": {
       "title": "How to start",
-      "go": "Carry me go there",
       "done": "Mark am as done",
-      "chip": "How to start",
-      "subtitle": "Small small steps to set yourself up for Riftn.",
       "progress": "{{done}} out of {{total}} don finish",
-      "skip": "Skip dis step",
       "dismiss": "Hide di steps for how to start",
       "reopen": "Open di guide",
       "finishedTitle": "Na everything be that — you do well.",
@@ -11489,7 +11450,6 @@
     "app": {
       "newDesign": "New design",
       "yourDesigns": "Your designs",
-      "noDesigns": "Designs wey you make go save for dis phone and show for here.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Story",
       "aspectPost": "Post Am",
@@ -15494,7 +15454,7 @@
     "seats_one": "{{count}} seat",
     "seats_other": "{{count}} seats",
     "ctaGet": "Get {{plan}}",
-    "ctaChangeCommitment": "Change Commitment",
+    "ctaChangeCommitment": "Change commitment",
     "groupIncluded": "Included",
     "groupSeedance20": "Seedance 2.0",
     "groupWorkspace": "Workspace & Collaboration",
@@ -15808,24 +15768,16 @@
     }
   },
   "liveStudio": {
-    "intro": "Everything wey you add here go show on top your streams for every viewer for di Riftn app — whether you go live from your phone, di browser, capture card or encoder.",
     "limit": "You don reach di limit of 40 widgets.",
     "loadFailed": "We no fit load your widgets. Go back and try again.",
     "saveFailed": "We no fit save. Check your connection and try again.",
     "saved": "E don save. Your stream go show di new layout sharp sharp.",
-    "selectHint": "Select widget to change am.",
-    "settingsLinkBody": "Tip alerts, goals and more on top your streams, wey you go set up for Live Studio.",
     "settingsLinkTitle": "Alerts and widget dem",
-    "subtitle": "Alerts and widget dem for your streams",
     "controls": {
       "title": "Quick controls",
-      "intro": "For mid-stream. Each switch holds for everyone watching, in the app and in OBS, until you flip it back.",
       "alertsPaused": "Pause alerts",
       "soundsMuted": "Mute alert sounds",
       "readAloudMuted": "Stop read-aloud",
-      "readAloudMutedHint": "Gift messages and rule lines are no longer read out.",
-      "alertsPausedHint": "No gift, no follow, no rule alert o go show on screen. Counter, goal, and chat box still dey move.",
-      "soundsMutedHint": "Yours rules dey stop play sound wey.",
       "failed": "Na di switch no dey change. Try again."
     },
     "title": "Live Studio",
@@ -15880,30 +15832,6 @@
       "streamer_level": "Streamer level",
       "tip_jar": "Gift jar"
     },
-    "hints": {
-      "chat_box": "E dey show your broadcast chat messages for screen",
-      "event_feed": "Di latest gifts, followers, subscribers and people wey dey share your broadcast",
-      "follow_alert": "E dey show every new follower",
-      "frame": "Border wey go round your stream",
-      "goal_bar": "E dey track tips or followers as dem dey go reach target",
-      "reaction_counter": "E dey count every reaction wey your broadcast get",
-      "share_alert": "E dey show when person share your stream",
-      "stream_timer": "E dey show how long you don dey broadcast",
-      "subscribe_alert": "E dey show every new subscriber",
-      "text": "One line of text or lower third",
-      "ticker": "One line of your own text wey dey scroll pass for screen",
-      "top_supporters": "Di people wey tip you pass for dis stream",
-      "viewer_count": "How many people dey watch",
-      "streamer_level": "Your streamer level and weekly streak, from your profile",
-      "tip_jar": "A jar that fills up as paid gifts come in",
-      "subathon_timer": "A countdown that gifts, follows and subscriptions push back",
-      "points_board": "Your top viewers by points from watching and gifting",
-      "spin_wheel": "Where the wheels in your rules spin",
-      "poll": "Your live poll, with a vote button for every option",
-      "rule_alert": "Where your rules' alerts appear",
-      "tip_alert": "Celebrate every tip, e size according to e tier",
-      "join_alert": "Welcomes each viewer as they arrive"
-    },
     "fields": {
       "confirmedOnly": "Only when di payment don confirm",
       "showMessage": "Show di tip message",
@@ -15941,8 +15869,6 @@
     },
     "obs": {
       "inApp": "Inside di Riftn app",
-      "inAppHint": "Every viewer app go draw dem on top your stream. E dey work from your phone, di browser, capture card or OBS, and e no go cost you anything.",
-      "notConnected": "OBS never connect",
       "rotate": "Make new link",
       "rotateConfirm": "Make new link? Di old one go stop to work sharp sharp, so you go need paste di new one inside OBS.",
       "rotated": "New link don ready. Paste am inside OBS.",
@@ -15955,7 +15881,6 @@
       "warnNoObs": "No OBS overlay dey connected now. Until you add di browser source, viewers no go see your widgets.",
       "connected": "OBS connected",
       "inVideo": "In my video (OBS)",
-      "inVideoHint": "OBS dey burn am for your picture, so e dey for your replays and anywhere wey dem dey watch your stream.",
       "warnDoubles": "Yah OBS overlay of you connect, but widgets of you set wey dey show for Riftn app too, so viewers see every alert twice.",
       "link": "Browser source link",
       "copied": "Link don copy",
@@ -15964,7 +15889,6 @@
     "rules": {
       "wheelSegments": "Wheel segments, one per line",
       "wheelHint": "Between 2 and 12. Riftn go choose where de wheel stop, so everybody dey watch see same result. Use {result} inside alert, read-out loud or chat action for name it.",
-      "intro": "When something happens on your stream, Riftn does what you choose: shows an alert, plays a sound, reads something aloud, posts in your chat or tells your Discord.",
       "limit": "You have reached the limit of {{count}} rules.",
       "loadFailed": "Your rules could not be loaded. Refresh the page to try again.",
       "empty": "No rules yet. Add one to react to tips, follows or chat commands.",
@@ -16087,7 +16011,6 @@
       "votes_one": "{{count}} vote",
       "votes_other": "{{count}} votes",
       "replaceHint": "Start new poll wey go close de one dat be open now.",
-      "widgetHint": "Show live poll. For Riftn app, viewers tap option to vote. For OBS, type {{command}} and number for chat.",
       "sample": {
         "a": "Something new",
         "b": "An old favourite",
@@ -16103,18 +16026,15 @@
       "moderatorNotFound": "No account with that username.",
       "banned": "Banned from your streams",
       "title": "Chat moderation",
-      "intro": "Wahala na dem rule for chat under all my stream. Na dem never go reach Riftn main chat: any person you ban here still go talk anywhere else.",
       "save": "Save chat rules",
       "saved": "Chat rules saved.",
       "saveFailed": "Na dem change no go save for you.",
       "slowMode": "Slow mode",
-      "slowModeHint": "How long each person dey wait for message. You and your moderators no dey wait at all.",
       "off": "Nothing",
       "seconds_one": "{{count}} second",
       "seconds_other": "{{count}} seconds",
       "followersOnly": "Na only followers",
       "subscribersOnly": "Na subscribers only",
-      "subscribersOnlyHint": "Overrides followers only.",
       "bannedWords": "Banned words",
       "moderators": "Moderators",
       "moderatorsHint": "Dem can time out and ban people watchin' your stream. Dem can't do anything to you or to each other.",
@@ -16140,12 +16060,10 @@
       }
     },
     "subathon": {
-      "intro": "A countdown on your stream. Every paid gift, follow and subscription adds time, so the room keeps you live.",
       "capHours": "Longest it can run (hours)",
       "startMinutes": "Start with (minutes)",
       "start": "Start the countdown",
       "removeFive": "Take off 5 minutes",
-      "widgetHint": "Shows your subathon countdown. Start it from the Subathon panel in Live Studio.",
       "title": "Subathon",
       "secondsPerThousand": "Seconds added per 1,000 tokens gifted",
       "secondsPerFollow": "Seconds added per follow",
@@ -16157,7 +16075,6 @@
       "failed": "Na dey go wrong. Try again."
     },
     "points": {
-      "widgetHint": "Add the Loyal viewers widget to show this list on stream.",
       "title": "Loyal viewers",
       "intro": "Viewers get one point for every minute dey watch you, and one point for every 100 tokens dey gift you. Chat and reactions no give point, so you can't just farm points.",
       "empty": "No point yet. Dem dey increase when people watch and give gift."
@@ -16172,7 +16089,6 @@
         "connecting": "E dey connect"
       },
       "title": "Multistream destinations",
-      "intro": "Go live for Riftn once and we go push your stream go every platform wey you on here, free. E go start few seconds after you go live.",
       "add": "Add destination",
       "empty": "No destination yet. Add Twitch, YouTube, Kick or any RTMP server.",
       "platform": "Platform",
@@ -16673,7 +16589,6 @@
     "about": {
       "title": "You don land Riftn, welcome",
       "day": "Afternoon",
-      "sub": "Your birthday go remain private. Pick look, you fit change am anytime.",
       "birthday": "Date of birth",
       "pick": "Pick your birthday",
       "month": "Month",
@@ -16684,14 +16599,12 @@
     },
     "name": {
       "title": "Mkpuru mma",
-      "placeholder": "Mkpuru mma",
-      "sub": "Na dis name people go see for your posts."
+      "placeholder": "Mkpuru mma"
     },
     "card": {
       "name": "Mkpuru mma",
       "interests": "Your interests",
-      "following": "following",
-      "followers": "followers"
+      "following": "following"
     },
     "topic": {
       "film": "Fim",
@@ -16715,34 +16628,26 @@
     "skipPhoto": "Leave am for now",
     "username": {
       "title": "Your @username",
-      "sub": "Letters, numbers and underscores. You fit change am later.",
       "yours": "@{{name}} na your own"
     },
     "photo": {
       "title": "Your photo",
-      "sub": "E no compulsory. People dey follow faces faster.",
       "choose": "Choose photo",
       "change": "Choose anoda one"
     },
     "interests": {
-      "title": "Your interests",
-      "sub": "Pick at least 3. Dem go come first for your categories."
+      "title": "Your interests"
     },
     "people": {
       "title": "Your people",
-      "sub": "Tap to follow. Dia posts go full your Following feed.",
-      "empty": "No suggestions now. Explore get more people to find.",
       "followers": "{{count}} followers"
     },
     "done": {
-      "title": "You dey look fine, {{name}}",
-      "sub": "Everybody go see dis card from today.",
-      "eyebrow": "Profile don dey live"
+      "title": "You dey look fine, {{name}}"
     },
     "enter": "Enter Riftn",
     "pickMore": "Pick {{count}} more",
     "preview": "Preview",
-    "cardHint": "Na so people go see you",
     "followFailed": "We no fit follow. Try again."
   },
   "tokenPayments": {

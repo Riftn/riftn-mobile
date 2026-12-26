@@ -44,6 +44,7 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** Set inline too: rounded-full alongside dark-surface can drop the radius. */
 const ROUND = { borderRadius: 999 } as const;
+const BUTTON = { borderRadius: 8 } as const;
 
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
@@ -200,8 +201,8 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
               onPress={handleUnlock}
               disabled={pending || (!isIos && !status)}
               accessibilityRole="button"
-              style={ROUND}
-              className="flex-row items-center gap-1.5 rounded-full px-4 py-2 dark-surface bg-black/60 border border-white/30"
+              style={BUTTON}
+              className="flex-row items-center gap-1.5 rounded-lg px-4 py-2 dark-surface bg-black/60 border border-white/30"
             >
               {pending ? <ActivityIndicator color="#fff" size="small" /> : <Icon name="LockOpen" size={15} color="#fff" />}
               <Text className="text-[14px] font-semibold text-white">
@@ -315,8 +316,8 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
           onPress={handleUnlock}
           disabled={pending || (!isIos && !status)}
           accessibilityRole="button"
-          style={ROUND}
-          className="mt-3 flex-row items-center gap-1.5 rounded-full px-4 py-2 dark-surface bg-black/60 border border-white/30"
+          style={BUTTON}
+          className="mt-3 flex-row items-center gap-1.5 rounded-lg px-4 py-2 dark-surface bg-black/60 border border-white/30"
         >
           {pending ? <ActivityIndicator color="#fff" size="small" /> : <Icon name="LockOpen" size={15} color="#fff" />}
           <Text className="text-[14px] font-semibold text-white">

@@ -35,7 +35,7 @@ export default function VideoEditButton({ label, hasSound, onPress, accessibilit
       accessibilityLabel={accessibilityLabel}
       testID="upload-edit-video"
     >
-      <View style={{ height: 36, paddingHorizontal: 16, borderRadius: 999, flexDirection: "row", alignItems: "center", overflow: "hidden" }}>
+      <View style={{ height: 36, paddingHorizontal: 16, borderRadius: 8, flexDirection: "row", alignItems: "center", overflow: "hidden" }}>
         {/* Frosted on every theme: a theme's see-through card glass let the
             video show through the label. */}
         <FrostedPill tint={FROST_TINT} borderRadius={999} />

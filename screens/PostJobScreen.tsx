@@ -5,6 +5,7 @@
  */
 import React, { useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -128,7 +129,7 @@ export default function PostJobScreen() {
           {!isSignedIn && (
             <PageEmpty icon="careers" title={t("careers.hiringTitle")} body={t("careers.hiringBody")} action={<KitButton label={t("careers.signIn")} onPress={() => openSignIn()} />} />
           )}
-          {isSignedIn && isLoading && <View style={{ paddingVertical: 64, alignItems: "center" }}><DeHubLoader size={48} /></View>}
+          {isSignedIn && isLoading && <PageContentSkeleton shape="controls" count={6} />}
           {isSignedIn && isError && !mine && (
             <PageEmpty icon="careers" title={t("common.somethingWentWrong")} action={<KitButton label={t("common.retry")} onPress={() => { void refetch(); }} />} />
           )}

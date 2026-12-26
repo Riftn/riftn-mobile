@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Blasenfarbe",
     "allTitle": "Blasenfarbe für alle Chats",
-    "allHint": "Färbt deine eigenen Nachrichten in jedem Chat. Die eigene Farbe eines Chats hat weiterhin Vorrang.",
     "resetTheme": "Auf Standard des Designs zurücksetzen"
   },
   "netError": {"friendly": "Verbindigsproblem. Bitte prüef dis Internet und probier's nomal."},
@@ -2273,7 +2272,7 @@
     "aa2c45a2661e": "Schnellerer Kling-Bewegung mit synchronisiertem Geräusch",
     "aa86f8f06a80": "Sozialist",
     "ab9ea682af4e": "Originalsprache",
-    "abfe6d40e5fc": "Sprache-zu-Text",
+    "4dfe412f5171": "Sprache-zu-Text",
     "adad75f48d49": "Downvote",
     "ae16d3d53b5c": "/editor",
     "ae644a180614": "Lange Prompts, mehrsprachige Texte und identitätserhaltende Bearbeitungen",
@@ -3447,14 +3446,6 @@
     "extractDataDesc": "E Kopie vo allne dine Date abelade",
     "download": "Abelade",
     "dataExportSubmitted": "Date-Export Aafrag isch gsendet. Du bechunnsch es E-Mail wenn dini Date parat sind.",
-    "geoBlocking": "Geo-Sperrig",
-    "geoBlockingDesc": "Benutzer us bestimmte Länder blockiere",
-    "selectCountries": "Länder zum Blockiere uswähle...",
-    "countryBlocked": "Land blockiert",
-    "countriesBlocked": "Länder blockiert",
-    "blockCountries": "Länder blockiere",
-    "searchCountries": "Länder sueche...",
-    "noCountriesFound": "Kei Länder gfunde",
     "theme": "Design",
     "layout": "Layout",
     "media": "Medie",
@@ -3494,8 +3485,6 @@
     "autoPlay": "Videos automatisch abspile",
     "autoplayPausePrompt": "Iistellig für automatischs Abspile",
     "autoPlayDesc": "Videos im Feed automatisch abspile",
-    "autoPlayMuted": "Autoplay stumm starte",
-    "autoPlayMutedDesc": "Videos, wo vo sälber laufe, fanged immer ohni Ton aa",
     "showAnimations": "Animatione aazeige",
     "showAnimationsDesc": "Smooti Übergang und Effäkt aktiviere",
     "coinPlacement": "Münz-Platzierig",
@@ -3572,10 +3561,6 @@
     "note": "Notiz",
     "loginDescription": "Mäld di aa zum dini Konto-Istelligä z verwaltä.",
     "account": "Konto",
-    "activeChain": "Aktive Chain",
-    "activeChainDesc": "Wähle das Netzwerk für Uploads, Guthaben und Transaktionen.",
-    "chainSwitchUnavailable": "Der Chain-Wechsel ist vorübergehend nicht verfügbar, solange wir die Multi-Chain-Unterstützung fertigstellen. Bleib dran!",
-    "chainActive": "Aktiv",
     "gasSponsorship": "Gas-Übernahme",
     "gasActive": "Aktiv",
     "gasOff": "Aus",
@@ -3585,7 +3570,6 @@
     "dataSaverDesc": "Reduziert Bild- und Videonutzung",
     "highQualityImages": "Bilder i hocher Qualität",
     "highQualityImagesDesc": "Immer d'Originale lade. Vollbild macht's scho",
-    "comingSoon": "Bald",
     "accountPrivacy": "Kontodatenschutz",
     "accountPrivacyDesc": "Privates Konto, Follower verbergen",
     "activeSessions": "Aktive Sitzungen",
@@ -3839,7 +3823,6 @@
       "hintDeny": "AI-System und Crawler, wo das Signal respektiered, werded gfroged, nöd uf dim Audio, Kunst und Text z'trainiere. Crawler, wo s'Signal ignoriere, werded nöd druch's blockiert.",
       "saved": "AI-Training-Präferenz gspeichered"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "ICH VERSTAHND",
     "exportPkCopy": "Privates Schlüssel kopiere",
     "e2eAutomatic": "Automatisch",
@@ -6045,7 +6028,6 @@
     "loadFailed": "Konnt din Flow nöd lade. Zueh zum no versuäche.",
     "mobileIntro": "Flows wärded uf em Canvas im Web baut und usgführt. Hie chasch din Flow läse, teile, umbenänne und ordne.",
     "mobileIntroReadOnly": "Din Flow läse, teile, umbenänne und ordne.",
-    "newFlowOnCanvas": "Neui Flow uf em Canvas",
     "noFlows": "Kei Flow uf dim Konto bis jetzt.",
     "node": "Chnopf",
     "nodeCount_one": "{{count}} Chnopf",
@@ -6069,7 +6051,6 @@
     "audioSavePending": "S Audio isch parat, aber s Speichere i dini privati Bibliothek staht no us. Wiitermache, zum s abzhole.",
     "freeResultUnknown": "D Antwort vo de Gratis-Ufgab isch unterbroche worde. Si wird nöd automatisch nomol gschickt. Wähl Gratis-Ufgab nomol probiere und mach dänn wiiter; dini Zahlig und anderi Jobs blibed erhalte.",
     "formAuthor": "Flow bearbeite",
-    "formAuthorHint": "Bau en Flow mit typisierte Iigabe. Speicher en do oder ordne en uf em Web-Canvas aa.",
     "chooseSavedMedia": "Gspeicheri Medie uswähle",
     "formInput": "Iigab: {{handle}}",
     "reviewRun": "Durchlauf prüefe",
@@ -7120,7 +7101,6 @@
       "rightNotHeld": "Du hesch das Recht selber nöd",
       "customTitle": "Benutzerdefiniert Titel",
       "customTitlePlaceholder": "Verwaltiger",
-      "customTitleHint": "Zeigt statt em Standard Admin-Abzeiche a.",
       "saveChanges": "Änderige speichere",
       "promote": "Fördere",
       "tabs": {
@@ -7182,7 +7162,6 @@
       "muteTitle": "{{name}} stumm schalte",
       "banTitle": "{{name}} sperre",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} vo {{max}}",
       "moveRuleUp": "Regle uus schiibe",
       "moveRuleDown": "Regle uus schiibe",
       "deleteRule": "Regle lösche",
@@ -7269,7 +7248,6 @@
       "inviteExpiryLabel": "Abgelauf",
       "inviteLimitLabel": "Mitgliedlimit",
       "inviteRequireApproval": "Bis zue Verwaltungsrechte",
-      "inviteRequireApprovalHint": "Mänter, wo dä Link verwändet wird, müesset vorher aaghaa worde, bevor si dräi drin chönd.",
       "createLink": "Erstell Link",
       "noInvites": "Keini Invitations-Link noo. Erstell ene, um Leit direkt einzulade.",
       "permissionsUpdated": "Berechtigunge aktualisiert",
@@ -7283,10 +7261,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 Stund"
       },
-      "slowModeOffHint": "Mitgliider chönd ohne Verzögerig Nachrichte sende.",
-      "slowModeOnHint": "Mitgliider chönd ene Nachricht pro {{label}} sende. Verwaltigsmitgliider sind usgnumme.",
       "defaultPermissions": "Standarde Mitgliederberechtigung",
-      "defaultPermissionsHint": "Was alli chönd, wenn kai Verwaltigsrechte gsäit händ.",
       "slowModeTitle": "Langsammode",
       "log": {
         "verbs": {
@@ -7409,7 +7384,6 @@
       "cleared": "Jede cha wieder biiträte",
       "saveFailed": "D Holder-Regle het nöd chönne gspeicheret wärde",
       "title": "Nur für Holder",
-      "explain": "Nur Wallets, wo dä Token händ, chönd biiträte und chatte. S Guethabe wird bim Biiträte vo de Chain gläse.",
       "which": "Token",
       "dehubTokens": "Riftn-Token",
       "otherToken": "En andere Token",
@@ -7424,18 +7398,11 @@
       "bannedWords": "Gesperrte Wörter",
       "floodMax": "{{count}} Nachrichtä",
       "saved": "Gspeicheret",
-      "wordCount": "{{count}} Wörter",
       "title": "Auto-Mod",
-      "hint": "Blockiert e Nachricht, bevor si öpper gseht, und seit em Absänder, werum. Bsitzer und Admins wärde nie blockiert.",
-      "enabled": "Auto-Mod aa",
-      "bannedWordsHint": "Eis pro Ziile oder mit Komma. Nur ganzi Wörter, und usenandgschribeni Schriibwiise wie s.c.a.m wärde au erwütscht.",
       "bannedWordsPlaceholder": "Abzock\nrug pull",
       "blockLinks": "Links blockiere",
-      "blockLinksHint": "Externi Links und Telegram-/Discord-Iiladige. Riftn-Links funktioniered wiiter.",
       "repeats": "Widerholige blockiere",
-      "repeatsHint": "Verhinderet, dass öpper innert 10 Minute di glichi Ziile nomol schickt.",
       "flood": "Anti-Flood",
-      "floodHint": "Höchstens {{max}} Nachrichte alli {{seconds}}s pro Person.",
       "noAccess": "Nur de Bsitzer und d Admins chönd die Iistellige ändere.",
       "saveFailed": "Het nöd chönne gspeicheret wärde. Probier s nomol.",
       "saveWords": "Wörter speichere",
@@ -7457,10 +7424,8 @@
     "changeBanner": "Banner ändere",
     "changeAvatar": "Bild ändere",
     "buyBot": {
-      "title": "Kauf-Bot",
       "any": "Jedi Grössi",
       "enabled": "Kauf-Alerts poste",
-      "hint": "Postet jede ${{symbol}}-Kauf i dä Chat, öppe e Minute nachdem er passiert.",
       "minUsd": "Chliinschte Kauf zum Poste",
       "noToken": "Verknüpf en Token im Gruppe-Chopf (bearbeite, dänn Ticker) und jede Kauf erschiint i dem Chat.",
       "unsupported": "${{symbol}} isch uf ere Chain oder eme Pool-Typ, wo de Kauf-Bot no nöd überwacht. Unterstützt: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism und Avalanche (Pools im Uniswap-v2/v3-Stil)."
@@ -11148,16 +11113,12 @@
     },
     "checklist": {
       "title": "Aafange",
-      "subtitle": "E paar chlii Schritt zum dich uf Riftn iirichte.",
       "progress": "{{done}} vo {{total}} gmacht",
-      "go": "Nimm mich dorthin",
       "done": "Als gmacht markiere",
-      "skip": "Dä Schritt überspringe",
       "dismiss": "D'Aafangs-Schritt verstecke",
       "reopen": "D'Anleitig ufmache",
       "finishedTitle": "Das isch alles — guet gmacht.",
-      "finishedBody": "Danke, dass du eus gseit hesch, wie jeder Schritt glunge isch. Dinä Antworte gaht direkt a die Lüüt, wo das baue.",
-      "chip": "Aafange"
+      "finishedBody": "Danke, dass du eus gseit hesch, wie jeder Schritt glunge isch. Dinä Antworte gaht direkt a die Lüüt, wo das baue."
     },
     "rating": {
       "question": "Isch das eifach gsi?",
@@ -11548,7 +11509,6 @@
     "app": {
       "newDesign": "Neus Design",
       "yourDesigns": "Dini Designs",
-      "noDesigns": "Designs, wo du machsch, wärded uf däm Handy gspeicheret und erschiined da.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Gschicht",
       "aspectPost": "Bitrag",
@@ -15848,12 +15808,8 @@
     "controls": {
       "alertsPaused": "Warnungen pausieren",
       "title": "Schnellsteuerung",
-      "intro": "Fürs Live-Streaming. Jeder Schalter gilt für alle Zuschauer, sowohl in der App als auch in OBS, bis du ihn wieder umlegst.",
-      "alertsPausedHint": "Keini Geschenk-, Follow- oder Regel-Benachrichtigungen auf dem Bildschirm. Die Zähler, Tore und die Chatbox laufen weiter.",
       "soundsMuted": "Stille Benachrichtigungsgeräusche",
-      "soundsMutedHint": "Dei Regeln stoppe mit dem Abspielen vo Klänge.",
       "readAloudMuted": "Stop Vorlesen",
-      "readAloudMutedHint": "Giftnachrichten und Regeln werden nicht mehr vorgelesen.",
       "failed": "Dä Schalter isch net umgschaltet worde. Versuche’s nochma."
     },
     "polls": {
@@ -15880,7 +15836,6 @@
       "votes_one": "{{count}} stimme ab",
       "votes_other": "{{count}} Stimmä",
       "replaceHint": "Ei neu Poll startet, schliesst den offene zu.",
-      "widgetHint": "Schau dir die Live-Umfrage an. In der Riftn-App tippen die Zuschauer eine Option, um abzustimmen; in OBS sagt man den Leuten, sie sollen in den Chat {{command}} und eine Nummer eintippen.",
       "sample": {
         "c": "Sie wählen",
         "a": "Etwas Neues",
@@ -15888,10 +15843,7 @@
       }
     },
     "title": "Live Studio",
-    "subtitle": "Alarm und Widgets für dini Streams",
-    "intro": "Alles, was du hier hinzufügst, erscheint über deinen Streams für alle Zuschauer in der Riftn-App – egal ob du live von deinem Handy, dem Browser, einer Capture-Karte oder einem Encoder streamst.",
     "settingsLinkTitle": "Alarme und Widgets",
-    "settingsLinkBody": "Tip-Alarm, Ziel und meh über dini Streams, i de Live Studio iigstellt.",
     "preview": "Vorschau",
     "landscape": "Landschaft",
     "portrait": "Porträt",
@@ -15901,7 +15853,6 @@
     "visible": "Show on Stream",
     "remove": "Widget entferne",
     "settings": "Einstellungen",
-    "selectHint": "Wähl e Widget us, zum's ändere.",
     "noSettings": "Dieses Widget hat nüt zum einrichten.",
     "test": "Test-Alarm",
     "testHint": "Test alerts spiel hier und nirgends anders. Zuschauer sehen sie nie.",
@@ -15944,30 +15895,6 @@
       "streamer_level": "Streamer Level",
       "tip_jar": "Gift Jar"
     },
-    "hints": {
-      "points_board": "Ihre Top-Zuschauer nach Punkten aus Zuschauen und Verschenken",
-      "spin_wheel": "Wo die Räder in deinen Regeln dreh’n",
-      "poll": "Deine Live-Umfrage mit einem Abstimmknopf für jede Option",
-      "tip_alert": "Feiert jeden Tipp, angepasst an die Stufe",
-      "follow_alert": "Zeigt jeden neuen Follower",
-      "subscribe_alert": "Zeigt jeden neuen Abonnenten",
-      "share_alert": "Zeigt, wenn jemand deine Stream teilt",
-      "join_alert": "Willkommen bei jedem neuen Zuschauer",
-      "goal_bar": "Verfolgt Tipp- oder Follower-Ziele",
-      "top_supporters": "Deine grössten Tippgeber in diesem Stream",
-      "viewer_count": "Wie viele Leute zuschauen",
-      "text": "Eine Textzeile oder Untertitel",
-      "frame": "Ein Rahmen um deinen Stream",
-      "stream_timer": "Zeigt an, wie lange du schon live bist",
-      "reaction_counter": "Zählt jede Reaktion, die dein Live-Stream bekommt",
-      "event_feed": "Die neuesten Geschenke, Follower, Abonnenten und Leute, die deinen Stream teilen",
-      "chat_box": "Zeigt die Chat-Nachrichten deines Streams auf dem Bildschirm",
-      "ticker": "Eine Zeile deines eigenen Textes, die über den Bildschirm scrollt",
-      "rule_alert": "Wo deine Regel-Warnungen erscheinen",
-      "subathon_timer": "Ene Zählrückwärts, wo Geschenke, Follower und Abonnements zurückgedrängt werden.",
-      "streamer_level": "Dini Streamer Level und wöchni Streak, vo dinem Profil",
-      "tip_jar": "E Jar, wo sich füllt, wenn bezahlti Gifte cho"
-    },
     "fields": {
       "normal": "Normal",
       "style": "Stil",
@@ -16006,12 +15933,9 @@
     "obs": {
       "title": "Mit OBS verwenden",
       "connected": "OBS verbunden",
-      "notConnected": "OBS nicht verbunden",
       "showIn": "Zeig deine Widgets",
       "inApp": "In der Riftn App",
-      "inAppHint": "Jede Zuschauer-App zeichnet sie über deinen Stream. Funktioniert von deinem Handy, dem Browser, einer Capture-Karte oder OBS und kostet dich nichts.",
       "inVideo": "In meinem Video (OBS)",
-      "inVideoHint": "OBS brennt sie in dein Bild, deshalb sind sie in deinen Aufzeichnungen und überall, wo dein Stream geschaut wird.",
       "warnDoubles": "Dein OBS-Overlay ist verbunden, aber deine Widgets sind auch auf «In der Riftn App» eingestellt, deshalb sehen Zuschauer jede Benachrichtigung zweimal.",
       "switchToVideo": "Zeig sie stattdessen in meinem Video an.",
       "warnNoObs": "A OBS-Overlay is momentan nich verbunde. Bis du die Browser-Quelle hinzufügscht, schaue die Zuschauer deini Widgets nich.",
@@ -16039,7 +15963,6 @@
         "tip": "Tipp von {{amount}} Tokens oder mehr"
       },
       "title": "Regeln",
-      "intro": "Wenn etwas auf deinem Stream passiert, macht Riftn, was du möchtest: zeigt eine Warnung, spielt ein Geräusch, liest etwas vor, postet in deinem Chat oder sagt etwas in deinem Discord.",
       "add": "Regel hinzufügen",
       "limit": "Du hast die maximale Anzahl von {{count}} Regeln erreicht.",
       "loadFailed": "Deine Regeln konnten nicht geladen werden. Aktualisiere die Seite und versuche es erneut.",
@@ -16137,16 +16060,13 @@
       "removeModerator": "Moderator entfernen",
       "noModerators": "Noch keine Moderatoren.",
       "log": "Letze Änderungen",
-      "intro": "Regeln fürs Chat unter allen meinen Streams. Die kommen nie in den Riftn-Hauptchat: Wenn i dich hier banne, kannst du trotzdem überall anders reden.",
       "loadFailed": "De Moderations-Einstellungen konntä niicht geläät. Läät d’Seite neu lädä, um’s no’chmäl zu versuche.",
       "saved": "Chatregeln gespeichert.",
       "saveFailed": "Däse Ändära gfällt net z’ speichern.",
       "slowMode": "Langsam-Modus",
-      "slowModeHint": "Wie lang jeder Zuschauer zwischen den Nachrichten wartet. Du und deine Moderatoren wartet nie.",
       "seconds_one": "{{count}} zwoite",
       "seconds_other": "{{count}} Sekundä",
       "subscribersOnly": "Abonnenten nur",
-      "subscribersOnlyHint": "Übernimmt nur Follower.",
       "bannedWords": "Bannierte Wörter",
       "bannedWordsHint": "Separate mit Kommas. Buchstaben für Buchstaben aussprechen bringt nichts.",
       "wordBlock": "Stoppe die Nachricht.",
@@ -16176,7 +16096,6 @@
       "title": "Subathon",
       "start": "Countdown starten",
       "stop": "Stopp",
-      "intro": "Eini Countdown auf deim Stream. Jeder bezahlte Gift, Follow und Abo gäbt Zeit, so bleibt’s Room live.",
       "secondsPerThousand": "Sekunden, die pro 1'000 Tokens geschenkt werden, hinzugefügt",
       "secondsPerFollow": "Sekunden pro Follow gfügt",
       "secondsPerSubscribe": "Sekunden pro Abonnement hinzugefügt",
@@ -16186,11 +16105,9 @@
       "startMinutes": "Start mit (Minuten)",
       "addFive": "Add 5 Minütli",
       "removeFive": "Zäme 5 Minütli abschtäi.",
-      "failed": "Das hat net funktioniert. Versuchs no wieder.",
-      "widgetHint": "Zeigst deini Subathon-Zählrückwärtslauf an. Startschtihle es im Subathon-Panel in Live Studio."
+      "failed": "Das hat net funktioniert. Versuchs no wieder."
     },
     "points": {
-      "widgetHint": "Fügen Sie das Widget Loyale Zuschauer hinzu, um diese Liste im Stream anzuzeigen.",
       "title": "Loyale Zuschauer",
       "intro": "Zuschauende verdiene a Pukt für jede Minute, wo se di schaue, und a Pukt für je 100 Tokens, wo se dir schenke. Chat und Reaktione bringe nix ein – Pukt kenne mer folglich net «farmen».",
       "empty": "Kei Punkte no. Die bauen sich auf, wenn Leute zuschauen und schenken."
@@ -16208,7 +16125,6 @@
         "connecting": "Verbinde"
       },
       "title": "Multistream-Ziel",
-      "intro": "Gang eimal uf Riftn live und mir schicked din Stream gratis a jedi Plattform, wo do iigschaltet isch. Es startet wenigi Sekunde nachdem du live gasch.",
       "add": "Ziel dezuefüege",
       "empty": "No kei Ziel. Füeg Twitch, YouTube, Kick oder en RTMP-Server dezue.",
       "label": "Name (optional)",
@@ -16722,7 +16638,6 @@
       "day": "Tag",
       "month": "Monet",
       "year": "Jahr",
-      "sub": "Din Geburtstag blibt privat. Wähl en Look, du chasch ne jederzit ändere.",
       "birthday": "Geburtsdatum",
       "pick": "Wähl din Geburtstag",
       "invalid": "Gib dis vollständige Geburtsdatum ii.",
@@ -16731,12 +16646,10 @@
     },
     "name": {
       "title": "Deini Name",
-      "placeholder": "Deini Name",
-      "sub": "Das isch de Name, wo d Lüüt uf dine Poste gsehnd."
+      "placeholder": "Deini Name"
     },
     "card": {
       "name": "Deini Name",
-      "followers": "Follower",
       "interests": "Dini Interesse",
       "following": "gfolgt"
     },
@@ -16763,33 +16676,25 @@
     "preview": "Vorschau",
     "username": {
       "title": "Din @username",
-      "sub": "Buechstabe, Zahle und Understrich. Du chasch ne spöter ändere.",
       "yours": "@{{name}} ghört dir"
     },
     "photo": {
       "title": "Dis Foto",
-      "sub": "Optional. Lüüt folged Gsichter schnäller.",
       "choose": "Es Foto uswähle",
       "change": "Es anders uswähle"
     },
     "interests": {
-      "title": "Dini Interesse",
-      "sub": "Wähl mindestens 3. Si chömed i dine Kategorie zersch."
+      "title": "Dini Interesse"
     },
     "people": {
       "title": "Dini Lüüt",
-      "sub": "Tippe zum Folge. Ihri Poste füllend din Gfolgt-Feed.",
-      "empty": "Grad kei Vorschläg. Unter Entdecke häts meh Lüüt z finde.",
       "followers": "{{count}} Follower"
     },
     "done": {
-      "title": "Gseht guet us, {{name}}",
-      "sub": "Ab hüt gsehnd alli die Charte.",
-      "eyebrow": "Profil live"
+      "title": "Gseht guet us, {{name}}"
     },
     "enter": "Zu Riftn",
     "pickMore": "No {{count}} wähle",
-    "cardHint": "So gsehnd di d Lüüt",
     "followFailed": "Het nöd chönne gfolgt wärde. Probier s nomol."
   },
   "tokenPayments": {

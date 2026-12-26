@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import GlassModal from '../ui/GlassModal';
@@ -128,7 +129,7 @@ function CoinList({ address, onPick }: { address: string; onPick?: (coin: ColdCo
     queryKey: ['cold-wallet', 'coins', address], queryFn: () => readBaseCoins(address), enabled: !!address, staleTime: 30_000,
   });
   if (isError) return <Quiet label={t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')} onPress={() => { void refetch(); }} />;
-  if (!coins) return <View style={s.loading}><ActivityIndicator color="#9b9ba3" /></View>;
+  if (!coins) return <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />;
   return (
     <View>
       {coins.map(coin => {
@@ -339,6 +340,8 @@ export default function ColdWalletRow() {
   const wallet = now.wallet ?? '';
   const missingCode = askTwoFactor && !twoFactor.trim();
   const twoFactorField = askTwoFactor ? <Field value={twoFactor} onChangeText={setTwoFactor} placeholder={t('coldWallet.twoFactor', 'Authenticator or backup code')} /> : null;
+  const stepBack = step === 'send' || step === 'move' || step === 'unlink' || step === 'recovery' ? () => go('home')
+    : step === 'recover' ? () => go(now.wallet ? 'home' : 'link') : undefined;
   const back = (next: Step) => <Quiet label={t('coldWallet.back', 'Back')} disabled={busy} onPress={() => go(next)} />;
   const title = step === 'send' ? t('coldWallet.sendTitle', 'Send to cold wallet')
     : step === 'move' ? t('coldWallet.moveTitle', 'Move to Riftn')
@@ -528,7 +531,7 @@ export default function ColdWalletRow() {
           : t('coldWallet.rowDesc', 'Link an outside wallet to move coins to and from it, and to get your account back if you lose your login.')}
         onPress={show}
       />
-      <GlassModal visible={open} onClose={close} presentation="bottom" maxHeight="92%" scrollable dismissible={!held}>
+      <GlassModal visible={open} onClose={close} onBack={stepBack} presentation="bottom" maxHeight="92%" scrollable dismissible={!held}>
         <View style={s.sheet}>
           <Text accessibilityRole="header" style={s.title}>{title}</Text>
           {body}
@@ -565,7 +568,7 @@ const s = StyleSheet.create({
   link: { color: '#fff', fontSize: 14, fontWeight: '600' }, error: { fontSize: 13, lineHeight: 19 },
   quiet: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   mono: { color: '#fff', fontFamily: 'monospace', fontSize: 12, lineHeight: 18 },
-  box: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
+  box: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   message: { maxHeight: 160, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
   input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingHorizontal: 14 },
   loading: { minHeight: 104, alignItems: 'center', justifyContent: 'center', gap: 12 }, qrSeat: { height: 200, alignItems: 'center', justifyContent: 'center' },
@@ -574,7 +577,7 @@ const s = StyleSheet.create({
   // The ETH mark is see-through, so it needs white behind it on dark themes.
   cutOut: { backgroundColor: LIGHT_PAGE_FILL },
   recovery: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)' },
-  rule: { flexDirection: 'row', gap: 8 }, codeBox: { justifyContent: 'center', paddingVertical: 20 }, code: { color: '#fff', fontFamily: 'monospace', fontSize: 16, fontWeight: '600' },
+  rule: { flexDirection: 'row', gap: 8 }, codeBox: { justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 20, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' }, code: { color: '#fff', fontFamily: 'monospace', fontSize: 16, fontWeight: '600' },
   saved: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   warning: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(251,191,36,0.4)', backgroundColor: 'rgba(251,191,36,0.1)' },
   alert: { gap: 8, marginHorizontal: 16, marginVertical: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(248,113,113,0.4)', backgroundColor: 'rgba(239,68,68,0.12)' },

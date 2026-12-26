@@ -145,7 +145,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
       setDraft('');
       void refreshLists();
     } catch {
-      toastError(t('dm.failedToSend', { defaultValue: 'Failed to send' }));
+      toastError(t('dm.failedToSend', { defaultValue: "Couldn't send" }));
     } finally {
       setSending(false);
     }

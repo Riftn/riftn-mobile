@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
+import { Alert, KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import CustomSwitch from "../ui/CustomSwitch";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
@@ -215,7 +215,7 @@ function SiteChecks() {
   );
 }
 
-const Busy = () => <View style={styles.busy}><ActivityIndicator color="#A1A1AA" /></View>;
+const Busy = () => <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />;
 
 function Settings({ shop }: { shop: PrintShop }) {
   const { t } = useTranslation();
@@ -388,7 +388,6 @@ const styles = StyleSheet.create({
   shop: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.14)" },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  busy: { height: 42, alignItems: "center", justifyContent: "center" },
   bone: { height: 56, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.05)" },
   thumb: { width: 56, height: 56, borderRadius: 10, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.08)" },
 });

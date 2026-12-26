@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Màu bong bóng",
     "allTitle": "Màu bong bóng cho mọi cuộc trò chuyện",
-    "allHint": "Tô màu tin nhắn của bạn trong mọi cuộc trò chuyện. Màu riêng của một cuộc trò chuyện vẫn được ưu tiên.",
     "resetTheme": "Đặt lại về mặc định của giao diện"
   },
   "netError": {"friendly": "Sự cố kết nối. Vui lòng kiểm tra internet và thử lại."},
@@ -814,7 +813,7 @@
     "aa2c45a2661e": "Chuyển động Kling nhanh hơn với âm thanh đồng bộ",
     "aa86f8f06a80": "Xã hội chủ nghĩa",
     "ab9ea682af4e": "Ngôn ngữ gốc",
-    "abfe6d40e5fc": "Chuyển văn bản sang giọng nói",
+    "4dfe412f5171": "Chuyển văn bản sang giọng nói",
     "ad2cbb28a08f": "Đăng ký độc quyền",
     "adad75f48d49": "Xóa điểm đánh giá xuống",
     "ae16d3d53b5c": "/editor",
@@ -3527,14 +3526,6 @@
     "extractDataDesc": "Tải về bản sao toàn bộ dữ liệu của bạn",
     "download": "Tải xuống",
     "dataExportSubmitted": "Đã gửi yêu cầu xuất dữ liệu. Bạn sẽ nhận email khi dữ liệu sẵn sàng.",
-    "geoBlocking": "Chặn theo khu vực",
-    "geoBlockingDesc": "Chặn người dùng ở một số quốc gia xem nội dung của bạn",
-    "selectCountries": "Chọn quốc gia cần chặn...",
-    "countryBlocked": "quốc gia bị chặn",
-    "countriesBlocked": "quốc gia bị chặn",
-    "blockCountries": "Chặn quốc gia",
-    "searchCountries": "Tìm quốc gia...",
-    "noCountriesFound": "Không tìm thấy quốc gia nào",
     "theme": "Chủ đề",
     "layout": "Bố cục",
     "media": "Phương tiện",
@@ -3574,8 +3565,6 @@
     "autoPlay": "Tự động phát video",
     "autoplayPausePrompt": "Cài đặt tự động phát",
     "autoPlayDesc": "Tự động phát video trong bảng tin",
-    "autoPlayMuted": "Tự động phát ở chế độ tắt tiếng",
-    "autoPlayMutedDesc": "Video tự phát luôn bắt đầu với âm thanh tắt",
     "showAnimations": "Hiện hiệu ứng động",
     "showAnimationsDesc": "Bật chuyển cảnh và hiệu ứng mượt mà",
     "coinPlacement": "Vị trí đồng coin",
@@ -3652,10 +3641,6 @@
     "note": "Ghi chú",
     "loginDescription": "Đăng nhập để xem và quản lý cài đặt tài khoản của bạn.",
     "account": "Tài khoản",
-    "activeChain": "Chuỗi đang dùng",
-    "activeChainDesc": "Chọn mạng dùng cho tải lên, số dư và giao dịch.",
-    "chainSwitchUnavailable": "Tạm thời chưa đổi được chuỗi trong lúc chúng tôi hoàn thiện hỗ trợ đa chuỗi. Hãy đón xem!",
-    "chainActive": "Đang dùng",
     "gasSponsorship": "Tài trợ phí gas",
     "gasActive": "Đang bật",
     "gasOff": "Tắt",
@@ -3665,7 +3650,6 @@
     "dataSaverDesc": "Giảm lượng ảnh và video tải về",
     "highQualityImages": "Ảnh chất lượng cao",
     "highQualityImagesDesc": "Luôn tải ảnh gốc. Chế độ toàn màn hình đã làm vậy",
-    "comingSoon": "Sắp có",
     "accountPrivacy": "Quyền riêng tư của tài khoản",
     "accountPrivacyDesc": "Tài khoản riêng tư, ẩn người theo dõi",
     "activeSessions": "Phiên đang hoạt động",
@@ -3951,7 +3935,6 @@
       "hintDeny": "Các hệ thống AI và trình thu thập thông tin tôn trọng tín hiệu này được yêu cầu không đào tạo về âm thanh, tác phẩm nghệ thuật và văn bản của bạn. Trình thu thập thông tin bỏ qua tín hiệu không bị chặn bởi nó.",
       "saved": "Đã lưu tùy chọn đào tạo AI"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "TÔI HIỂU",
     "exportPkCopy": "Sao chép khóa riêng tư",
     "e2eAutomatic": "Tự động",
@@ -6120,7 +6103,6 @@
     "loadFailed": "Không thể tải luồng của bạn. Kéo xuống để thử lại.",
     "mobileIntro": "Dòng chảy được xây dựng và chạy trên canvas trên web. Tại đây bạn có thể đọc, chia sẻ, đổi tên và dọn dẹp các luồng trên tài khoản của mình.",
     "mobileIntroReadOnly": "Đọc, chia sẻ, đổi tên và dọn dẹp các luồng trên tài khoản của bạn.",
-    "newFlowOnCanvas": "Luồng mới trên canvas",
     "noFlows": "Chưa có luồng nào trên tài khoản của bạn.",
     "node": "Nút",
     "nodeCount_one": "Nút {{count}}",
@@ -6144,7 +6126,6 @@
     "audioSavePending": "Âm thanh đã sẵn sàng, nhưng việc lưu vào thư viện riêng đang chờ. Tiếp tục để lấy nó.",
     "freeResultUnknown": "Phản hồi của tác vụ miễn phí bị gián đoạn. Nó sẽ không tự động được gửi lại. Chọn Thử lại tác vụ miễn phí, rồi tiếp tục; khoản thanh toán và các tác vụ khác của bạn được giữ lại.",
     "formAuthor": "Sửa flow",
-    "formAuthorHint": "Xây dựng flow với các đầu vào có kiểu. Lưu tại đây, hoặc sắp xếp trên canvas web.",
     "chooseSavedMedia": "Chọn nội dung đã lưu",
     "formInput": "Đầu vào: {{handle}}",
     "reviewRun": "Xem lại lượt chạy",
@@ -7166,7 +7147,6 @@
       "rightNotHeld": "Bạn không có quyền này cho chính mình",
       "customTitle": "Tiêu đề tùy chỉnh",
       "customTitlePlaceholder": "Quản trị viên",
-      "customTitleHint": "Được hiển thị thay vì huy hiệu Quản trị viên mặc định.",
       "saveChanges": "Lưu thay đổi",
       "promote": "Quảng bá",
       "tabs": {
@@ -7228,7 +7208,6 @@
       "muteTitle": "Tắt tiếng {{name}}",
       "banTitle": "Cấm {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} trong số {{max}}",
       "moveRuleUp": "Di chuyển quy tắc lên",
       "moveRuleDown": "Di chuyển quy tắc xuống",
       "deleteRule": "Xóa quy tắc",
@@ -7316,7 +7295,6 @@
       "inviteExpiryLabel": "Hết hạn",
       "inviteLimitLabel": "Giới hạn thành viên",
       "inviteRequireApproval": "Yêu cầu phê duyệt của quản trị viên",
-      "inviteRequireApprovalHint": "Những người sử dụng liên kết này phải được phê duyệt trước khi họ có thể tham gia.",
       "createLink": "Tạo liên kết",
       "noInvites": "Chưa có liên kết mời nào. Tạo một liên kết để mời người trực tiếp.",
       "permissionsUpdated": "Quyền đã được cập nhật",
@@ -7330,10 +7308,7 @@
         "fifteenMinutes": "15 phút",
         "oneHour": "1 giờ"
       },
-      "slowModeOffHint": "Thành viên có thể gửi tin nhắn mà không có độ trễ.",
-      "slowModeOnHint": "Thành viên có thể gửi một tin nhắn mỗi {{label}}. Quản trị viên được miễn.",
       "defaultPermissions": "Quyền mặc định của thành viên",
-      "defaultPermissionsHint": "Những gì mọi người có thể làm ở đây trừ khi quyền quản trị viên nói khác.",
       "slowModeTitle": "Chế độ chậm",
       "log": {
         "verbs": {
@@ -7460,7 +7435,6 @@
       "cleared": "Ai cũng có thể tham gia lại",
       "saveFailed": "Không lưu được quy tắc holder",
       "title": "Chỉ dành cho holder",
-      "explain": "Chỉ ví nắm giữ token này mới tham gia và trò chuyện được. Số dư được đọc từ chuỗi khi có người tham gia.",
       "which": "Token",
       "dehubTokens": "Token Riftn",
       "otherToken": "Token khác",
@@ -7475,18 +7449,11 @@
       "bannedWords": "Từ khóa bị cấm",
       "floodMax": "Tin nhắn của {{count}}",
       "saved": "Đã lưu",
-      "wordCount": "{{count}} từ",
       "title": "Tự động kiểm duyệt",
-      "hint": "Chặn tin nhắn trước khi ai thấy và cho người gửi biết lý do. Chủ sở hữu và quản trị viên không bao giờ bị chặn.",
-      "enabled": "Đang bật tự động kiểm duyệt",
-      "bannedWordsHint": "Mỗi dòng một từ hoặc ngăn bằng dấu phẩy. Chỉ khớp nguyên từ, và cách viết tách rời như s.c.a.m cũng bị phát hiện.",
       "bannedWordsPlaceholder": "lừa đảo\nrug pull",
       "blockLinks": "Chặn liên kết",
-      "blockLinksHint": "Liên kết ngoài và lời mời Telegram/Discord. Liên kết Riftn vẫn hoạt động.",
       "repeats": "Chặn lặp lại",
-      "repeatsHint": "Ngăn ai đó gửi lại cùng một dòng trong vòng 10 phút.",
       "flood": "Chống spam",
-      "floodHint": "Tối đa {{max}} tin nhắn mỗi {{seconds}} giây cho mỗi người.",
       "noAccess": "Chỉ chủ sở hữu và quản trị viên mới đổi được các cài đặt này.",
       "saveFailed": "Không lưu được. Hãy thử lại.",
       "saveWords": "Lưu từ",
@@ -7503,10 +7470,8 @@
     },
     "jumpToReply": "Đến tin nhắn được trả lời",
     "buyBot": {
-      "title": "Bot mua",
       "any": "Mọi quy mô",
       "enabled": "Đăng thông báo mua",
-      "hint": "Đăng mọi lệnh mua ${{symbol}} vào cuộc trò chuyện này, khoảng một phút sau khi diễn ra.",
       "minUsd": "Lệnh mua nhỏ nhất được đăng",
       "noToken": "Liên kết một token từ phần đầu nhóm (sửa, rồi Ticker) và mọi lệnh mua sẽ hiện trong cuộc trò chuyện này.",
       "unsupported": "${{symbol}} nằm trên chuỗi hoặc loại pool mà bot mua chưa theo dõi. Hỗ trợ: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism và Avalanche (pool kiểu Uniswap v2/v3)."
@@ -11225,16 +11190,12 @@
     },
     "checklist": {
       "title": "Bắt đầu",
-      "subtitle": "Một vài bước ngắn để thiết lập tài khoản trên Riftn.",
       "progress": "{{done}} trong số {{total}} đã hoàn thành",
-      "go": "Đưa tôi đến đó",
       "done": "Đánh dấu là đã hoàn thành",
-      "skip": "Bỏ qua bước này",
       "dismiss": "Ẩn các bước bắt đầu",
       "reopen": "Mở hướng dẫn",
       "finishedTitle": "Đó là tất cả — làm tốt lắm.",
-      "finishedBody": "Cảm ơn bạn đã cho chúng tôi biết mỗi bước diễn ra thế nào. Câu trả lời của bạn sẽ đến thẳng những người đang xây dựng cái này.",
-      "chip": "Bắt đầu"
+      "finishedBody": "Cảm ơn bạn đã cho chúng tôi biết mỗi bước diễn ra thế nào. Câu trả lời của bạn sẽ đến thẳng những người đang xây dựng cái này."
     },
     "rating": {
       "question": "Việc này có dễ không?",
@@ -11702,7 +11663,6 @@
     "app": {
       "newDesign": "Thiết kế mới",
       "yourDesigns": "Thiết kế của bạn",
-      "noDesigns": "Các thiết kế bạn tạo được lưu trên điện thoại này và hiển thị ở đây.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Tin",
       "aspectPost": "Bài đăng",
@@ -15976,21 +15936,14 @@
   "liveStudio": {
     "controls": {
       "title": "Điều khiển nhanh",
-      "intro": "Đối với giữa luồng. Mỗi công tắc giữ cho tất cả mọi người đang xem, trong ứng dụng và trong OBS, cho đến khi bạn lật lại.",
       "alertsPaused": "Thông báo tạm dừng",
-      "alertsPausedHint": "Không có thông báo về quà tặng, tuân thủ hoặc quy tắc trên màn hình. Bộ đếm, mục tiêu và hộp trò chuyện vẫn tiếp tục.",
       "soundsMuted": "Tắt âm thanh cảnh báo",
-      "soundsMutedHint": "Quy tắc của bạn là ngừng phát âm thanh.",
       "readAloudMuted": "Dừng đọc to",
-      "readAloudMutedHint": "Tin nhắn quà tặng và dòng quy tắc không còn được đọc ra nữa.",
       "failed": "Công tắc đó không thay đổi. Hãy thử lại."
     },
     "title": "Phòng thu trực tiếp",
-    "subtitle": "Cảnh báo và tiện ích cho luồng của bạn",
-    "intro": "Mọi thứ bạn thêm ở đây sẽ xuất hiện trên luồng của bạn cho mọi người xem trong ứng dụng Riftn — cho dù bạn phát trực tiếp từ điện thoại, trình duyệt, thẻ chụp hay bộ mã hóa.",
     "open": "Mở Live Studio",
     "settingsLinkTitle": "Cảnh báo và tiện ích",
-    "settingsLinkBody": "Cảnh báo mẹo, mục tiêu và hơn thế nữa qua các luồng của bạn, được thiết lập trong Live Studio.",
     "preview": "Xem trước",
     "landscape": "Ngang",
     "portrait": "Chân dung",
@@ -16002,7 +15955,6 @@
     "visible": "Hiển thị trên phát trực tuyến",
     "remove": "Xóa tiện ích",
     "settings": "Cài đặt",
-    "selectHint": "Chọn một tiện ích để thay đổi.",
     "noSettings": "Tiện ích này không có gì để thiết lập.",
     "test": "Cảnh báo thử nghiệm",
     "testHint": "Cảnh báo thử nghiệm chơi ở đây và không nơi nào khác. Người xem không bao giờ nhìn thấy chúng.",
@@ -16046,30 +15998,6 @@
       "streamer_level": "Cấp độ streamer",
       "tip_jar": "Lọ quà tặng"
     },
-    "hints": {
-      "spin_wheel": "Khi các bánh xe trong quy tắc của bạn quay",
-      "tip_alert": "Tôn vinh mỗi tips, kích thước theo cấp bậc",
-      "follow_alert": "Hiển thị mỗi người theo dõi mới",
-      "subscribe_alert": "Hiển thị mỗi người đăng ký mới",
-      "share_alert": "Hiển thị khi ai đó chia sẻ luồng của bạn",
-      "join_alert": "Chào đón mỗi người xem khi họ đến",
-      "goal_bar": "Theo dõi tips hoặc người theo dõi hướng đến mục tiêu",
-      "top_supporters": "Người ủng hộ lớn nhất trong luồng này",
-      "viewer_count": "Số lượng người đang xem",
-      "text": "Một dòng văn bản hoặc phần dưới dưới hình ảnh",
-      "frame": "Một viền xung quanh luồng của bạn",
-      "stream_timer": "Hiển thị thời gian bạn đã phát sóng",
-      "reaction_counter": "Đếm mọi phản ứng mà chương trình phát sóng của bạn nhận được",
-      "event_feed": "Quà tặng, người theo dõi, người đăng ký và những người mới nhất chia sẻ nội dung phát sóng của bạn",
-      "chat_box": "Hiển thị tin nhắn trò chuyện của chương trình phát sóng của bạn trên màn hình",
-      "ticker": "Một dòng văn bản của riêng bạn cuộn trên màn hình",
-      "rule_alert": "Đây là nơi hiển thị cảnh báo của quy tắc của bạn",
-      "poll": "Cuộc thăm dò trực tiếp của bạn, với nút bỏ phiếu cho mọi lựa chọn",
-      "subathon_timer": "Một đếm ngược mà món quà, người theo dõi và đăng ký đẩy lại",
-      "points_board": "Người xem hàng đầu của bạn theo điểm từ việc xem và tặng quà",
-      "streamer_level": "Cấp độ streamer và streak hàng tuần của bạn, từ hồ sơ của bạn",
-      "tip_jar": "Một cái lọ được đổ đầy khi quà tặng trả tiền được gửi đến"
-    },
     "fields": {
       "style": "Phong cách",
       "celebration": "Lễ hội",
@@ -16108,12 +16036,9 @@
     "obs": {
       "title": "Sử dụng với OBS",
       "connected": "OBS đã kết nối",
-      "notConnected": "OBS chưa kết nối",
       "showIn": "Hiển thị widget của bạn",
       "inApp": "Trong ứng dụng Riftn",
-      "inAppHint": "Mỗi người xem sẽ vẽ chúng lên stream của bạn. Hoạt động từ điện thoại, trình duyệt, thẻ bắt chước hoặc OBS, và không tốn phí nào.",
       "inVideo": "Trong video của tôi (OBS)",
-      "inVideoHint": "OBS đốt chúng vào hình ảnh của bạn, vì vậy chúng xuất hiện trong replays và mọi nơi người xem xem stream của bạn.",
       "warnDoubles": "Overlay OBS của bạn đã kết nối, nhưng widget của bạn cũng được thiết lập để hiển thị trong ứng dụng Riftn, vì vậy người xem sẽ thấy mọi cảnh báo hai lần.",
       "switchToVideo": "Hãy hiển thị chúng trong video của tôi thay vào đó",
       "warnNoObs": "Không có lớp phủ OBS nào được kết nối ngay bây giờ. Cho đến khi bạn thêm nguồn trình duyệt, người xem sẽ không thấy các tiện ích của bạn.",
@@ -16131,7 +16056,6 @@
       "wheelSegments": "Phân khúc bánh xe, một trên mỗi dòng",
       "wheelHint": "Từ 2 đến 12 tuổi. Riftn chọn nơi bánh xe dừng lại, vì vậy mọi người xem đều thấy kết quả tương tự. Sử dụng {result} trong cảnh báo, đọc to hoặc trò chuyện để đặt tên cho nó.",
       "title": "Quy tắc",
-      "intro": "Khi có điều gì xảy ra trên luồng trực tiếp của bạn, Riftn sẽ thực hiện theo yêu cầu của bạn: hiển thị cảnh báo, phát âm thanh, đọc aloud, đăng lên chat của bạn hoặc thông báo cho Discord của bạn.",
       "add": "Thêm quy tắc",
       "limit": "Bạn đã đạt đến giới hạn {{count}} quy tắc.",
       "loadFailed": "Quy tắc của bạn không thể được tải. Hãy tải lại trang để thử lại.",
@@ -16253,7 +16177,6 @@
       "votes_one": "{{count}} bình chọn",
       "votes_other": "{{count}} phiếu",
       "replaceHint": "Bắt đầu một cuộc thăm dò mới sẽ đóng cuộc thăm dò đang mở.",
-      "widgetHint": "Hiển thị cuộc thăm dò ý kiến trực tiếp của bạn. Trong ứng dụng Riftn, người xem nhấn vào một tùy chọn để bỏ phiếu; trong OBS, nó thông báo cho mọi người gõ {{command}} và một số trong chat.",
       "sample": {
         "a": "Thông tin mới",
         "b": "Một yêu thích cũ",
@@ -16262,19 +16185,16 @@
     },
     "moderation": {
       "title": "Quản lý chat",
-      "intro": "Quy tắc cho chat dưới tất cả các stream của bạn. Chúng không bao giờ đến được chat chính của Riftn: ai bạn cấm ở đây vẫn có thể nói ở mọi nơi khác.",
       "loadFailed": "Cài đặt quản lý của bạn không thể được tải. Để tải lại trang để thử lại.",
       "save": "Lưu quy tắc chat",
       "saved": "Quy tắc chat đã được lưu.",
       "saveFailed": "Thay đổi này không thể được lưu.",
       "slowMode": "Chế độ chậm",
-      "slowModeHint": "Thời gian mỗi người xem phải chờ giữa các tin nhắn. Bạn và các quản trị viên của bạn không cần chờ.",
       "off": "Tắt",
       "seconds_one": "{{count}} giây",
       "seconds_other": "{{count}} giây",
       "followersOnly": "Chỉ người theo dõi",
       "subscribersOnly": "Chỉ người đăng ký",
-      "subscribersOnlyHint": "Vượt qua chế độ chỉ người theo dõi.",
       "bannedWords": "Từ khóa bị cấm",
       "bannedWordsHint": "Nhập bằng dấu phẩy. Gõ từ một cách từng chữ không tránh được.",
       "wordAction": "Khi ai đó sử dụng một từ đó",
@@ -16307,7 +16227,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Một đếm ngược trên stream của bạn. Mỗi món quà trả tiền, người theo dõi và đăng ký sẽ thêm thời gian, giúp phòng chat giữ bạn online.",
       "secondsPerThousand": "Giây được thêm mỗi 1.000 token được tặng",
       "secondsPerFollow": "Giây được thêm mỗi người theo dõi",
       "secondsPerSubscribe": "Giây được thêm mỗi đăng ký",
@@ -16319,14 +16238,12 @@
       "stop": "Dừng",
       "addFive": "Thêm 5 phút",
       "removeFive": "Trừ 5 phút",
-      "failed": "Đó không hoạt động. Hãy thử lại.",
-      "widgetHint": "Hiển thị đếm ngược Subathon của bạn. Bắt đầu từ bảng Subathon trong Live Studio."
+      "failed": "Đó không hoạt động. Hãy thử lại."
     },
     "points": {
       "title": "Người xem trung thành",
       "intro": "Người xem kiếm được một điểm cho mỗi phút họ xem bạn và một điểm cho mỗi 100 token họ tặng. Chat và phản ứng không kiếm được điểm, vì vậy điểm không thể được \"nông\" (làm giả).",
-      "empty": "Chưa có điểm nào. Chúng tích lũy khi người xem và tặng quà.",
-      "widgetHint": "Thêm tiện ích Người xem trung thành để hiển thị danh sách này trên luồng."
+      "empty": "Chưa có điểm nào. Chúng tích lũy khi người xem và tặng quà."
     },
     "destinations": {
       "platform": "Nền tảng",
@@ -16342,7 +16259,6 @@
         "connecting": "Đang kết nối"
       },
       "title": "Điểm đến phát đa nền tảng",
-      "intro": "Phát trực tiếp trên Riftn một lần và chúng tôi đẩy buổi phát tới mọi nền tảng được bật ở đây, miễn phí. Bắt đầu trong vài giây sau khi bạn lên sóng.",
       "add": "Thêm điểm đến",
       "empty": "Chưa có điểm đến. Thêm Twitch, YouTube, Kick hoặc bất kỳ máy chủ RTMP nào.",
       "server": "URL máy chủ",
@@ -16854,7 +16770,6 @@
       "day": "Ngày",
       "month": "Tháng",
       "year": "Năm",
-      "sub": "Ngày sinh của bạn được giữ riêng tư. Chọn giao diện, bạn có thể đổi bất cứ lúc nào.",
       "birthday": "Ngày sinh",
       "pick": "Chọn ngày sinh của bạn",
       "invalid": "Nhập đầy đủ ngày sinh của bạn.",
@@ -16863,12 +16778,10 @@
     },
     "name": {
       "title": "Tên của bạn",
-      "placeholder": "Tên của bạn",
-      "sub": "Đây là tên mọi người thấy trên bài đăng của bạn."
+      "placeholder": "Tên của bạn"
     },
     "card": {
       "name": "Tên của bạn",
-      "followers": "người theo dõi",
       "interests": "Sở thích của bạn",
       "following": "đang theo dõi"
     },
@@ -16895,33 +16808,25 @@
     "preview": "Xem trước",
     "username": {
       "title": "@tên người dùng của bạn",
-      "sub": "Chữ cái, số và dấu gạch dưới. Bạn có thể đổi sau.",
       "yours": "@{{name}} là của bạn"
     },
     "photo": {
       "title": "Ảnh của bạn",
-      "sub": "Tùy chọn. Mọi người theo dõi gương mặt nhanh hơn.",
       "choose": "Chọn ảnh",
       "change": "Chọn ảnh khác"
     },
     "interests": {
-      "title": "Sở thích của bạn",
-      "sub": "Chọn ít nhất 3. Chúng sẽ hiện đầu tiên trong danh mục của bạn."
+      "title": "Sở thích của bạn"
     },
     "people": {
       "title": "Những người của bạn",
-      "sub": "Chạm để theo dõi. Bài đăng của họ sẽ lấp đầy bảng tin Đang theo dõi.",
-      "empty": "Hiện chưa có gợi ý. Khám phá có thêm nhiều người để tìm.",
       "followers": "{{count}} người theo dõi"
     },
     "done": {
-      "title": "Trông tuyệt lắm, {{name}}",
-      "sub": "Từ hôm nay mọi người sẽ thấy thẻ này.",
-      "eyebrow": "Hồ sơ đã hoạt động"
+      "title": "Trông tuyệt lắm, {{name}}"
     },
     "enter": "Vào Riftn",
     "pickMore": "Chọn thêm {{count}}",
-    "cardHint": "Đây là cách mọi người sẽ thấy bạn",
     "followFailed": "Không theo dõi được. Hãy thử lại."
   },
   "tokenPayments": {

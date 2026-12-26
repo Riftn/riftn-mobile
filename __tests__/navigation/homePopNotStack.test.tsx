@@ -6,7 +6,7 @@ import { StackRouter, CommonActions } from '@react-navigation/routers';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
-  View: 'View', Text: 'Text', TouchableOpacity: 'TouchableOpacity', ScrollView: 'ScrollView',
+  View: 'View', Text: 'Text', Pressable: 'Pressable', TouchableOpacity: 'TouchableOpacity', ScrollView: 'ScrollView',
   Platform: { OS: 'android', select: (o: Record<string, unknown>) => o.android },
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s },
   I18nManager: { isRTL: false },
@@ -36,7 +36,7 @@ jest.mock('../../context/OnboardingChecklistContext', () => ({ useOnboarding: ()
 
 import GettingStartedSheet from '../../components/Onboarding/GettingStartedSheet';
 import { openCategoryFeed } from '../../libs/openCategoryFeed';
-import { ONBOARDING_STEPS } from '../../libs/onboarding-steps';
+import { lastDoneStep, ONBOARDING_STEPS } from '../../libs/onboarding-steps';
 
 const source = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
 const hasText = (node: { children: unknown[] }, text: string): boolean =>
@@ -79,13 +79,15 @@ describe('Getting started checklist', () => {
     act(() => { tree = create(<GettingStartedSheet visible onClose={jest.fn()} />); });
     return tree;
   };
-  const goButtons = (tree: ReactTestRenderer) =>
-    tree.root.findAll((node) => node.type === 'TouchableOpacity' && hasText(node as never, 'onboarding.checklist.go'));
+  const rows = (tree: ReactTestRenderer) =>
+    tree.root.findAll((node) => (node.type as unknown) === 'Pressable' && node.props.accessibilityRole === 'button');
+  const ticks = (tree: ReactTestRenderer) =>
+    tree.root.findAll((node) => (node.type as unknown) === 'Pressable' && node.props.accessibilityRole === 'checkbox');
 
   it('sends the tab steps through Root and the rest straight to their screen', () => {
     const tabs = new Set<string>(['Home', 'Explore']);
     const tree = render();
-    const buttons = goButtons(tree);
+    const buttons = rows(tree);
     expect(buttons).toHaveLength(ONBOARDING_STEPS.length);
     ONBOARDING_STEPS.forEach((step, i) => {
       mockNavigate.mockClear();
@@ -101,11 +103,27 @@ describe('Getting started checklist', () => {
     act(() => tree.unmount());
   });
 
-  it('wraps the step actions so Skip stays on the card in longer languages', () => {
+  it('ticks a step off from its circle without leaving the list, and only once', () => {
+    mockOnboarding.steps = { profile: { done: true, at: '2026-12-01T10:00:00Z' } } as never;
     const tree = render();
-    const row = goButtons(tree)[0].parent!;
-    expect(row.props.style).toEqual(expect.objectContaining({ flexWrap: 'wrap' }));
+    act(() => { ticks(tree)[0].props.onPress(); ticks(tree)[1].props.onPress(); });
+    expect(mockOnboarding.markDone.mock.calls).toEqual([[ONBOARDING_STEPS[1].id]]);
+    expect(mockNavigate).not.toHaveBeenCalled();
     act(() => tree.unmount());
+    mockOnboarding.steps = {};
+  });
+
+  it('explains only the next step, and asks only about the last one finished', () => {
+    mockOnboarding.steps = {
+      profile: { done: true, at: '2026-12-02T10:00:00Z' }, wallet: { done: true, at: '2026-12-01T10:00:00Z' },
+    } as never;
+    const tree = render();
+    const words = tree.root.findAll((node) => (node.type as unknown) === 'Text').map((node) => node.props.children);
+    expect(words.filter((word) => /^onboarding\.steps\..*\.body$/.test(String(word)))).toEqual(['onboarding.steps.feed.body']);
+    expect(words.filter((word) => word === 'onboarding.rating.question')).toHaveLength(1);
+    expect(lastDoneStep(mockOnboarding.steps)).toBe('profile');
+    act(() => tree.unmount());
+    mockOnboarding.steps = {};
   });
 });
 

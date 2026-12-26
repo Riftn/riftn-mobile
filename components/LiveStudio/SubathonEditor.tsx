@@ -76,7 +76,6 @@ export const SubathonEditor = React.memo(function SubathonEditor({ subathon, onC
 
   return (
     <View className="gap-3">
-      <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.subathon.intro")}</Text>
       {running ? (
         <View className="rounded-xl border border-theme-neutrals-700 p-3 gap-3">
           <Text className="text-white text-2xl font-bold">{clockOf(left)}</Text>

@@ -84,7 +84,7 @@ export async function savePost(tokenId: number | string, address?: string): Prom
     return res;
   } catch (error) {
     console.error('[FeedService] Error saving post:', error);
-    throw new Error(_translateCopy("copy.24ee478fc4ee", { defaultValue: "Failed to save post" }));
+    throw new Error(_translateCopy("copy.24ee478fc4ee", { defaultValue: "Couldn't save post" }));
   }
 }
 

@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   box: {
     marginTop: 8,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 12,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",

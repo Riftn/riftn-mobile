@@ -359,7 +359,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
           <ToolButton icon="Undo2" onPress={() => step("undo")} disabled={!canUndo} label={t("painting.undo")} />
           <ToolButton icon="Redo2" onPress={() => step("redo")} disabled={!canRedo} label={t("painting.redo")} />
           <Pressable className="dark-surface" onPress={done} disabled={saving || blank} accessibilityRole="button" accessibilityLabel={t("painting.done")} accessibilityState={{ disabled: saving || blank }}>
-            <View style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: WHITE, minWidth: 64, alignItems: "center", opacity: blank ? 0.5 : 1 }}>
+            <View style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: WHITE, minWidth: 64, alignItems: "center", opacity: blank ? 0.5 : 1 }}>
               {saving ? <ActivityIndicator size="small" color="#000" /> : <Text style={{ color: "#000", fontSize: 13, fontWeight: "600" }}>{t("painting.done")}</Text>}
             </View>
           </Pressable>

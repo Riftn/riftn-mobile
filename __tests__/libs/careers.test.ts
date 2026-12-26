@@ -19,6 +19,6 @@ describe('careers', () => {
 
   it('turns a refusal into words', () => {
     expect(careersError(t, { code: 'NOT_WORK_EMAIL' })).toContain('own domain');
-    expect(careersError(t, new Error('boom'))).toBe('Something went wrong. Please try again.');
+    expect(careersError(t, new Error('boom'))).toBe('Something went wrong. Try again.');
   });
 });

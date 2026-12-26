@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import ThemeSurface from "../ui/ThemeSurface";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useOnboarding } from "../../context/OnboardingChecklistContext";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
@@ -94,9 +95,10 @@ const GettingStartedCard: React.FC = () => {
         <TouchableOpacity
           onPress={() => setSheetOpen(true)}
           activeOpacity={0.85}
-          className="flex-row items-center rounded-2xl bg-theme-neutrals-800 border border-white/10 px-4 py-3"
+          className="flex-row items-center rounded-2xl border border-white/10 px-4 py-3 overflow-hidden"
           style={{ gap: 12 }}
         >
+          <ThemeSurface radius={16} />
           {onboarding.complete ? (
             <Icon name="Trophy" size={18} color={colors.accent} />
           ) : (

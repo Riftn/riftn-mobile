@@ -319,7 +319,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
               onPress={handleRemove}
               disabled={removing}
               accessibilityRole="button"
-              className="self-start mt-2 rounded-full border border-white/15 px-3 py-1"
+              className="self-start mt-2 rounded-lg border border-white/15 px-3 py-1"
               style={{ opacity: removing ? 0.5 : 1 }}
             >
               <Text className="text-theme-neutrals-300 text-xs">{t("quotePolicy.remove")}</Text>

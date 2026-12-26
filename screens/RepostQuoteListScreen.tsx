@@ -19,7 +19,6 @@ import {
   RepostUser,
 } from "../services/repost.service";
 import { getAvatarUrl } from "../libs/misc";
-import { truncate } from "../libs/strings.util";
 import { formatCompactNumber } from "../libs/numbers.util";
 import Avatar from "../components/common/Avatar";
 import ScreenHeader from "../components/ScreenHeader";
@@ -30,6 +29,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { parseFollowLists } from "../libs/profile-privacy";
 import { holdPerson } from "../libs/item-menu";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { personName } from "../libs/person-name";
 
 
 type RouteParams = {
@@ -60,7 +60,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = React.memo(
   ({ item, onPress }) => {
   const { t: _copy } = _useCopy();
     const displayName =
-      item.displayName || item.username || truncate(item.address, 12, "..");
+      personName(item);
     const hasUsername = !!item.username;
     const avatarUrl = getAvatarUrl(item.avatarImageUrl);
 

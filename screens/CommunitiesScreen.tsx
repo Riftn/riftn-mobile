@@ -329,7 +329,7 @@ const CommunitiesScreen: React.FC = () => {
             );
           }
           const showSection =
-            index === 0 || rows[index - 1]?._section !== item._section;
+            !!item._section && (index === 0 || rows[index - 1]?._section !== item._section);
           return (
             <View>
               {showSection && (

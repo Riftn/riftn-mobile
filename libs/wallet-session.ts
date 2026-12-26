@@ -219,7 +219,7 @@ export function createWalletSessionFetch(baseFetch: typeof fetch = fetch): typeo
     const session = usable ?? await ensure(wallet, baseFetch);
     if (!session) {
       reportUnsigned(wallet, url, lastFailure.get(wallet) ?? { reason: 'mint_error', detail: 'unknown' });
-      return new Response(JSON.stringify({message:_translateCopy('copy.25038f9d0520', { defaultValue: 'Session verification is temporarily unavailable. Please retry.' }),code:'42501'}),{status:401,headers:{'Content-Type':'application/json'}});
+      return new Response(JSON.stringify({message:_translateCopy('copy.25038f9d0520', { defaultValue: 'Session verification is temporarily unavailable. Try again.' }),code:'42501'}),{status:401,headers:{'Content-Type':'application/json'}});
     }
     headers.set("x-wallet-session", session.token);
     if (input instanceof Request && !init) return baseFetch(new Request(input, { headers }));

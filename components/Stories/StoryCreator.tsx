@@ -154,15 +154,10 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
     [t],
   );
 
-  // Shared from a post or the wrap up: that is the whole draft, so Back (and the system
-  // back) asks before throwing the moment away instead of closing outright.
+  // Shared from a post or the wrap up: that is the whole draft, so Back asks before
+  // throwing the moment away instead of closing outright.
   const fromPost = picked?.postTokenId != null || !!photo;
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  React.useEffect(() => {
-    if (!fromPost) return;
-    setCreatorBackGuard(() => setConfirmDiscard(true));
-    return () => setCreatorBackGuard(null);
-  }, [fromPost]);
 
   return (
     <DarkRoomProvider>
@@ -439,6 +434,26 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
     });
     setEditing(null);
   };
+  // The phone's Back undoes one step: the open panel first, then the same as the
+  // arrow. It used to close the whole story, with everything made in it.
+  const stepBack = () => {
+    if (editing) commitText();
+    else if (mentionTarget) setMentionTarget(null);
+    else if (pickingAudiencePerson) setPickingAudiencePerson(false);
+    else if (audienceOpen) setAudienceOpen(false);
+    else if (stickersOpen) setStickersOpen(false);
+    else if (makerOpen) { setMakerOpen(false); setEffectsOpen(true); }
+    else if (effectsOpen) setEffectsOpen(false);
+    else if (choosingPlayback) setChoosingPlayback(false);
+    else if (choosingLifetime) setChoosingLifetime(false);
+    else if (!busy) onBack();
+  };
+  const stepBackRef = useRef(stepBack);
+  stepBackRef.current = stepBack;
+  React.useEffect(() => {
+    setCreatorBackGuard(() => stepBackRef.current());
+    return () => setCreatorBackGuard(null);
+  }, []);
   const selectMention = (user: MentionUser) => {
     const address = user.address.toLowerCase();
     const layer = mentionTarget?.layer ?? {
@@ -1142,7 +1157,7 @@ const styles = StyleSheet.create({
   dismissBtn: { marginLeft: 8 },
   stage: { alignSelf: "center", borderRadius: 24, overflow: "hidden", backgroundColor: "#111" },
   hiddenTray: { position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center" },
-  hiddenPill: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16 },
+  hiddenPill: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 8 },
   hiddenPillText: { color: "#fff", fontSize: 13, fontWeight: "600" },
   stageTop: { position: "absolute", top: 10, left: 10, right: 10, flexDirection: "row", alignItems: "flex-start" },
   tools: { gap: 10 },
@@ -1151,7 +1166,7 @@ const styles = StyleSheet.create({
   chip: {
     height: 40,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: 10,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -1161,11 +1176,11 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: "rgba(255,255,255,0.28)" },
   chipText: { color: "#fff", fontSize: 13, fontWeight: "600" },
-  shareBtn: { height: 48, paddingHorizontal: 20, borderRadius: 24, overflow: "hidden", backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  shareBtn: { height: 48, paddingHorizontal: 20, borderRadius: 10, overflow: "hidden", backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   shareText: { color: "#000", fontSize: 15, fontWeight: "700" },
   textBack: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
   lifetimeOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.42)" },
-  mentionInput: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, color: "#fff", backgroundColor: "rgba(255,255,255,0.1)" },
+  mentionInput: { minHeight: 44, borderRadius: 12, paddingHorizontal: 16, color: "#fff", backgroundColor: "rgba(255,255,255,0.1)" },
   textToolShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.25)" },
   textTools: { paddingHorizontal: 14, paddingTop: 12, gap: 10, backgroundColor: "#16161A", borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.18)" },
   swatches: { flexDirection: "row", gap: 8 },

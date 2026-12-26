@@ -6,9 +6,9 @@ import {
   Text,
   Pressable,
   FlatList,
-  ActivityIndicator,
   Platform,
 } from "react-native";
+import PageContentSkeleton from "./PageContentSkeleton";
 import Avatar from "./Avatar";
 import Icon from "../ui/Icon";
 import { storageImageSource } from "../../libs/cdnImage";
@@ -197,9 +197,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
       style={{ maxHeight: mixed ? 260 : 200 }}
     >
       {loading && suggestions.length === 0 ? (
-        <View className="py-4 items-center">
-          <ActivityIndicator size="small" color="#9CA3AF" />
-        </View>
+        <PageContentSkeleton section round count={3} style={{ paddingVertical: 12 }} />
       ) : (
         <FlatList
           data={suggestions}

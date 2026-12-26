@@ -230,7 +230,7 @@ function ArticleTilePicker({ sample }: { sample: ArticleTileSample }) {
 const styles = StyleSheet.create({
   panel: { flex: 1, backgroundColor: "#0b0b0f", paddingHorizontal: 16, gap: 14 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  topBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, minWidth: 64, alignItems: "center" },
+  topBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, minWidth: 64, alignItems: "center" },
   topText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   title: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
   done: { backgroundColor: "#FFFFFF" },

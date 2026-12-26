@@ -2,8 +2,8 @@ import { translateCopy as _translateCopy } from '../i18n/copy';
 
 /** What userOperationValidationMessage can return, so parseTxError can read a translated one back as English. */
 export const USER_OPERATION_MESSAGES = [
-  { key: 'copy.5f6ee7408686', en: 'The wallet transaction nonce changed. Please retry.' },
-  { key: 'copy.aa6a25801331', en: 'The network gas quote changed. Please retry for a fresh quote.' },
+  { key: 'copy.5f6ee7408686', en: 'Something changed in your wallet. Try again.' },
+  { key: 'copy.aa6a25801331', en: 'The network fee changed. Try again.' },
 ] as const;
 
 /** Keep the provider's reason without copying credentials or signed request bodies. */
@@ -26,9 +26,9 @@ export function userOperationErrorDetail(error: unknown): string {
 
 export function userOperationValidationMessage(detail: string): string | undefined {
   if (/\baa25\b|invalid account nonce/i.test(detail)) {
-    return _translateCopy('copy.5f6ee7408686', { defaultValue: 'The wallet transaction nonce changed. Please retry.' });
+    return _translateCopy('copy.5f6ee7408686', { defaultValue: 'Something changed in your wallet. Try again.' });
   }
   if (/(?:maxFeePerGas|maxPriorityFeePerGas|gas price)[^\n]*(?:too low|must be|less than|below)|(?:too low|below)[^\n]*(?:maxFeePerGas|maxPriorityFeePerGas|gas price)/i.test(detail)) {
-    return _translateCopy('copy.aa6a25801331', { defaultValue: 'The network gas quote changed. Please retry for a fresh quote.' });
+    return _translateCopy('copy.aa6a25801331', { defaultValue: 'The network fee changed. Try again.' });
   }
 }

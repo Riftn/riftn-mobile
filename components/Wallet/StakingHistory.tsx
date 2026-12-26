@@ -62,7 +62,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
         toastSuccess(t("copy.7082f2b3815d", { defaultValue: "Deposits are up to date" }));
       }
     } catch (e) {
-      toastError(e, t("copy.2d240e231566", { defaultValue: "Failed to sync deposits" }));
+      toastError(e, t("copy.2d240e231566", { defaultValue: "Couldn't check for deposits" }));
     } finally {
       setSyncing(false);
     }

@@ -153,10 +153,7 @@ const styles = StyleSheet.create({
   thumb: { width: 44, height: 44, borderRadius: 10, overflow: "hidden", backgroundColor: "#27272a" },
   who: { color: "#F9FBFF", fontSize: 14, fontWeight: "600" },
   sub: { color: "#A6A9AC", fontSize: 12.5 },
-  priceRow: {
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(255,255,255,0.06)",
-    borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", paddingHorizontal: 16, paddingVertical: 14, marginBottom: 12,
-  },
+  priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, paddingVertical: 8 },
   priceLabel: { color: "#A6A9AC", fontSize: 14, fontWeight: "500" },
   priceValue: { color: "#F9FBFF", fontSize: 17, fontWeight: "700" },
   priceDhb: { color: "#A6A9AC", fontSize: 12, fontWeight: "500" },

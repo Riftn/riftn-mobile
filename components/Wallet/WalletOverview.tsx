@@ -249,10 +249,10 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Text style={[s.nftTitle, onScene]}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
           <CollectedGrid address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} horizontalInset={16} />
         </View>}
-        {/* Moved from the old Command screen so nothing is lost. */}
-        {!isBanned && !!walletAddress && <CommandSections parts={["activity", "subscriptions"]} />}
         {isBanned && authMethod === 'local' && <WalletBackup />}
       </View>
+      {/* Sections bring their own side space: inside the inset above they sat in twice as far. */}
+      {!isBanned && !!walletAddress && <CommandSections parts={["activity", "subscriptions"]} />}
     </ScrollView>
 
     {peerAddress && <GlassModal visible={peerOpen} onClose={() => setPeerOwner(null)} presentation="bottom" scrollable>

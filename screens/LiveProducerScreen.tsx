@@ -1793,7 +1793,7 @@ const LiveProducerScreen: React.FC = () => {
                 <View className="items-center mt-2" pointerEvents="box-none">
                   <TouchableOpacity
                     onPress={() => setEncoderCardOpen(true)}
-                    className="flex-row items-center gap-2 px-3 h-8 rounded-full bg-black/60"
+                    className="flex-row items-center gap-2 px-3 h-8 rounded-lg bg-black/60"
                     activeOpacity={0.85}
                     accessibilityRole="button"
                   >

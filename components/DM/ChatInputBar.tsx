@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Animated, { FadeIn, FadeOut, SlideInDown } from "react-native-reanimated";
+import { useBackPress } from "../../hooks/useBackPress";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { sendAIChat } from "../../services/ai.service";
@@ -277,6 +278,9 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   const [gifUrl, setGifUrl] = useState<string | null>(null);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
+  // Back puts the drawer away. Without this it left the whole chat.
+  const closeTray = useCallback(() => setTrayOpen(false), []);
+  useBackPress(closeTray, trayOpen);
   // The paperclip: one button, then "photo or video" (gallery) or "file or
   // audio" (anything else on the phone).
   const [composerFocused, setComposerFocused] = useState(false);
@@ -1236,7 +1240,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               <TouchableOpacity
                 onPress={() => void handlePasteImage()}
                 activeOpacity={0.7}
-                className="flex-row items-center rounded-full px-3 py-1.5 bg-theme-neutrals-800"
+                className="flex-row items-center rounded-lg px-3 py-1.5 bg-theme-neutrals-800"
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={t("dm.pasteImage", { defaultValue: "Paste image" })}

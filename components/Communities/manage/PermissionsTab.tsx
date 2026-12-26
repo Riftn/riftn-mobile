@@ -119,20 +119,10 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
     [t],
   );
 
-  const activeOption = SLOW_MODE_OPTIONS.find((option) => option.seconds === slowSeconds);
-  const activeLabel = activeOption ? slowLabel(activeOption.labelKey) : `${slowSeconds}s`;
-  const slowHelper =
-    slowSeconds === 0
-      ? null
-      : t("communities.manage.slowModeOnHint", {
-          label: activeLabel,
-          defaultValue: "Members can send one message every {{label}}. Admins are exempt.",
-        });
-
   return (
     <ScrollView
       className="flex-1"
-      contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.card}>
@@ -144,11 +134,6 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
           </Text>
           {saving && <ActivityIndicator size="small" color="#fff" />}
         </View>
-        <Text className="text-zinc-400 text-xs mt-1">
-          {t("communities.manage.defaultPermissionsHint", {
-            defaultValue: "What everyone can do here unless an admin right says otherwise.",
-          })}
-        </Text>
 
         <View className="mt-2">
           {MEMBER_RIGHTS.map((right, index) => (
@@ -202,7 +187,6 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
             );
           })}
         </View>
-        {slowHelper ? <Text className="text-zinc-400 text-xs mt-3">{slowHelper}</Text> : null}
       </View>
     </ScrollView>
   );
@@ -210,11 +194,9 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 14,
+    paddingBottom: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.1)",
   },
   chip: {
     paddingHorizontal: 14,

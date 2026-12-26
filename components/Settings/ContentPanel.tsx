@@ -2,12 +2,9 @@
  * Content panel — mirrors web's `ContentSettings`
  * (dehubweb src/pages/app/SettingsPage.tsx).
  *
- * Web ships this whole tab as `comingSoon` switches with no persistence except
- * the default-post-visibility select, which lives on the Privacy tab there and
- * is already implemented in `PrivacySettingsScreen` here. To avoid two
- * controls writing the same field, this panel shows the visibility as a
- * read-only summary pointing at Privacy, and keeps the filters device-local so
- * the toggles at least remember themselves.
+ * The default post visibility is set in `PrivacySettingsScreen`. To avoid two
+ * controls writing the same field, this panel shows it as a read-only summary
+ * pointing there.
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';

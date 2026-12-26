@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 import { toastError, toastSuccess } from "../../libs";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
   DESTINATION_PLATFORMS,
   DESTINATION_PRESETS,
@@ -74,8 +75,6 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
 
   return (
     <View className="gap-3">
-      <Text className="text-theme-neutrals-400 text-xs">{t("liveStudio.destinations.intro")}</Text>
-
       {adding ? (
         <AddDestination
           onCancel={() => setAdding(false)}
@@ -94,7 +93,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
         </TouchableOpacity>
       )}
 
-      {isLoading ? null : isError ? (
+      {isLoading ? <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} /> : isError ? (
         <Text accessibilityRole="alert" className="text-red-400 text-sm">{t("common.failedToLoad")}</Text>
       ) : rows.length === 0 ? (
         adding ? null : <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.destinations.empty")}</Text>

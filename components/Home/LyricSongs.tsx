@@ -24,7 +24,7 @@ export function LyricSongs({ tokenId, viewer, onMakeSong }: {
   ) ?? [];
   return (
     <View className="my-3 gap-2">
-      <Pressable accessibilityRole="button" onPress={onMakeSong} className="self-start bg-white px-4 py-2 rounded-full">
+      <Pressable accessibilityRole="button" onPress={onMakeSong} className="self-start bg-white px-4 py-2 rounded-lg">
         <Text className="text-black font-semibold">{t('lyricSongs.make', { defaultValue: 'Make a song' })}</Text>
       </Pressable>
       {songs.length > 0 && (

@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   label: { color: "#A1A1AA", fontSize: 12 },
   input: { color: "#FFFFFF", fontSize: 14, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
   mono: { fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace", fontSize: 13 },
-  totalBox: { borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", padding: 14, gap: 4 },
+  totalBox: { gap: 4 },
   total: { color: "#FFFFFF", fontSize: 22, fontWeight: "700" },
   note: { borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", padding: 10 },
   submit: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 14, backgroundColor: "#FFFFFF" },

@@ -1,5 +1,4 @@
 import FreehandShapeControls from "./FreehandShapeControls";
-import { useSceneText } from "../../theme/sceneText";
 import FreehandPointControls from "./FreehandPointControls";
 import ShapeStrokeEdges from "./ShapeStrokeEdges";
 import BrandPresetLibrary from "./BrandPresetLibrary";
@@ -17,6 +16,7 @@ import { DesignDraftInput as TextInput } from "./DesignDraftInput";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
+import { ButtonLoader } from "../DeHubLoader";
 import { Chip, ChipRow, Range, Swatches, Toggle, StrokePattern, type LayerClip, type PanelProps } from "./EditorPanels";
 import { BLEND_MODES, type BlendMode, type Clip, type ShapeClip } from "../../libs/editor/types";
 import { ELEMENT_CATEGORIES, elementPresetsIn, elementPreview, type ElementCategory, type ElementName, type ElementPreset } from "../../libs/editor/elementPresets";
@@ -359,7 +359,6 @@ export function TemplateTiles(props: {
   busyId: string | null;
   onPick: (id: string) => void;
 }) {
-  const onScene = useSceneText();
   return (
     <View className="flex-row flex-wrap" style={{ gap: 10 }}>
       {props.templates.map((tpl) => (
@@ -374,14 +373,15 @@ export function TemplateTiles(props: {
           {/* One frame shape for every tile so the grid lines up; the drawing
               inside keeps the template's own proportions. */}
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-            className="dark-surface rounded-lg border border-white/10 bg-white/[0.03] items-center justify-center p-2"
+            className="dark-surface overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] items-center justify-center p-2"
             style={{ aspectRatio: 4 / 3 }}>
             {tpl.ops
               ? <TemplateMiniature ops={tpl.ops} aspect={tpl.aspect} />
               : <View className="rounded-md" style={{ width: "60%", height: "70%", backgroundColor: tpl.preview.bg }} />}
+            {props.busyId === tpl.id ? <View className="absolute inset-0 items-center justify-center bg-black/50"><ButtonLoader size={24} /></View> : null}
           </View>
-          <Text className="text-xs font-medium text-white/90 px-0.5" style={onScene} numberOfLines={2}>{tpl.title}</Text>
-          <Text className="text-[10px] text-white/60 px-0.5" style={onScene}>{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
+          <Text className="text-xs font-medium text-white/90 px-0.5" numberOfLines={2}>{tpl.title}</Text>
+          <Text className="text-[10px] text-white/60 px-0.5">{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
         </Pressable>
       ))}
     </View>

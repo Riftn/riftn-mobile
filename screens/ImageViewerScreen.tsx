@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useBackPress } from "../hooks/useBackPress";
 import SmartImage from "../components/common/SmartImage";
+import PhotoAsDrawn from "../components/common/PhotoAsDrawn";
 import SoundtrackBadge from "../components/Post/SoundtrackBadge";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, useNavigation } from "@react-navigation/native";
@@ -276,9 +277,9 @@ const ZoomableImage = memo(
               animStyle,
             ]}
           >
+            {!loaded && <PhotoAsDrawn uri={preview ?? uri} width={SCREEN_W} height={SCREEN_H} />}
             {showPreview && (
-              // Same expo-image cache the feed painted it from, so it is a
-              // memory hit rather than a second decode.
+              // The file the feed drew, decoded again at screen size.
               <SmartImage
                 source={{ uri: preview }}
                 style={{ position: "absolute", width: SCREEN_W, height: SCREEN_H }}

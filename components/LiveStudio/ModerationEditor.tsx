@@ -27,6 +27,7 @@ import {
 } from "../../services/livechat.service";
 import { Chips, FIELD, Label } from "./WidgetSettingsForm";
 import { personName, someone } from "../../libs/person-name";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 export const myModerationKey = ["my-stream-moderation"] as const;
 
@@ -34,13 +35,10 @@ const SLOW_MODE_CHOICES = [0, 5, 10, 30, 60, 120, 300];
 
 const nameOf = (p: StreamModerationPerson) => personName(p);
 
-function Row({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
+function Row({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
     <View className="flex-row items-center justify-between gap-4">
-      <View className="flex-1">
-        <Text className="text-white text-sm font-medium">{label}</Text>
-        {hint ? <Text className="text-theme-neutrals-500 text-xs mt-1">{hint}</Text> : null}
-      </View>
+      <Text className="flex-1 text-white text-sm font-medium">{label}</Text>
       <CustomSwitch value={value} onValueChange={onChange} />
     </View>
   );
@@ -129,15 +127,13 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
     onError: () => toastError(t("liveStudio.moderation.saveFailed")),
   });
 
-  if (isLoading) return null;
+  if (isLoading) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
   if (isError || !data || !settings) {
     return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.moderation.loadFailed")}</Text>;
   }
 
   return (
     <View className="gap-4">
-      <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.moderation.intro")}</Text>
-
       <View>
         <Label>{t("liveStudio.moderation.slowMode")}</Label>
         <Chips
@@ -148,12 +144,10 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
           }))}
           onChange={(v) => change({ slowModeSeconds: Number(v) })}
         />
-        <Text className="text-theme-neutrals-500 text-xs mt-1.5">{t("liveStudio.moderation.slowModeHint")}</Text>
       </View>
       <Row label={t("liveStudio.moderation.followersOnly")} value={settings.followersOnly} onChange={(v) => change({ followersOnly: v })} />
       <Row
         label={t("liveStudio.moderation.subscribersOnly")}
-        hint={t("liveStudio.moderation.subscribersOnlyHint")}
         value={settings.subscribersOnly}
         onChange={(v) => change({ subscribersOnly: v })}
       />
@@ -223,7 +217,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
         <People people={data.banned} empty={t("liveStudio.moderation.noBans")} actionLabel={t("liveStudio.moderation.unban")} showActionLabel disabled={unban.isPending} onAction={(a) => unban.mutate(a)} />
       </View>
 
-      {(delegated.isError || !!delegated.data?.bans.length) && (
+      {(delegated.isError || !!delegated.data?.bans?.length) && (
         <View className="gap-2">
           <Label>{t("liveStudio.moderation.delegatedBans")}</Label>
           {delegated.isError ? (

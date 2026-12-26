@@ -32,6 +32,7 @@ import {
   type RuleTriggerType,
 } from "../../libs/live-overlay/rules";
 import { Chips, FIELD, Label } from "./WidgetSettingsForm";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 export const myRulesKey = ["my-overlay-rules"] as const;
 
@@ -94,15 +95,13 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
     onError: () => toastError(t("liveStudio.rules.testFailed")),
   });
 
-  if (isLoading) return null;
+  if (isLoading) return <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} />;
   if (isError) return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.rules.loadFailed")}</Text>;
 
   const needsAlertWidget = !hasAlertWidget && rules.some((r) => r.enabled && r.actions.some((a) => a.type === "alert"));
 
   return (
     <View className="gap-3">
-      <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.rules.intro")}</Text>
-
       {rules.length === 0 ? <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.rules.empty")}</Text> : null}
       {rules.map((rule) => (
         <View key={rule.id} className="rounded-xl border border-theme-neutrals-700">

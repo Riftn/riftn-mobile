@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useUser, type User } from "../../context/AuthContext";
@@ -140,10 +141,10 @@ function CallList({ onLeave, owner, list, loading, failed, retry }: {
         ) : null}
       </View>
       {waiting ? (
-        <View style={styles.note}><ActivityIndicator color="#A1A1AA" /></View>
+        <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : broken ? (
         <View style={styles.note}>
-          <Text style={styles.help}>{t("common.failedToLoad", "Failed to load")}</Text>
+          <Text style={styles.help}>{t("common.failedToLoad", "Couldn't load")}</Text>
           <PrimaryButton neutral title={t("common.retry", "Retry")} onPress={() => { if (failed) retry(); else void matches.refetch(); }} />
         </View>
       ) : people.length === 0 ? (

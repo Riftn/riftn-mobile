@@ -5,6 +5,7 @@
  */
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View, type ListRenderItem } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import * as FileSystem from "expo-file-system/legacy";
 import { ShareLinks } from "../../navigation/linking.config";
 import { upcomingCalendar } from "../../libs/community-calendar";
@@ -129,9 +130,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
         }
         ListEmptyComponent={
           isLoading ? (
-            <View style={{ paddingVertical: 40, alignItems: "center" }}>
-              <DeHubLoader size={44} />
-            </View>
+            <PageContentSkeleton section count={4} style={{ paddingVertical: 16 }} />
           ) : (
             <PageEmpty
               icon="events"

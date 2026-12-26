@@ -5,7 +5,7 @@
  */
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
@@ -132,7 +132,7 @@ export default function RemixListScreen() {
           onEndReached={() => { if (hasMore && !loadingMore) void load(kind, page + 1); }}
           onEndReachedThreshold={PAGE_LEAD}
           ListEmptyComponent={empty}
-          ListFooterComponent={loadingMore ? <View className="py-6 items-center"><ActivityIndicator size="small" color="#F4F4F5" /></View> : <View className="h-6" />}
+          ListFooterComponent={loadingMore ? <PageContentSkeleton section count={1} style={{ paddingVertical: 12 }} /> : <View className="h-6" />}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1, paddingTop: 8 }}
         />

@@ -1580,7 +1580,7 @@ const styles = { ...pageStyles, ...StyleSheet.create({
   sendPressed: { transform: [{ scale: 0.97 }] },
   sendFill: { ...StyleSheet.absoluteFillObject, borderRadius: 11 },
   captionWrap: { marginRight: 60, marginBottom: 10, alignItems: "flex-start" },
-  original: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, marginBottom: 6 },
+  original: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 8, marginBottom: 6 },
   postAuthor: { opacity: 0.75, fontWeight: "500" },
   originalText: { color: "#fff", fontSize: 14 },
   songArt: { width: 16, height: 16, borderRadius: 4 },

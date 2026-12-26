@@ -887,7 +887,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   headerActions: { flexDirection: "row", alignItems: "center" },
-  smallAction: { minHeight: 42, justifyContent: "center", paddingHorizontal: 10, borderRadius: 22 },
+  smallAction: { minHeight: 42, justifyContent: "center", paddingHorizontal: 10, borderRadius: 10 },
   activeFormat: { backgroundColor: "rgba(255,255,255,0.12)" },
   passChoices: { gap: 8, paddingVertical: 10 },
   passTab: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 12 },

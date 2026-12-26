@@ -281,7 +281,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     () => packBricks(shapeItems, shapeOf, itemKey, endReached),
     [shapeItems, endReached],
   );
-  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Failed to load" }) : null;
+  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Couldn't load" }) : null;
 
   const loadMore = useCallback(() => {
     if (initialLoading || loadingMore || refreshing || !hasNextPage) return;

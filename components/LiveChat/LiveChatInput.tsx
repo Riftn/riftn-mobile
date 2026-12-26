@@ -482,7 +482,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
           <TouchableOpacity
             onPress={handlePasteImage}
             activeOpacity={0.7}
-            className="flex-row items-center rounded-full px-3 py-1.5 bg-theme-neutrals-800"
+            className="flex-row items-center rounded-lg px-3 py-1.5 bg-theme-neutrals-800"
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={t("dm.pasteImage", { defaultValue: "Paste image" })}

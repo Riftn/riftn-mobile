@@ -192,34 +192,18 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 18, paddingBottom: 26, gap: 14 },
   title: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
 
-  panel: {
-    borderRadius: 14,
-    padding: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    gap: 10,
-  },
+  panel: { gap: 10, paddingVertical: 2 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   rowStrong: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)", paddingTop: 10 },
   rowLabel: { color: "#A1A1AA", fontSize: 13, flexShrink: 1 },
   rowLabelStrong: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
   rowValue: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
 
-  note: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  noteWarn: { backgroundColor: "rgba(252,211,77,0.08)", borderColor: "rgba(252,211,77,0.22)" },
+  note: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  noteWarn: { padding: 12, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(252,211,77,0.08)", borderColor: "rgba(252,211,77,0.22)" },
   noteText: { flex: 1, color: "#A1A1AA", fontSize: 12, lineHeight: 17 },
   noteTextWarn: { color: "#FDE68A" },
-  noteWarnLight: { backgroundColor: "rgba(245,158,11,0.12)", borderColor: "rgba(217,119,6,0.35)" },
+  noteWarnLight: { padding: 12, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(245,158,11,0.12)", borderColor: "rgba(217,119,6,0.35)" },
   noteTextWarnLight: { color: WARN_LIGHT },
 
   btn: {

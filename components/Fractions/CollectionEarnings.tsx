@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useNavigation } from "@react-navigation/native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -40,7 +41,7 @@ function dayOf(t: TFunction, iso: string): string {
   return at.toLocaleDateString(appLocale() || "en", { day: "numeric", month: "short", year: days > 300 ? "numeric" : undefined });
 }
 
-const Spinner = () => <View style={styles.center}><DeHubLoader size={48} /></View>;
+const Spinner = () => <PageContentSkeleton section shape="figures" count={4} />;
 
 /** A number of tokens with the coin after it. */
 const Tokens: React.FC<{ value: string; big?: boolean }> = ({ value, big }) => (
@@ -318,7 +319,6 @@ export function NftEarnings({ me, onOpenNft }: { me: string; onOpenNft: (n: NftT
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 8 },
-  center: { alignItems: "center", paddingVertical: 48 },
   tokens: { flexDirection: "row", alignItems: "center", gap: 5, flexShrink: 0, maxWidth: "100%" },
   big: { color: "#FFFFFF", fontSize: 28, lineHeight: 34, fontWeight: "700", flexShrink: 1, fontVariant: ["tabular-nums"] },
   amount: { color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontWeight: "600", fontVariant: ["tabular-nums"] },

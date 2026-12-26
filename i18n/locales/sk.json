@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Farba bubliny",
     "allTitle": "Farba bubliny pre všetky chaty",
-    "allHint": "Zafarbí vaše správy v každom chate. Vlastná farba chatu má stále prednosť.",
     "resetTheme": "Obnoviť predvolenú farbu motívu"
   },
   "netError": {"friendly": "Problém s pripojením. Skontrolujte internet a skúste to znova."},
@@ -773,7 +772,7 @@
     "aa2c45a2661e": "Rýchlejší pohyb Kling so synchronizovaným zvukom",
     "aa86f8f06a80": "Socialistická",
     "ab9ea682af4e": "Pôvodný jazyk",
-    "abfe6d40e5fc": "Reč- na-text",
+    "4dfe412f5171": "Reč- na-text",
     "ad2cbb28a08f": "Len pre odberateľov",
     "adad75f48d49": "Hlasovať proti",
     "ae16d3d53b5c": "/editor",
@@ -3468,14 +3467,6 @@
     "extractDataDesc": "Stiahnuť kópiu všetkých vašich dát",
     "download": "Stiahnuť",
     "dataExportSubmitted": "Žiadosť o export dát bola odoslaná.",
-    "geoBlocking": "Geografické blokovanie",
-    "geoBlockingDesc": "Blokovať používateľov z konkrétnych krajín",
-    "selectCountries": "Vyberte krajiny na blokovanie...",
-    "countryBlocked": "krajina blokovaná",
-    "countriesBlocked": "krajiny blokované",
-    "blockCountries": "Blokovať krajiny",
-    "searchCountries": "Hľadať krajiny...",
-    "noCountriesFound": "Žiadne krajiny neboli nájdené",
     "theme": "Téma",
     "layout": "Rozloženie",
     "media": "Médiá",
@@ -3515,8 +3506,6 @@
     "autoPlay": "Automatické prehrávanie",
     "autoplayPausePrompt": "Nastavenie automatického prehrávania",
     "autoPlayDesc": "Automaticky prehrávať videá",
-    "autoPlayMuted": "Spúšťať automatické prehrávanie stlmene",
-    "autoPlayMutedDesc": "Videá, ktoré sa prehrajú samé, vždy začnú bez zvuku",
     "showAnimations": "Zobraziť animácie",
     "showAnimationsDesc": "Povoliť plynulé prechody a efekty",
     "coinPlacement": "Umiestnenie mince",
@@ -3593,10 +3582,6 @@
     "note": "Poznámka",
     "loginDescription": "Prihláste sa pre prístup k nastaveniam účtu.",
     "account": "Účet",
-    "activeChain": "Aktívny reťazec",
-    "activeChainDesc": "Vyberte sieť, ktorú chcete použiť na nahrávanie, zostatky a transakcie.",
-    "chainSwitchUnavailable": "Prepínanie reťazcov je dočasne nedostupné, kým dokončujeme podporu viacerých reťazcov. Zostaňte naladení!",
-    "chainActive": "Aktívny",
     "gasSponsorship": "Sponzorovanie plynu",
     "gasActive": "Aktívny",
     "gasOff": "Vypnuté",
@@ -3606,7 +3591,6 @@
     "dataSaverDesc": "Znížiť využitie obrázkov a videí",
     "highQualityImages": "Obrázky vo vysokej kvalite",
     "highQualityImagesDesc": "Vždy načítať originály. Na celú obrazovku to už funguje",
-    "comingSoon": "Čoskoro",
     "accountPrivacy": "Súkromie účtu",
     "accountPrivacyDesc": "Súkromný účet, skryť sledovateľov",
     "activeSessions": "Aktívne relácie",
@@ -3892,7 +3876,6 @@
       "hintDeny": "UI systémy a crawlery, ktoré rešpektujú tento signál, sú požiadané, aby sa netrénovali na vašom audiu, umeleckých dielach a písaní. Crawlery, ktoré ignorujú signál, nie sú blokované.",
       "saved": "Predvoľba školenia AI uložená"
     },
-    "chainIdLabel": "Reťazec ID: {{id}}",
     "exportPkConfirmPhrase": "ROZUMIEM",
     "exportPkCopy": "Kopírovať súkromný kľúč",
     "e2eAutomatic": "Automaticky",
@@ -7215,7 +7198,6 @@
       "rightNotHeld": "Sám toto právo nemáte",
       "customTitle": "Vlastný názov",
       "customTitlePlaceholder": "Správca",
-      "customTitleHint": "Zobrazené namiesto predvoleného odznaku správcu.",
       "saveChanges": "Uložiť zmeny",
       "promote": "Propagovať",
       "tabs": {
@@ -7277,7 +7259,6 @@
       "muteTitle": "Umlčať {{name}}",
       "banTitle": "Zakázať {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} z {{max}}",
       "moveRuleUp": "Posunúť pravidlo nahor",
       "moveRuleDown": "Posunúť pravidlo nadol",
       "deleteRule": "Odstrániť pravidlo",
@@ -7365,7 +7346,6 @@
       "inviteExpiryLabel": "Platnosť vyprší",
       "inviteLimitLabel": "Limit členov",
       "inviteRequireApproval": "Potrebuje sa odobriť administrátorom",
-      "inviteRequireApprovalHint": "Lúčia, ktorí používajú tento odkaz, musia byť odobrení, aby mohli vstúpiť.",
       "createLink": "Vytvoriť odkaz",
       "noInvites": "Žiadne pozvánkové odkazy. Vytvoriť jeden, aby ste mohli pozvať ľudí priamo.",
       "permissionsUpdated": "Povolenia aktualizované",
@@ -7379,10 +7359,7 @@
         "fifteenMinutes": "15 minút",
         "oneHour": "1 hodina"
       },
-      "slowModeOffHint": "Členovia môžu poslať správy bez zdržania.",
-      "slowModeOnHint": "Členovia môžu poslať jednu správu každých {{label}}. Administrátori sú oslobodení.",
       "defaultPermissions": "Predvstupné povolenia členov",
-      "defaultPermissionsHint": "To, čo môže každý urobiť tu, kým nie je niektoré administrátorské právo inak.",
       "slowModeTitle": "Pomalý režim",
       "log": {
         "verbs": {
@@ -7504,7 +7481,6 @@
       "cleared": "Pridať sa opäť môže ktokoľvek",
       "saveFailed": "Pravidlo pre držiteľov sa nepodarilo uložiť",
       "title": "Iba pre držiteľov",
-      "explain": "Pridať sa a chatovať môžu iba peňaženky, ktoré držia tento token. Zostatky sa načítajú z reťazca, keď sa niekto pridá.",
       "which": "Token",
       "dehubTokens": "Tokeny Riftn",
       "otherToken": "Iný token",
@@ -7519,18 +7495,11 @@
       "bannedWords": "Zakázané slová",
       "floodMax": "{{count}} správy",
       "saved": "Uložené",
-      "wordCount": "{{count}} slov",
       "title": "Automoderácia",
-      "hint": "Zablokuje správu skôr, ako ju niekto uvidí, a povie odosielateľovi prečo. Vlastníci a administrátori nie sú nikdy blokovaní.",
-      "enabled": "Automoderácia zapnutá",
-      "bannedWordsHint": "Jedno na riadok alebo oddelené čiarkou. Iba celé slová; zachytia sa aj rozdelené zápisy ako s.c.a.m.",
       "bannedWordsPlaceholder": "podvod\nrug pull",
       "blockLinks": "Blokovať odkazy",
-      "blockLinksHint": "Externé odkazy a pozvánky na Telegram/Discord. Odkazy Riftn stále fungujú.",
       "repeats": "Blokovať opakovania",
-      "repeatsHint": "Zabráni niekomu poslať ten istý riadok znova do 10 minút.",
       "flood": "Proti zahlteniu",
-      "floodHint": "Najviac {{max}} správ každých {{seconds}} s na osobu.",
       "noAccess": "Tieto nastavenia môže meniť iba vlastník a administrátori.",
       "saveFailed": "Nepodarilo sa uložiť. Skúste znova.",
       "saveWords": "Uložiť slová",
@@ -7552,10 +7521,8 @@
     "changeBanner": "Zmeniť banner",
     "changeAvatar": "Zmeniť obrázok",
     "buyBot": {
-      "title": "Nákupný bot",
       "any": "Akákoľvek veľkosť",
       "enabled": "Zverejňovať upozornenia na nákupy",
-      "hint": "Zverejní každý nákup ${{symbol}} do tohto chatu približne minútu po ňom.",
       "minUsd": "Najmenší nákup na zverejnenie",
       "noToken": "Prepojte token z hlavičky skupiny (upraviť, potom Ticker) a každý nákup sa zobrazí v tomto chate.",
       "unsupported": "${{symbol}} je na reťazci alebo type poolu, ktorý nákupný bot zatiaľ nesleduje. Podporované: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism a Avalanche (pooly v štýle Uniswap v2/v3)."
@@ -11236,16 +11203,12 @@
     },
     "checklist": {
       "title": "Začíname",
-      "subtitle": "Niekoľko krátkych krokov na nastavenie na Riftn.",
       "progress": "{{done}} z {{total}} dokončené",
-      "go": "Zaviesť ma tam",
       "done": "Označiť ako dokončené",
-      "skip": "Preskočiť tento krok",
       "dismiss": "Skryť kroky na začiatok",
       "reopen": "Otvoriť sprievodcu",
       "finishedTitle": "To je všetko — dobre urobené.",
-      "finishedBody": "Ďakujeme, že ste nám povedali, ako každý krok prebehol. Vaše odpovede idú priamo ľuďom, ktorí to stavajú.",
-      "chip": "Začíname"
+      "finishedBody": "Ďakujeme, že ste nám povedali, ako každý krok prebehol. Vaše odpovede idú priamo ľuďom, ktorí to stavajú."
     },
     "rating": {
       "question": "Bolo to jednoduché?",
@@ -16881,7 +16844,6 @@
       "day": "Deň",
       "month": "Mesiac",
       "year": "Rok",
-      "sub": "Váš dátum narodenia zostane súkromný. Vyberte si vzhľad, môžete ho kedykoľvek zmeniť.",
       "birthday": "Dátum narodenia",
       "pick": "Vyberte dátum narodenia",
       "invalid": "Zadajte celý dátum narodenia.",
@@ -16890,12 +16852,10 @@
     },
     "name": {
       "title": "Vaše meno",
-      "placeholder": "Vaše meno",
-      "sub": "Toto meno ľudia uvidia pri vašich príspevkoch."
+      "placeholder": "Vaše meno"
     },
     "card": {
       "name": "Vaše meno",
-      "followers": "sledovatelia",
       "interests": "Vaše záujmy",
       "following": "sledovaných"
     },
@@ -16922,33 +16882,25 @@
     "preview": "Náhľad",
     "username": {
       "title": "Vaše @používateľské meno",
-      "sub": "Písmená, čísla a podčiarkovníky. Neskôr ho môžete zmeniť.",
       "yours": "@{{name}} je vaše"
     },
     "photo": {
       "title": "Vaša fotka",
-      "sub": "Voliteľné. Ľudia rýchlejšie sledujú tváre.",
       "choose": "Vybrať fotku",
       "change": "Vybrať inú"
     },
     "interests": {
-      "title": "Vaše záujmy",
-      "sub": "Vyberte aspoň 3. Budú prvé vo vašich kategóriách."
+      "title": "Vaše záujmy"
     },
     "people": {
       "title": "Vaši ľudia",
-      "sub": "Ťuknutím začnete sledovať. Ich príspevky naplnia váš feed Sledované.",
-      "empty": "Momentálne žiadne návrhy. V sekcii Objavovať nájdete viac ľudí.",
       "followers": "Sledujúci: {{count}}"
     },
     "done": {
-      "title": "Vyzeráte skvele, {{name}}",
-      "sub": "Od dnes túto kartu uvidí každý.",
-      "eyebrow": "Profil je aktívny"
+      "title": "Vyzeráte skvele, {{name}}"
     },
     "enter": "Vstúpiť do Riftn",
     "pickMore": "Vyberte ešte {{count}}",
-    "cardHint": "Takto vás ľudia uvidia",
     "followFailed": "Nepodarilo sa začať sledovať. Skúste znova."
   },
   "tokenPayments": {

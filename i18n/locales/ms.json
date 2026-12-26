@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Warna gelembung",
     "allTitle": "Warna gelembung untuk semua sembang",
-    "allHint": "Mewarnakan mesej anda sendiri dalam setiap sembang. Warna sembang itu sendiri tetap diutamakan.",
     "resetTheme": "Tetapkan semula kepada lalai tema"
   },
   "netError": {"friendly": "Masalah sambungan. Sila semak internet anda dan cuba lagi."},
@@ -770,7 +769,7 @@
     "aa2c45a2661e": "Gerakan Kling yang lebih cepat dengan suara yang disinkronkan",
     "aa86f8f06a80": "Sosialis",
     "ab9ea682af4e": "Bahasa Asal",
-    "abfe6d40e5fc": "Transkripsi ke-Teks",
+    "4dfe412f5171": "Transkripsi ke-Teks",
     "ad2cbb28a08f": "Hanya untuk Pelanggan",
     "adad75f48d49": "Undi Turun",
     "ae16d3d53b5c": "/editor",
@@ -3480,14 +3479,6 @@
     "extractDataDesc": "Muat turun salinan semua data anda",
     "download": "Muat turun",
     "dataExportSubmitted": "Permintaan eksport data dihantar. Anda akan menerima e-mel apabila data anda sedia.",
-    "geoBlocking": "Sekatan Geo",
-    "geoBlockingDesc": "Sekat pengguna dari negara tertentu daripada melihat kandungan anda",
-    "selectCountries": "Pilih negara untuk disekat...",
-    "countryBlocked": "negara disekat",
-    "countriesBlocked": "negara-negara disekat",
-    "blockCountries": "Sekat Negara",
-    "searchCountries": "Cari negara...",
-    "noCountriesFound": "Tiada negara ditemui",
     "theme": "Tema",
     "layout": "Susun Atur",
     "media": "Media",
@@ -3527,8 +3518,6 @@
     "autoPlay": "Main Auto Video",
     "autoplayPausePrompt": "Tetapan main automatik",
     "autoPlayDesc": "Mainkan video secara automatik dalam suapan",
-    "autoPlayMuted": "Mulakan main automatik tanpa bunyi",
-    "autoPlayMutedDesc": "Video yang dimainkan sendiri sentiasa bermula dengan bunyi dimatikan",
     "showAnimations": "Tunjukkan Animasi",
     "showAnimationsDesc": "Dayakan peralihan dan kesan yang lancar",
     "coinPlacement": "Penempatan Syiling",
@@ -3605,10 +3594,6 @@
     "note": "Nota",
     "loginDescription": "Log masuk untuk mengakses dan mengurus tetapan akaun anda.",
     "account": "Akaun",
-    "activeChain": "Rantaian Aktif",
-    "activeChainDesc": "Pilih rangkaian untuk digunakan bagi muat naik, baki dan urus niaga.",
-    "chainSwitchUnavailable": "Penukaran rantaian tidak tersedia buat sementara waktu sementara kami memuktamadkan sokongan berbilang rantaian. Nantikan!",
-    "chainActive": "Aktif",
     "gasSponsorship": "Penajaan Gas",
     "gasActive": "Aktif",
     "gasOff": "Lumpuh",
@@ -3618,7 +3603,6 @@
     "dataSaverDesc": "Kurangkan penggunaan imej & video",
     "highQualityImages": "Imej Kualiti Tinggi",
     "highQualityImagesDesc": "Sentiasa muatkan yang asal. Skrin penuh sudah pun begitu",
-    "comingSoon": "Akan Datang",
     "accountPrivacy": "Privasi Akaun",
     "accountPrivacyDesc": "Akaun peribadi, sorokkan pengikut",
     "activeSessions": "Sesi Aktif",
@@ -3904,7 +3888,6 @@
       "hintDeny": "Sistem AI dan perayap yang menghormati isyarat ini diminta untuk tidak melatih audio, karya seni dan tulisan anda. Perayap yang mengabaikan isyarat tidak disekat olehnya.",
       "saved": "Pilihan latihan AI disimpan"
     },
-    "chainIdLabel": "ID Rantaian: {{id}}",
     "exportPkConfirmPhrase": "SAYA FAHAM",
     "exportPkCopy": "Salin kunci peribadi",
     "e2eAutomatic": "Automatik",
@@ -6322,7 +6305,6 @@
     "loadFailed": "Tidak dapat memuat aliran anda. Tarik ke bawah untuk cuba lagi.",
     "mobileIntro": "Aliran dibina dan dijalankan di kanvas di web. Di sini anda boleh membaca, berkongsi, menamakan semula dan menyusun aliran di akaun anda.",
     "mobileIntroReadOnly": "Baca, kongsi, namakan semula dan susun aliran di akaun anda.",
-    "newFlowOnCanvas": "Aliran baru di kanvas",
     "noFlows": "Tiada aliran di akaun anda lagi.",
     "node": "Nod",
     "nodeCount_one": "{{count}} nod",
@@ -6345,7 +6327,6 @@
     "audioSavePending": "Audio sudah sedia, tetapi penyimpanannya ke pustaka peribadi masih belum selesai. Sambung semula untuk mendapatkannya.",
     "freeResultUnknown": "Respons tugasan percuma terganggu. Ia tidak akan dihantar semula secara automatik. Pilih Cuba semula tugasan percuma, kemudian sambung semula; bayaran dan kerja lain anda dikekalkan.",
     "formAuthor": "Sunting flow",
-    "formAuthorHint": "Bina flow dengan input bertaip. Simpan di sini, atau susun pada kanvas web.",
     "chooseSavedMedia": "Pilih media tersimpan",
     "model": "Model",
     "formInput": "Input: {{handle}}",
@@ -7367,7 +7348,6 @@
       "rightNotHeld": "Anda tidak mempunyai hak ini sendiri",
       "customTitle": "Tajuk tersuai",
       "customTitlePlaceholder": "Pentadbir",
-      "customTitleHint": "Ditunjukkan dan bukannya lencana Pentadbir lalai.",
       "saveChanges": "Simpan perubahan",
       "promote": "Promosikan",
       "tabs": {
@@ -7429,7 +7409,6 @@
       "muteTitle": "Bisukan {{name}}",
       "banTitle": "Haramkan {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} daripada {{max}}",
       "moveRuleUp": "Gerakkan peraturan ke atas",
       "moveRuleDown": "Gerakkan peraturan ke bawah",
       "deleteRule": "Padam peraturan",
@@ -7517,7 +7496,6 @@
       "inviteExpiryLabel": "Luput",
       "inviteLimitLabel": "Had ahli",
       "inviteRequireApproval": "Minta kelulusan pentadbir",
-      "inviteRequireApprovalHint": "Orang yang menggunakan pautan ini mesti diluluskan sebelum mereka boleh menyertai.",
       "createLink": "Cipta pautan",
       "noInvites": "Tiada pautan jemputan lagi. Cipta satu untuk menjemput orang secara terus.",
       "permissionsUpdated": "Kebenaran dikemas kini",
@@ -7531,10 +7509,7 @@
         "fifteenMinutes": "15 minit",
         "oneHour": "1 jam"
       },
-      "slowModeOffHint": "Ahli boleh menghantar mesej tanpa kelewatan.",
-      "slowModeOnHint": "Ahli boleh menghantar satu mesej setiap {{label}}. Pentadbir dikecualikan.",
       "defaultPermissions": "Kebenaran ahli lalai",
-      "defaultPermissionsHint": "Apa yang boleh dilakukan semua orang di sini kecuali ada hak pentadbir yang menyatakan sebaliknya.",
       "slowModeTitle": "Mod perlahan",
       "log": {
         "verbs": {
@@ -7656,7 +7631,6 @@
       "cleared": "Sesiapa sahaja boleh sertai semula",
       "saveFailed": "Tidak dapat menyimpan peraturan pemegang",
       "title": "Pemegang sahaja",
-      "explain": "Hanya dompet yang memegang token ini boleh sertai dan bersembang. Baki dibaca daripada rantaian apabila seseorang sertai.",
       "which": "Token",
       "dehubTokens": "Token Riftn",
       "otherToken": "Token lain",
@@ -7671,18 +7645,11 @@
       "bannedWords": "Kata-kata yang dilarang",
       "floodMax": "Mesej-mesej {{count}}",
       "saved": "Disimpan",
-      "wordCount": "{{count}} perkataan",
       "title": "Auto-mod",
-      "hint": "Menyekat mesej sebelum sesiapa melihatnya dan memberitahu pengirim sebabnya. Pemilik dan admin tidak pernah disekat.",
-      "enabled": "Auto-mod hidup",
-      "bannedWordsHint": "Satu setiap baris atau koma. Perkataan penuh sahaja, dan ejaan berjarak seperti s.c.a.m juga dikesan.",
       "bannedWordsPlaceholder": "penipuan\nrug pull",
       "blockLinks": "Sekat pautan",
-      "blockLinksHint": "Pautan luar dan jemputan Telegram/Discord. Pautan Riftn masih berfungsi.",
       "repeats": "Sekat ulangan",
-      "repeatsHint": "Menghalang seseorang menghantar baris yang sama lagi dalam masa 10 minit.",
       "flood": "Anti-banjir",
-      "floodHint": "Paling banyak {{max}} mesej setiap {{seconds}}s bagi setiap orang.",
       "noAccess": "Hanya pemilik dan admin boleh menukar tetapan ini.",
       "saveFailed": "Tidak dapat menyimpan. Cuba lagi.",
       "saveWords": "Simpan perkataan",
@@ -7704,10 +7671,8 @@
     "changeBanner": "Tukar sepanduk",
     "changeAvatar": "Tukar gambar",
     "buyBot": {
-      "title": "Bot beli",
       "any": "Sebarang saiz",
       "enabled": "Hantar amaran belian",
-      "hint": "Menghantar setiap belian ${{symbol}} ke sembang ini, kira-kira seminit selepas ia berlaku.",
       "minUsd": "Belian terkecil untuk dihantar",
       "noToken": "Pautkan token dari pengepala kumpulan (sunting, kemudian Ticker) dan setiap belian akan muncul dalam sembang ini.",
       "unsupported": "${{symbol}} berada pada rantaian atau jenis pool yang belum dipantau oleh bot beli. Disokong: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism dan Avalanche (pool gaya Uniswap v2/v3)."
@@ -11388,16 +11353,12 @@
     },
     "checklist": {
       "title": "Bermula",
-      "subtitle": "Beberapa langkah ringkas untuk sediakan diri anda di Riftn.",
       "progress": "{{done}} daripada {{total}} selesai",
-      "go": "Bawa saya ke sana",
       "done": "Tandakan sebagai selesai",
-      "skip": "Langkau langkah ini",
       "dismiss": "Sembunyikan langkah permulaan",
       "reopen": "Buka panduan",
       "finishedTitle": "Itu sahaja — kerja yang bagus.",
-      "finishedBody": "Terima kasih kerana memberitahu kami bagaimana setiap langkah berjalan. Jawapan anda terus kepada orang yang membina ini.",
-      "chip": "Bermula"
+      "finishedBody": "Terima kasih kerana memberitahu kami bagaimana setiap langkah berjalan. Jawapan anda terus kepada orang yang membina ini."
     },
     "rating": {
       "question": "Adakah ini mudah?",
@@ -11785,7 +11746,6 @@
     "app": {
       "newDesign": "Reka bentuk baharu",
       "yourDesigns": "Reka bentuk anda",
-      "noDesigns": "Reka bentuk yang anda buat disimpan pada telefon ini dan dipaparkan di sini.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Cerita",
       "aspectPost": "Hantaran",
@@ -16083,13 +16043,9 @@
   "liveStudio": {
     "controls": {
       "title": "Kawalan pantas",
-      "intro": "Untuk aliran pertengahan. Setiap suis tahan untuk semua orang menonton, dalam aplikasi dan dalam OBS, sehingga anda membaliknya kembali.",
       "alertsPaused": "Jeda makluman",
-      "alertsPausedHint": "Tiada peringatan hadiah, ikut atau peraturan pada skrin. Kaunter, matlamat dan kotak sembang terus berjalan.",
       "soundsMuted": "Bunyi amaran bisu",
-      "soundsMutedHint": "Peraturan anda berhenti memainkan bunyi.",
       "readAloudMuted": "Berhenti membaca dengan kuat",
-      "readAloudMutedHint": "Mesej hadiah dan garis peraturan tidak lagi dibaca.",
       "failed": "Suis itu tidak berubah. Cuba lagi."
     },
     "polls": {
@@ -16116,7 +16072,6 @@
       "votes_one": "{{count}} undi",
       "votes_other": "{{count}} undi",
       "replaceHint": "Memulakan pemungutan suara baru akan menutup yang sedang terbuka.",
-      "widgetHint": "Menunjukkan pemungutan suara langsung anda. Dalam aplikasi Riftn, penonton menekan opsi untuk mengundi; dalam OBS, ia memberitahu orang untuk mengetik {{command}} dan nombor dalam chat.",
       "sample": {
         "a": "Sesuatu yang baru",
         "b": "Favorit lama",
@@ -16124,11 +16079,8 @@
       }
     },
     "title": "Studio Langsung",
-    "subtitle": "Makluman dan widget untuk strim anda",
-    "intro": "Semua yang anda tambah di sini dipaparkan melalui strim anda untuk setiap penonton dalam aplikasi Riftn — sama ada anda menyiarkan secara langsung dari telefon anda, penyemak imbas, kad tangkapan atau pengekod.",
     "open": "Buka Studio Langsung",
     "settingsLinkTitle": "Makluman dan widget",
-    "settingsLinkBody": "Makluman tip, matlamat dan banyak lagi melalui strim anda, disediakan di Live Studio.",
     "preview": "Pratonton",
     "landscape": "Landskap",
     "portrait": "Potret",
@@ -16140,7 +16092,6 @@
     "visible": "Tunjukkan pada strim",
     "remove": "Buang widget",
     "settings": "Tetapan",
-    "selectHint": "Pilih widget untuk mengubahnya.",
     "noSettings": "Widget ini tidak mempunyai apa-apa untuk disediakan.",
     "test": "Makluman ujian",
     "testHint": "Makluman ujian dimainkan di sini dan di tempat lain. Penonton tidak pernah melihatnya.",
@@ -16184,30 +16135,6 @@
       "streamer_level": "Tahap penstrim",
       "tip_jar": "Balang hadiah"
     },
-    "hints": {
-      "spin_wheel": "Tempat roda dalam peraturan anda berputar",
-      "poll": "Pemungutan suara langsung anda, dengan tombol undi untuk setiap opsi",
-      "tip_alert": "Meraikan setiap tip, bersaiz mengikut peringkatnya",
-      "follow_alert": "Menunjukkan setiap pengikut baharu",
-      "subscribe_alert": "Menunjukkan setiap pelanggan baharu",
-      "share_alert": "Menunjukkan apabila seseorang berkongsi strim anda",
-      "join_alert": "Mengalu-alukan setiap penonton apabila mereka tiba",
-      "goal_bar": "Menjejaki tip atau pengikut ke arah sasaran",
-      "top_supporters": "Penjepit terbesar anda dalam strim ini",
-      "viewer_count": "Berapa ramai orang yang menonton",
-      "text": "Baris teks atau sepertiga bawah",
-      "frame": "Sempadan di sekitar strim anda",
-      "stream_timer": "Menunjukkan berapa lama anda telah bersiaran",
-      "reaction_counter": "Mengira setiap reaksi yang diterima oleh siaran anda",
-      "event_feed": "Hadiah terkini, pengikut, pelanggan dan orang yang berkongsi siaran anda",
-      "chat_box": "Menunjukkan mesej sembang siaran anda pada skrin",
-      "ticker": "Baris teks anda sendiri yang menatal merentasi skrin",
-      "rule_alert": "Di mana makluman peraturan anda dipaparkan",
-      "subathon_timer": "Kiraan detik yang memberi hadiah, mengikuti dan langganan ditolak",
-      "points_board": "Penonton teratas anda berdasarkan mata daripada menonton dan memberi hadiah",
-      "streamer_level": "Tahap penstrim dan rentetan mingguan anda, daripada profil anda",
-      "tip_jar": "Balang yang terisi apabila hadiah berbayar masuk"
-    },
     "fields": {
       "style": "Gaya",
       "celebration": "Perayaan",
@@ -16246,12 +16173,9 @@
     "obs": {
       "title": "Guna dengan OBS",
       "connected": "Terhubung OBS",
-      "notConnected": "Tidak terhubung OBS",
       "showIn": "Tunjukkan widget anda",
       "inApp": "Dalam aplikasi Riftn",
-      "inAppHint": "Setiap peminat aplikasi mereka menarik mereka di atas siaran anda. Bekerja dari telefon anda, pelayar, kad penangkap atau OBS, dan tidak memakan kos anda.",
       "inVideo": "Dalam video saya (OBS)",
-      "inVideoHint": "OBS membakar mereka ke dalam gambar anda, jadi mereka ada dalam ulangan anda dan di mana-mana siaran anda ditonton.",
       "warnDoubles": "Oleh kerana lapisan OBS anda terhubung, tetapi widget anda juga diset untuk ditunjukkan dalam aplikasi Riftn, peminat melihat setiap pemberitahuan dua kali.",
       "switchToVideo": "Tunjukkan mereka dalam video saya sebaliknya",
       "warnNoObs": "Tiada tindanan OBS disambungkan sekarang. Sehingga anda menambah sumber penyemak imbas, penonton tidak akan melihat widget anda.",
@@ -16270,7 +16194,6 @@
       "wheelHint": "Antara 2 dan 12. Riftn memilih di mana roda berhenti, jadi semua orang yang menonton melihat hasil yang sama. Gunakan {result} dalam makluman, baca dengan kuat atau tindakan sembang untuk menamakannya.",
       "placeholdersLive": "Gunakan {name}, {title} dan {link} dalam teks anda: nama anda, tajuk siaran langsung dan pautan untuk menontonnya.",
       "title": "Peraturan",
-      "intro": "Apabila sesuatu berlaku pada strim anda, Riftn melakukan apa yang anda pilih: menunjukkan amaran, memainkan bunyi, membaca sesuatu dengan kuat, menyiarkan dalam sembang anda atau memberitahu Discord anda.",
       "add": "Tambah peraturan",
       "limit": "Anda telah mencapai had {{count}} peraturan.",
       "loadFailed": "Peraturan anda tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.",
@@ -16369,19 +16292,16 @@
     },
     "moderation": {
       "title": "Pemoderatan chat",
-      "intro": "Peraturan untuk chat di bawah semua aliran anda. Mereka tidak pernah sampai ke chat utama Riftn: seseorang yang anda larang di sini masih boleh berbicara di mana-mana lain.",
       "loadFailed": "Penyetelan pemoderatan anda tidak dapat dimuat semula. Segarkan halaman untuk cuba lagi.",
       "save": "Simpan peraturan chat",
       "saved": "Peraturan chat telah disimpan.",
       "saveFailed": "Perubahan ini tidak dapat disimpan.",
       "slowMode": "Laju perlahan",
-      "slowModeHint": "Berapa lama setiap penonton menunggu antara pesanan. Anda dan pemoderator anda tidak perlu menunggu.",
       "off": "Mati",
       "seconds_one": "{{count}} saat",
       "seconds_other": "{{count}} saat",
       "followersOnly": "Hanya pengikut",
       "subscribersOnly": "Hanya pelanggan",
-      "subscribersOnlyHint": "Mengatasi hanya pengikut.",
       "bannedWords": "Kata-kata yang dilarang",
       "bannedWordsHint": "Pisahkan dengan koma. Menulis kata secara harfiah tidak dapat mengelakkan.",
       "wordAction": "Apabila seseorang menggunakan satu",
@@ -16414,7 +16334,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Kiraan detik pada strim anda. Setiap hadiah, ikutan dan langganan berbayar menambah masa, jadi bilik ini membolehkan anda kekal aktif.",
       "secondsPerThousand": "Saat ditambah bagi setiap 1,000 token berbakat",
       "secondsPerFollow": "Saat ditambah bagi setiap pengikut",
       "secondsPerSubscribe": "Saat ditambah bagi setiap langganan",
@@ -16426,14 +16345,12 @@
       "stop": "Berhenti",
       "addFive": "Tambah 5 minit",
       "removeFive": "Berlepas 5 minit",
-      "failed": "Itu tidak berjaya. Cuba lagi.",
-      "widgetHint": "Menunjukkan undur subaton anda. Mulakannya dari panel Subathon di Live Studio."
+      "failed": "Itu tidak berjaya. Cuba lagi."
     },
     "points": {
       "title": "Penonton setia",
       "intro": "Penonton mendapat mata untuk setiap minit mereka menonton anda dan satu untuk setiap 100 token yang mereka hadiahkan. Sembang dan reaksi tidak mendapat apa-apa, jadi mata tidak boleh diternak.",
-      "empty": "Belum ada mata lagi. Ia bertambah apabila orang ramai menonton dan menghadiahkannya.",
-      "widgetHint": "Tambah widget Penonton setia untuk menunjukkan senarai ini pada strim."
+      "empty": "Belum ada mata lagi. Ia bertambah apabila orang ramai menonton dan menghadiahkannya."
     },
     "destinations": {
       "label": "Nama (pilihan)",
@@ -16448,7 +16365,6 @@
         "connecting": "Menyambung"
       },
       "title": "Destinasi multistrim",
-      "intro": "Siarkan langsung di Riftn sekali dan kami tolak strim anda ke setiap platform yang dihidupkan di sini, percuma. Ia bermula dalam beberapa saat selepas anda bersiaran langsung.",
       "add": "Tambah destinasi",
       "empty": "Belum ada destinasi. Tambah Twitch, YouTube, Kick atau mana-mana pelayan RTMP.",
       "platform": "Platform",
@@ -16977,7 +16893,6 @@
       "day": "Hari",
       "month": "Bulan",
       "year": "Tahun",
-      "sub": "Hari lahir anda kekal peribadi. Pilih rupa, anda boleh mengubahnya bila-bila masa.",
       "birthday": "Tarikh lahir",
       "pick": "Pilih hari lahir anda",
       "invalid": "Masukkan tarikh lahir penuh anda.",
@@ -16986,12 +16901,10 @@
     },
     "name": {
       "title": "Nama anda",
-      "placeholder": "Nama anda",
-      "sub": "Ini ialah nama yang dilihat orang pada siaran anda."
+      "placeholder": "Nama anda"
     },
     "card": {
       "name": "Nama anda",
-      "followers": "pengikut",
       "interests": "Minat anda",
       "following": "mengikuti"
     },
@@ -17018,33 +16931,25 @@
     "preview": "Siaran awal",
     "username": {
       "title": "@namapengguna anda",
-      "sub": "Huruf, nombor dan garis bawah. Anda boleh mengubahnya kemudian.",
       "yours": "@{{name}} milik anda"
     },
     "photo": {
       "title": "Foto anda",
-      "sub": "Pilihan. Orang lebih cepat mengikuti wajah.",
       "choose": "Pilih foto",
       "change": "Pilih yang lain"
     },
     "interests": {
-      "title": "Minat anda",
-      "sub": "Pilih sekurang-kurangnya 3. Ia diutamakan dalam kategori anda."
+      "title": "Minat anda"
     },
     "people": {
       "title": "Orang anda",
-      "sub": "Ketik untuk ikuti. Siaran mereka mengisi suapan Mengikuti anda.",
-      "empty": "Tiada cadangan sekarang. Teroka mempunyai lebih ramai orang untuk ditemui.",
       "followers": "{{count}} pengikut"
     },
     "done": {
-      "title": "Nampak hebat, {{name}}",
-      "sub": "Semua orang melihat kad ini mulai hari ini.",
-      "eyebrow": "Profil aktif"
+      "title": "Nampak hebat, {{name}}"
     },
     "enter": "Masuk Riftn",
     "pickMore": "Pilih {{count}} lagi",
-    "cardHint": "Beginilah orang akan melihat anda",
     "followFailed": "Tidak dapat mengikuti. Cuba lagi."
   },
   "tokenPayments": {

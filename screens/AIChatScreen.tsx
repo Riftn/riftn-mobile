@@ -1123,7 +1123,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
               ? `📝 **${_copy("copy.a6ea6d4f91b9", { defaultValue: "Transcription:" })}**\n\n${res.text}`
               : res.audioUrl || res.imageUrl
                 ? ''
-                : _copy("copy.1d82652c7cc6", { defaultValue: "{{value1}} completed successfully.", value1: toolModel?.name || _copy("copy.2e53bdcd0740", { defaultValue: "Tool" }) }),
+                : _copy("copy.1d82652c7cc6", { defaultValue: "{{value1}} completed", value1: toolModel?.name || _copy("copy.2e53bdcd0740", { defaultValue: "Tool" }) }),
             ...(res.audioUrl ? { audioUrl: res.audioUrl, lyricsPostId: pending.lyricsPostId } : {}),
             ...(res.imageUrl ? { imageUrl: res.imageUrl } : {}),
             ...(res.modelUrl ? { modelUrl: res.modelUrl } : {}),

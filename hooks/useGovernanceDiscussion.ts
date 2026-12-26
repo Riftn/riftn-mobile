@@ -189,7 +189,7 @@ export function useSubmitProposalComment() {
         return;
       }
       log.error("Post comment failed:", error);
-      toastError(error, _copy("copy.791ab06be905", { defaultValue: "Failed to post comment" }));
+      toastError(error, _copy("copy.791ab06be905", { defaultValue: "Couldn't post comment" }));
     },
   });
 }
@@ -215,7 +215,7 @@ export function useDeleteProposalComment() {
     },
     onError: (error) => {
       log.error("Delete comment failed:", error);
-      toastError(error, _copy("copy.c65a5314ca9e", { defaultValue: "Failed to delete comment" }));
+      toastError(error, _copy("copy.c65a5314ca9e", { defaultValue: "Couldn't delete comment" }));
     },
   });
 }

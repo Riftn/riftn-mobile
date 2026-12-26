@@ -16,7 +16,7 @@ async function invoke(name: string, body: object, wallet: string) {
   const headers = await dehubAuthHeaders(wallet);
   if (!headers['x-dehub-token']) throw new Error(_translateCopy("copy.d42931f214e0", { defaultValue: "Sign in to support a creator." }));
   const { data, error } = await supabase.functions.invoke(name, { body, headers });
-  if (error || data?.error) throw new Error(data?.error || _translateCopy("copy.dad2b39d6702", { defaultValue: "Creator support is unavailable. Please retry." }));
+  if (error || data?.error) throw new Error(data?.error || _translateCopy("copy.dad2b39d6702", { defaultValue: "Creator support is unavailable. Try again." }));
   return data;
 }
 

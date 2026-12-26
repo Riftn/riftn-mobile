@@ -30,6 +30,7 @@ import Animated, { FadeInLeft, FadeInRight, ZoomIn } from "react-native-reanimat
 import DateTimePicker from "@react-native-community/datetimepicker";
 import SmartImage from "../../components/common/SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import PageContentSkeleton from "../../components/common/PageContentSkeleton";
 import PageSafeArea from "../../components/common/PageSafeArea";
 import { useFocusEffect, CommonActions } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -426,17 +427,11 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
     people: t("welcome.people.title", "Your people"),
     done: t("welcome.done.title", { defaultValue: "Looking good, {{name}}", name: name || username }),
   };
-  const subtitle: Record<Step, string> = {
-    about: askSetup
-      ? t("welcome.about.sub", "Your birthday stays private. Pick a look, you can change it any time.")
-      : t("welcome.about.birthdaySub", "It stays private and never shows on your profile."),
-    name: t("welcome.name.sub", "This is the name people see on your posts."),
-    username: t("welcome.username.sub", "Letters, numbers and underscores. You can change it later."),
-    photo: t("welcome.photo.sub", "Optional. People follow faces faster."),
-    interests: t("welcome.interests.sub", "Pick at least 3. They go first in your categories."),
-    people: t("welcome.people.sub", "Tap to follow. Their posts fill your Following feed."),
-    done: t("welcome.done.sub", "Everyone sees this card from today."),
-  };
+  // Only what the step itself can't show: the birthday is private, the name isn't for ever.
+  const subtitle = step === "about"
+    ? askSetup ? t("welcome.about.private", "Your birthday stays private.") : t("welcome.about.birthdaySub", "It stays private and never shows on your profile.")
+    : step === "username" ? t("welcome.username.later", "You can change it later.")
+    : null;
   const cta =
     step === "done" ? t("welcome.enter", "Enter Riftn")
     : step === "photo" && !localAvatar && !saved ? t("welcome.skipPhoto", "Skip for now")
@@ -612,16 +607,16 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
         </View>
       )}
 
-      {step === "people" && (
-        <View style={{ gap: 8 }}>
-          {people === null && [0, 1, 2, 3].map((i) => <View key={i} style={[s.row, { height: 68 }]} />)}
-          {people?.length === 0 && <Text style={s.hint}>{t("welcome.people.empty", "No suggestions right now. Explore has more people to find.")}</Text>}
-          {people?.map((person) => {
+      {step === "people" && people?.length === 0 && <Text style={s.hint}>{t("welcome.people.none", "No suggestions right now")}</Text>}
+      {step === "people" && people?.length !== 0 && (
+        <View style={s.list}>
+          {people === null && <PageContentSkeleton shape="rows" count={4} round style={{ padding: 12 }} />}
+          {people?.map((person, i) => {
             const on = followed.has(person.address);
             const avatarPath = (person as any).avatarImageUrl || (person as any).avatarUrl;
             const label = personName(person);
             return (
-              <View key={person.address} style={s.row}>
+              <View key={person.address} style={[s.row, i > 0 && s.rowLine]}>
                 {avatarPath
                   ? <SmartImage source={{ uri: getAvatarUrl(avatarPath, 44) }} style={s.rowAvatar} />
                   : <View style={[s.rowAvatar, s.initial]}><Text style={{ color: ink, fontWeight: "700" }}>{label.slice(0, 1).toUpperCase()}</Text></View>}
@@ -671,10 +666,8 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       >
         {step === "done" ? (
           <Animated.View entering={FadeInRight.duration(260)} style={{ flex: 1, justifyContent: "center", paddingHorizontal: PAD }}>
-            <Text style={s.eyebrow}>{t("welcome.done.eyebrow", "Profile live")}</Text>
             {card}
             <Text style={[s.title, { textAlign: "center", marginTop: 24 }]}>{title.done}</Text>
-            <Text style={[s.sub, { textAlign: "center" }]}>{subtitle.done}</Text>
             <PrimaryButton large title={cta} onPress={() => void next()} className="mt-8" />
           </Animated.View>
         ) : (
@@ -690,8 +683,8 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
               ))}
             </View>
             <Animated.View key={step} entering={Entering.duration(260)} style={{ flex: 1 }}>
-              <Text style={s.title} accessibilityRole="header">{title[step]}</Text>
-              <Text style={s.sub}>{subtitle[step]}</Text>
+              <Text style={[s.title, subtitle ? null : { marginBottom: 18 }]} accessibilityRole="header">{title[step]}</Text>
+              {subtitle ? <Text style={s.sub}>{subtitle}</Text> : null}
               {body}
             </Animated.View>
             <View style={s.footer}>
@@ -784,9 +777,8 @@ const WelcomeCard: React.FC<{
             ))
             : <View style={[cardStyles.tag, { borderWidth: 1, borderStyle: "dashed", borderColor: line }]}><Text style={{ color: muted, fontSize: 11 }}>{t("welcome.card.interests", "Your interests")}</Text></View>}
         </View>
-        <View style={{ flexDirection: "row", gap: 16, marginTop: 10 }}>
-          <Text style={{ color: muted, fontSize: 13 }}><Text key={following} style={{ color: ink, fontWeight: "700" }}>{formatCount(following)}</Text> {t("welcome.card.following", "following")}</Text>
-          <Text style={{ color: muted, fontSize: 13 }}><Text style={{ color: ink, fontWeight: "700" }}>0</Text> {t("welcome.card.followers", "followers")}</Text>
+        <View style={{ marginTop: 10, minHeight: 18 }}>
+          {following > 0 && <Text style={{ color: muted, fontSize: 13 }}><Text key={following} style={{ color: ink, fontWeight: "700" }}>{formatCount(following)}</Text> {t("welcome.card.following", "following")}</Text>}
         </View>
       </View>
     </View>
@@ -794,7 +786,7 @@ const WelcomeCard: React.FC<{
 };
 
 const cardStyles = StyleSheet.create({
-  card: { borderRadius: 28, borderWidth: 1, overflow: "hidden" },
+  card: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
   banner: { height: 92, flexDirection: "row", overflow: "hidden" },
   avatar: { width: 76, height: 76, borderRadius: avatarRadius(76), borderWidth: 4 },
   pill: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, marginBottom: 4 },
@@ -807,7 +799,6 @@ function makeStyles(ink: string, muted: string, line: string, field: string) {
     dot: { height: 6, width: 6, borderRadius: 3 },
     title: { color: ink, fontSize: 26, lineHeight: 32, fontWeight: "700" },
     sub: { color: muted, fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 18 },
-    eyebrow: { color: "#34d399", fontSize: 12, fontWeight: "700", textAlign: "center", marginBottom: 12 },
     label: { color: muted, fontSize: 13, fontWeight: "500", marginBottom: 8 },
     field: { height: 56, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10 },
     fieldText: { flex: 1, color: ink, fontSize: 17, fontWeight: "600" },
@@ -820,7 +811,9 @@ function makeStyles(ink: string, muted: string, line: string, field: string) {
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, borderWidth: 1, borderColor: line, backgroundColor: field, paddingHorizontal: 14, paddingVertical: 9 },
     chipText: { color: ink, fontSize: 14, fontWeight: "500" },
-    row: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: avatarRadius(44), borderWidth: 1, borderColor: line, backgroundColor: field, padding: 12 },
+    list: { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, overflow: "hidden" },
+    row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
+    rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line },
     rowAvatar: { width: 44, height: 44, borderRadius: 22 },
     initial: { alignItems: "center", justifyContent: "center", backgroundColor: field },
     follow: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 7 },

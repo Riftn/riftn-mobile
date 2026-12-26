@@ -8,7 +8,8 @@
  * browser; off-chain lines (card payments, plan invoices) say so.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
@@ -188,7 +189,7 @@ export default function FinanceLedgerSheet({
             </View>
 
             {query.isPending ? (
-              <View style={styles.center}><ActivityIndicator color={colors.mutedForeground} /></View>
+              <PageContentSkeleton section shape="figures" count={5} style={{ paddingHorizontal: 0 }} />
             ) : !ledger || !list ? (
               <Text style={[styles.body, muted, styles.centerText]}>{t("stats.ledger.error")}</Text>
             ) : (
@@ -333,10 +334,9 @@ const styles = StyleSheet.create({
   body: { fontSize: 14 },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   tiny: { fontSize: 11, lineHeight: 15 },
-  center: { paddingVertical: 32, alignItems: "center" },
   centerText: { textAlign: "center", paddingVertical: 24 },
   chips: { gap: 6, paddingRight: 8 },
-  chip: { height: 30, paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, justifyContent: "center" },
+  chip: { height: 30, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, justifyContent: "center" },
   chipText: { fontSize: 12, fontWeight: "500" },
   rows: { marginTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   row: { paddingVertical: 8, gap: 2 },

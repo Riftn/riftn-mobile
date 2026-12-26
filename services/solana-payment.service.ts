@@ -68,7 +68,7 @@ export async function sendSolanaPayment(params: {
   );
 
   if (!build?.transaction) {
-    throw new Error(_translateCopy("copy.92d19a8fe155", { defaultValue: "Could not prepare the Solana payment. Please try again." }));
+    throw new Error(_translateCopy("copy.92d19a8fe155", { defaultValue: "Could not prepare the Solana payment. Try again." }));
   }
 
   // 2. Sign as payer + broadcast.
@@ -79,14 +79,14 @@ export async function sendSolanaPayment(params: {
   try {
     tx = Transaction.from(Buffer.from(build.transaction, "base64"));
   } catch {
-    throw new Error(_translateCopy("copy.209d989eb7bf", { defaultValue: "Invalid payment transaction from server. Please try again." }));
+    throw new Error(_translateCopy("copy.209d989eb7bf", { defaultValue: "Couldn't prepare the payment. Try again." }));
   }
 
   try {
     tx.partialSign(keypair);
   } catch (err) {
     throw new Error(
-      err instanceof Error ? err.message : _translateCopy("copy.b397b6d54c82", { defaultValue: "Failed to sign Solana transaction" }),
+      err instanceof Error ? err.message : _translateCopy("copy.b397b6d54c82", { defaultValue: "Couldn't sign Solana transaction" }),
     );
   }
 
@@ -102,7 +102,7 @@ export async function sendSolanaPayment(params: {
       throw new Error(_translateCopy("copy.f2e9e8168f00", { defaultValue: "Insufficient balance (token or SOL for fees)." }));
     }
     if (msg.includes("blockhash") || msg.includes("expired") || msg.includes("timeout")) {
-      throw new Error(_translateCopy("copy.3e9abebf2d88", { defaultValue: "Solana transaction expired. Please try again." }));
+      throw new Error(_translateCopy("copy.3e9abebf2d88", { defaultValue: "Solana transaction expired. Try again." }));
     }
     throw new Error(_translateCopy("copy.d3b5f68b4641", { defaultValue: "Solana payment failed: {{value1}}", value1: err instanceof Error ? err.message : msg }));
   }

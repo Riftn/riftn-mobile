@@ -751,7 +751,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         } else if (e instanceof PasskeyLoginError && e.code === "ALREADY_REGISTERED") {
           setPasskeyError(t("loginModal.passkeyAlreadyRegistered", "That fingerprint already has an account. Use Sign in instead."));
         } else {
-          setPasskeyError(errorLine(e, t("loginModal.passkeyFailed", "Fingerprint sign-in failed. Please try again.")));
+          setPasskeyError(errorLine(e, t("loginModal.passkeyFailed", "Fingerprint sign-in failed. Try again.")));
         }
         hasNavigatedRef.current = false;
       }

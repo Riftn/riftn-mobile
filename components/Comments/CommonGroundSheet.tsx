@@ -118,6 +118,8 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, step, coachEnabled, draft]);
 
+  const back = () => setStep((s) => (s > 1 ? ((s - 1) as Step) : s));
+
   const otherSideOk = otherSide.trim().length >= COMMON_GROUND_MIN_CHARS;
   const sharedGroundOk = sharedGround.trim().length >= COMMON_GROUND_MIN_CHARS;
 
@@ -125,7 +127,7 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
     step <= 3 ? t("conversation.commonGround.stepOf", { step, total: 3 }) : t("conversation.commonGround.reviewTitle");
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" blurIntensity={40}>
+    <GlassModal visible={visible} onClose={onClose} onBack={step > 1 ? back : undefined} presentation="bottom" maxHeight="90%" blurIntensity={40}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 16 }}>
         <View style={{ gap: 4 }}>
           <View className="flex-row items-center" style={{ gap: 8 }}>
@@ -221,7 +223,7 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
         <View className="flex-row items-center" style={{ justifyContent: step > 1 ? "space-between" : "flex-end", gap: 8 }}>
           {step > 1 && (
             <Pressable
-              onPress={() => setStep((s) => (s > 1 ? ((s - 1) as Step) : s))}
+              onPress={back}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               className="flex-row items-center"

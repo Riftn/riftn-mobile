@@ -12,7 +12,7 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('../../components/ui/ChromeSurface', () => () => null);
-jest.mock('../../components/theme/CardFrost', () => ({ SheetFrost: () => null }));
+jest.mock('../../components/theme/CardFrost', () => ({ SheetFrost: 'SheetFrost' }));
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
@@ -106,6 +106,12 @@ it.each(['android', 'ios'])('keeps the plain scrim without frost on Immersive %s
   platform.OS = os;
   Object.assign(mockTheme, { theme: 'immersive' });
   expect(draw()).toMatchObject({ blurs: 0, scrim: 'rgba(0,0,0,0.55)' });
+});
+
+it('gives every drawer the cards\' blue glass on Winter, whatever dark it was painted', () => {
+  Object.assign(mockTheme, { theme: 'winter', colors: {}, skin: { pillTint: 'rgba(20,50,90,0.5)', page: '#0a1a2f', card: {} } });
+  act(() => { tree = create(<SheetGlassFill style={{ backgroundColor: 'rgb(8,16,28)' }} />); });
+  expect(tree.root.findAllByType('SheetFrost' as any)).toHaveLength(1);
 });
 
 it('uses the Immersive card colour for panels and keeps fixed brand accents', () => {

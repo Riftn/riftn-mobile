@@ -209,7 +209,7 @@ export function useCommunityChat(
         log.error("send failed", error);
         // Slow mode, mute and revoked send rights all arrive here as raised
         // conditions — say which one rather than a generic failure.
-        toastError(communityErrorMessage(error, _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" })));
+        toastError(communityErrorMessage(error, _copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" })));
         throw error;
       }
       // Chatting feeds your stream pet (the server caps it).
@@ -252,7 +252,7 @@ export function useCommunityChat(
       );
       if (error) {
         log.error("edit failed", error);
-        toastError(communityErrorMessage(error, _copy("copy.da8e926af644", { defaultValue: "Failed to edit message" })));
+        toastError(communityErrorMessage(error, _copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" })));
         if (prev) queryClient.setQueryData(key, prev);
         // Rethrow like sendMessage does, so the composer can keep the revised
         // text for a retry instead of clearing it on a refusal.
@@ -313,7 +313,7 @@ export function useCommunityChat(
       if (addresses.some((a) => a.toLowerCase() === walletAddress.toLowerCase())) return;
       reactions[emoji] = [...addresses, walletAddress.toLowerCase()];
       const clear = msg.message_type === "text" && !msg.edited_at ? choiceClears(msg.content || "", emoji) : [];
-      await reactionWrite(messageId, reactions, _copy("copy.13931898084d", { defaultValue: "Failed to react" }), { emoji, removed: false, author: msg.wallet_address, clear });
+      await reactionWrite(messageId, reactions, _copy("copy.13931898084d", { defaultValue: "Couldn't react" }), { emoji, removed: false, author: msg.wallet_address, clear });
     },
     [walletAddress, reactionWrite, _copy],
   );
@@ -327,7 +327,7 @@ export function useCommunityChat(
       const addresses = reactions[emoji] || [];
       reactions[emoji] = addresses.filter((a) => a.toLowerCase() !== walletAddress.toLowerCase());
       if (reactions[emoji].length === 0) delete reactions[emoji];
-      await reactionWrite(messageId, reactions, _copy("copy.bf206a215a1f", { defaultValue: "Failed to remove reaction" }), { emoji, removed: true, author: msg.wallet_address });
+      await reactionWrite(messageId, reactions, _copy("copy.bf206a215a1f", { defaultValue: "Couldn't remove reaction" }), { emoji, removed: true, author: msg.wallet_address });
     },
     [walletAddress, reactionWrite, _copy],
   );
@@ -344,7 +344,7 @@ export function useCommunityChat(
         await deleteCommunityMessage(walletAddress, messageId);
       } catch (error) {
         log.error("delete failed", error);
-        toastError(communityErrorMessage(error, _copy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" })));
+        toastError(communityErrorMessage(error, _copy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" })));
         if (prev) queryClient.setQueryData(key, prev);
       }
     },
@@ -388,7 +388,7 @@ export function useCommunityChat(
         toastSuccess(pinned ? _copy("copy.480e61cdab71", { defaultValue: "Message pinned" }) : _copy("copy.dc1e29e33dc7", { defaultValue: "Message unpinned" }));
       } catch (error) {
         toastError(
-          communityErrorMessage(error, pinned ? _copy("copy.675c5fe95089", { defaultValue: "Failed to pin message" }) : _copy("copy.3b69de078742", { defaultValue: "Failed to unpin message" })),
+          communityErrorMessage(error, pinned ? _copy("copy.675c5fe95089", { defaultValue: "Couldn't pin message" }) : _copy("copy.3b69de078742", { defaultValue: "Couldn't unpin message" })),
         );
       }
     },

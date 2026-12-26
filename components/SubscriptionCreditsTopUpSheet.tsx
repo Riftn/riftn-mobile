@@ -63,7 +63,7 @@ const SubscriptionCreditsTopUpSheet: React.FC<Props> = ({ visible, onClose }) =>
 
   return (
     <>
-      <GlassModal visible={visible && !buy.showing} onClose={() => !busy && onClose()} presentation="center" blurIntensity={40}>
+      <GlassModal visible={visible && !buy.showing} onClose={() => !busy && onClose()} onBack={anyCoin && !busy ? () => setAnyCoin(false) : undefined} presentation="center" blurIntensity={40}>
         <View className="p-5">
           <View className="flex-row items-center mb-4">
             <DhbCoin size={20} />

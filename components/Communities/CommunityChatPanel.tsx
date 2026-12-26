@@ -6,7 +6,7 @@ import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
 import { communityListWindow } from "../../libs/chatListWindow";
 import { FEED_PAGE_LEAD } from "../../libs/pageLead";
-import { useChatTextScale } from "../../hooks/useAppPrefs";
+import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
 import { formatClockTime } from "../../libs/date.util";
 import { openMessageReport } from "../common/MessageReportHost";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
@@ -1367,6 +1367,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     inputRef.current?.focus();
   }, [setReplyTo]);
 
+  const { buyBotHidden } = useAppPrefs();
   const renderItem = useCallback(
     ({ item }: { item: CommunityChatMessage }) => {
       // Buy bot posts carry the trade as JSON: draw the card web draws. The
@@ -1378,7 +1379,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           </Text>
         );
       }
-      if (item.message_type === "buy_alert" && IS_APP_STORE_BUILD) return null;
+      if (item.message_type === "buy_alert" && (IS_APP_STORE_BUILD || buyBotHidden)) return null;
       const buy = item.message_type === "buy_alert" ? parseBuyAlert(item.content) : null;
       if (buy) return <BuyAlertCard data={buy} time={formatClock(new Date(item.created_at))} />;
       return (
@@ -1400,7 +1401,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         />
       );
     },
-    [t, myAddress, flashId, canSend, canChoose, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor],
+    [t, myAddress, flashId, canSend, canChoose, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor, buyBotHidden],
   );
 
   // The list's handlers and header keep their identity between renders, so the

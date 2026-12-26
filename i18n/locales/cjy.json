@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "气泡颜色",
     "allTitle": "所有聊天的气泡颜色",
-    "allHint": "为你在每个聊天中的消息上色。单个聊天自己设置的颜色仍然优先。",
     "resetTheme": "恢复为主题默认"
   },
   "netError": {"friendly": "连接出了问题。请检查一下网络再试。"},
@@ -2304,7 +2303,7 @@
     "aa2c45a2661e": "更快速的金刚狼（Klingon）动作，同步音效",
     "aa86f8f06a80": "社会主义",
     "ab9ea682af4e": "原始语言",
-    "abfe6d40e5fc": "语音转文本",
+    "4dfe412f5171": "语音转文本",
     "ad2cbb28a08f": "订阅专用",
     "adad75f48d49": "点赞下方的向下箭头按钮。",
     "ae16d3d53b5c": "/编辑器",
@@ -3449,14 +3448,6 @@
     "extractDataDesc": "下载你所有数据的副本",
     "download": "下载",
     "dataExportSubmitted": "数据导出请求已提交。准备好后会发邮件给你。",
-    "geoBlocking": "地域封锁",
-    "geoBlockingDesc": "阻止特定国家的用户看你的内容",
-    "selectCountries": "选择要封锁的国家...",
-    "countryBlocked": "个国家已封锁",
-    "countriesBlocked": "个国家已封锁",
-    "blockCountries": "封锁国家",
-    "searchCountries": "搜索国家...",
-    "noCountriesFound": "找不着国家",
     "theme": "主题",
     "layout": "布局",
     "media": "媒体",
@@ -3496,8 +3487,6 @@
     "autoPlay": "自动播放视频",
     "autoplayPausePrompt": "自动播放设置",
     "autoPlayDesc": "在信息流自动播放视频",
-    "autoPlayMuted": "自动播放时静音开始",
-    "autoPlayMutedDesc": "自己播放的视频总是静音开始",
     "showAnimations": "显示动画",
     "showAnimationsDesc": "开启平滑过渡和效果",
     "coinPlacement": "币图位置",
@@ -3574,10 +3563,6 @@
     "note": "备注",
     "loginDescription": "登录来管理你的账户设置。",
     "account": "账号",
-    "activeChain": "当前链",
-    "activeChainDesc": "选择用于上传、余额和交易的网络。",
-    "chainSwitchUnavailable": "多链支持正在收尾，切换链暂时不可用。敬请期待！",
-    "chainActive": "使用中",
     "gasSponsorship": "Gas 代付",
     "gasActive": "已启用",
     "gasOff": "关闭",
@@ -3587,7 +3572,6 @@
     "dataSaverDesc": "减少图片和视频流量",
     "highQualityImages": "高质量图片",
     "highQualityImagesDesc": "老是装原图。全屏本来就介样",
-    "comingSoon": "即将推出",
     "accountPrivacy": "账号隐私",
     "accountPrivacyDesc": "私密账号，隐藏粉丝",
     "activeSessions": "活跃会话",
@@ -3840,7 +3824,6 @@
       "hintDeny": "要求遵守此信号的 AI 系统和爬虫不要训练您的音频、艺术作品和文字。忽略此信号的爬虫不会被其阻止。",
       "saved": "AI 训练偏好已保存"
     },
-    "chainIdLabel": "链 ID：{{id}}",
     "exportPkConfirmPhrase": "我明白了",
     "exportPkCopy": "复制私钥",
     "e2eAutomatic": "自动",
@@ -6046,7 +6029,6 @@
     "loadFailed": "无法加载您的流。向下拉动以重试。",
     "mobileIntro": "流在网络画布上构建和运行。您可以在此处阅读、共享、重命名和整理您账户中的流。",
     "mobileIntroReadOnly": "阅读、共享、重命名和整理您账户中的流。",
-    "newFlowOnCanvas": "画布上的新流",
     "noFlows": "您的账户中尚无流。",
     "node": "节点",
     "nodeCount_one": "{{count}} 个节点",
@@ -6070,7 +6052,6 @@
     "audioSavePending": "音频已就绪，但保存到私人音频库的操作仍在等待中。继续以领取。",
     "freeResultUnknown": "免费任务的响应中断了，不会自动再次提交。请选择重试免费任务，然后继续；你的付款和其他任务都会保留。",
     "formAuthor": "编辑流程",
-    "formAuthorHint": "使用类型化输入构建流程。可以在这里保存，或在网页画布上排列。",
     "chooseSavedMedia": "选择已保存的媒体",
     "formInput": "输入：{{handle}}",
     "reviewRun": "检查运行",
@@ -7093,7 +7074,6 @@
       "rightNotHeld": "您自己没有此权限",
       "customTitle": "自定义头衔",
       "customTitlePlaceholder": "管理员",
-      "customTitleHint": "显示在默认管理员徽章之前。",
       "saveChanges": "保存更改",
       "promote": "晋升",
       "tabs": {
@@ -7153,7 +7133,6 @@
       "bannedUntilShort": "至 {{date}}",
       "muteTitle": "禁言 {{name}}",
       "banTitle": "封禁 {{name}}",
-      "rulesCount": "{{used}} 个 {{max}}",
       "moveRuleUp": "向上移动规则",
       "moveRuleDown": "向下移动规则",
       "deleteRule": "删除规则",
@@ -7240,7 +7219,6 @@
       "inviteExpiryLabel": "有效期",
       "inviteLimitLabel": "成员限制",
       "inviteRequireApproval": "需要管理员审批",
-      "inviteRequireApprovalHint": "使用此链接加入的人员需要管理员审批才能加入。",
       "createLink": "创建链接",
       "noInvites": "还没有邀请链接。创建一个直接邀请用户。",
       "permissionsUpdated": "权限更新",
@@ -7254,10 +7232,7 @@
         "fifteenMinutes": "15分钟",
         "oneHour": "1小时"
       },
-      "slowModeOffHint": "成员可以不受延迟发送消息。",
-      "slowModeOnHint": "成员每 {{label}} 可以发送一条消息。管理员除外。",
       "defaultPermissions": "默认成员权限",
-      "defaultPermissionsHint": "除管理员权限外，所有人在这里都可以做的。",
       "slowModeTitle": "慢模式",
       "log": {
         "verbs": {
@@ -7381,7 +7356,6 @@
       "cleared": "任何人都可以再次加入",
       "saveFailed": "无法保存持有者规则",
       "title": "仅限持有者",
-      "explain": "只有持有此代币的钱包才能加入和聊天。有人加入时会从链上读取余额。",
       "dehubTokens": "Riftn 代币",
       "otherToken": "其他代币",
       "token": "代币合约",
@@ -7395,18 +7369,11 @@
       "bannedWords": "禁用词汇",
       "floodMax": "{{count}} 消息",
       "saved": "已保存",
-      "wordCount": "{{count}} 词",
       "title": "自动管理",
-      "hint": "在任何人看到之前拦截消息，并告诉发送者原因。所有者和管理员永远不会被拦截。",
-      "enabled": "自动管理已开启",
-      "bannedWordsHint": "每行一个或用逗号分隔。仅匹配完整单词，像 s.c.a.m 这样用符号隔开的拼写也能识别。",
       "bannedWordsPlaceholder": "诈骗\n跑路",
       "blockLinks": "屏蔽链接",
-      "blockLinksHint": "站外链接以及 Telegram/Discord 邀请。Riftn 链接仍可使用。",
       "repeats": "屏蔽重复",
-      "repeatsHint": "阻止某人在 10 分钟内重复发送同一句话。",
       "flood": "防刷屏",
-      "floodHint": "每人每 {{seconds}} 秒最多 {{max}} 条消息。",
       "noAccess": "只有所有者和管理员可以更改这些设置。",
       "saveFailed": "无法保存，请重试。",
       "saveWords": "保存词语",
@@ -7428,10 +7395,8 @@
     "changeBanner": "更换横幅",
     "changeAvatar": "更换头像",
     "buyBot": {
-      "title": "买入机器人",
       "any": "任意金额",
       "enabled": "发布买入提醒",
-      "hint": "将每笔 ${{symbol}} 买入发布到此聊天，大约在发生一分钟后。",
       "minUsd": "发布的最小买入金额",
       "noToken": "从群组标题处关联一个代币（编辑，然后选择代币代码），每笔买入都会显示在此聊天中。",
       "unsupported": "${{symbol}} 所在的链或池类型买入机器人暂不支持。支持：Base、Ethereum、BNB Chain、Arbitrum、Polygon、Optimism 和 Avalanche（Uniswap v2/v3 类型的池）。"
@@ -11119,16 +11084,12 @@
     },
     "checklist": {
       "title": "入门",
-      "subtitle": "只需几个简单的步骤即可在 Riftn 上设置好自己。",
       "progress": "已完成 {{done}} / {{total}}",
-      "go": "带我去",
       "done": "标记为已完成",
-      "skip": "跳过此步骤",
       "dismiss": "隐藏入门步骤",
       "reopen": "打开指南",
       "finishedTitle": "这就全部完成了——做得很好。",
-      "finishedBody": "感谢你告诉我们每一步的感受。你的回答将直接反馈给开发人员。",
-      "chip": "入门"
+      "finishedBody": "感谢你告诉我们每一步的感受。你的回答将直接反馈给开发人员。"
     },
     "rating": {
       "question": "这容易吗？",
@@ -11565,7 +11526,6 @@
       "dimensions": "{{width}} × {{height}}",
       "newDesign": "新设计",
       "yourDesigns": "你的设计",
-      "noDesigns": "你做的设计保存在这部手机上，会在这里显示。",
       "aspectStory": "快拍",
       "aspectPost": "帖子",
       "aspectSquare": "方形",
@@ -15863,13 +15823,9 @@
     "title": "现场演播室",
     "controls": {
       "title": "快速操作",
-      "intro": "中间流程时，每个开关在应用和OBS中对所有人观看者生效，直到你再次翻转它。",
       "alertsPaused": "暂停通知",
-      "alertsPausedHint": "没有礼物、关注或规则提示。计分器、进球数和聊天框仍在持续更新。",
       "soundsMuted": "静音提示音",
-      "soundsMutedHint": "你的规则停止播放声音了。",
       "readAloudMuted": "停止朗读",
-      "readAloudMutedHint": "赠送信息和规则行不再朗读。",
       "failed": "那个开关没有变化。再试一次。"
     },
     "polls": {
@@ -15896,18 +15852,14 @@
       "votes_one": "{{count}} 投票",
       "votes_other": "{{count}} 张票数",
       "replaceHint": "开始新的投票将关闭当前的投票。",
-      "widgetHint": "展示您的实时投票结果。在 Riftn 应用中，观众点击选项投票；在 OBS 中，会提示观众在聊天栏输入 `{{command}}` 并加上一个数字。",
       "sample": {
         "a": "什么新鲜事？",
         "b": "一个老朋友",
         "c": "你选择。"
       }
     },
-    "subtitle": "直播提醒与小部件",
-    "intro": "您在此添加的所有内容都会在 Riftn 应用中显示给每位观众——无论您是用手机、浏览器、捕获卡还是编码器直播。",
     "open": "打开 Live Studio",
     "settingsLinkTitle": "提醒与小部件",
-    "settingsLinkBody": "小费提醒、目标等，全部在 Live Studio 中设置。",
     "preview": "预览",
     "landscape": "横向",
     "portrait": "纵向",
@@ -15919,7 +15871,6 @@
     "visible": "在直播中显示",
     "remove": "移除小部件",
     "settings": "设置",
-    "selectHint": "选择一个小部件进行更改。",
     "noSettings": "此小部件暂无设置。",
     "test": "测试提醒",
     "testHint": "测试提醒仅在此播放，观众永远看不到。",
@@ -15963,30 +15914,6 @@
       "streamer_level": "流畅主播等级",
       "tip_jar": "礼物罐"
     },
-    "hints": {
-      "ticker": "一行你自定义的文字在屏幕上滚动",
-      "spin_wheel": "在你的规则中，哪里有轮子转动？",
-      "poll": "您的实时投票，每个选项都有投票按钮",
-      "tip_alert": "庆祝每一笔提示，大小依提示等级而定",
-      "follow_alert": "显示每一位新粉丝",
-      "subscribe_alert": "显示每一位新订阅者",
-      "share_alert": "显示有人分享你的直播",
-      "join_alert": "欢迎每一位新观众到来",
-      "goal_bar": "追踪提示或粉丝达到目标",
-      "top_supporters": "本次直播最大捐赠者",
-      "viewer_count": "当前观看人数",
-      "text": "一行文本或下方字幕",
-      "frame": "直播画面周围的边框",
-      "stream_timer": "展示你直播的时长。",
-      "reaction_counter": "每次你的直播收到的每一个反应都会被计数。",
-      "event_feed": "最新的礼物、粉丝、订阅者和分享直播的人数",
-      "chat_box": "实时在屏幕上显示直播聊天消息",
-      "rule_alert": "您的规则提醒出现位置",
-      "subathon_timer": "一个倒计时，礼物、关注和订阅都被推迟了。",
-      "points_board": "您的观看和打赏积分排行榜前列观众",
-      "streamer_level": "来自你的个人资料的流畅主播等级和每周连续直播天数",
-      "tip_jar": "一个随着付费礼物到来而逐渐填满的罐子"
-    },
     "fields": {
       "style": "样式",
       "celebration": "庆祝",
@@ -16026,12 +15953,9 @@
       "step1": "在OBS中，添加浏览器源并粘贴此链接。",
       "title": "与OBS使用",
       "connected": "OBS已连接",
-      "notConnected": "OBS未连接",
       "showIn": "显示你的小部件",
       "inApp": "在Riftn应用中",
-      "inAppHint": "每个观众的应用会在你的直播上绘制它们。从手机、浏览器、捕捉卡或OBS开始，且不收费。",
       "inVideo": "在我的视频（OBS）中",
-      "inVideoHint": "OBS将它们烧录到你的图片中，因此它们出现在你的回放和任何观看你直播的地方。",
       "warnDoubles": "你的OBS叠加已连接，但小部件也设置为在Riftn应用中显示，因此观众看到每个通知两次。",
       "switchToVideo": "将它们显示在我的视频中而不是应用中",
       "warnNoObs": "当前没有连接 OBS 叠加层。直到你添加浏览器源，观众才无法看到你的小部件。",
@@ -16061,7 +15985,6 @@
         "webhook": "发送到Webhook"
       },
       "title": "规则",
-      "intro": "当您的直播中发生某些事情时，Riftn 会执行您选择的操作：显示提醒、播放声音、朗读文字、在聊天中发送或通知您的 Discord。",
       "add": "添加规则",
       "limit": "您已达到 {{count}} 条规则的上限。",
       "loadFailed": "无法加载您的规则。请刷新页面重试。",
@@ -16148,19 +16071,16 @@
     },
     "moderation": {
       "title": "聊天管理",
-      "intro": "适用于您所有直播间的聊天规则。这些规则不会应用到 Riftn 主聊天：在这里封禁的人仍然可以在其他地方聊天。",
       "loadFailed": "无法加载您的管理设置。请刷新页面重试。",
       "save": "保存聊天规则",
       "saved": "聊天规则已保存。",
       "saveFailed": "无法保存该更改。",
       "slowMode": "慢速模式",
-      "slowModeHint": "每位观众在发送消息之间等待的时间。您和您的管理员不需要等待。",
       "off": "关闭",
       "seconds_one": "{{count}} 秒",
       "seconds_other": "{{count}} 秒",
       "followersOnly": "仅粉丝",
       "subscribersOnly": "仅订阅者",
-      "subscribersOnlyHint": "覆盖仅粉丝。",
       "bannedWords": "禁用词汇",
       "bannedWordsHint": "用逗号分隔。逐字拼写一个词不会绕过限制。",
       "wordAction": "当有人使用这些词时",
@@ -16195,8 +16115,6 @@
       "title": "苏巴吞",
       "secondsPerThousand": "每1,000 DHB赠送增加秒数",
       "start": "开始倒计时",
-      "widgetHint": "显示您的子马拉松倒计时。从Live Studio的Subathon面板开始。",
-      "intro": "直播间倒计时！每个付费礼物、关注和订阅都会增加时间，让房间为你保持直播。",
       "secondsPerFollow": "秒数每追随一次增加的数量",
       "secondsPerSubscribe": "订阅每次增加的秒数",
       "capHours": "最长可运行时间（小时）",
@@ -16211,8 +16129,7 @@
     "points": {
       "title": "忠诚的观众",
       "intro": "观众每看你一分钟赚一分，每赠送100 DHB赚一分。聊天和反应不计分，因此无法通过作弊赚取分数。",
-      "empty": "还没有积分。观众观看和赠送礼物后会累积积分。",
-      "widgetHint": "添加忠实观众小部件，在直播中显示此列表。"
+      "empty": "还没有积分。观众观看和赠送礼物后会累积积分。"
     },
     "destinations": {
       "platform": "平台",
@@ -16228,7 +16145,6 @@
         "connecting": "连接中"
       },
       "title": "多平台推流目标",
-      "intro": "只需在 Riftn 开播一次，我们就会免费将你的直播推送到这里开启的所有平台。开播后几秒内就会开始。",
       "add": "添加推流目标",
       "empty": "还没有推流目标。添加 Twitch、YouTube、Kick 或任意 RTMP 服务器。",
       "server": "服务器 URL",
@@ -16751,7 +16667,6 @@
       "day": "日",
       "month": "月",
       "year": "年",
-      "sub": "你的生日不会公开。选择一个外观，随时可以更改。",
       "birthday": "出生日期",
       "pick": "选择你的生日",
       "invalid": "请输入完整的出生日期。",
@@ -16760,12 +16675,10 @@
     },
     "name": {
       "title": "你的名字",
-      "placeholder": "你的名字",
-      "sub": "这是大家在你的帖子上看到的名字。"
+      "placeholder": "你的名字"
     },
     "card": {
       "name": "你的名字",
-      "followers": "粉丝",
       "interests": "你的兴趣",
       "following": "关注"
     },
@@ -16792,33 +16705,25 @@
     "preview": "预览",
     "username": {
       "title": "你的 @用户名",
-      "sub": "字母、数字和下划线。之后可以更改。",
       "yours": "@{{name}} 归你了"
     },
     "photo": {
       "title": "你的照片",
-      "sub": "可选。有头像更容易被关注。",
       "choose": "选择照片",
       "change": "换一张"
     },
     "interests": {
-      "title": "你的兴趣",
-      "sub": "至少选择 3 个，它们会排在你的分类最前面。"
+      "title": "你的兴趣"
     },
     "people": {
       "title": "你的圈子",
-      "sub": "点按即可关注。他们的帖子会出现在你的关注动态中。",
-      "empty": "暂时没有推荐。去探索页发现更多人。",
       "followers": "{{count}} 位粉丝"
     },
     "done": {
-      "title": "看起来不错，{{name}}",
-      "sub": "从今天起，所有人都会看到这张卡片。",
-      "eyebrow": "个人资料已上线"
+      "title": "看起来不错，{{name}}"
     },
     "enter": "进入 Riftn",
     "pickMore": "再选 {{count}} 个",
-    "cardHint": "别人会这样看到你",
     "followFailed": "无法关注，请重试。"
   },
   "tokenPayments": {

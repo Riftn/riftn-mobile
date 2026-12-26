@@ -3,6 +3,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import MentionSuggestions from '../../components/common/MentionSuggestions';
 
+jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => {
   const ReactModule = jest.requireActual<typeof import('react')>('react');

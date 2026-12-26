@@ -67,7 +67,6 @@ const KEYS = {
   matureWarning: 'dehub.matureWarning',
   // Skip crowdsourced sponsor reads and intros. Web's key, same meaning.
   skipSegments: 'skip-video-segments',
-  geoBlockedCountries: 'dehub_geo_blocked',
   // Mirrors the post reactions bar so the like sits under a left thumb.
   // Web's key name.
   leftHanded: 'left-handed-mode',
@@ -135,7 +134,6 @@ export interface AppPrefs {
   shortsWhole: boolean;
   matureWarning: boolean;
   skipSegments: boolean;
-  geoBlockedCountries: string[];
   leftHanded: boolean;
   /** How a new post of your own lands in the Home feed (libs/postLanding). */
   postLanding: PostLandingStyle;
@@ -218,7 +216,6 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   // else's income, so it is one the viewer makes deliberately rather than one
   // they discover has been made for them.
   skipSegments: false,
-  geoBlockedCountries: [],
   leftHanded: false,
   postLanding: 'ghost',
   feedSeparator: 'bento',
@@ -397,14 +394,6 @@ function init() {
           try {
             const parsed = JSON.parse(get('brandColors') || '[]');
             return Array.isArray(parsed) ? (parsed as unknown[]).filter((c): c is string => typeof c === 'string').slice(0, 3) : [];
-          } catch {
-            return [];
-          }
-        })(),
-        geoBlockedCountries: (() => {
-          try {
-            const parsed = JSON.parse(get('geoBlockedCountries') || '[]');
-            return Array.isArray(parsed) ? (parsed as string[]) : [];
           } catch {
             return [];
           }

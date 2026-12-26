@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Mullivärv",
     "allTitle": "Mullivärv kõigile vestlustele",
-    "allHint": "Värvib sinu sõnumid igas vestluses. Vestluse enda värv jääb ikka peale.",
     "resetTheme": "Lähtesta teema vaikeväärtusele"
   },
   "netError": {"friendly": "Ühenduse probleem. Kontrolli internetiühendust ja proovi uuesti."},
@@ -771,7 +770,7 @@
     "aa2c45a2661e": "Kiirem Kling liikumine sünkroonitud heliga",
     "aa86f8f06a80": "Sotsialist",
     "ab9ea682af4e": "Algkeel",
-    "abfe6d40e5fc": "Sõnade ülekirjutamine",
+    "4dfe412f5171": "Sõnade ülekirjutamine",
     "ad2cbb28a08f": "Ainult abonent",
     "adad75f48d49": "Vastuhääl",
     "ae16d3d53b5c": "/editor",
@@ -3458,14 +3457,6 @@
     "extractDataDesc": "Laadi alla kõigi oma andmete koopia",
     "download": "Laadi alla",
     "dataExportSubmitted": "Andmete ekspordi päring esitatud. Saad e-kirja, kui andmed on valmis.",
-    "geoBlocking": "Geoblokeerimine",
-    "geoBlockingDesc": "Blokeeri konkreetsetest riikidest kasutajad sinu sisu vaatamisel",
-    "selectCountries": "Vali riigid blokeerimiseks...",
-    "countryBlocked": "riik blokeeritud",
-    "countriesBlocked": "riiki blokeeritud",
-    "blockCountries": "Blokeeri riigid",
-    "searchCountries": "Otsi riike...",
-    "noCountriesFound": "Riike ei leitud",
     "theme": "Teema",
     "layout": "Paigutus",
     "media": "Meedia",
@@ -3505,8 +3496,6 @@
     "autoPlay": "Videode automaatesitus",
     "autoplayPausePrompt": "Automaatesituse seade",
     "autoPlayDesc": "Mängi videoid voos automaatselt",
-    "autoPlayMuted": "Alusta automaatesitust vaigistatult",
-    "autoPlayMutedDesc": "Iseenesest mängivad videod algavad alati ilma helita",
     "showAnimations": "Näita animatsioone",
     "showAnimationsDesc": "Luba sujuvad üleminekud ja efektid",
     "coinPlacement": "Mündi paigutus",
@@ -3583,10 +3572,6 @@
     "note": "Märkus",
     "loginDescription": "Logi sisse, et pääseda ligi ja hallata konto seadeid.",
     "account": "Konto",
-    "activeChain": "Aktiivne kett",
-    "activeChainDesc": "Valige võrk, mida kasutada üleslaadimiste, saldode ja tehingute jaoks.",
-    "chainSwitchUnavailable": "Kettide vahetamine on ajutiselt saadaval, kuni lõpetame mitmeahelalise toe. Olge kursis!",
-    "chainActive": "Aktiivne",
     "gasSponsorship": "Gaasisponsorlus",
     "gasActive": "Aktiivne",
     "gasOff": "Väljas",
@@ -3596,7 +3581,6 @@
     "dataSaverDesc": "Vähenda piltide ja videote kasutamist",
     "highQualityImages": "Kõrge kvaliteediga pildid",
     "highQualityImagesDesc": "Laadi alati originaalid. Täisekraanil tehakse seda juba",
-    "comingSoon": "Varsti",
     "accountPrivacy": "Konto privaatsus",
     "accountPrivacyDesc": "Privaatne konto, peida jälgijad",
     "activeSessions": "Aktiivsed seansid",
@@ -3882,7 +3866,6 @@
       "hintDeny": "Seda signaali austavatel tehisintellektisüsteemidel ja roomikutel palutakse mitte treenida teie heli, kunstiteoseid ja kirjutamist. See ei blokeeri signaali eiravaid roomikuid.",
       "saved": "Tehisintellekti koolituse eelistus on salv"
     },
-    "chainIdLabel": "Ahela ID: {{id}}",
     "exportPkConfirmPhrase": "MA MÕISTAN",
     "exportPkCopy": "Kopeeri privaatvõti",
     "e2eAutomatic": "Automaatne",
@@ -6046,7 +6029,6 @@
     "loadFailed": "Voogude laadimine ebaõnnestus. Uuesti proovimiseks tõmmake alla.",
     "mobileIntro": "Vood ehitatakse ja jooksutatakse veebis lõuendil. Siin saad lugeda, jagada, ümber nimetada ja korrastada oma kontol olevaid voogusid.",
     "mobileIntroReadOnly": "Loe, jaga, nimeta ümber ja korda oma kontol olevad vood.",
-    "newFlowOnCanvas": "Uus vool lõuendil",
     "noFlows": "Sinu kontol pole veel voogusid.",
     "node": "Sõlm",
     "nodeCount_one": "{{count}} sõlm",
@@ -6070,7 +6052,6 @@
     "audioSavePending": "Heli on valmis, kuid selle salvestamine privaatsesse teeki on ootel. Jätka, et see kätte saada.",
     "freeResultUnknown": "Tasuta ülesande vastus katkes. Seda ei saadeta automaatselt uuesti. Vali Proovi tasuta ülesannet uuesti ja seejärel jätka; sinu makse ja muud tööd säilivad.",
     "formAuthor": "Muuda voogu",
-    "formAuthorHint": "Ehita tüübitud sisenditega voog. Salvesta see siin või paiguta see veebilõuendil.",
     "chooseSavedMedia": "Vali salvestatud meedia",
     "formInput": "Sisend: {{handle}}",
     "reviewRun": "Vaata käivitus üle",
@@ -7091,7 +7072,6 @@
       "rightNotHeld": "Teil endal seda õigust ei ole",
       "customTitle": "Kohandatud pealkiri",
       "customTitlePlaceholder": "Administraator",
-      "customTitleHint": "Kuvatakse administraatori vaikemärgi asemel.",
       "saveChanges": "Salvesta muudatused",
       "promote": "Reklaami",
       "tabs": {
@@ -7153,7 +7133,6 @@
       "muteTitle": "Vaigista {{name}}",
       "banTitle": "Keela {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} / {{max}}",
       "moveRuleUp": "Liiguta reeglit üles",
       "moveRuleDown": "Liiguta reeglit alla",
       "deleteRule": "Kustuta reegel",
@@ -7241,7 +7220,6 @@
       "inviteExpiryLabel": "Lõppemisaeg",
       "inviteLimitLabel": "Liikme piirang",
       "inviteRequireApproval": "Nõua administraatori heakskiitu",
-      "inviteRequireApprovalHint": "Inimesed, kes kasutavad seda linki, peavad enne liitumist heaks kiitma.",
       "createLink": "Loo link",
       "noInvites": "Kutselinke pole veel. Loo üks, et inimesi otse kutsuda.",
       "permissionsUpdated": "Õigused värskendatud",
@@ -7255,10 +7233,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 tundi"
       },
-      "slowModeOffHint": "Liikmed saavad sõnumeid saata ilma viivituseta.",
-      "slowModeOnHint": "Liikmed saavad saata ühe sõnumi iga {{label}}. Adminid on vabastatud.",
       "defaultPermissions": "Vaikimisi liikmeõigused",
-      "defaultPermissionsHint": "Mida igaüks siin teha saab, välja arvatud juhul, kui administraatori õigus ütleb teisiti.",
       "slowModeTitle": "Aeglane režiim",
       "log": {
         "verbs": {
@@ -7381,7 +7356,6 @@
       "cleared": "Igaüks saab jälle liituda",
       "saveFailed": "Omaniku reeglit ei õnnestunud salvestada",
       "title": "Ainult omanikele",
-      "explain": "Liituda ja vestelda saavad ainult rahakotid, millel on see žetoon. Saldod loetakse ahelast, kui keegi liitub.",
       "dehubTokens": "Riftni žetoonid",
       "otherToken": "Muu žetoon",
       "token": "Žetooni leping",
@@ -7395,18 +7369,11 @@
       "bannedWords": "Keelatud sõnad",
       "floodMax": "{{count}} sõnumit",
       "saved": "Salvestatud",
-      "wordCount": "{{count}} sõna",
       "title": "Automoderaator",
-      "hint": "Blokeerib sõnumi enne, kui keegi seda näeb, ja ütleb saatjale põhjuse. Omanikke ja administraatoreid ei blokeerita kunagi.",
-      "enabled": "Automoderaator sees",
-      "bannedWordsHint": "Üks rea kohta või komaga eraldatud. Ainult terved sõnad ning tabatakse ka hajutatud kirjapilte nagu s.c.a.m.",
       "bannedWordsPlaceholder": "pettus\nrug pull",
       "blockLinks": "Blokeeri lingid",
-      "blockLinksHint": "Välislingid ja Telegrami/Discordi kutsed. Riftni lingid töötavad endiselt.",
       "repeats": "Blokeeri kordused",
-      "repeatsHint": "Takistab kellelgi sama rida 10 minuti jooksul uuesti saatmast.",
       "flood": "Üleujutuse kaitse",
-      "floodHint": "Kõige rohkem {{max}} sõnumit iga {{seconds}} s jooksul inimese kohta.",
       "noAccess": "Neid seadeid saavad muuta ainult omanik ja adminid.",
       "saveFailed": "Salvestamine ebaõnnestus. Proovi uuesti.",
       "saveWords": "Salvesta sõnad",
@@ -7428,10 +7395,8 @@
     "changeBanner": "Muuda bännerit",
     "changeAvatar": "Muuda pilti",
     "buyBot": {
-      "title": "Ostubot",
       "any": "Mis tahes suurus",
       "enabled": "Postita ostuteated",
-      "hint": "Postitab iga ${{symbol}} ostu sellesse vestlusesse umbes minut pärast selle toimumist.",
       "minUsd": "Väikseim postitatav ost",
       "noToken": "Seo žetoon grupi päisest (muuda, siis Ticker) ja iga ost ilmub sellesse vestlusesse.",
       "unsupported": "${{symbol}} on ahelas või pooli tüübis, mida ostubot veel ei jälgi. Toetatud: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3-tüüpi poolid)."
@@ -11120,16 +11085,12 @@
     },
     "checklist": {
       "title": "Alustamine",
-      "subtitle": "Mõned lühikesed sammud, et end Riftnis sisse seada.",
       "progress": "{{done}} / {{total}} tehtud",
-      "go": "Vii mind sinna",
       "done": "Märgi tehtuks",
-      "skip": "Jäta see samm vahele",
       "dismiss": "Peida alustamise sammud",
       "reopen": "Ava juhend",
       "finishedTitle": "See on kõik – hästi tehtud.",
-      "finishedBody": "Täname, et andsid teada, kuidas iga samm läks. Sinu vastused jõuavad otse neid ehitavate inimesteni.",
-      "chip": "Alustamine"
+      "finishedBody": "Täname, et andsid teada, kuidas iga samm läks. Sinu vastused jõuavad otse neid ehitavate inimesteni."
     },
     "rating": {
       "question": "Kas see oli lihtne?",
@@ -11517,7 +11478,6 @@
     "app": {
       "newDesign": "Uus kujundus",
       "yourDesigns": "Sinu kujundused",
-      "noDesigns": "Sinu loodud kujundused salvestatakse sellesse telefoni ja kuvatakse siin.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Lugu",
       "aspectPost": "Postitus",
@@ -15815,21 +15775,14 @@
   "liveStudio": {
     "controls": {
       "title": "Kiirkontrollid",
-      "intro": "Keskpaigaks. Iga lüliti hoiab kõigile, kes seda vaatavad, rakenduses ja OBS-is, kuni seda tagasi keerad.",
       "alertsPaused": "Peata teavitused",
-      "alertsPausedHint": "Ekraanil ei kuvata kingitusi, jälgita ega juhita teavitusi. Loendurid, eesmärgid ja vestlusboks jätkuvad.",
       "soundsMuted": "Vaigista hoiatussignaalid",
-      "soundsMutedHint": "Sinu reeglid lõpetavad helide mängimise.",
       "readAloudMuted": "Peata valjusti lugemine",
-      "readAloudMutedHint": "Kinkekaarte ja reegliridu enam ette ei loeta.",
       "failed": "Lüliti ei muutunud. Proovi uuesti."
     },
     "title": "Live Studio",
-    "subtitle": "Teavitusid ja vikerkaarte oma streamidele",
-    "intro": "Kõik, mida siia lisad, näidatakse oma streamidel kõigile vaatajatele Riftni rakenduses — kas sa lähed elus kaudu mobiilist, veebileheküljest, kaadripettist või kooderist.",
     "open": "Ava Live Studio",
     "settingsLinkTitle": "Teavitusid ja vikerkaardid",
-    "settingsLinkBody": "Lisa streamidele tippe, eesmärke ja muud Live Studio kaudu.",
     "preview": "Eelvaade",
     "landscape": "Pikisirg",
     "portrait": "Kujund",
@@ -15841,7 +15794,6 @@
     "visible": "Näita streamis",
     "remove": "Eemalda vikerkaart",
     "settings": "Ased",
-    "selectHint": "Vali vikerkaart, et seda muuta.",
     "noSettings": "See vikerkaart ei nõua midagi asetamiseks.",
     "test": "Testi teavitusid",
     "testHint": "Testiteavitusid näidatakse ainult siin ja ükskõik kus mujal. Vaatajad neid ei näe.",
@@ -15885,30 +15837,6 @@
       "streamer_level": "Voogedastaja tase",
       "tip_jar": "Kinkepurk"
     },
-    "hints": {
-      "spin_wheel": "Kus sinu reeglite rattad pöörlevad",
-      "tip_alert": "Täidab iga tippu tema taseme järgi",
-      "follow_alert": "Näitab iga uut järgijat",
-      "subscribe_alert": "Näitab iga uut abonentit",
-      "share_alert": "Näitab, kui keegi jagab teie suunda",
-      "join_alert": "Terevitab iga uut vaatajat, kui nad saabuvad",
-      "goal_bar": "Järgib tippe või järgijaid sihtkohti poole",
-      "top_supporters": "Teie suurimad tipperid selle suunda jaoks",
-      "viewer_count": "Kui palju inimesi vaatab",
-      "text": "Teksti rida või alatekste",
-      "frame": "Piir teie suunda ümber",
-      "stream_timer": "Näitab, kui kaua oled edastanud",
-      "reaction_counter": "Loendab iga reaktsiooni, mille saade saab",
-      "event_feed": "Viimased kingitused, jälgijad, tellijad ja inimesed, kes jagavad sinu saadet",
-      "chat_box": "Kuvab sinu ringhäälingu vestlussõnumid ekraanil",
-      "ticker": "Sinu enda teksti rida, mis kerib üle ekraani",
-      "rule_alert": "Kus kuvatakse sinu reeglite märguanded",
-      "poll": "Sinu reaalajas küsitlus, hääletusnupp iga valiku jaoks",
-      "subathon_timer": "Allaloendus, mis kingib, järgib ja tellimusi tagasi lükkab",
-      "points_board": "Sinu parimad vaatajad vaatamise ja kingituste punktide järgi",
-      "streamer_level": "Sinu voogedastaja tase ja iganädalane triip sinu profiililt",
-      "tip_jar": "Purk, mis täidetakse, kui saabuvad tasulised kingitused"
-    },
     "fields": {
       "style": "Stiil",
       "celebration": "Tähtpäev",
@@ -15947,12 +15875,9 @@
     "obs": {
       "title": "Kasuta OBS-i",
       "connected": "OBS on ühendatud",
-      "notConnected": "OBS ei ole ühendatud",
       "showIn": "Näita oma vidinaid",
       "inApp": "Riftni rakenduses",
-      "inAppHint": "Iga vaataja rakendus joonistab need üle sinu vooges. Töötab sinu telefonist, brauserist, kaadrikartist või OBS-ist ning pole sulle midagi maksma.",
       "inVideo": "Minu videos (OBS)",
-      "inVideoHint": "OBS põimib need sinu pildisse, nii et need on sinu kordustes ja kus iganes sinu voog vaadatakse.",
       "warnDoubles": "Sinu OBS-ülendus on ühendatud, kuid sinu vidinad on ka seadistatud Riftni rakenduses näitamiseks, nii et vaatajad näevad iga teate kaks korda.",
       "switchToVideo": "Näita neid minu videos selle asemel",
       "warnNoObs": "Ühtegi OBS-i ülekatet pole praegu ühendatud. Kuni brauseri allika lisamiseni ei näe vaatajad sinu vidinaid.",
@@ -15970,7 +15895,6 @@
       "wheelSegments": "Ratta segmendid, üks rea kohta",
       "wheelHint": "2 ja 12 vahel. Riftn valib, kus ratas peatub, nii et kõik vaatajad näevad sama tulemust. Kasuta märguandes, valjuhäälses lugemises või vestlustoimingus märguannet {result}.",
       "title": "Reeglid",
-      "intro": "Kui teie voos juhtub midagi, teeb Riftn seda, mida soovite: kuvab märguande, esitab heli, loeb midagi valjusti, postitab teie vestlusesse või räägib teie ebakõlast.",
       "add": "Lisa reegel",
       "limit": "Oled saavutanud {{count}} reegli limiidi.",
       "loadFailed": "Sinu reegleid ei saanud laadida. Uuesti proovimiseks värskenda lehte.",
@@ -16092,7 +16016,6 @@
       "votes_one": "{{count}} hääletus",
       "votes_other": "{{count}} häält",
       "replaceHint": "Uue küsitluse alustamine sulgeb avatud küsitluse.",
-      "widgetHint": "Näitab teie reaalajas küsitlust. Puuduta Riftni rakenduse vaatajates hääletamise võimalust; OBS-is ütleb see inimestele, et nad sisestaksid vestluses {{command}} ja numbri.",
       "sample": {
         "a": "Midagi uut",
         "b": "Vana lemmik",
@@ -16101,19 +16024,16 @@
     },
     "moderation": {
       "title": "Saadikejuhtimine",
-      "intro": "Regelid saadike kirjutamiseks kõigi oma voogude all. Nad ei jõua Riftn'i peamisse kirjutusse: keegi, keda sa siin eemaldad, võib veel kõikjal rääkida.",
       "loadFailed": "Saadikejuhtimisseadmed ei suutnud laaduda. Uuenda lehekülge prooviks uuesti.",
       "save": "Salvesta saadike regleid",
       "saved": "Saadike regleid salvestatud.",
       "saveFailed": "See muudatus ei suutnud salvestada.",
       "slowMode": "Häirelaad",
-      "slowModeHint": "Kuivas kuivatuse pikkus vaataja vahel saadiste vahel. Sa ja saadikejuhid ei pea ootama.",
       "off": "Lõpetatud",
       "seconds_one": "{{count}} sekund",
       "seconds_other": "{{count}} sekundit",
       "followersOnly": "Ajakohalised ainult",
       "subscribersOnly": "Aitajaid ainult",
-      "subscribersOnlyHint": "Ületab ajakohaliste ainult.",
       "bannedWords": "Keelatud sõnad",
       "bannedWordsHint": "Eraldi komadega. Sõna tähe-tähe välja kirjutamine ei läbi.",
       "wordAction": "Kui keegi kasutab ühte",
@@ -16146,7 +16066,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Stardiloendus sinu voos. Iga tasuline kingitus, järgimine ja tellimine lisab aega, nii et tuba hoiab sind elus.",
       "secondsPerThousand": "Sekundit lisatud 1000 märki kingituse kohta",
       "secondsPerFollow": "Sekundit lisatud järgimise kohta",
       "secondsPerSubscribe": "Sekundit lisatud tellimuse kohta",
@@ -16158,14 +16077,12 @@
       "stop": "Peata",
       "addFive": "Lisa 5 minutit",
       "removeFive": "Väljasõit 5 minutit",
-      "failed": "See ei õnnestunud. Proovi uuesti.",
-      "widgetHint": "Näitab sinu subathoni stardiloendust. Käivita see Live Studio Subathoni paneelilt."
+      "failed": "See ei õnnestunud. Proovi uuesti."
     },
     "points": {
       "title": "Lojaalsed vaatajad",
       "intro": "Vaatajad teenivad ühe punkti iga minuti eest, mil nad sind vaatavad, ja ühe punkti iga 100 märki eest, mille nad kingivad. Vestlused ja reaktsioonid ei teeni midagi, seega ei saa punkte koguda.",
-      "empty": "Punkte veel pole. Need kogunevad, kui inimesed vaatavad ja kingivad.",
-      "widgetHint": "Selle loendi kuvamiseks voos lisa lojaalsete vaatajate vidin."
+      "empty": "Punkte veel pole. Need kogunevad, kui inimesed vaatavad ja kingivad."
     },
     "destinations": {
       "platform": "Platvorm",
@@ -16181,7 +16098,6 @@
         "connecting": "Ühendamine"
       },
       "title": "Mitmekanalilise ülekande sihtkohad",
-      "intro": "Mine Riftnis korra otse ja me edastame sinu ülekande tasuta igale siin sisse lülitatud platvormile. See algab mõne sekundi jooksul pärast otse minekut.",
       "add": "Lisa sihtkoht",
       "empty": "Sihtkohti pole veel. Lisa Twitch, YouTube, Kick või mis tahes RTMP-server.",
       "server": "Serveri URL",
@@ -16704,7 +16620,6 @@
       "day": "Päev",
       "month": "Kuu",
       "year": "Aasta",
-      "sub": "Sinu sünnipäev jääb privaatseks. Vali välimus, saad seda igal ajal muuta.",
       "birthday": "Sünnikuupäev",
       "pick": "Vali oma sünnipäev",
       "invalid": "Sisesta oma täielik sünnikuupäev.",
@@ -16713,12 +16628,10 @@
     },
     "name": {
       "title": "Sinu nimi",
-      "placeholder": "Sinu nimi",
-      "sub": "See on nimi, mida inimesed sinu postitustel näevad."
+      "placeholder": "Sinu nimi"
     },
     "card": {
       "name": "Sinu nimi",
-      "followers": "jälgijad",
       "interests": "Sinu huvid",
       "following": "jälgib"
     },
@@ -16745,33 +16658,25 @@
     "preview": "Eelvaade",
     "username": {
       "title": "Sinu @kasutajanimi",
-      "sub": "Tähed, numbrid ja allkriipsud. Saad seda hiljem muuta.",
       "yours": "@{{name}} on sinu"
     },
     "photo": {
       "title": "Sinu foto",
-      "sub": "Valikuline. Inimesed jälgivad nägusid kiiremini.",
       "choose": "Vali foto",
       "change": "Vali teine"
     },
     "interests": {
-      "title": "Sinu huvid",
-      "sub": "Vali vähemalt 3. Need tulevad sinu kategooriates esimesena."
+      "title": "Sinu huvid"
     },
     "people": {
       "title": "Sinu inimesed",
-      "sub": "Puuduta jälgimiseks. Nende postitused täidavad sinu Jälgitavate voo.",
-      "empty": "Praegu soovitusi pole. Avastamises on rohkem inimesi leida.",
       "followers": "{{count}} jälgijat"
     },
     "done": {
-      "title": "Näed hea välja, {{name}}",
-      "sub": "Alates tänasest näevad kõik seda kaarti.",
-      "eyebrow": "Profiil on avalik"
+      "title": "Näed hea välja, {{name}}"
     },
     "enter": "Sisene Riftni",
     "pickMore": "Vali veel {{count}}",
-    "cardHint": "Nii näevad inimesed sind",
     "followFailed": "Jälgimine ebaõnnestus. Proovi uuesti."
   },
   "tokenPayments": {

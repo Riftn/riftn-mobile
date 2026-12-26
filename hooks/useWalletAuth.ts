@@ -93,7 +93,7 @@ export const useWalletAuth = (addingProfile = false) => {
       if (authenticatingRef.current) return;
       if (!walletProvider) {
         log.warn("authenticate:no-provider");
-        toastError(null, _copy("copy.7f7cc5e7783e", { defaultValue: "Wallet connected but not ready to sign yet. Please try again." }));
+        toastError(null, _copy("copy.7f7cc5e7783e", { defaultValue: "Wallet connected but not ready to sign yet. Try again." }));
         return;
       }
       authenticatingRef.current = true;
@@ -124,7 +124,7 @@ export const useWalletAuth = (addingProfile = false) => {
           // Signing with this wallet again lands in the same refusal.
           reconnectRequiredRef.current = true;
         } else {
-          toastError(error, _copy("copy.0ac2773360a1", { defaultValue: "Wallet authentication failed. Please try again." }));
+          toastError(error, _copy("copy.0ac2773360a1", { defaultValue: "Wallet authentication failed. Try again." }));
         }
       } finally {
         authenticatingRef.current = false;
@@ -150,7 +150,7 @@ export const useWalletAuth = (addingProfile = false) => {
       } catch (error) {
         awaitingUserInitiatedConnectRef.current = false;
         reconnectRequiredRef.current = true;
-        toastError(error, _copy("copy.511c14feaf85", { defaultValue: "Wallet reconnection failed. Please try again." }));
+        toastError(error, _copy("copy.511c14feaf85", { defaultValue: "Wallet reconnection failed. Try again." }));
       } finally {
         authenticatingRef.current = false;
         setIsWalletLoading(false);

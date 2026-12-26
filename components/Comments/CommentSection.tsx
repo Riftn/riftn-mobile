@@ -1994,9 +1994,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           onEndReachedThreshold={PAGE_LEAD}
           ListFooterComponent={
             loadingMore ? (
-              <View className="items-center py-4">
-                <ActivityIndicator size="small" color="#8B8D90" />
-              </View>
+              <PageContentSkeleton section round count={1} style={{ paddingVertical: 12 }} />
             ) : null
           }
           showsVerticalScrollIndicator={false}

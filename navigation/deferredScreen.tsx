@@ -81,7 +81,7 @@ export function deferredScreen(
     }, [Content, focused, settled, routeKey]);
     // A shell-first page (a chat) draws its own header as its shell and swaps
     // on the next frame: nothing to dissolve.
-    const { busy, covered, hides, fading } = useShellCover(!!Content, { reducedMotion, off: options.shellFirst });
+    const { busy, covered, hides, fading, dropped, gone } = useShellCover(!!Content, { reducedMotion, off: options.shellFirst });
     // Once mounted, retain the real page and its scroll/draft state on blur.
     // The shell keeps its place in the tree through the hand-over (ShellCover).
     return <RouteTransitionReadyContext.Provider value={Content && (settled || readyRoutes.has(routeKey)) ? props.route.key : null}>
@@ -90,7 +90,7 @@ export function deferredScreen(
           <Content {...props} />
         </UnderShell>
       </RouteBusyContext.Provider> : null}
-      {!Content || covered ? <ShellCover over={!!Content} fading={fading} duration={SHELL_REVEAL_MS}>
+      {!Content || covered ? <ShellCover over={!!Content} fading={fading} dropped={dropped} duration={SHELL_REVEAL_MS} onGone={gone}>
         <LoadingShell {...props} />
       </ShellCover> : null}
     </RouteTransitionReadyContext.Provider>;

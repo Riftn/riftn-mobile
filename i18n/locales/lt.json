@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Burbulo spalva",
     "allTitle": "Burbulo spalva visiems pokalbiams",
-    "allHint": "Nuspalvina jūsų žinutes visuose pokalbiuose. Paties pokalbio spalva vis tiek turi pirmenybę.",
     "resetTheme": "Atkurti temos numatytąją"
   },
   "netError": {"friendly": "Ryšio problema. Patikrinkite interneto ryšį ir bandykite dar kartą."},
@@ -798,7 +797,7 @@
     "aa2c45a2661e": "Greitesnis Klinga judėjimas su sinchronizuotu garsu",
     "aa86f8f06a80": "Socialistas",
     "ab9ea682af4e": "Originalo kalba",
-    "abfe6d40e5fc": "Kalbos į tekstą",
+    "4dfe412f5171": "Kalbos į tekstą",
     "ad2cbb28a08f": "Tik prenumeratoriui",
     "adad75f48d49": "Žemesnis balsas",
     "ae16d3d53b5c": "Redaktorius",
@@ -3488,14 +3487,6 @@
     "extractDataDesc": "Atsisiųsti visų duomenų kopiją",
     "download": "Atsisiųsti",
     "dataExportSubmitted": "Duomenų eksporto užklausa pateikta. Gausite el. laišką, kai duomenys bus paruošti.",
-    "geoBlocking": "Geografinis blokavimas",
-    "geoBlockingDesc": "Blokuoti naudotojus iš konkrečių šalių nuo jūsų turinio peržiūros",
-    "selectCountries": "Pasirinkite šalis blokavimui...",
-    "countryBlocked": "šalis užblokuota",
-    "countriesBlocked": "šalys užblokuotos",
-    "blockCountries": "Blokuoti šalis",
-    "searchCountries": "Ieškoti šalių...",
-    "noCountriesFound": "Šalių nerasta",
     "theme": "Tema",
     "layout": "Išdėstymas",
     "media": "Medija",
@@ -3535,8 +3526,6 @@
     "autoPlay": "Automatinis vaizdo įrašų paleidimas",
     "autoplayPausePrompt": "Automatinio paleidimo nustatymas",
     "autoPlayDesc": "Automatiškai paleisti vaizdo įrašus sraute",
-    "autoPlayMuted": "Automatinį paleidimą pradėti be garso",
-    "autoPlayMutedDesc": "Savaime paleidžiami vaizdo įrašai visada prasideda be garso",
     "showAnimations": "Rodyti animacijas",
     "showAnimationsDesc": "Įjungti sklandžius perėjimus ir efektus",
     "coinPlacement": "Monetos vieta",
@@ -3613,10 +3602,6 @@
     "note": "Pastaba",
     "loginDescription": "Prisijunkite, kad pasiektumėte ir tvarkytumėte paskyros nustatymus.",
     "account": "Paskyra",
-    "activeChain": "Aktyvi grandinė",
-    "activeChainDesc": "Pasirinkite tinklą, kurį naudosite įkėlimams, likučiams ir operacijoms.",
-    "chainSwitchUnavailable": "Grandinės perjungimas laikinai nepasiekiamas, kol baigiame kurti kelių grandinių palaikymą. Sekite naujienas!",
-    "chainActive": "Aktyvus",
     "gasSponsorship": "Dujų rėmimas",
     "gasActive": "Aktyvus",
     "gasOff": "Išjungtas",
@@ -3626,7 +3611,6 @@
     "dataSaverDesc": "Sumažinkite vaizdo ir vaizdo įrašų naudojimą",
     "highQualityImages": "Aukštos kokybės vaizdai",
     "highQualityImagesDesc": "Visada įkelti originalus. Viso ekrano režimu tai jau daroma",
-    "comingSoon": "Netrukus",
     "accountPrivacy": "Paskyros privatumas",
     "accountPrivacyDesc": "Privati paskyra, slėpti sekėjus",
     "activeSessions": "Aktyvios sesijos",
@@ -3912,7 +3896,6 @@
       "hintDeny": "Dirbtinio intelekto sistemų ir skaitytuvų, kurie atsižvelgia į šį signalą, prašoma nesitreniruoti garso, meno kūrinių ir rašymo srityse. Šliaužiklių, kurie ignoruoja signalą, jis neblokuoja.",
       "saved": "Dirbtinio intelekto mokymo nuostata išsaugota"
     },
-    "chainIdLabel": "Grandininis ID: {{id}}",
     "exportPkConfirmPhrase": "AŠ SUPRANTU",
     "exportPkCopy": "Kopijuoti privatų raktą",
     "e2eAutomatic": "Automatinis",
@@ -6090,7 +6073,6 @@
     "loadFailed": "Nepavyko įkelti srautų. Norėdami bandyti dar kartą, patraukite žemyn.",
     "mobileIntro": "Srautai sukonstruojami ir paleidžiami ant drobės žiniatinklyje. Čia galite skaityti, bendrinti, pervardyti ir tvarkyti srautus savo paskyroje.",
     "mobileIntroReadOnly": "Perskaitykite, bendrinkite, pervardykite ir sutvarkykite srautus savo paskyroje.",
-    "newFlowOnCanvas": "Nauja tėkmė ant drobės",
     "noFlows": "Jūsų paskyroje dar nėra srautų.",
     "node": "Mazgas",
     "nodeCount_one": "{{count}} mazgas",
@@ -6114,7 +6096,6 @@
     "audioSavePending": "Garso įrašas paruoštas, bet jo išsaugojimas privačioje bibliotekoje dar laukia. Tęskite, kad jį gautumėte.",
     "freeResultUnknown": "Nemokamos užduoties atsakymas buvo nutrauktas. Ji nebus automatiškai pateikta dar kartą. Pasirinkite Kartoti nemokamą užduotį, tada tęskite; jūsų mokėjimas ir kitos užduotys išsaugomi.",
     "formAuthor": "Redaguoti srautą",
-    "formAuthorHint": "Sukurkite srautą su tipizuotomis įvestimis. Išsaugokite jį čia arba išdėstykite žiniatinklio drobėje.",
     "chooseSavedMedia": "Pasirinkti išsaugotą mediją",
     "formInput": "Įvestis: {{handle}}",
     "reviewRun": "Peržiūrėti vykdymą",
@@ -7135,7 +7116,6 @@
       "rightNotHeld": "Jūs pats neturite šios teisės",
       "customTitle": "Pasirinktinis pavadinimas",
       "customTitlePlaceholder": "Administratorius",
-      "customTitleHint": "Rodoma vietoj numatytojo Administratoriaus ženklelio.",
       "saveChanges": "Išsaugoti pakeitimus",
       "promote": "Reklamuoti",
       "tabs": {
@@ -7197,7 +7177,6 @@
       "muteTitle": "Nutildyti {{name}}",
       "banTitle": "Uždrausti {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} iš {{max}}",
       "moveRuleUp": "Perkelti taisyklę aukštyn",
       "moveRuleDown": "Perkelti taisyklę žemyn",
       "deleteRule": "Ištrinti taisyklę",
@@ -7285,7 +7264,6 @@
       "inviteExpiryLabel": "Baigia galioti",
       "inviteLimitLabel": "Narių limitas",
       "inviteRequireApproval": "Reikalauti administratoriaus patvirtinimo",
-      "inviteRequireApprovalHint": "Žmonės, kurie naudojasi šia nuoroda, turi būti patvirtinti, kad galėtų prisijungti.",
       "createLink": "Sukurti nuorodą",
       "noInvites": "Dar nėra pakvietimo nuorodų. Sukurkite jį, kad pakviestumėte žmones tiesiogiai.",
       "permissionsUpdated": "Leidimai atnaujinti",
@@ -7299,10 +7277,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 valanda"
       },
-      "slowModeOffHint": "Nariai gali siųsti žinutes be delsimo.",
-      "slowModeOnHint": "Nariai gali siųsti po vieną žinutę kas {{label}}. Administratoriai yra išimti.",
       "defaultPermissions": "Numatytieji narių leidimai",
-      "defaultPermissionsHint": "Ką čia gali padaryti kiekvienas, nebent administratoriaus teisėje nurodyta kitaip.",
       "slowModeTitle": "Lėtasis režimas",
       "log": {
         "verbs": {
@@ -7425,7 +7400,6 @@
       "cleared": "Vėl gali prisijungti bet kas",
       "saveFailed": "Nepavyko išsaugoti turėtojų taisyklės",
       "title": "Tik turėtojams",
-      "explain": "Prisijungti ir rašyti gali tik piniginės, turinčios šį žetoną. Likučiai nuskaitomi iš grandinės, kai kas nors prisijungia.",
       "dehubTokens": "„Riftn“ žetonai",
       "otherToken": "Kitas žetonas",
       "token": "Žetono kontraktas",
@@ -7439,18 +7413,11 @@
       "bannedWords": "Draudžiami žodžiai",
       "floodMax": "{{count}} pranešimai",
       "saved": "Išsaugota",
-      "wordCount": "{{count}} žodžiai",
       "title": "Automoderavimas",
-      "hint": "Užblokuoja žinutę, kol jos dar niekas nematė, ir paaiškina siuntėjui kodėl. Savininkai ir administratoriai niekada neblokuojami.",
-      "enabled": "Automoderavimas įjungtas",
-      "bannedWordsHint": "Po vieną eilutėje arba atskirti kableliais. Tik ištisi žodžiai; aptinkami ir išskaidyti rašybos variantai, pvz., s.c.a.m.",
       "bannedWordsPlaceholder": "sukčiavimas\nrug pull",
       "blockLinks": "Blokuoti nuorodas",
-      "blockLinksHint": "Išorinės nuorodos ir Telegram/Discord pakvietimai. „Riftn“ nuorodos veikia toliau.",
       "repeats": "Blokuoti pasikartojimus",
-      "repeatsHint": "Neleidžia siųsti tos pačios eilutės dar kartą per 10 minučių.",
       "flood": "Apsauga nuo šlamšto",
-      "floodHint": "Ne daugiau kaip {{max}} žinučių kas {{seconds}} s vienam žmogui.",
       "noAccess": "Šiuos nustatymus gali keisti tik savininkas ir administratoriai.",
       "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą.",
       "saveWords": "Išsaugoti žodžius",
@@ -7472,10 +7439,8 @@
     "changeBanner": "Keisti reklamjuostę",
     "changeAvatar": "Keisti paveikslėlį",
     "buyBot": {
-      "title": "Pirkimų robotas",
       "any": "Bet koks dydis",
       "enabled": "Skelbti pirkimų įspėjimus",
-      "hint": "Skelbia kiekvieną ${{symbol}} pirkimą šiame pokalbyje, maždaug po minutės nuo jo.",
       "minUsd": "Mažiausias skelbiamas pirkimas",
       "noToken": "Susiekite žetoną grupės antraštėje (redaguoti, tada Tikeris), ir kiekvienas pirkimas bus rodomas šiame pokalbyje.",
       "unsupported": "${{symbol}} yra grandinėje ar fondo tipe, kurio pirkimų robotas dar nestebi. Palaikoma: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ir Avalanche (Uniswap v2/v3 tipo fondai)."
@@ -11156,16 +11121,12 @@
     },
     "checklist": {
       "title": "Pradžia",
-      "subtitle": "Keletas trumpų žingsnių, kad galėtumėte pradėti naudotis Riftn.",
       "progress": "{{done}} iš {{total}} atlikta",
-      "go": "Nuvesti mane ten",
       "done": "Pažymėti kaip atlikta",
-      "skip": "Praleisti šį žingsnį",
       "dismiss": "Paslėpti pradžios veiksmus",
       "reopen": "Atidaryti vadovą",
       "finishedTitle": "Viskas – puikiai atlikta.",
-      "finishedBody": "Ačiū, kad pasakojote, kaip sekėsi kiekvienas žingsnis. Jūsų atsakymai pasiekia žmones, kurie tai kuria.",
-      "chip": "Pradžia"
+      "finishedBody": "Ačiū, kad pasakojote, kaip sekėsi kiekvienas žingsnis. Jūsų atsakymai pasiekia žmones, kurie tai kuria."
     },
     "rating": {
       "question": "Ar tai buvo lengva?",
@@ -11553,7 +11514,6 @@
     "app": {
       "newDesign": "Naujas dizainas",
       "yourDesigns": "Jūsų dizainai",
-      "noDesigns": "Jūsų sukurti dizainai išsaugomi šiame telefone ir rodomi čia.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Istorija",
       "aspectPost": "Įrašas",
@@ -15851,21 +15811,14 @@
   "liveStudio": {
     "controls": {
       "title": "Spartieji valdikliai",
-      "intro": "Skirta viduriniajam srautui. Kiekvienas jungiklis skirtas visiems žiūrintiesiems programėlėje ir OBS, kol jį apversite.",
       "alertsPaused": "Pristabdyti pranešimus",
-      "alertsPausedHint": "Ekrane nėra pranešimų apie dovanas, sekimą ar taisykles. Skaitikliai, tikslai ir pokalbių dėžutė nesustoja.",
       "soundsMuted": "Nutildyti įspėjimo garsus",
-      "soundsMutedHint": "Jūsų taisyklės nustoja leisti garsus.",
       "readAloudMuted": "Stabdyti garsinį skaitymą",
-      "readAloudMutedHint": "Dovanų žinutės ir taisyklių eilutės nebeskaitomos.",
       "failed": "Šis jungiklis nepasikeitė. Bandykite dar kartą."
     },
     "title": "Live Studio",
-    "subtitle": "Pranešimai ir vienetai tavo transliacijoms",
-    "intro": "Visko, ko pridedate čia, matosi virš tavo transliacijų visi žiūrovai Riftn prietaisyje – ar tu eini į gyvą laidą iš telefonų, naršyklės, įvairių įrašų prietaisų ar kodifikatorių.",
     "open": "Atidaryti Live Studio",
     "settingsLinkTitle": "Pranešimai ir vienetai",
-    "settingsLinkBody": "Pridėk tipų pranešimus, tikslus ir daugiau tavo transliacijoms, nustatydamas juos Live Studio.",
     "preview": "Pregiromas",
     "landscape": "Gulsčias",
     "portrait": "Portretas",
@@ -15877,7 +15830,6 @@
     "visible": "Rodyti transliacijoje",
     "remove": "Ištrinti vienetą",
     "settings": "Nustatymai",
-    "selectHint": "Pasirinkti vienetą, kad jį pakeistumėt.",
     "noSettings": "Šis vienetas nieko nereikia nustatyti.",
     "test": "Testuoti pranešimus",
     "testHint": "Testuoti pranešimus matosi čia ir niekur kitur. Žiūrovai juos niekada nežiūri.",
@@ -15921,30 +15873,6 @@
       "streamer_level": "Transliuotojo lygis",
       "tip_jar": "Dovanų stiklainis"
     },
-    "hints": {
-      "spin_wheel": "Kur sukasi jūsų taisyklių ratai",
-      "tip_alert": "Pagerbia kiekvieną patarimą, prilygstantį jo lygiui",
-      "follow_alert": "Rodo kiekvieną naują sekėją",
-      "subscribe_alert": "Rodykimas kiekvienam naujam abonentui.",
-      "share_alert": "Rodo, kada kas nors dalijasi jūsų srautu",
-      "join_alert": "Pasveikina kiekvieną atvykusį žiūrovą",
-      "goal_bar": "Seka patarimus ar sekėjus link tikslo",
-      "top_supporters": "Didžiausi šio srauto arbatpinigiai",
-      "viewer_count": "Kiek žmonių žiūri",
-      "text": "Teksto eilutė arba apatinis trečdalis",
-      "frame": "Riba aplink jūsų srautą",
-      "stream_timer": "Rodo, kiek laiko transliuojate",
-      "reaction_counter": "Skaičiuoja kiekvieną jūsų transliacijos reakciją",
-      "event_feed": "Naujausios dovanos, sekėjai, prenumeratoriai ir žmonės, kurie dalijasi jūsų transliacija",
-      "chat_box": "Rodo transliacijos pokalbių žinutes ekrane",
-      "ticker": "Jūsų teksto eilutė, slenkanti per ekraną",
-      "rule_alert": "Kur rodomi jūsų taisyklių pranešimai",
-      "poll": "Jūsų tiesioginė apklausa su balsavimo mygtuku kiekvienai parinkčiai",
-      "subathon_timer": "Dovanų, sekimo ir prenumeratų atgalinis skaičiavimas",
-      "points_board": "Jūsų geriausi žiūrovai pagal žiūrėjimo ir dovanojimo taškus",
-      "streamer_level": "Srauto lygis ir savaitinė seka iš jūsų profilio",
-      "tip_jar": "Stiklainis, kuris prisipildo, kai ateina apmokamos dovanos"
-    },
     "fields": {
       "style": "Stilius",
       "celebration": "Šventė",
@@ -15983,12 +15911,9 @@
     "obs": {
       "title": "Naudoti su OBS",
       "connected": "OBS prisijungta",
-      "notConnected": "OBS neprisijungta",
       "showIn": "Rodykite savo skrituklius",
       "inApp": "Riftn prietaisyje",
-      "inAppHint": "Kiekvieno žiūrovo prietaisyje nupiešiamos juostelės ant jūsų siuntimo. Veikia iš jūsų telefonų, naršyklės, įkaitos kortelės ar OBS, ir jums tai neko nekošta.",
       "inVideo": "Manų video (OBS)",
-      "inVideoHint": "OBS įdeda jas į jūsų vaizdą, todėl jos yra jūsų atkartojimuose ir visur, kur žiūrimas jūsų siuntimas.",
       "warnDoubles": "Jūsų OBS apdaila prisijungta, bet jūsų skritukliai taip pat nustatyti rodyti Riftn prietaisyje, todėl žiūrovai matys visus pranešimus du kartus.",
       "switchToVideo": "Rodykite juos mano vaizde vietoj to.",
       "warnNoObs": "Šiuo metu neprijungta jokia OBS perdanga. Kol nepridėsite naršyklės šaltinio, žiūrovai nematys jūsų valdiklių.",
@@ -16006,7 +15931,6 @@
       "wheelSegments": "Ratų segmentai, po vieną eilutėje",
       "wheelHint": "Nuo 2 iki 12. „Riftn“ renkasi, kur sustoja ratas, todėl visi žiūrintys mato tą patį rezultatą. Naudokite {result} įspėjime, garso skaitymo ar pokalbio veiksme, kad jį pavadintumėte.",
       "title": "Taisyklės",
-      "intro": "Kai kas nors nutinka jūsų sraute, „Riftn“ daro tai, ką pasirenkate: rodo įspėjimą, leidžia garsą, skaito kažką garsiai, skelbia pokalbyje arba pasako „Discord“.",
       "add": "Pridėti taisyklę",
       "limit": "Pasiekėte {{count}} taisyklių limitą.",
       "loadFailed": "Nepavyko įkelti jūsų taisyklių. Atnaujinkite puslapį ir bandykite dar kartą.",
@@ -16128,7 +16052,6 @@
       "votes_one": "{{count}} balsuokite",
       "votes_other": "{{count}} balsai",
       "replaceHint": "Pradėjus naują apklausą uždaroma atidaryta apklausa.",
-      "widgetHint": "Parodo jūsų tiesioginę apklausą. „Riftn“ programėlės peržiūrėtojai palieskite parinktį balsuoti; OBS ji nurodo žmonėms įvesti {{command}} ir numerį pokalbyje.",
       "sample": {
         "a": "Kažkas naujo",
         "b": "Senas mėgstamiausias",
@@ -16137,19 +16060,16 @@
     },
     "moderation": {
       "title": "Kalbos moderavimas",
-      "intro": "Kalbos tinklalapyje visose jūsų straumėse. Jie niekada nepateka į Riftn pagrindinę kalbą: žmogus, kurį jūs čia išblokuojate, gali vis dar kalbėtis visur kitur.",
       "loadFailed": "Jūsų moderavimo nustatymai negalėjo būti įkrauti. Atnaujinkite puslapį ir bandykite dar kartą.",
       "save": "Išsaugoti kalbos tinklalapį",
       "saved": "Kalbos tinklalapis išsaugotas.",
       "saveFailed": "Šis keitimas negalėjo būti išsaugotas.",
       "slowMode": "Lentelės režimas",
-      "slowModeHint": "Kiek laiko žiūrovai laukia tarp pranešimų. Jūs ir jūsų moderatoriai niekada netrukdami.",
       "off": "Išjungta",
       "seconds_one": "{{count}} sekundė",
       "seconds_other": "{{count}} sekundės",
       "followersOnly": "Tik sekėtojai",
       "subscribersOnly": "Tik abonentai",
-      "subscribersOnlyHint": "Pakeičia tik sekėtojų režimą",
       "bannedWords": "Blokuoti žodžiai",
       "bannedWordsHint": "Skirstykite kableliais. Žodžio išraiška raide po raides neapsieina.",
       "wordAction": "Kadangi kas nors naudojasi vienu",
@@ -16181,9 +16101,7 @@
       }
     },
     "subathon": {
-      "widgetHint": "Rodo tavo Subathon skaitiklį. Pradėk iš Subathon panelės Live Studio.",
       "title": "Subatonas",
-      "intro": "Laiko skaičiavimas jūsų sraute. Kiekviena mokama dovana, sekimas ir prenumerata prideda laiko, kad kambarys jus išlaikytų.",
       "secondsPerThousand": "Pridėta sekundžių už kiekvieną dovanotą 1000 ženklai",
       "secondsPerFollow": "Sekundės pridėtos už sekimą",
       "secondsPerSubscribe": "Sekundės pridedamos per prenumeratą",
@@ -16200,8 +16118,7 @@
     "points": {
       "title": "Ištikimi žiūrovai",
       "intro": "Žiūrovai gauna po tašką už kiekvieną minutę, kurią žiūri, ir po vieną tašką už kiekvieną 100 ženklai dovaną. Pokalbiai ir reakcijos nieko neuždirba, todėl taškai negali būti kaupiami.",
-      "empty": "Taškų dar nėra. Jie kaupiasi žmonėms stebint ir dovanojant.",
-      "widgetHint": "Pridėkite Lojalių žiūrovų valdiklį, kad šis sąrašas būtų rodomas sraute."
+      "empty": "Taškų dar nėra. Jie kaupiasi žmonėms stebint ir dovanojant."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16217,7 +16134,6 @@
         "connecting": "Jungiamasi"
       },
       "title": "Daugiatransliacijos paskirties vietos",
-      "intro": "Pradėkite transliaciją „Riftn“ vieną kartą, ir mes nemokamai perduosime ją į visas čia įjungtas platformas. Tai prasideda per kelias sekundes nuo transliacijos pradžios.",
       "add": "Pridėti paskirties vietą",
       "empty": "Paskirties vietų dar nėra. Pridėkite Twitch, YouTube, Kick ar bet kurį RTMP serverį.",
       "server": "Serverio URL",
@@ -16714,7 +16630,6 @@
       "day": "Diena",
       "month": "Mėnuo",
       "year": "Metai",
-      "sub": "Jūsų gimtadienis lieka privatus. Pasirinkite išvaizdą, ją galėsite bet kada pakeisti.",
       "birthday": "Gimimo data",
       "pick": "Pasirinkite gimtadienį",
       "invalid": "Įveskite visą gimimo datą.",
@@ -16723,12 +16638,10 @@
     },
     "name": {
       "title": "Jūsų vardas",
-      "placeholder": "Jūsų vardas",
-      "sub": "Šį vardą žmonės matys prie jūsų įrašų."
+      "placeholder": "Jūsų vardas"
     },
     "card": {
       "name": "Jūsų vardas",
-      "followers": "sekėjai",
       "interests": "Jūsų pomėgiai",
       "following": "sekami"
     },
@@ -16755,33 +16668,25 @@
     "preview": "Peržiūra",
     "username": {
       "title": "Jūsų @naudotojo vardas",
-      "sub": "Raidės, skaičiai ir pabraukimai. Vėliau galėsite pakeisti.",
       "yours": "@{{name}} – jūsų"
     },
     "photo": {
       "title": "Jūsų nuotrauka",
-      "sub": "Neprivaloma. Žmonės greičiau seka veidus.",
       "choose": "Pasirinkti nuotrauką",
       "change": "Pasirinkti kitą"
     },
     "interests": {
-      "title": "Jūsų pomėgiai",
-      "sub": "Pasirinkite bent 3. Jie bus pirmieji jūsų kategorijose."
+      "title": "Jūsų pomėgiai"
     },
     "people": {
       "title": "Jūsų žmonės",
-      "sub": "Bakstelėkite, kad sektumėte. Jų įrašai užpildys jūsų Sekamų srautą.",
-      "empty": "Šiuo metu pasiūlymų nėra. Skiltyje Naršyti rasite daugiau žmonių.",
       "followers": "Sekėjų: {{count}}"
     },
     "done": {
-      "title": "Atrodote puikiai, {{name}}",
-      "sub": "Nuo šiandien šią kortelę mato visi.",
-      "eyebrow": "Profilis aktyvus"
+      "title": "Atrodote puikiai, {{name}}"
     },
     "enter": "Įeiti į „Riftn“",
     "pickMore": "Pasirinkite dar {{count}}",
-    "cardHint": "Taip jus matys kiti žmonės",
     "followFailed": "Nepavyko pradėti sekti. Bandykite dar kartą."
   },
   "tokenPayments": {

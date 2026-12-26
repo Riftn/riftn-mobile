@@ -187,7 +187,7 @@ function ScheduledPostEditor({ post, onClose, onSaved }: { post: ScheduledPost; 
   });
   React.useEffect(() => {
     if (!info.isError) return;
-    toastError(t("common.failedToLoad", { defaultValue: "Failed to load" }));
+    toastError(t("common.failedToLoad", { defaultValue: "Couldn't load" }));
     onClose();
   }, [info.isError, onClose, t]);
   const nft = info.data;

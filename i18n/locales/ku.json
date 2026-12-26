@@ -886,7 +886,6 @@
   "chatBubble": {
     "light": "Vekirî",
     "allTitle": "Rengê bilqê ji bo hemû sohbetan",
-    "allHint": "Peyamên te di her sohbetê de reng dike. Rengê taybet ê sohbetekê hîn jî serdest e.",
     "resetTheme": "Vegerîne rengê bingehîn ê temayê",
     "orange": "Porteqalî",
     "pink": "Pembe",
@@ -895,7 +894,6 @@
     "blue": "Şîn",
     "violet": "Mor",
     "default": "Standard",
-    "onlyYou": "Peyamên te di vê sohbetê de reng dike. Tenê tu li ser vê cîhazê dibînî.",
     "title": "Rengê balonê"
   },
   "insights": {
@@ -3264,7 +3262,7 @@
     "aa2c45a2661e": "Tevgera Kling a bileztir bi dengê hevdemkirî",
     "aa86f8f06a80": "Sosyalîst",
     "ab9ea682af4e": "Zimanê orîjînal",
-    "abfe6d40e5fc": "Axaftin-bo-Nivîs",
+    "4dfe412f5171": "Axaftin-bo-Nivîs",
     "ad2cbb28a08f": "Tenê ji bo aboneyan",
     "adad75f48d49": "Dengê neyînî",
     "ae16d3d53b5c": "/editor",
@@ -4478,14 +4476,6 @@
     "extractDataDesc": "Kopiyeke hemû daneyên xwe daxe",
     "download": "Daxe",
     "dataExportSubmitted": "Daxwaza derxistina daneyan hat şandin. Dema daneyên te amade bin, tu yê e-nameyekê bistînî.",
-    "geoBlocking": "Astengkirina erdnîgarî",
-    "geoBlockingDesc": "Bikarhênerên ji welatên diyarkirî asteng bike da ku naveroka te nebînin",
-    "selectCountries": "Welatan ji bo astengkirinê hilbijêre...",
-    "countryBlocked": "welat hat astengkirin",
-    "countriesBlocked": "welat hatin astengkirin",
-    "blockCountries": "Welatan asteng bike",
-    "searchCountries": "Li welatan bigere...",
-    "noCountriesFound": "Tu welat nehat dîtin",
     "theme": "Rûkar",
     "layout": "Sêwiran",
     "media": "Medya",
@@ -4526,8 +4516,6 @@
     "autoPlay": "Vîdyoyan bixweber lê bide",
     "autoplayPausePrompt": "Mîhenga lêdana xweber",
     "autoPlayDesc": "Di herikê de vîdyoyan bixweber lê bide",
-    "autoPlayMuted": "Lêdana xweber bêdeng dest pê bike",
-    "autoPlayMutedDesc": "Vîdyoyên ku bi xwe tên lêdan her tim bê deng dest pê dikin",
     "showAnimations": "Anîmasyonan nîşan bide",
     "showAnimationsDesc": "Veguheztin û bandorên nerm çalak bike",
     "coinPlacement": "Cihê pereyê",
@@ -4604,10 +4592,6 @@
     "note": "Nîşe",
     "loginDescription": "Ji bo gihîştin û birêvebirina mîhengên hesabê xwe têkeve.",
     "account": "Hesab",
-    "activeChain": "Zincîra çalak",
-    "activeChainDesc": "Tora ku ji bo barkirin, bermayî û danûstandinan bikar tînî hilbijêre.",
-    "chainSwitchUnavailable": "Guhertina zincîrê heta ku em piştgiriya pir-zincîrî temam bikin, demkî ne berdest e. Li bendê bimîne!",
-    "chainActive": "Çalak",
     "gasSponsorship": "Sponsorgeriya gazê",
     "gasActive": "Çalak",
     "gasOff": "Girtî",
@@ -4617,7 +4601,6 @@
     "dataSaverDesc": "Bikaranîna wêne û vîdyoyê kêm bike",
     "highQualityImages": "Wêneyên kalîteya bilind",
     "highQualityImagesDesc": "Her dem yên orîjînal bar bike. Dîmendera tijî jixwe wisa dike",
-    "comingSoon": "Di nêzîk de",
     "accountPrivacy": "Nepenîtiya hesabê",
     "accountPrivacyDesc": "Hesabê taybet, şopîneran veşêre",
     "activeSessions": "Danişînên çalak",
@@ -4843,7 +4826,6 @@
       "hintDeny": "Ji sîstemên AI û crawlerên ku rêzê li vê sînyalê digirin tê xwestin ku li ser deng, karên hunerî û nivîsên te perwerde nebin. Crawlerên ku sînyalê paşguh dikin bi wê nayên astengkirin.",
       "saved": "Tercîha perwerdehiya AI hat tomarkirin"
     },
-    "chainIdLabel": "Nasnameya zincîrê: {{id}}",
     "exportPkConfirmPhrase": "EZ FÊM DIKIM",
     "exportPkCopy": "Mifteya taybet kopî bike",
     "e2eAutomatic": "Otomatîkî",
@@ -7521,7 +7503,6 @@
     "loadFailed": "Herikînên te nehatin barkirin. Ji bo dîsa biceribînî, ber bi jêr ve bikişîne.",
     "mobileIntro": "Herikîn li ser webê, li ser kanvasê tên çêkirin û xebitandin. Li vir tu dikarî herikînên li ser hesabê xwe bixwînî, parve bikî, navê wan biguherînî û rêk û pêk bikî.",
     "mobileIntroReadOnly": "Herikînên li ser hesabê xwe bixwîne, parve bike, navê wan biguherîne û rêk û pêk bike.",
-    "newFlowOnCanvas": "Herikîna nû li ser kanvasê",
     "noFlows": "Hîn di hesabê te de herikîn tune.",
     "node": "Girêk",
     "nodeCount_one": "{{count}} girêk",
@@ -7543,7 +7524,6 @@
     "audioSavePending": "Deng amade ye, lê tomarkirina wê li pirtûkxaneya taybet li bendê ye. Bidomîne da ku wê bigirî.",
     "freeResultUnknown": "Bersiva erka belaş qut bû. Ew ê bixweber dîsa neyê şandin. Erka belaş dîsa biceribîne hilbijêre, paşê bidomîne; dayîna te û karên din tên parastin.",
     "formAuthor": "Flowê biguherîne",
-    "formAuthorHint": "Flowekê bi têketinên cureyî ava bike. Li vir tomar bike, an li ser kanvasa webê rêz bike.",
     "chooseSavedMedia": "Medyaya tomarkirî hilbijêre",
     "model": "Model",
     "formInput": "Têketin: {{handle}}",
@@ -8713,7 +8693,6 @@
       "rightNotHeld": "Tu bi xwe ne xwediyê vî mafî yî",
       "customTitle": "Sernavê taybet",
       "customTitlePlaceholder": "Rêveber",
-      "customTitleHint": "Li şûna nîşana Rêveber a xwerû tê nîşandan.",
       "saveChanges": "Guhertinan tomar bike",
       "promote": "Bilind bike",
       "tabs": {
@@ -8775,7 +8754,6 @@
       "muteTitle": "{{name}} bêdeng bike",
       "banTitle": "{{name}} qedexe bike",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} ji {{max}}",
       "moveRuleUp": "Rêgezê ber bi jor ve bibe",
       "moveRuleDown": "Rêgezê ber bi jêr ve bibe",
       "deleteRule": "Qaîdeyê jê bibe",
@@ -8865,7 +8843,6 @@
       "inviteExpiryLabel": "Diqede",
       "inviteLimitLabel": "Sînorê endaman",
       "inviteRequireApproval": "Pejirandina rêveber bixwaze",
-      "inviteRequireApprovalHint": "Kesên ku vê girêdanê bikar tînin divê berî ku tevlî bibin werin pejirandin.",
       "createLink": "Girêdanê biafirîne",
       "noInvites": "Hîn girêdanên vexwendinê tune ne. Yekê biafirîne da ku mirovan rasterast vexwînî.",
       "permissionsUpdated": "Destûr hatin nûvekirin",
@@ -8879,10 +8856,7 @@
         "fifteenMinutes": "15 xulek",
         "oneHour": "1 saet"
       },
-      "slowModeOffHint": "Endam dikarin bêyî derengmayînê peyaman bişînin.",
-      "slowModeOnHint": "Endam dikarin her {{label}} peyamekê bişînin. Rêvebir ji vê yekê azad in.",
       "defaultPermissions": "Destûrên xwerû yên endaman",
-      "defaultPermissionsHint": "Tiştê ku her kes dikare li vir bike heya ku mafê rêveberiyê tiştekî din nebêje.",
       "slowModeTitle": "Moda hêdî",
       "log": {
         "verbs": {
@@ -9004,7 +8978,6 @@
       "cleared": "Her kes dikare dîsa tevlî bibe",
       "saveFailed": "Qaîdeya xwediyan nehat tomarkirin",
       "title": "Tenê xwedî",
-      "explain": "Tenê berîkên ku vê tokenê digirin dikarin tevlî bibin û sohbet bikin. Dema kesek tevlî dibe bermayî ji zincîrê tên xwendin.",
       "which": "Token",
       "dehubTokens": "Tokenên Riftn",
       "otherToken": "Tokeneke din",
@@ -9019,18 +8992,11 @@
       "bannedWords": "Peyvên qedexekirî",
       "floodMax": "Peyamên {{count}}",
       "saved": "Hat tomarkirin",
-      "wordCount": "{{count}} peyv",
       "title": "Moderasyona otomatîk",
-      "hint": "Peyamekê berî ku kes bibîne asteng dike û ji şandiyar re dibêje çima. Xwedî û rêveber qet nayên astengkirin.",
-      "enabled": "Moderasyona otomatîk vekirî ye",
-      "bannedWordsHint": "Her rêzê yek an bi bêhnokê. Tenê peyvên tevahî, û nivîsînên bi valahî yên wek s.c.a.m jî tên girtin.",
       "bannedWordsPlaceholder": "xapandin\nrug pull",
       "blockLinks": "Girêdanan asteng bike",
-      "blockLinksHint": "Girêdanên derveyî malperê û vexwendinên Telegram/Discord. Girêdanên Riftn hêj dixebitin.",
       "repeats": "Dubarekirinan asteng bike",
-      "repeatsHint": "Nahêle kesek di nav 10 xulekan de heman rêzê dîsa bişîne.",
       "flood": "Dijî-lehiyê",
-      "floodHint": "Ji bo her kesî herî zêde {{max}} peyam her {{seconds}} çirkeyan.",
       "noAccess": "Tenê xwedî û rêveber dikarin van mîhengan biguherînin.",
       "saveFailed": "Nehat tomarkirin. Dîsa biceribîne.",
       "saveWords": "Peyvan tomar bike",
@@ -9051,10 +9017,8 @@
     "changeBanner": "Bannerê biguherîne",
     "changeAvatar": "Wêneyê biguherîne",
     "buyBot": {
-      "title": "Bota kirînê",
       "any": "Her mezinahî",
       "enabled": "Hişyariyên kirînê biweşîne",
-      "hint": "Her kirîna ${{symbol}} di vê sohbetê de diweşîne, nêzîkî xulekekê piştî ku diqewime.",
       "minUsd": "Kirîna herî piçûk a ku tê weşandin",
       "noToken": "Ji sernavê komê tokenekê girê bide (biguherîne, paşê Ticker) û her kirîn di vê sohbetê de xuya dibe.",
       "unsupported": "${{symbol}} li ser zincîr an cureyê poolê ye ku bota kirînê hêj naşopîne. Piştgirîkirî: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism û Avalanche (poolên bi şêweya Uniswap v2/v3)."
@@ -13132,16 +13096,12 @@
     },
     "checklist": {
       "title": "Destpêkirin",
-      "subtitle": "Çend gavên kurt ji bo ku tu xwe li ser Riftn saz bikî.",
       "progress": "{{done}} ji {{total}} qediya",
-      "go": "Min bibe wir",
       "done": "Wekî qediyayî nîşan bike",
-      "skip": "Vê gavê derbas bike",
       "dismiss": "Gavên destpêkirinê veşêre",
       "reopen": "Rêberê veke",
       "finishedTitle": "Ev hemû bû — te baş kir.",
-      "finishedBody": "Spas ji bo ku te ji me re got ka her gav çawa çû. Bersivên te rasterast diçin cem kesên ku vê ava dikin.",
-      "chip": "Destpêkirin"
+      "finishedBody": "Spas ji bo ku te ji me re got ka her gav çawa çû. Bersivên te rasterast diçin cem kesên ku vê ava dikin."
     },
     "rating": {
       "question": "Ma ev hêsan bû?",
@@ -13591,7 +13551,6 @@
     "app": {
       "newDesign": "Sêwirana nû",
       "yourDesigns": "Sêwiranên te",
-      "noDesigns": "Sêwiranên ku tu çêdikî li ser vê telefonê tên tomarkirin û li vir xuya dibin.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Çîrok",
       "aspectPost": "Biweşîne",
@@ -18098,21 +18057,14 @@
   "liveStudio": {
     "controls": {
       "title": "Kontrolên bilez",
-      "intro": "Ji bo navbera weşanê. Her bişkok ji bo hemû temaşevanan, di sepanê de û di OBS de, dimîne heta ku tu wê vegerînî.",
       "alertsPaused": "Hişyariyan rawestîne",
-      "alertsPausedHint": "Li ser ekranê hişyariyên diyarî, şopandin an qaîdeyan tune ne. Hejmarker, armanc û qutiya sohbetê berdewam dikin.",
       "soundsMuted": "Dengên hişyariyan bêdeng bike",
-      "soundsMutedHint": "Qaîdeyên te êdî deng lê nadin.",
       "readAloudMuted": "Xwendina bi deng rawestîne",
-      "readAloudMutedHint": "Peyamên diyariyan û rêzên qaîdeyan êdî nayên xwendin.",
       "failed": "Ew bişkok neguherî. Dîsa biceribîne."
     },
     "title": "Studyoya Zindî",
-    "subtitle": "Hişyarî û widget ji bo weşanên te",
-    "intro": "Her tiştê ku tu li vir zêde dikî, ji bo her temaşevanî di sepana Riftn de li ser weşanên te xuya dibe — çi tu ji telefona xwe, ji gerokê, ji karta girtinê an ji kodkerekê zindî biweşînî.",
     "open": "Studyoya Zindî veke",
     "settingsLinkTitle": "Hişyarî û widget",
-    "settingsLinkBody": "Hişyariyên bexşîşê, armanc û bêtir li ser weşanên te, di Live Studio de tên sazkirin.",
     "preview": "Pêşdîtin",
     "landscape": "Asoyî",
     "portrait": "Portre",
@@ -18124,7 +18076,6 @@
     "visible": "Li ser weşanê nîşan bide",
     "remove": "Widgetê rake",
     "settings": "Mîheng",
-    "selectHint": "Widgetekê hilbijêre da ku wê biguherînî.",
     "noSettings": "Di vê widgetê de tiştek ji bo sazkirinê tune ye.",
     "test": "Hişyariyên Ceribandinê",
     "testHint": "Hişyariyên ceribandinê tenê li vir tên lêdan, li tu derê din na. Temaşevan qet wan nabînin.",
@@ -18168,30 +18119,6 @@
       "streamer_level": "Asta weşanger",
       "tip_jar": "Kûpa diyariyan"
     },
-    "hints": {
-      "spin_wheel": "Cihê ku çerxên di qaîdeyên te de dizivirin",
-      "tip_alert": "Her bexşîşê li gorî asta wê pîroz dike",
-      "follow_alert": "Her şopînerê nû nîşan dide",
-      "subscribe_alert": "Her aboneyê nû nîşan dide",
-      "share_alert": "Dema ku kesek weşana te parve dike nîşan dide",
-      "join_alert": "Pêşwaziya her temaşevanî dike dema ku tê",
-      "goal_bar": "Bexşîş an şopîneran ber bi armancekê ve dişopîne",
-      "top_supporters": "Kesên ku di vê weşanê de herî zêde bexşîş dane te",
-      "viewer_count": "Çend kes temaşe dikin",
-      "text": "Rêzek nivîsê an sêyeka jêrîn",
-      "frame": "Sînorek li dora weşana te",
-      "stream_timer": "Nîşan dide ku tu çiqas dem e weşanê dikî",
-      "reaction_counter": "Her reaksiyona ku weşana te distîne dihejmêre",
-      "event_feed": "Diyariyên dawî, şopîner, abone û kesên ku weşana te parve dikin",
-      "chat_box": "Peyamên sohbeta weşana te li ser ekranê nîşan dide",
-      "ticker": "Rêzek ji nivîsa te ya ku li ser ekranê diherike",
-      "rule_alert": "Cihê ku hişyariyên qaîdeyên te lê xuya dibin",
-      "poll": "Rapirsiya te ya zindî, bi bişkokeke dengdanê ji bo her vebijarkê",
-      "subathon_timer": "Jimartinek berevajî ku diyarî, şopandin û abonetî wê dirêj dikin",
-      "points_board": "Temaşevanên te yên herî jor li gorî xalên ji temaşekirin û diyariyan",
-      "streamer_level": "Asta te ya weşanger û rêzeya hefteyî, ji profîla te",
-      "tip_jar": "Kûpek ku gava diyariyên bi pere tên tije dibe"
-    },
     "fields": {
       "style": "Şêwaz",
       "celebration": "Pîrozbahî",
@@ -18230,12 +18157,9 @@
     "obs": {
       "title": "Bi OBS re bi kar bîne",
       "connected": "OBS girêdayî",
-      "notConnected": "OBS ne girêdayî ye",
       "showIn": "Widgetên xwe nîşan bide",
       "inApp": "Di sepana Riftn de",
-      "inAppHint": "Sepana her temaşevanî wan li ser weşana te xêz dike. Ji telefona te, gerokê, kartek girtinê an OBS dixebite, û ji bo te belaş e.",
       "inVideo": "Di vîdyoya min de (OBS)",
-      "inVideoHint": "OBS wan di wêneyê te de dişewitîne, da ku ew di dubarekirinên te û li her deverê ku weşana te tê temaşekirin de bin.",
       "warnDoubles": "Rûpûşa OBS-ê ya te girêdayî ye, lê widgetên te jî ji bo nîşandanê di sepana Riftn de hatine mîhengkirin, ji ber vê yekê temaşevan her hişyariyê du caran dibînin.",
       "switchToVideo": "Li şûna wê, wan di vîdyoya min de nîşan bide",
       "warnNoObs": "Niha ti rûpûşa OBS-ê ne girêdayî ye. Heta ku tu çavkaniya gerokê lê zêde nekî, temaşevan widgetên te nabînin.",
@@ -18253,7 +18177,6 @@
       "wheelSegments": "Beşên çerxê, her yek li rêzekê",
       "wheelHint": "Di navbera 2 û 12an de. Riftn hildibijêre ku çerx li ku raweste, ji ber vê yekê her kesê ku temaşe dike heman encamê dibîne. Ji bo navkirina wê {result} di çalakiyeke hişyariyê, xwendina bi deng an sohbetê de bi kar bîne.",
       "title": "Rêgez",
-      "intro": "Dema ku tiştek li ser weşana te diqewime, Riftn tiştê ku tu hildibijêrî dike: hişyariyekê nîşan dide, dengekî lê dide, tiştekî bi dengekî bilind dixwîne, di sohbeta te de diweşîne an jî Discorda te agahdar dike.",
       "add": "Qaîdeyekê lê zêde bike",
       "limit": "Tu gihîştî sînorê {{count}} qaîdeyan.",
       "loadFailed": "Qaîdeyên te nehatin barkirin. Ji bo ku dîsa biceribînî rûpelê nû bike.",
@@ -18375,7 +18298,6 @@
       "votes_one": "{{count}} deng",
       "votes_other": "{{count}} deng",
       "replaceHint": "Destpêkirina rapirsiyeke nû ya vekirî digire.",
-      "widgetHint": "Rapirsiya te ya zindî nîşan dide. Di sepana Riftn de temaşevan ji bo dengdanê li vebijarkekê dixin; di OBS de ji mirovan re dibêje ku di sohbetê de {{command}} û hejmarekê binivîsin.",
       "sample": {
         "a": "Tiştekî nû",
         "b": "Bijareyeke kevn",
@@ -18384,19 +18306,16 @@
     },
     "moderation": {
       "title": "Moderasyona sohbetê",
-      "intro": "Qaîdeyên sohbeta di bin hemû weşanên te de. Ew qet nagihîjin sohbeta sereke ya Riftn: kesê ku tu li vir qedexe bikî hîn jî dikare li her derê din biaxive.",
       "loadFailed": "Mîhengên moderasyona te nehatin barkirin. Ji bo ku dîsa biceribînî rûpelê nû bike.",
       "save": "Qaîdeyên sohbetê tomar bike",
       "saved": "Qaîdeyên sohbetê hatin tomarkirin.",
       "saveFailed": "Ew guhertin nehat tomarkirin.",
       "slowMode": "Moda hêdî",
-      "slowModeHint": "Her temaşevan çiqas di navbera peyaman de li bendê dimîne. Tu û moderatorên te qet li bendê namînin.",
       "off": "Girtî",
       "seconds_one": "{{count}} çirke",
       "seconds_other": "{{count}} çirke",
       "followersOnly": "Tenê şopîner",
       "subscribersOnly": "Tenê ji bo aboneyan",
-      "subscribersOnlyHint": "Mîhenga tenê şopîneran betal dike.",
       "bannedWords": "Peyvên qedexekirî",
       "bannedWordsHint": "Bi vergulan ji hev veqetîne. Nivîsandina peyvekê tîp bi tîp jî vê qedexeyê derbas nake.",
       "wordAction": "Dema ku kesek yekê bi kar tîne",
@@ -18430,7 +18349,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Jimartinek berevajî li ser weşana te. Her diyariya bi pere, şopandin û abonetî dem lê zêde dike, ji ber vê yekê temaşevan te zindî dihêlin.",
       "secondsPerThousand": "Çirkeyên ku ji bo her 1,000 token diyarî tên zêdekirin",
       "secondsPerFollow": "Çirkeyên ku ji bo her şopandinê tên zêdekirin",
       "secondsPerSubscribe": "Çirkeyên ku ji bo her abonetiyê tên zêdekirin",
@@ -18442,18 +18360,15 @@
       "stop": "Rawestîne",
       "addFive": "5 xulek lê zêde bike",
       "removeFive": "5 xulek kêm bike",
-      "failed": "Ew nexebitî. Dîsa biceribîne.",
-      "widgetHint": "Jimartina paşve ya subathona te nîşan dide. Wê ji panela Subathonê di Live Studioyê de dest pê bike."
+      "failed": "Ew nexebitî. Dîsa biceribîne."
     },
     "points": {
       "title": "Temaşevanên dilsoz",
       "intro": "Temaşevan ji bo her xuleka ku te temaşe dikin xalekê û ji bo her 100 token ku diyarî dikin xalekê qezenc dikin. Sohbet û bertek tiştekî qezenc nakin, ji ber vê yekê xal bi xapandinê nayên berhevkirin.",
-      "empty": "Hîn xal tune ne. Gava mirov temaşe dikin û diyarî didin ew zêde dibin.",
-      "widgetHint": "Ji bo nîşandana vê lîsteyê li ser weşanê widgeta Temaşevanên dilsoz lê zêde bike."
+      "empty": "Hîn xal tune ne. Gava mirov temaşe dikin û diyarî didin ew zêde dibin."
     },
     "destinations": {
       "title": "Armancên pirweşanê",
-      "intro": "Carekê li ser Riftn zindî biweşîne û em weşana te belaş digihînin her platforma ku li vir vekirî ye. Di nav çend çirkeyan de piştî ku tu zindî diweşînî dest pê dike.",
       "add": "Armancê zêde bike",
       "empty": "Hîn armanc tune ne. Twitch, YouTube, Kick an her serverekî RTMP zêde bike.",
       "label": "Nav (vebijarkî)",
@@ -18478,24 +18393,17 @@
     },
     "groups": {
       "stream": "Dest bi weşana zindî bike",
-      "streamHint": "Guhertinên dema weşanê, cihê ku weşana te lê tê şandin û lînka OBS.",
       "overlay": "Overlay",
       "viewers": "Temaşevan",
-      "viewersHint": "Pirsên dengdanê, demjimêr, xalan û xelatan ku temaşevanan dixin nav weşanê.",
       "chat": "Chat",
-      "chatHint": "Botê chatê û rêzikên chatê yên di bin weşanên te de.",
       "replays": "Piştî weşanê",
-      "replaysTab": "Piştî",
-      "replaysHint": "Weşana te ya dawî çawa derbas bû û klîpên ku hêjayî parvekirinê ne."
+      "replaysTab": "Piştî"
     },
     "bot": {
       "title": "Botê chatê",
-      "intro": "Hev-mêvandarê chatê ya weşana te. Silav li kesên nû dike, bersiva pirsên li ser te û weşanê dide, ji kesên dereng beşdar dibin re dibêje wan çi ji dest çûye û chatê ya bêdeng dixe nîqaşê. Ew tenê di weşanên te yên xwe de, dema tu zindî yî, diaxive.",
       "enabled": "Botê chatê",
-      "enabledHint": "Heta tu wê çalak nekî, neçalak e. Gava tu wê neçalak dikî, ew yekser bêdeng dibe.",
       "about": "Ew li ser te çi dizane",
       "aboutPlaceholder": "Tu kî yî, tu çi weşan dikî, bernameya te û tu li ku derê dikarî bibînî. Nimûne: Hunermendeke abstrakt û hezkereke muzîka metalê. Sêşem/Înişem/Şemî saet 8 êvarê ET zindî ye. Lînka Discordê di profîla min de ye.",
-      "aboutHint": "Ew li gorî van agahiyan, sernavê weşana te û chatê bersivê dide. Ger nizanibe, bêdeng dimîne",
       "personality": "Kesayet",
       "personalities": {
         "chill": "Aram",
@@ -18510,15 +18418,10 @@
         "lots": "Gelek"
       },
       "greet": "Silavê li kesên ku cara yekem beşdarî chatê dibin bike",
-      "greetHint": "Ji bo her kesî di her weşanê de tenê yek pêşwazî",
       "answer": "Pirsan bersiv bide",
-      "answerHint": "Tu çi çêdikî?», «Weşana din kengî ye?",
       "catchUp": "Tevlî yên ku dereng tên bike",
-      "catchUpHint": "«Min çi winda kir?» kurteya weşanê heta niha werdigire",
       "wakeQuiet": "Chatê yê bêdeng hişyar bike",
-      "wakeQuietHint": "Piştî çend xulekên bêdengiyê, ji chatê pirsêkê dipirse",
       "commandButtons": "Fermanên min wekî bişkokan nîşan bide",
-      "commandButtonsHint": "Fermanên te yên !commands ji Rêgezên weşanê li jor qutiya chatê xuya dibin da ku temaşevan bikaribin lê bitikînin",
       "commandsLabel": "Fermanên chatê",
       "safety": "Ew wekî @assistant dişîne, tu carî li ser pere an tokenan napeyive û ji bo te tu sozê nade.",
       "save": "Botê chatê tomar bike",
@@ -19030,7 +18933,6 @@
       "day": "Roj",
       "month": "Meh",
       "year": "Sal",
-      "sub": "Rojbûna te taybet dimîne. Dîmenekê hilbijêre, tu dikarî her dem biguherînî.",
       "birthday": "Dîroka jidayikbûnê",
       "pick": "Rojbûna xwe hilbijêre",
       "invalid": "Dîroka xwe ya jidayikbûnê ya tevahî binivîse.",
@@ -19039,12 +18941,10 @@
     },
     "name": {
       "title": "Navê te",
-      "placeholder": "Navê te",
-      "sub": "Ev navê ku kes li ser şandiyên te dibînin e."
+      "placeholder": "Navê te"
     },
     "card": {
       "name": "Navê te",
-      "followers": "şopîner",
       "interests": "Berjewendiyên te",
       "following": "dişopîne"
     },
@@ -19071,33 +18971,25 @@
     "preview": "Pêşdîtin",
     "username": {
       "title": "@navêbikarhêner ê te",
-      "sub": "Tîp, hejmar û xêzikên jêrîn. Tu dikarî paşê biguherînî.",
       "yours": "@{{name}} ya te ye"
     },
     "photo": {
       "title": "Wêneya te",
-      "sub": "Ne mecbûrî. Kes rûyan zûtir dişopînin.",
       "choose": "Wêneyekê hilbijêre",
       "change": "Yekî din hilbijêre"
     },
     "interests": {
-      "title": "Berjewendiyên te",
-      "sub": "Herî kêm 3 hilbijêre. Ew di kategoriyên te de pêşî tên."
+      "title": "Berjewendiyên te"
     },
     "people": {
       "title": "Kesên te",
-      "sub": "Ji bo şopandinê bitikîne. Şandiyên wan herika te ya Dişopîne tije dikin.",
-      "empty": "Niha pêşniyar tune. Di Keşfê de kesên zêdetir hene ku bibînî.",
       "followers": "{{count}} şopîner"
     },
     "done": {
-      "title": "Baş xuya dike, {{name}}",
-      "sub": "Ji îro pê ve her kes vê kartê dibîne.",
-      "eyebrow": "Profîl zindî ye"
+      "title": "Baş xuya dike, {{name}}"
     },
     "enter": "Bikeve Riftn",
     "pickMore": "{{count}} zêdetir hilbijêre",
-    "cardHint": "Kes dê te bi vî awayî bibînin",
     "followFailed": "Nehat şopandin. Dîsa biceribîne."
   },
   "tokenPayments": {
@@ -20498,9 +20390,7 @@
       "failed": "Tiştek çewt çû. Dîsa biceribîne."
     },
     "studio": {
-      "chat": "Nivîsîna di chatê de jî wê xwarin dide: her peyama ku tu di Chat-a Giştî an komê de dişînî xwarinokek e (di her deqeyê de yek, rojê heta 10). Her kes dikare rojê carekê li ser navê te di chatê de bitikîne da xelatekê bide wê, û tu dikarî bi pereyên StreamWich yên di Arcade de jê re xwarinok bikirî.",
       "title": "Heywana malê ya weşanê",
-      "intro": "Heywanek piçûk e ku dema tu weşan dikî dixwe: ji bo her 5 deqeyên zindîbûnê xwarinokek. Her ku dixwe mezin dibe, piştî rojekê bê xwarin radizê û qet namire.",
       "name": "Nav",
       "namePlaceholder": "Navê heywana xwe binivîse",
       "color": "Reng",
@@ -20513,7 +20403,6 @@
       "feeding": "Temaşevan dikarin bi xalanên kanalê wê xwarinê bidin",
       "cost": "Xal ji bo her xwarinê",
       "rules": "Her temaşevan dikare rojê heta 20 xwarinan bide wê. Xalan nirxê pereyê naxwazin.",
-      "requests": "Daxwazên te yên ku hîn li benda bersivê ne li tabloya Daxwazan jî xwarinê didin wê: piştî derketina wê ji hêkê, her yek rojê 1 xwarin, bi giştî heta 3 rojê.",
       "feeders": "Yê ku herî zêde xwarin daye wê"
     }
   },

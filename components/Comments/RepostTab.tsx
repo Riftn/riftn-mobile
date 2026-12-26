@@ -6,7 +6,6 @@ import {
   Text,
   FlatList,
   Pressable,
-  ActivityIndicator,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -21,7 +20,6 @@ import {
   RepostUser,
 } from "../../services/repost.service";
 import { getAvatarUrl, getBadgeUrl } from "../../libs/misc";
-import { truncate } from "../../libs/strings.util";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { PAGE_LEAD } from "../../libs/pageLead";
 
@@ -35,7 +33,7 @@ interface RepostUserRowProps {
 const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => {
   const { t: _copy } = _useCopy();
   const displayName =
-    item.displayName || item.username || truncate(item.address, 12, "..");
+    personName(item);
   const hasUsername = !!item.username;
   const avatarUrl = getAvatarUrl(item.avatarImageUrl);
   const badgeImage = item.hideBadgeAndBalance
@@ -170,9 +168,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
   const footer = useMemo(() => {
     if (loadingMore) {
       return (
-        <View style={{ paddingVertical: 24, alignItems: "center" }}>
-          <ActivityIndicator size="small" color="#F9FBFF" />
-        </View>
+        <PageContentSkeleton section round count={1} style={{ paddingVertical: 12 }} />
       );
     }
     return <View style={{ height: 24 }} />;
@@ -215,6 +211,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
   );
 };
 
+import { personName } from "../../libs/person-name";
 import { StyleSheet } from "react-native";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";

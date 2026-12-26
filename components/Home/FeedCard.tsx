@@ -1371,6 +1371,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       navigation.navigate(ScreenNames.ShortsViewer, {
         initialIndex: 0,
         initialItems: [{ ...item, postType: 'feed-images', imageUrls: galleryImages }],
+        initialThumbnail: galleryImages[index],
         feedParams: { brainrot: true, fromId: String(tokenId) },
       });
       return;

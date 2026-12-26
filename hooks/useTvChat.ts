@@ -187,7 +187,7 @@ export function useRoomChat(room: ChatRoom, enabled = true) {
       );
       if (error) {
         log.error("send failed", error);
-        toastError(error, _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+        toastError(error, _copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
         throw error;
       }
     },
@@ -255,7 +255,7 @@ export function useRoomChat(room: ChatRoom, enabled = true) {
       );
       if (error) {
         log.error("delete failed", error);
-        toastError(error, _copy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" }));
+        toastError(error, _copy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" }));
         void queryClient.invalidateQueries({ queryKey: [QUERY_KEY, channelId] });
       }
     },

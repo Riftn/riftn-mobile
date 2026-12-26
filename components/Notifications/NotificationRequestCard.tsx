@@ -236,7 +236,7 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, onReplying, tran
         <Pressable
           onPress={() => onOpen(item)}
           className="bg-theme-neutrals-800"
-          style={{ marginTop: 8, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16 }}
+          style={{ marginTop: 8, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 8 }}
         >
           <Icon name={isClip ? "Play" : "Mic"} size={13} color="#F4F4F5" />
           <Text style={{ color: "#F4F4F5", fontSize: 13, fontWeight: "600" }}>

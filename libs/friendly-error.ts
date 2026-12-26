@@ -65,7 +65,7 @@ export function isNetworkFailure(error: unknown): boolean {
 /** The one line shown for any connection failure, in the reader's language. */
 export function networkFriendlyText(): string {
   return translateCopy('netError.friendly', {
-    defaultValue: 'Connection problem. Please check your internet and try again.',
+    defaultValue: 'Connection problem. Check your internet and try again.',
   });
 }
 
@@ -95,7 +95,7 @@ export function friendlyErrorText(message: string): string {
   if (RUNTIME_ERROR.test(message)) return genericFailureText();
   const trimmed = message.trim();
   if (SIGNED_OUT.test(trimmed)) {
-    return translateCopy('copy.94f5e55e39ef', { defaultValue: 'Session expired. Please sign in again.' });
+    return translateCopy('copy.94f5e55e39ef', { defaultValue: 'Session expired. Sign in again.' });
   }
   if (!ERROR_LABEL.test(trimmed)) return message;
   // "[Error: x]" is how a thrown error prints when stringified whole.

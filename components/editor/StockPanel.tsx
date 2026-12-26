@@ -72,7 +72,7 @@ export default function StockPanel({ onAdd, at, scope, subscribe, onStart }: { o
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       {KINDS.map(([k, label]) => <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: k === kind }}
         onPress={() => { if (k !== kind) { invalidate(); setKind(k); setOrientation("all"); } }}
-        disabled={!!importing} className={`rounded-full px-4 py-2 ${kind === k ? "bg-white" : "bg-white/10"}`}>
+        disabled={!!importing} className={`rounded-lg px-4 py-2 ${kind === k ? "bg-white" : "bg-white/10"}`}>
         <Text className={kind === k ? "text-black" : "text-white"}>{t(label)}</Text>
       </Pressable>)}
     </ScrollView>

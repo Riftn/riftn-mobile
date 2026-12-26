@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Rangi ya kiputo",
     "allTitle": "Rangi ya kiputo kwa gumzo zote",
-    "allHint": "Hupaka rangi ujumbe wako katika kila gumzo. Rangi ya gumzo yenyewe bado ndiyo inayoshinda.",
     "resetTheme": "Rejesha kwenye chaguo-msingi la mandhari"
   },
   "netError": {"friendly": "Tatizo la muunganisho. Tafadhali angalia intaneti yako kisha ujaribu tena."},
@@ -798,7 +797,7 @@
     "aa2c45a2661e": "Mwendo wa Kling wa kasi zaidi na sauti iliyosawazishwa",
     "aa86f8f06a80": "Mjamaa",
     "ab9ea682af4e": "Lugha ya Asili",
-    "abfe6d40e5fc": "Uandishi wa sauti kutoka kwa sauti",
+    "4dfe412f5171": "Uandishi wa sauti kutoka kwa sauti",
     "ad2cbb28a08f": "Msajili Pekee",
     "adad75f48d49": "Kutengwa",
     "ae16d3d53b5c": "/mhariri",
@@ -3506,14 +3505,6 @@
     "extractDataDesc": "Pakua nakala ya data yako yote",
     "download": "Pakua",
     "dataExportSubmitted": "Ombi la kuhamisha data limewasilishwa. Utapokea barua pepe data yako itakapokuwa tayari.",
-    "geoBlocking": "Kuzuia kwa Eneo",
-    "geoBlockingDesc": "Zuia watumiaji kutoka nchi fulani kutazama maudhui yako",
-    "selectCountries": "Chagua nchi za kuzuia...",
-    "countryBlocked": "nchi imezuiwa",
-    "countriesBlocked": "nchi zimezuiwa",
-    "blockCountries": "Zuia Nchi",
-    "searchCountries": "Tafuta nchi...",
-    "noCountriesFound": "Hakuna nchi zilizopatikana",
     "theme": "Mandhari",
     "layout": "Mpangilio",
     "media": "Vyombo vya Habari",
@@ -3553,8 +3544,6 @@
     "autoPlay": "Cheza Video Kiotomatiki",
     "autoplayPausePrompt": "Mpangilio wa kucheza kiotomatiki",
     "autoPlayDesc": "Cheza video kiotomatiki kwenye mlisho",
-    "autoPlayMuted": "Anza kucheza kiotomatiki bila sauti",
-    "autoPlayMutedDesc": "Video zinazocheza zenyewe huanza bila sauti kila wakati",
     "showAnimations": "Onyesha Michoro",
     "showAnimationsDesc": "Washa mipito laini na athari",
     "coinPlacement": "Uwekaji wa Sarafu",
@@ -3631,10 +3620,6 @@
     "note": "Dokezo",
     "loginDescription": "Ingia ili kufikia na kusimamia mipangilio ya akaunti yako.",
     "account": "Akaunti",
-    "activeChain": "Mnyororo Amilifu",
-    "activeChainDesc": "Chagua mtandao utakaotumia kwa upakiaji, salio na miamala.",
-    "chainSwitchUnavailable": "Kubadilisha mnyororo kumesitishwa kwa muda wakati tunakamilisha usaidizi wa minyororo mingi. Endelea kufuatilia!",
-    "chainActive": "Amilifu",
     "gasSponsorship": "Dhamana ya Gesi",
     "gasActive": "Amilifu",
     "gasOff": "Zima",
@@ -3644,7 +3629,6 @@
     "dataSaverDesc": "Punguza matumizi ya picha na video",
     "highQualityImages": "Picha za Ubora wa Juu",
     "highQualityImagesDesc": "Pakia asili kila wakati. Skrini nzima tayari inafanya hivyo",
-    "comingSoon": "Hivi karibuni",
     "accountPrivacy": "Faragha ya Akaunti",
     "accountPrivacyDesc": "Akaunti ya faragha,ficha wafuasi",
     "activeSessions": "Vikao Amilifu",
@@ -3930,7 +3914,6 @@
       "hintDeny": "Mifumo ya AI na watambaaji wanaoheshimu ishara hii wanaombwa kutofundisha juu ya sauti, sanaa na uandishi wako. Matambaa yanayopuuza ishara hayazuiliwi nayo.",
       "saved": "Upendeleo wa mafunzo ya AI umehifadhiwa"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "NAELEWA",
     "exportPkCopy": "Nakili ufunguo wa faragha",
     "e2eAutomatic": "Kiotomatiki",
@@ -6093,7 +6076,6 @@
     "loadFailed": "Imeshindwa kupakia mito yako. Vuta chini ili ujaribu tena.",
     "mobileIntro": "Mito hujengwa na kuendeshwa kwenye turubai kwenye wavuti. Hapa unaweza kusoma, kushiriki, kuipa jina upya na kupanga mito kwenye akaunti yako.",
     "mobileIntroReadOnly": "Soma, shirikisha,ipa jina upya na upange mito kwenye akaunti yako.",
-    "newFlowOnCanvas": "Mtiririko mpya kwenye turubai",
     "noFlows": "Hakuna mito kwenye akaunti yako bado.",
     "node": "Nodi",
     "nodeCount_one": "{{count}} nodi",
@@ -6117,7 +6099,6 @@
     "audioSavePending": "Sauti iko tayari, lakini kuihifadhi kwenye maktaba ya faragha bado kunasubiri. Endelea ili kuichukua.",
     "freeResultUnknown": "Jibu la kazi ya bure lilikatizwa. Halitawasilishwa tena kiotomatiki. Chagua Jaribu tena kazi ya bure, kisha uendelee; malipo yako na kazi nyingine zimehifadhiwa.",
     "formAuthor": "Hariri flow",
-    "formAuthorHint": "Jenga flow yenye viingizo vya aina maalum. Ihifadhi hapa, au ipange kwenye turubai ya wavuti.",
     "chooseSavedMedia": "Chagua midia iliyohifadhiwa",
     "formInput": "Kiingizo: {{handle}}",
     "reviewRun": "Kagua uendeshaji",
@@ -7138,7 +7119,6 @@
       "rightNotHeld": "Huna haki hii mwenyewe",
       "customTitle": "Kichwa mahususi",
       "customTitlePlaceholder": "Msimamizi",
-      "customTitleHint": "Imeonyeshwa badala ya beji chaguo-msingi ya Msimamizi.",
       "saveChanges": "Hifadhi mabadiliko",
       "promote": "Tangaza",
       "tabs": {
@@ -7200,7 +7180,6 @@
       "muteTitle": "Nyamazisha {{name}}",
       "banTitle": "Fungia {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} kati ya {{max}}",
       "moveRuleUp": "Sogeza sheria juu",
       "moveRuleDown": "Sogeza sheria chini",
       "deleteRule": "Futa sheria",
@@ -7288,7 +7267,6 @@
       "inviteExpiryLabel": "Imebakiza",
       "inviteLimitLabel": "Kikomo cha wanachama",
       "inviteRequireApproval": "Inahitaji kuwa na ruhusa ya msimamizi",
-      "inviteRequireApprovalHint": "Watu wanaotumia kiunganishi hiki wanapaswa kuidhinishwa kabla ya kujiunga.",
       "createLink": "Create link",
       "noInvites": "Hakuna viunganishi vya mwaliko bado. Unda moja ili kuwaalika watu moja kwa moja.",
       "permissionsUpdated": "Ruhusa zimesasishwa",
@@ -7302,10 +7280,7 @@
         "fifteenMinutes": "Dakika 15",
         "oneHour": "Saa 1"
       },
-      "slowModeOffHint": "Wanachama wanaweza kutuma ujumbe bila kuchelewa.",
-      "slowModeOnHint": "Wanachama wanaweza kutuma ujumbe mmoja kila {{label}}. Wasimamizi wana msamaha.",
       "defaultPermissions": "Ruhusa chaguo-msingi za mwanachama",
-      "defaultPermissionsHint": "Kile ambacho kila mtu anaweza kufanya hapa isipokuwa haki ya msimamizi inasema vinginevyo.",
       "slowModeTitle": "Hali ya polepole",
       "log": {
         "verbs": {
@@ -7428,7 +7403,6 @@
       "cleared": "Mtu yeyote anaweza kujiunga tena",
       "saveFailed": "Imeshindwa kuhifadhi sheria ya wamiliki",
       "title": "Wamiliki pekee",
-      "explain": "Pochi zinazomiliki tokeni hii pekee ndizo zinaweza kujiunga na kuongea. Salio husomwa kutoka kwenye mnyororo mtu anapojiunga.",
       "dehubTokens": "Tokeni za Riftn",
       "otherToken": "Tokeni nyingine",
       "token": "Mkataba wa tokeni",
@@ -7442,18 +7416,11 @@
       "bannedWords": "Maneno yaliyopigwa marufuku",
       "floodMax": "Ujumbe za {{count}}",
       "saved": "Imehifadhiwa",
-      "wordCount": "{{count}} maneno",
       "title": "Udhibiti otomatiki",
-      "hint": "Huzuia ujumbe kabla mtu yeyote hajauona na humwambia mtumaji sababu. Wamiliki na wasimamizi hawazuiwi kamwe.",
-      "enabled": "Udhibiti otomatiki umewashwa",
-      "bannedWordsHint": "Moja kwa kila mstari au kwa koma. Maneno kamili pekee, na maandishi yaliyotenganishwa kama s.c.a.m pia hukamatwa.",
       "bannedWordsPlaceholder": "utapeli\nrug pull",
       "blockLinks": "Zuia viungo",
-      "blockLinksHint": "Viungo vya nje na mialiko ya Telegram/Discord. Viungo vya Riftn bado vinafanya kazi.",
       "repeats": "Zuia marudio",
-      "repeatsHint": "Huzuia mtu kutuma mstari ule ule tena ndani ya dakika 10.",
       "flood": "Kuzuia mafuriko",
-      "floodHint": "Ujumbe usiozidi {{max}} kila sekunde {{seconds}} kwa kila mtu.",
       "noAccess": "Mmiliki na wasimamizi pekee wanaweza kubadilisha mipangilio hii.",
       "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena.",
       "saveWords": "Hifadhi maneno",
@@ -7475,10 +7442,8 @@
     "changeBanner": "Badilisha bango",
     "changeAvatar": "Badilisha picha",
     "buyBot": {
-      "title": "Boti ya ununuzi",
       "any": "Ukubwa wowote",
       "enabled": "Chapisha arifa za ununuzi",
-      "hint": "Huchapisha kila ununuzi wa ${{symbol}} kwenye gumzo hili, takriban dakika moja baada ya kutokea.",
       "minUsd": "Ununuzi mdogo zaidi wa kuchapisha",
       "noToken": "Unganisha tokeni kutoka kichwa cha kikundi (hariri, kisha Ticker) na kila ununuzi utaonekana kwenye gumzo hili.",
       "unsupported": "${{symbol}} iko kwenye mnyororo au aina ya pool ambayo boti ya ununuzi bado haifuatilii. Zinazotumika: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism na Avalanche (pool za mtindo wa Uniswap v2/v3)."
@@ -11159,16 +11124,12 @@
     },
     "checklist": {
       "title": "Kuanza",
-      "subtitle": "Hatua chache fupi za kujiandaa kwenye Riftn.",
       "progress": "{{done}} kati ya {{total}} zimekamilika",
-      "go": "Nipeleke huko",
       "done": "Weka alama kuwa umekamilisha",
-      "skip": "Ruka hatua hii",
       "dismiss": "Ficha hatua za kuanza",
       "reopen": "Fungua mwongozo",
       "finishedTitle": "Hiyo ndiyo yote — umefanya vizuri.",
-      "finishedBody": "Asante kwa kutuambia jinsi kila hatua ilivyokwenda. Majibu yako yanakwenda moja kwa moja kwa watu wanaojenga hii.",
-      "chip": "Kuanza"
+      "finishedBody": "Asante kwa kutuambia jinsi kila hatua ilivyokwenda. Majibu yako yanakwenda moja kwa moja kwa watu wanaojenga hii."
     },
     "rating": {
       "question": "Je, hii ilikuwa rahisi?",
@@ -11556,7 +11517,6 @@
     "app": {
       "newDesign": "Muundo mpya",
       "yourDesigns": "Miundo yako",
-      "noDesigns": "Miundo unayotengeneza huhifadhiwa kwenye simu hii na kuonekana hapa.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Hadithi",
       "aspectPost": "Chapisho",
@@ -15854,21 +15814,14 @@
   "liveStudio": {
     "controls": {
       "title": "Vidhibiti vya haraka",
-      "intro": "Kwa mkondo wa katikati. Kila swichi hushikilia kila mtu anayetazama, kwenye programu na katika OBS, hadi uirudishe nyuma.",
       "alertsPaused": "Arifa za kusitisha",
-      "alertsPausedHint": "Hakuna zawadi, fuata au tahadhari za sheria kwenye skrini. Kaunta, malengo na sanduku la gumzo linaendelea.",
       "soundsMuted": "Nyamazisha sauti za arifa",
-      "soundsMutedHint": "Sheria zako huacha kucheza sauti.",
       "readAloudMuted": "Simamisha usome kwa sauti",
-      "readAloudMutedHint": "Ujumbe wa zawadi na mistari ya sheria haisomeki tena.",
       "failed": "Kubadilisha huko hakukubadilika. Jaribu tena."
     },
     "title": "Studio ya Moja kwa Moja",
-    "subtitle": "Arifa na vilivyoandikwa vya mitiririko yako",
-    "intro": "Kila kitu unachoongeza hapa kinaonekana kwenye vijito vyako kwa kila mtazamaji kwenye programu ya Riftn — iwe unaenda moja kwa moja kutoka kwa simu yako, kivinjari, kadi ya kunasa au kisimbiko.",
     "open": "Fungua Studio ya Moja kwa Moja",
     "settingsLinkTitle": "Arifa na vilivyoandikwa",
-    "settingsLinkBody": "Arifa za kidokezi, malengo na zaidi juu ya vijito vyako, vimewekwa kwenye Studio ya Moja kwa Moja.",
     "preview": "Hakiki",
     "landscape": "Mandhari",
     "portrait": "Picha",
@@ -15880,7 +15833,6 @@
     "visible": "Onyesha kwenye mkondo",
     "remove": "Ondoa wijeti",
     "settings": "Mipangilio",
-    "selectHint": "Chagua wijeti ili kuibadilisha.",
     "noSettings": "Wijeti hii haina chochote cha kusanidi.",
     "test": "Arifa za majaribio",
     "testHint": "Arifa za jaribio hucheza hapa na mahali pengine popote. Watazamaji hawawaoni kamwe.",
@@ -15924,30 +15876,6 @@
       "streamer_level": "Kiwango cha mtiririko",
       "tip_jar": "Chombo cha zawadi"
     },
-    "hints": {
-      "share_alert": "Huonekana mtu anaposhiriki mtiririko wako",
-      "spin_wheel": "Ambapo magurudumu katika sheria zako huzunguka",
-      "tip_alert": "Husherehekea kila kiinua mgongo, kulingana na kiwango chake",
-      "follow_alert": "Inaonyesha kila mfuasi mpya",
-      "subscribe_alert": "Inaonyesha kila msajili mpya",
-      "join_alert": "Anamkaribisha kila mtazamaji anapowasili",
-      "goal_bar": "Hufuatilia vidokezi au wafuasi kuelekea lengo",
-      "top_supporters": "Vidokezi vyako vikubwa zaidi kwenye mkondo huu",
-      "viewer_count": "Ni watu wangapi wanaotazama",
-      "text": "Mstari wa maandishi au theluthi ya chini",
-      "frame": "Mpaka karibu na mkondo wako",
-      "stream_timer": "Inashirikisha kuona muda mzuri uliofanya kurekodi",
-      "reaction_counter": "Inakadiri kila kazi ya kufanikiwa katika kurekodi yako",
-      "event_feed": "Hali ya kazi ya kipindi cha kati ya heshima, wafuasi, wazazi na watu wanaoshirikiana na kurekodi yako",
-      "chat_box": "Inashirikisha kuona habari za chati katika kurekodi yako",
-      "ticker": "Mfano wa sentensi yako ya kawaida inayozunguka kwenye mshale",
-      "rule_alert": "Hapa ni jina la matatizo ya kawaida yako",
-      "poll": "Kura yako ya moja kwa moja, ikiwa na kitufe cha kupiga kura kwa kila chaguo",
-      "subathon_timer": "Hesabu ambayo inatoa, kufuata na usajili inarudi nyuma",
-      "points_board": "Watazamaji wako maarufu kulingana na pointi za kutazama na kutoa vipawa",
-      "streamer_level": "Kiwango chako cha mtiririko na mfululizo wa kila wiki, kutoka kwenye wasifu wako",
-      "tip_jar": "Chupa inayojaza kama zawadi zinazolipwa zinaingia"
-    },
     "fields": {
       "style": "Mtindo",
       "celebration": "Sherehe",
@@ -15986,12 +15914,9 @@
     "obs": {
       "title": "Tumia kwa kutumia OBS",
       "connected": "OBS imeunganishwa",
-      "notConnected": "OBS haijaunganishwa",
       "showIn": "Onyesha vilivyoandikwa vyako",
       "inApp": "Katika programu ya Riftn",
-      "inAppHint": "Programu ya kila mtazamaji inawavuta kwenye mkondo wako. Inafanya kazi kupitia simu yako, kivinjari, kadi ya kupiga picha au OBS na haikugharimu chochote.",
       "inVideo": "Katika video yangu (OBS)",
-      "inVideoHint": "OBS huwachoma kwenye picha yako, kwa hivyo wako kwenye maonyesho yako na mahali popote ambapo mkondo wako unatazamwa.",
       "warnDoubles": "Ufuniko wako wa OBS umeunganishwa, lakini wiji zako pia zimewekwa ili zionekane kwenye programu ya Riftn, kwa hivyo watazamaji wanaona kila arifa mara mbili.",
       "switchToVideo": "Waonyeshe kwenye video yangu badala yake",
       "warnNoObs": "Hakuna mfuniko wa OBS ambao umeunganishwa hivi sasa. Hadi utakapoweka chanzo cha kivinjari, watazamaji hawataona vilivyoandikwa vyako.",
@@ -16009,7 +15934,6 @@
       "wheelSegments": "Sehemu za magurudumu, moja kwa kila mstari",
       "wheelHint": "Kati ya 2 na 12. Riftn huchagua mahali ambapo gurudumu linasimama, kwa hivyo kila mtu anayetazama anaona matokeo sawa. Tumia {result} katika arifa, soma kwa sauti au gumzo ili uitaje.",
       "title": "Kawaida",
-      "intro": "Kwa kuwa kitu kinachofanyika katika stream yako, Riftn inafanya kitu kinachojitokeza: inashona matatizo, inatoa sauti, inafanya kitu kama kurejea, inapostia katika chat yako au inafundisha katika Discord yako.",
       "add": "Pata kawaida mpya",
       "limit": "Unafikia hadi hivi ya {{count}} kawaida.",
       "loadFailed": "Kawaida zako hazikujali. Angalia tena ukurasa ili kusaidia.",
@@ -16131,7 +16055,6 @@
       "votes_one": "{{count}} kura",
       "votes_other": "{{count}} kura",
       "replaceHint": "Kuanzisha uchaguzi mpya kunafunga ule ulio wazi.",
-      "widgetHint": "Inaonyesha kura yako ya moja kwa moja. Katika watazamaji wa programu ya Riftn bofya chaguo la kupiga kura; katika OBS inawaambia watu kuandika {{command}} na nambari kwenye gumzo.",
       "sample": {
         "a": "Kitu kipya",
         "b": "Kipendwa cha zamani",
@@ -16140,19 +16063,16 @@
     },
     "moderation": {
       "title": "Uwiano wa gumzo",
-      "intro": "Sheria za gumzo chini ya mikondo yako yote. Hawafiki kamwe kwenye gumzo kuu la Riftn: mtu unayemzuia hapa bado anaweza kuzungumza mahali pengine popote.",
       "loadFailed": "Mipangilio yako ya kiasi haikuweza kupakiwa. Fungua upya ukurasa ili ujaribu tena.",
       "save": "Hifadhi sheria za gumzo",
       "saved": "Sheria za gumzo zimehifadhiwa.",
       "saveFailed": "Mabadiliko hayo hayakuweza kuhifadhiwa.",
       "slowMode": "Hali ya polepole",
-      "slowModeHint": "Muda ambao kila mtazamaji anasubiri kati ya ujumbe. Wewe na wasimamizi wako msisubiri kamwe.",
       "off": "Imezimwa",
       "seconds_one": "{{count}} sekunde",
       "seconds_other": "{{count}} sekunde",
       "followersOnly": "Wafuasi pekee",
       "subscribersOnly": "Wasajili pekee",
-      "subscribersOnlyHint": "Inabatilisha wafuasi pekee.",
       "bannedWords": "Maneno yaliyopigwa marufuku",
       "bannedWordsHint": "Tofautisha na koma. Kuandika neno kwa herufi hakuzunguki.",
       "wordAction": "Mtu anapotumia moja",
@@ -16185,7 +16105,6 @@
     },
     "subathon": {
       "title": "Mashindano ya mbio ndogo",
-      "intro": "Hesabu kwenye mkondo wako. Kila zawadi inayolipwa, fuatilia na usajili unaongeza muda, kwa hivyo chumba kinakuweka moja kwa moja.",
       "secondsPerThousand": "Sekunde zimeongezwa kwa kila zawadi ya tokeni 1,000",
       "secondsPerFollow": "Sekunde zilizoongezwa kwa kila mfuasi",
       "secondsPerSubscribe": "Sekunde zimeongezwa kwa kila usajili",
@@ -16197,14 +16116,12 @@
       "stop": "Simamisha",
       "addFive": "Ongeza dakika 5",
       "removeFive": "Ondoka kwa dakika 5",
-      "failed": "Hiyo haikufanya kazi. Jaribu tena.",
-      "widgetHint": "Inaonyesha hesabu yako ya mbio ndogo. Anza kutoka kwenye jopo la mbio ndogo katika Studio ya Moja kwa Moja."
+      "failed": "Hiyo haikufanya kazi. Jaribu tena."
     },
     "points": {
       "title": "Watazamaji waaminifu",
       "intro": "Watazamaji hupata pointi kwa kila dakika wanayokutazama na moja kwa kila tokeni 100 wanayotoa. Gumzo na miitikio haipati chochote, kwa hivyo pointi haziwezi kulimwa.",
-      "empty": "Bado hakuna pointi. Wanajijenga kama watu wanavyotazama na kutoa zawadi.",
-      "widgetHint": "Weka wijeti ya watazamaji waaminifu ili kuonyesha orodha hii kwenye mkondo."
+      "empty": "Bado hakuna pointi. Wanajijenga kama watu wanavyotazama na kutoa zawadi."
     },
     "destinations": {
       "platform": "Jukwaa",
@@ -16220,7 +16137,6 @@
         "connecting": "Inaunganisha"
       },
       "title": "Maeneo ya mitiririko mingi",
-      "intro": "Nenda moja kwa moja kwenye Riftn mara moja na tunasukuma mtiririko wako kwenye kila jukwaa lililowashwa hapa, bure. Huanza ndani ya sekunde chache baada ya wewe kwenda moja kwa moja.",
       "add": "Ongeza eneo",
       "empty": "Bado hakuna maeneo. Ongeza Twitch, YouTube, Kick au seva yoyote ya RTMP.",
       "server": "URL ya seva",
@@ -16722,7 +16638,6 @@
       "day": "Siku",
       "month": "Mwezi",
       "year": "Mwaka",
-      "sub": "Siku yako ya kuzaliwa inabaki kuwa siri. Chagua mwonekano, unaweza kuubadilisha wakati wowote.",
       "birthday": "Tarehe ya kuzaliwa",
       "pick": "Chagua siku yako ya kuzaliwa",
       "invalid": "Weka tarehe yako kamili ya kuzaliwa.",
@@ -16731,12 +16646,10 @@
     },
     "name": {
       "title": "Jina lako",
-      "placeholder": "Jina lako",
-      "sub": "Hili ndilo jina ambalo watu wanaona kwenye machapisho yako."
+      "placeholder": "Jina lako"
     },
     "card": {
       "name": "Jina lako",
-      "followers": "wafuasi",
       "interests": "Mambo yanayokuvutia",
       "following": "anafuata"
     },
@@ -16763,33 +16676,25 @@
     "preview": "Uchunguzi",
     "username": {
       "title": "@jinalamtumiaji lako",
-      "sub": "Herufi, nambari na mistari ya chini. Unaweza kulibadilisha baadaye.",
       "yours": "@{{name}} ni lako"
     },
     "photo": {
       "title": "Picha yako",
-      "sub": "Hiari. Watu hufuata nyuso haraka zaidi.",
       "choose": "Chagua picha",
       "change": "Chagua nyingine"
     },
     "interests": {
-      "title": "Mambo yanayokuvutia",
-      "sub": "Chagua angalau 3. Yanatangulia kwenye kategoria zako."
+      "title": "Mambo yanayokuvutia"
     },
     "people": {
       "title": "Watu wako",
-      "sub": "Gusa ili kufuata. Machapisho yao hujaza mlisho wako wa Unaowafuata.",
-      "empty": "Hakuna mapendekezo kwa sasa. Gundua ina watu zaidi wa kupata.",
       "followers": "Wafuasi {{count}}"
     },
     "done": {
-      "title": "Unapendeza, {{name}}",
-      "sub": "Kila mtu anaona kadi hii kuanzia leo.",
-      "eyebrow": "Wasifu uko hai"
+      "title": "Unapendeza, {{name}}"
     },
     "enter": "Ingia Riftn",
     "pickMore": "Chagua {{count}} zaidi",
-    "cardHint": "Hivi ndivyo watu watakavyokuona",
     "followFailed": "Imeshindwa kufuata. Jaribu tena."
   },
   "tokenPayments": {

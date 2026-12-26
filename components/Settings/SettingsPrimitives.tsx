@@ -8,9 +8,6 @@
  * control centred on the right), rows 16px apart under a plain grey heading,
  * all inside the one page bento that SettingsScrollView draws. No card per
  * group and no icon chips — web has neither.
- *
- * `comingSoon` matches web exactly — the control is inert and tapping it
- * toasts instead of writing anything.
  */
 import React, { useContext, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, View, Text, TouchableOpacity } from 'react-native';
@@ -20,7 +17,6 @@ import CustomSwitch from '../ui/CustomSwitch';
 import GlassModal from '../ui/GlassModal';
 import { useOpenedOnce } from '../ui/WhenOpened';
 import { InSettingsBento, SettingsAnchor } from './SettingsAnchor';
-import { toastInfo } from '../../libs';
 import { getSettingsHighlight, subscribeSettingsHighlight } from '../../libs/settings-search';
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../../theme/colors';
@@ -419,22 +415,15 @@ export const SettingsFold: React.FC<BaseRowProps & { children: React.ReactNode; 
   return anchor ? <SettingsAnchor id={anchor}>{body}</SettingsAnchor> : body;
 };
 
-/**
- * Switch row. `comingSoon` mirrors web: the switch renders in its default
- * position and toasting replaces any write.
- */
+/** Switch row. */
 export const SettingsToggleRow: React.FC<
   BaseRowProps & {
     value: boolean;
     onValueChange?: (v: boolean) => void;
-    comingSoon?: boolean;
     busy?: boolean;
   }
-> = ({ value, onValueChange, comingSoon, busy, ...rest }) => {
-  const { t } = useTranslation();
-  const handleChange = comingSoon
-    ? () => toastInfo(t('settings.comingSoon'))
-    : onValueChange ?? (() => {});
+> = ({ value, onValueChange, busy, ...rest }) => {
+  const handleChange = onValueChange ?? (() => {});
   // The whole row flips the switch, as a native settings list does — the
   // label is the obvious thing to tap and used to do nothing. The row itself
   // stays out of the accessibility tree so the switch, named after the row,
@@ -448,7 +437,6 @@ export const SettingsToggleRow: React.FC<
     >
       <RowShell
         {...rest}
-        disabled={rest.disabled || comingSoon}
         right={
           <CustomSwitch
             value={value}

@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "ሕብሪ ፊኛ",
     "allTitle": "ሕብሪ ፊኛ ንኹሉ ዕላላት",
-    "allHint": "ኣብ ነፍሲ ወከፍ ዕላል ንመልእኽትታትካ ሕብሪ ይህብ። ናይቲ ዕላል ናይ ገዛእ ርእሱ ሕብሪ ገና ይዕወት።",
     "resetTheme": "ናብ ናይ ቴማ ነባሪ ምለስ"
   },
   "netError": {"friendly": "ጸገም ርክብ። በጃኹም ኢንተርነትኩም ኣረጋግጹ እሞ ደጊምኩም ፈትኑ።"},
@@ -2267,7 +2266,7 @@
     "aa2c45a2661e": "ምስ ተመሳሰለ ድምጺ ዝለዓለ ናይ Kling ምንቅስቓስ",
     "aa86f8f06a80": "ሶሻሊስት (Socialist)",
     "ab9ea682af4e": "ኦሪጅናል ቋንቋ",
-    "abfe6d40e5fc": "ዘረባ-ን-ን-ክፍሊ",
+    "4dfe412f5171": "ዘረባ-ን-ን-ክፍሊ",
     "ad2cbb28a08f": "ንተመዝገብቲ ጥራይ (Subscriber Only)",
     "adad75f48d49": "ኣውርድ (Downvote)",
     "ae16d3d53b5c": "/ኣሰናዳኢ",
@@ -3456,14 +3455,6 @@
     "extractDataDesc": "ናይ ኩሉ ዳታኻ ቅዳሕ ኣውርድ",
     "download": "ኣውርድ",
     "dataExportSubmitted": "ጠለብ ምውጻእ ዳታ ቀሪቡ። ዳታኻ ምስ ተዳለወ ኢመይል ክመጸካ እዩ።",
-    "geoBlocking": "ጂኦ-ምኽልካል",
-    "geoBlockingDesc": "ተጠቀምቲ ካብ ዝተወሰኑ ሃገራት ትሕዝቶኻ ከይርእዩ ክልከል",
-    "selectCountries": "ክልከል ዝደልኻ ሃገራት ምረጽ...",
-    "countryBlocked": "ሃገር ተኸልኪላ",
-    "countriesBlocked": "ሃገራት ተኸልኪለን",
-    "blockCountries": "ሃገራት ክልከል",
-    "searchCountries": "ሃገራት ድለ...",
-    "noCountriesFound": "ሃገራት ኣይተረኽበን",
     "theme": "ቴማ",
     "layout": "ኣሰራርዓ",
     "media": "ሚድያ",
@@ -3503,8 +3494,6 @@
     "autoPlay": "ቪድዮ ባዕሉ ጀምር",
     "autoplayPausePrompt": "ናይ ባዕሉ ምጽዋት ቅጥዒ",
     "autoPlayDesc": "ኣብ ፊድ ቪድዮ ብቐጥታ ጀምር",
-    "autoPlayMuted": "ባዕሉ ዝጻወት ድምጺ ብዘይብሉ ጀምር",
-    "autoPlayMutedDesc": "ባዕሎም ዝጻወቱ ቪድዮታት ኩሉ ግዜ ድምጺ ብዘይብሉ ይጅምሩ",
     "showAnimations": "ኣኒሜሽን ኣርኢ",
     "showAnimationsDesc": "ልስሉስ ምስግጋርን ኢፈክታትን ክፈት",
     "coinPlacement": "ኣቀማምጣ ቅርሺ",
@@ -3581,10 +3570,6 @@
     "note": "ማስታወሻ",
     "loginDescription": "ቅጥዕታት ኣካውንትኻ ንምብጻሕን ንምምሕዳርን ብዓል።",
     "account": "ሕሳብ",
-    "activeChain": "ንቐጻሊ ሰንሰለት",
-    "activeChainDesc": "ንምትዕራፍ፣ ንሒሳብን ንግብይትን ንምጥቃም ንመረኽቢ ምረጽ።",
-    "chainSwitchUnavailable": "ምቕያር ሰንሰለት ኣብዚ ሕጂ ኣይርከብን እዩ ክሳብ ንደገፍ ሰንሰለት ምሉእ ንገብር። ተጠንቀቕ!",
-    "chainActive": "ንቐጻሊ",
     "gasSponsorship": "ጋስ ምድጋፍ",
     "gasActive": "ንቐጻሊ",
     "gasOff": "ኣጥፍእ",
@@ -3594,7 +3579,6 @@
     "dataSaverDesc": "ምጥቃም ስእሊን ቪድዮን ንውሕዲ ግበሮ",
     "highQualityImages": "ላዕለዋይ ብቕዓት ዘለዎም ስእልታት",
     "highQualityImagesDesc": "ወትሩ ኦሪጅናል ጽዓን። ምሉእ ስክሪን ድሮ ይገብሮ እዩ",
-    "comingSoon": "ብዘይሓይ",
     "accountPrivacy": "ሕሳብ ግልጽነት",
     "accountPrivacyDesc": "ሕሳብ ግልጺ፣ ተከታተልቲ ሰንክፍ",
     "activeSessions": "ንቐጻሊ መጻሕፍቲ",
@@ -3875,7 +3859,6 @@
       "hintDeny": "ነዚ ምልክታ እዚ ዚኽብር ስርዓታትን ኣሰጋገርትን AI ፡ ኣብ ድምጺኻ ፡ ኣብ ስነጥበባዊ ስራሕን ኣብ ምጽሓፍካን ከይሰልጠኑ ይሓትቱ እዮም ። እቶም ነቲ ምልክታ ዘይሓልፉ ፡ ብኡ ኣይዓግቱን እዮም ።",
       "saved": "ናይ AI ስልጠና ምርጫ ተድሕን"
     },
-    "chainIdLabel": "መለለዪ መንነት ሰንሰለት ፦ {{id}}",
     "exportPkConfirmPhrase": "ተረዲኡኒ ኣሎ",
     "exportPkCopy": "ናይ ውልቀ ቁልፍ ቅዳሕ",
     "e2eAutomatic": "ኣውቶማቲክ",
@@ -6064,7 +6047,6 @@
     "loadFailed": "ፍሎውታትካ ምጽዓን ኣይከኣለን። ንምፍታን ንታሕቲ ስሕቦ።",
     "mobileIntro": "ፍሎውታት ኣብ ዌብ ኣብ ከነቫስ ይስረሑን ይካየዱን። ኣብዚ ንፍሎውታት ኣብ ሂሳብካ ክትነብብ፣ ክትካፈል፣ ክትሰይምን ክትጸርዮምን ትኽእል።",
     "mobileIntroReadOnly": "ንፍሎውታት ኣብ ሂሳብካ ክትነብብ፣ ክትካፈል፣ ክትሰይምን ክትጸርዮምን ትኽእል።",
-    "newFlowOnCanvas": "ብዘይ ፍሎው ኣብ ከነቫስ",
     "noFlows": "ኣብ ሂሳብካ ገና ፍሎውታት የለን።",
     "node": "ኖድ",
     "nodeCount_one": "{{count}} ኖድ",
@@ -6088,7 +6070,6 @@
     "audioSavePending": "እቲ ድምጺ ድሉው እዩ፣ ኣብ ብሕታዊ ቤተ-መጻሕፍቲ ምዕቃቡ ግን ገና ይጽበ ኣሎ። ንምውሳዱ ቀጽል።",
     "freeResultUnknown": "መልሲ ናይቲ ነጻ ዕማም ተቋሪጹ። ብኣውቶማቲክ ደጊሙ ኣይቀርብን። ነጻ ዕማም እንደገና ፈትን ምረጽ፣ ድሕሪኡ ቀጽል፤ ክፍሊትካን ካልኦት ስራሓትን ይዕቀቡ።",
     "formAuthor": "ፍሰት ኣርም",
-    "formAuthorHint": "ብዓይነት ዘለዎም ምእታዋት ፍሰት ስራሕ። ኣብዚ ዓቅቦ፣ ወይ ኣብ ናይ ወብ ካንቫስ ስርዓዎ።",
     "chooseSavedMedia": "ዝተዓቀበ ሚድያ ምረጽ",
     "formInput": "ምእታው፦ {{handle}}",
     "reviewRun": "ምክያድ ርአ",
@@ -7111,7 +7092,6 @@
       "rightNotHeld": "ነዚ መሰል እዚ ብርእስኻ የብልካን",
       "customTitle": "ናይ ልሙድ ኣርእስቲ",
       "customTitlePlaceholder": "ኣማሓዳሪ",
-      "customTitleHint": "ኣብ ክንዲ እቲ ናይ ቀደም ኣማሓዳሪ ባጅ",
       "saveChanges": "ለውጢ ኣድሕን",
       "promote": "ምትብባዕ",
       "tabs": {
@@ -7171,7 +7151,6 @@
       "bannedUntilShort": "ክሳብ {{date}}",
       "muteTitle": "{{name}} ኣቋርጽ",
       "banTitle": "{{name}} ኣግልል",
-      "rulesCount": "{{used}} ካብ {{max}}",
       "moveRuleUp": "ሕጊ ናብ ላዕሊ ኣንቀስቅስ",
       "moveRuleDown": "ሕጊ ናብ ታሕቲ ኣንቀስቅስ",
       "deleteRule": "ሕጊ ስረዝ",
@@ -7259,7 +7238,6 @@
       "inviteExpiryLabel": "ይውዳእ",
       "inviteLimitLabel": "ገደብ ኣባላት",
       "inviteRequireApproval": "ፍቓድ ኣመሓዳሪ የድሊ",
-      "inviteRequireApprovalHint": "እቶም ብዚ መጻሓፍ ዝጥቀሙ ቅድሚ ምጽንባሮም ፍቓድ ክግበረሎም ኣለዎም።",
       "createLink": "መጻሓፍ ፍጠር",
       "noInvites": "ሎሚ ብጻይ መጻሓፍ የለን። ንሰባት ብቐጥታ ንምጻይ ሓደ ፍጠር።",
       "permissionsUpdated": "ፍቓዳት ተሓደሱ",
@@ -7273,10 +7251,7 @@
         "fifteenMinutes": "15 ደቓይቕ",
         "oneHour": "1 ሰዓት"
       },
-      "slowModeOffHint": "ኣባላት ብዘይዘገይት መልእኽቲ ክሰዱ ይኽእሉ እዮም።",
-      "slowModeOnHint": "ኣባላት በየናይ {{label}} ሓደ መልእኽቲ ክሰዱ ይኽእሉ እዮም። ኣመሓዳሪታት ካብኡ ይጽናሕ።",
       "defaultPermissions": "ኣባላት መሰል",
-      "defaultPermissionsHint": "ንኹሉ ሰብ ኣብዚ ክገብሮ ዝኽእሎ እዩ እዚ ኣብዚ ኣመሓዳሪ መሰል ካልእ እንተዘይበለ።",
       "slowModeTitle": "ምቁጽጻር ግዜ",
       "log": {
         "verbs": {
@@ -7399,7 +7374,6 @@
       "cleared": "ዝኾነ ሰብ እንደገና ክጽምበር ይኽእል",
       "saveFailed": "ሕጊ ዋናታት ክዕቀብ ኣይከኣለን",
       "title": "ንዋናታት ጥራይ",
-      "explain": "ነዚ ቶክን ዝሓዙ ዋሌታት ጥራይ ክጽምበሩን ክዛረቡን ይኽእሉ። ሓደ ሰብ ክጽምበር ከሎ ተረፋት ካብ ሰንሰለት ይንበቡ።",
       "dehubTokens": "ቶክናት Riftn",
       "otherToken": "ካልእ ቶክን",
       "token": "ውዕል ቶክን",
@@ -7413,18 +7387,11 @@
       "bannedWords": "እተኸልከለ ቓላት",
       "floodMax": "{{count}} መልዕኽቶች",
       "saved": "ተቐሚጡ",
-      "wordCount": "{{count}} ቃላት",
       "title": "ኣውቶ-ምምሕዳር",
-      "hint": "ዝኾነ ሰብ ቅድሚ ምርኣዩ መልእኽቲ ይዓግትን ንሰዳዲ ምኽንያቱ ይሕብርን። ዋናታትን ኣመሓደርትን ፈጺሞም ኣይዕገቱን።",
-      "enabled": "ኣውቶ-ምምሕዳር በሪሁ",
-      "bannedWordsHint": "ኣብ ነፍሲ ወከፍ መስመር ወይ ብኮማ ሓደ። ምሉኣት ቃላት ጥራይ፣ ከም s.c.a.m ዝኣመሰሉ ብባዶ ቦታ ዝተፈላለዩ ኣጸሓሕፋታት እውን ይተሓዙ።",
       "bannedWordsPlaceholder": "ምትላል\nrug pull",
       "blockLinks": "ሊንክታት ዓግት",
-      "blockLinksHint": "ካብ ደገ ዝመጹ ሊንክታትን ዕድመታት Telegram/Discordን። ሊንክታት Riftn ግን ይሰርሑ።",
       "repeats": "ድግግማት ዓግት",
-      "repeatsHint": "ሓደ ሰብ ተመሳሳሊ መስመር ኣብ ውሽጢ 10 ደቓይቕ ደጊሙ ከይሰድድ ይኽልክል።",
       "flood": "ጸረ-ውሕጅ",
-      "floodHint": "ንነፍሲ ወከፍ ሰብ ኣብ ነፍሲ ወከፍ {{seconds}}s ብዝበዝሐ {{max}} መልእኽትታት።",
       "noAccess": "ዋናን ኣመሓደርትን ጥራይ እዮም ነዚ ቅጥዒታት ክቕይሩ ዝኽእሉ።",
       "saveFailed": "ክዕቀብ ኣይከኣለን። እንደገና ፈትን።",
       "saveWords": "ቃላት ዓቅብ",
@@ -7446,10 +7413,8 @@
     "changeBanner": "ባነር ቀይር",
     "changeAvatar": "ስእሊ ቀይር",
     "buyBot": {
-      "title": "ቦት ግዝኣት",
       "any": "ዝኾነ ዓቐን",
       "enabled": "መጠንቀቕታታት ግዝኣት ለጥፍ",
-      "hint": "ነፍሲ ወከፍ ግዝኣት ${{symbol}} ኣብዚ ዕላል ይልጥፍ፣ ድሕሪ ምፍጻሙ ኣስታት ሓደ ደቒቕ።",
       "minUsd": "ዝልጠፍ ዝነኣሰ ግዝኣት",
       "noToken": "ካብ ርእሲ ጉጅለ ቶክን ኣተኣሳስር (ኣርም፣ ድሕሪኡ Ticker)፣ ነፍሲ ወከፍ ግዝኣት ድማ ኣብዚ ዕላል ይርአ።",
       "unsupported": "${{symbol}} ቦት ግዝኣት ገና ዘይከታተሎ ሰንሰለት ወይ ዓይነት pool ላዕሊ እዩ። ዝድገፉ፦ Base፣ Ethereum፣ BNB Chain፣ Arbitrum፣ Polygon፣ Optimismን Avalancheን (ናይ Uniswap v2/v3 ዓይነት pools)።"
@@ -11130,16 +11095,12 @@
     },
     "checklist": {
       "title": "ምትእትታው",
-      "subtitle": "ን Riftn ንኽትቅይሞ ሒደት ቃልሲ ገጽ።",
       "progress": "{{done}} ካብ {{total}} ተዛዚሙ",
-      "go": "ወስደኒ",
       "done": "ከም ተዛዚሙ ምልክ ኣግበረሉ",
-      "skip": "እዚ ገጽ ሓልፎ",
       "dismiss": "ንምትእትታው ገጽታት ሸፍኖ",
       "reopen": "መጽሓፍቲ ፍለጣ",
       "finishedTitle": "እዚ ኩሉ እዩ — ብጽቡቕ ተዛዚሙ።",
-      "finishedBody": "ንነፍሲ ወከፍ ገጽ ከመይ ከም ዝነበረ ንኽትነግረና እናመስግን። መልስኹም ናብቶም እዚ ዝሰርሑ ሰባት ቀጥታ ይኸይድ።",
-      "chip": "ምትእትታው"
+      "finishedBody": "ንነፍሲ ወከፍ ገጽ ከመይ ከም ዝነበረ ንኽትነግረና እናመስግን። መልስኹም ናብቶም እዚ ዝሰርሑ ሰባት ቀጥታ ይኸይድ።"
     },
     "rating": {
       "question": "እዚ ጽቡቕ ነይሩዶ?",
@@ -11528,7 +11489,6 @@
       "dimensions": "{{width}} × {{height}}",
       "newDesign": "ሓድሽ ንድፊ",
       "yourDesigns": "ንድፍታትካ",
-      "noDesigns": "ዝሰራሕካዮም ንድፍታት ኣብዚ ስልኪ ይዕቀቡን ኣብዚ ይርኣዩን።",
       "aspectStory": "ዛንታ",
       "aspectPost": "ልኡኽ",
       "aspectSquare": "ትርብዒት",
@@ -15825,13 +15785,9 @@
   "liveStudio": {
     "controls": {
       "title": "ቅልጡፍ መቆጣጠሪታት",
-      "intro": "ንማእከላይ ፍሰት ፡ ነፍሲ ወከፍ ስዊች ንኹሉ ዝጥምቶ ፡ ኣብ ኣፕሊኬሽንን ኣብ OBSን ክሳብ እትመልሶ ይዕቅቦ ።",
       "alertsPaused": "መጠንቀቕታታት ደው በል",
-      "alertsPausedHint": "ኣብ ስክሪን ዝኾነ ህያብ ፡ ተኸታሊ ወይ ደንብ መጠንቀቕታታት የለን ። ኣማኻሪታት ፡ ሸቶታትን ሳጹን ቻት ይቕጽል ኣሎ ።",
       "soundsMuted": "ናይ መጠንቀቕታ ድምጺ",
-      "soundsMutedHint": "ሕግታትካ ድምጺ ክጻወቱ ደው ይብሉ እዮም ።",
       "readAloudMuted": "ኣቋሪጽካ ኣንብብ",
-      "readAloudMutedHint": "ናይ ህያብ መልእኽትን ናይ ሕጊ መስመርን ሕጂ ኣይነበብን እዩ ።",
       "failed": "እዚ ለውጢ እዚ ኣይተለወጠን ። ደጊምካ ፈትኖ ።"
     },
     "polls": {
@@ -15858,7 +15814,6 @@
       "votes_one": "{{count}} ድምጺ",
       "votes_other": "{{count}} ድምጺ",
       "replaceHint": "ሓድሽ ምርጫ ምጅማር ነቲ ተኸፊቱ ዘሎ ይዓጽዎ ።",
-      "widgetHint": "ንቀጥታ ምርጫኻ ኣርኢ ። ኣብ Riftn App ተመልካቾች ናይ ድምጺ ኣማራጺ ይጥቀሙ ፣ ኣብ OBS ሰባት {{command}} ን ኣብ ቻት ቁጽሪ ክጽሕፉ ይነግሮም ።",
       "sample": {
         "a": "ሓድሽ ነገር",
         "b": "ናይ ቀደም ፍቑር",
@@ -15866,11 +15821,8 @@
       }
     },
     "title": "ህያው ስቱዲዮ",
-    "subtitle": "ናይ ስትሪምስ ምንቅስቓስ ምልክታት ከምኡ'ውን ዊጀትስ",
-    "intro": "ሓንቲ ሓንቲ ነገር ዘውሪድካዮ ኣብዚ ናይ ስትሪምስ ላዕላይ ይርአይ ንኩሎም ተዓዋቲ ኣብ Riftn app — ምስ ስትሪም ካብ ስልካ ወይ ብራውዘር ወይ capture card ወይ encoder ምስ ምውጻእ።",
     "open": "Live Studio ክፈት",
     "settingsLinkTitle": "ምልክታት ከምኡ'ውን ዊጀትስ",
-    "settingsLinkBody": "Tip alerts, goals ከምኡ'ውን ተወሳኺ ናይ ስትሪምስ ላዕላይ፣ ኣብ Live Studio ዝተቐመጠ።",
     "preview": "ቅድመ ምርኣይ",
     "landscape": "መልክዕ ምድሪ",
     "portrait": "ስእሊ",
@@ -15882,7 +15834,6 @@
     "visible": "ኣብ ስትሪም ኣርኢ",
     "remove": "ዊጀት ወግድ",
     "settings": "ምቅያር",
-    "selectHint": "ዊጀት ምረጽ ንምቕያር።",
     "noSettings": "ዚ ዊጀት ምቅያር ዘይምህላወ።",
     "test": "ምልክታት ሙከር",
     "testHint": "ምልክታት ሙከር ኣብዚ ይጻወት ከምኡ'ውን ሌላ ቦታ ኣይነበረን። ተዓዋቲ ኣይርእዩን።",
@@ -15926,30 +15877,6 @@
       "streamer_level": "ደረጃ ዥረት",
       "tip_jar": "ህያብ ዕንጨይቲ"
     },
-    "hints": {
-      "spin_wheel": "እቲ ኣብ ሕግታትካ ዘሎ መንኰራኵር",
-      "poll": "ብቀጥታ ምርጫኻ ፡ ንነፍሲ ወከፍ ኣማራጺ ናይ ድምጺ ጠውቑ",
-      "tip_alert": "ኣብ ነፍሲ ወከፍ ጫፍ ፡ ኣብ ደረጃኡ እተመዝገበ",
-      "follow_alert": "ንነፍሲ ወከፍ ሓድሽ ተኸታሊ ኣርኢ",
-      "subscribe_alert": "ንነፍሲ ወከፍ ሓድሽ ኣባል ኣርኢ",
-      "share_alert": "ሓደ ሰብ ነቲ ዥረትካ ምስ ዚካፈል ይርኢ",
-      "join_alert": "ንነፍሲ ወከፍ ተመልካች ምስ በጽሐ ፡ ኣቀባብላ",
-      "goal_bar": "ኣብ ሸቶታት ዚርከቡ ምኽርታት ወይ ተኸታተልቲ",
-      "top_supporters": "እዚ ዥረት እዚ ዝዓበየ ዥረትካ",
-      "viewer_count": "ክንደይ ሰባት ይርእዩ",
-      "text": "ሓደ መስመር ጽሑፍ ወይ ሓደ ታሕተዋይ ሳልሳይ",
-      "frame": "ኣብ ዙርያ ዥረትካ ዘሎ ዶብ",
-      "stream_timer": "ክንደይ ግዜ ከም ዝወሰደካ ርኣዮ",
-      "reaction_counter": "ነቲ ስርሒትካ ዝረኽቦ ኩሉ ግብረ መልሲ ኣቑጺሩ",
-      "event_feed": "ናይ መወዳእታ ህያባት ፡ ተኸታተልቲ ፡ ተመዝጋቢታትን ሰባት ነቲ ስርሒትካ ይካፈሉ",
-      "chat_box": "ኣብ ገጽካ ናይ ዝርርብ መልእኽትታት ኣርኢ",
-      "ticker": "ሓደ መስመር ናይ ገዛእ ርእስኻ ጽሑፍ ኣብ ልዕሊ እቲ ስክሪን ዝዞር",
-      "rule_alert": "ደንብ ማንቂያዎችህ የሚመጡበት ቦታ",
-      "subathon_timer": "ስጦታ፣ ምተወ ምስ ምዝገባ ኣሪ ዝገብር ቆጽሪ",
-      "points_board": "ብ ነጥቢ ምስ ምዓዋት ምስ ወሃብ ዝዓመተ ተዓዋቲ",
-      "streamer_level": "ደረጃ ዥረትካን ሳምንታዊ ስክሪፕትካን ፡ ካብ መገለጺኻ",
-      "tip_jar": "ከም እተኸፍለ ህያባት ዚመልእ ዕንጨይቲ"
-    },
     "fields": {
       "style": "ቅጥዒ",
       "celebration": "በዓል",
@@ -15989,12 +15916,9 @@
       "rotated": "ሊንክ ሓድሽ ዘይተወሃቦ። ናብ OBS ኣቐምጥ።",
       "title": "ምስ OBS ተጠቐም",
       "connected": "OBS ተተሓሒዙ",
-      "notConnected": "OBS ኣይተኣሳሰርን",
       "showIn": "ንዊጅትካ ኣርኢ",
       "inApp": "ኣብ Riftn App",
-      "inAppHint": "ናይ ነፍሲ ወከፍ ተመልካች መተግበሪ ኣብ ልዕሊ ዥረትካ ይስሕቦ ። ካብ ስልኪኻ ፡ ካብ ብራውዘርካ ፡ ካብ ካርድካ ወይ ካብ OBS ይሰርሕ ፡ ዋላ ሓንቲ ኣይኸፍለካን እዩ ።",
       "inVideo": "ኣብ ቪድዮይ (OBS)",
-      "inVideoHint": "OBS ኣብ ስእሊኻ ይቃጸል ፡ ስለዚ ኣብ መወከሲኻ እዮም ዘለዉ ፡ ኣብ ዝኾነ ቦታ ድማ ስርሒትካ ይርኣዩ እዮም ።",
       "warnDoubles": "OBS overlayኻ ተተሓሒዙ ኣሎ ፡ እንተኾነ ግን ዊጅትካ ኣብ Riftn App ክግለጽ ተዳልዩ ስለ ዘሎ ፡ ተመልካቾች ንነፍሲ ወከፍ መጠንቀቕታ ክልተ ግዜ ይርእይዎ እዮም ።",
       "switchToVideo": "ኣብ ክንዲ ኣብ ቪድዮይ ኣርኢ",
       "warnNoObs": "ኣብዚ እዋን እዚ ዝኾነ OBS overlay ኣይተኣሳሰርን ። እቲ ምንጪ ብራውዘር ክሳብ እትውስኽ ፡ ተመልካቾች ዊጅትካ ኣይርእዩን እዮም ።",
@@ -16013,7 +15937,6 @@
       "placeholdersLive": "ኣብ ጽሑፍካ {name}፣ {title}ን {link}ን ተጠቐም፡ ስምካ፣ ኣርእስቲ ፈነወን ንምርኣይ ሊንክን።",
       "placeholders": "ኣብ ጽሑፍካ {name}፣ {amount}ን {message}ን ተጠቐም። ኣብ መልእኽቲ ዘለዉ ሊንክታት ይእለዩ።",
       "title": "ደንቦች",
-      "intro": "በእንደርታህ ላይ ምንም ነገር ሲከሰት፣ Riftn ምን እንደምትመርጥ ያደርግ: ማንቂያ ያሳያል፣ ድምጽ ይጫወታል፣ ምንዳ ይነግርሃል፣ በቻትህ ውስጥ ይልጠፋል ወይም ዲስኮርድህን ይነግርሃል።",
       "add": "ደንብ ጨምር",
       "limit": "የ {{count}} ደንቦች ወሰን ደርሰሃል።",
       "loadFailed": "ደንቦችህ ሊጫኑ አልቻሉም። ገጽን ዳግም ጫን ለመሞከር።",
@@ -16111,19 +16034,16 @@
     },
     "moderation": {
       "title": "ናይ ቻት ሚዛናዊነት",
-      "intro": "ኣብ ትሕቲ ኩሉ ጅረታትካ ናይ ቻት ሕግታት ። ናብ ቀንዲ ቻት Riftn ኣይበጽሑን እዮም ፦ ኣብዚ እትእግድ ሰብ ፡ ኣብ ካልእ ቦታታት ኪዛረብ ይኽእል እዩ ።",
       "loadFailed": "እቲ ናይ ምትዕርራይ ኣቀማምጣኻ ክስረዝ ኣይከኣለን ። ነቲ ገጽ ደጊምካ ፈትኖ ።",
       "save": "ናይ ቻት ሕግታት ኣድሕን",
       "saved": "ናይ ቻት ሕግታት ተድሕን ።",
       "saveFailed": "ኣብዚ ጉዳይ'ዚ ፡ መፍትሒታት ክዝርዝሩ ኣይከኣሉን ።",
       "slowMode": "ቀስ ብቐስ ኣገባብ",
-      "slowModeHint": "ነፍሲ ወከፍ ተመልካች ኣብ መንጎ መልእኽትታት ክሳዕ ክንደይ እዩ ዚጽበ ፧ ንስኻን መምህራንካን ፈጺምኩም ኣይትጸበዩ ።",
       "off": "ወጺእካ",
       "seconds_one": "{{count}} ካልኣይቲ",
       "seconds_other": "{{count}} ሰከንድ",
       "followersOnly": "ተኸታተልቲ ጥራይ",
       "subscribersOnly": "ተመዝጋቢታት ጥራይ",
-      "subscribersOnlyHint": "ሰዓብቲ ጥራይ እዮም ዚሓልፉ ።",
       "bannedWords": "እተኸልከለ ቓላት",
       "bannedWordsHint": "ምስ ኮምፓስ ተፈልዩ ፡ ደብዳበ ብጽሑፍ ምጽሓፍ ፡ ኣብ ዙርያኡ ኣይርከብን እዩ ።",
       "wordAction": "ሓደ ሰብ ምስ ዚጥቀመሉ",
@@ -16156,7 +16076,6 @@
     },
     "subathon": {
       "title": "ሱባቶን",
-      "intro": "ኣብ ስትሪም ዘለዎ ቆጽሪ። ኩሉ ዝከፈለ ስጦታ፣ ምተወ ምስ ምዝገባ ግዜ ይውስኩ፣ ስለዚ ክፍሊት ኩሉ ግዜ ኣብ ላይ ይሓዝካ።",
       "secondsPerThousand": "ሰከንድ ብ 1,000 ቶክንስ ዝተወሃበ ስጦታ",
       "secondsPerFollow": "ሰከንድ ብ ምተወ",
       "secondsPerSubscribe": "ሰከንድ ብ ምዝገባ",
@@ -16168,14 +16087,12 @@
       "stop": "ሰብ",
       "addFive": "5 ደቒቕ ወስኽ",
       "removeFive": "5 ደቒቕ ወስድ",
-      "failed": "ዚ ኣይሰራሕን። ድሕሪ ሕጂ ሞክር።",
-      "widgetHint": "ሱባቶን ቆጽሪ ኣሳይ። ኣብ ሱባቶን ፓነል ኣብ Live Studio ጀምር።"
+      "failed": "ዚ ኣይሰራሕን። ድሕሪ ሕጂ ሞክር።"
     },
     "points": {
       "title": "ታሪኽ ዘለዎ ተዓዋቲ",
       "intro": "ተዓዋቲ ብ ኩሉ ደቒቕ ዝተዓዋቱ ነጥቢ ሓደ ምስ ሓደ ብ 100 ቶክንስ ዝወሃቡ ስጦታ ምስ ሓደ ይረክቡ። ዝርዝር ምስ ምላሽ ነገ ኣይረክቡን፣ ስለዚ ነጥቢ ኣይተሰርሕን።",
-      "empty": "ነጥቢ ገና ኣይነበረን። ሰባት ክዓዋቱ ምስ ወሃቡ ይሓዝ።",
-      "widgetHint": "Loyal viewers ዊጅት ወስኽ ዚ ዝርዝር ኣብ ስትሪም ኣሳይ።"
+      "empty": "ነጥቢ ገና ኣይነበረን። ሰባት ክዓዋቱ ምስ ወሃቡ ይሓዝ።"
     },
     "destinations": {
       "platform": "መድረኽ",
@@ -16191,7 +16108,6 @@
         "connecting": "ይራኸብ ኣሎ"
       },
       "title": "መዳረሻታት ብዙሕ ስርጭት",
-      "intro": "ሓንሳእ ኣብ Riftn ብቐጥታ ጀምር፣ ንሕና ድማ ስርጭትካ ናብ ኩሎም ኣብዚ ዝበርሁ መድረኻት ብነጻ ንሰዶ። ብቐጥታ ምስ ጀመርካ ኣብ ውሽጢ ቁሩብ ካልኢታት ይጅምር።",
       "add": "መዳረሻ ወስኽ",
       "empty": "ገና መዳረሻታት የለን። Twitch፣ YouTube፣ Kick ወይ ዝኾነ RTMP ሰርቨር ወስኽ።",
       "server": "URL ሰርቨር",
@@ -16714,7 +16630,6 @@
       "day": "መዓልቲ",
       "month": "ወርሒ",
       "year": "ዓመት",
-      "sub": "ዕለት ልደትካ ብሕታዊ ይጸንሕ። ትርኢት ምረጽ፣ ኣብ ዝኾነ ግዜ ክትቕይሮ ትኽእል።",
       "birthday": "ዕለት ልደት",
       "pick": "ዕለት ልደትካ ምረጽ",
       "invalid": "ምሉእ ዕለት ልደትካ ኣእቱ።",
@@ -16723,12 +16638,10 @@
     },
     "name": {
       "title": "ስምካ",
-      "placeholder": "ስምካ",
-      "sub": "እዚ ሰባት ኣብ ጽሑፋትካ ዝርእይዎ ስም እዩ።"
+      "placeholder": "ስምካ"
     },
     "card": {
       "name": "ስምካ",
-      "followers": "ተኸታተልቲ",
       "interests": "ተገዳስነታትካ",
       "following": "ዝስዕብ"
     },
@@ -16755,33 +16668,25 @@
     "preview": "ቅድመ-እይታ",
     "username": {
       "title": "@ስም ተጠቃሚኻ",
-      "sub": "ፊደላት፣ ቁጽርታትን ታሕተዋይ መስመርን። ደሓር ክትቕይሮ ትኽእል።",
       "yours": "@{{name}} ናትካ እዩ"
     },
     "photo": {
       "title": "ስእልኻ",
-      "sub": "ኣማራጺ። ሰባት ገጻት ቀልጢፎም ይኽተሉ።",
       "choose": "ስእሊ ምረጽ",
       "change": "ካልእ ምረጽ"
     },
     "interests": {
-      "title": "ተገዳስነታትካ",
-      "sub": "እንተወሓደ 3 ምረጽ። ኣብ ምድባትካ ቀዳሞት ይኾኑ።"
+      "title": "ተገዳስነታትካ"
     },
     "people": {
       "title": "ሰባትካ",
-      "sub": "ንምኽታል ጠውቕ። ጽሑፋቶም ፊድ ዝስዕብ ይመልኡ።",
-      "empty": "ሕጂ ምኽሪ የለን። ድለ ዝያዳ ሰባት ኣለዎ።",
       "followers": "{{count}} ተኸተልቲ"
     },
     "done": {
-      "title": "ጽቡቕ ይመስል፣ {{name}}",
-      "sub": "ካብ ሎሚ ኩሉ ሰብ ነዚ ካርድ ይርእዮ።",
-      "eyebrow": "ፕሮፋይል ንጡፍ"
+      "title": "ጽቡቕ ይመስል፣ {{name}}"
     },
     "enter": "ናብ Riftn እቶ",
     "pickMore": "{{count}} ተወሳኺ ምረጽ",
-    "cardHint": "ሰባት ከምዚ ክርእዩኻ እዮም",
     "followFailed": "ክትክተል ኣይከኣለን። እንደገና ፈትን።"
   },
   "tokenPayments": {

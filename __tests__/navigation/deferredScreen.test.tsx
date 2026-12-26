@@ -95,6 +95,7 @@ it('retains already-mounted content on blur instead of replacing it with a shell
   // The shell dissolves over the page it hands to, then is gone.
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(1);
   act(() => jest.advanceTimersByTime(300));
+  act(() => tree.root.findByType('ShellCover' as any).props.onGone());
   act(() => { mockFocused = false; tree.update(<Screen route={mockRoute} />); });
   expect(tree.root.findAllByType('LoadingShell' as any)).toHaveLength(0);
   expect(tree.root.findAllByType('Page' as any)).toHaveLength(1);
@@ -135,10 +136,11 @@ it('keeps the shell over a page that is still on its own loader, up to the cap',
   act(() => jest.advanceTimersByTime(600));
   act(() => jest.advanceTimersByTime(2400));
   expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(false);
-  // At the cap the page is let into view first; the shell goes two frames later.
+  // At the cap the page is let into view first; the shell goes once it says so.
   act(() => jest.advanceTimersByTime(100));
   expect(tree.root.findByType('UnderShell' as any).props.covered).toBe(false);
-  act(() => jest.advanceTimersByTime(40));
+  expect(tree.root.findByType('ShellCover' as any).props.dropped).toBe(true);
+  act(() => tree.root.findByType('ShellCover' as any).props.onGone());
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });
@@ -162,6 +164,8 @@ it('with reduced motion keeps the one shell over a loading page, then cuts to it
   act(() => done());
   // The release is looked at a frame later (see the hand-over test below).
   act(() => jest.advanceTimersByTime(20));
+  expect(tree.root.findByType('ShellCover' as any).props.dropped).toBe(true);
+  act(() => tree.root.findByType('ShellCover' as any).props.onGone());
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });
@@ -191,7 +195,20 @@ it('keeps the shell while a page hands over from one loader to the next', () => 
   act(() => finish());
   act(() => jest.advanceTimersByTime(20));
   expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(true);
-  act(() => jest.advanceTimersByTime(300));
+  // A busy phone starts the dissolve late: the shell waits for it, not for a timer.
+  act(() => jest.advanceTimersByTime(1000));
+  expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(1);
+  act(() => tree.root.findByType('ShellCover' as any).props.onGone());
+  expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it('takes the shell away in the end even if its "gone" never comes', () => {
+  const { tree } = page();
+  act(() => jest.advanceTimersByTime(600));
+  act(() => jest.advanceTimersByTime(100));
+  expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(true);
+  act(() => jest.advanceTimersByTime(2100));
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });

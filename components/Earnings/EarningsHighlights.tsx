@@ -6,6 +6,7 @@
  */
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { DeHubLoader } from "../DeHubLoader";
@@ -263,7 +264,7 @@ export function EarningsCalendar({ month, onMonth, today, firstMonth = "2023-01"
           {week.map((date, j) => (date ? cell(date) : <View key={`gap${j}`} style={styles.gap} />))}
         </View>
       ))}
-      {loading ? <View style={styles.center}><DeHubLoader size={40} /></View> : failed ? (
+      {loading ? <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} /> : failed ? (
         <View style={styles.failed}>
           <Text style={styles.sub}>{t("earningsView.loadFailed", { defaultValue: "Couldn't load this month" })}</Text>
           <Pressable onPress={onRetry} hitSlop={12} accessibilityRole="button"><Text style={styles.title}>{t("common.retry", { defaultValue: "Retry" })}</Text></Pressable>
@@ -351,7 +352,6 @@ const styles = StyleSheet.create({
   cellDay: { position: "absolute", left: 6, top: 3, color: INK, fontSize: 11, lineHeight: 14 },
   cellValue: { position: "absolute", right: 5, bottom: 3, color: INK, fontSize: 12, fontWeight: "700", lineHeight: 15, fontVariant: ["tabular-nums"] },
   picked: { borderRadius: 8, borderWidth: 2, borderColor: INK },
-  center: { alignItems: "center", paddingVertical: 16 },
   failed: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 6 },
   facts: { marginTop: 6 },
   factsRow: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },

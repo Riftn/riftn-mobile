@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "말풍선 색상",
     "allTitle": "모든 채팅의 말풍선 색상",
-    "allHint": "모든 채팅에서 내 메시지에 색을 입힙니다. 채팅별로 정한 색상이 우선합니다.",
     "resetTheme": "테마 기본값으로 재설정"
   },
   "netError": {"friendly": "연결에 문제가 있습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."},
@@ -806,7 +805,7 @@
     "aa2c45a2661e": "동시화된 사운드와 함께 더 빠른 클링 운동",
     "aa86f8f06a80": "사회주의",
     "ab9ea682af4e": "원문",
-    "abfe6d40e5fc": "음성 인식",
+    "4dfe412f5171": "음성 인식",
     "ad2cbb28a08f": "구독자만",
     "adad75f48d49": "반대 투표",
     "ae16d3d53b5c": "에디터",
@@ -3513,14 +3512,6 @@
     "extractDataDesc": "모든 데이터 사본 다운로드",
     "download": "다운로드",
     "dataExportSubmitted": "데이터 내보내기 요청이 제출되었습니다. 데이터가 준비되면 이메일을 받게 됩니다.",
-    "geoBlocking": "지역 차단",
-    "geoBlockingDesc": "특정 국가의 사용자가 콘텐츠를 보는 것을 차단",
-    "selectCountries": "차단할 국가 선택...",
-    "countryBlocked": "국가 차단됨",
-    "countriesBlocked": "국가 차단됨",
-    "blockCountries": "국가 차단",
-    "searchCountries": "국가 검색...",
-    "noCountriesFound": "국가를 찾을 수 없습니다",
     "theme": "테마",
     "layout": "레이아웃",
     "media": "미디어",
@@ -3560,8 +3551,6 @@
     "autoPlay": "동영상 자동 재생",
     "autoPlayDesc": "피드의 동영상 자동 재생",
     "autoplayPausePrompt": "자동 재생 설정",
-    "autoPlayMuted": "자동 재생을 음소거로 시작",
-    "autoPlayMutedDesc": "자동으로 재생되는 동영상은 항상 소리 없이 시작됩니다",
     "showAnimations": "애니메이션 표시",
     "showAnimationsDesc": "부드러운 전환 효과 활성화",
     "coinPlacement": "코인 배치",
@@ -3638,10 +3627,6 @@
     "note": "메모",
     "loginDescription": "계정 설정에 접근하고 관리하려면 로그인하세요.",
     "account": "계정",
-    "activeChain": "사용 중인 체인",
-    "activeChainDesc": "업로드, 잔액, 거래에 사용할 네트워크를 선택하세요.",
-    "chainSwitchUnavailable": "멀티체인 지원을 마무리하는 동안 체인 전환을 일시적으로 사용할 수 없습니다. 기대해 주세요!",
-    "chainActive": "사용 중",
     "gasSponsorship": "가스비 지원",
     "gasActive": "사용 중",
     "gasOff": "끔",
@@ -3651,7 +3636,6 @@
     "dataSaverDesc": "이미지와 동영상 사용량을 줄입니다",
     "highQualityImages": "고화질 이미지",
     "highQualityImagesDesc": "항상 원본을 불러옵니다. 전체 화면에서는 이미 적용됩니다",
-    "comingSoon": "곧 제공",
     "accountPrivacy": "계정 개인정보",
     "accountPrivacyDesc": "비공개 계정, 팔로워 숨기기",
     "activeSessions": "활성 세션",
@@ -3951,7 +3935,6 @@
       "hintDeny": "이 신호를 존중하는 AI 시스템 및 크롤러는 오디오, 아트워크 및 글쓰기에 대한 교육을 받지 않도록 요청받습니다. 신호를 무시하는 크롤러는 신호에 의해 차단되지 않습니다.",
       "saved": "AI 교육 기본 설정 저장됨"
     },
-    "chainIdLabel": "체인 ID: {{id}}",
     "exportPkConfirmPhrase": "이해했습니다",
     "exportPkCopy": "개인 키 복사",
     "e2eAutomatic": "자동",
@@ -6113,7 +6096,6 @@
     "loadFailed": "흐름을 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.",
     "mobileIntro": "흐름은 웹의 캔버스에서 구축되고 실행됩니다. 여기에서 계정의 흐름을 읽고, 공유하고, 이름을 바꾸고, 정리할 수 있습니다.",
     "mobileIntroReadOnly": "계정의 흐름을 읽고, 공유하고, 이름을 바꾸고, 정리하세요.",
-    "newFlowOnCanvas": "캔버스에 새 흐름",
     "noFlows": "계정에 아직 흐름이 없습니다.",
     "node": "노드",
     "nodeCount_one": "{{count}} 노드",
@@ -6137,7 +6119,6 @@
     "audioSavePending": "오디오가 준비되었지만 비공개 라이브러리 저장이 대기 중입니다. 받으려면 재개하세요.",
     "freeResultUnknown": "무료 작업 응답이 중단되었습니다. 자동으로 다시 제출되지 않습니다. 무료 작업 재시도를 선택한 후 재개하세요. 결제와 다른 작업은 유지됩니다.",
     "formAuthor": "플로 수정",
-    "formAuthorHint": "입력 유형이 지정된 플로를 만드세요. 여기에 저장하거나 웹 캔버스에서 배치하세요.",
     "chooseSavedMedia": "저장된 미디어 선택",
     "formInput": "입력: {{handle}}",
     "reviewRun": "실행 검토",
@@ -7159,7 +7140,6 @@
       "rightNotHeld": "본인에 대한 권한이 없습니다.",
       "customTitle": "사용자 정의 제목",
       "customTitlePlaceholder": "관리자",
-      "customTitleHint": "기본 관리자 배지 대신 표시됩니다.",
       "saveChanges": "변경사항 저장",
       "promote": "승급",
       "tabs": {
@@ -7221,7 +7201,6 @@
       "muteTitle": "{{name}} 음소거",
       "banTitle": "{{name}} 차단",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{max}} 중 {{used}}",
       "moveRuleUp": "규칙 위로 이동",
       "moveRuleDown": "규칙 아래로 이동",
       "deleteRule": "규칙 삭제",
@@ -7309,7 +7288,6 @@
       "inviteExpiryLabel": "만료일",
       "inviteLimitLabel": "회원 제한",
       "inviteRequireApproval": "관리자 승인 필요",
-      "inviteRequireApprovalHint": "이 링크를 사용하는 사람들은 가입하기 전에 승인받아야 합니다.",
       "createLink": "링크 만들기",
       "noInvites": "초대 링크가 아직 없습니다. 직접 사람들을 초대할 수 있도록 링크를 만들세요.",
       "permissionsUpdated": "권한 업데이트",
@@ -7323,10 +7301,7 @@
         "fifteenMinutes": "15분",
         "oneHour": "1시간"
       },
-      "slowModeOffHint": "회원은 지연 없이 메시지를 보낼 수 있습니다.",
-      "slowModeOnHint": "회원은 {{label}}초에 한 번의 메시지만 보낼 수 있습니다. 관리자는 예외입니다.",
       "defaultPermissions": "기본 회원 권한",
-      "defaultPermissionsHint": "이곳에서 관리자가 아니라면 누구나 할 수 있는 일입니다.",
       "slowModeTitle": "슬로우 모드",
       "log": {
         "verbs": {
@@ -7454,7 +7429,6 @@
       "cleared": "다시 누구나 참여할 수 있습니다",
       "saveFailed": "보유자 규칙을 저장할 수 없습니다",
       "title": "보유자 전용",
-      "explain": "이 토큰을 보유한 지갑만 참여하고 채팅할 수 있습니다. 참여 시 체인에서 잔액을 읽습니다.",
       "dehubTokens": "Riftn 토큰",
       "otherToken": "다른 토큰",
       "token": "토큰 컨트랙트",
@@ -7468,18 +7442,11 @@
       "bannedWords": "금지 단어",
       "floodMax": "{{count}} 메시지",
       "saved": "저장됨",
-      "wordCount": "{{count}} 단어",
       "title": "자동 관리",
-      "hint": "다른 사람이 보기 전에 메시지를 차단하고 보낸 사람에게 이유를 알려 줍니다. 소유자와 관리자는 차단되지 않습니다.",
-      "enabled": "자동 관리 켜짐",
-      "bannedWordsHint": "한 줄에 하나씩 또는 쉼표로 구분하세요. 완전한 단어만 해당되며, s.c.a.m처럼 띄어 쓴 철자도 감지됩니다.",
       "bannedWordsPlaceholder": "사기\n러그풀",
       "blockLinks": "링크 차단",
-      "blockLinksHint": "외부 사이트 링크와 Telegram/Discord 초대. Riftn 링크는 계속 작동합니다.",
       "repeats": "반복 차단",
-      "repeatsHint": "10분 이내에 같은 내용을 다시 보내지 못하게 합니다.",
       "flood": "도배 방지",
-      "floodHint": "1인당 {{seconds}}초마다 최대 {{max}}개 메시지.",
       "noAccess": "소유자와 관리자만 이 설정을 변경할 수 있습니다.",
       "saveFailed": "저장할 수 없습니다. 다시 시도하세요.",
       "saveWords": "단어 저장",
@@ -7496,10 +7463,8 @@
     },
     "jumpToReply": "답장한 메시지로 이동",
     "buyBot": {
-      "title": "구매 봇",
       "any": "모든 금액",
       "enabled": "구매 알림 게시",
-      "hint": "모든 ${{symbol}} 구매를 발생 후 약 1분 뒤 이 채팅에 게시합니다.",
       "minUsd": "게시할 최소 구매 금액",
       "noToken": "그룹 헤더에서 토큰을 연결하면(수정 후 티커) 모든 구매가 이 채팅에 표시됩니다.",
       "unsupported": "${{symbol}}은(는) 구매 봇이 아직 감시하지 않는 체인 또는 풀 유형에 있습니다. 지원: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism, Avalanche(Uniswap v2/v3 방식 풀)."
@@ -11267,16 +11232,12 @@
     },
     "checklist": {
       "title": "시작하기",
-      "subtitle": "Riftn에서 자신을 설정하는 몇 가지 간단한 단계입니다.",
       "progress": "{{done}} / {{total}} 완료",
-      "go": "이동하기",
       "done": "완료 표시",
-      "skip": "이 단계 건너뛰기",
       "dismiss": "시작하기 단계 숨기기",
       "reopen": "가이드 열기",
       "finishedTitle": "모든 것이 완료되었습니다. 잘 하셨습니다.",
-      "finishedBody": "각 단계가 어땠는지 알려주셔서 감사합니다. 여러분의 답변은 이 서비스를 구축하는 사람들에게 직접 전달됩니다.",
-      "chip": "시작하기"
+      "finishedBody": "각 단계가 어땠는지 알려주셔서 감사합니다. 여러분의 답변은 이 서비스를 구축하는 사람들에게 직접 전달됩니다."
     },
     "rating": {
       "question": "이것이 쉬웠나요?",
@@ -11669,7 +11630,6 @@
     "app": {
       "newDesign": "새 디자인",
       "yourDesigns": "내 디자인",
-      "noDesigns": "만든 디자인은 이 휴대폰에 저장되고 여기에 표시됩니다.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "스토리",
       "aspectPost": "게시물",
@@ -15894,13 +15854,9 @@
   "liveStudio": {
     "controls": {
       "title": "간편한 설정",
-      "intro": "미드스트림용. 각 스위치는 앱과 OBS에서 시청하는 모든 사람이 다시 전환할 때까지 유지됩니다.",
       "alertsPaused": "경고 일시 중지",
-      "alertsPausedHint": "화면에 선물, 팔로우 또는 규칙 알림이 없습니다. 카운터, 목표 및 채팅 상자는 계속 진행됩니다.",
       "soundsMuted": "경고음 음소거",
-      "soundsMutedHint": "당신의 규칙은 소리 재생을 멈춥니다.",
       "readAloudMuted": "소리내어 읽기 중지",
-      "readAloudMutedHint": "선물 메시지와 규칙은 더 이상 읽혀지지 않습니다.",
       "failed": "스위치가 변경되지 않았습니다. 다시 시도하세요."
     },
     "polls": {
@@ -15927,7 +15883,6 @@
       "votes_one": "{{count}} 투표",
       "votes_other": "{{count}} 표",
       "replaceHint": "새 설문조사를 시작하면 열려 있는 설문조사가 닫힙니다.",
-      "widgetHint": "실시간 설문조사를 표시합니다. Riftn 앱에서 시청자는 투표 옵션을 누릅니다. OBS에서는 사람들에게 {{command}} 과 채팅에 숫자를 입력하도록 지시합니다.",
       "sample": {
         "a": "새로운 기능",
         "b": "오래된 즐겨찾기",
@@ -15935,11 +15890,8 @@
       }
     },
     "title": "라이브 스튜디오",
-    "subtitle": "스트림에 대한 알림 및 위젯",
-    "intro": "여기에 추가하는 모든 항목은 Riftn 앱의 모든 뷰어에 대해 스트림 위에 표시됩니다. 휴대전화, 브라우저, 캡처 카드 또는 인코더에서 라이브로 전환할 수 있습니다.",
     "open": "라이브 스튜디오 열기",
     "settingsLinkTitle": "알림 및 위젯",
-    "settingsLinkBody": "라이브 스튜디오에서 스트리밍을 통해 알림, 목표 등에 대한 팁을 설정하세요.",
     "preview": "미리보기",
     "landscape": "가로",
     "portrait": "세로",
@@ -15951,7 +15903,6 @@
     "visible": "스트림에 표시",
     "remove": "위젯 제거",
     "settings": "설정",
-    "selectHint": "변경할 위젯을 선택합니다.",
     "noSettings": "이 위젯은 설정할 것이 없습니다.",
     "test": "테스트 경고",
     "testHint": "테스트 경고는 다른 곳에서는 작동하지 않습니다. 시청자는 절대 볼 수 없습니다.",
@@ -15995,30 +15946,6 @@
       "streamer_level": "스트리머 레벨",
       "tip_jar": "선물 항아리"
     },
-    "hints": {
-      "spin_wheel": "규칙의 바퀴가 회전하는 곳",
-      "poll": "모든 옵션에 투표 버튼이 있는 실시간 투표",
-      "tip_alert": "등급에 맞게 조정된 모든 팁을 축하하세요",
-      "follow_alert": "각 새 팔로워 표시",
-      "subscribe_alert": "각 신규 가입자를 표시합니다",
-      "share_alert": "다른 사람이 내 스트림을 공유할 때 표시",
-      "join_alert": "각 시청자가 도착할 때마다 환영",
-      "goal_bar": "대상에 대한 팁 또는 팔로워 추적",
-      "top_supporters": "이 스트림의 가장 큰 팁",
-      "viewer_count": "얼마나 많은 사람들이 보고 있는지",
-      "text": "한 줄의 텍스트 또는 아래쪽 1/3",
-      "frame": "스트림 주변 테두리",
-      "stream_timer": "방송한 기간을 표시합니다.",
-      "reaction_counter": "방송이 받는 모든 반응을 계산합니다.",
-      "event_feed": "최신 선물, 팔로워, 구독자 및 방송 공유자",
-      "chat_box": "브로드캐스트의 채팅 메시지를 화면에 표시합니다.",
-      "ticker": "화면을 가로질러 스크롤하는 나만의 텍스트 한 줄",
-      "rule_alert": "규칙 알림이 표시되는 위치",
-      "subathon_timer": "선물, 팔로우 및 구독이 뒤로 밀리는 카운트다운",
-      "points_board": "시청 및 선물의 포인트로 최고 시청자",
-      "streamer_level": "프로필에서 스트리머 레벨 및 주간 연속 기록 확인",
-      "tip_jar": "유료 선물이 들어올 때 채워지는 항아리"
-    },
     "fields": {
       "style": "스타일",
       "celebration": "축하",
@@ -16057,12 +15984,9 @@
     "obs": {
       "title": "OBS와 함께 사용",
       "connected": "OBS 연결됨",
-      "notConnected": "OBS가 연결되지 않음",
       "showIn": "위젯 표시",
       "inApp": "Riftn 앱에서",
-      "inAppHint": "각 시청자의 앱은 스트림을 통해 이를 그립니다. 휴대 전화, 브라우저, 캡처 카드 또는 OBS에서 작동하며 비용이 들지 않습니다.",
       "inVideo": "내 동영상 (OBS) 에서",
-      "inVideoHint": "OBS는 그것들을 당신의 사진에 태우므로, 그것들은 당신의 리플레이와 당신의 스트림이 시청되는 모든 곳에 있습니다.",
       "warnDoubles": "OBS 오버레이가 연결되었지만 위젯도 Riftn 앱에 표시되도록 설정되어 시청자가 모든 알림을 두 번 볼 수 있습니다.",
       "switchToVideo": "대신 내 동영상에 표시",
       "warnNoObs": "현재 OBS 오버레이가 연결되어 있지 않습니다. 브라우저 소스를 추가하기 전까지는 시청자에게 위젯이 표시되지 않습니다.",
@@ -16081,7 +16005,6 @@
       "wheelHint": "2에서 12 사이. Riftn는 휠이 정지하는 위치를 선택하므로 보는 모든 사람이 동일한 결과를 볼 수 있습니다. 알림, 읽기 소리 또는 채팅 동작에서 {result} 을 (를) 사용하여 이름을 지정합니다.",
       "placeholdersLive": "텍스트에 {name}, {title} 및 {link} 을 (를) 사용하세요. 이름, 브로드캐스트 제목 및 링크를 사용하여 시청할 수 있습니다.",
       "title": "규칙",
-      "intro": "스트리밍에서 어떤 일이 발생하면 Riftn는 알림을 표시하거나, 소리를 재생하거나, 무언가를 소리 내어 읽거나, 채팅에 게시하거나, Discord에 알리는 등 사용자가 선택한 작업을 수행합니다.",
       "add": "규칙 추가",
       "limit": "{{count}} 규칙의 한도에 도달했습니다.",
       "loadFailed": "규칙을 로드할 수 없습니다. 다시 시도하려면 페이지를 새로 고침하세요.",
@@ -16180,19 +16103,16 @@
     },
     "moderation": {
       "title": "채팅 모데레이션",
-      "intro": "모든 스트림 아래의 채팅 규칙입니다. 이들은 Riftn의 메인 채팅까지 도달하지 않습니다: 여기서 밴한 누군가는 다른 모든 곳에서 여전히 말할 수 있습니다.",
       "loadFailed": "모데레이션 설정 불러오기 실패. 페이지를 새로고침하여 다시 시도해 주세요.",
       "save": "채팅 규칙 저장",
       "saved": "채팅 규칙이 저장되었습니다.",
       "saveFailed": "이 변경 사항을 저장할 수 없습니다.",
       "slowMode": "슬로우 모드",
-      "slowModeHint": "시청자가 메시지 간 대기하는 시간입니다. 당신은 그리고 모데레이터들은 대기하지 않습니다.",
       "off": "비활성화",
       "seconds_one": "{{count}} 초",
       "seconds_other": "{{count}} 초",
       "followersOnly": "팬들만",
       "subscribersOnly": "구독자들만",
-      "subscribersOnlyHint": "팬들만을 오버라이드",
       "bannedWords": "금어문",
       "bannedWordsHint": "콤마로 구분합니다. 단어를 글자 하나씩 발음해도 효과가 없습니다.",
       "wordAction": "누가 하나를 사용하면",
@@ -16225,7 +16145,6 @@
     },
     "subathon": {
       "title": "수바톤",
-      "intro": "스트리밍 중 카운트다운이 진행됩니다. 모든 유료 선물, 팔로우, 구독이 시간 추가로 연결되니 방이 당신을 유지해줍니다.",
       "secondsPerThousand": "선물받은 토큰 1,000개당 초 추가됨",
       "secondsPerFollow": "팔로우당 초 추가됨",
       "secondsPerSubscribe": "구독당 초 추가됨",
@@ -16237,14 +16156,12 @@
       "stop": "중지",
       "addFive": "5분 추가",
       "removeFive": "5분 이동",
-      "failed": "실패했습니다. 다시 시도하세요.",
-      "widgetHint": "서브아톤 카운트다운을 표시합니다. Live Studio의 Subathon 패널에서 시작하세요."
+      "failed": "실패했습니다. 다시 시도하세요."
     },
     "points": {
       "title": "충성 시청자",
       "intro": "시청자는 1분마다 포인트를 적립하고 100 DHB를 선물할 때마다 포인트를 적립합니다. 채팅과 반응은 수익이 없으므로 포인트를 적립할 수 없습니다.",
-      "empty": "아직 포인트가 없습니다. 사람들이 보고 선물할 때 쌓입니다.",
-      "widgetHint": "충성도 높은 시청자 위젯을 추가하여 이 목록을 스트림에 표시합니다."
+      "empty": "아직 포인트가 없습니다. 사람들이 보고 선물할 때 쌓입니다."
     },
     "destinations": {
       "platform": "플랫폼",
@@ -16260,7 +16177,6 @@
         "connecting": "연결 중"
       },
       "title": "멀티스트림 대상",
-      "intro": "Riftn에서 한 번만 라이브를 시작하면 여기서 켜 둔 모든 플랫폼으로 무료로 방송을 송출합니다. 라이브 시작 후 몇 초 내에 시작됩니다.",
       "add": "대상 추가",
       "empty": "아직 대상이 없습니다. Twitch, YouTube, Kick 또는 모든 RTMP 서버를 추가하세요.",
       "server": "서버 URL",
@@ -16773,7 +16689,6 @@
       "day": "일",
       "month": "월",
       "year": "년",
-      "sub": "생일은 비공개로 유지됩니다. 룩을 선택하세요. 언제든지 변경할 수 있습니다.",
       "birthday": "생년월일",
       "pick": "생일 선택",
       "invalid": "생년월일을 모두 입력하세요.",
@@ -16782,12 +16697,10 @@
     },
     "name": {
       "title": "이름",
-      "placeholder": "이름",
-      "sub": "게시물에 표시되는 이름입니다."
+      "placeholder": "이름"
     },
     "card": {
       "name": "이름",
-      "followers": "팔로워",
       "interests": "내 관심사",
       "following": "팔로잉"
     },
@@ -16814,33 +16727,25 @@
     "preview": "미리보기",
     "username": {
       "title": "내 @사용자 이름",
-      "sub": "문자, 숫자, 밑줄을 사용할 수 있습니다. 나중에 변경할 수 있습니다.",
       "yours": "@{{name}}은(는) 이제 내 것입니다"
     },
     "photo": {
       "title": "내 사진",
-      "sub": "선택 사항입니다. 얼굴이 보이면 더 빨리 팔로우합니다.",
       "choose": "사진 선택",
       "change": "다른 사진 선택"
     },
     "interests": {
-      "title": "내 관심사",
-      "sub": "3개 이상 선택하세요. 카테고리에서 먼저 표시됩니다."
+      "title": "내 관심사"
     },
     "people": {
       "title": "내 사람들",
-      "sub": "탭하여 팔로우하세요. 이들의 게시물이 팔로잉 피드를 채웁니다.",
-      "empty": "지금은 추천이 없습니다. 탐색에서 더 많은 사람을 찾아보세요.",
       "followers": "팔로워 {{count}}명"
     },
     "done": {
-      "title": "멋져요, {{name}}님",
-      "sub": "오늘부터 모두가 이 카드를 볼 수 있습니다.",
-      "eyebrow": "프로필 공개됨"
+      "title": "멋져요, {{name}}님"
     },
     "enter": "Riftn 시작하기",
     "pickMore": "{{count}}개 더 선택하세요",
-    "cardHint": "다른 사람에게 이렇게 보입니다",
     "followFailed": "팔로우할 수 없습니다. 다시 시도하세요."
   },
   "tokenPayments": {

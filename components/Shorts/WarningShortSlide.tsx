@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   text: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
   button: {
     marginTop: 8,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.25)",
     backgroundColor: "rgba(255,255,255,0.14)",

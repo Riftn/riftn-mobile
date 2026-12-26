@@ -13,6 +13,7 @@
 import { useBadgeTierLabel } from '../../i18n/badge-tier-label';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
 import Icon from '../ui/Icon';
@@ -21,7 +22,7 @@ import {
   useGrantDelegation,
   useRevokeDelegation,
 } from '../../hooks/useBadgeDelegations';
-import { badgeImageFor, truncateAddress } from '../../libs';
+import { badgeImageFor } from '../../libs';
 import { someone } from "../../libs/person-name";
 
 interface LendBadgeSheetProps {
@@ -82,9 +83,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
         </View>
 
         {isLoading || !data ? (
-          <View className="py-3">
-            <ActivityIndicator size="small" color="#6b7280" />
-          </View>
+          <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : lentToThem ? (
           <>
             <Text className="text-theme-neutrals-400 text-xs leading-5 mb-3">
@@ -101,7 +100,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
               ) : (
                 <Text className="text-red-400 text-sm font-medium">
                   {t('settings.badgeDelegationEnd', {
-                    address: truncateAddress(lentToThem.address, 6, 4),
+                    address: who,
                   })}
                 </Text>
               )}

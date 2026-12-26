@@ -35,7 +35,7 @@ it('transcribes a take into a draft and removes the temporary recording', async 
   const append = jest.fn();
   mockTranscribe.mockResolvedValue({ transcript: 'नमस्ते مرحبًا' });
   const view = render(<PostDictationButton wallet="alice" maxChars={50} setText={append} atLimit={false} />);
-  fireEvent.press(view.getByLabelText('copy.abfe6d40e5fc'));
+  fireEvent.press(view.getByLabelText('copy.4dfe412f5171'));
   expect(mockStart).toHaveBeenCalled();
   await act(async () => { await mockFinish(take); });
   expect(mockTranscribe).toHaveBeenCalledWith('', {

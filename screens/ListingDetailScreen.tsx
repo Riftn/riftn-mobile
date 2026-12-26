@@ -533,24 +533,10 @@ const styles = StyleSheet.create({
 
   desc: { color: "#D4D4D8", fontSize: 13.5, lineHeight: 20, marginTop: 16 },
 
-  infoBox: {
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "flex-start",
-    marginTop: 14,
-    padding: 11,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.04)",
-  },
+  infoBox: { flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 14 },
   infoText: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, flex: 1 },
 
-  noteBox: {
-    marginTop: 18,
-    padding: 13,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    alignItems: "center",
-  },
+  noteBox: { marginTop: 18, alignItems: "center" },
   noteText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
 
   fieldLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 6 },

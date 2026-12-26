@@ -112,7 +112,7 @@ function QuickReactions({ tokenId }: { tokenId: string }) {
       if (settled !== undefined) setPicked(settled);
     } catch (error) {
       setPicked(before);
-      toastError(error, t("feedCard.reactionFailed", { defaultValue: "Failed to update reaction" }));
+      toastError(error, t("feedCard.reactionFailed", { defaultValue: "Couldn't update reaction" }));
     } finally {
       busy.current = false;
     }

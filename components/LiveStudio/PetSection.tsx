@@ -5,7 +5,7 @@
  * channel points, and who fed it most.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +18,7 @@ import { FIELD } from "./WidgetSettingsForm";
 import { PetCard } from "../Pet/PetCard";
 import PetLookPicker from "../Pet/PetLookPicker";
 import PetSprite from "../Pet/PetSprite";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
   FEED_COST_MAX,
   FEED_COST_MIN,
@@ -170,9 +171,8 @@ export const PetSection = React.memo(function PetSection() {
 
   return (
     <View className="gap-3" testID="live-studio-pet">
-      <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.intro")}</Text>
       {isLoading ? (
-        <ActivityIndicator color="#a1a1aa" />
+        <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} />
       ) : !pet ? (
         <Hatch eggs={eggs} onHatched={put} />
       ) : (
@@ -233,8 +233,6 @@ export const PetSection = React.memo(function PetSection() {
               </View>
             ) : null}
             <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.rules")}</Text>
-            <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.gifts")}</Text>
-            <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.chat")}</Text>
           </View>
           {data?.feeders.length ? (
             <View className="gap-2">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import SkeletonBlock from '../Feed/SkeletonBlock';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -101,7 +102,7 @@ export default function EditPostCover({ tokenId, disabled, onBusyChange }: {
         style={{ width: width && height ? 48 * width / height : 48, height: 48, opacity: busy || disabled ? 0.5 : 1 }}>
         <SmartImage source={{ uri }} recyclingKey={uri} style={{ width: '100%', height: '100%' }} contentFit="contain" />
       </TouchableOpacity>)}
-      {loadingFrames ? <View className="items-center justify-center" style={{ width: 80, height: 48 }}><ActivityIndicator color="white" /></View> : null}
+      {loadingFrames ? [0, 1, 2].map((i) => <SkeletonBlock key={i} style={{ width: 80, height: 48, borderRadius: 8 }} />) : null}
     </ScrollView>
   </View>;
 }

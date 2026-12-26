@@ -265,7 +265,7 @@ const s = StyleSheet.create({
   heading: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   right: { textAlign: "right" },
   column: { width: "23%", textAlign: "right" },
-  offer: { backgroundColor: "#fff", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 8, marginTop: 5, alignSelf: "flex-start" },
+  offer: { backgroundColor: "#fff", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, marginTop: 5, alignSelf: "flex-start" },
   tap: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
   search: { borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 12 },
   panel: { borderRadius: 16, padding: 12, gap: 7, backgroundColor: "#18181b" },

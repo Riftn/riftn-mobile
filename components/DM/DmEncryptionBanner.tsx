@@ -44,7 +44,7 @@ const DmEncryptionBannerComponent: React.FC<DmEncryptionBannerProps> = ({
         {busy
           ? t("messages.encryptionTurningOn", { defaultValue: "Waiting for your wallet to turn on encryption…" })
           : status === "error"
-            ? t("messages.encryptionSetupFailed", { defaultValue: "Encryption setup failed. Please try again." })
+            ? t("messages.encryptionSetupFailed", { defaultValue: "Encryption setup failed. Try again." })
             : olderOnly
               ? t("messages.lockedTitle", { defaultValue: "Unlock to read your messages" })
               : t("messages.encryptionOff")}

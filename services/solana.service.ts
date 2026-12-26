@@ -196,7 +196,7 @@ export async function broadcastSolanaMint(
     const raw = Buffer.from(params.transactionBase64, "base64");
     tx = Transaction.from(raw);
   } catch {
-    throw new Error(_translateCopy("copy.1666243e94f1", { defaultValue: "Invalid mint transaction from server. Please try again." }));
+    throw new Error(_translateCopy("copy.1666243e94f1", { defaultValue: "Couldn't finish the mint. Try again." }));
   }
 
   // Sponsored mints are fully signed by the backend already (it pays fees +
@@ -210,7 +210,7 @@ export async function broadcastSolanaMint(
       tx.partialSign(keypair);
     } catch (err) {
       throw new Error(
-        err instanceof Error ? err.message : _translateCopy("copy.b397b6d54c82", { defaultValue: "Failed to sign Solana transaction" }),
+        err instanceof Error ? err.message : _translateCopy("copy.b397b6d54c82", { defaultValue: "Couldn't sign Solana transaction" }),
       );
     }
   }
@@ -262,7 +262,7 @@ export async function broadcastSolanaMint(
       // never the user's own wallet running dry — it's Riftn's funded
       // wallet. Payments (a different flow, solana-payment.service.ts) do
       // still spend the user's own SOL and keep their own message for this.
-      throw new Error(_translateCopy("copy.315963b38d2f", { defaultValue: "Solana minting is temporarily unavailable. Please try again shortly." }));
+      throw new Error(_translateCopy("copy.315963b38d2f", { defaultValue: "Solana minting is temporarily unavailable. Try again shortly." }));
     }
     if (
       lower.includes("blockhash") ||
@@ -270,7 +270,7 @@ export async function broadcastSolanaMint(
       lower.includes("timeout") ||
       simErrStr.includes("blockhashnotfound")
     ) {
-      throw new Error(_translateCopy("copy.10f35f8e47ce", { defaultValue: "Solana transaction expired. Please try posting again." }));
+      throw new Error(_translateCopy("copy.10f35f8e47ce", { defaultValue: "Solana transaction expired. Try posting again." }));
     }
     throw new Error(_translateCopy("copy.51386f3a6a6a", { defaultValue: "Solana broadcast failed: {{value1}}", value1: msg }));
   }

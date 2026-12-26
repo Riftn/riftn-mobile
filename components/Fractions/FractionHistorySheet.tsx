@@ -140,12 +140,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    // Fill on an inner View: Pressable fills get repainted by the controls pass.
-    backgroundColor: "rgba(255,255,255,0.05)",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.1)",
+    paddingVertical: 10,
   },
   children: {
     marginLeft: 14,

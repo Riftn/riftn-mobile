@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Puquchu llimpi",
     "allTitle": "Lliw rimanakuykunapaq puquchu llimpi",
-    "allHint": "Sapa rimanakuypi kikiykiq willakuyniykikunata llimpin. Rimanakuypa kikin llimpinmi aswan atipan.",
     "resetTheme": "Temapa ñawpaq llimpinman kutichiy"
   },
   "netError": {"friendly": "Tinkiypi sasachakuy. Internetniykita qhawariy hinaspa wakmanta ruray."},
@@ -2261,7 +2260,7 @@
     "aa2c45a2661e": "Kling kuyuy aswan utqaylla, kuskachasqa uyarikuywan",
     "aa86f8f06a80": "Sushyalista",
     "ab9ea682af4e": "Qallariy simi",
-    "abfe6d40e5fc": "Rimaymanta qillqaman",
+    "4dfe412f5171": "Rimaymanta qillqaman",
     "ad2cbb28a08f": "Suscriptorlla",
     "adad75f48d49": "Voto urayman churay",
     "ae16d3d53b5c": "/editor nisqa",
@@ -3452,14 +3451,6 @@
     "extractDataDesc": "Tukuy willayniykikunapa huk copianta uraykachiy",
     "download": "Uraykachiy",
     "dataExportSubmitted": "Willay hurquy mañakuy apachisqa. Email chaskinkipuni willayniykikuna wakichisqa kaptin.",
-    "geoBlocking": "Llaqta hark'ay",
-    "geoBlockingDesc": "Wakin llaqtakunamanta runakunata hark'ay imaymanaykita rikuymanta",
-    "selectCountries": "Llaqtakuna akllay hark'anapaq...",
-    "countryBlocked": "llaqta hark'asqa",
-    "countriesBlocked": "llaqtakuna hark'asqa",
-    "blockCountries": "Llaqtakuna hark'ay",
-    "searchCountries": "Llaqtakuna maskay...",
-    "noCountriesFound": "Mana llaqtakuna tarisqachu",
     "theme": "Tema",
     "layout": "Churay",
     "media": "Multimedia",
@@ -3499,8 +3490,6 @@
     "autoPlay": "Kikin kuyuriy videokuna",
     "autoplayPausePrompt": "Kikin kuyuriy churana",
     "autoPlayDesc": "Videokuna kikin kuyurichiy feed kaqpi",
-    "autoPlayMuted": "Kikinmanta pukllachiyta mana uyarisqa qallariy",
-    "autoPlayMutedDesc": "Kikinmanta pukllaq vidiyokunaqa sapa kuti mana uyarisqa qallarinku",
     "showAnimations": "Kuyuriykuna rikuchiy",
     "showAnimationsDesc": "Allin tikraykuna kuyuriykuna hurquy",
     "coinPlacement": "Qullqi churay",
@@ -3577,10 +3566,6 @@
     "note": "Qillqa",
     "loginDescription": "Yaykuy cuenta churanakunaykiman yaykumunaykipaq kamachiynaykipaq.",
     "account": "Kamayuq",
-    "activeChain": "Kallchachka Ch'iqchi",
-    "activeChainDesc": "Apachiykunapaq, qhatuykunapaq, llamk'aykunapaq llamk'ana ch'iqchita akllay.",
-    "chainSwitchUnavailable": "Ch'iqchi llamk'ayqa pisi tiempollapaq mana atiqmi, achkha ch'iqchita llamk'ayta tukuchkanchik. Yupaychay!",
-    "chainActive": "Kallchachka",
     "gasSponsorship": "Gas Yachaq",
     "gasActive": "Kallchachka",
     "gasOff": "Mana kallchay",
@@ -3590,7 +3575,6 @@
     "dataSaverDesc": "Rikchaykunata & rikuykunata pisiyachiy",
     "highQualityImages": "Allin rikchakuna",
     "highQualityImagesDesc": "Wiñaypaq ñawpaq rikchakunata chaskiy. Hunt'a qhawanaqa ñam ruwan",
-    "comingSoon": "Chaylla",
     "accountPrivacy": "Kuyayniykimanta Yupaynin",
     "accountPrivacyDesc": "Yupayninqa pakasqa, qatiqkuna pakay",
     "activeSessions": "Kachkasqaykuna",
@@ -3876,7 +3860,6 @@
       "hintDeny": "Sistemas AI kaqmanta chaymanta rastreadores kaqmanta kay señalta respetakuq mañasqa kanku ama audioykipi, arte ruwasqaykipi chaymanta qillqaykipi yachachinankupaq. Chay señalta mana uyariq rastreadorkunaqa manam chaywan harkasqachu.",
       "saved": "AI yachachiy munasqa waqaychasqa"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "INTIENDI",
     "exportPkCopy": "Clave privada Copiar",
     "e2eAutomatic": "Automático",
@@ -6065,7 +6048,6 @@
     "loadFailed": "Mana flujosniykikunata cargayta atirqanchu. Urayman aysay hukmanta pruebanaykipaq.",
     "mobileIntro": "Flujokuna ruwasqa kanku chaymanta web kaqpi lona kaqpi purichisqa kanku. Kaypiqa cuentaykipi flujokunata ñawinchayta, rakinakuy, suti tikrayta hinaspa allichayta atinki.",
     "mobileIntroReadOnly": "Ñawiriy, rakiy, suti tikray chaymanta allichay yupayniykipi flujos nisqakunata.",
-    "newFlowOnCanvas": "Musuq flujo lonapi",
     "noFlows": "Manaraqmi cuentaykipi flujokuna kanchu.",
     "node": "Nodo",
     "nodeCount_one": "{{count}} nodo nisqapi",
@@ -6089,7 +6071,6 @@
     "audioSavePending": "Audioqa listoñam, ichaqa sapallan bibliotecapi waqaychayninqa suyachkanraq. Hukmanta qallariy hap'inaykipaq.",
     "freeResultUnknown": "Mana qullqiyuq ruwanaq kutichiyninqa kuchusqam karqan. Manam kikillanmanta hukmanta apachikunqachu. Mana qullqiyuq ruwanata hukmanta ruway akllay, chaymanta qatipay; pagoyki, huk jobkunapas waqaychasqa kanku.",
     "formAuthor": "Flowta tikrachiy",
-    "formAuthorHint": "Tipoyuq yaykuykunawan flowta ruray. Kaypi waqaychay, utaq web canvaspi ordenay.",
     "chooseSavedMedia": "Waqaychasqa mediata akllay",
     "formInput": "Yaykuy: {{handle}}",
     "reviewRun": "Purichiyta qhaway",
@@ -7140,7 +7121,6 @@
       "rightNotHeld": "Manan qan kikiykipas kay derechoyoqchu kanki",
       "customTitle": "Titulo personalizado",
       "customTitlePlaceholder": "Kamayuq",
-      "customTitleHint": "Ñawpaqmanta churasqa Admin insigniapa rantinpi rikuchisqa.",
       "saveChanges": "Tikraykunata waqaychay",
       "promote": "Riqsichiy",
       "tabs": {
@@ -7202,7 +7182,6 @@
       "muteTitle": "{{name}}ta uñakachay",
       "banTitle": "{{name}}ta kamachiy",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}}kuna {{max}}manta",
       "moveRuleUp": "Kamachita alturay",
       "moveRuleDown": "Kamachita uraychay",
       "deleteRule": "Kamachita wañuchiy",
@@ -7290,7 +7269,6 @@
       "inviteExpiryLabel": "Chinkachiy",
       "inviteLimitLabel": "Miembro llimp'iykuna",
       "inviteRequireApproval": "Require admin approval",
-      "inviteRequireApprovalHint": "Kay t'inkita llamk'aq runakunaqa manaraq hukllawakuchkaspa aprobasqa kananku tiyan.",
       "createLink": "Create link",
       "noInvites": "Manaraqmi invitacionpa t'inkikuna kanchu. Hukta ruway, runakunata chiqanmanta mink’anaykipaq.",
       "permissionsUpdated": "Permissions updated",
@@ -7304,10 +7282,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 hora"
       },
-      "slowModeOffHint": "Miembronkuna mana tardaspa willakuykunata apachiyta atinku.",
-      "slowModeOnHint": "Miembronkuna sapa {{label}} huk willayta apachiyta atinku. Admins nisqakunaqa kacharisqam kachkanku.",
       "defaultPermissions": "Default member permissions",
-      "defaultPermissionsHint": "Imatataq kaypi llapa runa ruwayta atinku mana huk derecho admin hukta niptinqa.",
       "slowModeTitle": "Llaqta modo",
       "log": {
         "verbs": {
@@ -7430,7 +7405,6 @@
       "cleared": "Pipas yapamanta yaykunman",
       "saveFailed": "Mana hapiq kamachiyta waqaychayta atirqanchu",
       "title": "Hapiqkunallapaq",
-      "explain": "Kay tokenta hapiq qullqi wasikunalla yaykuspa rimanakunku. Saldokunaqa cadenamanta ñawinchakun pipas yaykuptin.",
       "dehubTokens": "Riftn tokenkuna",
       "otherToken": "Huk token",
       "token": "Token contrato",
@@ -7444,18 +7418,11 @@
       "bannedWords": "Hark’asqa simikuna",
       "floodMax": "{{count}} willaykuna",
       "saved": "Waqaychasqa",
-      "wordCount": "{{count}} simikuna",
       "title": "Auto-mod kamachiq",
-      "hint": "Willakuytaqa pipas manaraq rikuchkaptin hark'an, kachaqmanpas imarayku nispa willan. Dueñokunata administradorkunatapas manam hayk'aqpas hark'anchu.",
-      "enabled": "Auto-mod kichasqa",
-      "bannedWordsHint": "Sapa siqipi huk utaq comawan. Hunt'a simikunalla, s.c.a.m hina t'aqasqa qillqasqakunatapas hapin.",
       "bannedWordsPlaceholder": "scam\nrug pull\nq'utuy",
       "blockLinks": "T'inkikunata hark'ay",
-      "blockLinksHint": "Hawa t'inkikuna, Telegram/Discord invitacionkunapas. Riftn t'inkikunaqa llamk'allanmi.",
       "repeats": "Kutipaykunata hark'ay",
-      "repeatsHint": "Pipas kikin siqita 10 minuto ukhupi yapamanta kachayta hark'an.",
       "flood": "Anti-flood",
-      "floodHint": "Aswanqa {{max}} willakuykuna sapa {{seconds}}s sapa runapaq.",
       "noAccess": "Dueñolla administradorkunallapas kay churanakunata tikrayta atinku.",
       "saveFailed": "Mana waqaychayta atirqanchu. Hukmanta kallpachakuy.",
       "saveWords": "Simikunata waqaychay",
@@ -7477,10 +7444,8 @@
     "changeBanner": "Bannerta tikray",
     "changeAvatar": "Rikch'ata tikray",
     "buyBot": {
-      "title": "Rantiy bot",
       "any": "Ima sayaypas",
       "enabled": "Rantiy willaykunata churay",
-      "hint": "Sapa ${{symbol}} rantiyta kay rimanakuyman churan, yaqa huk minuto rantikusqanmanta.",
       "minUsd": "Aswan huch'uy rantiy churanapaq",
       "noToken": "Huñup umanmanta huk tokenta t'inkiy (tikray, chaymanta Ticker) chaymantaqa sapa rantiy kay rimanakuypi rikhurinqa.",
       "unsupported": "${{symbol}} huk cadenapi utaq pool layapi kachkan, chaytaqa rantiy bot manaraq qhawanchu. Yanapasqa: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism, Avalanche (Uniswap v2/v3 hina poolkuna)."
@@ -11161,16 +11126,12 @@
     },
     "checklist": {
       "title": "Qallarinapaq",
-      "subtitle": "Sut'i kachkan Riftnpi tiyanaykipaq.",
       "progress": "{{done}} de {{total}} ruwasqa",
-      "go": "Apaway",
       "done": "Ruwasqata churanay",
-      "skip": "Kayta p'itiriy",
       "dismiss": "Musuqmanta qallariyta pakay",
       "reopen": "Qhawachiyta kichariy",
       "finishedTitle": "Chaymi tukuytaq – allintam ruwarqanki.",
-      "finishedBody": "Agradeciyku imaynatam tarisqaykikunata willawasqaykimanta. Willakuykikunaqa chaykunata ruwaqkunamanmi directumanta ripunku.",
-      "chip": "Qallarinapaq"
+      "finishedBody": "Agradeciyku imaynatam tarisqaykikunata willawasqaykimanta. Willakuykikunaqa chaykunata ruwaqkunamanmi directumanta ripunku."
     },
     "rating": {
       "question": "Allinllachu karqan?",
@@ -11558,7 +11519,6 @@
     "app": {
       "newDesign": "Musuq diseño",
       "yourDesigns": "Diseñoykikuna",
-      "noDesigns": "Ruwasqayki diseñokunaqa kay celularpi waqaychasqa kanku, kaypitaq rikhurinku.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Willakuy",
       "aspectPost": "Churay",
@@ -15857,20 +15817,13 @@
     "settingsLinkTitle": "Willaykuna hinallataq llikachakuna",
     "controls": {
       "title": "Utqaylla kamachinakuna",
-      "intro": "Chawpi mayupaq. Sapa interruptor llapa qhawaqkunapaq hap'in, app kaqpi chaymanta OBS kaqpi, qhipaman tikranaykikama.",
       "alertsPaused": "Alertas de pausa",
-      "alertsPausedHint": "Pantallapi mana regalo, qatiy nitaq kamachiy alertakuna. Yupaqkuna, metakuna chaymanta chat box nisqa purichkanku.",
       "soundsMuted": "Mute alerta nisqa t’uqyaykuna",
-      "soundsMutedHint": "Kamachiyniykikunaqa manañam t’uqyaykunata tocankuchu.",
       "readAloudMuted": "Amaña kallpawan leeychu",
-      "readAloudMutedHint": "Regalo willakuykunapas kamachikuy chirukunapas manañam ñawinchasqañachu.",
       "failed": "Chay cambioqa manan cambiarqanchu. Hukmanta kallpachakuy."
     },
     "title": "Kawsaq Estudio",
-    "subtitle": "Alertakuna chaymanta widgetkuna mayuykikunapaq",
-    "intro": "Tukuy kaypi yapasqayki mayukunayki patapi rikukun sapa qhawaqpaq Riftn ruwanapi — sichus telefonoykimanta, maskaqmanta, hap'ina tarjetamanta utaq huk codificadormanta kawsaq rinki.",
     "open": "Kichay Kawsaq Estudio",
-    "settingsLinkBody": "Yuyaychay alertas, metakuna chaymanta aswan mayukunaykipi, Live Studio kaqpi churasqa.",
     "preview": "Ñawpaqta qhaway",
     "landscape": "Paisaje",
     "portrait": "Retrato",
@@ -15882,7 +15835,6 @@
     "visible": "Mayupi rikuchiy",
     "remove": "Widgetta hurquy",
     "settings": "Ajustes nisqa",
-    "selectHint": "Mikuywan ruwasqaykiwan chayta allichay",
     "noSettings": "Kay widgetqa manam imapas churanapaq kanchu.",
     "test": "Alerta prueba",
     "testHint": "Prueba alertakuna kaypi pukllanku manataq maypipas. Qhawaqkunaqa manan hayk’aqpas rikunkuchu.",
@@ -15926,30 +15878,6 @@
       "streamer_level": "Nivel de corriente nisqa",
       "tip_jar": "Regalo jarra"
     },
-    "hints": {
-      "spin_wheel": "Maypichus kamachiyniykipi ruedakuna muyurinku",
-      "tip_alert": "Sapa puntata raymichan, pataman hina sayayniyuq",
-      "follow_alert": "Sapa musuq qatiqnintam qawachin",
-      "subscribe_alert": "Sapa musuq suscriptor nisqatam qawachin",
-      "share_alert": "Pipas mayuykita rakinakuptin qawachin",
-      "join_alert": "Sapa qhawaqta chayamusqankuman hina allinta chaskikun",
-      "goal_bar": "Huk metaman yuyaychaykunata utaq qatiqninkunata qatin",
-      "top_supporters": "Aswan hatun tippersniyki kay mayu",
-      "viewer_count": "Hayka runakunam qawachkanku",
-      "text": "Qillqasqa chiru utaq uray kimsa kaq",
-      "frame": "Mayuykipa muyuriqninpi huk frontera",
-      "stream_timer": "Hayk’a unayña difusión nisqapi kasqaykita rikuchin",
-      "reaction_counter": "Yupan sapa reacción difusiónniyki chaskisqanmanta",
-      "event_feed": "Qhipa quykuna, qatiqninkuna, suscriptores chaymanta runakuna transmisiónniykimanta rakiqkuna",
-      "chat_box": "Pantallapi difusión nisqaykipa rimanakuy willakuykunata qawachin",
-      "ticker": "Kikin qillqasqaykimanta chiru, pantallapi puriq",
-      "rule_alert": "Maypin alerta kaykunayki rikurinman",
-      "poll": "Kawsaq encuestayki, sapa akllanapaq voto botón nisqawan",
-      "subathon_timer": "Countdown regalukunata, seguirkunata, suscripcionkunata kutichikun",
-      "points_board": "Ama aswan rikuchikunayki puntumanta rikuspankuqa, regaluspankuqa",
-      "streamer_level": "Nivel de streamer nisqayki hinaspa sapa semana racha, perfilniykimanta",
-      "tip_jar": "Pagasqa regalokuna haykumusqanman hina hunt’akuq jarra"
-    },
     "fields": {
       "style": "Rikchay",
       "celebration": "Raymi raymi",
@@ -15988,12 +15916,9 @@
     "obs": {
       "title": "OBS nisqawan llamk’achiy",
       "connected": "OBS nisqawan tinkisqa",
-      "notConnected": "OBS mana tinkisqachu",
       "showIn": "Widgets nisqaykikunata rikuchiy",
       "inApp": "Riftn nisqa app nisqapi",
-      "inAppHint": "Sapa qhawaqpa appnin chaykunata mayuyki patapi siq'in. Llamkan telefonoykimanta, navegadormanta, huk tarjeta hap'inamanta utaq OBS kaqmanta, chaymanta mana ima qullqita qusunkichu.",
       "inVideo": "Videoypi (OBS) .",
-      "inVideoHint": "OBS chaykunata siq’iykiman ruphachin, chayrayku wakmanta pukllayniykipi kachkanku chaymanta maypipas mayuyki qhawasqa kachkan.",
       "warnDoubles": "OBS llanthuyki tinkisqa kachkan, ichaqa widgetsniykipas Riftn ruwanapi rikuchinapaq churasqa kachkan, chayrayku qhawaqkuna sapa alerta iskay kutita qhawanku.",
       "switchToVideo": "Chaykunataqa videoypi rikuchiy chaypa rantinpi",
       "warnNoObs": "Kunanpachaqa manam OBS qatasqapas tinkisqachu. Navegador pukyuta yapanaykikama, qhawaqkuna mana widgetsniyki rikunqakuchu.",
@@ -16011,7 +15936,6 @@
       "wheelSegments": "Rueda segmentos, sapa chirupi huk",
       "wheelHint": "2manta 12kama.Riftn maypi rueda sayan chayta akllan, chayrayku llapa qhawaqkuna kikin ruwayta rikunku. {result} llamk'achiy huk alerta, kallpawan ñawiriy utaq rimanakuy ruwaypi sutichaypaq.",
       "title": "Kaynin",
-      "intro": "Ima sutin llaqtaypi pasakunaptin, Riftn imayna akllaykunki: alerta rikuchin, sonido sonqoychin, ima niwita uyariwachin, chat llaqtaypi willakuychik o Discord willakuychik.",
       "add": "Kayna yapay",
       "limit": "Kayna {{count}} limitiman chayamunki.",
       "loadFailed": "Kaynakunayki cargana allinchu. Página ama llaqtaypi yapay.",
@@ -16133,7 +16057,6 @@
       "votes_one": "{{count}} voto",
       "votes_other": "{{count}} votokuna",
       "replaceHint": "Musuq encuesta qallariyqa kichasqa kaqta wichqan.",
-      "widgetHint": "Kawsaq encuestaykita qawachin. Riftn app kaqpi qhawaqkuna huk akllanata ñit'inku votanankupaq; OBS nisqapiqa runakunamanmi nin {{command}} nisqa qillqanankupaq hinaspa huk yupayta rimanakuypi.",
       "sample": {
         "a": "Imapas musuq",
         "b": "Ñawpa munasqa",
@@ -16142,19 +16065,16 @@
     },
     "moderation": {
       "title": "Rimay moderasyon",
-      "intro": "Rimay ñawpaqkunapa sapsi llaqtakunapi. Manapachá Riftn's ñawpaq rimaykunaman chayamun: alquyta llaqichisqayki sapsi rimaykunapi rimay atinman.",
       "loadFailed": "Moderasyon rikch'aqkunayki mana karganakuchu. P'anqata ama hina kaychu rikuyta ama hina kaychu.",
       "save": "Rimay ñawpaqkunapa kayachiy",
       "saved": "Rimay ñawpaqkunapa kayachisqa.",
       "saveFailed": "Mana allinchu kayachiy.",
       "slowMode": "Llaqta modo",
-      "slowModeHint": "Imayna tiempo rikch'aq rimaykunapa kayachiy. Qamkuna moderadorkunapas mana llaqtakuchu.",
       "off": "Pichqa",
       "seconds_one": "{{count}} segundo",
       "seconds_other": "{{count}} segundos",
       "followersOnly": "Rikch'aq ama hina kaychu",
       "subscribersOnly": "Suscriptor ama hina kaychu",
-      "subscribersOnlyHint": "Rikch'aq ama hina kayta llaqichiy.",
       "bannedWords": "Llaqichisqa rimaykunapa",
       "bannedWordsHint": "Coma kaq rimaykunapa. Rimay letra letra kaq mana llaqichiy.",
       "wordAction": "Huk rimay kaq",
@@ -16187,7 +16107,6 @@
     },
     "subathon": {
       "title": "Subatón nisqa",
-      "intro": "Ama hina kaypa countdown. Bawqe regalukunata, seguirkunata, suscripcionkunatapas, pacha yapakun, chaymantaqa cuartuta rikuchikunki.",
       "secondsPerThousand": "Segundukunata yapakun 1,000 simikuna regalukunamanta",
       "secondsPerFollow": "Segundukunata yapakun seguirkunamanta",
       "secondsPerSubscribe": "Segundukunata yapakun suscripcionkunamanta",
@@ -16199,14 +16118,12 @@
       "stop": "Saqiy",
       "addFive": "5 minutusta yapakuy",
       "removeFive": "5 minutusta qichuy",
-      "failed": "Mana allinchu kayqa. Ama hina kaypi yuyarispa.",
-      "widgetHint": "Subathon countdown rikuchikun. Subathon panelmanta Live Studiopi qallariy."
+      "failed": "Mana allinchu kayqa. Ama hina kaypi yuyarispa."
     },
     "points": {
       "title": "Fieles espectadores",
       "intro": "Espectadores puntuta apakun bawqe minutu rikuspankuqa, huk puntuta 100 simikuna regaluspankuqa. Rimaykunata, reaccioneskunatapas mana puntuta apakunkuchu, chaymantaqa puntukuna mana chakiyachikuchu.",
-      "empty": "Mana puntukuna kaychu. Rikuspankuqa, regaluspankuqa yapakun.",
-      "widgetHint": "Loyal viewers widgetta yapakuy rikuchikunapaq streampi."
+      "empty": "Mana puntukuna kaychu. Rikuspankuqa, regaluspankuqa yapakun."
     },
     "destinations": {
       "platform": "Kiti",
@@ -16222,7 +16139,6 @@
         "connecting": "T'inkichkan"
       },
       "title": "Multistream chayanakuna",
-      "intro": "Riftnpi huk kutilla kawsaqpi rikhuriy, streamniykitataq kaypi kichasqa llapa plataformakunaman apachisun, mana qullqiyuq. Kawsaqpi rikhurisqaykimanta wakin segundokunapi qallarin.",
       "add": "Chayanata yapay",
       "empty": "Manaraqmi chayanakuna kanchu. Twitch, YouTube, Kick utaq ima RTMP servidortapas yapay.",
       "server": "Servidor URL",
@@ -16745,7 +16661,6 @@
       "day": "P'unchaw",
       "month": "Killa",
       "year": "Wata",
-      "sub": "Paqarisqayki p'unchawqa pakasqa qhipakun. Huk rikchayta akllay, ima pachapas tikrayta atinki.",
       "birthday": "Paqarisqa p'unchaw",
       "pick": "Paqarisqayki p'unchawta akllay",
       "invalid": "Hunt'a paqarisqa p'unchawniykita qillqay.",
@@ -16754,12 +16669,10 @@
     },
     "name": {
       "title": "Sutiyki",
-      "placeholder": "Sutiyki",
-      "sub": "Kay sutitam runakuna churasqaykikunapi rikunku."
+      "placeholder": "Sutiyki"
     },
     "card": {
       "name": "Sutiyki",
-      "followers": "qatiqninkuna",
       "interests": "Munasqaykikuna",
       "following": "qatisqakuna"
     },
@@ -16786,33 +16699,25 @@
     "preview": "Ñawpaqta qhaway",
     "username": {
       "title": "@Runa sutiyki",
-      "sub": "Letrakuna, yupaykuna, uray siq'ikunapas. Qhipaman tikrayta atinki.",
       "yours": "@{{name}} qampañam"
     },
     "photo": {
       "title": "Fotoyki",
-      "sub": "Munaspalla. Runakunaqa uyakunata aswan usqhaylla qatinku.",
       "choose": "Fotota akllay",
       "change": "Hukta akllay"
     },
     "interests": {
-      "title": "Munasqaykikuna",
-      "sub": "Aswan pisiqa 3-ta akllay. Categoriaykikunapi ñawpaqta rinku."
+      "title": "Munasqaykikuna"
     },
     "people": {
       "title": "Runaykikuna",
-      "sub": "Llapchay qatinaykipaq. Churasqankunam Qatisqakuna feedniykita hunt'achinqa.",
-      "empty": "Kunanqa mana yuyaychaykuna kanchu. Maskaypi aswan runakuna tarinapaq kan.",
       "followers": "{{count}} qatiqkuna"
     },
     "done": {
-      "title": "Sumaqmi rikukunki, {{name}}",
-      "sub": "Kunan p'unchawmanta llapankum kay tarjetata rikunku.",
-      "eyebrow": "Perfil kawsaqña"
+      "title": "Sumaqmi rikukunki, {{name}}"
     },
     "enter": "Riftnman yaykuy",
     "pickMore": "{{count}} aswanta akllay",
-    "cardHint": "Kay hinatam runakuna rikusunkiku",
     "followFailed": "Mana qatiyta atikurqanchu. Hukmanta kallpachakuy."
   },
   "tokenPayments": {

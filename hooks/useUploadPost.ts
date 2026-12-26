@@ -254,7 +254,7 @@ export function useUploadPost() {
         if (!isChainAASupported(activeChainId)) {
           return {
             valid: false,
-            error: _copy("copy.5ee0b51d0cb7", { defaultValue: "Gas sponsorship isn't available on this network. Please deposit ETH for gas and try again." }),
+            error: _copy("copy.5ee0b51d0cb7", { defaultValue: "Gas sponsorship isn't available on this network. Deposit ETH for gas and try again." }),
           };
         }
 

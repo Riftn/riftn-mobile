@@ -307,12 +307,12 @@ function CheckoutSheetInner({
                 opening a wallet to spend gas on a guaranteed revert. Read per
                 quote, so it clears itself once the token is unpaused. */}
             {quote?.tokensSoon ? (
-              <View className="rounded-2xl border border-white/10 bg-white/5 p-3 mb-4">
+              <View className="mb-4">
                 <Text className="text-white font-semibold text-xs">
                   {t("stores.tokensSoon", "Paying with tokens opens shortly")}
                 </Text>
                 <Text className="text-zinc-400 text-xs mt-1">
-                  {t("stores.tokensSoonHint", "Nothing has been charged. Please try again in a little while.")}
+                  {t("stores.tokensSoonHint", "Nothing has been charged. Try again in a little while.")}
                 </Text>
               </View>
             ) : null}
@@ -329,7 +329,7 @@ function CheckoutSheetInner({
             ) : null}
 
             {isSelf ? (
-              <View className="rounded-2xl border border-white/10 bg-white/5 p-3 mb-4">
+              <View className="mb-4">
                 <Text className="text-zinc-400 text-xs">{t("liveShop.ownListing")}</Text>
               </View>
             ) : null}

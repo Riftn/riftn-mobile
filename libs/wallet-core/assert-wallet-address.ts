@@ -10,7 +10,7 @@ export async function assertWalletAddress(owner: string, expected: string): Prom
   if (owner.toLowerCase() === expected.toLowerCase()) return;
   const safe = await predictSafeAddress(owner);
   if (!safe) {
-    throw new Error(_translateCopy('copy.87cb52e34545', { defaultValue: 'Wallet verification is temporarily unavailable. Please try again. Nothing was changed.' }));
+    throw new Error(_translateCopy('copy.87cb52e34545', { defaultValue: 'Wallet verification is temporarily unavailable. Try again. Nothing was changed.' }));
   }
   if (safe.toLowerCase() !== expected.toLowerCase()) {
     throw new Error(_translateCopy('copy.86c131b5882c', { defaultValue: 'This unlock opens a different wallet than this account expects. Nothing was changed. Contact support or import the correct wallet.' }));

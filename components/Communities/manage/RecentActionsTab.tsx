@@ -14,6 +14,7 @@ import { translateCopy as _translateCopy } from '../../../i18n/copy';
  */
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod } from "../../../libs/moderation-search";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -379,9 +380,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
 
       {!isLoading && <Text className="text-zinc-400 text-xs mt-2">{copy.matches} · {entries.length} / {data?.length ?? 0}</Text>}
       {isLoading ? (
-        <View className="py-10 items-center">
-          <ActivityIndicator size="small" color="#F4F4F5" />
-        </View>
+        <PageContentSkeleton section round count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : searching && !visible.length ? null : visible.length === 0 ? (
         <View className="py-10 items-center gap-2">
           <Icon name="History" size={24} color="#3f3f46" />

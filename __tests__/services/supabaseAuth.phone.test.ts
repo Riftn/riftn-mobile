@@ -107,7 +107,7 @@ describe('services/auth/supabaseAuth.service phone OTP', () => {
       mockInvoke.mockResolvedValueOnce({ data: { session: { access_token: 'only-one' } }, error: null });
 
       await expect(verifyPhoneOtp('+14155552671', '123456')).rejects.toThrow(
-        'Sign-in failed. Please try again.',
+        'Sign-in failed. Try again.',
       );
       expect(mockSetSession).not.toHaveBeenCalled();
     });

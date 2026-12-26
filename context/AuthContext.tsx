@@ -709,7 +709,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
           log.error('switchChain:restore:failed', restoreError as any);
         }
       }
-      if (!opts?.quiet) try { toastError(e, _copy("copy.e1c71a6e23fc", { defaultValue: "Failed to switch network" })); } catch {}
+      if (!opts?.quiet) try { toastError(e, _copy("copy.e1c71a6e23fc", { defaultValue: "Couldn't switch network" })); } catch {}
       throw e;
     } finally {
       setIsSwitchingChain(false);

@@ -576,7 +576,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", lo
             ) : (
               <Text style={{ color: WHITE, fontSize: 14, fontWeight: "600" }}>{t("upload.studio.title", { defaultValue: "Edit photo" })}</Text>
             )}
-            <Pressable className="dark-surface" onPress={done} disabled={saving} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: WHITE, minWidth: 64, alignItems: "center" }} accessibilityRole="button" accessibilityLabel={t("common.done")}>
+            <Pressable className="dark-surface" onPress={done} disabled={saving} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8, backgroundColor: WHITE, minWidth: 64, alignItems: "center" }} accessibilityRole="button" accessibilityLabel={t("common.done")}>
               {saving ? <ActivityIndicator size="small" color="#000" /> : <Text style={{ color: "#000", fontSize: 13, fontWeight: "600" }}>{t("common.done")}</Text>}
             </Pressable>
           </View>

@@ -170,7 +170,7 @@ export async function provisionAndSignIn(
     log.error("provision:unhandled-error", e);
     // eslint-disable-next-line no-console
     console.error("[provision] unhandled error", e);
-    const msg = e instanceof Error ? e.message : _translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Please try again." });
+    const msg = e instanceof Error ? e.message : _translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." });
     return { kind: "error", message: msg };
   }
 }
@@ -181,7 +181,7 @@ async function provisionAndSignInInner(
 ): Promise<ProvisionOutcome> {
   if (!supabaseUserId || typeof supabaseUserId !== "string") {
     log.error("provision:invalid-supabase-user-id", { supabaseUserId });
-    return { kind: "error", message: _translateCopy("copy.da607aea6b21", { defaultValue: "Google sign-in did not return a valid session. Please try again." }) };
+    return { kind: "error", message: _translateCopy("copy.da607aea6b21", { defaultValue: "Google sign-in didn't work. Try again." }) };
   }
 
   await ensureSessionMatchesSupabaseIdentity(supabaseUserId);
@@ -190,7 +190,7 @@ async function provisionAndSignInInner(
   const [preferred, accessToken] = await Promise.all([
     getPreferredChainId(), deps.getSupabaseAccessToken(),
   ]);
-  if (!accessToken) return { kind: "error", message: _translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }) };
+  if (!accessToken) return { kind: "error", message: _translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }) };
 
   // Profile access is decided by the server's verified identity link, before
   // looking at wallet storage. Never release a key merely to enter the app.
@@ -213,7 +213,7 @@ async function provisionAndSignInInner(
       pendingReplacement = !!await getPendingWalletReplacement(supabaseUserId, lookup.wallet.ethAddress);
     }
     if (!pendingReplacement) {
-      return { kind: "error", message: _translateCopy("copy.62dafb71c505", { defaultValue: "Could not finish signing in to your profile. Please try again." }) };
+      return { kind: "error", message: _translateCopy("copy.62dafb71c505", { defaultValue: "Could not finish signing in to your profile. Try again." }) };
     }
   }
 
@@ -266,14 +266,14 @@ async function provisionAndSignInInner(
       return { kind: "signed-in" };
     }
     default:
-      return { kind: "error", message: _translateCopy("copy.0cc561cff5de", { defaultValue: "Could not check your wallet. Please try again." }) };
+      return { kind: "error", message: _translateCopy("copy.0cc561cff5de", { defaultValue: "Could not check your wallet. Try again." }) };
   }
   // Read the row once more before minting: one that appeared since the
   // resolution above, or one that could not be read, must never be
   // overwritten by a new wallet.
   const { wallet, failed } = await fetchWalletReliably(supabaseUserId);
   if (failed || wallet) {
-    return { kind: "error", message: _translateCopy("copy.62dafb71c505", { defaultValue: "Could not finish signing in to your profile. Please try again." }) };
+    return { kind: "error", message: _translateCopy("copy.62dafb71c505", { defaultValue: "Could not finish signing in to your profile. Try again." }) };
   }
   // A brand-new account. The backend only creates an account from a wallet
   // signature, so the wallet is made here under this device's key and the

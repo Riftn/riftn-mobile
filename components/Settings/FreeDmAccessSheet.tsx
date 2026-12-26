@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useUser, type User } from '../../context/AuthContext';
@@ -66,7 +67,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
       ? t('dm.freeAccessGranted')
       : t('screens.freeAccessRevoked')),
     onError: (error, { grant }) => toastError(error, grant
-      ? t('settings.freeDmGrantFailed', 'Failed to grant access')
+      ? t('settings.freeDmGrantFailed', "Couldn't grant access")
       : t('screens.failedToRevoke')),
   });
 
@@ -121,10 +122,10 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
         </View>
 
         {loading ? (
-          <View className="items-center py-6"><ActivityIndicator color="#A1A1AA" /></View>
+          <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : failedQuery ? (
           <View className="items-center gap-2 py-6">
-            <Text className="text-theme-neutrals-400 text-sm">{t('common.failedToLoad', 'Failed to load')}</Text>
+            <Text className="text-theme-neutrals-400 text-sm">{t('common.failedToLoad', "Couldn't load")}</Text>
             <PrimaryButton neutral title={t('common.retry', 'Retry')} onPress={() => void failedQuery.refetch()} />
           </View>
         ) : (
@@ -157,7 +158,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
                     {user.username && <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>@{user.username}</Text>}
                   </View>
                   {selected ? (
-                    <View className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-theme-accent/15 px-3">
+                    <View className="min-h-9 flex-row items-center gap-1.5 rounded-lg bg-theme-accent/15 px-3">
                       <Icon name="Check" size={14} />
                       <Text className="text-theme-accent text-xs font-semibold">{t('settings.freeDmSelected', 'Selected')}</Text>
                     </View>
@@ -166,7 +167,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
                       accessibilityRole="button"
                       onPress={() => changeAccess.mutate({ user, grant: searching })}
                       disabled={!owner || changeAccess.isPending}
-                      className="min-h-9 min-w-16 items-center justify-center rounded-full border border-theme-neutrals-600 px-3"
+                      className="min-h-9 min-w-16 items-center justify-center rounded-lg border border-theme-neutrals-600 px-3"
                     >
                       {busy ? <ActivityIndicator color="#A1A1AA" size="small" /> : (
                         <Text className="text-white text-xs font-semibold">

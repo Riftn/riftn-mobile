@@ -11,6 +11,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  */
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, TextInput, FlatList, StyleSheet } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -117,9 +118,7 @@ export default function LaunchpadScreen() {
   );
 
   const empty = tokensQuery.isLoading ? (
-    <View style={styles.center}>
-      <DeHubLoader size={48} />
-    </View>
+    <PageContentSkeleton round count={7} />
   ) : tokensQuery.isError ? (
     <PageEmpty
       title={t("launchpad.loadFailed")}
@@ -210,7 +209,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14 },
-  center: { alignItems: "center", paddingVertical: 48 },
   emptyCard: {
     alignItems: "center",
     gap: 8,
