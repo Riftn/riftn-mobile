@@ -1,3 +1,4 @@
+import { inSentence } from "../../libs/in-sentence";
 import { PROFILE_BAR_HEIGHT, PROFILE_TABS_TOP_GAP, PINNED_PROFILE_TABS_HEIGHT } from '../Profile/useProfileCollapse';
 import { useSaveProfileView } from "../../hooks/useSaveProfileView";
 import { ProfileViewModeContext, getProfileViewDefault, getProfileViewReaderPref, startingProfileView, useProfileViewState, type ProfileViewMode } from "../../libs/profileViewMode";
@@ -222,7 +223,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   const openPlans = React.useContext(SubscriptionDestinationContext) && !subsHidden;
   const { theme, isMinimal } = useAppTheme();
   const startTab: ContentTab = linkedPlaylistId ? "playlists" : openPlans ? "subscribers" : theme === "scroller" ? "home" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { hideUserProfile } = useUserProfileSheet();
   // One list ref per kept tab: a hidden tab detaches its refs, so a shared
   // ref could end up empty or pointing at a list that is not on screen.
@@ -521,8 +522,8 @@ const UserProfileBottomContentTabsInner: React.FC<
 
   // Someone else's empty tab says so instead of opening a blank page.
   const handleEmptyTab = useCallback((item: ProfileTabItem<ContentTab>) => {
-    toastError(null, t("profile.tabEmptyToast", { tab: item.label, defaultValue: "No {{tab}} here yet" }));
-  }, [t]);
+    toastError(null, t("profile.tabEmptyToast", { tab: inSentence(item.label, i18n.language), defaultValue: "No {{tab}} here yet" }));
+  }, [t, i18n.language]);
   const onEmptyTab = isOwnProfile ? undefined : handleEmptyTab;
 
   // Clean underline tab bar — horizontally scrollable so all content tabs fit.

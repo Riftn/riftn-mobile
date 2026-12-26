@@ -21,6 +21,7 @@ import {
   ActivityIndicator,
   useWindowDimensions,
   KeyboardAvoidingView,
+  Platform,
   Modal,
   StyleSheet,
   Text,
@@ -46,6 +47,7 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { ownKeyHeaders } from "../../services/ai.service";
 import { ensureAiConsent, hasAiConsent } from "../../libs/ai-consent";
+import KeyboardSpace, { useKeyedHeight } from '../ui/KeyboardSpace';
 
 const log = createLogger('MusicConfirmSheet');
 
@@ -118,6 +120,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const sheetHeight = screenHeight * 0.86;
+  const keyed = useKeyedHeight(sheetHeight, 'maxHeight');
   const { t } = useTranslation();
   const [title, setTitle] = useSurfaceDraft("components/Assistant/MusicConfirmSheet.tsx:title", '');
   const [lyrics, setLyrics] = useSurfaceDraft("components/Assistant/MusicConfirmSheet.tsx:lyrics", '');
@@ -199,7 +202,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
       </Animated.View>
 
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={s.keyboardWrap}
         pointerEvents="box-none"
       >
@@ -208,7 +211,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
           onPullClose={closeSheet}
           enabled={visible}
           headerHeight={56}
-          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 12 }]}>
+          style={[s.sheet, { paddingBottom: insets.bottom + 12 }, keyed]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
           <View style={s.handleWrap}>
@@ -309,6 +312,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
               <Text style={s.confirmBtnText}>{t('loginModal.continue')}</Text>
             </TouchableOpacity>
           </View>
+          <KeyboardSpace />
         </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>

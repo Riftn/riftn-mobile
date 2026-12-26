@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from '../ui/Icon';
 import { CREATOR_VIDEO_RULES } from '../../config/creator-video-rules';
@@ -18,6 +19,7 @@ import {
 } from '../../libs/creatorStudio';
 import SheetModal from '../ui/SheetModal';
 import { DrawerSurface } from '../ui/SheetGlass';
+import KeyboardSpace, { useKeyedHeight } from '../ui/KeyboardSpace';
 
 interface Props {
   prompt?: string;
@@ -40,6 +42,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
   // Rarely used settings (batch, seed, negative prompt, end frame, camera
   // direction) wait behind one More chip so the composer stays short.
   const [more, setMore] = useState(false);
+  const keyed = useKeyedHeight(useWindowDimensions().height * 0.7, 'maxHeight');
   const [picker, setPicker] = useState<'model' | 'aspect' | 'resolution' | 'texture' | null>(null);
   const [modelSearch, setModelSearch] = useSurfaceDraft("components/Assistant/CreatorStudioControls.tsx:modelSearch", '');
   useEffect(() => { setModelSearch.initialize(''); }, [picker, settings.mode, setModelSearch]);
@@ -91,6 +94,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
     onChange(normalizeCreatorSettings(next));
     setPicker(null);
   };
+  const current = picker === 'model' ? settings.model : picker === 'aspect' ? settings.aspect : picker === 'resolution' ? settings.resolution ?? '720p' : settings.textureQuality;
   const query = modelSearch.trim().toLocaleLowerCase();
   const visibleOptions = picker === 'model' && query
     ? options.filter(option => `${option.name} ${option.description ?? ''} ${option.id}`.toLocaleLowerCase().includes(query))
@@ -191,10 +195,10 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
           {/* The header and search stay fixed; only the option list scrolls.
               shrink lets the list give up height inside the capped sheet
               instead of pushing past it. */}
-          <View className="max-h-[70%] overflow-hidden rounded-t-[20px] px-4 pb-8 pt-4">
+          <Animated.View className="overflow-hidden rounded-t-[20px] px-4 pb-8 pt-4" style={keyed}>
             <DrawerSurface />
             <View className="mb-3 flex-row items-center justify-between">
-              <Text accessibilityRole="header" className="text-xs font-semibold text-theme-neutrals-400">
+              <Text accessibilityRole="header" className="text-lg font-bold text-theme-neutrals-100">
                 {picker === 'model' ? t('creatorFlow.model') : picker === 'aspect' ? t('creatorFlow.aspectRatio') : picker === 'resolution' ? t('creatorFlow.resolution') : ''}
               </Text>
               <Pressable onPress={() => setPicker(null)} className="p-2" accessibilityRole="button">
@@ -210,13 +214,17 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
             <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }}>
               {!visibleOptions.length && <Text className="p-4 text-theme-neutrals-400">{t('common.noResults')}</Text>}
               {visibleOptions.map((option) => (
-                <Pressable key={option.id} onPress={() => choose(option.id)} className="min-h-12 justify-center border-b border-white/10 py-3" accessibilityRole="button">
-                  <Text className="font-semibold text-theme-neutrals-100">{option.name}</Text>
-                  {!!option.description && <Text className="mt-1 text-xs text-theme-neutrals-400">{option.description}</Text>}
+                <Pressable key={option.id} onPress={() => choose(option.id)} className="min-h-12 flex-row items-center gap-3 border-b border-white/10 py-3" accessibilityRole="radio" accessibilityState={{ checked: option.id === current }}>
+                  <View className="flex-1">
+                    <Text className="font-semibold text-theme-neutrals-100">{option.name}</Text>
+                    {!!option.description && <Text className="mt-1 text-xs text-theme-neutrals-400">{option.description}</Text>}
+                  </View>
+                  {option.id === current ? <Icon name="Check" size={18} color="#FFFFFF" /> : null}
                 </Pressable>
               ))}
             </ScrollView>
-          </View>
+            <KeyboardSpace />
+          </Animated.View>
         </View>
       </SheetModal>
     </View>

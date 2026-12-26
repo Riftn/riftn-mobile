@@ -1,6 +1,7 @@
 import { profileSearchRows } from '../libs/profile-search';
 import { apiClient } from '../libs/api.client';
 import { queryClient } from '../config/queryClient';
+import { rememberPeople } from '../libs/known-people';
 import { signFollow } from '../libs/follow-graph';
 import { noteUnfollow } from '../libs/non-follower-streak';
 import { breakFollowRun, noteFollow } from '../libs/follow-all-streak';
@@ -322,7 +323,9 @@ export async function getAccountSummaries(addresses: string[]): Promise<AccountS
       { addresses: batch },
       { isAuthRequired: false },
     )));
-  return responses.flatMap((response) => response?.result || []);
+  const found = responses.flatMap((response) => response?.result || []);
+  rememberPeople(found);
+  return found;
 }
 
 /** Resolve @handles to accounts with the same batch endpoint. Unknown handles are skipped. */
@@ -334,6 +337,7 @@ export async function getAccountSummariesByUsernames(usernames: string[]): Promi
     { usernames: unique.slice(0, 100) },
     { isAuthRequired: false },
   );
+  rememberPeople(response?.result);
   return response?.result || [];
 }
 
@@ -364,6 +368,7 @@ export async function usersSearch(searchParam: string) {
   const url = `/users_search?searchParam=${encodeURIComponent(searchParam)}`;
   const response = await apiClient.get<ApiResponse<UsersSearchResponse>>(url, { isAuthRequired: true });
   if (response?.success && (response as any).data?.result) {
+    rememberPeople(response.data.result);
     return {
       ...response,
       data: {
@@ -667,7 +672,9 @@ export async function getFollowList(params: GetFollowListParams): Promise<Follow
   if (only?.length) queryParams.set('only', only.slice(0, 100).join(','));
 
   const url = `/follow_list/${encodeURIComponent(address)}?${queryParams.toString()}`;
-  return apiClient.get<FollowListResponse>(url, { isAuthRequired: true });
+  const res = await apiClient.get<FollowListResponse>(url, { isAuthRequired: true });
+  rememberPeople(res?.result?.items?.map((item) => item.user));
+  return res;
 }
 
 /** Friends, following and followers counts for the My Network tabs. */
@@ -693,6 +700,7 @@ export async function getMutualFollowers(
   const raw = res?.result;
   if (!raw || !Array.isArray(raw.items)) throw new Error("mutual_followers unavailable");
   const items = raw.items.filter((i) => i?.user?.address);
+  rememberPeople(items.map((item) => item.user));
   return { items, totalCount: typeof raw.totalCount === "number" ? raw.totalCount : items.length };
 }
 
@@ -1215,6 +1223,7 @@ export async function getSuggestedAccounts(
             ? current < totalPages
             : hasMore;
     }
+    rememberPeople(items);
     return { items, hasMore };
   } catch (e) {
     console.warn("[user.service] getSuggestedAccounts error", e);
@@ -1245,6 +1254,7 @@ export async function getRankedSuggestions(
       (result.nextCursor !== null && (typeof result.nextCursor !== "string" || !result.nextCursor))) {
     throw new Error("Invalid ranked suggestions page");
   }
+  rememberPeople(result.items);
   return { items: result.items, nextCursor: result.nextCursor };
 }
 

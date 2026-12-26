@@ -12,6 +12,7 @@ import { tokenSheet } from "../common/StorefrontGate";
 import SheetModal from '../ui/SheetModal';
 import { DrawerSurface } from '../ui/SheetGlass';
 import PageContentSkeleton from '../common/PageContentSkeleton';
+import KeyboardSpace from '../ui/KeyboardSpace';
 
 type Sample = { uri: string; name: string; mimeType: string };
 
@@ -113,6 +114,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
             </Pressable>
             <Text className="text-[11px] leading-snug text-theme-neutrals-500">{t('editor.voiceClone.consent')}</Text>
           </>}
+        <KeyboardSpace />
       </Pressable>
       </DraggableSheet>
     </Pressable>

@@ -21,6 +21,7 @@ import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import Icon from "../ui/Icon";
 import ThemeSurface from "../ui/ThemeSurface";
 import { FIELD_TEXT } from "../../theme/inputs";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 interface Props {
   count: number;
@@ -185,7 +186,7 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
 
   return (
     <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => { if (!sending) onClose(); }}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", paddingHorizontal: 20 }} onPress={() => { if (!sending) onClose(); }}>
           <Pressable testID="chat-bulk-reply-sheet" style={{ borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", padding: 16 }}>
             <ThemeSurface radius={16} />
@@ -237,6 +238,7 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
             </View>
           </Pressable>
         </Pressable>
+        <KeyboardSpace bare />
       </KeyboardAvoidingView>
     </Modal>
   );

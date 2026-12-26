@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   Text,
   TextInput,
@@ -20,6 +21,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { errorLine } from "../../libs/friendly-error";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 /**
  * Appeal a moderation decision.
@@ -104,7 +106,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
     <SheetModal visible={visible} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1, justifyContent: "flex-end" }}
       >
         {/* Tapping the dimmed page above the sheet closes it, like every other sheet. */}
@@ -121,7 +123,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             borderTopLeftRadius: 20,
             borderTopRightRadius: 20,
             padding: 20,
-            paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16),
+            paddingBottom: kbUp && Platform.OS === "ios" ? 20 : Math.max(20, insets.bottom + 16),
             gap: 12,
           }}
         >
@@ -206,7 +208,8 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             )}
           </Text>
         </SheetScrollView>
-</DraggableSheet>
+        <KeyboardSpace />
+        </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </SheetModal>

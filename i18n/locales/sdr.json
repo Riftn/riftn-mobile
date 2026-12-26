@@ -161,11 +161,9 @@
     "failed": "Twitch मिररिंग अपडेट नी होलक। फिर से कोसिस करा।"
   },
   "viralTemplates": {
-    "eyebrow": "{{count}} video şablonları",
     "intro": "Koruk bir efekt ya da karakter seçin. Bir örnek izleyin. Bir fotoğraf ekleyin ve ona sahip olun.",
     "motion": "एह मोशन के कॉपी कर",
     "products": "सामान-सुमन",
-    "results": "{{count}} template",
     "source": "Videolar",
     "sports": "खेल-कूद",
     "use": "I'm ready to translate. What is the text you would like me to translate to Sadri?",
@@ -180,9 +178,9 @@
     "effects": "इफेक्ट",
     "characters": "किरदार",
     "empty": "कोनो मिलेक वाला टेम्पलेट नखे। आउर खोज या श्रेणी आजमावा।",
-    "ready": "{{name}} चुनल गेलक। 5 सेकेंड कर वीडियो बनाएक ले एगो फोटो जोड़ा। फ्रेम तोहर फोटो जइसन रही।",
+    "ready": "5 सेकेंड कर वीडियो बनाएक ले एगो फोटो जोड़ा। फ्रेम तोहर फोटो जइसन रही।",
     "close": "टेम्पलेट बंद करा",
-    "motionReady": "{{name}} चुनल गेलक। ई क्लिप कर चाल करेक ले आपन फोटो जोड़ा।",
+    "motionReady": "ई क्लिप कर चाल करेक ले आपन फोटो जोड़ा।",
     "preview": "{{name}} प्रीव्यू चलावा",
     "previewUnavailable": "प्रीव्यू नी मिलत हे",
     "dance": "नाच",
@@ -2967,7 +2965,6 @@
     "badgeDelegationNoBadge": "Delegation slots ke saath staking badge aata hai. Ek kamane ke liye Riftn tokens stake karen.",
     "smsNotificationsDescReady": "{{phone}} ko bheja gaya — {{dhb}} tokens prati, lagbhag {{count}} bacha hai",
     "smsNotificationsLocked": "{{dhb}} tokens (${{usd}}) credit se unlock karen",
-    "smsDialogIntro": "Text bhejane mein paisa lagta hai, isliye yeh channel aapke Riftn tokens mein top-up kiye gaye credit par chalta hai.",
     "smsBand": {
       "domestic": "Biritaniya",
       "europe": "यूरोप",
@@ -3485,7 +3482,6 @@
     "switchToPublicDesc": "पब्लिक अकाउंट में बदले ले पहिले ई अनुरोध के निपटावेक पड़ी।",
     "pendingFollowRequestSingular": "तोहर लगे {{count}} बाकी फॉलो अनुरोध हे।",
     "pendingFollowRequestPlural": "तोहर लगे {{count}} बाकी फॉलो अनुरोध हे।",
-    "privacySettingUpdated": "प्राइवेसी सेटिंग अपडेट होलक",
     "noneBlocked": "केउ ब्लॉक नखे",
     "signingOut": "साइन आउट होवत हे…",
     "signOutFailed": "साइन आउट नी होलक।",
@@ -3535,8 +3531,6 @@
     "appVersion": "ऐप वर्सन",
     "contentFilteringNote": "सामग्री फिल्टर ई डिवाइस में लागू होवेला। सर्वर में फिल्टर जल्दी आई।",
     "earningsDesc": "टिप, सब्सक्रिप्सन आउर पेमेंट",
-    "newMemberShown": "नवा सदस्य जइसन देखात हे",
-    "newMemberHidden": "नवा सदस्य में से लुकल हे",
     "signInTv": "TV में साइन इन करा",
     "signInTvDesc": "तोहर टीवी में देखात कोड लिखा",
     "tvRequests": "TV अनुरोध",
@@ -7594,9 +7588,7 @@
     "needApproval": "RSVP ले तोके मंजूरी चाही",
     "logInToChat": "चैट ले लॉग इन करा",
     "locationPlaceholder": "जगह या लिंक जोड़ा",
-    "interestedWithCount": "रुचि हे ({{count}})",
     "guests": "मेहमान",
-    "goingWithCount": "जात हे ({{count}})",
     "eventNamePlaceholder": "आपन इवेंट के एगो नाम दा",
     "entryFeeCoins_other": "{{count}} Coins एंट्री फीस",
     "entryFeeCoins_one": "{{count}} Coin एंट्री फीस",
@@ -13257,7 +13249,6 @@
   },
   "creatorPacks": {
     "title": "Packs",
-    "subtitle": "बैज वाला मन कर बनाल कस्टम इमोजी, स्टिकर आउर GIF। कोनो भी पैक आपन पिकर में जोड़ा आउर चैट, कमेंट आउर रिएक्शन में लगावा।",
     "tabStickers": "Stickers",
     "tab": {
       "sticker": "Stickers",
@@ -13280,7 +13271,6 @@
     "pack": "Pack",
     "newPackOption": "+ New pack",
     "packNamePlaceholder": "Pack name",
-    "yourTier": "{{tier}} बैज: हर किसिम कर {{packs}} पैक, हर एक में {{emoji}} इमोजी, {{stickers}} स्टिकर या {{gifs}} GIF तक।",
     "tierTable": "हर बैज टियर के का मिलेला",
     "tierTableHint": "पैक हर किसिम कर हिसाब से हय। बाकी कॉलम बतावेला कि एगो पैक में कतना चीज आवेला। टियर गिरले पैक रहेला, मगर नावा सीमा से आगे नी जोड़ सकबा।",
     "col": {
@@ -13291,8 +13281,6 @@
       "emoji": "इमोजी"
     },
     "createPack": "बनाएँ",
-    "copyLink": "लिंक कॉपी कर",
-    "linkCopied": "Bağlantı kopyalandı",
     "save": "सेव करा",
     "removeItem": "हटाओ",
     "errors": {

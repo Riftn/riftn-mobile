@@ -13,7 +13,9 @@ import Avatar from '../common/Avatar';
 import { getAvatarUrl } from '../../libs/misc';
 import { storage } from '../../libs/storage';
 import { SheetScrollView } from '../ui/DraggableSheet';
-import { KitButton } from '../page/PageKit';
+import { KitButton, PageEmpty } from '../page/PageKit';
+import { OnPaneContext } from '../page/openPage';
+import ThemeSurface from '../ui/ThemeSurface';
 import ScreenHeader, { SCREEN_HEADER_TITLE_FONT_SIZE } from '../ScreenHeader';
 import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
@@ -86,7 +88,7 @@ const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justify
 export default function SavedMessages({ address, chats, open, onClose, onMessage, initialText }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isLight, pageColors } = useAppTheme();
+  const { isLight, pageColors, skin } = useAppTheme();
   const queryClient = useQueryClient();
   /** The folder being looked at; null = the top level. */
   const [folderId, setFolderId] = useState<string | null>(null);
@@ -339,6 +341,8 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
       <GestureHandlerRootView style={{ flex: 1 }}>
       <SwipeBackBoundary onBack={back} enabled={open && !sheet && !moving && !naming} allowIOS>
       <View testID="saved-messages" style={{ flex: 1, paddingTop: insets.top, backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }}>
+        {/* Its own window, so the page behind can't show through: the theme's drawer glass stands under it all. */}
+        {skin ? <ThemeSurface /> : null}
         {/* Title drawn here with inline colours: class colours lose the theme inside a Modal on System Light. */}
         <ScreenHeader appearance="flat" title="" canGoBack onBackPress={back} rightContent={headerRight}
           leftContent={
@@ -391,10 +395,10 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           {list.isLoading && <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
           {list.isError && <Text style={{ color: INK, paddingVertical: 8 }} onPress={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</Text>}
           {empty && (
-            <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 24, textAlign: 'center' }}>
-              {folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty. Use the message menu on a saved message to move it here' })
-                : `${t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}\n${t('savedFolders.emptyHint', { defaultValue: 'To save a message, open its menu in any chat and pick Save message' })}`}
-            </Text>
+            <OnPaneContext.Provider value>
+              <PageEmpty icon="messages" title={folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty' }) : t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}
+                body={folderId ? undefined : t('savedFolders.emptyHint', { defaultValue: 'To save a message, open its menu in any chat and pick Save message' })} />
+            </OnPaneContext.Provider>
           )}
           {!!pinned.length && (
             <View testID="saved-pins" style={{ marginTop: 8 }}>

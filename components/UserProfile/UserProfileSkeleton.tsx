@@ -78,7 +78,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
             />
           )}
           {/* Follow, message and more. Minimal's are 44pt hairline outlines, not slabs. */}
-          <View className={`flex-row items-center gap-2 self-start mt-12 ${cinematicPhone ? '-mr-3' : '-mr-4'}`} style={{ paddingTop: 12 }}>
+          <View className="flex-row items-center gap-2 self-start" style={{ marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
             {[92, 36, 36].map((width, i) => isMinimal ? (
               <View key={i} className="animate-pulse" style={{ width: Math.max(width, 44), height: 44, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }} />
             ) : (

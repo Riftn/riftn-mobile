@@ -71,7 +71,7 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
   // the page behind it showed below its bottom edge.
   if (android && isAndroidSheet(name, presentation)) return <View style={{ height }}>{children}</View>;
   // A viewer is as tall as the window.
-  if (android && viewer) {
+  if (android && (viewer || name === ScreenNames.ImageViewer)) {
     if (!KEEPS_OFF_BUTTONS.includes(name)) return <View style={{ height }}>{children}</View>;
     return (
       <View style={{ height, paddingBottom: bottom }}>

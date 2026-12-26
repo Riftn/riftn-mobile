@@ -21,6 +21,7 @@ import { defaultCustomDays, rangeForDays, type StatsRange } from "../../../libs/
 import { lastIndexes, previousSlice, shiftDay, windowIndexes, type DayWindow } from "../../../libs/chart-compare";
 import { ChartChange, CompareToggle, TrendChart } from "../../charts/TrendChart";
 import EarningsDashboard from "./EarningsDashboard";
+import Icon from "../../ui/Icon";
 import AudienceWeeks from "./AudienceWeeks";
 import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { BadgeBreakdown, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
@@ -243,7 +244,7 @@ function HowCounted({ opens = false }: { opens?: boolean }) {
       <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <View style={s.cardHead}>
           <Text style={s.cardTitle}>{t("postStats.howCounted")}</Text>
-          <Text style={s.cardAside}>{open ? "▴" : "▾"}</Text>
+          <Icon name={open ? "ChevronUp" : "ChevronDown"} size={16} color="#a1a1aa" />
         </View>
       </Pressable>
       {open ? rows.map((k) => <Text key={k} style={[s.muted, { color: "rgba(255,255,255,0.7)", lineHeight: 18 }]}>{t(`postStats.${k}`)}</Text>) : null}

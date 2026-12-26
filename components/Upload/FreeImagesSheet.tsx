@@ -14,6 +14,7 @@ import { searchFreeAssets, searchFreeCoverPhotos, type FreeAsset } from "../../l
 import { toastError } from "../../libs/toast";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace, { useKeyedHeight } from "../ui/KeyboardSpace";
 
 export interface FreeImagePick {
   uri: string;
@@ -77,6 +78,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const keyed = useKeyedHeight(height * 0.78);
   const { colors: themeColors } = useAppTheme();
   const searchField = useSearchFieldMaterial();
   const searchLabel = t("freeImages.search");
@@ -168,7 +170,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
       <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end" }}>
         <Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
-        <DraggableSheet onPullClose={close} style={{ height: height * 0.78, overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: insets.bottom }}>
+        <DraggableSheet onPullClose={close} style={[{ overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: insets.bottom }, keyed]}>
           <DrawerSurface />
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 }}>
             <Text style={{ flex: 1, fontSize: 17, fontWeight: "600", color: themeColors.foreground }}>{t("freeImages.title")}</Text>
@@ -208,6 +210,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
               renderItem={renderTile}
             />
           )}
+          <KeyboardSpace />
         </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>

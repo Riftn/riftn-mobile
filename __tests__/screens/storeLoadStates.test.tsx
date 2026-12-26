@@ -1,5 +1,6 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
+jest.mock("../../components/ui/KeyboardSpace", () => ({ __esModule: true, default: () => null, useKeyboardSpace: () => ({ value: 0 }), useKeyedHeight: () => null }));
 jest.mock('../../components/ui/SheetModal', () => ({ __esModule: true, default: 'Modal' }));
 jest.mock('../../components/ui/CustomSwitch', () => ({ __esModule: true, default: require('react-native').Switch }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }), useAuthState: () => ({ isSignedIn: true, needsUsername: false }) }));

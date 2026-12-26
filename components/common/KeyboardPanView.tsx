@@ -3,6 +3,7 @@ import { Animated, Dimensions, Keyboard, Platform, StatusBar, StyleSheet, TextIn
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { initialSafeAreaMetrics } from "../../libs/initialSafeAreaMetrics";
 import { keyboardTopFromEvent } from "../../libs/keyboard-composer";
+import { popupOf } from "../../libs/in-popup";
 import { selfLiftingComposers } from "../../hooks/useComposerKeyboard";
 
 /** Resolves true when `input` is drawn inside `ancestor`. */
@@ -35,8 +36,8 @@ const POLL_MS = 500;
  * cover it, slides the whole screen up until it clears them, the way Android's
  * adjustPan did. A field that is already visible moves nothing.
  *
- * Fields inside a native Modal live in another window this view cannot move;
- * `measureLayout` against this view fails for them and they are left alone.
+ * Fields of a native Modal over the page live in another window this view
+ * cannot move, so they are left alone (libs/in-popup.ts).
  */
 export default function KeyboardPanView({ children }: { children: React.ReactNode }) {
   const ref = useRef<View>(null);
@@ -76,8 +77,8 @@ export default function KeyboardPanView({ children }: { children: React.ReactNod
         return;
       }
       void (async () => {
-        // Only fields drawn inside this view: a Modal's field fails here.
-        if (!(await isInside(input, root))) {
+        // Only fields drawn inside this view, on the page and not in a pop-up over it.
+        if (popupOf(input) !== popupOf(root) || !(await isInside(input, root))) {
           if (id === request) moveTo(0);
           return;
         }

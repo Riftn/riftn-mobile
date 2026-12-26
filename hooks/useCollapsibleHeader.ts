@@ -264,6 +264,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
     handleScrollOffset,
     handleScrollEnd,
     onHeaderLayout,
+    takeHeaderHeight: takeHeight,
     headerRef,
     showHeader,
     driveWorklet,

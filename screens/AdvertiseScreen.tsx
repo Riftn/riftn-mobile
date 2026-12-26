@@ -4,7 +4,6 @@ import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Ellipse } from 'react-native-svg';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +33,6 @@ async function audienceStats({ signal }: { signal: AbortSignal }) {
 export default function AdvertiseScreen({ navigation }: AppStackScreenProps<ScreenNames.Advertise>) {
   const { t, i18n } = useTranslation();
   const copy = plannerCopy(i18n.language);
-  const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
@@ -76,7 +74,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
     [copy.count, t('ads.priceCounts')], [copy.pay, copy.payHow],
   ];
   return <ScrollView style={s.page} keyboardShouldPersistTaps="handled"
-    contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET + 24 }}>
+    contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}>
     <View style={s.section}>
       <View style={s.row}>
         <Pressable style={s.brand} accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Root)}>

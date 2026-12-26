@@ -35,6 +35,7 @@ import { theme } from "../theme";
 import { useUser, useAuthActions, useAuthState } from "../context/AuthContext";
 import {
   getCommunityBySlug,
+  knownCommunity,
   getCommunityMembers,
   getCommunityMembership,
   joinCommunity,
@@ -95,6 +96,7 @@ import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
 import CoverHold, { useCoverHold } from "../components/Communities/CoverHold";
 import CommunityPageSkeleton from "../components/Communities/CommunityPageSkeleton";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { ChatLinesSkeleton } from "../components/LiveChat/ChatLinesSkeleton";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import EarnNftStrip from "../components/Earn/EarnNft";
@@ -111,6 +113,8 @@ const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 const MEMBERS_PAGE = 30;
 
 type Tab = "posts" | "chat" | "events" | "members" | "about";
+
+const startsOnPosts = (c: Community) => communityKindOf(c) === "community" || isPublicChatCommunity(c.id);
 
 const CommunityDetailScreen: React.FC = () => {
   const { flat } = useKitColors();
@@ -133,13 +137,16 @@ const CommunityDetailScreen: React.FC = () => {
   const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [bubbleColorOpen, setBubbleColorOpen] = useState(false);
 
-  const [community, setCommunity] = useState<Community | null>(null);
+  // What the list it was tapped in knows of it: its picture, name and members
+  // are there at once, and the rest comes in behind them.
+  const [seed] = useState(() => knownCommunity(slug));
+  const [community, setCommunity] = useState<Community | null>(seed);
   const [members, setMembers] = useState<CommunityMember[]>([]);
   // undefined = not known yet. The chat holds back "Join this community"
   // until it is, so a member never sees it flash.
   const [membership, setMembership] = useState<CommunityMember | null | undefined>(undefined);
   const [isPinned, setIsPinned] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!seed);
   const [headerDrawn, setHeaderDrawn] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -150,7 +157,7 @@ const CommunityDetailScreen: React.FC = () => {
     const timer = setTimeout(() => setWelcome(null), 1600);
     return () => clearTimeout(timer);
   }, [welcome, actionLoading]);
-  const [tab, setTab] = useState<Tab>(route.params?.tab === "chat" ? "chat" : "posts");
+  const [tab, setTab] = useState<Tab>(route.params?.tab === "chat" || (seed && !route.params?.tab && !startsOnPosts(seed)) ? "chat" : "posts");
   const coverHold = useCoverHold(tab);
   // Search inside the chat tab: the public chat's search box, reading this
   // community's messages. Picking a result opens the chat on that message.
@@ -295,7 +302,7 @@ const CommunityDetailScreen: React.FC = () => {
       ]);
       // The tab a group or a community starts on goes in with it: chosen a
       // moment later, a group showed its posts first and then its chat.
-      if (loadedSlugRef.current !== slug && !askedTab) setTab(communityKindOf(c) === "community" || isPublicChatCommunity(c.id) ? "posts" : "chat");
+      if (loadedSlugRef.current !== slug && seed?.id !== c.id && !askedTab) setTab(startsOnPosts(c) ? "posts" : "chat");
       loadedSlugRef.current = slug;
       setCommunity(c);
       setMembership(mem);
@@ -312,7 +319,7 @@ const CommunityDetailScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [slug, walletAddress, isBootLoading, askedTab]);
+  }, [slug, walletAddress, isBootLoading, askedTab, seed]);
 
   // Picture and banner. Web edits them by clicking the header; here the same
   // taps open the photo library for anyone holding change_info.
@@ -1026,7 +1033,7 @@ const CommunityDetailScreen: React.FC = () => {
       {tab === "posts" ? (
         <View className="flex-1">
           <View collapsable={false} style={{ flex: 1, opacity: headerDrawn ? 1 : 0 }}>
-          {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}<View style={styles.joinFirst}><PageEmpty title={t('communities.joinToSeePosts')} /></View></ScrollView> : <CommunityFeedRoute
+          {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}{membership === undefined ? <PageContentSkeleton section={false} /> : <View style={styles.joinFirst}><PageEmpty title={t('communities.joinToSeePosts')} /></View>}</ScrollView> : <CommunityFeedRoute
             communityId={community.id}
             wallet={walletAddress || null}
             canModerate={abilities.can('delete_messages')}

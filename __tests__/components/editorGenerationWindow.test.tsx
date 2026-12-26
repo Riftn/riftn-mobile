@@ -10,6 +10,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key }) }));
 jest.mock('../../libs/editor/importGeneratedMedia', () => ({ importGeneratedMedia: jest.fn().mockResolvedValue({ id: 'media' }) }));
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
+jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/editor/TurntableRecorder', () => () => null);
 jest.mock('../../screens/AIChatScreen', () => ({ CreatorStudioScreen: ({ onGenerated, onUseGenerated }: { onGenerated: (value: unknown) => void; onUseGenerated: (url: string, kind: string) => void }) => {
   const { Pressable, Text } = jest.requireMock('react-native');

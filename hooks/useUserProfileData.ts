@@ -10,6 +10,7 @@ import {
   getCoverUrl,
   getBadgeName,
   getBadgeUrl,
+  getBadgeUrlFor,
   resolveBadgeBalance,
   resolveBadgeLock,
   resolveBadgeUsername,
@@ -33,7 +34,8 @@ import { WEBSITE_LINK } from "../config";
 import { patchTipBadges, subscribeTipBadges } from '../libs/tip-badges';
 import { takeWarmRequest, warmRequest } from '../libs/navPrefetch';
 import { readProfileFromDisk, writeProfileToDisk } from '../libs/profile-disk-cache';
-import { someone } from "../libs/person-name";
+import { personName, someone } from "../libs/person-name";
+import { knownPerson } from "../libs/known-people";
 
 export interface RemoteUser {
   username?: string;
@@ -137,8 +139,17 @@ const identitySeeds = new Map<string, ProfileIdentitySeed>();
 
 const identityKey = (who?: string | null) => (who || '').replace(/^@/, '').toLowerCase();
 
-export const getProfileIdentitySeed = (who?: string | null): ProfileIdentitySeed | null =>
-  identitySeeds.get(identityKey(who)) ?? null;
+export const getProfileIdentitySeed = (who?: string | null): ProfileIdentitySeed | null => {
+  const seed = identitySeeds.get(identityKey(who));
+  if (seed) return seed;
+  // Tapped in a list: what that list was drawn from.
+  const person = knownPerson(who);
+  return person && {
+    displayName: personName(person, '') || undefined,
+    avatarUrl: persistableAvatar(getAvatarUrl(person.avatarImageUrl ?? person.avatarUrl)) ?? undefined,
+    badgeImage: getBadgeUrlFor(person),
+  };
+};
 
 /**
  * Warm the profile cache on press-in, before the tap is released. Skips a

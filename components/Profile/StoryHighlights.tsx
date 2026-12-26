@@ -47,13 +47,13 @@ export default function StoryHighlights({ address: profileAddress }: { address?:
   const archive = useQuery({
     queryKey: ['story-highlights-archive', address],
     queryFn: () => getStoryArchive(undefined, 1),
-    enabled: own && data?.highlights.length === 0,
+    enabled: own && data?.highlights?.length === 0,
     staleTime: 60_000,
     retry: false,
   });
   // The App Store build shows no mature stories at all.
   const highlights = (data?.highlights ?? []).filter(one => own || canSeeMature || !one.cover?.isMature);
-  const canAdd = own && !!data && (highlights.length > 0 || !!archive.data?.items.length);
+  const canAdd = own && !!data && (highlights.length > 0 || !!archive.data?.items?.length);
   if (!highlights.length && !canAdd) return null;
 
   const play = async (highlight: StoryHighlight) => {

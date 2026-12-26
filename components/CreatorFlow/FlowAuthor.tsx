@@ -12,6 +12,7 @@ import OwnedFlowMedia from './OwnedFlowMedia';
 import { listCreatorAssets, type CreatorAsset } from '../../services/creator.service';
 import { flowUid, saveFlows, type FlowNode, type RemoteFlow } from '../../services/creator-flows.service';
 import { admitNativeFlowRun, planNativeFlow, restartNativeFlowRun, retryNativeFlowFreeNode, type NativeFlowPlan } from '../../services/creator-flow-runner';
+import KeyboardSpace from '../ui/KeyboardSpace';
 
 interface Props { wallet: string; flow?: RemoteFlow; onClose: () => void; onSaved: () => void }
 const TYPES = ['promptNode','imageInputNode','videoInputNode','audioInputNode','imageGenNode','videoGenNode','audioGenNode','assistantNode'] as const;
@@ -162,6 +163,7 @@ export default function FlowAuthor({ wallet, flow, onClose, onSaved }: Props) {
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <View style={[styles.root, { paddingTop: insets.top + 12 }]}>{button(t('creatorFlow.close'), () => setPreview(false))}<ScrollView contentContainerStyle={{ padding: 16 }}><OwnedFlowMedia wallet={wallet} nodes={nodes} edges={edges} /></ScrollView></View>
       </Modal>
+      <KeyboardSpace bare />
     </View>
   </Modal>;
 }

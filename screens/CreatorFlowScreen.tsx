@@ -52,6 +52,7 @@ import {
 } from "../services/creator-flows.service";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import SheetModal from "../components/ui/SheetModal";
+import KeyboardSpace from "../components/ui/KeyboardSpace";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -306,6 +307,7 @@ export default function CreatorFlowScreen() {
               </Pressable>
             </View>
           </ThemePanel>
+          <KeyboardSpace bare />
         </View>
       </Modal>
 

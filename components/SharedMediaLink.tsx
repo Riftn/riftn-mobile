@@ -54,7 +54,7 @@ export default function SharedMediaLink() {
         0, true, { openComments: !!link.reply });
     }
     void resolve().catch(() => {
-      if (active) toastError(t(link.kind === 'moment' ? 'stories.originalUnavailable' : 'common.error'));
+      if (active) toastError(t(link.kind === 'moment' ? 'stories.originalUnavailable' : 'common.somethingWentWrong'));
     }).finally(() => {
       if (!active) return;
       if (routeLink) navigation.setParams({ sharedMedia: undefined });

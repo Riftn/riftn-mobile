@@ -433,8 +433,8 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
             <RsvpButtons
               mine={holdsPrivatePlace || status === "going" ? "going" : status === "interested" ? "interested" : null}
               labels={{
-                going: t("events.goingWithCount", { count: goingList.length }),
-                interested: t("events.interestedWithCount", { count: interestedList.length }),
+                going: t("events.going"),
+                interested: t("events.interested"),
               }}
               onAnswer={handleRsvp}
               style={canInteract ? undefined : { opacity: 0.5 }}

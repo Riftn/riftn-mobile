@@ -10,6 +10,7 @@ import { feedbackCopy } from '../../i18n/adFeedback';
 import { choices } from '../../libs/feedback';
 import SheetModal from '../ui/SheetModal';
 import { DrawerSurface } from '../ui/SheetGlass';
+import KeyboardSpace from '../ui/KeyboardSpace';
 
 export function AdResponse({ serve, advertiser, pause }: {
   serve: string; advertiser: string; pause: () => void;
@@ -34,7 +35,7 @@ export function AdResponse({ serve, advertiser, pause }: {
       <Text style={{ color: colors.foreground, fontWeight: '600' }}>{f.done.feedback ? copy.sent : copy.give}</Text>
     </Pressable>
     <SheetModal visible={!!f.form} onRequestClose={() => { if (!f.sending) f.close(); }}>
-      <KeyboardAvoidingView style={s.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView style={s.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable accessibilityLabel={t('common.close')} accessibilityRole="button" disabled={f.sending} style={StyleSheet.absoluteFill} onPress={f.close}/>
         <View style={[s.sheet, { paddingBottom: Math.max(20, insets.bottom + 10) }]}>
           <DrawerSurface />
@@ -51,7 +52,7 @@ export function AdResponse({ serve, advertiser, pause }: {
               {choices.map(key => <Pressable key={key} accessibilityRole="radio" disabled={f.sending}
                 accessibilityState={{ checked: key === f.reaction }} onPress={() => f.setReaction(key)}
                 style={[s.choice, key === f.reaction && s.selected]}>
-                <Text style={s.text}>{key === f.reaction ? '✓ ' : ''}{copy[key]}</Text>
+                <Text style={s.text}>{copy[key]}</Text>
               </Pressable>)}
             </View>}
             <Text style={s.text}>{f.report ? copy.review : copy.comment + ' ' + t('common.optionalSuffix')}</Text>
@@ -63,6 +64,7 @@ export function AdResponse({ serve, advertiser, pause }: {
               <Text style={s.label}>{f.sending ? copy.sending : f.report ? copy.sendReport : copy.send}</Text>
             </Pressable>
           </ScrollView>
+          <KeyboardSpace />
         </View>
       </KeyboardAvoidingView>
     </SheetModal>

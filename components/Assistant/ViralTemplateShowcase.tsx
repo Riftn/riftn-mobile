@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import SmartImage from '../common/SmartImage';
 import { VIRAL_TEMPLATES, TEMPLATE_FEATURED_IDS, type ViralTemplate } from '../../config/viral-templates';
 import { SceneGlass } from '../page/tileGlass';
+import KeyboardSpace from '../ui/KeyboardSpace';
 
 const categories = ['all', 'effects', 'characters', 'dance', 'sports', 'products', 'seasonal'];
 function Preview({ effect, width }: { effect: ViralTemplate; width: number }) {
@@ -44,7 +45,6 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
       </View>
     </Pressable>}
     {!compact && !chip && <View className="px-4">
-      <Text className="text-sm text-theme-neutrals-400">{t('viralTemplates.eyebrow', { count: VIRAL_TEMPLATES.length })}</Text>
       <Text className="text-[18px] font-bold leading-[23px] text-theme-neutrals-100">{t('viralTemplates.title')}</Text>
     </View>}
     {!chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }} className={compact ? 'min-h-11 justify-center' : 'min-h-11 justify-center px-4 my-3'}>
@@ -80,17 +80,23 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
             accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} className={`min-h-11 justify-center rounded-xl px-4 ${category === item ? 'bg-white' : 'border border-white/20'}`}>
             <Text style={{ color: category === item ? '#09090b' : '#d4d4d8' }}>{t(`viralTemplates.${item}`)}</Text>
           </Pressable>)}</ScrollView></View>
-          <Text className="px-4 pb-3 text-sm text-white/50">{t('viralTemplates.results', { count: results.length })}</Text>
-          <FlatList data={results} keyExtractor={effect => effect.id} contentContainerStyle={{ padding: 16 }}
+          <FlatList data={results} keyExtractor={effect => effect.id} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
             ListEmptyComponent={<Text className="py-6 text-white/60">{t('viralTemplates.empty')}</Text>}
-            renderItem={({ item: effect }) => <View className="flex-row items-center gap-3 border-b border-white/10 py-3">
-              {effect.poster && effect.preview && <Pressable accessibilityRole="button" accessibilityLabel={t('viralTemplates.preview', { name: effect.displayName ?? effect.name })} onPress={() => setPreview(effect)}>
-                <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} style={{ width: 66, height: 88, borderRadius: 8 }} contentFit="cover" />
-                <Ionicons name="play-circle" size={24} color="white" style={{ position: 'absolute', bottom: 4, left: 4 }} />
-              </Pressable>}
-              <View style={{ flex: 1 }}><Text className="font-semibold text-white">{effect.displayName ?? effect.name}</Text><Text className="mt-1 text-xs text-white/50">{t(`viralTemplates.${effect.category}`)}{!effect.preview ? ` · ${t('viralTemplates.previewUnavailable')}` : ''}</Text>{renderUseButton(effect)}</View>
-            </View>} />
+            renderItem={({ item: effect }) => {
+              const plays = !!effect.poster && !!effect.preview;
+              const name = effect.displayName ?? effect.name;
+              return <Pressable accessibilityRole="button" accessibilityLabel={t(plays ? 'viralTemplates.preview' : 'viralTemplates.useNamed', { name })}
+                onPress={() => plays ? setPreview(effect) : choose(effect)} className="flex-row items-center gap-3 border-b border-white/10 py-3">
+                {plays && <View>
+                  <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} style={{ width: 54, height: 72, borderRadius: 8 }} contentFit="cover" />
+                  <Ionicons name="play-circle" size={20} color="white" style={{ position: 'absolute', bottom: 4, left: 4 }} />
+                </View>}
+                <View style={{ flex: 1 }}><Text className="font-semibold text-white">{name}</Text><Text className="mt-1 text-xs text-white/50">{t(`viralTemplates.${effect.category}`)}{!effect.preview ? ` · ${t('viralTemplates.previewUnavailable')}` : ''}</Text></View>
+                <Ionicons name="chevron-forward" color="#a1a1aa" size={16} />
+              </Pressable>;
+            }} />
         </>}
+        <KeyboardSpace />
       </SafeAreaView>
     </Modal>
   </View>;

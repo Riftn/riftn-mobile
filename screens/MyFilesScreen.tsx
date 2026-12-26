@@ -858,9 +858,7 @@ function SpaceSheet({ visible, onClose, summary, onOpenFile }: { visible: boolea
           <DetailRow label={t("myFiles.badgeSpace")} value={q.badgeBytes ? `+${formatBytes(q.badgeBytes)}` : "—"} last />
         </>
       ) : null}
-      <View style={[styles.banner, { backgroundColor: c.chipBg, borderColor: c.hairline, marginTop: 12 }]}>
-        <Text style={[styles.bannerBody, { marginTop: 0, color: "#D4D4D8" }]}>{t("myFiles.morePaid")}</Text>
-      </View>
+      <Text style={[styles.bannerBody, { marginTop: 12, color: "#D4D4D8" }]}>{t("myFiles.morePaid")}</Text>
       {biggest.length ? (
         <>
           <Text style={styles.sheetLabel}>{t("myFiles.biggest")}</Text>

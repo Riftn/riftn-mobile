@@ -2420,7 +2420,7 @@
     "community": "Community first. Always."
   },
   "viralTemplates": {
-    "title": "Find your next viral moment.",
+    "title": "Effects",
     "intro": "Pick an effect or character, then add your photo.",
     "browse": "Browse all {{count}} templates",
     "featured": "Back to featured",
@@ -2435,18 +2435,16 @@
     "sports": "Sports",
     "products": "Products",
     "seasonal": "Seasonal",
-    "results": "{{count}} templates",
     "empty": "No matching templates. Try another search or category.",
     "more": "Show more",
     "source": "Example videos from",
-    "ready": "{{name}} selected. Add one photo to create a 5-second video. Framing follows your photo.",
+    "ready": "Add one photo to make a 5 second video.",
     "chooseFirst": "Choose an effect before generating.",
     "back": "Back to templates",
     "close": "Close templates",
-    "eyebrow": "{{count}} video templates",
     "use": "Use this template",
     "motion": "Copy this motion",
-    "motionReady": "{{name}} selected. Add your photo to perform the movement in this clip."
+    "motionReady": "Add your photo to do the moves in this clip."
   },
   "maboroshiShowcase": {
     "title": "Your scene. A different you.",
@@ -3341,7 +3339,6 @@
     "pushNotificationsDeviceDesc": "Send notifications to your device",
     "pushNotificationsDisabled": "Push notifications disabled",
     "tapEnableSystemSettings": "Tap to enable in system settings",
-    "enableNotificationChannels": "Turn on notification channels in Master Controls",
     "enableDevicePush": "Enable push notifications in system settings",
     "pushNotRegistered": "Notifications can’t reach this phone",
     "pushNotRegisteredDesc": "Install the latest version from riftn.com/apk to fix it.",
@@ -3391,7 +3388,6 @@
     "pendingFollowRequestPlural": "You have {{count}} pending follow requests.",
     "acceptAllGoPublic": "Accept all & go public",
     "declineAllGoPublic": "Decline all & go public",
-    "privacySettingUpdated": "Privacy setting updated",
     "noneBlocked": "None blocked",
     "signingOut": "Signing out…",
     "signOutFailed": "Sign out failed.",
@@ -3478,8 +3474,6 @@
     "freeDmSelect": "Select",
     "freeDmSelected": "Selected",
     "freeDmGrantFailed": "Couldn't grant access",
-    "newMemberShown": "Showing as a new member",
-    "newMemberHidden": "Hidden from new members",
     "signInTv": "Sign in a TV",
     "signInTvDesc": "Type the code your television is showing",
     "tvApp": "Get the TV app",
@@ -3580,13 +3574,12 @@
     },
     "smsNotificationsDesc": "Get the ones that matter as a text message",
     "smsNotificationsDescReady": "Sent to {{phone}}, {{dhb}} tokens each, about {{count}} left",
-    "smsNotificationsLocked": "Unlock with {{dhb}} tokens (${{usd}}) of credit",
+    "smsNotificationsLocked": "{{dhb}} tokens (${{usd}}) to start",
     "smsNotificationsNeedsNumber": "Add and verify a phone number to start",
-    "smsNotificationsEmpty": "Out of credit. Top up to keep getting texts",
+    "smsNotificationsEmpty": "Out of tokens. Top up to keep getting texts",
     "smsUnavailable": "Text notifications are not available right now",
-    "smsDialogIntro": "Texts are paid for with tokens you top up here.",
-    "smsUnlockPrice": "{{dhb}} tokens (${{usd}}) unlocks texts and becomes your first balance.",
-    "smsUnlockExplainer": "Credit never expires.",
+    "smsUnlockPrice": "{{dhb}} tokens (${{usd}}) turn on texts and become your first balance.",
+    "smsUnlockExplainer": "They never expire.",
     "smsPricesHeading": "What a message costs",
     "smsPricePerMessage": "{{dhb}} tokens (${{usd}})",
     "smsBand": {
@@ -7559,8 +7552,8 @@
     "chars_other": "{{count}} chars",
     "sorts": {
       "newest": "Newest",
-      "priceAsc": "Price ↑",
-      "priceDesc": "Price ↓",
+      "priceAsc": "Lowest price",
+      "priceDesc": "Highest price",
       "shortest": "Shortest"
     },
     "bands": {
@@ -7837,8 +7830,8 @@
     "clearSearch": "Clear search",
     "sorts": {
       "newest": "Newest",
-      "priceAsc": "Price ↑",
-      "priceDesc": "Price ↓",
+      "priceAsc": "Lowest price",
+      "priceDesc": "Highest price",
       "followers": "Followers",
       "uploads": "Uploads"
     },
@@ -9327,9 +9320,7 @@
     "logInToChat": "Log in to chat",
     "locationPlaceholder": "Add a place or link",
     "location": "Location",
-    "interestedWithCount": "Interested ({{count}})",
     "guests": "Guests",
-    "goingWithCount": "Going ({{count}})",
     "eventNamePlaceholder": "Give your event a name",
     "eventName": "Event name *",
     "entryFeeCoins_other": "{{count}} coins entry fee",
@@ -16345,7 +16336,6 @@
   },
   "creatorPacks": {
     "title": "Packs",
-    "subtitle": "Made by badge holders. Add a pack to use it in chats, comments and reactions.",
     "tabStickers": "Stickers",
     "tab": {
       "emoji": "Emoji",
@@ -16368,7 +16358,6 @@
     "pack": "Pack",
     "newPackOption": "+ New pack",
     "packNamePlaceholder": "Pack name",
-    "yourTier": "{{tier}} badge: {{packs}} packs of each kind, up to {{emoji}} emoji, {{stickers}} stickers or {{gifs}} GIFs in each.",
     "tierTable": "What each badge tier gets",
     "tierTableHint": "The other columns are how many items fit in one pack. If your tier drops, your packs stay.",
     "col": {
@@ -16395,8 +16384,6 @@
     "removeFromPicker": "Remove from my picker",
     "addedToPicker": "Pack added to your picker",
     "removedFromPicker": "Pack removed from your picker",
-    "copyLink": "Copy link",
-    "linkCopied": "Link copied",
     "rename": "Rename",
     "save": "Save",
     "deletePack": "Delete pack",
@@ -22096,7 +22083,7 @@
     "pinnedToast": "Pinned to the top",
     "unpinnedToast": "Unpinned",
     "deletedTop": "Folder deleted. What was inside is back in Saved messages",
-    "emptyFolder": "This folder is empty. Use the message menu on a saved message to move it here",
+    "emptyFolder": "This folder is empty",
     "move": "Move",
     "copyText": "Copy text",
     "copied": "Copied",
@@ -22915,7 +22902,7 @@
   "square": {
     "title": "Town Hall Square",
     "enter": "Walk in",
-    "entryHint": "A live 3D place. Listen in, or host as a giant hologram.",
+    "entryHint": "A live 3D place to listen in or host.",
     "here": "{{people}} here"
   },
   "postShot": {

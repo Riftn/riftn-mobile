@@ -3,7 +3,6 @@ import { ActivityIndicator, AppState, Pressable, Text, View } from "react-native
 import { useIsFocused, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import * as Crypto from "expo-crypto";
 import * as FileSystem from "expo-file-system/legacy";
@@ -28,7 +27,6 @@ function VideoRemixForAccount() {
   const { t } = useTranslation();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.VideoRemix>>();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
-  const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const [active, setActive] = useState(AppState.currentState === "active");
   const [allowed, setAllowed] = useState(false);
@@ -115,7 +113,7 @@ function VideoRemixForAccount() {
       if (mounted.current) setSaving(false);
     }
   };
-  return <View style={{ flex: 1, backgroundColor: "#080808", paddingTop: insets.top, paddingBottom: insets.bottom }}>
+  return <View style={{ flex: 1, backgroundColor: "#080808" }}>
     <View style={{ flexDirection: "row", alignItems: "center", padding: 12, gap: 12 }}>
       <Pressable accessibilityRole="button" disabled={saving} onPress={() => navigation.goBack()}><Text style={{ color: "white", padding: 8 }}>{t("common.cancel")}</Text></Pressable>
       <Text style={{ color: "white", fontWeight: "600", flex: 1 }}>{t("remix.title", { defaultValue: "Remix" })}</Text>

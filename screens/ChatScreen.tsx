@@ -192,6 +192,7 @@ import { avatarRadius } from "../libs/avatar-shape";
 import { personName } from "../libs/person-name";
 import NameBadge from "../components/common/NameBadge";
 import { wallRows } from "../components/common/RowWall";
+import { rememberPeople } from "../libs/known-people";
 
 /** Safely extract a plain string ID from either a raw string or a populated Mongoose document. */
 function resolveConvId(...vals: unknown[]): string {
@@ -2583,6 +2584,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             return;
           }
           const id = peer.username || peer.address;
+          rememberPeople([peer]);
           if (id) showUserProfile(id, { source: "chat-header" });
         }}
       >

@@ -2210,7 +2210,7 @@
     "community": "La communauté d'abord. Toujours."
   },
   "viralTemplates": {
-    "title": "Votre prochain moment viral.",
+    "title": "Effets",
     "intro": "Choisissez un effet ou un personnage, puis ajoutez votre photo.",
     "browse": "Voir les {{count}} modèles",
     "featured": "Retour à la sélection",
@@ -2225,18 +2225,16 @@
     "sports": "Sports",
     "products": "Produits",
     "seasonal": "Saisonnier",
-    "results": "{{count}} modèles",
     "empty": "Aucun modèle trouvé. Essayez une autre recherche ou catégorie.",
     "more": "Afficher plus",
     "source": "Vidéos d’exemple de",
-    "ready": "{{name}} sélectionné. Ajoutez une photo pour créer une vidéo de 5 secondes. Le cadrage suit votre photo.",
+    "ready": "Ajoutez une photo pour créer une vidéo de 5 secondes.",
     "chooseFirst": "Choisissez un effet avant de générer.",
     "back": "Retour aux modèles",
     "close": "Fermer les modèles",
-    "eyebrow": "{{count}} modèles vidéo",
     "use": "Utiliser ce modèle",
     "motion": "Reprendre ce mouvement",
-    "motionReady": "{{name}} sélectionné. Ajoutez votre photo pour reproduire les mouvements de cette vidéo."
+    "motionReady": "Ajoutez votre photo pour reproduire les mouvements de cette vidéo."
   },
   "maboroshiShowcase": {
     "title": "Votre scène. Un autre vous.",
@@ -3066,7 +3064,6 @@
     "pushNotificationsDeviceDesc": "Envoyer les notifications à votre appareil",
     "pushNotificationsDisabled": "Notifications push désactivées",
     "tapEnableSystemSettings": "Touchez pour activer dans les réglages du système",
-    "enableNotificationChannels": "Activez les canaux de notification dans les Réglages principaux",
     "enableDevicePush": "Activez les notifications push dans les réglages du système",
     "pushNotRegistered": "Les notifications n’arrivent pas sur ce téléphone",
     "pushNotRegisteredDesc": "Installez la dernière version depuis riftn.com/apk pour corriger cela.",
@@ -3116,7 +3113,6 @@
     "pendingFollowRequestPlural": "Vous avez {{count}} demandes d'abonnement en attente.",
     "acceptAllGoPublic": "Tout accepter et passer en public",
     "declineAllGoPublic": "Tout refuser et passer en public",
-    "privacySettingUpdated": "Paramètre de confidentialité mis à jour",
     "noneBlocked": "Aucun bloqué",
     "signingOut": "Déconnexion…",
     "signOutFailed": "Échec de la déconnexion.",
@@ -3203,8 +3199,6 @@
     "freeDmSelected": "Sélectionné",
     "freeDmGrantFailed": "Impossible d’accorder l’accès",
     "freeAccessListDesc": "Ces personnes peuvent vous écrire sans payer.",
-    "newMemberShown": "Affiché comme nouveau membre",
-    "newMemberHidden": "Masqué pour les nouveaux membres",
     "signInTv": "Connecter un téléviseur",
     "signInTvDesc": "Saisissez le code affiché sur votre téléviseur",
     "tvApp": "Obtenir l'app TV",
@@ -3299,9 +3293,9 @@
     },
     "smsNotificationsDesc": "Obtenez ceux qui comptent comme un message texte",
     "smsNotificationsNeedsNumber": "Ajoutez et vérifiez un numéro de téléphone pour commencer",
-    "smsNotificationsEmpty": "Hors crédit — faites le plein pour continuer à recevoir des textes",
+    "smsNotificationsEmpty": "Plus de jetons. Rechargez pour continuer à recevoir des SMS",
     "smsUnavailable": "Les notifications par SMS ne sont pas disponibles pour le moment",
-    "smsUnlockExplainer": "Le crédit n'expire jamais.",
+    "smsUnlockExplainer": "Ils n'expirent jamais.",
     "smsPricesHeading": "Combien coûte un message",
     "smsBand": {
       "domestic": "Royaume-Uni",
@@ -3399,9 +3393,8 @@
     "badgeDelegationNoBadge": "Les emplacements de délégation sont accompagnés d'un badge de mise. Mettez en jeu des jetons Riftn pour en obtenir un.",
     "badgeDelegationEarn": "Mettez en jeu des jetons Riftn pour obtenir un badge, et il est accompagné d'un emplacement pour chaque niveau que vous gravissez.",
     "smsNotificationsDescReady": "Envoyé à {{phone}} — {{dhb}} jetons chacun, il en reste environ {{count}}",
-    "smsNotificationsLocked": "Débloquer avec {{dhb}} jetons (${{usd}}) de crédit",
-    "smsDialogIntro": "Les SMS sont payés avec les tokens rechargés ici.",
-    "smsUnlockPrice": "{{dhb}} jetons (${{usd}}) débloquent les messages et deviennent votre premier solde.",
+    "smsNotificationsLocked": "{{dhb}} jetons (${{usd}}) pour commencer",
+    "smsUnlockPrice": "{{dhb}} jetons (${{usd}}) activent les SMS et deviennent votre premier solde.",
     "smsPricePerMessage": "{{dhb}} jetons (${{usd}})",
     "smsDepositAction": "Envoyer {{dhb}} jetons",
     "smsNeedDhb": "Vous avez besoin de {{dhb}} jetons pour débloquer les notifications par SMS.",
@@ -7336,8 +7329,8 @@
     "chars_other": "{{count}} caractères",
     "sorts": {
       "newest": "Plus récents",
-      "priceAsc": "Prix ↑",
-      "priceDesc": "Prix ↓",
+      "priceAsc": "Moins chers",
+      "priceDesc": "Plus chers",
       "shortest": "Plus courts"
     },
     "bands": {
@@ -7613,8 +7606,8 @@
     "clearSearch": "Effacer la recherche",
     "sorts": {
       "newest": "Plus récents",
-      "priceAsc": "Prix ↑",
-      "priceDesc": "Prix ↓",
+      "priceAsc": "Moins chers",
+      "priceDesc": "Plus chers",
       "followers": "Abonnés",
       "uploads": "Publications"
     },
@@ -9106,9 +9099,7 @@
     "logInToChat": "Se connecter pour discuter",
     "locationPlaceholder": "Ajouter un lieu ou un lien",
     "location": "Lieu",
-    "interestedWithCount": "Intéressés ({{count}})",
     "guests": "Invités",
-    "goingWithCount": "Y vont ({{count}})",
     "eventNamePlaceholder": "Donnez un nom à votre événement",
     "eventName": "Nom de l'événement *",
     "entryFeeCoins_other": "{{count}} Droits d'entrée en pièces",
@@ -15688,7 +15679,6 @@
   },
   "creatorPacks": {
     "title": "Packs",
-    "subtitle": "Créés par les détenteurs de badge. Ajoutez un pack pour l'utiliser dans les chats, commentaires et réactions.",
     "tabStickers": "Autocollants",
     "tab": {
       "emoji": "Emojis",
@@ -15711,7 +15701,6 @@
     "pack": "Pack",
     "newPackOption": "+ Nouveau pack",
     "packNamePlaceholder": "Nom du pack",
-    "yourTier": "Badge {{tier}} : {{packs}} packs de chaque type, jusqu'à {{emoji}} emojis, {{stickers}} stickers ou {{gifs}} GIFs dans chacun.",
     "tierTable": "Ce que chaque niveau de badge obtient",
     "tierTableHint": "Les autres colonnes : nombre d'éléments par pack. Si votre niveau baisse, vos packs restent.",
     "col": {
@@ -15738,8 +15727,6 @@
     "removeFromPicker": "Retirer de mon sélecteur",
     "addedToPicker": "Pack ajouté à votre sélecteur",
     "removedFromPicker": "Pack retiré de votre sélecteur",
-    "copyLink": "Copier le lien",
-    "linkCopied": "Lien copié",
     "rename": "Renommer",
     "save": "Enregistrer",
     "deletePack": "Supprimer le pack",
@@ -22108,7 +22095,7 @@
     "pinnedToast": "Épinglé en haut",
     "unpinnedToast": "Désépinglé",
     "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",
-    "emptyFolder": "Ce dossier est vide. Utilisez le menu d’un message enregistré pour le déplacer ici",
+    "emptyFolder": "Ce dossier est vide",
     "move": "Déplacer",
     "copyText": "Copier le texte",
     "copied": "Copié",
@@ -22927,7 +22914,7 @@
   "square": {
     "title": "Place des assemblées",
     "enter": "Entrer",
-    "entryHint": "Un lieu 3D en direct. Écoutez, ou animez en hologramme géant.",
+    "entryHint": "Un lieu 3D en direct pour écouter ou animer.",
     "here": "{{people}} ici"
   },
   "postShot": {

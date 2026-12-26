@@ -115,6 +115,10 @@ export interface PillHeaderProps {
   pillLine?: React.ReactNode;
   /** The page opens and shuts the drawer itself; no search button is added. */
   drawerOpen?: boolean;
+  /** This header's height with the drawer shut. A page that floats the header
+   *  over its list leaves this much room: the drawer slides out over the rows,
+   *  which used to jump down after it and leave a gap when it shut. */
+  onRestHeight?: (height: number) => void;
   /** Search and filters. They wait behind a search button in the pill and
    *  slide out as a full-width drawer attached under it. */
   children?: React.ReactNode;
@@ -143,6 +147,7 @@ export default function PillHeader({
   tabs,
   pillLine,
   drawerOpen: drawerOpenProp,
+  onRestHeight,
   children,
   plain,
 }: PillHeaderProps) {
@@ -200,6 +205,7 @@ export default function PillHeader({
   // corners, so its top corners hide under the pill's curve and the two meet
   // cleanly instead of leaving a notch at each corner.
   const behind = Math.max(0, corner) + 2;
+  const bottomGap = open ? styles.openWrap.paddingBottom : scroller ? 0 : styles.wrap.paddingBottom;
   const slotStyle = useAnimatedStyle(() => {
     const p = Math.max(0, drawerProgress.value);
     return { height: p * drawerHeight.value, marginTop: -behind * Math.min(1, p) };
@@ -215,6 +221,7 @@ export default function PillHeader({
     <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, open && styles.openWrap, page && styles.pageWrap, pageFill, pillStyle]}>
       <View
         testID="page-header-row"
+        onLayout={onRestHeight ? ({ nativeEvent: { layout } }) => onRestHeight(layout.y + layout.height + bottomGap) : undefined}
         style={[
           styles.pill,
           media || open ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,

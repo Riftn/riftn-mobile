@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { createQuiz, draftQuiz, isQuizDraftValid, type QuizDraft } from "../../services/quiz.service";
 import { toastError } from "../../libs/toast";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 const POINTS = [5, 10, 25, 50];
 const MAX_QUESTIONS = 10;
@@ -172,6 +173,7 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
               </View>
             )}
           </ScrollView>
+          <KeyboardSpace />
         </View>
       </KeyboardAvoidingView>
     </Modal>

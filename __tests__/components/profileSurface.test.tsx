@@ -2,6 +2,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Platform } from 'react-native';
 import ProfileSurface from '../../components/UserProfile/ProfileSurface';
+import { FrostRest } from '../../components/theme/frostRest';
 
 const backListeners: Array<() => boolean> = [];
 const finishSlide: Array<(finished: boolean) => void> = [];
@@ -140,4 +141,18 @@ it('opens iPhone profiles with the same short motion, in a see-through window of
   expect(closed).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
   Object.defineProperty(Platform, 'OS', { configurable: true, value: previousOS });
+});
+
+it('tells the glass in it when it has stopped growing', () => {
+  const seen: number[] = [];
+  function Pane() {
+    seen.push(React.useContext(FrostRest));
+    return null;
+  }
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<ProfileSurface visible onClose={jest.fn()}><Pane /></ProfileSurface>); });
+  expect(seen[seen.length - 1]).toBe(0);
+  act(() => { finishSlide[finishSlide.length - 1](true); });
+  expect(seen[seen.length - 1]).toBe(1);
+  act(() => tree.unmount());
 });

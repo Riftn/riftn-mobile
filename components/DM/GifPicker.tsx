@@ -1,7 +1,8 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Platform, KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import SmartImage from '../common/SmartImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ import { useKidsModeLock } from '../../hooks/useKidsModeLock';
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import SheetModal from '../ui/SheetModal';
+import KeyboardSpace, { useKeyedHeight } from '../ui/KeyboardSpace';
 
 export type GifPickerProps = {
   visible: boolean;
@@ -150,16 +152,17 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
     );
   }, [onPick]);
 
+  const keyed = useKeyedHeight(useWindowDimensions().height * 0.7);
   const onPressClose = useCallback(() => onClose(), [onClose]);
 
   return (
     <SheetModal visible={visible} onRequestClose={onClose} backdrop={<SheetBackdrop backdrop={backdrop} />}>
       {/* Edge-to-edge Android doesn't resize for the keyboard — lift the sheet. */}
-      <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end">
         <TouchableOpacity activeOpacity={1} onPress={onClose} className="flex-1" />
-        <View
-          className="overflow-hidden rounded-t-[20px] border-t border-white/10 p-3 h-[70%]"
-          style={{ paddingBottom: insets.bottom + 12 }}
+        <Animated.View
+          className="overflow-hidden rounded-t-[20px] border-t border-white/10 p-3"
+          style={[{ paddingBottom: insets.bottom + 12 }, keyed]}
         >
           <DrawerSurface blur={Platform.OS !== "android"} backdropBlurred={backdrop.blurred} />
           <View className="flex-row items-center mb-2">
@@ -245,7 +248,8 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
               )}
             </>
           )}
-        </View>
+          <KeyboardSpace />
+        </Animated.View>
       </KeyboardAvoidingView>
     </SheetModal>
   );

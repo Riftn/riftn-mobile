@@ -18,6 +18,7 @@ import type { ExportScope } from "../../libs/editor/exportRanges";
 import { parsePageExportOrder, type PageExportScope } from "../../libs/editor/pageExports";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 export default function ExportSheet(props: {
   visible: boolean;
@@ -162,6 +163,7 @@ export default function ExportSheet(props: {
           <Text className="text-white font-semibold">{t("editor.app.postToDehub")}</Text>
         </Pressable>}
         </SheetScrollView>
+        <KeyboardSpace />
       </DraggableSheet>
       </GestureHandlerRootView>
     </SheetModal>

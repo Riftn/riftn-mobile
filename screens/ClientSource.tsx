@@ -5,6 +5,7 @@ import { Modal, Pressable, Share, ScrollView, Text, View, StyleSheet, Platform }
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { clients, useClientTree } from "./useClientTree";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import Icon from "../components/ui/Icon";
 
 export function ClientSource({ close }: { close: () => void }) {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ export function ClientSource({ close }: { close: () => void }) {
           {view.error ? <Pressable accessibilityRole="button" onPress={tree.retry} style={s.row}><Text style={s.label}>{t('riftnDirectory.sourceError')}</Text></Pressable>
             : view.rows ? view.rows.map(row => <Pressable key={row.name} accessibilityRole="button" onPress={() => tree.open(row)} style={s.row}>
               <Text style={[s.label, { flex: 1, color: "white" }]}>{row.name}</Text>
-              <Text style={s.label}>{row.type === "dir" ? "›" : Math.ceil(row.size / 1024) + " KB"}</Text>
+              {row.type === "dir" ? <Icon name="ChevronRight" size={16} color="#a1a1aa" /> : <Text style={s.label}>{Math.ceil(row.size / 1024) + " KB"}</Text>}
             </Pressable>)
             : view.text !== undefined ? <ScrollView horizontal><Text selectable style={s.code}>{view.text}</Text></ScrollView>
             : <PageContentSkeleton section={false} shape="controls" count={6} style={{ paddingHorizontal: 16, paddingVertical: 12 }} />}
