@@ -3430,6 +3430,7 @@
     "chatOwnBubbleDesc": "Vos messages s’affichent dans une bulle, comme dans les discussions privées",
     "messagesPills": "Onglets en pastilles dans Messages",
     "messagesPillsDesc": "L'onglet ouvert est une pastille pleine et les non lus sont ronds",
+    "navBarOrder": "Réorganiser la barre du bas",
     "navBarColour": "Couleur de la barre du bas",
     "navBarColourDesc": "La barre en bas de l’écran sur téléphone",
     "navBarTheme": "Thème",

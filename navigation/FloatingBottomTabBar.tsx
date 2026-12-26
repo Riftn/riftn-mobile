@@ -314,6 +314,26 @@ const KIDS_MODE_SCREENS = new Set([
 ]);
 
 
+export function fixedBarIds(scroller: boolean) {
+  return [MEDIA_HOME, scroller ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
+}
+
+export function orderedBarEntries(savedBarOrder: string[], isKidsMode: boolean, isAuthed: boolean) {
+  const allowed = BAR_ENTRIES.filter((entry) => {
+    const screen = entry.tab ? entry.tab.name : entry.item?.screen;
+    if (isKidsMode) return !!screen && KIDS_MODE_SCREENS.has(screen as any);
+    if (entry.item) {
+      if (!isAuthed && screen && AUTHED_ONLY_SCREENS.has(screen as any)) return false;
+      if (!DIGITAL_PURCHASES_ENABLED && screen && STOREFRONT_HIDDEN_SCREENS.has(screen as any)) return false;
+      // Docs and Blog open the website, whose pages cover buying, staking
+      // and minting (App Store 3.1.1).
+      if (!DIGITAL_PURCHASES_ENABLED && entry.item.url) return false;
+    }
+    return true;
+  });
+  return applyNavOrder(allowed, savedBarOrder, (entry) => entry.id);
+}
+
 // A canvas theme's coloured halo (War cyan, Osaka pink) on the active tab and
 // the centre button — web's drop-shadow glow, drawn the same way on Android.
 function glowStyle(color: string): ViewStyle {
@@ -759,21 +779,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // account (this device when signed out), shared with web's bar.
   const savedBarOrder = useNavOrder("bar");
   const barWallet = ((user as any)?.walletAddress || (user as any)?.address || "").toLowerCase() || null;
-  const barEntries = useMemo(() => {
-    const allowed = BAR_ENTRIES.filter((entry) => {
-      const screen = entry.tab ? entry.tab.name : entry.item?.screen;
-      if (isKidsMode) return !!screen && KIDS_MODE_SCREENS.has(screen as any);
-      if (entry.item) {
-        if (!isAuthed && screen && AUTHED_ONLY_SCREENS.has(screen as any)) return false;
-        if (!DIGITAL_PURCHASES_ENABLED && screen && STOREFRONT_HIDDEN_SCREENS.has(screen as any)) return false;
-        // Docs and Blog open the website, whose pages cover buying, staking
-        // and minting (App Store 3.1.1).
-        if (!DIGITAL_PURCHASES_ENABLED && entry.item.url) return false;
-      }
-      return true;
-    });
-    return applyNavOrder(allowed, savedBarOrder, (entry) => entry.id);
-  }, [isKidsMode, isAuthed, savedBarOrder]);
+  const barEntries = useMemo(
+    () => orderedBarEntries(savedBarOrder, isKidsMode, isAuthed),
+    [isKidsMode, isAuthed, savedBarOrder],
+  );
   const barById = useMemo(() => new Map(barEntries.map(entry => [entry.id, entry])), [barEntries]);
   const barIds = useMemo(() => barEntries.map((entry) => entry.id), [barEntries]);
   const commitBarOrder = useCallback(
@@ -786,7 +795,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     const out = [...barReorder.order];
     if (edgeBar) {
       // Scroller has Explore at its top right, so the bar carries notifications.
-      const first = [MEDIA_HOME, scroller ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
+      const first = fixedBarIds(scroller);
       return [...first, ...out.filter(id => !first.includes(id))];
     }
     if (!isKidsMode && CENTER_TAB) out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);

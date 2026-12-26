@@ -23,6 +23,8 @@ import ReadLanguagesRows from './ReadLanguagesRows';
 import AutoTranslateRow from './AutoTranslateRow';
 import TapVibrationRow from './TapVibrationRow';
 import FeedPostBgRow from './FeedPostBgRow';
+import { useKidsMode } from '../../hooks/useKidsMode';
+import BarOrderGrid from './BarOrderGrid';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import {
   SectionLabel,
@@ -115,6 +117,8 @@ const AppearancePanel: React.FC = () => {
   const [shareIconModalVisible, setShareIconModalVisible] = useState(false);
   const [doubleTapModalVisible, setDoubleTapModalVisible] = useState(false);
   const [navColourModalVisible, setNavColourModalVisible] = useState(false);
+  const { isKidsMode } = useKidsMode();
+  const [editingBar, setEditingBar] = useState(false);
   const [navCentreModalVisible, setNavCentreModalVisible] = useState(false);
   const [deleteChoiceVisible, setDeleteChoiceVisible] = useState(false);
   const [reactionStyleVisible, setReactionStyleVisible] = useState(false);
@@ -421,6 +425,15 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        {!isKidsMode && (
+          <>
+            <SettingsAnchor id="bottom-bar-order">
+              <SettingsLinkRow icon="LayoutGrid" label={t('settings.navBarOrder')} onPress={() => setEditingBar(true)} />
+            </SettingsAnchor>
+            <Divider />
+            {editingBar && <BarOrderGrid onClose={() => setEditingBar(false)} />}
+          </>
+        )}
         {/* How a post you just sent lands at the top of Home (libs/postLanding). */}
         <SettingsAnchor id="post-landing">
           <SettingsLinkRow

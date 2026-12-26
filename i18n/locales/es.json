@@ -3430,6 +3430,7 @@
     "chatOwnBubbleDesc": "Tus mensajes aparecen en una burbuja, como en los chats privados",
     "messagesPills": "Pestañas en píldora en Mensajes",
     "messagesPillsDesc": "La pestaña abierta es una píldora rellena y los no leídos van en círculos",
+    "navBarOrder": "Reordenar la barra inferior",
     "navBarColour": "Color de la barra inferior",
     "navBarColourDesc": "La barra de abajo de la pantalla en el móvil",
     "navBarTheme": "Tema",

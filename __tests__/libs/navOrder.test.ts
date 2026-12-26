@@ -1,3 +1,4 @@
+import { barEditor } from '../../libs/barEditor';
 import { applyNavOrder, mergeNavOrder, navOrderId, sanitiseNavOrder } from "../../libs/navOrder";
 
 jest.mock("../../libs/feed-interests", () => ({ saveAccountPrefs: jest.fn(() => Promise.resolve()) }));
@@ -35,4 +36,27 @@ it('maps the old Market row and Activity onto NFTs & Fractions', () => {
   expect(sanitiseNavOrder(['nav.activity', 'nav.market', 'fractions.title', 'nftMarket.title'])).toEqual(['nftMarket.title']);
   expect(applyNavOrder(['nav.home', 'nftMarket.title'], ['fractions.title', 'nav.home'], x => x))
     .toEqual(['nftMarket.title', 'nav.home']);
+});
+
+describe('bottom bar editor', () => {
+  const editor = barEditor(['home', 'a', 'messages', 'b', 'c'], ['home', 'create', 'messages']);
+
+  it('keeps pinned slots and restores a hidden destination after a reorder', () => {
+    expect(editor.ids).toEqual(['a', 'b', 'c']);
+    const moved = editor.move('b', -1)!;
+    expect(moved).toEqual(['home', 'b', 'messages', 'a', 'c']);
+    expect(editor.restore(['b', 'a', 'c'])).toEqual(moved);
+    const saved = mergeNavOrder(['home', 'a', 'hidden', 'messages', 'b', 'c'], moved);
+    expect(applyNavOrder(['home', 'a', 'hidden', 'messages', 'b', 'c'], saved, id))
+      .toEqual(['home', 'b', 'messages', 'a', 'hidden', 'c']);
+  });
+
+  it('rejects stale drops, duplicates and moves past either end', () => {
+    expect(editor.restore(['a', 'create', 'c'])).toBeNull();
+    expect(editor.restore(['a', 'a', 'b'])).toBeNull();
+    expect(editor.restore(['a', 'b'])).toBeNull();
+    expect(editor.move('home', 1)).toBeNull();
+    expect(editor.move('a', -1)).toBeNull();
+    expect(editor.move('c', 1)).toBeNull();
+  });
 });
