@@ -662,6 +662,7 @@
     "chains": "Réseaux",
     "showOnProfile": "Afficher sur mon profil",
     "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.",
+    "walletProfileHint": "Vous pouvez aussi modifier ce réglage dans {{profile}} → {{tab}}.",
     "showOnProfileOff": "Vous seul voyez votre onglet Collection.",
     "private": "La collection est privée",
     "privateBody": "Cette personne garde pour elle les NFTs qu'elle possède.",

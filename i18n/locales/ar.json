@@ -662,6 +662,7 @@
     "chains": "الشبكات",
     "showOnProfile": "إظهار في ملفي الشخصي",
     "showOnProfileOn": "يمكن للجميع رؤية NFTs الخاصة بك في تبويب المقتنيات.",
+    "walletProfileHint": "يمكنك أيضًا تغيير هذا الخيار من {{profile}} ← {{tab}}.",
     "showOnProfileOff": "أنت فقط من يرى تبويب المقتنيات.",
     "private": "المقتنيات خاصة",
     "privateBody": "هذا الشخص يحتفظ بـ NFTs التي يملكها لنفسه.",

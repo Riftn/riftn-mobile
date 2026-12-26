@@ -247,7 +247,17 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
         {!!walletAddress && <View style={s.sectionGap}>
           <Text style={[s.nftTitle, onScene]}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
-          <CollectedGrid address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} horizontalInset={16} />
+          <CollectedGrid
+            address={walletAddress}
+            own
+            showSwitch={!isBanned}
+            profileHint={t('collected.walletProfileHint', {
+              profile: t('nav.profile'),
+              tab: t('collected.tab'),
+            })}
+            quickRemove={!isBanned}
+            horizontalInset={16}
+          />
         </View>}
         {isBanned && authMethod === 'local' && <WalletBackup />}
       </View>

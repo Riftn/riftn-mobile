@@ -18588,6 +18588,7 @@
     "chains": "Zincîr",
     "showOnProfile": "Li ser profîla min nîşan bide",
     "showOnProfileOn": "Her kes dikare NFTyên te di tabloya Berhevokê (Collected) de bibîne.",
+    "walletProfileHint": "Tu dikarî vê mîhengê di {{profile}} → {{tab}} de jî biguherînî.",
     "showOnProfileOff": "Tenê tu dikarî tabloya xwe ya Berhevokê bibînî.",
     "private": "Berhevok taybet e",
     "privateBody": "Ev kes NFTyên ku di destê xwe de digire ji kesên din re nîşan nade.",

@@ -662,6 +662,7 @@
     "chains": "Ağlar",
     "showOnProfile": "Profilimde göster",
     "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.",
+    "walletProfileHint": "Bu ayarı {{profile}} → {{tab}} bölümünden de değiştirebilirsin.",
     "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.",
     "private": "Koleksiyon gizli",
     "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.",
