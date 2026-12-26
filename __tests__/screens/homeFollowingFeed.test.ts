@@ -12,7 +12,7 @@ describe('home Following feed', () => {
   it('is a sort chip only where the surface opts in', () => {
     expect(panel).toContain('showFollowingSort = false');
     expect(panel).toMatch(/showFollowingSort\s*\?\s*\[\{ id: "following" as SortOption, label: t\("filters\.following"\) \}\]/);
-    expect(home).toMatch(/onResetFilters=\{handleResetFilters\}\s*showFollowingSort/);
+    expect(home).toMatch(/onResetFilters=\{[^\n]*handleResetFilters[^\n]*\}\s*showFollowingSort/);
     expect(en.filters.following).toBe('Following');
   });
 

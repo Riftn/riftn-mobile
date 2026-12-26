@@ -1,4 +1,4 @@
-import { splitPanes, type Bone } from '../../libs/bonePanes';
+import { panesForPlainPage, splitPanes, type Bone } from '../../libs/bonePanes';
 
 const bones = (raw: string) => raw.split(';').map((b) => {
   const p = b.split(',');
@@ -33,4 +33,23 @@ it('reads every measured page', () => {
     const { panes } = splitPanes(bones(scene));
     expect([name, panes.length <= 16]).toEqual([name, true]);
   }
+});
+
+describe('a page measured on a plain theme', () => {
+  const HEADER = '21,8,959,36,0,s';
+
+  it('gets one pane under its list, icon squares and all', () => {
+    const { panes, rest } = panesForPlainPage(bones(`${HEADER};41,214,113,44,9,s;185,221,246,10,5,t;185,243,143,9,4,t;41,279,113,44,9,s;185,286,248,10,5,t`));
+    expect(panes.map((p) => [p.y, p.h])).toEqual([[8, 36], [202, 133]]);
+    expect(rest).toHaveLength(5);
+  });
+
+  it('leaves a single heading and a tall picture on the scenery', () => {
+    expect(panesForPlainPage(bones(`${HEADER};41,80,300,12,5,t;40,130,920,300,12,b`)).panes).toHaveLength(1);
+  });
+
+  it('keeps clear of the panes the page does have', () => {
+    const { panes } = panesForPlainPage(bones(`${HEADER};41,54,300,10,5,t;41,70,300,10,5,t;21,90,959,200,16,s;841,100,118,40,12,s`));
+    expect(panes.map((p) => [p.y, p.y + p.h])).toEqual([[8, 44], [90, 290], [52, 82]]);
+  });
 });

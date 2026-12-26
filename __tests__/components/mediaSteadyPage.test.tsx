@@ -167,3 +167,13 @@ it('a viewer is never left up when the profile does not report back', () => {
   live.done();
   jest.useRealTimers();
 });
+
+it('gives an Android sheet the whole window, and the same page outside a sheet its margins', () => {
+  const composer = page(ScreenNames.Upload, 'transparentModal');
+  const bell = page(ScreenNames.Notifications, 'transparentModal');
+  const plain = page(ScreenNames.SignIn, 'card');
+  expect([composer.height(), composer.top(), composer.bottom()]).toEqual([800, 0, 0]);
+  expect([bell.height(), bell.top(), bell.bottom()]).toEqual([800, 0, 0]);
+  expect([plain.height(), plain.top(), plain.bottom()]).toEqual([undefined, 32, 24]);
+  [composer, bell, plain].forEach((p) => p.done());
+});

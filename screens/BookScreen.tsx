@@ -10,7 +10,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane } from "../components/page/PageKit";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -24,7 +24,7 @@ import {
 } from "../libs/books-api";
 import {
   BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, BookTag, BooksSheet, HeaderButton, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF,
-  authorName, bookByline, bookInputStyle, booksStyles, genreLabel, useAhead, useBookColors, useBooksCopy,
+  authorName, BookPanel, bookByline, bookInputStyle, booksStyles, genreLabel, useAhead, useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
 import { RouteBusyMark } from "../context/RouteBusyContext";
@@ -239,7 +239,7 @@ export default function BookScreen() {
   );
 
   const authorTools = v?.isAuthor && book ? (
-    <View style={[c.panel, { marginTop: 20 }]}>
+    <BookPanel>
       <Text style={styles.eyebrow}>{tx("yourBook")}</Text>
       <View style={styles.toolGrid}>
         <KitButton fit style={styles.tool} label={tx("addChapter")} icon={<Icon name="Plus" size={16} color={c.primaryInk} />} onPress={() => setAdding(true)} />
@@ -247,13 +247,13 @@ export default function BookScreen() {
         {book.status !== "published" ? <KitButton fit style={styles.tool} variant="quiet" label={tx("publishNow")} onPress={publishNow} /> : null}
         <KitButton fit style={styles.tool} variant="quiet" label={tx("delete")} icon={<Icon name="Trash2" size={16} color={BOOK_INK} />} onPress={() => setConfirmDelete(true)} />
       </View>
-    </View>
+    </BookPanel>
   ) : null;
 
   const side = data && book ? (
-    <View style={{ gap: 12, marginTop: 20 }}>
+    <>
       {data.fractions ? (
-        <View style={c.panel}>
+        <BookPanel>
           <Text style={styles.panelTitle}>{tx("ownPiece")}</Text>
           <Text style={[styles.meta, { marginTop: 4, fontSize: 13 }]}>{tx("ownPieceBody", { supply: formatCount(data.fractions.supply) })}</Text>
           <Text style={[styles.body13, { marginTop: 8 }]}>
@@ -264,36 +264,36 @@ export default function BookScreen() {
             style={{ marginTop: 12 }}
             onPress={() => navigation.navigate(ScreenNames.FeedDetail, { postId: String(data.fractions?.postId) })}
           />
-        </View>
+        </BookPanel>
       ) : null}
       {!book.classic && book.mode !== "free" ? (
-        <View style={c.panel}>
+        <BookPanel>
           <Text style={styles.panelTitle}>{tx("badgePerks")}</Text>
           <View style={styles.kv}><Text style={styles.kvKey}>{tx("anyBadge")}</Text><Text style={styles.kvVal}>{book.badgeFree ? tx("earlyFree") : "-"}</Text></View>
           <View style={styles.kv}><Text style={styles.kvKey}>{tx("holdersPerk")}</Text><Text style={styles.kvVal}>{book.holdersFree ? tx("wholeBookFree") : "-"}</Text></View>
-        </View>
+        </BookPanel>
       ) : null}
       {data.topReaders.length ? (
-        <View style={c.panel}>
+        <BookPanel>
           <Text style={styles.panelTitle}>{tx("topReaders")}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
             <PeopleStack people={data.topReaders.slice(0, 6)} size={24} />
             <Text numberOfLines={1} style={[styles.meta, { flexShrink: 1 }]}>{authorName(data.topReaders[0])}</Text>
           </View>
-        </View>
+        </BookPanel>
       ) : null}
-    </View>
+    </>
   ) : null;
 
   const chapters = data ? (
-    <View style={{ marginTop: 24 }}>
+    <ScenePane gutter={12} openStyle={{ marginTop: 24 }}>
       <View style={[styles.chapHead, { borderBottomColor: c.hairline }]}>
         <Text style={styles.h2}>{tx("chapters")}</Text>
         {book?.mode === "serial" && nextRelease ? (
           <Text numberOfLines={1} style={[styles.meta, { flexShrink: 1 }]}>{tx("nextRelease", { n: nextNo, when: ahead(nextRelease) })}</Text>
         ) : null}
       </View>
-      {data.chapters.map((ch) => {
+      {data.chapters.map((ch, index) => {
         const current = data.progress?.chapterNo === ch.no;
         const canOpen = ch.access !== "scheduled" || v?.isAuthor;
         return (
@@ -301,7 +301,7 @@ export default function BookScreen() {
             key={ch.no}
             onPress={() => (canOpen ? readChapter(ch.no) : undefined)}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.chapRow, { borderBottomColor: c.hairline }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.chapRow, { borderBottomColor: c.hairline }, index === data.chapters.length - 1 && styles.lastRow, pressed && { opacity: 0.85 }]}
           >
             <Text style={[styles.chapNo, { color: current ? BOOK_INK : BOOK_FAINT }]}>{ch.no}</Text>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -312,7 +312,7 @@ export default function BookScreen() {
           </Pressable>
         );
       })}
-    </View>
+    </ScenePane>
   ) : null;
 
   return (
@@ -327,8 +327,10 @@ export default function BookScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor="#FFFFFF" />}
       >
-        {header}
-        {book?.description ? <Text style={styles.description}>{book.description}</Text> : null}
+        <ScenePane gutter={12}>
+          {header}
+          {book?.description ? <Text style={styles.description}>{book.description}</Text> : null}
+        </ScenePane>
         {authorTools}
         {v?.isAuthor && stats ? <BookEarnings stats={stats} /> : null}
         {side}
@@ -402,12 +404,11 @@ function AddChapterSheet({ visible, bookId, onClose, onAdded }: { visible: boole
 
 export function BookEarnings({ stats }: { stats: BookStats }) {
   const tx = useBooksCopy();
-  const c = useBookColors();
   const max = Math.max(1, ...stats.days);
   const first = stats.perChapter[0]?.readers || 0;
   const dropPct = stats.dropAt && first ? Math.round((stats.dropAt.lost / first) * 100) : 0;
   return (
-    <View style={[c.panel, { marginTop: 20 }]}>
+    <BookPanel>
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
         <Text style={[styles.panelTitle, { flexShrink: 1 }]}>{tx("earningsTitle")}</Text>
         <Text numberOfLines={1} style={[styles.meta, { flexShrink: 1 }]}>{tx("last30")}</Text>
@@ -445,7 +446,7 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
           ))}
         </View>
       ) : null}
-    </View>
+    </BookPanel>
   );
 }
 
@@ -469,6 +470,7 @@ const styles = StyleSheet.create({
   kvVal: { color: BOOK_INK, fontSize: 13 },
   chapHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   h2: { color: BOOK_INK, fontSize: 17, fontWeight: "600" },
+  lastRow: { borderBottomWidth: 0, paddingBottom: 0 },
   chapRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   chapNo: { width: 24, fontSize: 13, fontWeight: "600" },
   chapTitle: { color: BOOK_INK, fontSize: 15 },

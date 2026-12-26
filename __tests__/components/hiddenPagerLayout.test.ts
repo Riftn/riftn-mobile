@@ -18,6 +18,11 @@ describe('hidden pager pages keep their layout', () => {
     expect(patch).toContain('collapsable: false, style: hasData && containerStyle');
   });
 
+  it('skips a row that is gone when a list gets shorter while it is still drawing', () => {
+    const patch = read('patches/@shopify+flash-list+2.3.2.patch');
+    expect(patch.match(/^\+ +if \(index >= data\.length\)/gm)).toHaveLength(2);
+  });
+
   it('ignores a 0-wide header, gallery and audio band', () => {
     expect(read('components/Home/InfiniteVideoFeed.tsx')).toMatch(/handleHeaderContentLayout[\s\S]{0,400}layout\.width === 0\) return;/);
     expect(read('components/Home/FeedImageGallery.tsx')).toMatch(/if \(event\.nativeEvent\.layout\.width === 0\) return;/);

@@ -29,6 +29,7 @@ import {
   type AnyCoinQuote,
 } from "../../libs/studioCoinIntent";
 import { errorLine } from "../../libs/friendly-error";
+import { LIGHT_PAGE_FILL } from "../../theme/colors";
 
 const LOGOS: Record<string, any> = {
   BTC: require("../../assets/tokens/BTC.png"),
@@ -387,7 +388,7 @@ const s = StyleSheet.create({
   cta: { height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", marginTop: 4 },
   ctaText: { color: "#09090B", fontSize: 16, fontWeight: "800" },
   sendCard: { flexDirection: "row", gap: 12, padding: 12, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)" },
-  qr: { width: 124, height: 124, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  qr: { width: 124, height: 124, borderRadius: 14, backgroundColor: LIGHT_PAGE_FILL, alignItems: "center", justifyContent: "center" },
   amountRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   amount: { color: "#F9FBFF", fontSize: 22, fontWeight: "800" },
   addressRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.06)" },

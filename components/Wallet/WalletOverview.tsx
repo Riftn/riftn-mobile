@@ -31,6 +31,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from '../../config/storefront';
 import { openWebPurchase } from '../common/WebPurchaseLink';
 import { FIELD_TEXT } from '../../theme/inputs';
+import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import TradeSheet from './TradeSheet';
 import { COIN_ICONS, SendCoinPicker, SendCoinSheet } from './SendCoinSheets';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
@@ -394,5 +395,5 @@ const s = StyleSheet.create({
   tokenName: { flex: 1, gap: 3 }, tokenValue: { alignItems: 'flex-end', maxWidth: '40%', gap: 3 }, empty: { color: '#aaa', textAlign: 'center', paddingVertical: 30 },
   loading: { maxWidth: undefined, paddingHorizontal: 0, paddingVertical: 12, gap: 24 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingHorizontal: 14 },
-  address: { color: '#fff', textAlign: 'center', fontSize: 13, lineHeight: 20 }, qr: { alignSelf: 'center', backgroundColor: '#fff', padding: 8, borderRadius: 12 }, error: { color: '#fca5a5', fontSize: 13 },
+  address: { color: '#fff', textAlign: 'center', fontSize: 13, lineHeight: 20 }, qr: { alignSelf: 'center', backgroundColor: LIGHT_PAGE_FILL, padding: 8, borderRadius: 12 }, error: { color: '#fca5a5', fontSize: 13 },
 });

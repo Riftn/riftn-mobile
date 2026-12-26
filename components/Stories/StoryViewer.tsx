@@ -467,6 +467,13 @@ export default function StoryViewer({
 
   // The Moment follows the finger down while it is dragged to close.
   const dragY = useRef(new Animated.Value(0)).current;
+  // The black behind the story thins out as it is pulled away, so the app is
+  // there under it. A black page stood in between, and Home then popped up.
+  const backdrop = useMemo(() => dragY.interpolate({
+    inputRange: [0, Dimensions.get("window").height], outputRange: [1, 0], extrapolate: "clamp",
+  }), [dragY]);
+  // Pulled away it stays away, until the same story is opened again.
+  useEffect(() => { if (!covered) dragY.setValue(0); }, [covered, dragY]);
   const settleDrag = useCallback(() => {
     Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
   }, [dragY]);
@@ -496,10 +503,7 @@ export default function StoryViewer({
         onPanResponderRelease: (_e, g) => {
           setHeld(false);
           if (g.dy > 90 && Math.abs(g.dy) > Math.abs(g.dx)) {
-            Animated.timing(dragY, { toValue: Dimensions.get("window").height, duration: 160, useNativeDriver: true }).start(() => {
-              onClose();
-              setTimeout(() => dragY.setValue(0), 400);
-            });
+            Animated.timing(dragY, { toValue: Dimensions.get("window").height, duration: 160, useNativeDriver: true }).start(() => onClose());
             return;
           }
           settleDrag();
@@ -798,9 +802,20 @@ export default function StoryViewer({
   const progressPercent = Math.min(100, Math.round(progress * 100));
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
+  // A photo covers the ring itself the moment it is drawn: on top, the ring
+  // went on turning over a picture that was already there.
+  const ringOnTop = !!item.activity || item.type === "video" || linkedPostId != null;
+  const waitRing = !loaded ? (
+    <View testID="story-wait" style={styles.center} pointerEvents="none">
+      <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.loadingFace} contentFit="cover" />
+      <View style={StyleSheet.absoluteFill}><View style={styles.center}><WaitRing size={80} width={3} color="#fff" /></View></View>
+    </View>
+  ) : null;
+
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
+      <Animated.View testID="story-backdrop" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]} />
       {leaving ? (
         <Animated.View testID="story-cube-leaving" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cubeFace, { transform: cubeTurn(turn, width, -leaving.direction, true) }]}>
           {leaving.uri ? <Image source={{ uri: leaving.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
@@ -813,6 +828,7 @@ export default function StoryViewer({
           {/* Their face, already here from the row, until the picture is: never a black page. */}
           <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.around} contentFit="cover" blurRadius={40} pointerEvents="none" />
           <View style={[StyleSheet.absoluteFill, styles.aroundShade]} pointerEvents="none" />
+          {ringOnTop ? null : waitRing}
           {item.activity ? (
             <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : null}
@@ -829,12 +845,7 @@ export default function StoryViewer({
           {item.activity || words ? null : (
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           )}
-          {!loaded ? (
-            <View style={styles.center} pointerEvents="none">
-              <Image source={{ uri: avatarOf(entry.author, 96) ?? undefined }} style={styles.loadingFace} contentFit="cover" />
-              <View style={StyleSheet.absoluteFill}><View style={styles.center}><WaitRing size={80} width={3} color="#fff" /></View></View>
-            </View>
-          ) : null}
+          {ringOnTop ? waitRing : null}
 
           {/* Tap zones: left third back, the rest forward; hold anywhere pauses. An activity opens from its middle and skips from its edges. */}
           <View style={styles.zones} pointerEvents={sheet || openingOriginal ? "none" : "auto"}>
@@ -1421,7 +1432,8 @@ function FootBar({ active, children }: { active: boolean; children: React.ReactN
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#000" },
+  root: { flex: 1 },
+  backdrop: { backgroundColor: "#000" },
   cubeFace: { backgroundColor: "#000", backfaceVisibility: "hidden", overflow: "hidden" },
   // The page keeps this between turns: Android crashes when a view that has
   // backfaceVisibility is told to drop it (its setter does not take null).

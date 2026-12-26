@@ -163,7 +163,7 @@ function SettingsPulse() {
   }, [glow]);
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
     borderRadius: 18,
-    backgroundColor: isLight ? 'rgba(11,11,13,0.08)' : 'rgba(255,255,255,0.14)',
+    backgroundColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.14)',
     opacity: glow,
   }]} />;
 }

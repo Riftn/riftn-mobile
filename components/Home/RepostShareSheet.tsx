@@ -201,7 +201,7 @@ function RepostShareSheetComponent({
           <ShareTarget icon="MessageCircle" label={BRAND_WHATSAPP} radius={radius} onPress={() => openTarget("whatsapp")} />
           {embedTokenId != null && (
             <ShareTarget
-              glyph="</>"
+              icon="CodeXml"
               label={t("postOptions.embed")}
               radius={radius}
               onPress={() => {

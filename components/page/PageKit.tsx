@@ -64,7 +64,8 @@ export function ThemeIcon({ icon, size = 28, style }: { icon: string; size?: num
   const { theme } = useAppTheme();
   const uri = themeIconUrl(theme, icon);
   if (!uri) return null;
-  return <Image source={{ uri }} style={[{ width: size, height: size }, style as object]} contentFit="contain" cachePolicy="disk" />;
+  // Kept in memory too: read from disk each time, a page's icons came in a beat after its words.
+  return <Image source={{ uri }} style={[{ width: size, height: size }, style as object]} contentFit="contain" cachePolicy="memory-disk" />;
 }
 
 export interface PageTab<T extends string = string> {

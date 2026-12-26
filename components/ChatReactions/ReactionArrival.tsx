@@ -126,7 +126,7 @@ export function ReactionArrivalScope({ style, pointerEvents, children }: { style
 
 function useTint() {
   const { isLight } = useAppTheme();
-  return isLight ? "rgba(24,24,27,0.55)" : "rgba(244,244,245,0.8)";
+  return isLight ? "hsla(240,6%,10%,0.55)" : "rgba(244,244,245,0.8)";
 }
 
 /**

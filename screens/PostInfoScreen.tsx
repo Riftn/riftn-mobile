@@ -79,6 +79,7 @@ import { peekPostDetailSeed, takeWarmRequest } from "../libs/navPrefetch";
 
 import { formatCount } from '../libs/format-count';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { RouteBusyMark } from "../context/RouteBusyContext";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { personName, personHandle } from "../libs/person-name";
 import { PersonName } from "../components/common/PersonName";
@@ -355,14 +356,10 @@ export default function PostInfoScreen() {
     // Cold open from a link: the page's shape right away, not a loader.
     return (
       <View style={styles.root}>
+        <RouteBusyMark />
         <ScreenHeader title={t("postInfo.title")} />
         <ScrollView contentContainerStyle={styles.body} scrollEnabled={false}>
-          {[96, 64, 132, 88].map((h, i) => (
-            <Panel key={i} style={[styles.skeleton, { height: h }]}>
-              <View style={styles.skeletonLine} />
-              <View style={[styles.skeletonLine, { width: "40%" }]} />
-            </Panel>
-          ))}
+          <PageContentSkeleton count={6} />
         </ScrollView>
       </View>
     );
@@ -891,8 +888,6 @@ export default function PostInfoScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  skeleton: { justifyContent: "center" },
-  skeletonLine: { height: 12, width: "70%", borderRadius: 6, backgroundColor: "rgba(255,255,255,0.08)" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   // Same 8pt side inset as the ScreenHeader island above, so the cards and
   // the top pill share their left and right edges.

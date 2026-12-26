@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import { ReorderItem, justDropped, useReorder } from "../common/Reorder";
-import { isLightTone, colors } from "../../theme/colors";
+import { isLightTone, colors, LIGHT_PAGE_FILL } from "../../theme/colors";
 
 interface AuthorTools {
   /** Bring up the comment box to write the next part. */
@@ -151,7 +151,7 @@ function ThreadReorder<T extends { id: number | string }>({
   const reorder = useReorder({ ids, onCommit: setIds, disabled: saving, liftScale: 1.02 });
   const light = isLightTone();
   const rowBg = light ? "rgba(0,0,0,0.035)" : "rgba(255,255,255,0.06)";
-  const rowBorder = light ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.1)";
+  const rowBorder = light ? "hsla(0,0%,0%,0.1)" : "rgba(255,255,255,0.1)";
   const numBg = light ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.1)";
   const changed = ids.some((id, i) => id !== String(entries[i]?.id));
 
@@ -190,7 +190,7 @@ function ThreadReorder<T extends { id: number | string }>({
               <View
                 style={[
                   styles.partRow,
-                  { backgroundColor: lifted ? (light ? "#FFFFFF" : "rgba(255,255,255,0.14)") : rowBg, borderColor: rowBorder },
+                  { backgroundColor: lifted ? (light ? LIGHT_PAGE_FILL : "rgba(255,255,255,0.14)") : rowBg, borderColor: rowBorder },
                 ]}
               >
                 <View style={[styles.num, { backgroundColor: numBg }]}>

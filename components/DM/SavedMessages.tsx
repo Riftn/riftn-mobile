@@ -355,13 +355,13 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               <TextInput testID="saved-message-input" accessibilityLabel={title} multiline maxLength={4000}
                 value={draft} editable={!sending} onChangeText={setDraft}
                 placeholder={t('dm.messagePlaceholder', { defaultValue: 'Message…' })}
-                placeholderTextColor={isLight ? '#52525B' : MUTED}
-                style={{ flex: 1, minHeight: 44, maxHeight: 128, paddingHorizontal: 8, fontSize: 16, color: isLight ? '#18181B' : INK }} />
+                placeholderTextColor={MUTED}
+                style={{ flex: 1, minHeight: 44, maxHeight: 128, paddingHorizontal: 8, fontSize: 16, color: INK }} />
               <TouchableOpacity testID="send-saved-message" accessibilityRole="button"
                 accessibilityLabel={t('dm.send', { defaultValue: 'Send' })}
                 disabled={!draft.trim() || sending} onPress={() => void send()}
                 style={{ ...ICON_BTN, opacity: draft.trim() && !sending ? 1 : 0.4 }}>
-                <Icon name="ArrowUp" size={22} color={isLight ? '#18181B' : INK} />
+                <Icon name="ArrowUp" size={22} color={INK} />
               </TouchableOpacity>
             </View>
           )}

@@ -61,6 +61,7 @@ interface FeedFilterPanelProps {
   categories?: string[];
   selectedCategory?: string;
   onCategoryPress?: (category: string) => void;
+  /** Only given while something is set: there is nothing to reset otherwise. */
   onResetFilters?: () => void;
   /** Hide the "Post Type" filter section, for contexts where it's already fixed/redundant. */
   hidePostType?: boolean;
@@ -453,6 +454,20 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={panelStyles.content}
       >
+        {/* On the first heading's line, where nothing else is: over the last row
+            of chips it covered a word and lost the touch to the row. */}
+        {onResetFilters ? (
+          <TouchableOpacity
+            testID="filters-reset"
+            onPress={onResetFilters}
+            activeOpacity={0.6}
+            hitSlop={{ top: 12, bottom: 8, left: 12, right: 12 }}
+            accessibilityRole="button"
+            style={panelStyles.resetButton}
+          >
+            <Text style={[sectionStyles.label, inactiveTextColor ? { color: inactiveTextColor } : null]}>{t("filters.resetFilters")}</Text>
+          </TouchableOpacity>
+        ) : null}
         {topSlot}
         {!hideSort && (
           <GlassFilterRow title={t("filters.sort")}>
@@ -560,24 +575,6 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
           </View>
         )}
       </ScrollView>
-
-      {/* Pinned to the panel rather than to the bottom of the scrolling
-          content. Inside the ScrollView it sat on top of the last pill row, so
-          the row took the touch as a scroll gesture and the press was cancelled
-          — the button looked dead. Out here it owns its corner, and hitSlop
-          gives the 26pt icon a thumb-sized target. */}
-      {onResetFilters && (
-        <TouchableOpacity
-          onPress={onResetFilters}
-          activeOpacity={0.6}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          accessibilityRole="button"
-          accessibilityLabel={t("filters.resetFilters")}
-          style={panelStyles.resetButton}
-        >
-          <Icon name="RefreshCw" size={14} color={inactiveTextColor ?? "#808089"} />
-        </TouchableOpacity>
-      )}
     </>
   );
 
@@ -640,11 +637,9 @@ const panelStyles = StyleSheet.create({
   },
   resetButton: {
     position: "absolute",
-    bottom: 6,
-    right: 6,
-    padding: 6,
-    borderRadius: 8,
-    zIndex: 10,
+    top: 12,
+    right: 12,
+    zIndex: 1,
   },
 });
 

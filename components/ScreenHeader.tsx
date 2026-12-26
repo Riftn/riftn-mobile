@@ -316,7 +316,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               </TouchableOpacity>
             )}
             {iconUrl ? (
-              <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="disk" />
+              <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="memory-disk" />
             ) : null}
             {leftContent ? (
               <View className="mr-2">{leftContent}</View>

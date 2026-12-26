@@ -14,8 +14,7 @@
  * The category words sit above this in SearchScreen, and the week's trending
  * posts follow below it.
  */
-import { LiveDot } from "../common/LiveDot";
-import { KeepDarkScope } from "../../libs/jsx/tone";
+import { isAutoLiveTitle } from "../../libs/live-title";
 import { useAppTheme } from "../../context/ThemeContext";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -312,14 +311,10 @@ function ExploreCleanList({
                 <Text className="text-white" style={row.name} numberOfLines={1}>
                   {item.username ? `@${item.username}` : item.title}
                 </Text>
-                <Text className="text-theme-neutrals-500" style={row.sub} numberOfLines={1}>{item.title}</Text>
+                {item.username && !isAutoLiveTitle(item.title, item.username) ? (
+                  <Text className="text-theme-neutrals-500" style={row.sub} numberOfLines={1}>{item.title}</Text>
+                ) : null}
               </View>
-              <KeepDarkScope>
-                <View style={styles.livePill}>
-                  <LiveDot size={5} />
-                  <Text style={styles.livePillText}>{t("stages.live", { defaultValue: "LIVE" })}</Text>
-                </View>
-              </KeepDarkScope>
             </Pressable>
           ))}
         </ExploreSection>
@@ -395,8 +390,6 @@ const styles = StyleSheet.create({
   recentText: { fontSize: 15 },
   more: { paddingVertical: 6 },
   moreText: { fontSize: 13, fontWeight: "500" },
-  livePill: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(0,0,0,0.8)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  livePillText: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
   tokenGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
   token: { width: "47%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   tokenRank: { width: 16, fontSize: 12, fontWeight: "600" },

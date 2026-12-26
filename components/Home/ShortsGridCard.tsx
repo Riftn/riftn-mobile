@@ -18,6 +18,7 @@ import { cdnImage, isMediaCdnReachable, probeMediaCdn } from "../../libs/cdnImag
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { resolveViewCount } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
+import { skeletonFill } from "../../libs/skeleton-fill";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { isLowEndDevice, maxImageDensity } from "../../libs/deviceTier";
 import NameBadge from "../common/NameBadge";
@@ -189,7 +190,8 @@ function formatDuration(totalSeconds: number): string {
 const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, isVisible = false, onPress, onUnavailable, width, frame }) => {
   const tokenId = item.tokenId ?? item.id;
   const mediaKey = String(tokenId);
-  const { isMinimal, theme, skin } = useAppTheme();
+  const look = useAppTheme();
+  const { isMinimal, theme, skin } = look;
   const immersive = theme === "immersive" && !skin;
   const label = immersive && styles.mediaLabel;
   const gridSize = useShortsCardSize();
@@ -275,9 +277,20 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
     // corners shows as a thin rim, so the loading tile below stops a point
     // short of the edge.
     <Pressable ref={cardRef} collapsable={false} onPress={handlePress} style={[styles.card, { width: CARD_WIDTH, height: CARD_HEIGHT }, !frame && styles.tall, isMinimal && styles.minimalCard, frame && styles.brickCard]}>
-      {/* While the poster loads the tile is a dark block, so the tab opens as
-          a grid of tiles and not as names floating on an empty page. */}
-      {frame && !covered ? <View style={[styles.loadingTile, isMinimal && styles.loadingTileMinimal]} pointerEvents="none" /> : null}
+      {/* While the poster loads the tile is a block in the theme's own colour,
+          so the tab opens as a grid of tiles and not as names floating on an
+          empty page. A dark block on a light page or on glass read as broken. */}
+      {frame && !covered ? (
+        <View
+          testID="shorts-tile-wait"
+          style={[
+            styles.loadingTile,
+            isMinimal && styles.loadingTileMinimal,
+            skin?.card ? { backgroundColor: skin.card.backgroundColor } : look.isLight ? { backgroundColor: skeletonFill(look) } : null,
+          ]}
+          pointerEvents="none"
+        />
+      ) : null}
       {/* Thumbnail base layer — always rendered. SmartImage so a resize that
           stalls or times out falls back to the original poster; with a bare
           Image that timeout counted as broken media and dropped the video
@@ -398,7 +411,6 @@ const styles = StyleSheet.create({
   tall: { aspectRatio: 9 / 16 },
   minimalCard: { backgroundColor: "#000" },
   brickCard: { backgroundColor: "transparent" },
-  // hsla: stays dark on System Light, where the names on it are white too.
   loadingTile: { position: "absolute", top: 1, left: 1, right: 1, bottom: 1, borderRadius: 11, backgroundColor: "hsla(240, 4%, 14%, 1)" },
   loadingTileMinimal: { backgroundColor: "hsla(0, 0%, 6%, 1)" },
   topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 64 },

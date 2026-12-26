@@ -9,7 +9,8 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { useSceneText } from '../../theme/sceneText';
 import { OnPaneContext } from '../page/openPage';
 
-export const FrostPage = createContext<{ index: number; progress: SharedValue<number> } | null>(null);
+/** `landed` counts the slides that have ended: a reading taken with the last step of one is a frame early, and left the pane half blurred. */
+export const FrostPage = createContext<{ index: number; progress: SharedValue<number>; landed: SharedValue<number> } | null>(null);
 /** Set by a list that carries its rows' frost with its own scroll (hooks/useFrostFollow). */
 export const FrostFollowContext = createContext<FrostFollow | null>(null);
 
@@ -68,6 +69,7 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
     if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
     layout.value;
     frostClock.value;
+    page?.landed.value;
     const m = measure(box);
     if (!m) return { opacity: 1 };
     if (!covers) return { opacity: 1, transform: [{ translateX: -m.pageX }, { translateY: -m.pageY }] };
@@ -156,6 +158,7 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
     if (!IS_WEB && !globalThis._WORKLET) return { opacity: page ? 0 : 1 };
     if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
     layout.value;
+    page?.landed.value;
     const m = measure(box);
     if (!m) return { opacity: 1 };
     return { opacity: 1, transform: [{ translateX: alone ? acrossAt(m.pageX, m.width, frost.width) : -m.pageX }] };
@@ -234,13 +237,15 @@ export function FrostAt({ left, top, radius, tint }: { left: number; top: number
 /**
  * Behind a sheet or drawer of a frosted theme (Winter): the blurred lower half
  * of its wallpaper, so a sheet is the same glass as the cards and not a flat
- * slate. It moves with the sheet, so it never has to be measured again.
+ * slate. It moves with the sheet, so it never has to be measured again. A bar
+ * docked in the sheet has its own copy, `lift` above the end of the screen: the
+ * two pictures meet, and the list still goes away behind the bar.
  */
-export function SheetFrost() {
+export function SheetFrost({ lift = 0 }: { lift?: number }) {
   const { skin } = useAppTheme();
   const frost = useBackdropFrost();
   if (!skin?.pillTint || !frost) return null;
-  return <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { top: undefined, bottom: 0 }]} />;
+  return <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { top: undefined, bottom: -lift }]} />;
 }
 
 /**

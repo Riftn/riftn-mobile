@@ -541,6 +541,8 @@ const SearchScreen: React.FC = () => {
     ]);
   }, [video.notice, video.advance, t]);
 
+  const hasSearchFilters = selectedCategory !== "All"
+    || filters.sortBy !== DEFAULT_SEARCH_FILTERS.sortBy || filters.dateRange !== DEFAULT_SEARCH_FILTERS.dateRange;
   const handleResetFilters = useCallback(() => {
     setFilters(DEFAULT_SEARCH_FILTERS);
     setSelectedCategory("All");
@@ -1570,7 +1572,7 @@ const SearchScreen: React.FC = () => {
             categories={categories}
             selectedCategory={selectedCategory === "All" ? undefined : selectedCategory}
             onCategoryPress={setSelectedCategory}
-            onResetFilters={handleResetFilters}
+            onResetFilters={hasSearchFilters ? handleResetFilters : undefined}
             hidePostType
             hideContentAccess
             maxHeight={300}

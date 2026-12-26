@@ -1,6 +1,7 @@
 import { ThemeIcon } from "../components/page/PageKit";
 import { usePerfProbe, perfMark } from "../libs/perfTrace";
 import ThemePanel from '../components/ui/ThemePanel';
+import { SheetFrost } from '../components/theme/CardFrost';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { clock, soundMix, soundWindow, withSoundMix } from "../libs/soundWindow";
 import { readDraft } from "../libs/draft-cache";
@@ -73,14 +74,14 @@ import type { PostQuotaStatus } from "../services/post-quota.service";
 import { defaultChainId } from "../config/constants";
 import { toastError, toastInfo, toastSuccess, toastWithAction } from "../libs/toast";
 import { requestAudioFocus, releaseAudioFocus } from "../libs/audioFocus";
-import { useUser, useAuthActions, useProvider } from "../context/AuthContext";
+import { useUser } from "../context/AuthContext";
 import { useBannedAccount } from "../hooks/useBannedAccount";
 import { BannedAccountNotice } from "../components/common/BannedAccountNotice";
-import { useWeb3Provider } from "../hooks/use-web3";
+import { usePostingChain } from "../hooks/usePostingChain";
 import { getChainOption } from "../components/common/ChainSelector";
 import { useAppPrefs } from "../hooks/useAppPrefs";
 import { isSolanaChain } from "../config/solana.constants";
-import { getSolanaAddress, getSolanaMintStatus } from "../services/solana.service";
+import { getSolanaAddress } from "../services/solana.service";
 import { useMentions } from "../hooks/useMentions";
 import { getAvatarUrl } from "../libs/misc";
 import { getComicImageLimitForBadge, getPostImageBytesForBadge, getPostImageLimitForBadge, MAX_IMAGE_UPLOAD_BYTES, MAX_REQUEST_IMAGE_BYTES } from "../libs/post-image-allowance";
@@ -196,6 +197,9 @@ import MintHomeAllowance from "../components/common/MintHomeAllowance";
 const SHOULD_MINT_KEY = "post_should_mint";
 
 const TITLE_MAX = POST_TITLE_MAX;
+/** Height of the options box under the text, and while the text is being typed in. */
+const OPTIONS_ROOM = 181;
+const OPTIONS_ROOM_TYPING = 105;
 
 /** The handle owns the pan, leaving image taps and the composer's scrolling alone. */
 /** Photo tiles: one row, each in its real shape between these widths. */
@@ -388,20 +392,10 @@ export default function UploadScreen() {
     authUser?.username,
     authUser?.badgeLock,
   );
-  const { switchChain } = useAuthActions();
-  const { isSwitchingChain } = useProvider();
-  const { chainId: activeChainId } = useWeb3Provider();
   const { postingChainId } = useAppPrefs();
   const preferredChainId = getChainOption(postingChainId)?.id ?? defaultChainId;
-  // Settings owns the preference; prepare its wallet when the composer is focused.
-  const [postChainId, setPostChainId] = useState<number | undefined>(undefined);
-  const [solanaAddress, setSolanaAddress] = useState<string | null>(null);
   const effectivePostChainId = preferredChainId;
   const mintChainId = effectivePostChainId;
-  // Provider updates during a switch must not start another switch or cancel
-  // the readiness check. Read the latest wallet when focus/preference changes.
-  const postingWalletRef = useRef({ activeChainId, switchChain });
-  postingWalletRef.current = { activeChainId, switchChain };
   const titleRef = useRef<TextInput>(null);
   const bodyInputRef = useRef<TextInput>(null);
 
@@ -427,7 +421,7 @@ export default function UploadScreen() {
   // bottom of the screen, below where the safe area ends. The keyboard is
   // measured from that same edge, so the bar rises by all of it; taking the
   // home-indicator band off left the Post row that far under the keys.
-  const safeBottom = useSafeAreaInsets().bottom;
+  const { top: safeTop, bottom: safeBottom } = useSafeAreaInsets();
   const kbLiftValue = useKeyboardLiftValue(Platform.OS === "ios" ? 0 : safeBottom);
   // With the keys down the iPhone bar still sits clear of the home-indicator
   // band: flush against the bottom edge, the round screen corners shaved the
@@ -452,13 +446,12 @@ export default function UploadScreen() {
   const stopWriting = useCallback(() => setWriting(false), []);
   // Only while the keys are up: Android's back key hides the keyboard but
   // leaves the cursor in the text, and the options stayed squeezed into one
-  // row on a mostly empty screen (Requests board).
-  const [keysUp, setKeysUp] = useState(() => Keyboard.isVisible?.() ?? false);
-  useEffect(() => {
-    const shown = Keyboard.addListener("keyboardDidShow", () => setKeysUp(true));
-    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeysUp(false));
-    return () => { shown.remove(); hidden.remove(); };
-  }, []);
+  // row on a mostly empty screen (Requests board). It gives way together with
+  // the rising keys. Waiting for the "keyboard shown" event left no room for
+  // the text until then, and the first line slid out of view and back.
+  const optionsRoomStyle = useAnimatedStyle(() => ({
+    maxHeight: writing ? OPTIONS_ROOM - (OPTIONS_ROOM - OPTIONS_ROOM_TYPING) * Math.min(1, kbLiftValue.value / 160) : OPTIONS_ROOM,
+  }), [writing]);
   const { saveDraft, deleteDraft } = useDrafts(authUser?.address);
 
   const avatarUri = useMemo(
@@ -882,46 +875,7 @@ export default function UploadScreen() {
   // Minting is a paid NFT action, so the App Store build never mints (3.1.1).
   const effectiveShouldMint = !isQuoteMode && DIGITAL_PURCHASES_ENABLED && (shouldMint || mintRequired);
   const needsPostingWallet = !isStageMode && effectiveShouldMint;
-  useFocusEffect(useCallback(() => {
-    let cancelled = false;
-    setPostChainId(undefined);
-    // A quote or an off-chain post is authenticated by the account session.
-    // Merely opening that composer must not unlock or switch a wallet.
-    if (!needsPostingWallet) {
-      setSolanaAddress(null);
-      setPostChainId(preferredChainId);
-      return () => { cancelled = true; };
-    }
-    const prepareChain = async () => {
-      if (isSolanaChain(preferredChainId)) {
-        const addr = await getSolanaAddress();
-        if (cancelled) return;
-        if (!addr) {
-          toastError(t("upload.solanaUnavailable"));
-          return;
-        }
-        const status = await getSolanaMintStatus().catch(() => null);
-        if (cancelled) return;
-        if (status?.mintingEnabled === false) {
-          toastError(status.message || t("upload.solanaTempUnavailable"));
-          return;
-        }
-        setSolanaAddress(addr);
-      } else {
-        setSolanaAddress(null);
-        const wallet = postingWalletRef.current;
-        if (preferredChainId !== wallet.activeChainId) await wallet.switchChain(preferredChainId);
-      }
-      if (!cancelled) setPostChainId(preferredChainId);
-    };
-    void prepareChain().catch(() => {
-      if (!cancelled) toastError(_copy("copy.f0ed7becd58e", { defaultValue: "Could not switch to your posting chain. Choose a chain in Settings and try again." }));
-    });
-    return () => { cancelled = true; };
-  }, [preferredChainId, needsPostingWallet, _copy]));
-  const postingChainReady = !needsPostingWallet || !isSwitchingChain && postChainId === preferredChainId && (
-    isSolanaChain(preferredChainId) ? !!solanaAddress : activeChainId === preferredChainId
-  );
+  const { ready: postingChainReady, solanaAddress, setSolanaAddress } = usePostingChain(preferredChainId, needsPostingWallet);
 
   /** What the mint costs. Only sponsored sessions are charged, so only they ask. */
   useEffect(() => {
@@ -1315,6 +1269,8 @@ export default function UploadScreen() {
     );
   }, [setCategories]);
 
+  const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
+
   const formHasContent = useMemo(
     () =>
       bodyText.trim().length > 0 ||
@@ -1324,15 +1280,16 @@ export default function UploadScreen() {
       !!pickedVideo ||
       !!pickedAudio ||
       !!liveThumbnailUri ||
-      isLiveMode ||
+      // An empty live page has nothing to lose: only looking at it asked "Discard post?".
+      (isLiveMode && !!scheduledDate) ||
       !!postFile ||
       pollEnabled,
-    [bodyText, titleText, categories, pickedImages, pickedVideo, pickedAudio, liveThumbnailUri, isLiveMode, postFile, pollEnabled],
+    [bodyText, titleText, categories, pickedImages, pickedVideo, pickedAudio, liveThumbnailUri, isLiveMode, scheduledDate, postFile, pollEnabled],
   );
 
   // A post being written with more than three words is saved to Drafts on
   // close instead of asking; shorter content still gets the keep-or-discard
-  // prompt. Quotes and live setups always ask before closing.
+  // prompt. A live setup with anything in it always asks before closing.
   const autoDraftOnClose = useMemo(() => {
     if (isLiveMode || isStageMode) return false;
     const words = `${titleText} ${articleMode ? articleBody.replace(/<[^>]*>/g, " ") : bodyText}`
@@ -1538,7 +1495,6 @@ export default function UploadScreen() {
   }, [incomingSound, selectSound]);
   const { openModal: openStages, createSpace, scheduleSpace } = useStages();
   const [showSoundPicker, setShowSoundPicker] = useState(false);
-  const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
   const [showScheduleSheet, setShowScheduleSheet] = useState(false);
   /** "One post each": minutes between the photos' posts, or null for one post with them all. */
   const [dripGap, setDripGap] = useState<number | null>(null);
@@ -3455,7 +3411,9 @@ export default function UploadScreen() {
   );
 
   const composer = (
-    <View ref={composerRootRef} collapsable={false} className="flex-1 bg-theme-background">{/* don't add top inset */}
+    // The sheet is given the whole window: its own ground goes on behind the system buttons.
+    <View ref={composerRootRef} collapsable={false} className="flex-1 bg-theme-background" style={COMPOSER_SHEET ? { paddingBottom: safeBottom } : undefined}>
+      <SheetFrost />
       <GestureDetector gesture={dismissPan}>
         <View className="flex-row items-center justify-center pt-2 pb-1" collapsable={false}>
           <View className="w-10 h-1 rounded-full bg-white/30" />
@@ -4291,9 +4249,8 @@ export default function UploadScreen() {
         </>}
       </View>}
       {!inlineOptions && (
-        <View className="border-t border-white/10">
+        <Animated.View className="border-t border-white/10" style={optionsRoomStyle}>
           <ScrollView
-            style={{ maxHeight: writing && keysUp ? 104 : 180 }}
             contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4 }}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
@@ -4301,7 +4258,7 @@ export default function UploadScreen() {
           >
             {postOptions}
           </ScrollView>
-        </View>
+        </Animated.View>
       )}
 
       {isLiveMode && (
@@ -5405,7 +5362,7 @@ export default function UploadScreen() {
     <View style={{ flex: 1 }}>
       <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#000" }, sheet.dimStyle]} />
       <GestureDetector gesture={sheet.sheetPan}>
-        <Animated.View style={[{ flex: 1, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden", borderTopWidth: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)" }, sheet.sheetStyle]}>{composer}</Animated.View>
+        <Animated.View style={[{ flex: 1, marginTop: safeTop, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden", borderTopWidth: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)" }, sheet.sheetStyle]}>{composer}</Animated.View>
       </GestureDetector>
     </View>
   );

@@ -23,9 +23,7 @@ import { usePostShotStep } from "../PostShot/usePostShotStep";
 const BRAND_WHATSAPP = "WhatsApp";
 
 interface ShareRowProps {
-  /** An Icon, or `glyph` for a mark the bundled set has no icon for. */
-  icon?: IconName | "moment-add";
-  glyph?: string;
+  icon: IconName | "moment-add";
   label: string;
   color?: string;
   loading?: boolean;
@@ -33,7 +31,7 @@ interface ShareRowProps {
 }
 
 const ShareRow: React.FC<ShareRowProps> = memo(
-  ({ icon, glyph, label, color = "#E5E7EB", loading, onPress }) => (
+  ({ icon, label, color = "#E5E7EB", loading, onPress }) => (
     <TouchableOpacity
       onPress={onPress}
       disabled={loading}
@@ -47,10 +45,8 @@ const ShareRow: React.FC<ShareRowProps> = memo(
           <ActivityIndicator size="small" color={color} />
         ) : icon === "moment-add" ? (
           <MomentAdd size={20} color={color} />
-        ) : icon ? (
-          <Icon name={icon} size={20} color={color} strokeWidth={1.9} />
         ) : (
-          <Text style={{ color, fontSize: 13, fontWeight: "800" }}>{glyph}</Text>
+          <Icon name={icon} size={20} color={color} strokeWidth={1.9} />
         )}
       </View>
       <Text className="flex-shrink text-[15px] font-medium text-theme-neutrals-100">
@@ -263,7 +259,7 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
 
         {embedTokenId != null && (
           <ShareRow
-            glyph="</>"
+            icon="CodeXml"
             label={t("postOptions.copyEmbedCode")}
             onPress={() => {
               copyToClipboard(postEmbedCode(embedTokenId));

@@ -130,6 +130,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import BlurSafeImage from "../components/common/BlurSafeImage";
 import Icon from "../components/ui/Icon";
+import { MediaControlIcon } from "../components/common/MediaControlGlyph";
 import { HeartIcon } from "../components/ui/HeartIcon";
 import { DistributeIcon } from "../components/ui/DistributeIcon";
 import { useAppPrefs } from "../hooks/useAppPrefs";
@@ -3814,6 +3815,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           toAddress={minterAddress}
           tokenId={Number(tokenId) || 0}
           recipientName={displayName}
+          recipientAvatar={avatarUrl}
           tipContext="content"
         />
       ) : null}
@@ -5514,7 +5516,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
           {home ? null : <ChromeTouchTarget>
             <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={[styles.backButton, activeWatch && styles.watchControl]} accessibilityLabel={activeWatch ? t("common.close") : t("profile.back")}>
-              <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
+              <MediaControlIcon name={activeWatch ? "X" : "ArrowLeft"} size={24} />
             </Pressable>
           </ChromeTouchTarget>}
           {/* Video playback controls are next to the timeline in both layouts. */}
@@ -5524,13 +5526,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               {preferSide && !videoControls && <ChromeTouchTarget>
                 <Pressable onPress={toggleSound} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} testID="viewer-sound-top"
                   accessibilityLabel={isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}>
-                  <Icon name={isMuted ? "VolumeX" : "Volume2"} size={24} color="#fff" />
+                  <MediaControlIcon name={isMuted ? "VolumeX" : "Volume2"} size={24} />
                 </Pressable>
               </ChromeTouchTarget>}
               <ChromeTouchTarget>
                 <Pressable onPress={openOptions} hitSlop={CHROME_HIT_SLOP} style={styles.backButton}
                   accessibilityLabel={t("player.moreOptions")} testID="viewer-more-top">
-                  <Icon name="EllipsisVertical" size={24} color="#fff" />
+                  <MediaControlIcon name="EllipsisVertical" size={24} />
                 </Pressable>
               </ChromeTouchTarget>
             </View>

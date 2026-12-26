@@ -87,6 +87,7 @@ import { createDrawGate } from "../libs/drawGate";
 import { createSectionPlace } from "../libs/sectionPlace";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_TAB_LINE, minimalPage } from "../theme/minimal";
+import { FrostAt, SheetFrost } from "../components/theme/CardFrost";
 import { peekPostDetailSeed, postWarmKey, takeWarmRequest } from "../libs/navPrefetch";
 import { useTransitionSettled } from "../hooks/useTransitionSettled";
 import CommentsStageHeader from "../components/Comments/CommentsStageHeader";
@@ -2193,6 +2194,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
             isMinimal ? { backgroundColor: minimalPage(isLight) } : skin ? { backgroundColor: skin.page } : null,
           ]}
         >
+          {skin?.pillTint ? <FrostAt left={0} top={safeInsets.top} radius={0} tint={skin.card.backgroundColor} /> : null}
           {renderCommentTabs()}
         </View>
       )}
@@ -2245,6 +2247,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         >
           {stage && (
             <FrostedPill tint={stageGlassTint} borderRadius={skin?.square ? 0 : 12} bordered={false} />
+          )}
+          {!stage && (
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
+              <SheetFrost lift={inputLift > 0 ? homeIndicator + inputLift : bottomInset + restingGap} />
+            </View>
           )}
 
           {/* Mention suggestions */}
@@ -2531,6 +2538,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         recipientName={
           tipComment?.user?.displayName || tipComment?.user?.username
         }
+        recipientAvatar={getAvatarUrl(tipComment?.user?.avatarImageUrl)}
         tipContext="user"
         commentId={tipComment ? Number(tipComment.id) : undefined}
         onSuccess={(amount) => {

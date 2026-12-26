@@ -255,7 +255,7 @@ export default function PillHeader({
               </View>
             ) : iconUrl ? (
               <View style={styles.lead}>
-                <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="disk" />
+                <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="memory-disk" />
               </View>
             ) : (
               <View style={page ? styles.pageLeadGap : styles.leadGap} />

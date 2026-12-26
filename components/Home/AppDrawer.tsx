@@ -1919,7 +1919,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                         {group.items.slice(0, 4).map((item) => {
                           const uri = iconUrlFor(item.labelKey);
                           return uri
-                            ? <Image key={item.labelKey} source={{ uri }} style={styles.folderIcon} contentFit="contain" cachePolicy="disk" />
+                            ? <Image key={item.labelKey} source={{ uri }} style={styles.folderIcon} contentFit="contain" cachePolicy="memory-disk" />
                             : <Icon key={item.labelKey} name={item.icon} size={16} color="#D4D4D8" />;
                         })}
                       </View>
