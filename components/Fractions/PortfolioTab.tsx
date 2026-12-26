@@ -150,7 +150,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const allPositions = useMemo(() => portfolio.data || [], [portfolio.data]);
   const positions = useMemo(() => livePositions(allPositions), [allPositions]);
   const deletedPosts = useMemo(() => wholeDeletedPositions(allPositions), [allPositions]);
-  const owned = useOwnedFractions(wallet, positions, deletedPosts);
+  const owned = useOwnedFractions(wallet, positions, deletedPosts, listings.data);
 
   if (!wallet) {
     return (

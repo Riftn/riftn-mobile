@@ -228,7 +228,7 @@ const MEDIA_PROFILE = navOrderId("nav.profile");
 // Not read from the filtered list: that one leaves notifications out while
 // signed out, and the slot then said Profile a second time.
 const ALERTS_ITEM = SCROLL_NAV_ITEMS.find((item) => navOrderId(item.labelKey) === MEDIA_ALERTS);
-const CREATE_ID = "create";
+export const CREATE_ID = "create";
 const CREATE_SLOT = 2;
 const BAR_ENTRIES: BarEntry[] = [
   ...TABS.filter((tab) => !tab.isCenter).map((tab) => ({ id: navOrderId(tab.labelKey), tab })),
@@ -312,6 +312,41 @@ const KIDS_MODE_SCREENS = new Set([
   ScreenNames.Home,
   ScreenNames.AccountSettings,
 ]);
+
+/** What the bar may hold for this person: kids mode, signed out and the store build leave some out. */
+export function allowedBarEntries(kids: boolean, authed: boolean): BarEntry[] {
+  return BAR_ENTRIES.filter((entry) => {
+    const screen = entry.tab ? entry.tab.name : entry.item?.screen;
+    if (kids) return !!screen && KIDS_MODE_SCREENS.has(screen as any);
+    if (entry.item) {
+      if (!authed && screen && AUTHED_ONLY_SCREENS.has(screen as any)) return false;
+      if (!DIGITAL_PURCHASES_ENABLED && screen && STOREFRONT_HIDDEN_SCREENS.has(screen as any)) return false;
+      // Docs and Blog open the website, whose pages cover buying, staking
+      // and minting (App Store 3.1.1).
+      if (!DIGITAL_PURCHASES_ENABLED && entry.item.url) return false;
+    }
+    return true;
+  });
+}
+
+/** The bar's slots: Create in the middle of the first five, or a theme's own fixed five first. */
+export function barOrderWithCreate(ids: string[], { kids, fixedFirst }: { kids: boolean; fixedFirst: "scroller" | "immersive" | null }): string[] {
+  if (fixedFirst) {
+    // Scroller has Explore at its top right, so the bar carries notifications.
+    const first = [MEDIA_HOME, fixedFirst === "scroller" ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
+    return [...first, ...ids.filter((id) => !first.includes(id))];
+  }
+  const out = [...ids];
+  if (!kids && CENTER_TAB) out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
+  return out;
+}
+
+/** Icon and name of a slot, for the grid in Settings (components/Settings/NavIconsSheet). */
+export function barEntryLook(id: string): { icon: IconName; labelKey: string } | null {
+  if (id === CREATE_ID) return CENTER_TAB ?? null;
+  const entry = BAR_ENTRIES.find((e) => e.id === id);
+  return entry?.tab ?? entry?.item ?? null;
+}
 
 
 // A canvas theme's coloured halo (War cyan, Osaka pink) on the active tab and
@@ -760,19 +795,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const savedBarOrder = useNavOrder("bar");
   const barWallet = ((user as any)?.walletAddress || (user as any)?.address || "").toLowerCase() || null;
   const barEntries = useMemo(() => {
-    const allowed = BAR_ENTRIES.filter((entry) => {
-      const screen = entry.tab ? entry.tab.name : entry.item?.screen;
-      if (isKidsMode) return !!screen && KIDS_MODE_SCREENS.has(screen as any);
-      if (entry.item) {
-        if (!isAuthed && screen && AUTHED_ONLY_SCREENS.has(screen as any)) return false;
-        if (!DIGITAL_PURCHASES_ENABLED && screen && STOREFRONT_HIDDEN_SCREENS.has(screen as any)) return false;
-        // Docs and Blog open the website, whose pages cover buying, staking
-        // and minting (App Store 3.1.1).
-        if (!DIGITAL_PURCHASES_ENABLED && entry.item.url) return false;
-      }
-      return true;
-    });
-    return applyNavOrder(allowed, savedBarOrder, (entry) => entry.id);
+    return applyNavOrder(allowedBarEntries(isKidsMode, isAuthed), savedBarOrder, (entry) => entry.id);
   }, [isKidsMode, isAuthed, savedBarOrder]);
   const barById = useMemo(() => new Map(barEntries.map(entry => [entry.id, entry])), [barEntries]);
   const barIds = useMemo(() => barEntries.map((entry) => entry.id), [barEntries]);
@@ -782,16 +805,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   );
   const barReorder = useReorder({ ids: barIds, onCommit: commitBarOrder, horizontal: true, liftScale: 1.08 });
   const scrollRef = barReorder.scrollRef;
-  const barSlots = useMemo(() => {
-    const out = [...barReorder.order];
-    if (edgeBar) {
-      // Scroller has Explore at its top right, so the bar carries notifications.
-      const first = [MEDIA_HOME, scroller ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
-      return [...first, ...out.filter(id => !first.includes(id))];
-    }
-    if (!isKidsMode && CENTER_TAB) out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
-    return out;
-  }, [barReorder.order, isKidsMode, edgeBar, scroller]);
+  const barSlots = useMemo(
+    () => barOrderWithCreate(barReorder.order, { kids: isKidsMode, fixedFirst: scroller ? "scroller" : edgeBar ? "immersive" : null }),
+    [barReorder.order, isKidsMode, edgeBar, scroller],
+  );
   // Public Chat unread shows on the envelope only while Public Chat has no icon
   // of its own on screen; once it sits in the pill it carries its own count.
   const publicChatOnBar = useMemo(() => {

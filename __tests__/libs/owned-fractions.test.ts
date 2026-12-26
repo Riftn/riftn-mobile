@@ -15,6 +15,12 @@ describe('owned fractions', () => {
     expect(ids(filterOwned(all, 'earning', hidden, new Set(['4', '6'])))).toBe('4');
   });
 
+  it('splits what is for sale from the rest, hidden posts in neither', () => {
+    const asks = new Map([['8453:2', 5], ['8453:6', 5]]);
+    expect(ids(filterOwned(all, 'sale', hidden, null, asks))).toBe('2');
+    expect(ids(filterOwned(all, 'unsold', hidden, null, asks))).toBe('1,3,4,5');
+  });
+
   it('sells a share of what is not listed yet, at least one', () => {
     expect(bulkQuantity(1000, 200, 0.5)).toBe(400);
     expect(bulkQuantity(2, 0, 0.25)).toBe(1);
