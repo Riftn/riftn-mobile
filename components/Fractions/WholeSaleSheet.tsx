@@ -270,11 +270,18 @@ const WholeSaleSheet: React.FC<Props> = ({ sale: initial, onClose }) => {
 
 const DAYS: (1 | 3 | 7)[] = [1, 3, 7];
 
-export const WholeSaleForm: React.FC<{ tokenId: string; chainId: number; post?: PostSnapshot; onDone: () => void }> = ({
+export const WholeSaleForm: React.FC<{
+  tokenId: string;
+  chainId: number;
+  post?: PostSnapshot;
+  onDone: () => void;
+  layout: (fields: React.ReactNode, action: React.ReactNode) => React.ReactElement;
+}> = ({
   tokenId,
   chainId,
   post,
   onDone,
+  layout,
 }) => {
   const { t } = useTranslation();
   const invalidate = useInvalidateWholeSales();
@@ -310,7 +317,7 @@ export const WholeSaleForm: React.FC<{ tokenId: string; chainId: number; post?: 
     }
   };
 
-  return (
+  return layout(
     <>
       <NumberField
         label={t("wholeSale.startPriceOptional", { defaultValue: "Starting price (leave empty for a fixed price)" })}
@@ -336,7 +343,7 @@ export const WholeSaleForm: React.FC<{ tokenId: string; chainId: number; post?: 
           return (
             <Pressable key={d} onPress={() => setDays(d)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={styles.modeTap}>
               <View style={[styles.mode, on && styles.modeOn]}>
-                <Text style={[styles.modeText, on && styles.modeTextOn]} numberOfLines={1}>
+                <Text style={[styles.modeText, on && styles.modeTextOn]}>
                   {d === 1 ? t("wholeSale.d1", { defaultValue: "24h" }) : t("wholeSale.days", { count: d, defaultValue: "{{count}} days" })}
                 </Text>
               </View>
@@ -347,14 +354,14 @@ export const WholeSaleForm: React.FC<{ tokenId: string; chainId: number; post?: 
       <Text style={sheetStyles.footnote}>
         {t("wholeSale.sellerNote", { defaultValue: "When someone wins, send them all 1,000 fractions within 48h and the tokens land in your balance. No fees." })}
       </Text>
-      <PrimaryButton
-        icon={auction ? "Hammer" : "ShoppingCart"}
-        label={auction ? t("wholeSale.startAuction", { defaultValue: "Start auction" }) : t("wholeSale.listWhole", { defaultValue: "List the whole post" })}
-        onPress={submit}
-        loading={busy}
-        disabled={!valid}
-      />
-    </>
+    </>,
+    <PrimaryButton
+      icon={auction ? "Hammer" : "ShoppingCart"}
+      label={auction ? t("wholeSale.startAuction", { defaultValue: "Start auction" }) : t("wholeSale.listWhole", { defaultValue: "List the whole post" })}
+      onPress={submit}
+      loading={busy}
+      disabled={!valid}
+    />,
   );
 };
 
@@ -379,6 +386,7 @@ const styles = StyleSheet.create({
   bidAmt: { flexDirection: "row", alignItems: "center", gap: 4 },
   label: { color: "#A1A1AA", fontSize: 13, fontWeight: "500" },
   modes: {
+    flexWrap: "wrap",
     flexDirection: "row",
     gap: 4,
     padding: 4,
@@ -387,10 +395,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
-  modeTap: { flex: 1 },
-  mode: { height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  modeTap: { flexGrow: 1, flexBasis: 82 },
+  mode: { minHeight: 48, paddingVertical: 8, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   modeOn: { backgroundColor: "rgba(255,255,255,0.15)" },
-  modeText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600", flexShrink: 1 },
+  modeText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600", textAlign: "center", flexShrink: 1 },
   modeTextOn: { color: "#FFFFFF" },
 });
 

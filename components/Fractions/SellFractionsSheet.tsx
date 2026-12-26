@@ -8,12 +8,13 @@
  */
 import { FractionPostNumber } from "./FractionPostNumber";
 import React, { useEffect, useMemo, useState } from "react";
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import { Pressable, Text, TextInput, View, StyleSheet, type ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
 import { DhbCoin } from "../common/DhbCoin";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import {
-  FractionSheet,
+  FractionSheetFrame,
   Note,
   NumberField,
   Panel,
@@ -41,6 +42,37 @@ export interface SellTarget {
 interface Props {
   target: SellTarget | null;
   onClose: () => void;
+}
+
+// The modal already lifts above the keyboard and reserves the bottom inset.
+// Only the fields shrink. Keep the primary action out of the scroll content.
+function SellLayout({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  const scroll = React.useRef<ScrollView>(null);
+  const footerHeight = React.useRef(0);
+  const revealInput = () => {
+    const input = TextInput.State.currentlyFocusedInput();
+    if (input) scroll.current?.scrollResponderScrollNativeHandleToKeyboard(input, footerHeight.current + 12, true);
+  };
+  return (
+    <View style={styles.sheet}>
+      <SheetScrollView
+        ref={scroll}
+        style={styles.scroll}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        nestedScrollEnabled
+        onLayout={() => requestAnimationFrame(revealInput)}
+      >
+        {children}
+      </SheetScrollView>
+      {action && (
+        <View style={styles.footer} onLayout={event => { footerHeight.current = event.nativeEvent.layout.height; }}>
+          {action}
+        </View>
+      )}
+    </View>
+  );
 }
 
 const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
@@ -120,7 +152,17 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
     onClose();
   };
 
+  const header = (
+    <>
+      <View style={styles.grabber} />
+      <Text style={styles.title}>{t("fractions.sellFractions")}</Text>
+      <Text style={styles.subtitle}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
+      <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
+    </>
+  );
+  let wholeForm: React.ReactNode;
   let body: React.ReactNode;
+  let action: React.ReactNode;
   if (loadingBalance) {
     body = <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />;
   } else if (balance === null) {
@@ -146,7 +188,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
               >
                 <View style={[styles.mode, on && styles.modeOn]}>
                   <Icon name={isFree ? "Gift" : "Tag"} size={15} color={on ? "#FFFFFF" : "#A1A1AA"} />
-                  <Text style={[styles.modeText, on && styles.modeTextOn]} numberOfLines={1}>
+                  <Text style={[styles.modeText, on && styles.modeTextOn]}>
                     {isFree ? t("fractions.modeFree") : t("fractions.modeSell")}
                   </Text>
                 </View>
@@ -162,7 +204,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
             >
               <View style={[styles.mode, whole && styles.modeOn]}>
                 <Icon name="Hammer" size={15} color={whole ? "#FFFFFF" : "#A1A1AA"} />
-                <Text style={[styles.modeText, whole && styles.modeTextOn]} numberOfLines={1}>
+                <Text style={[styles.modeText, whole && styles.modeTextOn]}>
                   {t("wholeSale.tab", { defaultValue: "Whole post" })}
                 </Text>
               </View>
@@ -170,75 +212,100 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
           )}
         </View>
     );
-    body = whole ? (
-      <>
-        {modes}
-        <WholeSaleForm tokenId={target.tokenId} chainId={target.chainId} post={target.post} onDone={onClose} />
-      </>
-    ) : (
-      <>
-        <QuantityPicker
-          label={t("fractions.howMany")}
-          hint={
-            t("fractions.availableCount", { count: sellable }) +
-            (alreadyListed > 0 ? t("fractions.alsoAlreadyListed", { count: alreadyListed }) : "")
-          }
-          value={quantity}
-          max={sellable}
-          onChange={setQuantity}
-          disabled={busy}
+    if (whole) {
+      wholeForm = (
+        <WholeSaleForm
+          tokenId={target.tokenId} chainId={target.chainId} post={target.post} onDone={onClose}
+          layout={(fields, submit) => (
+            <SellLayout action={submit}>{header}{modes}{fields}</SellLayout>
+          )}
         />
-        <View style={styles.presets}>
-          {[0.25, 0.5, 1].map((f) => (
-            <Pressable
-              key={f}
-              style={styles.preset}
-              onPress={() => setQuantity(Math.max(1, Math.floor(sellable * f)))}
-              accessibilityRole="button"
-            >
-              <Text style={styles.presetText}>{f === 1 ? t("fractions.all") : `${f * 100}%`}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {modes}
-
-        {!free && (
-        <NumberField
-          label={t("fractions.pricePerFraction")}
-          value={price}
-          onChange={setPrice}
-          decimal
-          unit={<DhbCoin size={16} />}
-          right={
-            floorPrice !== null ? (
-              <Pressable onPress={() => setPrice(String(floorPrice))} hitSlop={8} accessibilityRole="button">
-                <Text style={sheetStyles.link}>{t("fractions.matchFloor", { price: fmt(floorPrice, 4) })}</Text>
+      );
+    } else {
+      body = (
+        <>
+          <QuantityPicker
+            label={t("fractions.howMany")}
+            hint={
+              t("fractions.availableCount", { count: sellable }) +
+              (alreadyListed > 0 ? t("fractions.alsoAlreadyListed", { count: alreadyListed }) : "")
+            }
+            value={quantity}
+            max={sellable}
+            onChange={setQuantity}
+            disabled={busy}
+          />
+          <View style={styles.presets}>
+            {[0.25, 0.5, 1].map((f) => (
+              <Pressable
+                key={f}
+                style={styles.preset}
+                onPress={() => setQuantity(Math.max(1, Math.floor(sellable * f)))}
+                accessibilityRole="button"
+              >
+                <Text style={styles.presetText}>{f === 1 ? t("fractions.all") : `${f * 100}%`}</Text>
               </Pressable>
-            ) : null
-          }
-        />
-        )}
+            ))}
+          </View>
 
-        <Panel>
-          <PanelRow label={t("fractions.shareOfPost")}>
-            <Text style={sheetStyles.value}>{((quantity / TOTAL_FRACTIONS) * 100).toFixed(1)}%</Text>
-          </PanelRow>
-          <PanelRow label={t("fractions.youReceive")} strong>
-            {free ? (
-              <Text style={sheetStyles.valueStrong}>{t("fractions.freeBadge")}</Text>
-            ) : (
-              <>
-                <DhbCoin size={15} />
-                <Text style={sheetStyles.valueStrong}>{fmt(total)}</Text>
-              </>
-            )}
-          </PanelRow>
-          {dhbUsd > 0 && total > 0 && <Text style={sheetStyles.sub}>≈ ${fmt(total * dhbUsd)}</Text>}
-        </Panel>
+          {modes}
 
-        <Text style={sheetStyles.footnote}>{free ? t("fractions.freeListNote") : t("fractions.listingFreeNote")}</Text>
+          {!free && (
+          <NumberField
+            label={t("fractions.pricePerFraction")}
+            value={price}
+            onChange={setPrice}
+            decimal
+            unit={<DhbCoin size={16} />}
+            right={
+              floorPrice !== null ? (
+                <Pressable onPress={() => setPrice(String(floorPrice))} hitSlop={8} accessibilityRole="button">
+                  <Text style={sheetStyles.link}>{t("fractions.matchFloor", { price: fmt(floorPrice, 4) })}</Text>
+                </Pressable>
+              ) : null
+            }
+          />
+          )}
 
+          <Panel>
+            <PanelRow label={t("fractions.shareOfPost")}>
+              <Text style={sheetStyles.value}>{((quantity / TOTAL_FRACTIONS) * 100).toFixed(1)}%</Text>
+            </PanelRow>
+            <PanelRow label={t("fractions.youReceive")} strong>
+              {free ? (
+                <Text style={sheetStyles.valueStrong}>{t("fractions.freeBadge")}</Text>
+              ) : (
+                <>
+                  <DhbCoin size={15} />
+                  <Text style={sheetStyles.valueStrong}>{fmt(total)}</Text>
+                </>
+              )}
+            </PanelRow>
+            {dhbUsd > 0 && total > 0 && <Text style={sheetStyles.sub}>≈ ${fmt(total * dhbUsd)}</Text>}
+          </Panel>
+
+          <Text style={sheetStyles.footnote}>{free ? t("fractions.freeListNote") : t("fractions.listingFreeNote")}</Text>
+
+          <PrimaryButton
+            secondary
+            icon="Send"
+            label={t("fractions.giftTitle")}
+            onPress={() => {
+              const next: SendTarget = {
+                tokenId: target.tokenId,
+                chainId: target.chainId,
+                post: target.post,
+                presetQuantity: quantity > 0 ? Math.min(quantity, sellable) : undefined,
+              };
+              onClose();
+              // iOS drops a second modal shown while the first is still closing.
+              setTimeout(() => setSending(next), 350);
+            }}
+            disabled={busy}
+          />
+        </>
+      );
+      action = (
         <PrimaryButton
           icon={free ? "Gift" : "Tag"}
           label={
@@ -252,45 +319,34 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
           loading={busy}
           disabled={!isValid}
         />
-
-        <PrimaryButton
-          secondary
-          icon="Send"
-          label={t("fractions.giftTitle")}
-          onPress={() => {
-            const next: SendTarget = {
-              tokenId: target.tokenId,
-              chainId: target.chainId,
-              post: target.post,
-              presetQuantity: quantity > 0 ? Math.min(quantity, sellable) : undefined,
-            };
-            onClose();
-            // iOS drops a second modal shown while the first is still closing.
-            setTimeout(() => setSending(next), 350);
-          }}
-          disabled={busy}
-        />
-      </>
-    );
+      );
+    }
   }
 
   return (
     <>
-      <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.sellFractions")}>
-        <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
-        <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
-        {body}
-      </FractionSheet>
+      <FractionSheetFrame visible={!!target} onClose={onClose} busy={busy}>
+        {wholeForm ?? <SellLayout action={action}>{header}{body}</SellLayout>}
+      </FractionSheetFrame>
       {sendSheet}
     </>
   );
 };
 
 const styles = StyleSheet.create({
+  sheet: { flexShrink: 1, minHeight: 0 },
+  scroll: { flexShrink: 1, minHeight: 0 },
+  body: { paddingHorizontal: 18, paddingVertical: 12, gap: 14 },
+  grabber: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
+  title: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
+  footer: { flexShrink: 0, paddingHorizontal: 16, paddingVertical: 6 },
   subtitle: { color: "#A1A1AA", fontSize: 13, marginTop: -8 },
-  presets: { flexDirection: "row", gap: 8 },
+  presets: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   preset: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 76,
+    minHeight: 48,
+    justifyContent: "center",
     alignItems: "center",
     paddingVertical: 7,
     borderRadius: 10,
@@ -298,8 +354,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
-  presetText: { color: "#D4D4D8", fontSize: 12, fontWeight: "600", flexShrink: 0 },
+  presetText: { color: "#D4D4D8", fontSize: 12, fontWeight: "600", textAlign: "center" },
   modes: {
+    flexWrap: "wrap",
     flexDirection: "row",
     gap: 4,
     padding: 4,
@@ -308,10 +365,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
-  modeTap: { flex: 1 },
+  modeTap: { flexGrow: 1, flexBasis: 104 },
   // Fill on an inner View: Pressable fills get repainted by the controls pass.
   mode: {
-    height: 36,
+    minHeight: 48,
+    paddingVertical: 8,
     borderRadius: 10,
     flexDirection: "row",
     alignItems: "center",
@@ -320,7 +378,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   modeOn: { backgroundColor: "rgba(255,255,255,0.15)" },
-  modeText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600", flexShrink: 1 },
+  modeText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600", textAlign: "center", flexShrink: 1 },
   modeTextOn: { color: "#FFFFFF" },
 });
 
