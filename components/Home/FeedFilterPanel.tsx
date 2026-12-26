@@ -9,9 +9,6 @@ import {
   TextInput,
   ScrollView,
   StyleSheet,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, {
@@ -20,8 +17,6 @@ import Animated, {
   withTiming,
   Easing,
 } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
-import MaskedView from "@react-native-masked-view/masked-view";
 import Icon from "../ui/Icon";
 import ChromeSurface from "../ui/ChromeSurface";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -30,11 +25,7 @@ import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/stor
 import { menuEnter, menuExit } from './feedDrawerMotion';
 import { useUser } from "../../context/AuthContext";
 import { setFeedViewMode, useFeedViewMode, type FeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
-import {
-  resolveEdgeFadeMask,
-  resolveEdgeFadeSides,
-  type EdgeFadeSides,
-} from "../../libs/edgeFadeMask";
+import { FadeEdgeRow } from "../ui/FadeEdgeRow";
 
 /**
  * "following" is not an API sort: it is Latest narrowed to the people the
@@ -167,84 +158,6 @@ const pillStyles = StyleSheet.create({
   },
 });
 
-/**
- * A horizontal pill row whose overflowing edges dissolve the pills themselves.
- *
- * Every row used to be covered by a `transparent → #000000` gradient over its
- * right 24px. A painted strip has to match the surface underneath it: this
- * panel is #09090b, so the strip read as a black box rather than a fade, it sat
- * over rows that don't overflow at all, and it would be an outright black bar
- * on any lighter theme. Masking the row has no colour of its own, so it blends
- * on any background.
- *
- * Only a side that actually has pills hidden past it is faded — a row that
- * fits, or one scrolled to its end, is never clipped.
- */
-const FadeEdgeRow: React.FC<{ children: React.ReactNode }> = memo(({ children }) => {
-  const metrics = useRef({ contentWidth: 0, offset: 0 });
-  const [layoutWidth, setLayoutWidth] = useState(0);
-  const [sides, setSides] = useState<EdgeFadeSides>({ start: false, end: false });
-
-  const sync = useCallback((width: number) => {
-    const next = resolveEdgeFadeSides({ ...metrics.current, layoutWidth: width });
-    setSides((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
-  }, []);
-
-  const handleLayout = useCallback((e: LayoutChangeEvent) => {
-    const width = e.nativeEvent.layout.width;
-    setLayoutWidth((prev) => (prev === width ? prev : width));
-    sync(width);
-  }, [sync]);
-
-  const handleContentSizeChange = useCallback((contentWidth: number) => {
-    metrics.current.contentWidth = contentWidth;
-    sync(layoutWidth);
-  }, [sync, layoutWidth]);
-
-  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-    metrics.current = { contentWidth: contentSize.width, offset: contentOffset.x };
-    sync(layoutMeasurement.width);
-  }, [sync]);
-
-  const mask = useMemo(() => resolveEdgeFadeMask(sides, layoutWidth), [sides, layoutWidth]);
-
-  const row = (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      style={mask ? undefined : sectionStyles.bleed}
-      contentContainerStyle={sectionStyles.rowContent}
-      onLayout={handleLayout}
-      onContentSizeChange={handleContentSizeChange}
-      onScroll={handleScroll}
-      scrollEventThrottle={32}
-    >
-      {children}
-    </ScrollView>
-  );
-
-  if (!mask) return row;
-
-  return (
-    <MaskedView
-      style={sectionStyles.bleed}
-      maskElement={
-        <LinearGradient
-          colors={mask.colors as [string, string, ...string[]]}
-          locations={mask.locations as [number, number, ...number[]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={StyleSheet.absoluteFill}
-        />
-      }
-    >
-      {row}
-    </MaskedView>
-  );
-});
-
 interface GlassFilterRowProps {
   title: string;
   children: React.ReactNode;
@@ -253,7 +166,7 @@ interface GlassFilterRowProps {
 const GlassFilterRow: React.FC<GlassFilterRowProps> = memo(({ title, children }) => (
   <View style={sectionStyles.section}>
     <Text style={sectionStyles.label}>{title}</Text>
-    <FadeEdgeRow>{children}</FadeEdgeRow>
+    <FadeEdgeRow style={sectionStyles.bleed} contentContainerStyle={sectionStyles.rowContent}>{children}</FadeEdgeRow>
   </View>
 ));
 
@@ -498,7 +411,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
               autoCapitalize="none"
               autoCorrect={false}
             />
-            <FadeEdgeRow>
+            <FadeEdgeRow style={sectionStyles.bleed} contentContainerStyle={sectionStyles.rowContent}>
               <GlassPill
                 radius={chipRadius}
                 inactiveTextColor={inactiveTextColor}
@@ -560,7 +473,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
         {!hideContentAccess && DIGITAL_PURCHASES_ENABLED && (
           <View style={[sectionStyles.section, { marginBottom: 0 }]}>
             <Text style={sectionStyles.label}>{t("filters.contentAccess")}</Text>
-            <FadeEdgeRow>
+            <FadeEdgeRow style={sectionStyles.bleed} contentContainerStyle={sectionStyles.rowContent}>
               {CONTENT_ACCESS_OPTIONS.map((option) => (
                 <GlassPill
                   radius={chipRadius}
