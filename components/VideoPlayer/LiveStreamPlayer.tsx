@@ -812,10 +812,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [readyLight, setReadyLight] = useState<string | null>(null);
   const lightOn = !!lightUrl && readyLight === lightUrl;
   const activeLive = viewerFocused && !external && isLiveEffective && !isEndedEffective && !isPausedEffective;
+  const hasPictureRef = useRef((): boolean => false);
+  const watchingNow = () => activeLive && !timeshifted && AppState.currentState === "active";
   const autoQuality = useAutoLight(
     lightPick === "auto" && !external && isLiveEffective && !isEndedEffective ? lightUrl : null,
     lightOn,
-    () => activeLive && !timeshifted && AppState.currentState === "active" && isSharedLivePlayerPlaying(lightUrl),
+    () => watchingNow() && hasPictureRef.current(),
+    () => watchingNow() && !hasPictureRef.current(),
   );
   const wantLight = lightPick === "light" || autoQuality.wanted;
   useEffect(() => {
@@ -2006,6 +2009,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (mini && whepOnRef.current && !mini.paused && !isMutedRef.current) openLiveMini({ ...mini, mode: "away", release: null });
     },
   });
+  hasPictureRef.current = () => whepLive.hasPicture
+    || isSharedLivePlayerPlaying(effectiveVideoUrl) || isSharedLivePlayerPlaying(iosLiveUrl);
   // Time to the first picture of this room, whichever transport shows it.
   // The room's id often arrives after the screen has opened; only a swipe to
   // a different room starts the clock again.
