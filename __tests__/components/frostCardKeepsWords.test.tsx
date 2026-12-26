@@ -1,0 +1,40 @@
+import React from 'react';
+import { Text } from 'react-native';
+import TestRenderer, { act } from 'react-test-renderer';
+
+jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+let mockFrost: unknown = null;
+jest.mock('../../libs/backdropFrost', () => ({
+  frostClock: { value: 0 }, readFrostClock: () => () => undefined, scaleAlpha: (c: unknown) => c,
+  frostJustCame: () => true, useBackdropFrost: () => mockFrost,
+}));
+jest.mock('react-native', () => ({
+  View: 'View', Text: 'Text', Image: 'Image', Platform: { OS: 'android' },
+  Dimensions: { get: () => ({ width: 390, height: 844 }) },
+  StyleSheet: { absoluteFill: {}, create: (s: unknown) => s, flatten: (s: unknown) => Object.assign({}, ...[s].flat(9)) },
+}));
+jest.mock('react-native-reanimated', () => {
+  const mockReact = jest.requireActual('react');
+  return {
+    __esModule: true, default: { View: 'AnimatedView' },
+    measure: () => null, useAnimatedRef: () => mockReact.useRef(null), useAnimatedStyle: () => ({}),
+    useSharedValue: (value: unknown) => mockReact.useRef({ value }).current, withTiming: (value: unknown) => value,
+  };
+});
+jest.mock('../../libs/pageFrost', () => ({ pageFrost: { subscribe: () => () => undefined } }));
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: { card: { backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 12 } } }) }));
+jest.mock('../../theme/sceneText', () => ({ useSceneText: () => undefined }));
+
+import { FrostCard } from '../../components/theme/CardFrost';
+
+it('keeps what is on the card when the blurred picture arrives', () => {
+  const mounted = jest.fn();
+  const Words = () => { React.useEffect(() => { mounted(); }, []); return <Text>words</Text>; };
+  const card = () => <FrostCard style={{ backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 12 }}><Words /></FrostCard>;
+  let tree!: TestRenderer.ReactTestRenderer;
+  act(() => { tree = TestRenderer.create(card()); });
+  mockFrost = { uri: 'data:image/png;base64,1', width: 390, height: 844 };
+  act(() => { tree.update(card()); });
+  expect(tree.root.findAllByType(Text)).toHaveLength(1);
+  expect(mounted).toHaveBeenCalledTimes(1);
+});
