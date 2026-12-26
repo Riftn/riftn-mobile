@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        c: ['["none","load4","hold"]','["hold","load4","hold1.5"]']
+        c: ['["load4","load4","load4"]']
         sel: ['lt(mod(t,8),2)*not(mod(n,15))','not(mod(n,30))','not(mod(n,75))']
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,9 @@ jobs:
           ./m/mediamtx mtx.yml > mtx.log 2>&1 &
           sleep 2
           ffmpeg -loglevel error -re -f lavfi -i testsrc=s=640x360:r=30 -re -f lavfi -i sine=440:r=48000 -vf "select='${{ matrix.sel }}',format=yuv420p" -fps_mode vfr -c:v libx264 -preset ultrafast -tune zerolatency -force_key_frames 'expr:gte(t,n_forced*4)' -c:a aac -b:a 128k -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/t &
-          sleep 75
-          curl -sL -c j http://localhost:8888/t/index.m3u8 > a; curl -sL -b j http://localhost:8888/t/$(grep -v '^#' a | head -1) | grep -E 'CONTROL|PART-INF|TARGETD' | sed 's/^/RESULT list /'
+          sleep 12
+          ffmpeg -loglevel error -nostdin -rtsp_transport tcp -i rtsp://127.0.0.1:8554/t -map 0:v:0 -map 0:a:0? -vf "fps=30,scale='min(854,iw)':'min(854,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2" -c:v libx264 -preset veryfast -tune zerolatency -profile:v main -pix_fmt yuv420p -threads 2 -b:v 900k -maxrate 1000k -bufsize 2000k -g 60 -keyint_min 60 -sc_threshold 0 -c:a aac -b:a 96k -ar 48000 -ac 2 -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/lo &
+          sleep 40
+          curl -sL -c j http://localhost:8888/lo/index.m3u8 > a; curl -sL -b j http://localhost:8888/lo/$(grep -v '^#' a | head -1) | grep -E 'CONTROL|PART-INF|TARGETD' | sed 's/^/RESULT list /'
           grep -iE 'err|WAR' mtx.log | head -5 | sed 's/^/RESULT log /'
           python3 drive.py '${{ matrix.c }}'

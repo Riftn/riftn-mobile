@@ -12,7 +12,7 @@ class H(SimpleHTTPRequestHandler):
             self.send_response(204); self.send_header('Content-Length','0'); self.end_headers(); return
         super().do_GET()
 s=ThreadingHTTPServer(('127.0.0.1',8000),H); threading.Thread(target=s.serve_forever,daemon=True).start()
-u='http://localhost:8888/t/index.m3u8'
+u='http://localhost:8888/lo/index.m3u8'
 import sys
 CASES=json.loads(sys.argv[1])
 for c in CASES:
