@@ -8,6 +8,7 @@
  * turning this on never lights every group up with old history.
  */
 import { stripBold } from './bold-markup';
+import { lineWords } from './group-gift';
 export interface RoomReadStorage {
   read: (key: string) => string | null | undefined;
   write: (key: string, value: string) => void;
@@ -88,7 +89,7 @@ export function roomPreviewLine(
   t: (key: string, options: { defaultValue: string }) => string,
 ): string {
   const type = (line.message_type || 'text').toLowerCase();
-  const body = stripBold(line.content || '').replace(/\s+/g, ' ').trim()
+  const body = stripBold(lineWords(line.content)).replace(/\s+/g, ' ').trim()
     || (type === 'gif' ? `🎞️ ${t('emojiPicker.tabGif', { defaultValue: 'GIF' })}`
       : type === 'audio' || type === 'voice' ? t('roomPreview.voice', { defaultValue: '🎤 Voice message' })
         : line.image_url || type === 'image' ? `📷 ${t('dm.photo', { defaultValue: 'Photo' })}`

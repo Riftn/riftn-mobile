@@ -99,6 +99,10 @@ import LinkPreviewCard from "../common/LinkPreviewCard";
 import { renderLinkEmojis } from "../common/LinkEmoji";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { chatBodyText } from "../../libs/chat-gif";
+import { GROUP_GIFT_MESSAGE_TYPE, groupGiftId } from "../../libs/group-gift";
+import { useAppTokensEnabled } from "../../hooks/useAppTokens";
+import GroupGiftCard from "./GroupGiftCard";
+import GroupGiftSheet from "./GroupGiftSheet";
 import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCard";
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
 import MentionSuggestions from "../common/MentionSuggestions";
@@ -211,6 +215,8 @@ interface ChatRowProps {
   flashing: boolean;
   canReact: boolean;
   canChoose: boolean;
+  /** A member can take a share of a gift. */
+  isMember: boolean;
   onLongPress: (held: HeldLine) => void;
   onToggleReaction: (id: string, emoji: string) => void;
   onShowReactors: (message: CommunityChatMessage, emoji: string) => void;
@@ -220,7 +226,7 @@ interface ChatRowProps {
   mineColor?: string | null;
 }
 
-const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, canChoose, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage, mineColor }) => {
+const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, canChoose, isMember, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage, mineColor }) => {
   const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
@@ -264,6 +270,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   // just puts a stray link under it — drop it, and the link card with it.
   const textScale = useChatTextScale();
   const bodyText = useMemo(() => chatBodyText(message), [message]);
+  const giftId = groupGiftId(message);
   const block = useMemo(() => chatBlock(bodyText), [bodyText]);
 
   // A shop item, an event or another community dropped into a channel arrived
@@ -294,8 +301,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   // A small Translate under lines in another language, as on web: holding
   // the message to find it was a step too many.
   const offerTranslate = useMemo(
-    () => !isMe && !!bodyText && shouldAutoTranslateDm(bodyText, getUserLanguage()),
-    [isMe, bodyText],
+    () => !isMe && !giftId && !!bodyText && shouldAutoTranslateDm(bodyText, getUserLanguage()),
+    [isMe, giftId, bodyText],
   );
 
   const choices = useMemo(() => message.message_type === "text" && !message.edited_at && canLinkMessage(message.id)
@@ -362,6 +369,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           <View style={{ marginTop: 2, marginBottom: 4 }}>
             <RoundVideoNote uri={message.image_url} onLongPress={holdMessage} />
           </View>
+        ) : giftId ? (
+          <GroupGiftCard id={giftId} communityId={message.community_id} walletAddress={myAddress} canTake={!!myAddress && isMember} onLongPress={holdMessage} />
         ) : message.message_type === "voice" && !!message.image_url ? (
           <View style={{ marginBottom: 4, maxWidth: 260 }}>
             <VoiceNotePlayer audioUrl={message.image_url} compact />
@@ -391,7 +400,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           </View>
         )}
 
-        {block && translatedText === null ? (
+        {giftId ? null : block && translatedText === null ? (
           <CommunityBlock block={block} scale={textScale} hold={holdMessage} />
         ) : !!displayContent && (
           <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(expanded ? visibleText : messagePreview(visibleText), { onLongPress: holdMessage }), { fontSize: 15 * textScale })}</Text>
@@ -1135,6 +1144,15 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     }
   }, [sendMessage, replyTo, setReplyTo, scrollToBottom, slowModeApplies, slowSeconds]);
 
+  const giftsOn = useAppTokensEnabled();
+  const [giftOpen, setGiftOpen] = useState(false);
+  const postGift = async (line: string) => {
+    await sendMessage(line, undefined, { type: GROUP_GIFT_MESSAGE_TYPE });
+    atBottomRef.current = true;
+    scrollToBottom();
+    if (slowModeApplies) setCooldown(slowSeconds);
+  };
+
   const handleVoiceDone = useCallback(async (result: VoiceNoteResult) => {
     if (!myAddress) return;
     setSending(true);
@@ -1394,6 +1412,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           onShowReactors={handleShowReactors}
           onOpenProfile={handleOpenProfile}
           onJumpToMessage={jumpFromRow}
+          isMember={isMember}
           mineColor={mineColor}
           onSwipeReply={handleSwipeReply}
           swipeEnabled={isMember}
@@ -1817,6 +1836,19 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   )}
                 </>
               ) : null}
+              {giftsOn && !editing && (
+                <Pressable
+                  onPress={() => setGiftOpen(true)}
+                  disabled={sending || cooldown > 0}
+                  style={styles.mediaBtn}
+                  hitSlop={4}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("groupGift.title", { defaultValue: "Gift for the group" })}
+                  testID="group-gift-open"
+                >
+                  <Icon name="Gift" size={20} color={COMPOSER_ICON} />
+                </Pressable>
+              )}
               <Pressable
                 onPress={() => void translator.translate()}
                 onLongPress={translator.openPicker}
@@ -1868,6 +1900,9 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           </View>
         ) : null}
       </View>
+      {giftOpen && myAddress ? (
+        <GroupGiftSheet communityId={community.id} walletAddress={myAddress} post={postGift} onClose={() => setGiftOpen(false)} />
+      ) : null}
       <VideoNoteOverlay rec={videoNote} />
 
       {gifOpen && (
@@ -2010,7 +2045,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   </Pressable>
                 )}
 
-                {!sheetIsMine && canTranslateDm(chatBodyText(sheetFor)) && (
+                {!sheetIsMine && !groupGiftId(sheetFor) && canTranslateDm(chatBodyText(sheetFor)) && (
                   <Pressable
                     style={styles.sheetRow}
                     onPress={() => {
@@ -2042,7 +2077,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   </Pressable>
                 )}
 
-                {!!sheetFor.content && (
+                {!!sheetFor.content && !groupGiftId(sheetFor) && (
                   <Pressable
                     style={styles.sheetRow}
                     onPress={() => {

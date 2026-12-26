@@ -151,7 +151,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
             direct
             compact
           />
-          <CallControl icon="RefreshCw" label={t("calls.flip")} onPress={switchCamera} compact direct />
+          <CallControl icon="SwitchCamera" label={t("calls.flip")} onPress={switchCamera} compact direct />
           <ScreenShareControl compact direct />
         </CallDock>
         <CallControl

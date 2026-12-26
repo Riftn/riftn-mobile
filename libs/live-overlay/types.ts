@@ -63,11 +63,13 @@ export interface OverlayControls {
   soundsMuted: boolean;
   /** Nothing is read aloud: no gift messages, no rule read-aloud. */
   readAloudMuted: boolean;
+  /** Their lives are not kept: no replay on the profile, no recording on the server. */
+  recordingOff?: boolean;
 }
 
 export function parseControls(raw: unknown): OverlayControls {
   const c = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  return { alertsPaused: c.alertsPaused === true, soundsMuted: c.soundsMuted === true, readAloudMuted: c.readAloudMuted === true };
+  return { alertsPaused: c.alertsPaused === true, soundsMuted: c.soundsMuted === true, readAloudMuted: c.readAloudMuted === true, recordingOff: c.recordingOff === true };
 }
 
 /** A subathon counting down right now. Viewers only ever see one that is running. */

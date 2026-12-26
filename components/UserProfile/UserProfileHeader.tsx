@@ -32,6 +32,7 @@ import SkeletonBlock from "../Feed/SkeletonBlock";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
+import StoryHighlights from "../Profile/StoryHighlights";
 import { CategoryBadge } from "../Profile/ProfileNameBadges";
 import { readBadgeLayout, type NameBadgeId } from "../../libs/badgeOrder";
 import { useMilestones } from "../../hooks/useMilestones";
@@ -635,6 +636,9 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         {/* Badge Museum: the rarest earned medals under the counts, only
             when the owner has switched it on in Settings (off by default). */}
         {!isBlocked && <BadgeMuseumPanel address={address || username} />}
+
+        {/* Stories they keep on their profile, in named circles. */}
+        {!isBlocked && <StoryHighlights key={address} address={address} />}
 
         {/* The streamer ladder. Renders nothing until a stream has ended,
             so a non-streamer's profile is unchanged. */}

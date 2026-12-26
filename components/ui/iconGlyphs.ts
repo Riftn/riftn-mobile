@@ -297,6 +297,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   Strikethrough: "\ue17b",
   Sun: "\ue17c",
   Sunset: "\ue17e",
+  SwitchCamera: "\ue180",
   Table: "\ue181",
   Tablet: "\ue182",
   Tag: "\ue183",

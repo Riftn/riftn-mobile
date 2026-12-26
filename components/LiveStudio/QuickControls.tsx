@@ -7,21 +7,20 @@ import React from "react";
 import { Text, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError } from "../../libs";
-import { setMyControls, type CreatorOverlay } from "../../services/live.service";
+import { getMyOverlay, setMyControls, type CreatorOverlay } from "../../services/live.service";
 import { parseControls, type OverlayControls } from "../../libs/live-overlay/types";
 
-const SWITCHES: Array<keyof OverlayControls> = ["alertsPaused", "soundsMuted", "readAloudMuted"];
+const MY_OVERLAY_KEY = ["my-overlay"] as const;
 
-// Memoised: the studio screen re-renders on every drag frame and key typed in
-// its overlay editor, and this section's props do not change with those.
-export const QuickControls = React.memo(function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; queryKey: readonly unknown[] }) {
+const SWITCHES: Array<keyof OverlayControls> = ["alertsPaused", "soundsMuted", "readAloudMuted", "recordingOff"];
+
+/** Flips one switch at once, and back if the server says no. */
+function useFlipControl(queryKey: readonly unknown[], controls: OverlayControls) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const controls = parseControls(overlay.controls);
-
-  const flip = useMutation({
+  return useMutation({
     mutationFn: (change: Partial<OverlayControls>) => setMyControls(change),
     onMutate: (change) => {
       const previous = queryClient.getQueryData<CreatorOverlay>(queryKey);
@@ -35,6 +34,30 @@ export const QuickControls = React.memo(function QuickControls({ overlay, queryK
       toastError(t("liveStudio.controls.failed"));
     },
   });
+}
+
+/** The recording switch on its own, for the live settings before going live. Off limits until the saved choice is known. */
+export function RecordingOffSwitch() {
+  const { t } = useTranslation();
+  const { data } = useQuery({ queryKey: MY_OVERLAY_KEY, queryFn: getMyOverlay, staleTime: 30_000 });
+  const controls = parseControls(data?.controls);
+  const flip = useFlipControl(MY_OVERLAY_KEY, controls);
+  return (
+    <CustomSwitch
+      value={!!controls.recordingOff}
+      disabled={!data || flip.isPending}
+      onValueChange={(on) => flip.mutate({ recordingOff: on })}
+      accessibilityLabel={t("liveStudio.controls.recordingOff")}
+    />
+  );
+}
+
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const QuickControls = React.memo(function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; queryKey: readonly unknown[] }) {
+  const { t } = useTranslation();
+  const controls = parseControls(overlay.controls);
+  const flip = useFlipControl(queryKey, controls);
 
   return (
     <View className="gap-3">
@@ -42,7 +65,7 @@ export const QuickControls = React.memo(function QuickControls({ overlay, queryK
         <View key={key} className="flex-row items-center justify-between gap-4">
           <Text className="flex-1 text-white text-sm font-medium">{t(`liveStudio.controls.${key}`)}</Text>
           <CustomSwitch
-            value={controls[key]}
+            value={!!controls[key]}
             disabled={flip.isPending}
             onValueChange={(on) => flip.mutate({ [key]: on })}
             accessibilityLabel={t(`liveStudio.controls.${key}`)}

@@ -13,6 +13,8 @@
  * Both shapes are already in the database and always will be, so read both.
  */
 
+import { lineWords } from './group-gift';
+
 export type ChatGif = {
   url: string;
   /** Only present when the sender recorded it; both clients often do not. */
@@ -87,7 +89,7 @@ export const chatBodyText = (message: {
   message_type?: string | null;
   image_url?: string | null;
 }): string => {
-  const body = message.content || "";
+  const body = lineWords(message.content);
   const trimmed = body.trim();
   if (!trimmed) return "";
   if (message.image_url && trimmed === message.image_url.trim()) return "";

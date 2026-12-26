@@ -199,7 +199,7 @@ const GroupCallModal: React.FC = () => {
                 dimmed={isCameraOff && groupCamerasFull}
                 compact
               />
-              <CallControl icon="RefreshCw" label={t("calls.flip")} onPress={switchCamera} compact />
+              <CallControl icon="SwitchCamera" label={t("calls.flip")} onPress={switchCamera} compact />
             </>
           ) : null}
           <ScreenShareControl compact={isVideo} />

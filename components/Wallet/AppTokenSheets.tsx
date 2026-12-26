@@ -264,7 +264,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
     ? `https://bscscan.com/nft/${receipt.contract}/${receipt.id}` : null;
   const label = {
     opening: t("appTokens.kindOpening"),
-    send: t("appTokens.kindSent", { name: who }),
+    send: entry.purpose === "group_gift" ? t("groupGift.title") : t("appTokens.kindSent", { name: who }),
     // Held tokens that came back read as a refund, not as money from a person.
     receive: entry.purpose?.endsWith("_refund") ? t("appTokens.kindRefund") : t("appTokens.kindReceived", { name: who }),
     spend: t("appTokens.kindSpent"),
