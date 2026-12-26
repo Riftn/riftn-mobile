@@ -40,7 +40,7 @@ it.each([false, true])('handles a pending offline boot on reconnect (logged out:
     canRestoreCachedProfile: jest.fn().mockResolvedValue(true),
     log: { warn: jest.fn(), error: jest.fn() },
   };
-  jest.mocked(isTokenExpired).mockReturnValue(true);
+  jest.mocked(isTokenExpired).mockImplementation(token => token !== 'fresh-access');
   const refresh = jest.mocked(tokenRefreshManager.attemptRefresh);
   refresh.mockReset().mockImplementation(async () => (storedToken = 'fresh-access'));
   const { rerender } = renderHook(
@@ -64,3 +64,43 @@ it.each([false, true])('handles a pending offline boot on reconnect (logged out:
     expect(deps.setUser).toHaveBeenLastCalledWith(user);
   }
 });
+
+it.each(['retry', 'logout', 'other account', 'mid-refresh switch', 'still expired', 'offline again'])(
+  'only resumes the pending account after a timed-out boot refresh (%s)', async scenario => {
+    let stored: string | null = 'expired-A';
+    const deps = {
+      getAuthUser: jest.fn().mockResolvedValue({ address: 'A' }),
+      getAuthToken: jest.fn(async () => stored),
+      hasSeenAuth: jest.fn().mockResolvedValue(true),
+      setUser: jest.fn(), setIsSignedIn: jest.fn(), setIsFirstTimeUser: jest.fn(),
+      setIsBootLoading: jest.fn(), ensureProvider: jest.fn().mockResolvedValue(undefined),
+      log: { warn: jest.fn(), error: jest.fn() },
+    };
+    jest.mocked(isTokenExpired).mockImplementation(token => token !== 'fresh-A');
+    const refresh = jest.mocked(tokenRefreshManager.attemptRefresh);
+    refresh.mockReset().mockRejectedValueOnce(new Error('timeout')).mockImplementation(async () => {
+      if (scenario === 'offline again') return null;
+      if (scenario === 'mid-refresh switch') {
+        stored = 'session-B';
+        return 'fresh-A';
+      }
+      stored = scenario === 'still expired' ? 'expired-A' : 'fresh-A';
+      return stored;
+    });
+    const { result } = renderHook(() => useAuthBoot(deps));
+    await waitFor(() => expect(deps.setIsBootLoading).toHaveBeenCalledWith(false));
+    expect(deps.setIsSignedIn).not.toHaveBeenCalled();
+    if (scenario === 'logout') stored = null;
+    if (scenario === 'other account') stored = 'session-B';
+    expect(await result.current()).toBe(scenario === 'retry');
+    if (scenario === 'retry') {
+      expect(deps.setIsSignedIn).toHaveBeenCalledWith(true);
+      expect(deps.setUser).toHaveBeenCalledWith({ address: 'A' });
+      expect(await result.current()).toBe(false);
+    } else {
+      expect(deps.setIsSignedIn).not.toHaveBeenCalled();
+      expect(deps.setUser).not.toHaveBeenCalled();
+    }
+    expect(refresh).toHaveBeenCalledTimes(scenario === 'logout' || scenario === 'other account' ? 1 : 2);
+  },
+);

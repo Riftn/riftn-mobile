@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { AppState } from "react-native";
 import { authStorageReadable, isTokenExpired, keepSessionReadableWhileLocked } from "../libs/auth.utils";
 import { tokenRefreshManager } from "../libs/token-refresh";
@@ -67,7 +67,7 @@ export function useAuthBoot<User>({
   log,
 }: BootDeps<User>) {
   const connection = useRef({ hasInternet, reconnects: 0 });
-  const retryBootRefresh = useRef<(() => void) | null>(null);
+  const retryBootRefresh = useRef<(() => Promise<boolean>) | null>(null);
 
   useEffect(() => {
     const reconnected = connection.current.hasInternet === false && hasInternet === true;
@@ -75,7 +75,7 @@ export function useAuthBoot<User>({
     if (reconnected) {
       connection.current.reconnects++;
       const retry = retryBootRefresh.current;
-      if (retry) retry();
+      if (retry) void retry();
       else void tokenRefreshManager.ensureFreshToken().catch(error => log.warn('auth:reconnect:failed', error));
     }
   }, [hasInternet, log]);
@@ -85,41 +85,44 @@ export function useAuthBoot<User>({
     let refreshing = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const refreshCachedSession = async (userData: User, token: string): Promise<void> => {
-      if (!active || refreshing) return;
+    const refreshCachedSession = async (userData: User, token: string): Promise<boolean> => {
+      if (!active || refreshing) return false;
       clearTimeout(retryTimer);
       refreshing = true;
       const reconnects = connection.current.reconnects;
-      const retry = () => {
-        void refreshCachedSession(userData, token).catch(error => log.warn('boot:refresh-failed', error));
-      };
+      const retry = () => refreshCachedSession(userData, token).catch(error => {
+        log.warn('boot:refresh-failed', error);
+        return false;
+      });
       try {
         if (await getAuthToken() !== token || !active) {
           retryBootRefresh.current = null;
-          return;
+          return false;
         }
         retryBootRefresh.current = retry;
-        if (connection.current.hasInternet === false) return;
+        if (connection.current.hasInternet === false) return false;
 
         markLaunchPhase('authRefreshStarted');
         const newToken = await tokenRefreshManager.attemptRefresh();
         const storedToken = await getAuthToken();
-        if (!active) return;
-        if (newToken && storedToken === newToken) {
+        if (!active) return false;
+        if (newToken && storedToken === newToken && !isTokenExpired(newToken)) {
           retryBootRefresh.current = null;
           setUser(userData);
           setIsSignedIn(true);
           ensureProvider().catch(error => log.warn('boot:ensureProvider:failed', error));
+          return true;
         } else if (storedToken !== token) {
           // Logout, revocation or a different account took over during refresh.
           retryBootRefresh.current = null;
         }
+        return false;
       } finally {
         refreshing = false;
         if (active && retryBootRefresh.current === retry && connection.current.hasInternet !== false) {
           // Recovery can arrive during a request, or NetInfo may see no link
           // change at all when the API is slow or unavailable.
-          if (connection.current.reconnects !== reconnects) retry();
+          if (connection.current.reconnects !== reconnects) void retry();
           else retryTimer = setTimeout(retry, BOOT_REFRESH_RETRY_MS);
         }
       }
@@ -221,4 +224,8 @@ export function useAuthBoot<User>({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run once on mount - all functions are stable refs
+
+  // The saved-account picker can retry the same pending boot immediately.
+  // Never stage a second copy of the account or restart a cancelled session.
+  return useCallback(() => retryBootRefresh.current?.() ?? Promise.resolve(false), []);
 }
