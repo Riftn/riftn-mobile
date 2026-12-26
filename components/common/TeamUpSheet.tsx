@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
+import LoadErrorState from '../ui/LoadErrorState';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 import React, { useDeferredValue, useEffect, useState } from 'react';
 import {
@@ -510,6 +511,8 @@ export default function TeamUpSheet({
 
             {teams.isLoading ? (
               <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+            ) : teams.isLoadingError ? (
+              <LoadErrorState compact onRetry={teams.refetch} />
             ) : (teams.data ?? []).length === 0 ? (
               <View style={styles.empty}>
                 <Icon name="Users" size={24} color="#52525B" />

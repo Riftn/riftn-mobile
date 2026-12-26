@@ -1,4 +1,5 @@
 import ReplyTarget from "../Chat/ReplyTarget";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useSceneText } from "../../theme/sceneText";
 import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
@@ -324,7 +325,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   const myAddress = (user?.walletAddress || user?.address || "").toLowerCase();
   const isSignedIn = !!myAddress;
 
-  const { messages, isLoading, isHost, sendMessage, deleteMessage, addReaction, removeReaction } =
+  const { messages, isLoading, failed, refetch, isHost, sendMessage, deleteMessage, addReaction, removeReaction } =
     useRoomChat(room ?? { table: "tv_chat_messages", column: "channel_id", id: channelId }, enabled);
 
   useEffect(() => {
@@ -427,13 +428,13 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   const autoFollow = useMenuAutoFollow(listRef, atBottomRef);
   const emptyLabel = labels?.empty ?? t("tv.noMessages");
   const listEmpty = useMemo(
-    () => (
+    () => failed ? <LoadErrorState compact onRetry={refetch} /> : (
       <View style={styles.center}>
         <Icon name="MessageEnvelope" size={26} color="#3F3F46" />
         <Text style={[styles.dim, transparent && onScene]}>{emptyLabel}</Text>
       </View>
     ),
-    [emptyLabel, transparent, onScene]
+    [emptyLabel, transparent, onScene, failed, refetch]
   );
 
   // Same props between renders, so an open picker sits out the panel's

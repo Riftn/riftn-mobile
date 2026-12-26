@@ -14,6 +14,7 @@ import { supabase } from "../../services/supabase";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
+import LoadErrorState from "../ui/LoadErrorState";
 import ThemePanel from "../ui/ThemePanel";
 import Avatar from "../common/Avatar";
 import AccountBadge from "../common/AccountBadge";
@@ -177,7 +178,7 @@ function useTopBuilders(period: BuilderPeriod) {
       return p ? { ...b, username: p.username || null, displayName: p.displayName || null, avatar: b.avatar || p.avatarImageUrl || null } : b;
     });
   }, [ranked, names.data]);
-  return { builders, isLoading: q.isLoading, refetch: q.refetch };
+  return { builders, isLoading: q.isLoading, failed: q.isLoadingError, refetch: q.refetch };
 }
 
 function useShippedColor() {
@@ -270,10 +271,10 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const shippedColor = useShippedColor();
   const [period, setPeriod] = React.useContext(PeriodContext);
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const { builders, isLoading } = useTopBuilders(period);
+  const { builders, isLoading, failed, refetch } = useTopBuilders(period);
   const toggleRow = useCallback((wallet: string) => setOpenKey((k) => (k === wallet ? null : wallet)), []);
   // A new month starts empty: keep the card (and its All time switch) up.
-  if (!isLoading && builders.length === 0 && period === "all") return null;
+  if (!isLoading && !failed && builders.length === 0 && period === "all") return null;
   const max = builders[0]?.points ?? 1;
   const limit = Math.max(base, visible);
 
@@ -301,7 +302,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
         : builders.slice(0, limit).map((b, i) => (
           <Row key={b.wallet} b={b} rank={i + 1} max={max} open={openKey === b.wallet} onToggle={toggleRow} />
         ))}
-      {!isLoading && builders.length === 0 && (
+      {failed && <LoadErrorState compact onRetry={refetch} />}
+      {!isLoading && !failed && builders.length === 0 && (
         <Text style={styles.emptyText}>{t("features.topBuilders.join", "Post a prompt that ships to join the board")}</Text>
       )}
       {!isLoading && builders.length > 0 && (

@@ -10,6 +10,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import { useRouteBusy } from "../../context/RouteBusyContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import type { CoverHero } from "../../libs/cover-art";
@@ -65,6 +66,9 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   // skipped (onBroken), and its name must not have been on screen by then.
   const [shown, setShown] = useState(!slides[0]?.picture);
   const wash = useBannerWash();
+  // The page's own loading shape stays up until there is a picture to show:
+  // it left first, and the top of the page stood empty until this faded in.
+  useRouteBusy(!shown, PICTURE_WAIT_MS);
   const words = useSharedValue(shown ? 1 : 0);
   const wordsStyle = useAnimatedStyle(() => ({ opacity: words.value }));
   useEffect(() => {
@@ -158,6 +162,7 @@ export function ShowEmpty({ object, title, body, action, small }: { object: Cove
   const [left, setLeft] = useState(2);
   const ready = left <= 0;
   const arrived = () => setLeft((n) => n - 1);
+  useRouteBusy(!ready, PICTURE_WAIT_MS);
   const seen = useSharedValue(0);
   const seenStyle = useAnimatedStyle(() => ({ opacity: seen.value }));
   useEffect(() => {

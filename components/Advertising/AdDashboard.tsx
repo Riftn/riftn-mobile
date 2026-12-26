@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import LoadErrorState from '../ui/LoadErrorState';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { feedbackCopy } from '../../i18n/adFeedback';
@@ -43,7 +44,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
           <Text style={s.text} numberOfLines={1}>{c.name}</Text>
         </Pressable>)}
     </ScrollView>
-    {inbox.isError && <Text accessibilityRole="alert" style={s.text}>{t('common.failedToLoad')} · {t('common.tryAgain')}</Text>}
+    {inbox.isError && <LoadErrorState compact onRetry={inbox.refetch} />}
     {result && <>
       {openInbox ? <>
         <View style={s.row}>

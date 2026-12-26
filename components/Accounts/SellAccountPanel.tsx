@@ -45,6 +45,7 @@ import {
   useResumeAccountClaim,
 } from "../../hooks/useAccountMarket";
 import type { AccountSale, MyAccountListing } from "../../services/account-market.service";
+import LoadErrorState from "../ui/LoadErrorState";
 
 interface Props {
   isAuthed: boolean;
@@ -55,7 +56,7 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { data: config } = useAccountMarketConfig();
-  const { data: mine, isLoading } = useMyAccountMarket(isAuthed);
+  const { data: mine, isLoading, refetch } = useMyAccountMarket(isAuthed);
   const createListing = useCreateAccountListing();
   const cancelListing = useCancelAccountListing();
   const resumeClaim = useResumeAccountClaim();
@@ -91,6 +92,9 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
       <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0 }} />
     );
   }
+
+  // Nothing known about this account yet: a sell form would be guessing.
+  if (!mine) return <LoadErrorState onRetry={refetch} />;
 
   const minPrice = config?.minPriceDhb ?? 1000;
   const maxPrice = config?.maxPriceDhb ?? Number.MAX_SAFE_INTEGER;

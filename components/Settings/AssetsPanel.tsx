@@ -9,6 +9,7 @@
  * is the wallet tab.
  */
 import React, { useCallback, useMemo, useState } from 'react';
+import LoadErrorState from '../ui/LoadErrorState';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
@@ -60,10 +61,7 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
   const [limit, setLimit] = useState(5);
   if (unavailable) return <Text style={authText.body}>{t('postInfo.unavailable')}</Text>;
   if (query.isError) return (
-    <View className="p-4">
-      <Text style={authText.body}>{t('common.somethingWentWrong')}</Text>
-      <AuthTextButton label={t('common.retry')} onPress={() => query.refetch()} />
-    </View>
+    <LoadErrorState compact onRetry={query.refetch} />
   );
   if (!rows) return <PageContentSkeleton section={false} shape="controls" count={2} style={{ paddingHorizontal: 16, paddingVertical: 8 }} />;
   if (!rows.length) return <>{empty}</>;

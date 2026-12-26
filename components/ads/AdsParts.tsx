@@ -1,15 +1,15 @@
 /** The small pieces every Ads Manager view shares. */
 import React from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
-import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { useAppTheme } from "../../context/ThemeContext";
 import { TokenAmount } from "../common/TokenAmount";
-import { KitButton, PageEmpty, PageSection, useKitColors } from "../page/PageKit";
+import { useKitColors } from "../page/PageKit";
 import { TOKENS_PER_USD } from "../../libs/adsManager";
 import { useAdPayWith } from "../../libs/adsPrefs";
 import { formatCount } from "../../libs/format-count";
@@ -119,8 +119,7 @@ export function AdSheet({ visible, onClose, onDismiss, locked, title, subtitle, 
 
 /** Never say "no ads yet" when they only failed to load. */
 export function AdsFailed({ retry }: { retry: () => void }) {
-  const { t } = useTranslation();
-  return <PageSection><PageEmpty icon="ads" title={t("ads.loadFailed")} action={<KitButton label={t("common.retry")} onPress={retry} />} /></PageSection>;
+  return <LoadErrorState onRetry={retry} />;
 }
 
 export function AdBar({ part, style }: { part: number; style?: StyleProp<ViewStyle> }) {

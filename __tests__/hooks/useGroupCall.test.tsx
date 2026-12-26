@@ -6,6 +6,7 @@ const mockCreate = jest.fn();
 const mockWalletSession = jest.fn(); const mockPush = jest.fn();
 const mockCheck = jest.fn(); const mockTrack = jest.fn();
 const mockToastInfo = jest.fn(); const mockToastWarning = jest.fn();
+let mockSync: () => void;
 let mockPresence: Record<string, unknown[]> = {};
 let mockWallet = '0xabcdef0123456789abcdef0123456789abcdef01';
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { walletAddress: mockWallet } }) }));
@@ -30,7 +31,7 @@ jest.mock('../../services/supabase', () => ({
       select: () => { const q = { eq: () => q, order: () => q, limit: () => q, single: () => mockCheck() }; return q; },
     }),
     channel: () => { const c: any = {
-      on: (type: string, _filter: unknown, cb: () => void) => { if (type === 'presence') c.sync = cb; return c; },
+      on: (type: string, _filter: unknown, cb: () => void) => { if (type === 'presence') mockSync = c.sync = cb; return c; },
       subscribe: (handler?: (status: string) => void) => { handler?.('SUBSCRIBED'); c.sync?.(); return c; },
       presenceState: () => mockPresence, track: (...args: unknown[]) => mockTrack(...args), untrack: jest.fn(),
     }; return c; },
@@ -59,7 +60,7 @@ beforeEach(() => {
   mockCheck.mockResolvedValue({ data: null });
   mockWalletSession.mockResolvedValue({ token: 'signed' }); mockPush.mockResolvedValue({ success: true });
   Object.defineProperty(AppState, 'currentState', { configurable: true, writable: true, value: 'active' });
-  engine = Object.fromEntries(['initialize', 'registerEventHandler', 'unregisterEventHandler', 'setChannelProfile', 'setClientRole', 'enableAudio', 'enableLocalAudio', 'muteLocalAudioStream', 'setDefaultAudioRouteToSpeakerphone', 'setEnableSpeakerphone', 'enableVideo', 'enableLocalVideo', 'startPreview', 'stopPreview', 'muteLocalVideoStream', 'joinChannel', 'leaveChannel', 'release', 'switchCamera', 'enableAudioVolumeIndication'].map(name => [name, jest.fn(() => 0)]));
+  engine = Object.fromEntries(['initialize', 'registerEventHandler', 'unregisterEventHandler', 'setChannelProfile', 'setClientRole', 'enableAudio', 'enableLocalAudio', 'muteLocalAudioStream', 'setDefaultAudioRouteToSpeakerphone', 'setEnableSpeakerphone', 'enableVideo', 'enableLocalVideo', 'startPreview', 'stopPreview', 'muteLocalVideoStream', 'joinChannel', 'updateChannelMediaOptions', 'leaveChannel', 'release', 'switchCamera', 'enableAudioVolumeIndication'].map(name => [name, jest.fn(() => 0)]));
   engine.registerEventHandler.mockImplementation(h => { handler = h; });
   mockCreate.mockReturnValue(engine);
   mockInsert.mockResolvedValue({ data: [{ id: 'ring-1' }, { id: 'ring-2' }], error: null });
@@ -139,6 +140,10 @@ it('stops every ringing phone when nobody answers', async () => {
 it('joins without ringing anyone and keeps the room open while you wait', async () => {
   const { result } = renderHook(useCall);
   await join(result, 'video');
+  const uid = groupCallUid(mockWallet);
+  expect(mockToken).toHaveBeenCalledWith(`group-call-${GROUP}`, 'publisher', uid, mockWallet);
+  expect(engine.joinChannel).toHaveBeenCalledWith('token', `group-call-${GROUP}`, uid, expect.objectContaining({ publishCameraTrack: true }));
+  expect(result.current.isCallActive).toBe(false);
   act(() => { handler.onJoinChannelSuccess({}, 0); });
   expect(result.current.isCallActive).toBe(true);
   expect(result.current.isRinging).toBe(false);
@@ -147,6 +152,37 @@ it('joins without ringing anyone and keeps the room open while you wait', async 
   expect(mockTrack).toHaveBeenLastCalledWith({ uid: groupCallUid(mockWallet), wallet: mockWallet, type: 'video', cam: true });
   await act(async () => { jest.advanceTimersByTime(120_000); await flush(); });
   expect(result.current.currentCall).not.toBeNull();
+});
+
+it('does not open media when the room token is refused', async () => {
+  mockToken.mockRejectedValueOnce(new Error('Access denied'));
+  const { result } = renderHook(useCall);
+  await join(result, 'video');
+  expect(mockCreate).not.toHaveBeenCalled();
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('releases the engine when a video room join fails', async () => {
+  engine.joinChannel.mockReturnValueOnce(-1);
+  const { result } = renderHook(useCall);
+  await join(result, 'video');
+  expect(engine.release).toHaveBeenCalledTimes(1);
+  expect(mockTrack).not.toHaveBeenCalled();
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('keeps a reconnecting room and releases it on terminal failure', async () => {
+  const { result } = renderHook(useCall);
+  await join(result, 'video');
+  act(() => handler.onJoinChannelSuccess({}, 0));
+  act(() => handler.onConnectionStateChanged({}, 4));
+  expect(result.current.isReconnecting).toBe(true);
+  act(() => handler.onConnectionStateChanged({}, 3));
+  expect(result.current.isReconnecting).toBe(false);
+  await act(async () => { handler.onConnectionStateChanged({}, 5); await flush(); });
+  expect(engine.leaveChannel).toHaveBeenCalledTimes(1);
+  expect(engine.release).toHaveBeenCalledTimes(1);
+  expect(result.current.currentCall).toBeNull();
 });
 
 it('refuses a full room before any call screen opens', async () => {
@@ -158,15 +194,36 @@ it('refuses a full room before any call screen opens', async () => {
   expect(mockToastWarning).toHaveBeenCalledTimes(1);
 });
 
-it('joins with the camera off when every camera slot is taken, and will not turn it on', async () => {
+it('joins without capture until a camera slot opens and the member taps Camera', async () => {
   mockPresence = room(GROUP_CALL_MAX_CAMERAS, true);
+  engine.startPreview.mockImplementation(() => { throw new Error('Camera unavailable'); });
   const { result } = renderHook(useCall);
   await join(result, 'video');
   expect(result.current.isCameraOff).toBe(true);
+  expect(engine.startPreview).not.toHaveBeenCalled();
+  expect(engine.enableLocalVideo).not.toHaveBeenCalledWith(true);
+  expect(engine.joinChannel.mock.calls[0][3]).toMatchObject({ publishCameraTrack: false, autoSubscribeVideo: true });
+  act(() => handler.onJoinChannelSuccess({}, 0));
+  expect(result.current.isCallActive).toBe(true);
   expect(result.current.groupCamerasFull).toBe(true);
   expect(mockTrack).toHaveBeenLastCalledWith({ uid: groupCallUid(mockWallet), wallet: mockWallet, type: 'video', cam: false });
   act(() => { result.current.toggleCamera(); });
   expect(result.current.isCameraOff).toBe(true);
   // Once on joining, once for the refused tap.
   expect(mockToastInfo).toHaveBeenCalledTimes(2);
+
+  mockPresence = {};
+  act(() => mockSync());
+  expect(engine.startPreview).not.toHaveBeenCalled();
+  engine.startPreview.mockReturnValue(0);
+  engine.updateChannelMediaOptions.mockReturnValueOnce(-1);
+  await act(async () => { await result.current.toggleCamera(); });
+  expect(engine.enableLocalVideo).toHaveBeenLastCalledWith(false);
+  expect(result.current.isCallActive).toBe(true);
+  expect(result.current.isCameraOff).toBe(true);
+  expect(mockTrack).toHaveBeenLastCalledWith(expect.objectContaining({ cam: false }));
+  await act(async () => { await result.current.toggleCamera(); });
+  expect(engine.updateChannelMediaOptions).toHaveBeenCalledWith(expect.objectContaining({ publishCameraTrack: true }));
+  expect(result.current.isCameraOff).toBe(false);
+  expect(mockTrack).toHaveBeenLastCalledWith(expect.objectContaining({ cam: true }));
 });

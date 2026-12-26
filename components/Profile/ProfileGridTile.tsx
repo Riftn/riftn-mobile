@@ -10,6 +10,7 @@ import { useFeedSurfaceActive } from "../../libs/visualActivity";
 import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
 import { useAppTheme } from "../../context/ThemeContext";
+import { skeletonFill } from "../../libs/skeleton-fill";
 import { resolveContentType } from "../Home/FeedCard";
 import { isReelVideo } from "../../libs/profileReel";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -92,7 +93,7 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
   const { t } = useTranslation();
   const drag = useGridDrag();
   const hasGrip = !!drag && index != null && !pinned && !(item as any).isRepost;
-  const { theme } = useAppTheme();
+  const { theme, isLight, isMinimal, skin, accent } = useAppTheme();
   // Marked mature: covered here as in the feed. The owner arranging their own
   // posts sees them as they are, except where the store build never shows any.
   const mature = useMatureCovered(item.contentRating);
@@ -219,8 +220,11 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
   } else {
     const isLive = kind === "live";
     const multi = kind === "photo" && images.length > 1;
+    // Until its picture is in, the tile keeps the wash the grid waited in: it
+    // went from that wash to a black square and only then to the picture.
+    const waiting = cover ? skeletonFill({ isLight, isMinimal, skin, accent }) : isOsaka ? "rgba(17,14,28,0.82)" : "#111111";
     body = (
-      <View className="dark-surface" style={[styles.fill, { backgroundColor: isOsaka ? "rgba(17,14,28,0.82)" : "#111111" }]}>
+      <View className="dark-surface" style={[styles.fill, { backgroundColor: waiting }]}>
         {!!cover && <SmartImage source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={id} transition={0} />}
         <View style={[StyleSheet.absoluteFill, styles.shade]} pointerEvents="none" />
         {isLive ? (

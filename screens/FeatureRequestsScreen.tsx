@@ -2036,7 +2036,7 @@ function FeatureRequestsBoard() {
           }
           ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <BoardSkeleton /> : showListError ? (
             <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
-              <Text style={styles.emptyTitle}>{t("features.loadFailed")}</Text>
+              <Text style={styles.emptyTitle}>{t("common.failedToLoad")}</Text>
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
             </ThemePanel>
           ) : <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
@@ -2111,7 +2111,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  promptFilename: { fontSize: 10, color: "#A1A1AA", marginTop: 4 },
+  promptFilename: { fontSize: 11, color: "#A1A1AA", marginTop: 4 },
   promptToolbar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginVertical: 12, gap: 8 },
   promptAttach: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 12 },
   promptAttachText: { color: "#A1A1AA", fontSize: 14, fontWeight: "500" },
@@ -2221,7 +2221,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: "rgba(255,255,255,0.10)",
   },
-  tabBadgeText: { color: "rgba(255,255,255,0.7)", fontSize: 9.5, fontWeight: "600" },
+  tabBadgeText: { color: "rgba(255,255,255,0.8)", fontSize: 10, fontWeight: "600" },
 
   // Category pills + sort tabs.
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },

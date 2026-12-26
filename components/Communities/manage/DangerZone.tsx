@@ -35,6 +35,7 @@ import { MemberIdentity } from "./MemberIdentity";
 import { getCommunityAbilities } from "../../../libs/community-permissions";
 import { ScreenNames } from "../../../navigation/ScreenNames";
 import type { Community, CommunityMember } from "../../../types/community";
+import LoadErrorState from "../../ui/LoadErrorState";
 
 const PAGE_SIZE = 30;
 
@@ -52,7 +53,7 @@ export function DangerZone({ community, membership, onClose }: DangerZoneProps) 
     [community, membership],
   );
   const moderation = useCommunityModeration(community.id);
-  const { data: members, isLoading } = useCommunityMembersQuery(community.id);
+  const { data: members, isLoading, isError, refetch } = useCommunityMembersQuery(community.id);
 
   const [search, setSearch] = useSurfaceDraft("components/Communities/manage/DangerZone.tsx:search", "", draftIdentity(community));
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -184,6 +185,8 @@ export function DangerZone({ community, membership, onClose }: DangerZoneProps) 
 
         {isLoading ? (
           <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+        ) : isError && !members ? (
+          <LoadErrorState compact onRetry={refetch} />
         ) : shown.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
             {search.trim()

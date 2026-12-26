@@ -4,6 +4,7 @@
  * FeatureDeviceInfo.
  */
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFeatureDeviceInfo } from "../../hooks/useFeatureRequests";
@@ -56,7 +57,7 @@ function show(value: unknown): string {
 export default function DeviceInfoPanel({ featureId }: { featureId: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data, isLoading, error } = useFeatureDeviceInfo(featureId, open);
+  const { data, isLoading, error, refetch } = useFeatureDeviceInfo(featureId, open);
 
   const rows = data
     ? [
@@ -87,7 +88,7 @@ export default function DeviceInfoPanel({ featureId }: { featureId: string }) {
           {isLoading ? (
             <ActivityIndicator size="small" color="#A1A1AA" />
           ) : error ? (
-            <Text style={styles.error}>{t("features.deviceInfoError", "Couldn't load device info")}</Text>
+            <LoadErrorState compact onRetry={refetch} />
           ) : !data ? (
             <Text style={styles.note}>{t("features.deviceInfoNone", "No device info for this request")}</Text>
           ) : (
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 8 },
   title: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
-  owners: { color: "#71717A", fontSize: 10, marginLeft: "auto" },
+  owners: { color: "#71717A", fontSize: 11, marginLeft: "auto" },
   body: {
     paddingHorizontal: 10,
     paddingBottom: 10,
@@ -138,6 +139,5 @@ const styles = StyleSheet.create({
   label: { color: "#808089", fontSize: 12, width: 104, flexShrink: 0 },
   value: { color: "#E4E4E7", fontSize: 12, flex: 1, minWidth: 0, ...({ wordBreak: "break-all" } as object) },
   note: { color: "#808089", fontSize: 12 },
-  error: { color: "#F87171", fontSize: 12 },
   errorLine: { color: "#F59E0B", fontSize: 11, fontFamily: "monospace", marginTop: 2 },
 });

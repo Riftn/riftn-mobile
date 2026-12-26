@@ -48,7 +48,7 @@ export interface TvRequest {
 }
 
 /** Everything waiting for this account to answer. Never returns expired rows. */
-export async function getPendingTvRequests(): Promise<TvRequest[]> {
+export async function getPendingTvRequests(): Promise<TvRequest[] | null> {
   try {
     const res = await apiClient.get<{ requests?: TvRequest[] }>("/tv/requests/pending", {
       isAuthRequired: true,
@@ -56,7 +56,7 @@ export async function getPendingTvRequests(): Promise<TvRequest[]> {
     return Array.isArray(res?.requests) ? res.requests : [];
   } catch (e) {
     log.warn("getPendingTvRequests failed", e);
-    return [];
+    return null;
   }
 }
 

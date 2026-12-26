@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import MotionClipPlayer from '../../components/Assistant/MotionClipPlayer';
 import { FEED_BUFFER_OPTIONS } from '../../libs/videoBuffering';
 
@@ -12,7 +12,7 @@ jest.mock('react-native', () => ({
 
 const mockPlayers = new Set<any>();
 jest.mock('expo-video', () => ({
-  VideoView: require('react-native').View,
+  VideoView: (props: object) => require('react').createElement('Video', props),
   useVideoPlayer: (_source: string, setup: (player: any) => void) => {
     const React = require('react');
     const [player] = React.useState(() => {
@@ -24,6 +24,8 @@ jest.mock('expo-video', () => ({
     return player;
   },
 }));
+jest.mock('../../components/common/SmartImage', () => ({ __esModule: true, default: () => null }));
+jest.mock('../../components/page/PageKit', () => ({ useKitColors: () => ({ isMinimal: false, hairline: '#333', chipBg: '#222', activeBg: '#fff', activeInk: '#000' }) }));
 jest.mock('@react-native-community/slider', () => require('react-native').View);
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
@@ -38,4 +40,13 @@ it('allocates the capped original only for comparison and releases players on cl
   expect(mockPlayers.size).toBe(1);
   screen.unmount();
   expect(mockPlayers.size).toBe(0);
+});
+
+it('keeps the poster up, without video buttons, until the clip has a picture of its own', () => {
+  const clip = { url: 'https://media.test/original.mp4', poster: 'https://media.test/poster.jpg', variants: [] } as any;
+  const screen = render(<MotionClipPlayer clip={clip} width={300} />);
+  const video = () => screen.UNSAFE_getByType('Video' as any);
+  expect(video().props.nativeControls).toBe(false);
+  act(() => video().props.onFirstFrameRender());
+  expect(video().props.nativeControls).toBe(true);
 });

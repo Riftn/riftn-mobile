@@ -55,7 +55,7 @@ export function useVideoSegments(tokenId: string | number | undefined, enabled: 
   // would otherwise skip twice, and a nested segment would fight the outer one.
   const segments = useMemo(() => mergeSegments(query.data ?? []), [query.data]);
 
-  return { segments, isLoading: query.isLoading };
+  return { segments, isLoading: query.isLoading, failed: query.isLoadingError, refetch: query.refetch };
 }
 
 /** Overlapping or adjacent segments collapse into one. */

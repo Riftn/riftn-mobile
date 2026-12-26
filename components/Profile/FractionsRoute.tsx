@@ -176,7 +176,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
   const emptyComponent = isLoading ? (
     <View style={styles.underTabs}><ProfileTilesLoading columns={2} count={4} ratio={5 / 7} gap={12} radius={12} /></View>
   ) : isError ? (
-    <ProfileTabError message={t("fractions.loadFailed")} onRetry={() => refetch()} />
+    <ProfileTabError onRetry={() => refetch()} />
   ) : noCards ? (
     <>
       <ProfileEmptyState

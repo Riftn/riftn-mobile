@@ -38,6 +38,7 @@ import {
   useUsernameHoldings,
 } from '../../hooks/useUsernameMarket';
 import type { UsernameHolding } from '../../services/username-market.service';
+import LoadErrorState from "../ui/LoadErrorState";
 
 interface Props {
   isAuthed: boolean;
@@ -49,7 +50,7 @@ interface Props {
 const UsernameVaultPanel: React.FC<Props> = ({ isAuthed, onSignIn, onSell }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { data: held, isLoading } = useUsernameHoldings(isAuthed);
+  const { data: held, isLoading, refetch } = useUsernameHoldings(isAuthed);
 
   if (!isAuthed) {
     return (
@@ -66,6 +67,8 @@ const UsernameVaultPanel: React.FC<Props> = ({ isAuthed, onSignIn, onSell }) => 
       <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} />
     );
   }
+
+  if (!held) return <LoadErrorState onRetry={refetch} />;
 
   const names = held || [];
   const owned = names.filter(h => h.acquiredVia !== 'original').length;

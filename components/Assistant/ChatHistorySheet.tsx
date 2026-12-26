@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import LoadErrorState from '../ui/LoadErrorState';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import { useTranslation } from 'react-i18next';
@@ -41,6 +42,10 @@ interface ChatHistorySheetProps {
   visible: boolean;
   onClose: () => void;
   conversations: ConversationEntry[];
+  loading?: boolean;
+  /** The account's own list could not be read. */
+  failed?: boolean;
+  onRetry?: () => unknown;
   onSelect: (entry: ConversationEntry) => void;
   onDelete: (entry: ConversationEntry) => void;
   onClearAll: () => void;
@@ -127,6 +132,9 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
   visible,
   onClose,
   conversations,
+  loading,
+  failed,
+  onRetry,
   onSelect,
   onDelete,
   onClearAll,
@@ -143,6 +151,8 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
   const [activeTab, setActiveTab] = useState<'chats' | 'media'>('chats');
   const [media, setMedia] = useState<AssistantMediaItem[]>([]);
   const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const [mediaTries, setMediaTries] = useState(0);
 
   // Fetched on open, as web does — the list is small and this keeps a media
   // item generated seconds ago from being missing.
@@ -150,17 +160,19 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
     if (!visible || !walletAddress) return;
     let cancelled = false;
     setMediaLoading(true);
+    setMediaFailed(false);
     fetchAssistantMedia(walletAddress)
       .then((items) => {
         if (!cancelled) setMedia(items);
       })
+      .catch(() => { if (!cancelled) setMediaFailed(true); })
       .finally(() => {
         if (!cancelled) setMediaLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [visible, walletAddress]);
+  }, [visible, walletAddress, mediaTries]);
 
   useEffect(() => {
     if (!visible) setActiveTab('chats');
@@ -322,6 +334,8 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
           {activeTab === 'media' ? (
             media.length === 0 && mediaLoading ? (
               <PageContentSkeleton section shape="tiles" count={6} columns={MEDIA_COLUMNS} style={{ paddingVertical: 12 }} />
+            ) : media.length === 0 && mediaFailed ? (
+              <LoadErrorState compact onRetry={() => setMediaTries((n) => n + 1)} />
             ) : media.length === 0 ? (
               <View style={s.empty}>
                 <EmptyArt icon="images" />
@@ -342,6 +356,10 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
                 renderItem={renderMedia}
               />
             )
+          ) : conversations.length === 0 && loading ? (
+            <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
+          ) : conversations.length === 0 && failed && onRetry ? (
+            <LoadErrorState compact onRetry={onRetry} />
           ) : conversations.length === 0 ? (
             <View style={s.empty}>
               <EmptyArt icon="assistant" />

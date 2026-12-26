@@ -229,8 +229,8 @@ export function SupportersTab() {
           {isLoading ? <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} /> : !data ? (
             <PageEmpty
               icon="stats"
-              title={t("supporters.loadFailed", { defaultValue: "Couldn't load your supporters" })}
-              action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />}
+              title={t("common.failedToLoad")}
+              action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void refetch()} />}
             />
           ) : !people.length ? (
             <Text style={[styles.empty, rtl && RTL_ALIGN]}>{t("supporters.empty", { defaultValue: "Nobody tipped in this time." })}</Text>

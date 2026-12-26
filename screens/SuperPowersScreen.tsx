@@ -34,7 +34,7 @@ import { useBadgeTierLabel } from "../i18n/badge-tier-label";
 import { localizeSuperPower } from "../i18n/superpower-copy";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, ThemeIcon, ScenePane, useFlatPage } from "../components/page/PageKit";
+import { KitButton, PageSection, ThemeIcon, ScenePane, useFlatPage } from "../components/page/PageKit";
 import { badgeImage } from "../libs";
 import { BadgeProgress } from "../components/Badge/BadgeProgress";
 import {
@@ -57,6 +57,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -76,7 +77,7 @@ export default function SuperPowersScreen() {
     isError: statusFailed,
     refetch: refetchStatus,
   } = useSuperpowers();
-  const { data: ladder, isLoading: loadingLadder } = useSuperpowerLadder();
+  const { data: ladder, isLoading: loadingLadder, isLoadingError: ladderFailed, refetch: refetchLadder } = useSuperpowerLadder();
   const cancelBoost = useCancelBoost();
 
   // The public ladder carries every power; the signed-in one adds `unlocked`.
@@ -271,10 +272,7 @@ export default function SuperPowersScreen() {
 
         {/* ── Your allowance ───────────────────────────────────────────── */}
         {loadingStatus ? null : statusFailed && !status ? (
-          <PageEmpty
-            title={t("superpowers.loadFailed")}
-            action={<KitButton label={t("common.tryAgain")} onPress={() => void refetchStatus()} />}
-          />
+          <LoadErrorState onRetry={() => { void refetchStatus(); if (ladderFailed) void refetchLadder(); }} />
         ) : DIGITAL_PURCHASES_ENABLED ? (
           <PageSection>
             {status?.tier ? (
@@ -294,11 +292,13 @@ export default function SuperPowersScreen() {
         ) : null}
 
         {/* ── The ladder ───────────────────────────────────────────────── */}
-        <PageSection title={t("superpowers.whatEachTierGrants")}>
+        {ladderFailed && statusFailed && !status ? null : <PageSection title={t("superpowers.whatEachTierGrants")}>
         {loadingLadder ? (
           <View style={styles.loading}>
             <PageContentSkeleton />
           </View>
+        ) : ladderFailed ? (
+          <LoadErrorState compact onRetry={refetchLadder} />
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
             {ladderTiers.map((tier, index) => {
@@ -321,7 +321,7 @@ export default function SuperPowersScreen() {
 
         {/* The honest sentence, once, where the numbers are. */}
         <Text style={[styles.footnote, { marginTop: 12 }]}>{t("superpowers.rotationNote")}</Text>
-        </PageSection>
+        </PageSection>}
       </ScrollView>
 
       {/* Buying and spending stay out of the App Store build. Team up is free
@@ -550,10 +550,10 @@ const styles = StyleSheet.create({
   },
   historySubject: { flex: 1, minWidth: 0 },
   historySubjectText: { color: systemColors.foreground, fontSize: 13 },
-  historyDate: { color: systemColors.mutedForeground, fontSize: 10.5, marginTop: 3 },
+  historyDate: { color: systemColors.mutedForeground, fontSize: 11, marginTop: 3 },
   historyResult: { alignItems: "flex-end" },
   historyResultText: { color: "#E4E4E7", fontSize: 12, fontWeight: "500" },
-  historyState: { color: systemColors.mutedForeground, fontSize: 10, marginTop: 2 },
+  historyState: { color: systemColors.mutedForeground, fontSize: 11, marginTop: 2 },
 
   table: {
     borderWidth: 1,

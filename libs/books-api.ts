@@ -212,13 +212,31 @@ export const BOOK_COVER_URL = (slug: string, card = false, chapterNo?: number) =
 export const BOOK_PAGE_URL = (slug: string, no?: number) =>
   `https://riftn.com/app/book/${encodeURIComponent(slug)}${no ? `/${no}` : ''}`;
 
+/** Books this phone has already been given, so a tapped one opens with its cover and name. */
+const known = new Map<string, Book>();
+export const knownBook = (slug: string): Book | undefined => known.get(slug);
+export function rememberBooks(...books: (Book | null | undefined)[]) {
+  for (const book of books) if (book?.slug) known.set(book.slug, book);
+}
+
 export const booksApi = {
-  home: () => call<BooksHome>('/home'),
+  home: async () => {
+    const home = await call<BooksHome>('/home');
+    rememberBooks(
+      ...(home.classics ?? []), ...(home.serials ?? []), ...(home.fresh ?? []), ...(home.top ?? []),
+      ...[...(home.library ?? []), ...(home.continue ?? [])].map((item) => item.book),
+    );
+    return home;
+  },
   list: (params: { tab?: string; genre?: string; q?: string; author?: string; limit?: number }) =>
-    call<{ items: ShelfItem[] }>('/list', { params: { tab: params.tab, genre: params.genre, q: params.q || undefined, author: params.author, limit: params.limit } }),
-  feed: () => call<{ items: FeedChapter[] }>('/feed'),
-  detail: (slug: string) => call<BookDetail>(`/b/${encodeURIComponent(slug)}`),
-  chapter: (slug: string, no: number) => call<ChapterRead>(`/b/${encodeURIComponent(slug)}/c/${no}`),
+    call<{ items: ShelfItem[] }>('/list', { params: { tab: params.tab, genre: params.genre, q: params.q || undefined, author: params.author, limit: params.limit } })
+      .then((page) => { rememberBooks(...(page.items ?? []).map((item) => item.book)); return page; }),
+  feed: () => call<{ items: FeedChapter[] }>('/feed')
+    .then((page) => { rememberBooks(...(page.items ?? []).map((item) => item.book)); return page; }),
+  detail: (slug: string) => call<BookDetail>(`/b/${encodeURIComponent(slug)}`)
+    .then((detail) => { rememberBooks(detail.book); return detail; }),
+  chapter: (slug: string, no: number) => call<ChapterRead>(`/b/${encodeURIComponent(slug)}/c/${no}`)
+    .then((read) => { rememberBooks(read.book); return read; }),
   mine: () => authed<{ items: Book[] }>('/mine'),
   create: (body: BookInput) => authed<Book>('', { method: 'POST', body }),
   update: (id: string, body: BookInput) => authed<Book>(`/${id}`, { method: 'PATCH', body }),

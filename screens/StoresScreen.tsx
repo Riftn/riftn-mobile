@@ -298,12 +298,12 @@ export default function StoresScreen() {
           }
           ListEmptyComponent={
             shelves ? null : isLoading ? (
-              <PageContentSkeleton count={7} />
+              <PageContentSkeleton shape="tiles" count={4} />
             ) : isError ? (
               <PageEmpty
                 icon="stores"
-                title={t("stores.loadFailed")}
-                action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
+                title={t("common.failedToLoad")}
+                action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
               />
             ) : plain && canSell ? null : (
               // The large picture already says it when there is nothing at all.

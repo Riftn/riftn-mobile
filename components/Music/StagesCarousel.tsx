@@ -14,6 +14,8 @@
  */
 
 import React, { useCallback, useMemo, useRef } from "react";
+import PageContentSkeleton from "../common/PageContentSkeleton";
+import LoadErrorState from "../ui/LoadErrorState";
 import { FlatList, StyleSheet, Text, TouchableOpacity, View, type ListRenderItem } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTranslation } from "react-i18next";
@@ -23,7 +25,7 @@ import Avatar from "../common/Avatar";
 import { useStages } from "../../context/StageContext";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { storedAvatarSources } from "../../libs/misc";
-import type { AudioSpace } from "../../hooks/useStages";
+import { useStagesFailed, useStagesLoading, type AudioSpace } from "../../hooks/useStages";
 import { FEED_SIDE } from "../Home/feedLayout";
 import SectionHeader from "./SectionHeader";
 import StageCoverArt from "../Stages/StageCoverArt";
@@ -93,7 +95,9 @@ const stageKey = (item: AudioSpace) => item.id;
 
 const StagesCarousel: React.FC = () => {
   const { t } = useTranslation();
-  const { liveSpaces, openModal, joinSpace, guestListenSpace, currentSpace } = useStages();
+  const { liveSpaces, openModal, joinSpace, guestListenSpace, currentSpace, refreshSpaces } = useStages();
+  const failed = useStagesFailed();
+  const loading = useStagesLoading();
   const scrollGuard = useHorizontalScrollGuard();
 
   const openStages = useCallback(() => openModal("browse"), [openModal]);
@@ -147,7 +151,11 @@ const StagesCarousel: React.FC = () => {
   return (
     <View style={styles.section}>
       <SectionHeader icon="Mic" title={t("nav.stages")} count={liveSpaces.length} onSeeAll={openStages} />
-      {liveSpaces.length === 0 ? (
+      {liveSpaces.length === 0 && loading ? (
+        <PageContentSkeleton section count={1} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+      ) : liveSpaces.length === 0 && failed ? (
+        <LoadErrorState compact onRetry={refreshSpaces} />
+      ) : liveSpaces.length === 0 ? (
         <TouchableOpacity onPress={openStages} activeOpacity={0.85} style={styles.empty}>
           <View style={styles.emptyIcon}>
             <Icon name="Plus" size={20} color="rgba(255,255,255,0.6)" />

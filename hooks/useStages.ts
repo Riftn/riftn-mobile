@@ -211,10 +211,16 @@ export interface StageTranscript {
 
 // The first read of the stage lists has finished, whether or not it worked.
 let stagesAsked = false;
+// The latest read failed and none has worked yet: "no stages" would be a guess.
+let stagesFailed = false;
+let stagesRead = false;
 const askedListeners = new Set<() => void>();
-function markStagesAsked() {
-  if (stagesAsked) return;
+function markStagesAsked(ok: boolean) {
+  stagesRead = stagesRead || ok;
+  const failed = !stagesRead;
+  if (stagesAsked && failed === stagesFailed) return;
   stagesAsked = true;
+  stagesFailed = failed;
   askedListeners.forEach((notify) => notify());
 }
 function subscribeAsked(notify: () => void) {
@@ -224,6 +230,8 @@ function subscribeAsked(notify: () => void) {
 
 /** True until the live and upcoming stages have been read once. */
 export const useStagesLoading = () => useSyncExternalStore(subscribeAsked, () => !stagesAsked);
+/** True while the stages have been asked for and never arrived. */
+export const useStagesFailed = () => useSyncExternalStore(subscribeAsked, () => stagesFailed);
 
 export interface UseStagesReturn {
   liveSpaces: AudioSpace[];
@@ -611,10 +619,10 @@ export function useStages(): UseStagesReturn {
 
       if (scheduled.error) throw scheduled.error;
       setScheduledSpaces((scheduled.data as unknown as AudioSpace[]) || []);
+      markStagesAsked(true);
     } catch (err) {
       log.error("Error fetching stages:", err);
-    } finally {
-      markStagesAsked();
+      markStagesAsked(false);
     }
   }, []);
 

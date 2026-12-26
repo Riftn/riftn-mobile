@@ -34,7 +34,8 @@ import type { ScreenNames } from "../navigation/ScreenNames";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageTabs } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import PostsInfiniteList from "../components/Profile/PostsInfiniteList";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
@@ -721,10 +722,7 @@ const SavedPostsScreen: React.FC = () => {
               }
               ListEmptyComponent={
                 foldersError ? (
-                  <PageEmpty
-                    title={t("savedPosts.fetchFoldersFailed")}
-                    action={<KitButton variant="quiet" label={t("common.tryAgain")} onPress={() => fetchFoldersList()} />}
-                  />
+                  <LoadErrorState onRetry={() => fetchFoldersList()} />
                 ) : (
                   <PageEmpty icon="bookmarks" title={t("savedPosts.noCollections")} />
                 )

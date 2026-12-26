@@ -462,7 +462,7 @@ export default function AgentsScreen() {
         ) : isError ? (
           <PageEmpty
             icon="assistant"
-            title={t("agents.loadFailed")}
+            title={t("common.failedToLoad")}
             action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
           />
         ) : !agents?.length ? (

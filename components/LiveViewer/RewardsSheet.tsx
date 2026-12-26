@@ -5,6 +5,7 @@
  * of web's RewardsSheet.
  */
 import React, { useEffect, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -29,11 +30,13 @@ interface Props {
   balance: PointsBalance;
   rewards: LiveReward[];
   loading?: boolean;
+  /** The rewards could not be loaded; this asks again. */
+  onRetry?: () => unknown;
   /** Shown when the creator lets viewers give each other points. */
   onGive?: () => void;
 }
 
-export default function RewardsSheet({ visible, onClose, streamId, balance, rewards, loading, onGive }: Props) {
+export default function RewardsSheet({ visible, onClose, streamId, balance, rewards, loading, onRetry, onGive }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [picked, setPicked] = useState<string | null>(null);
@@ -83,6 +86,8 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
 
         {loading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
+        ) : onRetry ? (
+          <LoadErrorState compact onRetry={onRetry} />
         ) : rewards.length === 0 ? (
           <Text className="text-theme-neutrals-400 text-sm text-center py-4">{t("livePoints.noRewards")}</Text>
         ) : (

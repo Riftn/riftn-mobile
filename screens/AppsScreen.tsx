@@ -20,7 +20,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, SceneGlass, ScenePane } from "../components/page/PageKit";
+import { PageSection, SceneGlass, ScenePane } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -348,10 +349,7 @@ export default function AppsScreen() {
           <PageContentSkeleton style={{ marginTop: 24 }} />
         ) : apps.length === 0 && failed ? (
           <PageSection>
-            <PageEmpty
-              title={t("common.failedToLoad")}
-              action={<KitButton label={t("common.retry")} onPress={retry} />}
-            />
+            <LoadErrorState onRetry={retry} />
           </PageSection>
         ) : null}
       </ScrollView>

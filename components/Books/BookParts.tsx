@@ -23,7 +23,7 @@ export function useBooksCopy() {
   const { t } = useTranslation();
   return React.useCallback(
     (key: BooksCopyKey, opts?: Record<string, unknown>) =>
-      t(`books.${key}`, { defaultValue: BOOKS_COPY[key], ...opts }) as string,
+      t(`books.${key}`, { defaultValue: BOOKS_COPY[key], defaultValue_one: (BOOKS_COPY as Record<string, string>)[`${key}_one`], ...opts }) as string,
     [t],
   );
 }
@@ -107,11 +107,12 @@ export function BookCover({ book, width, rounded = 8, style }: { book: CoverBook
         importantForAccessibility="no-hide-descendants"
         style={[{ width, height, borderRadius: rounded, overflow: "hidden" }, style as object]}
       >
+        {/* Under a picture too: the page's paper shone through until it had loaded. */}
+        <LinearGradient colors={[p.top, p.bottom]} style={StyleSheet.absoluteFill} />
         {book.coverUrl ? (
-          <Image source={{ uri: book.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" />
+          <Image source={{ uri: book.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
         ) : (
           <>
-            <LinearGradient colors={[p.top, p.bottom]} style={StyleSheet.absoluteFill} />
             <LinearGradient
               colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0)"]}
               start={{ x: 0, y: 0.5 }}

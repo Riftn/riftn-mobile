@@ -22,6 +22,7 @@ import {
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { errorLine } from '../libs/friendly-error';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const percent = (span: number): DimensionValue => ((span * 100 / 6) + '%') as DimensionValue;
 
@@ -97,7 +98,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
   const [computerSeconds, setComputerSeconds] = useState(300);
   const [level, setLevel] = useState<SpendLevel>('normal');
   const listKey = ['spend', 'lobby', wallet];
-  const list = useQuery({ queryKey: listKey, queryFn: spendList, refetchInterval: focused ? 20_000 : false, enabled: focused });
+  const list = useQuery({ queryKey: listKey, queryFn: spendList, refetchInterval: pollLoaded(focused ? 20_000 : false), enabled: focused });
   const create = useMutation({
     mutationFn: spendCreate,
     onSuccess: ({ game }) => {
@@ -218,7 +219,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
   if (!game) {
     if (!detail.isError) return <PageContentSkeleton />;
     return (
-      <PageEmpty title={t('games.spend.unavailable')} action={
+      <PageEmpty icon="arcade" title={t('games.spend.unavailable')} action={
         <View style={styles.row}>
           {!wallet && <KitButton label={t('games.signIn')} onPress={signIn} />}
           <KitButton variant="quiet" label={t('games.spend.retry')} onPress={() => void detail.refetch()} />
@@ -362,7 +363,7 @@ export default function SpendScreen() {
             <>
               <Board />
               {wallet ? <Lobby key={wallet} wallet={wallet} open={id => navigation.push(ScreenNames.Spend, { game: id })} /> : (
-                <PageEmpty title={t('games.signInToPlay')} action={<KitButton label={t('games.signIn')} onPress={signIn} />} />
+                <PageEmpty icon="arcade" title={t('games.signInToPlay')} action={<KitButton label={t('games.signIn')} onPress={signIn} />} />
               )}
             </>
           )}

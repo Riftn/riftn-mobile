@@ -49,6 +49,6 @@ const styles = StyleSheet.create({
   bar: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.1)' },
   label: { flex: 1, color: '#fff', fontSize: 12 },
   probability: { color: '#fff', fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  timestamp: { color: '#a1a1aa', fontSize: 10 },
+  timestamp: { color: '#a1a1aa', fontSize: 11 },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

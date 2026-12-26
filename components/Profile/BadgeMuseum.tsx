@@ -22,8 +22,9 @@
  * with a progress ring and bar in that colour. Colours are written as hsla()
  * so the System Light pass leaves them alone.
  */
-import { FC, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Easing, Image, Linking, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { FC, useContext, useEffect, useMemo, useState } from "react";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
+import { Image, Linking, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
 import type { TFunction } from "i18next";
@@ -140,46 +141,27 @@ export function useMedalInk(): MedalInk {
 
 /** Medals rise into place in reading order; a ring fills as it lands. */
 function useRise(index: number | undefined) {
-  const v = useRef(new Animated.Value(index === undefined ? 1 : 0)).current;
+  const v = useSharedValue(index === undefined ? 1 : 0);
   useEffect(() => {
     if (index === undefined) return;
-    Animated.timing(v, {
-      toValue: 1,
-      duration: 460,
-      delay: index * 45,
-      easing: Easing.bezier(0.25, 0.8, 0.25, 1),
-      useNativeDriver: true,
-    }).start();
+    v.value = withDelay(index * 45, withTiming(1, { duration: 460, easing: Easing.bezier(0.25, 0.8, 0.25, 1) }));
   }, [index, v]);
-  return {
-    opacity: v,
-    transform: [
-      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
-      { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) },
-    ],
-  };
+  return useAnimatedStyle(() => ({
+    opacity: v.value,
+    transform: [{ translateY: (1 - v.value) * 8 }, { scale: 0.94 + v.value * 0.06 }],
+  }));
 }
 
 /** The glow behind an earned medal breathes slowly (the museum's podium). */
 function useBreathe(on: boolean | undefined) {
-  const v = useRef(new Animated.Value(on ? 0 : 1)).current;
+  const v = useSharedValue(on ? 0 : 1);
   useEffect(() => {
     if (!on) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(v, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    v.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }), -1, true);
+    return () => { v.value = 1; };
   }, [on, v]);
-  return on
-    ? {
-        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
-        transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] }) }],
-      }
-    : null;
+  const style = useAnimatedStyle(() => ({ opacity: 0.55 + v.value * 0.45, transform: [{ scale: 0.94 + v.value * 0.12 }] }));
+  return on ? style : null;
 }
 
 /**
@@ -548,8 +530,8 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 3, flexShrink: 0 }}>
                 {trophies.map((tr) => <TrophyArt key={tr.id} trophy={tr} size={size} />)}
                 {fanBadge ? <FanBadgeArt badge={fanBadge} size={size} /> : null}
-                {earned.slice(0, Math.max(0, (width < 380 ? 3 : 4) - (fanBadge ? 1 : 0) - trophies.length)).map((m, index) => (
-                  <Medal key={m.id} m={m} size={size} ink={ink} index={index} />
+                {earned.slice(0, Math.max(0, (width < 380 ? 3 : 4) - (fanBadge ? 1 : 0) - trophies.length)).map((m) => (
+                  <Medal key={m.id} m={m} size={size} ink={ink} />
                 ))}
               </View>
               <View style={{ zIndex: 1 }}>
@@ -594,8 +576,8 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
             {trophies.map((tr) => <TrophyArt key={tr.id} trophy={tr} size={medalSize} />)}
             {fanBadge ? <FanBadgeArt badge={fanBadge} size={medalSize} /> : null}
-            {earned.slice(0, medalSlots).map((m, index) => (
-              <Medal key={m.id} m={m} size={medalSize} ink={ink} index={index} />
+            {earned.slice(0, medalSlots).map((m) => (
+              <Medal key={m.id} m={m} size={medalSize} ink={ink} />
             ))}
             <Icon name="ChevronRight" size={16} color={isLight ? "#52525B" : "#A1A1AA"} />
           </View>

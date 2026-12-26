@@ -27,8 +27,7 @@ describe('mini app store', () => {
 
   it('shows a failed load with a retry, and can be pulled to refresh', () => {
     expect(store).toContain('apps.length === 0 && failed ? (');
-    expect(store).toContain('t("common.failedToLoad")');
-    expect(store).toContain('t("common.retry")');
+    expect(store).toContain('<LoadErrorState onRetry={retry} />');
     expect(store).toContain('refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => load(true)}');
     expect(store).toContain('setApps((prev) => prev ?? []);');
   });
@@ -44,7 +43,7 @@ describe('mini app player', () => {
   });
 
   it('gives the not-found page a close button and returns to the existing store', () => {
-    const notFound = player.slice(player.indexOf('if (app === null) {'), player.indexOf('<StatusBar'));
+    const notFound = player.slice(player.indexOf('if (app === null || failed) {'), player.indexOf('<StatusBar'));
     expect(notFound).toContain('onPress={close}');
     expect(notFound).toContain('accessibilityLabel={t("miniApps.host.close")}');
     expect(notFound).toContain('navigation.popTo(ScreenNames.Apps)');

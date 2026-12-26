@@ -31,6 +31,7 @@ import Avatar from "../common/Avatar";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { PUT_AWAY } from "../../libs/put-away";
+import LoadErrorState from "../ui/LoadErrorState";
 
 export interface ChartShelfRow {
   id: string;
@@ -60,6 +61,7 @@ function ChartShelf<S extends string>({
   onSort,
   rows,
   loading,
+  onRetry,
   emptyText,
   thumbs = "none",
   renderSelected,
@@ -78,6 +80,8 @@ function ChartShelf<S extends string>({
   onSort: (sort: NoInfer<S>) => void;
   rows: ChartShelfRow[];
   loading: boolean;
+  /** Set when the chart failed to load: shown instead of the empty line. */
+  onRetry?: () => unknown;
   emptyText: string;
   /** Artwork shape in the list: 16:9 posters, square logos, or none. */
   thumbs?: "none" | "wide" | "square";
@@ -220,6 +224,8 @@ function ChartShelf<S extends string>({
       {chips}
       {loading ? (
         skeleton
+      ) : onRetry && !selected && !query ? (
+        <LoadErrorState compact onRetry={onRetry} />
       ) : !selected ? (
         <View style={styles.empty}>
           <Text style={styles.emptyText}>

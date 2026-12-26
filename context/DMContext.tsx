@@ -428,5 +428,11 @@ export function useDMContext(): DMContextValue {
   return ctx;
 }
 
+/** Asks for the inbox again, only when it could not be read. For a sheet that lists its people anywhere in the app. */
+export function useRetryContacts(): (() => Promise<void>) | undefined {
+  const ctx = useContext(DMContext);
+  return ctx?.contactsError ? ctx.refreshContacts : undefined;
+}
+
 /** @deprecated — use useDMContext() */
 export const useDM = useDMContext;

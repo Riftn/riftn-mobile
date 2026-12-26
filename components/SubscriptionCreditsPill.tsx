@@ -97,7 +97,7 @@ const SubscriptionCreditsPill: React.FC = () => {
                 </View>
                 <View className="items-end">
                   <Text className="text-sm font-semibold text-white">{data.tokens.toLocaleString(undefined, { maximumFractionDigits: 2 })}</Text>
-                  <Text className="text-[10px] text-zinc-500">≈ {usd(data.usd)} USD</Text>
+                  <Text className="text-[11px] text-zinc-500">≈ {usd(data.usd)} USD</Text>
                 </View>
               </View>
               <View

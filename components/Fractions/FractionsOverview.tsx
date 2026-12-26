@@ -64,6 +64,7 @@ import { useBrowseListings, type StoreListing } from "../../hooks/useStores";
 import { personName, shortWallet } from "../../libs/person-name";
 import EmptyArt from "../ui/EmptyArt";
 import type { ThemeIconKey } from "../../theme/icons";
+import LoadErrorState from "../ui/LoadErrorState";
 
 export type OverviewSection = "browse" | "nfts" | "drops" | "accounts" | "usernames" | "stores" | "portfolio" | "activity";
 
@@ -155,7 +156,7 @@ function SkeletonTile({ index }: { index: number }) {
 }
 
 /** Same footprint as a row of tiles: the loading row and the empty message. */
-function RowFrame({ loading, icon, text, action }: { loading?: boolean; icon?: ThemeIconKey; text?: string; action?: React.ReactNode }) {
+function RowFrame({ loading, retry, icon, text, action }: { loading?: boolean; retry?: () => unknown; icon?: ThemeIconKey; text?: string; action?: React.ReactNode }) {
   if (loading) {
     return (
       <View style={[styles.row, styles.rowContent, styles.frameRow]} testID="overview-row-loading">
@@ -165,6 +166,7 @@ function RowFrame({ loading, icon, text, action }: { loading?: boolean; icon?: T
   }
   return (
     <View style={[styles.row, styles.empty]}>
+      {retry ? <LoadErrorState compact onRetry={retry} /> : null}
       {icon ? <EmptyArt icon={icon} size={40} /> : null}
       {text ? <Text className="text-theme-neutrals-400" style={styles.emptyText}>{text}</Text> : null}
       {action}
@@ -189,11 +191,12 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
   const { t } = useTranslation();
   const wallet = useFractionWallet();
   // Same query as the full Fractions view's default sort, so both share it.
-  const { data: listings = [], isLoading } = useMarketListings("newest", "");
+  const { data: listings = [], isLoading, isLoadingError, refetch } = useMarketListings("newest", "");
   // Whole posts (all 1,000 fractions, fixed price or auction) lead the row.
   const { data: wholes = [] } = useWholeSales("live");
   const [wholeSel, setWholeSel] = useState<WholeSale | null>(null);
   if (isLoading && !wholes.length) return <RowFrame loading />;
+  if (isLoadingError && !wholes.length) return <RowFrame retry={refetch} />;
   if (!listings.length && !wholes.length) return <RowFrame icon="fractions" text={t("fractions.noneForSale")} />;
   return (
     <>
@@ -276,6 +279,7 @@ const NftsRow = memo(function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget)
   }, [listings.data, showcase.data, t]);
   // Wait for both, so listings never land in front of mints already on screen.
   if (listings.isLoading || showcase.isLoading) return <RowFrame loading />;
+  if (!items.length && (listings.isLoadingError || showcase.isLoadingError)) return <RowFrame retry={() => { void listings.refetch(); void showcase.refetch(); }} />;
   if (!items.length) return <RowFrame icon="nfts" text={t("fractions.noneForSale")} />;
   return (
     <Row>
@@ -334,6 +338,7 @@ const DropsRow = memo(function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost:
       </Row>
     );
   }
+  if (drop.isLoadingError) return <RowFrame retry={() => { void drop.refetch(); void auctions.refetch(); }} />;
   return <RowFrame icon="nftmarket" text={t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })} />;
 });
 
@@ -349,13 +354,15 @@ const AccountsRow = memo(function AccountsRow({ onSignIn }: { onSignIn: () => vo
   const { t } = useTranslation();
   const { isSignedIn, needsUsername } = useAuthState();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading } = useBrowseAccounts({ search: "", sort: "newest" });
+  const { data, isLoading, isLoadingError, refetch } = useBrowseAccounts({ search: "", sort: "newest" });
   const [selected, setSelected] = useState<AccountListing | null>(null);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
   return (
     <>
       {isLoading ? (
         <RowFrame loading />
+      ) : isLoadingError ? (
+        <RowFrame retry={refetch} />
       ) : !rows.length ? (
         <RowFrame icon="accounts" text={t("accounts.noListings")} />
       ) : (
@@ -408,15 +415,17 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
   const { isSignedIn, needsUsername } = useAuthState();
   // Same query (and cache) as the full Browse view's first load.
   const query = useBrowseUsernames({ search: "", sort: "newest" });
-  const { data, isLoading, isError } = query;
+  const { data, isLoading, isLoadingError, refetch } = query;
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
   return (
     <>
       {isLoading ? (
         <RowFrame loading />
+      ) : isLoadingError ? (
+        <RowFrame retry={refetch} />
       ) : !rows.length ? (
-        <RowFrame icon="usernames" text={isError ? t("usernames.loadFailed") : t("usernames.noListings")} />
+        <RowFrame icon="usernames" text={t("usernames.noListings")} />
       ) : (
         <Row>
           {rows.map((l) => (
@@ -458,9 +467,10 @@ const StoresRow = memo(function StoresRow() {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   // Same query (and cache) as the Stores browse grid's first load.
-  const { data, isLoading } = useBrowseListings("all", "newest", "");
+  const { data, isLoading, isLoadingError, refetch } = useBrowseListings("all", "newest", "");
   const rows = (data ?? []).slice(0, ROW_MAX);
   if (isLoading) return <RowFrame loading />;
+  if (isLoadingError) return <RowFrame retry={refetch} />;
   if (!rows.length) return <RowFrame icon="stores" text={t("fractions.storesNoneForSale", { defaultValue: "Nothing in the stores yet" })} />;
   const usd = (n: number) => `$${Number(n).toLocaleString(appLocale(), { maximumFractionDigits: 2 })}`;
   return (
@@ -491,7 +501,7 @@ const StoresRow = memo(function StoresRow() {
 const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => void; onSignIn: () => void }) {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
-  const { data: all = [], isLoading } = useFractionPortfolio(wallet, { enabled: !!wallet });
+  const { data: all = [], isLoading, isLoadingError, refetch } = useFractionPortfolio(wallet, { enabled: !!wallet });
   if (!wallet) {
     return (
       <RowFrame
@@ -503,6 +513,7 @@ const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOp
   }
   const positions = livePositions(all);
   if (isLoading) return <RowFrame loading />;
+  if (isLoadingError) return <RowFrame retry={refetch} />;
   if (!positions.length) return <RowFrame icon="wallet" text={t("fractions.noneHeldYet")} />;
   return (
     <Row>
@@ -527,7 +538,7 @@ const FEED_ROWS = 3;
 const ActivityPart = memo(function ActivityPart({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   // Same query (and cache) as the full Activity view.
-  const { data, isLoading } = useMarketActivity();
+  const { data, isLoading, isLoadingError, refetch } = useMarketActivity();
   const events = data?.pages[0]?.items ?? [];
   if (isLoading || !events.length) {
     return (
@@ -535,8 +546,10 @@ const ActivityPart = memo(function ActivityPart({ onOpenPost, onOpenNft }: { onO
         {Array.from({ length: FEED_ROWS }, (_, i) => <ActivityRowSkeleton key={i} index={i} invisible={!isLoading} />)}
         {!isLoading ? (
           <View style={[StyleSheet.absoluteFill, styles.empty]}>
-            <EmptyArt icon="fractions" size={40} />
-            <Text style={styles.emptyText}>{t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })}</Text>
+            {isLoadingError ? <LoadErrorState compact onRetry={refetch} /> : <>
+              <EmptyArt icon="fractions" size={40} />
+              <Text style={styles.emptyText}>{t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })}</Text>
+            </>}
           </View>
         ) : null}
       </View>

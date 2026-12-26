@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../hooks/useHomePostFilter";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { useUprightWindow } from "../hooks/useUprightWindow";
 import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "../components/Home/VideoSetControls";
 import { MenuViewport } from "../components/Chat/MenuViewport";
@@ -4446,6 +4447,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }, []);
   const [viewportHeight, setViewportHeight] = useState(SCREEN_HEIGHT);
   const [noMoreShorts, setNoMoreShorts] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // True until the first page resolves when the viewer opened without items.
   const [initialLoading, setInitialLoading] = useState(initialItems.length === 0);
 
@@ -4673,6 +4675,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       return;
     }
     fetchingRef.current = true;
+    setLoadFailed(false);
     // The list it was opened on has run out: a shorter one (Random, a topic, a
     // search, someone's videos) carries on into the newest Shorts.
     const listEnded = () => {
@@ -4800,6 +4803,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       // A failed page used to be silent and final: nothing changed, so the
       // list never asked again. Try again shortly.
       loadFailedAt.current = Date.now();
+      setLoadFailed(true);
       setLoadRetry((n) => n + 1);
     } finally {
       fetchingRef.current = false;
@@ -5063,7 +5067,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     if (initialLoading) return null;
     // Empty or filtered pages can fill the four-page batch without
     // exhausting the source. An empty pager has no swipe to ask again.
-    if (!noMoreShorts && !feedParams.playlist) {
+    if (!loadFailed && !noMoreShorts && !feedParams.playlist) {
       return (
         <View style={{ width: SCREEN_WIDTH, height: containerHeight, alignItems: "center", justifyContent: "center" }}>
           {home && <Pressable style={StyleSheet.absoluteFill} accessible={false}
@@ -5093,16 +5097,22 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       >
         {home && <Pressable style={StyleSheet.absoluteFill} accessible={false}
           onLongPress={home.openMenu} delayLongPress={400} />}
-        <Icon name="Film" size={48} color="rgba(255,255,255,0.3)" />
-        <Text className="text-white/50 text-sm mt-3 font-medium">
-          {t("player.allCaughtUp")}
-        </Text>
-        <Text className="text-white/60 text-xs mt-1">
-          {home ? t(home.following ? "feed.followingEmpty" : "feed.noPostsYet") : t("player.checkBackForShorts")}
-        </Text>
+        {loadFailed ? (
+          <KeepDarkScope><LoadErrorState compact onRetry={() => { setInitialLoading(true); void loadMore(); }} /></KeepDarkScope>
+        ) : (
+          <>
+            <Icon name="Film" size={48} color="rgba(255,255,255,0.3)" />
+            <Text className="text-white/50 text-sm mt-3 font-medium">
+              {t("player.allCaughtUp")}
+            </Text>
+            <Text className="text-white/60 text-xs mt-1">
+              {home ? t(home.following ? "feed.followingEmpty" : "feed.noPostsYet") : t("player.checkBackForShorts")}
+            </Text>
+          </>
+        )}
       </View>
     );
-  }, [home, initialLoading, noMoreShorts, feedParams.playlist, loadMore, SCREEN_WIDTH, containerHeight, t]);
+  }, [home, initialLoading, loadFailed, noMoreShorts, feedParams.playlist, loadMore, SCREEN_WIDTH, containerHeight, t]);
 
   const footerReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelFooterReturn = useCallback(() => {

@@ -20,6 +20,7 @@ import {
   findAppTokenRecipient, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
 } from "../../services/app-tokens.service";
+import LoadErrorState from "../ui/LoadErrorState";
 
 /**
  * App tokens: DHB held on Riftn, not on a chain. The send sheet moves app
@@ -301,7 +302,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 
 export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void; onSend?: () => void }> = ({ open, onClose, onSend }) => {
   const { t } = useTranslation();
-  const { data, isLoading } = useAppTokens(open);
+  const { data, isLoading, refetch } = useAppTokens(open);
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="p-5 gap-4">
@@ -324,6 +325,8 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
           <ScrollView style={{ maxHeight: 360 }}>
             {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
           </ScrollView>
+        ) : !data ? (
+          <LoadErrorState compact onRetry={refetch} />
         ) : (
           <Text className="text-sm text-white/50">{t("appTokens.noHistory")}</Text>
         )}

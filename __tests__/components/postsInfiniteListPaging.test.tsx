@@ -102,7 +102,7 @@ it('shows only the error and Retry when the first page fails, and never loads pa
   act(() => { tree = create(<PostsInfiniteList variant="saved" />); });
   await flush();
 
-  expect(texts(tree)).toContain('profile.couldNotLoadPosts');
+  expect(texts(tree)).toContain('common.failedToLoad');
   // No footer spinner under the error view.
   expect(spinners(tree).length).toBe(0);
 
@@ -145,7 +145,7 @@ it('puts a Retry row in the footer when a later page fails, and stops reaching t
   await flush();
 
   expect(spinners(tree).length).toBe(0);
-  expect(texts(tree)).toEqual(expect.arrayContaining(['profile.couldNotLoadPosts', 'common.retry']));
+  expect(texts(tree)).toEqual(expect.arrayContaining(['common.failedToLoad', 'common.retry']));
   const { style } = retryButton(tree).props;
   expect(typeof style === 'function' ? style({ pressed: false }) : style).toEqual(expect.objectContaining({ height: 56 }));
   expect(tree.root.findAll((n) => n.type === 'FeedCard')).toHaveLength(20);

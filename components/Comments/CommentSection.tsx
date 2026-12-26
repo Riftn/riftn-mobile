@@ -28,7 +28,7 @@ import type { TranslateToggle } from "../ui/TranslateButton";
 import CommentMenuHost, { useCommentMenu } from "./CommentMenuHost";
 import CommentLikersSheet from "./CommentLikersSheet";
 import { useHoldLift } from "../ui/HoldSheet";
-import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, LinearTransition, type SharedValue } from "react-native-reanimated";
 import CommentMediaPreview from "./CommentMediaPreview";
 import type { MediaAttachment } from "./CommentMediaPreview";
 import {
@@ -141,6 +141,8 @@ type CommentRow = FlatComment | { activity: PostActivityLineData };
 interface CommentSectionProps {
   /** The split-view parent already sizes this area above the keyboard. */
   keyboardHandled?: boolean;
+  /** The room the sheet itself keeps for the keyboard: the composer stays at its foot. */
+  keys?: SharedValue<number>;
   tokenId: number | string;
   onClose?: () => void;
   highlightCommentId?: number | string;
@@ -254,6 +256,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   postCreator,
   onDirtyChange,
   keyboardHandled = false,
+  keys,
   placeholder,
 }) => {
   const { t } = useTranslation();
@@ -465,8 +468,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
   // Keyboard lift for input: measured against the keyboard's top, so it lands
   // on the keys whichever window the sheet is in (hooks/useComposerKeyboard).
-  const composerKeyboard = useComposerKeyboard(0, { gap: 0, enabled: !keyboardHandled });
-  const inputLift = keyboardHandled ? 0 : composerKeyboard.lift;
+  const lifted = keyboardHandled || !!keys;
+  const composerKeyboard = useComposerKeyboard(0, { gap: 0, enabled: !lifted });
+  const inputLift = lifted ? 0 : composerKeyboard.lift;
   const insets = useSafeAreaInsets();
   // The open composer: text across the top, tools in one row under it. Same
   // for a comment, a reply and an edit, so a reply no longer looks different.
@@ -2027,7 +2031,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         }}
       >
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-          <SheetFrost lift={inputLift + (keyboardHandled ? 0 : insets.bottom)} />
+          <SheetFrost lift={inputLift + (keyboardHandled ? 0 : insets.bottom)} keys={keys} />
         </View>
 
         {/* Who may reply, when the author narrowed it. Said up front, so a
@@ -2409,7 +2413,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       <CommentMenuHost
         controller={commentMenu}
         tokenId={tokenId}
-        keyboardInset={inputLift}
+        keyboardInset={keys ? "auto" : inputLift}
         onReply={handleReply}
         onEdit={handleStartEdit}
         onDelete={handleDeleteComment}

@@ -284,8 +284,8 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
           ) : isError ? (
             <PageEmpty
               icon="accounts"
-              title={t("accounts.loadFailed")}
-              action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
+              title={t("common.failedToLoad")}
+              action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
             />
           ) : (
             <FlatList

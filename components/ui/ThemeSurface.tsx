@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
+import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import ChromeSurface from './ChromeSurface';
 import { SheetFrost } from '../theme/CardFrost';
 
@@ -8,9 +9,15 @@ import { SheetFrost } from '../theme/CardFrost';
  * Legible theme material shared by drawers, pickers, and floating panels.
  * `material={false}` keeps only the solid page colour (bars that sit flush
  * with the page, like the DM composer, as on phone web).
+ * `page`: the back of a pop-up that is a whole page. The themes without scenery
+ * give it the page's own colour, not the sheet's. A pop-up is drawn outside the
+ * app's root, where a `bg-theme-background` class falls back to the dark theme.
  */
-export default function ThemeSurface({ radius = 0, material = true }: { radius?: number; material?: boolean }) {
-  const { colors, skin, theme } = useAppTheme();
+export default function ThemeSurface({ radius = 0, material = true, page = false }: { radius?: number; material?: boolean; page?: boolean }) {
+  const { colors, skin, theme, isLight, pageColors } = useAppTheme();
+  if (page && !skin) {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }]} />;
+  }
   if ((theme === 'scroller' || theme === 'immersive') && material) {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, borderRadius: radius }]} />;
   }

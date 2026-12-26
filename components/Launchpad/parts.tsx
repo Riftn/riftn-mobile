@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "rgba(255,255,255,0.10)",
   },
   trendTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  trendHint: { color: "rgba(255,255,255,0.4)", fontSize: 10, flexShrink: 1 },
+  trendHint: { color: "rgba(255,255,255,0.6)", fontSize: 11, flexShrink: 1 },
   trendChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   trendRank: { color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: "700" },
   trendSymbol: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   trendVol: { flexDirection: "row", alignItems: "center", gap: 3 },
-  trendVolText: { color: "rgba(255,255,255,0.5)", fontSize: 10 },
+  trendVolText: { color: "rgba(255,255,255,0.5)", fontSize: 11 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FFFFFF" },
   tradeRow: {
     flexDirection: "row",

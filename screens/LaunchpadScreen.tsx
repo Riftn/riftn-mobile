@@ -20,6 +20,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { useRouteBusy } from "../context/RouteBusyContext";
 import { KitButton, PageEmpty, PageSection, PageTabs, SceneGlass } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { CoinCard, LiveActivity, TrendingBar } from "../components/Launchpad/parts";
 import { useUser } from "../context/AuthContext";
@@ -121,12 +122,9 @@ export default function LaunchpadScreen() {
   const empty = tokensQuery.isLoading ? (
     <PageContentSkeleton round count={7} />
   ) : tokensQuery.isError ? (
-    <PageEmpty
-      title={t("launchpad.loadFailed")}
-      action={<KitButton label={t("launchpad.retry")} onPress={() => tokensQuery.refetch()} />}
-    />
+    <LoadErrorState onRetry={() => tokensQuery.refetch()} />
   ) : (
-    <PageEmpty title={t("launchpad.noCoins")} />
+    <PageEmpty icon="buy" title={t("launchpad.noCoins")} />
   );
 
   return (

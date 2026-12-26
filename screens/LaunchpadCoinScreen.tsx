@@ -17,7 +17,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { PageEmpty } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DhbCoin } from "../components/common/DhbCoin";
@@ -185,11 +186,8 @@ export default function LaunchpadCoinScreen() {
       <PageContentSkeleton shape="figures" count={5} />
     );
   } else if (tokenQuery.isError || !token) {
-    body = (
-      <PageEmpty
-        title={tokenQuery.isError ? t("launchpad.coinLoadFailed") : t("launchpad.coinNotFound")}
-        action={tokenQuery.isError ? <KitButton label={t("launchpad.retry")} onPress={() => void tokenQuery.refetch()} /> : undefined}
-      />
+    body = tokenQuery.isError ? <LoadErrorState onRetry={() => tokenQuery.refetch()} /> : (
+      <PageEmpty icon="buy" title={t("launchpad.coinNotFound")} />
     );
   } else {
     const target = Number(token.graduation_target_usd) || 42000;
@@ -373,7 +371,7 @@ const styles = StyleSheet.create({
   tradeBtnDisabled: { backgroundColor: "rgba(255,255,255,0.10)" },
   tradeText: { color: "#000000", fontSize: 15, fontWeight: "700" },
   tradeTextDisabled: { color: "rgba(255,255,255,0.6)" },
-  note: { color: "rgba(255,255,255,0.4)", fontSize: 10, textAlign: "center", marginTop: 10 },
+  note: { color: "rgba(255,255,255,0.6)", fontSize: 11, textAlign: "center", marginTop: 10 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   rowKey: { color: "rgba(255,255,255,0.5)", fontSize: 14 },
   rowValue: { color: "#FFFFFF", fontSize: 14, textTransform: "capitalize" },

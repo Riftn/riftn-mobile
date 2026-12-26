@@ -70,7 +70,10 @@ export interface PublicBuilderApp {
 /** A public app's address, or null when it is private or does not exist. */
 export async function resolvePublicApp(projectId: string): Promise<PublicBuilderApp | null> {
   const res = await fetch(`${env.SUPABASE_URL}/functions/v1/builder-serve?app=${encodeURIComponent(projectId)}`);
-  if (!res.ok) return null;
+  if (!res.ok) {
+    if (res.status >= 500 || res.status === 429) throw new Error(`builder-serve ${res.status}`);
+    return null;
+  }
   return res.json();
 }
 

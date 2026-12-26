@@ -50,5 +50,7 @@ export function useCreatorPlans(creatorAddress?: string | null) {
     hasAnyPlan: plans.length > 0,
     isLoading: query.isLoading,
     isSuccess: query.isSuccess,
+    failed: query.isLoadingError,
+    refetch: query.refetch,
   };
 }

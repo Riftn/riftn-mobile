@@ -14,6 +14,7 @@ import { useMarketListings } from '../../hooks/useFractionMarket';
 import { cdnImage } from '../../libs/cdnImage';
 import { PAGE_LEAD } from '../../libs/pageLead';
 import { KitButton, PageEmpty, PaneRow, ScenePane, useTileGlass } from '../page/PageKit';
+import LoadErrorState from '../ui/LoadErrorState';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import SkeletonBlock from '../Feed/SkeletonBlock';
@@ -51,7 +52,7 @@ function Chart({ values }: { values: number[] }) {
 }
 /** What the list says when it has no rows to show. */
 const STATUS = {
-  loading: '', error: 'Couldn’t load the market', saved: 'No collections saved yet', hidden: 'No matches on this page', none: 'Nothing found',
+  loading: '', saved: 'No collections saved yet', hidden: 'No matches on this page', none: 'Nothing found',
 } as const;
 const fields = [['trait', 'Trait type'], ['value', 'Trait value'], ['rarity', 'Max rank']] as const;
 /** One NFT in a collection's grid. */
@@ -148,9 +149,10 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
   const more = <KitButton variant="quiet" disabled={feed.isFetching} label={feed.isFetchingNextPage ? t('market.discovery.loading', { defaultValue: 'Loading…' }) : t('nftMarket.loadMore', { defaultValue: 'Load more' })} onPress={d.more} />;
   const empty = d.status === 'loading'
     ? <ScenePane edge><PageContentSkeleton section shape={grid ? 'tiles' : 'rows'} count={grid ? 4 : 8} style={s.waiting} /></ScenePane>
-    : d.status ? <PageEmpty
+    : d.status === 'error' ? <LoadErrorState onRetry={() => feed.refetch()} />
+    : d.status ? <PageEmpty icon="nftmarket"
       title={t(`market.discovery.status.${d.status}`, { defaultValue: STATUS[d.status] })}
-      action={d.status === 'error' ? retry : d.status === 'hidden' ? more : undefined} /> : null;
+      action={d.status === 'hidden' ? more : undefined} /> : null;
   const tile = Math.floor((width - 44) / 2);
   return <FlatList<Entry> key={collection ? collection.slug + (grid ? '-grid' : '-activity') : 'rankings'} data={d.rows}
     numColumns={grid ? 2 : 1} columnWrapperStyle={grid ? s.columns : undefined} contentContainerStyle={{ paddingTop: 8, paddingBottom: bottom }}

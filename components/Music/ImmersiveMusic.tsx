@@ -48,6 +48,7 @@ import { RadioChart, type MusicFeedHandle } from "./MusicFeed";
 import { fetchMusicVideoChart, MUSIC_VIDEO_CHART_SORTS, type MusicVideoChartSort } from "./music-video-chart";
 import { isVisibleInMusic } from "./music-curation";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
+import { useRouteBusy } from "../../context/RouteBusyContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useUser } from "../../context/AuthContext";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -67,6 +68,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { getNFTs, type GetNFTsResult } from "../../services/nft.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
+import LoadErrorState from "../ui/LoadErrorState";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -374,17 +376,19 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
 
   // ── Data ──────────────────────────────────────────────────────────────────
 
-  const { data: songPosts = NO_POSTS, isLoading: songsLoading } = useQuery({
+  const { data: songPosts = NO_POSTS, isLoading: songsLoading, isLoadingError: songsFailed, refetch: refetchSongs } = useQuery({
     queryKey: ["music-deck-songs", address, songSort],
     queryFn: async () => ((await getNFTs({ postType: "feed-audio", unit: CHART_SIZE, sortMode: songSort, address })).result || []).filter(isVisibleInMusic),
     staleTime: 5 * 60_000,
   });
-  const { data: videoPosts = NO_POSTS, isLoading: videosLoading } = useQuery({
+  // On its own page the opening shape stays until the first chart is here.
+  useRouteBusy(songsLoading);
+  const { data: videoPosts = NO_POSTS, isLoading: videosLoading, isLoadingError: videosFailed, refetch: refetchVideos } = useQuery({
     queryKey: ["music-video-chart", address, videoSort],
     queryFn: async () => (await fetchMusicVideoChart(videoSort, address)).filter(isVisibleInMusic),
     staleTime: 5 * 60_000,
   });
-  const { data: stations = [] } = useQuery({
+  const { data: stations = [], isLoadingError: stationsFailed, refetch: refetchStations } = useQuery({
     queryKey: ["radio-stations-curated"],
     queryFn: () => getCuratedCarouselStations(),
     staleTime: 10 * 60_000,
@@ -480,7 +484,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
           )}
           {song && deck
             ? <FeedCard key={song.id} item={song.post as unknown as UnifiedFeedItem} isVisible={deckVisible} audioDeck={deck} />
-            : songsLoading ? <DeckSkeleton /> : <Text style={styles.none}>{t("music.noAudioUploads")}</Text>}
+            : songsLoading ? <DeckSkeleton /> : songsFailed ? <LoadErrorState compact onRetry={refetchSongs} /> : <Text style={styles.none}>{t("music.noAudioUploads")}</Text>}
         </View>
         <View style={styles.section}>
           <ShelfTitle title={t("music.tracks")} onMore={tab === "all" ? () => openTab("tracks") : undefined} />
@@ -497,7 +501,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
       {tab === "radio" && (
         <View style={styles.chartTab}>
           <RadioFavoritesRow style={{ paddingBottom: 12 }} inset={SIDE} />
-          <View style={styles.chart}><RadioChart curated={stations} /></View>
+          <View style={styles.chart}><RadioChart curated={stations} onRetryPicks={stationsFailed ? refetchStations : undefined} /></View>
         </View>
       )}
       {tab === "stages" && <View style={[styles.chartTab, styles.chart]}><StagesChart /></View>}
@@ -537,7 +541,9 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
     ? <SongRow entry={item} current={item.id === songId} playing={playing} plays={plays(item)} onPick={choose} />
     : <VideoTile entry={item} plays={plays(item)} wide onOpen={openPost} />
   ), [onSongs, songId, playing, plays, choose, openPost]);
-  const empty = tab === "radio" || tab === "stages" ? null : loading ? <RowSkeletons /> : (
+  const retry = onSongs ? (songsFailed ? refetchSongs : undefined) : videosFailed ? refetchVideos : undefined;
+  // On the songs tabs the deck above already says it, with the same Retry.
+  const empty = tab === "radio" || tab === "stages" ? null : loading ? <RowSkeletons /> : retry && !searching ? (onSongs ? null : <LoadErrorState compact onRetry={retry} />) : (
     <Text style={styles.none}>{searching ? t("explorePage.searching") : t("explorePage.noResults")}</Text>
   );
 

@@ -20,7 +20,7 @@ const GONE_BACKSTOP_MS = 2000;
  * The cover says itself when it is out of sight (`gone`), on the clock it was
  * drawn with: see ShellCover.
  */
-export function useShellCover(hasContent: boolean, { reducedMotion = false, off = false }: { reducedMotion?: boolean; off?: boolean } = {}) {
+export function useShellCover(hasContent: boolean, { reducedMotion = false, off = false, holdMs = SHELL_HOLD_CAP_MS }: { reducedMotion?: boolean; off?: boolean; holdMs?: number } = {}) {
   const [cover, setCover] = useState<'none' | 'hold' | 'fade' | 'drop'>('none');
   const shellShown = useRef(!hasContent);
   // A page that goes back to its shell (another profile in the same sheet)
@@ -28,7 +28,9 @@ export function useShellCover(hasContent: boolean, { reducedMotion = false, off 
   if (!hasContent) shellShown.current = true;
   const holds = useRef(0);
   const release = useRef<() => void>(() => undefined);
+  const over = useRef(false);
   const busy = useMemo<RouteBusy>(() => ({
+    covers: () => over.current,
     hold() {
       holds.current += 1;
       let held = true;
@@ -69,7 +71,7 @@ export function useShellCover(hasContent: boolean, { reducedMotion = false, off 
     release.current = check;
     // The page's first frame shows whether it has anything to wait for.
     check();
-    timer = setTimeout(start, SHELL_HOLD_CAP_MS);
+    timer = setTimeout(start, holdMs);
     return () => {
       done = true;
       clearTimeout(timer);
@@ -77,12 +79,13 @@ export function useShellCover(hasContent: boolean, { reducedMotion = false, off 
       release.current = () => undefined;
       setCover('none');
     };
-  }, [hasContent, reducedMotion, off]);
+  }, [hasContent, reducedMotion, off, holdMs]);
   // The frame that brings the page in already carries the cover. The cover's
   // state is set an effect later, and for that one frame the half-built page
   // showed between the shell and its cover: a flash on every page open.
   const gone = useCallback(() => setCover(now => (now === 'fade' || now === 'drop' ? 'none' : now)), []);
   const covered = cover !== 'none' || (hasContent && shellShown.current && !off);
+  over.current = covered;
   return {
     busy,
     /** Draw the shell. */

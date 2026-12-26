@@ -842,7 +842,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
       <View className="flex-row items-center justify-between bg-white/[0.03] border border-white/10 rounded-xl p-4 mb-4" style={mRow}>
         <Text className="text-white/50 text-xs">{t("staking.totalStakedProtocol")}</Text>
         <Text className="text-white font-semibold text-sm">
-          {loading ? "…" : t("staking.tokenAmount", { amount: fmt(protocolTotal ?? 0) })}
+          {loading ? " " : t("staking.tokenAmount", { amount: fmt(protocolTotal ?? 0) })}
         </Text>
       </View>
 

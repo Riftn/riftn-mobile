@@ -1,4 +1,5 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -113,6 +114,7 @@ const RepostQuoteListScreen: React.FC = () => {
 
   const [repostUsers, setRepostUsers] = useState<RepostUser[]>([]);
   const [repostLoading, setRepostLoading] = useState(true);
+  const [repostFailed, setRepostFailed] = useState(false);
   const [repostRefreshing, setRepostRefreshing] = useState(false);
   const [repostLoadingMore, setRepostLoadingMore] = useState(false);
   const [repostPage, setRepostPage] = useState(1);
@@ -121,6 +123,7 @@ const RepostQuoteListScreen: React.FC = () => {
 
   const [quotePosts, setQuotePosts] = useState<any[]>([]);
   const [quoteLoading, setQuoteLoading] = useState(true);
+  const [quoteFailed, setQuoteFailed] = useState(false);
   const [quoteRefreshing, setQuoteRefreshing] = useState(false);
   const [quoteLoadingMore, setQuoteLoadingMore] = useState(false);
   const [quotePage, setQuotePage] = useState(1);
@@ -144,8 +147,10 @@ const RepostQuoteListScreen: React.FC = () => {
         setRepostHasMore(res.pagination?.hasMore ?? false);
         setRepostTotal(res.pagination?.totalCount ?? res.result.length);
         setRepostPage(pageNum);
+        setRepostFailed(false);
       } catch (e) {
         console.error("[RepostQuoteListScreen] fetchReposts error:", e);
+        if (pageNum === 1) setRepostFailed(true);
       } finally {
         setRepostLoading(false);
         setRepostRefreshing(false);
@@ -172,8 +177,10 @@ const RepostQuoteListScreen: React.FC = () => {
         setQuoteHasMore(res.pagination?.hasMore ?? false);
         setQuoteTotal(res.pagination?.totalCount ?? res.result.length);
         setQuotePage(pageNum);
+        setQuoteFailed(false);
       } catch (e) {
         console.error("[RepostQuoteListScreen] fetchQuotes error:", e);
+        if (pageNum === 1) setQuoteFailed(true);
       } finally {
         setQuoteLoading(false);
         setQuoteRefreshing(false);
@@ -294,17 +301,19 @@ const RepostQuoteListScreen: React.FC = () => {
 
   const repostEmpty = useMemo(() => {
     if (repostLoading) return null;
+    if (repostFailed) return <LoadErrorState onRetry={() => fetchReposts(1)} />;
     return (
-      <PageEmpty title={t("screens.noRepostsYet")} />
+      <PageEmpty icon="posts" title={t("screens.noRepostsYet")} />
     );
-  }, [repostLoading, t]);
+  }, [repostLoading, repostFailed, fetchReposts, t]);
 
   const quoteEmpty = useMemo(() => {
     if (quoteLoading) return null;
+    if (quoteFailed) return <LoadErrorState onRetry={() => fetchQuotes(1)} />;
     return (
-      <PageEmpty title={t("screens.noQuotesYet")} />
+      <PageEmpty icon="posts" title={t("screens.noQuotesYet")} />
     );
-  }, [quoteLoading, t]);
+  }, [quoteLoading, quoteFailed, fetchQuotes, t]);
 
   const isLoading = activeTab === "reposts" ? repostLoading : quoteLoading;
   const isRefreshing = activeTab === "reposts" ? repostRefreshing : quoteRefreshing;

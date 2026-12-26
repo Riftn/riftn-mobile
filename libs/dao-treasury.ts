@@ -35,6 +35,8 @@ export interface DaoChainBalance {
   name: string;
   explorerUrl: string;
   amount: number;
+  /** The chain did not answer, so 0 is not a balance. */
+  failed?: boolean;
 }
 
 export interface DaoContribution {
@@ -61,6 +63,8 @@ export interface DaoTreasurySnapshot {
   totalContributed: number;
   contributors: DaoContributor[];
   recent: DaoContribution[];
+  /** Some transfers could not be read, so a missing contributor means nothing. */
+  partial: boolean;
   fetchedAt: number;
 }
 
@@ -140,7 +144,7 @@ async function readBalance(chainId: number): Promise<DaoChainBalance> {
     const hex = await rpc<string>(await rpcUrlFor(chainId), 'eth_call', [{ to: token, data }, 'latest']);
     return { ...base, amount: fromWei(hex) };
   } catch {
-    return base;
+    return { ...base, failed: true };
   }
 }
 
@@ -162,16 +166,18 @@ async function readIncoming(chainId: number): Promise<DaoContribution[]> {
     const latest = BigInt(await rpc<string>(url, 'eth_blockNumber', []));
     const span = BigInt(9_000);
     const floor = latest > span * BigInt(120) ? latest - span * BigInt(120) : BigInt(0);
+    let unread = 0;
     const chunks: Promise<RpcLog[]>[] = [];
     for (let from = floor; from <= latest; from += span + BigInt(1)) {
       const to = from + span > latest ? latest : from + span;
       chunks.push(
         rpc<RpcLog[]>(url, 'eth_getLogs', [
           { ...filter, fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16) },
-        ]).catch(() => []),
+        ]).catch(() => { unread += 1; return []; }),
       );
     }
     logs = (await Promise.all(chunks)).flat();
+    if (unread === chunks.length) throw new Error('transfers unavailable');
   }
 
   const missing = [...new Set(logs.filter((l) => !l.blockTimestamp).map((l) => l.blockNumber))];
@@ -274,13 +280,16 @@ export function rankContributors(transfers: DaoContribution[]): DaoContributor[]
 }
 
 export async function fetchDaoTreasury(): Promise<DaoTreasurySnapshot> {
+  let partial = false;
+  const missed = (): DaoContribution[] => { partial = true; return []; };
   const [balances, incoming] = await Promise.all([
     Promise.all(DAO_BALANCE_CHAINS.map(readBalance)),
     Promise.all([
-      ...DAO_CONTRIBUTION_CHAINS.map((id) => readIncoming(id).catch(() => [] as DaoContribution[])),
-      ...MISROUTED_CONTRIBUTIONS.map((e) => readMisrouted(e).catch(() => [] as DaoContribution[])),
+      ...DAO_CONTRIBUTION_CHAINS.map((id) => readIncoming(id).catch(missed)),
+      ...MISROUTED_CONTRIBUTIONS.map((e) => readMisrouted(e).catch(missed)),
     ]),
   ]);
+  if (balances.every((b) => b.failed)) throw new Error('balance unavailable');
   const transfers = incoming.flat().sort((a, b) => b.timestamp - a.timestamp);
   const contributors = rankContributors(transfers);
   return {
@@ -289,6 +298,7 @@ export async function fetchDaoTreasury(): Promise<DaoTreasurySnapshot> {
     totalContributed: contributors.reduce((sum, c) => sum + c.amount, 0),
     contributors,
     recent: transfers.slice(0, 20),
+    partial,
     fetchedAt: Date.now(),
   };
 }
@@ -305,7 +315,7 @@ export function formatDhb(amount: number): string {
   if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(2)}M`;
   if (amount >= 10_000) return Math.round(amount).toLocaleString();
   if (amount >= 1) return amount.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  return amount.toFixed(4);
+  return amount > 0 ? amount.toFixed(4) : "0";
 }
 
 export function formatShare(share: number): string {

@@ -256,7 +256,7 @@ export default function WorkDisputesScreen() {
           {isLoading ? (
             <PageContentSkeleton count={5} />
           ) : isError ? (
-            <LoadErrorState message={t("work.loadFailed")} onRetry={() => refetch()} />
+            <LoadErrorState onRetry={() => refetch()} />
           ) : disputes.length === 0 ? (
             <PageEmpty icon="governance" title={t("work.noDisputes")} />
           ) : (

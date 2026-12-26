@@ -1,3 +1,4 @@
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { personName } from "../libs/person-name";
 import { linkWords } from "../libs/link-words";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -124,6 +125,7 @@ const LiveChatInfoScreen: React.FC = () => {
   const [modProfiles, setModProfiles] = useState<LiveChatUser[]>([]);
   const [bannedProfiles, setBannedProfiles] = useState<LiveChatUser[]>([]);
   const [profilesLoading, setProfilesLoading] = useState(false);
+  const [profilesFailed, setProfilesFailed] = useState(false);
 
   const [confirmModal, setConfirmModal] = useState<{
     visible: boolean;
@@ -175,6 +177,7 @@ const LiveChatInfoScreen: React.FC = () => {
   // Resolve user profiles from address arrays
   const resolveProfiles = useCallback(async (currentRoom: LiveChatRoom) => {
     setProfilesLoading(true);
+    setProfilesFailed(false);
     try {
       const modAddresses = currentRoom.moderators || [];
       const bannedAddresses = currentRoom.bannedUsers || [];
@@ -196,6 +199,7 @@ const LiveChatInfoScreen: React.FC = () => {
       setBannedProfiles(banned);
     } catch (e) {
       console.error("[LiveChatInfo] resolveProfiles error:", e);
+      setProfilesFailed(true);
     } finally {
       setProfilesLoading(false);
     }
@@ -334,6 +338,8 @@ const LiveChatInfoScreen: React.FC = () => {
         <View>
           {profilesLoading && modProfiles.length === 0 ? (
             <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
+          ) : profilesFailed && modProfiles.length === 0 ? (
+            <LoadErrorState compact onRetry={() => room && resolveProfiles(room)} />
           ) : modProfiles.length === 0 ? (
             <View className="px-4 py-3">
               <Text className="text-theme-neutrals-400 text-sm">{t("liveChat.noModerators")}</Text>

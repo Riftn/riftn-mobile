@@ -54,7 +54,7 @@ export function UsernameSwapSection() {
             <Text style={styles.line}>{t('usernames.swap.incoming', { from: s.fromUsername, to: s.toUsername })}</Text>
             <View style={styles.buttons}>
               <KitButton
-                label={busy === `a${s.id}` ? '…' : t('usernames.swap.accept')}
+                label={t('usernames.swap.accept')}
                 disabled={!!busy}
                 onPress={() => run(`a${s.id}`, async () => {
                   await usernameMarketService.acceptSwap(s.id);

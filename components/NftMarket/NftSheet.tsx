@@ -386,7 +386,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
                   </Pressable>
                 ) : canTrade && holds && isBuyable(o) ? (
                   <Pressable onPress={() => accept(o)} disabled={tradeLocked} hitSlop={12} accessibilityRole="button">
-                    <Text style={[sheetStyles.link, styles.accept]}>{busy === `fill:${o.orderHash}` ? "…" : t("nftMarket.accept", { defaultValue: "Accept" })}</Text>
+                    <Text style={[sheetStyles.link, styles.accept, tradeLocked && { opacity: 0.45 }]}>{t("nftMarket.accept", { defaultValue: "Accept" })}</Text>
                   </Pressable>
                 ) : null}
               </View>

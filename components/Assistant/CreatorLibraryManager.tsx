@@ -14,7 +14,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 // Declared out here, not inside the component: a component created during a
 // render is a new type each time, so every button was torn down and rebuilt
 // on each tick of a checkbox.
-const Button = ({ text, onPress, disabled = false, selected: pressed = false }: { text: string; onPress(): void; disabled?: boolean; selected?: boolean }) => <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected: pressed }} disabled={disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 px-3 py-2" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{text}</Text></Pressable>;
+const Button = ({ text, onPress, disabled = false, selected: pressed = false }: { text: string; onPress(): void; disabled?: boolean; selected?: boolean }) => <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected: pressed }} disabled={disabled} onPress={onPress} className={`min-h-11 justify-center rounded-lg border px-3 py-2 ${pressed ? 'border-theme-neutrals-100' : 'border-theme-neutrals-600'}`} style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{text}</Text></Pressable>;
 
 export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
   const { t } = useTranslation();

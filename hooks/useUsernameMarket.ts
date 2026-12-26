@@ -43,6 +43,7 @@ import {
 import { APP_TOKENS_QUERY_KEY } from './useAppTokens';
 import { tokenPayErrorKey } from './useTokenCheckout';
 import { buyWithTokens } from '../libs/token-purchase';
+import { pollLoaded } from '../libs/poll-loaded';
 
 const log = createLogger('useUsernameMarket');
 
@@ -87,7 +88,7 @@ export function useUsernameMarketConfig() {
     queryKey: ['username-market-config'],
     queryFn: () => usernameMarketService.config(),
     staleTime: 30 * 1000,
-    refetchInterval: focused ? 60 * 1000 : false,
+    refetchInterval: pollLoaded(focused ? 60 * 1000 : false),
     gcTime: 24 * 60 * 60 * 1000,
   });
 }
@@ -107,7 +108,7 @@ export function useBrowseUsernames(params: BrowseParams) {
     // flashing an empty state between keystrokes.
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
-    refetchInterval: focused ? 60 * 1000 : false,
+    refetchInterval: pollLoaded(focused ? 60 * 1000 : false),
   });
 }
 
@@ -118,7 +119,7 @@ export function useMyUsernameMarket(enabled: boolean) {
     queryFn: () => usernameMarketService.mine(),
     enabled,
     staleTime: 30 * 1000,
-    refetchInterval: focused ? 60 * 1000 : false,
+    refetchInterval: pollLoaded(focused ? 60 * 1000 : false),
   });
 }
 

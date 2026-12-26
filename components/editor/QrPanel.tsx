@@ -53,7 +53,7 @@ export default function QrPanel({ project, selectedId, current, commit, select, 
       <Pressable accessibilityRole="button" disabled={!preview.value || !content.trim() || foreground === background || (!!qr && !!selected?.locked)} onPress={apply} className="min-h-[40px] justify-center rounded-lg bg-white px-3"><Text className="text-xs font-semibold text-black">{t(qr ? "editor.qr.update" : "editor.qr.insert", { defaultValue: qr ? "Update QR code" : "Insert QR code" })}</Text></Pressable>
     </View>
     <Pressable accessibilityRole="button" disabled={!content.trim()} accessibilityState={{ disabled: !content.trim() }} onPress={() => { void copyContent(); }} style={{ opacity: content.trim() ? 1 : 0.35 }} className="min-h-[40px] self-start justify-center rounded-lg border border-white/20 px-3"><Text className="text-xs text-white/75">{t("editor.qr.copyContent", { defaultValue: "Copy QR content" })}</Text></Pressable>
-    {!!copyMessage && <Text accessibilityLiveRegion="polite" className="text-xs text-cyan-200">{copyMessage}</Text>}
+    {!!copyMessage && <Text accessibilityLiveRegion="polite" className="text-xs text-white/80">{copyMessage}</Text>}
     <Pressable accessibilityRole="button" onPress={reset} className="min-h-[40px] self-start justify-center rounded-lg border border-white/20 px-3"><Text className="text-xs text-white/75">{t("editor.qr.resetDraft", { defaultValue: "Reset QR draft" })}</Text></Pressable>
     {error !== "" && <Text accessibilityRole="alert" className="text-xs text-red-300">{error}</Text>}
   </View>;

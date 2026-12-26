@@ -5,25 +5,24 @@ import { badgeMuseumIsShown } from '../../hooks/useMilestones';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
-jest.mock('react-native', () => {
-  const value = () => ({ interpolate: () => 0 });
-  return {
-    View: 'View', Text: 'Text', ScrollView: 'ScrollView', TouchableOpacity: 'TouchableOpacity',
-    Animated: {
-      View: 'Animated.View',
-      Value: jest.fn().mockImplementation(value),
-      timing: () => ({ start: () => {} }),
-      loop: () => ({ start: () => {}, stop: () => {} }),
-      sequence: () => ({}),
-    },
-    Easing: { bezier: () => () => 0, inOut: () => () => 0, quad: () => 0 },
-    useWindowDimensions: () => ({ width: 390, height: 844 }),
-    StyleSheet: {
-      create: (styles: unknown) => styles,
-      flatten: (styles: unknown) => (Array.isArray(styles) ? Object.assign({}, ...styles) : styles),
-    },
-  };
-});
+jest.mock('react-native', () => ({
+  View: 'View', Text: 'Text', ScrollView: 'ScrollView', TouchableOpacity: 'TouchableOpacity',
+  useWindowDimensions: () => ({ width: 390, height: 844 }),
+  StyleSheet: {
+    create: (styles: unknown) => styles,
+    flatten: (styles: unknown) => (Array.isArray(styles) ? Object.assign({}, ...styles) : styles),
+  },
+}));
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'Animated.View' },
+  Easing: { bezier: () => () => 0, inOut: () => () => 0, quad: () => 0, out: () => () => 0, cubic: () => 0 },
+  useSharedValue: (value: number) => ({ value }),
+  useAnimatedStyle: (style: () => object) => style(),
+  withDelay: (_ms: number, value: number) => value,
+  withRepeat: (value: number) => value,
+  withTiming: (value: number) => value,
+}));
 jest.mock('../../components/common/LateArrival', () => ({ __esModule: true, default: ({ children }: { children: unknown }) => children }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/Premium/NameBadgePicker', () => ({ NameBadgePicker: () => null }));

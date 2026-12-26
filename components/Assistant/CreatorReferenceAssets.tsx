@@ -69,7 +69,7 @@ export default memo(function CreatorReferenceAssets({ assets, mode, onChange, on
           <CreatorMediaPreview kind={asset.kind} url={asset.uri} posterUrl={asset.posterUrl} width={40} height={40} />
           <Pressable onPress={() => onMention(tag)} disabled={disabled} accessibilityLabel={t('creator.referenceInsert', { tag })} accessibilityRole="button">
             <Text className="text-xs font-bold text-theme-neutrals-100">{tag}</Text>
-            <Text className="max-w-[100px] text-[10px] text-theme-neutrals-400" numberOfLines={1}>{asset.label}</Text>
+            <Text className="max-w-[100px] text-[11px] text-theme-neutrals-400" numberOfLines={1}>{asset.label}</Text>
           </Pressable>
           <Pressable onPress={() => onChange(assets.filter(a => a.uri !== asset.uri))} disabled={disabled} accessibilityLabel={t('common.delete')} accessibilityRole="button" className="p-2"><Icon name="X" size={16} color="#a1a1aa" /></Pressable>
         </View>;

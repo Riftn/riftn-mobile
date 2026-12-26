@@ -434,6 +434,9 @@ const CommunityDetailScreen: React.FC = () => {
   const [visibleMembers, setVisibleMembers] = useState(MEMBERS_PAGE);
   const [memberProfiles, setMemberProfiles] = useState<Record<string, AccountSummary>>({});
   const requestedProfilesRef = useRef<Set<string>>(new Set());
+  /** Addresses already asked about: until then a row waits instead of saying "Someone". */
+  const [answeredProfiles, setAnsweredProfiles] = useState<ReadonlySet<string>>(new Set());
+  const [profileTries, setProfileTries] = useState(0);
   const pagedMembers = useMemo(
     () => sortedMembers.slice(0, visibleMembers),
     [sortedMembers, visibleMembers],
@@ -455,10 +458,17 @@ const CommunityDetailScreen: React.FC = () => {
           });
           return next;
         });
+        setAnsweredProfiles((prev) => new Set([...prev, ...missing]));
       })
-      // A miss just leaves the row on its short address; let a later pass retry.
-      .catch(() => missing.forEach((addr) => requestedProfilesRef.current.delete(addr)));
-  }, [tab, pagedMembers]);
+      .catch(() => {
+        if (profileTries >= 3) { setAnsweredProfiles((prev) => new Set([...prev, ...missing])); return; }
+        // The names are asked for again by themselves, a little later each time.
+        setTimeout(() => {
+          missing.forEach((addr) => requestedProfilesRef.current.delete(addr));
+          setProfileTries((n) => n + 1);
+        }, 1500 * (profileTries + 1));
+      });
+  }, [tab, pagedMembers, profileTries]);
 
   // Membership is resolved through the same helper the permission mirror uses,
   // so an elapsed timed ban reads as active here too — the server already lets
@@ -596,7 +606,6 @@ const CommunityDetailScreen: React.FC = () => {
         <View className="flex-1 bg-theme-neutrals-900">
           <ScreenHeader title={t("communities.title")} />
           <LoadErrorState
-            message={t("communities.loadFailed")}
             onRetry={() => {
               setLoading(true);
               void load();
@@ -1033,7 +1042,7 @@ const CommunityDetailScreen: React.FC = () => {
       {tab === "posts" ? (
         <View className="flex-1">
           <View collapsable={false} style={{ flex: 1, opacity: headerDrawn ? 1 : 0 }}>
-          {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}{membership === undefined ? <PageContentSkeleton section={false} /> : <View style={styles.joinFirst}><PageEmpty title={t('communities.joinToSeePosts')} /></View>}</ScrollView> : <CommunityFeedRoute
+          {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}{membership === undefined ? <PageContentSkeleton section={false} /> : <View style={styles.joinFirst}><PageEmpty icon="communities" title={t('communities.joinToSeePosts')} /></View>}</ScrollView> : <CommunityFeedRoute
             communityId={community.id}
             wallet={walletAddress || null}
             canModerate={abilities.can('delete_messages')}
@@ -1104,7 +1113,8 @@ const CommunityDetailScreen: React.FC = () => {
           renderItem={({ item: m, index }) => {
             const muted = !!m.muted_until && new Date(m.muted_until).getTime() > Date.now();
             const profile = memberProfiles[m.wallet_address.toLowerCase()];
-            const name = personName(profile);
+            const waiting = !profile && !answeredProfiles.has(m.wallet_address.toLowerCase());
+            const name = waiting ? "" : personName(profile);
             const avatar = getAvatarUrl(profile?.avatarImageUrl || "");
             return (
               <PaneRow first={index === 0} last={index === pagedMembers.length - 1}><TouchableOpacity
@@ -1128,9 +1138,11 @@ const CommunityDetailScreen: React.FC = () => {
                     <View className="flex-row items-center gap-1.5">
                       {m.role === "owner" && <Icon name="Crown" size={13} color="#fff" />}
                       {m.role === "admin" && <Icon name="Shield" size={13} color="#A1A1AA" />}
-                      <Text className="text-white text-sm font-medium flex-shrink" numberOfLines={1}>
-                        {name}
-                      </Text>
+                      {waiting ? <SkeletonBlock style={styles.nameWaiting} /> : (
+                        <Text className="text-white text-sm font-medium flex-shrink" numberOfLines={1}>
+                          {name}
+                        </Text>
+                      )}
                       {kind === "group" && <OnlineDot address={m.wallet_address} />}
                       {muted && (
                         <Text className="text-amber-400 text-xs">
@@ -1138,9 +1150,11 @@ const CommunityDetailScreen: React.FC = () => {
                         </Text>
                       )}
                     </View>
-                    <Text className="text-zinc-500 text-xs mt-0.5" numberOfLines={1}>
-                      {personHandle(profile)}
-                    </Text>
+                    {waiting ? <SkeletonBlock style={styles.handleWaiting} /> : (
+                      <Text className="text-zinc-500 text-xs mt-0.5" numberOfLines={1}>
+                        {personHandle(profile)}
+                      </Text>
+                    )}
                   </View>
                 </View>
                 <Text className="text-zinc-500 text-xs capitalize">
@@ -1301,6 +1315,8 @@ const CommunityDetailScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  nameWaiting: { width: 112, height: 12, borderRadius: 4, marginVertical: 4 },
+  handleWaiting: { width: 76, height: 10, borderRadius: 4, marginTop: 5, marginBottom: 3 },
   joinFirst: { padding: 12 },
   earnStrip: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   holderChip: {

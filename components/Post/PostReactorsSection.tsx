@@ -7,6 +7,7 @@
  * the first few people inline and hands the full grouped list to the sheet.
  */
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
@@ -33,7 +34,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
   const { showUserProfile } = useUserProfileSheet();
   const [showAll, setShowAll] = useState(false);
 
-  const { data, isLoading, isSuccess, isFetching } = useQuery({
+  const { data, isLoading, isLoadingError, refetch, isSuccess, isFetching } = useQuery({
     queryKey: ["post-info-reactors", String(tokenId)],
     queryFn: () => getPostLikers({ tokenId, page: 0, limit: PREVIEW_COUNT }),
     staleTime: 30_000,
@@ -59,6 +60,8 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
 
       {isLoading ? (
         <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+      ) : isLoadingError ? (
+        <LoadErrorState compact onRetry={refetch} />
       ) : people.length === 0 && anonymousCount === 0 ? (
         <Text style={styles.muted}>{t("reactionInfo.empty")}</Text>
       ) : (

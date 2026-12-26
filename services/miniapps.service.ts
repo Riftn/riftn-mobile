@@ -2,7 +2,7 @@
  * Mini app registry reads — the app side of dehubweb's src/lib/miniapp/registry.ts.
  *
  * `miniapp_apps` is public for live apps only (RLS), so these use the
- * publishable key. The reads never throw. The store list comes back `null` on a
+ * publishable key. The store list comes back `null` on a
  * failed read so the store can say so and offer a retry, instead of telling
  * an offline user that no apps exist.
  */
@@ -58,10 +58,11 @@ export async function fetchBuilderShowcase(): Promise<MiniAppListing[]> {
   return (data ?? []) as MiniAppListing[];
 }
 
+/** One app by its slug; `null` when there is no such app. A read that fails throws: that is a different answer. */
 export async function fetchAppBySlug(slug: string): Promise<MiniAppListing | null> {
   if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) return null;
   const { data, error } = await db.from("miniapp_apps").select(COLUMNS).eq("slug", slug).maybeSingle();
-  if (error) return null;
+  if (error) throw error;
   return (data as MiniAppListing | null) ?? null;
 }
 

@@ -2989,8 +2989,8 @@ const NotificationScreen = () => {
       return (
         <PageEmpty
           icon="notifications"
-          title={t("notifications.loadFailed")}
-          action={<KitButton variant="quiet" label={t("common.tryAgain")} onPress={onRefresh} />}
+          title={t("common.failedToLoad")}
+          action={<KitButton variant="quiet" label={t("common.retry")} onPress={onRefresh} />}
         />
       );
     }

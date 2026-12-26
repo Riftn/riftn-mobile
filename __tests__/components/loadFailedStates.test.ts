@@ -28,8 +28,7 @@ describe("SuperPowers allowance panel", () => {
     expect(noBadge).toBeGreaterThan(failed);
 
     const branch = src.slice(failed, noBadge);
-    expect(branch).toContain('t("superpowers.loadFailed")');
-    expect(branch).toContain('t("common.tryAgain")');
+    expect(branch).toContain("<LoadErrorState onRetry=");
     expect(branch).toContain("refetchStatus()");
   });
 });
@@ -50,7 +49,7 @@ describe("Active sessions", () => {
   });
 
   it("renders the retry state instead of 'No active sessions' on failure", () => {
-    expect(src).toContain("<LoadErrorState message={t('sessions.loadFailed')} onRetry={handleRefresh} />");
+    expect(src).toContain("<LoadErrorState onRetry={handleRefresh} />");
     expect(src.indexOf("loadError ? (")).toBeLessThan(src.indexOf('t("sessions.noActive")'));
   });
 });
@@ -65,9 +64,8 @@ describe("Fractions portfolio tab", () => {
     expect(none).toBeGreaterThan(failed);
 
     const branch = src.slice(failed, none);
-    expect(branch).toContain('t("fractions.loadFailed")');
-    expect(branch).toContain('t("common.retry")');
-    expect(branch).toContain("portfolio.refetch()");
+    expect(branch).toContain("<LoadErrorState");
+    expect(branch).toContain("onRetry={portfolio.refetch}");
   });
 });
 
@@ -81,9 +79,8 @@ describe("Fractions activity tab", () => {
     expect(none).toBeGreaterThan(failed);
 
     const branch = src.slice(failed, none);
-    expect(branch).toContain('t("fractions.loadFailed")');
-    expect(branch).toContain('t("common.retry")');
-    expect(branch).toContain("feed.refetch()");
+    expect(branch).toContain("<LoadErrorState");
+    expect(branch).toContain("onRetry={feed.refetch}");
   });
 
   it("does not blank cached rows when a refetch fails", () => {

@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import { Alert, Animated, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -276,7 +277,7 @@ export default function CreatorScreen() {
         ListEmptyComponent={tab !== 'library' ? null : !wallet ? (
           <PageEmpty icon="creator" title={t('creator.signInToSee')} action={<KitButton label={t('common.signIn')} onPress={() => openSignIn()} />} />
         ) : query.isLoading ? null : query.error ? (
-          <PageEmpty icon="creator" title={t('common.somethingWentWrong')} action={<KitButton label={t('common.retry')} onPress={() => void query.refetch()} />} />
+          <LoadErrorState onRetry={query.refetch} />
         ) : <PageEmpty icon="creator" title={t('creator.libraryEmpty')} />}
         renderItem={renderAsset}
         initialNumToRender={6}

@@ -10,6 +10,7 @@
  * app is one that expires unanswered.
  */
 import { fractionPostNumber } from "../../libs/fractionPostNumber";
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -204,18 +205,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           ) : portfolio.isError && allPositions.length === 0 ? (
             // A failed lookup is not "you hold nothing". Gated on an empty list so
             // a failed background refetch keeps the cached holdings on screen.
-            <View style={styles.emptyBox}>
-              <EmptyArt icon="fractions" />
-              <Text style={styles.emptyText}>{t("fractions.loadFailed")}</Text>
-              <Pressable
-                onPress={() => portfolio.refetch()}
-                disabled={portfolio.isFetching}
-                style={[styles.retry, portfolio.isFetching && styles.retryBusy]}
-                accessibilityRole="button"
-              >
-                <Text style={styles.retryText}>{t("common.retry")}</Text>
-              </Pressable>
-            </View>
+            <LoadErrorState compact onRetry={portfolio.refetch} />
           ) : positions.length + deletedPosts.length === 0 ? (
             <View style={styles.emptyBox}>
               <EmptyArt icon="fractions" />
@@ -340,9 +330,6 @@ const styles = StyleSheet.create({
   emptyHint: { color: "#808089", fontSize: 12, textAlign: "center" },
   signIn: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: 12, backgroundColor: "#F4F4F5" },
   signInText: { color: "#09090B", fontSize: 13, fontWeight: "700" },
-  retry: { marginTop: 6, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)" },
-  retryBusy: { opacity: 0.5 },
-  retryText: { color: "#F4F4F5", fontSize: 13, fontWeight: "600" },
 
   order: {
     flexDirection: "row",

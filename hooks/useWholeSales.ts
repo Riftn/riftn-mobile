@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWholeSale, listWholeSales, type WholeSale } from '../services/whole-sales.service';
+import { pollLoaded } from '../libs/poll-loaded';
 
 export const wholeSaleKeys = {
   list: (status: string, tokenId?: string) => ['whole-sales', status, tokenId ?? ''] as const,
@@ -12,7 +13,7 @@ export function useWholeSales(status: 'live' | 'open' = 'live', tokenId?: string
     queryKey: wholeSaleKeys.list(status, tokenId),
     queryFn: async () => (await listWholeSales({ status, tokenId })).sales,
     staleTime: 20_000,
-    refetchInterval: 30_000,
+    refetchInterval: pollLoaded(30_000),
     retry: 1,
   });
 }
@@ -24,7 +25,7 @@ export function useWholeSale(id: string | null, initial?: WholeSale | null) {
     queryFn: async () => (await getWholeSale(id!)).sale,
     enabled: !!id,
     initialData: initial ?? undefined,
-    refetchInterval: 8_000,
+    refetchInterval: pollLoaded(8_000),
     retry: 1,
   });
 }

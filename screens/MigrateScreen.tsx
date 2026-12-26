@@ -645,7 +645,6 @@ export default function MigrateScreen() {
 
   const header = (
     <ScenePane edge><View className="gap-3 px-4 pb-1">
-      <Text className="text-theme-neutrals-400 text-sm">{t('migrate.subtitle')}</Text>
       <Pressable onPress={() => navigation.navigate(ScreenNames.Converter)} hitSlop={6} className="self-start">
         <Text className="text-theme-neutrals-300 text-xs underline">{t('migrate.justOne')}</Text>
       </Pressable>

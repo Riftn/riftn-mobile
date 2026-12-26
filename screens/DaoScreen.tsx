@@ -1,4 +1,6 @@
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
+import LoadErrorState from "../components/ui/LoadErrorState";
 /**
  * DAO Screen
  * ==========
@@ -199,8 +201,8 @@ export default function DaoScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>{t("dao.treasuryBalance")}</Text>
               {isLoading ? (
-                <PageContentSkeleton style={{ alignSelf: "flex-start", marginTop: 6 }} />
-              ) : (
+                <SkeletonBlock style={styles.balanceBones} />
+              ) : isError && !data ? null : (
                 <Text style={styles.balance}>{formatDhb(data?.totalBalance ?? 0)} <DhbCoin size={24} /></Text>
               )}
             </View>
@@ -208,6 +210,7 @@ export default function DaoScreen() {
               <Icon name="RefreshCw" size={16} color="#A1A1AA" />
             </Pressable>
           </View>
+          {isError && !data ? <LoadErrorState compact onRetry={refetch} /> : null}
 
           {data && (
             <View style={styles.chainGrid}>
@@ -236,7 +239,6 @@ export default function DaoScreen() {
               <Text style={styles.hint}>{t("dao.sendAnyWallet")}</Text>
             </>
           )}
-          {isError && !data && <Text style={styles.error}>{t("dao.loadFailed")}</Text>}
 
           {/* iOS reads the DAO here; contributing stays on riftn.com (US link-out only). */}
           {DIGITAL_PURCHASES_ENABLED ? (
@@ -247,7 +249,7 @@ export default function DaoScreen() {
         </View>
       </PageSection>
 
-      {signedIn && data && (
+      {signedIn && data && (ownRow || !data.partial) && (
         <PageSection>
           <View style={styles.cardBody}>
             <Text style={styles.label}>{t("dao.yourPower")}</Text>
@@ -298,7 +300,7 @@ export default function DaoScreen() {
         </View>
         <PageSection
           title={t("dao.contributors")}
-          action={data ? <Text style={styles.hint}>{t("dao.pooledTotal", { amount: formatDhb(data.totalContributed) })}</Text> : undefined}
+          action={data && !data.partial ? <Text style={styles.hint}>{t("dao.pooledTotal", { amount: formatDhb(data.totalContributed) })}</Text> : undefined}
         >
           <View style={{ gap: 8 }}>
             {contributors.length > 0 ? (
@@ -307,6 +309,8 @@ export default function DaoScreen() {
               ))
             ) : isLoading ? (
               <View style={styles.center}><PageContentSkeleton /></View>
+            ) : !data || data.partial ? (
+              <LoadErrorState compact onRetry={refetch} />
             ) : (
               <Text style={styles.hint}>{t("dao.noContributors")}</Text>
             )}
@@ -377,6 +381,7 @@ const styles = StyleSheet.create({
   cardBody: { gap: 6 },
   balanceRow: { flexDirection: "row", alignItems: "flex-start" },
   label: { color: "#71717A", fontSize: 12 },
+  balanceBones: { width: 150, height: 30, borderRadius: 8, marginTop: 6 },
   balance: { color: "#FFFFFF", fontSize: 30, fontWeight: "800", marginTop: 2, fontVariant: ["tabular-nums"] },
   iconBtn: { padding: 6 },
   chainGrid: { flexDirection: "row", gap: 8, marginTop: 10 },
@@ -396,8 +401,8 @@ const styles = StyleSheet.create({
   },
   copyBtn: { padding: 9 },
   hint: { color: "#71717A", fontSize: 12, lineHeight: 17 },
-  body: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
   error: { color: "#F87171", fontSize: 12, marginTop: 4 },
+  body: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
   primaryBtn: {
     marginTop: 12,
     flexDirection: "row",

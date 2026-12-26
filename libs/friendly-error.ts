@@ -34,7 +34,7 @@ const RUNTIME_ERROR =
  * Only the stock phrase: a limit the API explains in its own words stays.
  */
 const SERVER_BUSY =
-  /^(?:\[?[a-z]*(?:exception|error)\s*:\s*)?(?:(?:error\s*)?(?:429|50[0234])\s*:?\s*)?(?:too many requests|internal server error|bad gateway|service (?:temporarily )?unavailable|gateway time-?out)[.!\]]*$|^\s*<(?:!doctype|html)\b/i;
+  /^(?:\[?[a-z]*(?:exception|error)\s*:\s*)?(?:(?:error\s*)?(?:429|50[0234])\s*:?\s*)?(?:too many requests|internal (?:server )?error|bad gateway|service (?:temporarily )?unavailable|gateway time-?out)[.!\]]*$|^\s*<(?:!doctype|html)\b/i;
 
 /** A refusal in one bare word, which every server sends when the sign-in has run out. */
 const SIGNED_OUT = /^(?:(?:401|error)[:\s]+)?unauthori[sz]ed[.!]?$/i;

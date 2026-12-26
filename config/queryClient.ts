@@ -2,6 +2,7 @@ import { AppState } from "react-native";
 import { QueryClient, dehydrate, focusManager } from "@tanstack/react-query";
 import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
 import { interruptScrolling, isAnyListScrolling, remainingListQuietMs, subscribeListsIdle } from "../libs/scrollActivity";
+import { isOfflineNow } from "../libs/network-online";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dropSavedQueryCache, readSavedQueryCache, savedQueryCacheExists, writeSavedQueryCache } from "../libs/queryCacheStore";
 
@@ -32,9 +33,10 @@ export const queryClient = new QueryClient({
       // everything that happens to be stale.
       refetchOnWindowFocus: false,
       // One retry, except for "too many requests": asking again a second
-      // later only adds to the count that caused it.
+      // later only adds to the count that caused it. Nor without a connection:
+      // the page says it couldn't load, and asks again once there is one (App).
       retry: (failureCount, error) =>
-        (error as { status?: number } | null)?.status !== 429 && failureCount < 1,
+        (error as { status?: number } | null)?.status !== 429 && failureCount < 1 && !isOfflineNow(),
     },
   },
 });

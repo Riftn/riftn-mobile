@@ -81,8 +81,8 @@ const PinnedMessagesBar: React.FC<PinnedMessagesBarProps> = ({
       {/* Content */}
       <View className="flex-1 ml-3 mr-2">
         <View className="flex-row items-center gap-1.5">
-          <Text className="text-blue-400 text-[11px] font-semibold">
-            {count > 1 ? t("liveChat.pinnedMessageN", { n: safeIndex + 1 }) : t("liveChat.pinnedMessage")}
+          <Text className="text-theme-neutrals-300 text-[11px] font-semibold">
+            {t("liveChat.pinnedMessage")}
           </Text>
           {count > 1 && (
             <Text className="text-white/40 text-[11px]">

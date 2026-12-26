@@ -189,14 +189,14 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   // Minimal: metadata chips read as plain muted text, not filled pills.
   const chipClass = isMinimal ? "" : "bg-theme-neutrals-700 px-1.5 py-0.5 rounded";
   const chipTextClass = isMinimal
-    ? "text-theme-neutrals-400 text-[9px] font-bold"
-    : "text-theme-neutrals-200 text-[9px] font-bold";
+    ? "text-theme-neutrals-400 text-[11px] font-bold"
+    : "text-theme-neutrals-200 text-[11px] font-bold";
   const pillClass = isMinimal
     ? "flex-row items-center"
     : "flex-row items-center bg-theme-neutrals-700 rounded-full px-2 py-0.5";
   const pillTextClass = isMinimal
-    ? "ml-1 text-[9px] text-theme-neutrals-400"
-    : "ml-1 text-[9px] text-theme-neutrals-200";
+    ? "ml-1 text-[11px] text-theme-neutrals-400"
+    : "ml-1 text-[11px] text-theme-neutrals-200";
   const handlePressCreator = useCallback(() => {
     const id = username || creator || address;
     if (!id) return;

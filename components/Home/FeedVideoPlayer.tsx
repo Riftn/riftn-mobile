@@ -2,6 +2,7 @@ import { GateWatermarks } from './FeedGatePreview';
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
 import { afterCoin, ppvTokenLabel, tokensWord } from '../../libs/token-label';
+import { storage } from "../../libs/storage";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { PersistentVideoView } from '../common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo } from '../../libs/pictureInPicture';
@@ -2679,6 +2680,18 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
 );
 FeedVideoPoster.displayName = "FeedVideoPoster";
 
+/** How wide a post page's video really came out, per look and window. Kept, so the first post after a start fits too. */
+const postCardWidths = new Map<string, number>();
+const POST_CARD_KEY = "post-video-width:";
+function postCardWidth(key: string): number | undefined {
+  return postCardWidths.get(key) ?? storage.getNumber(POST_CARD_KEY + key);
+}
+function keepPostCardWidth(key: string, width: number): void {
+  if (postCardWidths.get(key) === width) return;
+  postCardWidths.set(key, width);
+  storage.set(POST_CARD_KEY + key, width);
+}
+
 /**
  * One player at a time.
  *
@@ -2754,7 +2767,12 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
 
   // The phone post sits inside feed gutters and themed card padding. Measure
   // outside the poster/player switch so both use the same usable width.
-  const [cardWidth, setCardWidth] = useState<number>();
+  // It starts from the last post's width: guessed wide, the controls stood on
+  // one row for a moment and then broke into two.
+  const { width: windowWidth } = useUprightWindow();
+  const { theme: cardTheme } = useAppTheme();
+  const cardWidthKey = `${cardTheme}:${Math.round(windowWidth)}`;
+  const [cardWidth, setCardWidth] = useState<number | undefined>(() => postCardWidth(cardWidthKey));
   const inlineWidth = props.inlinePostCard ? cardWidth : props.inlineWidth;
 
   // Keyed on the post, so the player, its view recorder, speed and progress
@@ -2824,7 +2842,9 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
     <>
       {props.inlinePostCard ? (
         <View style={{ width: "100%" }} onLayout={({ nativeEvent: { layout } }) => {
-          if (layout.width > 0) setCardWidth(layout.width);
+          if (layout.width <= 0) return;
+          keepPostCardWidth(cardWidthKey, layout.width);
+          setCardWidth(layout.width);
         }}>
           {content}
         </View>

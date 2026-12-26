@@ -7,6 +7,7 @@ import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet,
 import Animated from "react-native-reanimated";
 import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "./ProfilePullRefresh";
 import { useProfilePaneArt } from "./usePaneHandover";
+import { useFaceHold } from "./useFaceHold";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import SmartImage from "../common/SmartImage";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
@@ -159,6 +160,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const avatarUrl = getAvatarUrl(user?.avatarImageUrl, PROFILE_AVATAR_SIZE);
   const hasFace = !!localAvatarUri || (!!avatarUrl && avatarUrl !== "default-avatar");
   useEffect(() => { if (!hasFace) paneArt?.("avatar"); }, [hasFace, paneArt]);
+  const faceDrawn = useFaceHold(hasFace);
   const coverUrl = getCoverUrl(user?.coverImageUrl, COVER_WIDTH_PT);
   // Both are tappable and open the pinch-zoom viewer, which has to be handed the
   // original — the sized versions above are for the 88pt/140pt boxes on screen,
@@ -398,7 +400,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                       localAvatarUri || (avatarUrl === "default-avatar" ? undefined : avatarUrl)
                     ))
               }
-              onLoad={paneArt ? () => paneArt("avatar") : undefined}
+              steady
+              onLoad={() => { faceDrawn(); paneArt?.("avatar"); }}
             />
             {lobby.details}
             {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}

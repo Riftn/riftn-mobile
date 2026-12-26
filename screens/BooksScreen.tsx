@@ -27,6 +27,7 @@ import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet"
 import { holdPage } from "../libs/item-menu";
 import { RouteBusyMark } from "../context/RouteBusyContext";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 type Tab = "foryou" | "library" | "serials" | "classics";
 
@@ -34,7 +35,7 @@ function priceText(tx: BooksTx, b: Book): string {
   if (b.classic || b.mode === "free") return b.classic ? tx("freeClassic") : tx("free");
   if (b.mode === "book" && b.bookPrice) return tx("tokens", { n: formatCount(b.bookPrice) });
   return b.freeChapters > 0
-    ? `${tx("free")} · ${tx("chaptersCount", { n: formatCount(b.freeChapters) })}`
+    ? `${tx("free")} · ${tx("chaptersCount", { count: b.freeChapters, n: formatCount(b.freeChapters) })}`
     : tx("tokens", { n: formatCount(b.earlyPrice) });
 }
 
@@ -51,11 +52,14 @@ export default function BooksScreen() {
   const [failed, setFailed] = useState(false);
   // Kept per shelf, so going back to one shows its books at once.
   const [lists, setLists] = useState<Partial<Record<Tab, ShelfItem[]>>>({});
+  /** The shelf that could not be asked for: not the same as an empty one. */
+  const [shelfFailed, setShelfFailed] = useState<Tab | null>(null);
   const list = lists[tab] ?? null;
   const [feed, setFeed] = useState<FeedChapter[] | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<ShelfItem[] | null>(null);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
   const [epoch, setEpoch] = useState(0);
@@ -76,19 +80,23 @@ export default function BooksScreen() {
   useEffect(() => {
     let live = true;
     if (tab === "foryou") return;
-    booksApi.list({ tab, limit: 48 }).then((r) => live && setLists((all) => ({ ...all, [tab]: r.items }))).catch(() => live && setLists((all) => ({ ...all, [tab]: all[tab] ?? [] })));
+    booksApi.list({ tab, limit: 48 }).then((r) => {
+      if (!live) return;
+      setLists((all) => ({ ...all, [tab]: r.items }));
+      setShelfFailed(null);
+    }).catch(() => live && setShelfFailed(tab));
     if (tab === "serials") booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
     return () => { live = false; };
   }, [tab, isSignedIn, epoch]);
 
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) { setFound(null); return; }
+    if (q.length < 2) { setFound(null); setSearchFailed(false); return; }
     const timer = setTimeout(() => {
-      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => setFound([]));
+      booksApi.list({ q, limit: 30 }).then((r) => { setFound(r.items); setSearchFailed(false); }).catch(() => setSearchFailed(true));
     }, 250);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, epoch]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -121,7 +129,7 @@ export default function BooksScreen() {
           <Text numberOfLines={1} style={[styles.meta, { marginTop: 2 }]}>
             {bookByline(heroBook)} · {current
               ? tx("chapterOf", { n: heroChapter, total: formatCount(heroBook.chapterCount) })
-              : [tx("chaptersCount", { n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx("readersCount", { n: formatCount(heroBook.readers) }) : ""].filter(Boolean).join(" · ")}
+              : [tx("chaptersCount", { count: heroBook.chapterCount, n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx("readersCount", { count: heroBook.readers, n: formatCount(heroBook.readers) }) : ""].filter(Boolean).join(" · ")}
           </Text>
           {current ? (
             <>
@@ -195,11 +203,13 @@ export default function BooksScreen() {
             <PeopleStack people={f.readers} size={16} />,
             i === home.friends.length - 1,
           ))
-        : home.classics.map((b, i) => bookRow(b, [b.byline || b.author?.displayName, tx("chaptersCount", { n: formatCount(b.chapterCount) })].filter(Boolean).join(" · "), undefined, i === home.classics.length - 1))}
+        : home.classics.map((b, i) => bookRow(b, [b.byline || b.author?.displayName, tx("chaptersCount", { count: b.chapterCount, n: formatCount(b.chapterCount) })].filter(Boolean).join(" · "), undefined, i === home.classics.length - 1))}
     </ScenePane>
   ) : null;
 
-  const listBlock = list === null ? <RowsSkeleton /> : list.length ? (
+  const listBlock = list === null ? (
+    shelfFailed === tab ? <LoadErrorState onRetry={() => { setShelfFailed(null); setEpoch((e) => e + 1); }} /> : <RowsSkeleton />
+  ) : list.length ? (
     <ScenePane gutter={12} style={{ marginTop: 8 }}>
       {list.map(({ book: b, progress }) => bookRow(
         b,
@@ -216,7 +226,9 @@ export default function BooksScreen() {
 
   let body: React.ReactNode;
   if (failed && !home) {
-    body = <PageEmpty icon="books" title={tx("errGeneric")} action={<KitButton variant="quiet" label={tx("browseBooks")} onPress={refresh} />} />;
+    body = <LoadErrorState onRetry={refresh} />;
+  } else if (searchFailed) {
+    body = <LoadErrorState onRetry={() => setEpoch((e) => e + 1)} />;
   } else if (found) {
     body = found.length
       ? <ScenePane gutter={12} style={{ marginTop: 8 }}>{found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`))}</ScenePane>
@@ -232,7 +244,7 @@ export default function BooksScreen() {
     ) : <ShelfSkeleton />;
   } else if (tab === "serials") {
     // New chapters sit above the list, so both land together.
-    body = !feed || !list ? <ChaptersSkeleton /> : (
+    body = shelfFailed === tab && !list ? listBlock : !feed || !list ? <ChaptersSkeleton /> : (
       <>
         {feed.length ? (
           <ChapterPane>

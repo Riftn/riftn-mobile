@@ -1,4 +1,5 @@
 import { metrics, scoreText, personal, type Metric, type AudienceFields } from "../libs/audience-board";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { rankLive, type LiveMetric } from "../libs/live-board";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import LeaderboardCategoryPills, {
@@ -632,12 +633,8 @@ const LeaderboardScreen = () => {
           <PaneRow first last><LeaderboardSkeleton /></PaneRow>
         </View>
       ) : error ? (
-        <View className="flex-1 justify-center" style={standInStyle}>
-          <PageEmpty
-            icon="trophy"
-            title={t("leaderboard.failedToLoad")}
-            action={<KitButton label={t("leaderboard.retry")} onPress={handleRetry} />}
-          />
+        <View style={standInStyle}>
+          <LoadErrorState onRetry={handleRetry} />
         </View>
       ) : (
         <Animated.FlatList

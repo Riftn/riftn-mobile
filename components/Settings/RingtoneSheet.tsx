@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import Slider from "@react-native-community/slider";
@@ -359,14 +360,9 @@ function SongList({ preview, busy, onPick, onFail }: { preview: Preview; busy: b
         onEndReachedThreshold={PAGE_LEAD}
         onEndReached={() => { if (songs.hasNextPage && !songs.isFetchingNextPage) void songs.fetchNextPage(); }}
         ListEmptyComponent={songs.isLoading ? <PageContentSkeleton section round count={7} style={{ paddingHorizontal: 0, paddingVertical: 12 }} /> : (
-          <View style={styles.note}>
-            {songs.isError ? (
-              <>
-                <Text style={styles.help}>{t("common.failedToLoad", "Couldn't load")}</Text>
-                <PrimaryButton neutral title={t("common.retry", "Retry")} onPress={() => void songs.refetch()} />
-              </>
-            ) : <Text style={styles.help}>{t("ringtone.noMusic")}</Text>}
-          </View>
+          songs.isError ? <LoadErrorState compact onRetry={songs.refetch} /> : (
+            <View style={styles.note}><Text style={styles.help}>{t("ringtone.noMusic")}</Text></View>
+          )
         )}
         ListFooterComponent={songs.isFetchingNextPage ? <PageContentSkeleton section round count={1} style={{ paddingHorizontal: 0, paddingVertical: 12 }} /> : null}
         renderItem={({ item: song, index }) => (

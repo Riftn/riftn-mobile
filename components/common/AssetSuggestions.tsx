@@ -97,7 +97,7 @@ const AssetSuggestionsComponent: React.FC<AssetSuggestionsProps> = ({
               <Text className="text-white/80 text-xs font-medium">{price}</Text>
               {change != null && (
                 <Text
-                  className="text-[10px]"
+                  className="text-[11px]"
                   style={{ color: positive ? "#F4F4F5" : "#8B8D90" }}
                 >
                   {positive ? "+" : ""}

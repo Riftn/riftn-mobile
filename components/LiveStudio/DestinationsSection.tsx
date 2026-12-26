@@ -8,6 +8,7 @@
  * what the relay is actually doing.
  */
 import React, { useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,7 @@ import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 import { toastError, toastSuccess } from "../../libs";
 import ConfirmModal from "../common/ConfirmModal";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { pollLoaded } from "../../libs/poll-loaded";
 import {
   DESTINATION_PLATFORMS,
   DESTINATION_PRESETS,
@@ -52,11 +54,11 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading, isError } = useQuery({
+  const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled,
-    refetchInterval: 5_000,
+    refetchInterval: pollLoaded(5_000),
   });
 
   const replace = (row: StreamDestination) =>
@@ -98,7 +100,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
       )}
 
       {isLoading ? <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} /> : isError ? (
-        <Text accessibilityRole="alert" className="text-red-400 text-sm">{t("common.failedToLoad")}</Text>
+        <LoadErrorState compact onRetry={refetch} />
       ) : rows.length === 0 ? (
         adding ? null : <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.destinations.empty")}</Text>
       ) : (

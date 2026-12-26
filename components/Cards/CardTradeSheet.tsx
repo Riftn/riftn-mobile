@@ -18,6 +18,7 @@ import { useCardBinder, useCardSigner, useRefreshCards } from "../../hooks/useCa
 import { offerCardTrade, type TradingCardData } from "../../services/cards.service";
 import { WrongChainError } from "../../services/nft-market.service";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import LoadErrorState from "../ui/LoadErrorState";
 
 interface Props {
   /** The card you want (one of theirs). */
@@ -42,7 +43,7 @@ const CardTradeSheet: React.FC<Props> = ({ want, owner, ownerName, onClose }) =>
   const me = useFractionWallet();
   const signer = useCardSigner();
   const refresh = useRefreshCards();
-  const { data: mine, isLoading } = useCardBinder(want ? me : null);
+  const { data: mine, isLoading, isError, refetch } = useCardBinder(want ? me : null);
   const { data: listings = [] } = useMyListings(want ? me : "");
   const [picked, setPicked] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -115,6 +116,8 @@ const CardTradeSheet: React.FC<Props> = ({ want, owner, ownerName, onClose }) =>
       <Text style={[styles.label, styles.yours]}>{t("cards.yourCards", { defaultValue: "Your cards" })}</Text>
       {isLoading ? (
         <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+      ) : isError && !mine ? (
+        <LoadErrorState compact onRetry={refetch} />
       ) : tradeable.length === 0 ? (
         <Text style={styles.empty}>
           {t("cards.noneToTrade", { defaultValue: "You have no cards to trade yet. Buy a fraction on the market to get your first card." })}

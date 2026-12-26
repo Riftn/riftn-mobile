@@ -191,7 +191,7 @@ describe('store detail load states', () => {
     mockListings = query({ isError: true });
     const tree = render(<StoreDetailScreen />);
     expect(tree.root.findAll((n) => n.type === 'ScreenHeader')).toHaveLength(1);
-    expect(texts(tree)).toContain('common.somethingWentWrong');
+    expect(texts(tree)).toContain('common.failedToLoad');
     expect(texts(tree)).not.toContain('stores.storeNotFound');
     press(tree, 'common.retry');
     expect(mockStore.refetch).toHaveBeenCalled();
@@ -202,7 +202,7 @@ describe('store detail load states', () => {
     mockStore = query({ data: STORE });
     mockListings = query({ data: [], isError: true });
     const tree = render(<StoreDetailScreen />);
-    expect(texts(tree)).toContain('stores.loadFailed');
+    expect(texts(tree)).toContain('common.failedToLoad');
     expect(texts(tree)).not.toContain('stores.noActiveListings');
     act(() => {
       tree.root.find((n) => n.type === 'DeHubRefreshControl').props.onRefresh();

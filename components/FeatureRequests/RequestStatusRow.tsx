@@ -225,7 +225,7 @@ const s = StyleSheet.create({
   flatText: { color: INK, fontSize: 11, fontWeight: "600" },
   pick: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 24, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: LINE },
   model: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
-  modelText: { color: INK, fontSize: 10, fontWeight: "600", flexShrink: 1 },
+  modelText: { color: INK, fontSize: 11, fontWeight: "600", flexShrink: 1 },
   note: { color: MUTED, fontSize: 12, lineHeight: 17 },
   track: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", rowGap: 6 },
   seg: { width: SEG, height: 1, marginHorizontal: 8, backgroundColor: LINE, overflow: "hidden" },

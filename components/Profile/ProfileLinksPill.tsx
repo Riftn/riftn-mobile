@@ -1,7 +1,7 @@
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import React, { useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, type StyleProp, type ViewStyle } from "react-native";
-import { SvgXml } from "react-native-svg";
+import { BrandMark } from "../ui/BrandMark";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -33,7 +33,6 @@ const PLATFORMS = [
 
 const ICON_COLOR = "#A1A1AA";
 
-const tint = (svg: string) => svg.replace(/currentColor/g, ICON_COLOR);
 const displayUrl = (url: string) =>
   url.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
 
@@ -110,7 +109,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
       >
         {links.slice(0, 3).map((l) =>
           l.svg ? (
-            <SvgXml key={l.key} xml={tint(l.svg)} width={12} height={12} />
+            <BrandMark key={l.key} xml={l.svg} size={12} color={ICON_COLOR} />
           ) : (
             <Icon key={l.key} name={l.icon!} size={12} color={ICON_COLOR} />
           ),
@@ -139,7 +138,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
             >
               <View className="mr-3 w-6 h-6 items-center justify-center">
                 {l.svg ? (
-                  <SvgXml xml={tint(l.svg)} width={20} height={20} />
+                  <BrandMark xml={l.svg} size={20} color={ICON_COLOR} />
                 ) : (
                   <Icon name={l.icon!} size={20} color={ICON_COLOR} />
                 )}

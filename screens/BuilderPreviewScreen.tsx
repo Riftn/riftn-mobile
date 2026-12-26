@@ -28,6 +28,7 @@ import {
   type BuilderListing,
   type BuilderProject,
 } from "../services/builder.service";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 export default function BuilderPreviewScreen() {
   const { t } = useTranslation();
@@ -38,9 +39,11 @@ export default function BuilderPreviewScreen() {
   const [uri, setUri] = useState<string | null | undefined>(undefined);
   const [owned, setOwned] = useState<{ project: BuilderProject; listing: BuilderListing | null } | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
   const shareUrl = builderShareUrl(id);
 
   const load = useCallback(async () => {
+    setFailed(false);
     const owner = user ? await builderApi.get(id).catch(() => null) : null;
     setOwned(owner);
     let next: string | null = null;
@@ -48,7 +51,9 @@ export default function BuilderPreviewScreen() {
       const { url } = await builderApi.previewUrl(id).catch(() => ({ url: "" }));
       if (url && (await appHostReachable(url))) next = `${url}?v=${owner.project.version}`;
     } else {
-      const app = await resolvePublicApp(id).catch(() => null);
+      const app = await resolvePublicApp(id).catch(() => undefined);
+      // No answer is not "there is no such app".
+      if (app === undefined) return setFailed(true);
       if (app?.url && (await appHostReachable(app.url))) next = `${app.url}?v=${app.version}`;
     }
     setUri(next);
@@ -87,7 +92,7 @@ export default function BuilderPreviewScreen() {
       />
       {/* No insets.bottom here: the root SafeAreaView in App.tsx already pays it. */}
       <View style={{ flex: 1 }}>
-        {uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
+        {failed ? <LoadErrorState onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
       </View>
       {owned && (
         <BuilderManageSheet

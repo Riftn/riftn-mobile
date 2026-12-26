@@ -78,5 +78,5 @@ const styles = StyleSheet.create({
   swatch: { width: SWATCH_W, height: SWATCH_H, borderRadius: 6, overflow: "hidden" },
   swatchOn: { borderWidth: 2, borderColor: "#fff", transform: [{ scale: 1.1 }] },
   face: { position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 3 },
-  label: { color: "rgba(255,255,255,0.6)", fontSize: 10, textAlign: "center", width: "100%" },
+  label: { color: "rgba(255,255,255,0.6)", fontSize: 11, textAlign: "center", width: "100%" },
 });

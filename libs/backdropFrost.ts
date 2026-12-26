@@ -39,6 +39,11 @@ export function readFrostClock(): () => void {
   };
 }
 
+let cameAt = -Infinity;
+/** True for the panes that get their first picture now: they fade it in over
+ *  their plain tint. A pane that opens later has its glass from the start. */
+export const frostJustCame = () => Date.now() - cameAt < 400;
+
 let shown = 0;
 let cancelShow: (() => void) | undefined;
 
@@ -55,7 +60,10 @@ export function showBackdropFrost(uri: string): void {
   cancelShow?.();
   const show = () => {
     if (turn !== shown) return;
-    if (!frost) return setBackdropFrost(uri);
+    if (!frost) {
+      cameAt = Date.now();
+      return setBackdropFrost(uri);
+    }
     cancelShow = afterListsQuiet(() => setBackdropFrost(uri));
   };
   if (Platform.OS === 'android') Image.getSize(uri, show, show);

@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   favicon: { width: 32, height: 32 },
   copy: { flex: 1, minWidth: 0 },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 2 },
-  eyebrow: { color: '#808089', fontSize: 10, fontWeight: '600', flexShrink: 1 },
+  eyebrow: { color: '#808089', fontSize: 11, fontWeight: '600', flexShrink: 1 },
   title: { color: '#fff', fontSize: 13, fontWeight: '600' },
   description: { color: '#a1a1aa', fontSize: 12, marginTop: 2, lineHeight: 16 },
   skeleton: {

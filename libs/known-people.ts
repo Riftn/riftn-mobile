@@ -12,7 +12,9 @@ const keyOf = (who: unknown) => (typeof who === "string" ? who.replace(/^@/, "")
 
 /** Accounts as the server sends them: an address, a username, a picture. */
 export function rememberPeople(rows: readonly (KnownPerson | null | undefined)[] | null | undefined): void {
-  for (const row of rows ?? []) {
+  // Last row first: a board longer than the limit pushed its own top rows out,
+  // the ones people tap.
+  for (const row of [...(rows ?? [])].reverse()) {
     if (!row) continue;
     const username = keyOf(row.username);
     // A row without a name or a picture would only hide a better one.

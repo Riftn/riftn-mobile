@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useState, useMemo } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -31,6 +32,7 @@ const QuoteTabComponent: React.FC<QuoteTabProps> = ({ tokenId, nested = false })
   const { t } = useTranslation();
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
@@ -51,9 +53,11 @@ const QuoteTabComponent: React.FC<QuoteTabProps> = ({ tokenId, nested = false })
           setPosts((prev) => [...prev, ...res.result]);
         }
         setHasMore(res.pagination?.hasMore ?? false);
+        setFailed(false);
         setPage(pageNum);
       } catch (e) {
         console.error("[QuoteTab] fetchQuotes error:", e);
+        if (pageNum === 1) setFailed(true);
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -146,7 +150,7 @@ const QuoteTabComponent: React.FC<QuoteTabProps> = ({ tokenId, nested = false })
         />
       }
       ListFooterComponent={footer}
-      ListEmptyComponent={
+      ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => fetchQuotes(1)} /> :
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 }}>
           <Text style={{ color: "#8B8D90", fontSize: 14 }}>{t("comments.noQuotesYet")}</Text>
         </View>

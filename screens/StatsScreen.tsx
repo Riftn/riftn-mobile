@@ -353,8 +353,8 @@ export default function StatsScreen() {
       ) : query.isError || !query.data ? (
         <PageEmpty
           icon="stats"
-          title={t("stats.loadFailed")}
-          action={<KitButton label={t("common.tryAgain")} onPress={() => query.refetch()} />}
+          title={t("common.failedToLoad")}
+          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => query.refetch()} />}
         />
       ) : (
         <ScrollView

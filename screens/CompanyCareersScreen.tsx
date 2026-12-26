@@ -1,5 +1,6 @@
 /** "Careers at [Company]" (riftn.com/careers/<company>): only that company's jobs. */
 import React, { useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { KeyboardAvoidingView, Pressable, ScrollView, Share, Text, View } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -102,7 +103,7 @@ export default function CompanyCareersScreen() {
           {!ours && error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} body={t("careers.noCompanyBody")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (
-            <PageEmpty icon="careers" title={t("common.somethingWentWrong")} action={<KitButton label={t("common.retry")} onPress={() => { void refetch(); }} />} />
+            <LoadErrorState onRetry={refetch} />
           )) : null}
           {company && (
             <>

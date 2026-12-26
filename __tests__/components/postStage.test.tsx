@@ -101,7 +101,7 @@ describe('post page on phones', () => {
     expect(detail).not.toMatch(/StandaloneTabBar|FloatingBottomTabBar/);
     expect(tabsStart).toBeGreaterThan(-1);
     expect(detail).toContain('testID={stage ? "post-stage-composer" : undefined}');
-    expect(detail).toMatch(/\{!postUnavailable && !leanPost && \(\r?\n\s*<Animated\.View\r?\n\s*pointerEvents=\{hideComposer/);
+    expect(detail).toMatch(/\{!postUnavailable && !leanPost && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
   });
 
   it('drops the floating margin when the iOS keyboard lifts the post composer', () => {

@@ -39,7 +39,7 @@ export default function InviteFollowers({open,onClose,communityId,slug,wallet}:{
   <Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.detail')}</Text><Text style={{color:'#a1a1aa',fontSize:12}}>{url}</Text>
   <View style={{borderRadius:12,borderWidth:1,borderColor:'rgba(255,255,255,0.12)',backgroundColor:'rgba(255,255,255,0.05)',paddingHorizontal:12,paddingTop:10,paddingBottom:18}}>
    <TextInput value={note} editable={!busy} multiline maxLength={INVITE_NOTE_MAX} onChangeText={value=>setNote(value.slice(0,INVITE_NOTE_MAX))} placeholder={t('communities.followerInvites.note')} placeholderTextColor="#71717a" accessibilityLabel={t('communities.followerInvites.note')} style={{color:'white',fontSize:14,minHeight:44,maxHeight:110,textAlignVertical:'top',padding:0}}/>
-   <CharCount style={{position:'absolute',right:10,bottom:4,color:'#71717a',fontSize:10}} length={note.length} max={INVITE_NOTE_MAX}/>
+   <CharCount style={{position:'absolute',right:10,bottom:4,color:'#71717a',fontSize:11}} length={note.length} max={INVITE_NOTE_MAX}/>
   </View>
   <View style={{flexDirection:'row',gap:8}}>{button(t('communities.followerInvites.selectAll'),()=>setSelected(rows.map(row=>row.address.toLowerCase())),busy||followers.isFetching)}{button(t('communities.followerInvites.clear'),()=>setSelected([]),busy)}</View>
   <SheetScrollView style={{maxHeight:280}} showsVerticalScrollIndicator={false}>

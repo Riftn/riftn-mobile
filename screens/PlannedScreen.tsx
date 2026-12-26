@@ -18,6 +18,7 @@ import { deletePost } from "../services/nft.service";
 import { getMyScheduledPosts, moveScheduledLive, moveScheduledPost } from "../services/scheduled.service";
 import { supabase } from "../services/supabase";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import LoadErrorState from "../components/ui/LoadErrorState";
 
 interface PlannedItem {
   key: string;
@@ -179,6 +180,7 @@ export default function PlannedScreen() {
   };
 
   const loading = !!wallet && (posts.isLoading || lives.isLoading || stages.isLoading);
+  const lost = [posts, lives, stages].filter((query) => query.isLoadingError);
   const chip = (active = false) => [styles.chip, { backgroundColor: active ? c.activeBg : c.chipBg, borderWidth: c.isMinimal && !active ? 1 : 0, borderColor: c.hairline }];
 
   return (
@@ -207,6 +209,8 @@ export default function PlannedScreen() {
           <PageEmpty icon="events" title={t("planned.signIn", { defaultValue: "Sign in to see what you have planned" })} />
         ) : loading ? (
           <PageContentSkeleton section style={{ paddingVertical: 12 }} />
+        ) : lost.length && !days.length ? (
+          <LoadErrorState onRetry={() => lost.forEach((query) => void query.refetch())} />
         ) : !days.length ? (
           <PageEmpty
             icon="events"

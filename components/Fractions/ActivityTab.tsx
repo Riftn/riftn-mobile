@@ -3,12 +3,13 @@
  * under the market pulse: six plain numbers about real sales (MarketPulse).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import MarketPulse from "./MarketPulse";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { KitButton, PageEmpty, useKitColors, PaneRow } from "../page/PageKit";
+import { PageEmpty, useKitColors, PaneRow } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { ActivityRow, ActivityRowSkeleton, MARKET_ACTIVITY_PAGE, useMarketActivity } from "./ActivityFeed";
 import type { MarketActivityEvent } from "../../services/collect.service";
@@ -97,11 +98,7 @@ const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpe
             {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} index={i} />)}
           </View>
         ) : feed.isError ? (
-          <PageEmpty
-            icon="stats"
-            title={t("fractions.loadFailed")}
-            action={<KitButton label={t("common.retry")} onPress={() => feed.refetch()} disabled={feed.isFetching} />}
-          />
+          <LoadErrorState onRetry={feed.refetch} />
         ) : (
           <PageEmpty icon="stats" title={t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })} />
         )
@@ -124,7 +121,7 @@ const styles = StyleSheet.create({
   },
   statLabel: { color: "#808089", fontSize: 12, fontWeight: "600" },
   statValue: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", flexShrink: 0 },
-  statSub: { color: "#808089", fontSize: 10 },
+  statSub: { color: "#808089", fontSize: 11 },
   rowWrap: { paddingHorizontal: 16 },
   inline: { flexDirection: "row", alignItems: "center", gap: 4 },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 10 },

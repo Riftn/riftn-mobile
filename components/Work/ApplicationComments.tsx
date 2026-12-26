@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   thread: { marginTop: 12, marginLeft: 8, borderLeftWidth: 1, borderLeftColor: "rgba(255,255,255,0.10)", paddingLeft: 12, gap: 12 },
   comment: { gap: 4 },
   header: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  time: { color: "#808089", fontSize: 10 },
+  time: { color: "#808089", fontSize: 11 },
   body: { color: "#D4D4D8", fontSize: 14, lineHeight: 20 },
   reply: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, marginTop: 10, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.10)" },
   replyText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },

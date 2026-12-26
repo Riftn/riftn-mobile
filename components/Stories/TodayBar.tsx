@@ -130,7 +130,7 @@ export function TodayBarPicker({ onClose, index, icon = false }: { onClose: () =
         </View>
         {(icon || index >= 0) && (
           <ScrollView contentContainerStyle={styles.options} showsVerticalScrollIndicator={false}>
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: index < 0 }} style={[styles.option, { backgroundColor: "transparent", borderColor: ink }]}
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: index < 0 }} style={[styles.option, { backgroundColor: "transparent", borderColor: index < 0 ? ink : "hsla(0,0%,50%,0.4)" }]}
               onPress={() => { select(-1); onClose(); }}>
               <Text style={[styles.label, { color: ink }]}>{t("stories.looks.none", "Original")}</Text>
             </Pressable>

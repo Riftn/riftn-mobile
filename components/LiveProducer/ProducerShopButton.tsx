@@ -40,6 +40,7 @@ import type { StreamProduct } from "../../hooks/useStreamShopping";
 import { useMyListings } from "../../hooks/useStores";
 import SheetModal from "../ui/SheetModal";
 import SheetGlass from "../ui/SheetGlass";
+import LoadErrorState from "../ui/LoadErrorState";
 
 // The sheet's small pill buttons are about 25pt tall. No slop to the right:
 // each has another control beside it there.
@@ -72,7 +73,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
   const [adding, setAdding] = useState(false);
   const { products } = useStreamProducts(tokenId);
   const { attach, detach, pin, unpin } = useStreamProductActions(tokenId);
-  const { data: listings = [], isLoading } = useMyListings();
+  const { data: listings = [], isLoading, isLoadingError, refetch } = useMyListings();
 
   if (!visible || tokenId == null) return null;
 
@@ -178,6 +179,8 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
               {adding ? (
                 isLoading ? (
                   <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+                ) : isLoadingError ? (
+                  <LoadErrorState compact onRetry={refetch} />
                 ) : !available.length ? (
                   <Text className="text-zinc-500 text-xs text-center py-8">
                     {listings.length

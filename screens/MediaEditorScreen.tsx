@@ -215,6 +215,8 @@ import { LiveProjectSession } from "../components/editor/LiveProjectSession";
 import { useProjectHistory } from "../libs/editor/useProjectHistory";
 import { CloudProjects } from "../components/editor/CloudProjects";
 import KeyboardSpace from "../components/ui/KeyboardSpace";
+import { readableTableInk } from "../libs/editor/tableColourScale";
+import { KeepDarkScope } from "../libs/jsx/tone";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, typeof ScreenNames.MediaEditor>;
@@ -1995,9 +1997,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
       {/* Top bar */}
       <View className="flex-row items-center px-2 py-2" style={{ gap: 4 }}>
         <IconButton icon="ChevronLeft" label={t("common.goBack")} onPress={() => { void close(); }} />
-        <Pressable className="flex-1 px-2" onPress={() => { drafts.openTitle(); }} accessibilityRole="button" accessibilityLabel={t("editor.app.rename")}>
-          <Text className="text-white font-semibold" numberOfLines={1}>{project.title || t("creator.untitled")}</Text>
-        </Pressable>
+        <View className="flex-1" />
         <IconButton
           icon="Film"
           label={showTimeline ? t("editor.canvas.hideTimeline") : t("editor.canvas.showTimeline")}
@@ -2024,7 +2024,16 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         const dataUrl = await canvas.exportImage("jpeg", 0.9, at, false, value => { links = value; }, true, 2048, presentation.project);
         return { dataUrl, links };
       }} />}
-      <LiveProjectSession projectId={project.id} editor={cloudDraftHistoryEditor(h)} />
+      {/* The name has this row: next to the buttons above it was cut to two dots. */}
+      <LiveProjectSession
+        projectId={project.id}
+        editor={cloudDraftHistoryEditor(h)}
+        title={
+          <Pressable className="min-h-[32px] flex-1 justify-center" onPress={() => { drafts.openTitle(); }} accessibilityRole="button" accessibilityLabel={t("editor.app.rename")}>
+            <Text className="text-white font-semibold" numberOfLines={1}>{project.title || t("creator.untitled")}</Text>
+          </Pressable>
+        }
+      />
       {missing && (
         <Text className="text-amber-300 text-xs px-4 pb-2">{t("editor.app.missingMedia")}</Text>
       )}
@@ -2104,7 +2113,10 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         )}
         {project.clips.length === 0 && (
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-            <Text className="text-white/70 text-sm">{t("editor.app.emptyHint")}</Text>
+            {/* On the canvas, whose colour the theme does not change. */}
+            <KeepDarkScope>
+              <Text className="text-sm" style={{ color: readableTableInk(project.settings.background) }}>{t("editor.app.emptyHint")}</Text>
+            </KeepDarkScope>
           </View>
         )}
       </View>

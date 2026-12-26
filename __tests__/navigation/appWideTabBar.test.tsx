@@ -8,7 +8,19 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (s: object) => s, absoluteFill: { position: 'absolute' }, absoluteFillObject: { position: 'absolute' } },
   View: 'View',
 }));
-jest.mock('react-native-reanimated', () => ({ makeMutable: (value: number) => ({ value }) }));
+let mockSeen: { value: number } | undefined;
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'Reanimated.View' },
+  makeMutable: (value: number) => ({ value }),
+  useSharedValue: (value: number) => {
+    const held = jest.requireActual('react').useRef({ value }).current;
+    mockSeen = held;
+    return held;
+  },
+  useAnimatedStyle: (style: () => object) => style(),
+  withTiming: (value: number) => value,
+}));
 jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(undefined) }));
 jest.mock('../../navigation/StandaloneTabBar', () => 'Bar');
 jest.mock('../../libs/perfTrace', () => ({ usePerfProbe: () => undefined }));
@@ -76,4 +88,16 @@ it('goes at once for a page with no bar, or one that draws its own', () => {
 it('reads the page in front through a stack inside a page', () => {
   expect(frontRouteName({ index: 1, routes: [{ name: 'Root' }, { name: 'Settings' }] })).toBe('Settings');
   expect(frontRouteName({ index: 0, routes: [{ name: 'Root', state: { index: 1, routes: [{ name: 'Home' }, { name: 'Explore' }] } }] })).toBe('Explore');
+});
+
+it('waits see-through under a page with no bar, and fades in with the page that comes back', () => {
+  const bar = mount();
+  front('Communities');
+  expect(mockSeen?.value).toBe(1);
+  front('ImageViewer');
+  expect(mockSeen?.value).toBe(0);
+  front('Communities');
+  expect(bar.shown()).toBe(true);
+  expect(mockSeen?.value).toBe(1);
+  bar.done();
 });

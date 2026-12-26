@@ -1,7 +1,7 @@
-import React, { createContext, memo, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
-import { Image, Platform, StyleSheet, View, type ViewProps } from 'react-native';
-import Animated, { measure, useAnimatedRef, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import { frostClock, readFrostClock, scaleAlpha, useBackdropFrost, type Frost } from '../../libs/backdropFrost';
+import React, { createContext, memo, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react';
+import { Dimensions, Image, Platform, StyleSheet, View, type ViewProps } from 'react-native';
+import Animated, { measure, useAnimatedRef, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { frostClock, frostJustCame, readFrostClock, scaleAlpha, useBackdropFrost, type Frost } from '../../libs/backdropFrost';
 import { useFrostFollowSwitch, type FrostFollow, type HostView } from '../../libs/frostFollow';
 import { pageFrost } from '../../libs/pageFrost';
 import { pagerPageIntersectsViewport } from '../../libs/pagerVisibility';
@@ -45,14 +45,33 @@ export type FrostPlacer = { place(): void };
 export const CardFrost = memo(function CardFrost({ radius, tint, page, placer }: { radius: number; tint?: unknown; page?: boolean; placer?: Ref<FrostPlacer> }) {
   const frost = useBackdropFrost();
   const follow = useContext(FrostFollowContext);
+  const [arriving] = useState(frostJustCame);
   if (!frost) return null;
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
+  const glass = (
+    <>
       {follow ? <FollowingPicture frost={frost} follow={follow} placer={placer} /> : page ? <PagePicture frost={frost} placer={placer} /> : <ClockedPicture frost={frost} />}
       {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(tint, VEIL) }]} /> : null}
+    </>
+  );
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
+      {arriving ? <Arriving tint={tint}>{glass}</Arriving> : glass}
     </View>
   );
 });
+
+/** The first glass after a start fades in over the tint the pane had: every pane on the page changed colour in one frame. */
+function Arriving({ tint, children }: { tint?: unknown; children: React.ReactNode }) {
+  const seen = useSharedValue(0);
+  useEffect(() => { seen.value = withTiming(1, { duration: 280 }); }, [seen]);
+  const fade = useAnimatedStyle(() => ({ opacity: seen.value }));
+  return (
+    <>
+      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tint as string }]} /> : null}
+      <Animated.View needsOffscreenAlphaCompositing collapsable={false} style={[StyleSheet.absoluteFill, fade]}>{children}</Animated.View>
+    </>
+  );
+}
 
 type ShownFrost = NonNullable<Frost>;
 /** A chip further along a sideways row starts past the picture's edge: it takes the nearest part, so it is never clear glass. */
@@ -61,6 +80,24 @@ function acrossAt(x: number, width: number, picture: number) {
   return -Math.max(0, Math.min(x, picture - width));
 }
 const fitOf = (frost: ShownFrost) => (frost.fit === 'cover' ? 'cover' : 'stretch');
+/**
+ * Where a pane stands, known before its first frame is drawn. What carries
+ * the picture from then on (the list's own scroll, or a reading on the UI
+ * thread) starts a few frames later, and until then every pane showed the top
+ * of the wallpaper: a sheet of northern lights over the snow, then a swap.
+ */
+type Spot = { x: number; y: number; width: number; height: number };
+function useFirstSpot(box: RefObject<unknown>, skip: boolean): Spot | null {
+  const [spot, setSpot] = useState<Spot | null>(null);
+  useLayoutEffect(() => {
+    if (IS_WEB || skip) return;
+    (box.current as HostView | null)?.measure?.((_x, _y, width, height, x, y) => {
+      // Rows built ahead, below the edge, have the time to be placed.
+      if (width > 0 && height > 0 && y < Dimensions.get('window').height && y + height > 0) setSpot({ x, y, width, height });
+    });
+  }, [box, skip]);
+  return spot;
+}
 const pictureBox = (frost: ShownFrost) => ({ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }) as const;
 
 /** Reads its own spot on every frame a feed moves: bars, sheets and lists that don't carry their frost. */
@@ -69,6 +106,11 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
   const page = useContext(FrostPage);
   const layout = useSharedValue(0);
   const revision = useRef(0);
+  const spot = useFirstSpot(box, !!page);
+  const room = spot ? Math.max(frost.height, spot.height) : 0;
+  const first = spot && (covers
+    ? { height: room, transform: [{ translateX: acrossAt(spot.x, spot.width, frost.width) }, { translateY: -Math.max(0, Math.min(spot.y, room - spot.height)) }] }
+    : { transform: [{ translateX: -spot.x }, { translateY: -spot.y }] });
   useEffect(readFrostClock, []);
   const shift = useAnimatedStyle(() => {
     // Re-run while a feed moves (the clock ticks) and after layout.
@@ -92,7 +134,7 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
   useImperativeHandle(placer, () => ({ place: onLayout }), [onLayout]);
   return (
     <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
-      <Animated.Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), shift]} />
+      <Animated.Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), first, shift]} />
     </Animated.View>
   );
 }
@@ -161,9 +203,8 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
   const layout = useSharedValue(0);
   const revision = useRef(0);
   const row = useRef<{ place(): void } | null>(null);
+  const spot = useFirstSpot(box, !!page);
   const across = useAnimatedStyle(() => {
-    // Until the first reading the blur stands a few points off: a clear pane
-    // that turned to glass a moment later was the bigger change.
     if (!IS_WEB && !globalThis._WORKLET) return { opacity: page ? 0 : 1 };
     if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
     layout.value;
@@ -194,8 +235,8 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
   useImperativeHandle(placer, () => ({ place: onLayout }), [onLayout]);
   return (
     <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
-      <Animated.View style={[pictureBox(frost), across]}>
-        <Image ref={picture} source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={{ width: frost.width, height: frost.height }} />
+      <Animated.View style={[pictureBox(frost), spot && { transform: [{ translateX: alone ? acrossAt(spot.x, spot.width, frost.width) : -spot.x }] }, across]}>
+        <Image ref={picture} source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[{ width: frost.width, height: frost.height }, spot && { transform: [{ translateY: -spot.y }] }]} />
       </Animated.View>
     </Animated.View>
   );
@@ -218,11 +259,12 @@ export function FrostCard({ style, onLayout, children, ...props }: ViewProps) {
   const frostUp = useCardFrost();
   const onPane = useContext(OnPaneContext);
   const { backgroundColor, borderRadius } = StyleSheet.flatten(style) ?? {};
-  if (!frostUp || onPane || !skin || backgroundColor !== skin.card.backgroundColor) return <View {...props} onLayout={onLayout} style={style}>{children}</View>;
+  const glass = frostUp && !onPane && !!skin && backgroundColor === skin.card.backgroundColor;
+  // One shape for both: the words stay mounted when the picture arrives.
   return (
-    <View {...props} onLayout={(e) => { placer.current?.place(); onLayout?.(e); }} style={[style, { backgroundColor: 'transparent' }]}>
-      <CardFrost page placer={placer} radius={Number(borderRadius ?? 12)} tint={backgroundColor} />
-      <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
+    <View {...props} onLayout={glass ? (e) => { placer.current?.place(); onLayout?.(e); } : onLayout} style={glass ? [style, { backgroundColor: 'transparent' }] : style}>
+      {glass ? <CardFrost page placer={placer} radius={Number(borderRadius ?? 12)} tint={backgroundColor} /> : null}
+      <OnPaneContext.Provider value={onPane || glass}>{children}</OnPaneContext.Provider>
     </View>
   );
 }
@@ -249,13 +291,20 @@ export function FrostAt({ left, top, radius, tint }: { left: number; top: number
  * of its wallpaper, so a sheet is the same glass as the cards and not a flat
  * slate. It moves with the sheet, so it never has to be measured again. A bar
  * docked in the sheet has its own copy, `lift` above the end of the screen: the
- * two pictures meet, and the list still goes away behind the bar.
+ * two pictures meet, and the list still goes away behind the bar. `keys` is the
+ * room the sheet keeps for the keyboard, which moves the bar further up.
  */
-export function SheetFrost({ lift = 0 }: { lift?: number }) {
+export function SheetFrost({ lift = 0, keys }: { lift?: number; keys?: SharedValue<number> }) {
   const { skin } = useAppTheme();
   const frost = useBackdropFrost();
   if (!skin?.pillTint || !frost) return null;
-  return <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { top: undefined, bottom: -lift }]} />;
+  const picture = <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { top: undefined, bottom: -lift }]} />;
+  return keys ? <Riding keys={keys}>{picture}</Riding> : picture;
+}
+
+function Riding({ keys, children }: { keys: SharedValue<number>; children: React.ReactNode }) {
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: keys.value }] }));
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
 
 /**

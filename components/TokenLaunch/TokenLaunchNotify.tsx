@@ -101,7 +101,7 @@ export default function TokenLaunchNotify() {
               </View>
             ) : accountEmail ? (
               <View style={styles.form}>
-                <KitButton label={busy ? "…" : t("tokenLaunch.notifyMe")} onPress={() => void submit(true)} disabled={busy} />
+                <KitButton label={t("tokenLaunch.notifyMe")} onPress={() => void submit(true)} disabled={busy} />
                 <Text style={styles.small}>{t("tokenLaunch.sendTo", { email: accountEmail })}</Text>
               </View>
             ) : (
@@ -121,7 +121,7 @@ export default function TokenLaunchNotify() {
                   accessibilityLabel={t("tokenLaunch.emailLabel")}
                   style={[styles.input, { borderRadius: radius, borderColor: error ? "#F87171" : "rgba(255,255,255,0.12)" }]}
                 />
-                <KitButton label={busy ? "…" : t("tokenLaunch.notifyMe")} onPress={() => void submit(false)} disabled={busy || !email.trim()} />
+                <KitButton label={t("tokenLaunch.notifyMe")} onPress={() => void submit(false)} disabled={busy || !email.trim()} />
               </View>
             )}
             {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}

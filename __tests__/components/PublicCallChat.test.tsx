@@ -17,6 +17,7 @@ const mockMenu = jest.fn();
 const mockBar = jest.fn();
 const mockHidden = new Set<string>();
 const mockListeners = new Set<() => void>();
+jest.mock("../../components/page/PageKit", () => ({ KitButton: () => null }));
 jest.mock('../../components/ui/EmptyArt', () => () => null);
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));

@@ -42,7 +42,7 @@ describe("Earnings load errors", () => {
     expect(loading).toBeGreaterThan(-1);
     expect(failed).toBeGreaterThan(loading);
     expect(screen).not.toContain(") : isError || !data ? (");
-    expect(screen.indexOf('t("earnings.loadFailed"')).toBeGreaterThan(failed);
+    expect(screen.indexOf('t("common.failedToLoad"')).toBeGreaterThan(failed);
     expect(screen).toContain('onPress={() => refetch()}');
   });
 

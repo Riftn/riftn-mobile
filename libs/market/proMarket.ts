@@ -13,6 +13,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isDhbSymbol } from "../dhb-symbols";
 import { quote } from "./useMarketBook";
 import { collect, type MarketActivityEvent } from "../../services/collect.service";
+import { pollLoaded } from "../poll-loaded";
 import {
   buyOpenSea,
   fillListings,
@@ -171,7 +172,7 @@ export function useRankings(board: ProBoard, period: ProPeriod, search: string, 
     queryFn: () => nftMarket.discover<{ rows: Ranked[] }>({ mode, period: window, rich: "1", ...(mode === "search" ? { search } : {}) }),
     enabled: active && mode !== "saved",
     staleTime: 60_000,
-    refetchInterval: active ? 90_000 : false,
+    refetchInterval: pollLoaded(active ? 90_000 : false),
     placeholderData: (prev) => prev,
   });
 }
@@ -201,6 +202,7 @@ export interface Desk {
   lots: Lot[];
   loading: boolean;
   error: boolean;
+  refetch: () => unknown;
   book: OfferBook | null;
   head: { name: string; image: string | null; verified?: boolean } | null;
   stats: { floor: number | null; unit: string; volume: number | null; volumeUnit: string; owners: number | null; change: number | null } | null;
@@ -226,7 +228,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
     },
     enabled: active && !!slug,
     staleTime: 15_000,
-    refetchInterval: active ? 30_000 : false,
+    refetchInterval: pollLoaded(active ? 30_000 : false),
   });
   const offers = useQuery({
     queryKey: ["nft-pro", "offers", slug, riftn ? chainId : 0],
@@ -235,7 +237,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
       : (await nftMarket.discover<{ book: OfferBook }>({ mode: "offers", slug })).book,
     enabled: active && !!slug,
     staleTime: 30_000,
-    refetchInterval: active ? 45_000 : false,
+    refetchInterval: pollLoaded(active ? 45_000 : false),
   });
   const history = useQuery({
     queryKey: ["nft-pro", "history", slug, period],
@@ -257,6 +259,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
     lots,
     loading: listings.isLoading,
     error: listings.isError,
+    refetch: listings.refetch,
     book: offers.data ?? null,
     head: c ? { name: c.name, image: c.image, verified: c.verified } : null,
     stats,
@@ -277,7 +280,7 @@ export function useTape(active: boolean) {
     queryFn: () => collect.activity({ includePayments: false, limit: 40 }),
     enabled: active,
     staleTime: 10_000,
-    refetchInterval: active ? 15_000 : false,
+    refetchInterval: pollLoaded(active ? 15_000 : false),
   });
 }
 

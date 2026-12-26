@@ -2,12 +2,14 @@ import { FEED_BUFFER_OPTIONS } from '../../libs/videoBuffering';
 import React, { useMemo, useState } from 'react';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { useTranslation } from 'react-i18next';
+import PageSafeArea from '../common/PageSafeArea';
+import ThemeSurface from '../ui/ThemeSurface';
 import SmartImage from '../common/SmartImage';
+import SkeletonBlock from '../Feed/SkeletonBlock';
 import { VIRAL_TEMPLATES, TEMPLATE_FEATURED_IDS, type ViralTemplate } from '../../config/viral-templates';
 import { SceneGlass } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
@@ -15,7 +17,13 @@ import KeyboardSpace from '../ui/KeyboardSpace';
 const categories = ['all', 'effects', 'characters', 'dance', 'sports', 'products', 'seasonal'];
 function Preview({ effect, width }: { effect: ViralTemplate; width: number }) {
   const player = useVideoPlayer(effect.preview!, instance => { shareAudioWhenSilent(instance); instance.bufferOptions = FEED_BUFFER_OPTIONS; instance.muted = true; instance.play(); });
-  return <VideoView player={player} nativeControls contentFit="contain" style={{ width, height: Math.min(width * 4 / 3, 500) }} />;
+  const [playing, setPlaying] = useState(false);
+  const size = { width, height: Math.min(width * 4 / 3, 500) };
+  return <View style={size}>
+    <VideoView player={player} nativeControls contentFit="contain" surfaceType="textureView" onFirstFrameRender={() => setPlaying(true)} style={size} />
+    {/* The picture from the list, until the video has one of its own. */}
+    {playing || !effect.poster ? null : <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}><SmartImage source={{ uri: effect.poster }} contentFit="contain" style={size} /></View>}
+  </View>;
 }
 
 /** `chip` = one Effects chip for the studio's look filters, opening the same library sheet. */
@@ -62,7 +70,8 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
       </View>)}
     </ScrollView>}
     <Modal visible={library} animationType="slide" onRequestClose={() => { setPreview(null); setLibrary(false); }}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#09090b' }}>
+      <ThemeSurface page />
+      <PageSafeArea above>
         <View className="flex-row items-center justify-between px-4 py-2">
           <Text className="flex-1 text-xl font-bold text-white">{preview?.displayName ?? preview?.name ?? t('viralTemplates.title')}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t(preview ? 'viralTemplates.back' : 'viralTemplates.close')} onPress={() => preview ? setPreview(null) : setLibrary(false)} className="h-12 w-12 items-center justify-center">
@@ -88,6 +97,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
               return <Pressable accessibilityRole="button" accessibilityLabel={t(plays ? 'viralTemplates.preview' : 'viralTemplates.useNamed', { name })}
                 onPress={() => plays ? setPreview(effect) : choose(effect)} className="flex-row items-center gap-3 border-b border-white/10 py-3">
                 {plays && <View>
+                  <SkeletonBlock style={{ position: 'absolute', left: 0, top: 0, width: 54, height: 72, borderRadius: 8 }} />
                   <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} style={{ width: 54, height: 72, borderRadius: 8 }} contentFit="cover" />
                   <Ionicons name="play-circle" size={20} color="white" style={{ position: 'absolute', bottom: 4, left: 4 }} />
                 </View>}
@@ -97,7 +107,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
             }} />
         </>}
         <KeyboardSpace />
-      </SafeAreaView>
+      </PageSafeArea>
     </Modal>
   </View>;
 }

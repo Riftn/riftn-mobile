@@ -18,8 +18,10 @@ it('keeps the better answer when a later row has neither name nor handle', () =>
   expect(knownPerson('')).toBeNull();
 });
 
-it('lets go of the oldest', () => {
+it('lets go of the oldest, and of the end of a long list before its top', () => {
+  rememberPeople([{ username: 'before' }]);
   rememberPeople(Array.from({ length: 900 }, (_, i) => ({ username: `p${i}` })));
-  expect(knownPerson('p0')).toBeNull();
-  expect(knownPerson('p899')).not.toBeNull();
+  expect(knownPerson('before')).toBeNull();
+  expect(knownPerson('p0')).not.toBeNull();
+  expect(knownPerson('p899')).toBeNull();
 });

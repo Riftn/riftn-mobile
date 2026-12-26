@@ -36,6 +36,8 @@ import {
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/gratitude`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -224,7 +226,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     }
   }, [key, queryClient, refetch]);
 
-  if (error) return <PageEmpty title={t('games.gratitude.notFound')} />;
+  if (error) return <PageEmpty icon="arcade" title={t('games.gratitude.notFound')} />;
   if (!game) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
@@ -444,7 +446,7 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
   const [level, setLevel] = useState<GratitudeLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(300);
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: 30_000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
 
   const create = async () => {
     setBusy(true);
@@ -537,7 +539,7 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
           </View>
         </PageSection>
       ) : null))}
-      {!isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty title={t('games.gratitude.empty2')} /> : null}
+      {isLoadingError ? <LoadErrorState onRetry={refetch} /> : !isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty icon="arcade" title={t('games.gratitude.empty2')} /> : null}
       <Rules />
     </View>
   );

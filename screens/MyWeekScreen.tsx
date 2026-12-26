@@ -222,8 +222,8 @@ export default function MyWeekScreen() {
     body = (
       <PageEmpty
         icon="stats"
-        title={t("earningsView.numbersFailed", { defaultValue: "Couldn't load your numbers" })}
-        action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => refetch()} />}
+        title={t("common.failedToLoad")}
+        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
       />
     );
   } else {
@@ -287,7 +287,7 @@ export default function MyWeekScreen() {
           format={formatCount}
         />
         {quiet ? (
-          <PageEmpty
+          <PageEmpty icon="stats"
             title={t("earningsView.quiet", { defaultValue: "Quiet so far" })}
           />
         ) : null}

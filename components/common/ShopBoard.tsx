@@ -36,6 +36,7 @@
  */
 
 import { openExternalLink } from "../../libs/links.utils";
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
@@ -153,7 +154,7 @@ export default memo(function ShopBoard({
   const claimedListings = Math.max(0, listingCount ?? 0);
 
   // Only once the board is open — see the note at the top of the file.
-  const { sellable, isLoading } = useStreamProducts(tokenId ?? null, open && claimedListings > 0);
+  const { sellable, isLoading, failed, refetch } = useStreamProducts(tokenId ?? null, open && claimedListings > 0);
 
   // The button draws off the claim, so it is right before anything is fetched.
   const total = linkRows.length + claimedListings;
@@ -245,7 +246,7 @@ export default memo(function ShopBoard({
               {/* The count said there was something and nothing resolved — a
                   listing sold out, was de-listed, or came off the rail since
                   this post was published. Saying so beats an empty panel. */}
-              {!isLoading && sellable.length === 0 && linkRows.length === 0 ? (
+              {failed ? <LoadErrorState compact onRetry={refetch} /> : !isLoading && sellable.length === 0 && linkRows.length === 0 ? (
                 <Text className="py-4 text-center text-theme-neutrals-500 text-xs">
                   {t("liveShop.nothingOnSale")}
                 </Text>

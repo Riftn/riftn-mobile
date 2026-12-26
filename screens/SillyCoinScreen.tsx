@@ -22,6 +22,7 @@
  * balance shows every number in full instead, remembered on this device.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -265,7 +266,7 @@ function UpgradeRow({ u, affordable, busy, signedIn, onBuy, num }: { u: SillyUpg
   );
 }
 
-function SillyGame({ wallet, data }: { wallet: string | null; data: SillyState | undefined }) {
+function SillyGame({ wallet, data, retry }: { wallet: string | null; data: SillyState | undefined; retry?: () => unknown }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
@@ -582,7 +583,9 @@ function SillyGame({ wallet, data }: { wallet: string | null; data: SillyState |
       </SynthPanel>
 
       <SynthPanel title={t('games.sillycoin.boardTitle')} icon="Trophy">
-        {board.length ? (
+        {!data ? (
+          retry ? <LoadErrorState compact onRetry={retry} /> : <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+        ) : board.length ? (
           <View style={{ gap: 6 }}>
             {board.map((row) => (
               <View key={row.player.address} style={[styles.boardRow, row.player.address === wallet && styles.boardMine]}>
@@ -606,7 +609,7 @@ const SillyCoinScreen = () => {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const wallet = (user?.walletAddress || user?.address)?.toLowerCase() ?? null;
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['sillycoin', wallet],
     queryFn: () => sillyState(!!wallet),
     staleTime: 15_000,
@@ -633,7 +636,7 @@ const SillyCoinScreen = () => {
         {isLoading && wallet ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
-          <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} />
+          <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isLoadingError ? refetch : undefined} />
         )}
         <Text style={styles.disclaimer}>{t('games.sillycoin.disclaimer')}</Text>
       </ScrollView>

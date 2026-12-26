@@ -2,6 +2,7 @@ import { parsePostTarget } from '../../libs/post-target';
 import { resolvePostTarget } from '../../libs/resolve-post-target';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
+import LoadErrorState from "../ui/LoadErrorState";
 /**
  * Spend one SuperPower, from the SuperPowers screen
  * =================================================
@@ -114,7 +115,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
     staleTime: 60_000,
   });
 
-  const { data: found, isFetching: searching } = useQuery({
+  const { data: found, isFetching: searching, isLoadingError: postsFailed, refetch: refetchPosts } = useQuery({
     queryKey: ["spend-power-search", home, me, query],
     queryFn: () =>
       getNFTs({
@@ -128,23 +129,24 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
     staleTime: 30_000,
   });
 
-  const { data: replies, isFetching: loadingComments } = useQuery({
+  const { data: replies, isFetching: loadingComments, isLoadingError: commentsFailed, refetch: refetchComments } = useQuery({
     queryKey: ["spend-power-comments", me],
     queryFn: () => getUserReplies({ address: me!, page: 1, limit: 30 }),
     enabled: visible && home === "comment" && !!me,
     staleTime: 30_000,
   });
 
-  const { data: stages, isFetching: loadingStages } = useQuery({
+  const { data: stages, isFetching: loadingStages, isLoadingError: stagesFailed, refetch: refetchStages } = useQuery({
     queryKey: ["spend-power-stages", me],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("audio_spaces")
         .select("id, title, status")
         .ilike("host_wallet_address", me!)
         .in("status", FRONT_ROW_STATUSES)
         .order("created_at", { ascending: false })
         .limit(20);
+      if (error) throw error;
       return data ?? [];
     },
     enabled: visible && home === "stage" && !!me,
@@ -354,7 +356,8 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                 <PageContentSkeleton section count={3} style={{ paddingVertical: 12 }} />
               ) : null}
 
-              {!loadingPosts && posts.length === 0 ? (
+              {!loadingPosts && postsFailed ? <LoadErrorState compact onRetry={refetchPosts} /> : null}
+              {!loadingPosts && !postsFailed && posts.length === 0 ? (
                 <Text className="py-4 text-xs text-zinc-500">
                   {home === "gift" && query.trim().length < 2
                     ? t("superpowers.searchToGift", {
@@ -430,7 +433,8 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               {loadingComments ? (
                 <PageContentSkeleton section round count={3} style={{ paddingVertical: 12 }} />
               ) : null}
-              {!loadingComments && ((replies as any)?.result?.items ?? []).length === 0 ? (
+              {!loadingComments && commentsFailed ? <LoadErrorState compact onRetry={refetchComments} /> : null}
+              {!loadingComments && !commentsFailed && ((replies as any)?.result?.items ?? []).length === 0 ? (
                 <Text className="py-4 text-xs text-zinc-500">
                   {t("superpowers.noComments", { defaultValue: "You have not commented yet." })}
                 </Text>
@@ -462,7 +466,8 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               {loadingStages ? (
                 <PageContentSkeleton section count={3} style={{ paddingVertical: 12 }} />
               ) : null}
-              {!loadingStages && (stages ?? []).length === 0 ? (
+              {!loadingStages && stagesFailed ? <LoadErrorState compact onRetry={refetchStages} /> : null}
+              {!loadingStages && !stagesFailed && (stages ?? []).length === 0 ? (
                 <Text className="py-4 text-xs text-zinc-500">
                   {t("superpowers.noStages", {
                     defaultValue: "No Stage of yours is live or scheduled right now.",

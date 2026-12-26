@@ -474,7 +474,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
       {!q.isLoading && !q.isError && (moreLeft || (!editing && !q.retryPage && hasNextPage)) ? (
         <View style={styles.more}>
           <KitButton
-            label={!moreLeft && isFetchingNextPage ? "…" : t("collected.more", { defaultValue: "Show more" })}
+            label={t("collected.more", { defaultValue: "Show more" })}
             variant="quiet"
             disabled={!moreLeft && isFetchingNextPage}
             onPress={showMore}

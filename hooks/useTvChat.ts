@@ -81,7 +81,7 @@ export function useRoomChat(room: ChatRoom, enabled = true) {
   const isHost =
     !!walletAddress && !!hostWallet && walletAddress.toLowerCase() === hostWallet.toLowerCase();
 
-  const { data: rawMessages = NO_MESSAGES, isLoading } = useQuery({
+  const { data: rawMessages = NO_MESSAGES, isLoading, isLoadingError: failed, refetch } = useQuery({
     queryKey: [QUERY_KEY, channelId],
     queryFn: async () => {
       if (!channelId) return [] as TvChatMessage[];
@@ -271,5 +271,5 @@ export function useRoomChat(room: ChatRoom, enabled = true) {
     [messages, blockedVersion],
   );
 
-  return { messages: visibleMessages, isLoading, isHost, sendMessage, deleteMessage, addReaction, removeReaction };
+  return { messages: visibleMessages, isLoading, failed, refetch, isHost, sendMessage, deleteMessage, addReaction, removeReaction };
 }

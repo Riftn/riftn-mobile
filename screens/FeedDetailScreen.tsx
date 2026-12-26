@@ -1,18 +1,18 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { PageEmpty } from "../components/page/PageKit";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { useCoAuthorState } from "../libs/coAuthors";
 import { CoAuthorInviteCard } from "../components/common/CoAuthorSheet";
 import { RouteBusyMark } from '../context/RouteBusyContext';
 import { useCommentCount, updateCommentCount } from '../libs/comment-count-store';
 import { deliverReply, replyIdOf } from '../libs/reply-delivery';
-import ThemePanel from '../components/ui/ThemePanel';
 import { useAccountDraftKey, useDraftState } from "../hooks/useDraftState";
 import { useKeyboardSwap } from "../hooks/useKeyboardSwap";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, FlatList, Pressable, TextInput, TouchableOpacity, ActivityIndicator, Keyboard, Platform, StyleSheet, Alert, Animated, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { View, Text, FlatList, Pressable, TextInput, TouchableOpacity, ActivityIndicator, Keyboard, Platform, StyleSheet, Alert, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRoute, useNavigation, useIsFocused, CommonActions } from "@react-navigation/native";
 import { opensWatchPage } from "../libs/immersiveWatch";
 import { storedVideoAspect } from "../libs/video-aspect";
@@ -715,7 +715,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // scrolled): the post's own comment button is off screen, so the box comes
   // up to let them add one without scrolling back.
   const [inComments, setInComments] = useState(false);
-  const composerSlide = useRef(new Animated.Value(0)).current;
+  // 1 = put away under the edge, where a post opens with it. A plain Animated
+  // value started it in view, and a later draw put it back there for a frame.
+  const composerAway = useSharedValue(1);
   // "More posts" under the comments is up to seven feed cards. They are drawn
   // as the reader nears them, not all at once behind a post that just opened.
   const morePostsGate = useRef(createDrawGate()).current;
@@ -1961,43 +1963,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           <PostCreatorPlaceholder />
         </View>
       ) : privateError ? (
-        <View className="items-center justify-center px-6 py-16">
-          {/* Minimal: the icon alone, without the slab behind it. */}
-          <ThemePanel frost={14} className={isMinimal ? "mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5"}>
-            <Icon name="Lock" size={40} color="#666" />
-          </ThemePanel>
-          <Text className="text-white text-lg font-bold text-center mb-2">
-            {t("feed.privateContent")}
-          </Text>
-          <Text className="text-gray-400 text-center text-sm leading-5">
-            {t("feed.privateContentBody")}
-          </Text>
-        </View>
+        <PageEmpty icon="lock" title={t("feed.privateContent")} body={t("feed.privateContentBody")} />
+      ) : loadError === "failed" ? (
+        <LoadErrorState onRetry={() => fetchData()} />
       ) : loadError ? (
-        <View className="items-center justify-center px-6 py-16">
-          <ThemePanel frost={14} className={isMinimal ? "mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5"}>
-            <Ionicons
-              name={loadError === "notFound" ? "document-text-outline" : "cloud-offline-outline"}
-              size={40}
-              color="#666"
-            />
-          </ThemePanel>
-          <Text className="text-white text-lg font-bold text-center mb-2">
-            {t(loadError === "notFound" ? "common.postNotFound" : "common.failedToLoad")}
-          </Text>
-          {loadError === "failed" && (
-            <TouchableOpacity
-              onPress={() => {
-                fetchData();
-              }}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              className="mt-3 px-5 py-2.5 rounded-lg bg-theme-neutrals-800"
-            >
-              <Text className="text-white text-sm font-semibold">{t("common.retry")}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        <PageEmpty icon="posts" title={t("common.postNotFound")} />
       ) : null}
       {/* The author's thread is comment rows: it joins the post once the push
           has finished, with the rest of the comments, even when the comments
@@ -2086,12 +2056,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     && inputLift === 0 && !replyTo && !editingComment
     && !mediaAttachment && !recorder.isRecording && !emojiPickerVisible && !gifPickerVisible;
   useEffect(() => {
-    Animated.timing(composerSlide, {
-      toValue: hideComposer ? composerHeight + 8 + bottomInset + homeIndicator : 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
-  }, [hideComposer, composerHeight, composerSlide, bottomInset, homeIndicator]);
+    composerAway.value = withTiming(hideComposer ? 1 : 0, { duration: 220 });
+  }, [hideComposer, composerAway]);
+  const composerRoom = composerHeight + 8 + bottomInset + homeIndicator;
+  const composerStyle = useAnimatedStyle(() => ({
+    opacity: composerAway.value === 1 ? 0 : 1,
+    transform: [{ translateY: composerAway.value * composerRoom }],
+  }), [composerRoom]);
 
   const stageGlassTint = isMinimal ? "rgba(0,0,0,0.2)" : "rgba(12,12,14,0.2)";
 
@@ -2202,13 +2173,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       {/* Nothing to comment on while the post is private, gone or failed to
           load. A saved draft stays in storage and comes back with the post. */}
       {!postUnavailable && !leanPost && (
-        <Animated.View
+        <Reanimated.View
           pointerEvents={hideComposer ? "none" : "auto"}
           ref={composerRef}
           collapsable={false}
           // Inside Home the composer sits above the tab bar, until the keyboard
           // (which covers the bar) lifts it.
-          style={{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? homeIndicator : bottomInset + restingGap, transform: [{ translateY: composerSlide }] }}
+          style={[{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? homeIndicator : bottomInset + restingGap }, composerStyle]}
           onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
         >
         {/* The band under the box is page colour, so no post shows there. It
@@ -2470,7 +2441,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           )}
         </View>
         </Reanimated.View>
-        </Animated.View>
+        </Reanimated.View>
       )}
 
       {/* GIF picker modal */}

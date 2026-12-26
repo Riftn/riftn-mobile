@@ -166,8 +166,8 @@ export function FractionEarnings({ me, onOpenPost }: { me: string; onOpenPost: (
     return (
       <PageEmpty
         icon="fractions"
-        title={t("fractionEarnings.loadFailed", { defaultValue: "Couldn't load your fraction earnings" })}
-        action={<KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => all.forEach((q) => { if (!q.data) void q.refetch(); })} />}
+        title={t("common.failedToLoad")}
+        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => all.forEach((q) => { if (!q.data) void q.refetch(); })} />}
       />
     );
   }
@@ -226,7 +226,7 @@ export function FractionEarnings({ me, onOpenPost }: { me: string; onOpenPost: (
           <KitButton
             variant="quiet"
             disabled={loadingMore}
-            label={loadingMore ? "…" : t("fractionEarnings.loadMore", { defaultValue: "Load more" })}
+            label={t("fractionEarnings.loadMore", { defaultValue: "Load more" })}
             onPress={() => ledger.next.forEach((i) => void lists[i].fetchNextPage())}
           />
         </View>
@@ -268,7 +268,7 @@ export function NftEarnings({ me, onOpenNft }: { me: string; onOpenNft: (n: NftT
       <PageEmpty
         icon="nfts"
         title={t("common.failedToLoad")}
-        action={<KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void sales.refetch()} />}
+        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void sales.refetch()} />}
       />
     );
   }

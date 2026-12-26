@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   item: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 9 },
   itemActive: { backgroundColor: "rgba(255,255,255,0.07)" },
   itemText: { flex: 1, color: "#fff", fontSize: 14 },
-  itemChain: { color: "rgba(255,255,255,0.4)", fontSize: 10 },
+  itemChain: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
   itemValue: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
 });
 

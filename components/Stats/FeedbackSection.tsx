@@ -19,6 +19,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getAccountSummariesByUsernames, type AccountSummary } from "../../services/user.service";
 import { getAvatarUrl } from "../../libs/misc";
 import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 1200;
@@ -250,12 +251,11 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
           style={styles.card}
         >
           {feedback.isPending ? <PageContentSkeleton /> : null}
-          {feedback.isError ? <Text style={styles.intro} accessibilityLiveRegion="polite">{t('common.failedToLoad')}</Text> : null}
           {wall}
-          {(feedback.isError || feedback.hasNextPage) ? (
-            <KitButton variant="quiet" disabled={feedback.isFetching}
-              label={t(feedback.isFetching ? 'common.loading' : feedback.isError ? 'common.retry' : 'common.loadMore')}
-              onPress={() => { void (feedback.isError ? (approved.length ? feedback.fetchNextPage() : feedback.refetch()) : feedback.fetchNextPage()); }} />
+          {feedback.isError ? (
+            <LoadErrorState compact onRetry={() => (approved.length ? feedback.fetchNextPage() : feedback.refetch())} />
+          ) : feedback.hasNextPage ? (
+            <KitButton variant="quiet" disabled={feedback.isFetching} label={t('common.loadMore')} onPress={() => { void feedback.fetchNextPage(); }} />
           ) : null}
         </PageSection>}
     </>

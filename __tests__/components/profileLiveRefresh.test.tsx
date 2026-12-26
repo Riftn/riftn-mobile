@@ -4,6 +4,7 @@ import CompactVideoInfiniteList from "../../components/Home/CompactVideoInfinite
 import { PaneAnimatedFlatList } from "../../components/Profile/profilePaneScroll";
 import { getUserLiveVideos, getUserVideos } from "../../services/user.service";
 
+jest.mock('../../components/ui/LoadErrorState', () => ({ __esModule: true, default: () => null }));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ View: "View", ActivityIndicator: "Spinner" }));
 jest.mock("../../hooks/useRefreshOnReturn", () => ({ useRefreshOnReturn: jest.fn() }));

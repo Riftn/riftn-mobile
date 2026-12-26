@@ -1,4 +1,5 @@
 import { tokenLabel } from '../../libs/token-label';
+import LoadErrorState from "../ui/LoadErrorState";
 /**
  * Live Studio's stream recap on a phone. The twin of dehubweb's RecapPanel:
  * what happened on the creator's last stream, or the one they just ended when
@@ -61,7 +62,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
   if (target.isLoading || recap.isLoading) return <PageContentSkeleton section shape="figures" style={{ paddingHorizontal: 0 }} />;
   if (!id) return <Text className="text-theme-neutrals-500 text-sm">{t("liveRecap.none")}</Text>;
   const r = recap.data;
-  if (recap.isError || !r) return <Text className="text-theme-neutrals-400 text-sm">{t("liveRecap.loadFailed")}</Text>;
+  if (recap.isError || !r) return <LoadErrorState compact onRetry={recap.refetch} />;
 
   const share = () => {
     const url = r.tokenId != null ? `https://riftn.com/app/post/${r.tokenId}` : "https://riftn.com";

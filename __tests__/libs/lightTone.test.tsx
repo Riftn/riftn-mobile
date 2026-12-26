@@ -170,3 +170,44 @@ it('keeps what sits beside a picture mounted when the picture comes and goes', (
   expect(mounts).toBe(1);
   act(() => tree.unmount());
 });
+
+it('darkens pastel words to read on white, and leaves the ones that already do', () => {
+  for (const pastel of ['#FDA4AF', '#FCA5A5', '#6EE7B7', '#FCD34D', '#C4B5FD', '#7DD3FC', '#34D399', '#F87171']) {
+    const ink = toneColor(pastel, false, true) as string;
+    const [, h, s, l] = /^hsla\((\d+),(\d+)%,(\d+)%,1\)$/.exec(ink)!.map(Number);
+    expect(l).toBeLessThanOrEqual(60);
+    expect(s).toBeGreaterThanOrEqual(55);
+    expect(h).toBeLessThan(360);
+    // Handed on to a child, it is not darkened again.
+    expect(toneColor(ink, false, true)).toBe(ink);
+  }
+  expect(toneColor('#B91C1C', false, true)).toBe('#B91C1C');
+  // Fills and hairlines keep their colour.
+  expect(toneColor('#FCA5A5', true)).toBe('#FCA5A5');
+  expect(toneColor('#FCA5A5', false)).toBe('#FCA5A5');
+});
+
+it('darkens pastel class text on the page, not over a dark picture or on a bright fill', () => {
+  setLightTone(true);
+  const words = (extra = {}) => {
+    const [type, props] = tone(Text, { className: 'text-sm text-red-300', children: 'No', ...extra });
+    return React.createElement(type, props);
+  };
+  const styleIn = (wrap: (child: React.ReactElement) => React.ReactElement, extra = {}) => {
+    let tree: any;
+    act(() => { tree = create(wrap(words(extra))); });
+    return tree.root.findByType(Text as any).props.style;
+  };
+  const ink = toneColor('#fca5a5', false, true);
+  expect(styleIn((child) => child)).toEqual({ color: ink });
+  // A colour the element names itself wins over its class.
+  expect(styleIn((child) => child, { style: { color: '#123456' } })).toEqual([{ color: ink }, { color: '#123456' }]);
+  expect(styleIn((child) => {
+    const [type, props] = tone(View, { className: 'dark-surface', children: child });
+    return React.createElement(type, props);
+  })).toBeUndefined();
+  expect(styleIn((child) => {
+    const [type, props] = tone(View, { style: { backgroundColor: '#FDE047' }, children: child });
+    return React.createElement(type, props);
+  })).toBeUndefined();
+});

@@ -13,6 +13,7 @@ import { formatHolderAmount, holderGateOf, isDehubToken, useCommunityHolders } f
 
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
 import type { Community } from "../../types/community";
+import LoadErrorState from "../ui/LoadErrorState";
 
 const PODIUM = ["#fcd34d", "#e4e4e7", "#fdba74"];
 
@@ -20,7 +21,7 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
   const { t } = useTranslation();
   const wallet = useWalletAddress();
   const gate = holderGateOf(community);
-  const { data: holders, isLoading } = useCommunityHolders(community.id, !!gate);
+  const { data: holders, isLoading, isError, refetch } = useCommunityHolders(community.id, !!gate);
   const shown = (holders ?? []).filter((h) => !gate || h.balance >= gate.min).slice(0, limit);
 
   if (!gate) return null;
@@ -32,6 +33,8 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
       </Text>
       {isLoading ? (
         <PageContentSkeleton shape="rows" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+      ) : isError && !holders ? (
+        <LoadErrorState compact onRetry={refetch} />
       ) : shown.length === 0 ? (
         <Text className="text-zinc-500 text-xs mt-1">
           {t("communities.holderGate.noHolders", { defaultValue: "Nothing yet" })}

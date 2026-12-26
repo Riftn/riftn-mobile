@@ -13,12 +13,13 @@ import { getPointsBoard } from "../../services/live.service";
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import LoadErrorState from "../ui/LoadErrorState";
 
 // Memoised: the studio screen re-renders on every drag frame and key typed in
 // its overlay editor, and this section's props do not change with those.
 export const PointsSection = React.memo(function PointsSection({ address }: { address: string | null | undefined }) {
   const { t } = useTranslation();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["points-board", address, 10],
     queryFn: () => getPointsBoard(address || "", 10),
     enabled: !!address,
@@ -29,6 +30,8 @@ export const PointsSection = React.memo(function PointsSection({ address }: { ad
       <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.points.intro")}</Text>
       {isLoading ? (
         <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
+      ) : isLoadingError ? (
+        <LoadErrorState compact onRetry={refetch} />
       ) : !data?.length ? (
         <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.points.empty")}</Text>
       ) : (

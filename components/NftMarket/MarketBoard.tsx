@@ -10,6 +10,7 @@ import { formatCount } from "../../libs/format-count";
 import { quote, type MarketBook } from "../../libs/market/useMarketBook";
 import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from "../../services/nft-market.service";
 import Icon from "../ui/Icon";
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 import { NftArt, formatPrice } from "./NftTile";
 import { GlowTabButton, GlowTabs } from "../ui/GlowTabs";
 import { useMetaGrey } from "../../theme/metaGrey";
@@ -38,7 +39,7 @@ function Analytics({ book }: { book: MarketBook }) {
         <Svg width="100%" height={86} viewBox="0 0 300 82" preserveAspectRatio="none">
           <Polyline points={points} stroke="#438aff" strokeWidth={2} fill="none" strokeLinejoin="round" />
         </Svg>
-      ) : <Text style={s.muted}>{book.sales.isLoading ? "…" : book.sales.isError ? t("market.noData", { defaultValue: "Data unavailable" }) : t("market.noHistory", { defaultValue: "Waiting for more sales" })}</Text>}
+      ) : <Text style={s.muted}>{book.sales.isLoading ? " " : book.sales.isError ? t("market.noData", { defaultValue: "Data unavailable" }) : t("market.noHistory", { defaultValue: "Waiting for more sales" })}</Text>}
       {book.section === "bids" && top ? (
         <>
           <Text style={s.heading}>{t("market.depth", { defaultValue: "Bid depth" })}</Text>
@@ -242,7 +243,8 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
       <View style={s.corner}>
         {selecting ? check : (
           <Pressable accessibilityRole="button" accessibilityLabel={t("market.watch", { defaultValue: "Watchlist" })} accessibilityState={{ selected: saved }} onPress={onSave} hitSlop={8}>
-            <Icon name="Heart" size={20} color={saved ? "#589cff" : "#fff"} />
+            <MediaControlIcon name="Heart" size={20} />
+            {saved && <KeepDarkScope><View style={StyleSheet.absoluteFill}><Icon name="Heart" size={20} color="#fff" fill="#fff" /></View></KeepDarkScope>}
           </Pressable>
         )}
       </View>

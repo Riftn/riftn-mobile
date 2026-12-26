@@ -164,12 +164,16 @@ const CURATED_STATION_UUIDS = [
  * padded out with top-voted ones so it always fills.
  */
 export async function getCuratedCarouselStations(limit = 12): Promise<RadioStation[]> {
-  const [curated, top] = await Promise.all([
+  const [picks, charts] = await Promise.allSettled([
     fetchWithFallback<RadioStation[]>(
       `/stations/byuuid?uuids=${CURATED_STATION_UUIDS.join(",")}`,
-    ).catch(() => [] as RadioStation[]),
-    getTopStations(limit).catch(() => [] as RadioStation[]),
+    ),
+    getTopStations(limit),
   ]);
+  // Either half is enough for a row. Neither is a failure, not an empty radio.
+  if (picks.status === "rejected" && charts.status === "rejected") throw charts.reason;
+  const curated = picks.status === "fulfilled" ? picks.value : [];
+  const top = charts.status === "fulfilled" ? charts.value : [];
 
   // byuuid answers in its own order, so re-sort into the curated one.
   const byId = new Map(curated.map((s) => [s.stationuuid, s]));

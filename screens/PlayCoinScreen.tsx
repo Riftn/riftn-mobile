@@ -480,7 +480,7 @@ const PlayCoinScreen = () => {
         ) : data ? (
           <PlayCoinGame key={`${symbol}:${wallet ?? 'guest'}`} wallet={wallet} data={data} pal={pal} />
         ) : (
-          <PageEmpty title={error ? errorText(error) : t('games.playcoins.notFound', { symbol })} />
+          <PageEmpty icon="arcade" title={error ? errorText(error) : t('games.playcoins.notFound', { symbol })} />
         )}
         <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PlayCoins)} hitSlop={6}>
           <Text style={[styles.seeAll, onScene]}>{t('games.playcoins.seeAll')}</Text>

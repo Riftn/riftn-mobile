@@ -302,7 +302,7 @@ export default function WorkScreen() {
           }
           ListEmptyComponent={
             isError ? (
-              <LoadErrorState message={t("work.loadFailed")} onRetry={() => refetch()} />
+              <LoadErrorState onRetry={() => refetch()} />
             ) : (
             <View>
               <PageEmpty

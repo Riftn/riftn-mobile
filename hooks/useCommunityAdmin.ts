@@ -172,6 +172,8 @@ export function useCommunityAdminLogQuery(communityId: string | undefined, enabl
   return {
     data,
     isLoading: query.isLoading,
+    failed: query.isLoadingError,
+    refetch: query.refetch,
     hasOlder: !!query.hasNextPage,
     loadingOlder: query.isFetchingNextPage,
     olderFailed: query.isFetchNextPageError,

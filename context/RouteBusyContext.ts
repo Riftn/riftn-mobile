@@ -13,6 +13,8 @@ import { createContext, useContext, useEffect } from 'react';
 export interface RouteBusy {
   /** Call while a page-sized loader is mounted; returns the release. */
   hold(): () => void;
+  /** The route's shell is over the page right now. */
+  covers(): boolean;
 }
 
 export const RouteBusyContext = createContext<RouteBusy | null>(null);

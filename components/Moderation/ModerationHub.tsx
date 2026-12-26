@@ -9,6 +9,7 @@
  * for Governance.
  */
 import { CharCount } from "../ui/CharCount";
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -360,7 +361,7 @@ type ListRow =
   | { kind: "banned"; key: string; account: BannedAccount };
 
 /**
- * The whole hub as one list. `page` adds the intro, counts, the banned
+ * The whole hub as one list. `page` adds the banned
  * viewer's appeal box and the rules (the Moderation screen); without it the
  * list is just the tabs and their rows (the Home "Moderate" feed).
  */
@@ -420,15 +421,7 @@ export function ModerationList({
   const listHeader = (
     <View>
       {header}
-      {page ? (
-        <>
-          <PageSection>
-            <Text style={[styles.heading]}>{tx("heading")}</Text>
-            <Text style={[styles.body, { color: MUTED, marginTop: 4 }]}>{tx("intro")}</Text>
-          </PageSection>
-          {ov?.me?.isBanned ? <YourBan overview={ov} /> : null}
-        </>
-      ) : null}
+      {page && ov?.me?.isBanned ? <YourBan overview={ov} /> : null}
       <PageTabs
         value={tab}
         onChange={setTab}
@@ -462,7 +455,7 @@ export function ModerationList({
   const empty = q.isLoading ? (
     <PageContentSkeleton count={6} />
   ) : q.isError ? (
-    <PageEmpty title={tx("loadFailed")} action={<KitButton variant="quiet" label={tx("retry")} onPress={() => void q.refetch()} />} />
+    <LoadErrorState onRetry={q.refetch} />
   ) : tab === "appeals" ? (
     <PageEmpty icon="moderation" title={which === "open" ? tx("noAppealsTitle") : tx("noClosedTitle")} body={which === "open" ? tx("noAppealsBody") : undefined} />
   ) : tab === "posts" ? (
@@ -523,7 +516,6 @@ const styles = StyleSheet.create({
   person: { flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },
   name: { fontSize: 14, fontWeight: "600", color: INK },
   meta: { fontSize: 12, color: MUTED, marginTop: 2 },
-  heading: { fontSize: 18, fontWeight: "700", color: INK, lineHeight: 24 },
   body: { fontSize: 13, lineHeight: 18, color: INK, marginTop: 8 },
   strong: { fontSize: 13, lineHeight: 18, fontWeight: "600", color: INK },
   small: { fontSize: 12, lineHeight: 16, color: MUTED },

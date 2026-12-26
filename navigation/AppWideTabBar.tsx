@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Keyboard, Platform, StyleSheet, View } from "react-native";
+import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { navigationRef } from "../App";
 import StandaloneTabBar from "./StandaloneTabBar";
 import { NO_TAB_BAR, TAB_PAGES } from "./tabBarPages";
@@ -14,6 +15,8 @@ function currentRouteName(): string | undefined {
 
 /** Longer than any way back to the tabs; only matters if they never say they are in view. */
 const BACK_TO_TABS_MS = Platform.OS === "ios" ? 900 : 600;
+/** As long as a page takes to come or go. */
+const BAR_IN_MS = 220;
 
 /**
  * The bottom bar over pages pushed on top of the tabs, so it doesn't vanish
@@ -60,6 +63,16 @@ export default function AppWideTabBar() {
     return () => { clearTimeout(timer); off(); };
   }, [leaving]);
 
+  // Back from a page with no bar, such as an open photo: that page is still
+  // fading out, and the bar was suddenly there on top of it. It fades in with
+  // the page that comes back.
+  const bare = !!route && NO_TAB_BAR.has(route);
+  const seen = useSharedValue(1);
+  const seenStyle = useAnimatedStyle(() => ({ opacity: seen.value }));
+  useEffect(() => {
+    seen.value = bare ? 0 : withTiming(1, { duration: BAR_IN_MS });
+  }, [bare, seen]);
+
   const standDown = !(overPage || leaving) || ownBars > 0 || keyboardUp;
   // Built the first time a page needs it, then kept and only hidden: building
   // a fresh copy on every push was a fifth of the time a post, the
@@ -75,7 +88,9 @@ export default function AppWideTabBar() {
       accessibilityElementsHidden={standDown}
       importantForAccessibility={standDown ? "no-hide-descendants" : "auto"}
     >
-      <StandaloneTabBar appWide />
+      <Reanimated.View style={[StyleSheet.absoluteFill, seenStyle]} pointerEvents="box-none" collapsable={false}>
+        <StandaloneTabBar appWide />
+      </Reanimated.View>
     </View>
   );
 }

@@ -15,6 +15,7 @@ import { plannerCopy } from '../i18n/adPlanner';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackScreenProps } from '../navigation/types';
 import { TAB_BAR_CONTENT_INSET } from '../navigation/tabBarLayout';
+import { useAppTheme } from '../context/ThemeContext';
 
 const site = 'https://riftn.com';
 const globe = site + '/brand-kit/icons/globe-480.webp';
@@ -32,6 +33,7 @@ async function audienceStats({ signal }: { signal: AbortSignal }) {
 
 export default function AdvertiseScreen({ navigation }: AppStackScreenProps<ScreenNames.Advertise>) {
   const { t, i18n } = useTranslation();
+  const { isLight } = useAppTheme();
   const copy = plannerCopy(i18n.language);
   const focused = useIsFocused();
   const { isSignedIn, needsUsername } = useAuthState();
@@ -78,7 +80,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
     <View style={s.section}>
       <View style={s.row}>
         <Pressable style={s.brand} accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Root)}>
-          <Text style={s.title}>‹</Text><Image source={logo} style={s.logo} contentFit="contain" />
+          <Text style={s.title}>‹</Text><Image source={logo} style={s.logo} tintColor={isLight ? '#0B0B0D' : undefined} contentFit="contain" />
         </Pressable>
         <Pressable disabled={!budget} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗{"\uFE0E"}</Text></Pressable>
       </View>

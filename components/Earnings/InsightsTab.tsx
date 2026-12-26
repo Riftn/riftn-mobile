@@ -271,8 +271,8 @@ export function InsightsTab({ tz }: { tz: string }) {
     return (
       <PageEmpty
         icon="stats"
-        title={t("earningsInsights.loadFailed", { defaultValue: "Couldn't load your insights" })}
-        action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />}
+        title={t("common.failedToLoad")}
+        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void refetch()} />}
       />
     );
   }

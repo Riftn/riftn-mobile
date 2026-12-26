@@ -14,6 +14,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import LoadErrorState from "../ui/LoadErrorState";
 
 type Kind = "stake" | "unstake";
 interface StakingRecord {
@@ -33,7 +34,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
   const [syncing, setSyncing] = useState(false);
   const wallet = walletAddress?.toLowerCase();
 
-  const { data: records = [], isLoading, refetch } = useQuery<StakingRecord[]>({
+  const { data: records = [], isLoading, isLoadingError, refetch } = useQuery<StakingRecord[]>({
     queryKey: ["staking-records", wallet, open],
     enabled: !!wallet && !!open,
     queryFn: async () => {
@@ -110,6 +111,8 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
 
           {isLoading ? (
             <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+          ) : isLoadingError ? (
+            <LoadErrorState compact onRetry={refetch} />
           ) : records.length === 0 ? (
             <View className="py-6 items-center">
               <Text className="text-white/70 text-sm font-semibold">

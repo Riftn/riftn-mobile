@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 4 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   name: { flexShrink: 1, fontSize: 14, lineHeight: 17, fontWeight: '700' },
-  handle: { fontSize: 10, lineHeight: 13 },
+  handle: { fontSize: 11, lineHeight: 15 },
   follow: { height: PROFILE_BAR_HEIGHT - 8 - BAR_INSET * 2, minWidth: 72, maxWidth: '36%', paddingHorizontal: 10, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.08)' },
   followLabel: { flexShrink: 1, fontSize: 12, fontWeight: '600' },
 });

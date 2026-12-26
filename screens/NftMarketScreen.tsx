@@ -1,4 +1,5 @@
 import { formatCount } from "../libs/format-count";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { ppvTokenLabel } from '../libs/token-label';
 /**
  * NftMarketScreen
@@ -55,6 +56,7 @@ import { CHAIN_LABEL, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings,
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { SceneGlass } from "../components/page/tileGlass";
+import { pollLoaded } from "../libs/poll-loaded";
 
 type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
@@ -192,7 +194,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     initialPageParam: 0,
     getNextPageParam: (last, pages) => last.hasMore && pages.length * 24 <= 5000 ? pages.length * 24 : undefined,
     enabled: focused && tab === "browse",
-    refetchInterval: 45000,
+    refetchInterval: pollLoaded(45000),
   });
   const collections = useQuery({
     queryKey: ["nft-market", "collections", chainKey],
@@ -613,7 +615,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
         <>
           {book.section === "items" && listings.hasNextPage ? (
             <Pressable style={styles.signIn} disabled={listings.isFetchingNextPage} onPress={() => listings.fetchNextPage()} accessibilityRole="button">
-              <Text style={styles.signInText}>{listings.isFetchingNextPage ? "…" : t("nftMarket.loadMore", { defaultValue: "Load more" })}</Text>
+              <Text style={[styles.signInText, listings.isFetchingNextPage && { opacity: 0.45 }]}>{t("nftMarket.loadMore", { defaultValue: "Load more" })}</Text>
             </Pressable>
           ) : null}
           {showcaseFooter}
@@ -643,10 +645,10 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           onOpen={() => setOpen(fromOrder(item))}
         />
       ) : <View style={styles.spacer} />}
-      ListEmptyComponent={activeQuery.isLoading ? loading : (!activeQuery.isError && (showcaseFooter || openSeaFooter)) ? null : (
-        <PageEmpty icon="nfts" title={activeQuery.isError
-          ? t("nftMarket.loadFailed", { defaultValue: "Couldn't load the market. Pull to retry." })
-          : t("market.noMatches", { defaultValue: "No matching orders" })} />
+      ListEmptyComponent={activeQuery.isLoading ? loading : activeQuery.isError ? (
+        <LoadErrorState onRetry={activeQuery.refetch} />
+      ) : (showcaseFooter || openSeaFooter) ? null : (
+        <PageEmpty icon="nfts" title={t("market.noMatches", { defaultValue: "No matching orders" })} />
       )}
     />
   );
@@ -704,8 +706,8 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
         </Pressable>
         </PaneRow>
       )}
-      ListEmptyComponent={activity.isLoading ? loading : (
-        <PageEmpty icon="stats" title={activity.isError ? t("nftMarket.loadFailed", { defaultValue: "Couldn't load the market. Pull to retry." }) : t("nftMarket.noActivity", { defaultValue: "Nothing here yet" })} />
+      ListEmptyComponent={activity.isLoading ? loading : activity.isError ? <LoadErrorState onRetry={activity.refetch} /> : (
+        <PageEmpty icon="stats" title={t("nftMarket.noActivity", { defaultValue: "Nothing here yet" })} />
       )}
     />
   );
@@ -747,8 +749,8 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           />
         );
       }}
-      ListEmptyComponent={wallet.isLoading ? loading : (
-        <PageEmpty icon="nfts" title={wallet.isError ? t("nftMarket.loadFailed", { defaultValue: "Couldn't load the market. Pull to retry." }) : t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
+      ListEmptyComponent={wallet.isLoading ? loading : wallet.isError ? <LoadErrorState onRetry={wallet.refetch} /> : (
+        <PageEmpty icon="nfts" title={t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
       )}
     />
   );

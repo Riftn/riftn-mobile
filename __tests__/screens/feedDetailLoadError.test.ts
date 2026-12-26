@@ -35,9 +35,9 @@ describe("post page when the post fails to load", () => {
       detail.indexOf("const renderHeader = useCallback"),
       detail.indexOf("{/* Repost & Quote stats row */}"),
     );
-    expect(header).toContain('t(loadError === "notFound" ? "common.postNotFound" : "common.failedToLoad")');
-    expect(header).toContain('{loadError === "failed" && (');
-    expect(header).toContain('t("common.retry")');
+    expect(header).toContain('loadError === "failed" ? (');
+    expect(header).toContain("<LoadErrorState onRetry={() => fetchData()} />");
+    expect(header).toContain('<PageEmpty icon="posts" title={t("common.postNotFound")} />');
   });
 
   it("drops 'no comments yet' and the composer when there is no post", () => {
@@ -51,6 +51,6 @@ describe("post page when the post fails to load", () => {
     expect(empty.indexOf('t("comments.loadFailed")')).toBeLessThan(empty.indexOf('t("comments.noneYetAddYours")'));
 
     expect(detail).toContain("const postUnavailable = !item && !loading && (loadError != null || privateError);");
-    expect(detail).toMatch(/\{!postUnavailable && !leanPost && \(\r?\n\s*<Animated\.View\r?\n\s*pointerEvents=\{hideComposer/);
+    expect(detail).toMatch(/\{!postUnavailable && !leanPost && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
   });
 });

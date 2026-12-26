@@ -1,5 +1,6 @@
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import ThemePanel from '../components/ui/ThemePanel';
+import LoadErrorState from "../components/ui/LoadErrorState";
 /**
  * ArcadeChessOnlineScreen
  * =======================
@@ -71,6 +72,7 @@ import {
   type WorkProfile,
 } from "../hooks/useWorkProfiles";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { useRouteBusy } from "../context/RouteBusyContext";
 
 /** `#online` holds the game's own menu back — the lobby here is the menu. */
 const FRAME_URL = `${WEBSITE_LINK}/chess-game/crown.html#online`;
@@ -321,7 +323,7 @@ const LadderRow = ({ row, rank, mine }: { row: ChessLadderRow; rank: number; min
 /** The top ten of the King's Gambit Elo ladder, as web shows under its lobby. */
 const ChessLadder = ({ wallet }: { wallet: string | null }) => {
   const { t } = useTranslation();
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: [LADDER_QUERY_KEY, "kings-gambit", LADDER_LIMIT],
     queryFn: () => fetchChessLadder(LADDER_LIMIT),
     // The ladder replays every finished match per call; a minute stale is fine.
@@ -335,6 +337,8 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
       <Text style={styles.ladderBlurb}>{t("arcade.kingsGambitBoardBlurb")}</Text>
       {isLoading ? (
         [0, 1, 2].map((i) => <SkeletonBlock key={i} style={styles.ladderSkeleton} />)
+      ) : isLoadingError ? (
+        <LoadErrorState compact onRetry={refetch} />
       ) : rows.length === 0 ? (
         <View style={styles.ladderEmpty}>
           <Text style={styles.ladderEmptyText}>{t("arcade.kingsGambitBoardEmpty")}</Text>
@@ -350,6 +354,8 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
 
 // ----------------------------------------------------------------- the screen
 
+const BANNER_WAIT_MS = 1500;
+
 const ArcadeChessOnlineScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -362,6 +368,11 @@ const ArcadeChessOnlineScreen = () => {
   const [busy, setBusy] = useState(false);
   const [clockMs, setClockMs] = useState<number>(CLOCK_CHOICES[1]);
   const [variant, setVariant] = useState<"standard" | "kings-gambit">("kings-gambit");
+
+  // The page opens with its banner in place, or without it if the net is slow.
+  const [bannerShown, setBannerShown] = useState(false);
+  const bannerIn = useCallback(() => setBannerShown(true), []);
+  useRouteBusy(!bannerShown, BANNER_WAIT_MS);
 
   const webRef = useRef<WebView>(null);
   /** Bumped on every `bridge-ready`, so a reloaded board is started again. */
@@ -381,7 +392,7 @@ const ArcadeChessOnlineScreen = () => {
   );
 
   // ------------------------------------------------------------- lobby data
-  const { data: openChallenges = [], isLoading: lobbyLoading } = useQuery({
+  const { data: openChallenges = [], isLoading: lobbyLoading, isLoadingError: lobbyFailed, refetch: refetchLobby } = useQuery({
     queryKey: [OPEN_QUERY_KEY],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -806,6 +817,7 @@ const ArcadeChessOnlineScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <Image source={{ uri: `${WEBSITE_LINK}/arcade/crownfall.svg` }} contentFit="cover"
+          onDisplay={bannerIn} onError={bannerIn}
           style={{ width: "100%", aspectRatio: 3, marginBottom: 16 }} />
         <KitButton
           variant="quiet"
@@ -815,7 +827,7 @@ const ArcadeChessOnlineScreen = () => {
 
         {!wallet ? (
           <ScenePane gutter={12}>
-            <PageEmpty
+            <PageEmpty icon="arcade"
               title={t("arcade.chessOnline.signInTitle")}
               action={<KitButton label={t("games.signIn")} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
             />
@@ -876,6 +888,8 @@ const ArcadeChessOnlineScreen = () => {
             <Text style={[styles.sectionTitle, styles.listTitle]}>{t("arcade.chessOnline.openChallenges")}</Text>
             {lobbyLoading ? (
               <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0 }} />
+            ) : lobbyFailed ? (
+              <LoadErrorState compact onRetry={refetchLobby} />
             ) : openChallenges.length === 0 ? (
               <Text style={styles.muted}>{t("arcade.chessOnline.noChallenges")}</Text>
             ) : (

@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
+import LoadErrorState from "../ui/LoadErrorState";
 import BadgeArtwork from "./BadgeArtwork";
 /**
  * Boost Sheet
@@ -73,7 +74,7 @@ export default function BoostSheet({
 }: BoostSheetProps) {
   const { t, i18n } = useTranslation();
   // A teammate can change the allowance while this sheet is closed.
-  const { data: status, isLoading, isError } = useSuperpowers(visible, 0);
+  const { data: status, isLoading, isError, refetch } = useSuperpowers(visible, 0);
   const { data: ladder } = useSuperpowerLadder();
   const bookBoost = useBookBoost();
 
@@ -204,11 +205,7 @@ export default function BoostSheet({
         ) : isError ? (
           // A failed request is not the same as no badge. Telling a Megalodon to
           // go and stake because the API blipped is worse than saying nothing.
-          <View className="items-center gap-3 py-8">
-            <Text className="text-center text-sm text-white">
-              {t("superpowers.loadFailed")}
-            </Text>
-          </View>
+          <LoadErrorState compact onRetry={refetch} />
         ) : !status?.tier ? (
           // No badge at all. Not an error — an invitation, with the one thing
           // they can do about it.

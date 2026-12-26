@@ -84,6 +84,8 @@ import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { personName, personHandle } from "../libs/person-name";
 import { PersonName } from "../components/common/PersonName";
 import { useNamedRows } from "../hooks/usePersonName";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { isMissing } from "../libs/missing";
 
 const EXPLORER_NAMES: Record<number, string> = { 8453: "BaseScan", 56: "BscScan" };
 
@@ -198,7 +200,7 @@ export default function PostInfoScreen() {
   const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
   const offerId = offerIdFrom(route.params);
   const postKey = fromOffer ? ["post-info", tokenId, "offer", viewer, offerId, route.params?.offerEntry] : ["post-info", tokenId];
-  const { data: result, isLoading, isPlaceholderData, isFetchedAfterMount, isError, refetch } = useQuery({
+  const { data: result, isLoading, isPlaceholderData, isFetchedAfterMount, isError, error, refetch } = useQuery({
     queryKey: postKey,
     queryFn: async () => {
       const response = fromOffer ? await getNFT(tokenId) : await takeWarmRequest(`info:${tokenId}`, () => getNFT(tokenId));
@@ -369,12 +371,12 @@ export default function PostInfoScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
-        <View style={styles.center}>
+        {isError && !isMissing(error) ? <LoadErrorState onRetry={refetch} /> : <View style={styles.center}>
           <Text style={styles.muted}>{t("postInfo.notFound")}</Text>
           <Pressable onPress={() => navigation.goBack()} style={styles.button}>
             <Text style={styles.buttonText}>{t("postInfo.goBack")}</Text>
           </Pressable>
-        </View>
+        </View>}
       </View>
     );
   }

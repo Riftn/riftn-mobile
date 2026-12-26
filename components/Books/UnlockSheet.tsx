@@ -77,7 +77,7 @@ export default function UnlockSheet({ target, onClose, onDone }: { target: Unloc
               <Text numberOfLines={1} style={{ color: BOOK_INK, fontSize: 15, fontWeight: "600" }}>{book.title}</Text>
               <Text numberOfLines={1} style={{ color: BOOK_MUTED, fontSize: 13, marginTop: 2 }}>
                 {whole
-                  ? tx("chaptersCount", { n: formatCount(book.chapterCount) })
+                  ? tx("chaptersCount", { count: book.chapterCount, n: formatCount(book.chapterCount) })
                   : `${tx("chapterShort", { n: target?.chapterNo })}${target?.chapterTitle ? ` · ${target.chapterTitle}` : ""}`}
               </Text>
             </View>

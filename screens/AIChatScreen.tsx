@@ -315,6 +315,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     patchStoredMessage,
     messages,
     conversations,
+    loading: historyLoading,
+    historyFailed,
     restoring,
     startNewConversation,
     appendLocalMessage,
@@ -2387,6 +2389,9 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             visible={historyVisible}
             onClose={() => setHistoryVisible(false)}
             conversations={conversations}
+            loading={historyLoading}
+            failed={historyFailed}
+            onRetry={refreshConversations}
             onSelect={handleHistorySelect}
             onDelete={deleteConversation}
             onClearAll={clearAll}

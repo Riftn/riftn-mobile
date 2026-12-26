@@ -8,6 +8,7 @@ import { storage } from "../libs/storage";
 import { getLiveChatMessages } from "../services/livechat.service";
 import { useIsScreenFocused } from "./useFocusedInterval";
 import type { Community } from "../types/community";
+import { pollLoaded } from "../libs/poll-loaded";
 
 export type GroupSort = "trending" | "new" | "favorites";
 const HOUR = 3_600_000;
@@ -70,7 +71,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
     queryKey: ["communities", "groups", wallet],
     enabled: active,
     staleTime: 60_000,
-    refetchInterval: active ? 60_000 : false,
+    refetchInterval: pollLoaded(active ? 60_000 : false),
     queryFn: async ({ signal }) => {
       const rows: Community[] = [];
       for (let offset = 0; ; offset += 500) {
@@ -90,7 +91,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
   const hourly = useQuery({
     queryKey: ["group-hourly-messages", wallet, ids],
     enabled: trending,
-    refetchInterval: trending ? 60_000 : false,
+    refetchInterval: pollLoaded(trending ? 60_000 : false),
     staleTime: 30_000,
     queryFn: async ({ signal }) => {
       const since = Date.now() - HOUR;
@@ -113,7 +114,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
   const global = useQuery({
     queryKey: ["group-hourly-global", wallet],
     enabled: trending && ids.includes(RIFTN_COMMUNITY_ID),
-    refetchInterval: trending ? 60_000 : false,
+    refetchInterval: pollLoaded(trending ? 60_000 : false),
     staleTime: 30_000,
     queryFn: ({ signal }) => globalMessagesSince(Date.now() - HOUR, signal),
   });
@@ -123,7 +124,7 @@ export function useGroupDirectory(enabled: boolean, walletAddress: string | null
     queryKey: ["group-online-members", wallet, ids, present],
     enabled: trending && online.size > 0,
     staleTime: 60_000,
-    refetchInterval: trending ? 120_000 : false,
+    refetchInterval: pollLoaded(trending ? 120_000 : false),
     meta: { persist: false },
     gcTime: 0,
     queryFn: async ({ signal }) => {

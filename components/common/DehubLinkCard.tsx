@@ -585,6 +585,7 @@ const AppCardEmbed: React.FC<{ slug: string; onOpen: () => void; fallback: React
     queryKey: ['miniapp-by-slug', slug],
     queryFn: () => fetchAppBySlug(slug),
     staleTime: 5 * 60_000,
+    retry: 1,
   });
   if (isLoading) return <SkeletonCard />;
   if (!app) return fallback;

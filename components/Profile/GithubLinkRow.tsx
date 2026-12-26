@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { SvgXml } from "react-native-svg";
+import { BrandMark } from "../ui/BrandMark";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import * as WebBrowser from "expo-web-browser";
@@ -17,8 +17,6 @@ import { GITHUB_REDIRECT, githubLink, githubProfileUrl, githubResultFrom } from 
  * account is proven by signing in to GitHub in the in-app browser, so a
  * profile can only ever show a GitHub its owner controls.
  */
-// Tinted once, not on every render.
-const GITHUB_ICON_XML = GITHUB_SVG_XML.replace(/currentColor/g, "#9ca3af");
 
 const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => {
   const { t } = useTranslation();
@@ -74,7 +72,7 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
   if (settingsRow) {
     return (
       <SettingsInfoRow
-        icon={<SvgXml xml={GITHUB_ICON_XML} width={20} height={20} />}
+        icon={<BrandMark xml={GITHUB_SVG_XML} size={20} color="#9ca3af" />}
         label={GITHUB_BRAND}
         description={connected ? (
           <Text
@@ -100,7 +98,7 @@ const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => 
     <View>
       <View className="flex-row items-center bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-700 overflow-hidden">
         <View className="pl-3.5 pr-2.5 py-3">
-          <SvgXml xml={GITHUB_ICON_XML} width={18} height={18} />
+          <BrandMark xml={GITHUB_SVG_XML} size={18} color="#9ca3af" />
         </View>
         {status.isPending ? (
           <View className="flex-1 py-3 pr-4"><ActivityIndicator size="small" color="#9ca3af" /></View>

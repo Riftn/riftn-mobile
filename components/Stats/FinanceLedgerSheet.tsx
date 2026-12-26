@@ -8,6 +8,7 @@
  * browser; off-chain lines (card payments, plan invoices) say so.
  */
 import React, { useEffect, useMemo, useState } from "react";
+import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -189,7 +190,7 @@ export default function FinanceLedgerSheet({
             {query.isPending ? (
               <PageContentSkeleton section shape="figures" count={5} style={{ paddingHorizontal: 0 }} />
             ) : !ledger || !list ? (
-              <Text style={[styles.body, muted, styles.centerText]}>{t("stats.ledger.error")}</Text>
+              <LoadErrorState compact onRetry={query.refetch} />
             ) : (
               <SheetScrollView style={{ maxHeight: 560 }} contentContainerStyle={{ paddingBottom: 8 }}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -332,7 +333,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 14 },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   tiny: { fontSize: 11, lineHeight: 15 },
-  centerText: { textAlign: "center", paddingVertical: 24 },
   chips: { gap: 6, paddingRight: 8 },
   chip: { height: 30, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, justifyContent: "center" },
   chipText: { fontSize: 12, fontWeight: "500" },

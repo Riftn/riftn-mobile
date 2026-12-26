@@ -111,7 +111,7 @@ export const EarnedLine = memo(function EarnedLine({ item, sort, rank }: { item:
 export function EarnedEmpty({ sort }: { sort: TrendSort }) {
   const { t } = useTranslation();
   return (
-    <PageEmpty title={t(sort === "tips" ? "search.noEarnedTips" : "search.noEarnedPpv")} />
+    <PageEmpty icon="trophy" title={t(sort === "tips" ? "search.noEarnedTips" : "search.noEarnedPpv")} />
   );
 }
 

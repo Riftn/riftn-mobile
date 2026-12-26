@@ -17,7 +17,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import SmartImage from "../components/common/SmartImage";
-import { SvgXml } from "react-native-svg";
+import { BrandMark } from "../components/ui/BrandMark";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { getAvatarUrl, getCoverUrl } from "../libs/misc";
 
@@ -594,24 +594,24 @@ const EditProfileScreen = () => {
               />
               <View className="mt-1 min-h-[16px]">
                 {checkingUsername && (
-                  <Text className="text-[10px] text-neutral-400">{t("auth.checkingAvailability")}</Text>
+                  <Text className="text-[11px] text-neutral-400">{t("auth.checkingAvailability")}</Text>
                 )}
                 {!checkingUsername &&
                   username.trim().length > 0 &&
                   username.trim() !== initial.username.trim() &&
                   usernameAvailable === true && (
-                    <Text className="text-[10px] text-white/80">{t("settings.usernameAvailable")}</Text>
+                    <Text className="text-[11px] text-white/80">{t("settings.usernameAvailable")}</Text>
                   )}
                 {!checkingUsername &&
                   username.trim().length > 0 &&
                   username.trim() !== initial.username.trim() &&
                   usernameAvailable === false && (
-                    <Text className="text-[10px] text-white/80">
+                    <Text className="text-[11px] text-white/80">
                       {isReservedUsername(username) ? t("setProfile.usernameReserved") : t("setProfile.usernameTaken")}
                     </Text>
                   )}
                 {!checkingUsername && username.trim().length === 0 && (
-                  <Text className="text-[10px] text-neutral-500">{t("setProfile.usernameHint")}</Text>
+                  <Text className="text-[11px] text-neutral-500">{t("setProfile.usernameHint")}</Text>
                 )}
               </View>
             </View>
@@ -629,7 +629,7 @@ const EditProfileScreen = () => {
                 style={{ textAlignVertical: "top" }}
               />
               <View className="flex-row justify-end mt-1">
-                <CharCount className={`text-[10px] ${aboutMe.length >= BIO_MAX ? "text-white/80" : "text-neutral-400"}`} length={aboutMe.length} max={BIO_MAX} />
+                <CharCount className={`text-[11px] ${aboutMe.length >= BIO_MAX ? "text-white/80" : "text-neutral-400"}`} length={aboutMe.length} max={BIO_MAX} />
               </View>
             </View>
 
@@ -703,11 +703,7 @@ const EditProfileScreen = () => {
                         } overflow-hidden`}
                       >
                         <View className="pl-3.5 pr-2.5 py-3">
-                          <SvgXml
-                            xml={field.svg.replace(/currentColor/g, hasError ? "#F4F4F5" : "#9ca3af")}
-                            width={18}
-                            height={18}
-                          />
+                          <BrandMark xml={field.svg} size={18} color={hasError ? "#F4F4F5" : "#9ca3af"} />
                         </View>
                         <TextInput
                           className="flex-1 text-white text-base py-3 pr-4"
@@ -744,7 +740,7 @@ const EditProfileScreen = () => {
                         </View>
                       ) : null}
                       {hasError && (
-                        <Text className="text-[10px] text-white/80 mt-1 ml-1">
+                        <Text className="text-[11px] text-white/80 mt-1 ml-1">
                           {socialErrors[field.key]}
                         </Text>
                       )}

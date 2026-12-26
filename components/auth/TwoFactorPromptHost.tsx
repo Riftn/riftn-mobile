@@ -20,7 +20,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import PageSafeArea from "../common/PageSafeArea";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import LoginShortsStack from "./LoginShortsStack";
@@ -122,7 +122,7 @@ export function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
   const avatar = avatarImageUrl ? getAvatarUrl(avatarImageUrl, 24) : null;
 
   return (
-    <SafeAreaView className="flex-1 bg-theme-background">
+    <PageSafeArea above className="bg-theme-background">
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -225,7 +225,7 @@ export function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </PageSafeArea>
   );
 }
 

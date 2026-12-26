@@ -125,7 +125,7 @@ export default function WorkEditScreen() {
       <View style={styles.root}>
         <ScreenHeader title={t("work.editTitle")} />
         {isError ? (
-          <LoadErrorState message={t("work.jobLoadFailed")} onRetry={() => refetch()} />
+          <LoadErrorState onRetry={() => refetch()} />
         ) : (
           <PageEmpty icon="bounties" title={t("work.detail.notFound")} />
         )}

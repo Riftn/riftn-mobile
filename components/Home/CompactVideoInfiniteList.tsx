@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import LoadErrorState from "../ui/LoadErrorState";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import Animated from "react-native-reanimated";
 import React, {
@@ -114,6 +115,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   const [hasMore, setHasMore] = useState(() => (cached ? !cached.end : true));
   const [loading, setLoading] = useState(() => !cached);
   const [refreshing, setRefreshing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const loadingRef = useRef(false);
 
   const fetcher = useCallback(
@@ -147,6 +149,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       if (loadingRef.current) return;
       loadingRef.current = true;
       if (targetPage === 0 && !replace) setLoading(true);
+      setFailed(false);
       try {
         const asked = growingPage(targetPage, pageSize, MOST_TILES);
         const res = await fetcher(address, { page: asked.page, unit: asked.limit });
@@ -159,6 +162,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           onLoadedFirstPage(newItems.length);
       } catch (e) {
         console.warn("[CompactVideoInfiniteList] loadPage error", e);
+        if (targetPage === 0) setFailed(true);
       } finally {
         loadingRef.current = false;
         setLoading(false);
@@ -338,7 +342,9 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       }
       contentContainerStyle={contentContainerStyle}
       ListEmptyComponent={
-        !loading ? (
+        !loading && failed ? (
+          <LoadErrorState onRetry={() => { setLoading(true); void loadPage(0, true); }} />
+        ) : !loading ? (
           <ProfileEmptyState
             kind={variant === "live" ? "live" : "videos"}
             title={variant === "live" ? _copy("copy.25d36bfae913", { defaultValue: "No live streams yet" }) : _copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })}

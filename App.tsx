@@ -34,6 +34,7 @@ import MagneticDockCover from "./components/common/MagneticDockCover";
 import { planEarlyDock, rememberHomeReadyAfter, type EarlyDock } from "./libs/earlyDock";
 import OfflinePill from "./components/common/OfflinePill";
 import { useNetworkStatus } from "./hooks/useNetworkStatus";
+import { onBackOnline } from "./libs/network-online";
 import { PictureInPictureHost } from './components/common/PersistentVideoView';
 import InAppVideoMiniPlayerHost from './components/common/InAppVideoMiniPlayer';
 import LiveMiniPlayerHost from './components/LiveViewer/LiveMiniPlayer';
@@ -194,7 +195,7 @@ function Accounts({ children }: { children: React.ReactNode }) {
   return <AuthProvider hasInternet={hasInternet}>{children}</AuthProvider>;
 }
 
-/** The offline pill, and a fresh look for new words whenever the signal is back. */
+/** The offline pill, and whatever could not load is asked for again once the signal is back. */
 function OfflineNotice() {
   const { hasInternet } = useNetworkStatus();
   const [languageSettled, setLanguageSettled] = useState(isLanguageReady);
@@ -206,6 +207,9 @@ function OfflineNotice() {
   useEffect(() => {
     if (languageSettled && hasInternet === true) refreshActiveLanguage();
   }, [hasInternet, languageSettled]);
+  useEffect(() => onBackOnline(() => {
+    void queryClient.refetchQueries({ type: "active", predicate: (query) => query.state.status === "error" });
+  }), []);
   return <OfflinePill visible={languageSettled && hasInternet === false} />;
 }
 

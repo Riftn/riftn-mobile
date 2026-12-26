@@ -25,6 +25,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import type { LiveAudience, LiveAudienceAccount } from "../../services/live.service";
 import { liveAccent } from "./liveAccent";
 import { personName } from "../../libs/person-name";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const TEXT = "#F4F4F5";
 const MUTED = "#9A9AA2";
@@ -35,7 +36,6 @@ interface Props {
   onClose: () => void;
   onOpenProfile: (identifier: string) => void;
   audience: LiveAudience | undefined;
-  loading: boolean;
 }
 
 export const audienceName = (a: LiveAudienceAccount) =>
@@ -80,10 +80,9 @@ const Row: React.FC<{
  * is on screen: the player re-renders on every chat line, and with this inline
  * the closed sheet rebuilt all of it each time.
  */
-function WhosHereBody({ audience, loading, onOpen, onClose }: {
+function WhosHereBody({ audience, onOpen, onClose }: {
   onClose: () => void;
   audience: LiveAudience | undefined;
-  loading: boolean;
   onOpen: (identifier: string) => void;
 }) {
   const { t } = useTranslation();
@@ -213,8 +212,10 @@ function WhosHereBody({ audience, loading, onOpen, onClose }: {
                 }
               />
             ))
+          ) : audience ? (
+            <Text style={styles.empty}>{t("liveViewer.nobodyYet")}</Text>
           ) : (
-            <Text style={styles.empty}>{loading ? "…" : t("liveViewer.nobodyYet")}</Text>
+            <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} />
           ),
         )}
       </View>
@@ -222,7 +223,7 @@ function WhosHereBody({ audience, loading, onOpen, onClose }: {
   );
 }
 
-function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience, loading }: Props) {
+function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience }: Props) {
   const pendingProfile = useRef<string | null>(null);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishDismiss = useCallback(() => {
@@ -248,7 +249,7 @@ function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience,
 
   return (
     <GlassModal visible={visible} onClose={onClose} onDismiss={finishDismiss} presentation="bottom" scrollable dragFromContent maxHeight="82%" blurIntensity={50}>
-      <WhosHereBody audience={audience} loading={loading} onOpen={open} onClose={onClose} />
+      <WhosHereBody audience={audience} onOpen={open} onClose={onClose} />
     </GlassModal>
   );
 }

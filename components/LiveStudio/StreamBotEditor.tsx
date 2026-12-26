@@ -5,6 +5,7 @@
  * up and wakes a quiet chat. Off until switched on.
  */
 import { CharCount } from "../ui/CharCount";
+import LoadErrorState from "../ui/LoadErrorState";
 import React, { useEffect, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
@@ -40,7 +41,7 @@ function Row({ label, value, onChange, disabled }: { label: string; value: boole
 export const StreamBotEditor = React.memo(function StreamBotEditor() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
   const [settings, setSettings] = useState<StreamBotSettings | null>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -66,7 +67,7 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
 
   if (isLoading) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
   if (isError || !settings) {
-    return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.bot.loadFailed")}</Text>;
+    return <LoadErrorState compact onRetry={refetch} />;
   }
 
   return (

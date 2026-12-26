@@ -18,6 +18,7 @@ import { useSegmentActions, useVideoSegments } from "../../hooks/useVideoSegment
 import { SEGMENT_CATEGORIES, SEGMENT_LABELS, type SegmentCategory } from "../../services/video-segments.service";
 import { readVideoClock } from "../../libs/video-clock";
 import PageContentSkeleton from "./PageContentSkeleton";
+import LoadErrorState from "../ui/LoadErrorState";
 
 function clock(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
@@ -43,7 +44,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
   const { requireAuth } = useAuthActions();
   const wallet = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
   // Always fetched while open, whatever the skip setting: here the marks are the point.
-  const { segments, isLoading } = useVideoSegments(tokenId, visible);
+  const { segments, isLoading, failed, refetch } = useVideoSegments(tokenId, visible);
   const { submit, vote, remove } = useSegmentActions(tokenId);
 
   const [start, setStart] = useState<number | null>(null);
@@ -165,6 +166,8 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
         <SheetScrollView style={{ marginTop: 14, maxHeight: 260 }} contentContainerStyle={{ gap: 8 }}>
           {isLoading ? (
             <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+          ) : failed ? (
+            <LoadErrorState compact onRetry={refetch} />
           ) : segments.length === 0 ? (
             <View style={{ paddingVertical: 18, alignItems: "center", gap: 8 }}>
               <EmptyArt icon="videos" />

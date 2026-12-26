@@ -28,6 +28,13 @@ const BONES = require('../../navigation/screenBones.json') as Record<string, Scr
  * shape the page does not have is a second layout to watch change.
  */
 const PHONE = require('../../navigation/screenBonesPhone.json') as Record<string, [string, string, string?] | undefined>;
+/**
+ * The pages System Light lays out its own way: an icon pill where the dark one
+ * has a row of words, chips where it has bare text. Read the first time a light
+ * page opens.
+ */
+let light: Record<string, string | undefined> | undefined;
+const lightLayout = (routeName: string) => (light ??= require('../../navigation/screenBonesLight.json') as Record<string, string | undefined>)[routeName];
 const PHONE_WIDTH = 390;
 const PHONE_HEIGHT = 844;
 
@@ -72,7 +79,7 @@ const BARE_ROUTES = new Set([
 ]);
 export const isBareRoute = (routeName: string | undefined): boolean => !!routeName && BARE_ROUTES.has(routeName);
 
-export type BonesLook = 'scene' | 'plain' | 'scroller';
+export type BonesLook = 'scene' | 'plain' | 'light' | 'scroller';
 
 export function screenBonesFor(routeName: string | undefined, look: BonesLook = 'scene'): ScreenBonesEntry | undefined {
   if (!routeName) return undefined;
@@ -81,7 +88,7 @@ export function screenBonesFor(routeName: string | undefined, look: BonesLook = 
   const phone = PHONE[routeName];
   // iPhone keeps the notice where that is all the page is there.
   if (phone && !(Platform.OS === 'ios' && measured && measured[3] === iosOnlyNotice())) {
-    return [PHONE_WIDTH, PHONE_HEIGHT, 0, look === 'scene' ? phone[0] : (look === 'scroller' && phone[2]) || phone[1]];
+    return [PHONE_WIDTH, PHONE_HEIGHT, 0, look === 'scene' ? phone[0] : (look === 'scroller' && phone[2]) || (look === 'light' && lightLayout(routeName)) || phone[1]];
   }
   if (Platform.OS === 'ios') return measured ?? FULL.both[routeName];
   // Some pages leave parts out on iPhone, so a page measured on Android keeps that layout there.

@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   people: { gap: 12, paddingHorizontal: 2, paddingBottom: 10 },
   person: { width: 56, alignItems: "center", gap: 4 },
   avatar: { width: 48, height: 48, borderRadius: avatarRadius(48), overflow: "hidden", borderWidth: 1, backgroundColor: "rgba(255,255,255,0.08)" },
-  personName: { fontSize: 10, width: 56, textAlign: "center" },
+  personName: { fontSize: 11, width: 56, textAlign: "center" },
   square: { borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
   textTile: { flex: 1, padding: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)", borderRadius: 8 },
   textBody: { fontSize: 11, lineHeight: 14, marginTop: 2 },

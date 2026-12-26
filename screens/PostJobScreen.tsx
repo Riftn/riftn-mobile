@@ -4,6 +4,7 @@
  * there, then the job. After that it is where a company runs its jobs.
  */
 import React, { useRef, useState } from "react";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import * as Clipboard from "expo-clipboard";
@@ -131,7 +132,7 @@ export default function PostJobScreen() {
           )}
           {isSignedIn && isLoading && <PageContentSkeleton shape="controls" count={6} />}
           {isSignedIn && isError && !mine && (
-            <PageEmpty icon="careers" title={t("common.somethingWentWrong")} action={<KitButton label={t("common.retry")} onPress={() => { void refetch(); }} />} />
+            <LoadErrorState onRetry={refetch} />
           )}
 
           {isSignedIn && mine && !theCompany && !sent && (

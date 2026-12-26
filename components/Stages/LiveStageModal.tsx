@@ -230,7 +230,7 @@ const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ particip
       <Text style={{ color: "#fff", fontSize: 12, marginTop: 6, textAlign: "center" }} numberOfLines={1}>
         {name}
       </Text>
-      <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, marginTop: 1 }}>
+      <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 11, marginTop: 1 }}>
         {isParticipantHost ? t("stages.roleHost") : t("stages.roleStageSpeaker")}
       </Text>
       {isHost && !isParticipantHost && onRemove && (
@@ -244,7 +244,7 @@ const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ particip
             backgroundColor: "rgba(255,255,255,0.2)",
           }}
         >
-          <Text style={{ color: "#F4F4F5", fontSize: 10 }}>{t("stages.removeSpeaker")}</Text>
+          <Text style={{ color: "#F4F4F5", fontSize: 11 }}>{t("stages.removeSpeaker")}</Text>
         </TouchableOpacity>
       )}
     </TouchableOpacity>
@@ -374,7 +374,7 @@ const ListenerCard = React.memo<ListenerCardProps>(function ListenerCard({ parti
             backgroundColor: "rgba(255,255,255,0.15)",
           }}
         >
-          <Text style={{ color: "#F4F4F5", fontSize: 10 }} numberOfLines={1}>{t("stages.inviteToSpeak")}</Text>
+          <Text style={{ color: "#F4F4F5", fontSize: 11 }} numberOfLines={1}>{t("stages.inviteToSpeak")}</Text>
         </TouchableOpacity>
       )}
     </TouchableOpacity>
@@ -1026,7 +1026,7 @@ const LiveStageModal: React.FC = () => {
                       <Text style={{ color: selectedVoiceId === v.voice_id ? "#fff" : "rgba(255,255,255,0.6)", fontSize: 12 }}>
                         {v.name}
                       </Text>
-                      {label ? <Text style={{ color: "rgba(255,255,255,0.3)", fontSize: 10 }}>{label}</Text> : null}
+                      {label ? <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 11 }}>{label}</Text> : null}
                     </TouchableOpacity>
                   );
                 })}
@@ -1055,7 +1055,7 @@ const LiveStageModal: React.FC = () => {
                     maxHeight: 80,
                   }}
                 />
-                <CharCount style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, marginTop: 2, alignSelf: "flex-end" }} length={ttsText.length} max={500} />
+                <CharCount style={{ color: "rgba(255,255,255,0.6)", fontSize: 11, marginTop: 2, alignSelf: "flex-end" }} length={ttsText.length} max={500} />
               </View>
               <TouchableOpacity
                 onPress={sendSpeech}

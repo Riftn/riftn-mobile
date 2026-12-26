@@ -18,6 +18,7 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ theme: "system" }) }));
 jest.mock("../../components/ui/Icon", () => () => null);
 jest.mock("../../components/common/Avatar", () => () => null);
+jest.mock("../../components/common/PageContentSkeleton", () => () => null);
 jest.mock("../../components/common/DhbCoin", () => ({ DhbCoin: () => null }));
 jest.mock("../../libs/misc", () => ({ getAvatarUrl: () => "" }));
 jest.mock("../../components/ui/GlassModal", () => {
@@ -48,7 +49,7 @@ describe("live audience profile navigation", () => {
   it("keeps the close button in the safe header and dismisses without opening a profile", () => {
     const close = jest.fn();
     const open = jest.fn();
-    const view = render(<LiveWhosHereSheet visible onClose={close} onOpenProfile={open} audience={audience} loading={false} />);
+    const view = render(<LiveWhosHereSheet visible onClose={close} onOpenProfile={open} audience={audience} />);
     const button = view.getByLabelText("common.close");
     expect(button.parent).toBe(view.getByText("liveViewer.whosHere").parent);
     expect(button.parent?.props.style).toContainEqual({ paddingStart: 28, paddingEnd: 50 });
@@ -62,7 +63,7 @@ describe("live audience profile navigation", () => {
   it("waits for the audience modal to dismiss and opens only the selected profile", () => {
     const close = jest.fn();
     const open = jest.fn();
-    const view = render(<LiveWhosHereSheet visible onClose={close} onOpenProfile={open} audience={audience} loading={false} />);
+    const view = render(<LiveWhosHereSheet visible onClose={close} onOpenProfile={open} audience={audience} />);
 
     fireEvent.press(view.getByLabelText("Attendee"));
     fireEvent.press(view.getByLabelText("Wallet only"));
@@ -77,7 +78,7 @@ describe("live audience profile navigation", () => {
 
   it("cancels a pending profile if the live viewer unmounts first", () => {
     const open = jest.fn();
-    const view = render(<LiveWhosHereSheet visible onClose={jest.fn()} onOpenProfile={open} audience={audience} loading={false} />);
+    const view = render(<LiveWhosHereSheet visible onClose={jest.fn()} onOpenProfile={open} audience={audience} />);
 
     fireEvent.press(view.getByLabelText("Wallet only"));
     view.unmount();

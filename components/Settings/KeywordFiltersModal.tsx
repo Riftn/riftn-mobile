@@ -1,4 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import PageContentSkeleton from '../common/PageContentSkeleton';
+import LoadErrorState from '../ui/LoadErrorState';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import CustomSwitch from '../ui/CustomSwitch';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +9,7 @@ import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import { useOpenedOnce } from '../ui/WhenOpened';
 import { toastError, toastSuccess } from '../../libs';
-import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilters } from '../../hooks/useKeywordFilters';
+import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilterList } from '../../hooks/useKeywordFilters';
 import {
   createKeywordFilter,
   deleteKeywordFilter,
@@ -54,7 +56,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onClose }) => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const filters = useKeywordFilters();
+  const { filters, isLoading, failed, refetch } = useKeywordFilterList();
   const [phrase, setPhrase] = useState('');
   const [wholeWord, setWholeWord] = useState(true);
   const [action, setAction] = useState<FilterAction>('warn');
@@ -193,7 +195,11 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
         </View>
 
         <View className="mt-3 mb-6 bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden">
-          {filters.length === 0 ? (
+          {isLoading ? (
+            <PageContentSkeleton section count={3} style={{ paddingVertical: 8 }} />
+          ) : failed ? (
+            <LoadErrorState compact onRetry={refetch} />
+          ) : filters.length === 0 ? (
             <View className="px-4 py-6 items-center justify-center">
               <EmptyArt icon="moderation" />
               <Text className="text-theme-neutrals-400 text-sm mt-2">{t('keywordFilters.empty')}</Text>
