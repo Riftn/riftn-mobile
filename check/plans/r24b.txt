@@ -1,0 +1,8 @@
+in | stop ; link https://riftn.com/app ; wait 25
+c1-create | xy 360 1412 ; wait 9 ; shot create ; back ; wait 2 ; xy 290 118 ; wait 6 ; shot createlive ; back ; wait 3
+c2-bell | link https://riftn.com/app ; wait 5 ; xy 675 90 ; wait 9 ; shot bell ; back ; wait 4
+c3-story | xy 290 300 ; wait 9 ; shot story ; swipe 360 500 360 900 1200 ; wait 4 ; xy 290 300 ; wait 7 ; swipe 360 500 360 1300 250 ; wait 4
+c4-filter | link https://riftn.com/app ; wait 5 ; xy 57 178 ; wait 6 ; shot filter ; tap Newest ; wait 6 ; xy 57 178 ; wait 6 ; shot filterset ; back ; wait 3
+c5-wallet | link https://riftn.com/app/wallet ; wait 12 ; shot wallet ; back ; wait 3
+c6-search | xy 550 1412 ; wait 9 ; shot search ; back ; wait 4
+c7-info | link https://riftn.com/app/post/10361 ; wait 14 ; swipe 360 900 360 700 400 ; wait 3 ; xy 652 1145 ; wait 9 ; shot info ; back ; wait 3
