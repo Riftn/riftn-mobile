@@ -1,6 +1,7 @@
 import { startCallRingtone, stopCallRingtone } from '../../libs/call-ringtone';
 import { act, cleanup, renderHook } from '@testing-library/react-native';
 
+jest.mock('../../libs/errorReporter', () => ({ reportError: jest.fn() }));
 jest.mock('react-native-css-interop', () => ({ createInteropElement: require('react').createElement }));
 const mockInsert = jest.fn(); const mockToken = jest.fn(); const mockUpdate = jest.fn();
 const mockCreate = jest.fn();

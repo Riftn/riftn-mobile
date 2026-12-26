@@ -14,6 +14,7 @@ import EntityCover from '../covers/EntityCover';
 import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFeedPlaybackAllowed, useCallInProgress, visualActivity } from "../../libs/visualActivity";
+import { useVolumeUpUnmute } from "../../libs/volumeKeyUnmute";
 import { replayDisplayAspect, videoQuarterTurn } from "../../libs/video-display-aspect";
 import { Platform, View, StyleSheet, Text, Pressable } from "react-native";
 import { useEvent } from "expo";
@@ -162,6 +163,14 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
     try { player.muted = !next; } catch {}
     setSoundOn(next);
   };
+  // The phone's volume-up key turns the sound on here too, as on a video card.
+  useVolumeUpUnmute(() => {
+    try {
+      if (!player.playing || !player.muted) return;
+      player.muted = false;
+      setSoundOn(true);
+    } catch { /* Already released. */ }
+  }, focused && !inMini && sound === undefined);
 
   useEffect(() => {
     if (!playbackAllowed || inMini || broadcastPaused) return;

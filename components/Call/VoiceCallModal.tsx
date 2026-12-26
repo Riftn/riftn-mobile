@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { useCall } from "../../context/CallContext";
 import { CallDuration } from "./CallDuration";
-import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallWave } from "./CallChrome";
+import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallControls, CallWave, ClearAway, useClearView } from "./CallChrome";
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import type { PeerIdentity } from "./usePeerIdentity";
 import { ScreenShareBar, ScreenShareControl } from "./CallScreenShare";
@@ -32,6 +32,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const clear = useClearView((isCallActive || isConnecting) && peerScreenOn);
 
   const isAudioCall = currentCall?.call_type === "audio";
   const isVisible = (isCallActive || isConnecting) && isAudioCall && !!currentCall;
@@ -49,6 +50,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
   return (
     <CallStage
       peer={peer}
+      clear={clear}
       onRequestClose={() => setMinimized(true)}
       onCorner={() => setMinimized(true)}
       onMessage={isCallActive ? onMessage : undefined}
@@ -57,12 +59,12 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
       {peerScreenOn ? (
         <>
           <CallPeerScreen peer={peer} />
-          <View style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
+          <ClearAway style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
             <View style={styles.chip}>
               <Text style={styles.chipName} numberOfLines={1}>{peer.name}</Text>
               <Text style={styles.chipTime}>{status}</Text>
             </View>
-          </View>
+          </ClearAway>
           <View style={styles.fill} />
         </>
       ) : (
@@ -73,6 +75,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
       <ScreenShareBar top={peerScreenOn ? 108 : 58} />
       <CallFoot overVideo={peerScreenOn}>
         {isCallActive ? <CallCaptionsOverlay /> : null}
+        <CallControls>
         {isCallActive && screenShareAvailable ? <CallCaptionsControl variant="chip" /> : null}
         <CallDock direct>
           <CallControl
@@ -104,6 +107,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
           direct
           large
         />
+        </CallControls>
       </CallFoot>
     </CallStage>
   );

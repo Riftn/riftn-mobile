@@ -10,7 +10,7 @@ jest.mock("react-native", () => ({
 }));
 jest.mock("../../components/ui/Icon", () => "Icon");
 jest.mock("../../context/CallContext", () => ({ useCall: () => ({}) }));
-jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ pageColors: {} }) }));
+jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ colors: {} }) }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 it("shows the phone and duration for a completed call without a peer action", () => {

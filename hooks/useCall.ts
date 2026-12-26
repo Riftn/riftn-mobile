@@ -14,6 +14,7 @@ import { apiClient } from "../libs/api.client";
 import { peerTakesMyCalls, takesCallFrom } from "../services/callPrivacy";
 import { formatCallDuration } from "../libs/callDuration";
 import { visualActivity } from "../libs/visualActivity";
+import { reportError } from "../libs/errorReporter";
 import { revokeAudioFocus } from "../libs/audioFocus";
 import { holdCallAudio, type CallAudioHold } from "../libs/callAudioSession";
 import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
@@ -176,6 +177,22 @@ type CallMedia = {
   /** The other person dropped off the network; the call waits this long for them to come back. */
   peerLostTimer?: ReturnType<typeof setTimeout> | null;
 };
+
+/** One line per group call that ends, so "it never connected" can be told apart from "nobody else came". */
+function traceGroupCall(call: CallSession, media: CallMedia, startedAt: number | null, reason?: string): void {
+  try {
+    reportError("GroupCall", [startedAt == null ? "ended before anyone joined" : "ended"], {
+      level: "warn",
+      metadata: {
+        type: call.call_type, reason: reason ?? null, connection: media.engine.getConnectionState(),
+        openSeconds: Math.round((Date.now() - new Date(call.created_at).getTime()) / 1000),
+        liveSeconds: startedAt == null ? null : Math.round((Date.now() - startedAt) / 1000),
+        others: media.remotes.size,
+      },
+    });
+  } catch { /* only a trace */ }
+}
+
 /** Sent by the push layer when an incoming call push lands while the app is open. */
 export const CALL_RING_NUDGE = "riftn-call-ring";
 /** How long a 1:1 call waits for the other person after their connection drops. */
@@ -276,6 +293,8 @@ export function useCall(): UseCallReturn {
   const mediaRef = useRef<CallMedia | null>(null);
   const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const callMessageHandlerRef = useRef<((content: string) => void) | null>(null);
+  /** The chat this call was placed from. Its notes go there even if that chat is closed, or another one is open, by the end. */
+  const callNoteRef = useRef<((content: string) => void) | null>(null);
   const setCallMessageHandler = useCallback((handler: ((content: string) => void) | null) => {
     callMessageHandlerRef.current = handler;
   }, []);
@@ -351,6 +370,7 @@ export function useCall(): UseCallReturn {
     publishCall(null);
     clearTimeouts();
     const media = mediaRef.current;
+    if (call?.group_id && media) traceGroupCall(call, media, startedAt, reason);
     mediaRef.current = null;
     disposeMedia(media);
     startedAtRef.current = null;
@@ -366,10 +386,12 @@ export function useCall(): UseCallReturn {
     moderationRef.current = NO_CALL_MODERATION; setGroupModeration(NO_CALL_MODERATION);
     modMutedRef.current = false; setModMuted(false);
     visualActivity.setCall(false, false);
-    // The chat note handler belongs to whichever direct chat is open, so a
-    // group call never writes into it.
+    // Only the person who placed the call writes the note, into the chat they
+    // placed it from. A group call never has one.
+    const writeNote = callNoteRef.current;
+    callNoteRef.current = null;
     if (call && startedAt != null && !call.group_id) {
-      callMessageHandlerRef.current?.(`📞 ${call.call_type === "video" ? "Video" : "Voice"} call ended · ${formatCallDuration(startedAt)}`);
+      writeNote?.(`📞 ${call.call_type === "video" ? "Video" : "Voice"} call ended · ${formatCallDuration(startedAt)}`);
     }
     const outcome: CallOutcome | null = startedAt != null ? "ended" : reason ?? null;
     if (call && outcome) {
@@ -401,7 +423,7 @@ export function useCall(): UseCallReturn {
     }
     if (startedAtRef.current != null || joiningRef.current || call.status !== "ringing") { void finishCall(); return; }
     if (call.caller_address === userAddress) {
-      callMessageHandlerRef.current?.(call.call_type === "video" ? "📵 Video call declined" : "📵 Voice call declined");
+      callNoteRef.current?.(call.call_type === "video" ? "📵 Video call declined" : "📵 Voice call declined");
       void finishCall("declined");
     } else void finishCall("missed");
   }, [finishCall, userAddress]);
@@ -824,8 +846,8 @@ export function useCall(): UseCallReturn {
           try {
             const enabled = media.engine.isSpeakerphoneEnabled();
             if (enabled === speakerRef.current) {
-              // Playing out loud although nobody asked: something else took the session.
-              if (on) media.audio.strayedToSpeaker();
+              // Playing on the side nobody picked: something else took the session.
+              media.audio.strayed();
               return;
             }
           } catch (error) { log.warn("Speaker route check failed", error); }
@@ -878,7 +900,7 @@ export function useCall(): UseCallReturn {
           setIsSpeakerOn(enabled);
           if (!enabled) media.engine.setDefaultAudioRouteToSpeakerphone(false);
         } catch (error) { log.warn("Speaker route check failed", error); }
-      });
+      }, () => speakerRef.current);
       media = { engine, handler, audio, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: publishCamera };
       mediaRef.current = media;
       const initialized = engine.initialize({ appId: token.appId });
@@ -1121,14 +1143,15 @@ export function useCall(): UseCallReturn {
         return apiClient.post("/push/call-ring", { sessionId: call.id, walletSession: session.token }, { isAuthRequired: true });
       })
         .catch(error => log.warn("Call ring push failed", error));
-      callMessageHandlerRef.current?.(callType === "video" ? "📹 Video call" : "📞 Voice call");
+      callNoteRef.current = callMessageHandlerRef.current;
+      callNoteRef.current?.(callType === "video" ? "📹 Video call" : "📞 Voice call");
       const joined = await joinChannel(call, generation);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
       if (startedAtRef.current == null) {
         const finishUnanswered = () => {
           if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== "ringing") return;
-          callMessageHandlerRef.current?.(callType === "video" ? "📵 Missed video call" : "📵 Missed voice call");
+          callNoteRef.current?.(callType === "video" ? "📵 Missed video call" : "📵 Missed voice call");
           void finishCall("no_answer");
         };
         // The realtime ping can be missed while the socket reconnects, so the

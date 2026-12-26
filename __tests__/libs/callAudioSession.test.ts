@@ -38,7 +38,7 @@ it('never lets a feed video take the sound a few seconds into a call', async () 
   video.stop();
   expect(video.showNowPlayingNotification).toBe(true);
 
-  const hold = holdCallAudio(() => {});
+  const hold = holdCallAudio(() => {}, () => false);
   expect(video.showNowPlayingNotification).toBe(false);
   mockSetMode.mockClear();
   await jest.advanceTimersByTimeAsync(10_000);
@@ -47,7 +47,7 @@ it('never lets a feed video take the sound a few seconds into a call', async () 
 });
 
 it('ignores playback writes during a call and hands the session back after it', async () => {
-  const hold = holdCallAudio(() => {});
+  const hold = holdCallAudio(() => {}, () => false);
   expect(callHoldsAudio()).toBe(true);
   await configureForPlayback();
   await releaseBackgroundPlayback();
@@ -63,24 +63,24 @@ it('ignores playback writes during a call and hands the session back after it', 
 
 it('puts recording and the route back when the sound strays, without looping', async () => {
   const route = jest.fn();
-  const hold = holdCallAudio(route);
-  hold.strayedToSpeaker();
+  const hold = holdCallAudio(route, () => false);
+  hold.strayed();
   await jest.advanceTimersByTimeAsync(0);
   expect(mockSetMode).toHaveBeenCalledTimes(1);
   expect(mockSetMode).toHaveBeenLastCalledWith(recording);
   expect(route).toHaveBeenCalledTimes(1);
 
-  hold.strayedToSpeaker();
+  hold.strayed();
   expect(mockSetMode).toHaveBeenCalledTimes(1);
   await jest.advanceTimersByTimeAsync(2500);
-  hold.strayedToSpeaker();
+  hold.strayed();
   expect(mockSetMode).toHaveBeenCalledTimes(2);
   hold.release();
 });
 
 it('checks the session once when the app comes back during a call', async () => {
   const route = jest.fn();
-  const hold = holdCallAudio(route);
+  const hold = holdCallAudio(route, () => false);
   mockListeners.forEach(fn => fn('background'));
   await jest.advanceTimersByTimeAsync(1000);
   expect(mockSetMode).not.toHaveBeenCalled();
@@ -88,5 +88,16 @@ it('checks the session once when the app comes back during a call', async () => 
   await jest.advanceTimersByTimeAsync(700);
   expect(mockSetMode).toHaveBeenCalledTimes(1);
   expect(route).toHaveBeenCalledTimes(1);
+  hold.release();
+});
+
+it('keeps the session on the speaker while Speaker is on, and on the ear once it is off', async () => {
+  let speaker = true;
+  const hold = holdCallAudio(() => {}, () => speaker);
+  hold.restore();
+  expect(mockSetMode).toHaveBeenLastCalledWith(expect.objectContaining({ allowsRecording: true, shouldRouteThroughEarpiece: false }));
+  speaker = false;
+  hold.restore();
+  expect(mockSetMode).toHaveBeenLastCalledWith(recording);
   hold.release();
 });

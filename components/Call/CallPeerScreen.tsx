@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import Icon from "../ui/Icon";
 import { useCall } from "../../context/CallContext";
+import { ClearAway } from "./CallChrome";
 import type { PeerIdentity } from "./usePeerIdentity";
 
 /**
@@ -24,15 +25,15 @@ export const CallPeerScreen: React.FC<{ peer: PeerIdentity; face?: React.ReactNo
       <View style={styles.screen} pointerEvents="none">
         <RtcSurfaceView key={`screen-${peerScreenCanvas.uid}-${peerScreenEpoch}`} style={StyleSheet.absoluteFill} canvas={peerScreenCanvas} />
       </View>
-      <View style={[styles.label, { top: rowTop }]} pointerEvents="none">
+      <ClearAway style={[styles.label, { top: rowTop }]} pointerEvents="none">
         <Icon name="MonitorUp" size={13} color="rgba(255,255,255,0.9)" />
         <Text style={styles.labelText} numberOfLines={1}>
           {t("calls.peerSharing", { defaultValue: "{{name}} is sharing", name: peer.name })}
         </Text>
-      </View>
-      <View style={[styles.face, { top: rowTop }]} pointerEvents="none">
+      </ClearAway>
+      <ClearAway style={[styles.face, { top: rowTop }]} pointerEvents="none">
         {face ?? <Avatar uri={peer.avatarUrl} size={96} radius={0} name={peer.name.replace(/^@/, "")} />}
-      </View>
+      </ClearAway>
     </>
   );
 };

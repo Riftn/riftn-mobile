@@ -39,6 +39,8 @@ jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('../../components/common/MediaControlGlyph', () => ({ MediaControlIcon: () => null }));
 jest.mock('../../hooks/useStreamPresence', () => ({ useStreamPresence: jest.fn() }));
 jest.mock('../../hooks/useLivePaused', () => ({ useLivePaused: (_id: string, status: string) => status === 'PAUSED' }));
+let mockVolumeKey: ((direction: string) => void) | null = null;
+jest.mock('../../modules/media-bridge', () => ({ addVolumeKeyListener: (fn: (direction: string) => void) => { mockVolumeKey = fn; return () => { mockVolumeKey = null; }; } }));
 let mockEnded = false;
 jest.mock('../../hooks/useLiveEnded', () => ({ useLiveEnded: () => mockEnded }));
 jest.mock('../../libs/video-display-aspect', () => ({ replayDisplayAspect: jest.fn(), videoQuarterTurn: jest.fn() }));
@@ -132,6 +134,25 @@ describe('live preview loading feedback', () => {
     fireEvent.press(view.getByLabelText('common.mute'), { stopPropagation: () => {} });
     expect((mockPlayer as { muted?: boolean }).muted).toBe(true);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('turns the sound on when volume up is pressed over a playing live, and leaves a stopped one silent', () => {
+    const player = mockPlayer as typeof mockPlayer & { muted?: boolean; playing?: boolean };
+    const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active />);
+    act(() => jest.advanceTimersByTime(400));
+    expect(player.muted).toBe(true);
+    player.playing = false;
+    act(() => mockVolumeKey?.('up'));
+    expect(player.muted).toBe(true);
+    player.playing = true;
+    act(() => mockVolumeKey?.('down'));
+    expect(player.muted).toBe(true);
+    act(() => mockVolumeKey?.('up'));
+    expect(player.muted).toBe(false);
+    expect(view.getByLabelText('common.mute')).toBeTruthy();
+    view.unmount();
+    expect(mockVolumeKey).toBeNull();
+    player.playing = undefined;
   });
 
   it('tells the card when the room ends the broadcast, once', () => {

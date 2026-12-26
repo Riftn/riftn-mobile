@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useCall } from "../../context/CallContext";
-import { CallControl, Fill, useStage } from "./CallChrome";
+import { CallControl, ClearAway, Fill, useStage } from "./CallChrome";
 
 /**
  * Sharing your whole phone screen into a call (voice or video, 1:1 or group).
@@ -34,7 +34,7 @@ export function ScreenShareBar({ top, right = 16 }: { top: number; right?: numbe
   const { isSharingScreen, toggleScreenShare } = useCall();
   if (!isSharingScreen) return null;
   return (
-    <View style={[styles.float, { top: insets.top + top, paddingRight: right }]} pointerEvents="box-none">
+    <ClearAway style={[styles.float, { top: insets.top + top, paddingRight: right }]}>
       <View style={[styles.bar, { backgroundColor: palette.dock, borderColor: palette.line }]} accessibilityLiveRegion="polite">
         <View style={styles.dot} />
         <Text style={[styles.text, { color: palette.fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
@@ -45,7 +45,7 @@ export function ScreenShareBar({ top, right = 16 }: { top: number; right?: numbe
           <Text style={[styles.stopText, { color: palette.onFg }]}>{t("calls.stopSharing", { defaultValue: "Stop" })}</Text>
         </Pressable>
       </View>
-    </View>
+    </ClearAway>
   );
 }
 
