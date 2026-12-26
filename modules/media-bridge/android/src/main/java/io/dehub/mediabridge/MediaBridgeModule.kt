@@ -52,7 +52,9 @@ class MediaBridgeModule : Module() {
     if (now - lastEmit < 150) return
     lastEmit = now
     Log.d(TAG, "volume up ($source)")
-    try { sendEvent("onVolumeKey", mapOf("direction" to "up")) } catch (_: Throwable) {}
+    // The volume observer can also fire when audio moves to another output.
+    val hardwareKey = source == "key" && appContext.currentActivity?.hasWindowFocus() == true
+    try { sendEvent("onVolumeKey", mapOf("direction" to "up", "hardwareKey" to hardwareKey)) } catch (_: Throwable) {}
   }
 
   private fun startWatching() {

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AppState, Platform } from "react-native";
 import { addVolumeKeyListener } from "../modules/media-bridge";
 import { setMutedState } from "./videoMutedState";
 import { getVolume, setVolume } from "./video-preferences";
@@ -9,12 +10,14 @@ import { visualActivity } from "./visualActivity";
  * every other video app behaves. Before this the press only raised the
  * system volume while the player stayed muted, so nothing was heard.
  *
- * One native subscription for the whole app; each mounted player registers
- * a handler that unmutes itself if it is the one playing. The shared mute
+ * One native subscription for the whole app. A focused live room handles
+ * sound locally. Otherwise each mounted player registers a handler that
+ * unmutes itself if it is the one playing. The shared mute
  * choice is cleared as well, so the next video starts with sound and the
  * surfaces that read it (Shorts) follow straight away.
  */
 const handlers = new Set<() => void>();
+const liveRooms = new Set<() => void>();
 let unsubscribe: (() => void) | null = null;
 
 function onVolumeUp() {
@@ -30,20 +33,45 @@ function onVolumeUp() {
   });
 }
 
-function retain(fn: () => void): () => void {
-  handlers.add(fn);
+function retain(fn: () => void, group = handlers): () => void {
+  group.add(fn);
   if (!unsubscribe) {
-    unsubscribe = addVolumeKeyListener((direction) => {
-      if (direction === "up") onVolumeUp();
+    unsubscribe = addVolumeKeyListener((direction, hardwareKey) => {
+      if (direction !== "up") return;
+      // A live room owns its own sound. Never change the feed underneath it.
+      if (!liveRooms.size) return onVolumeUp();
+      if (liveRooms.size === 1 && hardwareKey && Platform.OS === "android" &&
+          AppState.currentState === "active" && liveAllowed()) liveRooms.forEach(play => play());
     });
   }
   return () => {
-    handlers.delete(fn);
-    if (handlers.size === 0 && unsubscribe) {
+    group.delete(fn);
+    if (!handlers.size && !liveRooms.size && unsubscribe) {
       unsubscribe();
       unsubscribe = null;
     }
   };
+}
+
+const liveAllowed = () => visualActivity.isLiveRoomAllowed() && visualActivity.isVisualActive();
+
+/** A temporary playback override. It must not follow the viewer into the mini player. */
+export function useLiveVolumeUp(focusedLive: boolean, mutedViewer: boolean, playing: () => boolean) {
+  const allowed = useSyncExternalStore(visualActivity.subscribe, liveAllowed, () => false);
+  const eligible = focusedLive && mutedViewer && allowed;
+  const [audible, setAudible] = useState(false);
+  const canPlay = useRef(playing);
+  canPlay.current = () => eligible && playing();
+  useLayoutEffect(() => {
+    if (!focusedLive) return;
+    return retain(() => {
+      if (canPlay.current()) setAudible(true);
+    }, liveRooms);
+  }, [focusedLive]);
+  useLayoutEffect(() => {
+    if (!eligible) setAudible(false);
+  }, [eligible]);
+  return { audible: eligible && audible, clear: () => setAudible(false) };
 }
 
 /** Calls `unmute` when volume up is pressed, while the component is mounted. */
