@@ -72,23 +72,19 @@ export function startCallRingtone(sessionId: string, video: boolean): void {
   const ring: Ringing = { sessionId, video, native: false };
   ringing = ring;
   void clearCallNotifications(ring);
-  if (!firstPick || readRingtone().pick) {
+  // PushKit may already own this call. Keep its answer controls and ringtone together.
+  if (!firstPick || readRingtone().pick || Platform.OS !== "android") {
     playRing(ring);
     return;
   }
 
   // The call may be answered or replaced before the saved choice arrives.
   const timer = setTimeout(() => playRing(ring), FIRST_PICK_WAIT_MS);
-  const cancelWait = () => {
-    clearTimeout(timer);
-    if (Platform.OS === "ios") setSystemRingtone(sessionId, video, false);
-  };
+  const cancelWait = () => clearTimeout(timer);
   ring.stop = cancelWait;
   void firstPick.then(() => {
     if (ringing !== ring || ring.stop !== cancelWait) return;
     clearTimeout(timer);
-    // CallKit may already be ringing from a push while JS was loading.
-    if (Platform.OS === "ios" && !ringsLikePhone()) setSystemRingtone(sessionId, video, false);
     playRing(ring);
   });
 }
@@ -115,6 +111,11 @@ function playRing(ring: Ringing): void {
   if (picked) void ringPicked(ring);
   // Installed builds without the native ringtone bridge.
   else ringPlain(ring);
+}
+
+/** The saved choice can change between ring start and the call screen's first effect. */
+export function usesSystemRingtone(sessionId: string): boolean {
+  return ringing?.sessionId === sessionId ? ringing.native : ringsLikePhone();
 }
 
 export function stopCallRingtone(): void {

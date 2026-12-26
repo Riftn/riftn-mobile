@@ -77,19 +77,51 @@ describe('incoming call ordering', () => {
     mockSystemRing.mockReturnValue(true);
   });
 
-  function coldStart() {
+  function coldStart(platform: 'ios' | 'android') {
     let finish!: (text: string) => void;
     const pending = new Promise<string>(resolve => { finish = resolve; });
     let ring!: typeof import('../../libs/call-ringtone');
     jest.isolateModules(() => {
+      require('react-native').Platform.OS = platform;
       require('@react-native-async-storage/async-storage').default.getItem.mockReturnValueOnce(pending);
       ring = require('../../libs/call-ringtone');
     });
     return { ...ring, finish };
   }
 
+  it('keeps an incoming iOS call on CallKit when a custom choice arrives late', async () => {
+    const ring = coldStart('ios');
+    ring.startCallRingtone('pushed', true);
+    ring.finish('{"pick":"aurora"}');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockSystemRing.mock.calls).toEqual([['pushed', true, true]]);
+    expect(mockLoop).not.toHaveBeenCalled();
+    expect(mockVibrate).not.toHaveBeenCalled();
+    ring.stopCallRingtone();
+    ring.stopCallRingtone();
+    expect(mockSystemRing.mock.calls).toEqual([['pushed', true, true], ['pushed', true, false]]);
+
+    ring.startCallRingtone('next', false);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockLoop).toHaveBeenCalledWith({ uri: 'aurora' }, expect.any(Function));
+    expect(mockSystemRing).toHaveBeenCalledTimes(2);
+    ring.stopCallRingtone();
+  });
+
+  it.each(['ios', 'android'] as const)('does not restart a stopped %s call after storage resolves', async platform => {
+    const ring = coldStart(platform);
+    ring.startCallRingtone('first', false);
+    ring.stopCallRingtone();
+    ring.finish('{"pick":"aurora"}');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockSystemRing.mock.calls).toEqual(platform === 'ios'
+      ? [['first', false, true], ['first', false, false]] : []);
+    expect(mockLoop).not.toHaveBeenCalled();
+    expect(mockVibrate).not.toHaveBeenCalled();
+  });
+
   it('honours a saved custom tone when the first call beats the storage read', async () => {
-    const ring = coldStart();
+    const ring = coldStart('android');
     ring.startCallRingtone('first', false);
     ring.finish('{"pick":"aurora"}');
     await new Promise(resolve => setImmediate(resolve));
@@ -99,13 +131,13 @@ describe('incoming call ordering', () => {
   });
 
   it('only starts the replacement if the first call ends while loading', async () => {
-    const ring = coldStart();
+    const ring = coldStart('android');
     ring.startCallRingtone('first', false);
     ring.stopCallRingtone();
     ring.startCallRingtone('next', true);
     ring.finish('{"pick":"phone"}');
     await new Promise(resolve => setImmediate(resolve));
-    expect(mockSystemRing.mock.calls).toEqual([['first', false, false], ['next', true, true]]);
+    expect(mockSystemRing.mock.calls).toEqual([['next', true, true]]);
     ring.stopCallRingtone();
     expect(mockSystemRing).toHaveBeenLastCalledWith('next', true, false);
   });
@@ -113,7 +145,7 @@ describe('incoming call ordering', () => {
   it('falls back once if storage stalls and never starts a late second tone', async () => {
     jest.useFakeTimers();
     try {
-      const ring = coldStart();
+      const ring = coldStart('android');
       ring.startCallRingtone('one', false);
       await jest.advanceTimersByTimeAsync(200);
       expect(mockSystemRing).toHaveBeenCalledWith('one', false, true);
