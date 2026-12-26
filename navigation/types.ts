@@ -329,6 +329,8 @@ export type AppStackParamList = {
   [ScreenNames.Debates]: { debate?: string; moveLine?: string; topic?: string } | undefined;
   [ScreenNames.Moderation]: { tab?: string } | undefined;
   [ScreenNames.Jackpot]: undefined;
+  /** `q`: @handle or X post link. `vs`: a second handle to compare with. */
+  [ScreenNames.BotCheck]: { q?: string; vs?: string } | undefined;
   [ScreenNames.NftMarketPro]: { c?: string; tab?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;

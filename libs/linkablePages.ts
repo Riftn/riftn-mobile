@@ -60,6 +60,7 @@ export const LINKABLE_PAGES: LinkablePage[] = [
   { path: '/governance', labelKey: 'nav.governance', icon: 'Vote', storefrontHidden: true },
   { path: '/moderation', labelKey: 'nav.moderation', icon: 'Scale' },
   { path: '/christmasjackpot', labelKey: 'nav.jackpot', icon: 'Gift' },
+  { path: '/botcheck', labelKey: 'botCheckPage.title', icon: 'ScanLine' },
   { path: '/dao', labelKey: 'nav.dao', icon: 'Landmark', storefrontHidden: true },
   { path: '/work', labelKey: 'screens.work', icon: 'Hammer', storefrontHidden: true },
   { path: '/work/history', labelKey: 'work.myBounties', icon: 'Hammer', storefrontHidden: true },
