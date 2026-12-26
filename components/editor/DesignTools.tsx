@@ -115,14 +115,14 @@ export default function DesignTools({ project, selectedId, current, commit, seek
     </View>}
     {["elements", "data", "fill", "qr", "grid", "guides", "compositions", "bulk", "connectors", "symbols", "document", "repeat"].includes(panel ?? "") && <View className="px-3">{action(t("editor.designTools.backInsert", { defaultValue: "Back to Insert" }), () => setPanel("insert"))}</View>}
     {panel === "help" && <EditorGuidePanel onOpen={id => setPanel(id === "layout" ? "groups" : id)} />}
-    {panel === "elements" && <ReusableElementsPanel key={project.id} project={project} selectedId={selectedId} time={time} current={current} commit={commit} select={select} />}
-    {panel === "repeat" && <RepeatGridPanel key={project.id} project={project} time={time} selectedId={selectedId} current={current} commit={commit} select={select} boxes={boxes} />}
-    {panel === "document" && <DocumentElementsPanel key={project.id} project={project} time={time} selectedId={selectedId} current={current} commit={commit} />}
-    {panel === "pages" && <PagesManagerPanel key={project.id} selectedId={selectedId} project={project} time={time} current={current} commit={commit} select={select} onPick={onPageChange} />}
-    {panel === "symbols" && <VectorSymbolsPanel key={project.id} project={project} time={time} selectedId={selectedId} current={current} commit={commit} select={select} />}
-    {panel === "connectors" && <ConnectorsPanel key={project.id} project={project} time={time} selectedId={selectedId} current={current} commit={commit} select={select} />}
-    {panel === "animate" && <PageAnimationPanel key={project.id} project={project} time={time} selectedId={selectedId} current={current} commit={commit} />}
-    {panel === "bulk" && <BulkCreatePanel key={project.id} project={project} time={time} current={current} commit={commit} seek={seek} />}
+    {panel === "elements" && <ReusableElementsPanel key={`reusable-elements:${project.id}`} project={project} selectedId={selectedId} time={time} current={current} commit={commit} select={select} />}
+    {panel === "repeat" && <RepeatGridPanel key={`repeat-grid:${project.id}`} project={project} time={time} selectedId={selectedId} current={current} commit={commit} select={select} boxes={boxes} />}
+    {panel === "document" && <DocumentElementsPanel key={`document-elements:${project.id}`} project={project} time={time} selectedId={selectedId} current={current} commit={commit} />}
+    {panel === "pages" && <PagesManagerPanel key={`pages-manager:${project.id}`} selectedId={selectedId} project={project} time={time} current={current} commit={commit} select={select} onPick={onPageChange} />}
+    {panel === "symbols" && <VectorSymbolsPanel key={`vector-symbols:${project.id}`} project={project} time={time} selectedId={selectedId} current={current} commit={commit} select={select} />}
+    {panel === "connectors" && <ConnectorsPanel key={`connectors:${project.id}`} project={project} time={time} selectedId={selectedId} current={current} commit={commit} select={select} />}
+    {panel === "animate" && <PageAnimationPanel key={`page-animation:${project.id}`} project={project} time={time} selectedId={selectedId} current={current} commit={commit} />}
+    {panel === "bulk" && <BulkCreatePanel key={`bulk-create:${project.id}`} project={project} time={time} current={current} commit={commit} seek={seek} />}
     {panel === "link" && <DesignLinkPanel project={project} selectedId={selectedId} current={current} commit={commit} time={time} />}
     {panel === "notes" && <PageNotesPanel project={project} time={time} current={current} commit={commit} />}
     {panel === "guides" && <GuidesPanel project={project} current={current} commit={commit} />}
@@ -133,7 +133,7 @@ export default function DesignTools({ project, selectedId, current, commit, seek
     {panel === "fill" && <FillPanel project={project} selectedId={selectedId} current={current} commit={commit} time={time} select={select} />}
     {panel === "data" && <DataVisualPanel project={project} selectedId={selectedId} current={current} commit={commit} time={time} select={select} />}
     {panel === "search" && <DesignTextSearch project={project} time={time} selectedId={selectedId} apply={apply} seek={seek} />}
-    {panel === "resize" && <ResizeDesignPanel key={project.id} project={project} current={current} commit={commit} />}
+    {panel === "resize" && <ResizeDesignPanel key={`resize-design:${project.id}`} project={project} current={current} commit={commit} />}
     {panel === "colours" && <View className="px-3" style={{ gap: 10 }}>
       <PagePaletteControls canPick={!!colour} key={project.id} project={project} time={time} current={current} commit={commit} onPick={setReplacement} />
       

@@ -7221,7 +7221,6 @@
       "signInBody": "大廳需要知道你代表哪個旗幟。",
       "battleUnderway": "你與 {{name}} 的戰鬥正在進行中",
       "challengeStillOpen": "你的挑戰仍然開放",
-      "returnToBoard": "返回棋盤 →",
       "openChallengeTitle": "開啟挑戰",
       "minutes": "{{count}} 分鐘",
       "kingsGambitOpening": "西洋棋開局",
@@ -7241,7 +7240,6 @@
     "gamesRecord_one": "{{count}} 局 · {{wins}}勝 {{losses}}負 {{draws}}和",
     "gamesRecord_other": "{{count}} 局 · {{wins}}勝 {{losses}}負 {{draws}}和",
     "kingsGambitBoardTitle": "等級分",
-    "kingsGambitBoardBlurb": "所有網上對局嘅 Elo。人人由 1200 開始；贏強手比贏弱手得分多，所以用第二個錢包刷唔到榜。",
     "kingsGambitBoardEmpty": "仲未有網上對局完成。開個挑戰啦。"
   },
   "videoLooks": {
@@ -9150,7 +9148,6 @@
     "toLabel": "收件人：",
     "suggested": "建議",
     "noAccountsFound": "找不到帳戶",
-    "trySearching": "嘗試用他們的用戶名或錢包地址搜尋",
     "searchHint": "透過用戶名搜尋用戶或貼上他們的錢包地址以開始聊天",
     "pinnedMessage": "釘選訊息",
     "unpinMessage": "取消釘選訊息",
@@ -9195,10 +9192,7 @@
       "youFollow": "你追蹤嘅人",
       "chattedBefore": "你哋傾過",
       "mutual": "互相追蹤",
-      "dmsOff": "DM 已關",
-      "keepTyping": "繼續打字搜尋所有人",
-      "sayHi": "同人打個招呼",
-      "typeAny": "打任何名或者 @username"
+      "dmsOff": "DM 已關"
     },
     "download": "下載",
     "retrySend": "再試",

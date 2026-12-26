@@ -7224,7 +7224,6 @@
       "signInBody": "لابی کو یہ جاننے کی ضرورت ہے کہ آپ کس بینر کے ساتھ ہیں",
       "battleUnderway": "{{name}} کے ساتھ آپ کی جنگ جاری ہے",
       "challengeStillOpen": "آپ کا چیلنج ابھی بھی کھلا ہے",
-      "returnToBoard": "بورڈ پر واپس جائیں →",
       "openChallengeTitle": "چیلنج کھولیں",
       "minutes": "{{count}} منٹ",
       "kingsGambitOpening": "کنگز گیمبٹ اوپننگ",
@@ -7244,7 +7243,6 @@
     "gamesRecord_one": "{{count}} گیم · {{wins}}ج {{losses}}ہ {{draws}}ب",
     "gamesRecord_other": "{{count}} گیمز · {{wins}}ج {{losses}}ہ {{draws}}ب",
     "kingsGambitBoardTitle": "ریٹنگ",
-    "kingsGambitBoardBlurb": "تمام آن لائن میچوں کا ایلو۔ سب 1200 سے شروع کرتے ہیں؛ مضبوط کھلاڑی کو ہرانا کمزور کو ہرانے سے زیادہ قیمتی ہے، اس لیے دوسرے والٹ سے درجہ بندی نہیں بڑھائی جا سکتی۔",
     "kingsGambitBoardEmpty": "ابھی کوئی آن لائن میچ مکمل نہیں ہوا۔ چیلنج کھولیں۔"
   },
   "videoLooks": {
@@ -9153,7 +9151,6 @@
     "toLabel": "کو:",
     "suggested": "تجویز کردہ",
     "noAccountsFound": "کوئی اکاؤنٹ نہیں ملا",
-    "trySearching": "ان کے صارف نام یا والیٹ ایڈریس کے ساتھ تلاش کرنے کی کوشش کریں۔",
     "searchHint": "بات چیت شروع کرنے کے لیے ان کے صارف نام سے صارف کو تلاش کریں یا ان کا والیٹ ایڈریس پیسٹ کریں۔",
     "pinnedMessage": "پن کیا ہوا پیغام",
     "unpinMessage": "پن ہٹائیں",
@@ -9198,10 +9195,7 @@
       "youFollow": "جن لوگوں کو آپ فالو کرتے ہیں",
       "chattedBefore": "آپ کی بات چیت",
       "mutual": "باہمی",
-      "dmsOff": "DMs بند ہیں",
-      "keepTyping": "ہر کسی کو تلاش کرنے کے لیے ٹائپ کرتے رہیں",
-      "sayHi": "کسی کو ہیلو کہیں",
-      "typeAny": "کوئی بھی نام یا @username ٹائپ کریں"
+      "dmsOff": "DMs بند ہیں"
     },
     "download": "ڈاؤن لوڈ",
     "retrySend": "دوبارہ کوشش کریں",

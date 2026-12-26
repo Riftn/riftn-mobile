@@ -7217,7 +7217,6 @@
       "signInBody": "ຫ້ອງຮັບແຂກຕ້ອງການຮູ້ວ່າເຈົ້າສະເໜີທຸງອັນໃດ.",
       "battleUnderway": "ການສູ້ຮົບຂອງເຈົ້າກັບ {{name}} ກຳລັງດຳເນີນຢູ່",
       "challengeStillOpen": "ການທ້າທາຍຂອງເຈົ້າຍັງເປີດຢູ່",
-      "returnToBoard": "ກັບຄືນໄປທີ່ກະດານ →",
       "openChallengeTitle": "ເປີດການທ້າທາຍ",
       "minutes": "{{count}} ນາທີ",
       "kingsGambitOpening": "ການເປີດແບບ King's Gambit",
@@ -7237,7 +7236,6 @@
     "gamesRecord_one": "{{count}} ເກມ · ຊະນະ {{wins}} ແພ້ {{losses}} ສະເໝີ {{draws}}",
     "gamesRecord_other": "{{count}} ເກມ · ຊະນະ {{wins}} ແພ້ {{losses}} ສະເໝີ {{draws}}",
     "kingsGambitBoardTitle": "ຄະແນນລະດັບ",
-    "kingsGambitBoardBlurb": "Elo ຈາກທຸກການແຂ່ງຂັນອອນລາຍ. ທຸກຄົນເລີ່ມທີ່ 1200; ຊະນະຜູ້ຫຼິ້ນທີ່ເກັ່ງກວ່າໄດ້ຄະແນນຫຼາຍກວ່າຊະນະຜູ້ອ່ອນກວ່າ, ສະນັ້ນຈຶ່ງປັ່ນອັນດັບດ້ວຍກະເປົາທີສອງບໍ່ໄດ້.",
     "kingsGambitBoardEmpty": "ຍັງບໍ່ມີການແຂ່ງຂັນອອນລາຍທີ່ຈົບລົງ. ເປີດຄຳທ້າເລີຍ."
   },
   "videoLooks": {
@@ -9146,7 +9144,6 @@
     "toLabel": "ຫາ:",
     "suggested": "ແນະນຳ",
     "noAccountsFound": "ບໍ່ພົບບັນຊີ",
-    "trySearching": "ລອງຄົ້ນຫາດ້ວຍຊື່ຜູ້ໃຊ້ ຫຼືທີ່ຢູ່ກະເປົາເງິນຂອງເຂົາເຈົ້າ",
     "searchHint": "ຊອກຫາຜູ້ໃຊ້ດ້ວຍຊື່ຜູ້ໃຊ້ ຫຼືວາງທີ່ຢູ່ກະເປົາເງິນຂອງເຂົາເຈົ້າເພື່ອເລີ່ມການສົນທະນາ",
     "pinnedMessage": "ຂໍ້ຄວາມທີ່ຕິດຢູ່",
     "unpinMessage": "ຍົກເລີກການຕິດຂໍ້ຄວາມ",
@@ -9191,10 +9188,7 @@
       "youFollow": "ຄົນທີ່ທ່ານຕິດຕາມ",
       "chattedBefore": "ທ່ານເຄີຍລົມກັນ",
       "mutual": "ຕິດຕາມກັນ",
-      "dmsOff": "ປິດ DM",
-      "keepTyping": "ພິມຕໍ່ເພື່ອຄົ້ນຫາທຸກຄົນ",
-      "sayHi": "ທັກທາຍໃຜຜູ້ໜຶ່ງ",
-      "typeAny": "ພິມຊື່ ຫຼື @ຊື່ຜູ້ໃຊ້ໃດກໍ່ໄດ້"
+      "dmsOff": "ປິດ DM"
     },
     "download": "ດາວໂຫຼດ",
     "retrySend": "ລອງໃໝ່",

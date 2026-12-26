@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,6 +33,7 @@ const SubscriptionCreditsPill: React.FC = () => {
   const [cardTop, setCardTop] = useState<number | null>(null);
   const [topUpOpen, setTopUpOpen] = useState(false);
   const { data } = useSubscriptionCredits(DIGITAL_PURCHASES_ENABLED);
+  const [late] = useState(!data);
   const { data: walletUsd } = useUsableWalletUsd(DIGITAL_PURCHASES_ENABLED);
 
   if (!DIGITAL_PURCHASES_ENABLED || !data) return null;
@@ -50,7 +52,7 @@ const SubscriptionCreditsPill: React.FC = () => {
 
   return (
     <>
-      <View ref={anchorRef} collapsable={false}>
+      <Animated.View ref={anchorRef} collapsable={false} entering={late ? FadeIn.duration(180) : undefined}>
         <TouchableOpacity
           onPress={openCard}
           activeOpacity={0.7}
@@ -63,7 +65,7 @@ const SubscriptionCreditsPill: React.FC = () => {
               price (Requests eec48ee4), so it says what it is instead. */}
           <Text className="text-xs font-semibold text-white">{canSpend}</Text>
         </TouchableOpacity>
-      </View>
+      </Animated.View>
 
       <Modal visible={cardTop !== null} transparent statusBarTranslucent animationType="fade" onRequestClose={closeCard}>
         <Pressable

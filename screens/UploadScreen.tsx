@@ -1600,6 +1600,8 @@ export default function UploadScreen() {
   // Intercept Android back button (uses activeIsUploading, i.e. live mode only)
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      // Another page is on top (the uploads list): Back is that page's.
+      if (!nav.isFocused()) return false;
       // The little music menu is the top thing: Back puts it away first.
       if (showAudioMenu) {
         setShowAudioMenu(false);

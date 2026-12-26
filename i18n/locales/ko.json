@@ -7269,7 +7269,6 @@
       "signInBody": "로비는 당신이 어떤 깃발을 휘날리는지 알아야 합니다.",
       "battleUnderway": "{{name}}님과의 전투가 시작되었습니다",
       "challengeStillOpen": "도전이 아직 열려 있습니다",
-      "returnToBoard": "보드로 돌아가기 →",
       "openChallengeTitle": "도전 열기",
       "minutes": "{{count}}분",
       "kingsGambitOpening": "킹스 갬빗 오프닝",
@@ -7289,7 +7288,6 @@
     "gamesRecord_one": "{{count}}판 · {{wins}}승 {{losses}}패 {{draws}}무",
     "gamesRecord_other": "{{count}}판 · {{wins}}승 {{losses}}패 {{draws}}무",
     "kingsGambitBoardTitle": "레이팅",
-    "kingsGambitBoardBlurb": "모든 온라인 대국의 Elo. 모두 1200에서 시작하며, 강한 상대를 이기면 약한 상대를 이길 때보다 더 많이 얻으므로 두 번째 지갑으로 순위를 올릴 수 없습니다.",
     "kingsGambitBoardEmpty": "아직 끝난 온라인 대국이 없습니다. 도전을 열어 보세요."
   },
   "videoLooks": {
@@ -9284,7 +9282,6 @@
     "toLabel": "받는 사람:",
     "suggested": "추천",
     "noAccountsFound": "계정을 찾을 수 없습니다.",
-    "trySearching": "사용자 이름으로 검색해 보세요.",
     "searchHint": "사용자 이름으로 사용자를 검색하거나 지갑 주소를 붙여넣어 채팅을 시작하세요.",
     "pinnedMessage": "고정 메시지",
     "unpinMessage": "메시지 고정 해제",
@@ -9346,10 +9343,7 @@
       "youFollow": "내가 팔로우하는 사람",
       "chattedBefore": "대화 중",
       "mutual": "맞팔로우",
-      "dmsOff": "DM 꺼짐",
-      "keepTyping": "계속 입력하면 모든 사람을 검색합니다",
-      "sayHi": "누군가에게 인사해 보세요",
-      "typeAny": "이름 또는 @사용자 이름을 입력하세요"
+      "dmsOff": "DM 꺼짐"
     },
     "download": "다운로드",
     "retrySend": "다시 시도",

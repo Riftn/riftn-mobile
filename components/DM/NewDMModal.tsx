@@ -10,7 +10,6 @@ import Icon from "../ui/Icon";
 import LoadErrorState from "../ui/LoadErrorState";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   Text,
@@ -36,6 +35,7 @@ import { useTranslation } from "react-i18next";
 import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
 import EmptyArt from "../ui/EmptyArt";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 type Person = Partial<User> & { address?: string; followsYou?: boolean; followedAt?: string; followers?: number };
 
@@ -341,19 +341,14 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
               contentContainerStyle={MATCH_LIST_CONTENT}
               showsVerticalScrollIndicator={false}
             />
-          ) : showSaved ? null : loading || q.length < 2 ? (
-            <View className="py-8 items-center">
-              {q.length < 2
-                ? <Text className="text-theme-neutrals-500 text-[12px]">{t("dm.newDrawer.keepTyping", { defaultValue: "Keep typing to search everyone" })}</Text>
-                : <ActivityIndicator size="small" color="#9CA3AF" />}
-            </View>
+          ) : showSaved || q.length < 2 ? null : loading ? (
+            <PageContentSkeleton section count={4} style={{ paddingTop: 16 }} />
           ) : failed ? (
             <LoadErrorState compact onRetry={() => performSearch(query)} />
           ) : (
             <View className="py-10 items-center px-6">
               <EmptyArt icon="accounts" />
               <Text className="text-theme-neutrals-300 text-[14px] mt-3">{t("dm.noAccountsFound")}</Text>
-              <Text className="text-theme-neutrals-500 text-[12px] mt-1 text-center">{t("dm.trySearching")}</Text>
             </View>
           )
         ) : (
@@ -384,13 +379,6 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
                   {suggested.map((u) => <PersonRow key={addrOf(u)} item={u} sub={sub(u)} onPress={pick} />)}
                 </View>
               </>
-            ) : null}
-            {recents.length === 0 && suggested.length === 0 ? (
-              <View className="py-10 items-center px-6">
-                <Icon name="MessageEnvelope" size={36} color="#4B5563" />
-                <Text className="text-white text-[14px] font-semibold mt-3">{t("dm.newDrawer.sayHi", { defaultValue: "Say hi to someone" })}</Text>
-                <Text className="text-theme-neutrals-500 text-[12px] mt-1 text-center">{t("dm.newDrawer.typeAny", { defaultValue: "Type any name or @username" })}</Text>
-              </View>
             ) : null}
           </SheetScrollView>
         )}

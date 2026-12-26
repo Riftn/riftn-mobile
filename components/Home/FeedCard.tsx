@@ -30,7 +30,6 @@ import {
   TouchableOpacity,
   Pressable,
   StyleSheet,
-  PixelRatio,
   Image,
   type LayoutChangeEvent,
 } from "react-native";
@@ -229,7 +228,7 @@ import { useIsAuthorBlocked } from "../../libs/blocked-authors";
 import { opensWatchPage } from "../../libs/immersiveWatch";
 import { storedVideoAspect, storedVideoSizeShown } from "../../libs/video-aspect";
 import { reportPostDownload, reportPostEvent } from "../../services/post-stats.service";
-import { maxImageDensity } from "../../libs/deviceTier";
+import { feedFetchWidth, imageWidthFor } from "../../libs/feed-photo-width";
 
 import { formatCount } from '../../libs/format-count';
 import { useAppPrefs } from "../../hooks/useAppPrefs";
@@ -241,24 +240,11 @@ import { OnPaneContext } from "../page/openPage";
 const LIGHT_BENTO_LINE = 'hsla(240,8%,5%,0.11)';
 const CF_CARD_LIP = { borderTopColor: '#6a5aa6' } as const;
 
-// Pre-measurement fallback only. The gallery measures its own box on layout
-// (handleGalleryLayout) because the true content width is the screen minus the
-// feed list's padding (8/side) *and* the card's own (12/side) — a hardcoded
-// guess drifted 8px per page here before, which desynced paging from the dots.
-const imageWidthFor = (screenWidth: number) => screenWidth - 40;
 // The single image's width: screen minus the list's padding (8/side), the
 // card's padding (12/side) and its 1px border. The column sizes the photo
 // itself (ContainedFeedImage); this only decides where the height cap bites,
 // so a list that pads its cards wider costs nothing.
 const singleImageWidthFor = (screenWidth: number) => screenWidth - 42;
-// Feed pictures are fetched at no more than 2x pixels, about what X serves
-// its timeline. At 2.8x a full-width photo came back 1080px wide, and each
-// new picture's bitmap is copied to the GPU on the frame it scrolls in: on a
-// Galaxy S24+ those copies were most of the slow frames while scrolling.
-// Tapping a picture still opens the full original.
-const feedFetchWidth = (widthPt: number) => widthPt * Math.min(1, maxImageDensity() / PixelRatio.get());
-/** The width a card on this screen asks for its photos at, so whoever asks ahead gets the same copy. */
-export const feedPhotoWidth = (screenWidth: number) => feedFetchWidth(imageWidthFor(screenWidth));
 // Width, in points, of the thumbnail a locked post blurs. 20px of blur on a
 // 96px-wide image reads exactly like 20px of blur on the full one.
 const LOCKED_PREVIEW_WIDTH = 32;
@@ -2637,7 +2623,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <SoundDrift playing={soundPlaying}>{media}</SoundDrift>
             </View>
             <SoundtrackBadge
-              key={postKey}
+              key={`sound-${postKey}`}
               variant="overlay"
               title={soundtrack!.title}
               creator={soundtrack!.creator}
@@ -2677,7 +2663,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const lyricSongs = textOnly && streamInfo?.allowLyricSongs === true && tokenId != null && isPublicPost
     && !isHidden && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden
     && (edits.quotePolicy ?? item.quotePolicy ?? "public") === "public" ? (
-    <LyricSongs key={postKey} tokenId={tokenId} viewer={userAddress}
+    <LyricSongs key={`songs-${postKey}`} tokenId={tokenId} viewer={userAddress}
       onMakeSong={() => requireAuth(() => navigation.navigate(ScreenNames.Root, {
         screen: ScreenNames.AIChat, params: { lyricsPostId: Number(tokenId) },
       }))} />
@@ -3002,7 +2988,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           screenshotTokenId={canScreenshot ? tokenId : undefined}
           // Any public post the ⋯ menu could put on a Moment, not just lives.
           onShareToMoment={isPublicPost && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
-            ? () => requireAuth(() => openPostMoment(Number(tokenId)))
+            ? () => requireAuth(() => openPostMoment(Number(tokenId), item))
             : undefined}
           embedTokenId={isPublicPost ? tokenId : undefined}
           shareUrl={tokenId != null ? (isLive ? withLiveShareRef(shareUrl, isPublicPost) : shareUrl) : undefined}
@@ -3101,17 +3087,17 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                   variant="portrait" compactPortrait={SCREEN_WIDTH < 768} maxLines={4} showCategories={false} flagged={item.communityAlertStatus === "pending"}
                   onCategoryPress={onCategorySelect} onCashtagPress={setActiveCashtag} />
               </PostTapSurface>
-              {hasSoundtrack && !soundtrackOnMedia && !isVideo && <View className="mt-2"><SoundtrackBadge key={postKey} title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} isVisible={isVisible} /></View>}
-              {(item as any).isQuotePost && <QuotedPostEmbed key={postKey} quotedPost={(item as any).quotedPost} quotedTokenId={(item as any).quotedTokenId} revoked={(item as any).quoteRevoked} quoteTokenId={tokenId ?? undefined} />}
+              {hasSoundtrack && !soundtrackOnMedia && !isVideo && <View className="mt-2"><SoundtrackBadge key={`sound-${postKey}`} title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} isVisible={isVisible} /></View>}
+              {(item as any).isQuotePost && <QuotedPostEmbed key={`quote-${postKey}`} quotedPost={(item as any).quotedPost} quotedTokenId={(item as any).quotedTokenId} revoked={(item as any).quoteRevoked} quoteTokenId={tokenId ?? undefined} />}
               <DehubLinkCards links={dehubLinks} />
               {lyricSongs}
               {remixCredits}
-              <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+              <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
               <AssetRefCards refs={assetRefs} />
               {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
-              {tokenId != null && <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />}
+              {tokenId != null && <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />}
               {tokenId != null && hasQuiz && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
-              <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
+              <ShopBoard key={`shop-${postKey}`} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                   <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
@@ -3172,7 +3158,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             {hasSoundtrack && !isActuallyGated && !isVideo && (
               <View className="mt-2">
                 <SoundtrackBadge
-                  key={postKey}
+                  key={`sound-${postKey}`}
                   title={soundtrack.title}
                   creator={soundtrack.creator}
                   url={soundtrack.url}
@@ -3216,7 +3202,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             ))}
             {(item as any).isQuotePost && (
               <QuotedPostEmbed
-                key={postKey}
+                key={`quote-${postKey}`}
                 quotedPost={(item as any).quotedPost}
                 quotedTokenId={(item as any).quotedTokenId}
                 revoked={(item as any).quoteRevoked}
@@ -3226,18 +3212,18 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <DehubLinkCards links={dehubLinks} />
             {lyricSongs}
             {remixCredits}
-            <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+            <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
             <AssetRefCards refs={assetRefs} />
           </>
         )}
         {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
         {tokenId != null && !isLive && (
-          <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
+          <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
         )}
         {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
         {!isLive && (
           <ShopBoard
-            key={postKey}
+            key={`shop-${postKey}`}
             tokenId={tokenId}
             links={localShopLinks ?? (item as any).shopLinks}
             listingCount={localShopListingCount ?? (item as any).shopListingCount}
@@ -3321,7 +3307,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       <>
         {(item as any).isQuotePost && (
           <QuotedPostEmbed
-            key={postKey}
+            key={`quote-${postKey}`}
             quotedPost={(item as any).quotedPost}
             quotedTokenId={(item as any).quotedTokenId}
             revoked={(item as any).quoteRevoked}
@@ -3330,7 +3316,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         )}
         <DehubLinkCards links={dehubLinks} />
         {remixCredits}
-        <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+        <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
         <AssetRefCards refs={assetRefs} />
       </>
     );
@@ -3347,7 +3333,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     const soundtrackBadge = hasSoundtrack && !isActuallyGated && !soundtrackOnMedia && !isVideo ? (
       <View className="mt-2">
         <SoundtrackBadge
-          key={postKey}
+          key={`sound-${postKey}`}
           title={soundtrack.title}
           creator={soundtrack.creator}
           url={soundtrack.url}
@@ -3594,12 +3580,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           {embeds}
           {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
           {tokenId != null && !isLive && (
-            <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
+            <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
           )}
           {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
           {!isLive && (
             <ShopBoard
-              key={postKey}
+              key={`shop-${postKey}`}
               tokenId={tokenId}
               links={localShopLinks ?? (item as any).shopLinks}
               listingCount={localShopListingCount ?? (item as any).shopListingCount}
@@ -3787,7 +3773,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       {hasSoundtrack && !isActuallyGated && !soundtrackOnMedia && !isVideo && (
         <View className="mt-2">
           <SoundtrackBadge
-            key={postKey}
+            key={`sound-${postKey}`}
             title={soundtrack.title}
             creator={soundtrack.creator}
             url={soundtrack.url}
@@ -3847,7 +3833,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {(item as any).isQuotePost && (
         <QuotedPostEmbed
-          key={postKey}
+          key={`quote-${postKey}`}
           quotedPost={(item as any).quotedPost}
           quotedTokenId={(item as any).quotedTokenId}
           revoked={(item as any).quoteRevoked}
@@ -3863,7 +3849,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {/* OG-style preview for the first outside link, when the caption didn't
           already earn one of the entity cards above. */}
-      <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+      <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
 
       {/* Market cards — a contract address somebody pasted, or a $TICKER */}
       <AssetRefCards refs={assetRefs} />
@@ -3877,7 +3863,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           per post is simpler than resetting each. */}
       {postFile && !desk && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
       {tokenId != null && !isLive && !desk && (
-        <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
+        <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
       )}
       {tokenId != null && hasQuiz && !isLive && !desk && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
 
@@ -3886,7 +3872,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           button, so a second one here would be the same board twice. */}
       {!isLive && !desk && (
         <ShopBoard
-          key={postKey}
+          key={`shop-${postKey}`}
           tokenId={tokenId}
           links={localShopLinks ?? (item as any).shopLinks}
           listingCount={localShopListingCount ?? (item as any).shopListingCount}

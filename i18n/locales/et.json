@@ -7201,7 +7201,6 @@
       "signInBody": "Lobby peab teadma, kelle biiriga sa lendad.",
       "battleUnderway": "Sinu võitlus {{name}} vastu on käimas",
       "challengeStillOpen": "Sinu väljakutse on endiselt avatud",
-      "returnToBoard": "Tagasi lauale →",
       "openChallengeTitle": "Ava väljakutse",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Kuningasgambiti avamine",
@@ -7221,7 +7220,6 @@
     "gamesRecord_one": "{{count}} partii · {{wins}}V {{losses}}K {{draws}}V",
     "gamesRecord_other": "{{count}} partiid · {{wins}}V {{losses}}K {{draws}}V",
     "kingsGambitBoardTitle": "Reiting",
-    "kingsGambitBoardBlurb": "Elo kõigi veebipartiide põhjal. Kõik alustavad 1200-lt; tugevama mängija võitmine on väärt rohkem kui nõrgema võitmine, nii et edetabelit ei saa teise rahakotiga üles ajada.",
     "kingsGambitBoardEmpty": "Ükski veebipartii pole veel lõppenud. Ava väljakutse."
   },
   "videoLooks": {
@@ -9138,7 +9136,6 @@
     "toLabel": "Kellele:",
     "suggested": "Soovitatud",
     "noAccountsFound": "Kontosid ei leitud",
-    "trySearching": "Proovige otsida nende kasutajanime või rahakoti aadressi järgi",
     "searchHint": "Otsige kasutajat kasutajanime järgi või kleepige nende vestluse alustamiseks rahakoti aadress",
     "pinnedMessage": "Kinni pandud sõnum",
     "unpinMessage": "Eemalda kinnitus",
@@ -9183,10 +9180,7 @@
       "youFollow": "Inimesed, keda jälgid",
       "chattedBefore": "Olete vestelnud",
       "mutual": "Vastastikune",
-      "dmsOff": "DM-id väljas",
-      "keepTyping": "Kirjuta edasi, et otsida kõigi seast",
-      "sayHi": "Ütle kellelegi tere",
-      "typeAny": "Kirjuta mis tahes nimi või @kasutajanimi"
+      "dmsOff": "DM-id väljas"
     },
     "download": "Laadi alla",
     "retrySend": "Proovi uuesti",

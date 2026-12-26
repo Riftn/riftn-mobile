@@ -8,6 +8,7 @@ import type { PostReaction } from "../libs/reactions";
 import { xhrUploadFormData } from "../libs/xhr-upload";
 import { ResumableUnsupportedError, resumableUploadFile } from "../libs/resumable-upload";
 import { translateCopy as _translateCopy } from '../i18n/copy';
+import { rememberPeople } from "../libs/known-people";
 
 export interface SearchParams {
   search?: string;
@@ -586,6 +587,8 @@ export async function getCommentsForToken(
   const url = `${base}${q}`;
   try {
     const res = await apiClient.get<any>(url, { isAuthRequired: true, timeoutMs: 8000 });
+    const comments = Array.isArray(res) ? res : res?.result?.items;
+    if (Array.isArray(comments)) rememberPeople(comments.map((comment) => comment?.user && { address: comment.address, ...comment.user }));
     if (res?.result) return res as GetCommentsResponse;
     // Fallback normalization
     if (Array.isArray(res)) {
@@ -821,9 +824,11 @@ export async function getCommentLikers(params: {
   const query = objectToGetParams(
     removeUndefined({ commentId: String(commentId), page, limit }),
   );
-  return apiClient.get<CommentLikersResponse>(`/comment-likers${query}`, {
+  const res = await apiClient.get<CommentLikersResponse>(`/comment-likers${query}`, {
     isAuthRequired: true,
   });
+  rememberPeople(res?.data);
+  return res;
 }
 
 // Edit a comment
@@ -1821,6 +1826,7 @@ export async function getPostLikers(input: GetPostLikersInput): Promise<GetPostL
     q.set('limit', String(limit));
     const res = await apiClient.get<GetPostLikersResult>(`/post-likers?${q.toString()}`);
     if (!res) return empty;
+    if (Array.isArray(res.data)) rememberPeople(res.data);
     return {
       weightedTotalCount: res.weightedTotalCount,
       canViewLikers: !!res.canViewLikers,

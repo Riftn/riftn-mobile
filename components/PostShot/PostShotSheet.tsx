@@ -26,7 +26,8 @@ import {
 import { toastError } from "../../libs/toast";
 import { canSharePicture, sharePicture } from "../../modules/media-bridge";
 import { reportPostEvent } from "../../services/post-stats.service";
-import { ButtonLoader } from "../DeHubLoader";
+import { MOTION } from "../../theme/motion";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import { KitButton } from "../page/PageKit";
 import CustomSwitch from "../ui/CustomSwitch";
 import { SheetScrollView } from "../ui/DraggableSheet";
@@ -68,6 +69,12 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
 
   const web = useRef<WebView>(null);
   const [pageUp, setPageUp] = useState(false);
+  // A web view takes the phone's whole attention while it starts: the sheet comes up first.
+  const [sheetUp, setSheetUp] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSheetUp(true), MOTION.open + 40);
+    return () => clearTimeout(timer);
+  }, []);
   const [attempt, setAttempt] = useState(0);
   const [showPost, setShowPost] = useState(true);
   const [picture, setPicture] = useState<Picture | null>(null);
@@ -95,10 +102,10 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
   }, [tokenId, isComment]);
 
   useEffect(() => {
-    if (pageUp || failure) return;
+    if (!sheetUp || pageUp || failure) return;
     const timer = setTimeout(() => fail("unavailable", "no answer from the page"), POST_SHOT_READY_MS);
     return () => clearTimeout(timer);
-  }, [pageUp, failure, attempt, fail]);
+  }, [sheetUp, pageUp, failure, attempt, fail]);
 
   useEffect(() => {
     if (!pageUp) return;
@@ -183,7 +190,7 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
   return (
     <>
       <SheetScrollView
-        style={{ maxHeight: Math.round(height * 0.52) }}
+        style={{ height: Math.round(height * 0.46), flexGrow: 0 }}
         contentContainerStyle={styles.preview}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
@@ -206,7 +213,7 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
             )}
           </View>
         ) : (
-          <View style={styles.notice}><ButtonLoader size={32} /></View>
+          <SkeletonBlock style={{ width: "100%", height: Math.round(height * 0.46), borderRadius: 12 }} />
         )}
       </SheetScrollView>
 
@@ -239,7 +246,7 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
         </View>
       )}
 
-      {!failure && (
+      {sheetUp && !failure && (
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.page}>
           <WebView
             key={attempt}
@@ -265,7 +272,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 20, gap: 14 },
   handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
   title: { color: INK, fontSize: 17, fontWeight: "700" },
-  preview: { flexGrow: 1, minHeight: 180, justifyContent: "center" },
+  preview: { flexGrow: 1, justifyContent: "center" },
   notice: { minHeight: 180, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 16 },
   noticeText: { color: INK, fontSize: 15, lineHeight: 21, textAlign: "center", maxWidth: 320 },
   option: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 },

@@ -7201,7 +7201,6 @@
       "signInBody": "大厅需要知道你代表哪个旗帜。",
       "battleUnderway": "你与 {{name}} 的战斗正在进行中",
       "challengeStillOpen": "你的挑战仍然开放",
-      "returnToBoard": "返回棋盘 →",
       "openChallengeTitle": "发起挑战",
       "minutes": "{{count}} 分钟",
       "kingsGambitOpening": "王翼弃兵开局",
@@ -7221,7 +7220,6 @@
     "gamesRecord_one": "{{count}} 局 · {{wins}}胜 {{losses}}负 {{draws}}平",
     "gamesRecord_other": "{{count}} 局 · {{wins}}胜 {{losses}}负 {{draws}}平",
     "kingsGambitBoardTitle": "等级分",
-    "kingsGambitBoardBlurb": "所有在线对局的 Elo。人人从 1200 起步；赢强手比赢弱手得分多，所以拿第二个钱包刷不了榜。",
     "kingsGambitBoardEmpty": "还没在线对局结束。开个挑战。"
   },
   "videoLooks": {
@@ -9137,7 +9135,6 @@
     "toLabel": "收件人：",
     "suggested": "建议",
     "noAccountsFound": "未找到帐户",
-    "trySearching": "尝试使用其用户名或钱包地址进行搜索",
     "searchHint": "通过用户名搜索用户或粘贴其钱包地址以开始聊天",
     "pinnedMessage": "置顶消息",
     "unpinMessage": "取消置顶消息",
@@ -9182,10 +9179,7 @@
       "youFollow": "你关注的人",
       "chattedBefore": "你们聊过",
       "mutual": "互相关注",
-      "dmsOff": "私信已关闭",
-      "keepTyping": "继续输入以搜索所有人",
-      "sayHi": "跟别人打个招呼",
-      "typeAny": "输入任意名字或 @用户名"
+      "dmsOff": "私信已关闭"
     },
     "download": "下载",
     "retrySend": "再试",

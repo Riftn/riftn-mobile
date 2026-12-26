@@ -7201,7 +7201,6 @@
       "signInBody": "Lobi kudu ngerti gendera apa sing kokibarke.",
       "battleUnderway": "Pertempuranmu karo {{name}} lagi diwiwiti",
       "challengeStillOpen": "Tantanganmu isih mbukak",
-      "returnToBoard": "Bali menyang papan →",
       "openChallengeTitle": "Mbukak tantangan",
       "minutes": "{{count}} menit",
       "kingsGambitOpening": "King's Gambit bukaan",
@@ -7221,7 +7220,6 @@
     "gamesRecord_one": "{{count}} dolanan · {{wins}}M {{losses}}K {{draws}}S",
     "gamesRecord_other": "{{count}} dolanan · {{wins}}M {{losses}}K {{draws}}S",
     "kingsGambitBoardTitle": "Rating Elo",
-    "kingsGambitBoardBlurb": "Elo saka kabeh tandhing online. Kabeh wiwit saka 1200; ngalahake pemain sing luwih kuwat regane luwih akeh tinimbang sing luwih ringkih, dadi peringkat ora bisa dikatrol nganggo dompet kapindho.",
     "kingsGambitBoardEmpty": "Durung ana tandhing online sing rampung. Bukak tantangan."
   },
   "videoLooks": {
@@ -9137,7 +9135,6 @@
     "toLabel": "Kanggo:",
     "suggested": "Disaranake",
     "noAccountsFound": "Ora ana akun sing ditemokake",
-    "trySearching": "Coba goleki nganggo jeneng panganggo utawa alamat dompete",
     "searchHint": "Goleki pangguna kanthi jeneng panganggo utawa tempel alamat dompete kanggo miwiti ngobrol",
     "pinnedMessage": "Pesen Pin",
     "unpinMessage": "Copot pin pesen",
@@ -9182,10 +9179,7 @@
       "youFollow": "Wong sing kokketut",
       "chattedBefore": "Wis tau ngobrol",
       "mutual": "Saling ngikuti",
-      "dmsOff": "DM mati",
-      "keepTyping": "Terusna ngetik kanggo nggoleki kabeh wong",
-      "sayHi": "Aruh-aruh marang wong",
-      "typeAny": "Ketik jeneng utawa @username apa wae"
+      "dmsOff": "DM mati"
     },
     "download": "Unduh",
     "retrySend": "Coba maneh",

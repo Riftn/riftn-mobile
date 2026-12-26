@@ -7219,7 +7219,6 @@
       "signInBody": "لابي باید پوه شي چې تاسو کوم بیرغ لاندې کوئ.",
       "battleUnderway": "ستاسو جګړه له {{name}} سره روانه ده",
       "challengeStillOpen": "ستاسو ننګونه لا هم پرانیستې ده",
-      "returnToBoard": "تخته ته بیرته لاړ شئ →",
       "openChallengeTitle": "ننګونه پرانیزئ",
       "minutes": "{{count}} دقیقې",
       "kingsGambitOpening": "د کینګز ګمبټ پرانیستل",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "{{count}} لوبه · {{wins}}ګ {{losses}}ب {{draws}}م",
     "gamesRecord_other": "{{count}} لوبې · {{wins}}ګ {{losses}}ب {{draws}}م",
     "kingsGambitBoardTitle": "ریټنګ",
-    "kingsGambitBoardBlurb": "د ټولو آنلاین لوبو ایلو. ټول له 1200 څخه پیل کوي؛ پر پیاوړي لوبغاړي بریا د کمزوري پر وړاندې له بریا څخه ډېر ارزښت لري، نو رتبه بندي په دویم والټ نه شي لوړېدلی.",
     "kingsGambitBoardEmpty": "تر اوسه هېڅ آنلاین لوبه نه ده پای ته رسېدلې. یوه ننګونه پرانیزه."
   },
   "videoLooks": {
@@ -9146,7 +9144,6 @@
     "toLabel": "ته:",
     "suggested": "وړاندیز شوي",
     "noAccountsFound": "حسابونه ونه موندل شول",
-    "trySearching": "د دوی د کارن نوم یا د والټ پته سره د لټون هڅه وکړئ",
     "searchHint": "د خبرو اترو پیلولو لپاره د کارن نوم لخوا کارن وپلټئ یا د دوی د والټ پته پیسټ کړئ",
     "pinnedMessage": "ټاکل شوی پیغام",
     "unpinMessage": "له ټاکلو څخه لېرې کړئ",
@@ -9193,10 +9190,7 @@
       "youFollow": "هغه خلک چې تاسو یې تعقیبوئ",
       "chattedBefore": "خبرې کوئ",
       "mutual": "دوه اړخیز",
-      "dmsOff": "DM بند دي",
-      "keepTyping": "د ټولو لټولو لپاره لیکلو ته دوام ورکړئ",
-      "sayHi": "یو چا ته سلام ووایئ",
-      "typeAny": "هر نوم یا @کارن‌نوم ولیکئ"
+      "dmsOff": "DM بند دي"
     },
     "download": "ډاونلوډ",
     "retrySend": "بیا هڅه وکړئ",

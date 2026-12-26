@@ -7209,7 +7209,6 @@
       "signInBody": "Di lobby need to know whose flag you dey carry.",
       "battleUnderway": "Your fight wit {{name}} don start",
       "challengeStillOpen": "Your challenge still dey open",
-      "returnToBoard": "Go back to di board →",
       "openChallengeTitle": "Open challenge",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit opening",
@@ -7229,7 +7228,6 @@
     "gamesRecord_one": "{{count}} game · {{wins}}W {{losses}}L {{draws}}D",
     "gamesRecord_other": "{{count}} games · {{wins}}W {{losses}}L {{draws}}D",
     "kingsGambitBoardTitle": "Rating",
-    "kingsGambitBoardBlurb": "Elo for every online match. Everybody start from 1200; to beat person wey strong pass you dey worth pass to beat person wey weak, so you no fit pump di ladder with second wallet.",
     "kingsGambitBoardEmpty": "No online match don finish yet. Open challenge."
   },
   "videoLooks": {
@@ -9135,7 +9133,6 @@
     "notAccepting": "Dis user no dey accept messages",
     "youBlocked": "You don block dis user",
     "unblockToSend": "Unblock am make you fit send messages",
-    "trySearching": "Try search with dem username or wallet address",
     "searchHint": "Search for user by username or paste dem wallet address make you start to chat",
     "startDmToShare": "Start DM make you fit share posts.",
     "perMessageFee": "Per-Message Fee (tokens)",
@@ -9176,9 +9173,6 @@
       "chattedBefore": "Una dey talk",
       "mutual": "Mutual",
       "dmsOff": "DMs dey off",
-      "keepTyping": "Dey type to search everybody",
-      "sayHi": "Greet somebody",
-      "typeAny": "Type any name or @username",
       "recent": "Recent",
       "suggested": "Suggested",
       "youFollow": "People wey you follow"

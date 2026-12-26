@@ -145,6 +145,7 @@ import { findMotionClip, motionAspect, motionModel, type MotionClip } from '../l
 import * as CreatorFileSystem from 'expo-file-system/legacy';
 import SubscriptionCreditsPill from '../components/SubscriptionCreditsPill';
 import { CREATOR_DEFAULTS, creatorModels, creatorInputIssue, creatorVideoOptions, creatorVideoQuoteHints, normalizeCreatorSettings, prepareCreatorPrompt, creatorPromptLimit, creatorSettingsForEditorDraft, type CreatorMode, type CreatorStudioSettings, type CreatorReferenceAsset } from '../libs/creatorStudio';
+import { failedJobText, refusalIn } from '../libs/creatorRefusal';
 import { runCreatorBatch } from '../libs/creatorBatch';
 import { creatorAssetId } from '../libs/creatorAssetId';
 import * as CreatorCrypto from 'expo-crypto';
@@ -221,6 +222,18 @@ interface PendingTool {
 let turnSeq = 0;
 /** Unique enough within a session, and stable once written to a saved thread. */
 const newTurnId = (): string => `t-${Date.now()}-${(turnSeq += 1)}`;
+
+/** 3D models read JPG and PNG only, and phones and our own library hold plenty of WebP. */
+async function plainPicture(uri: string): Promise<string> {
+  if (/\.(jpe?g|png)(\?|$)/i.test(uri) || /^data:image\/(jpeg|png)/.test(uri)) return uri;
+  try {
+    const { manipulateAsync, SaveFormat } = await import('expo-image-manipulator');
+    return (await manipulateAsync(uri, [], { compress: 1, format: SaveFormat.PNG })).uri;
+  } catch (error) {
+    log.warn('could not redraw the 3D picture:', error);
+    return uri;
+  }
+}
 
 async function hostCreatorImage(uri: string, asset?: CreatorReferenceAsset): Promise<string> {
   if (uri.startsWith('https://') && asset?.sourceClipId) {
@@ -937,6 +950,11 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           patchStoredMessage(pending.conversationId, pending.messageId, patch).catch(() => {});
         }
       };
+      const fail = (job: Parameters<typeof failedJobText>[0]) => {
+        stopPoll(pending.predictionId);
+        AsyncStorage.removeItem(PENDING_VIDEO_KEY).catch(() => {});
+        deliver({ content: failedJobText(job), isVideoGenerating: false, isError: true });
+      };
       try {
         const res = await pollVideoGeneration(pending.predictionId, {
           provider: pending.provider,
@@ -954,22 +972,16 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             ...(res.libraryId ? { libraryId: res.libraryId } : {}),
           });
           toastSuccess(t('toasts.video_generated'));
-        } else if (res.status === 'failed') {
-          stopPoll(pending.predictionId);
-          AsyncStorage.removeItem(PENDING_VIDEO_KEY).catch(() => {});
-          deliver({
-            content: _copy("copy.a64e8f4a14b6", { defaultValue: "Video generation failed: {{value1}}", value1: res.error || _copy("copy.3e4443e52275", { defaultValue: "unknown error" }) }),
-            isVideoGenerating: false,
-            isError: true,
-          });
-        }
+        } else if (res.status === 'failed') fail(res);
       } catch (err) {
-        // A single failed poll is normal (a cold provider, a dropped request);
-        // the interval will try again.
-        log.error('video poll failed:', err);
+        // A refused job stays refused. Any other failed poll is normal (a cold
+        // provider, a dropped request) and the interval will try again.
+        const reason = refusalIn(err);
+        if (reason) fail({ reason });
+        else log.error('video poll failed:', err);
       }
     },
-    [walletAddress, stopPoll, patchMessage, patchStoredMessage, canPollNow, _copy],
+    [walletAddress, stopPoll, patchMessage, patchStoredMessage, canPollNow],
   );
 
   const startVideoPoll = useCallback(
@@ -1106,6 +1118,11 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           patchStoredMessage(pending.conversationId, pending.messageId, patch).catch(() => {});
         }
       };
+      const fail = (job: Parameters<typeof failedJobText>[0]) => {
+        stopPoll(pending.requestId);
+        AsyncStorage.removeItem(PENDING_TOOL_KEY).catch(() => {});
+        deliver({ isToolProcessing: false, toolRequestId: undefined, content: failedJobText(job), isError: true });
+      };
       try {
         const res = pending.kind === 'model3d' ? await runModel3d({ predictionId: pending.requestId, falAppId: pending.appId }, walletAddress) : await pollAiTool(
           {
@@ -1134,18 +1151,11 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             ...(res.libraryId ? { libraryId: res.libraryId } : {}),
           });
           toastSuccess(t('aiChat.toolCompleted', { name: toolModel?.name || t('aiChat.aiTool') }));
-        } else if (res.status === 'failed') {
-          stopPoll(pending.requestId);
-          AsyncStorage.removeItem(PENDING_TOOL_KEY).catch(() => {});
-          deliver({
-            isToolProcessing: false,
-            toolRequestId: undefined,
-            content: _copy("copy.2ad6f2da2267", { defaultValue: "Processing failed: {{value1}}", value1: res.error || _copy("copy.3e4443e52275", { defaultValue: "unknown error" }) }),
-            isError: true,
-          });
-        }
+        } else if (res.status === 'failed') fail(res);
       } catch (err) {
-        log.error('tool poll failed:', err);
+        const reason = refusalIn(err);
+        if (reason) fail({ reason });
+        else log.error('tool poll failed:', err);
       }
     },
     [walletAddress, stopPoll, patchMessage, patchStoredMessage, canPollNow, _copy],
@@ -1548,8 +1558,9 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     try {
     mentions.reset();
     if (creator?.endFrame) creator = { ...creator, endFrame: { ...creator.endFrame, uri: await hostCreatorImage(creator.endFrame.uri) } };
+    const for3d = creator?.mode === '3d';
     if (creator?.referenceAssets?.length) {
-      const referenceAssets = await Promise.all(creator.referenceAssets.map(async asset => ({ ...asset, uri: await hostCreatorImage(asset.uri, asset), sourceClipId: undefined })));
+      const referenceAssets = await Promise.all(creator.referenceAssets.map(async asset => ({ ...asset, uri: await hostCreatorImage(for3d && asset.kind === 'image' ? await plainPicture(asset.uri) : asset.uri, asset), sourceClipId: undefined })));
       creator = { ...creator, referenceAssets };
       setStudioSettings(creator);
     }
@@ -1570,7 +1581,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     let sourceImage: string | undefined;
     if (attachedImage) {
       try {
-        sourceImage = creator ? creator.referenceAssets?.find(a => a.kind === 'image')?.uri ?? await hostCreatorImage(attachedImage) : await toImageDataUrl(attachedImage);
+        sourceImage = creator ? creator.referenceAssets?.find(a => a.kind === 'image')?.uri ?? await hostCreatorImage(for3d ? await plainPicture(attachedImage) : attachedImage) : await toImageDataUrl(attachedImage);
       } catch (err) {
         log.error('could not read the attached image:', err);
         toastError(t('aiChat.couldNotReadImage'));
@@ -2218,6 +2229,9 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           onStop={voice.stop}
           onAction={handleQuickAction}
         />
+      ) : isEmpty && studio && restoring ? (
+        // The last session is on its way back: no wall of looks for a blink before it.
+        <View style={{ flex: 1 }} />
       ) : isEmpty ? (
         studio && (studioSettings.mode === 'video' || studioSettings.mode === 'image') ? (
           // Empty studio: a wall of real looks to start from (Scroller theme

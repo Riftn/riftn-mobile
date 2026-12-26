@@ -7245,7 +7245,6 @@
       "signInBody": "Fojė turi žinoti, kokią vėliavą nešate.",
       "battleUnderway": "Jūsų mūšis su {{name}} vyksta",
       "challengeStillOpen": "Jūsų iššūkis vis dar atviras",
-      "returnToBoard": "Grįžti prie lentos →",
       "openChallengeTitle": "Atidaryti iššūkį",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Karaliaus puolimas",
@@ -7265,7 +7264,6 @@
     "gamesRecord_one": "{{count}} partija · {{wins}}P {{losses}}Pr {{draws}}L",
     "gamesRecord_other": "{{count}} partijos · {{wins}}P {{losses}}Pr {{draws}}L",
     "kingsGambitBoardTitle": "Reitingas",
-    "kingsGambitBoardBlurb": "Elo pagal visas internetines partijas. Visi pradeda nuo 1200; pergalė prieš stipresnį žaidėją verta daugiau nei prieš silpnesnį, tad reitingo nepakelsi antra pinigine.",
     "kingsGambitBoardEmpty": "Dar nebaigta nė viena internetinė partija. Mesk iššūkį."
   },
   "videoLooks": {
@@ -9174,7 +9172,6 @@
     "toLabel": "Kam:",
     "suggested": "Siūloma",
     "noAccountsFound": "Paskyrų nerasta",
-    "trySearching": "Pabandykite ieškoti pagal jų vartotojo vardą arba piniginės adresą",
     "searchHint": "Ieškokite vartotojo pagal vartotojo vardą arba įklijuokite jų piniginės adresą, kad pradėtumėte pokalbį",
     "pinnedMessage": "Prisegta žinutė",
     "unpinMessage": "Atsegti žinutę",
@@ -9219,10 +9216,7 @@
       "youFollow": "Žmonės, kuriuos sekate",
       "chattedBefore": "Bendraujate",
       "mutual": "Abipusis",
-      "dmsOff": "Žinutės išjungtos",
-      "keepTyping": "Rašykite toliau, kad ieškotumėte tarp visų",
-      "sayHi": "Pasisveikinkite su kuo nors",
-      "typeAny": "Įveskite bet kokį vardą arba @naudotojo_vardą"
+      "dmsOff": "Žinutės išjungtos"
     },
     "download": "Atsisiųsti",
     "retrySend": "Bandyti dar kartą",

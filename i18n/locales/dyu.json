@@ -7194,7 +7194,6 @@
       "signInBody": "I be taga yɔrɔ min na, i ka taga yɔrɔ min na, i ka taga yɔrɔ min na.",
       "battleUnderway": "I ka kɛlɛ ni {{name}} be sira kan",
       "challengeStillOpen": "I ka gwɛlɛyaw be to ka yɛlɛ",
-      "returnToBoard": "An ka segi o koo kan →",
       "openChallengeTitle": "Kɔrɔbɔli",
       "minutes": "{{count}} min",
       "standard": "Fɛɛn minw be se ka kɛ",
@@ -7214,7 +7213,6 @@
     "gamesRecord_one": "tulon {{count}} · {{wins}}S {{losses}}B {{draws}}K",
     "gamesRecord_other": "tulon {{count}} · {{wins}}S {{losses}}B {{draws}}K",
     "kingsGambitBoardTitle": "Jate",
-    "kingsGambitBoardBlurb": "Elo tulon bɛɛ la ɛntɛrinɛti kan. Bɛɛ bɛ daminɛ 1200 la; mɔgɔ barikaman se ka bonya ka tɛmɛ mɔgɔ barikantan se kan, o la, i tɛ se ka i ka jɔyɔrɔ yɛlɛn ni wari-bɔrɔ filanan ye.",
     "kingsGambitBoardEmpty": "Tulon si ma ban ɛntɛrinɛti kan fɔlɔ. Kɛlɛ dɔ da."
   },
   "videoLooks": {
@@ -9130,7 +9128,6 @@
     "toLabel": "Si:",
     "suggested": "A n so ni imọran",
     "noAccountsFound": "Ko si iroyin ti a ri",
-    "trySearching": "Gbiyanju lati wa pẹlu orukọ olumulo wọn tabi adirẹsi apamọwọ",
     "searchHint": "Wa olumulo kan nipasẹ orukọ olumulo tabi lẹẹ adirẹsi apamọwọ wọn lati bẹrẹ iwiregbe",
     "pinnedMessage": "Ifiranṣẹ ti a fi si oke",
     "unpinMessage": "Yọ ifiranṣẹ kuro ni oke",
@@ -9173,9 +9170,6 @@
       "chattedBefore": "Aw bɛ baro kɛ",
       "mutual": "Ɲɔgɔn tugu",
       "dmsOff": "DM datugulen",
-      "keepTyping": "Sɛbɛnni kɛ ka taa a fɛ ka mɔgɔ bɛɛ ɲini",
-      "sayHi": "Foli kɛ mɔgɔ dɔ ye",
-      "typeAny": "Tɔgɔ o tɔgɔ walima @username sɛbɛn",
       "recent": "Kuraw",
       "suggested": "Ladilanenw",
       "youFollow": "Mɔgɔ minnu bɛ tugu i fɛ"

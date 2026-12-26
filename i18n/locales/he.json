@@ -7251,7 +7251,6 @@
       "signInBody": "הלובי צריך לדעת איזה דגל אתה נושא.",
       "battleUnderway": "הקרב שלך עם {{name}} בעיצומו",
       "challengeStillOpen": "האתגר שלך עדיין פתוח",
-      "returnToBoard": "חזור ללוח →",
       "openChallengeTitle": "פתח אתגר",
       "minutes": "{{count}} דק'",
       "kingsGambitOpening": "פתיחת קינגס גמביט",
@@ -7271,7 +7270,6 @@
     "gamesRecord_one": "{{count}} משחק · {{wins}}נ {{losses}}ה {{draws}}ת",
     "gamesRecord_other": "{{count}} משחקים · {{wins}}נ {{losses}}ה {{draws}}ת",
     "kingsGambitBoardTitle": "דירוג",
-    "kingsGambitBoardBlurb": "אלו על פני כל המשחקים המקוונים. כולם מתחילים מ-1200; ניצחון על שחקן חזק שווה יותר מניצחון על חלש, ולכן אי אפשר לנפח את הסולם עם ארנק שני.",
     "kingsGambitBoardEmpty": "עדיין לא הסתיים אף משחק מקוון. פתח אתגר."
   },
   "videoLooks": {
@@ -9188,7 +9186,6 @@
     "toLabel": "אל:",
     "suggested": "מוצע",
     "noAccountsFound": "לא נמצאו חשבונות",
-    "trySearching": "נסה לחפש לפי שם המשתמש או כתובת הארנק שלהם",
     "searchHint": "חפש משתמש לפי שם משתמש או הדבק את כתובת הארנק שלהם כדי להתחיל צ'אט",
     "pinnedMessage": "הודעה נעוצה",
     "unpinMessage": "בטל נעילה של הודעה",
@@ -9233,10 +9230,7 @@
       "youFollow": "אנשים שאתה עוקב אחריהם",
       "chattedBefore": "דיברתם",
       "mutual": "הדדי",
-      "dmsOff": "הודעות ישירות כבויות",
-      "keepTyping": "המשיכו להקליד כדי לחפש את כולם",
-      "sayHi": "להגיד שלום למישהו",
-      "typeAny": "הקלידו שם או @שם_משתמש"
+      "dmsOff": "הודעות ישירות כבויות"
     },
     "download": "הורד",
     "retrySend": "נסו שוב",

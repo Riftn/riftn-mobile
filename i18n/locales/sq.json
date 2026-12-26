@@ -7245,7 +7245,6 @@
       "signInBody": "Lobi duhet të dijë çfarë flamuri ke.",
       "battleUnderway": "Beteja jote me {{name}} është duke u zhvilluar",
       "challengeStillOpen": "Sfidimi juaj është ende i hapur",
-      "returnToBoard": "Kthehu te tabela →",
       "openChallengeTitle": "Hap një sfidë",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Hapja King's Gambit",
@@ -7265,7 +7264,6 @@
     "gamesRecord_one": "{{count}} lojë · {{wins}}F {{losses}}H {{draws}}B",
     "gamesRecord_other": "{{count}} lojëra · {{wins}}F {{losses}}H {{draws}}B",
     "kingsGambitBoardTitle": "Vlerësimi",
-    "kingsGambitBoardBlurb": "Elo në çdo ndeshje online. Të gjithë nisin nga 1200; të mundësh një lojtar më të fortë vlen më shumë se të mundësh një më të dobët, kështu që renditja nuk mund të fryhet me një portofol të dytë.",
     "kingsGambitBoardEmpty": "Asnjë ndeshje online nuk ka përfunduar ende. Hap një sfidë."
   },
   "videoLooks": {
@@ -9174,7 +9172,6 @@
     "toLabel": "Tek:",
     "suggested": "Të sugjeruara",
     "noAccountsFound": "Asnjë llogari nuk u gjet",
-    "trySearching": "Provoni të kërkoni me emrin e përdoruesit ose adresën e portofolit të tyre",
     "searchHint": "Kërkoni një përdorues sipas emrit të përdoruesit ose ngjisni adresën e portofolit të tyre për të filluar bisedën",
     "pinnedMessage": "Mesazh i fiksuar",
     "unpinMessage": "Hiq fiksimin e mesazhit",
@@ -9219,10 +9216,7 @@
       "youFollow": "Njerëzit që ndjek",
       "chattedBefore": "Keni biseduar",
       "mutual": "I përbashkët",
-      "dmsOff": "DM joaktive",
-      "keepTyping": "Vazhdo të shkruash për të kërkuar të gjithë",
-      "sayHi": "Përshëndet dikë",
-      "typeAny": "Shkruaj çdo emër ose @username"
+      "dmsOff": "DM joaktive"
     },
     "download": "Shkarko",
     "retrySend": "Provo sërish",

@@ -17,11 +17,17 @@ export function sameSubmittedText(a: string, b: string): boolean {
   return a === b || a.trim() === b.trim();
 }
 
+/** What was kept for this field. A lone space is not a draft: it only hid the field's own hint. */
+function savedWords(key: string | null): string {
+  const saved = key ? readDraft(key) : '';
+  return saved.trim() ? saved : '';
+}
+
 export function useStoredTextDraft(key: string | null, fallback = ''): [string, Setter] {
-  const [state, setState] = useState(() => ({ key, text: (key ? readDraft(key) : '') || fallback }));
+  const [state, setState] = useState(() => ({ key, text: savedWords(key) || fallback }));
   let text = state.text;
   if (state.key !== key) {
-    text = (key ? readDraft(key) : '') || fallback;
+    text = savedWords(key) || fallback;
     setState({ key, text });
   }
   const current = useRef(text);

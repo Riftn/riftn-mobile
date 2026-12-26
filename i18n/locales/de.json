@@ -7207,7 +7207,6 @@
       "signInBody": "Die Lobby muss wissen, welches Banner du trägst.",
       "battleUnderway": "Dein Kampf gegen {{name}} ist im Gange",
       "challengeStillOpen": "Deine Herausforderung ist noch offen",
-      "returnToBoard": "Zurück zum Brett →",
       "openChallengeTitle": "Herausforderung eröffnen",
       "minutes": "{{count}} Min",
       "kingsGambitOpening": "Königsindisch-Eröffnung",
@@ -7227,7 +7226,6 @@
     "gamesRecord_one": "{{count}} Partie · {{wins}}S {{losses}}N {{draws}}U",
     "gamesRecord_other": "{{count}} Partien · {{wins}}S {{losses}}N {{draws}}U",
     "kingsGambitBoardTitle": "Wertung",
-    "kingsGambitBoardBlurb": "Elo über alle Online-Partien. Alle starten bei 1200; ein Sieg gegen einen stärkeren Spieler zählt mehr als einer gegen einen schwächeren, daher lässt sich die Rangliste nicht mit einer zweiten Wallet hochtreiben.",
     "kingsGambitBoardEmpty": "Noch keine Online-Partie beendet. Eröffne eine Herausforderung."
   },
   "videoLooks": {
@@ -9235,7 +9233,6 @@
     "toLabel": "An:",
     "suggested": "Vorgeschlagen",
     "noAccountsFound": "Keine Konten gefunden",
-    "trySearching": "Versuchen Sie, mit ihrem Benutzernamen oder ihrer Wallet-Adresse zu suchen",
     "searchHint": "Suchen Sie einen Nutzer nach Benutzernamen oder fügen Sie seine Wallet-Adresse ein, um mit dem Chatten zu beginnen",
     "pinnedMessage": "Angeheftete Nachricht",
     "unpinMessage": "Nachricht lösen",
@@ -9297,10 +9294,7 @@
       "youFollow": "Leute, denen du folgst",
       "chattedBefore": "Bereits gechattet",
       "mutual": "Gegenseitig",
-      "dmsOff": "DMs aus",
-      "keepTyping": "Weiter tippen, um alle zu durchsuchen",
-      "sayHi": "Sagen Sie jemandem Hallo",
-      "typeAny": "Beliebigen Namen oder @Benutzernamen eingeben"
+      "dmsOff": "DMs aus"
     },
     "download": "Herunterladen",
     "copyMedia": "Medien kopieren",

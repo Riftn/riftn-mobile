@@ -1801,7 +1801,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     && !videoNeedsAccess(sharePost) && !videoNeedsAccess(streamEntity ?? {}) && !videoNeedsAccess(nftProp ?? {});
   const streamMoment = canShareToPublicChat && sharePostId !== null && sharePostId > 0 && Number.isSafeInteger(sharePostId) && isFree
     && canShareToMoment({ ...sharePost, postType: "live", stream: streamEntity })
-    ? () => requireAuth(() => openPostMoment(sharePostId))
+    ? () => requireAuth(() => openPostMoment(sharePostId, { ...sharePost, postType: "live", stream: streamEntity }))
     : undefined;
   const shareIsOwn = !!viewerAddress && String(sharePost?.minter || "").toLowerCase() === viewerAddress;
   const { data: linkCopyCount = 0 } = usePostLinkCopyCount(sharePostId);

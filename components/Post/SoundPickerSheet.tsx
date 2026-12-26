@@ -126,7 +126,7 @@ export function waveFor(seed: string, count: number): number[] {
 
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
-import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../ui/SheetGlass";
+import { DrawerSurface, GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import KeyboardSpace, { useKeyboardSpace } from "../ui/KeyboardSpace";
 
@@ -247,7 +247,6 @@ const TrackRow = React.memo(function TrackRow({ item, isPlaying, isSelected, onP
 const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, currentSound, clipSeconds, initialPicked, initialLibrary, opaque, profileSongUploadWallet, freePart = false }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const glassPanel = useDrawerGlass() && !opaque;
   // Android blurs the page behind live and re-samples it on every window
   // draw, so a sheet that scrolls (or plays GIFs) paid for it each frame.
   // A plain scrim there, as the comments sheet and page drawers already use.
@@ -572,9 +571,9 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
         enabled={visible && !uploading}
         dragArea={picked ? "header" : "panel"}
         headerHeight={60}
-        style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, opaque && styles.sheetSolid, sheetHeight]}
+        style={[styles.sheet, opaque ? styles.sheetSolid : GLASS_PANEL_CLEAR, sheetHeight]}
       >
-        {glassPanel ? <SheetGlass blur={Platform.OS !== "android"} backdropBlurred={backdrop.blurred} /> : null}
+        {opaque ? null : <DrawerSurface blur={Platform.OS !== "android"} backdropBlurred={backdrop.blurred} />}
         <View>
           {/* Handle bar */}
           <View style={styles.handleBar}>

@@ -1567,7 +1567,7 @@ export function useCall(): UseCallReturn {
     applyBackground(media, true);
   }, [applyBackground]);
   const peerAddress = currentCall
-    ? currentCall.caller_address === userAddress ? currentCall.recipient_address : currentCall.caller_address : "";
+    ? (currentCall.caller_address === userAddress ? currentCall.recipient_address : currentCall.caller_address) ?? "" : "";
   const remoteCanvas = useMemo<VideoCanvas>(() => ({
     uid: remoteUid ?? 0, sourceType: REMOTE, renderMode: FIT,
   }), [remoteUid]);

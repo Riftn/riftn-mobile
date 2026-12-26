@@ -7199,7 +7199,6 @@
       "signInBody": "اللوبي لازم يعرف أي علم ترفع.",
       "battleUnderway": "معركتك مع {{name}} بدأت",
       "challengeStillOpen": "تحديك ما زال مفتوحاً",
-      "returnToBoard": "ارجع للوحة →",
       "openChallengeTitle": "افتح تحدي",
       "minutes": "{{count}} دقيقة",
       "kingsGambitOpening": "افتتاحية كينجز غامبت",
@@ -7219,7 +7218,6 @@
     "gamesRecord_one": "{{count}} مباراة · {{wins}}ف {{losses}}خ {{draws}}ت",
     "gamesRecord_other": "{{count}} مباريات · {{wins}}ف {{losses}}خ {{draws}}ت",
     "kingsGambitBoardTitle": "التصنيف",
-    "kingsGambitBoardBlurb": "تصنيف إيلو على كل المباريات أونلاين. الكل يبدي من 1200؛ الفوز على لاعب أقوى يسوى أكثر من الفوز على أضعف، فما تكدر تعلي ترتيبك بمحفظة ثانية.",
     "kingsGambitBoardEmpty": "بعد ما خلصت أي مباراة أونلاين. افتح تحدي."
   },
   "videoLooks": {
@@ -9133,7 +9131,6 @@
     "toLabel": "الى:",
     "suggested": "مقترح",
     "noAccountsFound": "ماكو حسابات انلكت",
-    "trySearching": "حاول تبحث باسم المستخدم او عنوان المحفظة مالتهم",
     "searchHint": "ابحث عن مستخدم باسم المستخدم او لصق عنوان المحفظة مالتهم حتى تبدي الدردشة",
     "pinnedMessage": "رسالة مثبتة",
     "unpinMessage": "الغاء تثبيت الرسالة",
@@ -9178,10 +9175,7 @@
       "youFollow": "ناس تتابعهم",
       "chattedBefore": "تحاچيتوا قبل",
       "mutual": "متبادل",
-      "dmsOff": "الرسائل مسدودة",
-      "keepTyping": "كمّل كتابة حتى تدوّر على الكل",
-      "sayHi": "سلّم على أحد",
-      "typeAny": "اكتب أي اسم أو @username"
+      "dmsOff": "الرسائل مسدودة"
     },
     "download": "تحميل",
     "retrySend": "جرّب مرة ثانية",

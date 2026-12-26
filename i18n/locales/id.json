@@ -7264,7 +7264,6 @@
       "signInBody": "Lobi perlu tahu panji mana yang kamu kibarkan.",
       "battleUnderway": "Pertarunganmu dengan {{name}} sedang berlangsung",
       "challengeStillOpen": "Tantanganmu masih terbuka",
-      "returnToBoard": "Kembali ke papan →",
       "openChallengeTitle": "Buka tantangan",
       "minutes": "{{count}} mnt",
       "kingsGambitOpening": "Pembukaan King's Gambit",
@@ -7284,7 +7283,6 @@
     "gamesRecord_one": "{{count}} permainan · {{wins}}M {{losses}}K {{draws}}S",
     "gamesRecord_other": "{{count}} permainan · {{wins}}M {{losses}}K {{draws}}S",
     "kingsGambitBoardTitle": "Peringkat Elo",
-    "kingsGambitBoardBlurb": "Elo dari semua pertandingan daring. Semua mulai dari 1200; mengalahkan pemain yang lebih kuat bernilai lebih daripada yang lebih lemah, jadi peringkat tidak bisa dikatrol dengan dompet kedua.",
     "kingsGambitBoardEmpty": "Belum ada pertandingan daring yang selesai. Buka tantangan."
   },
   "videoLooks": {
@@ -9287,7 +9285,6 @@
     "toLabel": "Kepada:",
     "suggested": "Saran",
     "noAccountsFound": "Tidak ada akun yang ditemukan",
-    "trySearching": "Coba cari dengan nama pengguna atau alamat dompet mereka",
     "searchHint": "Cari pengguna berdasarkan nama pengguna atau tempel alamat dompet mereka untuk mulai mengobrol",
     "pinnedMessage": "Pesan yang Disematkan",
     "unpinMessage": "Lepaskan sematan pesan",
@@ -9349,10 +9346,7 @@
       "youFollow": "Orang yang anda ikuti",
       "chattedBefore": "Pernah mengobrol",
       "mutual": "Saling mengikuti",
-      "dmsOff": "DM nonaktif",
-      "keepTyping": "Terus ketik untuk mencari semua orang",
-      "sayHi": "Sapa seseorang",
-      "typeAny": "Ketik nama atau @username apa pun"
+      "dmsOff": "DM nonaktif"
     },
     "download": "Unduh",
     "retrySend": "Coba lagi",

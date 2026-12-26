@@ -7218,7 +7218,6 @@
       "signInBody": "لابي کي خبر هجڻ گهرجي ته توهان ڪنهن جو بينر کڻي رهيا آهيو.",
       "battleUnderway": "{{name}} سان توهان جي جنگ جاري آهي",
       "challengeStillOpen": "توهان جو چئلينج اڃا کليل آهي",
-      "returnToBoard": "بورڊ ڏانهن واپس وڃو →",
       "openChallengeTitle": "چئلينج کوليو",
       "minutes": "{{count}} منٽ",
       "kingsGambitOpening": "ڪنگز گيمبٽ اوپننگ",
@@ -7238,7 +7237,6 @@
     "gamesRecord_one": "{{count}} راند · {{wins}}ک {{losses}}ه {{draws}}ب",
     "gamesRecord_other": "{{count}} رانديون · {{wins}}ک {{losses}}ه {{draws}}ب",
     "kingsGambitBoardTitle": "ريٽنگ",
-    "kingsGambitBoardBlurb": "سڀني آن لائن ميچن جو ايلو. سڀ 1200 کان شروع ڪن ٿا؛ مضبوط رانديگر کي هارائڻ ڪمزور کي هارائڻ کان وڌيڪ قيمتي آهي، تنهنڪري ٻئي والٽ سان درجه بندي وڌائي نٿي سگهجي.",
     "kingsGambitBoardEmpty": "اڃا ڪو آن لائن ميچ مڪمل ناهي ٿيو. چئلينج کوليو."
   },
   "videoLooks": {
@@ -9147,7 +9145,6 @@
     "toLabel": "کي:",
     "suggested": "تجويز ڪيل",
     "noAccountsFound": "ڪو به اڪائونٽ نه مليو",
-    "trySearching": "انهن جي يوزر نيم يا والٽ ايڊريس سان ڳولا ڪرڻ جي ڪوشش ڪريو",
     "searchHint": "ڳالهه ٻولهه شروع ڪرڻ لاءِ يوزر نيم سان ڳولا ڪريو يا انهن جو والٽ ايڊريس پيسٽ ڪريو",
     "pinnedMessage": "پن ڪيل پيغام",
     "unpinMessage": "پن هٽايو",
@@ -9192,10 +9189,7 @@
       "youFollow": "جن کي توهان فالو ڪريو ٿا",
       "chattedBefore": "توهان ڳالهايو ٿا",
       "mutual": "ٻه طرفا",
-      "dmsOff": "DM بند",
-      "keepTyping": "سڀني کي ڳولڻ لاءِ ٽائيپ ڪندا رهو",
-      "sayHi": "ڪنهن کي سلام چئو",
-      "typeAny": "ڪو به نالو يا @username ٽائيپ ڪريو"
+      "dmsOff": "DM بند"
     },
     "download": "ڊائونلوڊ",
     "retrySend": "ٻيهر ڪوشش ڪريو",

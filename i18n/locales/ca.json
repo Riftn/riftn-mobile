@@ -7201,7 +7201,6 @@
       "signInBody": "El lobby necessita saber quina bandera vols volar.",
       "battleUnderway": "La teva batalla amb {{name}} està en marxa",
       "challengeStillOpen": "El teu desafiament encara està obert",
-      "returnToBoard": "Torna a la taula →",
       "openChallengeTitle": "Obre un desafiament",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Obertura del Gambit del Rei",
@@ -7221,7 +7220,6 @@
     "gamesRecord_one": "{{count}} partida · {{wins}}V {{losses}}D {{draws}}E",
     "gamesRecord_other": "{{count}} partides · {{wins}}V {{losses}}D {{draws}}E",
     "kingsGambitBoardTitle": "Puntuació",
-    "kingsGambitBoardBlurb": "Elo de totes les partides en línia. Tothom comença a 1200; guanyar un jugador més fort val més que guanyar-ne un de més feble, així que la classificació no es pot inflar amb una segona cartera.",
     "kingsGambitBoardEmpty": "Encara no ha acabat cap partida en línia. Obre un desafiament."
   },
   "videoLooks": {
@@ -9138,7 +9136,6 @@
     "toLabel": "A:",
     "suggested": "Suggerit",
     "noAccountsFound": "No s'han trobat comptes",
-    "trySearching": "Prova de cercar amb el seu nom d'usuari o adreça de cartera",
     "searchHint": "Cerca un usuari per nom d'usuari o enganxa la seva adreça de cartera per començar a xatejar",
     "pinnedMessage": "Missatge fixat",
     "unpinMessage": "Desfixar missatge",
@@ -9183,10 +9180,7 @@
       "youFollow": "Persones que segueixes",
       "chattedBefore": "Heu parlat",
       "mutual": "Mutu",
-      "dmsOff": "MD desactivats",
-      "keepTyping": "Continua escrivint per cercar a tothom",
-      "sayHi": "Saluda algú",
-      "typeAny": "Escriu qualsevol nom o @usuari"
+      "dmsOff": "MD desactivats"
     },
     "download": "Descarregar",
     "retrySend": "Torna-ho a provar",

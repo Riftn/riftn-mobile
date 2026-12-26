@@ -36,7 +36,7 @@ export function CallModSheet({ participant, top, bottom, onPick, onClose }: {
 }) {
   const { t } = useTranslation();
   const peer = usePeerIdentity(participant.wallet ?? "");
-  const name = participant.wallet ? peer.name : "…";
+  const name = participant.wallet ? peer.name : "";
   const muted = !!participant.modMuted;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">

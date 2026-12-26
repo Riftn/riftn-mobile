@@ -1,4 +1,5 @@
 import { LruCache } from './lru-cache';
+import { createSavedPreviews } from './saved-link-previews';
 /**
  * Outside link previews
  * =====================
@@ -88,6 +89,9 @@ export function fetchLinkPreview(url: string): Promise<LinkPreviewData | null> {
   const request = loadLinkPreview(url)
     .then((data) => {
       if (data) settledPreviews.set(url, data);
+      // Real answers only: not the bare fallback for a site nobody could read,
+      // and not a market, whose odds move.
+      if (data && !data.prediction && (data.rich || previewCache.get(url) === data)) savedPreviews.set(url, data);
       return data;
     })
     .finally(() => pendingPreviews.delete(url));
@@ -102,10 +106,15 @@ export function fetchLinkPreview(url: string): Promise<LinkPreviewData | null> {
 // height on its first frame instead of a short skeleton that grows a moment
 // later and shoves every post below it.
 const settledPreviews = new LruCache<string, LinkPreviewData>(512);
+const savedPreviews = createSavedPreviews<LinkPreviewData>();
 
 /** The preview this link already resolved to, without waiting. */
 export function peekLinkPreview(url: string): LinkPreviewData | null {
-  return settledPreviews.get(url) ?? null;
+  const settled = settledPreviews.get(url);
+  if (settled) return settled;
+  const saved = savedPreviews.get(url);
+  if (saved) settledPreviews.set(url, saved);
+  return saved;
 }
 
 // Feed pages are warmed as they arrive, a few at a time, so a card's preview
@@ -119,7 +128,7 @@ function pumpPrefetch() {
   while (prefetchInFlight < PREFETCH_CONCURRENCY && prefetchQueue.length) {
     const url = prefetchQueue.shift()!;
     prefetchQueued.delete(url);
-    if (settledPreviews.get(url)) continue;
+    if (peekLinkPreview(url)) continue;
     prefetchInFlight += 1;
     fetchLinkPreview(url)
       .catch(() => null)
@@ -133,7 +142,7 @@ function pumpPrefetch() {
 /** Warm the preview for each of these links, in order, without blocking. */
 export function prefetchLinkPreviews(urls: Iterable<string>): void {
   for (const url of urls) {
-    if (!url || prefetchQueued.has(url) || pendingPreviews.has(url) || settledPreviews.get(url)) continue;
+    if (!url || prefetchQueued.has(url) || pendingPreviews.has(url) || peekLinkPreview(url)) continue;
     prefetchQueued.add(url);
     prefetchQueue.push(url);
   }
@@ -231,6 +240,7 @@ export async function refreshLinkPreview(url: string): Promise<boolean> {
   else if (rich) await forgetRichPreview(rich.url);
   else ok = (await crawlLinkPreview(url, true)) !== null;
   settledPreviews.delete(url);
+  savedPreviews.delete(url);
   refreshListeners.forEach((listener) => listener(url));
   return ok;
 }

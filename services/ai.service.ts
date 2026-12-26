@@ -470,6 +470,8 @@ export interface AIVideoResponse {
   paymentNotTaken?: boolean;
   savePending?: boolean;
   error?: string;
+  /** Why the model refused it, see libs/creatorRefusal. */
+  reason?: string;
 }
 
 export interface AIErrorResponse {
@@ -754,6 +756,9 @@ export interface AiToolResponse {
   /** Set once the server has archived the result to the creator library. */
   libraryId?: string;
   error?: string;
+  /** Why the model refused it (libs/creatorRefusal), and whether the tokens are back. */
+  reason?: string;
+  paymentRestored?: boolean;
 }
 
 export async function startAiTool(
@@ -788,6 +793,8 @@ interface Model3dResponse {
   modelUrl?: string;
   previewImageUrl?: string;
   error?: string;
+  reason?: string;
+  paymentRestored?: boolean;
 }
 
 /** Keep mesh jobs on the same authenticated payment and durable polling path. */

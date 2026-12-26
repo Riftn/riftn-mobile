@@ -8,7 +8,7 @@ import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
-import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../ui/SheetGlass";
+import { DrawerSurface, GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import WhenOpened from "../ui/WhenOpened";
 import { KitButton } from "../page/PageKit";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL } from "../../theme/sheetGlass";
@@ -40,7 +40,6 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const glassPanel = useDrawerGlass();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<ShopProvider | null>(null);
   const { data: shops } = usePrintShops();
@@ -60,8 +59,8 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
             <View style={styles.backdrop}>
               <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t("common.close")} />
               <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-                <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16, maxHeight: height * 0.88 }]}>
-                  {glassPanel ? <SheetGlass /> : null}
+                <View style={[styles.sheet, GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16, maxHeight: height * 0.88 }]}>
+                  <DrawerSurface />
                   <View style={styles.header}>
                     {canGoBack ? (
                       <Pressable onPress={back} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("printShop.back")}>

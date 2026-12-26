@@ -7251,7 +7251,6 @@
       "signInBody": "لابی باید بداند که پرچم چه کسی را برافراشته‌اید.",
       "battleUnderway": "نبرد شما با {{name}} در جریان است",
       "challengeStillOpen": "چالش شما هنوز باز است",
-      "returnToBoard": "بازگشت به صفحه بازی →",
       "openChallengeTitle": "باز کردن چالش",
       "minutes": "{{count}} دقیقه",
       "kingsGambitOpening": "شروع گامبی شاه",
@@ -7271,7 +7270,6 @@
     "gamesRecord_one": "{{count}} بازی · {{wins}}ب {{losses}}ش {{draws}}م",
     "gamesRecord_other": "{{count}} بازی · {{wins}}ب {{losses}}ش {{draws}}م",
     "kingsGambitBoardTitle": "امتیاز",
-    "kingsGambitBoardBlurb": "الو در همهٔ بازی‌های آنلاین. همه از ۱۲۰۰ شروع می‌کنند؛ بردن بازیکن قوی‌تر بیش از بردن بازیکن ضعیف‌تر می‌ارزد، پس نمی‌شود با کیف پول دوم رتبه را بالا برد.",
     "kingsGambitBoardEmpty": "هنوز هیچ بازی آنلاینی تمام نشده. یک چالش باز کن."
   },
   "videoLooks": {
@@ -9187,7 +9185,6 @@
     "toLabel": "به:",
     "suggested": "پیشنهادی",
     "noAccountsFound": "هیچ حسابی یافت نشد",
-    "trySearching": "با نام کاربری یا آدرس کیف پولشان جستجو کنید",
     "searchHint": "برای شروع چت، کاربر را با نام کاربری جستجو کنید یا آدرس کیف پولشان را بچسبانید",
     "pinnedMessage": "پیام پین شده",
     "unpinMessage": "حذف پین پیام",
@@ -9246,10 +9243,7 @@
       "youFollow": "افرادی که دنبال می‌کنید",
       "chattedBefore": "گفتگو دارید",
       "mutual": "متقابل",
-      "dmsOff": "پیام مستقیم خاموش",
-      "keepTyping": "برای جستجوی همه به تایپ ادامه دهید",
-      "sayHi": "به کسی سلام کنید",
-      "typeAny": "هر نام یا @نام‌کاربری را تایپ کنید"
+      "dmsOff": "پیام مستقیم خاموش"
     },
     "download": "دانلود",
     "retrySend": "تلاش دوباره",

@@ -7232,7 +7232,6 @@
       "signInBody": "Lobbichi bifa kee akka beeku barbaada.",
       "battleUnderway": "Waraanni kee {{name}} waliin jalqabameera",
       "challengeStillOpen": "Yaamichi kee sadarkaa irratti jira",
-      "returnToBoard": "Booddeetti deebi'i →",
       "openChallengeTitle": "Yaamicha banadhu",
       "minutes": "{{count}} daqiiqaa",
       "kingsGambitOpening": "King's Gambit jalqaba",
@@ -7252,7 +7251,6 @@
     "gamesRecord_one": "taphoota {{count}} · {{wins}}M {{losses}}K {{draws}}W",
     "gamesRecord_other": "taphoota {{count}} · {{wins}}M {{losses}}K {{draws}}W",
     "kingsGambitBoardTitle": "Madaallii",
-    "kingsGambitBoardBlurb": "Elo taphoota toora interneetii hunda irratti. Hundi 1200 irraa jalqaba; taphataa cimaa mo'uun isa dadhabaa mo'uu caalaa gatii qaba, kanaaf sadarkaan waaleetii lammaffaan ol guddifamuu hin danda'u.",
     "kingsGambitBoardEmpty": "Ammatti taphni toora interneetii xumurame hin jiru. Dorgommii bani."
   },
   "videoLooks": {
@@ -9161,7 +9159,6 @@
     "toLabel": "Aduu:",
     "suggested": "Yaadame",
     "noAccountsFound": "Account hin argamne",
-    "trySearching": "Maqaa barreessaa ykn address wallet itti fayyadami",
     "searchHint": "Miseensa maqaa barreessaa ykn address wallet itti fayyadami",
     "pinnedMessage": "Message qabame",
     "unpinMessage": "Message kaasi",
@@ -9206,10 +9203,7 @@
       "youFollow": "Namoota ati hordoftu",
       "chattedBefore": "Ni haasoftu",
       "mutual": "Walii",
-      "dmsOff": "DM cufaa",
-      "keepTyping": "Nama hunda barbaaduuf barreessuu itti fufi",
-      "sayHi": "Nama tokkoof nagaa jedhi",
-      "typeAny": "Maqaa ykn @maqaa fayyadamaa kamiyyuu barreessi"
+      "dmsOff": "DM cufaa"
     },
     "download": "Buufi",
     "retrySend": "Irra deebi'ii yaali",

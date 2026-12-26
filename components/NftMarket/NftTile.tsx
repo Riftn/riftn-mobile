@@ -19,6 +19,8 @@ import Icon from "../ui/Icon";
 import AskTag from "./AskTag";
 import { CHAIN_LABEL } from "../../services/nft-market.service";
 import { getNFT } from "../../services/nft.service";
+import { useAppTheme } from "../../context/ThemeContext";
+import { skeletonFill } from "../../libs/skeleton-fill";
 import { fractionImageFor } from "../../libs/fractionThumb";
 
 const PRICE_WHOLE: Intl.NumberFormatOptions = { maximumFractionDigits: 0 };
@@ -70,6 +72,7 @@ export const NftArt: React.FC<{
   width?: number;
   onLoad?: ImageProps["onLoad"];
 }> = ({ uri, postTokenId, style, width, onLoad }) => {
+  const { isLight, isMinimal, skin, accent } = useAppTheme();
   const [failedPrimary, setFailedPrimary] = useState<string>();
   const [failedFallback, setFailedFallback] = useState<string>();
   // Older listings can contain the literal URL generated for an undefined cover.
@@ -100,7 +103,8 @@ export const NftArt: React.FC<{
     <SmartImage
       key={source}
       source={{ uri: width ? cdnImage(source, { width }) : source }}
-      style={style}
+      // A quiet block until the picture is here, not a hole in the row.
+      style={[{ backgroundColor: skeletonFill({ isLight, isMinimal, skin, accent }) }, style]}
       contentFit="cover"
       cachePolicy="disk"
       recyclingKey={source}

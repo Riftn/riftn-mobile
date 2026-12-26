@@ -7243,7 +7243,6 @@
       "signInBody": "Lobyn behöver veta vilken fana du svingar.",
       "battleUnderway": "Din strid mot {{name}} är igång",
       "challengeStillOpen": "Din utmaning är fortfarande öppen",
-      "returnToBoard": "Tillbaka till brädet →",
       "openChallengeTitle": "Öppna en utmaning",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Kungsgambitöppning",
@@ -7263,7 +7262,6 @@
     "gamesRecord_one": "{{count}} parti · {{wins}}V {{losses}}F {{draws}}R",
     "gamesRecord_other": "{{count}} partier · {{wins}}V {{losses}}F {{draws}}R",
     "kingsGambitBoardTitle": "Ratingtal",
-    "kingsGambitBoardBlurb": "Elo över alla onlinepartier. Alla börjar på 1200; att slå en starkare spelare är värt mer än att slå en svagare, så stegen kan inte pumpas upp med en andra plånbok.",
     "kingsGambitBoardEmpty": "Inget onlineparti har avslutats än. Öppna en utmaning."
   },
   "videoLooks": {
@@ -9172,7 +9170,6 @@
     "toLabel": "Till:",
     "suggested": "Föreslagna",
     "noAccountsFound": "Inga konton hittades",
-    "trySearching": "Försök att söka med deras användarnamn eller plånboksadress",
     "searchHint": "Sök efter en användare via användarnamn eller klistra in deras plånboksadress för att börja chatta",
     "pinnedMessage": "Fäst meddelande",
     "unpinMessage": "Avfäst meddelande",
@@ -9217,10 +9214,7 @@
       "youFollow": "Personer du följer",
       "chattedBefore": "Ni pratar",
       "mutual": "Ömsesidig",
-      "dmsOff": "DM av",
-      "keepTyping": "Fortsätt skriva för att söka bland alla",
-      "sayHi": "Säg hej till någon",
-      "typeAny": "Skriv valfritt namn eller @användarnamn"
+      "dmsOff": "DM av"
     },
     "download": "Ladda ner",
     "retrySend": "Försök igen",

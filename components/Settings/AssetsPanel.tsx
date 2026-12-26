@@ -221,7 +221,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
         <Divider />
         <SettingsLinkRow
           icon="Coins"
-          label={t('settings.tokenBalanceAmount', { amount: settling ? '…' : formatCompactNumber(dhbBalance) })}
+          label={settling ? ' ' : t('settings.tokenBalanceAmount', { amount: formatCompactNumber(dhbBalance) })}
           description={t('settings.dhbBalanceIncludesStaked')}
           onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
         />

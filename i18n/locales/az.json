@@ -7201,7 +7201,6 @@
       "signInBody": "Lobby, hansı bayrağı uçurduğunuzu bilməlidir.",
       "battleUnderway": "{{name}} ilə mübarizəniz davam edir",
       "challengeStillOpen": "Çağırışınız hələ də açıqdır",
-      "returnToBoard": "Taxtaya qayıdın →",
       "openChallengeTitle": "Çağırış aç",
       "minutes": "{{count}} dəq",
       "kingsGambitOpening": "Kraliçənin Qəhrəmanlığı açılışı",
@@ -7221,7 +7220,6 @@
     "gamesRecord_one": "{{count}} oyun · {{wins}}Q {{losses}}M {{draws}}H",
     "gamesRecord_other": "{{count}} oyun · {{wins}}Q {{losses}}M {{draws}}H",
     "kingsGambitBoardTitle": "Reytinq",
-    "kingsGambitBoardBlurb": "Bütün onlayn oyunlar üzrə Elo. Hamı 1200-dən başlayır; güclü oyunçunu məğlub etmək zəifi məğlub etməkdən daha dəyərlidir, ona görə də reytinqi ikinci pulqabı ilə şişirtmək olmaz.",
     "kingsGambitBoardEmpty": "Hələ heç bir onlayn oyun bitməyib. Çağırış açın."
   },
   "videoLooks": {
@@ -9138,7 +9136,6 @@
     "toLabel": "Kimə:",
     "suggested": "Təklif olunan",
     "noAccountsFound": "Hesab tapılmadı",
-    "trySearching": "İstifadəçi adıyla axtarmağı sınayın",
     "searchHint": "Söhbətə başlamaq üçün istifadəçi adıyla bir istifadəçi axtarın və ya cüzdan ünvanını yapışdırın",
     "pinnedMessage": "Sabitlənmiş Mesaj",
     "unpinMessage": "Mesajı sabitle",
@@ -9183,10 +9180,7 @@
       "youFollow": "İzlədiyiniz insanlar",
       "chattedBefore": "Danışırsınız",
       "mutual": "Qarşılıqlı",
-      "dmsOff": "DM bağlıdır",
-      "keepTyping": "Hər kəsi axtarmaq üçün yazmağa davam edin",
-      "sayHi": "Kiməsə salam deyin",
-      "typeAny": "İstənilən ad və ya @istifadəçi_adı yazın"
+      "dmsOff": "DM bağlıdır"
     },
     "download": "Endir",
     "retrySend": "Yenidən cəhd et",

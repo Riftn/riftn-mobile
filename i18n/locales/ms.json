@@ -7477,7 +7477,6 @@
       "signInBody": "Lobi perlu tahu panji siapa yang anda kibarkan.",
       "battleUnderway": "Perlawanan anda dengan {{name}} sedang berlangsung",
       "challengeStillOpen": "Cabaran anda masih terbuka",
-      "returnToBoard": "Kembali ke papan →",
       "openChallengeTitle": "Buka cabaran",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Pembukaan King's Gambit",
@@ -7497,7 +7496,6 @@
     "gamesRecord_one": "{{count}} perlawanan · {{wins}}M {{losses}}K {{draws}}S",
     "gamesRecord_other": "{{count}} perlawanan · {{wins}}M {{losses}}K {{draws}}S",
     "kingsGambitBoardTitle": "Penarafan",
-    "kingsGambitBoardBlurb": "Elo merentas semua perlawanan dalam talian. Semua bermula pada 1200; menewaskan pemain lebih kuat bernilai lebih daripada yang lebih lemah, jadi kedudukan tidak boleh dinaikkan dengan dompet kedua.",
     "kingsGambitBoardEmpty": "Belum ada perlawanan dalam talian yang tamat. Buka cabaran."
   },
   "videoLooks": {
@@ -9406,7 +9404,6 @@
     "toLabel": "Kepada:",
     "suggested": "Cadangan",
     "noAccountsFound": "Tiada akaun ditemui",
-    "trySearching": "Cuba cari dengan nama pengguna atau alamat dompet mereka",
     "searchHint": "Cari pengguna mengikut nama pengguna atau tampal alamat dompet mereka untuk mula berbual",
     "pinnedMessage": "Mesej Disemat",
     "unpinMessage": "Nyahsekat mesej",
@@ -9451,10 +9448,7 @@
       "youFollow": "Orang yang anda ikuti",
       "chattedBefore": "Pernah bersembang",
       "mutual": "Bersama",
-      "dmsOff": "DM dimatikan",
-      "keepTyping": "Teruskan menaip untuk mencari semua orang",
-      "sayHi": "Tegur seseorang",
-      "typeAny": "Taip sebarang nama atau @namapengguna"
+      "dmsOff": "DM dimatikan"
     },
     "download": "Muat Turun",
     "retrySend": "Cuba semula",

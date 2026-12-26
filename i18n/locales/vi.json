@@ -7274,7 +7274,6 @@
       "signInBody": "Sảnh cần biết bạn thuộc phe nào.",
       "battleUnderway": "Trận đấu của bạn với {{name}} đang diễn ra",
       "challengeStillOpen": "Thử thách của bạn vẫn còn mở",
-      "returnToBoard": "Quay lại bàn cờ →",
       "openChallengeTitle": "Mở một thử thách",
       "minutes": "{{count}} phút",
       "kingsGambitOpening": "Khai cuộc King's Gambit",
@@ -7294,7 +7293,6 @@
     "gamesRecord_one": "{{count}} ván · {{wins}}T {{losses}}B {{draws}}H",
     "gamesRecord_other": "{{count}} ván · {{wins}}T {{losses}}B {{draws}}H",
     "kingsGambitBoardTitle": "Điểm xếp hạng",
-    "kingsGambitBoardBlurb": "Elo trên mọi ván đấu trực tuyến. Ai cũng bắt đầu từ 1200; thắng người mạnh hơn được nhiều điểm hơn thắng người yếu hơn, nên không thể cày hạng bằng ví thứ hai.",
     "kingsGambitBoardEmpty": "Chưa có ván đấu trực tuyến nào kết thúc. Mở một lời thách đấu."
   },
   "videoLooks": {
@@ -9241,7 +9239,6 @@
     "toLabel": "Đến:",
     "suggested": "Đề xuất",
     "noAccountsFound": "Không tìm thấy tài khoản nào",
-    "trySearching": "Hãy thử tìm kiếm bằng tên người dùng hoặc địa chỉ ví của họ",
     "searchHint": "Tìm kiếm người dùng theo tên người dùng hoặc dán địa chỉ ví của họ để bắt đầu trò chuyện",
     "pinnedMessage": "Tin nhắn được ghim",
     "unpinMessage": "Bỏ ghim tin nhắn",
@@ -9303,10 +9300,7 @@
       "youFollow": "Người bạn theo dõi",
       "chattedBefore": "Đã trò chuyện",
       "mutual": "Theo dõi chéo",
-      "dmsOff": "Tắt tin nhắn",
-      "keepTyping": "Tiếp tục gõ để tìm mọi người",
-      "sayHi": "Chào ai đó",
-      "typeAny": "Nhập tên bất kỳ hoặc @tên người dùng"
+      "dmsOff": "Tắt tin nhắn"
     },
     "download": "Tải xuống",
     "retrySend": "Thử lại",

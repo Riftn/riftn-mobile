@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
@@ -41,6 +41,14 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
   // Minimal Light share System Light's palette, where accentSecondary is the
   // same grey as the off track, so the knob vanished into it.
   const offThumb = isLight ? '#FFFFFF' : theme === 'scroller' ? '#BABAC2' : isSystem ? onThumb : pageColors.accentSecondary;
+  // Locked while it saves is not switched off: it fades only when that takes
+  // longer than a moment, so a tap never makes the switches blink.
+  const [faded, setFaded] = useState(disabled);
+  useEffect(() => {
+    if (!disabled) { setFaded(false); return; }
+    const timer = setTimeout(() => setFaded(true), 700);
+    return () => clearTimeout(timer);
+  }, [disabled]);
   const progress = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {
@@ -72,7 +80,7 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value, disabled, busy }}
-      style={disabled ? { opacity: isSystem ? 0.65 : 0.5 } : undefined}
+      style={disabled && faded ? { opacity: isSystem ? 0.65 : 0.5 } : undefined}
     >
       {/* The resting colours and position are drawn plainly too. On iPhone an
           animated style can miss its first frame on a switch mounted below the

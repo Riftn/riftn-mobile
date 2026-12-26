@@ -7250,7 +7250,6 @@
       "signInBody": "Lobby musi wiedzieć, którego banera używasz.",
       "battleUnderway": "Twoja walka z {{name}} trwa",
       "challengeStillOpen": "Twoje wyzwanie jest nadal otwarte",
-      "returnToBoard": "Wróć do planszy →",
       "openChallengeTitle": "Otwórz wyzwanie",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "Otwarcie Gambitu Króla",
@@ -7270,7 +7269,6 @@
     "gamesRecord_one": "{{count}} partia · {{wins}}W {{losses}}P {{draws}}R",
     "gamesRecord_other": "{{count}} partii · {{wins}}W {{losses}}P {{draws}}R",
     "kingsGambitBoardTitle": "Ranking",
-    "kingsGambitBoardBlurb": "Elo ze wszystkich partii online. Każdy zaczyna od 1200; wygrana z silniejszym graczem jest warta więcej niż ze słabszym, więc rankingu nie da się nabić drugim portfelem.",
     "kingsGambitBoardEmpty": "Żadna partia online jeszcze się nie zakończyła. Rzuć wyzwanie."
   },
   "videoLooks": {
@@ -9217,7 +9215,6 @@
     "toLabel": "Do:",
     "suggested": "Sugerowane",
     "noAccountsFound": "Nie znaleziono kont",
-    "trySearching": "Spróbuj wyszukać według nazwy użytkownika lub adresu portfela",
     "searchHint": "Wyszukaj użytkownika według nazwy użytkownika lub wklej jego adres portfela, aby rozpocząć czat",
     "pinnedMessage": "Przypięta wiadomość",
     "unpinMessage": "Odprzypnij wiadomość",
@@ -9275,10 +9272,7 @@
       "youFollow": "Obserwowane osoby",
       "chattedBefore": "Rozmawialiście",
       "mutual": "Wzajemni",
-      "dmsOff": "DM wyłączone",
-      "keepTyping": "Pisz dalej, aby szukać wśród wszystkich",
-      "sayHi": "Przywitaj się z kimś",
-      "typeAny": "Wpisz dowolne imię lub @nazwę"
+      "dmsOff": "DM wyłączone"
     },
     "download": "Pobierz",
     "retrySend": "Ponów",

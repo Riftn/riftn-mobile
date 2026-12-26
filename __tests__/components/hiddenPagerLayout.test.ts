@@ -13,9 +13,17 @@ describe('hidden pager pages keep their layout', () => {
     expect(patch).toContain('dist/recyclerview/RecyclerView.js');
     expect(patch).toContain('src/recyclerview/RecyclerView.tsx');
     expect(patch.match(/hiddenRef\.current = outerViewSize\.width === 0 && outerViewSize\.height === 0/g)).toHaveLength(1);
-    expect(patch).toContain('pendingChildIds.size > 0 || hiddenRef.current');
     // The earlier row-container fix stays in the same patch.
     expect(patch).toContain('collapsable: false, style: hasData && containerStyle');
+  });
+
+  it('still takes a size a row reported just before its page was hidden', () => {
+    // Native says a size once. A page hidden before the list could measure kept
+    // the old height, and the next card lay over that row's words and buttons.
+    const patch = read('patches/@shopify+flash-list+2.3.2.patch');
+    expect(patch.match(/^\+ +reportedSizesRef\.current\.set\(index, \{/gm)).toHaveLength(2);
+    expect(patch.match(/modifyChildrenLayout\(reported, /g)).toHaveLength(2);
+    expect(patch.match(/recyclerViewManager\.getDataKey\(index\) === key/g)).toHaveLength(2);
   });
 
   it('skips a row that is gone when a list gets shorter while it is still drawing', () => {

@@ -7230,7 +7230,6 @@
       "signInBody": "D Lobby mues wüsse, welchi Fahne du trägsch.",
       "battleUnderway": "Dini Schlacht gege {{name}} isch am Laufe",
       "challengeStillOpen": "Dini Usforderig isch immer no offen",
-      "returnToBoard": "Zrugg zum Brett →",
       "openChallengeTitle": "Usforderig eröffne",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit Eröffnig",
@@ -7250,7 +7249,6 @@
     "gamesRecord_one": "{{count}} Partie · {{wins}}S {{losses}}N {{draws}}U",
     "gamesRecord_other": "{{count}} Partie · {{wins}}S {{losses}}N {{draws}}U",
     "kingsGambitBoardTitle": "Wertig",
-    "kingsGambitBoardBlurb": "Elo über alli Online-Partie. Alli fanged bi 1200 aa; en Sieg gäge en stercheren Spiiler zellt meh als eine gäge en schwächere, drum chan me d Ranglischte nöd mit ere zweite Wallet ufblase.",
     "kingsGambitBoardEmpty": "No kei Online-Partie isch fertig. Mach e Useforderig uf."
   },
   "videoLooks": {
@@ -9166,7 +9164,6 @@
     "toLabel": "An:",
     "suggested": "Vorgeschlage",
     "noAccountsFound": "Keini Konti gfunde",
-    "trySearching": "Versuech mit dim Benutzername oder de Wallet-Adress z'suche",
     "searchHint": "Suche nach em Benutzer per Benutzername oder füeg dini Wallet-Adress ii zum chatte z'starte",
     "pinnedMessage": "Gpinnti Nachricht",
     "unpinMessage": "Nachricht entpinne",
@@ -9211,10 +9208,7 @@
       "youFollow": "Lüüt, wo du folgsch",
       "chattedBefore": "Ihr redet mitenand",
       "mutual": "Gegesiitig",
-      "dmsOff": "DMs uus",
-      "keepTyping": "Wiiter tippe, zum alli dursueche",
-      "sayHi": "Säg öpperem Hoi",
-      "typeAny": "Tipp en Name oder @Benutzername"
+      "dmsOff": "DMs uus"
     },
     "download": "Abelade",
     "retrySend": "Nomol probiere",

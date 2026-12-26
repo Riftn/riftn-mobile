@@ -5,12 +5,14 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { Image } from "react-native";
 import { getNFT } from "../../services/nft.service";
-import { buildCdnPath, storedAvatarSources } from "../../libs/misc";
+import { buildCdnPath, buildFeedImageUrls, DEFAULT_BANNER_SENTINEL, resolveThumbnail, storedAvatarSources } from "../../libs/misc";
+import { hintedImageRatio } from "../../libs/image-size-hints";
 import { hasStreamEnded, isStreamLive } from "../../libs/live-status";
 import { WEBSITE_LINK } from "../../config/links";
 import { resolveViewCount } from "../../libs/numbers.util";
 import { resolveLikeCount } from "../../libs/reactions";
 import { isGatedPost } from "../../libs/content-gate";
+import { stripSoundtrackTag } from "../../libs/parseSoundtrack";
 
 export { isGatedPost };
 
@@ -56,6 +58,8 @@ export function postMomentKind(postType: unknown): PostMomentKind | undefined {
   return undefined;
 }
 
+const songless = (words: unknown) => (typeof words === "string" ? stripSoundtrackTag(words) : undefined);
+
 function firstText(...values: unknown[]): string | undefined {
   return values.find((value): value is string => typeof value === "string" && !!value.trim())?.trim();
 }
@@ -64,8 +68,9 @@ function postDetails(post: Record<string, any>): PostMomentDetails {
   const user = post.minterUser;
   const { uri } = storedAvatarSources(firstText(user?.avatarImageUrl, post.minterAvatarUrl), firstText(post.minter, user?.address), 28);
   const stream = post.postType === "live" ? post.stream : undefined;
-  const title = firstText(stream?.title, post.title, post.name);
-  const description = firstText(stream?.description, post.description);
+  // A post with a song carries it as a tag in its words, which nobody should read.
+  const title = firstText(stream?.title, songless(post.title), songless(post.name));
+  const description = firstText(stream?.description, songless(post.description));
   return {
     authorName: firstText(user?.displayName, post.minterDisplayName, post.minterUsername, user?.username, post.mintername),
     authorHandle: firstText(user?.username, post.minterUsername, post.mintername),
@@ -112,6 +117,24 @@ export function canShareToMoment(post: any): boolean {
 const mediaUrl = (path: string) => (/^https?:\/\//i.test(path) ? path : buildCdnPath(
   path.replace(/^\/+/, "").replace(/^streams\/video\/(\d+)$/, "videos/$1").replace(/^(videos\/\d+)$/, "$1.mp4"),
 ));
+
+/** What a post that is already on screen shows of itself while its own file is fetched. */
+export function peekPostMoment(post: Record<string, any>, imageIndex = 0, pictureWidth?: number): { details: PostMomentDetails; picture?: string; ratio?: number } {
+  const details = postDetails(post);
+  if (details.kind === "text") return { details };
+  if (details.kind === "photo") {
+    const urls: string[] = Array.isArray(post.imageUrls) ? post.imageUrls : [];
+    const url = urls[imageIndex] ?? urls[0] ?? post.imageUrl;
+    return { details, picture: buildFeedImageUrls(url ? [String(url)] : [], pictureWidth)[0], ratio: hintedImageRatio(url) };
+  }
+  const { w, h } = post.videoInfo ?? {};
+  const cover = resolveThumbnail(details.kind === "live" ? { thumbnail: post.stream?.thumbnail || post.imageUrl } : post, pictureWidth);
+  return {
+    details,
+    picture: cover === DEFAULT_BANNER_SENTINEL ? undefined : cover,
+    ratio: w > 0 && h > 0 ? w / h : undefined,
+  };
+}
 
 /** `imageIndex`: the picture a multi-photo post was swiped to when it was shared. */
 export async function loadPostMoment(tokenId: number, imageIndex = 0): Promise<PostMomentMedia> {

@@ -17,7 +17,7 @@ import {
   useInfiniteQuery,
   useMutation,
   useQueryClient,
-  keepPreviousData,
+  type InfiniteData,
 } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
@@ -384,6 +384,20 @@ export function useUpdateOrderStatus() {
 
 // ── Browse ──────────────────────────────────────────────────────────────────
 
+/**
+ * The listings already on screen that also fit the new filter, while its own
+ * load. Books under "Merch", followed by "nothing here", is worse than waiting.
+ */
+export function listingsThatFit(category?: string, search?: string) {
+  return <T extends { title: string; category?: string | null }>(previous: InfiniteData<T[], number> | undefined) => {
+    if (!previous) return undefined;
+    const words = search?.trim().toLowerCase();
+    const pages = previous.pages.map((page) => page.filter((listing) =>
+      (!category || category === "all" || listing.category === category) && (!words || listing.title.toLowerCase().includes(words))));
+    return pages.some((page) => page.length) ? { ...previous, pages } : undefined;
+  };
+}
+
 export function useBrowseListings(category?: string, sort?: string, search?: string, physicalOnly = false) {
   const query = useInfiniteQuery({
     queryKey: ["store-listings-browse", "paged", category, sort, search, physicalOnly],
@@ -407,8 +421,7 @@ export function useBrowseListings(category?: string, sort?: string, search?: str
       return (data || []) as StoreListing[];
     },
     getNextPageParam: (lastPage, pages) => lastPage.length === 50 ? pages.length * 50 : undefined,
-    // Keep the previous grid visible while new filters load, as on web.
-    placeholderData: keepPreviousData,
+    placeholderData: (previous) => listingsThatFit(category, search)(previous),
   });
   // Same array until a page actually changes: a fresh flat() every render hands
   // the grid new `data` on each keystroke and re-renders every card.

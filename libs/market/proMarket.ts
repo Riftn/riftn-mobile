@@ -87,6 +87,8 @@ export function priceText(v: number | null | undefined): string {
 }
 export const unitText = (u?: string | null) => (!u ? "" : isDhbSymbol(u) ? tokensWord() : u);
 export const changeText = (v?: number | null) => (v == null || !Number.isFinite(v) ? "—" : `${v > 0 ? "+" : ""}${Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1)}%`);
+/** Green for up, red for down, neither for a price that did not move. */
+export const moveOf = (v?: number | null): 'up' | 'down' | 'muted2' => (v == null || Math.abs(v) < 0.05 ? 'muted2' : v > 0 ? 'up' : 'down');
 
 /** The cheapest `n` buyable lots, in one chain and one coin, at or under `maxEach`. */
 export function pickSweep(lots: Lot[], n: number, maxEach?: number | null): Lot[] {
@@ -173,7 +175,9 @@ export function useRankings(board: ProBoard, period: ProPeriod, search: string, 
     enabled: active && mode !== "saved",
     staleTime: 60_000,
     refetchInterval: pollLoaded(active ? 90_000 : false),
-    placeholderData: (prev) => prev,
+    // Typing keeps the last results. Another board or window is another list:
+    // the old one stood there for seconds as if nothing had been picked.
+    placeholderData: (prev, asked) => (mode === "search" && asked?.queryKey[2] === "search" ? prev : undefined),
   });
 }
 
@@ -186,7 +190,6 @@ export function useRiftnRow(active: boolean) {
     const cheapest = dehub.filter((c) => c.floor).sort((a, b) => b.listed - a.listed)[0];
     return {
       loading: collections.isLoading || showcase.isLoading,
-      image: showcase.data?.items?.[0]?.image ?? per[0]?.image ?? dehub[0]?.image ?? null,
       floor: cheapest?.floor ? Number(ethers.utils.formatUnits(cheapest.floor.amount, cheapest.floor.decimals)) : null,
       unit: unitText(cheapest?.floor?.symbol),
       listed: dehub.reduce((s, c) => s + (c.listed || 0), 0),

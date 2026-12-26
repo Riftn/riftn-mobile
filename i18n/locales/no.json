@@ -7219,7 +7219,6 @@
       "signInBody": "Lobbyen må vite hvilket banner du heiser.",
       "battleUnderway": "Kampen din mot {{name}} er i gang",
       "challengeStillOpen": "Utfordringen din er fortsatt åpen",
-      "returnToBoard": "Tilbake til brettet →",
       "openChallengeTitle": "Åpne en utfordring",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit åpning",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "{{count}} parti · {{wins}}S {{losses}}T {{draws}}R",
     "gamesRecord_other": "{{count}} partier · {{wins}}S {{losses}}T {{draws}}R",
     "kingsGambitBoardTitle": "Ratingtall",
-    "kingsGambitBoardBlurb": "Elo på tvers av alle nettpartier. Alle starter på 1200; å slå en sterkere spiller er verdt mer enn å slå en svakere, så stigen kan ikke pumpes opp med en ekstra lommebok.",
     "kingsGambitBoardEmpty": "Ingen nettpartier er fullført ennå. Åpne en utfordring."
   },
   "videoLooks": {
@@ -9147,7 +9145,6 @@
     "toLabel": "Til:",
     "suggested": "Foreslått",
     "noAccountsFound": "Ingen kontoer funnet",
-    "trySearching": "Prøv å søke med brukernavnet eller lommebokadressen deres",
     "searchHint": "Søk etter en bruker etter brukernavn eller lim inn lommebokadressen deres for å begynne å chatte",
     "pinnedMessage": "Festet melding",
     "unpinMessage": "Fjern festing av melding",
@@ -9193,10 +9190,7 @@
       "youFollow": "Folk du følger",
       "chattedBefore": "Dere prater",
       "mutual": "Gjensidig",
-      "dmsOff": "DM av",
-      "keepTyping": "Fortsett å skrive for å søke blant alle",
-      "sayHi": "Si hei til noen",
-      "typeAny": "Skriv et navn eller @brukernavn"
+      "dmsOff": "DM av"
     },
     "download": "Last ned",
     "retrySend": "Prøv igjen",

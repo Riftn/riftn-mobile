@@ -7218,7 +7218,6 @@
       "signInTitle": "Wọlé lati dojukọ oṣere miiran.",
       "signInBody": "Ibi iduro nilo lati mọ ẹniti aami rẹ n gbe.",
       "battleUnderway": "Ija rẹ pẹlu {{name}} n lọ lọwọ",
-      "returnToBoard": "Pada si tabili →",
       "openChallengeTitle": "Ṣii idojukọ",
       "minutes": "{{count}} iṣẹju",
       "kingsGambitOpening": "Igbimọ Gambit Ọba",
@@ -7239,7 +7238,6 @@
     "gamesRecord_one": "eré {{count}} · {{wins}}B {{losses}}P {{draws}}D",
     "gamesRecord_other": "àwọn eré {{count}} · {{wins}}B {{losses}}P {{draws}}D",
     "kingsGambitBoardTitle": "Ìdíwọ̀n",
-    "kingsGambitBoardBlurb": "Elo lórí gbogbo ìdíje orí ayélujára. Gbogbo ènìyàn bẹ̀rẹ̀ láti 1200; ṣíṣẹ́gun agbára ju níye lórí ju ṣíṣẹ́gun aláìlágbára lọ, nítorí náà a kò lè fi àpò kejì gbé ipò sókè.",
     "kingsGambitBoardEmpty": "Kò tíì sí ìdíje orí ayélujára tó parí. Ṣí ìpèníjà kan."
   },
   "videoLooks": {
@@ -9148,7 +9146,6 @@
     "toLabel": "Si:",
     "suggested": "A daba",
     "noAccountsFound": "Ko si akọọlẹ ti a rii",
-    "trySearching": "Gbiyanju wiwa pẹlu orukọ olumulo wọn tabi adirẹsi apamọwọ",
     "searchHint": "Wa olumulo nipasẹ orukọ olumulo tabi lẹẹ adirẹsi apamọwọ wọn lati bẹrẹ iwiregbe",
     "pinnedMessage": "Ifiranṣẹ ti a fi si oke",
     "unpinMessage": "Yọ ifiranṣẹ kuro lati oke",
@@ -9193,10 +9190,7 @@
       "youFollow": "Àwọn tí o ń tẹ̀lé",
       "chattedBefore": "Ẹ ti ń sọ̀rọ̀",
       "mutual": "Ẹ ń tẹ̀lé ara yín",
-      "dmsOff": "DM wà ní pípa",
-      "keepTyping": "Máa tẹ̀ ẹ́ láti wá gbogbo ènìyàn",
-      "sayHi": "Kí ẹnì kan",
-      "typeAny": "Tẹ orúkọ èyíkéyìí tàbí @orúkọolùlò"
+      "dmsOff": "DM wà ní pípa"
     },
     "download": "Gbà sílẹ̀",
     "retrySend": "Gbìyànjú lẹ́ẹ̀kan sí i",

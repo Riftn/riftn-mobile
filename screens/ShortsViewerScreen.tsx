@@ -3785,7 +3785,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           onShareToMoment={isPublicShort && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
             ? () => requireAuth(() => {
                 if (!navigation.isFocused()) return;
-                const start = () => openPostMoment(Number(tokenId));
+                const start = () => openPostMoment(Number(tokenId), item);
                 if (!navigation.canGoBack()) return start();
                 // The native transparent viewer can cover the global Moments
                 // host on iOS. Remove it before presenting the composer.

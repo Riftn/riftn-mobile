@@ -12,7 +12,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { postEmbedCode } from "../../libs/embed-code";
 import { reportPostEvent } from "../../services/post-stats.service";
-import { usePostShotStep } from "../PostShot/usePostShotStep";
+import { QUOTE_WAIT_MS, usePostShotStep } from "../PostShot/usePostShotStep";
 
 import { formatCount } from '../../libs/format-count';
 const TEXT = "#F4F4F5";
@@ -116,9 +116,9 @@ function RepostShareSheetComponent({
     [tokenId, shareUrl],
   );
 
-  const later = useCallback((fn: () => void) => {
+  const later = useCallback((fn: () => void, ms = 300) => {
     onClose();
-    setTimeout(fn, 300);
+    setTimeout(fn, ms);
   }, [onClose]);
 
   const openTarget = useCallback((target: "x" | "telegram" | "whatsapp") => {
@@ -166,7 +166,7 @@ function RepostShareSheetComponent({
             {isReposted || canRepost ? null : <Text style={styles.tileHint}>{t("postVisibility.noRepost")}</Text>}
           </Pressable>
           <Pressable
-            onPress={() => later(onQuote)}
+            onPress={() => later(onQuote, QUOTE_WAIT_MS)}
             disabled={!canQuote}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canQuote }}

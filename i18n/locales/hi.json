@@ -7253,7 +7253,6 @@
       "signInBody": "लॉबी को पता होना चाहिए कि आप किसका बैनर फहराते हैं।",
       "battleUnderway": "{{name}} के साथ आपकी लड़ाई जारी है",
       "challengeStillOpen": "आपकी चुनौती अभी भी खुली है",
-      "returnToBoard": "बोर्ड पर वापस जाएं →",
       "openChallengeTitle": "एक चुनौती खोलें",
       "minutes": "{{count}} मिनट",
       "kingsGambitOpening": "किंग्स गैम्बिट ओपनिंग",
@@ -7273,7 +7272,6 @@
     "gamesRecord_one": "{{count}} गेम · {{wins}}जी {{losses}}हा {{draws}}ड्रॉ",
     "gamesRecord_other": "{{count}} गेम · {{wins}}जी {{losses}}हा {{draws}}ड्रॉ",
     "kingsGambitBoardTitle": "रेटिंग",
-    "kingsGambitBoardBlurb": "सभी ऑनलाइन मैचों का Elo। सब 1200 से शुरू करते हैं; मज़बूत खिलाड़ी को हराना कमज़ोर को हराने से ज़्यादा मायने रखता है, इसलिए दूसरे वॉलेट से रैंक नहीं बढ़ाई जा सकती।",
     "kingsGambitBoardEmpty": "अभी कोई ऑनलाइन मैच पूरा नहीं हुआ। चैलेंज खोलें।"
   },
   "videoLooks": {
@@ -9276,7 +9274,6 @@
     "toLabel": "प्रति:",
     "suggested": "सुझाए गए",
     "noAccountsFound": "कोई खाता नहीं मिला",
-    "trySearching": "उनके उपयोगकर्ता नाम या वॉलेट पते से खोजने का प्रयास करें",
     "searchHint": "चैटिंग शुरू करने के लिए उनके उपयोगकर्ता नाम से किसी उपयोगकर्ता को खोजें या उनका वॉलेट पता पेस्ट करें",
     "pinnedMessage": "पिंड संदेश",
     "unpinMessage": "संदेश अनपिन करें",
@@ -9338,10 +9335,7 @@
       "youFollow": "जिन लोगों को आप फॉलो करते हैं",
       "chattedBefore": "आप बात करते हैं",
       "mutual": "आपसी",
-      "dmsOff": "DM बंद हैं",
-      "keepTyping": "सभी को खोजने के लिए टाइप करना जारी रखें",
-      "sayHi": "किसी को नमस्ते कहें",
-      "typeAny": "कोई भी नाम या @username टाइप करें"
+      "dmsOff": "DM बंद हैं"
     },
     "download": "डाउनलोड",
     "retrySend": "फिर कोशिश करें",

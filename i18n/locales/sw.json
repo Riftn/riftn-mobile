@@ -7248,7 +7248,6 @@
       "signInBody": "Lobi inahitaji kujua unayoiinua bendera.",
       "battleUnderway": "Vita yako na {{name}} inaendelea",
       "challengeStillOpen": "Changamoto yako bado iko wazi",
-      "returnToBoard": "Rudi kwenye ubao →",
       "openChallengeTitle": "Fungua changamoto",
       "minutes": "{{count}} dk",
       "kingsGambitOpening": "Ufunguzi wa King's Gambit",
@@ -7268,7 +7267,6 @@
     "gamesRecord_one": "mchezo {{count}} · {{wins}}U {{losses}}K {{draws}}S",
     "gamesRecord_other": "michezo {{count}} · {{wins}}U {{losses}}K {{draws}}S",
     "kingsGambitBoardTitle": "Kiwango",
-    "kingsGambitBoardBlurb": "Elo katika kila mechi ya mtandaoni. Kila mtu huanza kwa 1200; kumshinda mchezaji hodari kuna thamani zaidi kuliko kumshinda dhaifu, kwa hiyo ngazi haiwezi kupandishwa kwa pochi ya pili.",
     "kingsGambitBoardEmpty": "Bado hakuna mechi ya mtandaoni iliyomalizika. Fungua changamoto."
   },
   "videoLooks": {
@@ -9177,7 +9175,6 @@
     "toLabel": "Kwa:",
     "suggested": "Inapendekezwa",
     "noAccountsFound": "Hakuna akaunti zilizopatikana",
-    "trySearching": "Jaribu kutafuta kwa jina la mtumiaji au anwani ya pochi yao",
     "searchHint": "Tafuta mtumiaji kwa jina la mtumiaji au bandika anwani ya pochi yao ili kuanza kupiga gumzo",
     "pinnedMessage": "Ujumbe Uliobandikwa",
     "unpinMessage": "Ondoa bango la ujumbe",
@@ -9222,10 +9219,7 @@
       "youFollow": "Watu unaowafuata",
       "chattedBefore": "Mmeongea",
       "mutual": "Mnafuatana",
-      "dmsOff": "DM zimezimwa",
-      "keepTyping": "Endelea kuandika ili kumtafuta kila mtu",
-      "sayHi": "Msalimie mtu",
-      "typeAny": "Andika jina lolote au @jinalamtumiaji"
+      "dmsOff": "DM zimezimwa"
     },
     "download": "Pakua",
     "retrySend": "Jaribu tena",

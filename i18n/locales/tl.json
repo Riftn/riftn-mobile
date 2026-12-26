@@ -7267,7 +7267,6 @@
       "signInBody": "Kailangang malaman ng lobby kung kaninong bandila ang dala mo.",
       "battleUnderway": "Nagsimula na ang laban mo kay {{name}}",
       "challengeStillOpen": "Bukas pa rin ang hamon mo",
-      "returnToBoard": "Bumalik sa board →",
       "openChallengeTitle": "Magbukas ng hamon",
       "minutes": "{{count}} min",
       "kingsGambitOpening": "King's Gambit na pagbubukas",
@@ -7287,7 +7286,6 @@
     "gamesRecord_one": "{{count}} laro · {{wins}}P {{losses}}T {{draws}}Ta",
     "gamesRecord_other": "{{count}} laro · {{wins}}P {{losses}}T {{draws}}Ta",
     "kingsGambitBoardTitle": "Rating Elo",
-    "kingsGambitBoardBlurb": "Elo sa lahat ng online na laban. Lahat ay nagsisimula sa 1200; mas malaki ang halaga ng panalo sa mas malakas na manlalaro kaysa sa mas mahina, kaya hindi mapapalaki ang ranggo gamit ang pangalawang wallet.",
     "kingsGambitBoardEmpty": "Wala pang natapos na online na laban. Magbukas ng hamon."
   },
   "videoLooks": {
@@ -9195,7 +9193,6 @@
     "toLabel": "Para sa:",
     "suggested": "Iminungkahi",
     "noAccountsFound": "Walang nakitang account",
-    "trySearching": "Subukang maghanap gamit ang kanilang username o wallet address",
     "searchHint": "Maghanap ng user gamit ang username o i-paste ang kanilang wallet address para simulan ang pakikipag-chat",
     "pinnedMessage": "Naka-pin na Mensahe",
     "unpinMessage": "I-unpin ang mensahe",
@@ -9241,10 +9238,7 @@
       "youFollow": "Mga taong fina-follow mo",
       "chattedBefore": "Nag-uusap kayo",
       "mutual": "Mutual",
-      "dmsOff": "Naka-off ang DM",
-      "keepTyping": "Ituloy ang pag-type para hanapin ang lahat",
-      "sayHi": "Mag-hi sa isang tao",
-      "typeAny": "Mag-type ng kahit anong pangalan o @username"
+      "dmsOff": "Naka-off ang DM"
     },
     "download": "I-download",
     "retrySend": "Subukan ulit",
