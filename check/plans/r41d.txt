@@ -1,0 +1,22 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+d01-appearance | link https://riftn.com/app/settings ; wait 9 ; xy 284 100 ; wait 6 ; shot app1 ; swipe 360 1150 360 500 300 ; wait 3 ; shot app2 ; swipe 360 1150 360 500 300 ; wait 3 ; shot app3 ; swipe 360 500 360 1150 300 ; wait 3 ; shot app4 ; back ; wait 5
+-after | link https://riftn.com/app/settings ; wait 8 ; shot settingsafter ; back ; wait 3
+d02-security | link https://riftn.com/app/settings ; wait 9 ; xy 444 100 ; wait 6 ; all 14
+-home | link https://riftn.com/app ; wait 6
+d03-livetab | link https://riftn.com/app/live ; wait 12 ; labels live ; xy 360 500 ; wait 12 ; labels livein ; back ; wait 5 ; back ; wait 4
+d04-studio | link https://riftn.com/live-studio ; wait 11 ; labels studio ; all 14
+-home2 | link https://riftn.com/app ; wait 6
+d05-tv | link https://riftn.com/app/tv ; wait 12 ; labels tv ; xy 360 500 ; wait 10 ; shot channel ; back ; wait 5 ; back ; wait 4
+d06-video | link https://riftn.com/app ; wait 6 ; xy 360 700 ; wait 10 ; labels video ; xy 360 400 ; wait 2 ; labels controls ; back ; wait 5
+d07-shorts | xy 265 1412 ; wait 6 ; xy 166 1412 ; wait 5 ; link https://riftn.com/app/shorts ; wait 12 ; labels short ; swipe 360 1100 360 300 200 ; wait 6 ; tap Comments ; wait 7 ; back ; wait 4 ; tap Share ; wait 6 ; back ; wait 4 ; back ; wait 4
+d08-poll | link https://riftn.com/app ; wait 6 ; swipe 360 1150 360 250 200 ; wait 4 ; swipe 360 1150 360 250 200 ; wait 4 ; labels feed ; swipe 360 1150 360 250 200 ; wait 4 ; shot feed2
+d09-longpost | link https://riftn.com/app ; wait 6 ; swipe 360 1150 360 250 200 ; wait 3 ; tap More ; wait 4 ; shot more ; back ; wait 4
+d10-notif | link https://riftn.com/app/notifications ; wait 9 ; labels notif ; xy 300 400 ; wait 8 ; shot opened ; back ; wait 5 ; back ; wait 4
+d11-game | link https://riftn.com/arcade/chestard ; wait 11 ; labels chestard ; back ; wait 5
+d12-okey | link https://riftn.com/arcade/okey ; wait 11 ; labels okey ; back ; wait 5
+d13-kings | link https://riftn.com/arcade/kings-gambit/online ; wait 11 ; labels kings ; back ; wait 5
+d14-music | link https://riftn.com/app/music ; wait 20 ; labels music ; xy 360 500 ; wait 8 ; labels playing ; back ; wait 5 ; shot mini ; back ; wait 4
+d15-radio | link https://riftn.com/app/music ; wait 20 ; tap Radio ; wait 8 ; labels radio ; xy 300 600 ; wait 8 ; shot station ; back ; wait 5 ; back ; wait 4
+d16-cinema | link https://riftn.com/cinema ; wait 11 ; labels cinema ; back ; wait 5
+d17-converter | link https://riftn.com/converter ; wait 9 ; labels converter ; back ; wait 5
+d18-stats | link https://riftn.com/stats ; wait 10 ; labels stats ; swipe 600 500 100 500 160 ; wait 5 ; back ; wait 5

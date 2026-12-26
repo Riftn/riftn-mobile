@@ -1,0 +1,21 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+r01-menu | xy 40 90 ; wait 5 ; labels menu ; back ; wait 4 ; xy 40 90 ; wait 4 ; back ; wait 4
+r02-filters | xy 55 180 ; wait 5 ; labels filters ; back ; wait 4 ; xy 55 180 ; wait 4 ; back ; wait 4
+r03-post | link https://riftn.com/app/post/10361 ; wait 10 ; xy 157 1349 ; wait 6 ; labels share ; back ; wait 4 ; xy 279 1349 ; wait 7 ; back ; wait 4 ; xy 45 1349 ; wait 6 ; labels tip ; back ; wait 4 ; back ; wait 5
+r04-person | link https://riftn.com/@mike ; wait 10 ; back ; wait 5 ; link https://riftn.com/@mike ; wait 7 ; back ; wait 5
+r05-find | xy 553 1412 ; wait 6 ; labels lens ; type music ; wait 5 ; back ; wait 4 ; back ; wait 4
+r06-search | link https://riftn.com/app/explore ; wait 9 ; labels search ; tap Filters ; wait 5 ; shot open ; tap Filters ; wait 5 ; back ; wait 5
+r07-communities | link https://riftn.com/app/communities ; wait 9 ; xy 300 420 ; wait 9 ; labels community ; back ; wait 5 ; back ; wait 5
+r08-leaders | link https://riftn.com/app/leaderboard ; wait 9 ; xy 300 700 ; wait 9 ; shot leader ; back ; wait 5 ; back ; wait 5
+r09-public | link https://riftn.com/app/chat ; wait 10 ; labels public ; xy 300 1335 ; wait 5 ; shot tapped ; back ; wait 4 ; back ; wait 4
+r10-signin | link https://riftn.com/app/messages ; wait 8 ; labels messages ; tap Sign in ; wait 6 ; labels signin ; back ; wait 4 ; back ; wait 4
+r11-nft | link https://riftn.com/app/nftmarket ; wait 11 ; tap Riftn Posts ; wait 9 ; shot collection ; back ; wait 5 ; back ; wait 5
+r12-stages | link https://riftn.com/app/stages ; wait 9 ; swipe 360 1150 360 250 200 ; wait 3 ; shot stages ; back ; wait 5
+r13-tv | link https://riftn.com/app/tv ; wait 12 ; labels tv ; back ; wait 5
+r14-ads | link https://riftn.com/advertise ; wait 9 ; shot ads ; back ; wait 5
+r15-music | link https://riftn.com/app/music ; wait 20 ; xy 360 500 ; wait 8 ; shot playing ; back ; wait 5
+r16-photo | link https://riftn.com/app/post/10361 ; wait 10 ; xy 360 600 ; wait 6 ; shot photo ; back ; wait 5 ; back ; wait 5
+r17-settings | link https://riftn.com/app/settings ; wait 9 ; labels settings ; back ; wait 5
+r18-books | link https://riftn.com/app/books ; wait 9 ; xy 180 800 ; wait 8 ; labels book ; back ; wait 5 ; back ; wait 5
+r19-shorts | link https://riftn.com/app/shorts ; wait 12 ; swipe 360 1100 360 300 200 ; wait 6 ; swipe 360 1100 360 300 200 ; wait 6 ; back ; wait 4
+r20-events | link https://riftn.com/app/events ; wait 9 ; xy 360 700 ; wait 7 ; labels event ; back ; wait 5 ; back ; wait 5

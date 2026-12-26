@@ -1,0 +1,20 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+a01-own | xy 40 90 ; wait 5 ; labels menu ; tap Profile ; wait 10 ; labels own ; swipe 360 1150 360 350 300 ; wait 4 ; swipe 360 350 360 1150 300 ; wait 3 ; back ; wait 5
+a02-owntabs | xy 40 90 ; wait 4 ; tap Profile ; wait 8 ; all 22
+-home | link https://riftn.com/app ; wait 6
+a03-cold | stop ; wait 2 ; link https://riftn.com/@mike ; wait 25 ; shot cold ; back ; wait 6 ; shot under
+a04-person | link https://riftn.com/@mike ; wait 9 ; back ; wait 5 ; link https://riftn.com/@mike ; wait 6 ; tap Edits ; wait 4 ; back ; wait 5
+a05-leaders | link https://riftn.com/app/leaderboard ; wait 9 ; labels leaders ; xy 300 700 ; wait 8 ; shot leader ; back ; wait 5 ; xy 300 800 ; wait 8 ; back ; wait 5 ; back ; wait 4
+a06-community | link https://riftn.com/app/communities ; wait 9 ; xy 300 420 ; wait 9 ; back ; wait 5 ; xy 300 520 ; wait 9 ; back ; wait 5 ; back ; wait 4
+a07-events | link https://riftn.com/app/events ; wait 9 ; labels events ; xy 360 700 ; wait 7 ; labels event ; swipe 360 1000 360 400 300 ; wait 3 ; back ; wait 5 ; back ; wait 4
+a08-story | link https://riftn.com/app ; wait 6 ; xy 200 300 ; wait 8 ; labels story ; xy 600 700 ; wait 4 ; xy 600 700 ; wait 4 ; back ; wait 5
+a09-story2 | xy 330 300 ; wait 8 ; shot story2 ; back ; wait 5
+a10-saved | link https://riftn.com/app/messages ; wait 10 ; labels messages ; tap Saved ; wait 7 ; labels saved ; back ; wait 5 ; back ; wait 4
+a11-photo | link https://riftn.com/app/post/10361 ; wait 10 ; xy 360 600 ; wait 6 ; labels photo ; swipe 600 700 100 700 160 ; wait 4 ; xy 360 700 ; wait 3 ; back ; wait 5 ; back ; wait 4
+a12-invite | link https://riftn.com/app/communities/join/test1234 ; wait 9 ; back ; wait 5
+a13-book | link https://riftn.com/app/books ; wait 9 ; labels books ; xy 180 800 ; wait 8 ; labels book ; back ; wait 5 ; back ; wait 4
+a14-agents | link https://riftn.com/app/agents ; wait 9 ; labels agents ; xy 300 600 ; wait 8 ; shot agent ; back ; wait 5 ; back ; wait 4
+a15-stages | link https://riftn.com/app/stages ; wait 9 ; labels stages ; swipe 360 1150 360 250 200 ; wait 3 ; xy 300 800 ; wait 9 ; labels replay ; back ; wait 5 ; back ; wait 4
+a16-job | link https://riftn.com/app/work ; wait 9 ; labels work ; xy 300 700 ; wait 8 ; labels job ; back ; wait 5 ; back ; wait 4
+a17-careers | link https://riftn.com/app/careers ; wait 9 ; labels careers ; xy 300 800 ; wait 8 ; shot career ; back ; wait 5 ; back ; wait 4
+a18-store | link https://riftn.com/app/stores ; wait 9 ; labels stores ; xy 180 800 ; wait 8 ; labels store ; back ; wait 5 ; back ; wait 4

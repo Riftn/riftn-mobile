@@ -1,0 +1,19 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+b01-tip | link https://riftn.com/app/post/10361 ; wait 10 ; xy 45 1349 ; wait 7 ; labels tip ; tap Other ; wait 5 ; type 25 ; wait 3 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b02-comment | link https://riftn.com/app/post/10361 ; wait 9 ; xy 279 1349 ; wait 8 ; labels comments ; tap Type here ; wait 5 ; type nice one ; wait 3 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b03-create | xy 360 1412 ; wait 12 ; labels create ; back ; wait 4 ; labels createclosed ; tap GIF ; wait 7 ; shot gif ; back ; wait 4 ; tap Poll ; wait 6 ; labels poll ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b04-create2 | link https://riftn.com/app ; wait 6 ; xy 360 1412 ; wait 10 ; back ; wait 4 ; tap Free images ; wait 7 ; labels free ; back ; wait 4 ; tap More ; wait 6 ; labels more ; back ; wait 4 ; back ; wait 4
+b05-sound | link https://riftn.com/app ; wait 6 ; xy 360 1412 ; wait 10 ; back ; wait 4 ; tap Music ; wait 7 ; labels music ; back ; wait 4 ; back ; wait 4
+b06-dm | link https://riftn.com/app/messages ; wait 10 ; tap See you at the stage ; wait 9 ; xy 300 1335 ; wait 5 ; type hello there ; wait 3 ; back ; wait 4 ; xy 300 1335 ; wait 4 ; back ; wait 4 ; back ; wait 5
+b07-public | link https://riftn.com/app/chat ; wait 10 ; xy 300 1335 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; xy 300 1335 ; wait 4 ; back ; wait 4 ; back ; wait 4
+b08-assistant | xy 455 1412 ; wait 9 ; labels assistant ; xy 300 1330 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; xy 166 1412 ; wait 5
+b09-community | link https://riftn.com/app/communities ; wait 9 ; xy 300 420 ; wait 9 ; labels community ; xy 300 1335 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b10-newcommunity | link https://riftn.com/app/communities ; wait 9 ; labels communities ; tap Create ; wait 7 ; labels newcommunity ; tap Name ; wait 5 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b11-bounty | link https://riftn.com/app/work/post ; wait 9 ; labels bounty ; tap Title ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; swipe 360 1150 360 250 200 ; wait 3 ; shot low ; back ; wait 5
+b12-event | link https://riftn.com/app/events ; wait 9 ; tap Create ; wait 7 ; labels newevent ; xy 360 500 ; wait 5 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b13-stage | link https://riftn.com/app/stages ; wait 9 ; tap Create ; wait 7 ; labels newstage ; xy 360 600 ; wait 5 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b14-store | link https://riftn.com/app/stores ; wait 9 ; tap Open a store ; wait 7 ; labels newstore ; xy 360 500 ; wait 5 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b15-tvfield | link https://riftn.com/app/tv ; wait 12 ; labels tv ; tap Search ; wait 5 ; type news ; wait 4 ; back ; wait 4 ; back ; wait 5
+b16-files | link https://riftn.com/app/files ; wait 9 ; labels files ; tap New folder ; wait 6 ; shot folder ; type hi ; wait 3 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b17-packs | link https://riftn.com/app/packs ; wait 9 ; labels packs ; tap Pack name ; wait 5 ; type hi ; wait 3 ; back ; wait 4 ; tap Riftn Reactions ; wait 8 ; labels pack ; back ; wait 5 ; back ; wait 4
+b18-feedback | link https://riftn.com/app/feedback ; wait 9 ; labels feedback ; xy 360 500 ; wait 5 ; back ; wait 4 ; back ; wait 4

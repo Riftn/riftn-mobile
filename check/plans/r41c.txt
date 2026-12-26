@@ -1,0 +1,21 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-search | link https://riftn.com/app/explore ; wait 9 ; labels search ; tap Filters ; wait 5 ; labels filters ; tap Most liked ; wait 4 ; shot set ; tap Filters ; wait 5 ; tap Filters ; wait 4 ; tap Reset filters ; wait 4 ; back ; wait 5
+c02-nft | link https://riftn.com/app/nftmarket ; wait 11 ; labels market ; swipe 360 1150 360 650 300 ; wait 2 ; xy 300 900 ; wait 9 ; shot collection ; back ; wait 5 ; shot kept ; xy 300 700 ; wait 9 ; back ; wait 5 ; back ; wait 4
+c03-nftitem | link https://riftn.com/app/nftmarket ; wait 11 ; tap Riftn Posts ; wait 10 ; labels collection ; xy 180 900 ; wait 8 ; labels item ; back ; wait 5 ; back ; wait 5 ; back ; wait 4
+c04-creator | link https://riftn.com/creator ; wait 11 ; labels creator ; tap Presets ; wait 6 ; labels presets ; back ; wait 5 ; back ; wait 4
+c05-creator2 | link https://riftn.com/creator ; wait 9 ; all 26
+-home | link https://riftn.com/app ; wait 6
+c06-learn | link https://riftn.com/creator/learn ; wait 9 ; labels learn ; swipe 360 1150 360 250 200 ; wait 3 ; back ; wait 5
+c07-editor | link https://riftn.com/editor ; wait 14 ; labels editor ; all 20
+-home2 | link https://riftn.com/app ; wait 6
+c08-product | link https://riftn.com/app/stores ; wait 9 ; labels stores ; xy 180 800 ; wait 8 ; labels a ; back ; wait 5 ; xy 540 800 ; wait 8 ; labels b ; back ; wait 5 ; back ; wait 4
+c09-ads | link https://riftn.com/advertise ; wait 9 ; labels ads ; swipe 360 1150 360 250 200 ; wait 3 ; tap Make your ad ; wait 7 ; labels makead ; back ; wait 5 ; back ; wait 4
+c10-wrap | link https://riftn.com/wrap-up/mike ; wait 10 ; shot wrap ; back ; wait 5
+c11-powers | link https://riftn.com/app/superpowers ; wait 9 ; labels powers ; back ; wait 5
+c12-week | link https://riftn.com/app/week ; wait 9 ; labels week ; back ; wait 5
+c13-premium | link https://riftn.com/premium ; wait 9 ; labels premium ; back ; wait 5
+c14-launch | link https://riftn.com/app/launchpad ; wait 9 ; labels launch ; xy 300 700 ; wait 8 ; labels coin ; back ; wait 5 ; back ; wait 4
+c15-gov | link https://riftn.com/app/governance ; wait 9 ; labels gov ; xy 300 700 ; wait 8 ; labels proposal ; back ; wait 5 ; back ; wait 4
+c16-names | link https://riftn.com/usernames ; wait 9 ; labels names ; back ; wait 5
+c17-planned | link https://riftn.com/app/planned ; wait 9 ; labels planned ; back ; wait 5
+c18-dao | link https://riftn.com/dao ; wait 9 ; labels dao ; back ; wait 5
