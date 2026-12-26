@@ -11,7 +11,7 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (styles: unknown) => styles, flatten: (styles: unknown) => styles },
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'creator' }) }));
+jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: mockWallet }) }));
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../libs/rtl-rows', () => ({ useRtlRows: () => false }));
 jest.mock('../../components/Settings/SettingsAnchor', () => ({ SettingsAnchor: 'View' }));
@@ -31,6 +31,8 @@ jest.mock('../../services/twitch-mirror.service', () => ({
   twitchMirror: { status: jest.fn(), connect: jest.fn(), enable: jest.fn() },
 }));
 
+let mockWallet = 'creator';
+afterEach(() => { mockWallet = 'creator'; });
 function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   return render(<QueryClientProvider client={client}><TwitchMirrorSection /></QueryClientProvider>);
@@ -82,4 +84,25 @@ it('keeps Connect off, and says why, while Twitch is not set up', async () => {
   const screen = show();
   await screen.findByText('twitchMirror.unavailable');
   expect(screen.getByText('twitchMirror.connect').parent?.props.disabled).toBe(true);
+});
+
+it('ignores a status response after the signed-in account changes', async () => {
+  jest.clearAllMocks();
+  let finish!: (value: unknown) => void;
+  const pending = new Promise(resolve => { finish = resolve; });
+  (twitchMirror.status as jest.Mock)
+    .mockResolvedValueOnce({ available: true, connected: false })
+    .mockReturnValueOnce(pending)
+    .mockResolvedValue({ available: true, connected: true, login: 'other' });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const tree = () => <QueryClientProvider client={client}><TwitchMirrorSection /></QueryClientProvider>;
+  const screen = render(tree());
+  await waitFor(() => expect(screen.getByText('twitchMirror.connect')).toBeEnabled());
+  fireEvent.press(screen.getByText('twitchMirror.connect'));
+  await waitFor(() => expect(twitchMirror.status).toHaveBeenCalledTimes(2));
+  mockWallet = 'other';
+  screen.rerender(tree());
+  await screen.findByTestId('mirror-switch');
+  await act(async () => finish({ available: true, connected: true }));
+  expect(toastSuccess).not.toHaveBeenCalled();
 });

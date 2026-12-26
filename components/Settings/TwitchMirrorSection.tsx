@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { View, Text, Linking } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -31,8 +31,17 @@ export function TwitchMirrorSection() {
     await run();
     await status.refetch();
   };
+  // Invalidate pending browser and status results on sign-out, account switch or unmount.
+  const accountVersion = useRef(0);
+  useLayoutEffect(() => () => { accountVersion.current += 1; }, [wallet]);
+
   const connect = async () => {
-    const result = await WebBrowser.openAuthSessionAsync(await twitchMirror.connect(), TWITCH_REDIRECT);
+    if (!wallet) return;
+    const version = accountVersion.current;
+    const url = await twitchMirror.connect();
+    if (version !== accountVersion.current) return;
+    const result = await WebBrowser.openAuthSessionAsync(url, TWITCH_REDIRECT);
+    if (version !== accountVersion.current) return;
     if (result.type === 'cancel' || result.type === 'dismiss') return;
     if (result.type !== 'success') {
       toastError(null, t('twitchMirror.failed'));
@@ -40,7 +49,7 @@ export function TwitchMirrorSection() {
     }
     // A redirect only tells us the browser returned, not whether Twitch was linked.
     const refreshed = await status.refetch();
-    if (!refreshed.isSuccess) return;
+    if (version !== accountVersion.current || !refreshed.isSuccess) return;
     if (refreshed.data.connected) toastSuccess(t('twitchMirror.connected'));
     else toastError(null, t('twitchMirror.failed'));
   };
