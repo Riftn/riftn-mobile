@@ -3,6 +3,8 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { TipGemIcon } from "../Home/TipGemIcon";
+import { chatLineGem, measureGem, openPostGem, usePostGift } from "../../libs/post-gifts";
+import { useAppTheme } from "../../context/ThemeContext";
 import { formatCount } from "../../libs/format-count";
 
 const INK = "#A1A1AA";
@@ -34,7 +36,9 @@ function LineButton({ id, label, onPress, onLongPress, children }: {
  * A button only shows when its action applies, and a tipped line keeps its
  * total beside the gem (on your own lines too, where there is no Tip).
  */
-function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated, onMore, hidden = false, textScale = 1, ink = INK }: {
+function LiveChatLineActions({ messageId, onReply, onTip, tips = 0, onTranslate, translated, onMore, hidden = false, textScale = 1, ink = INK }: {
+  /** The line, so a gift sent to it knows which diamond to land in. */
+  messageId?: string;
   onReply?: () => void;
   onTip?: () => void;
   /** Tokens the line has received. */
@@ -57,10 +61,24 @@ function LiveChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated
     last.current = tips;
   }, [tips]);
 
+  const gemId = messageId ? chatLineGem(messageId) : undefined;
+  const gift = usePostGift(gemId);
+  const gem = useRef<View | null>(null);
+  const { isLight } = useAppTheme();
+  const canTip = !!onTip;
+  // The icons on a coloured bubble are always light.
+  const light = isLight && ink === INK;
+  useEffect(() => {
+    if (!gemId || !canTip) return;
+    return openPostGem(gemId, { light, measure: measureGem(() => gem.current) });
+  }, [gemId, canTip, light]);
+
   const tipLabel = t("comments.tip");
   const tipFace = (
     <>
-      <TipGemIcon tipped={tips > 0} burstKey={burst} size={SIZE} color={ink} quiet counted />
+      <View ref={gem} collapsable={false}>
+        <TipGemIcon tipped={tips > 0} burstKey={burst} gift={gift} size={SIZE} color={ink} quiet counted />
+      </View>
       {tips > 0 ? (
         <Text testID="line-tips" style={{ fontSize: 11 * textScale, color: ink, fontVariant: ["tabular-nums"] }}>{formatCount(tips)}</Text>
       ) : null}

@@ -1,5 +1,6 @@
 import React from "react";
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { chatLineGem, wearPostGift } from "../../libs/post-gifts";
 import LiveChatLineActions from "../../components/LiveChat/LiveChatLineActions";
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
@@ -7,6 +8,8 @@ jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("reac
 jest.mock("react-native", () => ({ View: "View", Text: "Text", Pressable: "Pressable", StyleSheet: { flatten: (s: unknown) => s } }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock("../../components/ui/Icon", () => "Icon");
+jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ isLight: false }) }));
+jest.mock("../../libs/storage", () => ({ storage: { getString: () => undefined, set: () => {} } }));
 jest.mock("../../components/Home/TipGemIcon", () => ({ TipGemIcon: "TipGemIcon" }));
 
 it("offers only what applies to the line, and shows what it was tipped", () => {
@@ -24,4 +27,15 @@ it("offers only what applies to the line, and shows what it was tipped", () => {
   expect(view.queryByTestId("line-tip")).toBeNull();
   expect(view.queryByTestId("line-translate")).toBeNull();
   expect(view.getByTestId("line-tips").props.children).toBe("1.5K");
+});
+
+it("wears the gift this person sent to the line, and only that line", () => {
+  const view = render(
+    <>
+      <LiveChatLineActions messageId="m1" onTip={jest.fn()} onMore={jest.fn()} />
+      <LiveChatLineActions messageId="m2" onTip={jest.fn()} onMore={jest.fn()} />
+    </>,
+  );
+  act(() => wearPostGift(chatLineGem("m1"), "rose"));
+  expect(view.UNSAFE_getAllByType("TipGemIcon" as never).map((gem) => gem.props.gift)).toEqual(["rose", undefined]);
 });
