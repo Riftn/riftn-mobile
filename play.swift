@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 setbuf(stdout, nil)
 let a = CommandLine.arguments
-let label = a[1], url = URL(string: a[2])!, buf = Double(a[3])!, wait = a[4] == "1", secs = Double(a[5])!
+let label = a[1], url = URL(string: a[2])!, buf = Double(a[3])!, wait = a[4] == "1", secs = Double(a[5])!, hand = a.count > 6 && a[6] == "1"
 let t0 = Date()
 func now() -> Double { Date().timeIntervalSince(t0) }
 func r(_ x: Double) -> String { String(format: "%.2f", x) }
@@ -17,10 +17,11 @@ player.play()
 var first = -1.0, last = -1.0, frozen = 0.0, freezes = 0, longest = 0.0, inFreeze = false, frames = 0
 var bank: [Double] = [], off: [Double] = [], ended = false, stalledNotes = 0
 NotificationCenter.default.addObserver(forName: .AVPlayerItemPlaybackStalled, object: item, queue: .main) { _ in stalledNotes += 1 }
-var lastTime = CMTime.invalid
+var handed = false
 var secTick = 0
 let timer = Timer(timeInterval: 0.02, repeats: true) { _ in
   let t = now()
+  if hand, !handed, player.timeControlStatus == .playing { handed = true; player.automaticallyWaitsToMinimizeStalling = true }
   let ht = out.itemTime(forHostTime: CACurrentMediaTime())
   if out.hasNewPixelBuffer(forItemTime: ht), out.copyPixelBuffer(forItemTime: ht, itemTimeForDisplay: nil) != nil {
     frames += 1

@@ -27,10 +27,11 @@ jobs:
             sudo pfctl -f pf.conf; sudo pfctl -E
           fi
           curl -s -o /dev/null -w 'connect %{time_connect} total %{time_total}\n' "$D"
+          P=http://127.0.0.1:8090/plain/$ID-aac/index.m3u8
           for n in 1 2; do
-            ./play "ll-app" "$D" 3 0 30
-            ./play "plain-app" "http://127.0.0.1:8090/plain/$ID-aac/index.m3u8" 3 0 30
-            ./play "plain-app-buf8" "http://127.0.0.1:8090/plain/$ID-aac/index.m3u8" 8 0 30
-            ./play "ll-default" "$D" 0 1 30
-            ./play "plain-default" "http://127.0.0.1:8090/plain/$ID-aac/index.m3u8" 0 1 30
+            ./play "ll-handover-buf3" "$D" 3 0 25 1
+            ./play "plain-handover-buf3" "$P" 3 0 25 1
+            ./play "ll-wait-buf3" "$D" 3 1 25
+            ./play "plain-wait-buf3" "$P" 3 1 25
+            ./play "plain-wait-buf6" "$P" 6 1 25
           done
