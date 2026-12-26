@@ -39,6 +39,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (options: any) => options.ios },
   StyleSheet: { absoluteFill: {}, create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
 }));
+jest.mock('../../components/Stories/WaitRing', () => ({ WaitRing: 'WaitRing' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('expo-clipboard', () => ({}));
