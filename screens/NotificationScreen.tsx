@@ -69,6 +69,7 @@ import { supabase } from "../services/supabase";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { dismissSeenNotifications } from "../services/push/push.service";
 import { fractionOfferTarget } from "../libs/fraction-offer-target";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { acceptedFollowRows, recordAcceptedFollow, useAcceptedFollows } from '../libs/accepted-follow-requests';
@@ -1671,6 +1672,14 @@ const NotificationScreen = () => {
   // The drawer can come back without remounting this screen; without this
   // reset a second profile tap skipped the close and opened out of sight.
   useFocusEffect(useCallback(() => { leftDrawerRef.current = false; }, []));
+  useFocusEffect(
+    useCallback(() => {
+      if (!walletAddress) return;
+      let open = true;
+      void dismissSeenNotifications(walletAddress, () => open);
+      return () => { open = false; };
+    }, [walletAddress])
+  );
   const leaveTo = useCallback(((...args: unknown[]) => {
     leaveDrawerOnIOS();
     (navigation.navigate as (...a: unknown[]) => void)(...args);
