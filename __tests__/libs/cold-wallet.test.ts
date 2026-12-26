@@ -3,7 +3,18 @@ import { ethers } from 'ethers';
 jest.mock('../../libs/wallet-tokens', () => ({ readWalletTokens: jest.fn(), walletRpc: jest.fn() }));
 
 import { readWalletTokens, walletRpc } from '../../libs/wallet-tokens';
-import { readBaseCoins, sendFromOutside, signOutside } from '../../libs/cold-wallet';
+import { outsideAddress, outsideProvider, readBaseCoins, sendFromOutside, signOutside } from '../../libs/cold-wallet';
+
+const asked: any[] = [];
+const linked: any = {
+  // What the real one does once the wallet shows a network it did not approve.
+  request: async ({ method }: { method: string }) => {
+    if (method === 'eth_accounts') return [];
+    throw new Error('Missing or invalid. request() chainId: eip155:137');
+  },
+  session: { topic: 'topic', namespaces: { eip155: { accounts: [`eip155:56:0x${'A'.repeat(40)}`] } } },
+  signer: { client: { once: () => undefined, request: async (ask: any) => { asked.push(ask); return '0xsigned'; } } },
+};
 
 const from = `0x${'1'.repeat(40)}`;
 const to = `0x${'2'.repeat(40)}`;
@@ -25,6 +36,14 @@ function wallet(chain: string, follows = true) {
 const sent = (w: ReturnType<typeof wallet>) => w.calls.find(([method]) => method === 'eth_sendTransaction')?.[1][0];
 
 describe('cold wallet', () => {
+  it('links a wallet that shows another network than the one it approved', async () => {
+    const provider = outsideProvider(linked);
+    const address = await outsideAddress(provider);
+    expect(address).toBe(`0x${'a'.repeat(40)}`);
+    expect(await signOutside(provider, address, 'Hi')).toBe('0xsigned');
+    expect(asked[0]).toMatchObject({ topic: 'topic', chainId: 'eip155:56', request: { method: 'personal_sign', params: ['0x4869', address] } });
+  });
+
   it('moves ETH on Base, switching the network first', async () => {
     const w = wallet('0x1');
     await sendFromOutside(w, from, to, eth, '0.05');

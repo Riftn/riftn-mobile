@@ -25,6 +25,7 @@ import { amountUnits, heldUnits } from '../../libs/coin-send';
 import {
   connectOutsideWallet, forgetOutsideWallet, openOutsideWallet, outsideAddress, readBaseCoins, sendFromOutside, signAsAccount, signOutside,
   type ColdCoin, type OutsideProvider,
+  pickOutsideApp, reportOutsideWallet,
 } from '../../libs/cold-wallet';
 import {
   ColdWalletService, type ColdWalletChallenge, type ColdWalletProof, type ColdWalletStatus, type TwoFactorProof,
@@ -37,9 +38,9 @@ type Step = 'link' | 'home' | 'send' | 'move' | 'unlink' | 'recovery' | 'code' |
 const EMPTY: ColdWalletStatus = { wallet: null, linkedAt: null, recovery: { enabled: false, usableFrom: null }, incoming: null, outgoing: null };
 /** Opens the pairing inside the wallet app on the same phone. */
 const PHONE_WALLETS = [
-  { name: 'MetaMask', link: 'https://metamask.app.link/wc?uri=' },
-  { name: 'Trust Wallet', link: 'https://link.trustwallet.com/wc?uri=' },
-  { name: 'SafePal', link: 'https://link.safepal.io/wc?uri=' },
+  { name: 'MetaMask', link: 'https://metamask.app.link/wc?uri=', open: 'metamask://' },
+  { name: 'Trust Wallet', link: 'https://link.trustwallet.com/wc?uri=', open: 'trust://' },
+  { name: 'SafePal', link: 'https://link.safepal.io/wc?uri=', open: 'safepalwallet://' },
 ];
 
 export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
@@ -168,14 +169,19 @@ function WalletPicker({ onProvider, onOffline }: {
   const pair = async () => {
     const mine = ++attempt.current;
     setError(''); setUri(''); setStage('pair');
+    pickOutsideApp(null);
+    let reached = 'connecting';
     try {
       const provider = await connectOutsideWallet(next => { if (mine === attempt.current) setUri(next); });
+      reached = 'reading the address';
       const address = await outsideAddress(provider);
       if (mine !== attempt.current) return;
       setStage('approve');
+      reached = 'signing';
       await onProvider(provider, address);
     } catch (err) {
       if (mine !== attempt.current) return;
+      reportOutsideWallet(reached, err);
       setError(problem(err));
       setStage('pick');
     }
@@ -199,7 +205,7 @@ function WalletPicker({ onProvider, onOffline }: {
           <>
             <View style={s.pair}>
               {PHONE_WALLETS.map(app => (
-                <Pressable key={app.name} accessibilityRole="link" style={s.grow} onPress={() => { void Linking.openURL(`${app.link}${encodeURIComponent(uri)}`).catch(() => {}); }}>
+                <Pressable key={app.name} accessibilityRole="link" style={s.grow} onPress={() => { pickOutsideApp(app.open); void Linking.openURL(`${app.link}${encodeURIComponent(uri)}`).catch(() => {}); }}>
                   <View style={s.appButton}><Text numberOfLines={1} style={s.small}>{app.name}</Text></View>
                 </Pressable>
               ))}
