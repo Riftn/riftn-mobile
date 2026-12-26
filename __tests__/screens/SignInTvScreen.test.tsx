@@ -9,6 +9,8 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s },
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+const mockRoute: { params?: { code?: string } } = {};
+jest.mock('@react-navigation/native', () => ({ useRoute: () => mockRoute }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/page/PageKit', () => ({ ScenePane: ({ children }: any) => children }));
 jest.mock('../../components/ui/ThemePanel', () => 'ThemePanel');
@@ -29,7 +31,15 @@ jest.mock('../../services/tvPairing.service', () => ({
 
 import SignInTvScreen from '../../screens/SignInTvScreen';
 
-beforeEach(() => mockLookup.mockReset());
+beforeEach(() => { mockLookup.mockReset(); mockRoute.params = undefined; });
+
+it('looks up the code the TV link brought along', async () => {
+  mockRoute.params = { code: 'abcd1234' };
+  mockLookup.mockResolvedValue({ deviceName: 'Living room TV', expiresAt: '' });
+  const view = render(<SignInTvScreen />);
+  await waitFor(() => expect(view.getByText('Living room TV')).toBeTruthy());
+  expect(mockLookup).toHaveBeenCalledWith('ABCD-1234');
+});
 
 // Offline, a good code used to read "no television is waiting on that code",
 // and the only way to try again was to retype it.

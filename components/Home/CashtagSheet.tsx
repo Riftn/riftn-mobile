@@ -22,6 +22,7 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { DrawerSurface } from "../ui/SheetGlass";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Modal, Pressable } from "react-native";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
@@ -36,6 +37,7 @@ import {
 } from "../../services/dexscreener.service";
 import { isDhbListingSymbol } from "../../libs/dhb-listing";
 import { DhbListingSoon } from "./DhbListingSoon";
+import EmptyArt from "../ui/EmptyArt";
 
 const SHEET_HEIGHT = 520;
 
@@ -230,7 +232,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
             enabled={visible}
             headerHeight={56}
             style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-            <View style={[StyleSheet.absoluteFill, styles.sheetBg]} />
+            <DrawerSurface />
 
             {/* Drag handle */}
             <Animated.View style={styles.handleWrap}>
@@ -253,7 +255,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
               <PageContentSkeleton section shape="figures" count={3} />
             ) : error ? (
               <View style={styles.center}>
-                <Icon name="CircleAlert" size={40} color="#4B5563" />
+                <EmptyArt icon="stats" />
                 <Text style={styles.errorText}>{error}</Text>
                 <TouchableOpacity onPress={load} style={styles.retryBtn}>
                   <Text style={styles.retryText}>{t("common.retry")}</Text>
@@ -338,16 +340,9 @@ const styles = StyleSheet.create({
   sheet: {
     height: SHEET_HEIGHT,
     maxHeight: "88%",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     overflow: "hidden",
-  },
-  sheetBg: {
-    backgroundColor: "rgba(12,12,14,0.96)",
-    borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
   },
   handleWrap: { alignItems: "center", paddingVertical: 10 },
   handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.15)" },

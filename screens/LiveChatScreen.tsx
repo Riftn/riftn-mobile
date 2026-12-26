@@ -112,6 +112,7 @@ import { publicChatUnread } from "../hooks/usePublicChatUnread";
 import { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING } from "../components/ui/HoldSheet";
 import { personName } from "../libs/person-name";
 import { wallRows } from "../components/common/RowWall";
+import EmptyArt from "../components/ui/EmptyArt";
 
 /** How a message author is named in the ban and unban prompts. */
 const senderName = (msg: LiveChatMessageData) =>
@@ -1129,8 +1130,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       if (!address) return;
       const name = senderName(msg);
       showConfirm({
-        title: t("publicChat.banUser"),
-        description: t("liveChat.banConfirm", { name }),
+        title: t("liveChat.banConfirm", { name }),
         confirmText: t("liveChat.ban"),
         confirmKind: "danger",
         onConfirm: async () => {
@@ -1153,8 +1153,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       if (!address) return;
       const name = senderName(msg);
       showConfirm({
-        title: t("publicChat.unbanUser"),
-        description: t("liveChat.unbanConfirm", { name }),
+        title: t("liveChat.unbanConfirm", { name }),
         confirmText: t("liveChat.unban"),
         onConfirm: async () => {
           dismissConfirm();
@@ -1603,7 +1602,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           </>
         ) : (
           <>
-            <Icon name="MessageEnvelope" size={48} color="rgba(255,255,255,0.1)" />
+            <EmptyArt icon="messages" />
             <Text className="text-white/60 text-sm mt-3">{t("publicChat.noMessages")}</Text>
           </>
         )}
@@ -1801,11 +1800,6 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           {/* Same as the DM composer and web: plain page colour with the
               hairline on top, no rounded frosted box. */}
           <MessageSurface material={false} />
-          {pendingShareId && !sharedLiveUrl && (
-            <Text accessibilityLiveRegion="polite" className="px-4 py-2 text-sm text-theme-neutrals-400">
-              {t("common.loading")}
-            </Text>
-          )}
           {/* Always there, so the line never moves the field beside it: iPhone
               put the keyboard away when it did. */}
           <View collapsable={false}>

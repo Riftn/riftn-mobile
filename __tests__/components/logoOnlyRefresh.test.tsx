@@ -50,9 +50,22 @@ it('retains the native refresh callback while hiding every native indicator colo
   const onRefresh = jest.fn();
   act(() => { tree = create(<DeHubRefreshControl refreshing onRefresh={onRefresh} tintColor="red" colors={['blue']} progressBackgroundColor="white" progressViewOffset={56} />); });
   const control = tree.root.findByType('RefreshControl' as any);
-  expect(control.props).toMatchObject({ refreshing: true, tintColor: 'transparent', colors: ['transparent'], progressBackgroundColor: 'transparent', progressViewOffset: -1000 });
+  expect(control.props).toMatchObject({ tintColor: 'transparent', colors: ['transparent'], progressBackgroundColor: 'transparent', progressViewOffset: -1000 });
   act(() => control.props.onRefresh());
   expect(onRefresh).toHaveBeenCalledTimes(1);
+});
+it('a list that loads again by itself keeps its place; only a pull parks it', () => {
+  const list = (refreshing: boolean) => <DeHubRefreshControl refreshing={refreshing} onRefresh={jest.fn()} />;
+  const parked = () => tree.root.findByType('RefreshControl' as any).props.refreshing;
+  act(() => { tree = create(list(true)); });
+  expect(parked()).toBe(false);
+  act(() => tree.update(list(false)));
+  act(() => tree.root.findByType('RefreshControl' as any).props.onRefresh());
+  act(() => tree.update(list(true)));
+  expect(parked()).toBe(true);
+  act(() => tree.update(list(false)));
+  act(() => tree.update(list(true)));
+  expect(parked()).toBe(false);
 });
 it('retains the supplied refresh offset on iOS', () => {
   const platform = Platform as unknown as { OS: string };
@@ -73,7 +86,7 @@ it('hands the active home refresh to the spring gesture without parking the nati
   expect(onRefresh).toHaveBeenCalledTimes(1);
   act(() => tree.update(<HomePullRefreshContext.Provider value={null}><DeHubRefreshControl refreshing onRefresh={onRefresh} /></HomePullRefreshContext.Provider>));
   expect(unregister).toHaveBeenCalledTimes(1);
-  expect(tree.root.findByType('RefreshControl' as any).props.refreshing).toBe(true);
+  expect(tree.root.findByType('RefreshControl' as any).props).toMatchObject({ refreshing: false, enabled: undefined });
 });
 
 it('a screen behind the one in front, or a refresh that never ends, stops lighting the logo', () => {

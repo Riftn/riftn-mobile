@@ -15,7 +15,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Blur, Canvas, ColorMatrix, Group, Image, LinearGradient, Paint, Rect, rect, useImage, vec, type SkImage } from '@shopify/react-native-skia';
-import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, makeMutable, withTiming, type SharedValue } from 'react-native-reanimated';
 import { storyboardOffset, type Storyboard } from '../../libs/storyboard';
 
 export type WideFillLook = 'glow' | 'floor';
@@ -113,22 +113,23 @@ export default function WideVideoFill({ look, width, height, picture, poster, st
   }, [aspect, sheet, storyboard, second, posterImage]);
 
   // The frame before this one stays underneath while the new one fades in.
-  const [shown, setShown] = useState<{ under: Frame | null; over: Frame | null }>({ under: null, over: null });
-  const mix = useSharedValue(1);
+  // Every frame brings its own fade, which starts at nothing: one shared by all
+  // still stood at "in full" from the last time, and the new picture flashed up
+  // before its fade began.
+  const [shown, setShown] = useState<{ under: Frame | null; over: Frame | null; mix: SharedValue<number> | null }>({ under: null, over: null, mix: null });
   useEffect(() => {
     if (!frame) return;
     setShown(prev => {
       if (prev.over?.key === frame.key && prev.over.image === frame.image) return prev;
-      return { under: prev.over, over: frame };
+      return { under: prev.over, over: frame, mix: makeMutable(0) };
     });
   }, [frame]);
   useEffect(() => {
-    if (!shown.over) return;
-    mix.value = 0;
-    mix.value = withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) });
-  }, [shown, mix]);
+    if (shown.mix) shown.mix.value = withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) });
+  }, [shown]);
 
-  if (!(width > 0) || !(height > 0) || !(picture.height > 0) || !shown.over) return null;
+  const mix = shown.mix;
+  if (!(width > 0) || !(height > 0) || !(picture.height > 0) || !shown.over || !mix) return null;
 
   if (look === 'floor') {
     const floor = picture.top + picture.height;

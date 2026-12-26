@@ -8,10 +8,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  ActivityIndicator,
-} from "react-native";
+  } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { ButtonLoader } from "../DeHubLoader";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, ZoomIn } from "react-native-reanimated";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { formatCompactNumber, toastError, toastSuccess } from "../../libs";
@@ -304,10 +304,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       </View>
 
       {claimState.loading ? (
-        <View style={styles.loadingRow}>
-          <ActivityIndicator size="small" color="#A6A9AC" />
-          <Text style={styles.loadingText}>{t("bounty.checking")}</Text>
-        </View>
+        <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : (
         <>
           {hasViewerReward && (
@@ -447,7 +444,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
 
   const renderSuccessContent = () => (
     <View style={styles.centeredContent}>
-      <Animated.View entering={ZoomIn.duration(400).springify().damping(12)}>
+      <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))}>
         <View style={styles.successCircle}>
           <Icon name="Check" size={36} color="#fff" />
         </View>
@@ -529,17 +526,6 @@ const styles = StyleSheet.create({
     color: "#F9FBFF",
     fontSize: 17,
     fontWeight: "700",
-  },
-  loadingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 20,
-  },
-  loadingText: {
-    color: "#A6A9AC",
-    fontSize: 13,
   },
   rewardRow: {
     flexDirection: "row",

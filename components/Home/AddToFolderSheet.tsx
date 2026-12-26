@@ -43,6 +43,7 @@ import {
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import EmptyArt from "../ui/EmptyArt";
 
 interface AddToFolderSheetProps {
   visible: boolean;
@@ -383,9 +384,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={
                   <View style={styles.emptyContainer}>
-                    <View style={styles.emptyIcon}>
-                      <Icon name="FolderPlus" size={28} color="#D4D4D8" />
-                    </View>
+                    <EmptyArt icon="bookmarks" />
                     <Text style={styles.emptyText}>{t("addToFolder.noneYet")}</Text>
                     <Text style={styles.emptyHint}>{t("addToFolder.noneYetHint")}</Text>
                   </View>
@@ -475,8 +474,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     overflow: "hidden",
   },
   overlay: {
@@ -534,7 +533,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "#18181B",
+    backgroundColor: "rgba(255,255,255,0.06)",
     paddingHorizontal: 13,
     paddingVertical: 11,
   },
@@ -555,19 +554,7 @@ const styles = StyleSheet.create({
   folderList: {
     flex: 1,
   },
-  folderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: 58,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 8,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-  },
+  folderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 56, paddingHorizontal: 4, paddingVertical: 10 },
   folderInfo: {
     flexDirection: "row",
     alignItems: "center",
@@ -602,14 +589,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 24,
-  },
-  emptyIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.06)",
   },
   emptyText: {
     color: "#F9FBFF",

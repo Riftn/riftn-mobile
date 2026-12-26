@@ -22,6 +22,7 @@ import { useSceneText } from "../theme/sceneText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
+import ThemeSurface from "../components/ui/ThemeSurface";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -794,6 +795,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       {tab === "browse" && (cartMode || book.pro) && cart.length ? (
         <View style={[styles.cartWrap, { bottom: insets.bottom + 84 }]} pointerEvents="box-none">
           <View style={styles.cartBar}>
+            <ThemeSurface radius={16} />
             <View style={styles.cartThumbs}>
               {cart.slice(0, 3).map((o, i) => (
                 <NftArt key={o.orderHash} uri={o.nftImage} postTokenId={listingPostTokenId(o)} width={32} style={[styles.cartThumb, i > 0 && { marginLeft: -10 }]} />
@@ -857,9 +859,9 @@ const styles = StyleSheet.create({
   actPrice: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "700", fontVariant: ["tabular-nums"] },
   actAgo: { color: "#A1A1AA", fontSize: 11, marginTop: 2, fontVariant: ["tabular-nums"] },
   cartWrap: { position: "absolute", left: 16, right: 16, alignItems: "center" },
-  cartBar: { width: "100%", maxWidth: 440, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 18, backgroundColor: "#18181B", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
+  cartBar: { width: "100%", maxWidth: 440, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
   cartThumbs: { flexDirection: "row" },
-  cartThumb: { width: 32, height: 32, borderRadius: 8, overflow: "hidden", borderWidth: 2, borderColor: "#18181B" },
+  cartThumb: { width: 32, height: 32, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.4)" },
   embeddedBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   embeddedTabs: { flex: 1, minWidth: 0 },
   collBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 10, paddingBottom: 2 },

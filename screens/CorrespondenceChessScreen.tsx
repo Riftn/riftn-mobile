@@ -32,6 +32,7 @@ import {
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -536,7 +537,7 @@ const CorrespondenceChessScreen = () => {
   return (
     <View className="bg-theme-background" style={{ flex: 1 }}>
       <ScreenHeader title={t('games.chess.title')} icon="arcade" />
-      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} keyboardShouldPersistTaps="handled">
         {gameId ? (
           <GameView id={gameId} wallet={wallet} />
         ) : wallet ? (

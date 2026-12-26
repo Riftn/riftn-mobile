@@ -130,12 +130,6 @@ const AppearancePanel: React.FC = () => {
     folders: t('settings.menuLayoutFolders'),
   }), [t]);
   const menuLayoutLabel = (layout: MenuLayout) => menuLayoutLabels[layout];
-  const menuLayoutDescriptions = useMemo<Record<MenuLayout, string>>(() => ({
-    tabs: t('settings.menuLayoutTabsDesc', 'One group at a time, with big icons'),
-    sections: t('settings.menuLayoutSectionsDesc', 'Every page at once, under group headers'),
-    folders: t('settings.menuLayoutFoldersDesc', 'Your main pages, then a folder for each group'),
-  }), [t]);
-  const menuLayoutDescription = (layout: MenuLayout) => menuLayoutDescriptions[layout];
   const chatTextLabels = useChatTextSizeLabels();
   const chatColour = useChatColourMode();
   const chatColourLabels = useChatColourModeLabels();
@@ -160,7 +154,7 @@ const AppearancePanel: React.FC = () => {
   const navColourOptions = [
     { value: 'theme', label: t('settings.navBarTheme', 'Theme') },
     { value: 'gold', label: t('settings.navBarGold', 'Gold') },
-    { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
+    { value: 'badge', label: t('settings.navBarBadge', 'My badge colour') },
   ];
   const barAlwaysFives = theme === 'scroller' || theme === 'immersive';
   const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'riftn' : 'plus') : prefs.navCentre;
@@ -672,7 +666,6 @@ const AppearancePanel: React.FC = () => {
         options={MENU_LAYOUTS.map((layout) => ({
           value: layout,
           label: menuLayoutLabel(layout),
-          description: menuLayoutDescription(layout),
         }))}
         onSelect={(value) => {
           if (!isMenuLayout(value)) return;

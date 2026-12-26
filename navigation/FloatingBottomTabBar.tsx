@@ -1,4 +1,5 @@
 import { haptic } from "../libs/haptics";
+import { useUprightWindow } from "../hooks/useUprightWindow";
 import { usePerfProbe, perfMark, perfPropsEqual } from "../libs/perfTrace";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
@@ -13,7 +14,6 @@ import {
   StyleSheet,
   Platform,
   InteractionManager,
-  useWindowDimensions,
   type ViewStyle,
 } from "react-native";
 import NavPillSurface, { NAV_PILL_RADIUS } from "../components/ui/NavPillSurface";
@@ -715,7 +715,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const xmas = useChristmasDecor();
   const insets = useSafeAreaInsets();
   // Recalculate equal slots when the window or attached stage chip changes.
-  const { width: screenW } = useWindowDimensions();
+  const { width: screenW } = useUprightWindow();
   const { isSignedIn, needsUsername } = useAuthState();
   const isAuthed = isSignedIn && !needsUsername;
   const { requireAuth } = useAuthActions();

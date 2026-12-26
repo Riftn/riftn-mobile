@@ -46,6 +46,7 @@ import { NATIVE, buildListing, buildOffer, currentPrice, feeOf, royaltyPaid, sel
 import { GlowTabButton } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
 import { PersonName } from "../common/PersonName";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const DAYS = [7, 30, 90] as const;
 
@@ -293,7 +294,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         {[collection, CHAIN_LABEL[chainId], standard === "erc1155" ? "ERC-1155" : "ERC-721"].filter(Boolean).join(" · ")}
       </Text>
 
-      {detail.isLoading ? <Text style={sheetStyles.center}>{t("nftMarket.loading", { defaultValue: "Loading…" })}</Text> : null}
+      {detail.isLoading ? <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} /> : null}
 
       {best ? (
         <Panel>

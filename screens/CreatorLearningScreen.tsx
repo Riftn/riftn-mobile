@@ -11,6 +11,7 @@ import { useUser } from '../context/AuthContext';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList } from '../navigation/types';
 import { CREATOR_LESSONS, gradeLearningAnswer, learningExerciseDraft, learningProgress, lessonKey } from '../libs/creatorLearning';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 export default function CreatorLearningScreen() {
   const { t } = useTranslation(), user = useUser();
@@ -25,7 +26,7 @@ export default function CreatorLearningScreen() {
   const passed = progress.includes(lesson.id), answer = answers?.[lesson.id];
   return <View className="flex-1 bg-theme-neutrals-900">
     <ScreenHeader title={t('creator.learn.title')} />
-    <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: 48 }}>
+    <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}>
       <PageSection>
         <Text className="text-xs text-theme-neutrals-400">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</Text>
         <View className="mt-1">{CREATOR_LESSONS.map((item, index) => {

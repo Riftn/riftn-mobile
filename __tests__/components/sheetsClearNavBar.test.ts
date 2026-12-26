@@ -51,7 +51,7 @@ describe("bottom sheets clear the Android nav bar", () => {
     const src = read("components", "Communities", "CommunityChatPanel.tsx");
     importsInsets(src);
     expect(src).toContain("const insets = useSafeAreaInsets();");
-    expect(src).toContain("bottomInset={keyboardLift > 0 ? 0 : insets.bottom + 8}");
+    expect(src).toContain("bottomInset={held.inset ? 0 : insets.bottom + 8}");
   });
 
   it("stream shop sheets pad by the inset, and checkout drops it for the keyboard", () => {

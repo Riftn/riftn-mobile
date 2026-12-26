@@ -25,6 +25,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { WEBSITE_LINK } from "../config/links";
 import { openInApp } from "../libs/links.utils";
 import { useAuthActions } from "../context/AuthContext";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -134,7 +135,7 @@ export default function RaffleScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("raffle.title")} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}

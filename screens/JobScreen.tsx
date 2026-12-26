@@ -24,6 +24,7 @@ import { ShareLinks } from "../navigation/linking.config";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { getAppliedJobs, getCompany } from "../services/careers.service";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PICTURE = 112;
 
@@ -69,7 +70,7 @@ export default function JobScreen() {
         ) : undefined}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
-        <ScrollView contentContainerStyle={[careersStyles.content, { paddingTop: 0, paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[careersStyles.content, { paddingTop: 0, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {isLoading && <PageContentSkeleton shape="article" count={4} />}
           {error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} body={t("careers.noCompanyBody")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />

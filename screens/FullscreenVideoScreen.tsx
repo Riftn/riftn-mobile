@@ -553,7 +553,9 @@ const FullscreenVideoScreen = () => {
   // The picture's box: from the clip's box on the page to the whole screen.
   const animVideo = useAnimatedStyle(() => {
     const g = grow.value;
-    if (g >= 1) return { opacity: fade.value, left: 0, top: 0, width: winW.value, height: winH.value - VIDEO_CONTROL_STRIP_HEIGHT };
+    // Filling the screen it is sized by the layout, so it turns together with
+    // the phone instead of waiting for the new size to arrive here.
+    if (g >= 1) return { opacity: fade.value, left: 0, top: 0, width: '100%' as const, height: '100%' as const };
     return {
       opacity: fade.value,
       left: fromX.value * (1 - g),
@@ -577,6 +579,7 @@ const FullscreenVideoScreen = () => {
         <Animated.View style={[{ flex: 1 }, animContainer]}>
           <Pressable onPress={handleScreenTap} style={StyleSheet.absoluteFill}
             onLongPress={() => { holdSpeed.start(); }} onPressOut={holdSpeed.end} delayLongPress={HOLD_SPEED_DELAY_MS} />
+          <View style={styles.videoArea} pointerEvents="none">
           <Animated.View style={[styles.videoWrap, animVideo]} pointerEvents="none">
             {player && (
               <PersistentVideoView
@@ -601,6 +604,7 @@ const FullscreenVideoScreen = () => {
               />
             )}
           </Animated.View>
+          </View>
           <View pointerEvents="box-none" style={styles.captionLayer}>
             {ownsVideo && tokenId != null && (
               <CaptionOverlay
@@ -710,6 +714,7 @@ const styles = StyleSheet.create({
     // See-through while the clip grows out of its box on the page behind.
     backgroundColor: "transparent",
   },
+  videoArea: { position: 'absolute', left: 0, top: 0, right: 0, bottom: VIDEO_CONTROL_STRIP_HEIGHT },
   videoWrap: {
     position: "absolute",
     overflow: "hidden",

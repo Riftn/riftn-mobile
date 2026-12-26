@@ -42,10 +42,14 @@ function BottomTabNavigator() {
   const isAuthed = isSignedIn && !needsUsername;
   // iPhone: Home stays drawn (hidden, frozen) under every other tab, so the
   // swipe back to it only moves the page (navigation/tabPeek).
+  // Android: Home stays attached under every other tab. The phone sizes a page
+  // it has just put back one frame late, so a tap on Home showed an empty page
+  // until the whole feed was laid out again.
   const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
   const peekAwake = useSyncExternalStore(subscribeTabPeekAwake, tabPeekAwake, tabPeekAwake);
-  const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string } }) => ({
+  const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string; key: string } }) => ({
     focus: () => {
+      if (Platform.OS === "android" && route.name === ScreenNames.Home) setPeekRouteKey(route.key);
       if (!SLIDING_TAB_BACK) return;
       if (route.name === ScreenNames.Home) {
         tabPeekReveal.value = 1;
@@ -70,8 +74,8 @@ function BottomTabNavigator() {
       screenLayout={withTabScreenBoundary}
       // Read by the patched tab view (patches/@react-navigation+bottom-tabs).
       // Given at all, the tab view uses the screen container that can draw a
-      // page under the open one (iPhone only).
-      {...((SLIDING_TAB_BACK ? { peekRouteKey, peekAwake } : {}) as object)}
+      // page under the open one.
+      {...((SLIDING_TAB_BACK || Platform.OS === "android" ? { peekRouteKey, peekAwake } : {}) as object)}
       screenListeners={screenListeners}
       screenOptions={{
         headerShown: false,

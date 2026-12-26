@@ -15,6 +15,7 @@ import { formatCount } from "../../libs/format-count";
 import Icon from "../ui/Icon";
 
 import { STAGE_TOPICS, type StageTopic } from "../../libs/stage-topics";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId: string; wallet: string; refreshSpaces: () => Promise<void> }) {
   const { t } = useTranslation();
@@ -117,7 +118,7 @@ function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId: strin
       {expanded && (
         <View style={styles.panel}>
           {lock.isError && <Text accessibilityRole="alert" style={styles.text}>{stageRoomLabel(t, 'entryUnavailable')}</Text>}
-          {lock.isLoading && <Text style={styles.muted}>{t("common.loading")}</Text>}
+          {lock.isLoading && <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
           {lock.data && (
             <>
               <Text style={styles.label}>{stageRoomLabel(t, 'editRoomTitle')}</Text>

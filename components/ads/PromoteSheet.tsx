@@ -1,6 +1,7 @@
 /** Make an ad: add a picture, add a link, choose a budget, pay. */
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
@@ -194,7 +195,7 @@ function Promote({ draft, budget, leaving, onClose, onBusy, onStep }: Omit<Props
         <AdSizes />
         <Text style={adStyles.muted}>{t("ads.sizesHint")}</Text>
         <Text style={adStyles.strong}>{t("ads.orPost")}</Text>
-        {posts.isLoading ? <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 32 }} /> : !mine.length ? (
+        {posts.isLoading ? <PageContentSkeleton section shape="tiles" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} /> : !mine.length ? (
           <PageEmpty icon="ads" title={posts.isError ? t("ads.postsFailed") : t("ads.noPosts")}
             action={posts.isError ? <KitButton label={t("common.retry")} onPress={() => void posts.refetch()} /> : undefined} />
         ) : (

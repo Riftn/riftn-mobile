@@ -539,8 +539,8 @@ export default function MiniAppScreen() {
           </View>
         ) : app.badge === "dev" ? (
           <View style={[styles.badge, styles.badgeDev]}>
-            <Icon name="Wrench" size={12} color="#C4B5FD" />
-            <Text style={[styles.badgeLabel, { color: "#C4B5FD" }]}>{t("miniApps.badge.dev")}</Text>
+            <Icon name="Wrench" size={12} color="#D4D4D8" />
+            <Text style={[styles.badgeLabel, { color: "#D4D4D8" }]}>{t("miniApps.badge.dev")}</Text>
           </View>
         ) : null}
       </View>
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   badgeVerified: { backgroundColor: "rgba(14,165,233,0.15)" },
   badgeUnreviewed: { backgroundColor: "rgba(245,158,11,0.15)" },
-  badgeDev: { backgroundColor: "rgba(139,92,246,0.15)" },
+  badgeDev: { backgroundColor: "rgba(255,255,255,0.1)" },
   badgeLabel: { fontSize: 11, fontWeight: "500" },
   body: { flex: 1 },
   web: { flex: 1, backgroundColor: "#000" },

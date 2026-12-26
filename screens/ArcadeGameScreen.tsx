@@ -63,6 +63,7 @@ import { useAuth } from "../context/AuthContext";
 import { getAuthToken } from "../libs/auth.utils";
 import { parsePresenceRequest } from "../libs/map-presence";
 import env from "../config/env";
+import EmptyArt from "../components/ui/EmptyArt";
 
 const MAP_PRESENCE_ENDPOINT = `${env.SUPABASE_URL}/functions/v1/map-presence`;
 /** One decimal place of a degree, about 10 km. */
@@ -207,7 +208,7 @@ const NotInTheArcade = ({ slug, onBack }: { slug?: string; onBack: () => void })
   const { t } = useTranslation();
   return (
     <View style={styles.panel}>
-      <Icon name="Gamepad2" size={30} color="#52525B" />
+      <EmptyArt icon="arcade" />
       <Text style={styles.panelBody}>
         <Trans i18nKey="arcade.noGameCalled" values={{ slug }} components={{ slug: <Text style={styles.panelSlug} /> }} />
       </Text>

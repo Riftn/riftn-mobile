@@ -1,6 +1,6 @@
 import React, { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, Modal, Pressable, Image, ScrollView, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { ChainId, chainIcons } from "../../config/constants";
@@ -8,6 +8,7 @@ import { SOLANA_MAINNET_CHAIN_ID } from "../../config/solana.constants";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import SheetModal from "../ui/SheetModal";
 
 export interface ChainOption {
   id: number;
@@ -131,15 +132,12 @@ const ChainSelectorComponent: React.FC<ChainSelectorProps> = ({
         )}
       </TouchableOpacity>
 
-      <Modal
+      <SheetModal
         visible={open}
-        transparent
-        animationType="slide"
-        statusBarTranslucent
+        backdrop={<SheetBackdrop backdrop={backdrop} />}
         onRequestClose={() => setOpen(false)}
       >
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <SheetBackdrop backdrop={backdrop} />
           <Pressable
             style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}
             onPress={() => {}}
@@ -178,7 +176,7 @@ const ChainSelectorComponent: React.FC<ChainSelectorProps> = ({
             </ScrollView>
           </Pressable>
         </Pressable>
-      </Modal>
+      </SheetModal>
     </>
   );
 };
@@ -241,7 +239,6 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: "transparent",
     justifyContent: "flex-end",
   },
   sheet: {
@@ -265,22 +262,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 12,
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    marginBottom: 8,
-  },
-  rowActive: {
-    backgroundColor: "rgba(255,255,255,0.12)",
-    borderColor: "rgba(255,255,255,0.2)",
-  },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, paddingHorizontal: 10, paddingVertical: 10, borderRadius: 10 },
+  rowActive: { backgroundColor: "rgba(255,255,255,0.1)" },
   rowUnavailable: {
     opacity: 0.45,
   },

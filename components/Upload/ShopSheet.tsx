@@ -170,9 +170,7 @@ export default function ShopSheet({
                 disabled={full}
                 onPress={() => toggleListing(listing.id)}
                 activeOpacity={0.8}
-                className={`flex-row items-center p-2.5 rounded-xl border mb-2 ${
-                  picked ? "bg-white/15 border-white/25" : "bg-white/[0.02] border-white/10"
-                }`}
+                className={`flex-row items-center p-2.5 rounded-lg mb-1 ${picked ? "bg-white/[0.12]" : ""}`}
                 style={full ? { opacity: 0.4 } : undefined}
               >
                 <View

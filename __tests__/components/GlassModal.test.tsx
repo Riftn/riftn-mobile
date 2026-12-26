@@ -319,6 +319,30 @@ it.each([false, true])('only hands an ongoing scroll to opted-in drawers, handof
   expect(close).toHaveBeenCalledTimes(1);
 });
 
+it('draws that part as soon as a field takes focus, so the drawer leaves with the keyboard', () => {
+  const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation((() => 1) as any);
+  const platform = jest.requireMock('react-native').Platform;
+  platform.OS = 'android';
+  const { act } = jest.requireActual('@testing-library/react-native');
+  try {
+    const sheet = <GlassModal visible presentation="bottom" onClose={jest.fn()}><View /></GlassModal>;
+    const screen = render(sheet);
+    const inset = () => screen.UNSAFE_getAllByType('AnimatedView' as any)
+      .map((node) => Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean)))
+      .find((style) => style.maxHeight !== undefined)!.paddingBottom;
+    const front = screen.UNSAFE_getAllByType('View' as any).find((node) => node.props.onFocus)!;
+    act(() => front.props.onFocus());
+    act(() => mockKeyboardListeners.keyboardDidShow({ endCoordinates: { height: 300, screenY: 500 } }));
+    screen.rerender(sheet);
+    // No frame has run: the event itself lifted it.
+    expect(inset()).toBe(0);
+    screen.unmount();
+  } finally {
+    raf.mockRestore();
+    platform.OS = 'ios';
+  }
+});
+
 it('pulls the drawer by its pinned header while the list under it is scrolled', () => {
   const close = jest.fn();
   const screen = render(

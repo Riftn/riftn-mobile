@@ -21,6 +21,7 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
+import FloatingBarSurface from "../ui/FloatingBarSurface";
 import { useStages } from "../../context/StageContext";
 import { stopRadio, toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { getCountryFlag, getPrimaryTags } from "../../libs/radio-browser";
@@ -43,6 +44,7 @@ const RadioMiniPlayer: React.FC = () => {
 
   return (
     <View style={[styles.container, theme === 'glass' && skin?.card, liveBarShowing && styles.aboveLiveBar]}>
+      <FloatingBarSurface radius={17} />
       <View style={styles.logo}>
         {logo && failedLogoUri !== logo ? (
           <Image source={{ uri: logo }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setFailedLogoUri(logo)} />
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 18,
     backgroundColor: "#0C0C0E",
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
     flexDirection: "row",

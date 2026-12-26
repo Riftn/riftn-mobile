@@ -78,10 +78,9 @@ export function parseBuyAlert(content: string | null | undefined): BuyAlertData 
   return result;
 }
 
-function Row({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View className="flex-row items-center gap-1.5 flex-wrap">
-      <Text className="text-sm">{icon}</Text>
       <Text className="text-zinc-400 text-xs">{label}</Text>
       {children}
     </View>
@@ -113,14 +112,14 @@ export const BuyAlertCard = memo(function BuyAlertCard({ data, time }: { data: B
         <Text className="text-zinc-500 text-[10px] ml-auto">{time}</Text>
       </View>
       <View className="gap-1.5">
-        <Row icon="💸" label={t("communities.buyAlert.spent", { defaultValue: "Spent:" })}>
+        <Row label={t("communities.buyAlert.spent", { defaultValue: "Spent:" })}>
           <Text className="text-white font-semibold text-xs">
             {data.ethSpent > 0 ? `${data.ethSpent.toFixed(4)} ETH` : usd(spentUsd)}
             {data.ethSpent > 0 && data.ethUsd > 0 ? <Text className="text-zinc-400 font-normal">{` (${usd(data.ethUsd)})`}</Text> : null}
           </Text>
         </Row>
-        <Row icon="🟢" label={t("communities.buyAlert.buyer", { defaultValue: "Buyer:" })}>
-          <Text className="text-blue-400 text-xs" onPress={() => { if (data.buyerAddress) open(`${explorer}/address/${data.buyerAddress}`); }}>
+        <Row label={t("communities.buyAlert.buyer", { defaultValue: "Buyer:" })}>
+          <Text className="text-white text-xs" onPress={() => { if (data.buyerAddress) open(`${explorer}/address/${data.buyerAddress}`); }}>
             {data.shortBuyer}
           </Text>
           {!!data.txHash && (
@@ -130,18 +129,18 @@ export const BuyAlertCard = memo(function BuyAlertCard({ data, time }: { data: B
           )}
         </Row>
         {data.newBalance > 0 && (
-          <Row icon="🔼" label={t("communities.buyAlert.balance", { defaultValue: "Balance:" })}>
+          <Row label={t("communities.buyAlert.balance", { defaultValue: "Balance:" })}>
             <Text className="text-white font-semibold text-xs">
               {tokens(data.newBalance)}
               {data.balanceChangePct > 0 ? <Text className="text-zinc-400 font-normal">{` (+${data.balanceChangePct.toFixed(2)}%)`}</Text> : null}
             </Text>
           </Row>
         )}
-        <Row icon="💲" label={t("communities.buyAlert.price", { defaultValue: "Price:" })}>
+        <Row label={t("communities.buyAlert.price", { defaultValue: "Price:" })}>
           <Text className="text-white font-semibold text-xs">{fmtPrice(data.priceUsd)}</Text>
         </Row>
         {data.marketCapUsd != null && (
-          <Row icon="📊" label={t("communities.buyAlert.marketCap", { defaultValue: "Market cap:" })}>
+          <Row label={t("communities.buyAlert.marketCap", { defaultValue: "Market cap:" })}>
             <Text className="text-white font-semibold text-xs">{usd(data.marketCapUsd, 0)}</Text>
           </Row>
         )}

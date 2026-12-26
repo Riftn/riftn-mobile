@@ -27,7 +27,7 @@ import { useBannedAccount } from "../hooks/useBannedAccount";
 import { useGateToHome } from "../hooks/useGateToHome";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
-import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
+import { isPuttingPageBack, mayPutPageBack, noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, setPuttingPageBack, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
 import { holdThemeBackdrop } from "../libs/themeBackdrop";
 import { isProfileCovering } from "../libs/profileCover";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
@@ -287,8 +287,8 @@ function AppNavigatorContent() {
           // instead of following the finger.
           animation: Platform.OS === 'android'
             // Under a profile that is still up: no entrance to see.
-            ? reducedMotion || isProfileCovering() ? 'none' : 'fade_from_bottom'
-            : reducedMotion ? 'default' : 'simple_push',
+            ? reducedMotion || isProfileCovering() || isPuttingPageBack() ? 'none' : 'fade_from_bottom'
+            : isPuttingPageBack() ? 'none' : reducedMotion ? 'default' : 'simple_push',
           animationDuration: IOS_PAGE_OPEN_MS,
           animationMatchesGesture: Platform.OS === 'ios' && !reducedMotion,
           // iPhone: a left-to-right swipe anywhere on a page goes back, not
@@ -1154,19 +1154,30 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
     }
   }), [openDrawer, closeDrawer]);
   useEffect(() => {
-    const offAction = navigationRef.addListener("__unsafe_action__", (e: any) => {
-      noteNavigationAction(e?.data?.action?.type, e?.data?.noop);
-    });
-    const offState = navigationRef.addListener("state", () => {
+    let settled: ReturnType<typeof setTimeout> | undefined;
+    const goBackToOrigin = () => {
       if (!navigationRef.isReady()) return;
       const origin = onNavigationState(navigationRef.getRootState() as any);
       if (!origin) return;
-      if (origin.kind === "menu") openDrawer();
-      else (navigationRef.navigate as (name: string, params?: Record<string, unknown>) => void)(origin.name, origin.params);
+      if (origin.kind === "menu") { openDrawer(); return; }
+      setPuttingPageBack(true);
+      clearTimeout(settled);
+      settled = setTimeout(() => setPuttingPageBack(false), 400);
+      (navigationRef.navigate as (name: string, params?: Record<string, unknown>) => void)(origin.name, origin.params);
+    };
+    const offAction = navigationRef.addListener("__unsafe_action__", (e: any) => {
+      noteNavigationAction(e?.data?.action?.type, e?.data?.noop);
+      // The "state" event comes after the screen has changed: Home stood there
+      // first and the page then slid in over it. Right behind the Back itself
+      // both changes reach the screen as one.
+      if (!e?.data?.noop && mayPutPageBack(e?.data?.action?.type)) queueMicrotask(goBackToOrigin);
     });
+    const offState = navigationRef.addListener("state", goBackToOrigin);
     return () => {
       offAction();
       offState();
+      clearTimeout(settled);
+      setPuttingPageBack(false);
     };
   }, [openDrawer]);
 }

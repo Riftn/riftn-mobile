@@ -19,6 +19,7 @@ import { toastError, toastSuccess } from "../libs";
 import { openExternalLink } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { AI_APPS, MCP_URL, PERSONAL_KEYS_URL } from "../config/connect-ai";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 function Steps({ items }: { items: string[] }) {
   return (
@@ -53,7 +54,7 @@ export default function ConnectScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("nav.connectAi")} />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         <PageSection>

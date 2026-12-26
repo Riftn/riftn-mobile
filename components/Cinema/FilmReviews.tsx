@@ -7,7 +7,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * than an empty list that reads as "nobody has reviewed this".
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -23,6 +23,7 @@ import {
 } from "../../services/film-reviews.service";
 import type { JustWatchTitleDetail, ObjectType } from "../../services/justwatch.service";
 import { PersonName } from "../../components/common/PersonName";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const MAX_BODY = 4000;
 
@@ -151,10 +152,7 @@ export default function FilmReviews({
       </View>
 
       {isPending && (
-        <View style={styles.loading}>
-          <ActivityIndicator size="small" color="#71717A" />
-          <Text style={styles.small}>{t("cinema.loadingReviews")}</Text>
-        </View>
+        <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       )}
 
       {me ? (
@@ -231,7 +229,6 @@ const styles = StyleSheet.create({
   stars: { flexDirection: "row", alignItems: "center", gap: 2 },
   small: { color: "#71717A", fontSize: 12 },
   muted: { color: "#A1A1AA", fontSize: 14 },
-  loading: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
   composer: { marginTop: 14, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", padding: 14 },
   rateRow: { flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" },
   input: {

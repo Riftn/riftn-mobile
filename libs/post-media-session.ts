@@ -21,6 +21,10 @@ export interface PostMediaSession<T> {
 
 const sessions = new Map<string, PostMediaSession<any>>();
 const GRACE_MS = 2000;
+// A player made while a card is being drawn has no claim until that card is on
+// screen, and on a busy phone the two are more than the normal grace apart. It
+// was released in between, and the card that then touched it vanished from Home.
+const DRAWING_MS = 20000;
 const MAX_PARKED = 2;
 let trimTimer: ReturnType<typeof setTimeout> | undefined;
 let releases = 0;
@@ -43,7 +47,7 @@ function disposeSession<T>(key: string, session: PostMediaSession<T>) {
 
 function scheduleRelease<T>(key: string, session: PostMediaSession<T>) {
   clearTimeout(session.timer);
-  session.timer = setTimeout(() => disposeSession(key, session), GRACE_MS);
+  session.timer = setTimeout(() => disposeSession(key, session), session.claimed ? GRACE_MS : DRAWING_MS);
   // A list that remounts lets go of every cell and claims them again in the
   // same pass. Trimming inside that pass released the clip on screen, which
   // then started over from zero, so wait until the new cells have claimed.

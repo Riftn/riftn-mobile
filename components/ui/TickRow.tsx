@@ -3,6 +3,13 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Icon from "./Icon";
 
+/** The box alone, for a row that draws its own words and takes the tap itself. */
+export const Tick = ({ checked }: { checked: boolean }) => (
+  <View style={[styles.tick, checked && styles.tickOn]}>
+    {checked ? <Icon name="Check" size={13} color="#09090B" strokeWidth={3.5} /> : null}
+  </View>
+);
+
 const TickRow: React.FC<{
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -22,9 +29,7 @@ const TickRow: React.FC<{
     testID={testID}
   >
     <View style={[styles.row, boxed && styles.boxed, !hint && styles.middle]}>
-      <View style={[styles.tick, checked && styles.tickOn]}>
-        {checked ? <Icon name="Check" size={13} color="#09090B" strokeWidth={3.5} /> : null}
-      </View>
+      <Tick checked={checked} />
       <View style={styles.words}>
         <Text style={[styles.label, !!hint && styles.strong]}>{label}</Text>
         {hint ? <Text style={styles.hint}>{hint}</Text> : null}

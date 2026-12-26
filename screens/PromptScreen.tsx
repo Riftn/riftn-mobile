@@ -7,11 +7,11 @@ import { useSwipeBackAction } from '../hooks/useSwipeBack';
  * Native port of web's feed-prompting flow. On web this is two pieces:
  * `pages/PromptLanding.tsx` (the "What do you want to see?" landing) which
  * redirects to `/app?prompt=…`, and `components/app/feeds/PromptFlowModal.tsx`
- * which then runs input → analysing → tune and writes the resulting categories
- * back onto the home feed.
+ * which then runs input, then tune, and writes the resulting categories back
+ * onto the home feed.
  *
  * Mobile has no equivalent of a URL query param handoff, so both halves live
- * here: the landing collects the prompt, the same three stages run in place,
+ * here: the landing collects the prompt, the same two stages run in place,
  * and Save applies the result to HomeScreen via `promptFeedEvents`.
  *
  * One real difference from web: web's home feed holds `selectedCategories`
@@ -31,14 +31,12 @@ import {
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
-  Easing,
-  Animated as RNAnimated,
   BackHandler,
 } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import Icon, { type IconName } from "../components/ui/Icon";
+import Icon from "../components/ui/Icon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getCategoriesCached } from "../services/nft.service";
 import { scorePromptAgainstCategories, CategoryWeight } from "../libs/promptFeed";
@@ -51,20 +49,7 @@ import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { SceneGlass, ScenePane } from "../components/page/PageKit";
 
-type Stage = "input" | "analysing" | "tune";
-
-/** Same nine orbit icons as web's ORBIT_ICONS, in the same order. */
-const ORBIT_ICONS: IconName[] = [
-  "Sparkles",
-  "Cpu",
-  "Atom",
-  "Gamepad2",
-  "Trophy",
-  "Music2",
-  "Film",
-  "Image",
-  "Radio",
-];
+type Stage = "input" | "tune";
 
 /** Same five suggestion slots as web's SUGGESTION_KEYS. */
 const SUGGESTION_KEYS = [
@@ -74,57 +59,6 @@ const SUGGESTION_KEYS = [
   "promptFeed.suggestion4",
   "promptFeed.suggestion5",
 ] as const;
-
-/** Web fakes the analysis with a 1400ms timer; matched here. */
-const ANALYSE_MS = 1400;
-const ORBIT_RADIUS = 72;
-
-function AnalysingOrbit() {
-  const spin = useRef(new RNAnimated.Value(0)).current;
-
-  useEffect(() => {
-    const loop = RNAnimated.loop(
-      RNAnimated.timing(spin, {
-        toValue: 1,
-        duration: 8000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [spin]);
-
-  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
-  const counterRotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "-360deg"] });
-
-  return (
-    <View style={styles.orbitWrap}>
-      <View style={styles.orbitRing} />
-      <RNAnimated.View style={[styles.orbitLayer, { transform: [{ rotate }] }]}>
-        {ORBIT_ICONS.slice(0, 6).map((name, i) => {
-          const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-          const x = Math.cos(angle) * ORBIT_RADIUS;
-          const y = Math.sin(angle) * ORBIT_RADIUS;
-          return (
-            <RNAnimated.View
-              key={name}
-              style={[
-                styles.orbitNode,
-                { transform: [{ translateX: x }, { translateY: y }, { rotate: counterRotate }] },
-              ]}
-            >
-              <Icon name={name} size={16} color="#FFFFFF" />
-            </RNAnimated.View>
-          );
-        })}
-      </RNAnimated.View>
-      <View style={styles.orbitCore}>
-        <Icon name="Sparkles" size={24} color="#FFFFFF" />
-      </View>
-    </View>
-  );
-}
 
 export default function PromptScreen() {
   // The header is a sibling of the KeyboardAvoidingView inside the root View,
@@ -146,10 +80,8 @@ export default function PromptScreen() {
   // "still loading" from "nothing came back".
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const inputRef = useRef<TextInput>(null);
-  const analysisTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleBack = useCallback(() => {
-    if (analysisTimer.current) clearTimeout(analysisTimer.current);
     if (stage !== "input") setStage("input");
     else if (navigation.canGoBack()) navigation.goBack();
     else navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true });
@@ -162,15 +94,6 @@ export default function PromptScreen() {
     const subscription = BackHandler.addEventListener("hardwareBackPress", handleBack);
     return () => subscription.remove();
   }, [handleBack]));
-
-  useEffect(() => () => {
-    if (analysisTimer.current) clearTimeout(analysisTimer.current);
-  }, []);
-
-  // Keep latest categories in a ref so the deferred timer always scores against
-  // fresh data — same guard web uses via `categoriesRef`.
-  const categoriesRef = useRef(categories);
-  categoriesRef.current = categories;
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -207,14 +130,10 @@ export default function PromptScreen() {
       const v = (value ?? text).trim();
       if (!v) return;
       setText(v);
-      setStage("analysing");
-      if (analysisTimer.current) clearTimeout(analysisTimer.current);
-      analysisTimer.current = setTimeout(() => {
-        setWeights(scorePromptAgainstCategories(v, categoriesRef.current));
-        setStage("tune");
-      }, ANALYSE_MS);
+      setWeights(scorePromptAgainstCategories(v, categories));
+      setStage("tune");
     },
-    [text, setText],
+    [text, setText, categories],
   );
 
   const handleWeightChange = useCallback((id: string, weight: number) => {
@@ -310,22 +229,9 @@ export default function PromptScreen() {
             </>
           )}
 
-          {stage === "analysing" && (
-            <View style={styles.analysing}>
-              <AnalysingOrbit />
-              <Text style={styles.analysingText}>
-                {t("promptFeed.analysing")}
-              </Text>
-            </View>
-          )}
-
           {stage === "tune" && (
             <View style={styles.tune}>
               <Text style={styles.title}>{t("promptFeed.timelineReady")}</Text>
-              <Text style={styles.subtitle}>
-                {t("promptFeed.dragToTune")}
-              </Text>
-
               {weights.length === 0 ? (
                 categoriesLoaded && categories.length === 0 ? (
                   <View style={styles.loadFailed}>
@@ -343,11 +249,8 @@ export default function PromptScreen() {
                 )
               ) : (
                 <ScenePane style={styles.sliders}>
-                  {weights.map((w, idx) => (
+                  {weights.map((w) => (
                     <View key={w.id} style={styles.sliderRow}>
-                      <View style={styles.sliderIcon}>
-                        <Icon name={ORBIT_ICONS[idx % ORBIT_ICONS.length]} size={16} color="#FFFFFF" />
-                      </View>
                       <Text style={styles.sliderLabel} numberOfLines={1}>
                         {w.name}
                       </Text>
@@ -453,50 +356,6 @@ const styles = StyleSheet.create({
   skip: { marginTop: 24, paddingVertical: 8 },
   skipText: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
 
-  analysing: { alignItems: "center", paddingTop: 40, gap: 24 },
-  orbitWrap: { width: 176, height: 176, alignItems: "center", justifyContent: "center" },
-  orbitRing: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  orbitLayer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  orbitNode: {
-    position: "absolute",
-    width: 40,
-    height: 40,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  orbitCore: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  analysingText: { color: "rgba(255,255,255,0.6)", fontSize: 13.5 },
-
   tune: { width: "100%", alignItems: "center" },
   loadFailed: { alignItems: "center", gap: 14, marginTop: 8 },
   loadFailedText: { color: "#A1A1AA", fontSize: 13.5, lineHeight: 20, textAlign: "center" },
@@ -513,17 +372,7 @@ const styles = StyleSheet.create({
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   sliders: { width: "100%", gap: 14, marginTop: 4 },
   sliderRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  sliderIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  sliderLabel: { color: "#FFFFFF", fontSize: 13, width: 76 },
+  sliderLabel: { color: "#FFFFFF", fontSize: 13, width: 104 },
   slider: { flex: 1, height: 32 },
   sliderValue: {
     color: "rgba(255,255,255,0.6)",

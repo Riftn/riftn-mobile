@@ -18,6 +18,7 @@ import {
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import EmptyArt from "../ui/EmptyArt";
 /** Where a chat's search reads from: the public chat by default, or a group's table. */
 export type ChatSearchSource = (params: { q?: string; from?: string; before?: string }) => Promise<LiveChatSearchResponse>;
 
@@ -266,7 +267,7 @@ export default function LiveChatSearch({ filters, text, person, search, activeId
     <PageContentSkeleton section count={6} style={{ paddingVertical: 12 }} />
   ) : search.failed || nothing ? (
     <View className="items-center px-6 pt-16">
-      <Icon name="Search" size={40} color="rgba(255,255,255,0.18)" />
+      <EmptyArt icon="search" />
       <Text className="text-white text-sm font-semibold mt-3">
         {search.failed ? t("chatSearch.failed", { defaultValue: "Search could not load" }) : t("publicChat.noResults")}
       </Text>

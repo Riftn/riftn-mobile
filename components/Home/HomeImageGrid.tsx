@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import { useTranslation } from "react-i18next";
@@ -7,7 +8,6 @@ import {
   FlatList,
   Platform,
   TouchableOpacity,
-  useWindowDimensions,
   StyleSheet,
   Text,
   NativeSyntheticEvent,
@@ -43,6 +43,7 @@ import { RouteBusyMark } from "../../context/RouteBusyContext";
 import { growingPage, MOST_TILES, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
 import { useWarmAhead } from "../../hooks/useWarmAhead";
+import EmptyArt from "../ui/EmptyArt";
 
 export interface HomeImageGridHandle {
   scrollToTopAndRefresh: () => void;
@@ -263,7 +264,7 @@ const GridRow = memo<GridRowProps>(({ row, data, onItemPress, m, store }) => {
 );
 
 const GridSkeleton: React.FC = () => {
-  const { small: SMALL_SIZE, big: BIG_SIZE } = gridMetrics(useWindowDimensions().width);
+  const { small: SMALL_SIZE, big: BIG_SIZE } = gridMetrics(useUprightWindow().width);
   return (
     <View>
       <RouteBusyMark />
@@ -320,7 +321,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
   const { t } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
   const { isMinimal } = useAppTheme();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useUprightWindow();
   const metrics = useMemo(() => gridMetrics(screenWidth), [screenWidth]);
   const listRef = useRef<FlatList>(null);
   const prevYRef = useRef(0);
@@ -571,7 +572,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
         ListEmptyComponent={
           !initialLoading && !loadingMore ? (
             <View className="flex-1 items-center justify-center py-20">
-              <Icon name="Image" size={48} color="#555" />
+              <EmptyArt icon="images" />
               <Text className="text-theme-neutrals-400 text-sm mt-4">{t("feed.noImagesFound")}</Text>
             </View>
           ) : null

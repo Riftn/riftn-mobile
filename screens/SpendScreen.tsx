@@ -21,6 +21,7 @@ import {
 } from '../libs/spend';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { errorLine } from '../libs/friendly-error';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const percent = (span: number): DimensionValue => ((span * 100 / 6) + '%') as DimensionValue;
 
@@ -355,7 +356,7 @@ export default function SpendScreen() {
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader title={t('games.spend.title')} icon="arcade" />
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
           <ScenePane edge><Text className="text-theme-neutrals-400" style={styles.disclaimer}>{t('games.spend.disclaimer')}</Text></ScenePane>
           {gameId ? <Game key={gameId + ':' + (wallet ?? '')} id={gameId} wallet={wallet} signIn={signIn} /> : (
             <>

@@ -93,6 +93,7 @@ import { writeContractAA } from "../libs/aa.write";
 import { supportedTokens } from "../config/constants";
 import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
+import CoverHold, { useCoverHold } from "../components/Communities/CoverHold";
 import CommunityPageSkeleton from "../components/Communities/CommunityPageSkeleton";
 import { ChatLinesSkeleton } from "../components/LiveChat/ChatLinesSkeleton";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
@@ -102,6 +103,7 @@ import { holdPerson } from "../libs/item-menu";
 import { ConfirmTick } from "../components/ui/ConfirmTick";
 import { haptic } from "../libs/haptics";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -149,6 +151,7 @@ const CommunityDetailScreen: React.FC = () => {
     return () => clearTimeout(timer);
   }, [welcome, actionLoading]);
   const [tab, setTab] = useState<Tab>(route.params?.tab === "chat" ? "chat" : "posts");
+  const coverHold = useCoverHold(tab);
   // Search inside the chat tab: the public chat's search box, reading this
   // community's messages. Picking a result opens the chat on that message.
   const [searchOpen, setSearchOpen] = useState(false);
@@ -290,6 +293,9 @@ const CommunityDetailScreen: React.FC = () => {
           ? getPinnedCommunities(walletAddress).catch(() => null)
           : Promise.resolve([]),
       ]);
+      // The tab a group or a community starts on goes in with it: chosen a
+      // moment later, a group showed its posts first and then its chat.
+      if (loadedSlugRef.current !== slug && !askedTab) setTab(communityKindOf(c) === "community" || isPublicChatCommunity(c.id) ? "posts" : "chat");
       loadedSlugRef.current = slug;
       setCommunity(c);
       setMembership(mem);
@@ -306,7 +312,7 @@ const CommunityDetailScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [slug, walletAddress, isBootLoading]);
+  }, [slug, walletAddress, isBootLoading, askedTab]);
 
   // Picture and banner. Web edits them by clicking the header; here the same
   // taps open the photo library for anyone holding change_info.
@@ -570,7 +576,8 @@ const CommunityDetailScreen: React.FC = () => {
   if (loading) {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
-        <ScreenHeader title={t("communities.title")} />
+        {/* A group's bar carries its own name, so nothing is written before it is known. */}
+        <ScreenHeader title="" />
         <CommunityPageSkeleton />
       </View>
     );
@@ -673,53 +680,57 @@ const CommunityDetailScreen: React.FC = () => {
     </View>
   );
 
-  const HeaderBlock = (
-    <View onLayout={headerDrawn ? undefined : () => requestAnimationFrame(() => setHeaderDrawn(true))}>
-      <View style={styles.bannerWrap}>
+  const cover = (
+    <View style={styles.bannerWrap}>
+      <TouchableOpacity
+        activeOpacity={canEditBranding ? 0.8 : 1}
+        disabled={!canEditBranding || !!brandingBusy}
+        onPress={() => changeBranding("banner")}
+        accessibilityRole={canEditBranding ? "button" : undefined}
+        accessibilityLabel={canEditBranding ? t("communities.changeBanner", { defaultValue: "Change banner" }) : undefined}
+        style={styles.banner}
+      >
+        {community.banner_url ? (
+          <>
+            <SkeletonBlock style={[StyleSheet.absoluteFillObject, { borderRadius: 0 }]} />
+            <Image source={storageImageSource(community.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
+          </>
+        ) : (
+          <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />
+        )}
+        {canEditBranding && (
+          <View style={styles.bannerEditBadge} pointerEvents="none">
+            {brandingBusy === "banner" ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="Camera" size={14} color="#fff" />}
+          </View>
+        )}
+      </TouchableOpacity>
+      <View style={styles.avatarOverlay}>
         <TouchableOpacity
           activeOpacity={canEditBranding ? 0.8 : 1}
           disabled={!canEditBranding || !!brandingBusy}
-          onPress={() => changeBranding("banner")}
+          onPress={() => changeBranding("avatar")}
           accessibilityRole={canEditBranding ? "button" : undefined}
-          accessibilityLabel={canEditBranding ? t("communities.changeBanner", { defaultValue: "Change banner" }) : undefined}
-          style={styles.banner}
+          accessibilityLabel={canEditBranding ? t("communities.changeAvatar", { defaultValue: "Change picture" }) : undefined}
+          style={styles.avatarBox}
         >
-          {community.banner_url ? (
-            <>
-              <SkeletonBlock style={[StyleSheet.absoluteFillObject, { borderRadius: 0 }]} />
-              <Image source={storageImageSource(community.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
-            </>
+          {community.avatar_url ? (
+            <Image source={storageImageSource(community.avatar_url, 72)} style={styles.avatar} contentFit="cover" />
           ) : (
-            <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />
+            <Icon name="Users" size={28} color="#808089" />
           )}
           {canEditBranding && (
-            <View style={styles.bannerEditBadge} pointerEvents="none">
-              {brandingBusy === "banner" ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="Camera" size={14} color="#fff" />}
+            <View style={styles.avatarEditBadge} pointerEvents="none">
+              {brandingBusy === "avatar" ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="Camera" size={12} color="#fff" />}
             </View>
           )}
         </TouchableOpacity>
-        <View style={styles.avatarOverlay}>
-          <TouchableOpacity
-            activeOpacity={canEditBranding ? 0.8 : 1}
-            disabled={!canEditBranding || !!brandingBusy}
-            onPress={() => changeBranding("avatar")}
-            accessibilityRole={canEditBranding ? "button" : undefined}
-            accessibilityLabel={canEditBranding ? t("communities.changeAvatar", { defaultValue: "Change picture" }) : undefined}
-            style={styles.avatarBox}
-          >
-            {community.avatar_url ? (
-              <Image source={storageImageSource(community.avatar_url, 72)} style={styles.avatar} contentFit="cover" />
-            ) : (
-              <Icon name="Users" size={28} color="#808089" />
-            )}
-            {canEditBranding && (
-              <View style={styles.avatarEditBadge} pointerEvents="none">
-                {brandingBusy === "avatar" ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="Camera" size={12} color="#fff" />}
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
       </View>
+    </View>
+  );
+
+  const HeaderBlock = (
+    <View onLayout={headerDrawn ? undefined : () => requestAnimationFrame(() => setHeaderDrawn(true))}>
+      {cover}
 
       <ScenePane style={flat ? undefined : styles.words}>
       <View className="px-4 pt-12 pb-3">
@@ -924,7 +935,7 @@ const CommunityDetailScreen: React.FC = () => {
   );
 
   return (
-    <View className="flex-1 bg-theme-neutrals-900">
+    <View className="flex-1 bg-theme-neutrals-900" onTouchMove={coverHold.holding ? coverHold.release : undefined}>
       <CatchUpSheet
         visible={catchUpOpen}
         onClose={() => setCatchUpOpen(false)}
@@ -1011,8 +1022,10 @@ const CommunityDetailScreen: React.FC = () => {
           </View>
         ) : undefined}
       />
+      <CoverHold shown={coverHold.holding && tab !== "chat"}>{cover}</CoverHold>
       {tab === "posts" ? (
         <View className="flex-1">
+          <View collapsable={false} style={{ flex: 1, opacity: headerDrawn ? 1 : 0 }}>
           {community.is_private && !isMember ? <ScrollView showsVerticalScrollIndicator={false}>{HeaderBlock}<View style={styles.joinFirst}><PageEmpty title={t('communities.joinToSeePosts')} /></View></ScrollView> : <CommunityFeedRoute
             communityId={community.id}
             wallet={walletAddress || null}
@@ -1022,6 +1035,7 @@ const CommunityDetailScreen: React.FC = () => {
             isMember={isMember}
             listHeader={HeaderBlock}
           />}
+          </View>
           {/* A list draws nothing until it has measured itself, so the page went
               blank between its placeholder and its header. */}
           {!headerDrawn && <View pointerEvents="none" style={StyleSheet.absoluteFill}><CommunityPageSkeleton /></View>}
@@ -1069,7 +1083,7 @@ const CommunityDetailScreen: React.FC = () => {
           className="flex-1"
           data={pagedMembers}
           keyExtractor={(m) => m.id}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}
           ListHeaderComponent={HeaderBlock}
@@ -1078,7 +1092,7 @@ const CommunityDetailScreen: React.FC = () => {
           }}
           onEndReachedThreshold={PAGE_LEAD}
           ListEmptyComponent={
-            <Text className="text-zinc-400 text-center py-8">{t("communities.noMembers")}</Text>
+            <ScenePane><Text className="text-zinc-400 text-center py-8">{t(community.is_private && !isMember ? "communities.joinToSeeMembers" : "communities.noMembers")}</Text></ScenePane>
           }
           renderItem={({ item: m, index }) => {
             const muted = !!m.muted_until && new Date(m.muted_until).getTime() > Date.now();
@@ -1141,14 +1155,14 @@ const CommunityDetailScreen: React.FC = () => {
         >
           <ScrollView
             className="flex-1"
-            contentContainerStyle={{ paddingBottom: 80 }}
+            contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
             keyboardShouldPersistTaps="handled"
             refreshControl={refreshControl}
             showsVerticalScrollIndicator={false}
           >
             {HeaderBlock}
             {tab === "about" && (
-              <ScenePane><View className="px-4 pt-2">
+              <ScenePane><View className="px-4 pt-2 pb-4">
                 <TopHolders community={community} />
 
                 {abilities.can("change_info") ? (

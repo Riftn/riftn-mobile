@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import Animated from "react-native-reanimated";
 import React, {
   useCallback,
@@ -12,7 +13,6 @@ import {
   FlatList,
   ListRenderItemInfo,
   View,
-  useWindowDimensions,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
 } from "react-native";
@@ -206,7 +206,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
 
   const tallGrid = grid && tall;
   // Phones fit 3 tall tiles across (more videos at a glance); tablets keep 2.
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useUprightWindow();
   const tallColumns = screenWidth >= 768 ? 2 : 3;
   // ⋮ on a tall tile opens that post's full menu. A card for it is mounted
   // out of sight and shows only the menu and its sheets (as on the All tab).

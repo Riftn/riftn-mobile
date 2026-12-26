@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 import { toastError, toastSuccess } from "../../libs";
+import ConfirmModal from "../common/ConfirmModal";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
   DESTINATION_PLATFORMS,
@@ -66,6 +67,9 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
     onSuccess: replace,
     onError: (e: Error) => toastError(e?.message || t("liveStudio.destinations.saveFailed")),
   });
+  // The key would have to be fetched and typed in again, so ask first.
+  const [asked, setAsked] = useState<StreamDestination | null>(null);
+  const [asking, setAsking] = useState(false);
   const remove = useMutation({
     mutationFn: removeDestination,
     onSuccess: (_, id) =>
@@ -99,7 +103,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
         adding ? null : <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.destinations.empty")}</Text>
       ) : (
         rows.map((row) => (
-          <View key={row.id} className="flex-row items-center gap-3 rounded-xl border border-theme-neutrals-700 px-3 py-2.5">
+          <View key={row.id} className="flex-row items-center gap-3 py-2.5">
             <View className={`w-2.5 h-2.5 rounded-full ${DOT[row.state] ?? DOT.idle}`} />
             <View className="flex-1 min-w-0">
               <Text className="text-white text-sm" numberOfLines={1}>
@@ -118,12 +122,22 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
               onValueChange={(on) => toggle.mutate({ id: row.id, on })}
               accessibilityLabel={t("liveStudio.destinations.toggle")}
             />
-            <TouchableOpacity onPress={() => remove.mutate(row.id)} accessibilityLabel={t("liveStudio.remove")} hitSlop={8}>
+            <TouchableOpacity onPress={() => { setAsked(row); setAsking(true); }} accessibilityLabel={t("liveStudio.remove")} hitSlop={8}>
               <Icon name="Trash2" size={16} color="#a1a1aa" />
             </TouchableOpacity>
           </View>
         ))
       )}
+      {asked ? (
+        <ConfirmModal
+          visible={asking}
+          title={t("network.deleteListTitle", { name: asked.label || DESTINATION_PRESETS[asked.platform]?.name || asked.platform })}
+          confirmText={t("common.delete")}
+          confirmKind="danger"
+          onConfirm={() => { setAsking(false); remove.mutate(asked.id); }}
+          onCancel={() => setAsking(false)}
+        />
+      ) : null}
     </View>
   );
 });

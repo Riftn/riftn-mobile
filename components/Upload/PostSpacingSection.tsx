@@ -81,13 +81,12 @@ export function PostSpacingSection() {
       <View style={styles.row}>
         <Icon name="AlignLeft" size={16} color="rgba(255,255,255,0.7)" />
         <View style={styles.rowText}>
-          <Text style={styles.title}>{t("postSpacing.title", { defaultValue: "Space my posts" })}</Text>
-          {!on ? <Text style={styles.sub}>{t("postSpacing.offHint", { defaultValue: "Each post waits its turn after your last one." })}</Text> : null}
+          <Text style={styles.title}>{t("postSpacing.title", { defaultValue: "Space out my posts" })}</Text>
         </View>
         <CustomSwitch
           value={on}
           disabled={controlsDisabled}
-          accessibilityLabel={t("postSpacing.title", { defaultValue: "Space my posts" })}
+          accessibilityLabel={t("postSpacing.title", { defaultValue: "Space out my posts" })}
           onValueChange={(v) => save.mutate(v ? (gap || 60) : 0)}
         />
       </View>

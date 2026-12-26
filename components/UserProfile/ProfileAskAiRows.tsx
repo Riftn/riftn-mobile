@@ -2,7 +2,6 @@ import type { ProfileAsk } from "./useProfileChat";
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import AssistantNavIcon from '../ui/AssistantNavIcon';
 import { formatCount } from '../../libs/format-count';
@@ -10,24 +9,14 @@ import { formatCount } from '../../libs/format-count';
 export function AskAiMenuRow({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8} testID="profile-ask-ai" className="mx-3 mb-1">
-      {/* Chrome edge: a 1px gradient ring around a dark glass row. */}
-      <LinearGradient
-        colors={['#ffffff', '#6d6d6d', '#e8e8e8', '#3a3a3a']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 14, padding: 1 }}
-      >
-        <View className="flex-row items-center px-3 py-3" style={{ borderRadius: 13, backgroundColor: '#1b1b1d' }}>
-          <View className="w-8 h-8 rounded-xl bg-white items-center justify-center mr-3">
-            <AssistantNavIcon size={16} color="#000" />
-          </View>
-          <View className="flex-1">
-            <Text className="text-white text-[15px] font-semibold">{t('profileAskAi.row', { defaultValue: 'Ask AI' })}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
-        </View>
-      </LinearGradient>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7} testID="profile-ask-ai"
+      className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10">
+      <View className="w-5 h-5 items-center justify-center mr-3">
+        <AssistantNavIcon size={18} color="#fff" />
+      </View>
+      <View className="flex-1">
+        <Text className="text-white text-[15px] font-medium">{t('profileAskAi.row', { defaultValue: 'Ask AI' })}</Text>
+      </View>
     </TouchableOpacity>
   );
 }
@@ -108,39 +97,22 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
         <AssistantNavIcon size={26} color="#fff" />
       </View>
 
-      {actions.map((a, i) => {
-        const primary = i === 0;
-        return (
-          <TouchableOpacity
-            key={a.key}
-            testID={`ask-ai-${a.key}`}
-            onPress={() => onAsk({ prompt: a.prompt, handle, key: a.key })}
-            activeOpacity={0.8}
-            className="flex-row items-center px-3 py-3 rounded-2xl mb-1.5"
-            style={primary
-              ? { backgroundColor: '#fff' }
-              : { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}
-          >
-            <View
-              className="w-8 h-8 rounded-xl items-center justify-center mr-3"
-              style={{ backgroundColor: primary ? '#000' : 'rgba(255,255,255,0.1)' }}
-            >
-              {a.icon}
-            </View>
-            <View className="flex-1">
-              <Text style={{ color: primary ? '#000' : '#fff' }} className="text-[15px] font-semibold">{a.title}</Text>
-            </View>
-            {a.count != null && (
-              <View className="ml-2 px-2 py-0.5 rounded-full" style={{ backgroundColor: primary ? '#000' : 'rgba(255,255,255,0.1)' }}>
-                <Text className="text-white text-xs font-bold">{formatCount(a.count)}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        );
-      })}
+      {actions.map((a) => (
+        <TouchableOpacity
+          key={a.key}
+          testID={`ask-ai-${a.key}`}
+          onPress={() => onAsk({ prompt: a.prompt, handle, key: a.key })}
+          activeOpacity={0.7}
+          className="flex-row items-center px-1 py-3.5 rounded-xl active:bg-white/10"
+        >
+          <View className="w-5 h-5 items-center justify-center mr-3">{a.icon}</View>
+          <Text className="flex-1 text-white text-[15px] font-medium">{a.title}</Text>
+          {a.count != null && <Text className="ml-2 text-white/60 text-[13px]">{formatCount(a.count)}</Text>}
+        </TouchableOpacity>
+      ))}
 
       <View
-        className="flex-row items-center mt-1.5 pl-4 pr-1.5 py-1.5 rounded-full"
+        className="flex-row items-center mt-1.5 pl-4 pr-1.5 py-1.5 rounded-xl"
         style={{ backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' }}
       >
         <TextInput

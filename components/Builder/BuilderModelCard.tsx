@@ -72,7 +72,7 @@ export default function BuilderModelCard() {
           {credits && <Text style={styles.balance}>{t("builder.creditsLeft", { amount: usd(credits.usd) })}</Text>}
         </View>
 
-        <View accessibilityRole="radiogroup" style={{ gap: 8, marginTop: 12 }}>
+        <View accessibilityRole="radiogroup" style={{ gap: 2, marginTop: 8, marginHorizontal: -8 }}>
           {pricing.models.map((m) => {
             const selected = m.id === pricing.model;
             return (
@@ -128,18 +128,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   title: { color: "#fff", fontSize: 15, fontWeight: "700" },
   balance: { color: "#c9c9ce", fontSize: 13 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
-    backgroundColor: "rgba(20,20,22,0.6)",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  rowSelected: { borderColor: "rgba(255,255,255,0.4)" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 10 },
+  rowSelected: { backgroundColor: "rgba(255,255,255,0.1)" },
   radio: {
     width: 18,
     height: 18,

@@ -14,6 +14,7 @@ import { filmReviewedBatch } from '../../libs/reviewedBatchDrafts';
 import { SceneStagePanel } from './SceneStagePanel';
 import * as FileSystem from 'expo-file-system/legacy';
 import { importPicture } from '../../libs/editor/storage';
+import { Tick } from "../ui/TickRow";
 
 export default function FilmProjectPanel({ project, current, commit, onGenerate }: {
   project: ProjectSnapshot; current: () => ProjectSnapshot | null; commit: (next: ProjectSnapshot) => void;
@@ -47,7 +48,7 @@ export default function FilmProjectPanel({ project, current, commit, onGenerate 
       {result && action(t('editor.film.noResult'), () => change([]))}
       {media.filter(item => (item.kind === 'image' || result && item.kind === 'video') && item.name.toLowerCase().includes(query.toLowerCase())).slice(0, 50).map(item => <Pressable key={item.id} accessibilityRole={result ? 'radio' : 'checkbox'} accessibilityState={{ checked: ids.includes(item.id) }} onPress={() => {
         const next = result ? [item.id] : ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id]; if (next.length <= 4) change(next);
-      }} className="border-b border-theme-neutrals-700 py-3"><Text className="text-xs text-theme-neutrals-100">{ids.includes(item.id) ? '✓ ' : ''}{item.name}</Text></Pressable>)}
+      }} className="min-h-11 flex-row items-center gap-3 border-b border-white/10 py-2"><Tick checked={ids.includes(item.id)} /><Text className="flex-1 text-xs text-theme-neutrals-100" numberOfLines={1}>{item.name}</Text></Pressable>)}
     </ScrollView>
   </View>;
   const prepare = async (kind: 'image' | 'video') => {

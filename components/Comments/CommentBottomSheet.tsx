@@ -1,7 +1,7 @@
 import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
-import { View, Text, Modal, Pressable, useWindowDimensions, StyleSheet, Keyboard, Platform } from "react-native";
+import { Alert, View, Text, Modal, Pressable, useWindowDimensions, StyleSheet, Keyboard, Platform } from "react-native";
 import { useBackPress } from "../../hooks/useBackPress";
 import { useTranslation } from "react-i18next";
 import Animated, {
@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import CommentSection from "./CommentSection";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import RepostTab from "./RepostTab";
 import QuoteTab from "./QuoteTab";
 import useKeyboard from "../../hooks/useKeyboard";
@@ -92,6 +93,18 @@ interface CommentBottomSheetProps {
   splitTopY?: number;
 }
 
+/** A busy phone can take seconds to reach the list: its shape stands in then,
+ *  so the sheet is never empty. A quick one never shows it. */
+const LATE_ROWS_MS = 200;
+function LateRows() {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), LATE_ROWS_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return late ? <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} /> : null;
+}
+
 /**
  * A name, mention or liker tapped in the sheet opens a profile. On Android the
  * profile is drawn in the app window, under this sheet's native Modal, so the
@@ -160,7 +173,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const [activeTab, setActiveTab] = useState<SheetTab>("comments");
   /** Something unsent in the composer — CommentSection tells us. */
   const [hasUnsent, setHasUnsent] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   // CommentSection lifts the composer by the keyboard height; at 82% of the
   // screen that left only ~100dp of comments above it on a small phone, so the
   // modal sheet grows to the full height below the status bar while typing.
@@ -170,7 +182,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   useEffect(() => {
     if (visible) {
       setActiveTab("comments");
-      setConfirming(false);
     }
   }, [visible]);
 
@@ -216,6 +227,11 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [translateY, backdropOpacity, finishClose, SHEET_HEIGHT]);
 
+  const askToLeave = useCallback(() => Alert.alert(t("comments.discardTitle"), t("comments.discardBody"), [
+    { text: t("comments.closeAnyway"), onPress: closeSheet },
+    { text: t("comments.keepWriting"), style: "cancel" },
+  ]), [closeSheet, t]);
+
   /**
    * Nothing closes this sheet out from under someone mid-sentence.
    *
@@ -232,8 +248,8 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
     }
     // Let the keyboard go first, or the confirmation lands under it.
     Keyboard.dismiss();
-    setConfirming(true);
-  }, [hasUnsent, closeSheet]);
+    askToLeave();
+  }, [hasUnsent, closeSheet, askToLeave]);
 
   const menuBack = useMenuBack(requestClose);
   useBackPress(menuBack.onRequestClose, !!(inline && visible));
@@ -246,8 +262,8 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
     }
     translateY.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
     Keyboard.dismiss();
-    setConfirming(true);
-  }, [hasUnsent, closeSheet, translateY]);
+    askToLeave();
+  }, [hasUnsent, closeSheet, translateY, askToLeave]);
 
   const onDirtyChange = useCallback((dirty: boolean) => setHasUnsent(dirty), []);
 
@@ -255,7 +271,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   // is already in the draft store, so it is back when they reopen the sheet.
   const stepAsideForProfile = useCallback(() => {
     Keyboard.dismiss();
-    setConfirming(false);
     if (!inline) closeSheet();
   }, [inline, closeSheet]);
 
@@ -268,7 +283,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const openProfileAfterClose = useCallback(
     (id: string, opts?: { initialHeightPct?: number; source?: string }) => {
       Keyboard.dismiss();
-      setConfirming(false);
       closeSheet();
       setTimeout(() => showUserProfile(id, opts), IOS_PROFILE_AFTER_CLOSE_MS);
     },
@@ -296,7 +310,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
         <DraggableSheet
           offset={translateY}
           onPullClose={handleSwipeEnd}
-          enabled={visible && !confirming}
+          enabled={visible}
           dragArea="header"
           style={[
             glassStyles.sheet,
@@ -363,6 +377,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
               </View>
             </Animated.View>
 
+          {activeTab === "comments" && visible && !bodyMounted && <LateRows />}
           {activeTab === "comments" && bodyMounted && (
             <MenuViewport backRef={menuBack.backRef}>
               <CommentSection
@@ -390,34 +405,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
           {activeTab === "reposts" && (
             <RepostTab tokenId={tokenId} />
           )}
-
-          {confirming && (
-            <View style={discardStyles.scrim}>
-              <View style={discardStyles.card}>
-                <Text style={discardStyles.title}>{t("comments.discardTitle")}</Text>
-                <Text style={discardStyles.body}>{t("comments.discardBody")}</Text>
-                <View style={discardStyles.row}>
-                  <Pressable
-                    style={[discardStyles.button, discardStyles.primary]}
-                    onPress={() => setConfirming(false)}
-                    accessibilityRole="button"
-                  >
-                    <Text style={discardStyles.primaryLabel}>{t("comments.keepWriting")}</Text>
-                  </Pressable>
-                  <Pressable
-                    style={[discardStyles.button, discardStyles.secondary]}
-                    onPress={() => {
-                      setConfirming(false);
-                      closeSheet();
-                    }}
-                    accessibilityRole="button"
-                  >
-                    <Text style={discardStyles.secondaryLabel}>{t("comments.closeAnyway")}</Text>
-                  </Pressable>
-                </View>
-              </View>
-            </View>
-          )}
         </DraggableSheet>
       </GestureHandlerRootView>
   );
@@ -441,34 +428,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
     </Modal>
   );
 };
-
-/** The "you're mid-sentence" confirmation, drawn over the sheet's own body. */
-const discardStyles = StyleSheet.create({
-  scrim: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    backgroundColor: "rgba(0,0,0,0.7)",
-  },
-  card: {
-    width: "100%",
-    maxWidth: 320,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "#141416",
-    padding: 16,
-  },
-  title: { color: "#F9FBFF", fontSize: 15, fontWeight: "600", textAlign: "center" },
-  body: { color: "#9CA0A6", fontSize: 13, lineHeight: 18, textAlign: "center", marginTop: 6 },
-  row: { flexDirection: "row", gap: 8, marginTop: 16 },
-  button: { flex: 1, height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  primary: { backgroundColor: "#F9FBFF" },
-  primaryLabel: { color: "#010305", fontSize: 14, fontWeight: "600" },
-  secondary: { borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.18)" },
-  secondaryLabel: { color: "#C9CCD1", fontSize: 14, fontWeight: "500" },
-});
 
 const glassStyles = StyleSheet.create({
   sheet: {

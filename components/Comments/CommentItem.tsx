@@ -1058,7 +1058,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
           ) : null}
 
           {/* Inert, not hidden, while sending: the row looks the same before and after it lands. */}
-          <View pointerEvents={isPending ? "none" : "auto"} style={{ flexDirection: "row", alignItems: "center", marginTop: dense ? 3 : 6, gap: 12 }}>
+          <View collapsable={false} pointerEvents={isPending ? "none" : "auto"} style={{ flexDirection: "row", alignItems: "center", marginTop: dense ? 3 : 6, gap: 12 }}>
             {/* Hold this thumb for the tray of every reaction — the faces,
                 a divider, then 👎; there is no separate thumbs-down. The
                 wrapper is the tray's positioning context. No tray on your own

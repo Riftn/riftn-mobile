@@ -8,7 +8,7 @@ import { storage } from '../../libs/storage';
 let mockTheme = 'system';
 let mockDimensions = { width: 390, height: 844 };
 jest.mock('dehub-jsx/jsx-runtime', () => require('react/jsx-runtime'));
-jest.mock('react-native', () => ({ useWindowDimensions: () => mockDimensions }));
+jest.mock('react-native', () => ({ useWindowDimensions: () => mockDimensions, Dimensions: { get: () => mockDimensions, addEventListener: () => ({ remove() {} }) } }));
 jest.mock('../../libs/storage', () => ({ storage: { getString: jest.fn(), set: jest.fn() } }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: mockTheme, skin: null }) }));
 

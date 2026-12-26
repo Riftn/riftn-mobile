@@ -13,6 +13,7 @@ const mockPermission = jest.fn(), mockImport = jest.fn(), mockCamera = jest.fn()
 const mockScreenStart = jest.fn(), mockScreenFinish = jest.fn(), mockScreenCancel = jest.fn(), mockScreenAcknowledge = jest.fn(), mockScreenStatus = jest.fn(), mockScreenRecover = jest.fn(), mockScreenSubscribe = jest.fn();
 const mockScreenOptions: unknown[] = [];
 const mockScreenCapabilities = jest.fn();
+jest.mock('../../components/ui/TickRow', () => ({ __esModule: true, default: 'TickRow', Tick: () => null }));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ View: "View", Text: "Text", Pressable: "Pressable", Platform: { OS: "android" }, StyleSheet: { flatten: (style: unknown) => style }, AppState: {
   get currentState() { return mockState; },

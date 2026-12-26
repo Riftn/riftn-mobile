@@ -127,7 +127,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
 }
 
 const styles = StyleSheet.create({
-  sheet: { backgroundColor: "#11151b", padding: 16, gap: 10 },
+  sheet: { padding: 16, gap: 10 },
   heading: { color: "#F9FBFF", fontSize: 18, fontWeight: "600" },
   input: {
     color: "#F9FBFF", borderColor: "hsla(0,0%,100%,0.18)", borderWidth: 1, borderRadius: 12,

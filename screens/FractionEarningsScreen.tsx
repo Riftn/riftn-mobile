@@ -33,6 +33,7 @@ import {
   type FractionEarningsRole,
 } from "../services/fraction-earnings.service";
 import { personHandle, personName, shortWallet } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Money keeps exact numbers: grouped, never shortened. */
 export function exactTokens(amount: string): string {
@@ -237,7 +238,7 @@ export default function FractionEarningsScreen() {
             </View>
           ) : null
         }
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} tintColor={theme.colors.accent} />}
       />

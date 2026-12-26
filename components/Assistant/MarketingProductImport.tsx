@@ -24,7 +24,7 @@ export function MarketingProductImport({ onUse }: { onUse: (product: ImportedPro
     {importer.result && <View className="mt-4" accessibilityLiveRegion="polite">
       <Text selectable className="text-xs text-theme-neutrals-400">{t('creator.marketing.import.source')}: {importer.result.finalUrl}</Text>
       
-      {importer.result.products.map((product, index) => <View key={index} style={fieldFill} className="mt-3 rounded-xl border border-theme-neutrals-700 p-3">
+      {importer.result.products.map((product, index) => <View key={index} className="mt-4">
         <Text className="font-semibold text-theme-neutrals-100">{product.name}</Text>
         <Text className="mt-1 text-sm text-theme-neutrals-300">{product.description}</Text>
         {product.brand ? <Text className="mt-1 text-xs text-theme-neutrals-400">{product.brand}</Text> : null}

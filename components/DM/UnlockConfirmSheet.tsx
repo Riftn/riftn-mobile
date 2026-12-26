@@ -82,7 +82,7 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         {phase === "done" ? (
           <View style={styles.doneWrap}>
-            <Animated.View entering={ZoomIn.duration(350).springify().damping(12)} style={styles.doneCircle}>
+            <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))} style={styles.doneCircle}>
               <Icon name="Check" size={28} color="#F9FBFF" />
             </Animated.View>
             <Animated.Text entering={FadeInDown.delay(120).duration(300)} style={styles.doneTitle}>

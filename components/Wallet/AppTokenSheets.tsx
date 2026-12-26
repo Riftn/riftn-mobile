@@ -3,7 +3,7 @@ import { personHandle, someone } from "../../libs/person-name";
 import { tokenSlot, tokensWord } from "../../libs/token-label";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Linking, Keyboard } from "react-native";
-import Animated, { FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -235,7 +235,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
 
         {step === "sent" && receipt && (
           <Animated.View entering={FadeInDown.duration(230).reduceMotion(ReduceMotion.System)} className="gap-4 py-3">
-            <Animated.View entering={ZoomIn.springify().damping(15).reduceMotion(ReduceMotion.System)}
+            <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic)).reduceMotion(ReduceMotion.System)}
               className="h-[76px] w-[76px] items-center justify-center self-center rounded-full border border-emerald-400/25 bg-emerald-400/15">
               <Ionicons name="checkmark" size={41} color="#6ee7b7" />
             </Animated.View>
@@ -318,9 +318,8 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
             <Text className="text-white font-semibold">{t("assets.send")}</Text>
           </TouchableOpacity>
         )}
-        <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
-        <Text className="text-[11px] uppercase tracking-wide text-white/50">{t("appTokens.history")}</Text>
+        <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>
             {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}

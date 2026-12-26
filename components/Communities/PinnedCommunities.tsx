@@ -4,13 +4,12 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   FlatList,
-  ActivityIndicator,
-  StyleSheet,
+    StyleSheet,
   Pressable,
   useWindowDimensions,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import EntityCover from "../covers/EntityCover";
 import { storageImageSource } from "../../libs/cdnImage";
@@ -37,7 +36,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { minimalRow } from "../../theme/minimal";
 import { PinnedCommunityDissolve, PinnedCommunityStrip } from "./PinnedCommunityStage";
 import { KeepDarkScope } from "../../libs/jsx/tone";
-import { SheetGlassFill } from "../ui/SheetGlass";
+import { DrawerSurface, SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
 import CommunityDescription from "./CommunityDescription";
@@ -45,6 +44,7 @@ import { LATE_ROW_HOLD_MS, useRouteBusy } from "../../context/RouteBusyContext";
 import LateArrival from "../common/LateArrival";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
+import SheetModal from "../ui/SheetModal";
 
 const MAX_PINS = 3;
 
@@ -288,9 +288,8 @@ function PinnedMoreSheet({ visible, onClose, children }: { visible: boolean; onC
   const insets = useSafeAreaInsets();
   const backdrop = useSheetBackdrop(visible);
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose} backdrop={<SheetBackdrop backdrop={backdrop} />}>
       <View style={styles.moreRoot}>
-        <SheetBackdrop backdrop={backdrop} />
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={[styles.moreSheet, { paddingBottom: Math.max(24, insets.bottom + 16) }]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={StyleSheet.absoluteFill} />
@@ -298,7 +297,7 @@ function PinnedMoreSheet({ visible, onClose, children }: { visible: boolean; onC
           <View style={styles.moreList}>{children}</View>
         </View>
       </View>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -362,16 +361,17 @@ function PinPickerModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose}>
       <Pressable style={styles.modalOverlay} onPress={onClose}>
         {/* Edge-to-edge Modal: the last row has to clear the nav bar itself. */}
         <Pressable
           style={[styles.modalSheet, { paddingBottom: Math.max(32, insets.bottom + 16) }]}
           onPress={(e) => e.stopPropagation()}
         >
+          <DrawerSurface />
           <Text style={styles.modalTitle}>{t("communities.pinToProfile")}</Text>
           {loading ? (
-            <ActivityIndicator color="#F4F4F5" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : communities.length === 0 ? (
             <Text style={styles.modalEmpty}>{t("communities.noCommunities")}</Text>
           ) : (
@@ -414,7 +414,7 @@ function PinPickerModal({
           )}
         </Pressable>
       </Pressable>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -503,15 +503,12 @@ const styles = StyleSheet.create({
   addPinText: { color: "#A1A1AA", fontSize: 12 },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "flex-end",
   },
   modalSheet: {
-    backgroundColor: "rgba(12,12,14,0.96)",
+    overflow: "hidden",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
     padding: 20,
     paddingBottom: 32,
     maxHeight: "70%",

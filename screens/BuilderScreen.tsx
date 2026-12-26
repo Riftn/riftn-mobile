@@ -125,7 +125,7 @@ export default function BuilderScreen() {
             <Text style={styles.subtitle}>{t("builder.landerSubtitle")}</Text>
           </View>
 
-          <LiquidGlass className="rounded-3xl" style={{ marginTop: onScene ? 12 : 22 }}>
+          <LiquidGlass className="rounded-2xl" style={{ marginTop: onScene ? 12 : 22 }}>
             <View style={styles.composer}>
               <TextInput
                 ref={inputRef}

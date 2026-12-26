@@ -16,6 +16,8 @@ import { formatSplurgeAmount, splurgeCurrency } from '../libs/splurge-currency';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList } from '../navigation/types';
 import { FIELD_TEXT } from '../theme/inputs';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 const CRT = {
   background: '#21160f',
@@ -95,7 +97,7 @@ function SplurgeGame({ address }: { address: string | null }) {
 
       <View style={[styles.history, { borderColor: tone.border }]}>
         <Text accessibilityRole="header" style={[styles.heading, mono, { color: tone.foreground }]}>{t('games.splurge.history')}</Text>
-        {historyLoading && <Text accessibilityLiveRegion="polite" style={[styles.caption, mono, { color: tone.mutedForeground }]}>{t('games.splurge.loading')}</Text>}
+        {historyLoading && <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
         {historyError && (
           <>
             <Text accessibilityRole="alert" style={[styles.caption, mono, { color: tone.foreground }]}>{t('games.splurge.historyError')}</Text>
@@ -126,7 +128,7 @@ function SplurgeGame({ address }: { address: string | null }) {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]}>
         <ScenePane gutter={16}><Text style={[styles.caption, { color: colors.mutedForeground }]}>{t('games.splurge.intro')}</Text></ScenePane>
         <PageTabs<SplurgeMode> tabs={modes} value={game.mode} onChange={game.setMode} style={styles.tabs} />
         {crt ? <DarkRoomProvider>{play}</DarkRoomProvider> : <ScenePane gutter={16}>{play}</ScenePane>}
@@ -150,7 +152,7 @@ export default function SplurgeScreen() {
     <View className="flex-1 bg-theme-background">
       <ScreenHeader title={t('games.splurge.title')} icon="arcade" />
       {isBootLoading || isLoading ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.loading, { color: colors.mutedForeground }]}>{t('games.splurge.loading')}</Text>
+        <PageContentSkeleton shape="tiles" count={2} />
       ) : <SplurgeGame key={address ?? 'guest'} address={address} />}
     </View>
   );

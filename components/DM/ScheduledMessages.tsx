@@ -27,6 +27,7 @@ import {
   updateScheduledDm,
   type ScheduledDm,
 } from "../../services/dm/dm.scheduled";
+import EmptyArt from "../ui/EmptyArt";
 
 export const scheduledDmKey = (dmId: string) => ["dm-scheduled", dmId] as const;
 
@@ -222,18 +223,18 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
 
           {!isLoading && items.length === 0 ? (
             <View style={styles.empty}>
-              <Icon name="Clock" size={34} color="rgba(255,255,255,0.45)" />
+              <EmptyArt icon="messages" />
               <Text style={styles.emptyTitle}>{t("dmSchedule.emptyTitle", { defaultValue: "Nothing scheduled" })}</Text>
               <Text style={styles.emptyBody}>{t("dmSchedule.emptyBody", { defaultValue: "Write a message, then tap the clock to pick when it is sent." })}</Text>
             </View>
           ) : null}
 
-          {items.map((row) => {
+          {items.map((row, index) => {
             const busy = busyId === row._id;
             const editing = editingId === row._id;
             const failed = row.status === "failed";
             return (
-              <View key={row._id} style={[styles.row, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
+              <View key={row._id} style={[styles.row, index === 0 && { borderTopWidth: 0 }]}>
                 <View style={styles.rowHead}>
                   <Icon name="Clock" size={14} color={failed ? AMBER : "rgba(255,255,255,0.7)"} />
                   <Text style={[styles.rowWhen, failed && { color: AMBER }]}>
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
   empty: { alignItems: "center", gap: 10, paddingHorizontal: 24, paddingVertical: 40 },
   emptyTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   emptyBody: { color: "rgba(255,255,255,0.6)", fontSize: 12, lineHeight: 18, textAlign: "center" },
-  row: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 12 },
+  row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)", paddingVertical: 12 },
   rowHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   rowWhen: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   rowReason: { color: AMBER, fontSize: 12, lineHeight: 17, marginTop: 4 },

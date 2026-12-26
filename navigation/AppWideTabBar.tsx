@@ -69,6 +69,7 @@ export default function AppWideTabBar() {
   if (!built.current) return null;
   return (
     <View
+      collapsable={false}
       style={standDown ? styles.away : StyleSheet.absoluteFill}
       pointerEvents={standDown ? "none" : "box-none"}
       accessibilityElementsHidden={standDown}

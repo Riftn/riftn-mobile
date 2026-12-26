@@ -63,7 +63,7 @@ function PendingPostCard({ jobId, style, realItem, topInset = 0 }: PendingPostCa
     if (style === 'drop') {
       lift.value = -260;
       opacity.value = withTiming(1, { duration: 160 });
-      lift.value = withSpring(0, { damping: 15, stiffness: 190, mass: 0.9 }, (done) => {
+      lift.value = withSpring(0, { damping: 27, stiffness: 190, mass: 0.9 }, (done) => {
         if (done) runOnJS(settle)();
       });
       return;

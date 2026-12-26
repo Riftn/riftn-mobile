@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { outsideImage } from "../../libs/outside-image";
@@ -32,7 +33,7 @@ export default function SavedGifsPanel({ wallet, onSelect }: { wallet: string; o
             accessibilityLabel={editing ? t("savedGifs.remove") : "GIF"}
             className="w-1/3 p-1"
           >
-            <View className="w-full aspect-square rounded-lg overflow-hidden bg-theme-neutrals-800">
+            <SkeletonBlock className="w-full aspect-square rounded-lg overflow-hidden">
               <SmartImage
                 source={{ uri: outsideImage(url) }}
                 recyclingKey={url}
@@ -44,7 +45,7 @@ export default function SavedGifsPanel({ wallet, onSelect }: { wallet: string; o
                   <Icon name="X" size={20} color="#FFFFFF" />
                 </View>
               )}
-            </View>
+            </SkeletonBlock>
           </Pressable>
         )}
       />

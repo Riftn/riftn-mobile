@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { LiveDot } from "../common/LiveDot";
 import SkeletonBlock from '../Feed/SkeletonBlock';
@@ -25,7 +26,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type ListRenderItemInfo,
 } from "react-native";
 import Animated from "react-native-reanimated";
@@ -61,6 +61,7 @@ import { avatarRadius } from "../../libs/avatar-shape";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
+import EmptyArt from "../ui/EmptyArt";
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
 /** Same request, and so the same cache entry, as useLiveStreams. */
@@ -311,7 +312,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
   const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd, active);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
-  const { width } = useWindowDimensions();
+  const { width } = useUprightWindow();
   const tileWidth = Math.floor((width - GRID_SIDE * 2 - GRID_GAP) / 2);
   const listRef = useRef<FlatList<any> | null>(null);
   const [gameId, setGameId] = useState<string | null>(null);
@@ -481,7 +482,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
     </View>
   ) : streams.length === 0 ? (
     <View style={styles.emptyState}>
-      <Icon name="Radio" size={40} color="#52525B" />
+      <EmptyArt icon="live" />
       <Text style={styles.emptyTitle}>{t("live.noLiveStreams")}</Text>
       <Text style={styles.emptyBody}>{isError ? t("live.loadStreamsFailed") : t("live.noOneStreaming")}</Text>
       <Pressable onPress={() => refetch()} accessibilityRole="button" style={styles.emptyButton}>
@@ -490,7 +491,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
     </View>
   ) : (
     <View style={styles.emptyState}>
-      <Icon name="Radio" size={32} color="#52525B" />
+      <EmptyArt icon="live" />
       <Text style={styles.emptyBody}>{t("live.noOneStreamingGame", { game: game?.name ?? "" })}</Text>
       <Pressable onPress={() => setGameId(null)} accessibilityRole="button" style={styles.glassButton}>
         <ChromeSurface radius={10} tinted />

@@ -26,6 +26,7 @@ import {
 } from '../services/tvRequest.service';
 import NowOnTvCard from '../components/TV/NowOnTvCard';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /**
  * Requests raised by a television, waiting for this phone to sign.
@@ -129,7 +130,7 @@ export default function TvRequestsScreen() {
         keyExtractor={(item) => item.requestId}
         contentContainerStyle={{
           padding: 16,
-          paddingBottom: insets.bottom + 32,
+          paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           flexGrow: 1,
         }}
         refreshControl={
@@ -146,9 +147,7 @@ export default function TvRequestsScreen() {
         ListHeaderComponent={<NowOnTvCard onChange={setOnTv} />}
         ListEmptyComponent={
           onTv ? null : loading ? (
-            <View className="flex-1 items-center justify-center py-24">
-              <PageContentSkeleton />
-            </View>
+            <PageContentSkeleton style={{ paddingTop: 0 }} />
           ) : (
             <PageEmpty icon="tv" title={t('tv.nothingWaiting')} body={t('tv.nothingWaitingBody')} />
           )

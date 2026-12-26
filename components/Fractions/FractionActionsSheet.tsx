@@ -29,12 +29,11 @@ interface Props {
   onToggleHidden?: (p: TradingCardData, hide: boolean) => void;
 }
 
-export const ActionRow: React.FC<{ icon: IconName; title: string; hint?: string; onPress: () => void; primary?: boolean; testID?: string }> = ({
+export const ActionRow: React.FC<{ icon: IconName; title: string; hint?: string; onPress: () => void; testID?: string }> = ({
   icon,
   title,
   hint,
   onPress,
-  primary,
   testID,
 }) => (
   <Pressable
@@ -45,9 +44,7 @@ export const ActionRow: React.FC<{ icon: IconName; title: string; hint?: string;
     testID={testID}
     style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
   >
-    <View style={[styles.rowIcon, primary && styles.rowIconPrimary]}>
-      <Icon name={icon} size={20} color={primary ? "#000000" : "#FFFFFF"} />
-    </View>
+    <Icon name={icon} size={20} color="#FFFFFF" />
     <View style={styles.rowText}>
       <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
       {!!hint && <Text style={styles.rowHint} numberOfLines={1}>{hint}</Text>}
@@ -78,7 +75,6 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
       <View style={styles.actions}>
         {onList && (
           <ActionRow
-            primary
             icon="Tag"
             title={t("nftMarket.list", "List it")}
             hint={t("fractions.modeSell", "Sell for tokens")}
@@ -87,7 +83,6 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
           />
         )}
         <ActionRow
-          primary={!onList}
           icon="Send"
           title={t("commandCentre.transfer", "Transfer")}
           hint={t("fractions.giftHint", "They go straight from your wallet to theirs.")}
@@ -133,28 +128,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   owned: { color: "#A1A1AA", fontSize: 13, flexShrink: 1 },
-  actions: { gap: 8 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  rowPressed: { backgroundColor: "rgba(255,255,255,0.10)", transform: [{ scale: 0.98 }] },
-  rowIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  rowIconPrimary: { backgroundColor: "#FFFFFF" },
+  actions: { gap: 0 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 52, paddingVertical: 8, borderRadius: 10 },
+  rowPressed: { backgroundColor: "rgba(255,255,255,0.08)" },
   rowText: { flex: 1, minWidth: 0 },
   rowTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   rowHint: { color: "#A1A1AA", fontSize: 12, marginTop: 1 },

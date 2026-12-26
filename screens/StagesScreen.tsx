@@ -68,6 +68,7 @@ import { useAppTheme } from "../context/ThemeContext";
 import { useSceneText } from "../theme/sceneText";
 import { MINIMAL_INSET } from "../theme/minimal";
 import { wallRows } from "../components/common/RowWall";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type StagesTab = "live" | "upcoming" | "recorded" | "hosting";
 
@@ -658,7 +659,7 @@ export default function StagesScreen() {
           // margin on the canvas themes, a full-width row on System/minimal).
           contentContainerStyle={{
             paddingTop: 4,
-            paddingBottom: insets.bottom + 32,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           }}
           showsVerticalScrollIndicator={false}
           // Cards carry a cover image and a player each, so a long archive is
@@ -695,7 +696,7 @@ const styles = StyleSheet.create({
   filterInput: { borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 10, color: "#fff", padding: 10 },
   topicFilters: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   topicFilter: { borderColor: "rgba(255,255,255,0.15)", borderWidth: 1, borderRadius: 8, padding: 7 },
-  selectedTopic: { backgroundColor: "rgba(139,92,246,0.35)" },
+  selectedTopic: { backgroundColor: "rgba(255,255,255,0.22)" },
   topicLabel: { color: "#fff", fontSize: 12, fontWeight: "600" },
   createBtn: {
     width: 36,

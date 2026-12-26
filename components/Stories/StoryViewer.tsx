@@ -26,6 +26,7 @@ import {
   View,
   type GestureResponderEvent,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
@@ -124,6 +125,14 @@ const GlassTipSheet = React.lazy(() => import("../Tip/GlassTipSheet"));
 const ImageTranslationSheet = React.lazy(() => import("../common/ImageTranslationSheet"));
 
 type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate" | "tip";
+
+/** The post a Story shares: whose it is and what it says. */
+const sharedPostQuery = (tokenId: number | null | undefined, me: string | undefined) => ({
+  queryKey: ["story-source-post", tokenId, me],
+  queryFn: async () => (await import("./post-moment")).getPostMomentDetails(tokenId!, !!me),
+  staleTime: 60_000,
+  retry: false,
+});
 
 // The bar itself fills off the main thread. Only its spoken value ticks, in
 // steps of a tenth, and only this piece redraws for it.
@@ -278,13 +287,7 @@ export default function StoryViewer({
   const viewsLabel = t("stories.viewsCount", { count: viewCount, formatted: formatCount(viewCount) });
   const originalRequest = useRef<symbol | null>(null);
   const linkedPostId = item?.postTokenId;
-  const linkedPost = useQuery({
-    queryKey: ["story-source-post", linkedPostId, me],
-    queryFn: async () => (await import("./post-moment")).getPostMomentDetails(linkedPostId!, !!me),
-    enabled: linkedPostId != null,
-    staleTime: 60_000,
-    retry: false,
-  });
+  const linkedPost = useQuery({ ...sharedPostQuery(linkedPostId, me), enabled: linkedPostId != null });
   const appForeground = useSyncExternalStore(visualActivity.subscribe, visualActivity.isAppForeground, () => true);
   const markActivityReady = useCallback(() => setLoadedId(item?.id ?? null), [item?.id]);
   const activityRef = useRef<ActivityPlay | undefined>(undefined);
@@ -550,7 +553,11 @@ export default function StoryViewer({
     const soon = [entry?.items[itemIdx + 1], after?.items[startIndex(after)], before?.items[0], entry?.items[itemIdx - 1]]
       .map(momentStill).filter((uri): uri is string => !!uri);
     if (soon.length) void Image.prefetch(soon, "memory-disk");
-  }, [list, entry, authorIdx, itemIdx]);
+    // So are the words of a post shared in the next one.
+    for (const next of [entry?.items[itemIdx + 1], after?.items[startIndex(after)]]) {
+      if (next?.postTokenId != null) void queryClient.prefetchQuery(sharedPostQuery(next.postTokenId, me));
+    }
+  }, [list, entry, authorIdx, itemIdx, me, queryClient]);
 
   // The picture before stays under the next one until that one is drawn.
   const [behind, setBehind] = useState<{ uri: string; person: string; fit: "cover" | "contain" } | null>(null);
@@ -916,7 +923,7 @@ export default function StoryViewer({
   // A photo covers the ring itself the moment it is drawn: on top, the ring
   // went on turning over a picture that was already there.
   const ringOnTop = !!item.activity || item.type === "video" || linkedPostId != null;
-  const waitRing = !loaded ? <Waiting key={item.id} face={avatarOf(entry.author, 96)} /> : null;
+  const waitRing = !loaded ? <Waiting key={item.id} face={avatarOf(entry.author, 96)} overWords={!!item.activity || !!words} /> : null;
 
   return (
     <DarkRoomProvider>
@@ -1471,7 +1478,7 @@ function ViewerSheet({
           <>
             <Text style={styles.sheetTitle} accessibilityRole="header" accessibilityLiveRegion="polite">{viewsLabel}</Text>
             {audience.isPending ? (
-              <ActivityIndicator color="#fff" style={{ marginVertical: 20 }} accessibilityLabel={t("common.loading", { defaultValue: "Loading" })} />
+              <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
             ) : !audience.data ? (
               <SheetRow label={t("common.tryAgain", { defaultValue: "Try again" })} onPress={() => void audience.refetch()} disabled={audience.isFetching} />
             ) : viewers.length === 0 && !audience.hasNextPage ? (
@@ -1515,7 +1522,7 @@ function SheetRow({ icon, label, onPress, danger, disabled, loading }: { icon?: 
 }
 
 /** Their face with a turning ring, only for a Story that keeps you waiting. */
-function Waiting({ face }: { face: string | null }) {
+function Waiting({ face, overWords }: { face: string | null; overWords: boolean }) {
   const [late, setLate] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setLate(true), 250);
@@ -1523,7 +1530,7 @@ function Waiting({ face }: { face: string | null }) {
   }, []);
   if (!late) return null;
   return (
-    <View testID="story-wait" style={styles.center} pointerEvents="none">
+    <View testID="story-wait" style={[styles.center, overWords && styles.centerOverWords]} pointerEvents="none">
       <Image source={{ uri: face ?? undefined }} style={styles.loadingFace} contentFit="cover" />
       <View style={StyleSheet.absoluteFill}><View style={styles.center}><WaitRing size={80} width={3} color="#fff" /></View></View>
     </View>
@@ -1541,6 +1548,8 @@ const styles = { ...pageStyles, ...StyleSheet.create({
   mediaFrame: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   loadingFace: { width: 66, height: 66, borderRadius: 33 },
   center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  // A long headline reaches the middle of the page: the ring turns above it.
+  centerOverWords: { bottom: "42%" },
   bottomShade: { position: "absolute", bottom: 0, left: 0, right: 0, height: 300 },
   zones: { ...StyleSheet.absoluteFillObject, flexDirection: "row" },
   /** Web's dark glass over a photo: see-through dark, thin light rim. */

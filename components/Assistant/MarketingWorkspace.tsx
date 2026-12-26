@@ -46,7 +46,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
     {preview && ready && <View className="mt-5" accessibilityLiveRegion="polite">
       <Text className="font-semibold text-theme-neutrals-100">{t('creator.marketing.variants')}</Text>
       <Text className="mt-1 text-xs text-theme-neutrals-400">{t('creator.marketing.reviewHint')}</Text>
-      {MARKETING_FORMATS.map((format) => <View key={format.id} style={fieldFill} className="mt-3 rounded-xl border border-theme-neutrals-700 p-4">
+      {MARKETING_FORMATS.map((format) => <View key={format.id} className="mt-5">
         <Text className="font-semibold text-theme-neutrals-100">{t(`creator.marketing.formats.${format.id}`)}</Text>
         <Text className="text-xs text-theme-neutrals-400">{format.aspect}</Text>
         <Text className="mt-3 text-sm font-medium text-theme-neutrals-100">{brief.headline.trim() || brief.product.trim()}</Text>

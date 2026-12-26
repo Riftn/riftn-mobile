@@ -35,12 +35,14 @@ import {
   AppState,
   Pressable,
 } from "react-native";
+import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect, useIsFocused } from "@react-navigation/native";
 import { setOpenConversation, clearOpenConversation } from "../libs/activeChat";
 import Icon from "../components/ui/Icon";
 
 import ScreenHeader, { SCREEN_HEADER_TITLE_FONT_SIZE } from "../components/ScreenHeader";
 import CallButton from "../components/Call/CallButton";
+import { introducePeer } from "../components/Call/usePeerIdentity";
 import MessageBubble from "../components/DM/MessageBubble";
 import ChatInputBar, {
   type ChatMediaAttachment,
@@ -177,7 +179,7 @@ import { listenForScreenshot, supportsScreenshotEvents } from "../hooks/useSecur
 import { toast } from "sonner-native";
 import { scheduleDelete, undoDelete, UNDO_WINDOW_MS } from "../libs/undoable-delete";
 import { toastError, toastInfo, toastSuccess, toastWarning } from "../libs/toast";
-import { useComposerKeyboard } from "../hooks/useComposerKeyboard";
+import { useChatRide } from "../hooks/useKeyboardRide";
 import { createLogger } from "../libs/logger";
 import { useDmPin } from "../hooks/useDmPin";
 import { useCallActions } from "../context/CallContext";
@@ -221,6 +223,8 @@ export type ChatScreenProps = {
 
 
 const PAGE_SIZE = 30;
+/** The list's header takes what space is left over under a short chat. */
+const LIST_SPACE = { flexGrow: 1 };
 /** Older messages come in bigger pages: one hard flick goes further than 30 lines. */
 const OLDER_PAGE = 60;
 /** History pages a chat may pull in at open to reach where you left off. */
@@ -283,19 +287,21 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const tokenContract = useERC20Contract(tokenAddress);
   const controllerContract = useStreamControllerContract();
 
-  // Edge-to-edge Android does not shrink the window for the keyboard, so the
-  // composer lifts itself: measured against the keyboard's top rather than
-  // worked out from its height and the insets, which left it under the keys
-  // on some phones.
-  const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
-  const inputLift = composerKeyboard.lift;
+  // The composer and the lines go up and down with the keys, frame by frame.
+  // As React state the lift came once the keys had stopped: they covered the
+  // composer, it jumped out above them, and going down it hung in the air.
+  const ride = useChatRide();
   const [inputBarHeight, setInputBarHeight] = useState(60);
   const listContentStyle = useMemo(() => ({
     flexGrow: 1,
-    justifyContent: "flex-end" as const,
-    paddingTop: inputBarHeight + inputLift,
+    paddingTop: inputBarHeight,
     paddingBottom: 8,
-  }), [inputBarHeight, inputLift]);
+  }), [inputBarHeight]);
+  // The list is inverted, so its header is the space under the newest line.
+  // Growing into what is left over, it starts a chat with a few messages under
+  // the bar and reads down, instead of stranding them on the composer with an
+  // empty screen above. A full chat leaves it none.
+  const spaceBelow = useMemo(() => <View style={{ flex: 1 }} onLayout={ride.onSpace} />, [ride.onSpace]);
 
   const convId = route?.params?.conversationId as ID | undefined;
   const targetAddress = route?.params?.targetAddress;
@@ -376,7 +382,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Several messages forwarded at once from the Select bar.
   const [bulkForward, setBulkForward] = useState<DmMessage[] | null>(null);
 
-  const menu = useMessageMenu<{ message: DmMessage; layout: MessageLayout; mine: boolean }>();
+  const menu = useMessageMenu<{ message: DmMessage; layout: MessageLayout; mine: boolean; inset: number }>();
 
   // Reply / edit
   const [editingMessage, setEditingMessage] = useState<DmMessage | null>(null);
@@ -592,6 +598,11 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     () => personName(peer, t("copy.04f8996da763", { defaultValue: "user" })),
     [peer, t],
   );
+  // A call from here opens on their name at once.
+  const peerKnownAs = personName(peer, "") || peer.username || "";
+  useEffect(() => {
+    if (peer.address && peerKnownAs) introducePeer(peer.address, peerKnownAs, peer.avatarImageUrl);
+  }, [peer.address, peerKnownAs, peer.avatarImageUrl]);
 
   /*
    * Where this thread's unsent text is kept. Keyed on the peer, not on
@@ -2078,8 +2089,8 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
 
   const onLongPressMessage = useCallback(
-    (message: DmMessage, layout: MessageLayout, mine: boolean) => menu.open({ message, layout, mine }),
-    [menu],
+    (message: DmMessage, layout: MessageLayout, mine: boolean) => menu.open({ message, layout, mine, inset: ride.lift.value }),
+    [menu, ride.lift],
   );
 
   // Translate on one message translates every message above it too, as on web.
@@ -2917,6 +2928,9 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               </View>
             </TouchableWithoutFeedback>
           ) : (
+            // Clips the lines where they ride up under the bar.
+            <View style={{ flex: 1, overflow: "hidden" }}>
+            <Animated.View style={[{ flex: 1 }, ride.lines]}>
             <ReactionArrivalScope style={{ flex: 1 }}>
             <FlatList
               ref={listRef}
@@ -2924,12 +2938,9 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               data={messageList}
               keyExtractor={keyExtractor}
               renderItem={wallRows(renderMessage, "dm")}
-              // The list is inverted, so "flex-end" here is the top of the
-              // screen: a chat with a few messages starts under the header
-              // and reads down, instead of stranding them on the composer
-              // with an empty screen above. A full chat fills the space and
-              // still anchors to the newest message.
               contentContainerStyle={listContentStyle}
+              ListHeaderComponent={spaceBelow}
+              ListHeaderComponentStyle={LIST_SPACE}
               keyboardShouldPersistTaps="handled"
               onScroll={onScroll}
               {...panelEvents}
@@ -2946,18 +2957,19 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               showsVerticalScrollIndicator={false}
             />
             </ReactionArrivalScope>
+            </Animated.View>
+            </View>
           )}
 
           {/* Jump capsule: up to the unread marker until it has been on
               screen, then down to the newest line; count = unread below. */}
           {!dmDisabled && !showNewChatIntro && (
-            <View
+            <Animated.View
               pointerEvents="box-none"
-              className="absolute right-4"
               // Sit on the measured composer, not a fixed 100pt: with the
               // suggested-replies tray or a reply strip the composer is ~200pt
               // tall and paints over the pill.
-              style={{ bottom: inputBarHeight + inputLift + 12 }}
+              style={[{ position: "absolute", right: 14, bottom: inputBarHeight + 12 }, ride.composer]}
             >
               {(() => {
                 const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
@@ -2971,22 +2983,18 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                   />
                 );
               })()}
-            </View>
+            </Animated.View>
           )}
 
           {/* Input or disabled banner — absolutely positioned, lifts with keyboard */}
-          <View
-            className="absolute left-0 right-0 bottom-0"
+          <Animated.View
             // No insets.bottom pad at rest either: this container already ends
             // above the home indicator, so adding it again left a dead strip
             // under the composer.
-            style={{ marginBottom: inputLift }}
-            ref={composerKeyboard.ref}
+            style={[{ position: "absolute", left: 0, right: 0, bottom: 0 }, ride.composer]}
+            ref={ride.ref}
             collapsable={false}
-            onLayout={(e) => {
-              setInputBarHeight(e.nativeEvent.layout.height);
-              composerKeyboard.onLayout();
-            }}
+            onLayout={(e) => setInputBarHeight(e.nativeEvent.layout.height)}
           >
             {/* Solid page colour, no frost: phone web's composer is the plain
                 page with a hairline on top. Still opaque, since the list
@@ -3086,7 +3094,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               ) : null}
               </View>
             )}
-          </View>
+          </Animated.View>
         </View>
 
         <VideoNoteOverlay rec={videoNote} playOnce={playOnce} onTogglePlayOnce={togglePlayOnce} />
@@ -3104,7 +3112,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               message={held.message}
               layout={held.layout}
               isMine={held.mine}
-              keyboardInset={inputLift}
+              keyboardInset={held.inset}
               peerUser={peer}
               myUser={{
                 displayName: (user as any)?.displayName || (user as any)?.username,

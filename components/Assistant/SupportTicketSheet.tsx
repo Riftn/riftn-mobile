@@ -41,6 +41,7 @@ import {
   type SupportSeverity,
   type SupportTicket,
 } from '../../services/support.service';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 export const SUPPORT_TICKETS_QUERY_KEY = ['support', 'tickets'] as const;
 
@@ -316,7 +317,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
               <Text style={s.newTicketText}>{t('support.newTicket')}</Text>
             </TouchableOpacity>
 
-            {isLoading && <ActivityIndicator style={s.spinner} color={MUTED_COLOR} />}
+            {isLoading && <PageContentSkeleton section={false} shape="controls" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
 
             {isError && !isLoading && <Text style={s.empty}>{t('support.loadFailed')}</Text>}
 
@@ -379,7 +380,6 @@ const s = StyleSheet.create({
     marginBottom: 16,
   },
   newTicketText: { color: '#F9FBFF', fontSize: 14, fontWeight: '500' },
-  spinner: { marginVertical: 28 },
   empty: { color: '#6F7174', fontSize: 13, textAlign: 'center', marginVertical: 28 },
   sectionHeading: {
     color: '#6F7174',

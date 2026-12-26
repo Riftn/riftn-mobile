@@ -126,7 +126,7 @@ export default function HoldSheet(props: HoldSheetProps) {
     if (!props.visible) return null;
     return (
       <MessageActionLayer replyDrawer={!!props.preview} row={props.layout} keyboardInset={props.keyboardInset}
-        bottomInset={props.bottomInset} onClose={props.onClose} radius={28}>
+        bottomInset={props.bottomInset} onClose={props.onClose} radius={20}>
         <HoldActions shown={props} anchored />
       </MessageActionLayer>
     );
@@ -302,11 +302,11 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   const ActionRow = scroll ? ScrollView : View;
   const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
   return (
-    <View style={{ borderRadius: 28, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
+    <View style={{ borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
       {/* Always the full sheet material: the flush-bar tint a preview used
           was see-through on frosted themes (Winter), so the card and the
           tab bar behind read through the tiles. */}
-      {!anchored && <MessageSurface radius={28} />}
+      {!anchored && <MessageSurface radius={20} />}
       {!anchored && <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />}
 
       {shown.preview && <ReplyTarget {...shown.preview} close={shown.onClose} />}

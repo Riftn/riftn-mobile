@@ -595,10 +595,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                       <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                         <Icon name="ListFilter" size={20} color="#8B8D90" />
                       </View>
-                      <View className="flex-1">
-                        <Text className="text-white text-base leading-5 font-medium">{t('settings.smsScopeLabel')}</Text>
-                        <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('settings.smsScopeDesc')}</Text>
-                      </View>
+                      <Text className="flex-1 text-white text-base leading-5 font-medium">{t('settings.smsScopeLabel')}</Text>
                     </View>
                     <Text className="text-theme-neutrals-400 text-sm" numberOfLines={1}>
                       {t(`settings.smsScope.${smsScope}`, smsScope)}
@@ -841,9 +838,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                         </TouchableOpacity>
                       </View>
                     </View>
-                    <Text className="text-theme-neutrals-500 text-xs mt-2">
-                      {t('settings.quietHoursSilencedNote')}
-                    </Text>
                   </View>
                 </>
               )}

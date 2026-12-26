@@ -1,4 +1,4 @@
-import { armReturnTrip, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled,
+import { armReturnTrip, mayPutPageBack, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled,
   notePageBackHalf, notePageLeaving, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, subscribePageEvents, takeMenuRestore, takePeekCancel, type PageEvent } from "../../libs/returnTrip";
 
 const tabs = (index: number) => ({
@@ -63,6 +63,19 @@ describe("returnTrip", () => {
     onNavigationState(app([root(1)]) as any, 10);
     noteNavigationAction("GO_BACK");
     expect(onNavigationState(app([root(0)]) as any, 20)).toEqual({ kind: "route", name: "AccountSettings" });
+  });
+
+  it("knows which Back puts a page back, so it can happen in the same step", () => {
+    onNavigationState(app([root(0), { key: "settings", name: "AccountSettings" }]) as any, 0);
+    expect(mayPutPageBack("GO_BACK")).toBe(false);
+    armReturnTrip({ kind: "route", name: "AccountSettings" }, "settings", 0);
+    onNavigationState(app([root(1)]) as any, 10);
+    expect(mayPutPageBack("NAVIGATE")).toBe(false);
+    expect(mayPutPageBack("GO_BACK")).toBe(true);
+    resetReturnTrip();
+    armReturnTrip({ kind: "menu" }, undefined, 0);
+    onNavigationState(app([root(0), { key: "packs", name: "Packs" }]) as any, 10);
+    expect(mayPutPageBack("POP")).toBe(false);
   });
 
   it("ignores a stale arm with no navigation behind it", () => {

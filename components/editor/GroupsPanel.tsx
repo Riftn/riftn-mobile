@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { groupedSelection, groupDesignLayers, ungroupDesignLayers } from "../../libs/editor/designGroups";
 import { newId } from "../../libs/editor/project";
 import type { ProjectSnapshot } from "../../libs/editor/types";
+import { Tick } from "../ui/TickRow";
 
 export default function GroupsPanel({ project, selectedId, current, commit, select, time, boxes, recording }: {
   boxes: () => DesignLayoutBox[]; recording?: boolean;
@@ -45,8 +46,9 @@ export default function GroupsPanel({ project, selectedId, current, commit, sele
       {matches.slice(first, first + 24).map(clip => <Pressable key={clip.id} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(clip.id), disabled: !!clip.locked }} disabled={clip.locked} onPress={() => {
         const members = groupedSelection(project.clips, [clip.id], time);
         setPicked(ids => ids.includes(clip.id) ? ids.filter(id => !members.includes(id)) : [...new Set([...ids, ...members])]);
-      }} className={`min-h-[40px] justify-center rounded-lg border px-3 ${picked.includes(clip.id) ? "border-white bg-white/15" : "border-white/15"}`} style={{ opacity: clip.locked ? 0.4 : 1 }}>
-        <Text numberOfLines={1} className="text-xs text-white">{picked.includes(clip.id) ? "✓  " : "○  "}{clip.label || (clip.kind === "text" ? clip.text : project.tracks.find(track => track.id === clip.trackId)?.name ?? clip.kind)}{clip.groupId ? ` · ${t("editor.groups.group", { defaultValue: "Group" })}` : ""}</Text>
+      }} className="min-h-11 flex-row items-center gap-3 border-b border-white/10" style={{ opacity: clip.locked ? 0.4 : 1 }}>
+        <Tick checked={picked.includes(clip.id)} />
+        <Text numberOfLines={1} className="flex-1 text-xs text-white">{clip.label || (clip.kind === "text" ? clip.text : project.tracks.find(track => track.id === clip.trackId)?.name ?? clip.kind)}{clip.groupId ? ` · ${t("editor.groups.group", { defaultValue: "Group" })}` : ""}</Text>
       </Pressable>)}
     </ScrollView>
     {matches.length > 24 && <View className="flex-row items-center" style={{ gap: 8 }}><Pressable accessibilityRole="button" disabled={first === 0} onPress={() => setOffset(first - 24)} className="min-h-[40px] justify-center rounded-lg border border-white/20 px-3" style={{ opacity: first === 0 ? 0.35 : 1 }}><Text className="text-xs text-white/75">{t("common.previous", { defaultValue: "Previous" })}</Text></Pressable><Text className="text-xs text-white/45">{first + 1}–{Math.min(first + 24, matches.length)} / {matches.length}</Text><Pressable accessibilityRole="button" disabled={first + 24 >= matches.length} onPress={() => setOffset(first + 24)} className="min-h-[40px] justify-center rounded-lg border border-white/20 px-3" style={{ opacity: first + 24 >= matches.length ? 0.35 : 1 }}><Text className="text-xs text-white/75">{t("common.next", { defaultValue: "Next" })}</Text></Pressable></View>}

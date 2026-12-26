@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, FlatList } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import GlassModal from "../ui/GlassModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -443,9 +444,7 @@ const TransferModal: React.FC<TransferModalProps> = ({
               </View>
             )}
             {loading && !recipient && (
-              <View className="py-2 items-center">
-                <ActivityIndicator color="#fff" />
-              </View>
+              <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
             )}
             {showResults && (
               <FlatList

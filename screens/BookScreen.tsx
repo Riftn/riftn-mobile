@@ -29,6 +29,7 @@ import {
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
 import { RouteBusyMark } from "../context/RouteBusyContext";
 import { holdPerson } from "../libs/item-menu";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 function daysUntil(iso: string | null): number {
   if (!iso) return 0;
@@ -323,7 +324,7 @@ export default function BookScreen() {
         rightContent={<HeaderButton label={tx("share")} onPress={share} icon={<Icon name="Share2" size={18} color={BOOK_INK} />} />}
       />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 48 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor="#FFFFFF" />}
       >

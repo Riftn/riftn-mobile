@@ -12,6 +12,7 @@ import { readingChunks, usePostReading } from '../../libs/post-listen';
 import { toastError } from '../../libs/toast';
 import { getUserLanguage, translateText } from '../../services/translation.service';
 import Icon from '../ui/Icon';
+import FloatingBarSurface from '../ui/FloatingBarSurface';
 
 export default function PostReader() {
   const user = useUser();
@@ -114,6 +115,7 @@ export default function PostReader() {
   const playing = state === 'playing';
   return (
     <View style={[styles.bar, { bottom: 80 + bottom, backgroundColor: '#19191d', borderColor: '#404045' }]}>
+      <FloatingBarSurface radius={16} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={playing ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
@@ -134,6 +136,6 @@ export default function PostReader() {
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', alignSelf: 'center', width: '92%', maxWidth: 400, zIndex: 100, flexDirection: 'row', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 4 },
+  bar: { position: 'absolute', alignSelf: 'center', width: '92%', maxWidth: 400, zIndex: 100, flexDirection: 'row', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, overflow: 'hidden', padding: 4 },
   button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

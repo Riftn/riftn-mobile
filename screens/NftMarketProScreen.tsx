@@ -18,8 +18,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import Slider from "@react-native-community/slider";
 import Icon from "../components/ui/Icon";
+import ThemeSurface from "../components/ui/ThemeSurface";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageTabs, useKitColors, PaneRow } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, useKitColors, PaneRow, ScenePane, useTileGlass } from "../components/page/PageKit";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { NftArt } from "../components/NftMarket/NftTile";
 import NftSheet from "../components/NftMarket/NftSheet";
 import { useAppTheme } from "../context/ThemeContext";
@@ -37,6 +41,7 @@ import {
   type Lot, type ProBoard, type ProPeriod, type Ranked, type TapeKind,
 } from "../libs/market/proMarket";
 import { PersonName } from "../components/common/PersonName";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Tab = "collections" | "riftn" | "activity";
 const ROW_H = 58;
@@ -221,7 +226,7 @@ function Rankings({
       <Chips<ProPeriod> value={period} onChange={setPeriod} items={periods.map((p) => [p, p === "24h" ? "1D" : p.toUpperCase()])} />
       {showRiftn ? (
         <PaneRow first last><Row
-          rank="·"
+          rank=""
           name={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })}
           image={riftn.image}
           verified
@@ -241,12 +246,11 @@ function Rankings({
       ListHeaderComponent={header}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
       getItemLayout={(_, index) => ({ length: ROW_H, offset: ROW_H * index, index })}
       initialNumToRender={12}
       windowSize={7}
-      refreshing={refreshing}
-      onRefresh={board === "saved" ? undefined : refresh}
+      refreshControl={<DeHubRefreshControl enabled={board !== "saved"} refreshing={refreshing} onRefresh={refresh} />}
       renderItem={({ item: r, index }) => (
         <PaneRow first={index === 0} last={index === rows.length - 1}><Row
           rank={String(index + 1)}
@@ -264,13 +268,11 @@ function Rankings({
         /></PaneRow>
       )}
       ListEmptyComponent={loading ? (
-        <View>{Array.from({ length: 8 }, (_, i) => <View key={i} style={[styles.row, { borderTopColor: c.hairline }]}><View style={[styles.thumb, { backgroundColor: c.wash }]} /><View style={[styles.skel, { width: 140, backgroundColor: c.wash }]} /></View>)}</View>
+        <PageContentSkeleton count={8} />
       ) : (
-        <Text style={[styles.empty, { color: c.muted }]}>
-          {error ? t("nftPro.loadError", { defaultValue: "Market data is busy. Try again in a moment." })
-            : board === "saved" ? t("nftPro.watchEmpty", { defaultValue: "Tap a star to keep a collection here." })
-            : t("nftPro.noResults", { defaultValue: "Nothing matches this yet." })}
-        </Text>
+        <PageEmpty title={error ? t("nftPro.loadError", { defaultValue: "Market data is busy. Try again in a moment." })
+          : board === "saved" ? t("nftPro.watchEmpty", { defaultValue: "Tap a star to keep a collection here." })
+          : t("nftPro.noResults", { defaultValue: "Nothing matches this yet." })} />
       )}
     />
   );
@@ -394,7 +396,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
     </View>
   );
   const header = (
-    <View style={{ paddingHorizontal: 12, gap: 10, paddingBottom: 10 }}>
+    <ScenePane edge style={kit.flat ? undefined : styles.paneTop}><View style={[{ paddingHorizontal: 12, gap: 10 }, kit.flat && { paddingBottom: 10 }]}>
       <View style={styles.headLine}>
         <NftArt uri={head.image} width={48} style={styles.headArt} />
         <View style={styles.flex}>
@@ -423,15 +425,17 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
         {stat(t("nftPro.colOwners", { defaultValue: "Owners" }), s?.owners != null ? formatCount(s.owners) : "—")}
         {stat(t("nftPro.listed", { defaultValue: "For sale" }), formatCount(buyable.length))}
       </View>
-      <Chips<"items" | "offers">
-        value={pane}
-        onChange={setPane}
-        items={[["items", t("nftPro.items", { defaultValue: "Items" })], ["offers", t("nftPro.offersAndDepth", { defaultValue: "Offers and depth" })]]}
-      />
-    </View>
+      <View style={styles.paneTabs}>
+        <Chips<"items" | "offers">
+          value={pane}
+          onChange={setPane}
+          items={[["items", t("nftPro.items", { defaultValue: "Items" })], ["offers", t("nftPro.offersAndDepth", { defaultValue: "Offers and depth" })]]}
+        />
+      </View>
+    </View></ScenePane>
   );
 
-  const bottomPad = insets.bottom + (canTrade && sweepMax > 0 ? 120 : 32);
+  const bottomPad = insets.bottom + TAB_BAR_CONTENT_INSET + (canTrade && sweepMax > 0 ? 96 : 0);
   return (
     <View style={styles.flex}>
       {pane === "items" ? (
@@ -446,35 +450,18 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
           initialNumToRender={12}
           windowSize={7}
           renderItem={({ item: l }) => {
-            const on = picked.includes(l.key);
-            return (
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => toggle(l)} onLongPress={() => open(l)}
-                style={({ pressed }) => [{ width: tile, opacity: pressed ? 0.85 : 1 }]}>
-                <View style={[styles.tile, { backgroundColor: c.wash, borderColor: on ? c.ink : "transparent" }]}>
-                  <NftArt uri={l.image} postTokenId={l.postTokenId} width={tile} style={{ width: "100%", aspectRatio: 1 }} />
-                  <View style={{ paddingHorizontal: 8, paddingVertical: 6 }}>
-                    <Text numberOfLines={1} style={[styles.tileName, { color: c.ink }]}>{l.name}</Text>
-                    <Text numberOfLines={1} style={[styles.tilePrice, { color: l.price != null ? c.ink : c.muted2 }]}>
-                      {l.price != null ? `${priceText(l.price)} ${l.unit}` : t("nftPro.notListed", { defaultValue: "Not listed" })}
-                    </Text>
-                  </View>
-                  {on ? <View style={[styles.check, { backgroundColor: c.ink }]}><Icon name="Check" size={12} color="#0B0B0C" strokeWidth={3} /></View> : null}
-                </View>
-              </Pressable>
-            );
+            return <LotTile lot={l} width={tile} on={picked.includes(l.key)} onPress={() => toggle(l)} onLongPress={() => open(l)} />;
           }}
           ListEmptyComponent={desk.loading ? (
-            <View style={styles.skelGrid}>{Array.from({ length: 9 }, (_, i) => <View key={i} style={{ width: tile, aspectRatio: 0.8, borderRadius: 10, backgroundColor: c.wash }} />)}</View>
+            <View style={styles.skelGrid}>{Array.from({ length: 9 }, (_, i) => <SkeletonBlock key={i} style={{ width: tile, aspectRatio: 0.7, borderRadius: 10 }} />)}</View>
           ) : (
-            <Text style={[styles.empty, { color: c.muted }]}>
-              {desk.error ? t("nftPro.loadError", { defaultValue: "Market data is busy. Try again in a moment." }) : t("nftPro.noneListed", { defaultValue: "Nothing for sale right now." })}
-            </Text>
+            <PageEmpty title={desk.error ? t("nftPro.loadError", { defaultValue: "Market data is busy. Try again in a moment." }) : t("nftPro.noneListed", { defaultValue: "Nothing for sale right now." })} />
           )}
         />
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: bottomPad }}>
           {header}
-          <View style={{ paddingHorizontal: 12, gap: 18 }}>
+          <ScenePane edge><View style={{ paddingHorizontal: 12, gap: 18 }}>
             <View style={{ gap: 6 }}>
               <Text style={[styles.section, { color: c.ink }]}>{t("nftPro.forSaleByPrice", { defaultValue: "For sale by price" })}</Text>
               {bands.length ? bands.map((b) => (
@@ -500,13 +487,14 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
                 </View>
               )) : <Text style={[styles.sub, { color: c.muted }]}>{t("nftPro.noOffers", { defaultValue: "No offers yet." })}</Text>}
             </View>
-          </View>
+          </View></ScenePane>
         </ScrollView>
       )}
 
       {canTrade && sweepMax > 0 ? (
-        <View pointerEvents="box-none" style={[styles.sweepWrap, { bottom: insets.bottom + 12 }]}>
-          <View style={[styles.sweep, { backgroundColor: kit.card, borderColor: c.hairline }]}>
+        <View pointerEvents="box-none" style={[styles.sweepWrap, { bottom: insets.bottom + 84 }]}>
+          <View style={[styles.sweep, { borderColor: c.hairline }]}>
+            <ThemeSurface radius={16} />
             <View style={styles.sweepTop}>
               <Text style={[styles.sweepTitle, { color: c.ink }]}>{t("nftPro.sweep", { defaultValue: "Sweep" })}</Text>
               <Text style={[styles.sub, { color: c.muted2 }]}>{t("nftPro.sweepHint", { defaultValue: "Cheapest first" })}</Text>
@@ -541,6 +529,29 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
   );
 }
 
+/** One NFT for sale. Its words stand on glass where the page is a painted scene. */
+function LotTile({ lot, width, on, onPress, onLongPress }: { lot: Lot; width: number; on: boolean; onPress: () => void; onLongPress: () => void }) {
+  const { t } = useTranslation();
+  const c = useInk();
+  const { pane, frost } = useTileGlass(10);
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} onLongPress={onLongPress}
+      style={({ pressed }) => [{ width, opacity: pressed ? 0.85 : 1 }]}>
+      <View style={[styles.tile, { backgroundColor: c.wash, borderColor: "transparent" }, pane, on && { borderColor: c.ink }]}>
+        {frost}
+        <NftArt uri={lot.image} postTokenId={lot.postTokenId} width={width} style={{ width: "100%", aspectRatio: 1 }} />
+        <View style={{ paddingHorizontal: 8, paddingVertical: 6 }}>
+          <Text numberOfLines={1} style={[styles.tileName, { color: c.ink }]}>{lot.name}</Text>
+          <Text numberOfLines={1} style={[styles.tilePrice, { color: lot.price != null ? c.ink : c.muted2 }]}>
+            {lot.price != null ? `${priceText(lot.price)} ${lot.unit}` : t("nftPro.notListed", { defaultValue: "Not listed" })}
+          </Text>
+        </View>
+        {on ? <View style={[styles.check, { backgroundColor: c.ink }]}><Icon name="Check" size={12} color="#0B0B0C" strokeWidth={3} /></View> : null}
+      </View>
+    </Pressable>
+  );
+}
+
 function Tape({ active }: { active: boolean }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -565,9 +576,8 @@ function Tape({ active }: { active: boolean }) {
     <FlatList
       data={rows}
       keyExtractor={(r) => r.e.id}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-      refreshing={tape.isRefetching}
-      onRefresh={() => void tape.refetch()}
+      contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+      refreshControl={<DeHubRefreshControl refreshing={tape.isRefetching} onRefresh={() => void tape.refetch()} />}
       ListHeaderComponent={(
         <Chips<TapeKind>
           value={kind}
@@ -604,7 +614,7 @@ function Tape({ active }: { active: boolean }) {
           </View>
         </Pressable></PaneRow>
       )}
-      ListEmptyComponent={tape.isLoading ? null : <Text style={[styles.empty, { color: c.muted }]}>{t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })}</Text>}
+      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton /> : <PageEmpty title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
     />
   );
 }
@@ -618,7 +628,6 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, height: "100%" },
   rank: { width: 16, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   thumb: { width: 36, height: 36, borderRadius: 7 },
-  skel: { height: 12, borderRadius: 4 },
   nameLine: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { fontSize: 14, fontWeight: "700", flexShrink: 1 },
   sub: { fontSize: 12, fontWeight: "600", marginTop: 2 },
@@ -627,7 +636,6 @@ const styles = StyleSheet.create({
   change: { fontSize: 12, fontWeight: "700", marginTop: 2, fontVariant: ["tabular-nums"] },
   star: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
   starSpace: { width: 40 },
-  empty: { textAlign: "center", fontSize: 13, paddingVertical: 48, paddingHorizontal: 24 },
   headLine: { flexDirection: "row", alignItems: "center", gap: 12 },
   headArt: { width: 48, height: 48, borderRadius: 10 },
   headName: { fontSize: 17, fontWeight: "800", flexShrink: 1 },
@@ -637,6 +645,9 @@ const styles = StyleSheet.create({
   stat: { width: "33.3%", paddingRight: 8 },
   statLabel: { fontSize: 11, fontWeight: "600" },
   statValue: { fontSize: 14, fontWeight: "800", marginTop: 2, fontVariant: ["tabular-nums"] },
+  paneTop: { marginTop: 8 },
+  // The tabs bring their own 12px, on top of the header's.
+  paneTabs: { marginHorizontal: -12 },
   tile: { borderRadius: 10, overflow: "hidden", borderWidth: 2 },
   tileName: { fontSize: 12, fontWeight: "700" },
   tilePrice: { fontSize: 13, fontWeight: "800", marginTop: 1, fontVariant: ["tabular-nums"] },
@@ -653,7 +664,7 @@ const styles = StyleSheet.create({
   ladderRow: { flexDirection: "row", gap: 12, paddingVertical: 2 },
   ladderValue: { fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
   sweepWrap: { position: "absolute", left: 12, right: 12 },
-  sweep: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 4 },
+  sweep: { borderRadius: 16, overflow: "hidden", borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 4 },
   sweepTop: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   sweepTitle: { fontSize: 13, fontWeight: "800" },
   sweepTotal: { fontSize: 14, fontWeight: "800", fontVariant: ["tabular-nums"] },

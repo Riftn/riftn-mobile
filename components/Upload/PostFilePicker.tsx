@@ -1,6 +1,7 @@
 /** Pick the file for a post: one already in My Files, or a new upload, which lands in My Files too. */
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import * as DocumentPicker from "expo-document-picker";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -111,7 +112,7 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
             </Pressable>
           );
         })}
-        {isLoading ? <ActivityIndicator color="#A1A1AA" style={{ marginTop: 32 }} />
+        {isLoading ? <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           : isError ? <KitButton variant="quiet" label={t("postFile.retry")} style={{ marginTop: 16 }} onPress={() => void refetch()} />
             : !folders.length && !files.length ? <Text style={styles.empty}>{query ? t("postFile.noMatch") : t("postFile.empty")}</Text> : null}
       </View>

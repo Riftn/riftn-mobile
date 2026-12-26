@@ -110,6 +110,10 @@ export default function CreatorGalleryScreen() {
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['public-generations'] }); void qc.invalidateQueries({ queryKey: ['generation-discussion', id] }); },
     onError: (error: Error) => Alert.alert(t('common.somethingWentWrong'), errorLine(error)) });
   const act = (action: string, data: Record<string, string | boolean | null>) => { if (!wallet) { nav.navigate(ScreenNames.SignIn); return; } if (!mutation.isPending) mutation.mutate({ action, data }); };
+  const askDelete = (commentId: string) => Alert.alert(t('governance.discussion.deleteTitle'), t('governance.discussion.deleteDescription'), [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('common.delete'), style: 'destructive', onPress: () => act('delete', { comment_id: commentId }) },
+  ]);
   const showComments = () => { scroll.current?.scrollTo({ y: commentY, animated: true }); input.current?.focus(); };
   const rows = useMemo(() => {
     const source = discussion.data?.comments ?? [];
@@ -160,8 +164,8 @@ export default function CreatorGalleryScreen() {
               <CommentItem comment={comment} isReply={!!row.parent_id} onReply={() => { setReply(row); setEditing(null); showComments(); }}
                 onReact={async (_, reaction: PostReaction) => { if (!wallet) { nav.navigate(ScreenNames.SignIn); return; } await mutation.mutateAsync({ action: 'comment_react', data: { comment_id: row.id, reaction: mine === reaction ? null : reaction } }); }}
                 onEdit={row.wallet_address === wallet ? () => { setEditing(row); setReply(null); setDraft(row.content); showComments(); } : undefined}
-                onDelete={row.wallet_address === wallet ? () => act('delete', { comment_id: row.id }) : undefined} />
-              {row.wallet_address === wallet && <View className="flex-row gap-3 px-4">{button(t('common.edit', { defaultValue: 'Edit' }), () => { setEditing(row); setReply(null); setDraft(row.content); showComments(); })}{button(t('common.delete'), () => act('delete', { comment_id: row.id }))}</View>}
+                onDelete={row.wallet_address === wallet ? () => askDelete(row.id) : undefined} />
+              {row.wallet_address === wallet && <View className="flex-row gap-3 px-4">{button(t('common.edit', { defaultValue: 'Edit' }), () => { setEditing(row); setReply(null); setDraft(row.content); showComments(); })}{button(t('common.delete'), () => askDelete(row.id))}</View>}
             </View>;
           })}
           {(reply || editing) && button(t('common.cancel'), () => { setReply(null); setEditing(null); setDraft(''); })}

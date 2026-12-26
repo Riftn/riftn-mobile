@@ -38,6 +38,7 @@ import {
   type BadgeLayout,
   type NameBadgeId,
 } from "../../libs/badgeOrder";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /**
  * Arrange your badges (Requests 0c38db9c). The app's side of web's
@@ -175,7 +176,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
-          {!customs && <Text style={[styles.note, { color: muted }]}>{t("common.loading")}</Text>}
+          {!customs && <PageContentSkeleton section={false} count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
           {!!customs && empty && <Text style={[styles.note, { color: muted }]}>{t("badgeOrder.empty")}</Text>}
           {!!customs && !empty && (
             <>

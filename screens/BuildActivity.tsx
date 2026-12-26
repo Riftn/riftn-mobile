@@ -3,6 +3,7 @@ import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PageSection } from '../components/page/PageKit';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 function Portrait({ person }: { person: Activity }) {
   return person.avatar
@@ -17,7 +18,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
   const grid = p ? contributionGrid(p, a.year) : null;
   const unit = a.code ? t('riftnDirectory.commits') : t('riftnDirectory.actions');
   if (a.error) return <Pressable onPress={a.retry}><Text style={s.title}>{t('riftnDirectory.activityError')}</Text></Pressable>;
-  if (!a.history) return <Text style={s.note}>{t('common.loading')}</Text>;
+  if (!a.history) return <PageContentSkeleton round count={4} />;
   return (
     <PageSection style={{ gap: 12 }}>
       <View style={s.row}>

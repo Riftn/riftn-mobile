@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
 } from "react-native";
 import { ButtonLoader } from "../DeHubLoader";
@@ -16,6 +15,8 @@ import type { ImageTranslationPage } from "../../hooks/useImageTranslation";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import type { ImageTranslateResponse } from "../../services/translation.service";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 interface Props {
   visible: boolean;
@@ -112,30 +113,27 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
     : t("settings.unknown");
 
   return (
-    <Modal
+    <SheetModal
       visible={visible}
       onRequestClose={onClose}
-      transparent
-      animationType="slide"
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
       <TouchableOpacity
         activeOpacity={1}
         onPress={onClose}
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}
+        style={{ flex: 1, justifyContent: "flex-end" }}
       >
         <TouchableOpacity activeOpacity={1} onPress={() => {}}>
           <DraggableSheet onPullClose={onClose} headerHeight={52}
             style={{
-              backgroundColor: "rgba(12,12,14,0.96)",
+              overflow: "hidden",
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
-              borderTopWidth: 1,
-              borderColor: "rgba(255,255,255,0.1)",
               paddingBottom: Math.max(insets.bottom, 16),
               maxHeight: 500,
             }}
           >
+            <DrawerSurface />
             {/* Header */}
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -161,9 +159,6 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
               {/* Error */}
               {!!error && !isLoading && (
                 <View style={{ alignItems: "center", paddingVertical: 32, gap: 8 }}>
-                  <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" }}>
-                    <Ionicons name="alert-circle-outline" size={24} color="#F4F4F5" />
-                  </View>
                   <Text style={{ color: "#F4F4F5", fontSize: 14, textAlign: "center" }}>{error}</Text>
                 </View>
               )}
@@ -171,9 +166,6 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
               {/* No text found */}
               {result && !result.hasText && !isLoading && !error && (
                 <View style={{ alignItems: "center", paddingVertical: 32, gap: 8 }}>
-                  <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: "#383A3D", alignItems: "center", justifyContent: "center" }}>
-                    <Ionicons name="document-text-outline" size={24} color="#6F7174" />
-                  </View>
                   <Text style={{ color: "#A6A9AC", fontSize: 14 }}>{t("feedCard.imageNoText")}</Text>
                 </View>
               )}
@@ -181,15 +173,9 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
               {/* Result */}
               {result && result.hasText && !isLoading && !error && (
                 <>
-                  <View style={{ flexDirection: "row" }}>
-                    <View style={{ backgroundColor: "#383A3D", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 }}>
-                      <Text style={{ color: "#C2C4C7", fontSize: 12 }}>{t("feedCard.translatedFrom", { lang: sourceLangName })}</Text>
-                    </View>
-                  </View>
+                  <Text style={{ color: "#A6A9AC", fontSize: 12 }}>{t("feedCard.translatedFrom", { lang: sourceLangName })}</Text>
 
-                  <View style={{ backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 12, padding: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.06)" }}>
-                    <Text style={{ color: "#fff", fontSize: 14, lineHeight: 22 }}>{result.translatedText}</Text>
-                  </View>
+                  <Text style={{ color: "#fff", fontSize: 15, lineHeight: 23 }}>{result.translatedText}</Text>
 
                   <TouchableOpacity
                     onPress={() => setShowOriginal((v) => !v)}
@@ -202,9 +188,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
                   </TouchableOpacity>
 
                   {showOriginal && (
-                    <View style={{ backgroundColor: "#010305", borderRadius: 12, padding: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.06)" }}>
-                      <Text style={{ color: "#A6A9AC", fontSize: 14, lineHeight: 22 }}>{result.extractedText}</Text>
-                    </View>
+                    <Text style={{ color: "#A6A9AC", fontSize: 14, lineHeight: 22 }}>{result.extractedText}</Text>
                   )}
                 </>
               )}
@@ -213,7 +197,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
         </TouchableOpacity>
       </TouchableOpacity>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 };
 

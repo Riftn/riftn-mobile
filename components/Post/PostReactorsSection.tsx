@@ -7,7 +7,8 @@
  * the first few people inline and hands the full grouped list to the sheet.
  */
 import React, { useState } from "react";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import SocialAvatar from "../common/SocialAvatar";
@@ -57,7 +58,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
       )}
 
       {isLoading ? (
-        <ActivityIndicator color="#8B8D90" style={{ paddingVertical: 16 }} />
+        <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : people.length === 0 && anonymousCount === 0 ? (
         <Text style={styles.muted}>{t("reactionInfo.empty")}</Text>
       ) : (

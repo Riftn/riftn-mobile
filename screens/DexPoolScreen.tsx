@@ -30,6 +30,7 @@ import { NATIVE, quoteSwap, runSwap, type SwapCall } from '../libs/dex-evm-swap'
 import { evmMarket, placeEvmOrder, poolProvider, readEvmOrders, withdrawEvmOrder, type EvmOrder } from '../libs/dex-pool-v4';
 import { activeSolanaOrders, cancelSolanaOrder, MIN_ORDER_USD, placeSolanaOrder, quoteSolanaSwap, runSolanaSwap, SOL_MINT, solanaBalance, solanaTrader, spendableSol, USDC_MINT, type SolanaQuote } from '../libs/dex-solana-trade';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Side = 'buy' | 'sell';
 type Mode = 'limit' | 'instant';
@@ -492,7 +493,7 @@ function PoolTerminal({ pool }: { pool: DexPool }) {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1 }, content: { padding: 12, paddingBottom: 80 },
+  root: { flex: 1 }, content: { padding: 12, paddingBottom: TAB_BAR_CONTENT_INSET + 24 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   muted: { color: '#919ca9', fontSize: 11 },
   white: { color: '#e9edf2', fontSize: 12, fontVariant: ['tabular-nums'] }, darkText: { color: '#061410', fontSize: 12, fontWeight: '700' },

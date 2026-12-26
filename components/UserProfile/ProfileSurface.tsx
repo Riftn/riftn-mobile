@@ -241,8 +241,8 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
       });
       return;
     }
-    // Fast at first: the page under it comes back over the second half, and
-    // the words of both were readable at once.
+    // Fast at first, while the page under it comes back (UnderProfile): the
+    // words of both are only there together for a frame or three.
     progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.out(Easing.quad) }, (finished) => {
       if (!finished) return;
       runOnJS(setMounted)(false);

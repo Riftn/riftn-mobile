@@ -5,9 +5,13 @@ import { PROFILE_CLOSE_MS } from './ProfileSurface';
 
 /** Gone before the profile's words can be read over it. */
 const AWAY_MS = 60;
-/** On the way back the profile is all but gone by here, so the page starts then. */
-const BACK_AFTER_MS = PROFILE_CLOSE_MS * 0.5;
-const BACK_MS = 90;
+/**
+ * On the way back the page comes in while the profile clears, and both are done
+ * together. It used to wait until the profile was half gone, and for that
+ * moment there was nothing but wallpaper.
+ */
+const BACK_AFTER_MS = PROFILE_CLOSE_MS * 0.2;
+const BACK_MS = PROFILE_CLOSE_MS - BACK_AFTER_MS;
 
 /**
  * Android, canvas themes: the page a profile opens over fades out as the

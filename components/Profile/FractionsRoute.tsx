@@ -281,7 +281,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     }
     const card = item.card;
     return (
-      <View style={[styles.cell, hidden.has(cardKey(card)) && { opacity: 0.5 }]}>
+      <View collapsable={false} style={[styles.cell, hidden.has(cardKey(card)) && { opacity: 0.5 }]}>
         <Pressable onPress={() => (isOwnProfile ? setActing(card) : openPost(card.tokenId))} accessibilityRole="button" testID={isOwnProfile ? "own-card" : undefined}>
           <TradingCard {...card} count={card.balance} />
         </Pressable>

@@ -62,6 +62,7 @@ import AgentFeeSheet from '../components/Agents/AgentFeeSheet';
 import { agentFeesQueryKey, feeTokens, fetchAgentFees } from '../libs/agentFees';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { avatarRadius } from "../libs/avatar-shape";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const maskApiKey = (key: string) =>
   key.substring(0, 10) + "•".repeat(20) + key.substring(key.length - 4);
@@ -490,7 +491,7 @@ export default function AgentsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  content: { paddingTop: 4, paddingBottom: 48, gap: 12 },
+  content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET + 24, gap: 12 },
   top: { gap: 12 },
   intro: { color: "#E4E4E7", fontSize: 14, lineHeight: 21, paddingHorizontal: 16 },
   links: { flexDirection: "row", flexWrap: "wrap", gap: 16, paddingHorizontal: 16 },

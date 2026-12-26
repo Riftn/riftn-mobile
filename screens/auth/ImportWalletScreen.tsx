@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
+  Alert,
   View,
   Text,
   Image,
@@ -361,7 +362,14 @@ const ImportWalletScreen: React.FC<ImportWalletScreenProps> = ({
                     />
                     <AuthIconButton
                       icon="trash-outline"
-                      onPress={() => handleDeleteAccount(account.address)}
+                      onPress={() => Alert.alert(
+                        t("auth.removeAccount", { name: account.username || miniAddress(account.address) }),
+                        t("auth.removeAccountWarning"),
+                        [
+                          { text: t("common.cancel"), style: "cancel" },
+                          { text: t("common.remove"), style: "destructive", onPress: () => void handleDeleteAccount(account.address) },
+                        ],
+                      )}
                       disabled={busy}
                       accessibilityLabel={_copy("copy.8456b09b5e76", { defaultValue: "Remove account {{value1}}", value1: account.username || miniAddress(account.address) })}
                     />

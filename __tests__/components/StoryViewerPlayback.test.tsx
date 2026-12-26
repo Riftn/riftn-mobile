@@ -47,6 +47,14 @@ jest.mock('expo-image', () => {
   return { Image: Object.assign(forwardRef((props: object, ref: unknown) => createElement('Image', { ...props, ref })), { prefetch: (urls: string[], cache: string) => mockPrefetch(urls, cache) }) };
 });
 const mockPrefetch = jest.fn(async (_urls: string[], _cache: string) => true);
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'ReanimatedView' },
+  useSharedValue: (value: unknown) => ({ value }),
+  useAnimatedStyle: (style: () => unknown) => style(),
+  withDelay: (_: number, value: unknown) => value,
+  withTiming: (value: unknown) => value,
+}));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('expo-clipboard', () => ({}));
 const mockPlayer = { addListener: jest.fn(() => ({ remove: jest.fn() })), play: jest.fn(), pause: jest.fn() };
@@ -69,6 +77,7 @@ jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../components/DM/ShareToDmSheet', () => () => null);
 jest.mock('../../components/Stories/MomentIcons', () => ({ MomentHeart: 'MomentHeart', MomentComment: 'MomentComment', MomentShare: 'MomentShare' }));
 jest.mock('../../components/Stories/MomentCaption', () => () => null);
+jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({

@@ -34,6 +34,7 @@ import {
   type WorkJobStatus,
   type WorkSubmission,
 } from "../hooks/useWork";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Tab = "posted" | "worked";
 type StatusFilter = WorkJobStatus | "all";
@@ -302,7 +303,7 @@ export default function WorkHistoryScreen() {
               ListEmptyComponent={empty}
               contentContainerStyle={{
                 paddingTop: 2,
-                paddingBottom: insets.bottom + 24,
+                paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
               }}
               showsVerticalScrollIndicator={false}
               refreshControl={

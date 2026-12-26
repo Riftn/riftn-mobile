@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { isPostAuthorMuted, useMutedAuthorsVersion } from "../../libs/muted-authors";
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { placeQueuedBoosts } from "./placeQueuedBoosts";
@@ -30,7 +31,6 @@ import {
   Pressable,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  useWindowDimensions,
   Image,
   StyleSheet,
   LayoutAnimation,
@@ -1209,7 +1209,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // How far ahead FlashList renders: 1.5 screens, or 1 for gallery-heavy feeds
   // (bitmaps stay resident on the GPU while their row is mounted).
-  const { height: screenHeight, width: screenWidth } = useWindowDimensions();
+  const { height: screenHeight, width: screenWidth } = useUprightWindow();
   const renderBudget = useMemo(() => feedRenderBudget(cappedItems), [cappedItems]);
   // While the launch cover is still up only the rows on screen are drawn: the
   // rows ahead used to render behind the logo and held it for half a second.
@@ -1708,7 +1708,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     {waiting || drawing ? (
       // Minimal: no side padding, so the skeleton rows span the screen the
       // way minimal FeedCards do once they step out over the list gutter.
-      <View key="feed-placeholder" style={[styles.placeholder, listContentStyle]} pointerEvents={waiting ? "auto" : "none"}>
+      <View key="feed-placeholder" collapsable={false} style={[styles.placeholder, listContentStyle]} pointerEvents={waiting ? "auto" : "none"}>
         {/* The header row (shortcuts, Moments) is drawn over the skeleton
             exactly as it sits above the first post, so it is there from the
             first frame and nothing moves when the posts swap in. With nothing

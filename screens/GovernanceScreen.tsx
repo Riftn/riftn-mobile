@@ -28,6 +28,7 @@ import { getProposals, isMultipleChoice, type GovernanceProposal, type Governanc
 import ProposalOptionsList from "../components/Governance/ProposalOptionsList";
 import { someone } from "../libs/person-name";
 import { wallRows } from "../components/common/RowWall";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const TABS: { key: GovernanceTab; labelKey: string }[] = [
   { key: "active", labelKey: "governance.active" },
@@ -176,7 +177,7 @@ export default function GovernanceScreen() {
           data={proposals}
           keyExtractor={keyExtractor}
           renderItem={wallRows(renderItem, "governance")}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
           showsVerticalScrollIndicator={false}
           refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
           ListEmptyComponent={<PageEmpty icon="governance" title={emptyLabel} />}

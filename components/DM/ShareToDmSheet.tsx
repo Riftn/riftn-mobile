@@ -40,6 +40,7 @@ import { personName } from "../../libs/person-name";
 import { groupCanTake, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
 import NameBadge from "../common/NameBadge";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import EmptyArt from "../ui/EmptyArt";
 
 /** Someone found by name who may not be in the inbox yet. */
 type Person = {
@@ -602,7 +603,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
 
         {rows.length === 0 && !search.trim() ? (
           <View className="items-center py-10 px-6">
-            <Icon name="MessageEnvelope" size={40} color="#4B5563" />
+            <EmptyArt icon="messages" />
             <Text className="text-theme-neutrals-500 text-sm text-center mt-3">
               {t("dm.noConversationsYet")}{"\n"}{t("dm.startDmToShare")}
             </Text>

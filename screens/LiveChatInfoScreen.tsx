@@ -217,8 +217,7 @@ const LiveChatInfoScreen: React.FC = () => {
     (user: LiveChatUser) => {
       const name = personName(user, t("liveChat.thisUser"));
       showConfirm({
-        title: t("publicChat.unbanUser"),
-        description: t("liveChat.unbanConfirm", { name }),
+        title: t("liveChat.unbanConfirm", { name }),
         confirmText: t("liveChat.unban"),
         confirmKind: "primary",
         onConfirm: async () => {

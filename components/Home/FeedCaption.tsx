@@ -1,4 +1,5 @@
 import { displayPostTitle } from "../../libs/post-caption";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -8,7 +9,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Detects URLs in text and renders them as blue, tappable links opened in-app.
  */
 import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { View, Text, TouchableOpacity, NativeSyntheticEvent, TextLayoutEventData, type TextProps, useWindowDimensions } from "react-native";
+import { View, Text, TouchableOpacity, NativeSyntheticEvent, TextLayoutEventData, type TextProps } from "react-native";
 import { openInApp } from "../../libs/links.utils";
 import { reportPostEvent } from "../../services/post-stats.service";
 import { hasValidTLD } from "../../libs/tlds";
@@ -223,7 +224,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
 }) => {
   usePerfProbe("CardCaption");
   const { t: _copy } = _useCopy();
-  const { height: windowHeight, width, fontScale } = useWindowDimensions();
+  const { height: windowHeight, width, fontScale } = useUprightWindow();
   const mono = getThemeSkin(getActiveTheme())?.mono ? MONO_TEXT : null;
   const lineLimit = variant === "media" ? 2 : maxLines;
   const verdictKey = JSON.stringify([variant, lineLimit, width, fontScale, !!mono, variant === "media" ? title : null, description]);

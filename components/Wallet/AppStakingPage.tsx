@@ -81,7 +81,8 @@ function Stats() {
           flex: 1, paddingLeft: i === 0 ? 0 : 12, paddingRight: i === cells.length - 1 ? 0 : 12,
           borderLeftWidth: i === 0 ? 0 : 1, borderLeftColor: c.hairline,
         }}>
-          <Text numberOfLines={2} style={{ fontSize: 12, lineHeight: 16, color: MUTED }}>{cell.label}</Text>
+          {/* Room for two lines in each, so the numbers stand in one row. */}
+          <Text numberOfLines={2} style={{ minHeight: 32, fontSize: 12, lineHeight: 16, color: MUTED }}>{cell.label}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
             style={{ marginTop: 6, fontSize: 18, fontWeight: "700", color: "#FFFFFF", fontVariant: ["tabular-nums"] }}>
             {cell.value}

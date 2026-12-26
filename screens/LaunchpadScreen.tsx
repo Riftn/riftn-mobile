@@ -29,6 +29,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { useLaunchpadTokens, useLaunchpadTrades, useTrendingLaunchpadTokens } from "../hooks/useLaunchpad";
 import type { LaunchpadFilter, LaunchpadToken } from "../services/launchpad.service";
 import { wallRows } from "../components/common/RowWall";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const FILTERS: { id: LaunchpadFilter; labelKey: string }[] = [
   { id: "new", labelKey: "launchpad.filterNew" },
@@ -157,7 +158,7 @@ export default function LaunchpadScreen() {
           </View>
         }
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}

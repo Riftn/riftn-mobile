@@ -12,10 +12,10 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  */
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  Modal,
   Platform,
   ActivityIndicator,
   FlatList,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -29,6 +29,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { KitButton, PageEmpty, PageSection, PaneRow } from "../components/page/PageKit";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ConfirmModal from "../components/common/ConfirmModal";
@@ -50,6 +51,7 @@ import {
   type RemoteFlow,
 } from "../services/creator-flows.service";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import SheetModal from "../components/ui/SheetModal";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -187,8 +189,7 @@ export default function CreatorFlowScreen() {
         <FlatList
           data={flows.data ?? []}
           keyExtractor={(row) => row.id}
-          refreshing={flows.isRefetching}
-          onRefresh={() => void flows.refetch()}
+          refreshControl={<DeHubRefreshControl refreshing={flows.isRefetching} onRefresh={() => void flows.refetch()} />}
           contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           ListHeaderComponent={
             <PageSection>
@@ -255,7 +256,7 @@ export default function CreatorFlowScreen() {
       )}
 
       {/* Options sheet */}
-      <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"} visible={!!menuFor} transparent animationType="slide" onRequestClose={() => setMenuFor(null)}>
+      <SheetModal visible={!!menuFor} onRequestClose={() => setMenuFor(null)}>
         <Pressable style={styles.backdrop} onPress={() => setMenuFor(null)} accessibilityLabel={t("creatorFlow.close")} />
         <ThemePanel solid style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
           <Text style={styles.sheetTitle} numberOfLines={1}>
@@ -277,7 +278,7 @@ export default function CreatorFlowScreen() {
             </Pressable>
           ))}
         </ThemePanel>
-      </Modal>
+      </SheetModal>
 
       {/* Rename */}
       <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"} visible={!!renaming} transparent animationType="fade" onRequestClose={() => setRenaming(null)}>
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   badgeText: { color: "#E4E4E7", fontSize: 11, fontWeight: "600" },
   menuBtn: { padding: 4 },
   busy: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)" },
-  backdrop: { flex: 1, backgroundColor: Platform.OS === "android" ? "transparent" : "rgba(0,0,0,0.6)" },
+  backdrop: { flex: 1 },
   sheet: {
     backgroundColor: "#0B0C0E",
     borderTopLeftRadius: 20,
@@ -382,7 +383,7 @@ const styles = StyleSheet.create({
   sheetTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "600", paddingHorizontal: 20, marginBottom: 8 },
   sheetRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, paddingVertical: 14 },
   sheetRowText: { color: "#FFFFFF", fontSize: 15 },
-  dialogWrap: { flex: 1, backgroundColor: Platform.OS === "android" ? "transparent" : "rgba(0,0,0,0.6)", justifyContent: "center", padding: 24 },
+  dialogWrap: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", padding: 24 },
   dialog: {
     borderRadius: 18,
     backgroundColor: "#0B0C0E",

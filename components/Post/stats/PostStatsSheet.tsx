@@ -8,7 +8,8 @@
  * /api/post-stats refuses anyone else.
  */
 import React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
@@ -50,7 +51,7 @@ export default function PostStatsSheet({ visible, onClose, tokenId }: { visible:
         </View>
 
         {isLoading ? (
-          <ActivityIndicator color="#8B8D90" style={{ paddingVertical: 32 }} />
+          <PageContentSkeleton section shape="figures" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : isError || !data ? (
           <View style={{ paddingVertical: 24, alignItems: "center", gap: 6 }}>
             <Text style={styles.title}>{t("postStats.unavailableTitle")}</Text>

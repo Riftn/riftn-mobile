@@ -10,6 +10,7 @@ import { runWithPermissions } from '../libs/permissions.util';
 import { getAvatarUrl, getCoverUrl } from '../libs/misc';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import { errorLine } from '../libs/friendly-error';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 type Profile = { username?: string; display_name?: string; bio?: string; avatar?: string; banner?: string };
 const picture = (value?: string) => value && !value.startsWith('default-') ? value : undefined;
@@ -106,7 +107,7 @@ export function AgentProfilePanel({ wallet, agentId, agentName }: { wallet: stri
       <KitButton variant="quiet" label={t('nav.profile')} onPress={() => showUserProfile(profileUsername)} />
       <KitButton variant="quiet" label={t('agents.profile.edit')} onPress={() => setOpen(value => !value)} />
     </View>
-    {open && profile.isLoading && <Text style={styles.muted}>{t('common.loading')}</Text>}
+    {open && profile.isLoading && <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
     {open && profile.error && <><Text accessibilityRole="alert" style={styles.error}>{errorLine(profile.error)}</Text><KitButton label={t('common.retry')} onPress={() => profile.refetch()} /></>}
     {open && data && <ProfileForm wallet={wallet} agentId={agentId} profile={data} onClose={() => setOpen(false)} />}
   </View>;

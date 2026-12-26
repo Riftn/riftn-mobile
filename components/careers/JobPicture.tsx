@@ -72,7 +72,6 @@ export function JobPicture({ job, company, onChange }: JobPictureProps) {
         />
         {job.imageUrl && !upload.isPending ? <KitButton style={careersStyles.grow} variant="quiet" label={t("careers.removePicture")} onPress={() => onChange("")} /> : null}
       </View>
-      <Text style={careersStyles.muted}>{t("careers.pictureHint")}</Text>
     </View>
   );
 }

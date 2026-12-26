@@ -8,6 +8,7 @@
  *
  * The server enforces every switch; this screen only edits and explains them.
  */
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import { searchAccounts } from '../../services/search.service';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import React, { useMemo, useState } from 'react';
@@ -567,7 +568,7 @@ function ActivitySection() {
       {open && (
         <View className="px-4 pb-3">
           {activity.isLoading ? (
-            <ActivityIndicator size="small" color="#A1A1AA" />
+            <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 0 }} />
           ) : items.length === 0 ? (
             <Text className="text-theme-neutrals-400 text-[13px]">{t('teamAccess.noActivity', 'Nothing yet.')}</Text>
           ) : (
@@ -707,13 +708,11 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
       keyboardShouldPersistTaps="handled"
     >
       {!overview ? (
-        <View className="mt-6 items-center">
-          {query.isError ? (
-            <Text className="text-theme-neutrals-400 text-sm">{t('teamAccess.openFailed', "Couldn't open that account. Try again.")}</Text>
-          ) : (
-            <ActivityIndicator size="small" color="#A1A1AA" />
-          )}
-        </View>
+        query.isError ? (
+          <Text className="mt-6 text-center text-theme-neutrals-400 text-sm">{t('teamAccess.openFailed', "Couldn't open that account. Try again.")}</Text>
+        ) : (
+          <PageContentSkeleton section count={5} />
+        )
       ) : overview.acting ? (
         <ActingView overview={overview} />
       ) : (

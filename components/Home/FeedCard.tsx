@@ -1,4 +1,5 @@
 import EntityCover from "../covers/EntityCover";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { TokenText, TokenWord } from "../common/TokenAmount";
 import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "./VideoSetControls";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -27,7 +28,6 @@ import {
   DeviceEventEmitter,
   Text,
   TouchableOpacity,
-  useWindowDimensions,
   Pressable,
   StyleSheet,
   PixelRatio,
@@ -571,7 +571,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const { isSignedIn } = useAuthState();
   // Live window width, so split-screen and unfolding resize the card instead
   // of keeping the width the app started with.
-  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useUprightWindow();
   const { isMinimal, skin, theme, isLight, themeChoice } = useAppTheme();
   const xmasSnow = useXmasPageSnow();
   const colourful = themeChoice === "colourful";

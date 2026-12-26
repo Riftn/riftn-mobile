@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import * as DocumentPicker from "expo-document-picker";
 import Icon, { type IconName } from "../components/ui/Icon";
+import ThemeSurface from "../components/ui/ThemeSurface";
 import ScreenHeader from "../components/ScreenHeader";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
@@ -550,7 +551,8 @@ function MyFilesSignedIn() {
       </ScrollView>
 
       {selectMode && selected.size ? (
-        <View style={[styles.selBar, { bottom: insets.bottom + 16, backgroundColor: c.chipBg, borderColor: c.hairline }]}>
+        <View style={[styles.selBar, { bottom: insets.bottom + 84, borderColor: c.hairline }]}>
+          <ThemeSurface radius={14} />
           {filter === "trash" ? (
             <>
               <BarButton icon="RotateCcw" label={t("myFiles.restore")} onPress={() => void bulkSelected("restore")} />
@@ -920,7 +922,7 @@ const styles = StyleSheet.create({
   more: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   tick: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   tickOn: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  selBar: { position: "absolute", left: 12, right: 12, flexDirection: "row", justifyContent: "space-around", alignItems: "center", borderRadius: 14, borderWidth: 1, padding: 6 },
+  selBar: { position: "absolute", left: 12, right: 12, flexDirection: "row", justifyContent: "space-around", alignItems: "center", borderRadius: 14, borderWidth: 1, padding: 6, overflow: "hidden" },
   barButton: { flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 10 },
   barLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "500" },
   input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 16 },

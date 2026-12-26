@@ -32,6 +32,7 @@ import { useAdsMode } from "../libs/adsPrefs";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackScreenProps } from "../navigation/types";
 import { theme } from "../theme";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Tab = AdsLevel | "feedback" | "billing";
 
@@ -113,7 +114,7 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
         }
       />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={theme.colors.accent} />}
       >

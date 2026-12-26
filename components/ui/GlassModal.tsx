@@ -26,6 +26,7 @@ import { OnPaneContext } from "../page/openPage";
 import SheetBackdrop, { useSheetBackdrop } from "./SheetBackdrop";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
+import { exiting, finishExits } from "./sheetExits";
 import { useOpenedOnce } from "./WhenOpened";
 import { KeepDark, DarkRoom } from "../../libs/jsx/tone";
 import ItemMenuHost from "../common/ItemMenuHost";
@@ -88,9 +89,6 @@ export interface GlassModalProps {
   opaque?: boolean;
 }
 
-/** Drawers mid slide-out; a newly opened drawer finishes them at once. */
-const exiting = new Set<() => void>();
-
 function CardPanel({ offset, enabled, dragArea, onPullClose, ...props }: React.ComponentProps<typeof DraggableSheet>) {
   return <Animated.View {...props} />;
 }
@@ -112,6 +110,9 @@ const GlassModal: React.FC<GlassModalProps> = (props) => {
   const opened = useOpenedOnce(props.visible);
   return opened ? <MountedGlassModal {...props} /> : null;
 };
+
+/** How far Android's keyboard lifted a drawer last time; a usual one until then. */
+let lastLift = 360;
 
 const MountedGlassModal: React.FC<GlassModalProps> = ({
   visible,
@@ -236,6 +237,9 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   const liftFrame = useRef(0);
   const skirtRef = useRef(skirt);
   skirtRef.current = skirt;
+  // A field takes focus well before its keyboard is up. Drawn from there, the
+  // drawer leaves with the keyboard instead of a render behind it.
+  const onFieldFocus = slides ? () => { if (!skirtRef.current) setSkirt(lastLift); } : undefined;
   useEffect(() => {
     if (!isBottom && !scrollable && Platform.OS === "ios") return;
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
@@ -247,6 +251,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
       setKeyboardUp(true);
       if (Platform.OS === "android") {
         const to = Math.max(0, (event?.endCoordinates?.height ?? 0) + bottomInset);
+        if (slides && to > bottomInset) lastLift = to;
         if (slides && to > skirtRef.current) {
           liftWaiting.current = to;
           setSkirt(to);
@@ -297,7 +302,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
     if (shown) {
       // A drawer opened from another one: the old one steps out at once
       // instead of sliding away underneath.
-      exiting.forEach((finish) => finish());
+      finishExits();
       // Already measured (re-opened mid slide-out): go straight back up.
       // Otherwise the panel's first layout starts the slide.
       if (phase.current === "in") return;
@@ -407,6 +412,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
             style it is handed, so a bottom inset set there is silently dropped.
             A drawer wants none of it anyway — it owns the bottom edge. */}
         <View
+          onFocus={onFieldFocus}
           style={[
             styles.foreground,
             {

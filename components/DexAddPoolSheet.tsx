@@ -193,7 +193,7 @@ export default function DexAddPoolSheet({ visible, onClose, onCreated }: { visib
 
 const s = StyleSheet.create({
   flex: { flex: 1 },
-  sheet: { backgroundColor: '#11151b', padding: 16 },
+  sheet: { padding: 16 },
   title: { color: '#edf1f6', fontSize: 18, fontWeight: '600', marginBottom: 6 },
   muted: { color: '#919ca9', fontSize: 11, lineHeight: 16 },
   white: { color: '#e9edf2', fontSize: 12, fontWeight: '600' },

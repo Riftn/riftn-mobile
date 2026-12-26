@@ -55,10 +55,23 @@ const homeState = (sharedMedia?: SharedMediaLink, feedTab?: PostTypeOption) =>
   }) as any;
 
 /** Feed pages that are a tab of Home in the app. */
-const FEED_LINK_TABS: Record<string, PostTypeOption | undefined> = { shorts: 'short', videos: 'video', images: 'feed-images' };
+const FEED_LINK_TABS: Record<string, PostTypeOption | undefined> = { shorts: 'short', videos: 'video', images: 'feed-images', live: 'live', audio: 'feed-audio' };
 
 /** Other addresses of a page that is declared once below. */
-const SAME_PAGE: Record<string, string> = { careers: '/app/jobs' };
+const SAME_PAGE: Record<string, string> = {
+  careers: '/app/jobs',
+  radio: '/music',
+  activity: '/app/fractions?tab=activity&scope=all',
+};
+
+/** Pages the app shows only to somebody signed in. */
+const SIGNED_IN_PAGES: Record<string, string> = {
+  // The Command screen was retired; what it showed is Earnings > Compare.
+  'command-centre': '/app/earnings?initialTab=compare',
+  affiliate: '/app/affiliate',
+  link: '/link',
+  upload: '/upload',
+};
 
 /**
  * Explore on its own tab, or a search open over Home. Only the tab is named:
@@ -681,6 +694,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.PlayCoins]: DeepLinkPaths.PLAYCOINS,
           [ScreenNames.MyWeek]: DeepLinkPaths.MY_WEEK,
           [ScreenNames.Earnings]: 'app/earnings',
+          [ScreenNames.CommandCentre]: 'app/command-centre',
+          [ScreenNames.Affiliate]: 'app/affiliate',
+          // Where a TV sends people to sign it in, with its code on the end.
+          [ScreenNames.SignInTv]: 'link',
+          [ScreenNames.Upload]: 'upload',
           [ScreenNames.FractionEarnings]: DeepLinkPaths.FRACTION_EARNINGS,
           [ScreenNames.Books]: DeepLinkPaths.BOOKS,
           [ScreenNames.BookPublish]: { path: DeepLinkPaths.BOOK_PUBLISH, parse: { edit: (edit: string) => edit } },
@@ -760,6 +778,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Pricing]: DeepLinkPaths.PRICING,
 
           [ScreenNames.WorkHistory]: DeepLinkPaths.WORK_HISTORY,
+          [ScreenNames.WorkPost]: 'work/post',
           [ScreenNames.WorkDisputes]: DeepLinkPaths.WORK_DISPUTES,
           [ScreenNames.WorkEdit]: {
             path: DeepLinkPaths.WORK_EDIT,
@@ -892,8 +911,23 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     if ((appSegs[0] === 'explore' || appSegs[0] === 'search') && appSegs.length === 1) {
       return exploreState(mediaQuery.get('q')?.trim() || undefined);
     }
+    // The App Store build has no Earnings page.
+    if (!DIGITAL_PURCHASES_ENABLED && appSegs.length === 1 && appSegs[0] === 'command-centre') return homeState();
+    if (appSegs.length === 1 && SIGNED_IN_PAGES[appSegs[0]]) {
+      // These pages are only there for somebody signed in. Anyone else reads
+      // the website's, which says what the page is and asks them in.
+      Promise.resolve()
+        .then(async () => {
+          const { getAuthToken } = require('../libs/auth.utils') as typeof import('../libs/auth.utils');
+          if (!(await getAuthToken())) openOnWeb(`https://${UNIVERSAL_LINK_DOMAINS[0]}/${pathOnly}${queryString ? `?${queryString}` : ''}`);
+        })
+        .catch(() => {});
+      const page = SIGNED_IN_PAGES[appSegs[0]];
+      return getStateFromPath(`${page}${queryString ? `${page.includes('?') ? '&' : '?'}${queryString}` : ''}`, options);
+    }
     if (appSegs.length === 1 && SAME_PAGE[appSegs[0]]) {
-      return getStateFromPath(`${SAME_PAGE[appSegs[0]]}${queryString ? `?${queryString}` : ''}`, options);
+      const same = SAME_PAGE[appSegs[0]];
+      return getStateFromPath(`${same}${queryString ? `${same.includes('?') ? '&' : '?'}${queryString}` : ''}`, options);
     }
     if (segments[0] === 'app' && appSegs[0] === 'clip' && appSegs.length === 2 && /^[0-9]+$/.test(appSegs[1])) {
       return getStateFromPath(`/clip/${appSegs[1]}?${queryString}`, options);
@@ -1007,6 +1041,24 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // Older invitations used /app/jackpot. The bare /jackpot belongs to a player.
     if (segments.length === 2 && segments[0] === 'app' && segments[1] === 'jackpot') {
       return getStateFromPath(`/${DeepLinkPaths.JACKPOT}${queryString ? `?${queryString}` : ''}`, options);
+    }
+    // The NFT market is a tab of Fractions, and account and username sales are
+    // pages of their own. Going there first and being sent on drew two pages.
+    const sales = segments[0] === 'app' ? segments.slice(1) : segments;
+    if (sales[0] === 'nfts' && sales.length === 1) {
+      const q = new URLSearchParams(queryString);
+      const view = q.get('tab');
+      q.set('tab', 'nfts');
+      if (view && view !== 'browse' && !q.has('view')) q.set('view', view);
+      return getStateFromPath(`/app/fractions?${q.toString()}`, options);
+    }
+    if (DIGITAL_PURCHASES_ENABLED && sales[0] === 'fractions' && sales.length === 1) {
+      const q = new URLSearchParams(queryString);
+      const asked = q.get('tab');
+      const sub = q.get('sub');
+      if (asked === 'accounts' || asked === 'usernames') {
+        return orOpenOnWeb(getStateFromPath(`/${asked}${sub ? `?tab=${encodeURIComponent(sub)}` : ''}`, options));
+      }
     }
     const BARE_ROUTED = new Set(['usernames', 'accounts', 'packs', 'feedback', 'compare', 'nfts', DeepLinkPaths.JACKPOT]);
     if (segments[0] === 'app' && BARE_ROUTED.has(segments[1])) {

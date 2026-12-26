@@ -49,6 +49,7 @@ import { isRtlBook } from "../libs/book-pages";
 import { useOwnEdgeSwipe } from "../hooks/useSwipeBack";
 import { useAppTheme } from "../context/ThemeContext";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const GlassTipSheet = React.lazy(() => import("../components/Tip/GlassTipSheet"));
 
@@ -585,7 +586,7 @@ export default function BookReaderScreen() {
         onLayout={(e) => { viewportH.current = e.nativeEvent.layout.height; restore(); }}
         onScroll={onScroll}
         scrollEventThrottle={64}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 64 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         {look ? <KeepDarkScope>{page}</KeepDarkScope> : page}

@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AssistantActionCard from '../Assistant/AssistantActionCard';
+import { DrawerSurface } from '../ui/SheetGlass';
 import { assistantActionIds, withoutAssistantActionLinks } from '../../libs/assistantActionLinks';
 import { useProfileChat, type ProfileAsk } from './useProfileChat';
 
@@ -17,8 +18,9 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
       <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'flex-end', padding: 12, paddingBottom: Math.max(insets.bottom, 12) }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable onPress={close} accessibilityLabel={t('common.close')} className="absolute inset-0 bg-black/30" />
-        <View style={{ width: '100%', maxWidth: 400, height: '75%', maxHeight: 550, backgroundColor: '#101012', borderRadius: 24 }}
+        <View style={{ width: '100%', maxWidth: 400, height: '75%', maxHeight: 550, borderRadius: 20 }}
           className="border border-white/15 overflow-hidden">
+          <DrawerSurface />
           <View className="flex-row items-center px-4 py-3 border-b border-white/10">
             <Text numberOfLines={1} className="flex-1 text-white font-semibold">{t('profileAskAi.row')} · {ask.handle}</Text>
             <Pressable onPress={close} accessibilityLabel={t('common.close')} hitSlop={10} className="p-2"><Ionicons name="close" color="white" size={20} /></Pressable>

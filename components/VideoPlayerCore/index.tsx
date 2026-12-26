@@ -992,7 +992,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       {/* Keep buffering visible when live or replay controls are hidden. */}
       {soundOnly && (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-          <View style={{ alignItems: 'center', gap: 12, padding: 20, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.65)' }}>
+          <View style={{ alignItems: 'center', gap: 12, padding: 20, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.65)' }}>
             <Ionicons name="headset-outline" color="#fff" size={40} />
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('liveViewer.soundOnly', { defaultValue: 'Sound only' })}</Text>
           </View>

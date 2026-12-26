@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import React, {
   forwardRef,
@@ -13,7 +14,6 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  useWindowDimensions,
   FlatList,
   Pressable,
   StyleSheet,
@@ -69,7 +69,7 @@ const HAND_OVER_MS = 1200;
  * tapped, at the size it will have in its post. The sheet used to rise empty.
  */
 const OpeningPost = memo(function OpeningPost({ item }: { item: UnifiedFeedItem }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useUprightWindow();
   const { isMinimal } = useAppTheme();
   const covered = useMatureCovered(item.contentRating);
   const photo = useMemo(() => {
@@ -229,7 +229,7 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   const sheetBackground = skin
     ? fullscreen ? skin.page : "transparent"
     : isMinimal ? minimalPage(isLight) : colors.neutrals[900];
-  const { height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { height: SCREEN_HEIGHT } = useUprightWindow();
   const [items, setItems] = useState<UnifiedFeedItem[]>(initialItems);
   // Which card is in view lives in a store, not React state: as `useState` it
   // re-rendered this whole sheet — gesture, animation and list — on every
@@ -481,7 +481,6 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
     if (!noMore) return null;
     return (
       <View style={styles.footer}>
-        <Icon name="Image" size={44} color={colors.neutrals[700]} />
         <Text style={[styles.footerText, { color: colors.neutrals[500] }]}>{t("feed.allCaughtUp")}</Text>
       </View>
     );

@@ -52,6 +52,7 @@ import {
   type EventsFilter,
 } from "../services/events.service";
 import { wallRows } from "../components/common/RowWall";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const FILTERS: { key: EventsFilter; labelKey: string }[] = [
   { key: "upcoming", labelKey: "stages.tabUpcoming" },
@@ -316,7 +317,7 @@ export default function EventsScreen() {
           ) : null}
           keyExtractor={keyExtractor}
           renderItem={wallRows(renderItem, "events")}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: scroller ? 12 : 4 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: scroller ? 12 : 4 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />

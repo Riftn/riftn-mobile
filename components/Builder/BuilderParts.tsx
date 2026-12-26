@@ -3,11 +3,12 @@
  * /builder/preview/:id screen, which is where the links @assistant sends land.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { useTranslation } from "react-i18next";
 import { openInApp } from "../../libs/links.utils";
 import { builderStorageBase, loadBuilderAppHtml } from "../../services/builder.service";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /**
  * Renders a generated app. The HTML is untrusted, AI-written code: no bridge
@@ -69,9 +70,8 @@ function MirroredAppView({ projectId, version, nonce }: { projectId: string; ver
   }
   if (!html) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#3f7aff" />
-        <Text style={[styles.dim, { marginTop: 10 }]}>{t("builder.gettingReady")}</Text>
+      <View style={styles.center} accessibilityLabel={t("builder.gettingReady")}>
+        <PageContentSkeleton section={false} shape="tiles" count={4} style={{ alignSelf: "stretch" }} />
       </View>
     );
   }

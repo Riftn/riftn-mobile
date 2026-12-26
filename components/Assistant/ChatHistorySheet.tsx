@@ -3,6 +3,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import { useTranslation } from 'react-i18next';
 import {
+  Alert,
   View,
   Text,
   TouchableOpacity,
@@ -31,6 +32,8 @@ import {
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import EmptyArt from '../ui/EmptyArt';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 const MEDIA_COLUMNS = 3;
 
@@ -215,7 +218,14 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
   const onDeleteRef = useRef(onDelete);
   onDeleteRef.current = onDelete;
   const selectRow = useCallback((entry: ConversationEntry) => handleSelectRef.current(entry), []);
-  const deleteRow = useCallback((entry: ConversationEntry) => onDeleteRef.current(entry), []);
+  const deleteRow = useCallback((entry: ConversationEntry) => Alert.alert(t('chatTabs.deleteTitle', { name: entry.title }), undefined, [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('common.delete'), style: 'destructive', onPress: () => onDeleteRef.current(entry) },
+  ]), [t]);
+  const askClearAll = () => Alert.alert(t('assistant.clearHistoryTitle'), undefined, [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('assistant.clearAll'), style: 'destructive', onPress: onClearAll },
+  ]);
 
   const renderItem = useCallback(
     ({ item }: { item: ConversationEntry }) => (
@@ -285,7 +295,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
             <View style={s.header}>
               <Text style={s.headerTitle}>{t('assistant.chatHistory')}</Text>
               {conversations.length > 0 && (
-                <TouchableOpacity onPress={onClearAll} activeOpacity={0.7}>
+                <TouchableOpacity onPress={askClearAll} activeOpacity={0.7} accessibilityRole="button">
                   <Text style={s.clearText}>{t('assistant.clearAll')}</Text>
                 </TouchableOpacity>
               )}
@@ -310,11 +320,13 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
           </Animated.View>
 
           {activeTab === 'media' ? (
-            media.length === 0 ? (
+            media.length === 0 && mediaLoading ? (
+              <PageContentSkeleton section shape="tiles" count={6} columns={MEDIA_COLUMNS} style={{ paddingVertical: 12 }} />
+            ) : media.length === 0 ? (
               <View style={s.empty}>
-                <Icon name="Image" size={36} color="#3A3C3F" />
+                <EmptyArt icon="images" />
                 <Text style={s.emptyText}>
-                  {mediaLoading ? _copy("copy.07a23e03ef54", { defaultValue: "Loading media…" }) : _copy("copy.76f613ec06cb", { defaultValue: "Nothing generated yet" })}
+                  {_copy("copy.76f613ec06cb", { defaultValue: "Nothing generated yet" })}
                 </Text>
               </View>
             ) : (
@@ -332,7 +344,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
             )
           ) : conversations.length === 0 ? (
             <View style={s.empty}>
-              <Icon name="MessageCircle" size={36} color="#3A3C3F" />
+              <EmptyArt icon="assistant" />
               <Text style={s.emptyText}>{t('assistant.noConversations')}</Text>
             </View>
           ) : (

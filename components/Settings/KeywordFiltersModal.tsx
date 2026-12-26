@@ -3,7 +3,6 @@ import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'reac
 import CustomSwitch from '../ui/CustomSwitch';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import { useOpenedOnce } from '../ui/WhenOpened';
@@ -17,6 +16,7 @@ import {
   type FilterContext,
   type KeywordFilter,
 } from '../../services/keyword-filter.service';
+import EmptyArt from '../ui/EmptyArt';
 
 /** "For how long" choices, in seconds; null keeps the filter until removed. */
 const DURATIONS: Array<{ key: string; seconds: number | null }> = [
@@ -195,7 +195,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
         <View className="mt-3 mb-6 bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden">
           {filters.length === 0 ? (
             <View className="px-4 py-6 items-center justify-center">
-              <Icon name="Funnel" size={28} color="#4b5563" />
+              <EmptyArt icon="moderation" />
               <Text className="text-theme-neutrals-400 text-sm mt-2">{t('keywordFilters.empty')}</Text>
             </View>
           ) : (

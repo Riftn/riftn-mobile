@@ -38,6 +38,7 @@ import { PackLocked, packErrorMessage, usePackWallet, usePacksNavigation } from 
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackNavigationProp, AppStackParamList } from "../navigation/types";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const KIND_TAB: Record<PackKind, string> = {
   emoji: "creatorPacks.tab.emoji",
@@ -181,7 +182,7 @@ export default function PacksScreen() {
         }
       />
       <ScrollView
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

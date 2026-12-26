@@ -126,7 +126,7 @@ export function ShortsAudioStage({ id, cover, artist, width, top, bottom, stackH
   );
   const times = <View style={styles.times}><Text style={styles.time}>{clock(at)}</Text><Text style={styles.time}>{clock(total)}</Text></View>;
   const section = (n: number, children: React.ReactNode) => (
-    <View key={n} style={[styles.section, { width }]} pointerEvents={look === n ? 'auto' : 'none'}
+    <View key={n} collapsable={false} style={[styles.section, { width }]} pointerEvents={look === n ? 'auto' : 'none'}
       accessibilityElementsHidden={look !== n} importantForAccessibility={look === n ? 'auto' : 'no-hide-descendants'}>{children}</View>
   );
 

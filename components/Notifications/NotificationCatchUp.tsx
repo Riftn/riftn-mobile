@@ -135,7 +135,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                   return (
                     <Pressable key={index} accessibilityRole="button" disabled={disabled}
                       onPress={() => { onOpenChange(false); onOpenNotification(item.source); }}
-                      className="gap-1 rounded-xl border border-theme-neutrals-700 p-3">
+                      className="gap-1 py-2">
                       {!!item.sender && <Text className="text-sm font-semibold text-theme-neutrals-100">{item.sender}</Text>}
                       <Text className="text-sm text-theme-neutrals-100">{item.preview}</Text>
                       <Text className="text-sm text-theme-neutrals-400">{reason}</Text>
@@ -150,7 +150,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                   {t('notifications.catchUp.drafts', { defaultValue: 'Review replies' })}
                 </Text>
                 {state.drafts.map(draft => (
-                  <View key={draft.index} className="gap-2 rounded-xl border border-theme-neutrals-700 p-3">
+                  <View key={draft.index} className="gap-2 py-1">
                     <View className="flex-row items-center justify-between gap-2">
                       <Text className="flex-1 text-sm text-theme-neutrals-100">{state.items[draft.index].sender}</Text>
                       <Action label={t('notifications.catchUp.remove', { defaultValue: 'Remove' })} disabled={disabled}
@@ -177,7 +177,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                   return (
                     <Pressable key={index} accessibilityRole="checkbox" accessibilityState={{ checked, disabled }}
                       disabled={disabled} onPress={() => state.toggle(index)}
-                      className="flex-row items-start gap-3 rounded-xl border border-theme-neutrals-700 p-3">
+                      className="min-h-11 flex-row items-start gap-3 py-2">
                       <View className="h-5 w-5 items-center justify-center rounded border border-theme-neutrals-400">
                         {checked && <Icon name="Check" size={14} color={`rgb(${accent.join(',')})`} />}
                       </View>

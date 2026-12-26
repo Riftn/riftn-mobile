@@ -5,6 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { listCreatorAssets, updateCreatorSelection, type CreatorAsset, type LibraryOperation } from '../../services/creator.service';
 import { libraryRequest } from '../../libs/libraryRequest';
 import { ImageLayersPanel } from './ImageLayersPanel';
+import { Tick } from "../ui/TickRow";
+import Icon from "../ui/Icon";
 
 // Declared out here, not inside the component: a component created during a
 // render is a new type each time, so every button was torn down and rebuilt
@@ -81,8 +83,10 @@ export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
         {open && selected.length === 1 && rows.find(row => row.id === selected[0])?.kind === 'image' && <ScrollView style={{ maxHeight: 350 }}><ImageLayersPanel key={`${wallet}:${selected[0]}`} wallet={wallet} source={rows.find(row => row.id === selected[0])!} onOpenEditor={() => setOpen(false)} /></ScrollView>}
         {busy && <ActivityIndicator color="#A1A1AA" />}
         <FlatList data={rows} keyExtractor={row => row.id} renderItem={({ item }) => <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: selected.includes(item.id), disabled: busy }} disabled={busy || (!selected.includes(item.id) && selected.length >= 100)}
-          onPress={() => setSelected(previous => previous.includes(item.id) ? previous.filter(id => id !== item.id) : [...previous, item.id])} className="min-h-12 justify-center border-b border-theme-neutrals-700 py-3">
-          <Text className="text-theme-neutrals-100">{selected.includes(item.id) ? '☑ ' : '☐ '}{item.favorite ? '★ ' : ''}{item.prompt || item.modelName}</Text>
+          onPress={() => setSelected(previous => previous.includes(item.id) ? previous.filter(id => id !== item.id) : [...previous, item.id])} className="min-h-12 flex-row items-center gap-3 border-b border-white/10 py-3">
+          <Tick checked={selected.includes(item.id)} />
+          <Text numberOfLines={2} className="flex-1 text-theme-neutrals-100">{item.prompt || item.modelName}</Text>
+          {item.favorite ? <Icon name="Star" size={14} color="#FFFFFF" /> : null}
         </Pressable>} onEndReached={() => { if (nextOffset !== null && !busy) void read(nextOffset); }} contentContainerStyle={{ paddingBottom: 32 }} />
       </View>
     </Modal>

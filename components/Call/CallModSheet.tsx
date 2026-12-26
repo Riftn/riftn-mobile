@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.45)" },
   card: {
-    position: "absolute", left: 12, right: 12, borderRadius: 24, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", overflow: "hidden",
+    position: "absolute", left: 12, right: 12, borderRadius: 20, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", overflow: "hidden",
     paddingVertical: 6, backgroundColor: "rgba(22,22,26,0.97)",
   },
   head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, paddingVertical: 12 },

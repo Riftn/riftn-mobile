@@ -5,8 +5,9 @@
  * real page; the one that opens is a cover of theirs, mounted ahead of time
  * without players or buttons, so nothing has to be built while it moves.
  */
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
+import Reanimated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Image } from "expo-image";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
@@ -81,16 +82,13 @@ export function StoryCover({ entry, item, at, turn, width, height, insets, here,
   here: boolean;
   ready: boolean;
 }) {
-  const [shown] = useState(() => new Animated.Value(here ? 0 : 1));
+  // On the drawing thread, start to end: a value React also knows was put back
+  // by the next render, and the cover flashed up again just after it had left.
+  const shown = useSharedValue(here ? 0 : 1);
   useEffect(() => {
-    if (!here) {
-      shown.setValue(1);
-      return;
-    }
-    const leave = Animated.timing(shown, { toValue: 0, duration: 180, delay: ready ? 0 : COVER_MS, useNativeDriver: true });
-    leave.start();
-    return () => leave.stop();
+    shown.value = here ? withDelay(ready ? 0 : COVER_MS, withTiming(0, { duration: 180 })) : 1;
   }, [here, ready, shown]);
+  const letGo = useAnimatedStyle(() => ({ opacity: shown.value }));
 
   const { author } = entry;
   const house = item?.activity?.house;
@@ -103,8 +101,11 @@ export function StoryCover({ entry, item, at, turn, width, height, insets, here,
   const edge = fit === "contain" && !quotes ? Math.max(0, (height - width / ratio) / 2) : 0;
   const picture = still ? <Image source={{ uri: still }} style={StyleSheet.absoluteFill} contentFit={fit} /> : null;
   return (
-    <Animated.View testID="story-cover" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={[StyleSheet.absoluteFill, pageStyles.cubeFace, { opacity: shown, transform: cubeTurn(turn, at, width) }]}>
+    // It lets go as one picture: fading each layer on its own let the black
+    // under them through, and every change of person dimmed for a moment.
+    <Reanimated.View testID="story-cover" needsOffscreenAlphaCompositing pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[StyleSheet.absoluteFill, letGo]}>
+    <Animated.View style={[StyleSheet.absoluteFill, pageStyles.cubeFace, { transform: cubeTurn(turn, at, width) }]}>
       {item?.activity ? (
         <Suspense fallback={null}>
           <ActivityPage play={stillOf(item.activity)} cover={item.posterUrl} face={avatarOf(author, 112)} paused muted onReady={nothing} />
@@ -135,6 +136,7 @@ export function StoryCover({ entry, item, at, turn, width, height, insets, here,
         </View>
       </View>
     </Animated.View>
+    </Reanimated.View>
   );
 }
 

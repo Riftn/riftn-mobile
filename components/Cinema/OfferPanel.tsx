@@ -7,7 +7,8 @@
  * are purchase links, which config/storefront keeps out of that build.
  */
 import React, { useMemo } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
@@ -89,10 +90,7 @@ export default function OfferPanel({
 
   if (isLoading) {
     return (
-      <View style={[styles.box, styles.loading]}>
-        <ActivityIndicator size="small" color="#A1A1AA" />
-        <Text style={styles.muted}>{t("cinema.checking")}</Text>
-      </View>
+      <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
     );
   }
   if (!detail) return null;
@@ -212,7 +210,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.10)",
     padding: 16,
   },
-  loading: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 32 },
   heading: { color: "#FFFFFF", fontSize: 24, fontWeight: "600", letterSpacing: -0.6 },
   headingYear: { color: "#71717A", fontWeight: "400", fontSize: 20 },
   description: { color: "#A1A1AA", fontSize: 14, lineHeight: 21 },

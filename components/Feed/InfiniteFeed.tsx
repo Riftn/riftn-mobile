@@ -1,4 +1,5 @@
 import { MenuViewport } from "../Chat/MenuViewport";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,6 @@ import {
   Pressable,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  useWindowDimensions,
   Platform,
   StyleSheet,
 } from "react-native";
@@ -422,7 +422,7 @@ const InfiniteFeedBase: React.FC<
   // How far past each edge FlashList renders: 1.5 screens, or 1 for
   // gallery-heavy feeds, exactly as Home computes it. Cells that leave are
   // reused, so this runway no longer has to be mounted card by card mid-fling.
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = useUprightWindow();
   const renderBudget = useMemo(() => feedRenderBudget(items), [items]);
   // Embedded profiles stay mounted when parked and have no navigation focus.
   const drawDistance = feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", (isFocused ?? true) && surfaceActive);

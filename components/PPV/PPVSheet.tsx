@@ -519,7 +519,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
             </View>
           ) : (
             <View style={styles.successWrap}>
-              <Animated.View entering={ZoomIn.duration(400).springify().damping(12)}>
+              <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))}>
                 <View style={styles.successCircle}>
                   <Icon name="Check" size={36} color="#fff" />
                 </View>

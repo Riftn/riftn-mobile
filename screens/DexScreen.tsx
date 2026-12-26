@@ -29,6 +29,7 @@ import { supabase } from '../services/supabase';
 import BuyDhbSheet from '../components/Dpay/BuyDhbSheet';
 import DexPoolPicker from '../components/DexPoolPicker';
 import DexInstantDhbTrade from '../components/DexInstantDhbTrade';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_SIZE = 15;
 type CachedPosition = Omit<VerifiedPosition, 'liquidity'> & { liquidity: string };
@@ -401,7 +402,7 @@ function DexScreenMarket() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1 }, content: { padding: 12, paddingBottom: 80 },
+  root: { flex: 1 }, content: { padding: 12, paddingBottom: TAB_BAR_CONTENT_INSET + 24 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   poolPicker: { position: 'relative' }, pair: { color: '#edf1f6', fontSize: 23, fontWeight: '600', marginBottom: 4 }, chevron: { color: '#919ca9', fontSize: 18, marginTop: -5 },
   muted: { color: '#919ca9', fontSize: 11 },

@@ -123,8 +123,11 @@ class MainActivity : ReactActivity() {
           return
       }
 
-      // Use the default back button implementation on Android S
-      // because it's doing more than [Activity.moveTaskToBack] in fact.
+      // Android S only keeps the app when it was opened from its own icon. Opened
+      // from a link it was closed instead, so the next open started from the logo
+      // again with a black moment in between. Step to the background here too.
+      if (isTaskRoot && moveTaskToBack(false)) return
+
       super.invokeDefaultOnBackPressed()
   }
 }

@@ -26,6 +26,7 @@ import {
   revokeOtherSessions,
   type Session,
 } from '../services/session.service';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 function formatRelativeTime(iso: string, t: TFunction): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -220,7 +221,7 @@ export default function ActiveSessionsScreen() {
         <PageContentSkeleton count={4} />
       ) : (
         <ScrollView
-          contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 40 }}
+          contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           refreshControl={
             <DeHubRefreshControl
               refreshing={refreshing}

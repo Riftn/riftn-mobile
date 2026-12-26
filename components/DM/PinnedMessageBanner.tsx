@@ -23,7 +23,7 @@ const PinnedMessageBanner: React.FC<PinnedMessageBannerProps> = ({
     (pinnedMessage.msgType === "media"
       ? t("dm.pinnedMedia")
       : pinnedMessage.msgType === "gif"
-        ? "🎞️ GIF"
+        ? "GIF"
         : pinnedMessage.msgType === "voice"
           ? t("dm.voiceNoteEmoji")
           : t("dm.pinnedMessageFallback"));

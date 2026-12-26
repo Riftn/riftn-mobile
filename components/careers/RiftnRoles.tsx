@@ -18,7 +18,7 @@ import {
   UIManager,
 } from "react-native";
 import Icon, { type IconName } from "../ui/Icon";
-import { PageSection, useKitColors } from "../page/PageKit";
+import { PageSection, SceneGlass, useKitColors } from "../page/PageKit";
 import { supabase } from "../../services/supabase";
 import { toastError, toastSuccess } from "../../libs";
 import { SUPPORT_MAIL } from "../../config/links";
@@ -221,6 +221,7 @@ export function RiftnRoles() {
                 onPress={() => setRole(id)}
                 style={({ pressed }) => [styles.choice, selected && styles.selectedChoice, pressed && { opacity: 0.85 }]}
               >
+                {!selected && <SceneGlass radius={15} />}
                 <Icon name={icon} size={24} color={ink} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.roleCategory, { color: ink }]}>{category}</Text>
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginHorizontal: 16, marginBottom: 12 },
   choice: {
     flexBasis: 256, flexGrow: 1, flexShrink: 1, flexDirection: "row", alignItems: "center",
-    gap: 12, padding: 16, borderRadius: 16, backgroundColor: "#18181B", borderWidth: 1, borderColor: "#52525B",
+    gap: 12, padding: 16, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "#52525B",
   },
   selectedChoice: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
   choiceTitle: { fontSize: 16, fontWeight: "700" },

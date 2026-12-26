@@ -22,7 +22,6 @@ import { getAvatarUrl } from "../../libs/misc";
 import { useFlatStyles } from "../page/openPage";
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
 import { getAccountProfile, getAccountSummaries } from "../../services/user.service";
 import {
   rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP, REPLY_POINTS, REPLY_CAP,
@@ -33,6 +32,7 @@ import { readAllRows } from "../../libs/read-all-rows";
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
 import { holdPerson } from "../../libs/item-menu";
+import { DrawerSurface } from "../ui/SheetGlass";
 const SHOWN = 8;
 /** Extra rows added per "Show more" tap once the full list is open. */
 const PAGE = 20;
@@ -92,6 +92,7 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
           <Pressable style={styles.infoScrim} onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close", "Close")} />
         </Animated.View>
         <DraggableSheet onPullClose={close} entering={SlideInDown.duration(220)} exiting={SlideOutDown.duration(180)} style={[styles.infoSheet, { paddingBottom: insets.bottom + 18 }]}>
+          <DrawerSurface />
           <View style={styles.infoHandleZone}>
             <View style={styles.infoHandle} />
             <Text style={styles.infoTitle}>{t("features.topBuilders.infoTitle", "How points work")}</Text>
@@ -277,7 +278,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const limit = Math.max(base, visible);
 
   return (
-    <ThemePanel frost style={[styles.card, Platform.OS === "android" && skin?.card, boxless]}>
+    <ThemePanel frost style={[styles.card, Platform.OS === "android" && skin?.card, boxless, boxless && styles.openGutter]}>
       <View style={styles.head}>
         <View style={styles.title}>
           <ThemeIcon icon="trophy" size={20} />
@@ -364,6 +365,8 @@ const styles = StyleSheet.create({
   moreRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
   moreBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.07)" },
   moreText: { color: "#D4D4D8", fontSize: 12 },
+  // The open page draws no box, and its rows sit 16 from the edge.
+  openGutter: { paddingHorizontal: 16 },
   card: { backgroundColor: "#18181B", borderRadius: 16, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   title: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -376,7 +379,7 @@ const styles = StyleSheet.create({
   infoBtn: { marginLeft: "auto", paddingHorizontal: 4, paddingVertical: 5 },
   infoLink: { color: "#A1A1AA", fontSize: 12 },
   infoScrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
-  infoSheet: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 18, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: SHEET_GLASS_FILL_UNBLURRED, borderTopWidth: 1, borderColor: SHEET_GLASS_BORDER },
+  infoSheet: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 18, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden" },
   infoHandleZone: { alignItems: "center", paddingTop: 10, paddingBottom: 6 },
   infoHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.4)", marginBottom: 12 },
   infoTitle: { color: "#FAFAFA", fontSize: 15, fontWeight: "600", alignSelf: "flex-start" },

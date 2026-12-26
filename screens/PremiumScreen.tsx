@@ -33,6 +33,7 @@ import { useTokenTopUp } from "../components/Wallet/useTokenTopUp";
 import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthActions } from "../context/AuthContext";
 import { usePremium } from "../hooks/usePremium";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -88,7 +89,7 @@ export default function PremiumScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("nav.premium")} icon="subscriptions" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32, paddingTop: 4 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}

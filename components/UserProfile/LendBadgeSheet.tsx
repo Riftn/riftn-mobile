@@ -74,7 +74,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
       maxHeight="80%"
       blurIntensity={50}
     >
-      <View className="pb-4 pt-3 px-4" style={{ backgroundColor: 'rgba(10,10,12,0.85)' }}>
+      <View className="pb-4 pt-3 px-4">
         <View className="flex-row items-center mb-3">
           <Icon name="Award" size={18} color="#fff" />
           <Text className="text-white text-[15px] font-medium ml-2">

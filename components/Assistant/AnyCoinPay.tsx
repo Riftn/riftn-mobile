@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import Svg, { Path } from "react-native-svg";
 import qrcode from "qrcode-generator";
 import { useTranslation as _useCopy } from "react-i18next";
@@ -351,7 +352,7 @@ const AnyCoinPay: React.FC<{
         />
       </View>
       {coinsState === "loading" ? (
-        <ActivityIndicator size="small" color="#A6A9AC" style={{ paddingVertical: 16 }} />
+        <PageContentSkeleton section round count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : coinsState === "error" ? (
         <Text style={s.empty}>{_copy("anyCoin.loadFailed", { defaultValue: "Could not load coins. Try again shortly." })}</Text>
       ) : rows.length === 0 ? (
@@ -385,7 +386,7 @@ const s = StyleSheet.create({
   warn: { color: "#FDE68A", fontSize: 12 },
   error: { color: "#FCA5A5", fontSize: 12 },
   input: { height: 44, borderRadius: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.06)", color: "#F9FBFF", fontSize: 13 },
-  cta: { height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", marginTop: 4 },
+  cta: { height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", marginTop: 4 },
   ctaText: { color: "#09090B", fontSize: 16, fontWeight: "800" },
   sendCard: { flexDirection: "row", gap: 12, padding: 12, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)" },
   qr: { width: 124, height: 124, borderRadius: 14, backgroundColor: LIGHT_PAGE_FILL, alignItems: "center", justifyContent: "center" },

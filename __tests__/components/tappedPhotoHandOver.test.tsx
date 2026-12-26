@@ -6,7 +6,7 @@ jest.mock('dehub-jsx/jsx-runtime', () => require('react/jsx-runtime'));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('react-native', () => ({
   ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable', Text: 'Text', View: 'View',
-  Platform: { OS: 'android' }, useWindowDimensions: () => ({ width: 390, height: 844 }),
+  Platform: { OS: 'android' }, useWindowDimensions: () => ({ width: 390, height: 844 }), Dimensions: { get: () => ({ width: 390, height: 844 }), addEventListener: () => ({ remove() {} }) },
 }));
 jest.mock('expo-image', () => ({ Image: {} }));
 jest.mock('../../libs/perfTrace', () => ({ usePerfProbe: () => {} }));

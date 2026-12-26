@@ -24,7 +24,6 @@ import {
   ScrollView,
   TextInput,
   ActivityIndicator,
-  Modal,
   KeyboardAvoidingView,
   Alert,
   Platform,
@@ -69,6 +68,7 @@ import ListingOptionsEditor from "./ListingOptionsEditor";
 import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, type VariantDraft } from "../../libs/store-variants";
 import { shareWithRef } from "../../libs/shareRef";
 import { ShareLinks } from "../../navigation/linking.config";
+import SheetModal from "../ui/SheetModal";
 
 type SubTab = "listings" | "orders" | "purchases";
 
@@ -200,7 +200,7 @@ const StoreForm: React.FC<{
   }, [name, description, avatarUrl, bannerUrl, existing, createStore, updateStore, onCreated, onClose, setDescription, setName]);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} onDismiss={onDismiss}>
+    <SheetModal visible={visible} onRequestClose={onClose} onDismiss={onDismiss}>
       <View style={styles.backdrop}>
         <KeyboardAvoidingView behavior="padding">
           <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
@@ -295,7 +295,7 @@ const StoreForm: React.FC<{
           </View>
         </KeyboardAvoidingView>
       </View>
-    </Modal>
+    </SheetModal>
   );
 };
 
@@ -465,7 +465,7 @@ const ListingForm: React.FC<{
   ]);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <KeyboardAvoidingView behavior="padding">
           <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
@@ -561,7 +561,7 @@ const ListingForm: React.FC<{
                     style={[styles.chip, category === c && styles.chipActive]}
                   >
                     <Text style={[styles.chipText, category === c && styles.chipTextActive]}>
-                      {category === c ? "✓ " : ""}{t(`stores.categories.${c}`)}
+                      {t(`stores.categories.${c}`)}
                     </Text>
                   </Pressable>
                 ))}
@@ -578,7 +578,7 @@ const ListingForm: React.FC<{
                     style={[styles.chip, condition === c && styles.chipActive]}
                   >
                     <Text style={[styles.chipText, condition === c && styles.chipTextActive]}>
-                      {condition === c ? "✓ " : ""}{t(`stores.conditions.${c}`)}
+                      {t(`stores.conditions.${c}`)}
                     </Text>
                   </Pressable>
                 ))}
@@ -682,7 +682,7 @@ const ListingForm: React.FC<{
           </View>
         </KeyboardAvoidingView>
       </View>
-    </Modal>
+    </SheetModal>
   );
 };
 
@@ -1112,10 +1112,8 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       )}
       </PagePanel>
 
-      <Modal
+      <SheetModal
         visible={menuOpen}
-        animationType="slide"
-        transparent
         onRequestClose={closeListingMenu}
         onDismiss={openPendingEdit}
       >
@@ -1153,7 +1151,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
             </Pressable>
           </View>
         </View>
-      </Modal>
+      </SheetModal>
     </ScrollView>
     {forms}
     </View>
@@ -1219,7 +1217,7 @@ const styles = StyleSheet.create({
   },
   menuCancelText: { color: "#A1A1AA" },
 
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
+  backdrop: { flex: 1, justifyContent: "flex-end" },
   sheet: {
     backgroundColor: SHEET_GLASS_FILL,
     borderTopLeftRadius: 20,

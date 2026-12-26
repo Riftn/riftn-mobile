@@ -48,12 +48,8 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
         </View>
 
         {/* Title */}
-        <Text className="text-white text-2xl font-bold text-center mb-2">
+        <Text className="text-white text-2xl font-bold text-center mb-5">
           {t("notifPrompt.stayInLoop")}
-        </Text>
-
-        <Text className="text-theme-neutrals-400 text-sm text-center mb-5">
-          {t("notifPrompt.subtitle")}
         </Text>
 
         {/* What they get */}

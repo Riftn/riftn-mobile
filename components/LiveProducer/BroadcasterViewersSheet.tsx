@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -68,7 +69,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
         </View>
       )}
       {query.isPending || waitingForRoom ? (
-        <ActivityIndicator className="py-4" color="#A1A1AA" accessibilityLabel={t("common.loading", "Loading…")} />
+        <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : query.isError && !roomViewers.length ? (
         <View className="py-3">
           <Text accessibilityLiveRegion="polite" className="text-sm text-theme-neutrals-400">

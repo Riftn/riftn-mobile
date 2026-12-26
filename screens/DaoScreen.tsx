@@ -53,6 +53,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { personName, personHandle } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -287,7 +288,7 @@ export default function DaoScreen() {
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
       >

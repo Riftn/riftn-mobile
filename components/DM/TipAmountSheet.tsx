@@ -187,17 +187,13 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
                 <Icon name="Gem" size={18} color="#F4F4F5" />
                 <Text style={styles.headerTitle}>{t("tip.addTip", "Add a tip")}</Text>
               </View>
-              <Text style={styles.recipientText}>
-                {t(
-                  "tip.attachDescription",
-                  "Attach Riftn tokens as a tip to your message",
-                )}
-                {minAmount > 1
-                  ? `. ${t("tip.minAmount", "Min {{amount}} tokens.", {
-                      amount: Number(minAmount).toLocaleString(),
-                    })}`
-                  : ""}
-              </Text>
+              {minAmount > 1 ? (
+                <Text style={styles.recipientText}>
+                  {t("tip.minAmount", "Min {{amount}} tokens.", {
+                    amount: Number(minAmount).toLocaleString(),
+                  })}
+                </Text>
+              ) : null}
 
               <Text style={styles.sectionLabel}>
                 {t("tip.quickAmounts", "Quick amounts")}

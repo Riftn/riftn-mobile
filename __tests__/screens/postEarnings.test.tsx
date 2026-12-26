@@ -29,6 +29,7 @@ jest.mock("../../components/common/TokenAmount", () => ({ CoinAmount: "CoinAmoun
 jest.mock("../../components/Post/stats/ReachSources", () => ({}));
 jest.mock("../../components/Post/stats/AudienceWeeks", () => ({}));
 jest.mock("../../components/charts/TrendChart", () => ({ ChartChange: "Change" }));
+jest.mock("../../components/common/PageContentSkeleton", () => "PageContentSkeleton");
 jest.mock("../../components/common/Avatar", () => ({}));
 jest.mock("../../components/common/PersonAvatar", () => ({}));
 jest.mock("../../services/post-stats.service", () => ({}));

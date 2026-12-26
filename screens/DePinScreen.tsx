@@ -40,6 +40,7 @@ import {
   type DepinStatsResponse,
 } from "../services/depin.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const EDGE_NETWORK_IMAGE = require("../assets/depin/edge-network.webp");
 const TRANSCODE_IMAGE = require("../assets/depin/transcode-workstation.webp");
@@ -265,7 +266,7 @@ export default function DePinScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("depin.title")} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >

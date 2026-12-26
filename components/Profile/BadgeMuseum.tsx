@@ -374,7 +374,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             <Text className="text-white/50 text-xs">
               {data
                 ? data.total > 0 ? t("badgeMuseum.summary", { earned: formatCount(data.earned), total: formatCount(data.total) }) : ""
-                : t("badgeMuseum.loading")}
+                : " "}
             </Text>
             {data?.hidden ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>

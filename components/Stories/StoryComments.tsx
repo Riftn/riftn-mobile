@@ -1,6 +1,7 @@
 /** Public comments under a moment: everyone who can see it can read them. */
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
@@ -94,6 +95,15 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
     void deleteStoryComment(item.id, c.id).catch(() => {});
   };
 
+  const askRemove = (c: StoryComment) => Alert.alert(
+    t("governance.discussion.deleteTitle"),
+    c.replies?.length ? t("governance.discussion.deleteDescription") : undefined,
+    [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.delete"), style: "destructive", onPress: () => remove(c) },
+    ],
+  );
+
   const answer = (c: StoryComment) => {
     if (!signedIn) { onSignIn(); return; }
     setReplyTo({ id: c.parentId || c.id, name: nameOf(c.author) });
@@ -119,7 +129,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
         ) : null}
       </View>
       {c.canDelete ? (
-        <TouchableOpacity onPress={() => remove(c)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.delete", { defaultValue: "Delete" })}>
+        <TouchableOpacity onPress={() => askRemove(c)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.delete", { defaultValue: "Delete" })}>
           <Icon name="Trash2" size={16} color="hsla(0,0%,100%,0.6)" />
         </TouchableOpacity>
       ) : null}
@@ -140,7 +150,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
           </TouchableOpacity>
         </View>
         {rows === null ? (
-          <ActivityIndicator color="#fff" style={{ marginVertical: 20 }} />
+          <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : rows.length === 0 ? (
           <Text style={styles.empty}>{t("stories.noCommentsYet", { defaultValue: "No comments yet." })}</Text>
         ) : (

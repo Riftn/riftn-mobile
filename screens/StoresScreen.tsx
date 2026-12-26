@@ -50,6 +50,7 @@ import {
 } from "../hooks/useStores";
 import { wallRows } from "../components/common/RowWall";
 import { SceneGlass } from "../components/page/tileGlass";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const browseOnly = !DIGITAL_PURCHASES_ENABLED;
 /** Running your own store is not a purchase: iPhone sellers get the same tools. */
@@ -284,7 +285,7 @@ export default function StoresScreen() {
           ), "shop")}
           contentContainerStyle={{
             paddingHorizontal: H_PADDING,
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
             gap: 16,
           }}
           showsVerticalScrollIndicator={false}

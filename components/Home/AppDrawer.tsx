@@ -1961,6 +1961,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                       return (
                         <View
                           key={group.id}
+                          collapsable={false}
                           style={{ width: tabPageWidth, paddingHorizontal: GRID_PADDING }}
                           accessibilityElementsHidden={!current}
                           importantForAccessibility={current ? "auto" : "no-hide-descendants"}

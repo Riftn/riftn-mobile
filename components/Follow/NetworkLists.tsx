@@ -9,7 +9,6 @@ import { useFlatStyles } from "../page/openPage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
-import ThemePanel from "../ui/ThemePanel";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
 import { FIELD_TEXT } from "../../theme/inputs";
@@ -22,6 +21,7 @@ import { useKitColors } from "../page/PageKit";
 import ListBroadcastSheet from "./ListBroadcastSheet";
 import type { BroadcastKind } from "../../libs/list-broadcast";
 import NameBadge from "../common/NameBadge";
+import EmptyArt from "../ui/EmptyArt";
 
 const MUTED = "#A1A1AA";
 const DANGER = "#EF4444";
@@ -309,9 +309,7 @@ export default function NetworkLists({
               contentContainerStyle={{ flexGrow: 1 }}
               ListEmptyComponent={
                 <View className="items-center justify-center py-16 px-8">
-                  <ThemePanel frost={14} className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
-                    <Ionicons name="list-outline" size={36} color={MUTED} />
-                  </ThemePanel>
+                  <View className="mb-3"><EmptyArt icon="accounts" /></View>
                   <Text className="text-white text-[16px] font-semibold text-center mb-1">
                     {search ? t("network.noFiltered") : t("network.listEmpty")}
                   </Text>
@@ -449,9 +447,7 @@ export default function NetworkLists({
           )}
           ListEmptyComponent={
             <View className="items-center justify-center py-16 px-8">
-              <ThemePanel frost={14} className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
-                <Ionicons name="list-outline" size={36} color={MUTED} />
-              </ThemePanel>
+              <View className="mb-3"><EmptyArt icon="accounts" /></View>
               <Text className="text-white text-[16px] font-semibold text-center mb-1">{t("network.noLists")}</Text>
               <Text className="text-theme-neutrals-400 text-[14px] text-center leading-5">{t("network.noListsDesc")}</Text>
             </View>

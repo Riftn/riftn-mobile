@@ -106,7 +106,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
             <Text className="text-theme-neutrals-500 text-sm">{t("livePoints.give.studio.logEmpty")}</Text>
           ) : (
             gifts.data.slice(0, 20).map((g) => (
-              <View key={g.id} className="flex-row items-center gap-3 rounded-xl border border-theme-neutrals-700 p-2.5">
+              <View key={g.id} className="flex-row items-center gap-3 py-2">
                 <Avatar uri={getAvatarUrl(g.from.avatarImageUrl, 28)} size={28} name={personName(g.from)} />
                 <Text className="text-white text-sm flex-1" numberOfLines={1}>
                   <Text className="font-semibold">{personName(g.from)}</Text>{" "}

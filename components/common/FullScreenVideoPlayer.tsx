@@ -243,7 +243,7 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
         )}
 
         {phase === 'failed' && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('player.retry')}
-          style={{ position: 'absolute', top: '45%', alignSelf: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 24 }}
+          style={{ position: 'absolute', top: '45%', alignSelf: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 16 }}
           onPress={() => recovery.start()}><Text style={{ color: '#fff' }}>{t('player.retry')}</Text></TouchableOpacity>}
 
         {/* Controls */}

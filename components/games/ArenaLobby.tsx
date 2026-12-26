@@ -195,7 +195,7 @@ export function ArenaLobby({
           </>
         )}
         {problem ? <Text style={styles.problem} accessibilityRole="alert">{problem}</Text> : null}
-        <Text style={styles.note}>{coop ? t('arena.coopNote') : t('arena.loadNote')}</Text>
+        {coop ? null : <Text style={styles.note}>{t('arena.loadNote')}</Text>}
       </View>
 
       {coop ? (

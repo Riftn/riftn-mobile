@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -46,6 +46,10 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
   const failed = () => toastError(t('stories.highlightSaveFailed', { defaultValue: "Couldn't save it. Try again." }));
   const save = useMutation({ mutationFn: () => saveHighlight(highlight?.id ?? null, { title: title.trim(), storyIds: picked }), onSuccess: done, onError: failed });
   const remove = useMutation({ mutationFn: () => deleteHighlight(highlight!.id), onSuccess: done, onError: failed });
+  const askRemove = () => Alert.alert(t('stories.highlightDeleteAsk', { defaultValue: 'Delete this highlight?' }), undefined, [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('common.delete'), style: 'destructive', onPress: () => remove.mutate() },
+  ]);
   const busy = save.isPending || remove.isPending;
   const toggle = (id: string) => setPicked(all => all.includes(id) ? all.filter(one => one !== id) : all.length < HIGHLIGHT_STORIES_MAX ? [...all, id] : all);
   const columns = width >= 700 ? 5 : 3;
@@ -83,7 +87,7 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
       </SheetScrollView>
       <Foot>
         {highlight && (
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => remove.mutate()}
+          <Pressable accessibilityRole="button" disabled={busy} onPress={askRemove}
             style={{ height: 44, paddingHorizontal: 12, justifyContent: 'center', opacity: busy ? 0.45 : 1 }}>
             <Text style={{ color: isLight ? 'hsla(0,74%,38%,1)' : 'hsla(0,91%,71%,1)', fontSize: 14, fontWeight: '600' }}>{t('common.delete', { defaultValue: 'Delete' })}</Text>
           </Pressable>

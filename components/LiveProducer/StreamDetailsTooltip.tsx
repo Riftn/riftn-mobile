@@ -8,6 +8,7 @@ import { truncate } from '../../libs/strings.util';
 import { X } from "../ui/cut-icons";
 import { Copy } from "../ui/cut-icons";
 import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.utils';
+import SkeletonBlock from '../Feed/SkeletonBlock';
 
 interface StreamDetailsTooltipProps {
   visible: boolean;
@@ -104,7 +105,7 @@ const StreamDetailsTooltip: React.FC<StreamDetailsTooltipProps> = ({
                   <View className="flex-row items-center">
                     <Text className="text-white/50 text-[11px] mr-1">{t('live.detailsKey')}</Text>
                     {streamKeyLoading ? (
-                      <Text className="text-white/40 text-[11px]">{t('live.detailsLoading')}</Text>
+                      <SkeletonBlock style={{ width: 90, height: 9 }} />
                     ) : streamKeyError ? (
                       <Text className="text-white/70 text-[11px]" numberOfLines={1}>{truncate(streamKeyError, 32)}</Text>
                     ) : streamKeyValue && serverUrl ? (

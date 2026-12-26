@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
 import Icon from "../ui/Icon";
@@ -10,6 +10,8 @@ import { useCloudProjects } from "../../libs/editor/useCloudProjects";
 import type { ProjectSnapshot } from "../../libs/editor/types";
 import { appLocale } from "../../libs/date.util";
 import { ProjectReviewPanel } from "./ProjectReviewPanel";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 export function CloudProjects({ visible, onClose, current, onOpen, preserve, onSeek, onReceive }: { visible: boolean; onClose(): void; current(): ProjectSnapshot | null; onOpen(snapshot: ProjectSnapshot): Promise<void> | void; preserve(): Promise<void>; onSeek?(seconds: number): void; onReceive?(snapshot: ProjectSnapshot, expectedKey: string): number | void }) {
   const { t } = useTranslation(), user = useUser();
@@ -21,9 +23,10 @@ export function CloudProjects({ visible, onClose, current, onOpen, preserve, onS
   const matching = cloud.projects.filter(project => (project.title || t("creator.untitled")).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const matchingShared = cloud.sharedProjects.filter(project => (project.title || t("creator.untitled")).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const date = (value: string) => new Date(value).toLocaleString(appLocale());
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!cloud.busy) onClose(); }}>
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end bg-black/60">
-      <View className="rounded-t-3xl border border-white/10 bg-theme-neutrals-900 p-4" style={{ maxHeight: "85%", gap: 14 }}>
+  return <SheetModal visible={visible} onRequestClose={() => { if (!cloud.busy) onClose(); }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end">
+      <View className="overflow-hidden rounded-t-[20px] p-4" style={{ maxHeight: "85%", gap: 14 }}>
+        <DrawerSurface />
         <View className="flex-row items-center" style={{ gap: 10 }}>
           <Icon name="CloudUpload" size={22} color="#fff" />
           <Text className="flex-1 text-white font-semibold text-lg">{t("editor.cloud.title")}</Text>
@@ -86,5 +89,5 @@ export function CloudProjects({ visible, onClose, current, onOpen, preserve, onS
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
-  </Modal>;
+  </SheetModal>;
 }

@@ -35,6 +35,7 @@ import { changeOf } from "../libs/chart-compare";
 import { monthRange } from "../libs/earnings-insights";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Span = "7" | "30" | "90";
 const METRICS: ActivityMetric[] = ["views", "likes", "tips"];
@@ -228,7 +229,7 @@ export default function MyWeekScreen() {
   } else {
     body = (
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
       >

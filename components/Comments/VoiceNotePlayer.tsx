@@ -16,7 +16,6 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
-  withSpring,
   runOnJS,
   Easing,
   SharedValue,
@@ -338,9 +337,9 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
   }));
 
   const handlePlayPress = useCallback(() => {
-    playButtonScale.value = withSpring(0.85, { damping: 10 });
+    playButtonScale.value = withTiming(0.9, { duration: 90 });
     setTimeout(() => {
-      playButtonScale.value = withSpring(1, { damping: 10 });
+      playButtonScale.value = withTiming(1, { duration: 160 });
     }, 100);
     handleToggle();
   }, [handleToggle, playButtonScale]);

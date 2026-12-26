@@ -185,7 +185,7 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
           <View className="flex-1">
             <Text className="text-white text-[13px] font-medium" numberOfLines={1}>{name || t("superpowers.locked", "Locked")}</Text>
             <Text className="text-theme-neutrals-400 text-[11px] mt-0.5" numberOfLines={1}>
-              {[bytes ? formatAttachmentSize(bytes) : "", priceLabel, isMine && sold ? "✓ " + t("dmPaidLock.unlockedTag", "Unlocked") : ""].filter(Boolean).join(" · ")}
+              {[bytes ? formatAttachmentSize(bytes) : "", priceLabel, isMine && sold ? t("dmPaidLock.unlockedTag", "Unlocked") : ""].filter(Boolean).join(" · ")}
             </Text>
           </View>
           {realUrl ? <Icon name="Download" size={18} color="#fff" /> : null}
@@ -276,7 +276,7 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
             <Icon name={isMine ? "Lock" : "LockOpen"} size={11} color="#fff" />
             <Text className="text-[11px] font-semibold text-white">{priceLabel}</Text>
             {isMine && sold ? (
-              <Text className="text-[11px] text-white">{"  ✓ " + t("dmPaidLock.unlockedTag", "Unlocked")}</Text>
+              <Text className="text-[11px] text-white">{" · " + t("dmPaidLock.unlockedTag", "Unlocked")}</Text>
             ) : null}
           </View>
         </Pressable>

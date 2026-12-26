@@ -22,8 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 /**
  * CommunityChatPanel
- * ==================
- * Mobile counterpart to web's CommunityChat, and the community sibling of
+ * =========== * Mobile counterpart to web's CommunityChat, and the community sibling of
  * TVChatPanel: the message row is the same row — same display-name fallback
  * chain, same staking badge, same `h:mm AM/PM` stamp, same quoted-reply block
  * and reaction pills — so a message reads identically in either place.
@@ -60,7 +59,9 @@ import {
   ActivityIndicator,
   Platform,
   StyleSheet,
+  type LayoutChangeEvent,
 } from "react-native";
+import Animated from "react-native-reanimated";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { ChatLinesSkeleton } from "../LiveChat/ChatLinesSkeleton";
@@ -90,7 +91,7 @@ import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useCommunityChat } from "../../hooks/useCommunityChat";
 import { useAnnounceTyping } from "../../libs/community-typing";
-import { useComposerKeyboard } from "../../hooks/useComposerKeyboard";
+import { useChatRide } from "../../hooks/useKeyboardRide";
 import { getCommunityAbilities, isForever } from "../../libs/community-permissions";
 import { communityKindOf } from "../../libs/community-kinds";
 import type { Community, CommunityChatMessage, CommunityMember } from "../../types/community";
@@ -207,7 +208,7 @@ const messageKey = (m: CommunityChatMessage) => m.id;
 
 // ─── Message row ─────────────────────────────────────────────────────────────
 
-type HeldLine = { message: CommunityChatMessage; layout?: MessageLayout };
+type HeldLine = { message: CommunityChatMessage; layout?: MessageLayout; /** How far the reply box is up when the line is held. */ inset?: number };
 
 interface ChatRowProps {
   message: CommunityChatMessage;
@@ -545,34 +546,14 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
 
-  /**
-   * Edge-to-edge Android does not shrink the window for the keyboard, so the
-   * panel lifts its composer by hand, measured against the keyboard's top
-   * (hooks/useComposerKeyboard). Working it out from the keyboard height and
-   * the insets left the box under the keys on some phones.
-   */
-  const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
+  // The reply box and the lines go up and down with the keys, frame by frame.
+  const ride = useChatRide("community");
   const insets = useSafeAreaInsets();
-  const keyboardLift = composerKeyboard.lift;
   // The iOS action sheet presents outside the root SafeAreaView.
 
   const listRef = useRef<FlatList<CommunityChatMessage>>(null);
   const atBottomRef = useRef(true);
   const { follow: holdAtBottom, onVisibilityChange } = useMenuAutoFollow(listRef, atBottomRef);
-  // While the keyboard opens or closes the list shrinks under the reader and
-  // its scroll reports read as "scrolled up", so the latest message stayed
-  // hidden under the reply box. A reader at the bottom when the keys start
-  // moving is held on the latest message until they settle.
-  const liftGuardUntilRef = useRef(0);
-  const lastLiftRef = useRef(keyboardLift);
-  useEffect(() => {
-    if (lastLiftRef.current === keyboardLift) return;
-    lastLiftRef.current = keyboardLift;
-    if (!atBottomRef.current) return;
-    liftGuardUntilRef.current = Date.now() + 350;
-    const frame = requestAnimationFrame(holdAtBottom);
-    return () => cancelAnimationFrame(frame);
-  }, [keyboardLift, holdAtBottom]);
   // "Jump to latest", as web's CommunityChat draws it: shown once the reader
   // has scrolled up, with a count of the messages that arrived since.
   const [showJump, setShowJump] = useState(false);
@@ -679,6 +660,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const [cleanOnSend, setCleanOnSend] = useDraftState<boolean>(`community:${community.id}:clean`, false);
   const [sending, setSending] = useState(false);
   const messageMenu = useMessageMenu<HeldLine>();
+  const holdLine = useCallback((held: HeldLine) => messageMenu.open({ ...held, inset: ride.lift.value }), [messageMenu, ride.lift]);
   const [reactorsFor, setReactorsFor] = useState<{ id: string; emoji: string } | null>(null);
   // Message whose full emoji picker is open. The action sheet closes first:
   // iOS will not stack a second modal on one that is still presenting.
@@ -933,6 +915,20 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     holdAtBottom();
     listMoved();
   }, [holdAtBottom, listMoved]);
+  // A short chat leaves space under its last line: that much of the keys can
+  // rise before the lines have to move.
+  const sizes = useRef({ list: 0, lines: 0 });
+  const { setSpace } = ride;
+  const onListLayout = useCallback((e: LayoutChangeEvent) => {
+    sizes.current.list = e.nativeEvent.layout.height;
+    setSpace(sizes.current.list - sizes.current.lines);
+    holdWhileLanding();
+  }, [holdWhileLanding, setSpace]);
+  const onLinesSize = useCallback((_width: number, height: number) => {
+    sizes.current.lines = height;
+    setSpace(sizes.current.list - height);
+    holdWhileLanding();
+  }, [holdWhileLanding, setSpace]);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   useEffect(() => {
@@ -942,7 +938,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       setUnreadAnchor(anchor);
       if (anchor) {
         pendingUnread.current = new Set([...anchor.ids, ...pendingUnread.current]);
-        liftGuardUntilRef.current = 0;
         atBottomRef.current = false;
         const index = messages.findIndex((m) => m.id === anchor.id);
         if (index >= 0) setVisibleCount((c) => Math.max(c, messages.length - index + 3));
@@ -1407,7 +1402,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           flashing={flashId === item.id}
           canReact={canSend}
           canChoose={canChoose}
-          onLongPress={messageMenu.open}
+          onLongPress={holdLine}
           onToggleReaction={handleToggleReaction}
           onShowReactors={handleShowReactors}
           onOpenProfile={handleOpenProfile}
@@ -1420,7 +1415,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         />
       );
     },
-    [t, myAddress, flashId, canSend, canChoose, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor, buyBotHidden],
+    [t, myAddress, flashId, canSend, canChoose, isMember, holdLine, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor, buyBotHidden],
   );
 
   // The list's handlers and header keep their identity between renders, so the
@@ -1438,7 +1433,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       return;
     }
     if (reading.current && contentOffset.y < layoutMeasurement.height * FEED_PAGE_LEAD) loadAhead.current();
-    if (fromBottom > 12 && Date.now() < liftGuardUntilRef.current) return;
     const wasAtBottom = atBottomRef.current;
     atBottomRef.current = fromBottom <= 12;
     if (wasAtBottom && !atBottomRef.current) refreshUnreadJump();
@@ -1452,7 +1446,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     messageMenu.close();
     showList();
     landing.current = null;
-    liftGuardUntilRef.current = 0;
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
     setReadDecided(true);
@@ -1544,7 +1537,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   }));
 
   return (
-    <View style={[styles.root, { paddingBottom: keyboardLift }]}>
+    <View style={styles.root}>
       {!!pinnedMessage && (
         <CommunityPinBar
           pins={pinItems}
@@ -1567,6 +1560,9 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           <ChatLinesSkeleton />
         </View>
       ) : (
+        // Clips the lines where they ride up under the bar.
+        <View style={styles.clip}>
+        <Animated.View style={[styles.root, ride.lines]}>
         <ReactionArrivalScope style={{ flex: 1 }}>
         <FlatList
           ref={listRef}
@@ -1587,11 +1583,11 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           onScroll={handleListScroll}
           {...panelEvents}
           scrollEventThrottle={16}
-          onContentSizeChange={holdWhileLanding}
-          // The keyboard shrinks the list from below. A list that is not
-          // inverted keeps its top in place, so the newest messages slid
-          // under the reply box; hold the reader on the latest one instead.
-          onLayout={holdWhileLanding}
+          onContentSizeChange={onLinesSize}
+          // A list that is not inverted keeps its top in place when it gets
+          // shorter (a reply bar, the opened tools), so the newest messages
+          // slid under the reply box: hold the reader on the latest one.
+          onLayout={onListLayout}
           style={landed ? undefined : styles.landing}
           onScrollToIndexFailed={handleScrollToIndexFailed}
           ListHeaderComponent={listHeader}
@@ -1619,8 +1615,11 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           );
         })()}
         </ReactionArrivalScope>
+        </Animated.View>
+        </View>
       )}
 
+      <Animated.View style={ride.composer}>
       {!!replyTo && !editing && (
         <View style={styles.contextBar}>
           <Icon name="Reply" size={13} color="#FFFFFF" />
@@ -1703,9 +1702,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       />
 
       <View
-        ref={composerKeyboard.ref}
+        ref={ride.ref}
         collapsable={false}
-        onLayout={composerKeyboard.onLayout}
         style={[styles.composer, { paddingBottom: 8 }]}
       >
         {membershipPending ? (
@@ -1900,6 +1898,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           </View>
         ) : null}
       </View>
+      </Animated.View>
+=======
       {giftOpen && myAddress ? (
         <GroupGiftSheet communityId={community.id} walletAddress={myAddress} post={postGift} onClose={() => setGiftOpen(false)} />
       ) : null}
@@ -2221,7 +2221,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
               </>
             );
             return (
-              <MessageActionLayer replyDrawer keyboardInset={keyboardLift} bottomInset={keyboardLift > 0 ? 0 : insets.bottom + 8} onClose={close}>
+              <MessageActionLayer replyDrawer keyboardInset={held.inset ?? 0} bottomInset={held.inset ? 0 : insets.bottom + 8} onClose={close}>
                 <View style={{ padding: 16 }}>{actions}</View>
               </MessageActionLayer>
             );
@@ -2258,6 +2258,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  clip: { flex: 1, overflow: "hidden" },
   joinLine: { alignSelf: "center", color: "#A1A1AA", fontSize: 12, paddingVertical: 6, paddingHorizontal: 16 },
 
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
@@ -2309,23 +2310,6 @@ const styles = StyleSheet.create({
     right: 12,
     bottom: 10,
   },
-  jumpLatest: {
-    position: "absolute",
-    right: 12,
-    bottom: 10,
-    minWidth: 36,
-    height: 36,
-    paddingHorizontal: 10,
-    borderRadius: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    backgroundColor: "rgba(39,39,42,0.92)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.18)",
-  },
-  jumpLatestText: { color: "#F4F4F5", fontSize: 12, fontWeight: "700" },
   showMoreText: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
 
   contextBar: {
@@ -2406,22 +2390,6 @@ const styles = StyleSheet.create({
   noticeText: { color: "#A1A1AA", fontSize: 12, flexShrink: 1, textAlign: "center" },
   noticePending: { backgroundColor: "transparent", borderColor: "transparent" },
 
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
-  sheet: {
-    backgroundColor: "rgba(12,12,14,0.96)",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    padding: 16,
-    paddingBottom: 28,
-  },
-  sheetPreview: {
-    color: "#A1A1AA",
-    fontSize: 12,
-    marginBottom: 12,
-    paddingHorizontal: 4,
-  },
   emojiRow: {
     flexDirection: "row",
     alignItems: "center",

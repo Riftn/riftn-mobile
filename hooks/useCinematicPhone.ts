@@ -1,5 +1,5 @@
-import { useWindowDimensions } from "react-native";
 import { useAppTheme } from "../context/ThemeContext";
+import { useUprightWindow } from "./useUprightWindow";
 
 /** Web's phone breakpoint for the cinematic layouts: `(max-width: 639px)`. */
 export const CINEMATIC_PHONE_MAX_WIDTH = 639;
@@ -12,7 +12,7 @@ export const CINEMATIC_PHONE_MAX_WIDTH = 639;
  */
 export function useCinematicPhone(): boolean {
   const { theme, skin } = useAppTheme();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useUprightWindow();
   return theme === "immersive" && !skin && Math.min(width, height) <= CINEMATIC_PHONE_MAX_WIDTH;
 }
 

@@ -75,7 +75,7 @@ export const NftArt: React.FC<{
   const primary = uri?.trim();
   // A missing path joined onto a host ("…/undefined") is a broken picture, never art.
   const needsPost = !primary || primary === failedPrimary || /\/(undefined|null)$/i.test(primary);
-  const { data: fallback } = useQuery({
+  const { data: fallback, isLoading: looking } = useQuery({
     queryKey: ["nft-listing-post-art", postTokenId],
     enabled: !!postTokenId && needsPost,
     staleTime: 60 * 60_000,
@@ -90,7 +90,8 @@ export const NftArt: React.FC<{
   if (!source) {
     return (
       <View style={[styles.fallback, style]}>
-        <ThemeIcon icon="nfts" size={44} style={{ opacity: 0.6 }} />
+        {/* The icon means "no picture". While one is still being looked up the tile stays plain. */}
+        {looking ? null : <ThemeIcon icon="nfts" size={44} style={{ opacity: 0.6 }} />}
       </View>
     );
   }
@@ -152,7 +153,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
       ) : null}
       {selected !== undefined ? (
         <View style={[styles.check, selected ? styles.checkOn : styles.checkOff]}>
-          {selected ? <Text style={styles.checkMark}>✓</Text> : null}
+          {selected ? <Icon name="Check" size={12} color="#09090B" strokeWidth={3.5} /> : null}
         </View>
       ) : badge ? <Text style={[styles.badge, styles.badgeRight, compact && styles.badgeSmall]}>{badge}</Text> : null}
       {compact ? (
@@ -192,7 +193,6 @@ const styles = StyleSheet.create({
   check: { position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   checkOn: { backgroundColor: "#FFFFFF" },
   checkOff: { backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.85)" },
-  checkMark: { color: "#000000", fontSize: 11, fontWeight: "800" },
   artWrap: { width: "100%", aspectRatio: 1 },
   art: { width: "100%", height: "100%" },
   fallback: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },

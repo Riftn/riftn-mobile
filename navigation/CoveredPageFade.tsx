@@ -21,6 +21,17 @@ const ARRIVE_BACKSTOP_MS = Platform.OS === "android" ? 450 : 900;
 const SLIDE_LATE_MS = 1500;
 
 /**
+ * Android now and then drops the page being closed at once, with no slide and
+ * none of its events (fixed natively in newer builds). The page under it then
+ * stood empty until the backstop above. A slide begins within a few drawn
+ * frames of the focus, and a phone too busy to begin it draws none, so this
+ * many frames without one means there is no slide to wait for. Counted in
+ * frames, not time: a slow phone drew twenty of them in two seconds. Should
+ * the slide come after all, the page simply stays in view.
+ */
+const NO_SLIDE_FRAMES = 6;
+
+/**
  * The stretch of a push over which the covered page fades out, and of a pop
  * over which it comes back. On iPhone the pages slide apart.
  *
@@ -67,6 +78,17 @@ export default function CoveredPageFade({ navigation, routeKey, children }: { na
   const { skin } = useAppTheme();
   const { progress, closing, goingForward } = useTransitionProgress();
   useBackHalfway(routeKey, progress, closing);
+  // Covered by a push: closing 1, goingForward 1.
+  const leaving = useMemo(() => Animated.multiply(
+    Animated.multiply(closing, goingForward),
+    progress.interpolate({ inputRange: GOES, outputRange: [0, 1], extrapolate: "clamp" }),
+  ), [progress, closing, goingForward]);
+  // Android puts this page's new opacity on the screen one frame before the
+  // matching frame of the page coming in. On a steady phone nobody can tell,
+  // but when the phone stalls in the middle of a push that one frame stays: the
+  // old page gone, the new one barely there, bare wallpaper. So there the fade
+  // follows one frame behind and never gets ahead of the page coming in.
+  const behind = useRef(new Animated.Value(0)).current;
   const armed = useRef(new Animated.Value(0)).current;
   // The fade is always wired and switched by value, never swapped for a
   // plain 1 when the theme has no backdrop. The fade runs on the UI thread,
@@ -83,10 +105,28 @@ export default function CoveredPageFade({ navigation, routeKey, children }: { na
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let frame = 0;
+    const settle = () => { clearTimeout(timer); cancelAnimationFrame(frame); };
+    const follow = () => {
+      if (Platform.OS === "android") Animated.timing(behind, { toValue: leaving as unknown as Animated.Value, duration: 0, useNativeDriver: true }).start();
+    };
+    follow();
     const inView = () => {
+      settle();
       closing.setValue(0);
       goingForward.setValue(0);
       progress.setValue(1);
+      // Being frozen under other pages ends the following.
+      follow();
+    };
+    const noSlideAfter = (frames: number) => {
+      frame = requestAnimationFrame(() => {
+        if (frames > 1) { noSlideAfter(frames - 1); return; }
+        // Not to fade again under a slide that begins this late: in full for
+        // the length of it is better than gone and back.
+        armed.setValue(0);
+        inView();
+      });
     };
     const offs = [
       navigation.addListener("transitionEnd", (e) => {
@@ -100,25 +140,22 @@ export default function CoveredPageFade({ navigation, routeKey, children }: { na
         progress.setValue(0);
       }),
       navigation.addListener("focus", () => {
-        clearTimeout(timer);
+        settle();
         timer = setTimeout(inView, Platform.OS === "android" ? SLIDE_LATE_MS : ARRIVE_BACKSTOP_MS);
+        if (Platform.OS === "android") noSlideAfter(NO_SLIDE_FRAMES);
       }),
       navigation.addListener("transitionStart", (e) => {
         if (Platform.OS !== "android" || e?.data?.closing) return;
-        clearTimeout(timer);
+        settle();
         timer = setTimeout(inView, ARRIVE_BACKSTOP_MS);
       }),
-      navigation.addListener("blur", () => clearTimeout(timer)),
+      navigation.addListener("blur", settle),
     ];
-    return () => { clearTimeout(timer); offs.forEach((off) => off()); };
-  }, [navigation, closing, goingForward, progress]);
+    return () => { settle(); behind.stopAnimation(); offs.forEach((off) => off()); };
+  }, [navigation, closing, goingForward, progress, leaving, behind, armed]);
 
   const opacity = useMemo(() => {
-    // Covered by a push: closing 1, goingForward 1.
-    const covered = Animated.multiply(
-      Animated.multiply(closing, goingForward),
-      progress.interpolate({ inputRange: GOES, outputRange: [0, 1], extrapolate: "clamp" }),
-    );
+    const covered = Platform.OS === "android" ? Animated.multiply(Animated.multiply(closing, goingForward), behind) : leaving;
     // Shown again by a pop: closing 0, goingForward 0. Android's stack turns
     // goingForward back to 1 on any update that comes while the pop is still
     // running, and the page stood in full under the one still leaving: there,
@@ -132,7 +169,7 @@ export default function CoveredPageFade({ navigation, routeKey, children }: { na
     );
     return Animated.subtract(1, Animated.multiply(themed, Animated.add(covered, revealed)))
       .interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" });
-  }, [progress, closing, goingForward, armed, themed]);
+  }, [progress, closing, goingForward, armed, themed, leaving, behind]);
 
   // The same view on every theme, so a theme change never remounts the page.
   return <Animated.View needsOffscreenAlphaCompositing style={[styles.fill, { opacity }]}>{children}</Animated.View>;

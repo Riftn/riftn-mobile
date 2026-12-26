@@ -151,16 +151,15 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
               const busy = changeAccess.isPending && changeAccess.variables?.user.address === user.address;
 
               return (
-                <View className={`flex-row items-center gap-3 rounded-xl border px-3 py-2 ${selected ? 'border-theme-accent/30 bg-theme-accent/10' : 'border-theme-neutrals-700 bg-theme-neutrals-800/60'}`}>
+                <View className="flex-row items-center gap-3 py-2">
                   <PersonAvatar person={user} onLeave={close} uri={getAvatarUrl(user.avatarImageUrl)} size={36} name={name} />
                   <View className="flex-1">
                     <Text className="text-white text-sm font-semibold" numberOfLines={1}>{name}</Text>
                     {user.username && <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>@{user.username}</Text>}
                   </View>
                   {selected ? (
-                    <View className="min-h-9 flex-row items-center gap-1.5 rounded-lg bg-theme-accent/15 px-3">
-                      <Icon name="Check" size={14} />
-                      <Text className="text-theme-accent text-xs font-semibold">{t('settings.freeDmSelected', 'Selected')}</Text>
+                    <View accessibilityLabel={t('settings.freeDmSelected', 'Selected')} className="min-h-9 min-w-16 items-center justify-center">
+                      <Icon name="Check" size={18} />
                     </View>
                   ) : (
                     <TouchableOpacity

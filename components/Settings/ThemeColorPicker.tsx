@@ -165,21 +165,16 @@ const ThemeColorPicker: React.FC<{ theme: string }> = ({ theme }) => {
     paddingLeft: 6,
     paddingRight: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: active ? '#ffffff' : 'rgba(255,255,255,0.18)',
-    backgroundColor: active ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.3)',
+    backgroundColor: active ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.06)',
   });
 
   return (
-    <View style={{ marginTop: 16, marginHorizontal: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(0,0,0,0.25)', gap: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-        <View style={{ marginRight: 12, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="Palette" size={20} color="#A1A1AA" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: '500' }}>{t('settings.themeColor', 'Theme color')}</Text>
-        </View>
+    <View style={{ marginTop: 16, paddingHorizontal: 16, paddingVertical: 8, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ flex: 1, color: '#ffffff', fontSize: 16, fontWeight: '500' }}>{t('settings.themeColor', 'Theme color')}</Text>
         {value !== defaultValue ? (
           <Pressable
             onPress={() => {
@@ -260,7 +255,7 @@ const ThemeColorPicker: React.FC<{ theme: string }> = ({ theme }) => {
             borderRadius: 12,
             borderWidth: 1,
             borderColor: 'rgba(255,255,255,0.18)',
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: 'rgba(255,255,255,0.06)',
             color: '#ffffff',
             textAlign: 'center',
             fontFamily: 'monospace',

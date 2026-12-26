@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
-import { View, Text, Pressable, StyleSheet, useWindowDimensions, PixelRatio, Platform } from "react-native";
+import { View, Text, Pressable, StyleSheet, PixelRatio, Platform } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import SmartImage from "../common/SmartImage";
 import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
@@ -39,7 +40,7 @@ const GRID_PADDING = 16;
  * the grid instead of keeping the width the app started with.
  */
 const useShortsCardSize = () => {
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useUprightWindow();
   const width = (screenWidth - GRID_PADDING - GRID_GAP) / 2;
   return { width, height: width * (16 / 9) };
 };

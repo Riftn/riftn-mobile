@@ -1,10 +1,11 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ScreenHeader from "../components/ScreenHeader";
 import ScheduleSheet, { type ScheduleKind } from "../components/Upload/ScheduleSheet";
 import Icon from "../components/ui/Icon";
+import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
 import { useUser } from "../context/AuthContext";
 import { appLocale } from "../libs/date.util";
@@ -200,7 +201,7 @@ export default function PlannedScreen() {
       />
       <ScrollView
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 120, gap: 12 }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor="#FFFFFF" />}
+        refreshControl={<DeHubRefreshControl refreshing={false} onRefresh={refresh} />}
       >
         {!wallet ? (
           <PageEmpty icon="events" title={t("planned.signIn", { defaultValue: "Sign in to see what you have planned" })} />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { useUprightWindow } from "./useUprightWindow";
+import { type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../context/ThemeContext';
 import { useCollapsibleHeader } from './useCollapsibleHeader';
@@ -36,7 +37,7 @@ const WAITING = { opacity: 0 } as const;
  */
 export function useCollapsibleScreen(name: string, options?: { bottomPadding?: number }) {
   const { theme } = useAppTheme();
-  const { width } = useWindowDimensions();
+  const { width } = useUprightWindow();
   // The height from the last visit, so the page opens with its rows in place.
   const memo = `${name}:${theme}:${Math.round(width)}`;
   const [initialHeight] = useState(() => recalledSize(recallLayout(memo), 'headerHeight', 0));

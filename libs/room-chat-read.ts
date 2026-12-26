@@ -82,7 +82,7 @@ export interface RoomLastLine {
   created_at: string;
 }
 
-/** "Ana: hi", "You: 📷 Photo", for the row under a group's name. */
+/** "Ana: hi", "You: Photo", for the row under a group's name. */
 export function roomPreviewLine(
   line: RoomLastLine,
   me: string,
@@ -90,9 +90,9 @@ export function roomPreviewLine(
 ): string {
   const type = (line.message_type || 'text').toLowerCase();
   const body = stripBold(lineWords(line.content)).replace(/\s+/g, ' ').trim()
-    || (type === 'gif' ? `🎞️ ${t('emojiPicker.tabGif', { defaultValue: 'GIF' })}`
-      : type === 'audio' || type === 'voice' ? t('roomPreview.voice', { defaultValue: '🎤 Voice message' })
-        : line.image_url || type === 'image' ? `📷 ${t('dm.photo', { defaultValue: 'Photo' })}`
+    || (type === 'gif' ? t('emojiPicker.tabGif', { defaultValue: 'GIF' })
+      : type === 'audio' || type === 'voice' ? t('roomPreview.voice', { defaultValue: 'Voice message' })
+        : line.image_url || type === 'image' ? t('dm.photo', { defaultValue: 'Photo' })
           : '');
   if (!body) return '';
   const mine = !!me && (line.wallet_address || '').toLowerCase() === me.toLowerCase();
