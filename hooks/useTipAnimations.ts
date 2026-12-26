@@ -63,19 +63,17 @@ export const useTipAnimations = (opts?: UseTipAnimationsOpts) => {
   const timersRef = useRef<Record<string, NodeJS.Timeout>>({});
 
   const startNextIfNeeded = useCallback(() => {
-    setActive((curr) => {
-      if (curr.length >= maxConcurrent) return curr;
-      const next = queueRef.current.shift();
-      if (!next) return curr;
-      const timer = setTimeout(() => {
-        setActive((list) => list.filter((i) => i.id !== next.id));
-        delete timersRef.current[next.id];
-        // After finishing one, try start next
-        startNextIfNeeded();
-      }, next.durationMs);
-      timersRef.current[next.id] = timer;
-      return curr.concat(next);
-    });
+    // React can retry a state updater. Reserve the slot and take the gift
+    // once, outside the updater, so a retry cannot consume the next gift.
+    if (Object.keys(timersRef.current).length >= maxConcurrent) return;
+    const next = queueRef.current.shift();
+    if (!next) return;
+    timersRef.current[next.id] = setTimeout(() => {
+      delete timersRef.current[next.id];
+      setActive((list) => list.filter((i) => i.id !== next.id));
+      startNextIfNeeded();
+    }, next.durationMs);
+    setActive((curr) => curr.concat(next));
   }, [maxConcurrent]);
 
   const enqueue = useCallback(
