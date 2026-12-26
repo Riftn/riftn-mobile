@@ -74,7 +74,7 @@ import { toastSuccess } from '../../libs/toast';
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
   const prefs = useAppPrefs();
-  const { colors, pageColors, themeChoice } = useAppTheme();
+  const { colors, pageColors, theme, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
   const { shortsEnabled, setShortsEnabled, saving: savingShorts } = useShortsEnabled();
@@ -162,6 +162,7 @@ const AppearancePanel: React.FC = () => {
     { value: 'gold', label: t('settings.navBarGold', 'Gold') },
     { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
   ];
+  const barAlwaysFives = theme === 'scroller' || theme === 'immersive';
   const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'riftn' : 'plus') : prefs.navCentre;
   const navCentreOptions = [
     { value: 'riftn', label: t('nav.groups.riftn'), description: t('settings.navCentre') },
@@ -387,6 +388,17 @@ const AppearancePanel: React.FC = () => {
             label={t('settings.navBarColour', 'Bottom bar colour')}
             value={navColourOptions.find((o) => o.value === prefs.navBarColour)?.label}
             onPress={() => setNavColourModalVisible(true)}
+          />
+        </SettingsAnchor>
+        <Divider />
+        {/* Scroller and Immersive always move by five, so there it shows on and locked. */}
+        <SettingsAnchor id="bottom-bar-fives">
+          <SettingsToggleRow
+            icon="ArrowLeftRight"
+            label={t('settings.navFives', 'Bottom bar moves five buttons per swipe')}
+            value={prefs.navFives || barAlwaysFives}
+            disabled={barAlwaysFives}
+            onValueChange={(v) => setAppPref('navFives', v)}
           />
         </SettingsAnchor>
         <Divider />

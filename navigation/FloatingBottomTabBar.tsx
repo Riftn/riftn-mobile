@@ -80,6 +80,8 @@ import {
 
 const SCROLL_HINT_SEEN_KEY = "dehub:navScrollHintSeen";
 
+/** One swipe on the pill, however quick, moves one screen of buttons. */
+const FIVES = { decelerationRate: "fast", disableIntervalMomentum: true } as const;
 const NAV_EDGE_PAD = 4; // matches web's pl-1/pr-1
 
 // Settings > Appearance > "Bottom bar colour: Gold / My badge colour" (web
@@ -725,7 +727,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // Scroller has no header avatar. A larger visible account picture still wins.
   const profileGlyph = useRef<View>(null);
   const hideProfileGlyph = useOwnAvatarTarget(profileGlyph, 11, edgeBar && isAuthed);
-  const { shorts } = useAppPrefs();
+  const { shorts, navFives } = useAppPrefs();
   const showShorts = edgeBar && !scroller && shorts;
   const visibleFeed = React.useSyncExternalStore(homeTabEvents.subscribe, homeTabEvents.visibleTab);
   const onShorts = showShorts && visibleFeed === "short";
@@ -1160,6 +1162,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           bounces={false}
           contentContainerStyle={[styles.navRow, edgeBar && { paddingHorizontal: 0 }]}
           pagingEnabled={edgeBar}
+          // Five buttons per swipe (Settings, Appearance). Not pagingEnabled:
+          // the pill's own edge padding makes its page wider than five slots.
+          {...(navFives && !edgeBar ? FIVES : null)}
+          snapToInterval={navFives && !edgeBar ? tabW * 5 : undefined}
           onScrollBeginDrag={allSlots ? undefined : buildAllSlots}
         >
           {barSlots.map((id, index) => {

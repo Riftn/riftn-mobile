@@ -3467,6 +3467,7 @@
     "navBarBadge": "Couleur de mon badge",
     "navBarBadgeDesc": "La couleur de ton niveau de badge, comme le cuivre du Crabe ou le vert du Cobra royal. Or tant que tu n’as pas de badge",
     "navShrink": "Réduire la barre du bas au défilement",
+    "navFives": "La barre du bas avance de cinq boutons à la fois",
     "navShrinkDesc": "Afficher uniquement le bouton Accueil quand vous descendez dans le fil d’accueil.",
     "navCentre": "Bouton du milieu",
     "navCentreDesc": "Le bouton Créer au milieu de la barre du bas",
