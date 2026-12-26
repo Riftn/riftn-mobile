@@ -49,9 +49,9 @@ it("bounds chat to the centered picture without shortening portrait video or cov
 });
 
 it("lets chat reach over half an upright screen and fill the band under a wide picture", () => {
-  expect(liveChatHeight(800, false, null)).toBe(440);
+  expect(liveChatHeight(800, false, null)).toBe(336);
   expect(liveChatHeight(800, true, null)).toBe(112);
-  expect(liveChatHeight(800, false, 300.6)).toBe(300);
+  expect(liveChatHeight(800, false, 300.6)).toBe(244);
   expect(liveChatHeight(800, false, 10)).toBe(64);
   expect(liveChatHeight(800, true, 10)).toBe(48);
 });

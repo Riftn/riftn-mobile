@@ -3011,7 +3011,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
       {gated && !panelWidth ? null : <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom || canSwitch ? EDGE + 64 : 0 }]} pointerEvents="box-none">
-        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} onClearScreen={panelWidth || chromeHidden || roomPreview ? undefined : clearOrCloseKeys} />
       </Animated.View>}
       <SettingsOptionModal
         visible={!!lineMenu}

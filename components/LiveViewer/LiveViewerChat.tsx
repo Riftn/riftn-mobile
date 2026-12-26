@@ -28,6 +28,7 @@ import TranslateButton, { type TranslateToggle } from "../ui/TranslateButton";
 import { stripBold } from "../../libs/bold-markup";
 import { usePersonName } from "../../hooks/usePersonName";
 import { useHoldChatPlace } from "../../hooks/useHoldChatPlace";
+import { useHoldDragClear } from "../../hooks/useHoldDragClear";
 import { UnreadJumpButton } from "../DM/UnreadJump";
 import { chatListWindow } from "../../libs/chatListWindow";
 import NameBadge from "../common/NameBadge";
@@ -111,6 +112,8 @@ interface LiveViewerChatProps {
   onShowReactors?: (messageId: string) => void;
   /** A line a copied message link opened on: scrolled to and lit for a few seconds. */
   highlightId?: string | null;
+  /** Hold still near the top of the chat, then drag: clears the screen. */
+  onClearScreen?: () => void;
 }
 
 /** Light name colors stay legible on the dark video scrim. */
@@ -517,7 +520,7 @@ const ChatRow = memo(function ChatRow({ a, lineKey, settled, landed, flight, hig
   return <LandIn lineKey={lineKey} landed={landed} glow={a.status === StreamActivityType.TIP}>{bubble}</LandIn>;
 });
 
-const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onReply, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220 }) => {
+const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onReply, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220, onClearScreen }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
   const holdPlace = useHoldChatPlace();
   // A short chat is only as tall as its lines: the empty space above them
@@ -525,6 +528,10 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   const [linesHeight, setLinesHeight] = useState<number | null>(null);
   const short = linesHeight != null && linesHeight < overlayHeight;
   const { showUserProfile } = useUserProfileSheet();
+  const { gesture: clearGesture, defer } = useHoldDragClear(short ? linesHeight : overlayHeight, onClearScreen);
+  const holdLine = useCallback((...held: Parameters<NonNullable<typeof onHold>>) => {
+    if (!defer(() => onHold?.(...held))) onHold?.(...held);
+  }, [defer, onHold]);
 
   const handleUserPress = useCallback(
     (identifier: string) => {
@@ -604,7 +611,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
           flight={flight}
           highlighted={!!highlightId && item.id === highlightId}
           onUserPress={handleUserPress}
-          onHold={onHold}
+          onHold={onHold && holdLine}
           onReply={onReply}
           holding={holding}
           onShowReactors={mine ? onShowReactors : undefined}
@@ -612,7 +619,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
         />
       );
     },
-    [handleUserPress, onHold, onReply, holding, keyExtractor, myAddress, onShowReactors, highlightId]
+    [handleUserPress, onHold, holdLine, onReply, holding, keyExtractor, myAddress, onShowReactors, highlightId]
   );
 
   // A line you just sent always comes into view, even when you had scrolled
@@ -683,7 +690,11 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
           style={{ flex: 1 }}
           maskElement={<LinearGradient style={{ flex: 1 }} colors={fade && !short ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.15, 1]} />}
         >
-          {list}
+          {clearGesture ? (
+            <GestureDetector gesture={clearGesture}>
+              <View collapsable={false} pointerEvents="box-none" style={{ flex: 1 }}>{list}</View>
+            </GestureDetector>
+          ) : list}
         </MaskedView>
       )}
       <View ref={anchorRef} collapsable={false} pointerEvents="none"
