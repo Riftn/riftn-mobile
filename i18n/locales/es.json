@@ -3467,6 +3467,7 @@
     "navBarBadge": "Color de mi insignia",
     "navBarBadgeDesc": "El color de tu nivel de insignia, como el cobre del Cangrejo o el verde de la Cobra real. Dorado hasta que tengas una insignia",
     "navShrink": "Reducir la barra inferior al desplazarte",
+    "navFives": "La barra inferior avanza de cinco en cinco botones",
     "navShrinkDesc": "Muestra solo el botón Inicio al bajar por el feed de Inicio.",
     "navCentre": "Botón central",
     "navCentreDesc": "El botón Crear en el centro de la barra inferior",

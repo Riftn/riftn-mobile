@@ -100,6 +100,7 @@ const KEYS = {
   // Bottom bar look, web's keys (lib/nav-bar-style): 'theme' | 'gold' and 'plus' | 'camera'.
   navBarColour: 'riftn.nav.barColour',
   navShrink: 'riftn.nav.shrink',
+  navFives: 'riftn.nav.fives',
   navCentre: 'riftn.nav.centre',
   // Groups switch at the top of Messages, web's key (lib/messages-groups).
   messagesGroups: 'riftn.messages.groups',
@@ -168,6 +169,8 @@ export interface AppPrefs {
   navBarColour: 'theme' | 'gold' | 'badge';
   /** The bottom bar's middle Create button uses the theme default unless an icon was selected. */
   navShrink: boolean;
+  /** A swipe on the bottom bar moves on to the next five buttons. */
+  navFives: boolean;
   navCentre: 'theme' | 'plus' | 'camera' | 'riftn';
   /** Group, channel and community chats listed in Messages. On by default. */
   messagesGroups: boolean;
@@ -234,6 +237,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   doubleTapReaction: 'love',
   navBarColour: 'theme',
   navShrink: false,
+  navFives: false,
   navCentre: 'theme',
   messagesGroups: true,
   christmasIntro: true,
@@ -344,6 +348,7 @@ function init() {
         })(),
         navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
         navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),
+        navFives: parseBool(get('navFives'), DEFAULT_APP_PREFS.navFives),
         navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         christmasIntro: parseBool(get('christmasIntro'), DEFAULT_APP_PREFS.christmasIntro),

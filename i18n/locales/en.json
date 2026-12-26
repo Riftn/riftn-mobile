@@ -2915,6 +2915,7 @@
     "navBarBadge": "My badge colour",
     "navBarBadgeDesc": "The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge",
     "navShrink": "Shrink bottom bar on scroll",
+    "navFives": "Bottom bar moves five buttons per swipe",
     "navShrinkDesc": "Show only the Home button when you scroll down the Home feed.",
     "navCentre": "Middle button",
     "navCentreDesc": "The Create button in the middle of the bottom bar",

@@ -68,6 +68,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'double-tap-reaction', label: 'Double tap reaction', labelKey: 'settings.doubleTapReaction', keywords: 'double tap reaction heart love like emoji quick react posts shorts' },
   { tab: 'appearance', anchor: 'share-icon', label: 'Share icon', labelKey: 'settings.shareIcon', keywords: 'share button classic distribute' },
   { tab: 'appearance', anchor: 'bottom-bar-colour', label: 'Bottom bar colour', labelKey: 'settings.navBarColour', keywords: 'bottom bar nav navigation menu tab bar gold golden colour color glow yellow' },
+  { tab: 'appearance', anchor: 'bottom-bar-fives', label: 'Bottom bar moves five buttons per swipe', labelKey: 'settings.navFives', keywords: 'navigation bar menu scroll swipe page snap five 5 at a time' },
   { tab: 'appearance', anchor: 'bottom-bar-shrink', label: 'Shrink bottom bar on scroll', labelKey: 'settings.navShrink', keywords: 'navigation fold collapse small compact home button scrolling' },
   { tab: 'appearance', anchor: 'bottom-bar-middle', label: 'Middle button', labelKey: 'settings.navCentre', keywords: 'bottom bar middle centre center button plus create camera photo icon' },
   { tab: 'appearance', anchor: 'post-landing', label: 'After you post', labelKey: 'settings.postLanding', keywords: 'animation post ghost morph pill drop motion' },
