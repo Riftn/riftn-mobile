@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        c: ['[{},{"lowLatencyMode":false}]','[{"enableWorker":false},{"liveSyncDuration":6,"lowLatencyMode":false,"enableWorker":false}]']
+        c: ['["none","pause","edge2"]','["back6","nudge","reload","load6"]','["pause","back6","edge2","load6"]']
     steps:
       - uses: actions/checkout@v4
       - run: |
-          set -- 0 0
+          set -- 10 80
           if [ "$1" != 0 ]; then
             sudo dnctl pipe 1 config bw "$1"Mbit/s delay "$2" queue 100
             sudo dnctl pipe 2 config delay "$2"
