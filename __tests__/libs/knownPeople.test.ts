@@ -1,0 +1,25 @@
+import { knownPerson, rememberPeople } from '../../libs/known-people';
+
+it('finds a person by address or @username, whoever listed them', () => {
+  rememberPeople([
+    { address: '0xAbC0000000000000000000000000000000000001', username: 'Ada', displayName: 'Ada L' },
+    { account: '0xabc0000000000000000000000000000000000002', username: 'noor', userDisplayName: 'Noor' },
+    null,
+  ]);
+  expect(knownPerson('0xabc0000000000000000000000000000000000001')?.displayName).toBe('Ada L');
+  expect(knownPerson('@ada')?.displayName).toBe('Ada L');
+  expect(knownPerson('0xABC0000000000000000000000000000000000002')?.userDisplayName).toBe('Noor');
+});
+
+it('keeps the better answer when a later row has neither name nor handle', () => {
+  rememberPeople([{ address: '0x01', username: 'kai' }]);
+  rememberPeople([{ address: '0x01' }]);
+  expect(knownPerson('0x01')?.username).toBe('kai');
+  expect(knownPerson('')).toBeNull();
+});
+
+it('lets go of the oldest', () => {
+  rememberPeople(Array.from({ length: 900 }, (_, i) => ({ username: `p${i}` })));
+  expect(knownPerson('p0')).toBeNull();
+  expect(knownPerson('p899')).not.toBeNull();
+});
