@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 
-const CALL_NOTICE_PREFIX = /^[📞📹📵]/u;
+const CALL_NOTICE = /^(?:[📞📹]\uFE0F?\s*(?:Voice|Video) call|📵\uFE0F?\s*(?:Missed (?:voice|video) call|(?:Voice|Video) call declined))$/iu;
 
 export interface CallNote {
   kind: "started" | "ended" | "missed" | "declined";
@@ -17,7 +17,7 @@ function parseEndedCallNote(content: string): CallNote | null {
 }
 
 export function isDmCallNotice(content: string | null | undefined): boolean {
-  return !!content && (CALL_NOTICE_PREFIX.test(content) || !!parseEndedCallNote(content));
+  return !!content && (CALL_NOTICE.test(content.trim()) || !!parseEndedCallNote(content));
 }
 
 export function endedCallLabel(t: TFunction): string {
@@ -49,4 +49,37 @@ export function describeCallNote(content: string): CallNote {
   if (/declined/i.test(content)) return { kind: "declined", video, duration: null };
   if (/^📵/u.test(content) || /missed/i.test(content)) return { kind: "missed", video, duration: null };
   return { kind: "started", video, duration: null };
+}
+
+// Classify only the already opened body. Never recover a call from another
+// row, an inbox preview, an attachment caption or a hidden message.
+export function shouldShowCallCard(message: {
+  content?: string | null;
+  msgType?: string;
+  isDeleted?: boolean;
+  undecryptable?: boolean;
+  lock?: unknown;
+  destruct?: unknown;
+  encMedia?: unknown;
+  mediaUrls?: readonly unknown[];
+  tipAmount?: number | null;
+  tipTxHash?: string | null;
+  tipSymbol?: string | null;
+  paymentStatus?: string | null;
+  paymentTxHash?: string | null;
+}): boolean {
+  const { content, msgType } = message;
+  if (typeof content !== "string" || !content || message.isDeleted || message.undecryptable ||
+      message.lock || message.destruct || message.encMedia || message.mediaUrls?.length) return false;
+
+  if (message.tipAmount != null || message.tipTxHash) return false;
+
+  // A standalone tip normally has an empty body and payment metadata.
+  // Only an exact completed call can override a stray tip tag.
+  if (msgType === "tip") {
+    return !message.tipSymbol && !message.paymentStatus &&
+      !message.paymentTxHash && !!parseEndedCallNote(content);
+  }
+  if (msgType && msgType !== "msg" && msgType !== "text") return false;
+  return isDmCallNotice(content);
 }

@@ -1,7 +1,7 @@
 import { createInstance } from "i18next";
 import en from "../../i18n/locales/en.json";
 import tr from "../../i18n/locales/tr.json";
-import { describeCallNote, endedCallLabel, isDmCallNotice, localizeDmCallPreview } from "../../libs/callNote";
+import { shouldShowCallCard, describeCallNote, endedCallLabel, isDmCallNotice, localizeDmCallPreview } from "../../libs/callNote";
 
 describe("ended DM call notices", () => {
   it("renders the same stored message in the current app language", async () => {
@@ -41,5 +41,36 @@ describe("ended DM call notices", () => {
     expect(localizeDmCallPreview({ content: "📞 See you soon" }, t)).toBeUndefined();
     expect(localizeDmCallPreview({ content: "Voice call ended", msgType: "media" }, t)).toBeUndefined();
     expect(localizeDmCallPreview({ content: "Voice call ended", undecryptable: true }, t)).toBeUndefined();
+  });
+});
+
+describe("DM thread call cards", () => {
+  const content = "📞 Voice call ended · 00:07";
+
+  it.each(["msg", "text", undefined, "tip"])("recognizes an opened completed call with type %s", msgType => {
+    const opened = { content, encrypted: true, msgType };
+    expect(shouldShowCallCard(opened)).toBe(true);
+    expect(describeCallNote(content)).toEqual({ kind: "ended", video: false, duration: "00:07" });
+  });
+
+  it("requires an exact completed notice to override a stray tip tag", () => {
+    expect(shouldShowCallCard({ msgType: "tip", content: "Video call ended" })).toBe(true);
+    for (const body of ["", "📞 Voice call", "📞 Voice call ended early", "📞 Thanks"]) {
+      expect(shouldShowCallCard({ msgType: "tip", content: body })).toBe(false);
+    }
+    expect(shouldShowCallCard({ msgType: "text", content: "📞 See you soon" })).toBe(false);
+    expect(shouldShowCallCard({ msgType: "msg", content: "📞 Voice call ended early" })).toBe(false);
+    for (const payment of [{ tipAmount: 5 }, { tipAmount: 0 }, { tipTxHash: "fixture" }, { tipSymbol: "DHB" },
+      { paymentStatus: "pending" }, { paymentTxHash: "fixture" }]) {
+      expect(shouldShowCallCard({ msgType: "tip", content, ...payment })).toBe(false);
+    }
+  });
+
+  it("does not promote hidden content or captions", () => {
+    for (const flags of [{ undecryptable: true }, { isDeleted: true }, { lock: {} }, { destruct: {} },
+      { encMedia: {} }, { mediaUrls: [{}] }, { msgType: "media" }, { msgType: "voice" }, { msgType: "poll" }]) {
+      expect(shouldShowCallCard({ content, ...flags })).toBe(false);
+    }
+    expect(shouldShowCallCard({ content: "e2e:fixture" })).toBe(false);
   });
 });
