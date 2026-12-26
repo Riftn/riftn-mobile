@@ -1631,7 +1631,7 @@ function FeatureRequestsBoard() {
                   if (!isAuthed) { setFloor(floor); enterOffice(); }
                   return;
                 }
-                if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas|Legal)$/.test(data)) return;
+                if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas|Alan|Legal)$/.test(data)) return;
                 stopReading();
                 setRecipient(data.slice(9));
               }} />
