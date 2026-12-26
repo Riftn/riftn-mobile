@@ -26,6 +26,7 @@ import { queryClient } from "../config/queryClient";
 import { fundBountyWithAppTokens } from "./app-tokens.service";
 import { addItemToFolder } from "./bookmark.service";
 import { feedEvents } from "../libs/eventBus";
+import { markPublishedProfileStale } from "../libs/profilePublication";
 import { postLandingActions } from "../libs/postLanding";
 import type { MintNftResponse } from "../services/nft.service";
 import { createPoll } from "../services/polls.service";
@@ -588,6 +589,7 @@ async function processJob(job: UploadJob): Promise<void> {
     // feeds can show it now, and the pill follows its video being prepared.
     if (!mintParams.scheduled) {
       postLandingActions.published(job.id);
+      markPublishedProfileStale(queryClient, job.walletAddress);
       feedEvents.requestRefresh({ quiet: true });
       if (isVideoPost(job) && Number.isFinite(mintParams.createdTokenId)) {
         watchPostVideo(job.id, mintParams.createdTokenId);

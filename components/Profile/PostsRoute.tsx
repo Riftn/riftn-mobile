@@ -183,8 +183,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
       }
       if (!isRefresh) setLoading(true);
       setLoadFailed(false);
-      postEndRef.current = false;
-      postPageRef.current = 0;
 
       const postsPromise = loadPostsPage(address, 0, false).catch((error) => {
         console.warn("[PostsRoute] posts load failed", error);
@@ -228,8 +226,14 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
 
   useEffect(() => {
     if (loading || loadFailed) return;
-    writeTabList(postsKey, posts, postPageRef.current, postEndRef.current);
-    writeTabList(repliesKey, replies, 0, true);
+    // Reading a cached array must not restart its freshness window. Otherwise
+    // frequent visits can keep the same old posts fresh indefinitely.
+    if (readTabList(postsKey)?.items !== posts) {
+      writeTabList(postsKey, posts, postPageRef.current, postEndRef.current);
+    }
+    if (readTabList(repliesKey)?.items !== replies) {
+      writeTabList(repliesKey, replies, 0, true);
+    }
   }, [postsKey, repliesKey, posts, replies, loading, loadFailed]);
 
   const loadMorePosts = useCallback(async () => {
