@@ -8,7 +8,7 @@ import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, ActivityIndicator, TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import VideoPlayerCore from "../VideoPlayerCore";
-import type { LiveControl } from "../../libs/liveTimeshift";
+import type { LiveControl, LiveStart } from "../../libs/liveTimeshift";
 import { toastInfo } from "../../libs";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useUser, useAuthState, useAuthActions, useProvider } from "../../context/AuthContext";
@@ -41,7 +41,7 @@ export interface VideoAreaProps {
   /** A live's pause / play / move-back (see VideoPlayerCore). */
   liveControlRef?: React.MutableRefObject<LiveControl | null>;
   /** Where a live opens: paused and how far behind (see VideoPlayerCore). */
-  liveStart?: { paused: boolean; behind: number; at: number } | null;
+  liveStart?: LiveStart | null;
   /** See VideoPlayerCore. */
   onPlaybackTrouble?: () => void;
   isLive?: boolean;

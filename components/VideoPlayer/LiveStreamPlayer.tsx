@@ -114,12 +114,14 @@ import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightCho
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
+import type { MediaStream } from "react-native-webrtc";
 import LiveClearedLine, { newestSpokenLine } from "../LiveViewer/LiveClearedLine";
-import { LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
+import { LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
+import { LIVE_BAR_HEIGHT, LiveScrubBar } from "../LiveViewer/LiveScrubBar";
 import { LivePausedMark, LiveSeekFlashMark, ReplayPausedMark } from "../LiveViewer/LiveTapFeedback";
 import { useLiveTapGestures } from "../../hooks/useLiveTapGestures";
 import { SEEK_JUMP_SECONDS } from "../../libs/video-hold-gestures";
-import { BEHIND_LIVE_SEC, behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
+import { BEHIND_LIVE_SEC, createLiveTimeshift, windowForAge, type LiveControl, type LiveStart } from "../../libs/liveTimeshift";
 import { extractReplayUrl, isPlayableReplayUrl } from "../../libs/live-replay";
 import { replayLabel, useLiveReplay } from "../../hooks/useLiveReplay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
@@ -219,6 +221,11 @@ const buildHlsFromPlayback = (
   playbackId?: string | null,
   provider?: string | null,
 ) => hlsUrlFor({ playbackId, provider });
+
+/** How long a touch on the timeline keeps HLS ready for a jump. */
+const WARM_HLS_MS = 12_000;
+/** A frozen last picture gives way to whatever HLS has after this. */
+const HELD_PICTURE_MAX_MS = 10_000;
 
 /** Quick reactions on a held chat line, the same six the main live chat offers. */
 const LIVE_HOLD_REACTIONS = ["\u{1F525}", "\u2764\uFE0F", "\u{1F602}", "\u{1F440}", "\u{1F4AF}", "\u{1F64C}"];
@@ -1877,13 +1884,52 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * opens it at the same spot; back to live swaps WebRTC back in.
    */
   const liveControlRef = useRef<LiveControl | null>(null);
-  const [liveStart, setLiveStart] = useState<{ paused: boolean; behind: number; at: number } | null>(null);
-  const timeshiftState = useRef({ active: false, pausedAt: null as number | null, estimate: 0, baseline: null as number | null });
+  const [liveStart, setLiveStart] = useState<LiveStart | null>(null);
   const timeshiftedRef = useRef(false);
   timeshiftedRef.current = timeshifted;
+  // Back at live on HLS, with WebRTC opening out of sight to take over.
+  const [rejoining, setRejoining] = useState(false);
+  // WebRTC's last frame, held on screen until HLS shows the older moment.
+  const [heldPicture, setHeldPicture] = useState<MediaStream | null>(null);
+  // A finger is on the timeline: HLS loads ahead of the jump.
+  const [warmHls, setWarmHls] = useState(false);
   const whepOnRef = useRef(false);
+  const whepStreamRef = useRef<MediaStream | null>(null);
   const timeshiftOnRef = useRef(false);
   timeshiftOnRef.current = isLiveEffective && !isEndedEffective && !isPlayingReplay && !isPausedEffective && !!isPlayable;
+  const startedAtRef = useRef<number | null>(null);
+  startedAtRef.current = startedAtDate?.getTime() ?? null;
+  const timeshift = useMemo(() => createLiveTimeshift({
+    live: () => timeshiftOnRef.current,
+    control: () => liveControlRef.current,
+    onWebRtc: () => whepOnRef.current,
+    windowSec: () => windowForAge(startedAtRef.current == null ? null : (Date.now() - startedAtRef.current) / 1000),
+    toHls: (paused, behind) => {
+      whepOnRef.current = false;
+      timeshiftedRef.current = true;
+      setHeldPicture(whepStreamRef.current);
+      setLiveStart({ paused, behind, at: Date.now() });
+      setTimeshifted(true);
+    },
+    stayOnHls: () => setRejoining(false),
+    backToWebRtc: () => { if (timeshiftedRef.current) setRejoining(true); },
+    prepare: () => { if (whepOnRef.current) setWarmHls(true); },
+  }), []);
+  useEffect(() => timeshift.dispose, [timeshift]);
+  useEffect(() => {
+    if (!warmHls) return;
+    const timer = setTimeout(() => setWarmHls(false), WARM_HLS_MS);
+    return () => clearTimeout(timer);
+  }, [warmHls]);
+  useEffect(() => {
+    if (!heldPicture) return;
+    const since = Date.now();
+    const timer = setInterval(() => {
+      const there = liveControlRef.current?.settled() && !timeshift.snapshot()?.loading;
+      if (there || Date.now() - since > HELD_PICTURE_MAX_MS) setHeldPicture(null);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [heldPicture, timeshift]);
 
   const iosLiveUrl = Platform.OS === "ios" && isSignedIn && isLiveEffective && !isEndedEffective
     && !isPlayingReplay ? effectiveVideoUrl : null;
@@ -1923,13 +1969,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [slowKeyframeSec, streamId]);
   const skipWhep = !!streamId && skipWhepFor === streamId;
   const whepLive = useWhepStream({
-    standbyReady: () => !hlsFailedHere && isSharedLiveReady(iosLiveUrl),
+    // HLS is playing already while WebRTC comes back: nothing to hurry for.
+    standbyReady: () => !rejoining && !hlsFailedHere && isSharedLiveReady(iosLiveUrl),
     // Android plays this same HLS ladder in the home card. Prefer that proven
     // path here too: an attached WHEP track can negotiate without rendering a
     // frame, leaving the viewer black while the feed keeps playing.
     // A big event skips it on every platform: one WebRTC session per viewer
     // is the cost that mode exists to avoid.
-    enabled: !external && Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
+    enabled: !external && Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && (!timeshifted || rejoining)
       // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
       && !lightOn
       && ((!keepSharedHls && !(restoredMiniPlaying && restoredFromMini?.url === effectiveVideoUrl)) || hlsFailedHere)
@@ -1938,7 +1985,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       && !bigEvent,
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
-    muted: playbackMuted,
+    muted: playbackMuted || rejoining,
     paused: isPausedEffective,
     canFloat: () => {
       const mini = buildMiniRef.current();
@@ -1971,11 +2018,23 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     whepPicturedRef.current = true;
     liveFirstPicture("webrtc");
   }, [whepLive.hasPicture]);
+  useEffect(() => {
+    if (!rejoining) return;
+    if (whepLive.hasPicture) {
+      setTimeshifted(false);
+      setLiveStart(null);
+      setHeldPicture(null);
+      setRejoining(false);
+    } else if (!whepLive.stream && !whepLive.pending && !whepLive.suspended) {
+      // No WebRTC this time. HLS is already playing live: stay on it.
+      setRejoining(false);
+    }
+  }, [rejoining, whepLive.hasPicture, whepLive.stream, whepLive.pending, whepLive.suspended]);
   // Give AVPlayer a head start on the AAC ladder, without starting playback.
   // VideoArea acquires this same player if WebRTC gives up. If WebRTC shows a
   // frame, release the standby.
   useSharedLivePlayer(!isPausedEffective
-    && (whepLive.pending || (whepLive.stream && !whepLive.hasPicture)) ? iosLiveUrl : null);
+    && (whepLive.pending || (whepLive.stream && !whepLive.hasPicture) || warmHls) ? iosLiveUrl : null);
 
   /*
    * Minimise: the live keeps playing in a small window (or the listen bar)
@@ -1998,7 +2057,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       params: { streamId, tokenId: (streamEntity?.tokenId as any) ?? tokenId, isLive: true },
       mode: "video",
       muted: isMuted,
-      paused: timeshiftState.current.pausedAt != null,
+      paused: !!timeshift.snapshot()?.paused,
       countsAsViewer: !!isSignedIn && ownerStatus === "viewer",
       // On iPhone the small window's HLS copy can take a while (or never) to
       // show a picture: let it use WebRTC, from the start if the viewer did.
@@ -2037,73 +2096,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [navigation, handOffToMini, showUserProfile, embedded]);
   const minimiseLive = useCallback(() => minimise(false), [minimise]);
   const floatLive = useCallback(() => minimise(true), [minimise]);
-  whepOnRef.current = !!whepLive.stream;
-  const timeshift = useMemo<LiveTimeshift>(() => {
-    const st = timeshiftState.current;
-    const snapshot = (): TimeshiftSnap | null => {
-      if (!timeshiftOnRef.current) return null;
-      const paused = st.pausedAt != null;
-      const control = liveControlRef.current;
-      const offset = control && !whepOnRef.current ? control.offset() : null;
-      if (offset != null) {
-        // The player's normal distance from the edge is not "behind".
-        if (!st.active) st.baseline = st.baseline == null ? offset : Math.min(st.baseline, offset);
-        const behind = behindFromOffset(offset, st.baseline);
-        if (st.active && !paused && behind < 1) { st.active = false; st.estimate = 0; }
-        return snapFor(behind, paused);
-      }
-      // No reading from the player (WebRTC, or a playlist without clock
-      // times): count it ourselves from the pause and the moves.
-      return snapFor(st.estimate + (paused ? (Date.now() - st.pausedAt!) / 1000 : 0), paused);
-    };
-    const toHls = (paused: boolean, behind: number) => {
-      setLiveStart({ paused, behind, at: Date.now() });
-      setTimeshifted(true);
-    };
-    return {
-      snapshot,
-      togglePlay: () => {
-        const now = Date.now();
-        if (st.pausedAt == null) {
-          st.estimate = snapshot()?.behind ?? 0;
-          st.pausedAt = now;
-          st.active = true;
-          if (whepOnRef.current) toHls(true, st.estimate);
-          else liveControlRef.current?.pause();
-        } else {
-          st.estimate += (now - st.pausedAt) / 1000;
-          st.pausedAt = null;
-          liveControlRef.current?.play();
-        }
-      },
-      seek: (ratio: number) => {
-        const target = behindForRatio(ratio);
-        const current = snapshot()?.behind ?? 0;
-        st.active = true;
-        st.estimate = target;
-        if (st.pausedAt != null) st.pausedAt = Date.now();
-        if (whepOnRef.current) toHls(st.pausedAt != null, target);
-        else liveControlRef.current?.seekBy(-(target - current));
-      },
-      goLive: () => {
-        const current = snapshot()?.behind ?? 0;
-        st.active = false;
-        st.pausedAt = null;
-        st.estimate = 0;
-        // Came off WebRTC to look back: go back to it, a second behind live.
-        if (timeshiftedRef.current) {
-          setTimeshifted(false);
-          setLiveStart(null);
-          return;
-        }
-        const control = liveControlRef.current;
-        if (!control) return;
-        if (current > 0.5) control.seekBy(current);
-        control.play();
-      },
-    };
-  }, []);
-
+  whepStreamRef.current = rejoining ? null : whepLive.stream;
+  whepOnRef.current = !!whepStreamRef.current;
 
   const progress = useSharedValue(0);
   const scrubbingRef = useRef(false);
@@ -2150,7 +2144,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     : timelineGap;
   // The clock's row is kept from the start: the chat and the box jumped up
   // when the replay's length arrived.
-  const bottomPadding = EDGE + (replayLayout ? 26 : 10) + timelineLift;
+  const bottomPadding = (replayLayout ? EDGE + 26 : LIVE_BAR_HEIGHT + 2) + timelineLift;
   const liveRoom = isLiveEffective && !isEndedEffective && !isPlayingReplay;
   const jumpReplay = useCallback((seconds: number) => {
     if (scrubbingRef.current || replayDurationMs <= 0) return;
@@ -2371,13 +2365,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         jumpReplay(side * SEEK_JUMP_SECONDS);
         return true;
       }
-      const current = timeshift.snapshot();
-      if (!current) return false;
-      if (side > 0 && current.behind <= 0) return false;
-      const behind = current.behind - side * SEEK_JUMP_SECONDS;
-      if (behind <= 0) timeshift.goLive();
-      else timeshift.seek(snapFor(behind, current.paused).ratio);
-      return true;
+      return timeshift.jump(side * SEEK_JUMP_SECONDS);
     },
     onOutside: () => (chromeHidden ? setChromeHidden(false) : clearOrCloseKeys()),
   });
@@ -3131,31 +3119,44 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     />
   );
 
+  const whepPictures = [heldPicture, whepLive.stream].filter(
+    (stream, i, all): stream is MediaStream => !!stream && all.indexOf(stream) === i,
+  );
+
   return (
     <View className="flex-1 dark-surface bg-black"
       onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
       {/* Shrink the picture and all its controls together without replacing the player. */}
       <Animated.View style={[StyleSheet.absoluteFill, { right: pictureInset }, edgeBounceStyle]}>
-        {whepLive.stream ? (
-          /* WebRTC is carrying the picture. The chrome below is drawn over
-             whatever renders it, so this swaps in without touching any of it. */
-          <LiveWebRtcView
-            stream={whepLive.stream}
-            objectFit={coverPortrait ? "cover" : "contain"}
-            floats={canMinimise && !isMuted}
-            onVideoSize={(size) => { whepLive.onPicture(size); onVideoSize(size); }}
-          />
-        ) : whepLive.pending && !isPausedEffective ? (
+        {whepLive.stream && !rejoining ? null : whepLive.pending && !rejoining && !isPausedEffective ? (
           /* The shared HLS player is loading while WebRTC tries. Only the
              winning transport plays, so the picture cannot start over. */
           <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
-        ) : onScreen || whepLive.suspended || gated ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
+        ) : onScreen || (whepLive.suspended && !rejoining) || gated ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
           videoArea
         ) : overlayStatus === "loading" ? (
           <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         ) : (
           <View className="flex-1 dark-surface bg-black" />
         )}
+        {/* WebRTC's picture. The chrome below is drawn over whatever renders
+            it, so it swaps in and out without touching any of it. The last
+            one stays up while HLS opens an older moment; a new one loads out
+            of sight on the way back to live. */}
+        {whepPictures.map((stream) => (
+          <View
+            key={stream.toURL()}
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, stream !== heldPicture && rejoining && styles.outOfSight]}
+          >
+            <LiveWebRtcView
+              stream={stream}
+              objectFit={coverPortrait ? "cover" : "contain"}
+              floats={stream !== heldPicture && !rejoining && canMinimise && !isMuted}
+              onVideoSize={(size) => { whepLive.onPicture(size); onVideoSize(size); }}
+            />
+          </View>
+        ))}
       </Animated.View>
 
       {externalUrl && isPlayable && isLiveEffective && trustedUrl !== externalUrl && (
@@ -3202,7 +3203,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         )}
         {/* A live's timeline: the last few minutes, live at the red end. */}
         {!keysUp && !gated && !isPlayingReplay && isLiveEffective && !isEndedEffective && !isPausedEffective && isPlayable ? (
-          <LiveTimeshiftBar timeshift={timeshift} />
+          <LiveScrubBar timeshift={timeshift} />
         ) : null}
 
         {swipeHint && hasNextRoom && !chromeHidden && !gated ? (
@@ -3660,6 +3661,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
 const styles = StyleSheet.create({
   centerControls: { justifyContent: "center", alignItems: "center" },
+  outOfSight: { opacity: 0 },
 });
 
 export default LiveStreamPlayer;

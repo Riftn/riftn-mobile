@@ -35,11 +35,6 @@ interface Props {
   onScrubbingChange?: (scrubbing: boolean) => void;
   /** Gestures this one must outrank, e.g. a pager the viewer sits in. */
   blocks?: (GestureType | React.RefObject<GestureType | undefined>)[];
-  /**
-   * A live's timeline: the right end is live, marked with a red dot, and the
-   * hit area is kept short so the chat box just above keeps its touches.
-   */
-  liveEnd?: boolean;
   /** Show the replay clock and its thicker track while viewer chrome is up. */
   replayDurationMs?: number;
   /**
@@ -60,7 +55,6 @@ const ViewerScrubBar: React.FC<Props> = ({
   enabled = true,
   onScrubbingChange,
   blocks,
-  liveEnd = false,
   replayDurationMs = 0,
   tall = false,
 }) => {
@@ -142,7 +136,7 @@ const ViewerScrubBar: React.FC<Props> = ({
       {clock ? <Text style={[styles.clock, tall && styles.clockTall]} accessible={false}>{clock}</Text> : null}
       <GestureDetector gesture={gesture}>
         <View
-          style={[styles.hitArea, liveEnd && styles.hitAreaLive, tall && styles.hitAreaTall]}
+          style={[styles.hitArea, tall && styles.hitAreaTall]}
           onLayout={onLayout}
           {...touchGuard}
           accessibilityRole="adjustable"
@@ -162,7 +156,6 @@ const ViewerScrubBar: React.FC<Props> = ({
             <Reanimated.View
               style={[styles.fill, scrubbing && styles.fillActive, fillStyle]}
             />
-            {liveEnd ? <View style={styles.liveDot} pointerEvents="none" /> : null}
             {scrubbing || replayDurationMs > 0 ? (
               <Reanimated.View style={[styles.thumb, thumbStyle]} pointerEvents="none" />
             ) : null}
@@ -206,18 +199,6 @@ const styles = StyleSheet.create({
     // 44pt: a whole thumb, so a drag that starts low still lands on the bar.
     height: 24 + TALL_BAR_EXTRA_HEIGHT,
     paddingBottom: 14,
-  },
-  hitAreaLive: {
-    height: 14,
-    paddingBottom: 4,
-  },
-  liveDot: {
-    position: "absolute",
-    right: -3,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#EF4444",
   },
   line: {
     height: 2,

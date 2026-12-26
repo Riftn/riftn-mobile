@@ -39,7 +39,8 @@ import { FULLSCREEN_BUFFER_OPTIONS, LIVE_BUFFER_OPTIONS } from "../../libs/video
 import { useSharedLivePlayer } from '../../libs/sharedLivePlayer';
 import { liveFirstPicture } from '../../libs/liveStartClock';
 import { liveMiniOwnsPlayer } from '../../libs/live-mini';
-import type { LiveControl } from '../../libs/liveTimeshift';
+import type { LiveControl, LiveStart } from '../../libs/liveTimeshift';
+import { useLiveControl } from './useLiveControl';
 import { useCallInProgress, visualActivity } from '../../libs/visualActivity';
 import { getPlaybackRateFor, nextPlaybackRate, setPlaybackRate as persistPlaybackRate } from '../../libs/video-preferences';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
@@ -136,7 +137,7 @@ interface VideoPlayerCoreProps {
    * Where a live should open: paused, and how far behind the edge (seconds
    * at `at`, plus the wait since when paused). Read once, when it loads.
    */
-  liveStart?: { paused: boolean; behind: number; at: number } | null;
+  liveStart?: LiveStart | null;
   /** The source failed to load and is being retried (or gave up). */
   onPlaybackTrouble?: () => void;
   onClose?: () => void;
@@ -176,10 +177,6 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   // direct address (see cdnMediaUrl); the player follows when that changes.
   useMediaCdnReachable();
   const sourceUrl = cdnMediaUrl(requestedSourceUrl) ?? null;
-  const liveStartRef = useRef(liveMode ? liveStart ?? null : null);
-  /** Opened from a pause or a rewind: stand that far back from live, once. */
-  const applyLiveStartRef = useRef<() => void>(() => {});
-  const applyLiveStart = useCallback(() => applyLiveStartRef.current(), []);
   const { t } = useTranslation();
   // Refs
   const viewRef = useRef<VideoView | null>(null);
@@ -312,17 +309,6 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
     p.bufferOptions = liveMode ? LIVE_BUFFER_OPTIONS : FULLSCREEN_BUFFER_OPTIONS;
   });
   const player = sharedLivePlayer ?? ownPlayer;
-  applyLiveStartRef.current = () => {
-    const start = liveStartRef.current;
-    if (!start) return;
-    liveStartRef.current = null;
-    try {
-      const behind = start.behind + (start.paused ? (Date.now() - start.at) / 1000 : 0);
-      const now = player.currentOffsetFromLive;
-      const back = behind - (typeof now === 'number' && Number.isFinite(now) ? now : 0);
-      if (back > 1) player.seekBy(-back);
-    } catch {}
-  };
   const playerForClockRef = useRef(player);
   playerForClockRef.current = player;
   useEffect(
@@ -406,11 +392,6 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
 
   // Start live HLS after the player has been configured and attached, as the
   // feed preview does. Live timelines must not enter the file-repeat path.
-  // A live opened from a pause (autoplay off) on a player that is already
-  // loaded gets no readyToPlay: stand it at its spot now.
-  useEffect(() => {
-    if (liveStartRef.current && player.status === 'readyToPlay') applyLiveStart();
-  }, [player, applyLiveStart]);
   useEffect(() => {
     if (autoplay && sourceUrl && !visualActivity.isCallBusy() && canStartVideo(player)) {
       recovery.start();
@@ -528,7 +509,6 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
 
         if (status === 'readyToPlay') {
           setIsReady(true);
-          applyLiveStart();
           if (recovery.wanted) recovery.start();
         }
       }),
@@ -815,36 +795,22 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   }, [seekRef, seekToRatio, liveMode, duration]);
 
   // A live's own controls, for the viewer's LIVE tag and timeline.
-  useEffect(() => {
-    if (!liveControlRef || !liveMode) return;
-    liveControlRef.current = {
-      offset: () => {
-        try {
-          const o = player.currentOffsetFromLive;
-          return typeof o === 'number' && Number.isFinite(o) ? o : null;
-        } catch { return null; }
-      },
-      paused: () => {
-        try { return !player.playing; } catch { return true; }
-      },
-      pause: () => {
-        setPlayRequested(false);
-        recovery.stop();
-        try { player.pause(); } catch {}
-      },
-      play: () => {
-        if (visualActivity.isCallBusy()) return;
-        setPlayRequested(true);
-        recovery.start();
-      },
-      seekBy: (seconds: number) => {
-        try { player.seekBy(seconds); } catch {}
-      },
-    };
-    return () => {
-      liveControlRef.current = null;
-    };
-  }, [liveControlRef, liveMode, player, recovery]);
+  useLiveControl({
+    ref: liveMode ? liveControlRef : undefined,
+    player,
+    start: liveStart,
+    pictured: firstFrameSource === sourceUrl,
+    pause: useCallback(() => {
+      setPlayRequested(false);
+      recovery.stop();
+      try { player.pause(); } catch {}
+    }, [player, recovery]),
+    play: useCallback(() => {
+      if (visualActivity.isCallBusy()) return;
+      setPlayRequested(true);
+      recovery.start();
+    }, [recovery]),
+  });
 
   const handleSeek = useCallback(
     (direction: SeekDirection) => {

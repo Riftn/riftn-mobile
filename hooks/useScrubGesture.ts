@@ -19,6 +19,12 @@ interface ScrubGestureArgs {
   onCommit: (ratio: number) => void;
   /** The gesture was taken away (a sheet opened, the card recycled). */
   onCancel?: () => void;
+  /**
+   * A finger is down on the track, before it is a tap or a drag: where it is,
+   * then null once it has lifted or gone elsewhere. For a bar that answers
+   * the touch itself.
+   */
+  onTouch?: (ratio: number | null) => void;
   enabled?: boolean;
   /** Disable tap recognition when child buttons own stationary taps. */
   tapEnabled?: boolean;
@@ -66,6 +72,7 @@ export const useScrubGesture = ({
   onScrub,
   onCommit,
   onCancel,
+  onTouch,
   enabled = true,
   tapEnabled = true,
   immediate = false,
@@ -76,8 +83,9 @@ export const useScrubGesture = ({
   const widthRef = useRef(1);
   const height = useSharedValue(0);
   const touch = useSharedValue({ x: 0, y: 0, dedicated: false, decided: false });
-  const callbacks = useRef({ onScrubStart, onScrub, onCommit, onCancel });
-  callbacks.current = { onScrubStart, onScrub, onCommit, onCancel };
+  const callbacks = useRef({ onScrubStart, onScrub, onCommit, onCancel, onTouch });
+  callbacks.current = { onScrubStart, onScrub, onCommit, onCancel, onTouch };
+  const watchesTouch = !!onTouch;
   const started = useRef(false);
 
   const start = useCallback((x: number) => {
@@ -94,6 +102,10 @@ export const useScrubGesture = ({
   const finish = useCallback((success: boolean) => {
     if (!success && started.current) callbacks.current.onCancel?.();
     started.current = false;
+    callbacks.current.onTouch?.(null);
+  }, []);
+  const touched = useCallback((x: number) => {
+    callbacks.current.onTouch?.(Math.max(0, Math.min(1, x / widthRef.current)));
   }, []);
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
@@ -117,6 +129,7 @@ export const useScrubGesture = ({
           x: point.absoluteX, y: point.absoluteY, decided: false,
           dedicated: immediate || (immediateBottom > 0 && point.y >= height.value - immediateBottom),
         };
+        if (watchesTouch) runOnJS(touched)(point.x);
       })
       .onTouchesMove((event, manager) => {
         const point = event.allTouches[0];
@@ -165,7 +178,7 @@ export const useScrubGesture = ({
     }
 
     return tapEnabled ? Gesture.Race(pan, tap) : pan;
-  }, [enabled, immediate, immediateBottom, yieldsVertical, tapEnabled, pagerRef, blocks, height, touch, start, preview, commit, finish]);
+  }, [enabled, immediate, immediateBottom, yieldsVertical, tapEnabled, pagerRef, blocks, height, touch, start, preview, commit, finish, touched, watchesTouch]);
 
   // RNGH runs beside the JS responder system, not inside it, so an ancestor
   // Pressable never learns that the scrub took the touch: the feed card's own
