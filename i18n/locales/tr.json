@@ -9361,6 +9361,7 @@
     "listingsLoadError": "Bazı Arcade oyunları yüklenemedi.",
     "gameCount_one": "{{count}} oyun",
     "gameCount_other": "{{count}} oyun",
+    "walkStreet": "Sokakta yürü",
     "submitAccessibility": "Bir oyunu arcade'e gönderin",
     "submitTitle": "Bir oyun mu yaptınız?",
     "submitDescription": "İnceleme için oynanabilir bir bağlantı gönderin.",

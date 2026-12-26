@@ -8714,6 +8714,7 @@
     "listingsLoadError": "Some Arcade listings couldn’t load.",
     "gameCount_one": "{{count}} game",
     "gameCount_other": "{{count}} games",
+    "walkStreet": "Walk the street",
     "submitAccessibility": "Submit a game to the arcade",
     "submitTitle": "Made a game?",
     "submitDescription": "Send us a playable link for review.",

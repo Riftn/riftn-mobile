@@ -8689,6 +8689,7 @@
     "listingsLoadError": "Sommige Arcade-games konden niet worden geladen.",
     "gameCount_one": "{{count}} game",
     "gameCount_other": "{{count}} games",
+    "walkStreet": "Loop door de straat",
     "submitAccessibility": "Dien een spel in bij de speelhal",
     "submitTitle": "Een spel gemaakt?",
     "submitDescription": "Stuur ons een speelbare link ter beoordeling.",

@@ -1,14 +1,15 @@
 /**
  * ArcadeScreen
  * ============
- * Native port of the web ArcadePage (/arcade) — the front door to every game
- * playable in the app. Reads `config/arcade-games` and shows all of them; the
+ * The front door to every game playable in the app: the street riftn.com/arcade
+ * walks along, or the same games as a plain list. The list is also what a phone
+ * without 3D or without a connection gets. It reads `config/arcade-games`; the
  * cards use the same approved branding or game captures as the web cards.
- *
  */
 import React, { useCallback } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, Linking, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,7 @@ import Avatar from "../components/common/Avatar";
 import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import ScreenHeader from "../components/ScreenHeader";
+import ArcadeStreet from "../components/Arcade/ArcadeStreet";
 import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageSection } from "../components/page/PageKit";
@@ -208,7 +210,60 @@ function arcadeListingSlug(game: { slug: string } | { screen: ScreenNames }): st
 const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
+const LIST_KEY = "riftn.arcade.list";
+const STREET_NIGHT = "#070912";
+
 const ArcadeScreen = () => {
+  const navigation = useNavigation<any>();
+  const { showUserProfile } = useUserProfileSheet();
+  const kids = useKidsModeLock();
+  const [view, setView] = React.useState<"street" | "list" | null>(null);
+  const [able, setAble] = React.useState(true);
+  const [squareOpen, setSquareOpen] = React.useState(false);
+  React.useEffect(() => {
+    let left = false;
+    AsyncStorage.getItem(LIST_KEY).catch(() => null).then((saved) => { if (!left) setView(saved === "1" ? "list" : "street"); });
+    return () => { left = true; };
+  }, []);
+  const choose = (next: "street" | "list") => {
+    setView(next);
+    void AsyncStorage.setItem(LIST_KEY, next === "list" ? "1" : "0").catch(() => undefined);
+  };
+
+  const openPlace = (id: string, href: string) => {
+    if (id === SQUARE.slug) { setSquareOpen(true); return; }
+    const link = LINK_GAMES.find((game) => arcadeListingSlug(game) === id);
+    if (link) navigation.navigate(link.screen);
+    else if (href.startsWith("/arcade/correspondence-chess")) navigation.navigate(ScreenNames.CorrespondenceChess, href.includes("play=computer") ? { play: "computer" } : undefined);
+    else if (href === "/arcade/kings-gambit/online") navigation.navigate(ScreenNames.ArcadeChessOnline);
+    else navigation.navigate(ScreenNames.ArcadeGame, href.includes("manual=1") ? { slug: id, manual: true } : { slug: id });
+  };
+  const openPerson = (who: string) => {
+    if (who.startsWith("https://")) void Linking.openURL(who);
+    else if (who) showUserProfile(who);
+  };
+
+  if (view === null) return <View style={[styles.screen, { backgroundColor: STREET_NIGHT }]} />;
+  return (
+    <View style={styles.screen}>
+      {view === "street" && able ? (
+        <ArcadeStreet
+          kids={kids}
+          covered={squareOpen}
+          onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Home)}
+          onList={() => choose("list")}
+          onFailed={() => setAble(false)}
+          onGame={openPlace}
+          onPerson={openPerson}
+        />
+      ) : <ArcadeShelves squareOpen={squareOpen} onSquare={() => setSquareOpen(true)} onStreet={able ? () => choose("street") : undefined} />}
+      {squareOpen && <SquareWorld onLeave={() => setSquareOpen(false)} />}
+    </View>
+  );
+};
+
+/** Every game as a plain list, by maker. */
+const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean; onSquare: () => void; onStreet?: () => void }) => {
   const onScene = useSceneText();
   const scroller = useAppTheme().theme === 'scroller';
   const navigation = useNavigation<any>();
@@ -219,7 +274,6 @@ const ArcadeScreen = () => {
   const { showUserProfile } = useUserProfileSheet();
   const wallet = useUser()?.walletAddress?.toLowerCase() ?? null;
   const [manageGames, setManageGames] = React.useState(false);
-  const [squareOpen, setSquareOpen] = React.useState(false);
   const kids = useKidsModeLock();
   const focused = useIsFocused();
   const queryClient = useQueryClient();
@@ -292,6 +346,7 @@ const ArcadeScreen = () => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
+        {onStreet && <PrimaryButton size="sm" neutral title={t("arcade.walkStreet")} style={styles.manage} onPress={onStreet} />}
         {listings.isError && !listings.data && (
           <Text className="text-theme-neutrals-400" style={styles.listingHint}>{t("arcade.listingsLoadError")}</Text>
         )}
@@ -359,7 +414,7 @@ const ArcadeScreen = () => {
                   return (
                     <View key={"slug" in game ? game.slug : game.screen} style={[styles.listingCard, { width: cardWidth }]}>
                       {!("title" in game) ? (
-                        <SquareCard open={squareOpen} onPress={() => setSquareOpen(true)} />
+                        <SquareCard open={squareOpen} onPress={onSquare} />
                       ) : "slug" in game ? (
                         <GameCard
                           game={game}
@@ -465,7 +520,6 @@ const ArcadeScreen = () => {
           </Pressable>
         </PageSection>
       </ScrollView>
-      {squareOpen && <SquareWorld onLeave={() => setSquareOpen(false)} />}
       {wallet && manageGames && <BuilderSpaceSheet key={wallet} visible onClose={() => setManageGames(false)} />}
     </View>
   );

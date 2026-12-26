@@ -388,6 +388,9 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
  */
 const APP_STORE_EXCLUDED = new Set(['trenchstar', 'claude-of-duty']);
 
+/** What this build leaves out, for the street, which is a web page. */
+export const WITHHELD_GAMES: string[] = IS_APP_STORE_BUILD ? [...APP_STORE_EXCLUDED] : [];
+
 export const ARCADE_GAMES: ArcadeGame[] = IS_APP_STORE_BUILD
   ? ALL_ARCADE_GAMES.filter((game) => !APP_STORE_EXCLUDED.has(game.slug))
   : ALL_ARCADE_GAMES;

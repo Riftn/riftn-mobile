@@ -8530,6 +8530,7 @@
     "gameCount_few": "{{count}} ألعاب",
     "gameCount_many": "{{count}} لعبة",
     "gameCount_other": "{{count}} لعبة",
+    "walkStreet": "تمشَّ في الشارع",
     "submitAccessibility": "إرسال لعبة إلى الأركيد",
     "submitTitle": "صنعت لعبة؟",
     "submitDescription": "أرسل لنا رابطًا قابلاً للعب للمراجعة.",
