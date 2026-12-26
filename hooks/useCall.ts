@@ -575,9 +575,10 @@ export function useCall(): UseCallReturn {
       const token = await tokenRequest;
       if (!current()) return false;
       if (!token?.appId) throw new Error("Call credentials unavailable");
+      const publishCamera = call.call_type === "video" && !(groupId && startCameraOffRef.current);
       if (Platform.OS === "android") {
         const permissions = [PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-          ...(call.call_type === "video" ? [PermissionsAndroid.PERMISSIONS.CAMERA] : [])];
+          ...(publishCamera ? [PermissionsAndroid.PERMISSIONS.CAMERA] : [])];
         const granted = await PermissionsAndroid.requestMultiple(permissions);
         if (!current()) return false;
         if (permissions.some(permission => granted[permission] !== PermissionsAndroid.RESULTS.GRANTED)) {
@@ -844,7 +845,7 @@ export function useCall(): UseCallReturn {
         if (!media || media.closed) return;
         try { media.engine.setEnableSpeakerphone(speakerRef.current); } catch (error) { log.warn("Speaker route failed", error); }
       });
-      media = { engine, handler, audio, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: call.call_type === "video" };
+      media = { engine, handler, audio, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: publishCamera };
       mediaRef.current = media;
       const initialized = engine.initialize({ appId: token.appId });
       if (initialized < 0) throw new Error(`Call initialization failed: ${initialized}`);
@@ -859,7 +860,7 @@ export function useCall(): UseCallReturn {
       // A group call plays out loud like a video call: several voices to one earpiece is hard to follow.
       engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
       engine.setEnableSpeakerphone(speakerRef.current);
-      if (call.call_type === "video") {
+      if (publishCamera) {
         setIsCameraOff(false);
         // Let the call modal commit its local surface before preview begins.
         await new Promise(resolve => setTimeout(resolve, 300));
@@ -872,23 +873,14 @@ export function useCall(): UseCallReturn {
         restoreBackground(media);
         engine.muteLocalVideoStream(false);
         camOnRef.current = true;
-        // Every camera slot is taken: you are in, heard and seeing everyone, with yours off.
-        if (groupId && startCameraOffRef.current) {
-          engine.muteLocalVideoStream(true);
-          engine.stopPreview();
-          camOnRef.current = false;
-          setIsCameraOff(true);
-        }
-      }
-      if (!groupId && call.call_type !== "video") {
-        // A voice call can turn into a video call (either side taps Camera):
-        // receive video from the start, camera off until asked.
+      } else if (call.call_type === "video" || !groupId) {
+        // Receive video without a local preview in a camera-full room or a direct audio call.
         try {
           engine.enableLocalVideo(false);
           engine.enableVideo();
           engine.enableLocalVideo(false);
           engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
-        } catch (error) { log.warn("Voice call video receive failed", error); }
+        } catch (error) { log.warn("Call video receive failed", error); }
       }
       if (!current() || media.closed) { disposeMedia(media); return false; }
       // Joining with publication off guarantees that a pre-muted direct call
@@ -897,7 +889,7 @@ export function useCall(): UseCallReturn {
       engine.muteLocalAudioStream(modMutedRef.current || mutedRef.current);
       media.channelJoining = true;
       const joined = engine.joinChannel(token.token, channelName, joinedUid, {
-        publishMicrophoneTrack: !media.microphonePublicationPaused, publishCameraTrack: call.call_type === "video",
+        publishMicrophoneTrack: !media.microphonePublicationPaused, publishCameraTrack: publishCamera,
         autoSubscribeAudio: true, autoSubscribeVideo: call.call_type === "video" || !groupId,
       });
       if (joined < 0) throw new Error(`Call join failed: ${joined}`);
@@ -1350,17 +1342,19 @@ export function useCall(): UseCallReturn {
     const on = !camOnRef.current;
     const presence = groupPresenceRef.current;
     // A group call with every camera slot taken: say why instead of doing nothing.
+    if (on && currentCallRef.current?.group_id && !presence) return;
     if (on && presence && camerasFullRef.current) {
       toastInfo(i18n.t("calls.camerasFull", "Cameras full"), {
         description: i18n.t("calls.camerasFullHint", "You can turn yours on when someone turns theirs off."),
       });
       return;
     }
-    const upgrading = on && !media.cameraPublished && !currentCallRef.current?.group_id;
+    const upgrading = on && !media.cameraPublished && (!currentCallRef.current?.group_id || presence?.type === "video");
     if (upgrading && Platform.OS === "android") {
-      // A voice call never asked for the camera.
+      // Joining without a camera did not require camera permission.
       const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).catch(() => null);
       if (granted !== PermissionsAndroid.RESULTS.GRANTED || mediaRef.current !== media || media.closed) return;
+      if (presence && camerasFullRef.current) return;
     }
     try {
       if (on) {
@@ -1368,9 +1362,9 @@ export function useCall(): UseCallReturn {
         if (upgrading || Platform.OS === "ios") restoreBackground(media);
         engine.muteLocalVideoStream(false);
         if (upgrading) {
-          // A voice call turning into a video call: start sending the camera.
+          const result = engine.updateChannelMediaOptions({ publishCameraTrack: true, autoSubscribeVideo: true });
+          if (result < 0) throw new Error(`Camera publication failed: ${result}`);
           media.cameraPublished = true;
-          engine.updateChannelMediaOptions({ publishCameraTrack: true, autoSubscribeVideo: true });
           engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
           const live = currentCallRef.current;
           if (live && live.call_type === "audio" && !live.group_id) publishCall({ ...live, call_type: "video" });
@@ -1378,6 +1372,10 @@ export function useCall(): UseCallReturn {
       }
       else { engine.muteLocalVideoStream(true); engine.stopPreview(); }
     } catch (error) {
+      if (upgrading && !media.cameraPublished) {
+        try { engine.stopPreview(); } catch (stopError) { log.warn("Camera preview stop failed", stopError); }
+        try { engine.enableLocalVideo(false); } catch (disableError) { log.warn("Camera disable failed", disableError); }
+      }
       log.warn("Camera toggle failed", error);
       return;
     }
