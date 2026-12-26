@@ -23,8 +23,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
+import WhenOpened from "../components/ui/WhenOpened";
 import { KitButton, PageEmpty } from "../components/page/PageKit";
-import { useAuthState } from "../context/AuthContext";
+import { useAuthActions, useAuthState, useUser } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
 import { storage } from "../libs/storage";
@@ -40,7 +41,7 @@ import {
   type Book, type ChapterRead, type ChapterRow, type Highlight, type HighlightColor,
 } from "../libs/books-api";
 import {
-  BOOK_INK, BOOK_MUTED, BookChip, BookCover, BooksSheet, EASY, HeaderButton, SANS, SERIF, bookByline, bookInputStyle, booksStyles,
+  BOOK_INK, BOOK_MUTED, BookChip, BookCover, BooksSheet, EASY, HeaderButton, SANS, SERIF, authorName, bookByline, bookInputStyle, booksStyles,
   paletteOf, useAhead, useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
 import { PagedBook, type BookPlace, type PaperLook } from "../components/Books/PagedBook";
@@ -48,6 +49,8 @@ import { isRtlBook } from "../libs/book-pages";
 import { useOwnEdgeSwipe } from "../hooks/useSwipeBack";
 import { useAppTheme } from "../context/ThemeContext";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
+
+const GlassTipSheet = React.lazy(() => import("../components/Tip/GlassTipSheet"));
 
 type Look = "night" | "paper" | "day" | "theme";
 type FontKey = "serif" | "sans" | "easy";
@@ -133,6 +136,9 @@ export default function BookReaderScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
+  const { requireAuth } = useAuthActions();
+  const myAddress = useUser()?.address?.toLowerCase();
+  const [tipOpen, setTipOpen] = useState(false);
   const openSignIn = useOpenSignIn();
   const c = useBookColors();
   const { isLight: light, accent } = useAppTheme();
@@ -425,12 +431,14 @@ export default function BookReaderScreen() {
   const paper: PaperLook = look
     ? { paper: look.bg, ink: look.ink, muted: look.muted, dark: prefs.look === "night" }
     : themePaper;
+  // Printed on a paper page, so buttons take the page's ink, not the theme's.
+  const onPaper = paged || !!look;
   const cardInk = paged ? paper.ink : ink;
   const cardMuted = paged ? paper.muted : muted;
   const askRecap = () => (isSignedIn ? setAskOpen({}) : needSignIn(tx("signInToAsk")));
 
   const lockCard = ({ book: b, chapter: k }: ChapterRead) => (
-    <View style={[styles.lockCard, { backgroundColor: paged ? inkWash(paper, 0.06) : c.chipBg, borderColor: paged ? inkWash(paper, 0.18) : c.hairline }]}>
+    <View style={[styles.lockCard, { backgroundColor: onPaper ? inkWash(paper, 0.06) : c.chipBg, borderColor: onPaper ? inkWash(paper, 0.18) : c.hairline }]}>
       <Icon name="Lock" size={20} color={cardInk} />
       <Text style={[styles.lockTitle, { color: cardInk }]}>{tx("lockedTitle")}</Text>
       <Text style={[styles.small, { color: cardMuted, textAlign: "center", lineHeight: 19, marginTop: 4 }]}>
@@ -438,7 +446,7 @@ export default function BookReaderScreen() {
       </Text>
       {k.access === "early" ? (
         <PageButton
-          paper={paged ? paper : undefined}
+          paper={onPaper ? paper : undefined}
           label={tx("unlockChapter", { n: formatCount(k.price || b.earlyPrice) })}
           onPress={() => setUnlock({ book: b, chapterNo: k.no, chapterTitle: k.title, freeAt: k.freeAt })}
           style={{ alignSelf: "stretch", marginTop: 12 }}
@@ -446,7 +454,7 @@ export default function BookReaderScreen() {
       ) : null}
       {b.bookPrice ? (
         <PageButton
-          paper={paged ? paper : undefined}
+          paper={onPaper ? paper : undefined}
           quiet={k.access === "early"}
           label={tx("buyWhole", { n: formatCount(b.bookPrice) })}
           onPress={() => setUnlock({ book: b, chapterNo: 0 })}
@@ -455,6 +463,10 @@ export default function BookReaderScreen() {
       ) : null}
     </View>
   );
+
+  // A classic's writer has no account to pay, and nobody tips themselves.
+  const canTip = !!book && !book.classic && book.author.address.toLowerCase() !== myAddress;
+  const openTip = () => requireAuth(() => setTipOpen(true));
 
   const endCard = (d: ChapterRead) => (
     <EndCard
@@ -465,12 +477,14 @@ export default function BookReaderScreen() {
       nextLocked={d.next?.access === "early" || d.next?.access === "locked"}
       ink={cardInk}
       muted={cardMuted}
-      paper={paged ? paper : undefined}
+      paper={onPaper ? paper : undefined}
+      flush={paged}
       onNext={() => d.next && goChapter(d.next.no)}
       onPrev={d.prev && !paged ? () => goChapter(d.prev!.no) : undefined}
       onBook={toBook}
       onAsk={askRecap}
       onShare={shareChapter}
+      onTip={canTip ? openTip : undefined}
     />
   );
   const shown = showTranslated ? translated! : paras;
@@ -536,6 +550,7 @@ export default function BookReaderScreen() {
                 icon={<Icon name="Globe" size={18} color={BOOK_INK} />}
               />
             ) : null}
+            {canTip ? <HeaderButton label={tx("tipAuthor")} onPress={openTip} icon={<Icon name="Gift" size={18} color={BOOK_INK} />} /> : null}
             <HeaderButton label={tx("contents")} onPress={() => setContentsOpen(true)} icon={<Icon name="List" size={18} color={BOOK_INK} />} />
             <HeaderButton label={tx("readingSettings")} onPress={() => setSettingsOpen(true)} icon={<Icon name="Type" size={18} color={BOOK_INK} />} />
           </View>
@@ -689,6 +704,14 @@ export default function BookReaderScreen() {
         </View>
       </BooksSheet>
 
+      <WhenOpened open={tipOpen}>
+        {() => book ? (
+          <React.Suspense fallback={null}>
+            <GlassTipSheet visible={tipOpen} onClose={() => setTipOpen(false)} toAddress={book.author.address} recipientName={authorName(book.author)} tipContext="user" />
+          </React.Suspense>
+        ) : null}
+      </WhenOpened>
+
       <NoteSheet
         target={noteFor}
         onClose={() => setNoteFor(null)}
@@ -786,14 +809,14 @@ function SizeButton({ label, small, disabled, onPress, a11y }: { label: string; 
   );
 }
 
-function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, paper, onNext, onPrev, onBook, onAsk, onShare }: {
-  no: number; isLast: boolean; title: string; nextTitle?: string; nextLocked: boolean; ink: string; muted: string; paper?: PaperLook;
-  onNext: () => void; onPrev?: () => void; onBook: () => void; onAsk: () => void; onShare: () => void;
+function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, paper, flush, onNext, onPrev, onBook, onAsk, onShare, onTip }: {
+  no: number; isLast: boolean; title: string; nextTitle?: string; nextLocked: boolean; ink: string; muted: string; paper?: PaperLook; flush?: boolean;
+  onNext: () => void; onPrev?: () => void; onBook: () => void; onAsk: () => void; onShare: () => void; onTip?: () => void;
 }) {
   const tx = useBooksCopy();
   const c = useBookColors();
   return (
-    <View style={paper ? null : [styles.endCard, { borderTopColor: c.hairline }]}>
+    <View style={flush ? null : [styles.endCard, { borderTopColor: paper ? inkWash(paper, 0.18) : c.hairline }]}>
       <Text style={[styles.eyebrow, { color: muted, textAlign: "center" }]}>{isLast ? tx("theEnd") : tx("endOfChapter", { n: no })}</Text>
       {isLast ? <Text style={{ color: ink, fontFamily: SERIF, fontSize: 17, fontWeight: "600", textAlign: "center", marginTop: 4 }}>{tx("finishedBook", { title })}</Text> : null}
       {!isLast ? (
@@ -807,9 +830,11 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, paper, 
       ) : null}
       {paper ? (
         <View style={[styles.endGrid, { marginTop: 16 }]}>
+          {onPrev ? <PageButton paper={paper} quiet style={styles.endCell} label={tx("prevChapter")} onPress={onPrev} /> : null}
           <PageButton paper={paper} quiet style={styles.endCell} label={tx("backToBook")} onPress={onBook} />
           <PageButton paper={paper} quiet style={styles.endCell} label={tx("share")} onPress={onShare} />
           <PageButton paper={paper} quiet style={styles.endCell} label={tx("recapSoFar")} onPress={onAsk} />
+          {onTip ? <PageButton paper={paper} quiet style={styles.endCell} label={tx("tipAuthor")} onPress={onTip} /> : null}
         </View>
       ) : (
       <View style={styles.endGrid}>
@@ -819,6 +844,7 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, paper, 
         <KitButton fit variant="quiet" style={styles.endCell} label={tx("backToBook")} onPress={onBook} />
         <KitButton fit variant="quiet" style={styles.endCell} label={tx("recapSoFar")} icon={<Icon name="MessageCircle" size={16} color={BOOK_INK} />} onPress={onAsk} />
         <KitButton fit variant="quiet" style={styles.endCell} label={tx("share")} icon={<Icon name="Share2" size={16} color={BOOK_INK} />} onPress={onShare} />
+        {onTip ? <KitButton fit variant="quiet" style={styles.endCell} label={tx("tipAuthor")} icon={<Icon name="Gift" size={16} color={BOOK_INK} />} onPress={onTip} /> : null}
       </View>
       )}
     </View>
