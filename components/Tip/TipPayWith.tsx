@@ -47,12 +47,14 @@ interface Props {
    */
   direct?: boolean;
   directChainId?: number | null;
+  /** Display only. Null means the app balance is unavailable, undefined uses the wallet. */
+  tokenBalance?: number | null;
   recipientName?: string;
   /** Starts as one quiet line, "Pay with another coin", that opens the list. */
   quiet?: boolean;
 }
 
-function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requireSource = false, direct = false, directChainId, recipientName, quiet = false }: Props) {
+function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requireSource = false, direct = false, directChainId, tokenBalance, recipientName, quiet = false }: Props) {
   const { t, i18n } = useTranslation();
   const [sources, setSources] = useState<TipFundingSource[]>([]);
   const [dhbOnBase, setDhbOnBase] = useState<bigint>(0n);
@@ -112,7 +114,7 @@ function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requir
       : null,
     [plan, i18n.language],
   );
-  const dhbHeldLabel = useMemo(() => dhbHeld.toLocaleString(undefined, { maximumFractionDigits: 2 }), [dhbHeld]);
+  const tokenLabelAmount = tokenBalance === null ? null : (tokenBalance ?? dhbHeld).toLocaleString(undefined, { maximumFractionDigits: 2 });
   const sourceUsdLabels = useMemo(
     () => sources.map(s => s.usd.toLocaleString(undefined, { maximumFractionDigits: 2 })),
     [sources],
@@ -203,7 +205,7 @@ function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requir
             <TouchableOpacity style={[styles.item, !value && styles.itemActive]} onPress={() => pick(null)}>
               <Image source={DEHUB_COIN} style={styles.coin} resizeMode="contain" />
               <Text style={styles.itemText}>{tokenLabel()}</Text>
-              <Text style={styles.itemValue}>{dhbHeldLabel}</Text>
+              <Text style={styles.itemValue}>{tokenLabelAmount}</Text>
             </TouchableOpacity>
           )}
           {sources.map((s, i) => (
