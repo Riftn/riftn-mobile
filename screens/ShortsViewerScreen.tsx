@@ -5031,6 +5031,27 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
   const renderEmpty = useCallback(() => {
     if (initialLoading) return null;
+    // Empty or filtered pages can fill the four-page batch without
+    // exhausting the source. An empty pager has no swipe to ask again.
+    if (!noMoreShorts && !feedParams.playlist) {
+      return (
+        <View style={{ width: SCREEN_WIDTH, height: containerHeight, alignItems: "center", justifyContent: "center" }}>
+          {home && <Pressable style={StyleSheet.absoluteFill} accessible={false}
+            onLongPress={home.openMenu} delayLongPress={400} />}
+          <Pressable
+            accessibilityRole="button"
+            className="rounded-full bg-white/15 px-5 py-3"
+            onPress={() => {
+              if (fetchingRef.current || endReachedRef.current) return;
+              setInitialLoading(true);
+              void loadMore();
+            }}
+          >
+            <Text className="text-white font-medium">{t("common.loadMore")}</Text>
+          </Pressable>
+        </View>
+      );
+    }
     return (
       <View
         style={{
@@ -5051,7 +5072,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         </Text>
       </View>
     );
-  }, [home, initialLoading, containerHeight, t]);
+  }, [home, initialLoading, noMoreShorts, feedParams.playlist, loadMore, SCREEN_WIDTH, containerHeight, t]);
 
   const footerReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelFooterReturn = useCallback(() => {
