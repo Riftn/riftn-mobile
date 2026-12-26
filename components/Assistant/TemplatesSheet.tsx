@@ -40,6 +40,7 @@ import { useTranslation } from 'react-i18next';
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import KeyboardSpace from '../ui/KeyboardSpace';
 
 interface TemplatesSheetProps {
   visible: boolean;
@@ -197,6 +198,7 @@ const TemplatesSheetComponent: React.FC<TemplatesSheetProps> = ({
               );
             })}
           </SheetScrollView>
+          <KeyboardSpace />
         </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>

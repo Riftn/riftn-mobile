@@ -49,8 +49,9 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
   const row = (item: Item, first: boolean) => {
     if (item.kind === "stream") {
       const live = item.stream;
+      const by = t("events.streamBy", { name: personHandle(live, live.displayName || someone()) });
       return (
-        <Row key={item.key} first={first} title={live.title} detail={t("events.streamBy", { name: personHandle(live, live.displayName || someone()) })}
+        <Row key={item.key} first={first} title={live.title?.trim() || by} detail={live.title?.trim() ? by : ""}
           // Locked and mature lives are listed, but their picture stays on their own page.
           lead={<Picture uri={live.open ? live.thumbnail : null} icon="Radio" />} end={<End label={t("events.watch")} />}
           image={live.open ? live.thumbnail : null} url={live.tokenId != null ? ShareLinks.post(live.tokenId) : undefined}
@@ -126,7 +127,7 @@ function Row({ lead, title, detail, end, first, locked, onPress, image, url }: {
   const c = useKitColors();
   return (
     <Pressable onPress={onPress} onLongPress={url ? () => holdPage({ title, sub: detail, image, url, open: onPress }) : undefined}
-      accessibilityRole="button" accessibilityLabel={`${title}, ${detail}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+      accessibilityRole="button" accessibilityLabel={[title, detail].filter(Boolean).join(", ")} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={[styles.row, !first && { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}>
         {lead}
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -134,7 +135,7 @@ function Row({ lead, title, detail, end, first, locked, onPress, image, url }: {
             {locked ? <Icon name="Lock" size={13} color="#A1A1AA" /> : null}
             <Text numberOfLines={2} className="text-theme-neutrals-100" style={styles.title}>{title}</Text>
           </View>
-          <Text numberOfLines={1} className="text-theme-neutrals-400" style={styles.detail}>{detail}</Text>
+          {detail ? <Text numberOfLines={1} className="text-theme-neutrals-400" style={styles.detail}>{detail}</Text> : null}
         </View>
         {end}
       </View>

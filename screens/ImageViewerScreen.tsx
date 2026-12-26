@@ -5,7 +5,6 @@ import {
   Text,
   TouchableOpacity,
   Pressable,
-  useWindowDimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -19,7 +18,7 @@ import { useBackPress } from "../hooks/useBackPress";
 import SmartImage from "../components/common/SmartImage";
 import PhotoAsDrawn from "../components/common/PhotoAsDrawn";
 import SoundtrackBadge from "../components/Post/SoundtrackBadge";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { saveToLibrary } from "../libs/assistantMedia";
@@ -327,10 +326,11 @@ const ZoomableImage = memo(
 export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => void }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const win = useWindowDimensions();
+  const win = useSafeAreaFrame();
   // Pages are sized to the box the viewer really got, measured, so a viewer
   // shorter than the window (a Modal above the nav bar) never crops the
-  // bottom of the picture. The window is only the first guess.
+  // bottom of the picture. The window is only the first guess, and it is the
+  // whole of it: useWindowDimensions leaves out the strip behind the buttons.
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const SCREEN_W = box?.width ?? win.width;
   const SCREEN_H = box?.height ?? win.height;
@@ -529,7 +529,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
   }));
 
   const animatedBg = useAnimatedStyle(() => ({
-    opacity: opacity.value * 0.95,
+    opacity: opacity.value,
   }));
 
   const getItemLayout = useCallback(

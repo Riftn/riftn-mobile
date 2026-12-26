@@ -39,6 +39,7 @@ import { ActivityShelfMenu, type ActivityTarget } from "../Stories/ActivityShelf
 import { avatarRadius } from "../../libs/avatar-shape";
 import { personName } from "../../libs/person-name";
 import LateArrival from "../common/LateArrival";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 export const NOTES_QUERY_KEY = ["dm-notes"] as const;
 
@@ -940,6 +941,7 @@ export default function NotesSheet({ visible, onClose, onMessage, initialView = 
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color="#fff" /></View>
             )}
           </View>
+          <KeyboardSpace />
         </KeyboardAvoidingView>
       </View>
     </Modal>

@@ -2210,7 +2210,7 @@
     "community": "De community eerst. Altijd."
   },
   "viralTemplates": {
-    "title": "Jouw volgende virale moment.",
+    "title": "Effecten",
     "intro": "Kies een effect of personage en voeg je foto toe.",
     "browse": "Bekijk alle {{count}} sjablonen",
     "featured": "Terug naar uitgelicht",
@@ -2225,18 +2225,16 @@
     "sports": "Sport",
     "products": "Producten",
     "seasonal": "Seizoen",
-    "results": "{{count}} sjablonen",
     "empty": "Geen sjablonen gevonden. Probeer een andere zoekterm of categorie.",
     "more": "Meer tonen",
     "source": "Voorbeeldvideo’s van",
-    "ready": "{{name}} geselecteerd. Voeg één foto toe voor een video van 5 seconden. De uitsnede volgt je foto.",
+    "ready": "Voeg één foto toe voor een video van 5 seconden.",
     "chooseFirst": "Kies een effect voordat je genereert.",
     "back": "Terug naar sjablonen",
     "close": "Sjablonen sluiten",
-    "eyebrow": "{{count}} videosjablonen",
     "use": "Dit sjabloon gebruiken",
     "motion": "Deze beweging overnemen",
-    "motionReady": "{{name}} geselecteerd. Voeg je foto toe om de bewegingen uit deze clip over te nemen."
+    "motionReady": "Voeg je foto toe om de bewegingen uit deze clip over te nemen."
   },
   "maboroshiShowcase": {
     "title": "Jouw scène. Een andere jij.",
@@ -3066,7 +3064,6 @@
     "pushNotificationsDeviceDesc": "Meldingen naar je apparaat sturen",
     "pushNotificationsDisabled": "Pushmeldingen uitgeschakeld",
     "tapEnableSystemSettings": "Tik om dit in de systeeminstellingen aan te zetten",
-    "enableNotificationChannels": "Zet de meldingskanalen aan in Hoofdinstellingen",
     "enableDevicePush": "Zet pushmeldingen aan in de systeeminstellingen",
     "pushNotRegistered": "Meldingen kunnen deze telefoon niet bereiken",
     "pushNotRegisteredDesc": "Installeer de nieuwste versie via riftn.com/apk om dit op te lossen.",
@@ -3116,7 +3113,6 @@
     "pendingFollowRequestPlural": "Je hebt {{count}} openstaande volgverzoeken.",
     "acceptAllGoPublic": "Alles accepteren en openbaar worden",
     "declineAllGoPublic": "Alles weigeren en openbaar worden",
-    "privacySettingUpdated": "Privacy-instelling bijgewerkt",
     "noneBlocked": "Niemand geblokkeerd",
     "signingOut": "Uitloggen…",
     "signOutFailed": "Uitloggen mislukt.",
@@ -3203,8 +3199,6 @@
     "freeDmSelected": "Geselecteerd",
     "freeDmGrantFailed": "Toegang verlenen is mislukt",
     "freeAccessListDesc": "Deze mensen kunnen je gratis berichten sturen.",
-    "newMemberShown": "Weergegeven als nieuw lid",
-    "newMemberHidden": "Verborgen voor nieuwe leden",
     "signInTv": "Aanmelden op een tv",
     "signInTvDesc": "Typ de code die je televisie toont",
     "tvApp": "Download de tv-app",
@@ -3299,9 +3293,9 @@
     },
     "smsNotificationsDesc": "Ontvang degenen die ertoe doen als een sms-bericht",
     "smsNotificationsNeedsNumber": "Voeg een telefoonnummer toe en verifieer het om te beginnen",
-    "smsNotificationsEmpty": "Geen tegoed meer — herlaad om sms 'jes te blijven ontvangen",
+    "smsNotificationsEmpty": "Geen tokens meer. Vul aan om sms'jes te blijven ontvangen",
     "smsUnavailable": "Sms-meldingen zijn momenteel niet beschikbaar",
-    "smsUnlockExplainer": "Tegoed vervalt nooit.",
+    "smsUnlockExplainer": "Ze verlopen nooit.",
     "smsPricesHeading": "Wat een bericht kost",
     "smsBand": {
       "domestic": "Verenigd Koninkrijk",
@@ -3399,9 +3393,8 @@
     "badgeDelegationNoBadge": "Delegatieslots worden geleverd met een stakingbadge. Stake Riftn-tokens om er een te verdienen.",
     "badgeDelegationEarn": "Stake Riftn-tokens om een badge te verdienen, en deze wordt geleverd met een slot voor elke trede die je beklimt.",
     "smsNotificationsDescReady": "Verzonden naar {{phone}} — {{dhb}} tokens elk, ongeveer {{count}} over",
-    "smsNotificationsLocked": "Ontgrendelen met {{dhb}} tokens (${{usd}}) aan tegoed",
-    "smsDialogIntro": "Sms'jes betaal je met tokens die je hier oplaadt.",
-    "smsUnlockPrice": "{{dhb}} tokens (${{usd}}) ontgrendelen berichten en worden uw eerste saldo.",
+    "smsNotificationsLocked": "{{dhb}} tokens (${{usd}}) om te beginnen",
+    "smsUnlockPrice": "{{dhb}} tokens (${{usd}}) zetten sms aan en worden je eerste saldo.",
     "smsPricePerMessage": "{{dhb}} tokens (${{usd}})",
     "smsDepositAction": "Verzend {{dhb}} tokens",
     "smsNeedDhb": "Je hebt {{dhb}} tokens nodig om tekstmeldingen te ontgrendelen.",
@@ -7518,8 +7511,8 @@
     "chars_other": "{{count}} tekens",
     "sorts": {
       "newest": "Nieuwste",
-      "priceAsc": "Prijs ↑",
-      "priceDesc": "Prijs ↓",
+      "priceAsc": "Laagste prijs",
+      "priceDesc": "Hoogste prijs",
       "shortest": "Kortste"
     },
     "bands": {
@@ -7795,8 +7788,8 @@
     "clearSearch": "Zoekopdracht wissen",
     "sorts": {
       "newest": "Nieuwste",
-      "priceAsc": "Prijs ↑",
-      "priceDesc": "Prijs ↓",
+      "priceAsc": "Laagste prijs",
+      "priceDesc": "Hoogste prijs",
       "followers": "Volgers",
       "uploads": "Uploads"
     },
@@ -9239,9 +9232,7 @@
     "logInToChat": "Inloggen om te chatten",
     "locationPlaceholder": "Voeg een plaats of link toe",
     "location": "Locatie",
-    "interestedWithCount": "Geïnteresseerd ({{count}})",
     "guests": "Gasten",
-    "goingWithCount": "Gaan ({{count}})",
     "eventNamePlaceholder": "Geef je evenement een naam",
     "eventName": "Evenementnaam *",
     "entryFeeCoins_other": "{{count}} Coins toegangsprijs",
@@ -15934,7 +15925,6 @@
   },
   "creatorPacks": {
     "title": "Pakketten",
-    "subtitle": "Gemaakt door badgehouders. Voeg een pack toe voor chats, reacties en comments.",
     "tabStickers": "Stickers",
     "tab": {
       "emoji": "Emoji",
@@ -15957,7 +15947,6 @@
     "pack": "Pakket",
     "newPackOption": "+ Nieuw pack",
     "packNamePlaceholder": "Packnaam",
-    "yourTier": "{{tier}} badge: {{packs}} packs van elk type, tot {{emoji}} emoji, {{stickers}} stickers of {{gifs}} GIF's in elk.",
     "tierTable": "Wat elke badge-niveau krijgt",
     "tierTableHint": "De andere kolommen tonen hoeveel er in een pack past. Zakt je niveau, dan blijven je packs.",
     "col": {
@@ -15984,8 +15973,6 @@
     "removeFromPicker": "Verwijderen uit mijn picker",
     "addedToPicker": "Pakket toegevoegd aan je picker",
     "removedFromPicker": "Pakket verwijderd uit je picker",
-    "copyLink": "Link kopiëren",
-    "linkCopied": "Link gekopieerd",
     "rename": "Naam wijzigen",
     "save": "Opslaan",
     "deletePack": "Pakket verwijderen",
@@ -22355,7 +22342,7 @@
     "pinnedToast": "Bovenaan vastgezet",
     "unpinnedToast": "Losgemaakt",
     "deletedTop": "Map verwijderd. Wat erin zat staat weer in Opgeslagen berichten",
-    "emptyFolder": "Deze map is leeg. Gebruik het menu van een opgeslagen bericht om het hierheen te verplaatsen",
+    "emptyFolder": "Deze map is leeg",
     "move": "Verplaatsen",
     "copyText": "Tekst kopiëren",
     "copied": "Gekopieerd",
@@ -23174,7 +23161,7 @@
   "square": {
     "title": "Town Hall-plein",
     "enter": "Ga naar binnen",
-    "entryHint": "Een live 3D-plek. Luister mee of host als reusachtig hologram.",
+    "entryHint": "Een live 3D-plek om mee te luisteren of te hosten.",
     "here": "{{people}} hier"
   },
   "postShot": {

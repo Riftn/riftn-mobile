@@ -9,6 +9,7 @@ import type { CreatorMode, CreatorReferenceAsset } from '../../libs/creatorStudi
 import { toastError } from '../../libs/toast';
 import CreatorMediaPreview from './CreatorMediaPreview';
 import SheetModal from '../ui/SheetModal';
+import Icon from '../ui/Icon';
 import { DrawerSurface } from '../ui/SheetGlass';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 
@@ -70,7 +71,7 @@ export default memo(function CreatorReferenceAssets({ assets, mode, onChange, on
             <Text className="text-xs font-bold text-theme-neutrals-100">{tag}</Text>
             <Text className="max-w-[100px] text-[10px] text-theme-neutrals-400" numberOfLines={1}>{asset.label}</Text>
           </Pressable>
-          <Pressable onPress={() => onChange(assets.filter(a => a.uri !== asset.uri))} disabled={disabled} accessibilityLabel={t('common.delete')} accessibilityRole="button" className="p-2"><Text className="text-theme-neutrals-400">×</Text></Pressable>
+          <Pressable onPress={() => onChange(assets.filter(a => a.uri !== asset.uri))} disabled={disabled} accessibilityLabel={t('common.delete')} accessibilityRole="button" className="p-2"><Icon name="X" size={16} color="#a1a1aa" /></Pressable>
         </View>;
       })}
     </ScrollView>

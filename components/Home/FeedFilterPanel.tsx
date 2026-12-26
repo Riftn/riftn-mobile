@@ -84,6 +84,8 @@ interface FeedFilterPanelProps {
   innerScrollEnabled?: boolean;
   /** Removes the card shell when a parent drawer already provides the surface. */
   embedded?: boolean;
+  /** As tall as its rows, up to `maxHeight`: for a drawer that slides by itself. */
+  fit?: boolean;
   /** Override inactive controls for surfaces that need full contrast. */
   inactiveTextColor?: string;
   /** Homepage System drawer: measured nav height hidden behind the pill. */
@@ -237,6 +239,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
   maxHeight = FEED_FILTER_MAX_HEIGHT,
   innerScrollEnabled = true,
   embedded = false,
+  fit = false,
   inactiveTextColor,
   navOverlap,
   chipRadius = PILL_BORDER_RADIUS,
@@ -500,6 +503,8 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
       </Animated.View>
     ) : null;
   }
+
+  if (fit) return <View style={{ maxHeight }}>{renderContent()}</View>;
 
   return (
     <Animated.View style={[animatedStyle, embedded ? panelStyles.embeddedOuterWrap : panelStyles.outerWrap]}>

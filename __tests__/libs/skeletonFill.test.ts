@@ -11,6 +11,10 @@ describe('placeholder wash', () => {
     expect(alpha(skeletonFill(winter, 'panel'))).toBeGreaterThan(alpha(skeletonFill(dark, 'panel')));
   });
 
+  it('turns white when the theme colour is set to Black, which draws no shape at all', () => {
+    expect(skeletonFill({ ...dark, skin: {}, accent: [40, 40, 46] })).toBe(skeletonFill(dark));
+  });
+
   it('is a grey the System Light colour pass never touches, so it shows behind pictures too', () => {
     const { toneColor } = require('../../libs/jsx/tone');
     const fill = skeletonFill({ isLight: true, isMinimal: false, skin: {}, accent: [1, 2, 3] });

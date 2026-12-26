@@ -188,18 +188,6 @@ export default function PacksScreen() {
       >
         {!IS_APP_STORE_BUILD && (
           <ScenePane edge>
-            <Text style={styles.subtitle}>{t("creatorPacks.subtitle")}</Text>
-            {signedIn && status.data && status.data.limits.packs > 0 ? (
-              <Text style={styles.subtitle}>
-                {t("creatorPacks.yourTier", {
-                  tier: status.data.tier,
-                  packs: status.data.limits.packs,
-                  emoji: status.data.limits.items.emoji,
-                  stickers: status.data.limits.items.sticker,
-                  gifs: status.data.limits.items.gif,
-                })}
-              </Text>
-            ) : null}
             <TierTable />
           </ScenePane>
         )}
@@ -321,7 +309,6 @@ const styles = StyleSheet.create({
   },
   root: { flex: 1, backgroundColor: "#010305" },
   tabsWrap: { flexGrow: 0, marginBottom: 4 },
-  subtitle: { color: "#A1A1AA", fontSize: 14, lineHeight: 20, paddingHorizontal: 16, paddingBottom: 12 },
   panel: {
     borderRadius: 12,
     borderWidth: 1,

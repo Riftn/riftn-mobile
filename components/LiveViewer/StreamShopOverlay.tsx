@@ -58,6 +58,7 @@ import { useAppTokens } from "../../hooks/useAppTokens";
 import { errorLine } from "../../libs/friendly-error";
 import SheetModal from "../ui/SheetModal";
 import SheetGlass from "../ui/SheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 /** Below this, say how many are left — urgency is only fair when it's true. */
 const LOW_STOCK_THRESHOLD = 10;
@@ -256,12 +257,12 @@ function CheckoutSheetInner({
           this the keyboard covered them on both platforms (edge-to-edge Android
           ignores adjustResize, iOS never resizes a modal window). */}
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         className="flex-1 justify-end dark-surface"
       >
         <View
           className="overflow-hidden rounded-t-[20px] px-4 pt-4"
-          style={{ paddingBottom: kbUp ? 32 : Math.max(32, insets.bottom + 16) }}
+          style={{ paddingBottom: kbUp && Platform.OS === "ios" ? 32 : Math.max(32, insets.bottom + 16) }}
         >
           <SheetGlass />
           <View className="flex-row items-center justify-between mb-4">
@@ -396,6 +397,7 @@ function CheckoutSheetInner({
               {t("liveShop.dontClose")}
             </Text>
           ) : null}
+          <KeyboardSpace />
         </View>
       </KeyboardAvoidingView>
     </SheetModal>

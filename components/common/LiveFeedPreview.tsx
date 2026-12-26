@@ -306,7 +306,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
           recyclingKey={poster}
           onError={() => setFailedPoster(poster)}
         />
-      ) : (
+      ) : inStory ? null : (
         // The self-hosted ingest renders no thumbnail, so this is the common
         // case, not the rare one: the live gets its own drawn banner.
         <EntityCover kind="live" source={{ id: coverId || streamId, title: label }} />

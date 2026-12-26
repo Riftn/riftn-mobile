@@ -1,17 +1,23 @@
 import React, { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { PROFILE_CLOSE_MS } from './ProfileSurface';
 
 /** Gone before the profile's words can be read over it. */
 const AWAY_MS = 60;
 /**
  * On the way back the page comes in while the profile clears, and both are done
- * together. It used to wait until the profile was half gone, and for that
- * moment there was nothing but wallpaper.
+ * together. One run on one clock, with the short head start of the profile's
+ * words inside the curve: a separate delay only begins counting the fade on the
+ * frame after it ends, so on a busy phone the profile was gone and there was
+ * nothing but wallpaper until the next frame.
  */
-const BACK_AFTER_MS = PROFILE_CLOSE_MS * 0.2;
-const BACK_MS = PROFILE_CLOSE_MS - BACK_AFTER_MS;
+const HEAD_START = 0.2;
+export function backCurve(t: number) {
+  'worklet';
+  const left = 1 - Math.max(0, (t - HEAD_START) / (1 - HEAD_START));
+  return 1 - left * left;
+}
 
 /**
  * Android, canvas themes: the page a profile opens over fades out as the
@@ -36,7 +42,7 @@ export default function UnderProfile({ away, atOnce, children }: {
     was.current = away;
     if (away) shown.value = withTiming(0, { duration: AWAY_MS, easing: Easing.out(Easing.quad) });
     else if (atOnceRef.current) shown.value = 1;
-    else shown.value = withDelay(BACK_AFTER_MS, withTiming(1, { duration: BACK_MS, easing: Easing.out(Easing.quad) }));
+    else shown.value = withTiming(1, { duration: PROFILE_CLOSE_MS, easing: backCurve });
   }, [away, shown]);
   const style = useAnimatedStyle(() => ({ opacity: shown.value }));
   // Faded as one picture. Android otherwise fades every layer by itself, and

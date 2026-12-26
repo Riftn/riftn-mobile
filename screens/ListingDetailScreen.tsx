@@ -60,7 +60,7 @@ import {
   type StoreReview,
 } from "../hooks/useStores";
 import { PersonName } from "../components/common/PersonName";
-import { usePersonName } from "../hooks/usePersonName";
+import { usePersonHandle, usePersonName } from "../hooks/usePersonName";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Listings settle in DHB on Base, matching web's ListingDetailDrawer. */
@@ -165,6 +165,7 @@ export default function ListingDetailScreen() {
   const isSelf = !!myWallet && myWallet === sellerAddress;
   const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0;
   const sellerName = usePersonName(sellerAddress);
+  const sellerHandle = usePersonHandle(sellerAddress);
   const takesMessages = useSellerTakesMessages(sellerAddress);
   const messageSeller = () => {
     if (!isAuthed) {
@@ -221,6 +222,14 @@ export default function ListingDetailScreen() {
   }
 
   const heroH = Math.round(screenW * 0.82);
+  // Only what is out of the ordinary: a new product in good supply says neither.
+  const stock = variant ? variant.stock : listing.stock_quantity;
+  const facts = [
+    listing.category !== "other" && t(`stores.categories.${listing.category}`, { defaultValue: listing.category }),
+    listing.is_digital ? t("stores.digital") : t("stores.detail.physical"),
+    listing.condition && listing.condition !== "new" && t(`stores.conditions.${listing.condition}`, { defaultValue: listing.condition }),
+    typeof stock === "number" && stock > 0 && stock <= 20 && t("stores.detail.inStock", { count: stock }),
+  ].filter(Boolean).filter((word, i, all) => all.indexOf(word) === i).join(" · ");
 
   return (
     <View style={styles.root}>
@@ -294,32 +303,7 @@ export default function ListingDetailScreen() {
             )}
           </View>
 
-          <View style={styles.tagRow}>
-            <View style={styles.tag}>
-              <Text style={styles.tagText}>
-                {t(`stores.categories.${listing.category}`, { defaultValue: listing.category })}
-              </Text>
-            </View>
-            {!!listing.condition && (
-              <View style={styles.tag}>
-                <Text style={styles.tagText}>
-                  {t(`stores.conditions.${listing.condition}`, { defaultValue: listing.condition })}
-                </Text>
-              </View>
-            )}
-            <View style={styles.tag}>
-              <Text style={styles.tagText}>
-                {listing.is_digital ? t("stores.digital") : t("stores.detail.physical")}
-              </Text>
-            </View>
-            {typeof (variant ? variant.stock : listing.stock_quantity) === "number" && (
-              <View style={styles.tag}>
-                <Text style={styles.tagText}>
-                  {t("stores.detail.inStock", { count: (variant ? variant.stock : listing.stock_quantity) as number })}
-                </Text>
-              </View>
-            )}
-          </View>
+          <Text style={styles.facts}>{facts}</Text>
 
           {variants.length > 0 && (
             <View style={{ marginTop: 14 }}>
@@ -380,7 +364,7 @@ export default function ListingDetailScreen() {
                 <Text style={styles.sellerName} numberOfLines={1}>
                   {listing.stores.name}
                 </Text>
-                <Text style={styles.sellerAddr}><PersonName address={sellerAddress} handle /></Text>
+                {sellerHandle.startsWith("@") ? <Text style={styles.sellerAddr}>{sellerHandle}</Text> : null}
               </View>
               <Icon name="ChevronRight" size={16} color="#52525B" />
             </Pressable>
@@ -505,15 +489,7 @@ const styles = StyleSheet.create({
   priceUsd: { color: "#FFFFFF", fontSize: 22, fontWeight: "800" },
   priceDhb: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
 
-  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
-  tag: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-  tagText: { color: "#A1A1AA", fontSize: 11, fontWeight: "600", textTransform: "capitalize" },
+  facts: { color: "#A1A1AA", fontSize: 13, marginTop: 10 },
 
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12 },
   ratingText: { color: "#A1A1AA", fontSize: 12.5, fontWeight: "600" },

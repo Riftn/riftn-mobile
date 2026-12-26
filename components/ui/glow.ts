@@ -16,10 +16,12 @@ const lineCache = new Map<string, ViewStyle>();
 export function glowLine(color: string, blur = 10): ViewStyle {
   color = toneOf(color);
   const flat = getActiveTheme() === "scroller";
-  const key = `${color}|${flat ? "flat" : blur}`;
+  // Dark ink glowing at full strength is a smudge: web's light themes take 31% of it.
+  const halo = color === LIGHT_INK ? color.replace(/1\)$/, "0.31)") : color;
+  const key = `${halo}|${flat ? "flat" : blur}`;
   let s = lineCache.get(key);
   if (!s) {
-    s = flat ? { backgroundColor: color, borderRadius: 0 } : { backgroundColor: color, boxShadow: `0px 0px ${blur}px ${color}, 0px 0px 2px ${color}` };
+    s = flat ? { backgroundColor: color, borderRadius: 0 } : { backgroundColor: color, boxShadow: `0px 0px ${blur}px ${halo}, 0px 0px 2px ${halo}` };
     lineCache.set(key, s);
   }
   return s;

@@ -38,6 +38,7 @@ import {
 import { isDhbListingSymbol } from "../../libs/dhb-listing";
 import { DhbListingSoon } from "./DhbListingSoon";
 import EmptyArt from "../ui/EmptyArt";
+import KeyboardSpace, { useKeyedHeight } from "../ui/KeyboardSpace";
 
 const SHEET_HEIGHT = 520;
 
@@ -131,6 +132,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const translateY = useSharedValue(SHEET_HEIGHT);
+  const keyed = useKeyedHeight(SHEET_HEIGHT);
   const backdropOpacity = useSharedValue(0);
   const [isClosed, setIsClosed] = useState(!visible);
 
@@ -222,7 +224,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
 
         {/* Lifts the sheet over the keyboard for the $DHB email field. */}
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.keyboardAvoider}
           pointerEvents="box-none"
         >
@@ -231,7 +233,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
             onPullClose={closeSheet}
             enabled={visible}
             headerHeight={56}
-            style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }, keyed]}>
             <DrawerSurface />
 
             {/* Drag handle */}
@@ -328,6 +330,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
                 )}
               </SheetScrollView>
             ) : null}
+            <KeyboardSpace />
           </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
@@ -338,8 +341,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
 const styles = StyleSheet.create({
   keyboardAvoider: { flex: 1, justifyContent: "flex-end" },
   sheet: {
-    height: SHEET_HEIGHT,
-    maxHeight: "88%",
+    maxHeight: "94%",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     overflow: "hidden",

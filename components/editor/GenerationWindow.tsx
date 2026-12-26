@@ -7,6 +7,7 @@ import { importGeneratedMedia, type GeneratedMediaSource } from '../../libs/edit
 import type { GenerationDraft } from '../../libs/editor/generationDraft';
 import { toastError, toastSuccess } from '../../libs/toast';
 import TurntableRecorder from './TurntableRecorder';
+import Icon from '../ui/Icon';
 
 export default function GenerationWindow({ state, onState, draft, onAdd }: {
   state: 'closed' | 'open' | 'minimized';
@@ -73,8 +74,8 @@ export default function GenerationWindow({ state, onState, draft, onAdd }: {
       <View className="flex-1 overflow-hidden rounded-2xl border border-white/20 bg-theme-neutrals-900">
         <View className="flex-row items-center gap-3 border-b border-white/10 px-4 py-3">
           <Text className="flex-1 text-sm font-semibold text-theme-neutrals-100">{title}</Text>
-          <Pressable onPress={() => onState('minimized')} accessibilityRole="button" accessibilityLabel={t('calls.minimize')} className="p-2"><Text className="text-theme-neutrals-100">−</Text></Pressable>
-          <Pressable onPress={() => onState('closed')} accessibilityRole="button" accessibilityLabel={t('common.close')} className="p-2"><Text className="text-theme-neutrals-100">×</Text></Pressable>
+          <Pressable onPress={() => onState('minimized')} accessibilityRole="button" accessibilityLabel={t('calls.minimize')} className="p-2"><Icon name="Minus" size={18} color="#f4f4f5" /></Pressable>
+          <Pressable onPress={() => onState('closed')} accessibilityRole="button" accessibilityLabel={t('common.close')} className="p-2"><Icon name="X" size={18} color="#f4f4f5" /></Pressable>
         </View>
         <CreatorStudioScreen embedded editorDraft={draft} onGenerated={importResult} onUseGenerated={useResult} onGeneratedModel={importModel} />
       </View>

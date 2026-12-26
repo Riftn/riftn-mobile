@@ -111,6 +111,10 @@ import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
 import TipVoiceNote from "./TipVoiceNote";
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from "../../libs/tipVoice";
 import { errorLine } from "../../libs/friendly-error";
+import KeyboardSpace from "../ui/KeyboardSpace";
+
+/** The strip the drag handle sits in. */
+const HANDLE_HEIGHT = 24;
 
 /** The live gift ladder, cheapest first: what each amount plays on stream. */
 const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
@@ -382,7 +386,6 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     Keyboard.dismiss();
     setStage(stageTrail.current.pop() ?? firstStage);
   };
-  // The sheet keeps one height through its steps, and gives it up while the keyboard needs the room.
   const [keyboardUp, setKeyboardUp] = useState(false);
   useEffect(() => {
     const ios = Platform.OS === "ios";
@@ -946,8 +949,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 
   // A tip waiting on its receipt reopens on the confirmation, whatever step it was left on.
   const shownStage: TipStage = phase === "pending" ? "confirm" : stage;
-  // Every later step keeps the height the options had, so the sheet never changes size under the thumb.
-  const stageMinHeight = firstStage !== "pick" || shownStage === "pick" || keyboardUp || !pickHeight ? undefined : pickHeight;
+  // Every later step keeps the height the options had, so the sheet never changes size under the thumb. Android's
+  // keys take their room out of it first, and it grows only by what is missing.
+  const steady = firstStage === "pick" && shownStage !== "pick" && pickHeight > 0 && !(keyboardUp && Platform.OS === "ios");
   const afterAmount = () => goStage(canMessage ? "note" : "confirm");
   const pickAmount = (value: number) => {
     haptic.select();
@@ -1052,7 +1056,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={{ flex: 1 }}
         >
           {/* Backdrop */}
@@ -1072,7 +1076,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             headerHeight={24}
             style={[
               styles.sheet,
-              { maxHeight: SHEET_MAX_HEIGHT, paddingBottom: insets.bottom },
+              { maxHeight: keyboardUp ? Math.max(SHEET_MAX_HEIGHT, screenHeight - insets.top - 8) : SHEET_MAX_HEIGHT, minHeight: steady ? pickHeight + HANDLE_HEIGHT + insets.bottom : undefined, paddingBottom: insets.bottom },
             ]}
           >
             {/* Solid panel — see the note at the top of this file. */}
@@ -1087,7 +1091,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
               // Scrolls only where it has to: a small phone with the keyboard up.
               <SheetScrollView
                 style={{ flexShrink: 1 }}
-                contentContainerStyle={[styles.content, stageMinHeight ? { minHeight: stageMinHeight } : null]}
+                contentContainerStyle={[styles.content, steady ? { flexGrow: 1 } : null]}
                 onContentSizeChange={(_width: number, height: number) => {
                   if (shownStage === "pick" && height > 0 && Math.abs(height - pickHeight) > 1) setPickHeight(height);
                 }}
@@ -1536,6 +1540,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                 </TouchableOpacity>
               </>
             ) : null}
+            <KeyboardSpace />
           </DraggableSheet>
         </KeyboardAvoidingView>
         {/* Tokens are bought over the tip and it is still there after: the sender picks up where they were. */}

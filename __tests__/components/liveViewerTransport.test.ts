@@ -31,7 +31,8 @@ describe('live viewer transport', () => {
     const player = readSource('components', 'VideoPlayer', 'LiveStreamPlayer.tsx');
 
     // The ladder draws whenever WebRTC does not, and while WebRTC comes back.
-    expect(player).toMatch(/\{whepLive\.stream && !rejoining \? null :[\s\S]*?videoArea\n/);
+    expect(player).toMatch(/whepLive\.stream && !rejoining \? null\s[\s\S]*?effectiveVideoUrl \? "video"/);
+    expect(player).toContain('{surface === "video" ? videoArea :');
     expect(player).toMatch(/whepPictures\.map\(\(stream\) =>[\s\S]*?<LiveWebRtcView/);
   });
 
@@ -83,7 +84,7 @@ describe('live viewer transport handover', () => {
     expect(player).toContain('isSharedLivePlayerPlaying(iosLiveUrl)');
     expect(player).toContain('((!keepSharedHls && !(restoredMiniPlaying && restoredFromMini?.url === effectiveVideoUrl)) || hlsFailedHere)');
     expect(player).toContain('(whepLive.pending || (whepLive.stream && !whepLive.hasPicture) || warmHls) ? iosLiveUrl : null');
-    expect(player).toContain('whepLive.pending && !rejoining && !isPausedEffective ? (');
+    expect(player).toContain('whepLive.pending && !rejoining && !isPausedEffective ? "poster"');
     expect(player).toContain('suppressLoadingFeedback={isPausedEffective}');
     expect(hook).toContain('pending: !!endpoint && !media && !failed');
   });

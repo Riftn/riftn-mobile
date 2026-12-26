@@ -171,3 +171,23 @@ it('shows which key is picked when every key shares one material', () => {
   expect(key({ checked: true })).toMatchObject(picked);
   expect(key()).toMatchObject(surface);
 });
+
+it('leaves the one white main button alone where the colour pass turns it to ink, and nothing else', () => {
+  const material = { surface: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 }, foreground: '#FFFFFF' };
+  const main = { onPress: jest.fn(), style: { backgroundColor: '#FFFFFF' },
+    children: createElement('Text', { style: { color: '#09090B' } }, 'Continue') };
+  const byClass = { onPress: jest.fn(), className: 'h-10 bg-white rounded-xl',
+    children: createElement('Text', { className: 'text-black' }, 'Post') };
+  const quiet = { onPress: jest.fn(), style: { backgroundColor: 'rgba(255,255,255,0.08)' },
+    children: createElement('Text', { style: { color: '#FFFFFF' } }, 'Cancel') };
+  const choice = { ...main, accessibilityState: { selected: true } };
+
+  setControlMaterial({ ...material, keepsMain: true });
+  expect(controlProps(main)).toBe(main);
+  expect(controlProps(byClass)).toBe(byClass);
+  expect(controlProps(quiet)).not.toBe(quiet);
+  expect(controlProps(choice)).not.toBe(choice);
+
+  setControlMaterial(material);
+  expect(controlProps(main)).not.toBe(main);
+});

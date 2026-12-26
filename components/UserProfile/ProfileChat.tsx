@@ -7,6 +7,7 @@ import AssistantActionCard from '../Assistant/AssistantActionCard';
 import { DrawerSurface } from '../ui/SheetGlass';
 import { assistantActionIds, withoutAssistantActionLinks } from '../../libs/assistantActionLinks';
 import { useProfileChat, type ProfileAsk } from './useProfileChat';
+import KeyboardSpace from '../ui/KeyboardSpace';
 
 export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: () => void }) {
   const { t } = useTranslation();
@@ -16,9 +17,9 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
   return (
     <Modal transparent visible animationType="fade" onRequestClose={close}>
       <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'flex-end', padding: 12, paddingBottom: Math.max(insets.bottom, 12) }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable onPress={close} accessibilityLabel={t('common.close')} className="absolute inset-0 bg-black/30" />
-        <View style={{ width: '100%', maxWidth: 400, height: '75%', maxHeight: 550, borderRadius: 20 }}
+        <View style={{ width: '100%', maxWidth: 400, height: '75%', maxHeight: 550, flexShrink: 1, borderRadius: 20 }}
           className="border border-white/15 overflow-hidden">
           <DrawerSurface />
           <View className="flex-row items-center px-4 py-3 border-b border-white/10">
@@ -45,6 +46,7 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
             </Pressable>
           </View>
         </View>
+        <KeyboardSpace />
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -60,6 +60,7 @@ import { formatCount } from '../../libs/format-count';
 import { personName, personHandle } from "../../libs/person-name";
 import { STAGE_REACTIONS } from "../../libs/stage-room-messages";
 import { stageRoomLabel } from "../../i18n/stage-room-copy";
+import KeyboardSpace from "../ui/KeyboardSpace";
 /**
  * Ceiling for a shared screen inside the sheet. A 16:9 box off the full width
  * is fine held upright, but the same box on a phone turned landscape is taller
@@ -648,7 +649,7 @@ const LiveStageModal: React.FC = () => {
         )}
         {/* Edge-to-edge Android doesn't resize for the keyboard — without this
             the TTS input at the bottom gets covered while typing. */}
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         {/* Floating reactions overlay */}
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 50 }} pointerEvents="none">
           {floatingReactions.map(r => (
@@ -1377,6 +1378,7 @@ const LiveStageModal: React.FC = () => {
           </TouchableOpacity>
         </View>
 
+          <KeyboardSpace />
         </KeyboardAvoidingView>
       </View>
       <WhenOpened open={tipOpen}>

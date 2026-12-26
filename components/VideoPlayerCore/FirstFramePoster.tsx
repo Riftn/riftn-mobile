@@ -12,11 +12,12 @@ const PLAYED_SECONDS = 0.5;
  * is drawn. The player on its own is black while it loads, so a replay opened
  * on its cover, went black, then showed the video.
  */
-export default function FirstFramePoster({ uri, shown, player, fit }: {
+export default function FirstFramePoster({ uri, shown, player, fit, onShown }: {
   uri: string;
   fit: "cover" | "contain";
   shown: boolean;
   player: VideoPlayer;
+  onShown?: () => void;
 }) {
   const opacity = useRef(new Animated.Value(1)).current;
   const [played, setPlayed] = useState(false);
@@ -42,15 +43,16 @@ export default function FirstFramePoster({ uri, shown, player, fit }: {
 
   useEffect(() => {
     if (up) return;
+    onShown?.();
     const fade = Animated.timing(opacity, { toValue: 0, duration: FADE_MS, useNativeDriver: true });
     fade.start(({ finished }) => { if (finished) setGone(true); });
     return () => fade.stop();
-  }, [up, opacity]);
+  }, [up, opacity, onShown]);
 
   if (gone) return null;
   return (
     <Animated.View testID="first-frame-poster" pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
-      <LiveLoadingPoster uri={uri} still fit={fit} />
+      <LiveLoadingPoster uri={uri} still fit={fit} onShown={onShown} />
     </Animated.View>
   );
 }
