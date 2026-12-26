@@ -13048,6 +13048,8 @@
     "flipFailed": "Kamera değiştirilemedi",
     "camera": "Kamera",
     "microphone": "Mikrofon",
+    "frontCamera": "Ön kamera",
+    "backCamera": "Arka kamera",
     "selectDevice": "Kamerayı veya mikrofonu aç",
     "streamKey": "Yayın anahtarı",
     "ingestUrl": "Ingest adresi",

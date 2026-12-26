@@ -12327,6 +12327,8 @@
     "flipFailed": "Camera wisselen is niet gelukt",
     "camera": "Camera",
     "microphone": "Microfoon",
+    "frontCamera": "Voorcamera",
+    "backCamera": "Achtercamera",
     "selectDevice": "Zet je camera of microfoon aan",
     "streamKey": "Stream-sleutel",
     "ingestUrl": "Ingest-URL",

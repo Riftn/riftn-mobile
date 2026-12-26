@@ -107,6 +107,7 @@ import { canConfigurePpvPreview } from "../libs/ppv-preview";
 import MonetizationPanel from "../components/Upload/MonetizationPanel";
 import type { MonetizationState } from "../components/Upload/MonetizationPanel";
 import CustomSwitch from "../components/ui/CustomSwitch";
+import { CameraSideSwitch } from "../components/Upload/CameraSideSwitch";
 import LiveSettingsPanel from "../components/Upload/LiveSettingsPanel";
 import type { LiveSettingsState } from "../components/Upload/LiveSettingsPanel";
 import { INITIAL_LIVE_SETTINGS } from "../components/Upload/LiveSettingsPanel";
@@ -780,6 +781,7 @@ export default function UploadScreen() {
   const liveSettingsAnimStyle = useAnimatedStyle(() => ({
     opacity: liveSettingsProgress.value,
     maxHeight: liveSettingsProgress.value * 500,
+    flexShrink: 1,
     overflow: "hidden" as const,
   }));
 
@@ -3546,6 +3548,12 @@ export default function UploadScreen() {
                   ))}
                 </View>
               )}
+              {isLiveMode && !composerSchedule && !!liveSettings.cameraOn && picksLiveDevices(liveSettings, liveGame) && (
+                <CameraSideSwitch
+                  value={liveSettings.cameraSide ?? "front"}
+                  onChange={cameraSide => setLiveSettings(prev => ({ ...prev, cameraSide }))}
+                />
+              )}
             </View>
           )}
 
@@ -4270,7 +4278,11 @@ export default function UploadScreen() {
       )}
 
       {isLiveMode && (
-        <Animated.View style={liveSettingsAnimStyle}>
+        <Animated.View
+          style={liveSettingsAnimStyle}
+          accessibilityElementsHidden={!showLiveSettings}
+          importantForAccessibility={showLiveSettings ? "auto" : "no-hide-descendants"}
+        >
           <LiveSettingsPanel
             draftScope={draftScope}
             state={liveSettings}

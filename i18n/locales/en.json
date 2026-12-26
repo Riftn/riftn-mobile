@@ -12854,6 +12854,8 @@
     "flipFailed": "Could not switch the camera",
     "camera": "Camera",
     "microphone": "Microphone",
+    "frontCamera": "Front camera",
+    "backCamera": "Back camera",
     "selectDevice": "Turn on camera or mic",
     "streamKey": "Stream key",
     "ingestUrl": "Ingest URL",
