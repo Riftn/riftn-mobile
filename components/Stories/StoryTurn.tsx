@@ -99,7 +99,12 @@ export function StoryCover({ entry, item, at, turn, width, height, insets, here,
   const boxed = item?.postTokenId != null && !item.postFill && !quotes;
   const fit = boxed ? "cover" : storyFit(ratio, width / height);
   const edge = fit === "contain" && !quotes ? Math.max(0, (height - width / ratio) / 2) : 0;
-  const picture = still ? <Image source={{ uri: still }} style={StyleSheet.absoluteFill} contentFit={fit} /> : null;
+  const picture = still ? <Image source={{ uri: still }} style={StyleSheet.absoluteFill} contentFit={fit} />
+    : item?.type === "video" ? (
+      <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+        <Avatar uri={avatarOf(author, 96)} size={96} name={author.username || author.address} />
+      </View>
+    ) : null;
   return (
     // It lets go as one picture: fading each layer on its own let the black
     // under them through, and every change of person dimmed for a moment.

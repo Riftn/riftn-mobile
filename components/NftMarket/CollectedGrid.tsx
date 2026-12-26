@@ -282,9 +282,9 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   // Pages from the API can be short (or mostly hidden picks): keep reading until the preview is full.
   // The editor and oldest-first need every page to put them in order, the wallet to count them.
   useEffect(() => {
-    if (firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    if (q.retryPage || firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
     if (editing || order === "oldest" || inWallet || shown.length < limit) void fetchNextPage();
-  }, [firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, shown.length, limit, fetchNextPage]);
+  }, [q.retryPage, firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, shown.length, limit, fetchNextPage]);
   const showMore = () => {
     if (moreLeft || hasNextPage) setBlocks((b) => b + 1);
   };
@@ -441,11 +441,11 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           <Text style={[styles.muted, styles.noticeText]}>
             {t("collected.someFailed", { defaultValue: "Could not read {{chains}} right now.", chains: q.failed.map((c) => CHAIN_LABEL[c] ?? c).join(", ") })}
           </Text>
-          <KitButton label={t("common.retry")} variant="quiet" onPress={() => { void q.refetch(); }} />
+          <KitButton disabled={q.isFetching} label={t("common.retry")} variant="quiet" onPress={() => { void q.retryFailed(); }} />
         </View>
       ) : null}
 
-      {!q.isLoading && !q.isError && (moreLeft || (!editing && hasNextPage)) ? (
+      {!q.isLoading && !q.isError && (moreLeft || (!editing && !q.retryPage && hasNextPage)) ? (
         <View style={styles.more}>
           <KitButton
             label={!moreLeft && isFetchingNextPage ? "…" : t("collected.more", { defaultValue: "Show more" })}
