@@ -12,13 +12,14 @@ import Icon, { type IconName } from "../ui/Icon";
 import { clampInt, WARN } from "./fractionFormat";
 import { useOptionalIsLight } from "../../context/ThemeContext";
 
-export const FractionSheet: React.FC<{
+type SheetProps = {
   visible: boolean;
   onClose: () => void;
   busy?: boolean;
-  title: string;
   children: React.ReactNode;
-}> = ({ visible, onClose, busy, title, children }) => (
+};
+
+export const FractionSheetFrame = ({ visible, onClose, busy, children }: SheetProps) => (
   <GlassModal
     visible={visible}
     onClose={() => {
@@ -28,6 +29,12 @@ export const FractionSheet: React.FC<{
     dismissible={!busy}
     maxHeight="88%"
   >
+    {children}
+  </GlassModal>
+);
+
+export const FractionSheet = ({ title, children, ...props }: SheetProps & { title: string }) => (
+  <FractionSheetFrame {...props}>
     <View style={styles.sheet}>
       <View style={styles.grabber} />
       <SheetScrollView
@@ -41,7 +48,7 @@ export const FractionSheet: React.FC<{
         {children}
       </SheetScrollView>
     </View>
-  </GlassModal>
+  </FractionSheetFrame>
 );
 
 export const Panel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -222,18 +229,20 @@ const styles = StyleSheet.create({
   },
   btnDisabled: { opacity: 0.45 },
   // The accent is near-white, so its foreground has to be the near-black.
-  btnText: { color: "#09090B", fontSize: 15, fontWeight: "700", flexShrink: 0 },
+  btnText: { color: "#09090B", fontSize: 15, fontWeight: "700", flexShrink: 1, textAlign: "center" },
   btnTextSecondary: { color: "#FFFFFF" },
 
   qty: { gap: 8 },
   field: { gap: 8 },
-  qtyHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+  qtyHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   fieldLabel: { color: "#A1A1AA", fontSize: 13, flexShrink: 1 },
   fieldHint: { color: "#808089", fontSize: 11.5, flexShrink: 1, textAlign: "right" },
   qtyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   slider: { flex: 1, height: 36 },
   qtyInput: {
-    width: 76,
+    minWidth: 76,
+    maxWidth: "50%",
+    paddingHorizontal: 6,
     textAlign: "center",
     color: "#FFFFFF",
     fontSize: 15,
