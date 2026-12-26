@@ -181,6 +181,7 @@ jest.mock('expo-application', () => ({
 }));
 
 // Read by libs/errorReporter for the device context on an error row.
+jest.mock('../libs/phoneFacts', () => ({ phoneMemory: () => 4 * 1024 * 1024 * 1024, phoneModel: () => 'Test Device' }));
 jest.mock('expo-device', () => ({
   modelName: 'Test Device',
   osVersion: '14.0',
@@ -242,6 +243,7 @@ jest.mock('../libs/toast', () => ({
   dismissToast: jest.fn(),
 }));
 
+jest.mock('react-native-css-interop/dist/runtime/native/styles', () => ({ opaqueStyles: new WeakMap() }));
 jest.mock('react-native-css-interop', () => ({
   cssInterop: jest.fn((comp: any) => comp),
   remapProps: jest.fn((comp: any) => comp),

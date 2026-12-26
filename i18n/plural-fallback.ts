@@ -57,6 +57,36 @@ function countLeaves(node: Bundle): number {
   return total;
 }
 
+function addForms(node: Bundle, patch: Bundle): void {
+  for (const [key, value] of Object.entries(patch)) {
+    if (typeof value === 'object') addForms(node[key], value);
+    else node[key] = value;
+  }
+}
+
+/**
+ * The app's English is made section by section, when a screen first reads it
+ * (metro/words-transformer.js). Walking all of it here would make it all at
+ * once, so each section gets its plural forms at the moment it is made.
+ */
+function fillWhenMade(bundle: Bundle, suffixes: string[]): void {
+  const fill = (section: Bundle) => {
+    const patch: Bundle = {};
+    collect(section, suffixes, patch);
+    addForms(section, patch);
+  };
+  const flat: Bundle = {};
+  for (const key of Object.keys(bundle)) {
+    const value = Object.getOwnPropertyDescriptor(bundle, key)?.value;
+    if (typeof value === 'string') flat[key] = value;
+    else if (value) fill(value);
+  }
+  const patch: Bundle = {};
+  collect(flat, suffixes, patch);
+  addForms(bundle, patch);
+  bundle.__whenMade = fill;
+}
+
 /**
  * Add the plural categories `lng` needs but its bundle does not define.
  * Call it after the locale (and any feature bundles) have been merged.
@@ -79,6 +109,11 @@ export function fillMissingPluralForms(
     return 0;
   }
   if (!Array.isArray(suffixes) || suffixes.length === 0) return 0;
+
+  if ('__whenMade' in bundle) {
+    fillWhenMade(bundle, suffixes);
+    return 0;
+  }
 
   const patch: Bundle = {};
   collect(bundle, suffixes, patch);

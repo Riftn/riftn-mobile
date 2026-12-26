@@ -27,7 +27,7 @@ import {
 } from "react-native";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
 import PageSafeArea from "../../components/common/PageSafeArea";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { useTranslation } from "react-i18next";
 import * as Updates from "expo-updates";
@@ -287,11 +287,13 @@ const StepTitle: React.FC<{ title: string; subtitle: string }> = ({ title, subti
 /** The same wall of clips and headline sign-in opens on, with a hello under it. */
 const WelcomeStep: React.FC<{ onStart: () => void; onSignIn: () => void }> = ({ onStart, onSignIn }) => {
   const { t } = useTranslation();
+  // A link opens its page on top of this one: the clips rest while it is covered.
+  const isFocused = useIsFocused();
   const [height, setHeight] = useState<number>();
   const [formHeight, setFormHeight] = useState(190);
   return (
     <View style={styles.welcome} onLayout={(e) => setHeight(steadyHeight(e.nativeEvent.layout.height))}>
-      <LoginShortsStack viewportHeight={height} reservedHeight={formHeight} />
+      <LoginShortsStack active={isFocused} viewportHeight={height} reservedHeight={formHeight} />
       <View style={styles.welcomeForm} onLayout={(e) => setFormHeight(steadyHeight(e.nativeEvent.layout.height))}>
         <Text style={styles.welcomeBody}>{t("onboarding.setup.welcome.body")}</Text>
         <PrimaryButton large title={t("onboarding.setup.welcome.start")} onPress={onStart} />
