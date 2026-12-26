@@ -1,0 +1,3 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+p1-post | link https://riftn.com/app/post/10361 ; wait 10 ; all 18
+p2-profile | link https://riftn.com/@mike ; wait 11 ; all 18

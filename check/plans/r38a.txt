@@ -1,0 +1,9 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+c1-short | xy 360 1412 ; wait 9 ; type hello ; wait 3 ; back ; wait 4 ; labels keysgone ; back ; wait 5 ; labels asked ; back ; wait 4 ; labels after
+c2-cross | link https://riftn.com/app ; wait 5 ; xy 360 1412 ; wait 9 ; labels reopened ; type two ; wait 2 ; xy 656 118 ; wait 5 ; labels crossasked ; tap Discard ; wait 6 ; shot crossgone
+c3-long | link https://riftn.com/app ; wait 5 ; xy 360 1412 ; wait 9 ; type one two three four five six ; wait 3 ; back ; wait 4 ; back ; wait 5 ; labels longclosed
+c4-empty | link https://riftn.com/app ; wait 5 ; xy 360 1412 ; wait 8 ; back ; wait 4 ; back ; wait 5 ; labels emptyclosed
+c5-reply | link https://riftn.com/app/post/10361 ; wait 14 ; xy 279 1349 ; wait 8 ; labels comments ; tap Add a comment ; wait 5 ; shot replykeys ; type nice ; wait 3 ; back ; wait 4 ; shot replykeysgone ; back ; wait 4 ; back ; wait 3
+c6-heart | link https://riftn.com/app/post/10361 ; wait 10 ; swipe 392 1349 392 1349 900 ; wait 4 ; labels reactions ; back ; wait 3 ; back ; wait 3
+c7-repost | link https://riftn.com/app/post/10361 ; wait 10 ; xy 157 1349 ; wait 6 ; labels share ; tap Repost ; wait 5 ; shot reposted ; back ; wait 3
+c8-video | link https://riftn.com/app ; wait 5 ; xy 360 760 ; wait 8 ; xy 360 500 ; wait 1 ; shot controls ; xy 360 500 ; wait 3 ; tap Full screen ; wait 5 ; shot full ; back ; wait 4 ; back ; wait 5 ; shot afterfull

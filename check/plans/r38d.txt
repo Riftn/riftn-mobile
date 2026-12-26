@@ -1,0 +1,3 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+s1-settings | link https://riftn.com/app/settings ; wait 8 ; all 26
+s2-wallet | link https://riftn.com/app/wallet ; wait 9 ; all 14

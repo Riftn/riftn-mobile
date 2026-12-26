@@ -1,0 +1,3 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+d1-dm | link https://riftn.com/app/messages ; wait 9 ; tap See you at the stage ; wait 7 ; all 14
+d2-community | link https://riftn.com/communities/riftn ; wait 9 ; all 18

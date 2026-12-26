@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+b1-books | link https://riftn.com/app/stages ; wait 7 ; link https://riftn.com/app/books ; wait 6 ; back ; wait 4 ; link https://riftn.com/app/books ; wait 6 ; back ; wait 4 ; link https://riftn.com/app/books ; wait 6 ; back ; wait 4 ; link https://riftn.com/app/books ; wait 6 ; back ; wait 4 ; back ; wait 4
+b2-stores | link https://riftn.com/app/stores ; wait 7 ; link https://riftn.com/app/raffle ; wait 6 ; back ; wait 4 ; link https://riftn.com/app/pricing ; wait 6 ; back ; wait 4 ; link https://riftn.com/work ; wait 6 ; back ; wait 4 ; back ; wait 4
+b3-compare | link https://riftn.com/command-centre ; wait 9 ; labels compare ; back ; wait 4
+b4-gif | link https://riftn.com/app/messages ; wait 11 ; tap See you at the stage ; wait 9 ; labels dm ; xy 154 1455 ; wait 8 ; shot gif ; back ; wait 4 ; xy 258 1455 ; wait 6 ; shot photo ; back ; wait 4 ; back ; wait 4
+b5-story | link https://riftn.com/app ; wait 5 ; xy 185 300 ; wait 24 ; back ; wait 5
+b6-gallery | link https://riftn.com/creator/gallery ; wait 12 ; shot gallery ; xy 180 500 ; wait 9 ; shot generation ; back ; wait 4 ; back ; wait 4
+b7-tv | link https://riftn.com/app/settings/tv-requests ; wait 8 ; shot tvrequests ; back ; wait 4
+b8-invite | link https://riftn.com/communities/invite/test1234 ; wait 8 ; labels invite ; back ; wait 4
+b9-dao | link https://riftn.com/dao ; wait 10 ; swipe 360 1200 360 400 400 ; wait 3 ; back ; wait 4
