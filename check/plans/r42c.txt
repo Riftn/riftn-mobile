@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-settings | link https://riftn.com/app/settings ; wait 9 ; labels settings ; all 24
+-home | link https://riftn.com/app ; wait 6
+c02-notif | link https://riftn.com/app/settings ; wait 9 ; xy 364 100 ; wait 6 ; all 20
+-home2 | link https://riftn.com/app ; wait 6
+c03-privacy | link https://riftn.com/app/settings ; wait 9 ; xy 524 100 ; wait 6 ; all 20
+-home3 | link https://riftn.com/app ; wait 6
+c04-messages | link https://riftn.com/app/settings ; wait 9 ; xy 604 100 ; wait 6 ; all 16
+-home4 | link https://riftn.com/app ; wait 6
+c05-security | link https://riftn.com/app/settings ; wait 9 ; xy 444 100 ; wait 6 ; all 16

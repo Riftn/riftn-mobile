@@ -1,0 +1,18 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+a01-own | xy 40 90 ; wait 5 ; labels menu ; tap Profile ; wait 10 ; labels own ; back ; wait 5
+a02-photo | xy 40 90 ; wait 4 ; tap Profile ; wait 9 ; xy 110 270 ; wait 6 ; labels face ; back ; wait 5 ; back ; wait 5
+a03-tv | link https://riftn.com/app/tv ; wait 14 ; labels tv ; back ; wait 5
+a04-tvsearch | link https://riftn.com/app/tv ; wait 14 ; tap Search ; wait 4 ; type news ; wait 5 ; shot found ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+a05-tvchat | link https://riftn.com/app/tv ; wait 14 ; xy 300 1470 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+a06-dao | link https://riftn.com/dao ; wait 11 ; labels dao ; back ; wait 5
+a07-gallery | link https://riftn.com/creator/gallery ; wait 11 ; labels gallery ; back ; wait 5
+a08-invite | link https://riftn.com/app/communities/join/test1234 ; wait 11 ; shot invite ; back ; wait 5
+a09-photo | link https://riftn.com/app/post/10361 ; wait 10 ; xy 360 600 ; wait 6 ; shot photo ; back ; wait 5 ; back ; wait 5
+a10-comments | link https://riftn.com/app/post/10361 ; wait 9 ; xy 279 1349 ; wait 8 ; tap Type here ; wait 5 ; type nice one ; wait 3 ; back ; wait 4 ; shot kept ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+a11-music | link https://riftn.com/app/music ; wait 20 ; labels music ; back ; wait 5
+a12-nft | link https://riftn.com/app/nftmarket ; wait 12 ; labels market ; back ; wait 5
+a13-earn | link https://riftn.com/app/fractions/earnings ; wait 10 ; labels earn ; back ; wait 5
+a14-public | link https://riftn.com/app/chat ; wait 10 ; labels public ; xy 300 1335 ; wait 5 ; back ; wait 4 ; back ; wait 5
+a15-powers | link https://riftn.com/app/superpowers ; wait 12 ; labels powers ; back ; wait 5
+a16-leaders | link https://riftn.com/app/leaderboard ; wait 10 ; xy 300 700 ; wait 9 ; shot leader ; back ; wait 5 ; back ; wait 5
+a17-cinema | link https://riftn.com/cinema ; wait 12 ; labels cinema ; tap Search ; wait 5 ; type dune ; wait 6 ; shot dune ; back ; wait 4 ; back ; wait 4 ; back ; wait 4

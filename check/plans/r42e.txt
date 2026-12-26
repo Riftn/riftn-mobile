@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+e01-wallet | link https://riftn.com/app/wallet ; wait 10 ; all 18
+-home | link https://riftn.com/app ; wait 6
+e02-stages | link https://riftn.com/app/stages ; wait 10 ; all 16
+-home2 | link https://riftn.com/app ; wait 6
+e03-events | link https://riftn.com/app/events ; wait 10 ; all 14
+-home3 | link https://riftn.com/app ; wait 6
+e04-creator | link https://riftn.com/creator ; wait 11 ; tap Create ; wait 6 ; all 20
+-home4 | link https://riftn.com/app ; wait 6
+e05-stats | link https://riftn.com/stats ; wait 10 ; all 14
+-home5 | link https://riftn.com/app ; wait 6
+e06-ads | link https://riftn.com/app/ads ; wait 10 ; all 14

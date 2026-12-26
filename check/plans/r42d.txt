@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+d01-agents | link https://riftn.com/app/agents ; wait 10 ; all 20
+-home | link https://riftn.com/app ; wait 6
+d02-community | link https://riftn.com/app/communities ; wait 9 ; xy 300 420 ; wait 9 ; all 20
+-home2 | link https://riftn.com/app ; wait 6
+d03-assistant | link https://riftn.com/app/assistant ; wait 10 ; all 16
+-home3 | link https://riftn.com/app ; wait 6
+d04-build | link https://riftn.com/app/features ; wait 10 ; all 18
+-home4 | link https://riftn.com/app ; wait 6
+d05-files | link https://riftn.com/app/files ; wait 10 ; all 14
+-home5 | link https://riftn.com/app ; wait 6
+d06-books | link https://riftn.com/app/books ; wait 10 ; all 14

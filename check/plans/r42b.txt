@@ -1,0 +1,15 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+b01-off | net off ; wait 4 ; swipe 360 500 360 1200 200 ; wait 8 ; shot offhome ; swipe 360 1150 360 250 200 ; wait 5 ; shot offlow
+b02-offpages | link https://riftn.com/app/stores ; wait 12 ; shot offstores ; back ; wait 5 ; link https://riftn.com/app/events ; wait 12 ; shot offevents ; back ; wait 5
+b03-offpages2 | link https://riftn.com/app/leaderboard ; wait 12 ; shot offleaders ; back ; wait 5 ; link https://riftn.com/app/nftmarket ; wait 12 ; shot offnft ; back ; wait 5
+b04-offpost | link https://riftn.com/app/post/10361 ; wait 12 ; shot offpost ; back ; wait 5 ; link https://riftn.com/@mike ; wait 12 ; shot offperson ; back ; wait 5
+b05-offshorts | link https://riftn.com/app/shorts ; wait 12 ; shot offshorts ; back ; wait 5 ; link https://riftn.com/app/tv ; wait 14 ; shot offtv ; back ; wait 5
+b06-offchat | link https://riftn.com/app/messages ; wait 12 ; shot offmessages ; back ; wait 5 ; link https://riftn.com/app/chat ; wait 12 ; shot offpublic ; back ; wait 5
+b07-back | link https://riftn.com/app/stores ; wait 10 ; net on ; wait 12 ; shot onstores ; tap Retry ; wait 9 ; shot onretry ; back ; wait 5
+b08-home | link https://riftn.com/app ; wait 10 ; swipe 360 500 360 1200 200 ; wait 8 ; shot onhome
+-stop | net off ; wait 3 ; stop ; wait 2
+b09-coldoff | link https://riftn.com/app ; wait 25 ; labels coldoff ; net on ; wait 20 ; shot coldon
+-on | net on ; wait 8 ; link https://riftn.com/app ; wait 15
+b10-turn | link https://riftn.com/app/post/10361 ; wait 10 ; turn 1 ; wait 6 ; shot sideways ; turn 0 ; wait 6 ; shot upright ; back ; wait 5
+b11-turnhome | link https://riftn.com/app ; wait 7 ; turn 1 ; wait 6 ; shot sidehome ; turn 0 ; wait 6 ; shot uphome
+b12-turnvideo | link https://riftn.com/app/shorts ; wait 12 ; turn 1 ; wait 6 ; shot sideshort ; turn 0 ; wait 6 ; back ; wait 5

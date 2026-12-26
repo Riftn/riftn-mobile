@@ -90,6 +90,8 @@ def act(a, plan={}):
     elif k == "key": sh(f"input keyevent {v}")
     elif k == "type": sh("input text '" + v.replace(" ", "%s") + "'")
     elif k == "wait": time.sleep(float(v))
+    elif k == "net": sh(f"svc wifi {'enable' if v == 'on' else 'disable'}; svc data {'enable' if v == 'on' else 'disable'}")
+    elif k == "turn": sh(f"settings put system accelerometer_rotation 0; settings put system user_rotation {v}")
     elif k == "xy": sh("input tap " + v)
     elif k == "swipe": sh("input swipe " + v)
     elif k in ("tap", "hold"):
