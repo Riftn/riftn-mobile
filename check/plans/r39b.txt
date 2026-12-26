@@ -1,0 +1,9 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+b1-community | link https://riftn.com/app/communities ; wait 9 ; labels communities ; xy 300 420 ; wait 10 ; labels community ; xy 300 1335 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; xy 300 1335 ; wait 5 ; back ; wait 4 ; back ; wait 5
+b2-invite | link https://riftn.com/app/communities/join/test1234 ; wait 9 ; labels invite ; back ; wait 4
+b3-call | link https://riftn.com/app/messages ; wait 10 ; tap See you at the stage ; wait 9 ; labels dm ; tap Voice call ; wait 7 ; labels call ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+b4-public | link https://riftn.com/app/chat ; wait 10 ; labels public ; xy 300 1335 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; back ; wait 4
+b5-books | link https://riftn.com/app/stages ; wait 7 ; link https://riftn.com/app/books ; wait 7 ; labels books ; tap Serials ; wait 5 ; shot serials ; back ; wait 4 ; link https://riftn.com/app/books ; wait 5 ; back ; wait 4 ; back ; wait 4
+b6-settings | link https://riftn.com/app/settings ; wait 9 ; xy 553 1412 ; wait 7 ; back ; wait 6 ; shot settingsback ; back ; wait 5
+b7-settings2 | link https://riftn.com/app/settings ; wait 8 ; xy 265 1412 ; wait 7 ; back ; wait 6 ; back ; wait 5
+b8-bio | link https://riftn.com/@mike ; wait 9 ; tap Following ; wait 5 ; labels unfollow ; back ; wait 4 ; back ; wait 4

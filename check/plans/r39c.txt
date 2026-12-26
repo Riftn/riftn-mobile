@@ -1,0 +1,7 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+c1-market | link https://riftn.com/app/nfts ; wait 11 ; labels market ; tap Collections ; wait 7 ; tap Top volume ; wait 6 ; tap Gainers ; wait 6 ; labels boards ; tap Riftn Posts ; wait 9 ; labels sweep ; shot sweep ; swipe 360 1100 360 300 200 ; wait 2 ; swipe 360 1100 360 300 200 ; wait 2 ; swipe 360 1100 360 300 200 ; wait 3 ; shot sweepend ; back ; wait 4 ; back ; wait 4
+c2-create | xy 360 1412 ; wait 12 ; back ; wait 4 ; labels create ; tap Categories ; wait 6 ; shot categories ; back ; wait 4 ; tap Categories ; wait 5 ; labels cats ; back ; wait 4 ; back ; wait 4 ; labels closed
+c3-news | link https://riftn.com/app ; wait 6 ; tap News ; wait 9 ; back ; wait 4 ; tap Mint ; wait 9 ; back ; wait 4 ; tap Event ; wait 9 ; back ; wait 4
+c4-token | link https://riftn.com/app/wallet ; wait 11 ; tap Add a token ; wait 5 ; shot addtoken ; tap Token contract address ; wait 5 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4
+c5-tips | link https://riftn.com/app/post/10361 ; wait 10 ; xy 45 1349 ; wait 7 ; labels tip ; back ; wait 4 ; xy 656 1349 ; wait 6 ; labels postinfo ; back ; wait 4 ; back ; wait 4
+c6-reply | link https://riftn.com/app/post/10361 ; wait 9 ; xy 279 1349 ; wait 8 ; tap Type here ; wait 5 ; type nice ; wait 3 ; back ; wait 4 ; back ; wait 4 ; back ; wait 4

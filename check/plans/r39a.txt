@@ -1,0 +1,9 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a1-back | link https://riftn.com/@mike ; wait 10 ; back ; wait 4 ; link https://riftn.com/@mike ; wait 6 ; back ; wait 4 ; link https://riftn.com/@mike ; wait 6 ; back ; wait 4
+a2-followers | link https://riftn.com/@mike ; wait 9 ; labels profile ; tap followers ; wait 7 ; back ; wait 5 ; tap following ; wait 7 ; back ; wait 5
+a3-menu | tap Profile options ; wait 5 ; labels options ; back ; wait 4 ; labels afteroptions ; back ; wait 4
+a4-author | link https://riftn.com/app/post/10361 ; wait 10 ; xy 90 200 ; wait 8 ; shot author ; back ; wait 4 ; back ; wait 4
+a5-dm | link https://riftn.com/app/messages ; wait 10 ; tap See you at the stage ; wait 9 ; xy 300 1335 ; wait 5 ; type hello there ; wait 3 ; back ; wait 4 ; xy 300 1335 ; wait 5 ; back ; wait 4 ; shot dm
+a6-react | swipe 200 520 200 520 1100 ; wait 6 ; labels held ; back ; wait 4 ; back ; wait 4
+a7-assistant | link https://riftn.com/app/assistant ; wait 10 ; labels assistant ; xy 300 1335 ; wait 5 ; type hello ; wait 3 ; back ; wait 4 ; back ; wait 4
+a8-assist2 | xy 455 1412 ; wait 8 ; xy 300 1330 ; wait 5 ; back ; wait 4 ; xy 166 1412 ; wait 4

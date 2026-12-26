@@ -1,0 +1,8 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+f1-video | xy 360 700 ; wait 10 ; labels video ; xy 360 400 ; wait 1 ; shot controls ; wait 5 ; back ; wait 5 ; shot aftervideo
+f2-full | xy 360 700 ; wait 9 ; xy 360 400 ; wait 1 ; tap Full screen ; wait 6 ; shot full ; back ; wait 5 ; back ; wait 5
+f3-live | link https://riftn.com/app/live ; wait 12 ; labels live ; xy 360 500 ; wait 12 ; labels livein ; back ; wait 5 ; back ; wait 4
+f4-shorts | link https://riftn.com/app/shorts ; wait 12 ; swipe 360 1100 360 300 200 ; wait 6 ; swipe 360 1100 360 300 200 ; wait 6 ; labels short ; xy 360 600 ; wait 3 ; xy 360 600 ; wait 3 ; back ; wait 4
+f5-music | link https://riftn.com/app/music ; wait 11 ; labels music ; xy 360 500 ; wait 8 ; shot playing ; back ; wait 5 ; shot mini ; back ; wait 4
+f6-tv | link https://riftn.com/app/tv ; wait 12 ; labels tv ; xy 360 500 ; wait 10 ; back ; wait 5 ; back ; wait 4
+f7-stage | link https://riftn.com/app/stages ; wait 9 ; labels stages ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 3 ; shot end-stages ; back ; wait 4

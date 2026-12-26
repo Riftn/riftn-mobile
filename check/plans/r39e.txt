@@ -1,0 +1,6 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+e1-own | link https://riftn.com/app/profile ; wait 10 ; labels own ; all 16
+e2-theme | link https://riftn.com/app/settings ; wait 9 ; xy 284 100 ; wait 6 ; labels appearance ; swipe 360 1150 360 500 300 ; wait 3 ; labels appearance2 ; back ; wait 4
+e3-notif | xy 675 90 ; wait 8 ; labels notif ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 3 ; shot end-notif ; back ; wait 4
+e4-menu | xy 40 90 ; wait 6 ; labels menu ; back ; wait 4
+e5-dex | link https://riftn.com/app/trade ; wait 9 ; labels trade ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 1 ; swipe 360 1150 360 150 120 ; wait 3 ; shot end-trade ; back ; wait 4
