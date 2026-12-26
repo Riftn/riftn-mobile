@@ -155,6 +155,8 @@ type CallMedia = {
   engine: IRtcEngine; handler: IRtcEngineEventHandler; closed: boolean;
   /** Keeps the iPhone's audio session with this call until it ends. */
   audio: CallAudioHold;
+  /** A tap owns the handset route until iOS finishes restoring the session. Accessories take priority. */
+  iosRoute?: "switching" | "external" | "loudspeaker";
   remotes: Map<number, GroupRemote>; releasePresence: (() => void) | null;
   /** Re-reads who the moderators muted or removed (group calls). */
   modTimer?: ReturnType<typeof setInterval> | null;
@@ -785,6 +787,7 @@ export function useCall(): UseCallReturn {
         joinedBefore?.(connection, elapsed);
         if (!current() || !media || media.closed) return;
         setChannelJoined(true);
+        if (media.iosRoute === "external" || media.iosRoute === "loudspeaker") return;
         // The speaker switch only takes once the engine is in the channel, so
         // a choice made while it rang is applied now.
         try { media.engine.setEnableSpeakerphone(speakerRef.current); } catch (error) { log.warn("Speaker route failed", error); }
@@ -795,11 +798,29 @@ export function useCall(): UseCallReturn {
       handler.onAudioRoutingChanged = (routing) => {
         if (!current() || !media || media.closed) return;
         const code = Number(routing);
-        if (code < 0) return;
+        if (code === -1 && (media.iosRoute === "external" || media.iosRoute === "loudspeaker")) {
+          // The accessory disconnected. Read the default output without changing it.
+          media.iosRoute = undefined;
+          let enabled = false;
+          try { enabled = media.engine.isSpeakerphoneEnabled() === true; }
+          catch (error) { log.warn("Speaker route check failed", error); }
+          speakerRef.current = enabled;
+          setIsSpeakerOn(enabled);
+          return;
+        }
+        if (!Number.isInteger(code) || code < 0 || code > 10) return;
+        const handset = code === 1 || code === 3;
+        if (Platform.OS === "ios") {
+          // Restoring playAndRecord can report the previous handset route before the switch runs.
+          if (media.iosRoute === "switching" && (handset || (code === 4 && !speakerRef.current))) return;
+          // Agora 2 is a wired headset without a mic. Route 4 is an iOS loudspeaker:
+          // leave it alone on restore, but let the person switch back to the earpiece.
+          media.iosRoute = handset ? undefined : code === 4 ? "loudspeaker" : "external";
+        }
         const on = code === 3 || code === 4;
         // A queued earpiece or speaker event can predate the latest tap.
         // Fall back to the event if the engine cannot report its current route.
-        if ((code === 1 || code === 3) && on !== speakerRef.current) {
+        if (handset && on !== speakerRef.current) {
           try {
             const enabled = media.engine.isSpeakerphoneEnabled();
             if (enabled === speakerRef.current) {
@@ -842,8 +863,21 @@ export function useCall(): UseCallReturn {
         };
       }
       const audio = holdCallAudio(() => {
-        if (!media || media.closed) return;
-        try { media.engine.setEnableSpeakerphone(speakerRef.current); } catch (error) { log.warn("Speaker route failed", error); }
+        if (!media || media.closed || media.iosRoute === "external" || media.iosRoute === "loudspeaker") return;
+        media.iosRoute = undefined;
+        try {
+          const result = media.engine.setEnableSpeakerphone(speakerRef.current);
+          if (result >= 0) return;
+          log.warn("Speaker route failed", result);
+        } catch (error) { log.warn("Speaker route failed", error); }
+        // A refused switch may produce no route event. Read back the actual output for the next tap.
+        try {
+          const enabled = media.engine.isSpeakerphoneEnabled();
+          if (typeof enabled !== "boolean") return;
+          speakerRef.current = enabled;
+          setIsSpeakerOn(enabled);
+          if (!enabled) media.engine.setDefaultAudioRouteToSpeakerphone(false);
+        } catch (error) { log.warn("Speaker route check failed", error); }
       });
       media = { engine, handler, audio, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: publishCamera };
       mediaRef.current = media;
@@ -1325,13 +1359,15 @@ export function useCall(): UseCallReturn {
     return true;
   }, [refreshModeration]);
   const toggleSpeaker = useCallback(() => {
-    const engine = mediaRef.current?.engine;
-    if (!currentCallRef.current) return;
+    const media = mediaRef.current;
+    if (!currentCallRef.current || media?.iosRoute === "external") return;
     speakerRef.current = !speakerRef.current;
-    if (engine) {
-      engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
+    if (media) {
+      if (Platform.OS === "ios") media.iosRoute = "switching";
+      try { media.engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current); }
+      catch (error) { log.warn("Default speaker route failed", error); }
       // On iPhone the switch only works on a session that can record, so that is put right first.
-      if (!mediaRef.current?.audio.restore()) engine.setEnableSpeakerphone(speakerRef.current);
+      if (!media.audio.restore()) media.engine.setEnableSpeakerphone(speakerRef.current);
     }
     setIsSpeakerOn(speakerRef.current);
   }, []);
