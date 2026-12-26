@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { setDubMix, useDubMix } from '../../libs/dub-mix';
 import SheetGlass from '../ui/SheetGlass';
+import Icon from '../ui/Icon';
 
 interface Props {
   visible: boolean;
@@ -30,7 +31,7 @@ export default function DubVolumeSheet({ visible, onClose, muted, onToggleMute, 
           <View style={styles.header}>
             <Text style={styles.title}>{t('dub.audio')}</Text>
             <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-              <Text style={styles.close}>×</Text>
+              <Icon name="X" size={20} color="#fff" />
             </Pressable>
           </View>
           {(['voice', 'original'] as const).map((track) => {
@@ -62,7 +63,6 @@ const styles = StyleSheet.create({
   panel: { width: '100%', maxWidth: 480, alignSelf: 'center', overflow: 'hidden', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  close: { color: '#fff', fontSize: 28 },
   track: { marginTop: 20 },
   label: { color: '#fff', fontSize: 14 },
   value: { color: '#ddd', fontSize: 14, fontVariant: ['tabular-nums'] },

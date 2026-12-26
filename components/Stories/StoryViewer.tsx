@@ -929,6 +929,9 @@ export default function StoryViewer({
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
       <Animated.View testID="story-backdrop" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]} />
+      {/* The turning page gets a layer of its own: iPhones sort turned layers beside
+          each other by depth, and the black behind it covered half of the turn. */}
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none" collapsable={false}>
       <Animated.View testID="story-page" style={[StyleSheet.absoluteFill, styles.cubeFace, { transform: [{ translateY: dragY }, ...cubeTurn(turn, authorIdx, width)] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
@@ -1333,6 +1336,7 @@ export default function StoryViewer({
           />
         ) : null}
       </Animated.View>
+      </View>
       {[near - 1, near, near + 1].map((at) => {
         const person = list[at];
         if (!person) return null;

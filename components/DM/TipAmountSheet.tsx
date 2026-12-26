@@ -30,6 +30,7 @@ import { formatCompactNumber } from "../../libs";
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
 
@@ -159,7 +160,7 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={{ flex: 1 }}
         >
           <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
@@ -305,6 +306,7 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
                 </TouchableOpacity>
               </View>
             </View>
+            <KeyboardSpace />
           </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

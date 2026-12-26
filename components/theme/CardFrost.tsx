@@ -8,11 +8,18 @@ import { pagerPageIntersectsViewport } from '../../libs/pagerVisibility';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useSceneText } from '../../theme/sceneText';
 import { OnPaneContext } from '../page/openPage';
+import { FrostRest } from './frostRest';
 
 /** `landed` counts the slides that have ended: a reading taken with the last step of one is a frame early, and left the pane half blurred. */
 export const FrostPage = createContext<{ index: number; progress: SharedValue<number>; landed: SharedValue<number> } | null>(null);
 /** Set by a list that carries its rows' frost with its own scroll (hooks/useFrostFollow). */
 export const FrostFollowContext = createContext<FrostFollow | null>(null);
+
+/** Reads the place again once the layer around it has come to rest. */
+function usePlaceAtRest(place: () => void) {
+  const rest = useContext(FrostRest);
+  useEffect(() => { if (rest) place(); }, [rest, place]);
+}
 
 /** How much of the card's own tint stays over the frost. Web's phone cards
  *  sit near 45% smoke over a 24px blur; the app's tints run 70-86%, so this
@@ -81,6 +88,7 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
   // Never read a UI shared value from JS or invalidate every other card
   // when a recycled row changes size.
   const onLayout = useCallback(() => { layout.value = ++revision.current; }, [layout]);
+  usePlaceAtRest(onLayout);
   useImperativeHandle(placer, () => ({ place: onLayout }), [onLayout]);
   return (
     <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
@@ -104,6 +112,7 @@ function StillPicture({ frost, placer }: { frost: ShownFrost; placer?: Ref<Frost
     });
   }, []);
   useLayoutEffect(place, [place]);
+  usePlaceAtRest(place);
   useImperativeHandle(placer, () => ({ place }), [place]);
   const height = Math.max(frost.height, at?.height ?? 0);
   return (
@@ -181,6 +190,7 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
     readAcross();
     row.current?.place();
   }, [readAcross]);
+  usePlaceAtRest(onLayout);
   useImperativeHandle(placer, () => ({ place: onLayout }), [onLayout]);
   return (
     <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>

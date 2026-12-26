@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -31,6 +32,7 @@ import { useCorrectionActions } from "../../hooks/useTranscriptCorrections";
 import useKeyboard from "../../hooks/useKeyboard";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 const MAX_TEXT = 500;
 
@@ -86,10 +88,10 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
       <GestureHandlerRootView style={{ flex: 1 }}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.wrap}
       >
-        <DraggableSheet onPullClose={onClose} style={[styles.sheet, { paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16) }]}>
+        <DraggableSheet onPullClose={onClose} style={[styles.sheet, { paddingBottom: kbUp && Platform.OS === "ios" ? 20 : Math.max(20, insets.bottom + 16) }]}>
           <DrawerSurface />
           <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10 }}>
           <View style={styles.header}>
@@ -136,7 +138,8 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
             </>
           )}
         </SheetScrollView>
-</DraggableSheet>
+        <KeyboardSpace />
+        </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </SheetModal>

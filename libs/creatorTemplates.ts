@@ -103,7 +103,7 @@ export const TEMPLATE_GROUP_KEYS: Record<string, string> = {
   Ads: 'creator.presetGroupAds',
   Brand: 'creator.presetGroupBrand',
   Camera: 'creator.presetGroupCamera',
-  Characters: 'copy.6fac39e2845b',
+  Characters: 'viralTemplates.characters',
   Commercial: 'creator.presetGroupCommercial',
   Design: 'creator.presetGroupDesign',
   Effects: 'creator.presetGroupEffects',

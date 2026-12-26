@@ -28,7 +28,7 @@ import Avatar from '../components/common/Avatar';
 import { useUser, useAuthState, useAuthActions } from '../context/AuthContext';
 import { useGateToHome } from '../hooks/useGateToHome';
 import { useProfileViewWriter } from '../hooks/useSaveProfileView';
-import { apiClient, toastSuccess, toastError } from '../libs';
+import { apiClient, toastError } from '../libs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createLogger } from '../libs/logger';
 import { openExternalLink } from '../libs/links.utils';
@@ -114,7 +114,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     async (visible: boolean) => {
       try {
         await setNewMemberOptedOut(!visible);
-        toastSuccess(visible ? t('settings.newMemberShown') : t('settings.newMemberHidden'));
       } catch {
         toastError(t('settings.failedUpdateSetting'));
       }
@@ -334,7 +333,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       await AuthService.updateProfile(
         mergedCustoms ? { ...updates, customs: JSON.stringify(mergedCustoms) } : updates
       );
-      toastSuccess(t('settings.privacySettingUpdated'));
     } catch (error) {
       logger.error('Failed to update setting', error);
       toastError(error, t('settings.failedUpdateSetting'));
@@ -405,7 +403,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setSaving(true);
     try {
       await writeProfileView(defaultProfileView ? { defaultProfileView, profileViewOthers } : { profileViewOthers });
-      toastSuccess(t('settings.privacySettingUpdated'));
     } catch (error) {
       toastError(error, t('settings.failedUpdateSetting'));
     } finally {

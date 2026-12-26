@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 import ExportSheet from "../../components/editor/ExportSheet";
 
+jest.mock("../../components/ui/KeyboardSpace", () => ({ __esModule: true, default: () => null, useKeyboardSpace: () => ({ value: 0 }), useKeyedHeight: () => null }));
 jest.mock("../../components/ui/SheetModal", () => ({ __esModule: true, default: "Modal" }));
 jest.mock('../../components/ui/CustomSwitch', () => ({ __esModule: true, default: require('react-native').Switch }));
 jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: 'GestureRoot' }));

@@ -64,6 +64,7 @@ import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../../hooks/useAppTok
 import { getMyAppTokens, payPpvWithAppTokens } from "../../services/app-tokens.service";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 import { errorLine } from "../../libs/friendly-error";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
 
@@ -411,7 +412,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
         {/* Keep the sheet in normal flex layout so keyboard avoidance can move
             it. Padding cannot reposition an absolute-bottom child on Android. */}
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={{ flex: 1 }}
         >
         <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
@@ -533,6 +534,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               </Animated.Text>
             </View>
           )}
+          <KeyboardSpace />
         </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

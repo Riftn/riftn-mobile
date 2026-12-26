@@ -6,6 +6,7 @@ import Icon from "../ui/Icon";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
 import { getAvatarUrl } from "../../libs/misc";
 import type { PhotoTag } from "../../services/photo-tags.service";
+import KeyboardSpace from "../ui/KeyboardSpace";
 
 const MAX_TAGS = 20;
 
@@ -180,6 +181,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
             </View>
           ))}
         </ScrollView>
+        <KeyboardSpace />
       </View>
     </Modal>
   );

@@ -20,6 +20,8 @@ interface Props {
   fit?: "cover" | "contain";
   /** The picture on the card that was tapped: there from the first moment, while `uri` is still decoded at this size. */
   card?: OpenFrom;
+  /** The picture is on screen, or will not come. */
+  onShown?: () => void;
 }
 
 function CardPicture({ card, fills }: { card: OpenFrom; fills: boolean }) {
@@ -32,7 +34,7 @@ function CardPicture({ card, fills }: { card: OpenFrom; fills: boolean }) {
   );
 }
 
-const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false, fit, card }) => {
+const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false, fit, card, onShown }) => {
   const [failed, setFailed] = useState(false);
   // A wide live never fills the screen. Its cover filled it anyway, so every
   // wide live opened tall and then turned. Drawn once its shape is known.
@@ -53,7 +55,8 @@ const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false, fit, card }) =
             transition={still || ownCard ? 0 : 120}
             cachePolicy="memory-disk"
             onLoad={({ source }) => { if (uri) setOwnFit({ uri, fit: source.height > source.width ? "cover" : "contain" }); }}
-            onError={() => setFailed(true)}
+            onDisplay={onShown}
+            onError={() => { setFailed(true); onShown?.(); }}
           />
           <View style={[StyleSheet.absoluteFill, styles.dim]} />
         </>

@@ -3065,7 +3065,7 @@
     "community": "Önce topluluk. Her zaman."
   },
   "viralTemplates": {
-    "title": "Sıradaki viral anını bul.",
+    "title": "Efektler",
     "intro": "Bir efekt veya karakter seç, sonra fotoğrafını ekle.",
     "browse": "{{count}} şablonun tümünü gör",
     "featured": "Öne çıkanlara dön",
@@ -3080,18 +3080,16 @@
     "sports": "Spor",
     "products": "Ürünler",
     "seasonal": "Mevsimlik",
-    "results": "{{count}} şablon",
     "empty": "Eşleşen şablon yok. Başka arama veya kategori dene.",
     "more": "Daha fazla göster",
     "source": "Örnek videoların kaynağı",
-    "ready": "{{name}} seçildi. 5 saniyelik video için bir fotoğraf ekle. Kadraj fotoğrafını izler.",
+    "ready": "5 saniyelik video için bir fotoğraf ekle.",
     "chooseFirst": "Oluşturmadan önce bir efekt seç.",
     "back": "Şablonlara dön",
     "close": "Şablonları kapat",
-    "eyebrow": "{{count}} video şablonu",
     "use": "Bu şablonu kullan",
     "motion": "Bu hareketi kopyala",
-    "motionReady": "{{name}} seçildi. Klipteki hareketleri yapmak için fotoğrafını ekle."
+    "motionReady": "Klipteki hareketleri yapmak için fotoğrafını ekle."
   },
   "maboroshiShowcase": {
     "title": "Senin sahnen. Farklı bir sen.",
@@ -3921,7 +3919,6 @@
     "pushNotificationsDeviceDesc": "Cihazınıza bildirim gönder",
     "pushNotificationsDisabled": "Anlık Bildirimler Devre Dışı",
     "tapEnableSystemSettings": "Sistem ayarlarından etkinleştirmek için dokunun",
-    "enableNotificationChannels": "Bildirim kanallarını Ana Kontroller bölümünden açın",
     "enableDevicePush": "Anlık bildirimleri sistem ayarlarından etkinleştirin",
     "pushNotRegistered": "Bildirimler bu telefona ulaşamıyor",
     "pushNotRegisteredDesc": "Düzeltmek için riftn.com/apk adresinden en son sürümü yükleyin.",
@@ -3971,7 +3968,6 @@
     "pendingFollowRequestPlural": "{{count}} bekleyen takip isteğiniz var.",
     "acceptAllGoPublic": "Tümünü Kabul Et ve Herkese Aç",
     "declineAllGoPublic": "Tümünü Reddet ve Herkese Aç",
-    "privacySettingUpdated": "Gizlilik ayarı güncellendi",
     "noneBlocked": "Hiçbiri engellenmedi",
     "signingOut": "Çıkış yapılıyor…",
     "signOutFailed": "Çıkış yapılamadı.",
@@ -4058,8 +4054,6 @@
     "freeDmSelected": "Seçildi",
     "freeDmGrantFailed": "Erişim verilemedi",
     "freeAccessListDesc": "Bu kişiler sana ücretsiz yazabilir.",
-    "newMemberShown": "Yeni üye olarak gösteriliyor",
-    "newMemberHidden": "Yeni üyelerden gizlendi",
     "signInTv": "Bir TV'de oturum aç",
     "signInTvDesc": "Televizyonunuzda görünen kodu yazın",
     "tvApp": "TV uygulamasını edin",
@@ -4154,9 +4148,9 @@
     },
     "smsNotificationsDesc": "Önemli olanları kısa mesaj olarak alın",
     "smsNotificationsNeedsNumber": "Başlamak için bir telefon numarası ekleyin ve doğrulayın",
-    "smsNotificationsEmpty": "Krediniz bitti — kısa mesaj almaya devam etmek için para ekleyin",
+    "smsNotificationsEmpty": "Token kalmadı. Kısa mesaj almaya devam etmek için yükleyin",
     "smsUnavailable": "Kısa mesaj bildirimleri şu anda kullanılamıyor",
-    "smsUnlockExplainer": "Bakiyenin süresi dolmaz.",
+    "smsUnlockExplainer": "Süreleri dolmaz.",
     "smsPricesHeading": "Bir mesajın maliyeti",
     "smsBand": {
       "domestic": "Birleşik Krallık",
@@ -4254,9 +4248,8 @@
     "badgeDelegationNoBadge": "Delegasyon slotları bir staking rozeti ile birlikte gelir. Bir tane kazanmak için Riftn tokenlarını stake edin.",
     "badgeDelegationEarn": "Bir rozet kazanmak için Riftn tokenlarını stake edin ve tırmandığınız her seviye için bir slot ile birlikte gelir.",
     "smsNotificationsDescReady": "{{phone}} adet token gönderildi — her biri {{dhb}} token, yaklaşık {{count}} kaldı",
-    "smsNotificationsLocked": "{{dhb}} token (${{usd}}) ile kilidi açın",
-    "smsDialogIntro": "SMS'ler burada yüklediğin tokenlarla ödenir.",
-    "smsUnlockPrice": "{{dhb}} token (${{usd}}) metinlerin kilidini açar ve ilk bakiyeniz olur.",
+    "smsNotificationsLocked": "Başlamak için {{dhb}} token (${{usd}})",
+    "smsUnlockPrice": "{{dhb}} token (${{usd}}) kısa mesajları açar ve ilk bakiyeniz olur.",
     "smsPricePerMessage": "{{dhb}} token (${{usd}})",
     "smsDepositAction": "{{dhb}} token gönder",
     "smsNeedDhb": "Metin bildirimlerinin kilidini açmak için {{dhb}} tokene ihtiyacınız var.",
@@ -8190,8 +8183,8 @@
     "chars_other": "{{count}} karakter",
     "sorts": {
       "newest": "En yeni",
-      "priceAsc": "Fiyat ↑",
-      "priceDesc": "Fiyat ↓",
+      "priceAsc": "En düşük fiyat",
+      "priceDesc": "En yüksek fiyat",
       "shortest": "En kısa"
     },
     "bands": {
@@ -8467,8 +8460,8 @@
     "clearSearch": "Aramayı temizle",
     "sorts": {
       "newest": "En yeni",
-      "priceAsc": "Fiyat ↑",
-      "priceDesc": "Fiyat ↓",
+      "priceAsc": "En düşük fiyat",
+      "priceDesc": "En yüksek fiyat",
       "followers": "Takipçi",
       "uploads": "Yükleme"
     },
@@ -9960,9 +9953,7 @@
     "logInToChat": "Sohbet için giriş yapın",
     "locationPlaceholder": "Bir yer ya da bağlantı ekleyin",
     "location": "Konum",
-    "interestedWithCount": "İlgileniyorum ({{count}})",
     "guests": "Konuklar",
-    "goingWithCount": "Katılıyorum ({{count}})",
     "eventNamePlaceholder": "Etkinliğinize bir ad verin",
     "eventName": "Etkinlik adı *",
     "entryFeeCoins_other": "{{count}} Coin giriş ücreti",
@@ -16548,7 +16539,6 @@
   },
   "creatorPacks": {
     "title": "Paketler",
-    "subtitle": "Rozet sahipleri yaptı. Sohbet, yorum ve tepkilerde kullanmak için paket ekle.",
     "tabStickers": "Çıkartmalar",
     "tab": {
       "emoji": "Emoji",
@@ -16571,7 +16561,6 @@
     "pack": "Paket",
     "newPackOption": "+ Yeni paket",
     "packNamePlaceholder": "Paket adı",
-    "yourTier": "{{tier}} rozeti: her türden {{packs}} paket, her birinde en fazla {{emoji}} emoji, {{stickers}} çıkartma veya {{gifs}} GIF.",
     "tierTable": "Her rozet seviyesi ne kazanır",
     "tierTableHint": "Diğer sütunlar bir pakete kaç öğe sığdığını gösterir. Seviyen düşse de paketlerin kalır.",
     "col": {
@@ -16598,8 +16587,6 @@
     "removeFromPicker": "Seçicimden kaldır",
     "addedToPicker": "Paket seçicinize eklendi",
     "removedFromPicker": "Paket seçicinizden kaldırıldı",
-    "copyLink": "Bağlantıyı kopyala",
-    "linkCopied": "Bağlantı kopyalandı",
     "rename": "Yeniden adlandır",
     "save": "Kaydet",
     "deletePack": "Paketi sil",
@@ -22969,7 +22956,7 @@
     "pinnedToast": "En üste sabitlendi",
     "unpinnedToast": "Sabitleme kaldırıldı",
     "deletedTop": "Klasör silindi. İçindekiler Kaydedilen mesajlara geri döndü",
-    "emptyFolder": "Bu klasör boş. Buraya taşımak için kayıtlı bir mesajın menüsünü kullan",
+    "emptyFolder": "Bu klasör boş",
     "move": "Taşı",
     "copyText": "Metni kopyala",
     "copied": "Kopyalandı",
@@ -23788,7 +23775,7 @@
   "square": {
     "title": "Halk Meydanı",
     "enter": "İçeri gir",
-    "entryHint": "Canlı bir 3B mekân. Dinle ya da dev hologram olarak sun.",
+    "entryHint": "Dinlemek ya da sunmak için canlı bir 3B mekân.",
     "here": "{{people}} kişi burada"
   },
   "postShot": {

@@ -15,22 +15,20 @@ describe("Live TV layout", () => {
   // child drawn outside its parent's bounds.
   it("keeps search and the filter chip in the top row", () => {
     expect(source).toContain("<TVTopBar");
-    expect(source).toMatch(/top=\{insets\.top \+ BAR_HEIGHT\}/);
+    expect(source).toContain("top={BAR_HEIGHT}");
     expect(source).not.toContain("<Modal");
   });
 
-  // The player is an edge-to-edge Modal: on Android the keyboard height leaves
-  // out the nav bar, so dropping the nav-bar padding put the chat input that far
-  // under the keyboard. Only iOS, whose keyboard height includes the home
-  // indicator, may drop it.
-  it("keeps the chat composer nav-bar padding on Android while typing", () => {
+  // The page already sits between the clock and the bottom edge. Android's
+  // keyboard height starts above the nav bar, and only the iPhone's counts the
+  // home indicator, so only there is that strip taken off once.
+  it("lifts the page by the room the keyboard really takes from it", () => {
     expect(source).toMatch(/import \{[^}]*\bPlatform\b[^}]*\} from "react-native"/);
-    expect(source).toContain('bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}');
-    expect(source).not.toContain("bottomInset={kbVisible ? 0 : insets.bottom}");
-  });
-
-  it("lifts the player by the raw keyboard height only once", () => {
-    expect(source).toContain("marginBottom: kbVisible ? kbHeight : 0");
+    expect(source).toContain('const edge = Platform.OS === "ios" ? insets.bottom : 0;');
+    expect(source).toContain("const lift = kbVisible ? Math.max(0, kbHeight - edge) : 0;");
+    expect(source).toContain("marginBottom: lift");
+    expect(source).not.toContain("bottomInset=");
+    expect(source).not.toContain("paddingTop: insets.top");
   });
 
   // Opened on one channel, the page used to start the first channel of the list

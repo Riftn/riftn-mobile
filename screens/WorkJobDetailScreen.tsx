@@ -67,6 +67,7 @@ import {
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { PersonName } from "../components/common/PersonName";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import KeyboardSpace from "../components/ui/KeyboardSpace";
 
 const num = (n: number, max = 4) =>
   (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: max });
@@ -304,15 +305,14 @@ export default function WorkJobDetailScreen() {
               </View>
             </View>
 
-            <Text style={styles.dim}>{t(job.fund_tx_hash?'work.integrity.escrowFunded':job.status==='draft'?'work.integrity.draftReady':'work.integrity.reputationNotice')}</Text>
+            <Text style={styles.jobTitle}>{translatedText?.title ?? job.title}</Text>
+            <Text style={[styles.dim, { marginTop: 6 }]}>{t(job.fund_tx_hash?'work.integrity.escrowFunded':job.status==='draft'?'work.integrity.draftReady':'work.integrity.reputationNotice')}</Text>
             {isPoster && job.status==='draft' && <View style={{gap:10,marginVertical:12}}>
               <Text style={styles.rowBody}>{t('work.integrity.reputationNotice')}</Text>
               <Pressable disabled={publishMutation.isPending} onPress={()=>publishMutation.mutate(job.id)} style={[styles.primaryBtn,publishMutation.isPending&&styles.disabled]}>
                 <Text style={styles.primaryBtnText}>{t('work.integrity.publish')}</Text>
               </Pressable>
             </View>}
-
-            <Text style={styles.jobTitle}>{translatedText?.title ?? job.title}</Text>
             <Text style={styles.jobDesc}>{translatedText?.description ?? job.description}</Text>
             {contract && /\p{L}/u.test(`${job.title} ${job.description}`) && (
               <View style={styles.jobTranslate}>
@@ -829,7 +829,7 @@ export default function WorkJobDetailScreen() {
       >
         {/* The edge-to-edge Android dialog window ignores adjustResize, so the
             centred card sat under the keyboard the autofocus raised. */}
-        <KeyboardAvoidingView behavior="padding" style={styles.modalBackdrop}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalBackdrop}>
           <ThemePanel solid style={styles.modalCard}>
             <Text style={styles.modalTitle}>{t("work.detail.rejectionReason")}</Text>
             <TextInput
@@ -865,6 +865,7 @@ export default function WorkJobDetailScreen() {
               </Pressable>
             </View>
           </ThemePanel>
+          <KeyboardSpace bare />
         </KeyboardAvoidingView>
       </Modal>
       <DeHubRefreshMark refreshing={isRefetching} />

@@ -60,7 +60,6 @@ import {
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
 import { SettingTitle, SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
-import { revealSetting } from '../libs/settings-search';
 import { useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('NotificationSettings');
@@ -608,21 +607,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             </View>
           </View>
         </SettingsAnchor>
-
-        {/* Phone-level push being off already has its own row at the top. */}
-        {((pushPermissionGranted && !prefs.pushEnabled) || !prefs.inAppEnabled) && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => revealSetting('master-controls')}
-            className="mt-4 flex-row items-center justify-between rounded-xl bg-white/5 p-3"
-            style={openRow}
-          >
-            <Text className="flex-1 text-sm text-white mr-2">
-              {t('settings.enableNotificationChannels')}
-            </Text>
-            <Icon name="ChevronRight" size={16} color="#8B8D90" />
-          </TouchableOpacity>
-        )}
 
         {CATEGORIES.map(category => (
           <SettingsAnchor key={category.key} id={'notify-' + category.key}>

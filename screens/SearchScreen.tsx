@@ -334,7 +334,7 @@ const SearchScreen: React.FC = () => {
   // when someone reaches back for the query.
   const {
     headerHeight,
-    onHeaderLayout,
+    takeHeaderHeight,
     headerRef,
     scrollHandler,
     showHeader,
@@ -1458,7 +1458,7 @@ const SearchScreen: React.FC = () => {
 
       {/* Declared after the content on purpose: it is positioned over the
           lists, and on Android sibling order decides what draws on top. */}
-      <View ref={headerRef} style={styles.header} onLayout={onHeaderLayout}>
+      <View ref={headerRef} style={styles.header}>
         {/* Web's Explore island: title, icon tabs, then the search box and its
             filter square, all in one capsule that stays pinned while the
             results scroll underneath. */}
@@ -1551,6 +1551,7 @@ const SearchScreen: React.FC = () => {
             </>
           }
           drawerOpen={filterPanelVisible}
+          onRestHeight={takeHeaderHeight}
         >
           <PageTabs
             iconOnly
@@ -1568,6 +1569,8 @@ const SearchScreen: React.FC = () => {
               post type, and search results carry no access flags. */}
           <FeedFilterPanel
             visible
+            embedded
+            fit
             filters={filters}
             onFiltersChange={setFilters}
             categories={categories}

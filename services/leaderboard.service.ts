@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 import env from '../config/env';
 import { getAuthToken } from '../libs/auth.utils';
 import { tokenRefreshManager } from '../libs/token-refresh';
+import { rememberPeople } from '../libs/known-people';
 
 export type LeaderboardSortMode =
   | 'holdings'
@@ -76,6 +77,7 @@ function memoryKey(sort: string, period: string): string {
 }
 
 function remember(key: string, data: LeaderboardData, timestamp: number) {
+  rememberPeople(data.result.byWalletBalance);
   // Re-insert so the key moves to the newest position, then drop the oldest.
   sortCaches.delete(key);
   sortCaches.set(key, { data, timestamp });

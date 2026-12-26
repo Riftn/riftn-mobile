@@ -346,8 +346,9 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
             <Text style={[styles.filterText, period === value && styles.filterTextActive]}>{copy[value]}</Text>
           </TouchableOpacity>
         ))}
-        {!!person && <TouchableOpacity accessibilityRole="button" style={styles.filterChip} onPress={() => onPerson("")}>
-          <Text style={styles.filterText}>{shortWallet(person)} ×</Text>
+        {!!person && <TouchableOpacity accessibilityRole="button" style={[styles.filterChip, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPerson("")}>
+          <Text style={styles.filterText}>{shortWallet(person)}</Text>
+          <Icon name="X" size={14} color="#fff" />
         </TouchableOpacity>}
         {(searching || filter !== "all") && (
           <TouchableOpacity accessibilityRole="button" style={styles.filterChip} onPress={() => {

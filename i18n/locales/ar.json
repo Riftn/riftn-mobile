@@ -2210,7 +2210,7 @@
     "community": "المجتمع أولًا. دائمًا."
   },
   "viralTemplates": {
-    "title": "اعثر على لحظتك الرائجة القادمة.",
+    "title": "تأثيرات",
     "intro": "اختر تأثيرًا أو شخصية، ثم أضف صورتك.",
     "browse": "تصفح القوالب الـ {{count}}",
     "featured": "العودة إلى المختارات",
@@ -2225,18 +2225,16 @@
     "sports": "رياضة",
     "products": "منتجات",
     "seasonal": "موسمي",
-    "results": "{{count}} قالب",
     "empty": "لا توجد قوالب مطابقة. جرّب بحثاً أو فئة أخرى.",
     "more": "عرض المزيد",
     "source": "أمثلة الفيديو من",
-    "ready": "تم اختيار {{name}}. أضف صورة واحدة لإنشاء فيديو مدته 5 ثوانٍ. يتبع الإطار صورتك.",
+    "ready": "أضف صورة واحدة لإنشاء فيديو مدته 5 ثوانٍ.",
     "chooseFirst": "اختر تأثيراً قبل الإنشاء.",
     "back": "العودة إلى القوالب",
     "close": "إغلاق القوالب",
-    "eyebrow": "{{count}} قالب فيديو",
     "use": "استخدم هذا القالب",
     "motion": "انسخ هذه الحركة",
-    "motionReady": "تم اختيار {{name}}. أضف صورتك لتؤدي الحركة في هذا المقطع."
+    "motionReady": "أضف صورتك لتؤدي الحركة في هذا المقطع."
   },
   "maboroshiShowcase": {
     "title": "مشهدك. نسخة مختلفة منك.",
@@ -3066,7 +3064,6 @@
     "pushNotificationsDeviceDesc": "إرسال الإشعارات إلى جهازك",
     "pushNotificationsDisabled": "إشعارات الدفع معطّلة",
     "tapEnableSystemSettings": "اضغط للتفعيل من إعدادات النظام",
-    "enableNotificationChannels": "فعّل قنوات الإشعارات من عناصر التحكم الرئيسية",
     "enableDevicePush": "فعّل الإشعارات الفورية من إعدادات النظام",
     "pushNotRegistered": "لا يمكن للإشعارات الوصول إلى هذا الهاتف",
     "pushNotRegisteredDesc": "ثبّت أحدث إصدار من riftn.com/apk لإصلاح ذلك.",
@@ -3116,7 +3113,6 @@
     "pendingFollowRequestPlural": "لديك {{count}} طلبات متابعة معلقة.",
     "acceptAllGoPublic": "قبول الكل والتحول إلى عام",
     "declineAllGoPublic": "رفض الكل والتحول إلى عام",
-    "privacySettingUpdated": "تم تحديث إعداد الخصوصية",
     "noneBlocked": "لا يوجد محظورون",
     "signingOut": "جارٍ تسجيل الخروج…",
     "signOutFailed": "فشل تسجيل الخروج.",
@@ -3203,8 +3199,6 @@
     "freeDmSelected": "تم الاختيار",
     "freeDmGrantFailed": "تعذّر منح الوصول",
     "freeAccessListDesc": "يمكن للأشخاص هنا مراسلتك دون دفع.",
-    "newMemberShown": "تظهر كعضو جديد",
-    "newMemberHidden": "مخفي عن الأعضاء الجدد",
     "signInTv": "تسجيل الدخول على تلفاز",
     "signInTvDesc": "اكتب الرمز الظاهر على التلفاز",
     "tvApp": "احصل على تطبيق التلفاز",
@@ -3286,9 +3280,9 @@
     "smsNotifications": "الإشعارات النصية",
     "smsNotificationsDesc": "احصل على الرسائل المهمة كرسالة نصية",
     "smsNotificationsNeedsNumber": "إضافة رقم هاتف والتحقق منه للبدء",
-    "smsNotificationsEmpty": "نفد الرصيد — قم بتعبئة الرصيد للاستمرار في تلقي الرسائل النصية",
+    "smsNotificationsEmpty": "نفدت الرموز. اشحن للاستمرار في تلقي الرسائل النصية",
     "smsUnavailable": "الإشعارات النصية غير متوفرة في الوقت الحالي",
-    "smsUnlockExplainer": "الرصيد لا تنتهي صلاحيته.",
+    "smsUnlockExplainer": "لا تنتهي صلاحيتها أبدًا.",
     "smsPricesHeading": "كم تكلف الرسالة",
     "smsBand": {
       "domestic": "المملكة المتحدة",
@@ -3399,9 +3393,8 @@
     "badgeDelegationNoBadge": "تأتي خانات التفويض مع شارة تخزين. قم بتخزين رموز Riftn لكسب واحدة.",
     "badgeDelegationEarn": "قم بتخزين رموز Riftn لكسب شارة، وتأتي مع خانة لكل مستوى تتسلقه.",
     "smsNotificationsDescReady": "تم الإرسال إلى {{phone}} — {{dhb}} رموز لكل منها، متبقي حوالي {{count}}",
-    "smsNotificationsLocked": "افتح باستخدام {{dhb}} رموز (${{usd}}) من الرصيد",
-    "smsDialogIntro": "تُدفع الرسائل النصية من التوكنات التي تشحنها هنا.",
-    "smsUnlockPrice": "{{dhb}} رموز (${{usd}}) تفتح النصوص وتصبح رصيدك الأول.",
+    "smsNotificationsLocked": "{{dhb}} رمز (${{usd}}) للبدء",
+    "smsUnlockPrice": "{{dhb}} رمز (${{usd}}) تفعّل الرسائل النصية وتصبح رصيدك الأول.",
     "smsPricePerMessage": "{{dhb}} رموز (${{usd}})",
     "smsDepositAction": "إرسال {{dhb}} رموز",
     "smsNeedDhb": "تحتاج إلى {{dhb}} رموز لفتح إشعارات النصوص.",
@@ -7356,8 +7349,8 @@
     "chars_other": "{{count}} حرفاً",
     "sorts": {
       "newest": "الأحدث",
-      "priceAsc": "السعر ↑",
-      "priceDesc": "السعر ↓",
+      "priceAsc": "الأقل سعرًا",
+      "priceDesc": "الأعلى سعرًا",
       "shortest": "الأقصر"
     },
     "bands": {
@@ -7633,8 +7626,8 @@
     "clearSearch": "مسح البحث",
     "sorts": {
       "newest": "الأحدث",
-      "priceAsc": "السعر ↑",
-      "priceDesc": "السعر ↓",
+      "priceAsc": "الأقل سعرًا",
+      "priceDesc": "الأعلى سعرًا",
       "followers": "المتابعون",
       "uploads": "الرفعات"
     },
@@ -9129,9 +9122,7 @@
     "logInToChat": "سجّل الدخول للدردشة",
     "locationPlaceholder": "أضف مكاناً أو رابطاً",
     "location": "المكان",
-    "interestedWithCount": "مهتم ({{count}})",
     "guests": "الضيوف",
-    "goingWithCount": "سأحضر ({{count}})",
     "eventNamePlaceholder": "امنح فعاليتك اسماً",
     "eventName": "اسم الفعالية *",
     "entryFeeCoins_other": "رسوم دخول بـ {{count}} عملة",
@@ -15714,7 +15705,6 @@
   },
   "creatorPacks": {
     "title": "حزم",
-    "subtitle": "من صنع حاملي الشارات. أضف حزمة لاستخدامها في الدردشات والتعليقات والتفاعلات.",
     "tabStickers": "ملصقات",
     "tab": {
       "emoji": "رموز تعبيرية",
@@ -15737,7 +15727,6 @@
     "pack": "حزمة",
     "newPackOption": "+ حزمة جديدة",
     "packNamePlaceholder": "اسم الحزمة",
-    "yourTier": "شارة {{tier}}: {{packs}} حزمة من كل نوع، بحد أقصى {{emoji}} رمز تعبيري، {{stickers}} ملصق، أو {{gifs}} صورة GIF في كل منها.",
     "tierTable": "ما يحصل عليه كل مستوى شارة",
     "tierTableHint": "تعرض الأعمدة الأخرى عدد العناصر في الحزمة. إذا انخفض مستواك تبقى حزمك.",
     "col": {
@@ -15764,8 +15753,6 @@
     "removeFromPicker": "إزالة من منتقي العناصر الخاص بي",
     "addedToPicker": "تمت إضافة الحزمة إلى منتقي العناصر الخاص بك",
     "removedFromPicker": "تمت إزالة الحزمة من منتقي العناصر الخاص بك",
-    "copyLink": "نسخ الرابط",
-    "linkCopied": "تم نسخ الرابط",
     "rename": "إعادة تسمية",
     "save": "حفظ",
     "deletePack": "حذف الحزمة",
@@ -22170,7 +22157,7 @@
     "pinnedToast": "تم التثبيت في الأعلى",
     "unpinnedToast": "تم إلغاء التثبيت",
     "deletedTop": "تم حذف المجلد. ما كان بداخله عاد إلى الرسائل المحفوظة",
-    "emptyFolder": "هذا المجلد فارغ. استخدم قائمة الرسالة على رسالة محفوظة لنقلها إلى هنا",
+    "emptyFolder": "هذا المجلد فارغ",
     "move": "نقل",
     "copyText": "نسخ النص",
     "copied": "تم النسخ",
@@ -22997,7 +22984,7 @@
   "square": {
     "title": "ساحة اللقاءات",
     "enter": "ادخل",
-    "entryHint": "مكان ثلاثي الأبعاد مباشر. استمع أو استضف كصورة مجسمة عملاقة.",
+    "entryHint": "مكان ثلاثي الأبعاد مباشر للاستماع أو الاستضافة.",
     "here": "{{people}} هنا"
   },
   "postShot": {

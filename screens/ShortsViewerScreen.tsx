@@ -229,6 +229,7 @@ import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import WarningShortSlide from "../components/Shorts/WarningShortSlide";
 import { profileFeedParams } from "../libs/profileFeedOrigin";
+import { shortsGoOn } from "../libs/shorts-go-on";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import { useMatureContent } from "../hooks/useMatureContent";
 import { markMatureOpened, openedMature } from "../libs/openedPosts";
@@ -385,6 +386,19 @@ const AUTO_HIDE_MS = 3000;
 /** The double-tap heart, drawn above the finger that made it. */
 const TAP_HEART = 132;
 const TAP_LIFT = 72;
+
+/** Two taps, two hearts: the second leans the other way. */
+function TwoHearts({ size, tilt, color }: { size: number; tilt: number; color: string }) {
+  return (
+    <>
+      <View style={{ transform: [{ rotate: `${tilt}deg` }] }}><Icon name="Heart" size={size} color={color} fill={color} /></View>
+      <View style={{ position: "absolute", left: TAP_HEART * 0.72, top: -TAP_HEART * 0.38, transform: [{ rotate: `${-tilt}deg` }] }}>
+        <Icon name="Heart" size={size * 0.6} color={color} fill={color} />
+      </View>
+    </>
+  );
+}
+
 /** Small, upward-weighted satellites for the Love bloom. */
 const LOVE_BLOOM = [
   { x: -26, y: -99, size: 26 },
@@ -3399,19 +3413,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
                     outputRange: [0.76, 1.08, 1, 0.92],
                   }),
                 },
-                { rotate: `${tapAnimTilt}deg` },
               ],
             }}
           >
             {tapAnimReaction !== "love" && tapAnimReaction !== "like" ? (
               <Text style={{ fontSize: 100, lineHeight: TAP_HEART }}>{reactionMeta(tapAnimReaction).emoji}</Text>
             ) : (
-              <Icon
-                name="Heart"
-                size={tapAnimReaction === "love" ? TAP_HEART : 116}
-                color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
-                fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
-              />
+              <TwoHearts size={tapAnimReaction === "love" ? TAP_HEART : 116} tilt={tapAnimTilt} color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"} />
             )}
           </Animated.View>
 
@@ -4655,6 +4663,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const onwardPage = useRef<number | null>(null);
   const loadMore = useCallback(async () => {
     if (endReachedRef.current || fetchingRef.current) return;
     // Play all on a playlist: exactly the videos it was handed, nothing after.
@@ -4664,12 +4673,35 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       return;
     }
     fetchingRef.current = true;
+    // The list it was opened on has run out: a shorter one (Random, a topic, a
+    // search, someone's videos) carries on into the newest Shorts.
+    const listEnded = () => {
+      if (onwardPage.current === null && shortsGoOn(feedParams, !!home)) {
+        onwardPage.current = 0;
+        setLoadRetry((n) => n + 1);
+        return;
+      }
+      endReachedRef.current = true;
+      setNoMoreShorts(true);
+    };
     try {
+      if (onwardPage.current !== null) {
+        const res = await getShortsFeed({ page: onwardPage.current + 1, limit: 20, sortBy: "createdAt" });
+        onwardPage.current += 1;
+        const known = new Set(itemsRef.current.map((i) => String(i.tokenId ?? i.id)));
+        const unique = res.result.filter((i) => !known.has(String(i.tokenId ?? i.id)));
+        if (unique.length) {
+          itemsRef.current = [...itemsRef.current, ...unique];
+          setItems((prev) => [...prev, ...unique]);
+        }
+        if (!res.pagination?.hasMore) listEnded();
+        else if (!unique.length) setLoadRetry((n) => n + 1);
+        return;
+      }
       if (brainrotRef.current) {
         const { items: next, done } = await brainrotRef.current.next();
         if (done) {
-          endReachedRef.current = true;
-          setNoMoreShorts(true);
+          listEnded();
         }
         setItems((prev) => {
           const existingIds = new Set(prev.map((i) => String(i.tokenId ?? i.id)));
@@ -4705,8 +4737,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           }
           // Out of pages, or the tapped video never turned up in the first few.
           if (!res.pagination?.hasMore || (!profilePastRef.current && nextPage >= 5)) {
-            endReachedRef.current = true;
-            setNoMoreShorts(true);
+            listEnded();
             break;
           }
           if (unique.length) break;
@@ -4759,8 +4790,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           });
         }
         if (!res.pagination?.hasMore) {
-          endReachedRef.current = true;
-          setNoMoreShorts(true);
+          listEnded();
           break;
         }
         if (unique.length && (!home || home.following || unique.some(publicPost))) break;

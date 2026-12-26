@@ -105,6 +105,10 @@ export default function NftMarketProScreen() {
   }, [search]);
 
   const listView = tab === "collections" && !slug;
+  // Once seen, the list stays under whatever is opened over it: coming back
+  // finds the same place and the same pictures instead of the top of a new list.
+  const [listed, setListed] = useState(listView);
+  if (listView && !listed) setListed(true);
   const rankings = useRankings(board, period, query, focused && listView);
   useRouteBusy(rankings.isLoading);
   const riftnRow = useRiftnRow(focused);
@@ -140,41 +144,54 @@ export default function NftMarketProScreen() {
           />
         )}
       />
-      {tab === "activity" ? (
-        <Tape active={focused} />
-      ) : openSlug ? (
-        <CollectionPane
-          key={openSlug}
-          slug={openSlug}
-          fallback={openSlug === RIFTN
-            ? { name: t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" }), image: riftnRow.image, verified: true }
-            : fromTable ?? null}
-          period={period}
-          signer={signer}
-          chainId={riftnChain ?? riftnRow.busiestChain}
-          chains={riftnRow.chains}
-          setChainId={setRiftnChain}
-          active={focused}
-        />
-      ) : (
-        <Rankings
-          rows={rows}
-          riftn={riftnRow}
-          board={board}
-          setBoard={setBoard}
-          period={period}
-          setPeriod={setPeriod}
-          search={search}
-          setSearch={setSearch}
-          loading={rankings.isLoading}
-          error={rankings.isError}
-          refreshing={rankings.isRefetching}
-          refresh={() => void rankings.refetch()}
-          watch={watch}
-          showRiftn={!query && board !== "saved"}
-          onOpen={(s) => (s === RIFTN ? setTab("riftn") : setSlug(s))}
-        />
-      )}
+      <View style={styles.flex}>
+        {listed ? (
+          <View
+            collapsable={false}
+            style={[styles.flex, !listView && styles.under]}
+            pointerEvents={listView ? "auto" : "none"}
+            accessibilityElementsHidden={!listView}
+            importantForAccessibility={listView ? "auto" : "no-hide-descendants"}
+          >
+            <Rankings
+              rows={rows}
+              riftn={riftnRow}
+              board={board}
+              setBoard={setBoard}
+              period={period}
+              setPeriod={setPeriod}
+              search={search}
+              setSearch={setSearch}
+              loading={rankings.isLoading}
+              error={rankings.isError}
+              refreshing={rankings.isRefetching}
+              refresh={() => void rankings.refetch()}
+              watch={watch}
+              showRiftn={!query && board !== "saved"}
+              onOpen={(s) => (s === RIFTN ? setTab("riftn") : setSlug(s))}
+            />
+          </View>
+        ) : null}
+        {tab === "activity" ? (
+          <View style={StyleSheet.absoluteFill}><Tape active={focused} /></View>
+        ) : openSlug ? (
+          <View style={StyleSheet.absoluteFill}>
+            <CollectionPane
+              key={openSlug}
+              slug={openSlug}
+              fallback={openSlug === RIFTN
+                ? { name: t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" }), image: riftnRow.image, verified: true }
+                : fromTable ?? null}
+              period={period}
+              signer={signer}
+              chainId={riftnChain ?? riftnRow.busiestChain}
+              chains={riftnRow.chains}
+              setChainId={setRiftnChain}
+              active={focused}
+            />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -312,7 +329,7 @@ function Row({ rank, name, image, verified, sub, price, change, onPress, star }:
 
 function CollectionPane({ slug, fallback, period, signer, chainId, chains, setChainId, active }: {
   slug: string;
-  fallback: { name: string; image: string | null; verified?: boolean } | null;
+  fallback: ({ name: string; image: string | null; verified?: boolean } & Partial<Ranked>) | null;
   period: ProPeriod;
   signer: Signer | null;
   chainId: number;
@@ -348,7 +365,10 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
   const bands = useMemo(() => depth(desk.lots), [desk.lots]);
   const bandMax = Math.max(1, ...bands.map((b) => b.count));
   const tile = Math.floor((width - 24 - 16) / 3);
-  const s = desk.stats;
+  // The list it was tapped in already showed these.
+  const s = desk.stats ?? (fallback?.floor != null
+    ? { floor: fallback.floor, unit: unitText(fallback.unit), volume: fallback.volume ?? null, volumeUnit: unitText(fallback.volumeUnit), owners: fallback.owners ?? null, change: fallback.change ?? null }
+    : null);
 
   const failText = (e: unknown) => {
     const msg = e instanceof WrongChainError
@@ -420,10 +440,10 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
       <View style={styles.stats}>
         {stat(t("nftPro.colFloor", { defaultValue: "Floor" }), `${priceText(s?.floor)} ${s?.unit ?? ""}`)}
         {stat(period === "24h" ? "1D" : period.toUpperCase(), changeText(s?.change), s?.change == null ? c.muted2 : s.change >= 0 ? c.up : c.down)}
-        {stat(t("nftPro.colTopOffer", { defaultValue: "Top offer" }), desk.book?.top != null ? `${priceText(desk.book.top)} ${unitText(desk.book.unit)}` : "—")}
+        {stat(t("nftPro.colTopOffer", { defaultValue: "Top offer" }), desk.book?.top != null ? `${priceText(desk.book.top)} ${unitText(desk.book.unit)}` : !desk.book && fallback?.offer != null ? `${priceText(fallback.offer)} ${unitText(fallback.offerUnit)}` : "—")}
         {stat(t("nftPro.volume"), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : "—")}
         {stat(t("nftPro.colOwners", { defaultValue: "Owners" }), s?.owners != null ? formatCount(s.owners) : "—")}
-        {stat(t("nftPro.listed", { defaultValue: "For sale" }), formatCount(buyable.length))}
+        {stat(t("nftPro.listed", { defaultValue: "For sale" }), desk.loading ? "—" : formatCount(buyable.length))}
       </View>
       <View style={styles.paneTabs}>
         <Chips<"items" | "offers">
@@ -652,6 +672,7 @@ const styles = StyleSheet.create({
   tileName: { fontSize: 12, fontWeight: "700" },
   tilePrice: { fontSize: 13, fontWeight: "800", marginTop: 1, fontVariant: ["tabular-nums"] },
   check: { position: "absolute", top: 6, left: 6, width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  under: { opacity: 0 },
   skelGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 12 },
   section: { fontSize: 13, fontWeight: "800" },
   band: { flexDirection: "row", alignItems: "center", gap: 8 },

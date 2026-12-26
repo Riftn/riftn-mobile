@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 11 },
   chipIdle: { opacity: 0.6 },
   chipText: { color: "#fff", fontSize: 13, lineHeight: 19, fontWeight: "600" },
-  beam: { position: "absolute", bottom: 2, left: "50%", marginLeft: -9, width: 18, height: 2, borderRadius: 99 },
+  beam: { position: "absolute", bottom: 2, left: "30%", right: "30%", height: 2, borderRadius: 2 },
   body: { paddingHorizontal: FEED_SIDE, gap: 12 },
   empty: { paddingHorizontal: FEED_SIDE, paddingVertical: 24, alignItems: "center" },
   emptyText: { color: "rgba(255,255,255,0.6)", fontSize: 14 },

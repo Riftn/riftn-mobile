@@ -22,14 +22,13 @@ import {
   Platform,
 } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useAuthState } from "../context/AuthContext";
-import { useAppTheme } from "../context/ThemeContext";
+import { PageSection } from "../components/page/PageKit";
 import { parseDateOnly } from "../libs/date.util";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
@@ -83,8 +82,6 @@ function toISODate(d: Date): string {
 
 export default function WorkPostScreen() {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
-  const insets = useSafeAreaInsets();
   // The KeyboardAvoidingView measures itself from its parent, which already
   // includes the ScreenHeader above it; only the status-bar inset is missing.
   const keyboardOffset = useKeyboardOffset();
@@ -174,48 +171,45 @@ export default function WorkPostScreen() {
         keyboardVerticalOffset={keyboardOffset}
       >
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {step === 1 && (
-            <View style={{ gap: 10 }}>
-              {TYPE_OPTIONS.map((option) => {
-                const active = jobType === option.id;
-                return (
-                  <Pressable
-                    key={option.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: active }}
-                    onPress={() => setJobType(option.id)}
-                    style={[styles.typeCard, active && styles.typeCardActive]}
-                  >
-                    {active && (
-                      <View pointerEvents="none" style={[styles.typeSelectionOutline, { borderColor: colors.foreground }]} />
-                    )}
-                    <View style={styles.typeIcon}>
+            <PageSection>
+              <View accessibilityRole="radiogroup">
+                {TYPE_OPTIONS.map((option, i) => {
+                  const active = jobType === option.id;
+                  return (
+                    <Pressable
+                      key={option.id}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: active }}
+                      onPress={() => setJobType(option.id)}
+                      style={[styles.typeRow, i > 0 && styles.typeRule]}
+                    >
                       <Icon name={option.icon} size={20} color="#FFFFFF" />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.typeLabel}>{t(`work.postTypes.${option.id}.label`)}</Text>
-                      <Text style={styles.typeDesc}>
-                        {t(`work.postTypes.${option.id}.description`)}
-                      </Text>
-                    </View>
-                    <View style={[styles.typeSelectionMark, { borderColor: colors.foreground }]}>
-                      {active && <Icon name="Check" size={16} color={colors.foreground} />}
-                    </View>
-                  </Pressable>
-                );
-              })}
-              <Pressable onPress={() => setStep(2)} style={styles.primaryBtn}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.typeLabel}>{t(`work.postTypes.${option.id}.label`)}</Text>
+                        <Text style={styles.typeDesc}>
+                          {t(`work.postTypes.${option.id}.description`)}
+                        </Text>
+                      </View>
+                      <View style={styles.typeMark}>
+                        {active && <Icon name="Check" size={20} color="#FFFFFF" />}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Pressable onPress={() => setStep(2)} style={[styles.primaryBtn, { marginTop: 12 }]}>
                 <Text style={styles.primaryBtnText}>{t("work.continue")}</Text>
               </Pressable>
-            </View>
+            </PageSection>
           )}
 
           {step === 2 && (
-            <View>
+            <PageSection>
               <Field label={t("work.fields.title")}>
                 <TextInput
                   value={title}
@@ -291,11 +285,11 @@ export default function WorkPostScreen() {
                   <Text style={styles.primaryBtnText}>{t("work.continue")}</Text>
                 </Pressable>
               </View>
-            </View>
+            </PageSection>
           )}
 
           {step === 3 && (
-            <View>
+            <PageSection>
               <Field label={t("work.fields.currency")}>
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   {(["DHB", "USDC"] as WorkCurrency[]).map((c) => (
@@ -435,7 +429,7 @@ export default function WorkPostScreen() {
                   )}
                 </Pressable>
               </View>
-            </View>
+            </PageSection>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -446,39 +440,9 @@ export default function WorkPostScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
 
-  typeCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  typeCardActive: { backgroundColor: "rgba(255,255,255,0.10)", borderColor: "rgba(255,255,255,0.30)" },
-  typeSelectionOutline: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: 14,
-    borderWidth: 2,
-  },
-  typeSelectionMark: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  typeIcon: {
-    width: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  typeRow: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, paddingVertical: 12 },
+  typeRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
+  typeMark: { width: 20 },
   typeLabel: { color: "#FFFFFF", fontSize: 14.5, fontWeight: "700" },
   typeDesc: { color: "#A1A1AA", fontSize: 12, marginTop: 3, lineHeight: 17 },
 
@@ -519,18 +483,10 @@ const styles = StyleSheet.create({
   currencyText: { color: "#A1A1AA", fontSize: 13.5, fontWeight: "600" },
   currencyTextActive: { color: "#000000" },
 
-  totalBox: {
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    padding: 14,
-    marginTop: 4,
-  },
+  totalBox: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)", paddingTop: 14, marginTop: 4 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   totalLabel: { color: "#A1A1AA", fontSize: 13 },
   totalValue: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  totalHint: { color: "#808089", fontSize: 11.5, marginTop: 5 },
   totalWarn: { color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 8, lineHeight: 16 },
 
   navRow: { flexDirection: "row", gap: 8, marginTop: 18 },

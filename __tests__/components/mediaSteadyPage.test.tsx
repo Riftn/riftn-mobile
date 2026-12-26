@@ -48,9 +48,10 @@ it('keeps an Android page below the clock whether a viewer is open or not, so no
 it('draws an Android viewer at the height of the window from its first frame', () => {
   const short = page(ScreenNames.ShortsViewer);
   const story = page(ScreenNames.StoryViewer);
+  const photo = page(ScreenNames.ImageViewer, 'transparentModal');
   const post = page(ScreenNames.FeedDetail);
-  expect([short.height(), story.height(), post.height()]).toEqual([800, 800, undefined]);
-  [short, story, post].forEach((p) => p.done());
+  expect([short.height(), story.height(), photo.height(), post.height()]).toEqual([800, 800, 800, undefined]);
+  [short, story, photo, post].forEach((p) => p.done());
 });
 
 it('on iPhone holds a page under a viewer down by the status bar, and only while it is open', () => {

@@ -299,7 +299,7 @@ type TopPanel = null | "search" | "filters";
 const TVTopBar: React.FC<{
   filter: string;
   currentId: string | null;
-  /** Where the dropdown starts, from the top of the screen. */
+  /** Where the dropdown starts, from the top of the page. */
   top: number;
   maxHeight: number;
   onBack: () => void;
@@ -539,7 +539,11 @@ export default function TVScreen() {
   // LiveChatScreen/CommentSection.
   const { height: kbHeight, isVisible: kbVisible } = useKeyboard();
 
-  const available = screenHeight - insets.top - (kbVisible ? kbHeight : 0);
+  // The page already sits between the clock and the bottom edge, and on iPhone
+  // the keyboard's height counts that edge too.
+  const edge = Platform.OS === "ios" ? insets.bottom : 0;
+  const lift = kbVisible ? Math.max(0, kbHeight - edge) : 0;
+  const available = screenHeight - insets.top - edge - lift;
   // Preserve room for the channel row and the composer on short screens.
   const height = Math.max(84, Math.min(Math.round(width * 9 / 16), available - 248 - BAR_HEIGHT));
   const [picked, setCountry] = useState<string | null>(null);
@@ -675,12 +679,12 @@ export default function TVScreen() {
   return (
     <View
       className="bg-theme-neutrals-900"
-      style={[styles.root, { paddingTop: insets.top, marginBottom: kbVisible ? kbHeight : 0 }]}
+      style={[styles.root, { marginBottom: lift }]}
     >
       <TVTopBar
         filter={country}
         currentId={channel?.id ?? null}
-        top={insets.top + BAR_HEIGHT}
+        top={BAR_HEIGHT}
         maxHeight={Math.max(160, available - BAR_HEIGHT - 12)}
         onBack={goBack}
         onFilter={onFilter}
@@ -759,11 +763,7 @@ export default function TVScreen() {
           </View>
           </ScenePane>
 
-          {/* Live chat fills the space under the strip, one room per channel.
-              The screen runs edge to edge, and on Android the keyboard height
-              leaves out the nav bar, so the composer keeps its nav-bar padding
-              while typing. iOS counts the home indicator in the keyboard
-              height, so only there is the padding dropped. */}
+          {/* Live chat fills the space under the strip, one room per channel. */}
           <MenuViewport>
             <ScenePane edge style={styles.chat}>
               <TVChatPanel
@@ -771,7 +771,6 @@ export default function TVScreen() {
                 transparent
                 channelId={channel.id}
                 enabled
-                bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
               />
             </ScenePane>
           </MenuViewport>

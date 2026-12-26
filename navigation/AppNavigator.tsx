@@ -8,6 +8,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ScreenNames } from "./ScreenNames";
 import type { AppStackParamList } from "./types";
+import type { OpenFrom } from "../libs/videoOpening";
 import { feedDetailRouteId, shortsViewerRouteId } from "./feedDetailRouteId";
 import BottomTabNavigator from "./BottomTabNavigator";
 import { withScreenBoundary, withSolidScreenBoundary } from "../components/common/ScreenErrorFallback";
@@ -68,11 +69,11 @@ const IOS_PAGE_OPEN_MS = 250;
 // the key is gone; they load like any other screen now.
 const getLiveProducerScreen = () => deferredScreen('LiveProducer', () => require("../screens/LiveProducerScreen").default);
 
-function LiveViewerShell({ route }: { route?: { params?: { poster?: string } } }) {
+function LiveViewerShell({ route }: { route?: { params?: { poster?: string; card?: OpenFrom } } }) {
   const LiveLoadingPoster = require("../components/LiveViewer/LiveLoadingPoster").default;
   return (
     <View className="flex-1 dark-surface bg-black">
-      <LiveLoadingPoster uri={route?.params?.poster} />
+      <LiveLoadingPoster uri={route?.params?.poster} card={route?.params?.card} />
     </View>
   );
 }

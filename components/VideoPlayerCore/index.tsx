@@ -100,6 +100,7 @@ interface VideoPlayerCoreProps {
   suppressLoadingFeedback?: boolean;
   /** Shown over the empty player until the video's first frame. */
   poster?: string | null;
+  onPosterShown?: () => void;
   hideControls?: boolean;
   externalControlsVisible?: boolean;
   togglePlayRef?: React.Ref<() => void>;
@@ -153,6 +154,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   liveMode = false,
   suppressLoadingFeedback = false,
   poster,
+  onPosterShown,
   hideControls = false,
   externalControlsVisible,
   togglePlayRef,
@@ -985,7 +987,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       )}
 
       {poster ? (
-        <FirstFramePoster key={sourceUrl ?? ''} uri={poster} player={player} fit={pictureFit}
+        <FirstFramePoster key={sourceUrl ?? ''} uri={poster} player={player} fit={pictureFit} onShown={onPosterShown}
           shown={firstFrameSource !== sourceUrl || !sourceUrl} />
       ) : null}
 

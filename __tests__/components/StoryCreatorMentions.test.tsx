@@ -199,7 +199,7 @@ it.each(["Only selected people", "Hide from selected people"])("publishes %s usi
   fireEvent.press(editor.getByText("Search"));
   fireEvent.changeText(editor.getByPlaceholderText("Search"), "@ali");
   fireEvent.press(await editor.findByLabelText("alice"));
-  expect(editor.getByText("@alice ×")).toBeTruthy();
+  expect(editor.getByText("@alice")).toBeTruthy();
   fireEvent.press(editor.getByText("Done"));
   fireEvent.press(editor.getByText("Share"));
   await waitFor(() => expect(shareMoment).toHaveBeenCalledTimes(1));
@@ -314,7 +314,7 @@ it("keeps the editor open after a failed Close Friends removal", async () => {
   fireEvent.press(editor.getByLabelText("Pick from device"));
   fireEvent.press(await editor.findByText("Everyone"));
   fireEvent.press(await editor.findByText(/Close friends/));
-  fireEvent.press(await editor.findByText("@alice ×"));
+  fireEvent.press(await editor.findByText("@alice"));
   fireEvent.press(editor.getByText("Done"));
   await act(async () => { fireEvent.press(editor.getByText("Share")); });
   expect(mockFriends.set).toHaveBeenCalledWith(["b"]);

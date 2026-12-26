@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
+import Icon from "../ui/Icon";
 
 export type Target = { sender?: string | null; text?: string | null; image?: string };
 
@@ -16,7 +17,7 @@ export default function ReplyTarget({ sender, text, image, close }: Target & { c
       </View>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={close}
         style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: "#F4F4F5", fontSize: 20 }}>×</Text>
+        <Icon name="X" size={18} color="#F4F4F5" />
       </TouchableOpacity>
     </View>
   );

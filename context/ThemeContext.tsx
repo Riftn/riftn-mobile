@@ -400,6 +400,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     foreground: '#FFFFFF',
     picked: pickedKey('rgba(255,255,255,0.14)', '#FFFFFF'),
     ownedSurfaces: [],
+    keepsMain: true,
     // Buttons in a dark room (the live viewer) keep System's glass.
     dark: SYSTEM_CONTROL_SURFACE,
   } : {

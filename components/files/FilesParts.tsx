@@ -148,7 +148,7 @@ export function SheetRow({ icon, label, hint, onPress, danger, last, right, disa
         { borderBottomColor: c.hairline, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
       ]}
     >
-      <View style={[styles.rowIcon, { backgroundColor: c.chipBg }]}>{icon}</View>
+      <View style={styles.rowIcon}>{icon}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.rowLabel, danger && { color: "#FDA4AF" }]} numberOfLines={1}>{label}</Text>
         {hint ? <Text style={styles.rowHint} numberOfLines={2}>{hint}</Text> : null}
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   badgePlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.18)" },
   badgeText: { fontSize: 10, fontWeight: "700", letterSpacing: 0.4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingVertical: 8 },
-  rowIcon: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  rowIcon: { width: 28, height: 40, alignItems: "center", justifyContent: "center" },
   rowLabel: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   rowHint: { color: "#A1A1AA", fontSize: 13, marginTop: 1 },
 });

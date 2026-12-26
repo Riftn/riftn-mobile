@@ -37,7 +37,7 @@ describe("bottom sheets clear the Android nav bar", () => {
     const src = read("components", "VideoPlayerCore", "CaptionFixSheet.tsx");
     importsInsets(src);
     expect(src).toContain("const { isVisible: kbUp } = useKeyboard();");
-    expect(src).toContain("paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16)");
+    expect(src).toContain('paddingBottom: kbUp && Platform.OS === "ios" ? 20 : Math.max(20, insets.bottom + 16)');
   });
 
   it("subtitle picker pads its language list and reads insets before the early return", () => {
@@ -58,7 +58,7 @@ describe("bottom sheets clear the Android nav bar", () => {
     const src = read("components", "LiveViewer", "StreamShopOverlay.tsx");
     importsInsets(src);
     expect(src).not.toMatch(/\bpb-8\b/);
-    expect(src).toContain("paddingBottom: kbUp ? 32 : Math.max(32, insets.bottom + 16)");
+    expect(src).toContain('paddingBottom: kbUp && Platform.OS === "ios" ? 32 : Math.max(32, insets.bottom + 16)');
     expect(src).toContain("paddingBottom: Math.max(32, insets.bottom + 16) }}");
     hookBefore(src, "const { isVisible: kbUp } = useKeyboard();", "if (!listing) return null;");
   });
@@ -81,7 +81,7 @@ describe("bottom sheets clear the Android nav bar", () => {
     const src = read("components", "Notifications", "AppealSheet.tsx");
     importsInsets(src);
     expect(src).toContain("const { isVisible: kbUp } = useKeyboard();");
-    expect(src).toContain("paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16)");
+    expect(src).toContain('paddingBottom: kbUp && Platform.OS === "ios" ? 20 : Math.max(20, insets.bottom + 16)');
   });
 
   it("builder preview does not pay the bottom inset the root SafeAreaView already pays", () => {

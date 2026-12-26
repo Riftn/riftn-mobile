@@ -13,7 +13,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { WebView } from 'react-native-webview';
 import * as Clipboard from 'expo-clipboard';
@@ -74,7 +73,6 @@ async function keepVideoPart({ id, part, parts, data }: VideoPart, held: { id: s
 
 export default function WrapUpScreen() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const focused = useIsFocused();
   const openSignIn = useOpenSignIn();
@@ -199,7 +197,7 @@ export default function WrapUpScreen() {
   const covered = !wallet || failed || !ready;
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
       {!!script && !failed && (
         <WebView

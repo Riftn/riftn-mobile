@@ -1,6 +1,6 @@
 export const MOTION_LIBRARY_COPY = {
   "en": {
-    "title": "Step into the scene.",
+    "title": "Pick a clip",
     "intro": "Pick a source clip. Add your character. Keep the performance, camera and sound.",
     "browse": "Browse all {{count}} clips",
     "original": "Original",
@@ -26,7 +26,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "More"
   },
   "ar": {
-    "title": "كن جزءاً من المشهد.",
+    "title": "اختر مقطعًا",
     "intro": "اختر مقطعاً أصلياً وأضف شخصيتك مع الحفاظ على الأداء والكاميرا والصوت.",
     "browse": "تصفح جميع المقاطع: {{count}}",
     "original": "الأصلي",
@@ -52,7 +52,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "المزيد"
   },
   "es": {
-    "title": "Entra en la escena.",
+    "title": "Elige un clip",
     "intro": "Elige un clip original. Añade tu personaje y conserva la actuación, la cámara y el sonido.",
     "browse": "Explora los {{count}} clips",
     "original": "Original",
@@ -78,7 +78,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "Más"
   },
   "fr": {
-    "title": "Entrez dans la scène.",
+    "title": "Choisissez un clip",
     "intro": "Choisissez un clip original. Ajoutez votre personnage et gardez les gestes, la caméra et le son.",
     "browse": "Parcourir les {{count}} clips",
     "original": "Original",
@@ -104,7 +104,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "Autres"
   },
   "nl": {
-    "title": "Stap in de scène.",
+    "title": "Kies een clip",
     "intro": "Kies een originele clip. Voeg je personage toe en behoud het optreden, de camera en het geluid.",
     "browse": "Bekijk alle {{count}} clips",
     "original": "Origineel",
@@ -130,7 +130,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "Meer"
   },
   "tr": {
-    "title": "Sahneye katıl.",
+    "title": "Bir klip seç",
     "intro": "Bir kaynak klip seç. Karakterini ekle; performansı, kamerayı ve sesi koru.",
     "browse": "{{count}} klibin tümüne göz at",
     "original": "Orijinal",

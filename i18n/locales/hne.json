@@ -180,8 +180,6 @@
     "waiting": "अगला हमला बर तैयार हो जा"
   },
   "viralTemplates": {
-    "eyebrow": "{{count}} वीडियो टेम्पलेट्स",
-    "results": "{{count}} टेम्पलेट्स",
     "all": "सब्बो",
     "back": "टेम्पलेट्स म वापस",
     "browse": "सब्बो ब्राउज करव {{count}} templates",
@@ -3442,7 +3440,6 @@
     "pendingFollowRequestPlural": "आपके पास {{count}} लंबित फ़ॉलो अनुरोध हैं।",
     "acceptAllGoPublic": "सब स्वीकार करें और सार्वजनिक करें",
     "declineAllGoPublic": "सब अस्वीकार करें और सार्वजनिक करें",
-    "privacySettingUpdated": "गोपनीयता सेटिंग अपडेट हो गई",
     "noneBlocked": "कोई ब्लॉक नहीं",
     "signingOut": "साइन आउट हो रहा है…",
     "signOutFailed": "साइन आउट असफल।",
@@ -3513,8 +3510,6 @@
     "earningsDesc": "टिप, सदस्यता अउ भुगतान",
     "freeAccessList": "मुफ्त DM पहुँच",
     "freeAccessListDesc": "जऊन मन तोर संदेश शुल्क दिए बिना मुफ्त म संदेश पठो सकथें।",
-    "newMemberShown": "नवा सदस्य के रूप म दिखत हे",
-    "newMemberHidden": "नवा सदस्य मन ले लुकाय हे",
     "signInTv": "टीवी म साइन इन करव",
     "signInTvDesc": "टीवी म दिखत कोड ल लिखव",
     "tvRequests": "टीवी अनुरोध",
@@ -3695,7 +3690,6 @@
     "badgeDelegationEarn": "बैज पाने के लिए Riftn टोकन स्टेक करें, और आप जितने भी टियर चढ़ेंगे, उसके साथ एक स्लॉट आता है।",
     "smsNotificationsDescReady": "{{phone}} को भेजा गया — {{dhb}} टोकन प्रत्येक, लगभग {{count}} बचे हैं",
     "smsNotificationsLocked": "{{dhb}} टोकन (${{usd}}) क्रेडिट से अनलॉक करें",
-    "smsDialogIntro": "टेक्स्ट भेजने में पैसे लगते हैं, इसलिए यह चैनल आपके द्वारा Riftn टोकन में टॉप-अप किए गए क्रेडिट पर चलता है।",
     "smsUnlockPrice": "{{dhb}} टोकन (${{usd}}) टेक्स्ट को अनलॉक करता है और आपका पहला बैलेंस बन जाता है।",
     "smsPricePerMessage": "{{dhb}} टोकन (${{usd}})",
     "smsDepositAction": "{{dhb}} टोकन भेजें",
@@ -7976,9 +7970,7 @@
     "logInToChat": "बिल्ली के साथ लॉग इन करे",
     "locationPlaceholder": "कोई जगह या संकली जोड़व",
     "location": "जगह",
-    "interestedWithCount": "इच्छुक ({{count}})",
     "guests": "मेहमान",
-    "goingWithCount": "चलव ({{count}})",
     "eventNamePlaceholder": "अपन घटना ल एक नाम दे",
     "eventName": "घटना नाम *",
     "endTime": "खतम समय",
@@ -13912,7 +13904,6 @@
   },
   "creatorPacks": {
     "title": "पैक",
-    "subtitle": "बैज धारकन बनाय कस्टम इमोजी, स्टिकर अउर GIF. कवनो भी पैक ला अपन पिकर म जोड़व अउर चैट, कमेंट अउर रिएक्शन म वापरव.",
     "tabStickers": "स्टिकर",
     "tab": {
       "emoji": "इमोजी",
@@ -13935,7 +13926,6 @@
     "pack": "पैक",
     "newPackOption": "+ नवा पैक",
     "packNamePlaceholder": "पैक के नांव",
-    "yourTier": "{{tier}} बैज: हर किसम के {{packs}} पैक, हर एक म {{emoji}} इमोजी, {{stickers}} स्टिकर या {{gifs}} GIF तक.",
     "tierTable": "हर बैज टियर का मिलथे",
     "tierTableHint": "पैक हर किसम बर हवंय. दूसर कॉलम बताथे कि कतका चीज एक पैक म समाथे. अगर अपन टियर घटन जाथे, तो अपन पैक बनी रहिथे, पर नया लिमिट ले जादा नईं जोड़ सकव.",
     "col": {
@@ -13962,8 +13952,6 @@
     "removeFromPicker": "मोर पिकर ले हटा",
     "addedToPicker": "पैक तोर पिकर म जोड़ाय गे हे",
     "removedFromPicker": "पैक मोर पिकर ले हटा गे हे",
-    "copyLink": "लिंक कॉपी कर",
-    "linkCopied": "लिंक कॉपी होगे",
     "rename": "नाम बदल",
     "save": "सुरक्षित कर",
     "deletePack": "पैक हटा",

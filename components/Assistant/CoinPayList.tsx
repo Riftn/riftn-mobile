@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import Icon from "../ui/Icon";
 import { useTranslation as _useCopy } from "react-i18next";
 import {
   COIN_CHAIN_NAMES,
@@ -151,7 +152,7 @@ const CoinPayList: React.FC<{
               })}
             </Text>
           </View>
-          <Text style={s.anyChevron}>›</Text>
+          <Icon name="ChevronRight" size={18} color="#a1a1aa" />
         </TouchableOpacity>
       )}
     </View>
@@ -206,7 +207,6 @@ const s = StyleSheet.create({
   },
   anyLogos: { width: 30, height: 30 },
   anyLogo: { position: "absolute", width: 20, height: 20, borderRadius: 10 },
-  anyChevron: { color: "#A6A9AC", fontSize: 22, fontWeight: "600" },
   coinAmount: { color: "#F9FBFF", fontSize: 14, fontWeight: "800" },
   coinTickShort: { position: "absolute", left: 5, top: 11, width: 6, height: 2.5, borderRadius: 1.5, backgroundColor: "#09090B", transform: [{ rotate: "45deg" }] },
   coinTickLong: { position: "absolute", left: 8, top: 9, width: 11, height: 2.5, borderRadius: 1.5, backgroundColor: "#09090B", transform: [{ rotate: "-50deg" }] },

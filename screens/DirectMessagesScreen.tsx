@@ -95,6 +95,7 @@ import { PUBLIC_CHAT_TAB_ID } from "../services/dm/dm.api";
 import { getAvatarUrl } from "../libs/misc";
 import { personName } from "../libs/person-name";
 import { wallRows } from "../components/common/RowWall";
+import { rememberPeople } from "../libs/known-people";
 const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollView>) => <PullRefreshScrollView {...props} />;
 
 // Cards sit apart; no divider lines (design B).
@@ -386,6 +387,7 @@ const DirectMessagesInner: React.FC = () => {
   const handleAvatarPress = useCallback(
     (otherUser: DmUser | undefined) => {
       const id = otherUser?.username || otherUser?.address;
+      rememberPeople([otherUser]);
       if (id) showUserProfile(id, { source: "dm-list" });
     },
     [showUserProfile],

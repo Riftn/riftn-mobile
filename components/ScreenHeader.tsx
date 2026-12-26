@@ -73,6 +73,8 @@ export interface ScreenHeaderProps {
   pillLine?: React.ReactNode;
   /** The page opens and shuts the pill's drawer itself (no search button). */
   drawerOpen?: boolean;
+  /** The pill's height with that drawer shut (see PillHeader). */
+  onRestHeight?: (height: number) => void;
 }
 
 
@@ -94,6 +96,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   children,
   pillLine,
   drawerOpen,
+  onRestHeight,
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -276,6 +279,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         tabs={tabs}
         pillLine={pillLine}
         drawerOpen={drawerOpen}
+        onRestHeight={onRestHeight}
         backLabel={t("common.goBack")}
       >
         {children}

@@ -166,13 +166,12 @@ function SmsNotificationsSheet({
     <GlassModal visible={visible} onClose={onClose} presentation="bottom"
       scrollable dismissible={!working}>
       <View className="px-5 pt-5 pb-2">
-        <View className="flex-row items-center mb-1">
+        <View className="flex-row items-center mb-3">
           <Icon name="MessageSquare" size={18} color="#fff" />
           <Text className="text-white text-base font-semibold ml-2">
             {t('settings.smsNotifications')}
           </Text>
         </View>
-        <Text className="text-theme-neutrals-500 text-xs mb-4">{t('settings.smsDialogIntro')}</Text>
 
         {!status?.available && (
           <Text className="text-theme-neutrals-400 text-sm">{t('settings.smsUnavailable')}</Text>
