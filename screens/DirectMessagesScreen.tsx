@@ -1039,7 +1039,7 @@ const DirectMessagesInner: React.FC = () => {
           <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: theme === "scroller" ? 96 : 16, paddingRight: theme === "scroller" ? 6 : 12, gap: 6 }}>
             {/* Scroller: the title in the middle and bare icons, like its other pages. */}
             {titleIconUrl && theme !== "scroller" ? (
-              <Image source={{ uri: titleIconUrl }} style={{ width: 32, height: 32, marginRight: 4, flexShrink: 0 }} contentFit="contain" cachePolicy="disk" accessible={false} />
+              <Image source={{ uri: titleIconUrl }} style={{ width: 32, height: 32, marginRight: 4, flexShrink: 0 }} contentFit="contain" cachePolicy="memory-disk" accessible={false} />
             ) : null}
             <Text className="flex-1 text-theme-neutrals-100" style={theme === "scroller" ? { fontSize: 17, fontWeight: "700", letterSpacing: -0.2, textAlign: "center" } : { fontSize: 30, fontWeight: "800", letterSpacing: -0.6 }} numberOfLines={1}>
               {t("messages.title")}

@@ -107,7 +107,6 @@ import NavPillSurface from '../components/ui/NavPillSurface';
 import {
   MINIMAL_TAB_TEXT,
   MINIMAL_TAB_TEXT_ACTIVE,
-  minimalFlat,
   minimalRow,
   minimalTabActive,
   minimalTabStrip,
@@ -981,7 +980,7 @@ const PromptComposer: React.FC<{
   submitting: boolean;
 }> = ({ focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
   const { t } = useTranslation();
-  const { skin, isMinimal } = useAppTheme();
+  const { skin } = useAppTheme();
   const [title, setTitle] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:title", "");
   const [description, setDescription] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:description", "");
   const [device, setDevice] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:device", "");
@@ -1004,6 +1003,7 @@ const PromptComposer: React.FC<{
   const user = useUser();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
+  const { flat: boxless } = useFlatStyles();
   const expansion = usePromptExpansion(description, setDescription, () => toastWarning(t("conversation.coach.rewriteFailed")));
   const valid = description.trim().length > 0 && description.length <= DESC_MAX && !expansion.busy;
   const addSpoken = useCallback((spoken: string) => {
@@ -1054,7 +1054,7 @@ const PromptComposer: React.FC<{
   };
 
   return (
-    <ThemePanel frost style={[styles.promptPanel, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
+    <ThemePanel frost style={[styles.promptPanel, Platform.OS === "android" && skin?.card, boxless]}>
       <Text style={styles.promptHeading}>{t("features.promptHeading", "What should we build next?")}</Text>
       <TextInput ref={inputRef} value={description} onChangeText={setDescription}
         accessibilityLabel={t("features.promptLabel", "Your prompt")}

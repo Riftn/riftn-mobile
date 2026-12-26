@@ -66,6 +66,10 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
     });
   }, [navigation, routeKey]);
 
+  // A sheet over the page is given the whole window too, and keeps itself
+  // between the bars: held between them, its dim stopped under the clock and
+  // the page behind it showed below its bottom edge.
+  if (android && isAndroidSheet(name, presentation)) return <View style={{ height }}>{children}</View>;
   // A viewer is as tall as the window.
   if (android && viewer) {
     if (!KEEPS_OFF_BUTTONS.includes(name)) return <View style={{ height }}>{children}</View>;
@@ -80,6 +84,10 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
 }
 
 const FILL = { flex: 1 } as const;
+
+/** Pages that are a sheet over the page they were opened from, on Android. */
+const ANDROID_SHEETS: readonly string[] = [ScreenNames.Upload, ScreenNames.SignIn, ScreenNames.Notifications];
+const isAndroidSheet = (name: string, presentation?: string) => presentation === "transparentModal" && ANDROID_SHEETS.includes(name);
 
 /** Viewers whose controls reach the bottom edge. The others keep off the system buttons themselves. */
 const KEEPS_OFF_BUTTONS: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.LiveViewer];

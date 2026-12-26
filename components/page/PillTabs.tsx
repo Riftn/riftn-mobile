@@ -144,7 +144,7 @@ export default function PillTabs<T extends string>({
               ]}
             >
               {(scroller && !iconOnly) || (wordsOnly && tab.label) ? null : typeof tab.icon === "string" ? (
-                uri ? <Image source={{ uri }} style={styles.art} contentFit="contain" cachePolicy="disk" /> : null
+                uri ? <Image source={{ uri }} style={styles.art} contentFit="contain" cachePolicy="memory-disk" /> : null
               ) : typeof tab.icon === "function" ? (
                 tab.icon(ink)
               ) : (

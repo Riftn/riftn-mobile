@@ -209,14 +209,15 @@ const DEFAULT_FILTERS: FeedFilters = {
 type PagerPageProps = {
   index: number;
   progress: SharedValue<number>;
+  landed: SharedValue<number>;
   children: React.ReactNode;
 };
 
-function HidingPagerPage({ index, progress, children }: PagerPageProps) {
+function HidingPagerPage({ index, progress, landed, children }: PagerPageProps) {
   const style = useAnimatedStyle(() => ({
     display: pagerPageIntersectsViewport(index, progress.value) ? 'flex' : 'none',
   }));
-  const page = useMemo(() => ({ index, progress }), [index, progress]);
+  const page = useMemo(() => ({ index, progress, landed }), [index, progress, landed]);
   return (
     <Animated.View style={[{ flex: 1 }, style]}>
       <FrostPage.Provider value={page}>{children}</FrostPage.Provider>
@@ -612,6 +613,12 @@ function StandardHomeScreen() {
   // the old build animated the indicator on one clock and swapped the list on
   // another, which is why the highlight moved while the feed below sat still.
   const progress = useSharedValue(activeIndex);
+  // Two frames after a slide has ended, once its last step is on the screen.
+  const landed = useSharedValue(0);
+  useAnimatedReaction(() => progress.value, (now, before) => {
+    if (before === null || now === before || !Number.isInteger(now)) return;
+    requestAnimationFrame(() => { requestAnimationFrame(() => { landed.value += 1; }); });
+  });
   const tabOrderSV = useSharedValue<readonly TabKey[]>(TAB_ORDER);
   useEffect(() => { tabOrderSV.value = TAB_ORDER; }, [TAB_ORDER, tabOrderSV]);
   const headerDriverKey = useSharedValue<string>("");
@@ -1622,7 +1629,7 @@ function StandardHomeScreen() {
       categories={categories}
       selectedCategory={selectedCategory}
       onCategoryPress={handleCategoryPress}
-      onResetFilters={handleResetFilters}
+      onResetFilters={hasActiveFilters || namedFeedFor(filters.postType) ? handleResetFilters : undefined}
       showFollowingSort
       viewModeTab={activeTabKey === "all" ? "home" : activeTabKey === "video" ? "videos" : undefined}
       topSlot={
@@ -1701,7 +1708,7 @@ function StandardHomeScreen() {
                   collapsable={false}
                   pointerEvents={index === activeIndex ? "auto" : "none"}
                 >
-                  <PagerPage index={index} progress={progress}>
+                  <PagerPage index={index} progress={progress} landed={landed}>
                     <HomePullRefreshContext.Provider value={index === activeIndex ? homePull.provider : null}>
                       <TodayBarScroll.Provider value={
                         isFocused && index === activeIndex && !feedProfileVisible && !feedPost && !imageFeed &&
@@ -1750,8 +1757,10 @@ function StandardHomeScreen() {
         // The island's header is mostly empty space around the capsule; taps
         // there belong to the feed underneath.
         pointerEvents={island ? "box-none" : "auto"}
-        onLayout={onHeaderLayout}
       >
+        {/* Measured without the filter panel below it: the panel hangs over the
+            feed, and counting it pushed the posts down and left a hole behind. */}
+        <View pointerEvents={island ? "box-none" : "auto"} collapsable={false} onLayout={onHeaderLayout}>
         {theme === "system" && pillTopInHeader > 0 ? (
           <View
             pointerEvents="none"
@@ -1816,7 +1825,7 @@ function StandardHomeScreen() {
         </FrostedBackground>
         </View>
         ) : null}
-
+        </View>
 
         {theme !== 'system' ? filterPanel : null}
       </Animated.View>

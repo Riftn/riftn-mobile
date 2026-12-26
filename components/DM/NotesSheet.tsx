@@ -775,8 +775,8 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
           : <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={58} name={nameOf(author)} />}
         {note ? <NoteRing left={left} size={66} /> : null}
         {own && !gif ? (
-          <View style={{ position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 6, backgroundColor: isLight ? "#111114" : "#fff", alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: isLight ? "#fff" : "#000" }}>
-            <Ionicons name="add" size={14} color={isLight ? "#fff" : "#0b0b0c"} />
+          <View style={{ position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 6, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "#000" }}>
+            <Ionicons name="add" size={14} color="#0b0b0c" />
           </View>
         ) : null}
       </View>

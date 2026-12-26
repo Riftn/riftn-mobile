@@ -1,5 +1,5 @@
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -23,6 +23,7 @@ import {
 import { toastError, toastSuccess } from "../../libs/toast";
 import { useAuthActions, useProvider } from "../../context/AuthContext";
 import { useSubscriptionContract } from "../../hooks/use-web3";
+import { isWalletStarting } from "../../hooks/usePostingChain";
 import { writeContractAA } from "../../libs/aa.write";
 import { parseTxError } from "../../libs/web3.util";
 import { ethers } from "ethers";
@@ -100,8 +101,12 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
   editPlan,
 }) => {
   const { t } = useTranslation();
-  const { chainId } = useProvider();
+  const wallet = useProvider();
+  const { chainId } = wallet;
   const { switchChain } = useAuthActions();
+  const walletStarting = isWalletStarting(wallet);
+  const walletRef = useRef({ chainId, switchChain });
+  walletRef.current = { chainId, switchChain };
   const subscriptionContract = useSubscriptionContract();
   const isEditing = !!editPlan;
 
@@ -150,13 +155,18 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
 
   // The subscription contract hook follows the active wallet chain. Keep it
   // aligned with the network selected in the header before the publish step.
+  // A switch changes the wallet's chain on its way, so the chain is read here,
+  // not listened to: that dropped the result and asked again after a failure.
   useEffect(() => {
-    if (!visible || isEditing || selectedChainId === chainId) return;
-    if (UNAVAILABLE_SUBSCRIPTION_CHAINS.includes(selectedChainId)) return;
+    if (!visible || isEditing || walletStarting || selectedChainId === walletRef.current.chainId
+      || UNAVAILABLE_SUBSCRIPTION_CHAINS.includes(selectedChainId)) {
+      setSwitchingChain(false);
+      return;
+    }
 
     let active = true;
     setSwitchingChain(true);
-    switchChain(selectedChainId)
+    walletRef.current.switchChain(selectedChainId, { quiet: true })
       .catch((error) => {
         if (active) toastError(error, t("subscriptions.switchFailed"));
       })
@@ -167,7 +177,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
     return () => {
       active = false;
     };
-  }, [visible, isEditing, selectedChainId, chainId, switchChain, t]);
+  }, [visible, isEditing, selectedChainId, walletStarting, t]);
 
   const addBenefit = useCallback(() => {
     const trimmed = benefitInput.trim();

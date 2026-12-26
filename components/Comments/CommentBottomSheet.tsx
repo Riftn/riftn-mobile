@@ -23,6 +23,7 @@ import useKeyboard from "../../hooks/useKeyboard";
 import { ScreenSpaceWindowContext } from "../../hooks/useComposerKeyboard";
 import type { PostCreator } from "../../libs/impersonation";
 import { useAppTheme } from "../../context/ThemeContext";
+import { SheetFrost } from "../theme/CardFrost";
 import { ProfileOpenOverride, useUserProfilePresentation, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import {
   MINIMAL_HAIRLINE,
@@ -309,7 +310,9 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
               list and the "type here" strip read as one drawer. The colour
               pass gives both the same fill in every theme (Light, Minimal and
               the canvas themes); Glass uses its page tone, as the bar does. */}
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyles.overlay, isMinimal && glassStyles.minimalOverlay, isMinimal && { backgroundColor: minimalPage(isLight) }, theme === 'scroller' && { backgroundColor: '#1C1C1E' }, theme === 'glass' && { backgroundColor: skin?.page || '#102d32', borderColor: 'rgba(220,255,255,.18)' }]} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyles.overlay, isMinimal && glassStyles.minimalOverlay, isMinimal && { backgroundColor: minimalPage(isLight) }, theme === 'scroller' && { backgroundColor: '#1C1C1E' }, theme === 'glass' && { backgroundColor: skin?.page || '#102d32', borderColor: 'rgba(220,255,255,.18)' }]}>
+            <SheetFrost />
+          </View>
 
           {/* The handle and the tab row both start the swipe down — the 24dp
               handle alone was too thin a target. */}

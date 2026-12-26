@@ -67,7 +67,7 @@ export default function MomentArchive() {
           accessibilityLabel={`${title}. ${privacyLabel}`}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, flexShrink: 1, opacity: pressed ? 0.85 : 1 })}>
           <View style={{ width: 56, height: 56, borderRadius: 28, padding: 2, backgroundColor: ring }}>
-            <View style={{ flex: 1, borderRadius: 26, borderWidth: 2, borderColor: isLight ? '#fff' : '#0a0a0d', overflow: 'hidden', backgroundColor: 'hsla(240,5%,16%,1)', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, borderRadius: 26, borderWidth: 2, borderColor: '#0a0a0d', overflow: 'hidden', backgroundColor: 'hsla(240,5%,16%,1)', alignItems: 'center', justifyContent: 'center' }}>
               {still
                 ? <Image source={{ uri: still }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                 : <Ionicons name="archive-outline" size={20} color="#fff" />}

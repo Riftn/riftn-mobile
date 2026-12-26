@@ -43,10 +43,10 @@ index 6799c8a..a7c6d1c 100644
                      areDimensionsNotEqual(event.nativeEvent.layout.height, (_d = (_c = containerViewSizeRef.current) === null || _c === void 0 ? void 0 : _c.height) !== null && _d !== void 0 ? _d : 0)) {
                      // console.log(
 diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js b/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js
-index 8e3db51..882496f 100644
+index 8e3db51..c777426 100644
 --- a/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js
 +++ b/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js
-@@ -72,7 +72,7 @@ export const ViewHolderCollection = (props) => {
+@@ -72,9 +72,13 @@ export const ViewHolderCollection = (props) => {
      //     return `${index} => ${reactKey}`;
      //   })
      // );
@@ -54,7 +54,13 @@ index 8e3db51..882496f 100644
 +    return (React.createElement(CompatView, { collapsable: false, style: hasData && containerStyle }, containerLayout &&
          hasData &&
          Array.from(renderStack.entries(), ([reactKey, { index }]) => {
++            // The list got shorter while its first rows were still being drawn: the
++            // stack still names rows that are gone.
++            if (index >= data.length)
++                return null;
              const item = data[index];
+             // Suppress separators for items in the last row to prevent
+             // height mismatch. The last data item has no separator (no
 diff --git a/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx b/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
 index 3c25e7e..e7a5993 100644
 --- a/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
@@ -104,10 +110,10 @@ index 3c25e7e..e7a5993 100644
              areDimensionsNotEqual(
                event.nativeEvent.layout.width,
 diff --git a/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx b/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx
-index a652beb..749ef24 100644
+index a652beb..ee9df00 100644
 --- a/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx
 +++ b/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx
-@@ -172,7 +172,7 @@ export const ViewHolderCollection = <TItem,>(
+@@ -172,10 +172,13 @@ export const ViewHolderCollection = <TItem,>(
    // );
  
    return (
@@ -116,3 +122,9 @@ index a652beb..749ef24 100644
        {containerLayout &&
          hasData &&
          Array.from(renderStack.entries(), ([reactKey, { index }]) => {
++          // The list got shorter while its first rows were still being drawn: the
++          // stack still names rows that are gone.
++          if (index >= data.length) return null;
+           const item = data[index];
+           // Suppress separators for items in the last row to prevent
+           // height mismatch. The last data item has no separator (no

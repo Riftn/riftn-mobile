@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../context/ThemeContext';
-import { splitPanes, type Bone } from '../../libs/bonePanes';
+import { panesForPlainPage, splitPanes, type Bone } from '../../libs/bonePanes';
 import { skeletonFill } from '../../libs/skeleton-fill';
 import { useSceneText } from '../../theme/sceneText';
 import { FrostAt, useCardFrost } from '../theme/CardFrost';
@@ -91,6 +91,10 @@ export function screenBonesFor(routeName: string | undefined, look: BonesLook = 
   return FULL.both[routeName];
 }
 
+/** Layouts measured over scenery, with the panes the page has there. */
+let sceneLayouts: Set<string> | undefined;
+const isSceneLayout = (raw: string) => (sceneLayouts ??= new Set(Object.values(PHONE).map((page) => page?.[0] ?? ''))).has(raw);
+
 const parsed = new Map<string, Bone[]>();
 function shapes(raw: string) {
   let list = parsed.get(raw);
@@ -118,26 +122,34 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
   // as two pages.
   const onScene = !!useSceneText() && !!skin;
   const frosted = useCardFrost();
-  const { panes, rest } = useMemo(() => (onScene ? splitPanes(shapes(raw)) : { panes: [], rest: shapes(raw) }), [raw, onScene]);
+  const { panes, rest } = useMemo(() => {
+    if (!onScene) return { panes: [], rest: shapes(raw) };
+    return isSceneLayout(raw) ? splitPanes(shapes(raw)) : panesForPlainPage(shapes(raw));
+  }, [raw, onScene]);
   // The layout was measured from the top of the screen. Pages sit below the
   // status bar, whose height differs by phone, and this view starts wherever
   // its page does: usually right under the status bar, at the very top for a
   // page drawn edge to edge. Where it starts is read once it is laid out.
+  // Android counts from under the status bar, so a page right below it answers
+  // 0: taken as the top of the screen, every shape sat a status bar too low.
   const box = useRef<View>(null);
   const [originY, setOriginY] = useState(insets.top);
-  useLayoutEffect(() => {
-    box.current?.measureInWindow((_x, y) => {
-      if (Number.isFinite(y) && Math.abs(y - originY) > 0.5 && y >= 0 && y <= insets.top + 1) setOriginY(y);
+  const readOrigin = () => {
+    box.current?.measureInWindow((_x, measured, w, h) => {
+      const y = Platform.OS === 'android' ? measured + insets.top : measured;
+      if (!(w > 0 && h > 0) || !Number.isFinite(y) || y < -1 || y > insets.top + 1) return;
+      setOriginY((was) => (Math.abs(y - was) > 0.5 ? y : was));
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [insets.top]);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(readOrigin, [insets.top]);
   const shift = insets.top - measuredTop - originY;
   const look = { isLight, isMinimal, skin, accent };
   const fill = skeletonFill(look);
   const panel = skeletonFill(look, 'panel');
   const square = !!skin?.square || isMinimal;
   return (
-    <View ref={box} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    <View ref={box} onLayout={readOrigin} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
       {panes.map(({ x, y, w, h, r, bar, runsOn }, i) => {
         const place = {

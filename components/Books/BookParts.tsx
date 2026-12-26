@@ -13,7 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
-import { useKitColors } from "../page/PageKit";
+import { ScenePane, useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { BOOKS_COPY, type BooksCopyKey } from "../../libs/books-copy";
 import { storedAvatarSources } from "../../libs/misc";
@@ -75,10 +75,18 @@ export function useBookColors() {
     flat: c.flat,
     /** Ink on a primary KitButton (matches its label). */
     primaryInk: c.primaryMaterial ? c.primaryInk : "#0B0B0C",
-    panel: c.flat
-      ? ({ borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.hairline, paddingVertical: 14 } as ViewStyle)
-      : ({ backgroundColor: c.chipBg, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: c.hairline, padding: 12 } as ViewStyle),
   };
+}
+
+/** One part of a book's page: the theme's pane, or hairlines on the open page.
+    It sits in a list with 12 at the sides. */
+export function BookPanel({ children }: React.PropsWithChildren) {
+  const { hairline } = useBookColors();
+  return (
+    <ScenePane gutter={12} openStyle={{ marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: hairline, paddingVertical: 14 }}>
+      {children}
+    </ScenePane>
+  );
 }
 
 type CoverBook = Pick<Book, "title" | "coverStyle" | "coverUrl" | "byline"> & { author?: BookPerson };

@@ -3554,12 +3554,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         giftOpen ? (
           <GlassTipSheet
             visible={giftOpen}
+            giftTiers
             onClose={() => setGiftOpen(false)}
             toAddress={((streamEntity?.address as string) || (minterProp as string) || "") as string}
             tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || undefined}
             recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
+            recipientAvatar={getAvatarUrl((streamEntity as any)?.user?.avatarImageUrl)}
             tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
-            giftTiers
             onSuccess={(amount, txHash, paid) => {
               // A gift paid on chain (USDC, USDT): play it here at the size
               // its dollars buy. The room hears of it from the chain.

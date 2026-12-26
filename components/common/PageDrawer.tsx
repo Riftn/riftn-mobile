@@ -8,7 +8,6 @@ import {
   ScrollView,
   StyleSheet,
   View,
-  useWindowDimensions,
   type ScrollViewProps,
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -17,7 +16,7 @@ import PullRefreshMark, { PULL_HOLD, PULL_HOLD_MAX_MS } from "../Feed/PullRefres
 import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullShouldRefresh, pullSpringProgress } from "../../libs/pill-pull-motion";
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useFocusEffect } from "@react-navigation/native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../context/ThemeContext";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -114,7 +113,9 @@ export const PageDrawerScrollView = forwardRef<ScrollView, ScrollViewProps>(func
 function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
   const { theme, skin, isLight } = useAppTheme();
   const scroller = theme === "scroller";
-  const { height } = useWindowDimensions();
+  // The whole window: Android's own figure leaves out the strip under its
+  // buttons, and the page behind showed there.
+  const { height } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
   const mid = Math.round(height * PART_OPEN_DROP);
   // Full, the sheet stops a little under the status bar instead of running

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
-import { useKitColors } from "../page/PageKit";
+import { PageSection, useKitColors } from "../page/PageKit";
 import { ShowArtwork } from "../page/Showroom";
 import { PagePanel } from "../page/TileCard";
 import { getAvatarUrl } from "../../libs/misc";
@@ -60,10 +60,12 @@ export function VerifiedTick() {
 }
 
 /** Said on every Careers screen, because job scams start with a fee or another app. */
-export function InterviewNote({ anywhere = false }: { anywhere?: boolean }) {
+/** `section` on a page made of sections, so its pane is as wide as theirs. */
+export function InterviewNote({ anywhere = false, section = false }: { anywhere?: boolean; section?: boolean }) {
   const { t } = useTranslation();
+  const Pane = section ? PageSection : PagePanel;
   return (
-    <PagePanel>
+    <Pane>
       <View style={styles.note}>
         <Icon name={anywhere ? "ShieldCheck" : "Video"} size={20} color="#FFFFFF" />
         <View style={{ flex: 1 }}>
@@ -71,7 +73,7 @@ export function InterviewNote({ anywhere = false }: { anywhere?: boolean }) {
           <Text style={careersStyles.muted}>{t("careers.interviewBody")}</Text>
         </View>
       </View>
-    </PagePanel>
+    </Pane>
   );
 }
 

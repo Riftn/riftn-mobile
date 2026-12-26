@@ -219,9 +219,14 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   // As the first screen of the signed-out flow there is nothing under it, so
   // it stays a plain page. Only the app stack opens it as that overlay; the
   // signed-out stack is the one that also holds SetProfile.
-  const [asSheet] = useState(() => {
+  const [{ asSheet, wholeWindow }] = useState(() => {
     const names: string[] = navigation?.getState?.()?.routeNames ?? [];
-    return !!onClose || (!names.includes(ScreenNames.SetProfile) && !!navigation?.canGoBack?.());
+    const overlay = !names.includes(ScreenNames.SetProfile);
+    return {
+      asSheet: !!onClose || (overlay && !!navigation?.canGoBack?.()),
+      // Android gives the overlay the whole window (MediaSteadyPage), so it keeps between the bars itself.
+      wholeWindow: Platform.OS === "android" && !onClose && overlay && !!navigation,
+    };
   });
   // iPhone opens this page from "Log in" as a native modal, which UIKit puts
   // above the app's root view, where the wallet picker normally lives. The
@@ -940,7 +945,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
 
   const showLoader = (sessionWait || isWalletLoading) && !needsUsername;
   const content = onClose && needsUsername && provisionalUser ? (
-    <PageSafeArea above={!!onClose} className="bg-theme-background">
+    <PageSafeArea above={!!onClose || (wholeWindow && !asSheet)} className="bg-theme-background">
       <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={keyboardOffset} style={{ flex: 1 }}>
         <ScrollView {...scrollViewProps} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
           <UsernameRequiredForm
@@ -953,7 +958,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       </KeyboardAvoidingView>
     </PageSafeArea>
   ) : (
-    <PageSafeArea above={!!onClose} className="bg-theme-background">
+    <PageSafeArea above={!!onClose || (wholeWindow && !asSheet)} className="bg-theme-background">
       {showLoader && (
         <SignInWaitVeil atRoot={!onClose} label={t("copy.afc99407f777", { defaultValue: "Signing you in…" })} />
       )}
@@ -1140,7 +1145,11 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     <View style={{ flex: 1 }}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }, sheet.dimStyle]} />
       <GestureDetector gesture={sheet.sheetPan}>
-        <Animated.View style={[{ flex: 1 }, sheet.sheetStyle]}>{content}</Animated.View>
+        <Animated.View style={[{ flex: 1 }, wholeWindow && { marginTop: insets.top, paddingBottom: insets.bottom }, sheet.sheetStyle]}>
+          {/* The page's own ground, on behind the system buttons. */}
+          {wholeWindow ? <View className="bg-theme-background" style={StyleSheet.absoluteFill} /> : null}
+          {content}
+        </Animated.View>
       </GestureDetector>
     </View>
   ) : (

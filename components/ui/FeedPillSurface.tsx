@@ -42,9 +42,9 @@ export function FeedPillSurface() {
 
 /** The tile that slides under the lit tab, as on the home feed. */
 export function FeedPillIndicator() {
-  const { theme, skin, isLight } = useAppTheme();
+  const { theme, skin } = useAppTheme();
   if (theme === "scroller" || theme === "immersive") {
-    return <View style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: isLight ? "#161618" : "#FFFFFF" }} />;
+    return <View style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: "#FFFFFF" }} />;
   }
   if (skin) return <View style={[StyleSheet.absoluteFill, skin.stripActive]} />;
   return (

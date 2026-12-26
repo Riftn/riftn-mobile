@@ -6,6 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
+import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { CF_CHIP, GradientFill, useColourful } from './ColourfulChat';
 
 const RING_MS = 1500;
@@ -81,7 +82,7 @@ function Chip({ count }: { count: number }) {
         position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 6, backgroundColor: red,
         alignItems: 'center', justifyContent: 'center',
       }, hot]}>
-        <Text style={{ fontSize: 10, fontWeight: '700', color: '#fff' }}>{label}</Text>
+        <Text style={{ fontSize: 10, fontWeight: '700', color: LIGHT_PAGE_FILL }}>{label}</Text>
       </Animated.View>
       {[0, 1, 2, 3].map(i => <SideLine key={i} progress={progress} side={i % 2} echo={i > 1 ? 1 : 0} color={red} />)}
     </Animated.View>

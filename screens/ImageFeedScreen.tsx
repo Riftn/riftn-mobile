@@ -4,6 +4,7 @@ import { useRoute, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ImageFeedDrawer from "../components/Home/ImageFeedDrawer";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
+import { useAppTheme } from "../context/ThemeContext";
 
 /**
  * Route host for the image drawer, used by the surfaces that open it from a
@@ -19,6 +20,7 @@ const ImageFeedScreen = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
+  const { isLight } = useAppTheme();
 
   const {
     initialIndex = 0,
@@ -30,7 +32,7 @@ const ImageFeedScreen = () => {
 
   return (
     <View style={styles.container} pointerEvents="box-none">
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <StatusBar barStyle={isLight ? "dark-content" : "light-content"} translucent backgroundColor="transparent" />
       <ImageFeedDrawer
         initialItems={initialItems as UnifiedFeedItem[]}
         initialIndex={initialIndex}

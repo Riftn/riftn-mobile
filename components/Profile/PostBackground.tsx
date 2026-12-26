@@ -991,7 +991,7 @@ const SOFT_SPOTS = [
 export const SoftLightLayer = memo(function SoftLightLayer({ theme, light, seed }: { theme: string; light: boolean; seed: string | number }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [a, b] = SOFT_COLORS[theme] ?? (light ? ["#7f93a8", "#b9c4cf"] : ["#aebfce", "#6d7f92"]);
-  const base = theme === "osaka" ? "#15101f" : theme === "hazy" ? "rgba(20,12,40,0.55)" : light ? "#f1f3f6" : "#0c0d10";
+  const base = theme === "osaka" ? "#15101f" : theme === "hazy" ? "rgba(20,12,40,0.55)" : light ? "hsla(216,22%,95%,1)" : "#0c0d10";
   const n = postBgVariant(seed, 3);
   const [first, second] = SOFT_SPOTS[n];
   const colors = n === 1 ? [b, a] : [a, b];

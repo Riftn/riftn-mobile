@@ -2796,6 +2796,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           toAddress={minterAddress}
           tokenId={Number(tokenId) || 0}
           recipientName={displayName}
+          recipientAvatar={avatar}
           tipContext="content"
           paymentChainId={chainId}
           giftTiers={isLive && isCurrentlyLive}

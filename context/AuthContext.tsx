@@ -23,6 +23,7 @@ import {
   getAuthMethod,
 } from "../libs/auth.utils";
 import { createLogger } from "../libs/logger";
+import { oneChainSwitch } from "../libs/one-chain-switch";
 import { getSavedSetupStep } from "../libs/onboarding-choices";
 
 /**
@@ -191,6 +192,9 @@ export interface User {
   };
 }
 
+/** `quiet`: no cover over the app and no toasts, for pages that show the wait themselves. */
+export interface SwitchChainOptions { quiet?: boolean }
+
 interface AuthContextType {
   user: User | null;
   // Ongoing operation loading (sign-in, sign-out, profile actions)
@@ -233,8 +237,8 @@ interface AuthContextType {
   ensureProvider: () => Promise<void>;
   ensureFreshProvider: () => Promise<void>; // validates & reinitializes if stale
   authMethod?: 'local' | null;
-  // Switch active chain and block UI until done
-  switchChain: (targetChainId: number) => Promise<void>;
+  // Switch active chain. Covers the app until done unless `quiet`.
+  switchChain: (targetChainId: number, opts?: SwitchChainOptions) => Promise<void>;
   isSwitchingChain?: boolean;
   /** Open the sign-in sheet to save another account on this device. */
   openAddProfile: () => void;
@@ -293,7 +297,7 @@ interface AuthActionsContextType {
   patchUser: (update: Partial<User> | ((prev: User) => Partial<User>)) => Promise<User | null>;
   ensureProvider: () => Promise<void>;
   ensureFreshProvider: () => Promise<void>;
-  switchChain: (targetChainId: number) => Promise<void>;
+  switchChain: (targetChainId: number, opts?: SwitchChainOptions) => Promise<void>;
   /** Open the sign-in sheet to save another account on this device. */
   openAddProfile: () => void;
   /** Become another profile saved on this device. */
@@ -387,6 +391,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   const [authMethod, setAuthMethodState] = useState<'local' | null>(null);
   const isMountedRef = useRef(true);
   const [isSwitchingChain, setIsSwitchingChain] = useState(false);
+  const [switchCovers, setSwitchCovers] = useState(false);
+  const switchInTurnRef = useRef(oneChainSwitch());
   const preferredChainRef = useRef<number | null>(null);
   const appliedPreferredRef = useRef(false);
   const authAdapterRef = useRef<AuthAdapter | null>(null);
@@ -634,13 +640,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   // In-place chain switch: persist the new preference, rebuild the local
   // provider on the target chain, and re-authenticate — all without restarting
   // the app, and all undone again if any step of it fails.
-  const switchChain = useCallback(async (targetChainId: number) => {
-    if (!targetChainId) return;
+  const runSwitch = useCallback(async (targetChainId: number, opts?: SwitchChainOptions) => {
     if (chainIdRef.current === targetChainId && providerStatusRef.current === 'ready') return;
     const chainName =
       (SUPPORTED_NETWORKS as any)?.[targetChainId]?.chainName || _copy("copy.f68ce866a5b4", { defaultValue: "Chain {{value1}}", value1: targetChainId });
     const previousChainId = chainIdRef.current ?? (await getPreferredChainId());
     setIsSwitchingChain(true);
+    setSwitchCovers(!opts?.quiet);
     try {
       const address = userRef.current?.walletAddress || userRef.current?.address;
       log.info('switchChain:start', { targetChainId, currentChainId: chainIdRef.current, address: address ? `${address.slice(0,6)}...${address.slice(-4)}` : undefined });
@@ -681,7 +687,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
         log.info('switchChain:reauth:success', { targetChainId });
       }
 
-      try { toastSuccess(_copy("copy.af717b4ca2b5", { defaultValue: "Switched to {{value1}}", value1: chainName })); } catch {}
+      if (!opts?.quiet) try { toastSuccess(_copy("copy.af717b4ca2b5", { defaultValue: "Switched to {{value1}}", value1: chainName })); } catch {}
     } catch (e) {
       log.error('switchChain:failed', e as any);
       // Put the wallet back on the chain it came from. Persisting the target up
@@ -698,12 +704,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
           log.error('switchChain:restore:failed', restoreError as any);
         }
       }
-      try { toastError(e, _copy("copy.e1c71a6e23fc", { defaultValue: "Failed to switch network" })); } catch {}
+      if (!opts?.quiet) try { toastError(e, _copy("copy.e1c71a6e23fc", { defaultValue: "Failed to switch network" })); } catch {}
       throw e;
     } finally {
       setIsSwitchingChain(false);
     }
   }, [log, forceReinitProvider, getProviderAccount, signInWithWallet, _copy]);
+
+  // A quiet switch leaves the app usable, so another page can ask for a chain
+  // before the first one has landed.
+  const switchChain = useCallback(async (targetChainId: number, opts?: SwitchChainOptions) => {
+    if (!targetChainId) return;
+    await switchInTurnRef.current(targetChainId, () => runSwitch(targetChainId, opts), () => {
+      if (!opts?.quiet) setSwitchCovers(true);
+    });
+  }, [runSwitch]);
 
   // One consolidated effect, split logically via guards:
   // - Once post-boot, refresh profile details (skip balances)
@@ -1147,7 +1162,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
           <AuthActionsContext.Provider value={authActionsContextValue}>
             <AuthContext.Provider value={authContextValue}>
               {children}
-              {isSwitchingChain && (
+              {isSwitchingChain && switchCovers && (
                 <FullScreenLoader message={_copy("copy.72381872350b", { defaultValue: "Switching network…" })} />
               )}
               {/* Covers the moment between the account logging out and the

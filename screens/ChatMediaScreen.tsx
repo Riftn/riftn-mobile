@@ -71,9 +71,9 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
   const tile = Math.floor((width - SIDE * 2 - GAP * 2) / 3);
 
   const chipFill = (on: boolean) => on
-    ? (isLight ? "#111114" : "#FFFFFF")
+    ? "#FFFFFF"
     : (isLight ? "hsla(240, 6%, 7%, 0.05)" : "hsla(0, 0%, 100%, 0.07)");
-  const chipInk = (on: boolean) => on ? (isLight ? "#FFFFFF" : "#0B0B0D") : undefined;
+  const chipInk = (on: boolean) => on ? "#0B0B0D" : undefined;
 
   const goTo = (item: ChatMediaItem) => {
     const chat = byId.get(item.communityId);

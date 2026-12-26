@@ -59,7 +59,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
-import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensConfig, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { noteSentGift, sentGiftComing } from "../../libs/sent-gifts";
 import { flyGiftToPost, gemOnScreen, postGiftComing } from "../../libs/post-gifts";
 import { GIFT_DHB_USD, giftSizeInDhb } from "../../libs/gift-layer";
@@ -153,6 +153,8 @@ export interface GlassTipSheetProps {
   toAddress: string;
   tokenId?: number;
   recipientName?: string;
+  /** Their photo, when the page already shows it: no letter first. */
+  recipientAvatar?: string;
   /** "content" = tipping a post, "user" = tipping a person (DM etc.) */
   tipContext?: "content" | "user";
   /** Post's chain — when Solana (101/103), tip in SOL via the backend-built tx (#41). */
@@ -232,6 +234,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   toAddress,
   tokenId = 0,
   recipientName,
+  recipientAvatar,
   tipContext = "content",
   paymentChainId,
   commentId,
@@ -394,6 +397,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const directToken = canPayWithOther && payWith?.chainId === chainId ? directTipToken(payWith) : null;
   // Tokens pay unless the sender picked USDC or USDT from their wallet for this tip.
   const useApp = appTokensOn && !isSolanaTip && !directToken;
+  // Not known yet which balance pays: no "0" from the wrong one, and the Buy tokens key keeps its place.
+  const payerUnknown = useAppTokensConfig().isLoading && !isSolanaTip && !directToken;
   const appQuery = useAppTokens(useApp && visible);
   const appAccount = appQuery.data;
   const appBalance = useApp && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
@@ -438,7 +443,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const voiceOffered = !!giftTiers && useApp && canMessage && !messagePrivate;
   const voiceClip = voiceOffered ? giftVoice : null;
   const disableSend =
-    messageTooLong || isBusy || privacyChecking || recipientPrivate || numericAmount <= 0 || overLimit || isSelf || belowDirectMin
+    messageTooLong || isBusy || privacyChecking || payerUnknown || recipientPrivate || numericAmount <= 0 || overLimit || isSelf || belowDirectMin
     || (directBalance != null && numericAmount > directBalance)
     || (useApp && (appBalance == null || numericAmount > appBalance));
 
@@ -914,8 +919,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 
   const recipientLabel = recipientPersonName;
   const unitWord = isSolanaTip ? "SOL" : directToken?.symbol ?? tokensWord();
-  const heldLine = useApp && appBalance == null
-    ? appQuery.isFetching
+  const heldLine = payerUnknown || (useApp && appBalance == null)
+    ? payerUnknown || appQuery.isFetching
       ? t("common.loading", "Loading…")
       : t("tip.balanceUnavailable", "Couldn’t load your Token balance.")
     : isSolanaTip
@@ -932,7 +937,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const showGifts = gifts && !isSolanaTip && !isLocked && !directToken;
   const showChips = !isSolanaTip && !isLocked && !showGifts;
   const playsTier = gifts && !isSolanaTip && numericAmount > 0 ? tierFromAmount(giftSizeInDhb(numericAmount, !!directToken)) : null;
-  const offerAd = visible && tipContext === 'content' && tokenId > 0 && !commentId && !isLocked && !isSelf && !isSolanaTip && !isBusy && !recipientPrivate && !privacyChecking;
+  const offerAd = visible && tipContext === 'content' && tokenId > 0 && !commentId && !isLocked && !isSelf && !isSolanaTip && !isBusy && !recipientPrivate;
 
   // A tip waiting on its receipt reopens on the confirmation, whatever step it was left on.
   const shownStage: TipStage = phase === "pending" ? "confirm" : stage;
@@ -1086,7 +1091,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
               >
                 {/* Who the tip goes to, and what there is to send. */}
                 <View style={styles.headCol}>
-                  <SocialAvatar address={toAddress} size={48} name={recipientLabel} />
+                  <SocialAvatar address={toAddress} uri={recipientAvatar} size={48} name={recipientLabel} />
                   <View style={styles.headNameRow}>
                     <Text style={styles.headTitle} numberOfLines={1}>
                       {t("tip.toCreator", "Tip {{name}}", { name: recipientLabel })}
@@ -1133,7 +1138,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             <Text style={styles.footLinkText}>{t("tip.otherAmount", "Other amount")}</Text>
                           </TouchableOpacity>
                         ) : null}
-                        {useApp && !recipientPrivate ? (
+                        {(useApp || payerUnknown) && !recipientPrivate ? (
                           <TouchableOpacity
                             testID="tip-buy-tokens"
                             accessibilityRole="button"
@@ -1145,7 +1150,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                           </TouchableOpacity>
                         ) : null}
                         {offerAd && user?.walletAddress ? (
-                          <CreatorSupportAd key={tokenId} postId={tokenId} wallet={user.walletAddress} quiet />
+                          // Seen from the start, pressed once the account is checked: coming in
+                          // late it pushed the gifts up under the thumb.
+                          <View pointerEvents={privacyChecking ? "none" : "auto"}>
+                            <CreatorSupportAd key={tokenId} postId={tokenId} wallet={user.walletAddress} quiet />
+                          </View>
                         ) : null}
                       </View>
                     </>
@@ -1438,7 +1447,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                   entering={ZoomIn.duration(400).springify().damping(12)}
                   style={styles.sentFace}
                 >
-                  <SocialAvatar address={toAddress} size={72} name={recipientLabel} />
+                  <SocialAvatar address={toAddress} uri={recipientAvatar} size={72} name={recipientLabel} />
                   <View style={styles.sentTick}>
                     <Icon name="Check" size={14} color="#FFFFFF" />
                   </View>

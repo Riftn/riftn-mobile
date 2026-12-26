@@ -203,7 +203,7 @@ export function NamedFeedsRow({
   };
   return (
     <View testID="named-feeds-row" style={{ marginBottom: 14 }}>
-      <Text style={{ fontSize: 11, color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds")}</Text>
+      <Text style={{ fontSize: 12, fontWeight: "600", color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds")}</Text>
       <ScrollView
         ref={scrollRef}
         horizontal

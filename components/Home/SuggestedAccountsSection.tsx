@@ -324,7 +324,8 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
     if (!visibleAccounts.length) {
       return (
         <ExploreSection icon="subscriptions" title={t("copy.a94bfc8a15e8", { defaultValue: "Follow suggestions" })}>
-          <PageContentSkeleton section count={ROWS_COLLAPSED} />
+          {/* Same inset and row height as the people who replace them. */}
+          <PageContentSkeleton section count={ROWS_COLLAPSED} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         </ExploreSection>
       );
     }

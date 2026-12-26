@@ -154,7 +154,7 @@ export default function PostJobScreen() {
                   <KitButton label={send.isPending ? t("careers.sending") : t("careers.sendCode")} disabled={!readyToSend || send.isPending} onPress={() => send.mutate()} />
                 </View>
               </PageSection>
-              <InterviewNote />
+              <InterviewNote section />
             </>
           )}
 
@@ -181,7 +181,7 @@ export default function PostJobScreen() {
                 </View>
               </PageSection>
               <ShareLink link={sent.link} />
-              <InterviewNote />
+              <InterviewNote section />
             </>
           )}
 

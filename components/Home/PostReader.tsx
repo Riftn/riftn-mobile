@@ -11,14 +11,12 @@ import { chatLineMatchesLanguage } from '../../libs/chat-language-hint';
 import { readingChunks, usePostReading } from '../../libs/post-listen';
 import { toastError } from '../../libs/toast';
 import { getUserLanguage, translateText } from '../../services/translation.service';
-import { useAppTheme } from '../../context/ThemeContext';
 import Icon from '../ui/Icon';
 
 export default function PostReader() {
   const user = useUser();
   const { reading, setReading } = usePostReading(user?.address || user?.walletAddress);
   const { t } = useTranslation();
-  const { isLight } = useAppTheme();
   const { bottom } = useSafeAreaInsets();
   const toggle = useRef<(() => void) | null>(null);
   const stopped = useRef(Promise.resolve());
@@ -111,10 +109,11 @@ export default function PostReader() {
   }, [reading, setReading, t]);
 
   if (!reading) return null;
-  const ink = isLight ? '#101014' : '#ffffff';
+  // Written dark: System Light's colour pass turns these around.
+  const ink = '#ffffff';
   const playing = state === 'playing';
   return (
-    <View style={[styles.bar, { bottom: 80 + bottom, backgroundColor: isLight ? '#f7f7f8' : '#19191d', borderColor: isLight ? '#d4d4d8' : '#404045' }]}>
+    <View style={[styles.bar, { bottom: 80 + bottom, backgroundColor: '#19191d', borderColor: '#404045' }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={playing ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}

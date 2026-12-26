@@ -58,7 +58,9 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useKidsMode } from "../../hooks/useKidsMode";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { SheetFrost } from "../theme/CardFrost";
 import { PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
 
@@ -465,6 +467,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   // on the keys whichever window the sheet is in (hooks/useComposerKeyboard).
   const composerKeyboard = useComposerKeyboard(0, { gap: 0, enabled: !keyboardHandled });
   const inputLift = keyboardHandled ? 0 : composerKeyboard.lift;
+  const insets = useSafeAreaInsets();
   // The open composer: text across the top, tools in one row under it. Same
   // for a comment, a reply and an edit, so a reply no longer looks different.
   // A photo, GIF or clip sits above the text box so a message can go with it
@@ -2025,6 +2028,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           marginBottom: inputLift,
         }}
       >
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
+          <SheetFrost lift={inputLift + (keyboardHandled ? 0 : insets.bottom)} />
+        </View>
 
         {/* Who may reply, when the author narrowed it. Said up front, so a
             refused reply is never the first anybody hears of it. */}
@@ -2447,6 +2453,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             recipientName={
               tipComment?.user?.displayName || tipComment?.user?.username
             }
+            recipientAvatar={getAvatarUrl(tipComment?.user?.avatarImageUrl)}
             tipContext="user"
             commentId={tipComment ? Number(tipComment.id) : undefined}
             onSuccess={(amount) => {

@@ -40,3 +40,42 @@ export function splitPanes(bones: Bone[]): { panes: BonePane[]; rest: Bone[] } {
     && b[1] >= p.y - 2 && b[1] + b[3] <= p.y + p.h + 2);
   return { panes, rest: bones.filter((b) => b[5] !== 's' || !(outer.includes(b) || covers(b))) };
 }
+
+/** Between two parts of a page that far apart, the scenery shows. */
+const PART_GAP = 40;
+const PANE_PADDING = 12;
+/** A picture this tall stands on scenery by itself. */
+const TALL_PICTURE = 120;
+/** Narrower cards are chips and icon squares, not something words stand on. */
+const PANE_WIDTH = 400;
+
+/**
+ * The panes of a page that was measured on a plain theme, where it has none.
+ * Over scenery its lines would be drawn on the bare picture, so every block of
+ * them gets one. A single heading stays on the scenery, as on the page.
+ */
+export function panesForPlainPage(bones: Bone[]): { panes: BonePane[]; rest: Bone[] } {
+  const found = splitPanes(bones.filter((b) => b[5] !== 's' || b[2] >= PANE_WIDTH));
+  const { panes } = found;
+  const rest = [...found.rest, ...bones.filter((b) => b[5] === 's' && b[2] < PANE_WIDTH)];
+  // On a pane, or on one line with it.
+  const placed = ([, y, , h]: Bone) => panes.some((p) => y < p.y + p.h && y + h > p.y);
+  const loose = rest.filter((b) => b[3] < TALL_PICTURE && !placed(b)).sort((a, b) => a[1] - b[1]);
+  const blocks: Bone[][] = [];
+  let end = -Infinity;
+  for (const bone of loose) {
+    if (bone[1] - end > PART_GAP) blocks.push([]);
+    blocks[blocks.length - 1].push(bone);
+    end = Math.max(end, bone[1] + bone[3]);
+  }
+  const added = blocks.flatMap((block): BonePane[] => {
+    if (block.filter((b) => b[5] === 't').length < 2) return [];
+    const from = block[0][1];
+    const to = Math.max(...block.map((b) => b[1] + b[3]));
+    if (panes.some((p) => p.y < to && p.y + p.h > from)) return [];
+    const top = Math.max(from - PANE_PADDING, ...panes.filter((p) => p.y + p.h <= from).map((p) => p.y + p.h + 8));
+    const bottom = Math.min(to + PANE_PADDING, ...panes.filter((p) => p.y >= to).map((p) => p.y - 8));
+    return [{ x: 21, y: top, w: 959, h: bottom - top, r: PANE_RADIUS, bar: false, runsOn: bottom >= MEASURED_HEIGHT - PART_GAP }];
+  });
+  return { panes: [...panes, ...added], rest };
+}

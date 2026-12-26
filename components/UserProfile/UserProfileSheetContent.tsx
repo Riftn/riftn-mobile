@@ -30,7 +30,7 @@ import Icon from "../ui/Icon";
 import { KitButton, PageEmpty } from "../page/PageKit";
 import { copyToClipboard } from "../../libs";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
-import { getProfileBadgeStyle, PINNED_BADGE_SIZE } from "../../libs/misc";
+import { getAvatarUrl, getProfileBadgeStyle, PINNED_BADGE_SIZE } from "../../libs/misc";
 import BadgeArtwork from "../common/BadgeArtwork";
 import StreamerBadge from "../Live/StreamerBadge";
 import { useMutualFollowers } from "../../hooks/useMutualFollowers";
@@ -801,6 +801,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
             onClose={() => setShowTip(false)}
             toAddress={profileData?.address || ""}
             recipientName={profileData?.displayName}
+            recipientAvatar={getAvatarUrl(profileData?.avatarImageUrl)}
             tipContext="user"
           />
         )}

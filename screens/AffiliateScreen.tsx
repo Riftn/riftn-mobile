@@ -82,6 +82,7 @@ import {
 import { formatAffiliateViews, formatCount } from "../libs/format-count";
 import { useFlatStyles } from "../components/page/openPage";
 import { minimalRow } from "../theme/minimal";
+import { LIGHT_PAGE_FILL } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personName, someone } from "../libs/person-name";
 import { holdPerson } from "../libs/item-menu";
@@ -899,7 +900,7 @@ const styles = StyleSheet.create({
   square: { aspectRatio: 1, maxWidth: 440 },
   story: { aspectRatio: 9 / 16, maxWidth: 248 },
   expandedQr: { aspectRatio: 1, maxWidth: 320 },
-  qr: { ...StyleSheet.absoluteFillObject, backgroundColor: "#FFFFFF" },
+  qr: { ...StyleSheet.absoluteFillObject, backgroundColor: LIGHT_PAGE_FILL },
   welcomeImage: { width: "100%", aspectRatio: 5 / 2, borderRadius: 12, marginTop: 14 },
   shareImagePlaceholder: {
     ...StyleSheet.absoluteFillObject,
