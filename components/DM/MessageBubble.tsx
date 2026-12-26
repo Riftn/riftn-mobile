@@ -98,7 +98,7 @@ import { assistantActionIds, withoutAssistantActionLinks } from "../../libs/assi
 import AssistantActionCard from "../Assistant/AssistantActionCard";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import { stripBold } from "../../libs/bold-markup";
-import { isDmCallNotice, localizeDmCallPreview } from "../../libs/callNote";
+import { shouldShowCallCard, localizeDmCallPreview } from "../../libs/callNote";
 import { avatarRadius } from "../../libs/avatar-shape";
 
 /**
@@ -439,8 +439,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     opacity: highlightOpacity.value,
   }));
 
-  const isCallMsg = (!message.msgType || message.msgType === "msg") &&
-    !message.undecryptable && isDmCallNotice(message.content);
+  const isCallMsg = shouldShowCallCard(message);
 
   const REPLY_THRESHOLD = 60;
   const translateX = useSharedValue(0);
