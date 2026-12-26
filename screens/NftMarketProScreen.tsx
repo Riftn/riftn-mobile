@@ -41,7 +41,6 @@ import { PersonName } from "../components/common/PersonName";
 type Tab = "collections" | "riftn" | "activity";
 const ROW_H = 58;
 /** The brand tag on Riftn Posts (a name, never translated). */
-const BRAND = "Riftn";
 
 /** Ink for the desk. Written dark: System Light's tone pass turns the greys around. */
 function useInk() {
@@ -226,9 +225,9 @@ function Rankings({
           name={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })}
           image={riftn.image}
           verified
-          tag
-          sub={t("nftPro.riftnSub", { defaultValue: "{{minted}} minted · {{listed}} for sale", minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })}
-          price={`${priceText(riftn.floor)} ${riftn.unit}`}
+          // Blank until known: "0 minted" is never true, and it stood there first.
+          sub={riftn.loading || !(riftn.minted || riftn.listed) ? " " : t("nftPro.riftnSub", { defaultValue: "{{minted}} minted · {{listed}} for sale", minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })}
+          price={riftn.loading ? " " : `${priceText(riftn.floor)} ${riftn.unit}`}
           change={null}
           onPress={() => onOpen(RIFTN)}
         /></PaneRow>
@@ -277,9 +276,9 @@ function Rankings({
   );
 }
 
-function Row({ rank, name, image, verified, sub, price, change, onPress, star, tag }: {
+function Row({ rank, name, image, verified, sub, price, change, onPress, star }: {
   rank: string; name: string; image: string | null; verified?: boolean; sub: string; price: string; change: number | null;
-  onPress: () => void; star?: { on: boolean; toggle: () => void }; tag?: boolean;
+  onPress: () => void; star?: { on: boolean; toggle: () => void };
 }) {
   const { t } = useTranslation();
   const c = useInk();
@@ -292,7 +291,6 @@ function Row({ rank, name, image, verified, sub, price, change, onPress, star, t
           <View style={styles.nameLine}>
             <Text numberOfLines={1} style={[styles.name, { color: c.ink }]}>{name}</Text>
             {verified ? <Icon name="CircleCheck" size={14} color={c.ink} /> : null}
-            {tag ? <Text style={[styles.tag, { color: c.muted, backgroundColor: c.wash }]}>{BRAND}</Text> : null}
           </View>
           <Text numberOfLines={1} style={[styles.sub, { color: c.muted2 }]}>{sub}</Text>
         </View>
@@ -623,7 +621,6 @@ const styles = StyleSheet.create({
   skel: { height: 12, borderRadius: 4 },
   nameLine: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { fontSize: 14, fontWeight: "700", flexShrink: 1 },
-  tag: { fontSize: 10, fontWeight: "800", paddingHorizontal: 5, borderRadius: 4, overflow: "hidden" },
   sub: { fontSize: 12, fontWeight: "600", marginTop: 2 },
   right: { alignItems: "flex-end", maxWidth: 120 },
   price: { fontSize: 14, fontWeight: "800", fontVariant: ["tabular-nums"] },

@@ -834,7 +834,7 @@ const ArcadeChessOnlineScreen = () => {
               </Pressable>
             ) : null}
 
-            <ThemePanel style={styles.card}>
+            <ThemePanel frost style={styles.card}>
               <Text style={styles.sectionTitle}>{t("arcade.chessOnline.openChallengeTitle")}</Text>
               <View style={styles.chips}>
                 {CLOCK_CHOICES.map((ms) => (
@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 16,
     padding: 16,
-    backgroundColor: "#18181B",
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.06)",
     gap: 12,
@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
   list: { gap: 4 },
   listTitle: { marginTop: 8, marginBottom: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#27272A" },
+  chip: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "rgba(255,255,255,0.12)" },
   chipOn: { backgroundColor: "#FFFFFF" },
   chipLabel: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
   chipLabelOn: { color: "#000000" },
@@ -964,7 +964,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  rowButtonMuted: { backgroundColor: "#27272A" },
+  rowButtonMuted: { backgroundColor: "rgba(255,255,255,0.12)" },
   rowButtonMutedLabel: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
   rowButtonPrimary: { backgroundColor: colors.accent },
   rowButtonPrimaryLabel: { color: colors.accentForeground, fontSize: 12, fontWeight: "600" },
@@ -1016,7 +1016,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   waitingText: { color: "#D4D4D8", fontSize: 12 },
-  pillButton: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#27272A" },
+  pillButton: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   pillButtonLabel: { color: "#E4E4E7", fontSize: 12, fontWeight: "600" },
   lobbyButton: { borderRadius: 10, paddingHorizontal: 20, paddingVertical: 9, backgroundColor: "#FFFFFF" },
   lobbyButtonLabel: { color: "#000000", fontSize: 12, fontWeight: "600" },

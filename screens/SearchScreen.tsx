@@ -1262,7 +1262,7 @@ const SearchScreen: React.FC = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ThemePanel className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
+          <ThemePanel frost={12} className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
           <View className="flex-row items-center justify-between px-4 pt-3 pb-1">
             <Text className="text-theme-neutrals-400 text-xs font-semibold">
               {t("search.recentSearches")}
@@ -1334,7 +1334,7 @@ const SearchScreen: React.FC = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ThemePanel className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
+          <ThemePanel frost={12} className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
             {suggestions.map((item, index) => (
               <TouchableOpacity
                 key={`sugg-${index}`}

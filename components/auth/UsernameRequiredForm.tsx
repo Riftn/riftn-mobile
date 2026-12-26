@@ -11,6 +11,7 @@ import { toastSuccess } from '../../libs';
 import { setAuthUser } from '../../libs/auth.utils';
 import type { User } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { errorLine } from '../../libs/friendly-error';
 
 const statusRow: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: 6 };
 
@@ -128,7 +129,7 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
       toastSuccess(_copy("copy.c9a2d61de5a7", { defaultValue: "Username set" }));
       onComplete(finalUser);
     } catch (e: any) {
-      setError(e?.message || _copy("copy.5ee871244ed8", { defaultValue: "Failed to set username" }));
+      setError(errorLine(e, _copy("copy.5ee871244ed8", { defaultValue: "Failed to set username" })));
     } finally {
       setSubmitting(false);
     }

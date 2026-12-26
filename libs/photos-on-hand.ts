@@ -1,3 +1,4 @@
+import { createContext } from 'react';
 import { cdnImageSource } from './cdnImage';
 
 /**
@@ -20,3 +21,6 @@ export function rememberPhoto(uri: string | undefined): void {
 export function photoOnHand(uri: string | undefined): string | undefined {
   return uri ? loaded.get(cdnImageSource(uri)) : undefined;
 }
+
+/** Told once a photo inside is on screen, for a page that holds its opening picture until then. */
+export const PhotoShownContext = createContext<(() => void) | null>(null);

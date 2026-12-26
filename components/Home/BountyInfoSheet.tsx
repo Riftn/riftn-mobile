@@ -10,7 +10,7 @@ import {
   Image,
   ActivityIndicator,
 } from "react-native";
-import { DeHubLoader } from "../DeHubLoader";
+import { ButtonLoader } from "../DeHubLoader";
 import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -437,7 +437,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
 
   const renderClaimingContent = () => (
     <View style={styles.centeredContent}>
-      <DeHubLoader size={56} />
+      <ButtonLoader size={36} />
       <Text style={styles.claimingTitle}>
         {t(isViewerClaim ? "bounty.claimingViewer" : "bounty.claimingCommenter")}
       </Text>

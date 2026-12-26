@@ -233,6 +233,8 @@ export interface PostOptionsMenuProps {
   onClip?: () => void;
   /** Live streams: hands the live to the phone's floating window. */
   onFloat?: () => void;
+  /** Live streams: pick a second live to watch beside this one. */
+  onWatchTwo?: () => void;
   /** Live streams: hide everything but the picture, or bring it back. */
   clearScreen?: { cleared: boolean; onToggle: () => void };
   chatPanel?: { visible: boolean; onToggle: () => void };
@@ -551,6 +553,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   canCast = false,
   onClip,
   onFloat,
+  onWatchTwo,
   clearScreen,
   chatPanel,
   lighterVideo,
@@ -1158,6 +1161,9 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           {/* Bookmark / pin / post info — first, as in the web drawer. A host
               that also shows these on its action bar still passes them: the
               menu is where people look for an action by name. */}
+          {!!onWatchTwo && (
+            <OptionRow icon="Columns2" label={t("liveDuo.open")} onPress={() => { onClose(); onWatchTwo(); }} />
+          )}
           {!!onFloat && (
             <OptionRow icon="PictureInPicture2" label={t("player.pictureInPicture")}
               onPress={() => { onClose(); onFloat(); }} />

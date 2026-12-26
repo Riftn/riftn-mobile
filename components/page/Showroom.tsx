@@ -19,6 +19,7 @@ import { useMetaGrey } from "../../theme/metaGrey";
 import { STAGE_BACKDROPS } from "../Stages/GeneratedStageCover";
 import { useKitColors, ScenePane } from "./PageKit";
 import { useSceneText } from "../../theme/sceneText";
+import { FrostCard } from "../theme/CardFrost";
 
 export const SHOW_GUTTER = 16;
 export const SHOW_GAP = 12;
@@ -228,11 +229,12 @@ export function ShowShelf({ title, onAll, children }: { title: string; onAll?: (
 
 /** One line of words with a button at its end. */
 export function ShowLine({ children, action }: { children: React.ReactNode; action: React.ReactNode }) {
-  const { hairline } = useKitColors();
+  const { hairline, flat, cardMaterial } = useKitColors();
+  const onScene = !flat && !!cardMaterial;
   return (
     <ScenePane edge style={[styles.line, { borderBottomColor: hairline }]}>
-      <View style={{ flex: 1 }}>{children}</View>
-      {action}
+      <View style={{ flex: 1, paddingLeft: onScene ? 12 : 0 }}>{children}</View>
+      {onScene ? <View style={{ paddingRight: 12 }}>{action}</View> : action}
     </ScenePane>
   );
 }
@@ -252,10 +254,10 @@ export function ShowTile({ label, width, wide, art, onPress, onLongPress, childr
   const frame: ViewStyle = { width: "100%", aspectRatio: wide ? 1.6 : 1, borderRadius: c.isMinimal || pane ? 0 : 12, overflow: "hidden", backgroundColor: c.chipBg };
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}>
-      <View style={pane && [pane, styles.tilePane]}>
+      <FrostCard style={pane && [pane, styles.tilePane]}>
         <View style={frame}>{art}</View>
         <View style={[styles.tileWords, pane && styles.paneWords]}>{children}</View>
-      </View>
+      </FrostCard>
     </Pressable>
   );
 }

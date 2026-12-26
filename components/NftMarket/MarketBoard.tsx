@@ -15,6 +15,7 @@ import { GlowTabButton, GlowTabs } from "../ui/GlowTabs";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { usePersonName } from "../../hooks/usePersonName";
 import { shortWallet } from "../../libs/person-name";
+import { SceneGlass } from "../page/tileGlass";
 
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + " " + ppvTokenLabel(o.currencySymbol) : "—";
 
@@ -24,6 +25,7 @@ function Analytics({ book }: { book: MarketBook }) {
   const max = Math.max(1, ...levels.map(([, n]) => n));
   return (
     <View style={s.panel}>
+      <SceneGlass radius={16} />
       <View style={s.line}>
         <Text numberOfLines={1} style={[s.heading, s.grow]}>{t("market.sales", { defaultValue: "Sale prices" })}</Text>
         {[1, 7, 30].map(n => (
@@ -125,6 +127,7 @@ export function BoardHeader({ book, collections, current, onChange, listings, im
       ) : null}
       <View style={s.line}>
         <View style={[s.line, s.grow, s.search]}>
+          <SceneGlass />
           <Icon name="Search" size={15} color="#a1a1aa" />
           <TextInput value={book.search} onChangeText={book.setSearch} autoCorrect={false} autoCapitalize="none"
             placeholder={t("market.search", { defaultValue: "Search loaded items and creators" })} placeholderTextColor="#a1a1aa"
@@ -223,6 +226,7 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
   );
   return (
     <View style={[s.grow, s.card, selected && s.selected]}>
+      <SceneGlass radius={14} />
       <Pressable onPress={pick ? onToggle : onOpen} accessibilityRole="button">
         <NftArt uri={order.nftImage} postTokenId={listingPostTokenId(order)} width={width} style={s.art} />
         {lot ? <KeepDarkScope><Text style={s.badge}>{lot}</Text></KeepDarkScope> : null}

@@ -67,7 +67,7 @@ export function useSetCommonGround(tokenId: string | number | null | undefined) 
   return useMutation({
     mutationFn: async (on: boolean) => {
       if (id === null) throw new Error(_copy("copy.5e91bd0e0b95", { defaultValue: "No post to save settings for" }));
-      if (!walletAddress) throw new Error(_copy("copy.8b3ca201a335", { defaultValue: "Connect a wallet to change this" }));
+      if (!walletAddress) throw new Error(_copy("auth.signInToContinue", { defaultValue: "Sign in to continue" }));
       const addr = walletAddress.toLowerCase();
       const { error } = await withWalletHeader(
         supabase

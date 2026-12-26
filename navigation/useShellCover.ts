@@ -17,7 +17,7 @@ export const SHELL_HOLD_CAP_MS = 2500;
  * the page through RouteBusyContext and draw a ShellCover while `covered`.
  */
 export function useShellCover(hasContent: boolean, { reducedMotion = false, off = false }: { reducedMotion?: boolean; off?: boolean } = {}) {
-  const [cover, setCover] = useState<'none' | 'hold' | 'fade'>('none');
+  const [cover, setCover] = useState<'none' | 'hold' | 'fade' | 'drop'>('none');
   const shellShown = useRef(!hasContent);
   // A page that goes back to its shell (another profile in the same sheet)
   // hands over from it again.
@@ -49,8 +49,15 @@ export function useShellCover(hasContent: boolean, { reducedMotion = false, off 
       done = true;
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      // Reduced motion: still one placeholder, cut to the page, no dissolve.
-      if (reducedMotion || holds.current > 0) { setCover('none'); return; }
+      // Reduced motion, or a page still on its own placeholder: a cut, no
+      // dissolve. The page comes into view on the UI thread a frame after the
+      // commit that lets it, so the shell goes two frames later: together they
+      // left one frame with nothing but the wallpaper.
+      if (reducedMotion || holds.current > 0) {
+        setCover('drop');
+        frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setCover('none')); });
+        return;
+      }
       setCover('fade');
       timer = setTimeout(() => setCover('none'), SHELL_REVEAL_MS + 30);
     };
@@ -58,6 +65,7 @@ export function useShellCover(hasContent: boolean, { reducedMotion = false, off 
     // (its skeleton goes, a row under it starts loading). Look again a frame
     // later, so the cover does not leave in the gap between the two.
     const check = () => {
+      if (done) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => { if (holds.current === 0) start(); });
     };
@@ -77,5 +85,12 @@ export function useShellCover(hasContent: boolean, { reducedMotion = false, off 
   // state is set an effect later, and for that one frame the half-built page
   // showed between the shell and its cover: a flash on every page open.
   const covered = cover !== 'none' || (hasContent && shellShown.current && !off);
-  return { busy, covered, fading: cover === 'fade' };
+  return {
+    busy,
+    /** Draw the shell. */
+    covered,
+    /** The page under it stays out of sight (UnderShell's `covered`). */
+    hides: covered && cover !== 'drop',
+    fading: cover === 'fade',
+  };
 }

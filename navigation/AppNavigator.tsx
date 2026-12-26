@@ -13,6 +13,7 @@ import BottomTabNavigator from "./BottomTabNavigator";
 import { withScreenBoundary, withSolidScreenBoundary } from "../components/common/ScreenErrorFallback";
 import { useAuthState } from "../context/AuthContext";
 import { DrawerProvider, useDrawer } from "../context/DrawerContext";
+import { OverPages } from "../components/common/WindowEdges";
 import AppDrawer from "../components/Home/AppDrawer";
 import { useAppTheme } from "../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../theme/colors";
@@ -1081,9 +1082,11 @@ function AppNavigatorContent() {
         ))}
       </Stack.Group>
       </Stack.Navigator>
-      <AppWideTabBar />
-      <TeamSessionPill />
-      <AppDrawerHost />
+      <OverPages>
+        <AppWideTabBar />
+        <TeamSessionPill />
+        <AppDrawerHost />
+      </OverPages>
     </TabBarHideProvider>
   );
 }

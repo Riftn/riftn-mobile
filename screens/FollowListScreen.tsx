@@ -72,6 +72,7 @@ import NameBadge from "../components/common/NameBadge";
 import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
 import { newRows } from "../libs/feed-pages";
 import { useAskAhead } from "../hooks/useAskAhead";
+import { SceneGlass } from "../components/page/tileGlass";
 
 type RouteParams = {
   FollowList: {
@@ -357,7 +358,7 @@ const HiddenFollowersMessage: React.FC<{ username?: string }> = ({ username }) =
   const sceneText = useSceneText();
   return (
     <View className="flex-1 items-center justify-center px-8">
-      <ThemePanel className="bg-theme-neutrals-800/50 rounded-2xl p-6 mb-6" style={tile}>
+      <ThemePanel frost={14} className="bg-theme-neutrals-800/50 rounded-2xl p-6 mb-6" style={tile}>
         <Ionicons name="lock-closed" size={48} color="#A1A1AA" />
       </ThemePanel>
       <Text className="text-white text-xl font-bold text-center mb-2">
@@ -1618,6 +1619,7 @@ const FollowListScreen: React.FC = () => {
           {/* Search and Sort Row */}
           <View className="px-4 py-3 flex-row items-center gap-3">
             <View className="flex-1 flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-4 h-10" style={searchMaterial.surface}>
+              <SceneGlass />
               <Ionicons name="search" size={18} color="#A1A1AA" />
               <TextInput
                 value={searchQuery}
@@ -1688,7 +1690,7 @@ const FollowListScreen: React.FC = () => {
           {/* Sort Picker Dropdown */}
           {showSortPicker && (
             <View className="px-4 pb-3">
-              <ThemePanel className="bg-theme-neutrals-800 rounded-xl overflow-hidden">
+              <ThemePanel frost={10.5} className="bg-theme-neutrals-800 rounded-xl overflow-hidden">
                 {SORT_OPTIONS.map((option, index) => (
                   <TouchableOpacity
                     key={option.key}

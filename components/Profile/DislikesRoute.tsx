@@ -13,6 +13,7 @@ import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
 import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
+import { errorLine } from "../../libs/friendly-error";
 
 interface DislikesRouteProps {
   address?: string;
@@ -78,7 +79,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     fetchPage(1)
       .catch((e: any) => {
         if (e?.status === 403 || e?.response?.status === 403) setIsPrivate(true);
-        else setError(e?.message || t("common.failedToLoad"));
+        else setError(errorLine(e, t("common.failedToLoad")));
       })
       .finally(() => setLoading(false));
   }, [address, fetchPage]);

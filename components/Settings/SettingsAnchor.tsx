@@ -27,6 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 /** Height of the floating tab bar pill plus its gap above the home bar. */
 const SETTINGS_TAB_BAR_ROOM = 96;
 import { useAppTheme } from '../../context/ThemeContext';
+import { CardFrost, useCardFrost, type FrostPlacer } from '../theme/CardFrost';
 
 import {
   cancelPendingSettingsReveal,
@@ -75,6 +76,9 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
   const bento = useSettingsBentoStyle();
   const contentRef = useRef<View>(null);
   const { skin } = useAppTheme();
+  // The wallpaper behind the rows is blurred like behind every other page's pane.
+  const frosted = useCardFrost() && !!skin;
+  const frost = useRef<FrostPlacer>(null);
   const insets = useSafeAreaInsets();
   // React detaches the outgoing panel's ref (calling this with null) before it
   // attaches the incoming one, so the switch lands in the right order. An
@@ -99,12 +103,15 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
       contentContainerStyle={{ paddingBottom: insets.bottom + SETTINGS_TAB_BAR_ROOM }}
     >
       <View ref={contentRef} collapsable={false}
+        onLayout={frosted ? () => frost.current?.place() : undefined}
         style={[
           contentContainerStyle,
           bento,
-          { marginHorizontal: skin ? 8 : 0, marginTop: PANEL_TOP, padding: 16, paddingBottom: 24 },
+          { marginHorizontal: skin ? 8 : 0, marginTop: PANEL_TOP, padding: 16, paddingBottom: 24, paddingTop: 0 }, // every first block brings its own top margin
+          frosted && { backgroundColor: 'transparent' },
         ]}
       >
+        {frosted ? <CardFrost page placer={frost} radius={Number(bento.borderRadius ?? 16)} tint={bento.backgroundColor} /> : null}
         <InSettingsBento.Provider value>
           <PanelContentRef.Provider value={contentRef}>{children}</PanelContentRef.Provider>
         </InSettingsBento.Provider>

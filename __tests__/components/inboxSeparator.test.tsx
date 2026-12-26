@@ -5,6 +5,7 @@ import { ChatCard, useChatListSpacing } from '../../components/DM/ChatCard';
 import { setAppPref } from '../../hooks/useAppPrefs';
 import { Text } from 'react-native';
 
+jest.mock('../../components/theme/CardFrost', () => ({ FrostCard: 'View' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({

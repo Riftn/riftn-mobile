@@ -15,7 +15,7 @@ jest.mock('../../components/common/SwipeBackBoundary', () => 'SwipeBackBoundary'
 jest.mock('../../components/common/MediaSteadyPage', () => 'MediaSteadyPage');
 jest.mock('../../navigation/RouteLoadingShell', () => ({ __esModule: true, default: 'Shell' }));
 jest.mock('../../components/Feed/FeedCardSkeleton', () => ({ __esModule: true, default: 'Cards' }));
-jest.mock('@expo/vector-icons/Ionicons', () => () => null);
+jest.mock('../../components/page/PageKit', () => ({ PageEmpty: ({ title, action }: any) => <>{title}{action}</>, KitButton: 'KitButton' }));
 (require('react-native') as { View?: unknown }).View ??= 'View';
 
 const drawn: string[] = [];

@@ -21,6 +21,7 @@ import TwoFactorCodeBoxes from '../auth/TwoFactorCodeBoxes';
 import { AuthButton, AuthErrorNotice, AuthTextButton, authColors, authText } from '../auth/AuthControls';
 import { TwoFactorService, type TwoFactorStatus } from '../../services/two-factor.service';
 import { toastSuccess } from '../../libs';
+import { errorLine } from '../../libs/friendly-error';
 
 type Step = 'intro' | 'link' | 'confirm' | 'codes' | 'manage' | 'off' | 'new-codes';
 
@@ -82,7 +83,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
     try {
       await fn();
     } catch (e: any) {
-      setError(e?.message || t('twoFactor.wrongCode', 'That code didn’t match. Try the newest one in your app.'));
+      setError(errorLine(e, t('twoFactor.wrongCode', 'That code didn’t match. Try the newest one in your app.')));
       setCode('');
     } finally {
       setBusy(false);

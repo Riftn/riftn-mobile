@@ -59,9 +59,9 @@ import { useTipAnimations, type GiftMeta } from "../../hooks/useTipAnimations";
 import { useReactions } from "../../hooks/useReactions";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
-import { STRIP_TO_POST_REACTION } from "../../libs/live-reaction-picker";
+import { LIVE_HOLD_REACTIONS, STRIP_TO_POST_REACTION } from "../../libs/live-reaction-picker";
 import { useWebSocket } from "../../context/WebSocketContext";
-import { acquireStreamViewer } from '../../libs/stream-presence';
+import { acquireStreamViewer, holdStreamSeat } from '../../libs/stream-presence';
 import {
   LivestreamEvents,
   StreamActivityType,
@@ -97,6 +97,9 @@ import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { appendReaction, capChatRows, confirmChatTip, isAnonymousTip, tipChatSender, localRowId, replayReactionRows } from "../../libs/live-chat-moments";
+import { chatLineFor } from "../../libs/live-chat-line";
+import { duoChoices } from "../../libs/live-duo";
+import LiveDuoPicker from "../LiveViewer/duo/LiveDuoPicker";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -104,6 +107,7 @@ import PrivateLiveWatch from "../LiveViewer/PrivateLiveWatch";
 import type { LiveStreamEntity } from "../../services/live.service";
 import { isPrivateLiveShut } from "../../services/private-live.service";
 import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
+import type { OpenFrom } from "../../libs/videoOpening";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
@@ -171,6 +175,7 @@ import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
 import { personName, someone } from "../../libs/person-name";
 import { PUT_AWAY } from "../../libs/put-away";
 import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
+import { errorLine } from "../../libs/friendly-error";
 
 /** One shared opening line, so the chat never sees it as new. */
 const STREAM_START_LINE = { status: StreamActivityType.START, createdAt: 0 };
@@ -194,6 +199,8 @@ type LiveStreamPlayerProps = {
   onCloseRoom?: () => void;
   /** A private live that is not open to this viewer, or stopped being. */
   onShut?: (stream: LiveStreamEntity) => void;
+  /** A second live was picked to watch beside this one. */
+  onWatchTwo?: (stream: LiveStreamEntity, partner: LiveStreamEntity) => void;
   roomPreview?: boolean;
   startWithControlsHidden?: boolean;
   /** False from a tap on a replay. */
@@ -211,6 +218,8 @@ type LiveStreamPlayerProps = {
   createdAt?: string | number | Date;
   /** The tapped card's picture, shown dimmed while the live connects. */
   poster?: string;
+  /** `poster` as the tapped card drew it. */
+  card?: OpenFrom;
 };
 
 // Resolved from the stream, not hardcoded: a broadcast may be on Livepeer or
@@ -226,9 +235,6 @@ const buildHlsFromPlayback = (
 const WARM_HLS_MS = 12_000;
 /** A frozen last picture gives way to whatever HLS has after this. */
 const HELD_PICTURE_MAX_MS = 10_000;
-
-/** Quick reactions on a held chat line, the same six the main live chat offers. */
-const LIVE_HOLD_REACTIONS = ["\u{1F525}", "\u2764\uFE0F", "\u{1F602}", "\u{1F440}", "\u{1F4AF}", "\u{1F64C}"];
 
 const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const { onCloseRoom, roomPreview } = props;
@@ -248,6 +254,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     minter: minterProp,
     createdAt: createdAtProp,
     poster: posterProp,
+    card,
   } = props;
   const [restoredFromMini] = useState(() => {
     const mini = getLiveMini();
@@ -2246,6 +2253,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     [broadcasts, blocksVersion],
   );
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);
+  // The lives that can stand beside this one: only from an open live on air.
+  const { onWatchTwo } = props;
+  const [pickingSecond, setPickingSecond] = useState(false);
+  const viewerWallet = user?.walletAddress || user?.address;
+  const duoLives = useMemo(
+    () => (onWatchTwo && isSignedIn && canMinimise && ownerStatus !== "owner" && rooms[roomIndex]?.isLive
+      ? duoChoices(liveStreamRows(broadcasts), isAuthorBlocked, { streamId, viewer: viewerWallet })
+      : []),
+    // blocksVersion re-runs the filter when the block list changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [onWatchTwo, isSignedIn, canMinimise, ownerStatus, rooms, roomIndex, broadcasts, blocksVersion, streamId, viewerWallet],
+  );
   const [landscape, setLandscape] = useState(false);
   const { width, height } = useWindowDimensions();
   const availablePanelWidth = livePanelWidth(width, roomSize);
@@ -2513,7 +2532,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       try {
         setLiveClip(await captureLiveClip(id, clipMomentRef.current()));
       } catch (e) {
-        setClipStartError((e as Error)?.message || t("liveClips.failed", { defaultValue: "This clip could not be made." }));
+        setClipStartError(errorLine(e, t("liveClips.failed", { defaultValue: "This clip could not be made." })));
       } finally {
         clipBusy.current = false;
       }
@@ -2632,7 +2651,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // system moments the livestream socket still carries.
   // Lines this viewer removed with "Delete for me", as in Public Chat.
   const hiddenLines = useHiddenLines(String(user?.walletAddress || user?.address || "").toLowerCase() || null);
-  const messageLines = useRef(new WeakMap<object, Activity>());
   const chatActivities = useMemo<Activity[]>(() => {
     // One "joined" per viewer, and it is the FIRST one. The socket re-emits
     // JoinStream on every reconnect and every background/foreground, and
@@ -2653,47 +2671,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if ((isLiveEffective || isEndedEffective) && !moments.some((a) => a.status === StreamActivityType.START)) {
       moments.unshift(STREAM_START_LINE);
     }
-    // Each message keeps one activity for as long as it is unchanged. A fresh
-    // copy of every line on each arrival redrew the whole chat mid-scroll.
-    const lineFor = (m: (typeof liveChat.messages)[number]): Activity => {
-      const made = messageLines.current.get(m);
-      if (made) return made;
-      const line: Activity = {
-        id: m._id,
-        status: StreamActivityType.MESSAGE,
-        address: (m.senderAddress || m.sender?.address || "").toLowerCase(),
-        createdAt: m.createdAt ? Date.parse(m.createdAt) : Date.now(),
-        user: m.sender
-          ? {
-              address: m.sender.address,
-              username: m.sender.username,
-              displayName: m.sender.displayName,
-              avatarImageUrl: m.sender.avatarUrl,
-              badgeBalance: m.sender.badgeBalance,
-              badgeLock: m.sender.badgeLock,
-              creatorBadges: m.sender.creatorBadges,
-              followers: m.sender.followers,
-              followings: m.sender.followings,
-            }
-          : undefined,
-        meta: {
-          username: m.sender?.displayName || m.sender?.username,
-          content: m.content,
-          gifUrl: m.messageType === "gif" ? (m.media?.[0]?.url || m.gif?.url || m.content) : undefined,
-          avatarImageUrl: m.sender?.avatarUrl,
-        },
-        replyTo: m.replyTo || m.replyToContent
-          ? {
-              name: personName({ displayName: m.replyTo?.sender?.displayName, username: m.replyTo?.sender?.username || m.replyTo?.senderUsername }),
-              content: m.replyTo?.content || m.replyToContent || "",
-            }
-          : undefined,
-        reactions: m.reactions,
-      };
-      messageLines.current.set(m, line);
-      return line;
-    };
-    const messages = liveChat.messages.filter((m) => !hiddenLines.has(m._id)).map(lineFor);
+    const messages = liveChat.messages.filter((m) => !hiddenLines.has(m._id)).map((m): Activity => chatLineFor(m));
     return [...moments, ...messages].sort((a, b) => {
       if (a.status === StreamActivityType.START) return b.status === StreamActivityType.START ? 0 : -1;
       if (b.status === StreamActivityType.START) return 1;
@@ -3131,11 +3109,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         {whepLive.stream && !rejoining ? null : whepLive.pending && !rejoining && !isPausedEffective ? (
           /* The shared HLS player is loading while WebRTC tries. Only the
              winning transport plays, so the picture cannot start over. */
-          <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
+          <LiveLoadingPoster uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         ) : onScreen || (whepLive.suspended && !rejoining) || gated ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
           videoArea
         ) : overlayStatus === "loading" ? (
-          <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
+          <LiveLoadingPoster uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         ) : (
           <View className="flex-1 dark-surface bg-black" />
         )}
@@ -3491,6 +3469,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           onClip={!external && isPlayable && ((isLiveEffective && !isEndedEffective) || isPlayingReplay) ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}
+          onWatchTwo={duoLives.length ? () => {
+            if (modTimer.current) clearTimeout(modTimer.current);
+            // iPhone opens a sheet only once the one before it is gone.
+            modTimer.current = setTimeout(() => setPickingSecond(true), Platform.OS === "ios" ? 350 : 0);
+          } : undefined}
           clearScreen={{ cleared: chromeHidden, onToggle: () => setChromeHidden((hidden) => !hidden) }}
           chatPanel={availablePanelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
@@ -3508,6 +3491,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           }}
         />
       )}
+
+      {onWatchTwo ? (
+        <LiveDuoPicker visible={pickingSecond} lives={duoLives} onClose={() => setPickingSecond(false)}
+          onPick={(partner) => {
+            setPickingSecond(false);
+            if (modTimer.current) clearTimeout(modTimer.current);
+            modTimer.current = setTimeout(() => {
+              if (!streamEntity) return;
+              holdStreamSeat(socketEmitAuthed, isCoreConnected, connectionEpoch, streamId);
+              onWatchTwo(streamEntity, partner);
+            }, Platform.OS === "ios" ? 350 : 220);
+          }} />
+      ) : null}
 
       {showShareSheet && sharePostId != null && (
         <ShareSheet

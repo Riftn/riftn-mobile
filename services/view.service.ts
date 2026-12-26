@@ -25,6 +25,7 @@ export function setViewAccount(address: string | null): void {
   // Reset in-memory state when account changes
   if (prev !== activeViewAccount) {
     recordedViews.clear();
+    viewRests.clear();
   }
 }
 
@@ -35,6 +36,18 @@ const recordedViews = new Set<string>();
 // slow or failing connection each tick used to send the same view again until
 // the first answer came back.
 const viewsInFlight = new Set<string>();
+
+// A view the server turned down rests before it is tried again, longer each
+// time. Without the rest, every phone watching a video asked twice a second
+// for as long as it played, hardest when the server was already busy.
+const VIEW_REST_MS = 10_000;
+const VIEW_REST_MAX_MS = 160_000;
+const viewRests = new Map<string, { until: number; ms: number }>();
+
+function restView(id: string): void {
+  const ms = Math.min((viewRests.get(id)?.ms ?? VIEW_REST_MS / 2) * 2, VIEW_REST_MAX_MS);
+  viewRests.set(id, { until: Date.now() + ms, ms });
+}
 
 // Pending batch of token IDs to submit, split by which backend they belong to.
 // A signed-in viewer's views go to the Riftn API, a signed-out viewer's to the
@@ -108,6 +121,7 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
 
   const id = keyFor(tokenId);
   if (recordedViews.has(id) || viewsInFlight.has(id)) return false;
+  if (Date.now() < (viewRests.get(id)?.until ?? 0)) return false;
 
   const threshold = computeVideoViewThresholdMs(durationMs ?? undefined);
   // Allow a tiny epsilon to account for timing jitter
@@ -122,13 +136,18 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
       await apiClient.get(`/record-view/${encodeURIComponent(id)}`, { isAuthRequired: true });
     } else {
       const result = await recordAnonViews([id]);
-      if (!result?.success) return false;
+      if (!result?.success) {
+        restView(id);
+        return false;
+      }
     }
+    viewRests.delete(id);
     recordedViews.add(id);
     // Tag it with where it happened, for Post Info > Reach.
     queueReach("view", id);
     return true;
   } catch (e) {
+    restView(id);
     console.error("[ViewService] recordView error", e);
     return false;
   } finally {

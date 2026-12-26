@@ -114,9 +114,9 @@ export function useRoomChatReading(roomId: string | undefined, walletAddress: st
 }
 
 /** The newest line in General Chat, for its row in the Messages list. */
-export function usePublicChatLastLine(enabled: boolean): RoomLastLine | null {
+export function usePublicChatLastLine(enabled: boolean): { line: RoomLastLine | null; placing: boolean } {
   const focused = useIsScreenFocused();
-  const { data, refetch } = useQuery({
+  const { data, refetch, isLoading, failureCount } = useQuery({
     queryKey: ["public-chat-last-line"],
     enabled,
     staleTime: 15_000,
@@ -164,5 +164,7 @@ export function usePublicChatLastLine(enabled: boolean): RoomLastLine | null {
       if (timer) clearTimeout(timer);
     };
   }, [enabled, refetch]);
-  return data ?? null;
+  // Its place in the list is only unknown the first time ever. Drawn before the
+  // answer it stood first and then slid down past other chats.
+  return { line: data ?? null, placing: isLoading && failureCount === 0 && !chatTimes.get("public", "public") };
 }

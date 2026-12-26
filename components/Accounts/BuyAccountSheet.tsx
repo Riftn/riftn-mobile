@@ -37,6 +37,7 @@ import { ChainId } from "../../config/constants";
 import AddressInputTools from "../common/AddressInputTools";
 import { accountSince, compactCount } from "../../screens/AccountsScreen";
 import type { AccountListing, AccountQuote, ReceiveCheck } from "../../services/account-market.service";
+import { errorLine } from "../../libs/friendly-error";
 
 interface Props {
   listing: AccountListing | null;
@@ -97,7 +98,7 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
         setDeliverToSelf(q.selfReceivable);
       })
       .catch((err: Error) => {
-        if (!cancelled) setQuoteError(err.message);
+        if (!cancelled) setQuoteError(errorLine(err));
       });
     return () => {
       cancelled = true;

@@ -9,6 +9,7 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { supabase } from "./supabase";
 import { getAuthToken } from "../libs/auth.utils";
+import { isNetworkFailure } from "../libs/friendly-error";
 import { minNft } from "./nft.service";
 
 export type LiveClipStatus = "capturing" | "draft" | "rendering" | "ready" | "posted" | "dismissed" | "failed";
@@ -92,7 +93,7 @@ export async function getLiveClip(id: string): Promise<LiveClip> {
 /** A dropped connection (phone network hiccup), not an answer from the server. */
 function isNetworkError(e: unknown): boolean {
   const msg = String((e as Error)?.message || e);
-  return /failed to send a request|network request failed|network error|timed? ?out|aborted/i.test(msg);
+  return isNetworkFailure(e) || /failed to send a request|network request failed|network error|timed? ?out|aborted/i.test(msg);
 }
 
 export async function renderLiveClip(id: string, start: number, end: number, title: string): Promise<LiveClip> {

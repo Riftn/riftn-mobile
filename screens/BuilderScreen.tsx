@@ -31,6 +31,7 @@ import { Image } from "expo-image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { builderApi } from "../services/builder.service";
 import { fetchBuilderShowcase } from "../services/miniapps.service";
+import { SceneGlass } from "../components/page/tileGlass";
 
 const EXAMPLE_KEYS = ["builder.example1", "builder.example2", "builder.example3"] as const;
 
@@ -118,10 +119,13 @@ export default function BuilderScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={[styles.title, onScene]}>{t("builder.landerTitle")}</Text>
-          <Text style={[styles.subtitle, onScene]}>{t("builder.landerSubtitle")}</Text>
+          <View style={onScene && styles.intro}>
+            <SceneGlass radius={16} />
+            <Text style={styles.title}>{t("builder.landerTitle")}</Text>
+            <Text style={styles.subtitle}>{t("builder.landerSubtitle")}</Text>
+          </View>
 
-          <LiquidGlass className="rounded-3xl" style={{ marginTop: 22 }}>
+          <LiquidGlass className="rounded-3xl" style={{ marginTop: onScene ? 12 : 22 }}>
             <View style={styles.composer}>
               <TextInput
                 ref={inputRef}
@@ -179,6 +183,7 @@ export default function BuilderScreen() {
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}
               >
+                <SceneGlass radius={8} />
                 <Text style={styles.chipText}>{t(key)}</Text>
               </Pressable>
             ))}
@@ -225,6 +230,7 @@ export default function BuilderScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   title: { color: "#fff", fontSize: 30, fontWeight: "800", textAlign: "center", lineHeight: 35 },
+  intro: { padding: 16 },
   subtitle: { color: "#c9c9ce", fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 12, paddingHorizontal: 6 },
   composer: { padding: 14 },
   input: { color: "#fff", fontSize: 17, minHeight: 64, maxHeight: 160, textAlignVertical: "top", paddingVertical: 4 },

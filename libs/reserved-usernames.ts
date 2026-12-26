@@ -25,21 +25,21 @@
 const ROUTE_SEGMENTS = [
   // SPA top-level routes
   "accounts", "advertise", "admin", "admin-manual", "affiliate", "agents", "apk", "app", "apps", "arcade", "assistant",
-  "auth", "bounty", "bridge", "builder", "cinema", "clip", "communities", "compare", "connect", "converter",
+  "auth", "bounty", "bridge", "build", "builder", "cinema", "clip", "communities", "compare", "connect", "converter",
   "creator", "creators",
-  "delete-account", "depin", "docs", "editor", "events", "explore", "features", "feedback", "filter", "filters",
-  "careers", "dao", "governance", "guide", "guides", "jobs", "launchpad", "leaderboard",
-  "maintenance", "mcp", "mobile-preview", "music", "newpost", "packs", "posts", "premium", "pricing", "prompt", "r",
-  "radio", "raffle", "shorts", "stage", "stages", "stake", "stats", "top-100", "tv",
-  "nfts", "usernames", "videos", "work", "yt-dlp", "books", "book", "christmasjackpot", "moderation", "botcheck",
+  "dehub-app", "delete-account", "depin", "desktop", "desktop-logo-preview", "developer", "developers", "dex", "docs", "download", "editor", "events", "explore", "features", "feedback", "filter", "filters",
+  "careers", "dao", "governance", "guide", "guides", "jobs", "launchpad", "leaderboard", "link", "live-studio",
+  "maintenance", "mcp", "mobile-preview", "music", "newpost", "overlay", "packs", "podcasters", "posts", "premium", "pricing", "prompt", "feedbuilder", "r", "f",
+  "radio", "raffle", "requests", "shorts", "square", "stage", "stages", "stake", "stats", "top-100", "tv", "tv-app", "tvapk", "tv-apk",
+  "nfts", "usernames", "videos", "images", "playcoins", "week", "earnings", "fraction-earnings", "activity", "work", "yt-dlp", "books", "book", "christmasjackpot", "moderation", "botcheck",
 
   // /app children — the worker collapses /app/<x> onto /<x>
-  "ads", "bookmarks", "buy", "command-centre", "fractions", "glossary", "messages",
-  "migrate-youtube", "notifications", "post", "profile", "settings", "stores",
+  "ads", "bookmarks", "buy", "chat", "command-centre", "fractions", "friends", "glossary", "messages",
+  "migrate-youtube", "moment", "notifications", "planned", "post", "profile", "settings", "stores",
   "superpowers", "upload", "video", "wallet",
 
   // Edge-only surfaces
-  "blog", "rss", "sitemap", "robots",
+  "blog", "rss", "sitemap", "robots", "ap", "oauth",
 
   // Worker redirect tables
   "legal", "privacy", "privacy-policy", "terms", "terms-of-service",

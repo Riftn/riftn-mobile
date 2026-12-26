@@ -191,11 +191,14 @@ it.each(['ios', 'android'])('lifts sheets flush onto the keyboard on %s', (os) =
   try {
     for (const presentation of ['bottom', 'center'] as const) {
       const screen = render(<GlassModal visible presentation={presentation} onClose={jest.fn()}><View /></GlassModal>);
-      const avoider = screen.UNSAFE_getByType('KeyboardAvoidingView' as any);
-      expect(avoider.props.keyboardVerticalOffset ?? 0).toBe(0);
       // Android lifts by the keyboard event itself (see androidLift).
-      expect(avoider.props.behavior).toBe(os === 'ios' ? 'padding' : undefined);
-      expect(avoider.props.enabled).toBe(os === 'ios');
+      const avoiders = screen.UNSAFE_queryAllByType('KeyboardAvoidingView' as any);
+      expect(avoiders).toHaveLength(os === 'ios' ? 1 : 0);
+      for (const avoider of avoiders) {
+        expect(avoider.props.keyboardVerticalOffset ?? 0).toBe(0);
+        expect(avoider.props.behavior).toBe('padding');
+        expect(avoider.props.enabled).toBe(true);
+      }
       screen.unmount();
     }
   } finally {
@@ -208,24 +211,61 @@ it.each(['ios', 'android'])('lifts sheets flush onto the keyboard on %s', (os) =
 // bottom once the keyboard closed; on some phones it bounced between the two.
 // The lift is now the keyboard's own height, and nothing once it is down.
 it('lifts by the keyboard event on android and drops back to the bottom when it closes', () => {
+  const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation(((run: () => void) => { run(); return 1; }) as any);
   const platform = jest.requireMock('react-native').Platform;
   platform.OS = 'android';
   const { act } = jest.requireActual('@testing-library/react-native');
-  const padOf = (screen: ReturnType<typeof render>) => {
-    const styles = [screen.UNSAFE_getByType('KeyboardAvoidingView' as any).props.style].flat(Infinity);
-    return styles.reduce((pad: number | undefined, s: any) => (s && s.paddingBottom !== undefined ? s.paddingBottom : pad), undefined);
+  const padOf = (screen: ReturnType<typeof render>, justify: string) => {
+    const space = screen.UNSAFE_getAllByType('AnimatedView' as any)
+      .map((node) => [node.props.style].flat(Infinity))
+      .find((styles) => styles.some((s: any) => s?.justifyContent === justify))!;
+    return space.reduce((pad: number | undefined, s: any) => (s && s.paddingBottom !== undefined ? s.paddingBottom : pad), undefined);
   };
   try {
-    for (const [presentation, lifted] of [['bottom', 300 + 34], ['center', 300]] as const) {
+    for (const [presentation, lifted, justify] of [['bottom', 300 + 34, 'flex-end'], ['center', 300, 'center']] as const) {
       const screen = render(<GlassModal visible presentation={presentation} onClose={jest.fn()}><View /></GlassModal>);
-      expect(padOf(screen)).toBeUndefined();
+      expect(padOf(screen, justify)).toBe(0);
       act(() => mockKeyboardListeners.keyboardDidShow({ endCoordinates: { height: 300, screenY: 500 } }));
-      expect(padOf(screen)).toBe(lifted);
+      screen.rerender(<GlassModal visible presentation={presentation} onClose={jest.fn()}><View /></GlassModal>);
+      expect(padOf(screen, justify)).toBe(lifted);
       act(() => mockKeyboardListeners.keyboardDidHide({ endCoordinates: { height: 0, screenY: 760 } }));
-      expect(padOf(screen)).toBeUndefined();
+      expect(padOf(screen, justify)).toBe(0);
       screen.unmount();
     }
   } finally {
+    raf.mockRestore();
+    platform.OS = 'ios';
+  }
+});
+
+// The keyboard used to slide away from a hole with the page showing through,
+// and the drawer's own bottom inset came and went in one step.
+it('carries the drawer on under itself, as far as the keys reach, before a keyboard lifts it on android', () => {
+  const frames: (() => void)[] = [];
+  const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation(((run: () => void) => frames.push(run)) as any);
+  const platform = jest.requireMock('react-native').Platform;
+  platform.OS = 'android';
+  const { act } = jest.requireActual('@testing-library/react-native');
+  const boxes = (screen: ReturnType<typeof render>) => screen.UNSAFE_getAllByType('AnimatedView' as any)
+    .map((node) => Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean)));
+  try {
+    const screen = render(<GlassModal visible presentation="bottom" onClose={jest.fn()}><View /></GlassModal>);
+    const under = () => boxes(screen).filter((style) => style.bottom === -(300 + 34));
+    const inset = () => boxes(screen).find((style) => style.maxHeight !== undefined)!.paddingBottom;
+    expect(under()).toHaveLength(0);
+    expect(inset()).toBe(34);
+    act(() => mockKeyboardListeners.keyboardDidShow({ endCoordinates: { height: 300, screenY: 500 } }));
+    // Drawn first, lifted a frame later.
+    expect(under()).toHaveLength(1);
+    expect(inset()).toBe(34);
+    act(() => { frames.splice(0).forEach((run) => run()); screen.rerender(<GlassModal visible presentation="bottom" onClose={jest.fn()}><View /></GlassModal>); });
+    expect(inset()).toBe(0);
+    act(() => mockKeyboardListeners.keyboardDidHide({ endCoordinates: { height: 0, screenY: 760 } }));
+    expect(under()).toHaveLength(1);
+    expect(inset()).toBe(34);
+    screen.unmount();
+  } finally {
+    raf.mockRestore();
     platform.OS = 'ios';
   }
 });
@@ -290,6 +330,29 @@ it('slides an Android drawer in and keeps it up until it has slid away', () => {
     const card = render(<GlassModal visible onClose={jest.fn()}><View /></GlassModal>);
     expect(card.UNSAFE_getByType('Modal' as any).props.animationType).toBe('fade');
   } finally {
+    platform.OS = 'ios';
+  }
+});
+
+it('tells an Android drawer to focus its field once it is on its way up, never before', () => {
+  const platform = jest.requireMock('react-native').Platform;
+  platform.OS = 'android';
+  const frames: Array<() => void> = [];
+  const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation(((run: () => void) => frames.push(run)) as any);
+  const { act } = jest.requireActual('@testing-library/react-native');
+  const tick = () => act(() => { frames.splice(0).forEach((run) => run()); });
+  try {
+    const onRise = jest.fn();
+    const screen = render(<GlassModal visible presentation="bottom" onClose={jest.fn()} onRise={onRise}><View /></GlassModal>);
+    tick(); tick(); tick();
+    expect(onRise).not.toHaveBeenCalled();
+    const panel = screen.UNSAFE_getAllByType('AnimatedView' as any).find((node: any) => node.props.onLayout);
+    act(() => panel!.props.onLayout({ nativeEvent: { layout: { height: 600 } } }));
+    expect(onRise).not.toHaveBeenCalled();
+    tick(); tick();
+    expect(onRise).toHaveBeenCalledTimes(1);
+  } finally {
+    raf.mockRestore();
     platform.OS = 'ios';
   }
 });

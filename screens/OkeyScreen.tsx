@@ -503,8 +503,8 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
 
       <PageSection title={t('games.okey.newTable')}>
         <View style={{ gap: 8 }}>
-          <TextInput value={name} onChangeText={setName} maxLength={40} placeholder={t('games.okey.tableName')} placeholderTextColor="#82828a" className="bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.field} />
-          <TextInput value={password} onChangeText={setPassword} maxLength={40} secureTextEntry placeholder={t('games.okey.lockPassword')} placeholderTextColor="#82828a" className="bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.field} />
+          <TextInput value={name} onChangeText={setName} maxLength={40} placeholder={t('games.okey.tableName')} placeholderTextColor="#82828a" style={styles.field} />
+          <TextInput value={password} onChangeText={setPassword} maxLength={40} secureTextEntry placeholder={t('games.okey.lockPassword')} placeholderTextColor="#82828a" style={styles.field} />
           <KitButton disabled={busy} onPress={() => void create(false)} label={password.trim() ? t('games.okey.openLocked') : t('games.okey.openTable')} />
         </View>
       </PageSection>
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
   panelMuted: { color: 'hsla(240, 5%, 78%, 1)', fontSize: 12 },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stagedFoot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  field: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  field: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: WHITE, backgroundColor: 'hsla(240, 4%, 16%, 1)' },
   rack: { borderRadius: 16, padding: 8, paddingTop: 12 },
   rackTiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },

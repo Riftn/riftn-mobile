@@ -265,8 +265,8 @@ const styles = StyleSheet.create({
   card: { gap: 10 },
   intro: { color: "#A6A9AC", fontSize: 12, lineHeight: 18 },
   input: {
-    backgroundColor: "#111111",
-    borderColor: "#333333",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderColor: "rgba(255,255,255,0.1)",
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,

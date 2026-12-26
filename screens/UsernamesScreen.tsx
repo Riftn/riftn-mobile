@@ -50,6 +50,7 @@ import { useBrowseUsernames, USERNAME_SORTS } from "../hooks/useUsernameMarket";
 import type { UsernameListing, UsernameSort } from "../services/username-market.service";
 import { PersonName } from "../components/common/PersonName";
 import NameBadge from "../components/common/NameBadge";
+import { SceneGlass } from "../components/page/tileGlass";
 
 /** Vertical gap between listing rows. */
 const ROW_GAP = 10;
@@ -299,6 +300,7 @@ export function UsernamesBody({
       {tab === "browse" ? (
         <>
           <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
+            <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
               value={search}

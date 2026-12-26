@@ -43,7 +43,7 @@ const TURN_CHOICES = [60, 300, 86_400];
 const MUTED = '#71717A';
 const SOFT = '#A1A1AA';
 const INK = '#FFFFFF';
-const FILL = '#27272A';
+const FILL = 'rgba(255,255,255,0.08)';
 // Hex on purpose: the System Light tone pass flips hex greys, so these read in both tones.
 
 const nameOf = (p: GamePlayer | null | undefined) => (p ? personName(p) : '');

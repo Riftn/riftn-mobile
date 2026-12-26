@@ -16,6 +16,7 @@ import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext
 import { useSegmentActions, useVideoSegments } from "../../hooks/useVideoSegments";
 import { SEGMENT_CATEGORIES, SEGMENT_LABELS, type SegmentCategory } from "../../services/video-segments.service";
 import { readVideoClock } from "../../libs/video-clock";
+import PageContentSkeleton from "./PageContentSkeleton";
 
 function clock(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
@@ -162,9 +163,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
 
         <SheetScrollView style={{ marginTop: 14, maxHeight: 260 }} contentContainerStyle={{ gap: 8 }}>
           {isLoading ? (
-            <View style={{ paddingVertical: 20, alignItems: "center" }}>
-              <ActivityIndicator size="small" color="#A1A1AA" />
-            </View>
+            <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : segments.length === 0 ? (
             <View style={{ paddingVertical: 18, alignItems: "center", gap: 8 }}>
               <Icon name="Video" size={22} color="#71717A" />

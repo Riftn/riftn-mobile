@@ -85,6 +85,7 @@ import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
+import { SceneGlass } from "../page/tileGlass";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -506,6 +507,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         {tab === "radio" && (
           <View style={styles.radioChrome}>
             <View style={[styles.searchWrap, searchMaterial.surface]}>
+              <SceneGlass />
               <Icon name="Search" size={15} color="rgba(255,255,255,0.4)" />
               <TextInput
                 value={search}

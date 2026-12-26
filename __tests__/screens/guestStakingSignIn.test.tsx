@@ -12,6 +12,7 @@ const mockKeyboardOffset = jest.fn((..._args: unknown[]) => 24);
 let mockPending: Array<() => void> = [];
 const mockRequireAuth = jest.fn((action: () => void) => { mockPending.push(action); });
 
+jest.mock('../../components/page/tileGlass', () => ({ SceneGlass: () => null, useTileGlass: () => ({ frost: null }), useTilePane: () => undefined }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TextInput: 'TextInput', Pressable: 'Pressable', ScrollView: 'ScrollView',

@@ -33,7 +33,7 @@ import MaskedView from "@react-native-masked-view/masked-view";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useAudioPlayer } from "expo-audio";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -214,7 +214,10 @@ export default function StoryViewer({
   const [openingOriginal, setOpeningOriginal] = useState(false);
   /** A tap on a shared post is opening it over the viewer, which stays where it is under it. */
   const openingPost = useRef(false);
-  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  // The page fills the window. Starting from nothing drew the picture cropped to
+  // the whole screen first, then loaded it again at its real size.
+  const page = useSafeAreaFrame();
+  const [viewport, setViewport] = useState({ width: page.width, height: page.height });
   const [bursts, setBursts] = useState<number[]>([]);
   const [sending, setSending] = useState(false);
   const sendingReply = useRef(false);

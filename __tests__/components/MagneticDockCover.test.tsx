@@ -57,6 +57,25 @@ it('hides the real mark during flight and restores it exactly once at landing', 
   expect(done).toHaveBeenCalledTimes(1);
 });
 
+it('starts the flying mark at the splash mark\'s size and seat, there before it is needed', async () => {
+  await act(async () => { tree = create(<MagneticDockCover enabled={false} reveal={false} onComplete={done} />); });
+  const mark = () => tree.root.findByProps({ testID: 'dock-mark' }).props.style;
+  expect(mark().opacity).toBe(0);
+  await act(async () => { tree.update(<MagneticDockCover enabled reveal={false} onComplete={done} />); });
+  expect(mark().opacity).not.toBe(0);
+  const [, lift, scale] = mark().transform.map((step: Record<string, { outputRange: number[] }>) => Object.values(step)[0].outputRange[0]);
+  // 90 of the mark's 192px in a 42dp box against 137 of the splash's 256px at 120dp.
+  expect(scale * 90 * (42 / 192)).toBeCloseTo(137 * (120 / 256), 0);
+  expect(lift).toBe(-1);
+});
+
+it('says when the splash logo is drawn, so the native splash can go', async () => {
+  const drawn = jest.fn();
+  await act(async () => { tree = create(<MagneticDockCover enabled={false} reveal={false} onDrawn={drawn} onComplete={done} />); });
+  act(() => tree.root.findByType('SplashScreen' as never).props.onDrawn());
+  expect(drawn).toHaveBeenCalledTimes(1);
+});
+
 it('crossfades without hiding the header when reduced motion is enabled', async () => {
   mockReduced = true;
   register();

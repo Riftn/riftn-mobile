@@ -28,6 +28,7 @@ import {
 } from "../../services/communities.service";
 import { useUser } from "../../context/AuthContext";
 import { ProfilePins } from "../Profile/MediaProfileSummary";
+import ProfilePane from "../Profile/ProfilePane";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { memberCountLabel } from "../../libs/member-count";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -177,7 +178,7 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   );
   // Your own profile shows its "Pin community" row from the first frame: it
   // used to arrive with the pins and push the tabs down.
-  if (!isOwnProfile && (loading || pinned.length === 0)) return <>{head}</>;
+  if (!isOwnProfile && (loading || pinned.length === 0)) return renderHeader && !media ? <ProfilePane>{head}</ProfilePane> : <>{head}</>;
 
   const moveFirst = async (community: Community) => {
     setMoreOpen(false);
@@ -276,9 +277,9 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
       />
     </View>
   );
-  return media
-    ? <ProfilePins.Provider value={controls}>{head}</ProfilePins.Provider>
-    : <>{head}{isOwnProfile ? controls : <LateArrival late={late}>{controls}</LateArrival>}</>;
+  if (media) return <ProfilePins.Provider value={controls}>{head}</ProfilePins.Provider>;
+  const rows = isOwnProfile ? controls : <LateArrival late={late}>{controls}</LateArrival>;
+  return renderHeader ? <ProfilePane>{head}{rows}</ProfilePane> : <>{head}{rows}</>;
 };
 
 /** The rest of a profile's pins, in the same glass sheet as the app's other drawers. */

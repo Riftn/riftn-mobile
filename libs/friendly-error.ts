@@ -20,14 +20,14 @@ import { translateCopy } from '../i18n/copy';
 
 /** Messages that mean the network ate the request rather than the server refusing it. */
 const NETWORK_MESSAGE =
-  /network request failed|failed to fetch|fetch failed|network ?error|networkerror|load failed|network connection was lost|internet connection appears to be offline|not connected to the internet|request timed out|timed out|\btimeout\b|aborterror|\baborted\b|econnreset|econnrefused|econnaborted|etimedout|enotfound|enetunreach|ehostunreach|socket hang up|could not connect to the server/i;
+  /network request failed|failed to fetch|fetch failed|network ?error|networkerror|load failed|network connection was lost|internet connection appears to be offline|not connected to the internet|request timed out|timed out|\btimeout\b|aborterror|\baborted\b|econnreset|econnrefused|econnaborted|etimedout|enotfound|enetunreach|ehostunreach|socket hang up|could not connect to the server|failed to send a request to the edge function/i;
 
 /** Names the runtime gives a request that never got an answer. */
-const NETWORK_NAMES = new Set(['AbortError', 'TimeoutError', 'NetworkError']);
+const NETWORK_NAMES = new Set(['AbortError', 'TimeoutError', 'NetworkError', 'RequestTimeoutError']);
 
 /** A leaked runtime error, which means nothing to the person reading it. */
 const RUNTIME_ERROR =
-  /^(?:uncaught\s+)?(?:TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError)\b|undefined is not (?:an object|a function)|null is not an object|cannot read propert(?:y|ies) of|is not a function|is not defined\b|unexpected token/i;
+  /^(?:uncaught\s+)?(?:TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError)\b|undefined is not (?:an object|a function)|null is not an object|cannot read propert(?:y|ies) of|is not a function|is not defined\b|unexpected token|returned a non-2xx status code/i;
 
 /**
  * What a framework or gateway answers by itself when it is overloaded or down.
@@ -101,4 +101,10 @@ export function friendlyErrorText(message: string): string {
   // "[Error: x]" is how a thrown error prints when stringified whole.
   const bare = /^\[.*\]$/.test(trimmed) ? trimmed.slice(1, -1) : trimmed;
   return bare.replace(ERROR_LABEL, '').trim() || genericFailureText();
+}
+
+/** What a page prints in place when something failed: the reason in plain words, or `fallback`. */
+export function errorLine(error: unknown, fallback?: string): string {
+  if (isNetworkFailure(error)) return networkFriendlyText();
+  return friendlyErrorText(messageOf(error)) || fallback || genericFailureText();
 }

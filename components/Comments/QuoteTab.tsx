@@ -4,7 +4,6 @@ import {
   View,
   Text,
   FlatList,
-  ActivityIndicator,
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
@@ -110,9 +109,7 @@ const QuoteTabComponent: React.FC<QuoteTabProps> = ({ tokenId, nested = false })
   const footer = useMemo(() => {
     if (loadingMore) {
       return (
-        <View style={{ paddingVertical: 24, alignItems: "center" }}>
-          <ActivityIndicator size="small" color="#F9FBFF" />
-        </View>
+        <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View style={{ height: 24 }} />;

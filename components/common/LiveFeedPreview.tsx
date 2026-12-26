@@ -108,10 +108,15 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       if (streamId && !replay) rememberLiveShape(streamId, ratio);
       onStreamAspect?.(url, rotated ? 1 / ratio : ratio);
     };
-    const source = player.addListener('sourceLoad', ({ availableVideoTracks }) => { void measure(availableVideoTracks[0]?.size); });
-    const track = player.addListener('videoTrackChange', ({ videoTrack }) => { void measure(videoTrack?.size); });
-    void measure(player.videoTrack?.size ?? player.availableVideoTracks[0]?.size);
-    return () => { active = false; source.remove(); track.remove(); };
+    const heard: { remove: () => void }[] = [];
+    // Coming back to a card, its player may already be let go: an error here
+    // took the whole post out of the feed. The next player measures again.
+    try {
+      heard.push(player.addListener('sourceLoad', ({ availableVideoTracks }) => { void measure(availableVideoTracks[0]?.size); }));
+      heard.push(player.addListener('videoTrackChange', ({ videoTrack }) => { void measure(videoTrack?.size); }));
+      void measure(player.videoTrack?.size ?? player.availableVideoTracks[0]?.size);
+    } catch { /* Already released. */ }
+    return () => { active = false; heard.forEach((one) => { try { one.remove(); } catch { /* Already released. */ } }); };
   }, [player, url, onStreamAspect, replay, streamId]);
   // A story lets go of its player when a page opens over it. The player lives on
   // for a moment in case someone takes it over; it must not be heard meanwhile.

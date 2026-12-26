@@ -12,10 +12,16 @@ const motionStarted = () => { requestAnimationFrame(markLaunchMotionStarted); };
 
 const MARK = require('../../assets/web-icons/dehub-island-logo.png');
 const CROSSFADE_MS = 420;
+// The flying mark starts as the splash mark: same size, same seat. The two
+// pictures leave different room around the logo, hence the odd numbers.
+const START_SCALE = 3.26;
+const START_LIFT = -1;
 
 /** The existing boot gate owns readiness; this owns only the visual handoff. */
-export default function MagneticDockCover({ reveal, enabled, early = null, onComplete }: {
+export default function MagneticDockCover({ reveal, enabled, early = null, onDrawn, onComplete }: {
   reveal: boolean; enabled: boolean; onComplete: () => void;
+  /** The cover is on screen, logo and all: the native splash can go. */
+  onDrawn?: () => void;
   /** A flight to start now, before the page is ready (libs/earlyDock). */
   early?: EarlyDock | null;
 }) {
@@ -171,20 +177,21 @@ export default function MagneticDockCover({ reveal, enabled, early = null, onCom
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: landing
       ? progress.interpolate({ inputRange: [0, .28, .78, 1], outputRange: [1, 1, 0, 0] }) : fade }]}>
       {!showMark && <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: fade.interpolate({ inputRange: [0, 1], outputRange: [1.08, 1] }) }] }]}>
-        <SplashScreen />
+        <SplashScreen onDrawn={onDrawn} />
       </Animated.View>}
     </Animated.View>
     {earlyOn && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: guard }]} />}
-    {showMark && <Animated.View style={{ position: 'absolute', left: width / 2 - 21, top: height / 2 - 18, width: 42, height: 36,
-      opacity: fade, transform: [
+    {/* There from the start, unseen, so its picture is ready when it takes over. */}
+    <Animated.View testID="dock-mark" style={{ position: 'absolute', left: width / 2 - 21, top: height / 2 - 18, width: 42, height: 36,
+      opacity: showMark ? fade : 0, transform: [
         { translateX: progress.interpolate({ inputRange: [0, .1, .52, .7, .78, 1], outputRange: [0, 0, dx * .75 + 6, dx, dx, dx] }) },
-        { translateY: progress.interpolate({ inputRange: [0, .1, .52, .7, .78, 1], outputRange: [0, 0, dy * .75, dy - 2, dy, dy] }) },
-        { scale: progress.interpolate({ inputRange: [0, .1, .52, .7, .78, 1], outputRange: [120 / 42, 120 / 42, 1.2, .99, 1, 1] }) },
+        { translateY: progress.interpolate({ inputRange: [0, .1, .52, .7, .78, 1], outputRange: [START_LIFT, START_LIFT, dy * .75, dy - 2, dy, dy] }) },
+        { scale: progress.interpolate({ inputRange: [0, .1, .52, .7, .78, 1], outputRange: [START_SCALE, START_SCALE, 1.2, .99, 1, 1] }) },
       ] }}>
-      <Image source={MARK} resizeMode="contain" style={{ width: 42, height: 36, tintColor: '#fff' }} />
-      {landing && <Animated.Image source={MARK} resizeMode="contain" style={[StyleSheet.absoluteFill, { width: 42, height: 36, tintColor: landing.tint,
+      <Image source={MARK} fadeDuration={0} resizeMode="contain" style={{ width: 42, height: 36, tintColor: '#fff' }} />
+      {landing && <Animated.Image source={MARK} fadeDuration={0} resizeMode="contain" style={[StyleSheet.absoluteFill, { width: 42, height: 36, tintColor: landing.tint,
         opacity: progress.interpolate({ inputRange: [0, .35, .78, 1], outputRange: [0, 0, 1, 1] }),
       }]} />}
-    </Animated.View>}
+    </Animated.View>
   </View>;
 }

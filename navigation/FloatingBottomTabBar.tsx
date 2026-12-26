@@ -38,8 +38,7 @@ import Reanimated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { tabBarDraggedAway } from "../libs/tab-bar-presence";
-import { useBottomEdgeFree } from "../libs/bottomEdgeFree";
-import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Icon from "../components/ui/Icon";
 import { homeTabEvents } from "../libs/eventBus";
@@ -336,7 +335,8 @@ const NavButton = memo<{
   onPress: (routeName: string) => void;
   index: number;
   tabW: number;
-  animProgress: NativeAnimated.Value;
+  /** The one-time stagger, or null: see `staggers`. */
+  animProgress: NativeAnimated.Value | null;
   badgeCount?: number;
   /** Runs as the finger lands, before the press is confirmed. */
   onPressStart?: () => void;
@@ -393,6 +393,7 @@ const NavButton = memo<{
   }, [scale]);
 
   const animatedStyle = useMemo(() => {
+    if (!animProgress) return { transform: [{ scale }] };
     // Only the first screenful staggers in. A main tab dragged further along
     // the bar (Assistant beside Saved, say) kept a delay past the end of the
     // entrance and stayed half size, low and nearly see-through (Requests 79624da9).
@@ -651,7 +652,8 @@ const BarSlot = memo(function BarSlot({
   isActive: boolean;
   index: number;
   tabW: number;
-  animProgress: NativeAnimated.Value;
+  /** The one-time stagger, or null: see `staggers`. */
+  animProgress: NativeAnimated.Value | null;
   badgeCount: number;
   onTabPress: (routeName: string) => void;
   onItemPress: (item: ScrollNavItem) => void;
@@ -702,7 +704,7 @@ const BarSlot = memo(function BarSlot({
  * swipe puts it away there, and the strip that brings a put-away bar back is
  * left out so it can never take a tap meant for the player above it.
  */
-const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number }> = ({ state, navigation, noEntrance = false, docked = false, overKeys = false, keysLift }) => {
+const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean; docked?: boolean; overKeys?: boolean }> = ({ state, navigation, noEntrance = false, docked = false, overKeys = false }) => {
   usePerfProbe("TabBar");
   const { t } = useTranslation();
   const { t: _copyNav } = _useCopy();
@@ -742,7 +744,14 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // tail of this choreography as movement right on top of the reveal. The
   // first mount after the curtain has lifted — auth replace, sign-out/in —
   // plays it once.
-  const animProgress = useRef(new NativeAnimated.Value(1)).current;
+  const stagger = useRef(new NativeAnimated.Value(1)).current;
+  // Worked-out values (interpolate, multiply) start at nothing on the phone and
+  // are filled in on its next free frame, again after every re-render. On a busy
+  // launch a button that had just rendered again (Create, Messages once its
+  // count was in) was gone from the bar for up to a second. So the buttons only
+  // hang from them while the stagger really plays.
+  const [staggers, setStaggers] = useState(false);
+  const animProgress = staggers ? stagger : null;
   const containerAnim = useSharedValue(1);
   const entranceFade = useSharedValue(1);
   const hasAnimated = useRef(false);
@@ -824,17 +833,18 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     // stagger beneath the flying picture read as the bar flashing.
     if (hasAnimated.current || !bootRevealed || noEntrance || arrivalPlaying()) return;
     hasAnimated.current = true;
-    animProgress.setValue(0);
+    stagger.setValue(0);
+    setStaggers(true);
     containerAnim.value = 0;
     entranceFade.value = 0;
     containerAnim.value = withDelay(30, withSpring(1, { damping: 18, stiffness: 80, mass: 0.8 }));
     entranceFade.value = withDelay(30, withTiming(1, { duration: 320 }));
-    const animation = NativeAnimated.timing(animProgress, {
+    const animation = NativeAnimated.timing(stagger, {
       toValue: 1, delay: 100, duration: 700, easing: NativeEasing.bezier(0.22, 1, 0.36, 1), useNativeDriver: true, isInteraction: false,
     });
     animation.start();
     return () => animation.stop();
-  }, [animProgress, containerAnim, entranceFade, noEntrance]);
+  }, [stagger, containerAnim, entranceFade, noEntrance]);
 
   // Nudge the nav pill sideways once, ever, to show it scrolls. It used to fire
   // on a 1500ms timer every single launch — a JS-driven ScrollView animation
@@ -963,20 +973,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // clears the whole inset. The 48dp three-button bar keeps the old maths
   // (pill at 14dp), which it was laid out against.
   const bottomPadding = tabBarBottomPadding(insets.bottom, Platform.OS);
-  // Home on Android runs under the system buttons (libs/bottomEdgeFree): the
-  // bar stands on the buttons' strip, covers it while up and takes it along
-  // when it slides away, so the page shows edge to edge behind the buttons.
-  const bottomEdgeFree = useBottomEdgeFree();
-  // overKeys: a page that runs under the system keys by itself (a visited
-  // profile) lifts the bar the same way, whatever screen is focused.
-  // keysLift: the page measured how far below the keys' top it ends.
-  // The tabs' own bar is hung from the top of the screen instead. Going to and
-  // from Home changes the height of the tabs, and that height reaches them a
-  // frame or two after the lift: the bar was drawn a whole button strip too
-  // high in between. Hung from the top, it stands still through it.
-  const frame = useSafeAreaFrame();
-  const hung = Platform.OS === "android" && !noEntrance && !docked;
-  const lift = overKeys && keysLift !== undefined ? keysLift : hung || bottomEdgeFree || overKeys ? insets.bottom : 0;
+  // Android: the tabs, the layer over the pages and an open profile all run
+  // under the system buttons, whatever is in front. The bar stands on the
+  // buttons' strip, covers it while up and takes it along when it slides away.
+  // A page that ends above the buttons brings a bar that starts there too.
+  const lift = Platform.OS === "android" && (overKeys || !noEntrance) ? insets.bottom : 0;
   // Christmas lights hang under the pill: keep them on the screen.
   const xmasLift = xmas && !edgeBar ? Math.max(0, 14 + TAB_BAR_DROP - bottomPadding - lift) : 0;
   const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
@@ -1105,7 +1106,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const handleStyle = useAnimatedStyle(() => ({ opacity: dragSlide.value * 0.3 }));
 
   return (
-    <View pointerEvents="box-none" style={hung ? [styles.hung, { height: frame.height - insets.top }] : StyleSheet.absoluteFill}>
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
     {/* Only there while the bar is put away, so it never eats taps meant for
         the page. The handle itself sits flush on the screen's bottom edge
         rather than floating above the inset. */}
@@ -1368,7 +1369,6 @@ const styles = StyleSheet.create({
   mediaUnread: { minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#e0142d", alignItems: "center", justifyContent: "center" },
   mediaCount: { fontSize: 11, lineHeight: 14, fontWeight: "700", color: "#ffffff", textAlign: "center", fontVariant: ["tabular-nums"] },
   scrollerLabel: { color: "#b6b6bd", fontWeight: "600", fontSize: 11, lineHeight: 14, marginTop: 3 },
-  hung: { position: "absolute", top: 0, left: 0, right: 0 },
   outerWrap: {
     position: "absolute",
     bottom: -TAB_BAR_DROP,

@@ -2,11 +2,13 @@ import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { View, StatusBar, Platform, StyleSheet } from "react-native";
 import LiveLoadingPoster from "../components/LiveViewer/LiveLoadingPoster";
 import Animated, { SlideInDown, SlideInUp } from "react-native-reanimated";
-import { useFocusEffect, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import LiveStreamPlayer from "../components/VideoPlayer/LiveStreamPlayer";
 import type { LiveStreamEntity } from "../services/live.service";
+import type { OpenFrom } from "../libs/videoOpening";
 import { buildCdnPath } from "../libs/misc";
 import { isStreamLive } from "../libs/live-status";
+import { livePicture } from "../libs/live-duo";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
 import { holdDarkRoom } from "../libs/darkRoomOpen";
 import { coverThemeBackdrop } from "../libs/themeBackdrop";
@@ -15,6 +17,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** Only a private live needs it, so no other live pays for it. */
 const PrivateLiveDoor = lazy(() => import("../components/LiveViewer/PrivateLiveDoor"));
+
+/** Read when a second live is picked, in place: a lazy one would show black first. */
+const liveDuoRoom = () =>
+  (require("../components/LiveViewer/duo/LiveDuoRoom") as typeof import("../components/LiveViewer/duo/LiveDuoRoom")).default;
 
 /** The picture the streamer picked, and nothing the live itself drew. */
 const liveCoverUrl = (stream: LiveStreamEntity) => {
@@ -32,6 +38,8 @@ type RouteParams = {
   accessInfo?: any;
   /** The picture the tapped card showed, drawn while the live connects. */
   poster?: string;
+  /** That picture at the card's own size, on screen at once (LiveLoadingPoster). */
+  card?: OpenFrom;
   /** Set by a swipe between lives: 1 came from below, -1 from above. */
   swipeFrom?: 1 | -1;
 };
@@ -122,6 +130,34 @@ const LiveViewerScreen: React.FC = () => {
   const reopen = useCallback(() => setShut(null), []);
   const door = shut && streamId ? shut : null;
 
+  // Two lives side by side stand in for the player, and hand back to it.
+  const navigation = useNavigation<any>();
+  const [duo, setDuo] = useState<{ main: LiveStreamEntity; partner: LiveStreamEntity } | null>(null);
+  const openDuo = useCallback((main: LiveStreamEntity, partner: LiveStreamEntity) => setDuo({ main, partner }), []);
+  const closeDuo = useCallback((kept: LiveStreamEntity) => {
+    setDuo(null);
+    // Its own page draws this picture until it has the first frame.
+    const poster = livePicture(kept);
+    if (kept._id === streamId) return navigation.setParams({ poster, swipeFrom: undefined });
+    navigation.setParams({
+      streamId: kept._id,
+      tokenId: kept.tokenId,
+      streamKey: undefined,
+      playbackId: undefined,
+      nft: undefined,
+      accessInfo: undefined,
+      poster,
+      title: undefined,
+      description: undefined,
+      minter: undefined,
+      createdAt: undefined,
+      swipeFrom: undefined,
+      startWithControlsHidden: undefined,
+    });
+  }, [navigation, streamId]);
+
+  const LiveDuoRoom = duo ? liveDuoRoom() : null;
+
   return (
     <DarkRoomProvider>
     <View className="dark-surface" style={styles.room}>
@@ -134,7 +170,7 @@ const LiveViewerScreen: React.FC = () => {
         translucent={Platform.OS === "android"}
       />
       {waiting ? (
-        <LiveLoadingPoster uri={params.poster} />
+        <LiveLoadingPoster uri={params.poster} card={params.card} />
       ) : door && streamId ? (
         <Suspense fallback={<View style={styles.room} />}>
           <PrivateLiveDoor
@@ -147,6 +183,8 @@ const LiveViewerScreen: React.FC = () => {
             onOpened={reopen}
           />
         </Suspense>
+      ) : duo && LiveDuoRoom ? (
+        <LiveDuoRoom main={duo.main} partner={duo.partner} onClose={closeDuo} />
       ) : (
         <Animated.View
           key={streamId ?? params.streamId ?? tokenId}
@@ -160,6 +198,7 @@ const LiveViewerScreen: React.FC = () => {
             nft={nft}
             streamId={streamId ?? params.streamId}
             onShut={setShut}
+            onWatchTwo={openDuo}
           />
         </Animated.View>
       )}

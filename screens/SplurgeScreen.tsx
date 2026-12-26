@@ -76,8 +76,8 @@ function SplurgeGame({ address }: { address: string | null }) {
           styles.field, mono,
           {
             color: tone.foreground,
-            backgroundColor: crt ? CRT.field : colors.background,
-            borderColor: focused ? tone.foreground : crt ? CRT.fieldBorder : colors.accentSecondary,
+            backgroundColor: crt ? CRT.field : 'rgba(255,255,255,0.05)',
+            borderColor: focused ? tone.foreground : crt ? CRT.fieldBorder : 'rgba(255,255,255,0.1)',
             borderWidth: focused ? 2 : 1,
           },
         ]}

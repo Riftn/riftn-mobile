@@ -11,7 +11,7 @@
  * Web's twin is dehubweb `src/components/app/badge-showcase/ShowcaseShell.tsx`;
  * every timing, size and ease here is its number. Two things differ, both for
  * the phone: the page goes fully black rather than dimmed and blurred, and if
- * the sticker is still loading when the badge lands, the Riftn loader holds
+ * the sticker is still loading when the badge lands, a plain shape holds
  * its place instead of a badge that sits there doing nothing.
  *
  * With an `intro` the opening is a promotion instead: the old badge flies
@@ -33,6 +33,8 @@ import {
 } from "react-native";
 import Animated, {
   Easing,
+  FadeIn,
+  FadeOut,
   cancelAnimation,
   runOnJS,
   useAnimatedStyle,
@@ -50,7 +52,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
-import { DeHubLoader } from "../DeHubLoader";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import StickerStage, { assetDataUrl, stickerArtRect, type StickerFinish, type StickerItem, type StickerStageHandle } from "./StickerStage";
 import Ascension, { type StickerArt } from "./Ascension";
 import { Chrome } from "./showcaseUi";
@@ -244,10 +246,13 @@ export default function ShowcaseShell({
   const [items, setItems] = useState<StickerItem[] | null>(null);
   const [metalOpening, setMetalOpening] = useState<{ from: Box | null; fromArt: string | null } | null>(null);
   const metalStarted = useRef(false);
-  // The metal stage takes a moment to draw its first frame. Until it does, a
-  // flat copy holds the badge's place over the darkened page, so the tap is
-  // answered at once instead of leaving the screen as it was.
-  const [standIn, setStandIn] = useState<Box | null>(null);
+  // A 3D stage takes a moment to draw its first frame. Until it does, a flat
+  // copy flies up from the tapped badge and holds its place, so the tap is
+  // answered at once instead of leaving a small copy behind on a dark page.
+  const [carrying, setCarrying] = useState(false);
+  const carryingRef = useRef(carrying);
+  carryingRef.current = carrying;
+  const [carried, setCarried] = useState(false);
   const openedAt = useRef(Date.now());
 
   const stageRef = useRef<StickerStageHandle>(null);
@@ -318,7 +323,7 @@ export default function ShowcaseShell({
   const restTilt = -entries[originIndex].tilt * 0.5;
   const arc = Math.min(80, H * 0.1);
 
-  const flyerVisible = flying && !waiting && !stickerOn && !(phase === "exit" && index !== originIndex);
+  const flyerVisible = flying && (carrying || (!waiting && !stickerOn && !(phase === "exit" && index !== originIndex)));
   const flyerOpacity = useTransition(flyerVisible ? 1 : 0, 200, EASE);
 
   useEffect(() => {
@@ -339,7 +344,24 @@ export default function ShowcaseShell({
         // Every 3D theme, not only metal: on Hazy, Osaka and the other world
         // themes the page used to sit dimmed and empty until the stage booted,
         // so people tapped again and again (Requests d2f728cd).
-        if (from && !intro) setStandIn(from);
+        if (from && !intro) {
+          flyerOpacity.value = 1;
+          setFlying(true);
+          setCarrying(true);
+          setMetalOpening({ from: hero, fromArt: null });
+          if (reduceMotion) {
+            fromBox.value = hero;
+            flight.value = 1;
+            setCarried(true);
+            return;
+          }
+          fromBox.value = from;
+          flight.value = 0;
+          flight.value = withTiming(1, { duration: FLY_OUT_MS, easing: Easing.linear }, (done) => {
+            if (done) runOnJS(setCarried)(true);
+          });
+          return;
+        }
         let fromArt: string | null = null;
         try {
           const previous = intro?.fromArt;
@@ -372,20 +394,20 @@ export default function ShowcaseShell({
 
   useEffect(() => {
     if (!cinematic || !stickerReady || !metalOpening || metalStarted.current || closing.current || glFailed) return;
+    if (carrying && !carried) return;
     metalStarted.current = true;
     setStickerOn(true);
     stageRef.current?.open(metalOpening.from, metalOpening.fromArt, !!intro);
     // Metal says when its first frame is up ("started"); a world scene does
-    // not, so its stand-in steps aside once the scene has had a moment to draw.
-    if (!metallic) {
-      const id = setTimeout(() => { if (mounted.current) setStandIn(null); }, WORLD_STAND_IN_MS);
-      return () => clearTimeout(id);
-    }
-  }, [cinematic, stickerReady, metalOpening, intro, glFailed, metallic]);
+    // not, so its flat copy steps aside once the scene has had a moment to draw.
+    if (!metallic) setTimeout(() => { if (mounted.current) setCarrying(false); }, WORLD_STAND_IN_MS);
+  }, [cinematic, stickerReady, metalOpening, intro, glFailed, metallic, carrying, carried]);
 
   useEffect(() => {
     if (!cinematic || !glFailed || !hero || closing.current) return;
-    setStandIn(null);
+    // Still on its way up: it lands first, and then stays as the badge itself.
+    if (carrying && !carried) return;
+    setCarrying(false);
     setShown(true);
     frame.value = hero.size;
     setFrameSize(hero.size);
@@ -395,7 +417,7 @@ export default function ShowcaseShell({
     setStickerReady(false);
     setFlying(true);
     setLanded(true);
-  }, [cinematic, glFailed, hero, frame, fromBox, toBox, flight]);
+  }, [cinematic, glFailed, hero, frame, fromBox, toBox, flight, carrying, carried]);
 
   // The ceremony's new badge lands exactly where a flight ends, so the copy
   // takes over there and the sticker wakes up the usual way.
@@ -569,7 +591,8 @@ export default function ShowcaseShell({
     failsafe.current = setTimeout(finish, CLOSE_FAILSAFE_MS);
     // Closing mid-promotion cancels it; the new badge still flies home.
     setCeremony(null);
-    setStandIn(null);
+    const flat = carryingRef.current;
+    setCarrying(false);
     setPhase("exit");
     setPlaying(false);
     const fade = () => {
@@ -581,11 +604,11 @@ export default function ShowcaseShell({
     measureOnScreen(anchor, H).then((home) => {
       if (!mounted.current) return;
       if (!home) return fade();
-      if (cinematic && !glFailed && stickerReady) {
+      if (cinematic && !glFailed && !flat) {
+        if (!stickerReady) return fade();
         stageRef.current?.close(home);
         return;
       }
-      if (cinematic && !glFailed) return fade();
       flight.value = 0;
       homeward.value = 1;
       fromBox.value = from;
@@ -670,7 +693,6 @@ export default function ShowcaseShell({
   const backdrop = useTransition(open ? 1 : 0, 500, EASE_OUT);
   const glow = useTransition(open ? 1 : 0, 700);
   const sticker = useTransition(stickerOn ? 1 : 0, 200);
-  const loader = useTransition(waiting ? 1 : 0, 200);
   const closeIn = useTransition(closeShown ? 1 : 0, 300);
   const detailsIn = useTransition(panelIn ? 1 : 0, 500, EASE_OUT);
   const dockIn = useTransition(panelIn ? 1 : 0, 700, EASE_DOCK);
@@ -685,7 +707,6 @@ export default function ShowcaseShell({
   // Never quite 0: Android stops drawing a WebView it considers invisible, and
   // the hand-off would then wait on its first frame.
   const stickerStyle = useAnimatedStyle(() => ({ opacity: 0.01 + sticker.value * 0.99 }));
-  const loaderStyle = useAnimatedStyle(() => ({ opacity: loader.value }));
   const closeStyle = useAnimatedStyle(() => ({ opacity: closeIn.value }));
   const detailsStyle = useAnimatedStyle(() => ({
     opacity: detailsIn.value,
@@ -745,8 +766,8 @@ export default function ShowcaseShell({
               <StickerStage
                 ref={stageRef} items={items} origin={originIndex} metallic={metallic} world={world} look={look} hero={hero} reducedMotion={reduceMotion}
                 onReady={(ok) => { if (closing.current) { if (!ok) finish(); return; } if (ok) setStickerReady(true); else { setGlFailed(true); setStickerOn(false); } }}
-                onStarted={() => { if (!closing.current) { setShown(true); setStandIn(null); } }}
-                onLanded={() => { if (!closing.current) { setStandIn(null); setLanded(true); } }}
+                onStarted={() => { if (!closing.current) { setShown(true); setCarrying(false); } }}
+                onLanded={() => { if (!closing.current) { setCarrying(false); setLanded(true); } }}
                 onClosed={finish} onTap={() => goTo(index + 1)} onMiss={tapAway} onInteract={pause}
               />
             </View>
@@ -853,17 +874,15 @@ export default function ShowcaseShell({
             ) : null}
           </View>
 
-          {/* The loader holds the badge's place while the sticker finishes loading. */}
-          {hero ? (
+          {/* A plain shape holds the badge's place while the sticker finishes loading. */}
+          {hero && waiting ? (
             <Animated.View
               pointerEvents="none"
-              style={[
-                styles.loader,
-                { left: hero.x + hero.size / 2 - LOADER / 2, top: hero.y + hero.size / 2 - LOADER / 2 },
-                loaderStyle,
-              ]}
+              entering={FadeIn.duration(200)}
+              exiting={FadeOut.duration(200)}
+              style={[styles.loader, { left: hero.x + hero.size / 2 - LOADER / 2, top: hero.y + hero.size / 2 - LOADER / 2 }]}
             >
-              <DeHubLoader size={LOADER} />
+              <SkeletonBlock style={styles.loaderShape} />
             </Animated.View>
           ) : null}
 
@@ -872,16 +891,6 @@ export default function ShowcaseShell({
               <Icon name="X" size={18} color="#f3f4f6" />
             </Chrome>
           </Animated.View>
-
-          {standIn ? (
-            <View
-              pointerEvents="none"
-              testID="badge-stand-in"
-              style={{ position: "absolute", left: standIn.x, top: standIn.y, width: standIn.size, height: standIn.size }}
-            >
-              {originArt}
-            </View>
-          ) : null}
 
           {/* The badge in flight, and the stand-in if WebGL is unavailable. */}
           <Animated.View pointerEvents="none" style={[styles.flyer, { width: frameSize, height: frameSize }, flyerStyle]}>
@@ -912,7 +921,7 @@ export default function ShowcaseShell({
   );
 }
 
-const LOADER = 56;
+const LOADER = 112;
 
 // Memoised, and told its own index, so the twenty-odd thumbnails are left
 // alone on every shell render that does not change which one is active.
@@ -1009,5 +1018,6 @@ const styles = StyleSheet.create({
   closeWrap: { position: "absolute", right: 16, zIndex: 20 },
   close: { width: 36, height: 36, borderRadius: 18 },
   loader: { position: "absolute", width: LOADER, height: LOADER },
+  loaderShape: { width: LOADER, height: LOADER, borderRadius: 24 },
   flyer: { position: "absolute", left: 0, top: 0 },
 });

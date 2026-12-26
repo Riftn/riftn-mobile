@@ -38,6 +38,7 @@ import { getActivityShelfPreferences, useActivityShelfPreferences } from "../../
 import { ActivityShelfMenu, type ActivityTarget } from "../Stories/ActivityShelfMenu";
 import { avatarRadius } from "../../libs/avatar-shape";
 import { personName } from "../../libs/person-name";
+import LateArrival from "../common/LateArrival";
 
 export const NOTES_QUERY_KEY = ["dm-notes"] as const;
 
@@ -230,6 +231,8 @@ function shortSpan(ms: number): string {
   return `${Math.round(m / 60)}h`;
 }
 
+/** Android draws the hint at the font's own line height: two such lines, in font sizes. */
+const HINT_ROOM = 2.8;
 /** Bigger words for a short line, smaller for a long one. */
 const wordSize = (text: string) => (text.length <= 18 ? 34 : text.length <= 36 ? 29 : 25);
 
@@ -637,7 +640,7 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
             placeholder={t("notes.placeholder", { defaultValue: "Share a thought…" })}
             placeholderTextColor="rgba(255,255,255,0.55)"
             selectionColor={WHITE}
-            style={[{ alignSelf: "stretch", padding: 0, borderWidth: 0, color: WHITE, fontSize: size, lineHeight: Math.round(size * 1.18), fontWeight: "800", textAlign: "center" }, WORD_SHADOW, NO_OUTLINE]}
+            style={[{ alignSelf: "stretch", padding: 0, borderWidth: 0, color: WHITE, fontSize: size, minHeight: text ? undefined : HINT_ROOM * size, textAlignVertical: "center", lineHeight: Math.round(size * 1.18), fontWeight: "800", textAlign: "center" }, WORD_SHADOW, NO_OUTLINE]}
           />
           <Text style={{ color: "rgba(255,255,255,0.65)", fontSize: 12, opacity: text.length >= NOTE_TEXT_MAX * 0.8 ? 1 : 0 }}>{t("notes.charsLeft", { defaultValue: "{{count}} left", count: NOTE_TEXT_MAX - text.length })}</Text>
           {!!song && (
@@ -789,12 +792,14 @@ export function StatusRow({ me, onOpen, bottomSpacing = 0 }: { bottomSpacing?: n
   const { statusesHidden } = useActivityShelfPreferences();
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
   const data = useVisibleNotes();
+  // The chats are often there first: the row then opens above them.
+  const [late] = useState(!data);
   const mine = data?.mine ?? null;
   const notes = data?.notes ?? [];
   const self = mine?.author ?? me;
   if (!self || (!mine && notes.length === 0)) return null;
   return (
-    <>
+    <LateArrival late={late}>
       {statusesHidden ? (
         <Pressable accessible={false} style={{ height: 16, alignSelf: "stretch" }}
           onLongPress={() => setMenu({})}
@@ -810,7 +815,7 @@ export function StatusRow({ me, onOpen, bottomSpacing = 0 }: { bottomSpacing?: n
       )}
       {menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={() => setMenu(null)} bar="status"
         onModerated={() => { void queryClient.invalidateQueries({ queryKey: NOTES_QUERY_KEY }); }} />}
-    </>
+    </LateArrival>
   );
 }
 

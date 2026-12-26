@@ -63,6 +63,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { getMyAppTokens, payPpvWithAppTokens } from "../../services/app-tokens.service";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
+import { errorLine } from "../../libs/friendly-error";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
 
@@ -253,7 +254,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
           } as any));
         } catch (e) {
           setPhase("error");
-          setPpvError(e instanceof Error ? e.message : t("ppv.solanaFailed"));
+          setPpvError(errorLine(e, t("ppv.solanaFailed")));
         }
         return;
       }

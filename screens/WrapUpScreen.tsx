@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { WebView } from 'react-native-webview';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
-import { DeHubLoader } from '../components/DeHubLoader';
+import { ButtonLoader } from '../components/DeHubLoader';
 import { KitButton } from '../components/page/PageKit';
 import { useUser } from '../context/AuthContext';
 import { useOpenSignIn } from '../hooks/useOpenSignIn';
@@ -255,7 +255,7 @@ export default function WrapUpScreen() {
               <KitButton variant="quiet" label={t('common.close')} onPress={close} />
             </>
           ) : (
-            <View accessibilityRole="progressbar" accessibilityLabel={title}><DeHubLoader size={64} /></View>
+            <View accessibilityRole="progressbar" accessibilityLabel={title}><ButtonLoader size={36} /></View>
           )}
         </View>
       )}

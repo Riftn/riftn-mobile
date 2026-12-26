@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { ScenePane } from "../components/page/PageKit";
-import { DeHubLoader } from "../components/DeHubLoader";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState, useUser } from "../context/AuthContext";
 import { useRouteBusy } from "../context/RouteBusyContext";
@@ -119,7 +119,7 @@ function StatsStrip({ data, loading }: { data?: DepinStatsResponse; loading: boo
         <View key={labelKey} style={styles.statCard}>
           <Text style={styles.eyebrow} numberOfLines={1}>{t(`depin.${labelKey}`)}</Text>
           {loading ? (
-            <DeHubLoader size={22} />
+            <SkeletonBlock style={{ width: 64, height: 18, marginTop: 12, marginBottom: 5 }} />
           ) : (
             <Text style={styles.statValue} numberOfLines={1}>{value ?? "—"}</Text>
           )}
@@ -138,7 +138,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
 
   if (!isSignedIn) {
     return (
-      <ThemePanel style={styles.panel}>
+      <ScenePane gutter={16} style={styles.early} openStyle={styles.group}>
         <Text style={styles.panelTitle}>{t("depin.becomeANode")}</Text>
         <Text style={styles.panelBody}>{t("depin.appSignInBlurb")}</Text>
         <Pressable
@@ -148,7 +148,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
         >
           <Text style={styles.primaryBtnText}>{t("depin.signIn")}</Text>
         </Pressable>
-      </ThemePanel>
+      </ScenePane>
     );
   }
 
@@ -159,26 +159,26 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
     status === "online" ? t("depin.online") : status === "offline" ? t("depin.statusOffline") : t("depin.statusUnregistered");
 
   return (
-    <ThemePanel style={styles.panel}>
+    <ScenePane gutter={16} style={styles.early} openStyle={styles.group}>
       <View style={styles.panelHeader}>
         <Text style={styles.panelTitle}>{t("depin.yourNode")}</Text>
-        <View style={styles.statusPill}>
+        <View style={styles.status}>
           <View style={[styles.statusDot, status === "online" ? styles.dotOnline : styles.dotIdle]} />
           <Text style={styles.statusText}>{statusLabel}</Text>
         </View>
       </View>
 
-      {ledgerMissing || !me ? null : <View style={styles.ledgerGrid}>
+      {ledgerMissing || !me ? null : <View style={styles.ledger}>
         {[
           ["verifiedBytes", ledger ? formatBytes(ledger.verifiedBytes) : null],
           ["totalStoredLedger", ledger ? formatBytes(ledger.storedBytes) : null],
           ["earnedToday", ledger ? formatTokens(ledger.dhbEarnedThisPeriod) : null],
           ["tokensPaid", ledger ? formatTokens(ledger.tokensPaid ?? 0) : null],
           ["tokensWaiting", ledger ? formatTokens(ledger.tokensWaiting ?? 0) : null],
-        ].map(([key, v]) => (
-          <View key={key as string} style={styles.ledgerCell}>
-            <Text style={styles.eyebrow}>{t(`depin.${key}`)}</Text>
-            <Text style={styles.ledgerValue}>{v}</Text>
+        ].map(([key, v], i) => (
+          <View key={key as string} style={[styles.payoutRow, i > 0 && styles.payoutRowLine]}>
+            <Text style={styles.payoutDay}>{t(`depin.${key}`)}</Text>
+            <Text style={styles.payoutAmount}>{v}</Text>
           </View>
         ))}
       </View>}
@@ -186,7 +186,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
       <Text style={styles.payoutsTitle}>{t("depin.payoutsTitle")}</Text>
       <Text style={styles.payoutsNote}>{t("depin.payoutsNote")}</Text>
       {!!ledger?.payouts?.length && (
-        <View style={styles.payoutList}>
+        <View style={styles.ledger}>
           {ledger.payouts.map((p, i) => (
             <View key={p.day} style={[styles.payoutRow, i > 0 && styles.payoutRowLine]}>
               <Text style={styles.payoutDay}>{formatDay(p.day)}</Text>
@@ -209,7 +209,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
           </Pressable>
         </>
       )}
-    </ThemePanel>
+    </ScenePane>
   );
 }
 
@@ -297,7 +297,7 @@ export default function DePinScreen() {
         {/* Three jobs */}
         <ScenePane gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("depin.threeJobsTitle")} body={t("depin.threeJobsBody")} />
-        <ThemePanel style={styles.transcodeCard}>
+        <ThemePanel frost style={styles.transcodeCard}>
           <Image
             source={TRANSCODE_IMAGE}
             style={StyleSheet.absoluteFill}
@@ -447,51 +447,18 @@ const styles = StyleSheet.create({
   statCard: { flex: 1 },
   eyebrow: { color: "#71717A", fontSize: 12, fontWeight: "600" },
   statValue: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 8 },
-  panel: {
-    marginTop: 12,
-    padding: 18,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "#18181B",
-  },
   panelHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   panelTitle: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
   panelBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 21, marginTop: 8 },
-  statusPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
+  status: { flexDirection: "row", alignItems: "center", gap: 6 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   dotOnline: { backgroundColor: "#34D399" },
   dotIdle: { backgroundColor: "#FBBF24" },
   statusText: { color: "#D4D4D8", fontSize: 12, fontWeight: "500" },
-  ledgerGrid: { marginTop: 16, gap: 8 },
-  ledgerCell: {
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  ledgerValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", marginTop: 4 },
+  ledger: { marginTop: 8 },
   payoutsTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", marginTop: 18 },
   payoutsNote: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 4 },
-  payoutList: {
-    marginTop: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  payoutRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  payoutRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 12 },
   payoutRowLine: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)" },
   payoutDay: { color: "#D4D4D8", fontSize: 14 },
   payoutAmount: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
@@ -536,7 +503,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "#18181B",
+    backgroundColor: "rgba(255,255,255,0.08)",
     justifyContent: "flex-end",
   },
   transcodeShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(9,9,11,0.55)" },

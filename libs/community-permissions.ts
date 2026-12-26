@@ -231,7 +231,7 @@ const PERMISSION_DENIED_COPY: Record<string, string> = {
 };
 
 const ERROR_COPY: Record<string, string> = {
-  get not_authenticated() { return _translateCopy("copy.d4eb6104ebd9", { defaultValue: "Connect your wallet first" }); },
+  get not_authenticated() { return _translateCopy("auth.signInToContinue", { defaultValue: "Sign in to continue" }); },
   get cannot_moderate_yourself() { return _translateCopy("copy.018c5aecd6c3", { defaultValue: "You cannot do that to yourself" }); },
   get cannot_moderate_the_owner() { return _translateCopy("copy.04fcef5b5b26", { defaultValue: "The owner cannot be moderated" }); },
   get only_the_owner_can_moderate_an_admin() { return _translateCopy("copy.c0cafd3f4fda", { defaultValue: "Only the owner can moderate another admin" }); },

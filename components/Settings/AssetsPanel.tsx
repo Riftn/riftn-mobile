@@ -36,7 +36,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
 import { formatCompactNumber } from '../../libs/numbers.util';
 import { dhbPosition } from '../../libs/dhb-position';
-import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
+import { useAppTokens, useAppTokensEnabled, useAppTokensSettling } from '../../hooks/useAppTokens';
 import { isChainAASupported } from '../../libs/wallet-core/smart-account';
 import { forgetLocalWalletForIdentity } from '../../libs/identity-wallet';
 import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
@@ -149,6 +149,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   // (tips land there, not on chain), so this row reads the same (Requests 378b4de2).
   const appTokensOn = useAppTokensEnabled();
   const { data: appTokens } = useAppTokens(appTokensOn);
+  const settling = useAppTokensSettling();
   const dhbBalance = appTokensOn
     ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
     : legacyDhb;
@@ -236,7 +237,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
         <Divider />
         <SettingsLinkRow
           icon="Coins"
-          label={t('settings.tokenBalanceAmount', { amount: formatCompactNumber(dhbBalance) })}
+          label={t('settings.tokenBalanceAmount', { amount: settling ? '…' : formatCompactNumber(dhbBalance) })}
           description={t('settings.dhbBalanceIncludesStaked')}
           onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
         />

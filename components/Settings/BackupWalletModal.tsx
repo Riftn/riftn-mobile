@@ -30,6 +30,7 @@ import { markBackedUp } from "../../libs/wallet-core/backup-status";
 import { createLogger } from "../../libs/logger";
 import { getRecoveryPhraseForAddress } from "../../libs/wallets.local";
 import { readPrivateKeyForExport } from "../../libs/wallet-core/export-key";
+import { errorLine } from "../../libs/friendly-error";
 
 const log = createLogger("BackupWalletModal");
 
@@ -266,7 +267,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
     } catch (e: any) {
       if (session !== sessionRef.current) return;
       log.error("fetch-private-key:failed", { errorName: e instanceof Error ? e.name : "unknown" });
-      setError(e?.message || t("settings.exportPkFailed"));
+      setError(errorLine(e, t("settings.exportPkFailed")));
       toastError(e?.message || t("settings.exportPkFailed"));
     } finally {
       if (session === sessionRef.current) setIsFetching(false);

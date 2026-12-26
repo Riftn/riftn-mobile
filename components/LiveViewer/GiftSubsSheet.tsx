@@ -38,6 +38,7 @@ import {
   type GiftResult,
 } from "../../services/live-hype.service";
 import { tokenSheet } from "../common/StorefrontGate";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const COUNTS = [1, 5, 10, 20, 50, 100] as const;
 type Stage = "idle" | "preparing" | "wallet" | "confirming" | "recording";
@@ -154,7 +155,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
         </View>
 
         {isLoading ? (
-          <View className="py-6 items-center"><ActivityIndicator color="#A1A1AA" /></View>
+          <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : !buyable.length ? (
           <Text className="text-theme-neutrals-400 text-sm">
             {t("liveHype.gift.noPlans", { name: creatorName || t("liveOverlay.someone", { defaultValue: "Someone" }) })}

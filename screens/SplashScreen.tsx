@@ -11,8 +11,11 @@ import { View, StyleSheet, Image, Platform, useWindowDimensions } from "react-na
  *  - iOS uses the legacy full-screen splash image (playstore.png, contain),
  *    which renders at min(viewport width, height). Rendering that exact asset
  *    at that size makes the handover pixel-identical.
+ *
+ * `onDrawn` fires once the Android mark is decoded, so the native splash can let
+ * go of the screen without a frame of plain black in between.
  */
-export default function SplashScreen() {
+export default function SplashScreen({ onDrawn }: { onDrawn?: () => void }) {
   const { width: vw, height: vh } = useWindowDimensions();
   const legacySplashSize = Math.min(vw, vh);
   return (
@@ -28,6 +31,8 @@ export default function SplashScreen() {
           source={require("../assets/web-icons/dehub-logo-center.png")}
           style={styles.logo}
           resizeMode="contain"
+          fadeDuration={0}
+          onLoad={onDrawn}
         />
       )}
     </View>

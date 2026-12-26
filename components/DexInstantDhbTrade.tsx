@@ -79,7 +79,7 @@ export default function DexInstantDhbTrade({ address, disabled, onDone, token }:
   const balance = !balances ? 0 : side === 'sell' ? balances.dhb : pay === 'ETH' ? balances.eth : balances.usdc;
 
   async function submit() {
-    if (!address) { setError(t('dex.connectWallet')); return; }
+    if (!address) { setError(t('auth.signInToContinue')); return; }
     if (!side) return;
     if (!decimalsKnown) { setError(t('dex.prepareFailed')); setDecimalsTry((n) => n + 1); return; }
     setBusy(true); setError('');

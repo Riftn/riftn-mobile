@@ -2,10 +2,10 @@ import React, { FC, ReactNode, useCallback, useEffect, useMemo, useRef, useState
 import { Dimensions, View, Text, Pressable, Platform, type LayoutChangeEvent } from "react-native";
 import { useIsFocused, useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import ErrorBoundary from "../ErrorBoundary";
 import { restartApp } from "../../libs/crashRecovery";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { KitButton, PageEmpty } from "../page/PageKit";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import SwipeBackBoundary from './SwipeBackBoundary';
 import { returnTargetKey, subscribeReturnTrip } from '../../libs/returnTrip';
@@ -31,26 +31,6 @@ interface FallbackProps {
   retry: () => void;
 }
 
-const Action: FC<{ label: string; onPress: () => void; primary?: boolean }> = ({
-  label,
-  onPress,
-  primary,
-}) => (
-  <Pressable
-    onPress={onPress}
-    className={
-      primary
-        ? "h-11 px-6 rounded-xl bg-white items-center justify-center"
-        : "h-11 px-6 rounded-xl bg-zinc-800 items-center justify-center"
-    }
-    accessibilityRole="button"
-  >
-    <Text className={primary ? "text-black font-semibold" : "text-white font-semibold"}>
-      {label}
-    </Text>
-  </Pressable>
-);
-
 export const ScreenErrorFallback: FC<FallbackProps> = ({ retry }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -74,23 +54,21 @@ export const ScreenErrorFallback: FC<FallbackProps> = ({ retry }) => {
   }, []);
 
   return (
-    <View className="flex-1 bg-theme-background items-center justify-center px-8">
-      <View className="rounded-2xl bg-zinc-900 p-6 mb-4">
-        <Ionicons name="alert-circle-outline" size={48} color="#a1a1aa" />
-      </View>
-      <Text className="text-white text-xl font-bold text-center mb-2">
-        {t("common.somethingWentWrong")}
-      </Text>
-      <Text className="text-zinc-400 text-base text-center mb-6">
-        {t("common.screenProblem")}
-      </Text>
-      <View className="flex-row gap-3 mb-3">
-        <Action label={t("common.tryAgain")} onPress={retry} primary />
-        <Action label={t("common.goBack")} onPress={goBack} />
-      </View>
-      <Pressable onPress={restart} disabled={restarting} accessibilityRole="button">
-        <Text className="text-zinc-500 text-sm underline">{t("common.restartApp")}</Text>
-      </Pressable>
+    <View className="flex-1 bg-theme-background justify-center px-3">
+      <PageEmpty
+        title={t("common.somethingWentWrong")}
+        action={(
+          <View style={{ alignItems: "center", gap: 4 }}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <KitButton label={t("common.tryAgain")} onPress={retry} />
+              <KitButton label={t("common.goBack")} onPress={goBack} variant="quiet" />
+            </View>
+            <Pressable onPress={restart} disabled={restarting} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12 }}>
+              <Text className="text-zinc-400 text-sm">{t("common.restartApp")}</Text>
+            </Pressable>
+          </View>
+        )}
+      />
     </View>
   );
 };

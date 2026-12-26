@@ -7,7 +7,7 @@ import type { GenerationDraft } from '../../libs/editor/generationDraft';
 import { EMPTY_MARKETING_BRIEF, MARKETING_FIELDS, MARKETING_FORMATS, marketingFieldLimit, marketingGenerationDraft, normalizeMarketingBrief, type MarketingBrief, type MarketingField } from '../../libs/marketingBrief';
 import { MarketingProductImport } from './MarketingProductImport';
 import { CampaignPlanPanel } from './CampaignPlanPanel';
-import { KitButton } from '../page/PageKit';
+import { KitButton, ScenePane } from '../page/PageKit';
 import { useThemePanelMaterial } from '../ui/ThemePanel';
 
 const REQUIRED: MarketingField[] = ['product', 'description'];
@@ -26,7 +26,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
     <TextInput accessibilityLabel={t(`creator.marketing.fields.${item}`)} accessibilityLabelledBy={`marketing-${item}`} value={brief[item]} onChangeText={(value) => update(item, value)} multiline maxLength={marketingFieldLimit(item)}
       textAlignVertical="top" style={fieldFill} className="min-h-[64px] rounded-xl border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
   </View>;
-  return <View className="px-4 pb-6 pt-3">
+  return <ScenePane><View className="px-4 pb-6 pt-3">
     <Text accessibilityRole="header" className="text-[18px] font-bold text-theme-neutrals-100">{t('creator.marketing.title')}</Text>
     <Text className="mt-1 text-[13px] leading-[18px] text-theme-neutrals-400">{t('creator.marketing.intro')}</Text>
       <Text className="mt-2 text-xs text-theme-neutrals-400">{t('creator.marketing.saved')}</Text>
@@ -56,5 +56,5 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
       </View>)}
     </View>}
     <CampaignPlanPanel brief={brief} onPrepare={onPrepare} />
-  </View>;
+  </View></ScenePane>;
 }

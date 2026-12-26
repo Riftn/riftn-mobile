@@ -9,6 +9,7 @@ import { openCroppedImagePicker, resizeAndCompress, createRNImageFile } from '..
 import { runWithPermissions } from '../libs/permissions.util';
 import { getAvatarUrl, getCoverUrl } from '../libs/misc';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
+import { errorLine } from '../libs/friendly-error';
 
 type Profile = { username?: string; display_name?: string; bio?: string; avatar?: string; banner?: string };
 const picture = (value?: string) => value && !value.startsWith('default-') ? value : undefined;
@@ -52,7 +53,7 @@ function ProfileForm({ wallet, agentId, profile, onClose }: { wallet: string; ag
         const resized = await resizeAndCompress(uri, { ...dimensions, compress: 0.85, format: 'jpeg' });
         (field === 'avatar' ? setAvatar : setBanner)(resized);
       });
-    } catch (error) { setPickError(error instanceof Error ? error.message : t('agents.profile.imageHelp')); }
+    } catch (error) { setPickError(errorLine(error, t('agents.profile.imageHelp'))); }
     finally { setPicking(false); }
   };
   const dirty = usernameChanged || name.trim() !== (profile.display_name || '') || bio !== (profile.bio || '') || !!avatar || !!banner;
@@ -106,7 +107,7 @@ export function AgentProfilePanel({ wallet, agentId, agentName }: { wallet: stri
       <KitButton variant="quiet" label={t('agents.profile.edit')} onPress={() => setOpen(value => !value)} />
     </View>
     {open && profile.isLoading && <Text style={styles.muted}>{t('common.loading')}</Text>}
-    {open && profile.error && <><Text accessibilityRole="alert" style={styles.error}>{profile.error.message}</Text><KitButton label={t('common.retry')} onPress={() => profile.refetch()} /></>}
+    {open && profile.error && <><Text accessibilityRole="alert" style={styles.error}>{errorLine(profile.error)}</Text><KitButton label={t('common.retry')} onPress={() => profile.refetch()} /></>}
     {open && data && <ProfileForm wallet={wallet} agentId={agentId} profile={data} onClose={() => setOpen(false)} />}
   </View>;
 }

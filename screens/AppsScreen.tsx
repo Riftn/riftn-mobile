@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, SceneGlass, ScenePane } from "../components/page/PageKit";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -263,6 +263,7 @@ export default function AppsScreen() {
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffffff" />}
       >
         <View style={[styles.search, styles.gutter]}>
+          <SceneGlass radius={12} />
           <Icon name="Search" size={16} color="#A1A1AA" />
           <TextInput
             value={query}
@@ -396,12 +397,12 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: "#18181B",
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.06)",
   },
   addedMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 },
-  removeButton: { borderRadius: 8, backgroundColor: "#27272A", paddingHorizontal: 12, paddingVertical: 6 },
+  removeButton: { borderRadius: 8, backgroundColor: "rgba(255,255,255,0.12)", paddingHorizontal: 12, paddingVertical: 6 },
   removeLabel: { color: "#E4E4E7", fontSize: 12, fontWeight: "600" },
   searchInput: { flex: 1, height: 40, color: "#FFFFFF", fontSize: 14 },
 });

@@ -12,6 +12,15 @@ type Listenable = {
 const ARRIVE_BACKSTOP_MS = Platform.OS === "android" ? 450 : 900;
 
 /**
+ * Android: how long a page that has the focus again may wait for its slide to
+ * begin. The focus comes with the tap on Back, but a busy phone can need half a
+ * second before the first frame of the slide. Counted from the focus, the
+ * backstop above went off in the middle of it, and the page stood in full under
+ * the one still leaving.
+ */
+const SLIDE_LATE_MS = 1500;
+
+/**
  * The stretch of a push over which the covered page fades out, and of a pop
  * over which it comes back. On iPhone the pages slide apart.
  *
@@ -19,10 +28,11 @@ const ARRIVE_BACKSTOP_MS = Platform.OS === "android" ? 450 : 900;
  * be gone within the first 33 ms, before the new one had been drawn, and the
  * bare wallpaper flashed up between them. So it stays until the new page is
  * more than half there, then goes quickly: their words share only a few frames.
- * A pop lasts 120 ms, and the page comes back as the leaving one clears.
+ * A pop lasts 120 ms, and the page comes back while the leaving one clears,
+ * with no moment of bare wallpaper between the two.
  */
 const GOES: [number, number] = Platform.OS === "android" ? [0.35, 0.8] : [0, 0.7];
-const RETURNS: [number, number] = Platform.OS === "android" ? [0.65, 1] : [0.3, 1];
+const RETURNS: [number, number] = Platform.OS === "android" ? [0.25, 0.85] : [0.3, 1];
 
 /**
  * Canvas themes: the page a push covers fades out under the new one, and fades
@@ -91,6 +101,11 @@ export default function CoveredPageFade({ navigation, routeKey, children }: { na
       }),
       navigation.addListener("focus", () => {
         clearTimeout(timer);
+        timer = setTimeout(inView, Platform.OS === "android" ? SLIDE_LATE_MS : ARRIVE_BACKSTOP_MS);
+      }),
+      navigation.addListener("transitionStart", (e) => {
+        if (Platform.OS !== "android" || e?.data?.closing) return;
+        clearTimeout(timer);
         timer = setTimeout(inView, ARRIVE_BACKSTOP_MS);
       }),
       navigation.addListener("blur", () => clearTimeout(timer)),
@@ -104,11 +119,15 @@ export default function CoveredPageFade({ navigation, routeKey, children }: { na
       Animated.multiply(closing, goingForward),
       progress.interpolate({ inputRange: GOES, outputRange: [0, 1], extrapolate: "clamp" }),
     );
-    // Shown again by a pop: closing 0, goingForward 0.
+    // Shown again by a pop: closing 0, goingForward 0. Android's stack turns
+    // goingForward back to 1 on any update that comes while the pop is still
+    // running, and the page stood in full under the one still leaving: there,
+    // a page that was covered and isn't closing can only be coming back.
     const notClosing = closing.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
     const notForward = goingForward.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+    const comingBack = Platform.OS === "android" ? notClosing : Animated.multiply(notClosing, notForward);
     const revealed = Animated.multiply(
-      Animated.multiply(armed, Animated.multiply(notClosing, notForward)),
+      Animated.multiply(armed, comingBack),
       progress.interpolate({ inputRange: RETURNS, outputRange: [1, 0], extrapolate: "clamp" }),
     );
     return Animated.subtract(1, Animated.multiply(themed, Animated.add(covered, revealed)))

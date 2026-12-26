@@ -33,6 +33,7 @@ import Icon from "../ui/Icon";
 import { useUser } from "../../context/AuthContext";
 import SuggestedAccountCard, { ChromeFollowButton } from "./SuggestedAccountCard";
 import { SuggestedAccountRow } from "../Search/SuggestedAccountRow";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { ExploreSection } from "../Search/ExploreSection";
 
 /** Rows shown before See all in Explore's clean list. */
@@ -318,7 +319,15 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
   ) : null;
 
   if (layout === "rows") {
-    if (!visibleAccounts.length) return <View style={{ height: 64 }}>{refill}</View>;
+    // A suggestion nobody asked for: when it can't load it stays away, not a lone "Retry" between two sections.
+    if (!visibleAccounts.length && failures > 2) return null;
+    if (!visibleAccounts.length) {
+      return (
+        <ExploreSection icon="subscriptions" title={t("copy.a94bfc8a15e8", { defaultValue: "Follow suggestions" })}>
+          <PageContentSkeleton section count={ROWS_COLLAPSED} />
+        </ExploreSection>
+      );
+    }
     const shown = expanded ? visibleAccounts : visibleAccounts.slice(0, ROWS_COLLAPSED);
     return (
       <ExploreSection

@@ -1962,7 +1962,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       ) : privateError ? (
         <View className="items-center justify-center px-6 py-16">
           {/* Minimal: the icon alone, without the slab behind it. */}
-          <ThemePanel className={isMinimal ? "mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5"}>
+          <ThemePanel frost={14} className={isMinimal ? "mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5"}>
             <Icon name="Lock" size={40} color="#666" />
           </ThemePanel>
           <Text className="text-white text-lg font-bold text-center mb-2">
@@ -1974,7 +1974,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         </View>
       ) : loadError ? (
         <View className="items-center justify-center px-6 py-16">
-          <ThemePanel className={isMinimal ? "mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5"}>
+          <ThemePanel frost={14} className={isMinimal ? "mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5"}>
             <Ionicons
               name={loadError === "notFound" ? "document-text-outline" : "cloud-offline-outline"}
               size={40}

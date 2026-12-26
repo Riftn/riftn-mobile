@@ -39,6 +39,7 @@ import type { Community } from "../../types/community";
 import { personName } from "../../libs/person-name";
 import { groupCanTake, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
 import NameBadge from "../common/NameBadge";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /** Someone found by name who may not be in the inbox yet. */
 type Person = {
@@ -626,7 +627,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               searching ? (
-                <ActivityIndicator size="small" color="#D4D4D8" style={{ paddingVertical: 32 }} />
+                <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
               ) : (
                 <Text className="text-theme-neutrals-500 text-center py-8 text-sm">
                   {t("dm.noMatchingConversations")}

@@ -23,11 +23,11 @@ export function warmFeedImage(uri: string): void {
  * A photo's shape (width / height) without drawing it: expo-image decodes it
  * small, through the same cache that paints it. Undefined if it can't load.
  */
-export function measureImageAspect(uri: string): Promise<number | undefined> {
+export function measureImageAspect(uri: string, width = 64): Promise<number | undefined> {
   if (typeof Image.loadAsync !== 'function') return Promise.resolve(undefined);
   // Fetch a tiny copy for the shape: loading the feed-width file here
   // downloaded every photo of a 30-photo carousel before it was swiped to.
-  return Image.loadAsync(cdnImage(cdnImageSource(uri), { width: 64 }), { maxWidth: 64, maxHeight: 64 })
+  return Image.loadAsync(cdnImage(cdnImageSource(uri), { width: 64 }), { maxWidth: width, maxHeight: width })
     .then(ref => {
       const { width, height } = ref;
       ref.release();
@@ -74,6 +74,8 @@ type SmartImageProps = {
   onLoadStart?: () => void;
   onLoad?: ImageProps["onLoad"];
   onLoadEnd?: () => void;
+  /** The picture is on screen, not only loaded. */
+  onDisplay?: () => void;
   /** Fires before onLoadEnd when the source fails, for callers that swap in a fallback. */
   onError?: () => void;
 };
@@ -110,6 +112,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   onLoadStart,
   onLoad,
   onLoadEnd,
+  onDisplay,
   onError,
 }) => {
   const imageRef = useRef<Image>(null);
@@ -212,6 +215,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
       onLoadStart={onLoadStart}
       onLoad={handleLoad}
       onLoadEnd={onLoadEnd}
+      onDisplay={onDisplay}
       onError={handleError}
     />
   );

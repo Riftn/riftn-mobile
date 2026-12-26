@@ -25,6 +25,7 @@ import { isShortsPhoto } from "../../libs/shortsPhotos";
 import { runWhenSettled } from "../../libs/run-when-settled";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
+import type { OpenFrom } from "../../libs/videoOpening";
 import ShortsGridCard from "./ShortsGridCard";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 
@@ -170,7 +171,7 @@ const ShortsCarousel: React.FC<{
 }> = ({ items, onViewerOpen, initialOffset, onOffset }) => {
   const navigation = useNavigation<any>();
 
-  const handlePress = useCallback((index: number) => {
+  const handlePress = useCallback((index: number, from?: OpenFrom) => {
     const item = items[index];
     if (!item) return;
     if (Platform.OS === "android" && item.postType !== "feed-images") {
@@ -187,6 +188,7 @@ const ShortsCarousel: React.FC<{
       // start paging at 2, skipping the 20 most watched behind the row.
       initialPage: 0,
       feedParams: { sortBy: "views" },
+      ...(from ? { from, initialThumbnail: from.picture } : null),
     });
   }, [navigation, items, onViewerOpen]);
 

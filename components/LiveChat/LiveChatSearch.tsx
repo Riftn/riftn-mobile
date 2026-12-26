@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Text, TextInput, TouchableOpacity, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
@@ -255,14 +256,14 @@ export default function LiveChatSearch({ filters, text, person, search, activeId
       {search.people.length ? (
         <SectionLabel count={search.people.length}>{t("chatSearch.peopleHere", { defaultValue: "People in this chat" })}</SectionLabel>
       ) : waiting ? (
-        <View className="py-8 items-center"><ActivityIndicator size="small" color="rgba(255,255,255,0.4)" /></View>
+        <PageContentSkeleton section count={4} style={{ paddingVertical: 12 }} />
       ) : null}
       {!search.people.length && !recent.length && !waiting ? (
         <Text className="text-white/50 text-sm text-center px-6 pt-10">{t("chatSearch.hint", { defaultValue: "Type a word or a name." })}</Text>
       ) : null}
     </>
   ) : waiting ? (
-    <View className="py-10 items-center"><ActivityIndicator size="small" color="rgba(255,255,255,0.4)" /></View>
+    <PageContentSkeleton section count={6} style={{ paddingVertical: 12 }} />
   ) : search.failed || nothing ? (
     <View className="items-center px-6 pt-16">
       <Icon name="Search" size={40} color="rgba(255,255,255,0.18)" />
@@ -380,7 +381,7 @@ export default function LiveChatSearch({ filters, text, person, search, activeId
         onEndReached={() => { void search.loadMore(); }}
         onEndReachedThreshold={PAGE_LEAD}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-        ListFooterComponent={search.loadingMore ? <View className="py-3 items-center"><ActivityIndicator size="small" color="rgba(255,255,255,0.4)" /></View> : null}
+        ListFooterComponent={search.loadingMore ? <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} /> : null}
         renderItem={({ item: m, index }) => {
           const who = chatSearchPerson({ ...(m.sender || {}), address: m.sender?.address || m.senderAddress });
           return (

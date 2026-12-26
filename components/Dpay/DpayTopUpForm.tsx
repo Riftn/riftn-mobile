@@ -251,7 +251,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
       return;
     }
     if (!address) {
-      toastError(t("dpay.connectWallet"));
+      toastError(t("auth.signInToContinue"));
       return;
     }
     setConfirmOpen(true);
@@ -281,7 +281,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
 
   const onConfirmCheckout = React.useCallback(async () => {
     if (!address) {
-      toastError(t("dpay.connectWallet"));
+      toastError(t("auth.signInToContinue"));
       return;
     }
     if (!termsAccepted) {

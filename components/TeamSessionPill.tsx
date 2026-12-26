@@ -11,8 +11,6 @@ import Icon from './ui/Icon';
 import { navigationRef } from '../App';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { tabBarPillTop } from '../navigation/tabBarLayout';
-import { useBottomEdgeFree } from '../libs/bottomEdgeFree';
-import { useEdgeToEdgeMedia } from '../libs/edgeToEdgeMedia';
 import { useKeyboardLift } from '../hooks/useKeyboardLayout';
 import { useAuthActions, useUser } from '../context/AuthContext';
 import { switchBackFromTeam, useLiveTeamSession } from '../libs/team-session';
@@ -22,10 +20,8 @@ export default function TeamSessionPill() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { lift } = useKeyboardLift();
-  const homeFree = useBottomEdgeFree();
-  // Under a video or a story the window runs down behind Android's buttons too.
-  const viewerUp = useEdgeToEdgeMedia() && Platform.OS === 'android';
-  const edgeLift = homeFree || viewerUp ? insets.bottom : 0;
+  // On Android this layer runs down behind the system buttons (OverPages).
+  const edgeLift = Platform.OS === 'android' ? insets.bottom : 0;
   const user = useUser();
   const { switchToProfile, openAddProfile } = useAuthActions();
   const session = useLiveTeamSession(user?.address ?? user?.walletAddress ?? null);
@@ -33,7 +29,7 @@ export default function TeamSessionPill() {
   if (!session || !user) return null;
   const owner = session.ownerUsername || user.username || '';
 
-  // Android Home lifts the whole dock, including its gesture padding.
+  // Android lifts the whole dock, including its gesture padding.
   const navTop = edgeLift + tabBarPillTop(insets.bottom, Platform.OS);
   const keyboardTop = edgeLift + lift;
   const visibleHeight = height - insets.top - insets.bottom - lift;

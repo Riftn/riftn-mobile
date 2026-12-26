@@ -22,6 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { User, useUser } from "../../context/AuthContext";
 import { getFollowList, usersSearch } from "../../services/user.service";
 import { useDebounceCallback } from "../../hooks/useDebounceCallback";
+import { useRiseFocus } from "../../hooks/useRiseFocus";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import GlassModal from "../ui/GlassModal";
@@ -97,22 +98,21 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Person[]>([]);
   const [loading, setLoading] = useState(false);
-  const searchRef = useRef<TextInput | null>(null);
+  const { field: searchRef, onRise, autoFocus } = useRiseFocus();
   const searchIdRef = useRef(0);
   const { conversations } = useDM();
 
-  // Focus on the drawer's first frame, so the keyboard rises with it.
+  // The keyboard rises with the drawer.
   useEffect(() => {
     if (!open) return;
     setQuery("");
     setResults([]);
     setLoading(false);
     searchIdRef.current++;
-    const raf = requestAnimationFrame(() => searchRef.current?.focus());
-    // Android Modals attach their window a beat late; ask once more.
-    const late = setTimeout(() => { if (!searchRef.current?.isFocused()) searchRef.current?.focus(); }, 220);
-    return () => { cancelAnimationFrame(raf); clearTimeout(late); };
-  }, [open]);
+    if (Platform.OS === "android") return; // onRise
+    const raf = requestAnimationFrame(onRise);
+    return () => cancelAnimationFrame(raf);
+  }, [open, onRise]);
 
   const blockedVersion = useBlockedAuthorsVersion();
   // Everyone you have chatted with, most recent chat first.
@@ -241,7 +241,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   );
 
   return (
-    <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} presentation="bottom" dragFromContent panelHeight="86%">
+    <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} onRise={onRise} presentation="bottom" dragFromContent panelHeight="86%">
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-2 pb-2">
           <View className="w-8" />
@@ -266,7 +266,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             placeholderTextColor="#8B8D90"
             className="flex-1 text-white text-[16px]"
             style={FIELD_TEXT}
-            autoFocus
+            autoFocus={autoFocus}
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="search"

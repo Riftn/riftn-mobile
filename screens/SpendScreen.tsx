@@ -20,6 +20,7 @@ import {
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '../libs/spend';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { errorLine } from '../libs/friendly-error';
 
 const percent = (span: number): DimensionValue => ((span * 100 / 6) + '%') as DimensionValue;
 
@@ -147,7 +148,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
                 pick={setLevel} format={value => t('games.spend.level_' + value)} />
             </>
           )}
-          {create.isError && <Text accessibilityLiveRegion="polite" className="text-theme-neutrals-100">{create.error.message}</Text>}
+          {create.isError && <Text accessibilityLiveRegion="polite" className="text-theme-neutrals-100">{errorLine(create.error)}</Text>}
           <View style={styles.row}>
             <KitButton label={t('games.spend.create_' + mode)} onPress={submit} disabled={create.isPending} />
           </View>
@@ -319,7 +320,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
                 { text: t('games.spend.giveUp'), style: 'destructive', onPress: () => act({ name: 'give-up' }) },
               ])} /></View>
           )}
-          {action.isError && <Text accessibilityLiveRegion="polite" className="text-theme-neutrals-100">{action.error.message}</Text>}
+          {action.isError && <Text accessibilityLiveRegion="polite" className="text-theme-neutrals-100">{errorLine(action.error)}</Text>}
           {detail.isError && <KitButton variant="quiet" label={t('games.spend.retry')} onPress={() => void detail.refetch()} />}
         </View>
       </PageSection>

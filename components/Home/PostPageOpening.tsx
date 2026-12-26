@@ -7,6 +7,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { avatarRadius } from "../../libs/avatar-shape";
 import { FEED_BENTO_RADIUS } from "../../libs/feed-image-layout";
 import { FEED_SIDE, FEED_TOP } from "./feedLayout";
+import { FrostCard } from "../theme/CardFrost";
 
 /** Phones get the "Stage" post page; from this width up the plain one. */
 export const POST_STAGE_MAX_WIDTH = 640;
@@ -43,7 +44,7 @@ export function PostCreatorPlaceholder() {
     ? { paddingHorizontal: 21, paddingTop: 23 }
     : { marginHorizontal: FEED_SIDE, marginTop: FEED_TOP + 6, padding: 12 };
   return (
-    <View
+    <FrostCard
       testID="post-creator-placeholder"
       pointerEvents="none"
       accessible={false}
@@ -70,7 +71,7 @@ export function PostCreatorPlaceholder() {
           <SkeletonBlock key={i} style={{ width, height: 20, borderRadius: 6 }} />
         ))}
       </View>
-    </View>
+    </FrostCard>
   );
 }
 

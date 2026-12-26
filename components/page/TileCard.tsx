@@ -2,6 +2,7 @@
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { KeepDarkScope } from "../../libs/jsx/tone";
+import { FrostCard } from "../theme/CardFrost";
 import { useKitColors } from "./PageKit";
 
 /** A block of words or numbers. A card on the canvas themes, bare on the flat ones. */
@@ -17,7 +18,7 @@ export function PagePanel({ children, flush, style }: { children: React.ReactNod
       borderColor: c.cardMaterial?.borderColor ?? "#3f3f46",
     };
   // Flush rows bring their own 14pt, so on a bare page they still start at 16.
-  return <View style={[frame, { marginHorizontal: c.flat && flush ? 2 : 16, marginBottom: 12, padding: flush || c.flat ? 0 : 14 }, style]}>{children}</View>;
+  return <FrostCard style={[frame, { marginHorizontal: c.flat && flush ? 2 : 16, marginBottom: 12, padding: flush || c.flat ? 0 : 14 }, style]}>{children}</FrostCard>;
 }
 
 /** A word on a picture's corner. */

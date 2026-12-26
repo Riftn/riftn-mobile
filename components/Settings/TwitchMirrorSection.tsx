@@ -58,20 +58,22 @@ export function TwitchMirrorSection() {
     !data.available ? 'twitchMirror.unavailable' :
     live ? 'twitchMirror.live' :
     data.state === 'starting' ? 'twitchMirror.starting' : data.enabled ? 'twitchMirror.waiting' : 'twitchMirror.disabled';
-  const description = status.isPending ? t('common.loading') :
-    failed ? t('twitchMirror.failed') :
+  const description = failed ? t('twitchMirror.failed') :
     data?.connected ? <>
       <Text className="text-theme-neutrals-300">{data.displayName || data.login}{'\n'}</Text>
       {state ? <Text>{t(state)}</Text> : null}
       {data.lastError ? <Text>{'\n'}{data.lastError}</Text> : null}
     </> :
-    data?.available ? undefined : t('twitchMirror.unavailable');
+    undefined;
   const row = {
     icon: 'Twitch' as const,
     label: t('twitchMirror.title'),
     info: [t('twitchMirror.intro'), t('twitchMirror.consent')],
     description,
   };
+
+  // Nothing to connect yet and no way to: no row at all.
+  if (data && !data.connected && !data.available && !failed) return null;
 
   // One row: Connect while there is no channel, then a switch, with the
   // channel and its state under the name. Same as web's TwitchMirrorSettings.

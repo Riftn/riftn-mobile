@@ -282,7 +282,7 @@ export default function ColdWalletRow() {
   const account = String(user?.address || user?.walletAddress || '').toLowerCase();
   const key = ['cold-wallet', account];
   const { data, isError, refetch } = useQuery({ queryKey: key, queryFn: ColdWalletService.status, enabled: !!account, staleTime: 30_000 });
-  const now = data ?? EMPTY;
+  const now = { ...EMPTY, ...data, recovery: data?.recovery ?? EMPTY.recovery };
 
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>('home');

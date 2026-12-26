@@ -1,17 +1,22 @@
 /**
- * The stream pet with whatever is happening to it, the app side of web's
- * PetOnAir: cookies fall in for a gift, hearts rise for a treat, and it grows
- * into its next look inside a ring of confetti in its own colour. One clock per
- * moment drives all of it, on the native thread.
+ * The stream pet on a live, wandering about the picture, with whatever is
+ * happening to it, the app side of web's PetOnAir: cookies fall in for a gift,
+ * hearts rise for a treat, and it turns to light and comes back as its next stage
+ * in a ring of confetti in its own colours. One clock per moment drives all of
+ * it, on the native thread.
  */
 import React, { useEffect, useMemo, useRef } from "react";
-import { Animated, Easing, Text, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import Motion, { useAnimatedStyle, useReducedMotion, type SharedValue } from "react-native-reanimated";
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { useTranslation } from "react-i18next";
-import { feederName, PET_PALETTE, type StreamPet } from "../../services/stream-pet.service";
+import { feederName, petPalette, PET_STAGES, type PetStage, type StreamPet } from "../../services/stream-pet.service";
+import { petArt } from "./pet-art";
 import { petOnAir, type PetMoment } from "./pet-moments";
+import { petFloats } from "./pet-rigs";
 import PetSprite from "./PetSprite";
+import { petLiveSize, type PetPose } from "./use-pet-walk";
 
 const COOKIES = [-20, 14, -6, 22, -14, 4];
 const HEARTS = [-14, 10, -2];
@@ -90,12 +95,12 @@ function Treat({ clock, ms }: { clock: Clock; ms: number }) {
   );
 }
 
-function Confetti({ clock, ms, colors }: { clock: Clock; ms: number; colors: string[] }) {
-  const p = span(clock, ms, 750, 1900, Easing.out(Easing.quad));
+function Confetti({ clock, ms, colors, reach: base }: { clock: Clock; ms: number; colors: string[]; reach: number }) {
+  const p = span(clock, ms, 1550, 1900, Easing.out(Easing.quad));
   return (
     <>
       {CONFETTI.map((a, i) => {
-        const reach = 44 + (i % 3) * 9;
+        const reach = base * (1 + (i % 3) * 0.2);
         const x = Math.cos(a) * reach;
         const y = Math.sin(a) * reach;
         return (
@@ -126,13 +131,94 @@ function Confetti({ clock, ms, colors }: { clock: Clock; ms: number; colors: str
   );
 }
 
-export default function PetOnAir({ pet, queue, size = 64 }: { pet: StreamPet; queue: PetMoment[]; size?: number }) {
+/** A soft round light or shadow, `fade` at its middle. */
+function Soft({ id, width, height, color, fade }: { id: string; width: number; height: number; color: string; fade: number }) {
+  return (
+    <Svg width={width} height={height}>
+      <Defs>
+        <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+          <Stop offset="0%" stopColor={color} stopOpacity={fade} />
+          <Stop offset="45%" stopColor={color} stopOpacity={fade * 0.35} />
+          <Stop offset="100%" stopColor={color} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Ellipse cx={width / 2} cy={height / 2} rx={width / 2} ry={height / 2} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
+/** The old stage turns to light, the light takes the new shape, and the new stage steps out of it. */
+function Growing({ clock, ms, pet, from, to, box, scale }: { clock: Clock; ms: number; pet: StreamPet; from: PetStage; to: PetStage; box: number; scale: number }) {
+  const sprite = (stage: PetStage, size: number, tint?: string) => (
+    <PetSprite look={pet.look} color={pet.color} stage={stage} mood={stage === "egg" ? "egg" : "happy"} size={size} fit lookLeft tint={tint} />
+  );
+  const layer = (stage: PetStage, style: any, light: any) => {
+    const size = petLiveSize(PET_STAGES.indexOf(stage), scale);
+    return (
+      <Animated.View style={[{ position: "absolute", bottom: 0, left: (box - size) / 2, width: size, height: size }, style(size)]}>
+        {sprite(stage, size)}
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: light }]}>{sprite(stage, size, "#ffffff")}</Animated.View>
+      </Animated.View>
+    );
+  };
+  const old = span(clock, ms, 0, 1500);
+  const next = span(clock, ms, 1350, 1900);
+  const glow = span(clock, ms, 400, 2600);
+  const around = (size: number, motion: any[]) => [{ translateY: size * 0.42 }, ...motion, { translateY: -size * 0.42 }];
+  return (
+    <>
+      <Animated.View
+        style={{
+          position: "absolute",
+          left: -box * 0.6,
+          top: -box * 0.6,
+          opacity: glow.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 0] }),
+          transform: [{ scale: glow.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.3, 0.85, 1.15] }) }],
+        }}
+      >
+        <Soft id="pet-glow" width={box * 2.2} height={box * 2.2} color="#ffffff" fade={0.75} />
+      </Animated.View>
+      {layer(
+        from,
+        (size: number) => ({
+          opacity: old.interpolate({ inputRange: [0, 0.88, 1], outputRange: [1, 1, 0] }),
+          transform: around(size, [
+            { rotate: old.interpolate({ inputRange: [0, 0.12, 0.23, 0.34, 0.45, 0.56, 0.67, 0.88, 1], outputRange: ["0deg", "-5deg", "5deg", "-5deg", "5deg", "-5deg", "5deg", "0deg", "0deg"] }) },
+            { scale: old.interpolate({ inputRange: [0, 0.67, 0.88, 1], outputRange: [1, 1.05, 0.92, 0.8] }) },
+          ]),
+        }),
+        span(clock, ms, 200, 1100, Easing.in(Easing.quad)),
+      )}
+      {layer(
+        to,
+        (size: number) => ({
+          opacity: next.interpolate({ inputRange: [0, 0.12, 1], outputRange: [0, 1, 1] }),
+          transform: around(size, [{ scale: next.interpolate({ inputRange: [0, 0.38, 0.64, 1], outputRange: [0.55, 1.2, 1.16, 1] }) }]),
+        }),
+        span(clock, ms, 2000, 900).interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+      )}
+    </>
+  );
+}
+
+interface Props {
+  pet: StreamPet;
+  queue: PetMoment[];
+  /** Against its full size, for a small space. */
+  scale?: number;
+  /** How its walk has it leaning (see usePetWalk). */
+  pose: SharedValue<PetPose>;
+}
+
+export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const moment = queue[0] ?? null;
   const shown = petOnAir(pet, queue);
   const grew = moment?.kind === "grew" ? moment : null;
-  const p = PET_PALETTE[pet.color] ?? PET_PALETTE.violet;
+  const palette = petPalette(pet);
+  const stage = PET_STAGES.indexOf(shown.stage);
+  const size = petLiveSize(stage, scale);
   const clock = useRef(new Animated.Value(0)).current;
   // Back to the start while rendering, so a new moment never flashes its last frame.
   const playing = useRef<number | null>(null);
@@ -148,21 +234,30 @@ export default function PetOnAir({ pet, queue, size = 64 }: { pet: StreamPet; qu
     run.start();
     return () => run.stop();
   }, [clock, id, ms]);
+  // Growing up can come at any second; have the next stage's painting ready.
+  useEffect(() => {
+    if (stage < PET_STAGES.length - 1) void Image.prefetch(petArt(pet.look, pet.color, stage + 1)).catch(() => undefined);
+  }, [pet.look, pet.color, stage]);
 
   const kind = moment?.kind;
-  const body = useMemo(() => {
-    const around = (scale: any) => ({ transform: [{ translateY: size * 0.42 }, { scale }, { translateY: -size * 0.42 }] });
-    if (still || (kind !== "grew" && kind !== "meal")) return null;
-    if (kind === "meal") {
-      const bites = [0, 0.16, 0.22, 0.28, 0.34, 0.4, 0.46, 0.52, 0.58, 0.64, 0.7, 0.82, 1];
-      return around(clock.interpolate({ inputRange: bites, outputRange: [1, 1, 1.1, 1.04, 1.1, 1.04, 1.1, 1.04, 1.1, 1.04, 1.1, 1.1, 1] }));
-    }
-    const grow = span(clock, ms, 700, 1500);
+  const feast = useMemo(() => {
+    if (still || kind !== "meal") return null;
+    const bites = [0, 0.16, 0.22, 0.28, 0.34, 0.4, 0.46, 0.52, 0.58, 0.64, 0.7, 0.82, 1];
+    const bite = clock.interpolate({ inputRange: bites, outputRange: [1, 1, 1.1, 1.04, 1.1, 1.04, 1.1, 1.04, 1.1, 1.04, 1.1, 1.1, 1] });
+    return { transform: [{ translateY: size * 0.42 }, { scale: bite }, { translateY: -size * 0.42 }] };
+  }, [clock, kind, size, still]);
+
+  // The corner carries it along and up (the touch goes with it); it leans and turns here, and its shadow stays on the ground.
+  const body = useAnimatedStyle(() => {
+    const { turn, tilt, wide, tall } = pose.value;
     return {
-      opacity: grow.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }),
-      ...around(grow.interpolate({ inputRange: [0, 0.35, 0.7, 1], outputRange: [0.6, 1.28, 1.22, 1] })),
+      transform: [{ translateY: size / 2 }, { rotate: `${tilt}deg` }, { scaleX: turn * wide }, { scaleY: tall }, { translateY: -size / 2 }],
     };
-  }, [clock, kind, ms, size, still]);
+  });
+  const shadow = useAnimatedStyle(() => {
+    const lift = Math.min(1, -pose.value.y / 70);
+    return { opacity: 1 - lift * 0.75, transform: [{ translateY: -pose.value.y }, { scale: 1 - lift * 0.45 }] };
+  });
 
   let line = "";
   if (grew) {
@@ -171,7 +266,6 @@ export default function PetOnAir({ pet, queue, size = 64 }: { pet: StreamPet; qu
     const words = { name: feederName(moment.by), pet: pet.name };
     line = moment.kind === "meal" ? t("streamPet.mealBy", words) : moment.kind === "treat" ? t("streamPet.treatBy", words) : t("streamPet.fedBy", words);
   }
-  const old = grew ? span(clock, ms, 0, 900) : null;
 
   return (
     <View style={{ width: size, height: size }} pointerEvents="none">
@@ -195,28 +289,25 @@ export default function PetOnAir({ pet, queue, size = 64 }: { pet: StreamPet; qu
           </View>
         </Animated.View>
       ) : null}
-      {old && grew && !still ? (
-        <Animated.View
-          style={{
-            position: "absolute",
-            opacity: old.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] }),
-            transform: [
-              { rotate: old.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 1], outputRange: ["0deg", "-5deg", "5deg", "-5deg", "5deg", "0deg"] }) },
-              { scale: old.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1.05, 0.7] }) },
-            ],
-          }}
-        >
-          <PetSprite color={pet.color} stage={grew.from} mood={grew.from === "egg" ? "egg" : "happy"} size={size} />
-        </Animated.View>
-      ) : null}
-      <Animated.View style={body}>
-        <PetSprite color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} />
-      </Animated.View>
+      {petFloats(pet.look, stage) ? null : (
+        <Motion.View style={[{ position: "absolute", left: size * 0.14, bottom: -size * 0.05 }, shadow]}>
+          <Soft id="pet-shadow" width={size * 0.72} height={size * 0.12} color="#000000" fade={0.5} />
+        </Motion.View>
+      )}
+      <Motion.View style={[{ width: size, height: size }, body]}>
+        {grew && !still ? (
+          <Growing clock={clock} ms={ms} pet={pet} from={grew.from} to={grew.to} box={size} scale={scale} />
+        ) : (
+          <Animated.View style={feast}>
+            <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} fit alive lookLeft />
+          </Animated.View>
+        )}
+      </Motion.View>
       {moment && !still ? (
         <View key={moment.id} style={{ position: "absolute", width: size, height: size }}>
           {moment.kind === "meal" ? <Meal clock={clock} ms={ms} /> : null}
           {moment.kind === "treat" ? <Treat clock={clock} ms={ms} /> : null}
-          {grew ? <Confetti clock={clock} ms={ms} colors={[p.body, p.belly, "#ffe08a", "#ffffff"]} /> : null}
+          {grew ? <Confetti clock={clock} ms={ms} colors={[palette.body, palette.belly, "#ffe08a", "#ffffff"]} reach={size * 0.7} /> : null}
         </View>
       ) : null}
     </View>

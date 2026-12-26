@@ -9,6 +9,7 @@ import { getNotInterestedAccounts, removeNotInterestedAccount, type NotIntereste
 import { getAvatarUrl } from '../../libs/misc';
 import { toastError } from '../../libs';
 import { personName } from '../../libs/person-name';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 type Props = { visible: boolean; onClose: () => void };
 
@@ -90,9 +91,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
       <View className="p-4 pb-6">
         <View className="bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden" style={{ maxHeight: 400 }}>
           {loading ? (
-            <View className="px-4 py-8 items-center justify-center">
-              <ActivityIndicator size="small" color="#F4F4F5" />
-            </View>
+            <PageContentSkeleton section count={4} style={{ paddingVertical: 12 }} />
           ) : loadError && items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
               <Icon name="WifiOff" size={32} color="#4b5563" />

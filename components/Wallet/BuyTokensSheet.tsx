@@ -26,7 +26,7 @@ export function useTokenStorePurchase(open: boolean, onCredited?: () => void) {
     staleTime: 5 * 60_000,
     retry: 1,
   });
-  const ids = catalogue.data?.packs.map(pack => pack.productId) ?? [];
+  const ids = catalogue.data?.packs?.map(pack => pack.productId) ?? [];
   const prices = useQuery({
     queryKey: ["token-store-prices", TOKEN_STORE, ids.join(",")],
     queryFn: () => getTokenPackPrices(ids),

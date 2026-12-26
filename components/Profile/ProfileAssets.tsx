@@ -25,7 +25,7 @@ import {
 } from "../../libs/dhb-position";
 import TransferModal from "../Transfer/TransferModal";
 import { AppTokenHistorySheet, AppTokenSendSheet } from "../Wallet/AppTokenSheets";
-import { useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { useAppTokens, useAppTokensEnabled, useAppTokensSettling } from "../../hooks/useAppTokens";
 import ArcSendSheet from "../Wallet/ArcSendSheet";
 import TradeSheet from "../Wallet/TradeSheet";
 import arcIcon from "../../assets/chains/arc-icon.png";
@@ -68,6 +68,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
   // and Transfer moves app tokens only, never onchain.
   const appTokensOn = useAppTokensEnabled();
   const { data: appTokens } = useAppTokens(appTokensOn);
+  const settling = useAppTokensSettling();
   const [appSendOpen, setAppSendOpen] = useState(false);
   const [appHistoryOpen, setAppHistoryOpen] = useState(false);
 
@@ -299,7 +300,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
                 />
               )}
             </TouchableOpacity>
-            {showSkeleton ? (
+            {showSkeleton || (settling && asset.name === "DHB") ? (
               <BalanceSkeleton />
             ) : (
               <Text className="text-lg text-gray-300">

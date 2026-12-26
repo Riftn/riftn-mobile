@@ -1,6 +1,6 @@
 /**
  * "Bring a pet?" while someone sets up a live, the app side of web's PetInvite.
- * One tap hatches an egg and puts it on the stream; someone whose pet is hidden
+ * They pick one of three eggs and one tap puts it on the stream; someone whose pet is hidden
  * is asked to show it instead. The pet is never put on a live without that tap.
  * "Not now" keeps the question away for a month on this phone.
  */
@@ -10,7 +10,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError } from "../../libs/toast";
-import { getMyPet, hatchPet, PET_COLORS, saveMyPet, type PetFeeder, type StreamPet } from "../../services/stream-pet.service";
+import { getMyPet, hatchPet, PET_COLORS, saveMyPet, type MyPet, type PetLook, type StreamPet } from "../../services/stream-pet.service";
+import PetLookPicker from "./PetLookPicker";
 import PetSprite from "./PetSprite";
 
 const KEY = ["my-stream-pet"];
@@ -60,26 +61,30 @@ export default function PetInvite() {
 
   const { data } = useQuery({ queryKey: KEY, queryFn: getMyPet, staleTime: 30_000, retry: false, enabled: !hidden });
   const mine = data?.pet ?? null;
+  const eggs = data?.eggs ?? [];
+  const [picked, setPicked] = useState<PetLook | null>(null);
+  const look = picked ?? eggs[0] ?? "halo";
 
   const bring = useMutation({
     mutationFn: async () => {
-      const pet = mine ?? (await hatchPet(starter.name, starter.color, true));
+      const pet = mine ?? (await hatchPet({ ...starter, look, showOnStream: true }));
       return pet && !pet.showOnStream ? saveMyPet({ showOnStream: true }) : pet;
     },
     onSuccess: (pet) => {
       if (!pet) return;
       setBrought(pet);
-      qc.setQueryData(KEY, (prev: { pet: StreamPet | null; feeders: PetFeeder[] } | undefined) => ({ feeders: prev?.feeders ?? [], pet }));
+      qc.setQueryData<MyPet>(KEY, (prev) => ({ feeders: prev?.feeders ?? [], eggs: prev?.eggs ?? [], pet }));
     },
     onError: (err) => toastError(err, t("streamPet.errors.failed")),
   });
 
   if (hidden || !data || (mine?.showOnStream && !brought)) return null;
   const pet = brought ?? mine;
+  const choosing = !pet && eggs.length > 0;
 
   return (
     <View testID="pet-invite" className="dark-surface mx-3 mb-2 flex-row items-center rounded-xl bg-black/60 p-3" style={{ gap: 12 }}>
-      <PetSprite color={pet?.color ?? starter.color} stage={pet?.stage ?? "egg"} mood={pet?.mood ?? "egg"} size={52} />
+      {choosing ? null : <PetSprite look={pet?.look ?? look} color={pet?.color ?? starter.color} stage={pet?.stage ?? "egg"} mood={pet?.mood ?? "egg"} size={64} />}
       <View className="flex-1">
         <Text className="text-white text-sm font-semibold">
           {brought
@@ -91,6 +96,11 @@ export default function PetInvite() {
         {brought ? null : (
           <>
             {mine ? null : <Text className="text-white/70 text-xs mt-0.5">{t("streamPet.invite.body")}</Text>}
+            {choosing ? (
+              <View className="my-3">
+                <PetLookPicker looks={eggs} value={look} onChange={setPicked} disabled={bring.isPending} />
+              </View>
+            ) : null}
             <View className="flex-row flex-wrap mt-2" style={{ gap: 8 }}>
               <InviteButton primary disabled={bring.isPending} label={mine ? t("streamPet.invite.show") : t("streamPet.invite.bring")} onPress={() => bring.mutate()} />
               <InviteButton

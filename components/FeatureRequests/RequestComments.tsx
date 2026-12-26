@@ -57,6 +57,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { dropReplyMention } from "../../libs/reply-mention";
 import { foldPhotoFollowUps, withPhotoGrid } from "../../libs/comment-photo-groups";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /** Replies shown under a comment before "Show N more". */
 const VISIBLE_REPLIES = 1;
@@ -369,7 +370,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     <View style={styles.wrap}>
       {isError && <CommentLoadError isFetching={isFetching} onRetry={() => { void refetch(); }} />}
       {isLoading ? (
-        <ActivityIndicator color="#808089" style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : threads.length === 0 ? (
         !isError && <Text style={styles.empty}>{t("features.noComments")}</Text>
       ) : (

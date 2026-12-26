@@ -445,11 +445,17 @@ describe('home feed on FlashList: pages off screen', () => {
 
   it('keeps what a page had when it left the screen', () => {
     expect(rowsForList(earlier, live, false, true)).toBe(earlier);
-    expect(rowsForList(earlier, live, false, false)).toBe(earlier);
+  });
+
+  it('hands the rows back when a page leaves before they were drawn', () => {
+    // A link to Shorts opens Home on its first tab for a moment.
+    expect(rowsForList(earlier, live, false, false)).toBe(NO_ROWS);
+    expect(feed).toContain('if (wasActiveRef.current && !active && !painted) laidOutRef.current = false;');
+    expect(feed).toContain('useEffect(() => { if (unshown) setPainted(false); }, [unshown]);');
   });
 
   it('wires the gate to the list and resets it whenever the list unmounts', () => {
-    expect(feed).toContain('const rows = rowsForList(listRowsRef.current, adRows, active, laidOut);');
+    expect(feed).toContain('const rows = rowsForList(listRowsRef.current, adRows, active, laidOutRef.current);');
     expect(feed).toContain('listRowsRef.current = rows;');
     // Its own view, so a list mounted off screen reports its first layout.
     expect(feed).toContain(
@@ -457,16 +463,16 @@ describe('home feed on FlashList: pages off screen', () => {
     );
     // Until then there is no list at all, and the placeholder stays until its first rows are drawn.
     expect(feed).toContain('{unshown ? null : (');
-    expect(feed).toContain('const drawing = !waiting && !painted && (unshown || rows.length > 0);');
-    expect(slice(feed, 'const handleListLayout = useCallback(', '}, [placeFrost]);')).toContain(
-      'if (!activeRef.current && e.nativeEvent.layout.height > 0) setLaidOut(true);',
-    );
+    expect(feed).toContain('const drawing = !waiting && (unshown || (!painted && rows.length > 0));');
+    const laidOut = slice(feed, 'const handleListLayout = useCallback(', '}, [placeFrost]);');
+    expect(laidOut).toContain('if (laidOutRef.current || e.nativeEvent.layout.height <= 0) return;');
+    expect(laidOut).toContain('if (!activeRef.current) drawRows();');
     // listMounted mirrors the two early returns that replace the list.
     expect(feed).toContain('const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !error));');
     expect(feed).toContain('const waiting = holdForBoost || emptyPending || (initialLoading && cappedItems.length === 0);');
     expect(feed).toContain('if (error && cappedItems.length === 0) {');
     expect(feed).toMatch(
-      /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?setLaidOut\(false\);\s*setPainted\(false\);\s*\}, \[listMounted\]\);/,
+      /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?laidOutRef\.current = false;\s*setPainted\(false\);\s*\}, \[listMounted\]\);/,
     );
   });
 

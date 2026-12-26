@@ -27,9 +27,7 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
   return (
     <View testID="stream-pet-card" className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className || ""}`}>
       <View className="flex-row items-center gap-4">
-        <View className="h-24 w-24 items-center justify-end rounded-xl border border-white/10 bg-white/5">
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={88} />
-        </View>
+        <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive />
         <View className="flex-1 min-w-0">
           <View className="flex-row flex-wrap items-center gap-2">
             <Text numberOfLines={1} className="text-white text-base font-semibold">{pet.name}</Text>

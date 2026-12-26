@@ -13,6 +13,7 @@ import LiquidGlass from '../components/ui/LiquidGlass';
 import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windowRange, type WindowAction, type WindowPreset } from '../libs/agent-task-window';
 import { requireAiConsent } from '../libs/ai-consent';
 import { formatCount } from '../libs/format-count';
+import { errorLine } from '../libs/friendly-error';
 
 const actionNames: Record<string, string> = { dehub_follow: 'agents.tasks.follow', dehub_vote: 'agents.tasks.reaction', dehub_post_create: 'agents.tasks.post', dehub_comment: 'agents.tasks.comment', dehub_update_profile: 'agents.tasks.profile', dehub_view: 'agents.tasks.window.view' };
 
@@ -76,7 +77,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
         <KitButton fit variant="quiet" label={historyId === task.id ? t('agents.tasks.hideActivity') : t('agents.tasks.activity')} onPress={() => setHistoryId(historyId === task.id ? null : task.id)} />
       </View>
       {historyId === task.id && <>
-        {history.error && <Text style={styles.error}>{history.error.message}</Text>}
+        {history.error && <Text style={styles.error}>{errorLine(history.error)}</Text>}
         {history.isLoading && <Text style={styles.muted}>{t('agents.tasks.loadingActivity')}</Text>}
         {history.data?.actions.map(action => <View key={action.id} style={styles.card}>
           <Text style={styles.text}>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })}</Text>
@@ -156,11 +157,11 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       <KitButton label={create.isPending ? t('agents.tasks.preparing') : swarm ? t('agents.tasks.runSwarm') : t('agents.tasks.run')} disabled={(windowMode ? !windowReady : !prompt.trim()) || create.isPending || (swarm && swarmIds.length < 2)} onPress={() => create.mutate(windowMode && range ? windowPrompt(windowRange(preset, custom)!, windowActions, replyStyle, { author: filterModes.author ? filters.author : '', category: filterModes.category ? filters.category : '' }) : prompt)} />
       <Text style={styles.muted}>{t('agents.tasks.limits')}</Text>
     </> : <Text style={styles.muted}>{t('agents.tasks.createFirst')}</Text>}
-    {create.error && <Text accessibilityRole="alert" style={styles.error}>{create.error.message}</Text>}
-    {control.error && <Text accessibilityRole="alert" style={styles.error}>{control.error.message}</Text>}
+    {create.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(create.error)}</Text>}
+    {control.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(control.error)}</Text>}
     {create.isSuccess && <Text accessibilityRole="alert" style={styles.text}>{t('agents.tasks.queued')}</Text>}
     {currentTasks.length > 0 && <Text style={styles.title}>{t('agents.tasks.list')}</Text>}
-    {tasks.error && <Text accessibilityRole="alert" style={styles.error}>{tasks.error.message}</Text>}
+    {tasks.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(tasks.error)}</Text>}
     {tasks.isLoading && <Text style={styles.muted}>{t('agents.tasks.loading')}</Text>}
     {swarmGroups.map(id => {
       const members = taskList.filter(task => task.swarm_id === id);

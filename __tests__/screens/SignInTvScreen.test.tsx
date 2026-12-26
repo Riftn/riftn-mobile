@@ -11,6 +11,7 @@ jest.mock('react-native', () => ({
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/page/PageKit', () => ({ ScenePane: ({ children }: any) => children }));
+jest.mock('../../components/ui/ThemePanel', () => 'ThemePanel');
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../components/TV/NowOnTvCard', () => 'NowOnTvCard');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null, isMinimal: false }) }));

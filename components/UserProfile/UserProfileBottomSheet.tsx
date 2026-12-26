@@ -1,5 +1,5 @@
 import { usePerfProbe } from "../../libs/perfTrace";
-import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentType } from 'react';
+import React, { memo, startTransition, useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentType } from 'react';
 import ProfileSurface, { PROFILE_OPEN_MS, PROFILE_WIPE_BACK_MS } from './ProfileSurface';
 import { Platform, StyleSheet, View } from 'react-native';
 import { FeedPlaybackActiveContext, ProfileSongVisibleContext } from '../../libs/visualActivity';
@@ -11,6 +11,7 @@ import UnderShell from '../../navigation/UnderShell';
 import { SHELL_REVEAL_MS, useShellCover } from '../../navigation/useShellCover';
 import StandaloneTabBar from '../../navigation/StandaloneTabBar';
 import PageBacking from '../theme/PageBacking';
+import { PUT_AWAY } from '../../libs/put-away';
 
 export interface UserProfileBottomSheetProps {
   visible: boolean;
@@ -39,6 +40,9 @@ export interface UserProfileBottomSheetProps {
   initialHeightPct?: number;
   embedded?: boolean;
 }
+
+/** Once the app has settled after launch. */
+const BAR_AHEAD_MS = 5000;
 
 let ProfileContent: ComponentType<UserProfileBottomSheetProps> | undefined;
 function content() {
@@ -85,21 +89,31 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
   // then dissolves. Swapped at once, a canvas theme showed bare wallpaper with
   // a second, fainter placeholder on it before the profile came up.
   const reducedMotion = useReducedMotion();
-  const { busy, covered, fading } = useShellCover(!!Content, { reducedMotion, off: embedded });
+  const { busy, covered, hides, fading } = useShellCover(!!Content, { reducedMotion, off: embedded });
   // The profile brings its own bottom bar, but only once it has built. Until
   // then the opening page covered the bar underneath, so the bar blinked out
   // for ~0.4s on every profile open. Hold one in place until the page's own
   // takes over. On Android it sits over the fading page so it never moves;
   // on iPhone it is part of the page's window and fades in with it.
   const holdBar = visible && (!Content || covered);
-  // On Android the held bar joins one render after the page's first frame:
-  // building it (~50ms on a Galaxy S24+) in the same render held the fade
-  // back, and the real bar still shows through the page while it fades in.
+  // Building it takes ~50ms on a Galaxy S24+, and in the render that starts the
+  // opening it held the fade back: on Android it is built ahead, in a quiet
+  // moment, and then only comes into view. Before that it joins one render
+  // late, and the real bar still shows through the page while it fades in.
+  const android = Platform.OS === 'android';
   const holdBarLater = useDeferredValue(holdBar);
+  const [barReady, setBarReady] = useState(false);
+  useEffect(() => {
+    if (!android || embedded) return;
+    const ready = setTimeout(() => startTransition(() => setBarReady(true)), BAR_AHEAD_MS);
+    return () => clearTimeout(ready);
+  }, [android, embedded]);
   if (embedded) return Content ? <Content {...props} /> : null;
-  const bar = holdBar && (Platform.OS !== 'android' || holdBarLater) ? (
-    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <StandaloneTabBar onBeforeNavigate={onDismiss} />
+  const barUp = holdBar && (!android || barReady || holdBarLater);
+  const bar = barUp || barReady ? (
+    <View collapsable={false} style={barUp ? StyleSheet.absoluteFill : styles.away} pointerEvents={barUp ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!barUp} importantForAccessibility={barUp ? 'auto' : 'no-hide-descendants'}>
+      <StandaloneTabBar onBeforeNavigate={onDismiss} onScreen={barUp} />
     </View>
   ) : null;
   const shell = <RouteLoadingShell profile who={usernameOrAddress} onBack={onDismiss} />;
@@ -113,15 +127,19 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
       <FeedPlaybackActiveContext.Provider value={!parked}>
         <ProfileSongVisibleContext.Provider value={visible && !parked}>
           {Content ? <RouteBusyContext.Provider value={busy}>
-            <UnderShell covered={covered} fading={fading} duration={SHELL_REVEAL_MS}>
+            <UnderShell covered={hides} fading={fading} duration={SHELL_REVEAL_MS}>
               <Content {...props} visible={contentVisible} />
             </UnderShell>
-          </RouteBusyContext.Provider> : visible || usernameOrAddress ? shell : null}
-          {Content && covered ? <ShellCover fading={fading} duration={SHELL_REVEAL_MS}>{shell}</ShellCover> : null}
+          </RouteBusyContext.Provider> : null}
+          {/* One copy from the tap until it has dissolved (ShellCover). */}
+          {(Content ? covered : visible || usernameOrAddress)
+            ? <ShellCover over={!!Content} fading={fading} duration={SHELL_REVEAL_MS}>{shell}</ShellCover> : null}
         </ProfileSongVisibleContext.Provider>
       </FeedPlaybackActiveContext.Provider>
-      {Platform.OS === 'android' ? null : bar}
+      {android ? null : bar}
     </ProfileSurface>
-    {Platform.OS === 'android' ? bar : null}
+    {android ? bar : null}
   </>;
 }
+
+const styles = StyleSheet.create({ away: { ...StyleSheet.absoluteFillObject, ...PUT_AWAY } });

@@ -135,8 +135,8 @@ import WinterDefaultToastHost from "./components/theme/WinterDefaultToastHost";
 import HalloweenGhostHost from "./components/Halloween/HalloweenGhostHost";
 import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { watchTransformOrigin } from "./libs/cdnImage";
+import { WholeWindow } from "./components/common/WindowEdges";
 import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
-import { useBottomEdgeFree } from "./libs/bottomEdgeFree";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, isFirstScreenReady, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
@@ -455,13 +455,12 @@ const MEDIA_EDGES: React.ComponentProps<typeof SafeAreaView>["edges"] = ["left",
  * or closing a Short, live room or image feed re-renders this frame only,
  * not the gate and every navigator under it.
  *
- * On Android, plain padding: there SafeAreaView applies a change of edges a
- * few frames late, while everything that makes up for it (the pages'
- * own padding, the bottom bar, an open profile) moves at once.
+ * On Android it never changes: the page stack always runs the whole height of
+ * the window (WholeWindow) and each page keeps itself between the clock and
+ * the system buttons. This frame is for what floats beside the stack.
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
   const edgeToEdgeMedia = useEdgeToEdgeMedia();
-  const bottomFree = useBottomEdgeFree();
   const insets = useSafeAreaInsets();
   if (Platform.OS !== "android") {
     return <SafeAreaView className="flex-1" edges={edgeToEdgeMedia ? MEDIA_EDGES : undefined}>{children}</SafeAreaView>;
@@ -469,13 +468,11 @@ function MediaSafeArea({ children }: { children: React.ReactNode }) {
   return (
     <View style={{
       flex: 1,
-      paddingTop: edgeToEdgeMedia ? 0 : insets.top,
+      // The page stack reaches back over these strips (WholeWindow).
+      paddingTop: insets.top,
+      paddingBottom: insets.bottom,
       paddingLeft: insets.left,
       paddingRight: insets.right,
-      // Home on Android: the page runs under the system buttons (libs/bottomEdgeFree).
-      // So do the viewers: padded in for them, a short opened over Home lost the
-      // buttons' strip mid-entrance and its picture dropped and rose again.
-      paddingBottom: bottomFree || edgeToEdgeMedia ? 0 : insets.bottom,
     }}>
       {children}
     </View>
@@ -645,6 +642,14 @@ const BootGate: React.FC = () => {
   }, [settled, early]);
   const mountNav = settled && (!early || earlyGo);
 
+  // Android: our cover looks exactly like the native splash, so the splash goes
+  // as soon as the cover is drawn. Held until the reveal, it was still fading
+  // (or came back for a moment on slow phones) over a page already on screen.
+  const handOffSplash = useCallback(() => {
+    if (Platform.OS !== "android") return;
+    requestAnimationFrame(() => requestAnimationFrame(() => { ExpoSplashScreen.hideAsync().catch(() => { }); }));
+  }, []);
+
   const beginReveal = useCallback(() => {
     if (revealingRef.current) return;
     revealingRef.current = true;
@@ -734,7 +739,9 @@ const BootGate: React.FC = () => {
               <VideoDownloadProvider>
               <QuickActionsHost getScreen={() => bugScreenLabel(navigationRef.getCurrentRoute())}>
               <KeyboardPanView>
-                <RootNavigator />
+                <WholeWindow>
+                  <RootNavigator />
+                </WholeWindow>
               </KeyboardPanView>
               <PictureInPictureHost />
               <InAppVideoMiniPlayerHost />
@@ -813,7 +820,7 @@ const BootGate: React.FC = () => {
           it until the fade starts, which is the point — there is nothing to
           interact with underneath until the reveal begins. */}
       {coverMounted && (
-        <MagneticDockCover reveal={revealStarted} enabled={dockLaunch} early={early} onComplete={() => { markLaunchMotionStarted(); setCoverMounted(false); }} />
+        <MagneticDockCover reveal={revealStarted} enabled={dockLaunch} early={early} onDrawn={handOffSplash} onComplete={() => { markLaunchMotionStarted(); setCoverMounted(false); }} />
       )}
       {/* December: a short snowy intro as the preloader lifts (off in Settings). */}
       <ChristmasIntroOnce />

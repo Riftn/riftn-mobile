@@ -30,6 +30,7 @@ import { TokenPayRows } from "../Subscription/TokenPayRows";
 import { useTokenTopUp } from "../Wallet/useTokenTopUp";
 import { ChainId } from "../../config/constants";
 import type { UsernameListing, UsernameQuote } from "../../services/username-market.service";
+import { errorLine } from "../../libs/friendly-error";
 
 interface Props {
   listing: UsernameListing | null;
@@ -77,13 +78,13 @@ const BuyUsernameSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed
         if (!cancelled) setQuote(q);
       })
       .catch((err: Error) => {
-        if (!cancelled) setQuoteError(err.message);
+        if (!cancelled) setQuoteError(errorLine(err));
       });
     const interval = setInterval(() => {
       if (paying.current) return;
       getQuote.mutateAsync(listingId!).then(q => {
         if (!cancelled && !paying.current) setQuote(q);
-      }).catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
+      }).catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
     }, 30_000);
     return () => { cancelled = true; clearInterval(interval); };
     // getQuote is a fresh mutation object each render; keying on the listing is
@@ -101,7 +102,7 @@ const BuyUsernameSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed
     if (!isAuthed) return onSignIn();
     if (tokenPay.short) return topUp.open();
     if (!quote) return;
-    const fresh = await getQuote.mutateAsync(quote.listingId).catch((err: Error) => { setQuoteError(err.message); return null; });
+    const fresh = await getQuote.mutateAsync(quote.listingId).catch((err: Error) => { setQuoteError(errorLine(err)); return null; });
     if (!fresh) return;
     setQuote(fresh);
     if (fresh.priceDhb !== quote.priceDhb || fresh.priceUsd !== quote.priceUsd) {

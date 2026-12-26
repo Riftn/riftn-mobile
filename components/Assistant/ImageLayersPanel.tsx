@@ -14,6 +14,7 @@ import { layerJobs, collectLayers, submitLayers, type LayerJob } from '../../ser
 import { exportImageLayers } from '../../libs/editor/imageLayers';
 import type { ImageLayerSet, LayerChoice } from '../../libs/editor/imageLayersContract';
 import { beginNewLayerAttempt, latestReviewedLayerJob, resumeLayerSubmission, withLayerAdmission } from '../../libs/editor/layerSubmission';
+import { errorLine } from '../../libs/friendly-error';
 
 const request = { kind: 'tool' as const, modelId: 'qwen-image-layered', quantity: 1 };
 // Declared out here, not inside the panel: a component created during a render
@@ -53,14 +54,14 @@ export function ImageLayersPanel({ wallet, source, onOpenEditor }: { wallet: str
   };
   useEffect(() => {
     abort.current = new AbortController();
-    void refresh().catch(e => { if (current()) setError(e.message); }).finally(() => { if (current()) setBusy(false); });
+    void refresh().catch(e => { if (current()) setError(errorLine(e)); }).finally(() => { if (current()) setBusy(false); });
     return () => abort.current.abort();
     // Keyed by owner and selected saved image.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const run = async (action: () => Promise<void>) => {
     if (busy || locked.current) return; locked.current = true; setBusy(true); setError('');
-    try { await action(); } catch (e) { if (current()) setError(e instanceof Error ? e.message : t('common.somethingWentWrong')); }
+    try { await action(); } catch (e) { if (current()) setError(errorLine(e, t('common.somethingWentWrong'))); }
     finally { locked.current = false; if (current()) setBusy(false); }
   };
   const separate = async () => {

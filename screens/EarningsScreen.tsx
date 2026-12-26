@@ -284,7 +284,7 @@ function EarningsDay({ day, tz }: { day: string; tz: string }) {
   const navigation = useNavigation<any>();
   const range = { from: day, to: day };
   const { data, isLoading, refetch } = useQuery({ queryKey: ["earnings", range, tz], queryFn: () => getEarnings(range, tz), staleTime: 60_000 });
-  if (isLoading) return <View style={styles.dayLoading}><DeHubLoader size={32} /></View>;
+  if (isLoading) return <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />;
   if (!data) return <KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />;
   return (
     <>
@@ -905,7 +905,6 @@ export default function EarningsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
-  dayLoading: { alignItems: "center", paddingVertical: 12 },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
   toolbar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   hero: { color: "#FFFFFF", fontSize: 30, fontWeight: "700", lineHeight: 38, marginTop: 2 },

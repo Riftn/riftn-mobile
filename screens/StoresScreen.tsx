@@ -39,7 +39,7 @@ import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, useKitColors, useTilePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, useKitColors, useTileGlass } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   useMyStores,
@@ -49,6 +49,7 @@ import {
   type StoreListing,
 } from "../hooks/useStores";
 import { wallRows } from "../components/common/RowWall";
+import { SceneGlass } from "../components/page/tileGlass";
 
 const browseOnly = !DIGITAL_PURCHASES_ENABLED;
 /** Running your own store is not a purchase: iPhone sellers get the same tools. */
@@ -123,7 +124,7 @@ export default function StoresScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const kit = useKitColors();
-  const pane = useTilePane();
+  const { pane, frost } = useTileGlass(10);
   // Not debounced — web's BrowseTab passes `search` straight to the query and
   // relies on keepPreviousData to avoid a skeleton flash. Same here.
   const [search, setSearch] = useSurfaceDraft("screens/StoresScreen.tsx:search", "");
@@ -174,6 +175,7 @@ export default function StoresScreen() {
     <View style={styles.header}>
       {searching ? (
         <View style={[styles.searchWrap, searchMaterial.surface, kit.scroller && { borderRadius: 8 }]}>
+          <SceneGlass />
           <Icon name="Search" size={15} color="#808089" />
           <TextInput
             autoFocus
@@ -220,6 +222,7 @@ export default function StoresScreen() {
         </View>
         <Pressable onPress={() => setSortOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("stores.sortBy", "Sort by")}>
           <View style={[styles.sortBtn, { backgroundColor: kit.chipBg, borderColor: kit.hairline }, pane]}>
+            {frost}
             <Icon name="SlidersHorizontal" size={16} color="#fff" />
             {sort !== "newest" && <View style={styles.sortDot} />}
           </View>

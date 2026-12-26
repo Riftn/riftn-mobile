@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, type ViewProps, type ViewStyle } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
+import { CardFrost, useCardFrost, type FrostPlacer } from '../theme/CardFrost';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
+import { OnPaneContext } from '../page/openPage';
 import { MINIMAL_HAIRLINE } from '../../theme/minimal';
 
 /** The theme's card fill and edge, for a field or button that sits straight on
@@ -17,13 +19,22 @@ export function useThemePanelMaterial(): ViewStyle | undefined {
   } : isMinimal ? { backgroundColor: isLight ? LIGHT_PAGE_FILL : '#000', borderColor: MINIMAL_HAIRLINE } : undefined;
 }
 
-/** A named card/picker surface; content colours and media retain their own fills. */
-const ThemePanel = React.forwardRef<View, ViewProps & { solid?: boolean }>(({ children, style, solid, ...props }, ref) => {
+/**
+ * A named card/picker surface; content colours and media retain their own fills.
+ * `frost` (or its corner radius, when a class sets it) is for a panel that sits straight on a page: the
+ * wallpaper behind it is blurred like behind a feed card. Not in a sheet, which
+ * has its own glass.
+ */
+const ThemePanel = React.forwardRef<View, ViewProps & { solid?: boolean; frost?: boolean | number }>(({ children, style, solid, frost, onLayout, ...props }, ref) => {
+  const place = React.useRef<FrostPlacer>(null);
+  const frostUp = useCardFrost();
+  const onPane = React.useContext(OnPaneContext);
   const { skin } = useAppTheme();
   const material = useThemePanelMaterial();
   const Surface = solid && skin ? require('./ThemeSurface').default : null;
   const geometry = Surface ? StyleSheet.flatten(style) : undefined;
-  return <View ref={ref} {...props} style={[style, material, solid && skin ? {
+  const frosted = !!frost && !onPane && !solid && frostUp && !!skin;
+  return <View ref={ref} {...props} onLayout={frosted ? (e) => { place.current?.place(); onLayout?.(e); } : onLayout} style={[style, material, frosted && { backgroundColor: 'transparent' }, solid && skin ? {
     backgroundColor: skin.page,
     overflow: 'hidden',
     // Theme surfaces use their inset border as the edge. Avoid native drop
@@ -34,8 +45,9 @@ const ThemePanel = React.forwardRef<View, ViewProps & { solid?: boolean }>(({ ch
     shadowOffset: { width: 0, height: 0 },
     elevation: 0,
   } : undefined]}>
+    {frosted ? <CardFrost page placer={place} radius={typeof frost === 'number' ? frost : Number(StyleSheet.flatten(style)?.borderRadius ?? 12)} tint={skin.card.backgroundColor} /> : null}
     {Surface ? <Surface radius={typeof geometry?.borderRadius === 'number' ? geometry.borderRadius : 0} /> : null}
-    {children}
+    {skin ? <OnPaneContext.Provider value>{children}</OnPaneContext.Provider> : children}
   </View>;
 });
 

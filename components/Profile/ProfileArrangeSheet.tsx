@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { saveProfileOrder, PROFILE_ORDER_MAX } from "../../services/profile-orde
 import { buildFeedImageUrls, getImageUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { ReorderItem, useReorder } from "../common/Reorder";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 /**
  * Where a creator drags their own posts into the order visitors see first.
@@ -161,7 +162,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
           bounces={false}
           keyboardShouldPersistTaps="handled"
         >
-          {state === "loading" && <View style={styles.note}><ActivityIndicator color="#FFFFFF" /></View>}
+          {state === "loading" && <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />}
           {state === "failed" && <Text className="text-white/70 text-sm text-center" style={styles.note}>{t("profile.arrange.loadFailed", "Could not load your posts. Close this and try again.")}</Text>}
           {state === "ready" && rows.length === 0 && <Text className="text-white/70 text-sm text-center" style={styles.note}>{t("profile.arrange.empty", "Nothing to arrange yet. Post something first.")}</Text>}
           {state === "ready" && rows.length > 0 && (

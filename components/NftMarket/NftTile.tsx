@@ -11,7 +11,7 @@ import type { ImageProps } from "expo-image";
 import { SmartImage } from "../common/SmartImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { ethers } from "ethers";
-import { ThemeIcon, useTilePane } from "../page/PageKit";
+import { ThemeIcon, useTileGlass } from "../page/PageKit";
 import { cdnImage } from "../../libs/cdnImage";
 import { CHAIN_DOT } from "../../libs/market/chain-dot";
 import { KeepDarkScope } from "../../libs/jsx/tone";
@@ -133,7 +133,7 @@ interface Props {
 
 const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onMore, onPress }) => {
   const { t } = useTranslation();
-  const pane = useTilePane();
+  const { pane, frost } = useTileGlass();
   return (
   <Pressable
     onPress={onPress}
@@ -142,6 +142,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
     accessibilityLabel={name}
     accessibilityState={selected === undefined ? undefined : { selected }}
   >
+    {frost}
     {/* Badges and the name strip sit on the art, so System Light leaves them dark. */}
     <KeepDarkScope>
     <View style={styles.artWrap}>

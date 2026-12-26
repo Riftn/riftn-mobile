@@ -11,7 +11,7 @@ import { getDeviceHeaders } from './device';
 import { isKidsModeLocked } from './kids-mode-lock';
 import { createLogger } from './logger';
 import { translateCopy as _translateCopy } from '../i18n/copy';
-import { isServerBusyMessage, serverBusyText } from './friendly-error';
+import { isServerBusyMessage, networkFriendlyText, serverBusyText } from './friendly-error';
 import {
   TWO_FACTOR_LOGIN_ENDPOINTS,
   TWO_FACTOR_REQUIRED_CODE,
@@ -60,20 +60,28 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 /**
  * Rejects with something callers can branch on: a timeout is a retryable
  * network condition, not a 4xx, and the two should not look the same to error
- * handling or to the copy shown to the user.
+ * handling or to the copy shown to the user. The words are for the person
+ * (many pages print them as they are); which request stalled is in `url`.
  */
 export class RequestTimeoutError extends Error {
   readonly isTimeout = true;
   readonly url: string;
+  readonly ms: number;
   constructor(url: string, ms: number) {
-    // Keep the host and path in the user-visible error so a screenshot tells
-    // us which request stalled. Strip the query/fragment because those can
-    // contain identifiers or other values that should not be copied into a
-    // toast, screenshot, or support message.
-    const target = url.split(/[?#]/, 1)[0].replace(/^https?:\/\//i, '');
-    super(_translateCopy('copy.108491144a8d', { defaultValue: 'Request to {{value1}} timed out after {{value2}}ms', value1: target, value2: ms }));
+    super(networkFriendlyText());
     this.name = 'RequestTimeoutError';
     this.url = url;
+    this.ms = ms;
+  }
+}
+
+/** The phone could not reach the server: the runtime's "Network request failed", in words a person can read. */
+export class ConnectionError extends TypeError {
+  readonly cause: unknown;
+  constructor(cause: unknown) {
+    super(networkFriendlyText());
+    this.name = 'NetworkError';
+    this.cause = cause;
   }
 }
 
@@ -253,6 +261,7 @@ export const apiClient = {
         // indistinguishable from a caller cancelling. Re-throw as our own type
         // so the difference survives.
         if (timedOut) throw new RequestTimeoutError(url, attemptMs);
+        if (transportFailed) throw new ConnectionError(err);
         throw err;
       } finally {
         clearTimeout(timer);
@@ -279,7 +288,7 @@ export const apiClient = {
           data = await response.json();
         } catch (jsonErr: any) {
           if (response.ok) {
-            throw Object.assign(new Error("Invalid JSON response (status " + status + "): " + jsonErr?.message), { status });
+            throw Object.assign(new Error(serverBusyText()), { status, cause: jsonErr });
           }
           // The HTTP status still drives recovery when a gateway returns invalid JSON.
           data = {};

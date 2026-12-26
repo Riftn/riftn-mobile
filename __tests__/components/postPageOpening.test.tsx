@@ -6,6 +6,8 @@ import RouteLoadingShell from "../../navigation/RouteLoadingShell";
 const mockGoBack = jest.fn();
 let mockLook: { theme: string; skin?: object } = { theme: "winter", skin: {} };
 let mockWidth = 390;
+jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", FrostCard: "View", useCardFrost: () => false }));
+jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ canGoBack: () => true, goBack: mockGoBack }) }));
 jest.mock("react-native", () => ({

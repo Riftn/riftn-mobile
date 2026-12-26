@@ -93,6 +93,7 @@ import {
 import useKeyboard from "../hooks/useKeyboard";
 import { storedVideoAspect, storedVideoSizeShown } from "../libs/video-aspect";
 import { isOpenFrom, openingFrame, releaseOpeningVideo, type OpenFrom, type Rect } from "../libs/videoOpening";
+import TappedPicture from "../components/Home/TappedPicture";
 import { knownVideoAspect, rememberVideoAspect } from "../hooks/useMediaAspect";
 import Reanimated, { cancelAnimation, Easing as ReEasing, FadeIn, FadeOut, SlideInLeft, SlideInRight, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -580,6 +581,8 @@ const OPEN_CHROME_DELAY_MS = 180;
 /** Grow anyway if the clip has shown nothing by then. */
 const OPEN_WAIT_MS = 1000;
 const OPEN_COVER_WAIT_MS = 250;
+/** A tile's own picture is as good as there: a slow phone only needs the page built. */
+const OPEN_TILE_WAIT_MS = 800;
 
 interface ShortItemProps {
   opening?: Opening;
@@ -3184,6 +3187,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     </>
   );
 
+  const poster = (
+    <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
+      {opening?.from.picture && pictureKnown ? <TappedPicture from={opening.from} width={restClip.width} onShown={onCoverShown} /> : null}
+      <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" onDisplay={onCoverShown} />
+    </Reanimated.View>
+  );
+
   return (
     <View ref={frameRef} collapsable={false} style={{ width: SCREEN_WIDTH, height: itemHeight }}>
       <OpeningStage opening={opening} clip={restClip} width={SCREEN_WIDTH} height={itemHeight}>
@@ -3226,11 +3236,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           // where the video will once the size arrives. Two branches swapped
           // the Image out at that moment, and the poster went black while the
           // new one decoded, which read as an extra step in opening a Short.
-          directSurface ? null : (
-            <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-              <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" onDisplay={onCoverShown} />
-            </Reanimated.View>
-          )
+          directSurface ? null : poster
         ) : pictureKnown && backdropSource ? null : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]} pointerEvents="none" />
         )}
@@ -3254,11 +3260,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         ) : null}
         {/* A SurfaceView shows through everything drawn under it, so its
             poster has to sit on top until the first frame is up. */}
-        {directSurface && !noVideo && thumbnail && !firstFrameRendered ? (
-          <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-            <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" onDisplay={onCoverShown} />
-          </Reanimated.View>
-        ) : null}
+        {directSurface && !noVideo && thumbnail && !firstFrameRendered ? poster : null}
         </Reanimated.View>
         </Reanimated.View>
         {reelStill && (
@@ -4334,11 +4336,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }, [openFrom, openBox, openBlend, grow, finishOpening]);
   useEffect(() => {
     if (!openFrom) return;
-    const timer = setTimeout(() => startOpening(openFrom.showing), openFrom.showing ? OPEN_WAIT_MS : OPEN_COVER_WAIT_MS);
+    const wait = openFrom.showing ? OPEN_WAIT_MS : openFrom.picture ? OPEN_TILE_WAIT_MS : OPEN_COVER_WAIT_MS;
+    const timer = setTimeout(() => startOpening(openFrom.showing), wait);
     return () => { clearTimeout(timer); releaseOpeningVideo(); };
   }, [openFrom, startOpening]);
   const opening = useMemo<Opening | undefined>(() => openFrom
-    ? { from: openFrom, box: openBox, blend: openBlend, grow, revealed: openRevealed, done: openDone, start: () => startOpening() } : undefined,
+    ? { from: openFrom, box: openBox, blend: openBlend, grow, revealed: openRevealed, done: openDone, start: () => startOpening(!!openFrom.picture) } : undefined,
   [openFrom, openBox, openBlend, grow, openRevealed, openDone, startOpening]);
   const viewerBackdrop = useAnimatedStyle(() => ({
     opacity: Math.max(0, grow.value) * (1 - Math.max(miniReveal.value, 0.7 * Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)))),

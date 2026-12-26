@@ -4,6 +4,12 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../../theme/colors";
 import { minimalFlat, minimalRow } from "../../theme/minimal";
 
+/** Keep the established page layouts in both dark themes. */
+export function useFlatPage(): boolean {
+  const { theme, skin, isMinimal } = useAppTheme();
+  return isMinimal || ((theme === "system" || theme === "immersive") && !skin);
+}
+
 /**
  * Dark System's pages carry no boxes: a plain title, tabs as underlined words
  * and buttons as words on the black page (web's styles/legacy-open.css).

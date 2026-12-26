@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useDeferredTextField } from '../../hooks/useDeferredTextField';
 import { useThemePanelMaterial } from '../ui/ThemePanel';
 import AssistantVoiceNoteButton from './AssistantVoiceNoteButton';
+import { useTileGlass } from '../page/tileGlass';
 
 interface AssistantInputBarProps {
   readOnly?: boolean;
@@ -68,6 +69,7 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const fieldFill = useThemePanelMaterial();
+  const glass = useTileGlass(stacked ? 12 : 24);
   const maxInputHeight = useWindowDimensions().height * 0.3;
   // Grow with the text, as web's auto-expanding textarea does. A single-line
   // input made every multi-paragraph prompt — which is most image prompts —
@@ -87,7 +89,8 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
     return (
       <View style={s.container}>
         {controls}
-        <View style={[s.inputRow, s.stackedInput, fieldFill]}>
+        <View style={[s.inputRow, s.stackedInput, fieldFill, glass.pane]}>
+          {glass.frost}
           <TextInput
             style={[s.input, { marginBottom: 0, height: Math.min(Math.max(42, height), maxInputHeight) }]}
             placeholder={placeholder}
@@ -109,7 +112,8 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
           accessibilityState={{ disabled: !canSend }}
           style={{ marginTop: 8 }}
         >
-          <View style={[s.stackedSend, { backgroundColor: canSend ? '#F9FBFF' : 'rgba(255,255,255,0.1)' }, !canSend && fieldFill]}>
+          <View style={[s.stackedSend, { backgroundColor: canSend ? '#F9FBFF' : 'rgba(255,255,255,0.1)' }, !canSend && fieldFill, !canSend && glass.pane]}>
+            {canSend ? null : glass.frost}
             {loading && <ActivityIndicator size="small" color={canSend ? '#0B0C0D' : '#F4F4F5'} />}
             <Text style={{ color: canSend ? '#0B0C0D' : '#8B8D90', fontSize: 14, fontWeight: '700' }}>{sendLabel ?? t('dm.sendMessage')}</Text>
           </View>
@@ -136,7 +140,8 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
           </View>
         </View>
       )}
-      <View style={[s.inputRow, fieldFill]}>
+      <View style={[s.inputRow, fieldFill, glass.pane]}>
+        {glass.frost}
         <TextInput
           style={[s.input, { height: Math.min(Math.max(21, height), maxInputHeight) }]}
           placeholder={placeholder ?? (attachedImage ? _copy("copy.413880aa438d", { defaultValue: "Describe your edits…" }) : _copy("copy.ff918d248470", { defaultValue: "Ask me anything..." }))}

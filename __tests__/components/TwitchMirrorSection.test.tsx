@@ -79,11 +79,12 @@ it('is one switch once a channel is linked', async () => {
   expect(twitchMirror.enable).toHaveBeenCalledWith(true);
 });
 
-it('keeps Connect off, and says why, while Twitch is not set up', async () => {
+it('leaves the row out while Twitch is not set up', async () => {
   (twitchMirror.status as jest.Mock).mockResolvedValue({ available: false, connected: false });
   const screen = show();
-  await screen.findByText('twitchMirror.unavailable');
-  expect(screen.getByText('twitchMirror.connect').parent?.props.disabled).toBe(true);
+  expect(screen.getByText('twitchMirror.title')).toBeTruthy();
+  await waitFor(() => expect(screen.queryByText('twitchMirror.title')).toBeNull());
+  expect(screen.queryByText('twitchMirror.connect')).toBeNull();
 });
 
 it('ignores a status response after the signed-in account changes', async () => {

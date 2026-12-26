@@ -117,7 +117,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
   }
   async function toPrice() {
     if (!amountOk) return;
-    if (!address) { setError(t("dex.connectWallet")); return; }
+    if (!address) { setError(t("auth.signInToContinue")); return; }
     setBusy(true); setError("");
     try { await fetchQuote(); setStep("price"); }
     catch (e) { setError(dexActionError(e, t("easyTrade.quoteFailed"))); }
@@ -135,7 +135,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
   async function askAi() {
     const text = ask.trim();
     if (!text || asking || busy) return;
-    if (!address) { setError(t("dex.connectWallet")); return; }
+    if (!address) { setError(t("auth.signInToContinue")); return; }
     setAsking(true); setError(""); setNotice(""); setAiReply("");
     try {
       const intent = await readTradeIntent(text);

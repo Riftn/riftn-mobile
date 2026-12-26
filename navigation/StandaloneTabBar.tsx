@@ -43,7 +43,7 @@ function armReturnFromPage() {
   armReturnTrip({ kind: "route", name: route.name, params: route.params as Record<string, unknown> | undefined }, route.key);
 }
 
-const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number; onScreen?: boolean; overViewer?: boolean }> = ({ onBeforeNavigate, overViewer = false, onScreen = true, appWide = false, docked = false, overKeys = false, keysLift }) => {
+const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean; docked?: boolean; overKeys?: boolean; onScreen?: boolean; overViewer?: boolean }> = ({ onBeforeNavigate, overViewer = false, onScreen = true, appWide = false, docked = false, overKeys = false }) => {
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
   // A profile kept built after it closed is out of sight: counting its bar kept
@@ -92,7 +92,7 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
   }, [appWide, isAuthed, onBeforeNavigate, overViewer, requireAuth]);
 
   // The bar is already on screen when this copy takes over: no entrance.
-  return <FloatingBottomTabBar {...(props as any)} noEntrance docked={docked} overKeys={overKeys} keysLift={keysLift} />;
+  return <FloatingBottomTabBar {...(props as any)} noEntrance docked={docked} overKeys={overKeys || appWide} />;
 };
 
 export default StandaloneTabBar;

@@ -17,6 +17,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
 import Icon from '../ui/Icon';
+import { errorLine } from '../../libs/friendly-error';
 
 const PIN_MIN = 4;
 const PIN_MAX = 8;
@@ -79,7 +80,7 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
     } catch (err: any) {
       // The server's own message, which says whether the PIN was wrong or the
       // pad is locked — two different things the parent needs to tell apart.
-      setError(err?.message || t('settings.kidsModeFailed', 'That did not work. Try again.'));
+      setError(errorLine(err, t('settings.kidsModeFailed', 'That did not work. Try again.')));
       setPin('');
     }
   };

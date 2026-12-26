@@ -6,6 +6,7 @@ import { WebView as NightOffice } from "react-native-webview";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import ThemePanel from '../components/ui/ThemePanel';
+import { FrostCard } from '../components/theme/CardFrost';
 import RequestComments from '../components/FeatureRequests/RequestComments';
 import RequestVideoEditor from '../components/FeatureRequests/RequestVideoEditor';
 import { openMessageReport } from '../components/common/MessageReportHost';
@@ -168,6 +169,8 @@ import { PAGE_LEAD } from "../libs/pageLead";
 import { PUT_AWAY } from "../libs/put-away";
 import { usePersonHandle } from "../hooks/usePersonName";
 import { wallRows } from "../components/common/RowWall";
+import { OnPaneContext } from "../components/page/openPage";
+import { SceneGlass, useTilePane } from "../components/page/tileGlass";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
@@ -325,7 +328,7 @@ const BoardSkeleton: React.FC<{ count?: number; below?: boolean }> = ({ count = 
   return (
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.boardSkeleton}>
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
+        <FrostCard key={i} style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
           <View style={styles.cardHead}>
             <SkeletonBlock style={{ width: 36, height: 36, borderRadius: avatarRadius(36) }} />
             <View style={{ flex: 1, gap: 6 }}>
@@ -341,7 +344,7 @@ const BoardSkeleton: React.FC<{ count?: number; below?: boolean }> = ({ count = 
           <View style={[styles.actionRow, { paddingTop: 16 }]}>
             {[32, 20, 32, 32].map((width, n) => <SkeletonBlock key={n} style={{ width, height: 16 }} />)}
           </View>
-        </View>
+        </FrostCard>
       ))}
     </View>
   );
@@ -595,7 +598,7 @@ const FeatureCard: React.FC<{
   };
 
   return (
-    <View style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
+    <FrostCard style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
       {/* Header — avatar, name, @handle · time, author menu */}
       <View style={styles.cardHead}>
         <Pressable
@@ -927,7 +930,7 @@ const FeatureCard: React.FC<{
           onPostedMeasured={onPostedMeasured}
         />
       )}
-    </View>
+    </FrostCard>
   );
 };
 
@@ -1051,7 +1054,7 @@ const PromptComposer: React.FC<{
   };
 
   return (
-    <ThemePanel style={[styles.promptPanel, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
+    <ThemePanel frost style={[styles.promptPanel, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
       <Text style={styles.promptHeading}>{t("features.promptHeading", "What should we build next?")}</Text>
       <TextInput ref={inputRef} value={description} onChangeText={setDescription}
         accessibilityLabel={t("features.promptLabel", "Your prompt")}
@@ -1223,7 +1226,8 @@ function FeatureRequestsBoard() {
     if (next !== "requests") setCategory((current) => (current === NOT_FEASIBLE ? "all" : current));
   }, [queryClient]);
   const [search, setSearch] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:search", "");
-  const searchField = useSearchFieldMaterial(true);
+  const scenePane = useTilePane();
+  const searchField = useSearchFieldMaterial(!scenePane);
   const searchLabel = t("common.search", "Search");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [composerFocus, setComposerFocus] = useState(0);
@@ -1707,7 +1711,8 @@ function FeatureRequestsBoard() {
 
       {/* Header bento — the whole page header on web at this width. */}
       <View style={[styles.bento, { backgroundColor: 'transparent', overflow: 'hidden' }, scroller && styles.scrollerBento]}>
-        {!scroller && <NavPillSurface borderRadius={16} />}
+        {scroller ? null : scenePane ? <SceneGlass radius={16} /> : <NavPillSurface borderRadius={16} />}
+        <OnPaneContext.Provider value={!!scenePane}>
         {!scroller && <View style={styles.bentoTop}>
           {iconFailed ? (
             <View style={styles.headerIconFallback}>
@@ -1743,6 +1748,7 @@ function FeatureRequestsBoard() {
         {/* Search */}
         <View style={styles.searchRow}>
           <View style={[styles.searchWrap, searchField.surface]}>
+            <SceneGlass />
             <Icon name="Search" size={16} color="#A1A1AA" />
             <TextInput
               value={search}
@@ -1776,7 +1782,6 @@ function FeatureRequestsBoard() {
               style={styles.mineFilter}
             >
               <AccentButtonGradient neutral style={[styles.searchFilter, mineOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
-                <Icon name="User" size={16} color={mineOnly ? savedInk : "#FFFFFF"} fill={mineOnly ? savedInk : undefined} />
                 <Text numberOfLines={1} style={[styles.searchFilterText, scroller && mineOnly && chipTextOn]}>
                   {t("features.myRequests", "My prompts")}
                 </Text>
@@ -1791,7 +1796,6 @@ function FeatureRequestsBoard() {
             style={styles.savedFilter}
           >
             <AccentButtonGradient neutral style={[styles.searchFilter, savedOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
-              <Icon name="Bookmark" size={16} color={savedOnly ? savedInk : "#FFFFFF"} fill={savedOnly ? savedInk : undefined} />
               <Text numberOfLines={1} style={[styles.searchFilterText, scroller && savedOnly && chipTextOn]}>
                 {t("buildSaved.chip")}
               </Text>
@@ -1857,7 +1861,7 @@ function FeatureRequestsBoard() {
             testID="build-by-person"
             style={[styles.chip, styles.chipRow, styles.personFilter, !!person && chipOn]}
           >
-            <Icon name={person ? "X" : "User"} size={13} color={person ? (scroller && skin ? skin.centreIcon : "#FFFFFF") : "#A1A1AA"} />
+            {!!person && <Icon name="X" size={13} color={scroller && skin ? skin.centreIcon : "#FFFFFF"} />}
             <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && chipTextOn]}>
               {person ? personHandle(person, someone()) : t("features.byPerson", "By person")}
             </Text>
@@ -1869,7 +1873,7 @@ function FeatureRequestsBoard() {
           // flexGrow: 0 — without it the strip expands to fill the column
           // and squashes the list underneath it.
           style={[styles.strip, styles.bentoFooterSorts]}
-          contentContainerStyle={styles.stripContent}
+          contentContainerStyle={[styles.stripContent, styles.sorts]}
         >
           {!showNotFeasible && <>
             {SORTS.map((s) => (
@@ -1878,7 +1882,7 @@ function FeatureRequestsBoard() {
                 onPress={() => setSort(s.key)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sort === s.key }}
-                style={[styles.chip, sort === s.key && chipOn]}
+                style={[styles.chip, styles.sortChip, sort === s.key && chipOn]}
               >
                 <Text style={[styles.chipText, sort === s.key && chipTextOn]}>
                   {t(s.labelKey)}
@@ -1932,6 +1936,7 @@ function FeatureRequestsBoard() {
             <Text style={styles.chipText}>{t('nav.riftnGit')}</Text>
           </Pressable>
         </View>
+        </OnPaneContext.Provider>
       </View>
 
       {/* Content */}
@@ -2013,11 +2018,11 @@ function FeatureRequestsBoard() {
             ) : null
           }
           ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <BoardSkeleton /> : showListError ? (
-            <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
+            <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
               <Text style={styles.emptyTitle}>{t("features.loadFailed")}</Text>
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
             </ThemePanel>
-          ) : <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
+          ) : <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
               <Icon name="Lightbulb" size={44} color="#3F3F46" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
@@ -2204,7 +2209,11 @@ const styles = StyleSheet.create({
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },
   bentoFooter: { flexDirection: "row", alignItems: "center", gap: 8 },
   personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
-  bentoFooterSorts: { flex: 1, minWidth: 0 },
+  // Not `flex: 1`: the strip's own flexGrow 0 wins over it and left it 0 wide.
+  bentoFooterSorts: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
+  // Both sorts whole beside "By person" on a 360pt phone.
+  sorts: { gap: 4 },
+  sortChip: { paddingHorizontal: 10 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   sourceLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },
   chip: {
@@ -2359,9 +2368,9 @@ const styles = StyleSheet.create({
   reasonLabel: { color: "#D4D4D8", fontWeight: "600" },
   chipRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   input: {
-    backgroundColor: "#18181B",
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
-    borderColor: "#27272A",
+    borderColor: "rgba(255,255,255,0.1)",
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -2376,7 +2385,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
-    backgroundColor: "#27272A",
+    backgroundColor: "rgba(255,255,255,0.12)",
   },
   sheetChipActive: { backgroundColor: "#FFFFFF" },
   sheetChipText: { color: "#A1A1AA", fontSize: 12, fontWeight: "500", flexShrink: 0 },
@@ -2392,7 +2401,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "#18181B",
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
   // The buttons only place the chip: a dark-surface Pressable's own fill is
   // turned into see-through glass, which vanished over light screenshots.

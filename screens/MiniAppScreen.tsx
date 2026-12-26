@@ -29,7 +29,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { KitButton, PageEmpty } from "../components/page/PageKit";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import Icon from "../components/ui/Icon";
+import { KeepDarkScope } from "../libs/jsx/tone";
+import { onAccent } from "../theme/scrollerColors";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useAuth } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -470,8 +473,14 @@ export default function MiniAppScreen() {
 
   if (app === undefined) {
     return (
-      <View className="flex-1 bg-theme-background" style={styles.center}>
-        <ActivityIndicator color="#71717A" />
+      <View className="flex-1 bg-theme-background">
+        <View style={styles.header}>
+          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={t("miniApps.host.close")} hitSlop={8} style={styles.closeButton}>
+            <Icon name="X" size={18} color="#D4D4D8" />
+          </Pressable>
+          <SkeletonBlock style={styles.headerIcon} />
+          <SkeletonBlock style={{ width: 112, height: 12, borderRadius: 4 }} />
+        </View>
       </View>
     );
   }
@@ -551,14 +560,17 @@ export default function MiniAppScreen() {
           onMessage={onMessage}
         />
         {!ready ? (
+          <KeepDarkScope>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: app.splashBackground }]}>
             {app.iconUrl ? (
               <Image source={{ uri: app.iconUrl }} style={styles.splashIcon} />
             ) : (
-              <ActivityIndicator color="#A1A1AA" />
+              <ActivityIndicator color={onAccent(app.splashBackground)} />
             )}
-            <Text style={styles.splashName}>{app.name}</Text>
+            {/* The app picks this colour, so its name takes whichever ink reads on it. */}
+            <Text style={[styles.splashName, { color: onAccent(app.splashBackground) }]}>{app.name}</Text>
           </View>
+          </KeepDarkScope>
         ) : null}
       </View>
     </View>
@@ -591,5 +603,5 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   web: { flex: 1, backgroundColor: "#000" },
   splashIcon: { width: 80, height: 80, borderRadius: 18 },
-  splashName: { color: "rgba(255,255,255,0.9)", fontSize: 14, fontWeight: "500" },
+  splashName: { fontSize: 14, fontWeight: "500" },
 });

@@ -16,22 +16,35 @@ export type PetColor = (typeof PET_COLORS)[number];
 export const PET_STAGES = ["egg", "baby", "kid", "teen", "grown", "legend"] as const;
 export type PetStage = (typeof PET_STAGES)[number];
 export type PetMood = "egg" | "happy" | "hungry" | "asleep";
+/** What it grows into. The first pets are halo cats, the only ones that come in colours; the rest hatch from an egg of their own. */
+export const PET_LOOKS = ["halo", "dragon", "serpent", "wolf"] as const;
+export type PetLook = (typeof PET_LOOKS)[number];
 export const FEED_COST_MIN = 10;
 export const FEED_COST_MAX = 10_000;
 
-/** Body, belly and outline colours for each pet colour. The same in every theme: the pet is the creator's. */
-export const PET_PALETTE: Record<PetColor, { body: string; belly: string; shade: string }> = {
-  violet: { body: "#a391fc", belly: "#d9d0ff", shade: "#7b67e0" },
-  pink: { body: "#f39bff", belly: "#fbd6ff", shade: "#cf6fe0" },
-  mint: { body: "#7fe3c4", belly: "#d2f8ec", shade: "#4fbf9e" },
-  sky: { body: "#7fc8ff", belly: "#d4ecff", shade: "#4f9fe0" },
-  sun: { body: "#ffd36f", belly: "#fff0c8", shade: "#e0ad3f" },
-  coral: { body: "#ff8a7a", belly: "#ffd3cc", shade: "#e0604f" },
+/** Two colours for each pet colour: its swatch and its confetti. The same in every theme: the pet is the creator's. */
+export const PET_PALETTE: Record<PetColor, { body: string; belly: string }> = {
+  violet: { body: "#a391fc", belly: "#d9d0ff" },
+  pink: { body: "#f39bff", belly: "#fbd6ff" },
+  mint: { body: "#7fe3c4", belly: "#d2f8ec" },
+  sky: { body: "#7fc8ff", belly: "#d4ecff" },
+  sun: { body: "#ffd36f", belly: "#fff0c8" },
+  coral: { body: "#ff8a7a", belly: "#ffd3cc" },
 };
+
+/** The same two colours for the pets that come in one colour. */
+const LOOK_PALETTE: Record<Exclude<PetLook, "halo">, { body: string; belly: string }> = {
+  dragon: { body: "#ff7a2f", belly: "#ffd08a" },
+  serpent: { body: "#27b3d6", belly: "#b9f1ff" },
+  wolf: { body: "#6d86ff", belly: "#ffe27a" },
+};
+
+export const petPalette = (pet: { look: PetLook; color: PetColor }) => (pet.look === "halo" ? PET_PALETTE[pet.color] : LOOK_PALETTE[pet.look]);
 
 export interface StreamPet {
   owner: string;
   name: string;
+  look: PetLook;
   color: PetColor;
   hatchedAt: string;
   stage: PetStage;
@@ -82,6 +95,8 @@ export interface PetFeeder {
 
 const body = (res: any) => res?.result ?? res?.data ?? res;
 const num = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+/** Older servers send no look; those pets are halo cats. */
+const toLook = (v: unknown): PetLook => ((PET_LOOKS as readonly unknown[]).includes(v) ? (v as PetLook) : "halo");
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 
 export function parsePet(raw: any): StreamPet | null {
@@ -91,6 +106,7 @@ export function parsePet(raw: any): StreamPet | null {
   return {
     owner: String(raw.owner),
     name: String(raw.name || ""),
+    look: toLook(raw.look),
     color: (PET_COLORS as readonly string[]).includes(raw.color) ? (raw.color as PetColor) : "violet",
     hatchedAt: String(raw.hatchedAt || ""),
     stage,
@@ -137,17 +153,27 @@ const parseFeeders = (rows: unknown): PetFeeder[] => (Array.isArray(rows) ? rows
 
 export const feederName = (f: PetFeeder) => personName(f);
 
-export async function getMyPet(): Promise<{ pet: StreamPet | null; feeders: PetFeeder[] }> {
-  const res = body(await apiClient.get<any>("/live-overlay/mine/pet", { isAuthRequired: true }));
-  return { pet: parsePet(res?.pet), feeders: parseFeeders(res?.feeders) };
+export interface MyPet {
+  pet: StreamPet | null;
+  feeders: PetFeeder[];
+  /** The eggs to pick from. Empty on an older server, which only hatches halo cats. */
+  eggs: PetLook[];
 }
 
-export async function hatchPet(name: string, color: PetColor, showOnStream = false): Promise<StreamPet | null> {
-  return parsePet(body(await apiClient.post<any>("/live-overlay/mine/pet/hatch", { name, color, showOnStream }, { isAuthRequired: true }))?.pet);
+export async function getMyPet(): Promise<MyPet> {
+  const res = body(await apiClient.get<any>("/live-overlay/mine/pet", { isAuthRequired: true }));
+  const eggs = Array.isArray(res?.eggs) ? PET_LOOKS.filter((look) => res.eggs.includes(look)) : [];
+  return { pet: parsePet(res?.pet), feeders: parseFeeders(res?.feeders), eggs };
+}
+
+export async function hatchPet(pet: { name: string; look: PetLook; color: PetColor; showOnStream?: boolean }): Promise<StreamPet | null> {
+  return parsePet(body(await apiClient.post<any>("/live-overlay/mine/pet/hatch", { showOnStream: false, ...pet }, { isAuthRequired: true }))?.pet);
 }
 
 export interface PetSettings {
   name?: string;
+  /** A halo cat can become one of the egg pets, once. */
+  look?: PetLook;
   color?: PetColor;
   showOnProfile?: boolean;
   showOnStream?: boolean;
@@ -257,6 +283,7 @@ export function petPostKey(pet: StreamPet, own: boolean): { key: string; fed: bo
 export interface ChatPet {
   owner: string;
   name: string;
+  look: PetLook;
   color: PetColor;
   stage: PetStage;
   mood: PetMood;
@@ -275,6 +302,7 @@ function parseChatPet(raw: any): ChatPet | null {
   return {
     owner: String(raw.owner).toLowerCase(),
     name: String(raw.name || ""),
+    look: toLook(raw.look),
     color: (PET_COLORS as readonly string[]).includes(raw.color) ? (raw.color as PetColor) : "violet",
     stage,
     mood,

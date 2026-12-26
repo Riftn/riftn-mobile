@@ -1,6 +1,7 @@
 import React, { useRef, useCallback } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useAuthState } from "../context/AuthContext";
+import { BetweenBars } from "../components/common/WindowEdges";
 import { ScreenNames } from "./ScreenNames";
 import type { RootStackParamList } from "./types";
 import { createLogger } from "../libs/logger";
@@ -48,6 +49,8 @@ export default function RootNavigator() {
   return (
     <Stack.Navigator
       initialRouteName={initialRouteRef.current as keyof RootStackParamList}
+      // The app's own pages keep off the clock and the buttons one by one (MediaSteadyPage).
+      screenLayout={({ route, children }) => route.name === ScreenNames.App ? children : <BetweenBars>{children}</BetweenBars>}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: 'transparent' },

@@ -5,6 +5,7 @@ import { MINIMAL_HAIRLINE } from "../../theme/colors";
 import { softAccent } from "../../theme/scrollerColors";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { FrostCard } from "../theme/CardFrost";
 import { ColourfulChatCard, useColourful } from "./ColourfulChat";
 
 /*
@@ -54,7 +55,7 @@ function ChatCardComponent({
   // The clean list (2026-11-24, phones): no card, a hairline that starts
   // where the text does, and a small dot on the left edge for something new.
   return (
-    <View style={[styles.row, winterCard, checked && (winterCard
+    <FrostCard style={[styles.row, winterCard, checked && (winterCard
       ? { borderColor: accent, borderTopColor: accent }
       : { backgroundColor: "rgba(255,255,255,0.06)" })]} testID={testID}>
       {children}
@@ -62,7 +63,7 @@ function ChatCardComponent({
       {unread ? (
         <View pointerEvents="none" testID="chat-card-unread" style={[styles.dot, { backgroundColor: accent }]} />
       ) : null}
-    </View>
+    </FrostCard>
   );
 }
 

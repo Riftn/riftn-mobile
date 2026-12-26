@@ -75,10 +75,11 @@ import type {
 } from "../services/dm/dm.types";
 import { getOtherParticipant } from "../services/dm/dm.types";
 import { useDmContacts, dmActions, dmGeneration, isDmAccount } from "../store/dm.store";
-import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
+import { useKeyboardLift, useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useDMContext } from "../context/DMContext";
 import { FIELD_TEXT } from "../theme/inputs";
 import { useAppTheme } from "../context/ThemeContext";
+import { FrostCard } from "../components/theme/CardFrost";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../hooks/useSearchFieldMaterial';
 import { usePublicChatUnreadCount } from "../hooks/usePublicChatUnread";
 import { themeIconUrl } from '../theme/icons';
@@ -136,6 +137,7 @@ const DirectMessagesInner: React.FC = () => {
   // The KeyboardAvoidingView below is this screen's outermost element, so the
   // only chrome above it is the root SafeAreaView's own inset.
   const keyboardOffset = useKeyboardOffset();
+  const { lift: keyboardLift } = useKeyboardLift();
 
   const myUserId = (user as any)?.id as string | undefined;
   const myAddress = (
@@ -307,7 +309,7 @@ const DirectMessagesInner: React.FC = () => {
   );
   // Newest line + unread number for each group row, and General Chat's newest line.
   const roomSummaries = useRoomChatSummaries(groupChats.map((c) => c.id), isSignedIn ? myAddress : null);
-  const publicLastLine = usePublicChatLastLine(!!isSignedIn);
+  const { line: publicLastLine, placing: publicPlacing } = usePublicChatLastLine(!!isSignedIn);
   const shownGroups = useMemo(
     () => (tabFilter === "unread" ? groupChats.filter((c) => !!chatPrefs.get(roomChatId(c.id))?.markedUnread || !!chatPrefs.get(roomChatId(c.id))?.reactions || (roomSummaries[c.id]?.unread ?? 0) > 0) : groupChats).filter(roomInTab).filter(c => query.trim() || archivedRoom(c) === showingArchive),
     [groupChats, tabFilter, chatPrefs, roomInTab, roomSummaries, archivedRoom, showingArchive, query],
@@ -925,7 +927,7 @@ const DirectMessagesInner: React.FC = () => {
   // groups and Public Chat all share it (libs/chat-list-order). The first load
   // waits for the private chats, so rows never shuffle into place.
   const publicShown = !inRequests && publicInTab && (tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions)));
-  const firstLoad = !!contactsLoading && !hasConversations && !contactsError && !query.trim();
+  const firstLoad = !query.trim() && ((!!contactsLoading && !hasConversations && !contactsError) || (publicShown && publicPlacing));
   const rows = useMemo<ChatListRow[]>(() => (firstLoad ? [] : sortChats<ChatListRow>([
     ...(publicShown ? [{ kind: "public" as const, id: PUBLIC_CHAT_PREF_ID, pinnedAt: 0, lastAt: publicChatAt(publicLastLine?.created_at) }] : []),
     ...(inRequests ? [] : shownGroups).map((c) => ({
@@ -1020,7 +1022,10 @@ const DirectMessagesInner: React.FC = () => {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      // Android keeps the list full height and pads its end instead: cut short,
+      // it showed an empty strip where the keyboard had just been.
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      enabled={Platform.OS === "ios"}
       keyboardVerticalOffset={Platform.OS === "ios" ? keyboardOffset : 0}
       style={{ flex: 1 }}
     >
@@ -1028,7 +1033,7 @@ const DirectMessagesInner: React.FC = () => {
         {/* The clean list (2026-11-24): a big title with the menu and new chat
             next to it, the search field always there under it, then the tabs
             on their own row with the underline. */}
-        <View testID="dm-top-row" style={theme === "winter" && skin
+        <FrostCard testID="dm-top-row" style={theme === "winter" && skin
           ? [skin.card, { paddingVertical: 6, marginHorizontal: chatSpacing.inset, marginTop: 4 }]
           : { paddingTop: 4 }}>
           <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: theme === "scroller" ? 96 : 16, paddingRight: theme === "scroller" ? 6 : 12, gap: 6 }}>
@@ -1082,7 +1087,7 @@ const DirectMessagesInner: React.FC = () => {
               />
             </View>
           ) : <View style={{ height: 8 }} />}
-        </View>
+        </FrostCard>
 
         {/* A pull at the top of the list lowers it and refreshes (PullRefreshArea):
             the hidden native spinner showed nothing and needed a very long pull. */}
@@ -1095,14 +1100,14 @@ const DirectMessagesInner: React.FC = () => {
           renderItem={wallRows(renderRow, "inbox")}
           keyboardShouldPersistTaps="handled"
           {...inboxMotion}
-          contentContainerStyle={{ paddingHorizontal: chatSpacing.inset, paddingTop: 6, paddingBottom: picking ? 150 : 80 }}
+          contentContainerStyle={{ paddingHorizontal: chatSpacing.inset, paddingTop: 6, paddingBottom: (picking ? 150 : 80) + (Platform.OS === "android" ? keyboardLift : 0) }}
           extraData={bulkIds}
           className="flex-1"
           ListHeaderComponent={listHeader}
           renderScrollComponent={renderPullScroll}
           // Under the rows, so a new account with only Public Chat still gets Start a chat.
           ListFooterComponent={
-            shown.length > 0 ? null : firstLoad ? <ChatListSkeleton /> : showingArchive && shownGroups.length ? null : query.trim().length >= 2 && groupChats.length === 0 ? (
+            firstLoad ? <ChatListSkeleton /> : shown.length > 0 ? null : showingArchive && shownGroups.length ? null : query.trim().length >= 2 && groupChats.length === 0 ? (
               <ChatSearchDiscover
                 query={query}
                 myAddress={myAddress}

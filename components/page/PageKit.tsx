@@ -22,20 +22,17 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import { themeIconUrl } from "../../theme/icons";
 import { PageHeaderContext } from './PageHeaderContext';
-import { OnPageContext, OnPaneContext, useOpenPage } from './openPage';
+import { OnPageContext, OnPaneContext, useFlatPage, useOpenPage } from './openPage';
+import { useTabPick } from './useTabPick';
 import { CardFrost, useCardFrost, type FrostPlacer } from "../theme/CardFrost";
 
 import { formatCount } from '../../libs/format-count';
 type Rgb = [number, number, number];
 
 const HAIRLINE = "rgba(255,255,255,0.08)";
+/** Whether a fill lets the page through. A solid key keeps its colour and needs no blur behind it. */
+const seeThrough = (fill: unknown) => typeof fill === "string" && Number(/^rgba\([^)]*,\s*([\d.]+)\s*\)$/.exec(fill)?.[1] ?? 1) < 0.9;
 const BRIGHT_INK_THEMES = new Set<string>(["hazy", "swarms", "lavalamp", "island"]);
-
-/** Keep the established page layouts in both dark themes. */
-export function useFlatPage(): boolean {
-  const { theme, skin, isMinimal } = useAppTheme();
-  return isMinimal || ((theme === "system" || theme === "immersive") && !skin);
-}
 
 export function useKitColors() {
   const app = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: Rgb };
@@ -80,8 +77,8 @@ export interface PageTab<T extends string = string> {
 
 export function PageTabs<T extends string>({
   tabs,
-  value,
-  onChange,
+  value: chosen,
+  onChange: choose,
   size = "md",
   style,
   beforeTabs,
@@ -108,10 +105,13 @@ export function PageTabs<T extends string>({
 }) {
   const c = useKitColors();
   const open = useOpenPage();
+  const [value, onChange] = useTabPick<T>(chosen, choose);
   // Straight on a painted scene the chips carry the pane's own fill: the light
   // wash they have on a panel leaves the words on the picture.
   const onPane = React.useContext(OnPaneContext);
-  const chipBg = !onPane && !c.flat && !c.scroller && c.cardMaterial ? c.cardMaterial.backgroundColor : c.chipBg;
+  const onScene = !onPane && !c.flat && !c.scroller ? c.cardMaterial : undefined;
+  const chipFrosted = useCardFrost() && !!onScene;
+  const chipBg = chipFrosted ? "transparent" : onScene?.backgroundColor ?? c.chipBg;
   const inHeader = React.useContext(PageHeaderContext);
   const height = size === "sm" ? 30 : 34;
   // Scroller: the page's own tabs are words over a line; a smaller row beside
@@ -156,6 +156,7 @@ export function PageTabs<T extends string>({
                   iconOnly && styles.iconChip,
                 ]}
               >
+                {chipFrosted && !active ? <CardFrost page radius={10} tint={onScene?.backgroundColor} /> : null}
                 {((c.scroller && !pills) || open) && active && <View pointerEvents="none" style={[styles.chipLine, open && iconOnly ? styles.iconLine : { left: lineInset, right: lineInset }, { backgroundColor: ink }]} />}
                 {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(ink) : tab.icon ?? null}
                 {iconOnly ? null : (
@@ -244,14 +245,17 @@ export function PageSection({
 export function PaneRow({ first, last, children }: { first: boolean; last: boolean; children?: React.ReactNode }) {
   const c = useKitColors();
   const pane = c.flat ? undefined : c.cardMaterial;
+  const frosted = useCardFrost() && !!pane;
+  const frost = React.useRef<FrostPlacer>(null);
   if (!pane) return <>{children}</>;
   const radius = Number(pane.borderRadius ?? 12);
   return (
     <View
+      onLayout={frosted ? () => frost.current?.place() : undefined}
       style={{
         marginHorizontal: 8,
         overflow: "hidden",
-        backgroundColor: pane.backgroundColor,
+        backgroundColor: frosted ? "transparent" : pane.backgroundColor,
         borderColor: pane.borderColor,
         borderLeftWidth: pane.borderWidth,
         borderRightWidth: pane.borderWidth,
@@ -263,6 +267,7 @@ export function PaneRow({ first, last, children }: { first: boolean; last: boole
         borderBottomRightRadius: last ? radius : 0,
       }}
     >
+      {frosted ? <CardFrost page placer={frost} radius={0} tint={pane.backgroundColor} /> : null}
       <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
     </View>
   );
@@ -294,17 +299,8 @@ export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children
   );
 }
 
-/**
- * A tile's own fill over a painted scene, where its words were lost in the
- * picture. Nothing on the open page, or for a tile already on a pane.
- */
-export function useTilePane(): ViewStyle | undefined {
-  const { flat, cardMaterial } = useKitColors();
-  const onPane = React.useContext(OnPaneContext);
-  if (flat || onPane || !cardMaterial) return undefined;
-  const { backgroundColor, borderColor, borderWidth } = cardMaterial;
-  return { backgroundColor, borderColor, borderWidth };
-}
+export { useFlatPage };
+export { SceneGlass, useTileGlass, useTilePane } from "./tileGlass";
 
 export function PageEmpty({
   icon,
@@ -319,8 +315,9 @@ export function PageEmpty({
 }) {
   const { immersive, flat, cardMaterial } = useKitColors();
   const onPane = React.useContext(OnPaneContext);
+  const onGlass = !flat && !!cardMaterial && !onPane;
   const empty = (
-    <View style={styles.empty}>
+    <View style={[styles.empty, onGlass && styles.emptyOnGlass]}>
       {typeof icon === "string" ? <ThemeIcon icon={icon} size={56} style={{ marginBottom: 16 }} /> : icon ?? null}
       <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{title}</Text>
       {body ? <Text className="text-theme-neutrals-400" style={[styles.emptyBody, immersive && { fontSize: 14, lineHeight: 20 }]}>{body}</Text> : null}
@@ -328,7 +325,7 @@ export function PageEmpty({
     </View>
   );
   // Straight on a painted scene the words were lost in it.
-  return flat || !cardMaterial || onPane ? empty : <ScenePane style={styles.emptyPane}>{empty}</ScenePane>;
+  return onGlass ? <ScenePane style={styles.emptyPane}>{empty}</ScenePane> : empty;
 }
 
 export function KitButton({
@@ -363,6 +360,11 @@ export function KitButton({
   const picked = selected && !bare && !gradient && !c.scroller && !!c.primaryMaterial;
   // Over a painted backdrop a faded button vanishes: keep the block, dim the word.
   const heldFill = disabled && !bare && !gradient ? c.cardMaterial : undefined;
+  // Straight on a painted scene: the glass of the panes around it, not the sharp picture.
+  const onPane = React.useContext(OnPaneContext);
+  const glass = heldFill ?? c.primaryMaterial;
+  const frosted = useCardFrost() && !onPane && !c.flat && !c.scroller && !bare && !gradient && !picked && seeThrough(glass?.backgroundColor);
+  const radius = c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 || (bare && selected !== undefined) ? 0 : 10;
   const ink = picked ? c.activeInk : gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
   return (
     <Pressable
@@ -384,9 +386,11 @@ export function KitButton({
           (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
           fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
           // An underline on round corners curls up at its ends.
-          { borderRadius: c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 || (bare && selected !== undefined) ? 0 : 10 },
+          { borderRadius: radius },
+          frosted && { backgroundColor: 'transparent' },
         ]}
       >
+        {frosted ? <CardFrost page radius={radius} tint={glass?.backgroundColor} /> : null}
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {/* Icons come drawn for the solid white button; the word's colour is the one that reads on this theme's. */}
         {React.isValidElement<{ color?: string }>(icon) ? React.cloneElement(icon, { color: ink }) : icon ?? null}
@@ -410,7 +414,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 15, fontWeight: "600" },
   pane: { marginHorizontal: 8, marginBottom: 10, paddingVertical: 12, paddingHorizontal: 4, overflow: "hidden" },
   pinned: { marginHorizontal: 8, marginTop: 6, marginBottom: 8, paddingVertical: 6, overflow: "hidden" },
-  emptyPane: { marginTop: 8 },
+  emptyPane: { marginTop: 8, minWidth: 260 },
+  emptyOnGlass: { paddingVertical: 32 },
   empty: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 56 },
   emptyTitle: { fontSize: 15, fontWeight: "600", textAlign: "center" },
   emptyBody: { fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center", maxWidth: 300 },

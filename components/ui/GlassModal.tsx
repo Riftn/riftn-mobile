@@ -38,6 +38,12 @@ export interface GlassModalProps {
   /** The window is really on screen (iOS shows nothing over another window from outside it). */
   onShow?: () => void;
   /**
+   * The drawer is drawn and on its way up: focus its field here. Android brings
+   * the keyboard for an `autoFocus` field the moment it exists, over the page
+   * the drawer has not covered yet. Not called on iOS, which waits by itself.
+   */
+  onRise?: () => void;
+  /**
    * @deprecated Ignored. Every drawer's backdrop blur has the same strength
    * (SheetBackdrop), whatever the sheet passes.
    */
@@ -107,6 +113,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   onClose,
   onDismiss,
   onShow,
+  onRise,
   children,
   presentation = "center",
   maxHeight = "88%",
@@ -161,9 +168,21 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
     const input = (TextInput as any).State?.currentlyFocusedInput?.();
     if (input) scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(input, 24, true);
   };
+  const riseRef = useRef(onRise);
+  riseRef.current = onRise;
+  const riseFrame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(riseFrame.current), []);
+  const rise = () => {
+    if (Platform.OS !== "android") return;
+    cancelAnimationFrame(riseFrame.current);
+    riseFrame.current = requestAnimationFrame(() => {
+      riseFrame.current = requestAnimationFrame(() => { if (shownRef.current) riseRef.current?.(); });
+    });
+  };
   const slideIn = () => {
     enterPending.current = false;
     phase.current = "in";
+    rise();
     translateY.value = withTiming(0, { duration: MOTION.open, easing: Easing.out(Easing.cubic) });
     backdropOpacity.value = withTiming(1, { duration: MOTION.backdropIn });
   };
@@ -195,28 +214,59 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   // sheet recorded on a Xiaomi did this ten times a second).
   // `endCoordinates.height` is the keyboard above the navigation bar, and the
   // panel here reaches the physical bottom, so the lift is that plus the bar.
-  const [androidLift, setAndroidLift] = useState(0);
+  // A drawer travels to its new place. Its real space is what moves: a tall
+  // drawer also gets shorter, so its top and its bottom go different ways.
+  const androidLift = useSharedValue(0);
   const bottomInset = insets.bottom;
+  const liftStyle = useAnimatedStyle(() => ({ paddingBottom: isBottom ? androidLift.value : Math.max(0, androidLift.value - bottomInset) }));
+  // The bottom inset shrinks as the keys take its place, so nothing steps.
+  const panelInsetStyle = useAnimatedStyle(() => ({ paddingBottom: isBottom ? Math.max(0, bottomInset - androidLift.value) : 0 }));
+  const underPanelStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value - androidLift.value }] }));
+  // How far the drawer carries on under itself, in dp. It is drawn before the
+  // drawer first rises off the bottom edge: a busy phone drew it half a second
+  // late, and the page showed under the lifted drawer until the keys came up.
+  const [skirt, setSkirt] = useState(0);
+  const liftWaiting = useRef<number | null>(null);
+  const liftFrame = useRef(0);
+  const skirtRef = useRef(skirt);
+  skirtRef.current = skirt;
   useEffect(() => {
     if (!isBottom && !scrollable && Platform.OS === "ios") return;
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const lift = (to: number) => {
+      androidLift.value = slides ? withTiming(to, { duration: MOTION.close, easing: Easing.out(Easing.cubic) }) : to;
+    };
     const show = Keyboard.addListener(showEvent, (event) => {
       setKeyboardUp(true);
       if (Platform.OS === "android") {
-        setAndroidLift(Math.max(0, (event?.endCoordinates?.height ?? 0) + bottomInset));
+        const to = Math.max(0, (event?.endCoordinates?.height ?? 0) + bottomInset);
+        if (slides && to > skirtRef.current) {
+          liftWaiting.current = to;
+          setSkirt(to);
+        } else lift(to);
       }
       requestAnimationFrame(revealInput);
     });
     const hide = Keyboard.addListener(hideEvent, () => {
       setKeyboardUp(false);
-      setAndroidLift(0);
+      liftWaiting.current = null;
+      if (Platform.OS === "android") lift(0);
     });
     return () => {
       show.remove();
       hide.remove();
     };
-  }, [isBottom, scrollable, bottomInset]);
+  }, [isBottom, scrollable, bottomInset, slides, androidLift]);
+  useEffect(() => {
+    if (!skirt) return;
+    liftFrame.current = requestAnimationFrame(() => {
+      const to = liftWaiting.current;
+      liftWaiting.current = null;
+      if (to != null) androidLift.value = withTiming(to, { duration: MOTION.close, easing: Easing.out(Easing.cubic) });
+    });
+    return () => cancelAnimationFrame(liftFrame.current);
+  }, [skirt, androidLift]);
 
   // Android: a field on the screen underneath can still hold the keyboard when
   // this sheet opens over it (the email-code field behind the account
@@ -234,6 +284,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   useEffect(() => {
     if (!slides) {
       if (!shown) setMounted(false);
+      else rise();
       translateY.value = 0;
       return;
     }
@@ -274,6 +325,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, slides]);
   const BackdropFade: React.ComponentType<any> = slides ? Animated.View : View;
+  const KeyboardSpace: React.ComponentType<any> = Platform.OS === "android" ? Animated.View : KeyboardAvoidingView;
   const onPanelLayout = (e: { nativeEvent: { layout: { height: number } } }) => {
     if (!slides) return;
     const h = e.nativeEvent.layout.height;
@@ -299,6 +351,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
     }
   }, [shown, inputState]);
 
+  const material = HoldMenuGlass ? <HoldMenuGlass backdropBlurred={backdrop.blurred} /> : glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null;
   const Panel = isBottom ? DraggableSheet : CardPanel;
   const ContentScroll = isBottom ? SheetScrollView : ScrollView;
   const dragArea = scrollable ? (dragFromContent ? "handoff" : "panel") : (dragFromContent ? "panel" : "header");
@@ -385,9 +438,21 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
               the screen and this view's layout y already includes the
               foreground's top padding, so an offset counts the status bar
               twice and parks the sheet that far above the keys. */}
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
-            enabled={Platform.OS === "ios"}
+          {/* The drawer carries on under itself: the keyboard used to slide
+              away from a hole with the page showing through. Its own surface is
+              drawn twice as tall, so no edge or sheen marks the join. */}
+          {slides && skirt > 0 ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.panel, styles.underPanel, { height: skirt, bottom: -skirt }, isMinimal && { backgroundColor: minimalPage(isLight) }, (glassDrawer || holdGlass) && styles.glassPanelDrawer, underPanelStyle]}
+            >
+              <View style={[styles.underPanel, { top: -skirt, bottom: -2 }]}>
+                {material}
+              </View>
+            </Animated.View>
+          ) : null}
+          <KeyboardSpace
+            {...(Platform.OS === "ios" ? { behavior: "padding", enabled: true } : null)}
             style={[
               styles.foregroundWrapper,
               {
@@ -395,9 +460,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                 paddingHorizontal: isBottom ? 0 : 16,
               },
               // A centered card's foreground already pads the navigation bar.
-              Platform.OS === "android" && androidLift > 0
-                ? { paddingBottom: isBottom ? androidLift : Math.max(0, androidLift - bottomInset) }
-                : null,
+              Platform.OS === "android" ? liftStyle : null,
             ]}
           >
             {wrapPanel ? (
@@ -423,9 +486,10 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                     height: panelHeight as any,
                     paddingBottom: isBottom && !keyboardUp ? insets.bottom : 0,
                   },
+                  Platform.OS === "android" ? panelInsetStyle : null,
                 ]}
               >
-                {HoldMenuGlass ? <HoldMenuGlass backdropBlurred={backdrop.blurred} /> : glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null}
+                {isBottom ? <View pointerEvents="none" style={styles.drawerMaterial}>{material}</View> : material}
                 {header ? (
                   <View collapsable={false} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>{header}</View>
                 ) : null}
@@ -447,7 +511,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
             ) : (
               content
             )}
-          </KeyboardAvoidingView>
+          </KeyboardSpace>
         </View>
       </View>
       </SwipeBackBoundary>
@@ -478,6 +542,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#0C0C0E",
     borderColor: "rgba(255,255,255,0.14)",
   },
+  underPanel: { position: "absolute", left: 0, right: 0 },
+  // The material's own rim runs past the bottom edge, where a lifted drawer showed it as a line.
+  drawerMaterial: { position: "absolute", top: 0, left: 0, right: 0, bottom: -2 },
   panelCard: {
     borderRadius: 16,
     borderWidth: 1,

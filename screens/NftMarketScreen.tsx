@@ -53,6 +53,7 @@ import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/
 import { CHAIN_LABEL, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { GlowTabs } from "../components/ui/GlowTabs";
+import { SceneGlass } from "../components/page/tileGlass";
 
 type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
@@ -488,6 +489,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const browseHeader = (
     <View style={styles.headerStack}>
       <View style={[styles.searchWrap, searchMaterial.surface]}>
+        <SceneGlass />
         <Icon name="Search" size={15} color={metaGrey} />
         <TextInput
           value={book.search}

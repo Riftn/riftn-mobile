@@ -30,6 +30,7 @@ import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList, CreatorTab } from '../navigation/types';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { SceneGlass } from '../components/page/tileGlass';
 
 const GAP = 10;
 const PAD = 16;
@@ -182,6 +183,7 @@ export default function CreatorScreen() {
         className="border border-white/10 bg-theme-neutrals-800 p-3.5"
         style={[glass && appTheme.skin?.card, { width: half, minHeight: 112, borderRadius: 16, gap: 12, justifyContent: 'space-between' }]}
       >
+        <SceneGlass radius={16} />
         {iconUrl ? (
           <SmartImage source={{ uri: iconUrl }} recyclingKey={iconUrl} style={{ width: 40, height: 40 }} contentFit="contain" />
         ) : <View style={{ width: 40, height: 40 }} />}
@@ -227,10 +229,7 @@ export default function CreatorScreen() {
             <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.85)' }}>
               <SmartImage source={require('../assets/web-icons/dehub-coin.png')} style={{ width: 30, height: 30 }} contentFit="contain" />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text className="text-[17px] font-bold" style={{ color: accentInk }}>{t('creator.startCreating')}</Text>
-              <Text className="mt-0.5 text-[13px] font-semibold" style={{ color: accentInk, opacity: 0.75 }}>{t('creator.startCreatingSub')}</Text>
-            </View>
+            <Text className="flex-1 text-[17px] font-bold" style={{ color: accentInk }}>{t('creator.startCreating')}</Text>
             <View className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.14)' }}>
               <Ionicons name="arrow-forward" size={20} color={accentInk} />
             </View>

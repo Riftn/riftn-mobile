@@ -84,7 +84,7 @@ describe("profile pages carry the home nav", () => {
   it("other people's profiles drive the bar, and the modal brings its own", () => {
     expect(read("components/UserProfile/UserProfileBottomContentTabs.tsx")).toContain("driveTabBar(y)");
     expect(read("components/UserProfile/UserProfilePageContent.tsx")).toContain(
-      "<StandaloneTabBar onBeforeNavigate={onDismiss} onScreen={visible} overKeys={runsUnderKeys} keysLift={keysLift} />",
+      "<StandaloneTabBar onBeforeNavigate={onDismiss} onScreen={visible} overKeys={runsUnderKeys} />",
     );
   });
 });

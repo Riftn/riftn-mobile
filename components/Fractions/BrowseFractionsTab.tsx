@@ -34,6 +34,7 @@ import {
   type MarketSort,
 } from "../../hooks/useFractionMarket";
 import { PersonName } from "../../components/common/PersonName";
+import { SceneGlass } from "../page/tileGlass";
 
 interface Props {
   sort: MarketSort;
@@ -154,6 +155,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
   const header = (
     <View style={styles.header}>
       <View style={[styles.searchWrap, searchMaterial.surface]}>
+        <SceneGlass />
         <Icon name="Search" size={15} color="#808089" />
         <TextInput
           value={search}

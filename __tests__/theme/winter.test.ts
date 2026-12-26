@@ -18,8 +18,12 @@ it('matches the Winter sample and keeps a dark page under frosted controls', () 
 
 it('uses the post surface for chat without a second layer over the inbox', () => {
   const source = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
-  for (const path of ['components/Home/FeedCard.tsx', 'screens/ChatScreen.tsx', 'screens/DirectMessagesScreen.tsx']) {
+  for (const path of ['components/Home/FeedCard.tsx', 'components/theme/CardFrost.tsx', 'screens/DirectMessagesScreen.tsx']) {
     expect(source(path)).toContain('skin.card');
+  }
+  // Both chats stand on that surface, with the wallpaper blurred under it.
+  for (const path of ['screens/ChatScreen.tsx', 'screens/LiveChatScreen.tsx']) {
+    expect(source(path)).toContain('<ChatFrost />');
     expect(source(path)).not.toContain('WINTER_PANEL');
   }
   expect(source('components/DM/ChatCard.tsx')).toContain('theme === "winter" && skin?.card');

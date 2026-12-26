@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import {
   cardVideoRect, emptyCardPicture, holdOpeningVideo, isOpenFrom, measureCardPicture, openingFrame,
-  openOnFrame, releaseOpeningVideo, useOpeningFrame, useVideoIsOpening, type OpenFrom,
+  openOnFrame, releaseOpeningVideo, tileInBox, useOpeningFrame, useVideoIsOpening, type OpenFrom,
 } from "../../libs/videoOpening";
 
 const from: OpenFrom = { x: 10, y: 200, width: 380, height: 475, aspect: 9 / 16, fit: "cover", radius: 8, showing: true };
@@ -20,6 +20,16 @@ describe("a clip growing out of its card", () => {
     expect(left).toBeCloseTo(card.left);
     expect(top).toBeCloseTo(card.top);
     expect(openingFrame(0, from, clip, 400, 747).window).toEqual({ left: 10, top: 200, width: 380, height: 475 });
+  });
+
+  it.each([[9 / 16, 0.5625], [4 / 5, 0.5625], [16 / 9, 16 / 9]])("lays a tile's own picture exactly over the tile (clip %f)", (aspect, tile) => {
+    const wall: OpenFrom = { x: 8, y: 300, width: 190, height: 190 / tile, aspect, fit: "cover", radius: 12, showing: false, picture: "tile.webp" };
+    const box = { left: -20, top: 30, width: 440, height: 440 / aspect };
+    const copy = tileInBox(wall, box.width);
+    const f = openingFrame(0, wall, box, 400, 800);
+    expect(copy.scale * f.scale).toBeCloseTo(1);
+    expect(f.window.left + f.x + (box.left + copy.left) * f.scale).toBeCloseTo(wall.x);
+    expect(f.window.top + f.y + (box.top + copy.top) * f.scale).toBeCloseTo(wall.y);
   });
 
   it("ends as the untouched page", () => {

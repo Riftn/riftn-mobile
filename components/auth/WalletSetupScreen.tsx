@@ -37,6 +37,7 @@ const unlockLog = createLogger("WalletUnlock");
 import type { EncryptedPayload } from "../../libs/wallet-core/crypto";
 import { getPayloadKdf } from "../../libs/wallet-core/crypto";
 import { useSecureScreen } from "../../hooks/useSecureScreen";
+import { errorLine } from "../../libs/friendly-error";
 
 export type WalletSetupRequest =
   | { mode: "unlock"; supabaseUserId: string; address: string; payload: EncryptedPayload }
@@ -485,7 +486,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
       hasBiometricWrapKey(request.address).then((ready) => {
         if (!cancelled) setDeviceWrapKeyReady(ready);
       }).catch((error) => {
-        if (!cancelled) setBiometricError(error.message);
+        if (!cancelled) setBiometricError(errorLine(error));
       });
       return () => {
         cancelled = true;
@@ -551,7 +552,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
           setCreatedAddress(null);
           reset();
         } catch (e: any) {
-          setError(e?.message || t("walletSetup.couldNotFinishSignIn"));
+          setError(errorLine(e, t("walletSetup.couldNotFinishSignIn")));
         } finally {
           setBusy(false);
         }
@@ -601,7 +602,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         reset();
       } catch (e: any) {
         unlockLog.error("unlock:password-failed", { errorName: e instanceof Error ? e.name : "unknown" });
-        setError(e?.message || t("walletSetup.incorrectPassword"));
+        setError(errorLine(e, t("walletSetup.incorrectPassword")));
       } finally {
         setBusy(false);
       }
@@ -616,7 +617,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         reset();
       } catch (e: any) {
         unlockLog.error("unlock:biometric-failed", { errorName: e instanceof Error ? e.name : "unknown" });
-        setBiometricError(e?.message || t("walletSetup.biometricFailed"));
+        setBiometricError(errorLine(e, t("walletSetup.biometricFailed")));
       } finally {
         setBusy(false);
       }
@@ -659,7 +660,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         if (offerBackup(result, false)) return;
         reset();
       } catch (e: any) {
-        setError(e?.message || t("walletSetup.couldNotSecure"));
+        setError(errorLine(e, t("walletSetup.couldNotSecure")));
       } finally {
         setBusy(false);
       }
@@ -674,7 +675,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         if (offerBackup(result, true)) return;
         reset();
       } catch (e: any) {
-        setError(e?.message || t("walletSetup.couldNotSecure"));
+        setError(errorLine(e, t("walletSetup.couldNotSecure")));
       } finally {
         setBusy(false);
       }
@@ -738,7 +739,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         await onSwitchAccount(normalizedRestoreSecret, password);
         reset();
       } catch (e: any) {
-        setError(e?.message || t("walletSetup.couldNotRestore"));
+        setError(errorLine(e, t("walletSetup.couldNotRestore")));
       } finally {
         setBusy(false);
       }
@@ -751,7 +752,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
       try {
         await onConnectWallet();
       } catch (e: any) {
-        setError(e?.message || t("walletSetup.couldNotRestore"));
+        setError(errorLine(e, t("walletSetup.couldNotRestore")));
       } finally {
         setBusy(false);
       }

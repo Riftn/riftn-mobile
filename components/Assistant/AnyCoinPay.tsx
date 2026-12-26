@@ -28,6 +28,7 @@ import {
   type AnyCoinIntent,
   type AnyCoinQuote,
 } from "../../libs/studioCoinIntent";
+import { errorLine } from "../../libs/friendly-error";
 
 const LOGOS: Record<string, any> = {
   BTC: require("../../assets/tokens/BTC.png"),
@@ -148,7 +149,7 @@ const AnyCoinPay: React.FC<{
     let alive = true;
     quoteAnyCoin(picked.assetId, usd)
       .then((q) => alive && setQuote(q))
-      .catch((e) => alive && setQuoteError(e instanceof Error ? e.message : ""));
+      .catch((e) => alive && setQuoteError(errorLine(e, "")));
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picked?.assetId]);

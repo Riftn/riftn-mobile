@@ -2,6 +2,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 
 let mockOS = 'ios';
+let mockSkin: { page: string } | null = { page: '#0A0714' };
 jest.mock('react-native', () => {
   class Value {
     get: () => number;
@@ -33,7 +34,7 @@ const { Animated, StyleSheet, Text } = require('react-native');
 const mockValues = { progress: new Animated.Value(0), closing: new Animated.Value(0), goingForward: new Animated.Value(0) };
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native-screens', () => ({ useTransitionProgress: () => mockValues }));
-jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: { page: '#0A0714' } }) }));
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: mockSkin }) }));
 
 const CoveredPageFade = require('../../navigation/CoveredPageFade').default;
 
@@ -105,13 +106,45 @@ describe("on Android, where the pages lie on top of each other", () => {
     expect(page.opacity()).toBe(1);
   });
 
+  it("still waits for the leaving page when the stack calls the pop a push halfway", () => {
+    const page = mount();
+    page.send("transitionStart", true);
+    page.send("transitionEnd", true);
+    page.focus();
+    act(() => { mockValues.goingForward.setValue(1); mockValues.progress.setValue(0.1); });
+    expect(page.opacity()).toBe(0);
+    act(() => mockValues.progress.setValue(1));
+    expect(page.opacity()).toBe(1);
+  });
+
+  it("never fades a page that is only just opening", () => {
+    const page = mount();
+    act(() => { mockValues.goingForward.setValue(1); mockValues.progress.setValue(0.1); });
+    expect(page.opacity()).toBe(1);
+  });
+
   it("is never left out of sight", () => {
     const page = mount();
     page.send("transitionStart", true);
     page.send("transitionEnd", true);
     page.focus();
     expect(page.opacity()).toBe(0);
-    act(() => { jest.advanceTimersByTime(1000); });
+    act(() => { jest.advanceTimersByTime(1500); });
+    expect(page.opacity()).toBe(1);
+  });
+
+  it("waits for a slide that starts late, and never stands in full under the page still leaving", () => {
+    const page = mount();
+    page.send("transitionStart", true);
+    page.send("transitionEnd", true);
+    page.focus();
+    act(() => { jest.advanceTimersByTime(700); });
+    expect(page.opacity()).toBe(0);
+    page.send("transitionStart", false);
+    act(() => { jest.advanceTimersByTime(440); });
+    expect(page.opacity()).toBe(0);
+    // The end of this slide is never reported.
+    act(() => { jest.advanceTimersByTime(500); });
     expect(page.opacity()).toBe(1);
   });
 });

@@ -60,6 +60,7 @@ import { formatCount } from '../libs/format-count';
 import PlaylistPlayRow from "../components/Profile/PlaylistPlayRow";
 import { loadAllFolderItems } from "../libs/playlistPlay";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
+import { SceneGlass } from "../components/page/tileGlass";
 
 // One screen for everything you keep: the bar's Bookmarks, the menu and
 // Settings > Saved posts all land here. The same four tabs as web's Bookmarks
@@ -615,6 +616,7 @@ const SavedPostsScreen: React.FC = () => {
       {activeTab === "saved" ? (
         <View style={{ flex: 1 }}>
           <View style={[styles.savedSearchWrap, searchMaterial.surface]}>
+            <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
               value={savedSearch}

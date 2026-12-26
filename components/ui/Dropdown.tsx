@@ -7,6 +7,7 @@ import GlassModal from "./GlassModal";
 import { SheetScrollView } from "./DraggableSheet";
 import { useAppTheme } from "../../context/ThemeContext";
 import { FIELD_TEXT } from "../../theme/inputs";
+import { useRiseFocus } from "../../hooks/useRiseFocus";
 
 export type DropdownOption = { label: string; value: string; disabled?: boolean };
 
@@ -38,6 +39,7 @@ const Dropdown: React.FC<Props> = ({
   const { theme, colors } = useAppTheme();
   const scroller = theme === "scroller";
   const [open, setOpen] = useState(false);
+  const { field, onRise, autoFocus } = useRiseFocus();
   const [query, setQuery] = useSurfaceDraft("components/ui/Dropdown.tsx:query", "", JSON.stringify(options.map(option => option.value)));
 
   const selected = useMemo(() => options.find((o) => o.value === value), [options, value]);
@@ -73,19 +75,20 @@ const Dropdown: React.FC<Props> = ({
         <Ionicons name="chevron-down" size={16} color={colors.neutrals[400]} />
       </TouchableOpacity>
 
-      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent maxHeight="70%">
+      <GlassModal visible={open} onClose={() => setOpen(false)} onRise={searchable ? onRise : undefined} presentation="bottom" dragFromContent maxHeight="70%">
         <View className={darkMenu ? "dark-surface p-3" : "p-3"} style={darkMenu ? { backgroundColor: "#18181B" } : undefined}>
           {searchable && (
             <View className="mb-2">
               <View className="h-11 px-3 rounded-lg bg-theme-neutrals-800 border border-theme-neutrals-700 flex-row items-center">
                 <Ionicons name="search" size={16} color={colors.neutrals[400]} />
                 <TextInput
+                  ref={field}
                   className="flex-1 ml-2 text-white"
                   placeholder={t("common.search")}
                   placeholderTextColor={colors.neutrals[500]}
                   value={query}
                   onChangeText={setQuery}
-                  autoFocus
+                  autoFocus={autoFocus}
                   style={FIELD_TEXT}
                 />
               </View>

@@ -13,7 +13,8 @@ import ScreenHeader from '../ScreenHeader';
 import GlassModal from '../ui/GlassModal';
 import ChromeSurface from '../ui/ChromeSurface';
 import Icon, { type IconName } from '../ui/Icon';
-import { KitButton, PageSection, PageTabs, ScenePane } from '../page/PageKit';
+import SkeletonBlock from '../Feed/SkeletonBlock';
+import { KitButton, PageSection, PageTabs, ScenePane, useTileGlass } from '../page/PageKit';
 import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import { useAuthActions, useProvider, useUser } from '../../context/AuthContext';
 import { useBannedAccount } from '../../hooks/useBannedAccount';
@@ -37,7 +38,7 @@ import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
 import BuyTokensSheet from './BuyTokensSheet';
 import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
-import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
+import { useAppTokens, useAppTokensEnabled, useAppTokensSettling } from '../../hooks/useAppTokens';
 import { tokenLabel, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
 import PageContentSkeleton from '../common/PageContentSkeleton';
@@ -50,9 +51,10 @@ function Action({ label, icon, onPress }: { label: string; icon: IconName; onPre
   // Pressable style functions and drops them, which shrank these tiles to
   // their text.
   const [pressed, setPressed] = useState(false);
-  return <View style={[s.action, pressed && { opacity: 0.65 }]}>
+  const { pane, frost } = useTileGlass();
+  return <View style={[s.action, pane, pressed && { opacity: 0.65 }]}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)} style={s.actionPress}>
-      <ChromeSurface radius={12} />
+      {pane ? frost : <ChromeSurface radius={12} />}
       <Icon name={icon} size={20} color="#fff" />
       <Text numberOfLines={1} adjustsFontSizeToFit style={s.actionLabel}>{label}</Text>
     </Pressable>
@@ -83,6 +85,7 @@ const BASE_USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; onStake: () => void }) {
   const [riftCreditsOpen, setRiftCreditsOpen] = useState(false);
   const onScene = useSceneText();
+  const { pane: tile, frost: tileFrost } = useTileGlass();
   const riftCredits = useRiftTipCreditSummary(DIGITAL_PURCHASES_ENABLED).data;
   const webCheckoutAllowed = useWebPurchaseLinkAllowed();
   const { t } = useTranslation();
@@ -96,6 +99,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const { data: credits } = useSubscriptionCredits();
   // The app-token ledger supplies the in-app balance and Send action.
   const appTokensOn = useAppTokensEnabled();
+  const settling = useAppTokensSettling();
   const { data: appTokens, refetch: refreshAppTokens } = useAppTokens(appTokensOn || !DIGITAL_PURCHASES_ENABLED);
   // The App Store wallet can show the balance without offering app-token sends.
   const showAppTokens = appTokensOn || (!DIGITAL_PURCHASES_ENABLED && appTokens?.symbol === 'RIFT');
@@ -165,11 +169,13 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
       <PageSection>
         <View style={s.balanceRow}>
           <TokenIcon symbol="DHB" />
-          <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{format(position)}</Text>
-          {!appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
+          {settling
+            ? <View style={s.totalRoom}><SkeletonBlock style={s.totalBar} /></View>
+            : <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{appTokensOn && !appTokens ? '—' : format(position)}</Text>}
+          {!settling && !appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
           <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10}><Icon name="Copy" size={18} color="#aaa" /></Pressable>
         </View>
-        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
+        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
         {breakdown && !appTokensOn && <View style={s.sectionGap}>
           <Text style={s.muted}>{t('assets.dhbPositionNote')}</Text>
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}
@@ -208,20 +214,21 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} Tokens available', amount: format(riftCredits.balance) })}</Text>
           </View>
         )}
-        <View style={s.search}>
+        <View style={[s.search, tile]}>
+          {tileFrost}
           <Icon name="Search" size={18} color="#999" />
           <TextInput accessibilityLabel={t('wallet.searchTokens')} placeholder={t('wallet.searchTokens')} placeholderTextColor="#999" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} style={[s.searchInput, FIELD_TEXT]} />
         </View>
+        <ScenePane gutter={16}>
         {wallet.failedChains.length > 0 && <View style={s.notice}>
           <Text style={s.muted}>{t('common.failedToLoad')}: {wallet.failedChains.map(chain => chain.name).join(', ')}</Text>
           <KitButton label={t('common.retry')} variant="quiet" onPress={() => { void wallet.refresh(); }} />
         </View>}
-        <ScenePane gutter={16}>
         {wallet.loading && wallet.tokens.length === 0 ? <PageContentSkeleton section count={4} style={s.loading} /> : null}
-        {showAppTokens && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <Pressable accessibilityRole="button" accessibilityLabel={`${appTokenLabel}, ${format(appDhb)}`} onPress={() => setAppHistory(true)} style={s.tokenRow}>
+        {(showAppTokens || settling) && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <Pressable accessibilityRole="button" accessibilityLabel={appTokens ? `${appTokenLabel}, ${format(appDhb)}` : appTokenLabel} onPress={() => setAppHistory(true)} style={s.tokenRow}>
           <TokenIcon symbol="DHB" />
           <View style={s.tokenName}><Text style={[s.label, { textTransform: 'capitalize' }]}>{appTokenLabel}</Text><Text numberOfLines={1} style={s.muted}>{t('appTokens.rowHint')}</Text></View>
-          <View style={s.tokenValue}><Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{format(appDhb)}</Text><Text style={s.muted}>{wallet.prices.DHB ? `$${(appDhb * wallet.prices.DHB).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}</Text></View>
+          <View style={s.tokenValue}>{settling ? <SkeletonBlock style={s.valueBar} /> : <Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{appTokens ? format(appDhb) : '—'}</Text>}<Text style={s.muted}>{appTokens && wallet.prices.DHB ? `$${(appDhb * wallet.prices.DHB).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}</Text></View>
           <Icon name="ChevronRight" size={16} color="#999" />
         </Pressable>}
         {visible.map(item => <Pressable key={item.symbol} accessibilityRole="button" accessibilityLabel={`${tokenLabel(item.symbol)}, ${item.unknown ? t('common.failedToLoad') : format(item.amount)}`} onPress={() => setGroup(item)} style={s.tokenRow}>
@@ -230,7 +237,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <View style={s.tokenValue}><Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{item.unknown ? (item.amount > 0 ? `≈ ${format(item.amount)}` : '—') : format(item.amount)}</Text><Text style={s.muted}>{!item.unknown && wallet.prices[item.symbol] ? `$${(item.amount * wallet.prices[item.symbol]).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}</Text></View>
           <Icon name="ChevronRight" size={16} color="#999" />
         </Pressable>)}
-        {!wallet.loading && !visible.length && !wallet.failedChains.length && !showAppTokens && <Text style={s.empty}>{t(query ? 'common.noResults' : 'wallet.zeroBalance')}</Text>}
+        {!wallet.loading && !visible.length && !wallet.failedChains.length && !showAppTokens && !settling && <Text style={s.empty}>{t(query ? 'common.noResults' : 'wallet.zeroBalance')}</Text>}
         {!!credits?.tokens && (!query || t('credits.subscriptionTokens').toLowerCase().includes(query)) && <Pressable style={s.tokenRow} onPress={() => toastInfo(t('credits.untradableTokens'))}>
           <TokenIcon symbol="DHB" /><View style={s.tokenName}><Text style={s.label}>{t('credits.subscriptionTokens')}</Text><Text style={s.muted}>{t('credits.subscriptionTokensOnly')}</Text></View><Text style={s.label}>{format(credits.tokens)}</Text>
         </Pressable>}
@@ -378,7 +385,7 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 const s = StyleSheet.create({
   screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { paddingHorizontal: 16, gap: 16 },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
-  total: { flex: 1, color: '#fff', fontSize: 30, fontWeight: '700' }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
+  total: { flex: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flex: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { flexGrow: 1, flexBasis: '30%', minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
   actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, nftTitle: { color: '#fff', fontSize: 15, fontWeight: '600' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },

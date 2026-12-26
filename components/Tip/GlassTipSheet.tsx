@@ -110,6 +110,7 @@ import { tokensWord } from "../../libs/token-label";
 import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
 import TipVoiceNote from "./TipVoiceNote";
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from "../../libs/tipVoice";
+import { errorLine } from "../../libs/friendly-error";
 
 /** The live gift ladder, cheapest first: what each amount plays on stream. */
 const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
@@ -656,7 +657,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           if (e?.status >= 400 && e.status < 500 && e.status !== 429) appTipKey.current = null;
           setPhase("error");
           haptic.error();
-          setTipError(e?.message || t("tip.appFailed", "Your tip was not sent. Try again."));
+          setTipError(errorLine(e, t("tip.appFailed", "Your tip was not sent. Try again.")));
         }
         return;
       }

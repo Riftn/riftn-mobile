@@ -309,7 +309,7 @@ export default function NetworkLists({
               contentContainerStyle={{ flexGrow: 1 }}
               ListEmptyComponent={
                 <View className="items-center justify-center py-16 px-8">
-                  <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
+                  <ThemePanel frost={14} className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
                     <Ionicons name="list-outline" size={36} color={MUTED} />
                   </ThemePanel>
                   <Text className="text-white text-[16px] font-semibold text-center mb-1">
@@ -449,7 +449,7 @@ export default function NetworkLists({
           )}
           ListEmptyComponent={
             <View className="items-center justify-center py-16 px-8">
-              <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
+              <ThemePanel frost={14} className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
                 <Ionicons name="list-outline" size={36} color={MUTED} />
               </ThemePanel>
               <Text className="text-white text-[16px] font-semibold text-center mb-1">{t("network.noLists")}</Text>

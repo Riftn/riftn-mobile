@@ -30,6 +30,7 @@ import { useTwoFactorPrompt, type TwoFactorPrompt } from "../../libs/two-factor-
 import { getAvatarUrl } from "../../libs/misc";
 import { openInApp } from "../../libs/links.utils";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { errorLine } from "../../libs/friendly-error";
 
 const screenHosts: symbol[] = [];
 const hostListeners = new Set<() => void>();
@@ -109,7 +110,7 @@ export function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
     try {
       await prompt.submit(mode === "app" ? { code: appCode, trustDevice } : { backupCode: backupCode.trim(), trustDevice });
     } catch (e: any) {
-      setError(e?.message || t("twoFactor.wrongCode", "That code didn’t match. Try the newest one in your app."));
+      setError(errorLine(e, t("twoFactor.wrongCode", "That code didn’t match. Try the newest one in your app.")));
       setCode("");
     } finally {
       setBusy(false);

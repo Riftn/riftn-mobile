@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { NftArt, formatPrice } from "./NftTile";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { CHAIN_LABEL, formatVolume, type MarketCollection } from "../../services/nft-market.service";
+import { SceneGlass } from "../page/tileGlass";
 
 interface Props {
   items: MarketCollection[];
@@ -34,6 +35,7 @@ const CollectionsRow: React.FC<Props> = ({ items, selected, onSelect }) => {
               accessibilityState={{ selected: on }}
               accessibilityLabel={c.name ?? c.contract}
             >
+              <SceneGlass />
               <KeepDarkScope>
                 <View style={styles.artWrap}>
                   <NftArt uri={c.image} style={styles.art} width={CARD_W} />

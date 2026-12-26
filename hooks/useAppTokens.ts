@@ -39,6 +39,18 @@ export function useAppTokens(enabled = true) {
   });
 }
 
+/**
+ * Still finding out which balance is the real one, or how much is on it. Draw a
+ * placeholder until then: the old holdings, and then a 0, stood there for a
+ * moment first and read as money gone missing.
+ */
+export function useAppTokensSettling(): boolean {
+  const config = useAppTokensConfig();
+  const on = useAppTokensEnabled();
+  const mine = useAppTokens(on);
+  return TOKEN_SPENDING_ENABLED && (config.isLoading || (on && mine.isLoading));
+}
+
 /** Everyone's staked tokens and how many people stake, for the staking tab. */
 export function useAppTokenStakingStats(enabled = true) {
   return useQuery({

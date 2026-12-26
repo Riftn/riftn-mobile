@@ -8,6 +8,7 @@ import { ThemeIcon } from '../page/PageKit';
 import type { QuickAction } from './QuickActionChips';
 import type { VoiceStatus } from '../../hooks/useVoiceChat';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
+import { SceneGlass } from '../page/tileGlass';
 
 interface AssistantStageProps {
   voiceMode: boolean;
@@ -101,6 +102,7 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
             {tiles.map(tile => (
               <TouchableOpacity key={tile.icon} onPress={() => onAction(tile.action)} style={s.tile}
                 activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={tile.label}>
+                <SceneGlass radius={14} />
                 <ThemeIcon icon={tile.icon} size={30} />
                 <Text style={s.tileText} numberOfLines={1}>{tile.label}</Text>
               </TouchableOpacity>

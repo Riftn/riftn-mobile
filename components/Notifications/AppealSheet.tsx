@@ -18,6 +18,7 @@ import Icon from "../ui/Icon";
 import { appealModerationDecision } from "../../services/moderation.service";
 import useKeyboard from "../../hooks/useKeyboard";
 import { useAppTheme } from "../../context/ThemeContext";
+import { errorLine } from "../../libs/friendly-error";
 
 /**
  * Appeal a moderation decision.
@@ -92,7 +93,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
       onFiled?.(result.ref);
       onClose();
     } catch (error: any) {
-      Alert.alert(t("moderation.appealFailed", "Could not file that appeal"), error?.message);
+      Alert.alert(t("moderation.appealFailed", "Could not file that appeal"), errorLine(error));
     } finally {
       setSubmitting(false);
     }

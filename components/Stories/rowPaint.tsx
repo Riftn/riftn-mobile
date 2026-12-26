@@ -5,6 +5,7 @@ import React, { createContext, useContext, useEffect, useId, useState } from "re
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
+import { alongSquare, isSquaring, squareFrame } from "./squareFrame";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -139,25 +140,37 @@ export function EmptyLines({ color, light, style }: { color: string; light: numb
   );
 }
 
-/** The ring, drawn round once from the top with a round brush tip. */
+/** The ring, drawn round once from the top with a round brush tip. Square on
+    the themes that square every corner, so it never turns from round to square. */
 export function PaintedRing({ size, width, color }: { size: number; width: number; color: string }) {
   const { clock, at } = useTile();
-  const radius = (size - width) / 2;
-  const length = 2 * Math.PI * radius;
+  const squared = isSquaring();
+  const side = size - width;
+  const radius = side / 2;
+  const length = squared ? 4 * side : 2 * Math.PI * radius;
   const tip = width * 1.7;
   const line = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - travel(part(clock.value, at, 0, 640))) }));
   const brush = useAnimatedStyle(() => {
     const t = clock.value - at;
-    return {
-      opacity: Math.min(1, Math.max(0, t / 60)) * Math.min(1, Math.max(0, (640 - t) / 140)),
-      transform: [{ rotate: `${360 * travel(part(clock.value, at, 0, 640))}deg` }],
-    };
+    const opacity = Math.min(1, Math.max(0, t / 60)) * Math.min(1, Math.max(0, (640 - t) / 140));
+    const done = travel(part(clock.value, at, 0, 640));
+    if (squared) {
+      const { x, y } = alongSquare(done, side);
+      return { opacity, transform: [{ translateX: x }, { translateY: y }] };
+    }
+    return { opacity, transform: [{ rotate: `${360 * done}deg` }] };
   });
   return (
     <View style={[styles.ring, { left: 0, top: 0, width: size, height: size }]} pointerEvents="none">
-      <Svg width={size} height={size} style={styles.turned}>
-        <AnimatedCircle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={width} strokeDasharray={[length, length]} animatedProps={line} />
-      </Svg>
+      {squared ? (
+        <Svg width={size} height={size}>
+          <AnimatedPath d={squareFrame(size, width)} fill="none" stroke={color} strokeWidth={width} strokeDasharray={[length, length]} animatedProps={line} />
+        </Svg>
+      ) : (
+        <Svg width={size} height={size} style={styles.turned}>
+          <AnimatedCircle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={width} strokeDasharray={[length, length]} animatedProps={line} />
+        </Svg>
+      )}
       <Animated.View style={[styles.ring, { left: 0, top: 0, width: size, height: size, alignItems: "center" }, brush]}>
         <View style={{ width: tip, height: tip, borderRadius: tip / 2, marginTop: (width - tip) / 2, backgroundColor: color }} />
       </Animated.View>

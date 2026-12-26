@@ -29,6 +29,7 @@ import { toastInfo, toastWarning } from "../../libs";
 import { getPreferredChainId } from "../../libs/auth.utils";
 import { useTranslation } from "react-i18next";
 import { useSecureScreen } from "../../hooks/useSecureScreen";
+import { errorLine } from "../../libs/friendly-error";
 
 export interface ImportWalletModalProps {
   visible: boolean;
@@ -151,7 +152,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
           await removeLocalAccount(address).catch(() => {});
         }
         if (!reportWalletSignupBlocked(e) && !reportProfileMoved(e)) {
-          setError((e as any)?.message || t("auth.couldNotImportWallet"));
+          setError(errorLine(e, t("auth.couldNotImportWallet")));
         }
       } finally {
         setIsImporting(false);
@@ -194,7 +195,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
           }
         } catch (e: any) {
           if (!reportWalletSignupBlocked(e)) {
-            setError((e as any)?.message || t("auth.failedToUseAccount"));
+            setError(errorLine(e, t("auth.failedToUseAccount")));
           }
         } finally {
           setIsImporting(false);

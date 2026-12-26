@@ -7,6 +7,7 @@ import SkeletonBlock from "./SkeletonBlock";
 import SmartImage from "../common/SmartImage";
 import { useRouteBusy } from '../../context/RouteBusyContext';
 import { avatarRadius } from "../../libs/avatar-shape";
+import { FrostCard } from "../theme/CardFrost";
 
 /** A post with several photos: the ones on screen when it opens, side by side. */
 export type PhotoStrip = { height: number; photos: { uri?: string; width: number }[] };
@@ -68,7 +69,7 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
         );
         const picture = drawn && <View style={{ marginHorizontal: edge || isMinimal ? -inset : 0, marginBottom: 12 }}>{drawn}</View>;
         return (
-          <View key={idx} style={edge || isMinimal ? {
+          <FrostCard key={idx} style={edge || isMinimal ? {
             paddingTop: firstMedia ? 0 : isMinimal ? 22 : 20,
             paddingHorizontal: inset,
             paddingBottom: isMinimal ? 18 : 20,
@@ -94,7 +95,7 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
                 <SkeletonBlock key={i} style={{ width, height: 20, borderRadius: shape ? 6 : 0 }} />
               ))}
             </View>
-          </View>
+          </FrostCard>
         );
       })}
     </View>

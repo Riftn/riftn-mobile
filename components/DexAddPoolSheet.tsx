@@ -111,7 +111,7 @@ export default function DexAddPoolSheet({ visible, onClose, onCreated }: { visib
   }
 
   async function submit() {
-    if (!walletAddress) { setError(t('dex.connectWallet')); return; }
+    if (!walletAddress) { setError(t('auth.signInToContinue')); return; }
     if (!check || check.exists) return;
     setError('');
     try {
@@ -184,7 +184,7 @@ export default function DexAddPoolSheet({ visible, onClose, onCreated }: { visib
             {!!error && <Text accessibilityRole="alert" style={s.alert}>{error}</Text>}
             <TouchableOpacity disabled={disabled} accessibilityRole="button" onPress={() => void submit()} style={[s.submit, disabled && { opacity: 0.5 }]}>
               {!!busy && <ActivityIndicator color="#061410" />}
-              <Text style={s.darkText}>{busy ? busyLabel : !walletAddress ? t('dex.connectWallet') : paid ? t('dex.pools.finish') : !covers && check?.token ? t('dex.pools.notEnough') : t('dex.pools.payAndOpen', { amount: POOL_FEE_USD })}</Text>
+              <Text style={s.darkText}>{busy ? busyLabel : !walletAddress ? t('common.signIn') : paid ? t('dex.pools.finish') : !covers && check?.token ? t('dex.pools.notEnough') : t('dex.pools.payAndOpen', { amount: POOL_FEE_USD })}</Text>
             </TouchableOpacity>
             {paid && !busy && <TouchableOpacity onPress={() => { writePaid(null); setAddress.complete(address, ''); onClose(); }}><Text style={[s.link, { textAlign: 'center', marginTop: 12 }]}>{t('dex.pools.discardPaid')}</Text></TouchableOpacity>}
           </View>

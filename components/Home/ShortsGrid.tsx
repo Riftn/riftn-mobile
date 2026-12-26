@@ -17,6 +17,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshContr
 import Animated from "react-native-reanimated";
 import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
+import type { OpenFrom } from "../../libs/videoOpening";
 import ShortsGridCard, { useShortsCardSize, GRID_GAP, shortsPosterUri } from "./ShortsGridCard";
 import { brickShape, packBricks, type BrickRow } from "../../libs/shorts-bricks";
 import { storedVideoAspect } from "../../libs/video-aspect";
@@ -32,7 +33,7 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { applyShortOrder, shuffledShortIds, shortsContinuation } from "../../libs/shorts-refresh";
 import { flattenFeedPages } from "../../libs/feed-pages";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import FeedLoadError from "../Feed/FeedLoadError";
 import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
 import { useWarmAhead } from "../../hooks/useWarmAhead";
@@ -89,7 +90,7 @@ const GridCell = memo(function GridCell({ store, item, index, onPress, onUnavail
   store: PlayStore;
   item: UnifiedFeedItem;
   index: number;
-  onPress: (key: string) => void;
+  onPress: (key: string, from?: OpenFrom) => void;
   onUnavailable: (key: string) => void;
   frame: Frame;
 }) {
@@ -97,7 +98,7 @@ const GridCell = memo(function GridCell({ store, item, index, onPress, onUnavail
   // The tile says which post it is, not where it sat: an index can be a row
   // or two out of date (a broken tile above it dropped, a page landing), and
   // the viewer then opened on another post (Requests board).
-  const press = useCallback(() => onPress(itemKey(item)), [onPress, item]);
+  const press = useCallback((_: number, from?: OpenFrom) => onPress(itemKey(item), from), [onPress, item]);
   return <ShortsGridCard item={item} index={index} isVisible={playing} onPress={press} onUnavailable={onUnavailable} frame={frame} />;
 });
 
@@ -343,7 +344,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
   const posterWidth = useShortsCardSize().width;
   const viewerData = useRef({ shapeItems, mergedParams, shuffleSeed, initialPage, posterWidth });
   viewerData.current = { shapeItems, mergedParams, shuffleSeed, initialPage, posterWidth };
-  const handleItemPress = useCallback((key: string) => {
+  const handleItemPress = useCallback((key: string, from?: OpenFrom) => {
     const current = viewerData.current;
     const tapped = current.shapeItems.find((it) => itemKey(it) === key);
     if (!tapped) return;
@@ -353,7 +354,8 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
       initialPage: current.initialPage,
       // The tile's own poster is already on disk: the viewer paints it on the
       // first frame and the video fades in over it, instead of a black screen.
-      initialThumbnail: shortsPosterUri(tapped, current.posterWidth) || undefined,
+      initialThumbnail: from?.picture || shortsPosterUri(tapped, current.posterWidth) || undefined,
+      ...(from ? { from } : null),
       feedParams: { ...current.mergedParams, shuffleSeed: current.shuffleSeed },
     });
   }, [navigation]);
@@ -484,19 +486,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
   }
 
   if (error && items.length === 0) {
-    return (
-      <View className="flex-1 items-center justify-center px-4">
-        <Text className="text-theme-neutrals-200 mb-4">{error}</Text>
-        <Pressable
-          onPress={() => refetch()}
-          className={isMinimal ? "px-5 py-2 border" : "px-5 py-2 rounded-xl bg-theme-neutrals-700"}
-          // Minimal: outline only, no fill.
-          style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : undefined}
-        >
-          <Text className="text-theme-neutrals-50 font-medium">{t("common.retry")}</Text>
-        </Pressable>
-      </View>
-    );
+    return <FeedLoadError message={error} onRetry={() => refetch()} />;
   }
 
   return (

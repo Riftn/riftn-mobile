@@ -1,5 +1,6 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
+jest.mock("../../components/page/PageKit", () => ({ SceneGlass: () => null, ScenePane: "View" }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }) }));
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';

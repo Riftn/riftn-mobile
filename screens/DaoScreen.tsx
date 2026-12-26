@@ -227,7 +227,7 @@ export default function DaoScreen() {
             <>
               <Text style={[styles.label, { marginTop: 14 }]}>{t("dao.treasuryAddress")}</Text>
               <View style={styles.addressRow}>
-                <Text style={styles.address} selectable numberOfLines={1} ellipsizeMode="middle">{DAO_TREASURY_ADDRESS}</Text>
+                <Text style={styles.address} numberOfLines={1} ellipsizeMode="middle">{DAO_TREASURY_ADDRESS}</Text>
                 <Pressable onPress={copyAddress} hitSlop={8} style={styles.copyBtn}>
                   <Icon name="Copy" size={15} color="#FAFAFA" />
                 </Pressable>

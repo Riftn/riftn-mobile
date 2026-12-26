@@ -35,11 +35,11 @@ export function useChatPet(address: string | null | undefined) {
 }
 
 /**
- * By a name the pet matches the badge beside it (getNameArtStyle). In the
- * `fit` crop its head-to-feet fills the first 90 of the box's 94 units; the
- * rest is its shadow, below the line.
+ * By a name the pet matches the badge beside it (getNameArtStyle), its feet on
+ * the line. Many pets are wider than they are tall, so the box is a little over
+ * the badge's height to look as big: 1.12 times, as on web.
  */
-const FEET = 90 / 94;
+const HEAD = 1 - 1 / 1.12;
 
 export default function ChatPetBadge({
   address,
@@ -63,7 +63,7 @@ export default function ChatPetBadge({
 }
 
 function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: ChatPet; fontSize: number; lineHeight: number; marginLeft: number }) {
-  const place = getNameArtStyle(fontSize, lineHeight, 0, FEET);
+  const place = getNameArtStyle(fontSize, lineHeight, HEAD);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
@@ -112,7 +112,7 @@ function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: Chat
         hitSlop={10}
         style={{ ...place, marginLeft }}
       >
-        <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={place.height} chomp={chomp} fit />
+        <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={place.height} chomp={chomp} fit />
       </Pressable>
       <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent blurIntensity={50}>
         <View style={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 14 }, rootStyle]}>
@@ -120,9 +120,7 @@ function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: Chat
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View className="border border-white/10 bg-white/5" style={{ width: 64, height: 64, borderRadius: 12, alignItems: "center", justifyContent: "flex-end" }}>
-              <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={60} chomp={chomp} />
-            </View>
+            <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={72} chomp={chomp} alive />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text className="text-white text-base font-bold" numberOfLines={1}>{pet.name}</Text>
               <Text className="text-white/70 text-[13px]" style={{ marginTop: 2 }}>{stage} · {mood}</Text>

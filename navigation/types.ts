@@ -110,6 +110,7 @@ export type AppStackParamList = {
   } | undefined;
   [ScreenNames.LiveViewer]: {
     poster?: string;
+    card?: import('../libs/videoOpening').OpenFrom;
     startWithControlsHidden?: boolean;
     streamId?: string;
     playbackId?: string;
