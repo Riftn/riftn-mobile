@@ -826,9 +826,14 @@ export async function setBadgeCount(count: number): Promise<boolean> {
 }
 
 /**
- * Clear app badge.
+ * Clear the number on the iPhone app icon.
+ *
+ * Not on Android: there a count of 0 removes every Riftn alert from the
+ * phone's tray, so whatever arrived while the app was closed was gone the
+ * moment it opened. Android's own number follows the alerts in the tray.
  */
 export async function clearBadge(): Promise<boolean> {
+  if (Platform.OS === 'android') return true;
   return setBadgeCount(0);
 }
 
@@ -865,6 +870,23 @@ export async function getPresentedNotifications(): Promise<Notifications.Notific
     logger.error('Failed to get presented notifications', error);
     return [];
   }
+}
+
+/**
+ * The bell is open, so this account's alerts have been seen: take them out of
+ * the tray. Messages stay until their chat is read, calls until they end, and
+ * another account's alerts until that account opens its own bell.
+ */
+export async function dismissSeenNotifications(recipient: string, isCurrent: () => boolean): Promise<void> {
+  const account = recipient.toLowerCase();
+  const presented = await getPresentedNotifications();
+  if (!isCurrent()) return;
+  const seen = presented.filter(notification => {
+    const data = readNotificationData(notification);
+    if (!data || data.type === 'new_message' || data.type === 'incoming_call') return false;
+    return typeof data.recipient === 'string' && data.recipient.toLowerCase() === account;
+  });
+  await Promise.all(seen.map(notification => dismissNotification(notification.request.identifier)));
 }
 
 /** Dismiss the current account's delivered message alerts through this read. */
