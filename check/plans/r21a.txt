@@ -1,0 +1,9 @@
+in | stop ; link https://riftn.com/app ; wait 25
+p0-create | link https://riftn.com/app ; wait 9 ; xy 360 1412 ; wait 9 ; shot create ; back ; wait 2 ; xy 290 118 ; wait 6 ; shot createlive ; xy 427 118 ; wait 6 ; shot createstage ; xy 530 118 ; wait 6 ; shot createarticle ; back ; wait 3
+p1-comments | link https://riftn.com/app/post/10361 ; wait 18 ; swipe 360 900 360 700 400 ; wait 3 ; labels post ; xy 304 1145 ; wait 9 ; shot comments ; xy 330 1420 ; wait 7 ; shot commentkeys ; back ; wait 3 ; back ; wait 3
+p2-repost | link https://riftn.com/app/post/10361 ; wait 14 ; swipe 360 900 360 700 400 ; wait 3 ; xy 178 1145 ; wait 7 ; shot repost ; back ; wait 3
+p3-tip | xy 64 1145 ; wait 8 ; shot tip ; back ; wait 3
+p4-info | xy 652 1145 ; wait 7 ; shot info ; back ; wait 3
+p5-menu | swipe 360 700 360 1100 300 ; wait 3 ; xy 662 288 ; wait 7 ; shot postmenu ; back ; wait 3
+p6-name | xy 330 275 ; wait 11 ; shot person ; back ; wait 4 ; back ; wait 3
+p7-short | link https://riftn.com/app/shorts ; wait 14 ; xy 536 535 ; wait 16 ; shot short ; xy 522 1327 ; wait 9 ; shot shortcomments ; back ; wait 3 ; back ; wait 4

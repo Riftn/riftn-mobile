@@ -1,0 +1,10 @@
+in | stop ; link https://riftn.com/app ; wait 25
+h1-tabs | link https://riftn.com/app ; wait 9 ; xy 247 178 ; wait 6 ; xy 350 178 ; wait 6 ; xy 445 178 ; wait 6 ; xy 552 178 ; wait 6 ; xy 657 178 ; wait 6 ; xy 147 178 ; wait 6
+h2-nav | xy 265 1412 ; wait 8 ; xy 165 1412 ; wait 5 ; xy 455 1412 ; wait 8 ; xy 165 1412 ; wait 5 ; xy 550 1412 ; wait 8 ; shot search ; back ; wait 4
+h3-menu | link https://riftn.com/app ; wait 5 ; xy 62 86 ; wait 6 ; shot menu ; back ; wait 3
+h4-bell | xy 675 90 ; wait 9 ; shot bell ; back ; wait 4
+h5-story | xy 290 300 ; wait 9 ; shot story ; xy 650 800 ; wait 5 ; swipe 360 500 360 1300 250 ; wait 4
+h6-live | link https://riftn.com/app ; wait 5 ; xy 183 300 ; wait 16 ; shot live ; back ; wait 5
+h7-filter | link https://riftn.com/app ; wait 5 ; xy 57 178 ; wait 6 ; shot filter ; back ; wait 3
+h8-pull | swipe 360 500 360 1200 500 ; wait 8 ; swipe 360 1200 360 300 200 ; wait 4 ; swipe 360 1200 360 300 200 ; wait 4 ; swipe 360 400 360 1200 200 ; wait 4
+h9-wallet | link https://riftn.com/app/wallet ; wait 12 ; shot wallet ; tap Send ; wait 7 ; shot send ; back ; wait 3 ; tap Receive ; wait 7 ; shot receive ; back ; wait 3 ; back ; wait 3
