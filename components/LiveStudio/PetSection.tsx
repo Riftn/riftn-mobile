@@ -164,6 +164,10 @@ export const PetSection = React.memo(function PetSection() {
             <ColorPicker value={pet.color} disabled={save.isPending} onChange={(color) => save.mutate({ color })} />
             <Toggle label={t("streamPet.studio.showOnProfile")} value={pet.showOnProfile} disabled={save.isPending} onChange={(v) => save.mutate({ showOnProfile: v })} />
             <Toggle label={t("streamPet.studio.showOnStream")} value={pet.showOnStream} disabled={save.isPending} onChange={(v) => save.mutate({ showOnStream: v })} />
+            <View className="gap-1">
+              <Toggle label={t("streamPet.studio.showInObs")} value={pet.showInObs} disabled={save.isPending} onChange={(v) => save.mutate({ showInObs: v })} />
+              <Text className="text-theme-neutrals-500 text-xs pr-14">{t("streamPet.studio.showInObsHint")}</Text>
+            </View>
             <Toggle
               label={t("streamPet.studio.feeding")}
               value={pet.feeding.enabled}
@@ -194,7 +198,7 @@ export const PetSection = React.memo(function PetSection() {
               </View>
             ) : null}
             <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.rules")}</Text>
-            
+            <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.gifts")}</Text>
             <Text className="text-theme-neutrals-500 text-xs">{t("streamPet.studio.chat")}</Text>
           </View>
           {data?.feeders.length ? (

@@ -2,7 +2,8 @@
  * The creator's pet in the corner of their live, the app side of web's
  * StreamPetCorner. Everyone watching sees it; a tap opens a small card where
  * a viewer can buy it a snack with the channel points they earned on this
- * channel. When anyone feeds it, it hops and a line rises saying who did.
+ * channel, and see who fed it most today. When anyone feeds it or it grows up,
+ * it plays the moment and a line rises saying what happened (see PetOnAir).
  * Hold it to drag it anywhere over the video; a hard flick throws it off the
  * screen, where it stays gone for this viewer until they open the live again.
  */
@@ -20,13 +21,15 @@ import {
   feederName,
   feedStreamPet,
   getStreamPet,
-  parseFeeder,
-  parsePet,
+  parsePetUpdate,
   petMoodKey,
   type StreamPetState,
 } from "../../services/stream-pet.service";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
-import PetSprite from "./PetSprite";
+import Avatar from "../common/Avatar";
+import { getAvatarUrl } from "../../libs/misc";
+import PetOnAir from "./PetOnAir";
+import { usePetMoments } from "./pet-moments";
 
 const SIZE = 64;
 const HOLD_MS = 320;
@@ -59,29 +62,21 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   const pet = data?.pet ?? null;
   const free = !!data?.freeSnack;
   const [open, setOpen] = useState(initiallyOpen);
-  const [chomp, setChomp] = useState(0);
-  const [fedLine, setFedLine] = useState<string | null>(null);
-  const rise = useRef(new Animated.Value(0)).current;
+  const top = data?.topToday ?? [];
+  const { queue, push } = usePetMoments();
   const panel = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const off = socketOn("stream.pet", (data: any) => {
       if (String(data?.streamId ?? "") !== streamId) return;
-      const next = parsePet(data?.pet);
-      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: next, freeSnack: !!prev?.freeSnack }));
-      if (data?.fed?.by) {
-        setChomp((n) => n + 1);
-        setFedLine(t("streamPet.fedBy", { name: feederName(parseFeeder(data.fed.by)), pet: next?.name ?? "" }));
-        rise.setValue(0);
-        Animated.timing(rise, { toValue: 1, duration: 2600, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
-          if (finished) setFedLine(null);
-        });
-      }
+      const update = parsePetUpdate(data);
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: update.pet, freeSnack: !!prev?.freeSnack, topToday: update.topToday ?? prev?.topToday ?? [] }));
+      if (update.pet) push(update);
     });
     return () => {
       if (typeof off === "function") off();
     };
-  }, [streamId, signedIn, socketOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [streamId, signedIn, socketOn, push]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Animated.timing(panel, { toValue: open ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
@@ -98,7 +93,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   const feed = useMutation({
     mutationFn: () => feedStreamPet(streamId),
     onSuccess: (res) => {
-      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: res.pet ?? prev?.pet ?? null, freeSnack: false }));
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: res.pet ?? prev?.pet ?? null, freeSnack: false, topToday: prev?.topToday ?? [] }));
       void qc.invalidateQueries({ queryKey: ["live-points", streamId] });
       toastSuccess(t("streamPet.fed", { pet: pet?.name ?? "" }));
     },
@@ -222,29 +217,24 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                       </Text>
                     </>
                   ) : null}
+                  {top.length ? (
+                    <View testID="stream-pet-top" style={{ marginTop: 12, paddingTop: 10, gap: 6, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.1)" }}>
+                      <Text style={{ color: "rgba(255,255,255,0.55)", fontSize: 10 }}>{t("streamPet.topToday")}</Text>
+                      {top.map((f) => (
+                        <View key={f.address} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                          <Avatar uri={getAvatarUrl(f.avatarImageUrl, 20)} size={20} name={feederName(f)} />
+                          <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontSize: 12 }}>{feederName(f)}</Text>
+                          <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 12 }}>{t("streamPet.snacks", { count: f.snacks ?? 0, formatted: formatCount(f.snacks ?? 0) })}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
                 </Animated.View>
               </ScrollView>
             </Motion.View>
           ) : null}
           <GestureDetector gesture={drag}>
             <Motion.View style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE }, petStyle]}>
-              {fedLine ? (
-                <Animated.View
-                  pointerEvents="none"
-                  style={{
-                    position: "absolute",
-                    bottom: "100%",
-                    right: 0,
-                    marginBottom: 4,
-                    opacity: rise.interpolate({ inputRange: [0, 0.12, 0.8, 1], outputRange: [0, 1, 1, 0] }),
-                    transform: [{ translateY: rise.interpolate({ inputRange: [0, 0.12, 1], outputRange: [6, 0, -14] }) }],
-                  }}
-                >
-                  <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 10, paddingVertical: 4 }}>
-                    <Text numberOfLines={1} style={{ color: "#fff", fontSize: 11, fontWeight: "500" }}>{fedLine}</Text>
-                  </View>
-                </Animated.View>
-              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t("streamPet.open", { pet: pet.name })}
@@ -254,7 +244,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                 style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
               >
                 <View style={{ width: SIZE, height: SIZE, alignItems: "center", justifyContent: "flex-end" }}>
-                  <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={SIZE} chomp={chomp} />
+                  <PetOnAir pet={pet} queue={queue} size={SIZE} />
                 </View>
               </Pressable>
             </Motion.View>
