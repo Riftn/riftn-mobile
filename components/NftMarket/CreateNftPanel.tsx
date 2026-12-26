@@ -572,6 +572,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
         selectedModelId={pictureModel}
         onSelectModel={setPictureModel}
         quoteKind="image"
+        prompt={text}
         isBusy={drawing}
         onClose={() => setPayOpen(false)}
         onConfirm={(txHash) => { void draw({ txHash }); }}

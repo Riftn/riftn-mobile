@@ -23,11 +23,17 @@ const gold = '#f4d49c';
 // The way to pay used last, so Buy goes straight back to it while the app is open.
 let lastMethod: BuyMethod | null = null;
 
-export default function PeerEstimate({ appTokens, onCredited, atLeast }: { appTokens: boolean; onCredited?: () => void; atLeast?: number }) {
+export default function PeerEstimate({ appTokens, onCredited, atLeast, onBack }: {
+  appTokens: boolean;
+  onCredited?: () => void;
+  atLeast?: number;
+  /** Set when the pack was picked before this opened: it starts on the ways to pay, and back leaves. */
+  onBack?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const [tokens, setTokens] = useState(() => (atLeast ? packs.find(pack => pack >= atLeast) ?? packs[packs.length - 1] : 10000));
   const [crypto, setCrypto] = useState(false);
-  const [choosing, setChoosing] = useState(false);
+  const [choosing, setChoosing] = useState(!!onBack);
   const name = useBuyMethodName();
   const [initial] = useState(() => getLocales()[0]?.currencyCode ?? 'USD');
   const rates = usePackRates(initial, tokens);
@@ -75,7 +81,7 @@ export default function PeerEstimate({ appTokens, onCredited, atLeast }: { appTo
   </View>;
   return <View className="mx-4 mb-4 gap-3">
     {!paying ? <>
-      <BuyShortcuts onCrypto={() => pick('crypto')} onPeer={pick} onBack={() => setChoosing(false)} />
+      <BuyShortcuts onCrypto={() => pick('crypto')} onPeer={pick} onBack={onBack ?? (() => setChoosing(false))} />
       <View className="flex-row items-center justify-between gap-3">
         <Text className="font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.total')}</Text>
         <Text style={{ color: '#fff', fontSize: 24, fontWeight: '600', fontVariant: ['tabular-nums'] }}>${(tokens / 1000).toFixed(2)}</Text>

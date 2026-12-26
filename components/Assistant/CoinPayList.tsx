@@ -40,6 +40,8 @@ const CoinPayList: React.FC<{
   disabled?: boolean;
   /** Opens "Any other coin": BTC, SOL and 200+ more, paid to a one-time address. */
   onAnyCoin?: () => void;
+  /** Leave out the title when the sheet has its own. */
+  untitled?: boolean;
 }> = ({
   coins,
   balances,
@@ -50,6 +52,7 @@ const CoinPayList: React.FC<{
   walletDhb,
   disabled,
   onAnyCoin,
+  untitled,
 }) => {
   const { t: _copy } = _useCopy();
   const enough = (c: TopUpCoin) => {
@@ -58,17 +61,17 @@ const CoinPayList: React.FC<{
   };
   return (
     <View style={s.coinWrap}>
-      <Text style={s.coinTitle}>
+      {!untitled && <Text style={s.coinTitle}>
         {_copy("coinPay.title", { defaultValue: "Not enough tokens" })}
-      </Text>
-      <Text style={s.coinSub}>
+      </Text>}
+      {!untitled && <Text style={s.coinSub}>
         {_copy("coinPay.subtitle", {
           defaultValue:
             "This costs {{cost}} tokens and you hold {{held}}. Pay the same amount with another coin.",
           cost: Math.round(priceDhb).toLocaleString(),
           held: Math.round(walletDhb).toLocaleString(),
         })}
-      </Text>
+      </Text>}
       {coins.length === 0 ? (
         <ActivityIndicator
           size="small"

@@ -69,6 +69,8 @@ import {
 } from '../../libs/coinTopUp';
 import CoinPayList from './CoinPayList';
 import AnyCoinPay from './AnyCoinPay';
+import { TopUpAndCreate, packsFor } from './TopUpAndCreate';
+import { useAppTokensEnabled } from '../../hooks/useAppTokens';
 
 /** Prices are DHB at the peg: one DHB is $0.001. */
 const USD_PER_DHB = 0.001;
@@ -92,6 +94,9 @@ export interface PaywallModelOption {
 
 export interface CreditPaywallSheetProps {
   avatarPrompt?: string;
+  /** What was asked for and the picture it starts from, shown when Tokens run short. */
+  prompt?: string;
+  picture?: string;
   visible: boolean;
   title: string;
   icon: IconName;
@@ -128,6 +133,8 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
   knownFreeImages?: FreeImagesAnswer;
 }> = ({
   knownFreeImages,
+  prompt,
+  picture,
   visible,
   title,
   icon,
@@ -193,15 +200,24 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
   const {
     walletDhb,
     creditsUsd,
+    inAppDhb,
     bankedDhb,
     isLoading: isWalletLoading,
     unsupportedChain: chainProblem,
     payForJob,
+    refresh: refreshBalance,
   } = useJobPayment(visible && !IS_APP_STORE_BUILD);
   // Subscription tokens pay without a transfer, so the connected chain only
   // matters when they fall short.
   const paidByCredits = creditsCoverPrice(creditsUsd, priceDhb);
-  const unsupportedChain = paidByCredits || bankedDhb >= priceDhb ? null : chainProblem;
+  const isShort = !isWalletLoading && !paidByCredits && priceDhb > 0 && walletDhb < priceDhb;
+  // Short of Tokens is answered by adding them and creating in one go. That
+  // needs no chain either.
+  const appTokens = useAppTokensEnabled();
+  const topUp = visible && isShort && appTokens && DIGITAL_PURCHASES_ENABLED && !freeAvailable && packsFor(priceDhb - inAppDhb).length > 0;
+  const [payGap, setPayGap] = useState(false);
+  useEffect(() => { if (!topUp) setPayGap(false); }, [topUp]);
+  const unsupportedChain = paidByCredits || topUp || Math.max(bankedDhb, inAppDhb) >= priceDhb ? null : chainProblem;
 
   const costUsd = priceUsd;
   const unitCostUsd = quantity > 0 ? costUsd / quantity : 0;
@@ -209,7 +225,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
   // Offering a payment somebody cannot make would only fail at the signature,
   // so a wallet short of the price is sent to buy instead.
   const needsTokens =
-    !isWalletLoading && !unsupportedChain && !paidByCredits && priceDhb > 0 && walletDhb < priceDhb;
+    isShort && !unsupportedChain;
 
   /* ── Not enough DHB: pay the same amount in USDT or USDC ─────────────── */
   const { account, chainId: walletChainId, provider } = useWeb3Provider();
@@ -221,7 +237,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
   const [coinStage, setCoinStage] = useState('');
   const [anyCoin, setAnyCoin] = useState(false);
   useEffect(() => { if (!visible) setAnyCoin(false); }, [visible]);
-  const coinUsd = Math.max(0.01, priceDhb * USD_PER_DHB - (creditsUsd || 0));
+  const coinUsd = Math.max(0.01, (priceDhb - inAppDhb) * USD_PER_DHB);
   useEffect(() => {
     if (!coinPay || !account) return;
     let alive = true;
@@ -348,6 +364,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
     } catch (err) {
       log.error('payment failed:', err);
       toastError(err instanceof Error ? err.message : t('paywall.paymentFailed'));
+      if (funded) refreshBalance();
     } finally {
       setIsPaying(false);
     }
@@ -371,6 +388,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
     onClose,
     navigation,
     payForJob,
+    refreshBalance,
   ]);
 
   if (isFullyClosed && !visible) return null;
@@ -422,16 +440,37 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
           </Animated.View>
 
           <SheetScrollView style={{ flexGrow: 0 }} showsVerticalScrollIndicator={false} bounces={false}>
+            {topUp && !payGap && model ? (
+              <TopUpAndCreate
+                cost={priceDhb}
+                held={inAppDhb}
+                icon={icon}
+                prompt={prompt}
+                picture={picture}
+                model={model}
+                detail={quoteKind === 'video' && quoteExtras?.durationSeconds
+                  ? t('topUp.seconds', { defaultValue: '{{amount}} seconds', amount: quoteExtras.durationSeconds }) : undefined}
+                models={models}
+                quantity={quantity}
+                onSelectModel={onSelectModel}
+                onPayGap={() => setPayGap(true)}
+                onFunded={() => { void handleConfirm(true); }}
+                onClose={closeSheet}
+                busy={isPaying || isBusy}
+              />
+            ) : (<>
             <View style={s.headerRow}>
               <View style={s.headerLeft}>
-                <Icon name={icon} size={22} color="#F9FBFF" />
-                <Text style={s.title}>{title}</Text>
+                {!payGap && <Icon name={icon} size={22} color="#F9FBFF" />}
+                <Text style={s.title}>{payGap ? t('topUp.gapTitle', { defaultValue: 'Pay the missing {{amount}}', amount: Math.ceil(priceDhb - inAppDhb).toLocaleString() }) : title}</Text>
               </View>
               <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
                 <Icon name="X" size={20} color="#6F7174" />
               </TouchableOpacity>
             </View>
-            {!IS_APP_STORE_BUILD && <Text style={s.subtitle}>{subtitle}</Text>}
+            {!IS_APP_STORE_BUILD && <Text style={s.subtitle}>{payGap
+              ? t('topUp.gapNote', { defaultValue: 'Pick a coin you hold. It covers what is missing, then your creation starts.' }) : subtitle}</Text>}
+            {!payGap && (<>
 
             {/* Model selector. Fixed in the App Store build, where the run is a
                 free image on the model that was chosen before this opened. */}
@@ -554,6 +593,8 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
               </View>
             )}
 
+            </>)}
+
             {coinPay && !unsupportedChain && !isQuoting && anyCoin && (
               <AnyCoinPay
                 usdNeeded={coinUsd}
@@ -574,6 +615,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                 walletDhb={walletDhb}
                 disabled={isPaying}
                 onAnyCoin={() => setAnyCoin(true)}
+                untitled={payGap}
               />
             )}
 
@@ -583,20 +625,21 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                 </Text>
               </View>
             )}
+            </>)}
           </SheetScrollView>
 
-          <View style={s.footer}>
+          {(!topUp || payGap) && <View style={s.footer}>
             <TouchableOpacity
               style={s.cancelBtn}
-              onPress={closeSheet}
+              onPress={payGap ? () => { setAnyCoin(false); setPayGap(false); } : closeSheet}
               activeOpacity={0.7}
               disabled={isPaying}
             >
-              <Text style={s.cancelBtnText}>{t('common.cancel')}</Text>
+              <Text style={s.cancelBtnText}>{payGap ? t('profile.back') : t('common.cancel')}</Text>
             </TouchableOpacity>
             {/* The App Store build sells no run (3.1.1); it opens this only for
                 a free image, so until the free count arrives it just waits. */}
-            {anyCoin ? null : !DIGITAL_PURCHASES_ENABLED && !freeAvailable ? (
+            {anyCoin || payGap && !pickedCoin ? null : !DIGITAL_PURCHASES_ENABLED && !freeAvailable ? (
               <View style={[s.confirmBtn, s.confirmBtnDisabled]}>
                 <ActivityIndicator size="small" color="#09090B" />
               </View>
@@ -614,7 +657,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
               )}
             </TouchableOpacity>
             )}
-          </View>
+          </View>}
         </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>
