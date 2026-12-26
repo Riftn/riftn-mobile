@@ -1,0 +1,10 @@
+in | stop ; link https://riftn.com/app ; wait 25
+c1-create | link https://riftn.com/app ; wait 4 ; tap Create ; wait 4 ; back ; wait 2
+c2-post | link https://riftn.com/app/post/10215 ; wait 6 ; swipe 360 1200 360 500 300 ; wait 3 ; back ; wait 2
+c3-shorts | link https://riftn.com/app/shorts ; wait 8 ; swipe 360 1200 360 300 160 ; wait 4 ; back ; wait 2
+c4-notifs | link https://riftn.com/app ; wait 4 ; tap Notifications ; wait 5 ; back ; wait 2
+c5-wallet | link dehub://app/wallet ; wait 6 ; back ; wait 2
+c6-earnings | link dehub://app/earnings ; wait 6 ; back ; wait 2
+c7-saved | link dehub://app/bookmarks ; wait 6 ; back ; wait 2
+c8-files | link dehub://app/files ; wait 6 ; back ; wait 2
+c9-creator | link dehub://app/creator ; wait 7 ; back ; wait 2

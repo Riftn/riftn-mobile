@@ -1,0 +1,9 @@
+in | stop ; link https://riftn.com/app ; wait 25
+b1-inbox | link dehub://app/messages ; wait 7
+b2-chat | link dehub://app/messages ; wait 4 ; tap The clip is up ; wait 6 ; back ; wait 2
+b3-newmsg | link dehub://app/messages ; wait 4 ; tap New direct message ; wait 2 ; tap Name or @username ; wait 3 ; back ; wait 2 ; back ; wait 2
+b4-status | link dehub://app/messages ; wait 4 ; tap New direct message ; wait 2 ; tap Add status ; wait 4 ; back ; wait 1 ; back ; wait 2
+b5-signin | link dehub://app/settings ; wait 5 ; swipe 360 1250 360 450 300 ; wait 5 ; back ; wait 2
+b6-tabs | link dehub://app/settings ; wait 5 ; tap Privacy ; wait 4 ; tap Notifications ; wait 4 ; tap Appearance ; wait 4 ; back ; wait 2
+b7-missing | link dehub://nobodyhasthis12 ; wait 6 ; back ; wait 2
+b8-again | link dehub://app/messages ; wait 4 ; tap Kai ; wait 5 ; back ; wait 2
