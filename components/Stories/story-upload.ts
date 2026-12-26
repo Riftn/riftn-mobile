@@ -9,6 +9,8 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 
 export interface MomentToShare {
+  /** Recheck the exact audience after video preparation and on every retry. */
+  verifyCloseFriends?: () => Promise<void>;
   kind: "photo" | "video";
   /** Photo: the flattened JPEG. Video: the clip as picked, or "" for a video post (the server cuts it from the post). */
   uri: string;
@@ -34,6 +36,9 @@ export function shareMoment(moment: MomentToShare, onDone: () => void) {
     running = true;
     setPendingMoment({ key, preview: moment.preview, progress: 0.02, state: "uploading" });
     try {
+      const verify = moment.verifyCloseFriends;
+      if (moment.fields.audience === "close_friends" && !verify) throw new Error();
+      if (verify) await verify();
       let created: StoryItem;
       if (moment.kind === "photo") {
         created = await createStory(
@@ -63,6 +68,7 @@ export function shareMoment(moment: MomentToShare, onDone: () => void) {
           { uri: moment.uri, name: `moment.${ext}`, mimeType: moment.mimeType || "video/mp4" },
           (f) => update({ progress: Math.max(0.02, f * 0.92) }),
         );
+        if (verify) await verify();
         created = await createStory(
           { ...moment.fields, draftVideoId: draftId },
           { overlay: moment.overlayUri ? { uri: moment.overlayUri, name: "layer.png", type: "image/png" } : null },
