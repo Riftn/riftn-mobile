@@ -131,6 +131,7 @@ import { Image } from "expo-image";
 import BlurSafeImage from "../components/common/BlurSafeImage";
 import Icon from "../components/ui/Icon";
 import { MediaControlIcon } from "../components/common/MediaControlGlyph";
+import { ShortsHeartPair } from "../components/Shorts/ShortsHeartPair";
 import { HeartIcon } from "../components/ui/HeartIcon";
 import { DistributeIcon } from "../components/ui/DistributeIcon";
 import { useAppPrefs } from "../hooks/useAppPrefs";
@@ -1349,6 +1350,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const [tapAnimReaction, setTapAnimReaction] = useState<TapBurstReaction | null>(null);
   const [tapAnimPos, setTapAnimPos] = useState({ x: 0, y: 0 });
   const [tapAnimRun, setTapAnimRun] = useState(0);
+  const [tapAnimPair, setTapAnimPair] = useState(false);
   const [tapAnimTilt, setTapAnimTilt] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const longPressActiveRef = useRef(false);
@@ -2167,8 +2169,15 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     reaction: TapBurstReaction,
     x: number,
     y: number,
+    gesture: "double" | "triple",
   ) => {
     if (reduceMotion) return;
+    const pair = gesture === "double" && reaction === "love";
+    setTapAnimPair(pair);
+    if (pair) {
+      x = Math.max(84, Math.min(SCREEN_WIDTH - 84, x));
+      y = Math.max(TAP_LIFT + TAP_HEART / 2, y);
+    }
     setTapAnimReaction(reaction);
     setTapAnimTilt(reaction === "love" || reaction === "like" ? nextHeartTilt() : 0);
     setTapAnimPos({ x: x - TAP_HEART / 2, y: y - TAP_HEART / 2 - TAP_LIFT });
@@ -2456,7 +2465,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       // upgrade waits for it, so the gesture never feels swallowed.
       const reaction = doubleTapReaction();
       const atOnce = castsOnSecondTap(reaction);
-      showTapReactionAnimation(reaction, pageX, pageY);
+      showTapReactionAnimation(reaction, pageX, pageY, "double");
       if (atOnce) commitTapReaction(reaction);
       tapTimerRef.current = setTimeout(() => {
         tapTimerRef.current = null;
@@ -2479,7 +2488,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     // single Love bloom. The animation state is shared, so nothing layers.
     resetTapSequence();
     if (castsOnSecondTap(doubleTapReaction())) return;
-    showTapReactionAnimation("love", pageX, pageY);
+    showTapReactionAnimation("love", pageX, pageY, "triple");
     commitTapReaction("love");
   }, [commitTapReaction, closeTray, overlaysHidden, autoHidden, resetTapSequence, showTapReactionAnimation, itemHeight, watch, stopHold, jumpBy, endSeekRunLater]);
 
@@ -3399,11 +3408,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
                     outputRange: [0.76, 1.08, 1, 0.92],
                   }),
                 },
-                { rotate: `${tapAnimTilt}deg` },
+                { rotate: `${tapAnimPair ? 0 : tapAnimTilt}deg` },
               ],
             }}
           >
-            {tapAnimReaction !== "love" && tapAnimReaction !== "like" ? (
+            {tapAnimPair ? (
+              <ShortsHeartPair tilt={tapAnimTilt} />
+            ) : tapAnimReaction !== "love" && tapAnimReaction !== "like" ? (
               <Text style={{ fontSize: 100, lineHeight: TAP_HEART }}>{reactionMeta(tapAnimReaction).emoji}</Text>
             ) : (
               <Icon
@@ -3415,7 +3426,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
             )}
           </Animated.View>
 
-          {tapAnimReaction === "love" && LOVE_BLOOM.map((spark, index) => (
+          {!tapAnimPair && tapAnimReaction === "love" && LOVE_BLOOM.map((spark, index) => (
             <Animated.View
               key={index}
               style={{
