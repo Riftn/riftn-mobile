@@ -2,6 +2,7 @@ import React, { memo, useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon, { type IconName } from '../ui/Icon';
+import FloatingBarSurface from '../ui/FloatingBarSurface';
 import { useTranslation } from 'react-i18next';
 
 import PillHeader from '../page/PillHeader';
@@ -96,6 +97,7 @@ const AssistantHeader: React.FC<AssistantHeaderProps> = ({
     <Modal visible={menuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)}>
       <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel={t('common.close')} />
       <View style={[s.menu, { top: insets.top + 50 }]}>
+        <FloatingBarSurface radius={16} />
         {rows.map(row => (
           <TouchableOpacity
             key={row.key}

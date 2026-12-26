@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, } from "react-native";
 import SmartImage from "./SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
@@ -28,6 +28,7 @@ import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 
 // Minimal theme: a quote is not a box. It keeps no border or fill and is
 // marked instead by a 2pt rule down its left edge, the way web draws it.
@@ -172,9 +173,9 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
           className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
           style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
         >
-          <View className="flex-row items-center gap-2">
-            <ActivityIndicator size="small" color="#666" />
-            <Text className="text-theme-neutrals-500 text-sm">{t("feedCard.loadingQuoted")}</Text>
+          <View accessibilityLabel={t("feedCard.loadingQuoted")} style={{ gap: 8 }}>
+            <SkeletonBlock style={{ height: 12, width: "42%" }} />
+            <SkeletonBlock style={{ height: 11, width: "78%" }} />
           </View>
         </View>
       );

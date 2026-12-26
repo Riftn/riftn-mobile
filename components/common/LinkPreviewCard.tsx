@@ -82,7 +82,6 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
   const [preview, setPreview] = useState<LinkPreviewData | null>(() => (url ? peekLinkPreview(url) : null));
   const [loading, setLoading] = useState(() => !!url && !peekLinkPreview(url));
   const [failedImage, setFailedImage] = useState<string | null>(null);
-  const [loadedFavicon, setLoadedFavicon] = useState<string | null>(null);
   const [failedFavicon, setFailedFavicon] = useState<string | null>(null);
   const { isMinimal, skin } = useAppTheme();
   // A link to a registered mini app's own site opens the app, the way a
@@ -170,7 +169,6 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
 
   const showImage = !!preview.image && preview.image !== failedImage;
   const favicon = getLinkPreviewFavicon(preview.url);
-  const sourceTile = !showImage && !!favicon && loadedFavicon === favicon && failedFavicon !== favicon;
   const domain = domainOf(preview.url);
   const hasTitle = !!preview.title && preview.title !== domain;
 
@@ -192,17 +190,21 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
       )}
       <View style={[styles.body, isMinimal && styles.minimalBody, skin?.material === 'glass' && showImage && { flex: 1, minWidth: 0 }]}>
         <View style={styles.sourceRow}>
-          {!showImage && favicon && failedFavicon !== favicon && (
-            <View style={sourceTile ? styles.sourceTile : styles.faviconProbe} pointerEvents="none" accessible={false}>
-              <Image
-                source={{ uri: favicon }}
-                recyclingKey={favicon}
-                style={styles.favicon}
-                contentFit="contain"
-                onLoad={() => setLoadedFavicon(favicon)}
-                onError={() => setFailedFavicon(favicon)}
-                accessible={false}
-              />
+          {/* The tile stands there before its icon does: it used to grow in
+              later and move everything under the card. */}
+          {!showImage && favicon && (
+            <View style={styles.sourceTile} pointerEvents="none" accessible={false}>
+              {failedFavicon === favicon ? <Icon name="Globe" size={24} color="#808089" /> : (
+                <Image
+                  source={{ uri: favicon }}
+                  recyclingKey={favicon}
+                  style={styles.favicon}
+                  contentFit="contain"
+                  transition={160}
+                  onError={() => setFailedFavicon(favicon)}
+                  accessible={false}
+                />
+              )}
             </View>
           )}
           <View style={styles.copy}>
@@ -257,7 +259,6 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 12, paddingBottom: 12, paddingTop: 14 },
   sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sourceTile: { width: 56, height: 56, flexShrink: 0, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
-  faviconProbe: { position: 'absolute', width: 32, height: 32, opacity: 0 },
   favicon: { width: 32, height: 32 },
   copy: { flex: 1, minWidth: 0 },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 2 },

@@ -28,7 +28,7 @@ interface Chip {
 
 const CHIPS: Chip[] = [
   { get label() { return _translateCopy("copy.f4b92103156d", { defaultValue: "What's new?" }); }, action: { kind: 'prompt', get text() { return _translateCopy("copy.fcb915eabe62", { defaultValue: "What's new on Riftn?" }); } } },
-  { label: '✨', labelKey: 'creator.presets', action: { kind: 'templates' } },
+  { label: 'presets', labelKey: 'creator.presets', action: { kind: 'templates' } },
   { get label() { return _translateCopy("copy.9d5c64ebd6a0", { defaultValue: "Make Riftn Poster" }); }, action: { kind: 'poster' } },
   { get label() { return _translateCopy("copy.768e8893617f", { defaultValue: "Generate image" }); }, action: { kind: 'prompt', text: 'Generate an image of ' } },
   { get label() { return _translateCopy("copy.816013054aa7", { defaultValue: "Edit image" }); }, action: { kind: 'edit-image' } },
@@ -51,7 +51,7 @@ const QuickActionChips: React.FC<QuickActionChipsProps> = ({ onAction }) => {
       style={s.wrapper}
     >
       {CHIPS.map((chip) => {
-        const label = chip.labelKey ? `${chip.label} ${t(chip.labelKey)}` : chip.label;
+        const label = chip.labelKey ? t(chip.labelKey) : chip.label;
         return (
         <TouchableOpacity
           key={chip.label}

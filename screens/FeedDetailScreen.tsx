@@ -2009,7 +2009,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         <AuthorThreadBlock
           entries={authorThreadEntries}
           renderRow={(c) => renderCommentItem({ item: c })}
-          summarize={(c) => (c.content || "").trim() || (c.imageUrl || c.gifUrl ? "🖼" : c.videoUrl ? "🎬" : c.audioUrl ? "🎙" : "")}
+          summarize={(c) => (c.content || "").trim() || (c.imageUrl || c.gifUrl ? t("dm.photo") : c.videoUrl ? t("dm.video") : c.audioUrl ? t("dm.voiceNote") : "")}
           author={authorThreadTools}
         />
       )}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { tools, saveKinds, CHAT_LIMIT } from "../../libs/community-tools";
 import { useCommunityTools, type ChatToolsProps } from "../../libs/use-community-tools";
+import { Tick } from "../ui/TickRow";
 
 function Action({ label, perform, disabled = false, hint }: { label: string; perform: () => void; disabled?: boolean; hint?: string }) {
   return (
@@ -54,7 +55,7 @@ export default function CommunityChatTools(props: ChatToolsProps) {
           <Text accessibilityLiveRegion="polite" style={styles.hint}>{action.error || copy.hint}</Text>
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: props.cleanOnSend }}
             onPress={props.toggleCleaning} style={styles.button}>
-            <Text style={styles.label}>{props.cleanOnSend ? "☑ " : "☐ "}{extra.privacy}</Text>
+            <View style={styles.row}><Tick checked={props.cleanOnSend} /><Text style={styles.label}>{extra.privacy}</Text></View>
           </Pressable>
           <View style={styles.row}>
             <Text style={styles.label}>{extra.sprint}</Text>
@@ -85,7 +86,7 @@ export default function CommunityChatTools(props: ChatToolsProps) {
               {line.kind === "task" && (
                 <Pressable accessibilityRole="checkbox" accessibilityLabel={line.value}
                   accessibilityState={{ checked: !!line.done }} onPress={() => action.check(i)} style={styles.button}>
-                  <Text style={styles.label}>{line.done ? "☑" : "☐"}</Text>
+                  <Tick checked={!!line.done} />
                 </Pressable>
               )}
               <Pressable style={styles.line} accessibilityRole="button" accessibilityState={{ expanded: detail === i }}

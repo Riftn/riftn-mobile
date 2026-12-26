@@ -6,7 +6,8 @@
  * or no; a co-author can step off. Same rules and copy as the web sheet.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "./PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import PrimaryButton from "../ui/PrimaryButton";
@@ -127,7 +128,7 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
         <Text className="font-semibold" style={{ color: "#F9FBFF", fontSize: 18 }}>{title}</Text>
         {hint ? <Text style={{ color: "#A6A9AC", fontSize: 14, lineHeight: 20 }}>{hint}</Text> : null}
 
-        {!loaded && <ActivityIndicator style={{ marginVertical: 24 }} color="#A6A9AC" />}
+        {!loaded && <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
 
         {loaded && !isCreator && state.invited && (
           <View style={{ flexDirection: "row", gap: 8, paddingTop: 8 }}>

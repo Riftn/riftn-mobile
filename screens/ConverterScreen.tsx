@@ -58,6 +58,7 @@ import {
 } from '../services/converter.service';
 import GlassModal from '../components/ui/GlassModal';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Tiles a creator has waved off, per install. Finished and failed imports
  * stay on the server for a day and a week respectively — long enough to be
@@ -863,7 +864,7 @@ function ConverterSession() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingTop: 4,
-          paddingBottom: insets.bottom + 32,
+          paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
         }}
       />
     </View>

@@ -43,19 +43,13 @@ interface CastToTvRowProps {
 const CastToTvRow: React.FC<CastToTvRowProps> = ({ onClose, color = "#E5E7EB" }) => {
   const { t } = useTranslation();
   const label = t("postOptions.castToTv", "Cast to TV");
-  const sublabel = Platform.OS === "ios"
-    ? t("postOptions.castIosDesc", "AirPlay to an Apple TV or smart TV")
-    : t("postOptions.castAndroidDesc", "Mirror your screen with Cast or Smart View");
 
   const body = (
     <>
       <View className="w-5 h-5 items-center justify-center mr-3">
         <Icon name="Cast" size={20} color={color} />
       </View>
-      <View className="flex-1">
-        <Text style={{ color }} className="text-[15px] font-medium">{label}</Text>
-        <Text className="text-theme-neutrals-500 text-xs mt-0.5">{sublabel}</Text>
-      </View>
+      <Text style={{ color }} className="flex-1 text-[15px] font-medium">{label}</Text>
     </>
   );
 

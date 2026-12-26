@@ -121,7 +121,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         <View style={{ gap: 4 }}>
           <Text className="text-white text-lg font-semibold">{title ?? t("mintChain.title", { defaultValue: "Mint post" })}</Text>
           <Text className="text-white/50 text-sm">
-            {t("mintChain.subtitle", { defaultValue: "Choose a chain. Prices are live and update every minute." })}
+            {t("mintChain.subtitle", { defaultValue: "Prices are live and update every minute." })}
           </Text>
         </View>
 

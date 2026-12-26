@@ -17,6 +17,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { openExternalLink } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { AI_APPS } from "../config/connect-ai";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 export default function ConnectGuideScreen() {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ export default function ConnectGuideScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("connect.guideTitle", { app })} />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         <PageSection>

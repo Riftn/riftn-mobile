@@ -5,13 +5,14 @@
  * classics), New on Riftn, search and Publish.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import { KitButton, PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
@@ -25,6 +26,7 @@ import ChapterCard from "../components/Books/ChapterCard";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
 import { holdPage } from "../libs/item-menu";
 import { RouteBusyMark } from "../context/RouteBusyContext";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Tab = "foryou" | "library" | "serials" | "classics";
 
@@ -233,7 +235,7 @@ export default function BooksScreen() {
     body = !feed || !list ? <ChaptersSkeleton /> : (
       <>
         {feed.length ? (
-          <View style={{ marginHorizontal: -12, marginTop: 8 }}>
+          <ChapterPane>
             {feed.map((item) => (
               <ChapterCard
                 key={`${item.book.id}-${item.chapter.no}`}
@@ -242,7 +244,7 @@ export default function BooksScreen() {
                 onUnlock={(it) => setUnlock({ book: it.book, chapterNo: it.chapter.no, chapterTitle: it.chapter.title, freeAt: it.chapter.freeAt })}
               />
             ))}
-          </View>
+          </ChapterPane>
         ) : null}
         {listBlock}
       </>
@@ -288,7 +290,7 @@ export default function BooksScreen() {
       </ScreenHeader>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#FFFFFF" />}
       >
@@ -317,24 +319,37 @@ export default function BooksScreen() {
   );
 }
 
+/** The shapes of what is coming, in the theme's own colour. */
+const bone = (width: number | `${number}%`, height: number, extra?: ViewStyle) => <SkeletonBlock style={{ width, height, borderRadius: 4, ...extra }} />;
+
+/** For you: the book you're reading, then a row of covers, each on its own pane. */
 function ShelfSkeleton() {
-  const c = useBookColors();
   return (
-    <View style={{ marginTop: 16 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <RouteBusyMark />
-      <View style={{ height: 13, width: 92, borderRadius: 4, backgroundColor: c.chipBg, marginBottom: 14 }} />
-      <View style={{ flexDirection: "row", gap: 16 }}>
-        <View style={{ width: 100, height: 150, borderRadius: 8, backgroundColor: c.chipBg }} />
-        <View style={{ flex: 1, justifyContent: "center", gap: 8 }}>
-          <View style={{ height: 16, width: "80%", borderRadius: 4, backgroundColor: c.chipBg }} />
-          <View style={{ height: 12, width: "60%", borderRadius: 4, backgroundColor: c.chipBg }} />
-          <View style={{ height: 42, width: "60%", borderRadius: 10, backgroundColor: c.chipBg, marginTop: 12 }} />
+      <ScenePane gutter={12} style={[styles.section, { marginTop: 16 }]}>
+        {bone(92, 13, { marginTop: 2, marginBottom: 10 })}
+        <View style={{ flexDirection: "row", gap: 16 }}>
+          {bone(100, 150, { borderRadius: 8 })}
+          <View style={{ flex: 1, justifyContent: "center" }}>
+            {bone("80%", 16)}
+            {bone("60%", 12, { marginTop: 8 })}
+            {bone("70%", 42, { marginTop: 14, borderRadius: 10 })}
+          </View>
         </View>
-      </View>
-      <View style={{ height: 13, width: 92, borderRadius: 4, backgroundColor: c.chipBg, marginTop: 24, marginBottom: 12 }} />
-      <View style={{ flexDirection: "row", gap: 12, overflow: "hidden" }}>
-        {[0, 1, 2, 3].map((i) => <View key={i} style={{ width: 84, height: 126, borderRadius: 8, backgroundColor: c.chipBg }} />)}
-      </View>
+      </ScenePane>
+      <ScenePane gutter={12} style={styles.section}>
+        {bone(92, 13, { marginTop: 2, marginBottom: 10 })}
+        <View style={{ flexDirection: "row", gap: 12, overflow: "hidden" }}>
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} style={{ width: 84 }}>
+              {bone(84, 126, { borderRadius: 8 })}
+              {bone("90%", 11, { marginTop: 10 })}
+              {bone("55%", 10, { marginTop: 22 })}
+            </View>
+          ))}
+        </View>
+      </ScenePane>
     </View>
   );
 }
@@ -343,42 +358,50 @@ function ShelfSkeleton() {
 function RowsSkeleton() {
   const c = useBookColors();
   return (
-    <ScenePane gutter={12} style={{ marginTop: 8 }}>
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <View key={i} style={[styles.bookRow, { borderBottomColor: c.hairline }]}>
-          <View style={{ width: 44, height: 66, borderRadius: 6, backgroundColor: c.chipBg }} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <View style={{ height: 14, width: "64%", borderRadius: 4, backgroundColor: c.chipBg }} />
-            <View style={{ height: 11, width: "44%", borderRadius: 4, backgroundColor: c.chipBg }} />
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ScenePane gutter={12} style={{ marginTop: 8 }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <View key={i} style={[styles.bookRow, { borderBottomColor: c.hairline }]}>
+            {bone(44, 66, { borderRadius: 6 })}
+            <View style={{ flex: 1, gap: 8 }}>
+              {bone("64%", 14)}
+              {bone("44%", 11)}
+            </View>
+            {bone(68, 32, { borderRadius: 8 })}
           </View>
-          <View style={{ width: 68, height: 32, borderRadius: 8, backgroundColor: c.chipBg }} />
-        </View>
-      ))}
-    </ScenePane>
+        ))}
+      </ScenePane>
+    </View>
   );
 }
 
 /** Serials: new chapters, each with its writer, cover and first lines. */
 function ChaptersSkeleton() {
   const c = useBookColors();
-  const bar = (width: `${number}%`, height: number, marginTop: number) => <View style={{ width, height, marginTop, borderRadius: 4, backgroundColor: c.chipBg }} />;
   return (
-    <View style={{ marginTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {[0, 1, 2].map((i) => (
-        <View key={i} style={{ paddingVertical: 12 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.chipBg }} />
-            <View style={{ flex: 1 }}>{bar("34%", 13, 0)}{bar("52%", 11, 7)}</View>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ChapterPane>
+        {[0, 1, 2].map((i) => (
+          <View key={i} style={{ padding: 12, borderBottomWidth: i < 2 ? StyleSheet.hairlineWidth : 0, borderBottomColor: c.hairline }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              {bone(32, 32, { borderRadius: 16 })}
+              <View style={{ flex: 1 }}>{bone("34%", 13)}{bone("52%", 11, { marginTop: 7 })}</View>
+            </View>
+            <View style={{ flexDirection: "row", gap: 12, marginTop: 12 }}>
+              {bone(58, 87, { borderRadius: 6 })}
+              <View style={{ flex: 1 }}>{bone("56%", 11, { marginTop: 3 })}{bone("88%", 15, { marginTop: 10 })}{bone("40%", 11, { marginTop: 12 })}</View>
+            </View>
+            {bone("100%", 13, { marginTop: 17 })}{bone("96%", 13, { marginTop: 10 })}{bone("70%", 13, { marginTop: 10 })}
           </View>
-          <View style={{ flexDirection: "row", gap: 12, marginTop: 12 }}>
-            <View style={{ width: 58, height: 87, borderRadius: 6, backgroundColor: c.chipBg }} />
-            <View style={{ flex: 1 }}>{bar("56%", 11, 3)}{bar("88%", 15, 10)}{bar("40%", 11, 12)}</View>
-          </View>
-          {bar("100%", 13, 17)}{bar("96%", 13, 10)}{bar("70%", 13, 10)}
-        </View>
-      ))}
+        ))}
+      </ChapterPane>
     </View>
   );
+}
+
+/** The new chapters bring their own side padding: edge to edge on the open page, one pane over a scene. */
+function ChapterPane({ children }: React.PropsWithChildren) {
+  return <View style={{ marginHorizontal: -12, marginTop: 8 }}><ScenePane edge>{children}</ScenePane></View>;
 }
 
 const styles = StyleSheet.create({

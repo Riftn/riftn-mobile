@@ -1,6 +1,7 @@
 /** Add to the ads balance from the app balance. $ buys Tokens first. */
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
@@ -22,7 +23,7 @@ interface Props { need?: number; onPaid: () => void; onBusy?: (busy: boolean) =>
 export function AdPay(props: Props) {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  if (config.isLoading) return <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />;
+  if (config.isLoading) return <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />;
   if (config.data?.enabled) return <TokenPay {...props} open={config.data.adsTopup === true} />;
   return (
     <View style={adStyles.form}>

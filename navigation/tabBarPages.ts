@@ -21,6 +21,8 @@ export const NO_TAB_BAR = new Set<string>([
   ScreenNames.ProfileTab,
   ScreenNames.SignIn,
   ScreenNames.SignInTv,
+  // Its Allow and Deny sit where the bar would be.
+  ScreenNames.ConnectApproval,
   ScreenNames.Upload,
   ScreenNames.UploadQueue,
   ScreenNames.EditProfile,

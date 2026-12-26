@@ -11,6 +11,7 @@ let mockAppLang = 'en';
 let mockSourceLang = '';
 let mockCaptionLoading = false;
 
+jest.mock('../../components/ui/SheetModal', () => ({ __esModule: true, default: 'Modal' }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Pressable: 'Pressable', Modal: 'Modal', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator',

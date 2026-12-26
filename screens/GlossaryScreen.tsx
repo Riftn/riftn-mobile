@@ -15,6 +15,7 @@ import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty, PageSection } from "../components/page/PageKit";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Plain text, or an i18n key for a line that has already been translated. */
 type Copy = string | { key: string };
@@ -110,7 +111,7 @@ const SECTIONS: GlossarySection[] = [
     entries: [
       { icon: "Users", get title() { return _translateCopy("copy.72507a1a8d13", { defaultValue: "Followers / following" }); }, get description() { return _translateCopy("copy.e7644429fdad", { defaultValue: "Follow other users to see their posts in your feed. Your follower count is displayed on your profile." }); } },
       { icon: "Bell", get title() { return _translateCopy("copy.788011833a5a", { defaultValue: "Notifications" }); }, get description() { return _translateCopy("copy.869506b2aea3", { defaultValue: "Alerts for likes, comments, tips, follows, and other activity related to your account." }); } },
-      { icon: "Send", get title() { return _translateCopy("copy.c61ca1c37c27", { defaultValue: "Direct Messages" }); }, get description() { return _translateCopy("copy.67581425b0e7", { defaultValue: "Private messages between users. Currently available on the mobile app with web support coming soon." }); } },
+      { icon: "Send", get title() { return _translateCopy("copy.c61ca1c37c27", { defaultValue: "Direct Messages" }); }, get description() { return _translateCopy("copy.0b8e6b0d0447", { defaultValue: "Private messages between users." }); } },
       { icon: "AtSign", get title() { return _translateCopy("copy.c15b93ef43c2", { defaultValue: "Mentions (@)" }); }, get description() { return _translateCopy("copy.0954e92b6ff1", { defaultValue: "Tag another user in a post or comment by typing @ followed by their username. They will receive a notification." }); } },
     ],
   },
@@ -211,7 +212,7 @@ export function GlossaryContent({ embedded = false }: { embedded?: boolean }) {
         ))
       ) : (
         <PageEmpty
-          icon={<View style={{ marginBottom: 12 }}><Icon name="Search" size={28} color="#52525B" /></View>}
+          icon="glossary"
           title={t("screens.noResultsFor", { query })}
         />
       )}
@@ -235,7 +236,7 @@ export function GlossaryContent({ embedded = false }: { embedded?: boolean }) {
 
       {embedded ? entries : (
         <ScrollView
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 8 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 8 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

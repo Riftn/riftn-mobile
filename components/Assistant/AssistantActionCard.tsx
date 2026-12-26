@@ -5,6 +5,7 @@
  */
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import { QueryClientContext } from '@tanstack/react-query';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -143,7 +144,7 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
   }, [load, initial]);
 
   if (error && !action) return <View style={s.card}><Text style={s.muted}>{error}</Text></View>;
-  if (!action) return <View style={[s.card, s.loading]}><ActivityIndicator color="rgba(255,255,255,0.6)" /></View>;
+  if (!action) return <View style={s.card}><PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 0 }} /></View>;
 
   const { kind, status, preview, result } = action;
   const draft = kind === 'request_post' ? preview.draft : undefined;
@@ -197,8 +198,8 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
               : t('assistantCards.planMany', { count, defaultValue: 'Plan {{count}} posts' })
             : kind === 'post_spacing'
             ? preview.gapMinutes
-              ? t('assistantCards.spacingOn', { gap: gapLabel(preview.gapMinutes, t), defaultValue: 'Space my posts: {{gap}} apart' })
-              : t('assistantCards.spacingOff', { defaultValue: 'Turn off Space my posts?' })
+              ? t('assistantCards.spacingOn', { gap: gapLabel(preview.gapMinutes, t), defaultValue: 'Space out my posts: {{gap}} apart' })
+              : t('assistantCards.spacingOff', { defaultValue: 'Stop spacing out my posts?' })
             : preview.allow
             ? t('assistantCards.allowChats', { defaultValue: 'Let the assistant read your chats?' })
             : t('assistantCards.stopChats', { defaultValue: 'Stop the assistant reading your chats?' });
@@ -328,8 +329,8 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
               ? t('assistantCards.doneReact', { count: result?.added ?? 0, defaultValue: 'Reacted to {{count}} posts' })
               : kind === 'post_spacing'
                 ? result?.gapMinutes
-                  ? t('assistantCards.doneSpacingOn', { defaultValue: 'Space my posts is on' })
-                  : t('assistantCards.doneSpacingOff', { defaultValue: 'Space my posts is off' })
+                  ? t('assistantCards.doneSpacingOn', { defaultValue: 'Your posts are now spaced out' })
+                  : t('assistantCards.doneSpacingOff', { defaultValue: 'Your posts go out right away again' })
               : kind === 'chat_access'
                 ? result?.allowed
                   ? t('assistantCards.doneAllow', { defaultValue: 'Allowed. Ask your question again.' })
@@ -363,7 +364,6 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
 
 const s = StyleSheet.create({
   card: { marginTop: 8, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.06)', padding: 12, gap: 10, alignSelf: 'stretch' },
-  loading: { height: 96, alignItems: 'center', justifyContent: 'center' },
   title: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
   body: { color: 'rgba(255,255,255,0.75)', fontSize: 12, lineHeight: 17, flexShrink: 1 },
   draft: { gap: 6 },

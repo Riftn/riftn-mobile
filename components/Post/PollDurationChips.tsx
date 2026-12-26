@@ -60,7 +60,6 @@ function PollDurationChips({ options, value, onChange, custom }: Props) {
         ...(selected ? null : { borderColor: idleEdge, backgroundColor: idleFill }),
       }}
     >
-      {selected && <Text className="text-theme-accent-foreground" style={{ fontSize: 12, fontWeight: "700" }}>{"✓"}</Text>}
       <Text
         className={selected ? "text-theme-accent-foreground" : undefined}
         style={{ fontSize: 12, fontWeight: "600", ...(selected ? null : { color: idleInk }) }}

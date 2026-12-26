@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { results, type ChoiceProps } from "../../libs/community-choices";
 import { formatCount } from "../../libs/format-count";
+import Icon from "../ui/Icon";
 
 export function CommunityChoices(props: ChoiceProps) {
   const [open, setOpen] = useState(false);
@@ -22,7 +23,8 @@ export function CommunityChoices(props: ChoiceProps) {
             <View pointerEvents="none" style={[styles.fill, { width: `${total ? votes / total * 100 : 0}%` }]} />
             <Text style={styles.label}>{key}</Text>
             <Text style={[styles.label, styles.option]}>{label}</Text>
-            <Text style={styles.label}>{mine ? "✓ " : ""}{formatCount(votes)}</Text>
+            {mine ? <Icon name="Check" size={14} color="#FFFFFF" /> : null}
+            <Text style={styles.label}>{formatCount(votes)}</Text>
           </Pressable>
         ))}
       </>}

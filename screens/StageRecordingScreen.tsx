@@ -26,7 +26,7 @@ import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { PageSection, ThemeIcon } from "../components/page/PageKit";
+import { PageEmpty, PageSection, ThemeIcon } from "../components/page/PageKit";
 import StageCoverArt from "../components/Stages/StageCoverArt";
 import StageRecordingPlayer from "../components/Stages/StageRecordingPlayer";
 import { HostRow, formatStageDate, stageDuration } from "../components/Stages/StageCards";
@@ -117,7 +117,7 @@ export default function StageRecordingScreen() {
       <View className="bg-theme-neutrals-900" style={[styles.root, theme === 'glass' && { backgroundColor: 'transparent' }]}>
         <ScreenHeader icon="stages" title={t("stages.stageRecording")} />
         <View style={styles.center}>
-          {isLoading ? <DeHubLoader size={56} /> : <Icon name="Mic" size={40} color="#3F3F46" />}
+          {isLoading ? <DeHubLoader size={56} /> : <PageEmpty icon="stages" title={t("live.replayFailed", { defaultValue: "Recording unavailable" })} />}
         </View>
       </View>
     );

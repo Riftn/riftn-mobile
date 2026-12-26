@@ -1,10 +1,10 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useTranslation } from "react-i18next";
-import Icon from "../ui/Icon";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { LATE_ROW_HOLD_MS, RouteBusyContext, useRouteBusy } from "../../context/RouteBusyContext";
+import EmptyArt from "../ui/EmptyArt";
 
 /**
  * What a profile tab shows under the profile's top while it has no rows.
@@ -69,7 +69,7 @@ export function ProfileTabError({ message, onRetry }: { message?: string | null;
   const { t } = useTranslation();
   return (
     <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-      <Icon name="WifiOff" size={48} color="#808089" />
+      <EmptyArt icon="profile" />
       <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{message || t("common.failedToLoad")}</Text>
       <Pressable
         onPress={onRetry}

@@ -21,10 +21,9 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   ScrollView,
-  ActivityIndicator,
-} from "react-native";
+  } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
 import ShoppingBag from "lucide-react-native/dist/esm/icons/shopping-bag";
@@ -39,6 +38,8 @@ import {
 } from "../../hooks/useStreamShopping";
 import type { StreamProduct } from "../../hooks/useStreamShopping";
 import { useMyListings } from "../../hooks/useStores";
+import SheetModal from "../ui/SheetModal";
+import SheetGlass from "../ui/SheetGlass";
 
 // The sheet's small pill buttons are about 25pt tall. No slop to the right:
 // each has another control beside it there.
@@ -89,16 +90,14 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
     return (
       <View
         key={product.id}
-        className={`flex-row items-center p-2 mb-2 rounded-2xl border ${
-          isPinned ? "border-white/30 bg-white/10" : "border-white/10 bg-white/5"
-        }`}
+        className={`flex-row items-center p-2 mb-1 rounded-lg ${isPinned ? "bg-white/10" : ""}`}
       >
         <Thumb uri={product.store_listings?.images?.[0]} size={44} />
         <View className="flex-1 mx-2.5">
           <Text className="text-white text-xs" numberOfLines={1}>
             {product.store_listings?.title}
           </Text>
-          <Text className="text-zinc-500 text-[10px] mt-0.5">
+          <Text className="text-zinc-400 text-xs mt-0.5">
             ${effectivePrice(product)}
             {product.live_price != null ? `  ·  ${t("live.livePrice")}` : ""}
             {soldOut ? `  ·  ${t("live.soldOut")}` : ""}
@@ -117,7 +116,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
         >
           <Radio size={11} color={isPinned ? "#09090B" : "#d4d4d8"} />
           <Text
-            className={`text-[10px] font-bold uppercase ml-1 ${
+            className={`text-xs font-semibold ml-1 ${
               isPinned ? "text-[#09090B]" : "text-zinc-300"
             }`}
           >
@@ -151,9 +150,10 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
         ) : null}
       </TouchableOpacity>
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View className="flex-1 justify-end dark-surface bg-black/60">
-          <View className="bg-zinc-900 rounded-t-3xl border-t border-white/10 px-4 pt-4 pb-8 max-h-[75%]">
+      <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
+        <View className="flex-1 justify-end dark-surface">
+          <View className="overflow-hidden rounded-t-[20px] px-4 pt-4 pb-8 max-h-[75%]">
+            <SheetGlass />
             <View className="flex-row items-center justify-between mb-4">
               <Text className="text-white font-semibold text-base">
                 {adding ? t("live.shopAddToStream") : t("live.shopTitle")}
@@ -177,7 +177,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
             <ScrollView>
               {adding ? (
                 isLoading ? (
-                  <ActivityIndicator size="small" color="#a1a1aa" style={{ marginVertical: 24 }} />
+                  <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
                 ) : !available.length ? (
                   <Text className="text-zinc-500 text-xs text-center py-8">
                     {listings.length
@@ -188,14 +188,14 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
                   available.map((listing) => (
                     <View
                       key={listing.id}
-                      className="flex-row items-center p-2 mb-2 rounded-2xl border border-white/10 bg-white/5"
+                      className="flex-row items-center p-2 mb-1"
                     >
                       <Thumb uri={listing.images?.[0]} size={44} />
                       <View className="flex-1 mx-2.5">
                         <Text className="text-white text-xs" numberOfLines={1}>
                           {listing.title}
                         </Text>
-                        <Text className="text-zinc-500 text-[10px] mt-0.5">${listing.price}</Text>
+                        <Text className="text-zinc-400 text-xs mt-0.5">${listing.price}</Text>
                       </View>
                       <TouchableOpacity
                         onPress={() => attach.mutate({ listingId: listing.id })}
@@ -218,7 +218,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </SheetModal>
     </>
   );
 }

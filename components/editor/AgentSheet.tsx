@@ -9,7 +9,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * and applies the result as one undo step.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,6 +21,8 @@ import { shotTime } from "../../libs/editor/shots";
 import type { GenerationDraft } from "../../libs/editor/generationDraft";
 import type { ProjectSnapshot } from "../../libs/editor/types";
 import AssemblyReview from "./AssemblyReview";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 export interface ChatEntry {
   id: string;
@@ -101,15 +103,16 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
   ];
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       {/* The modal window is edge-to-edge, so Android neither resizes it for
           the keyboard nor keeps it off the nav bar. The keyboard view fills the
           modal so its size never changes, and the sheet and its list shrink
           to keep the input above the keys. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <Pressable className="flex-1 bg-black/40" onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} />
-        <DraggableSheet onPullClose={onClose} className="rounded-t-3xl bg-theme-neutrals-800 px-4 pt-4" style={{ maxHeight: 560, flexShrink: 1, paddingBottom: kbUp ? 0 : insets.bottom }}>
+        <Pressable className="flex-1" onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} />
+        <DraggableSheet onPullClose={onClose} className="overflow-hidden rounded-t-[20px] px-4 pt-4" style={{ maxHeight: 560, flexShrink: 1, paddingBottom: kbUp ? 0 : insets.bottom }}>
+          <DrawerSurface />
           <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
             <Icon name="Sparkles" size={18} color="#fff" />
             <Text className="flex-1 text-white text-base font-semibold">{t("editor.agent.introTitle")}</Text>
@@ -129,7 +132,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
               <>
                 <Text className="text-theme-neutrals-300 text-sm">{t("editor.agent.introBody")}</Text>
                 {suggestions.map((s) => (
-                  <Pressable key={s} onPress={() => send(s)} accessibilityRole="button" className="rounded-xl border border-white/15 px-3 py-2">
+                  <Pressable key={s} onPress={() => send(s)} accessibilityRole="button" className="min-h-11 justify-center">
                     <Text className="text-white text-sm">{s}</Text>
                   </Pressable>
                 ))}
@@ -271,6 +274,6 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
         </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 }

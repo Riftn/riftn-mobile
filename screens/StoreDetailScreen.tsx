@@ -37,6 +37,7 @@ import { KitButton, PageEmpty } from "../components/page/PageKit";
 import { SHOW_TILE, ShowArtwork, ShowHero, ShowHeroButton, ShowHeroText, ShowHeroTitle, ShowShelf } from "../components/page/Showroom";
 import { ListingTile } from "../components/Stores/ListingTile";
 import { useStoreById, useStoreListings, type StoreListing } from "../hooks/useStores";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const GRID_GAP = 12;
 const H_PADDING = 16;
@@ -193,7 +194,7 @@ export default function StoreDetailScreen() {
           renderItem={grouped ? (renderGroup as any) : (renderItem as any)}
           contentContainerStyle={{
             paddingHorizontal: H_PADDING,
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
             gap: 16,
           }}
           showsVerticalScrollIndicator={false}

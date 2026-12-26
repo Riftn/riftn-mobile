@@ -28,6 +28,7 @@ import { setPendingChatLink } from "../libs/chatMessageLink";
 import { storageImage } from "../libs/cdnImage";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const GAP = 6;
 const SIDE = 16;
@@ -134,7 +135,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
           keyExtractor={(i) => i.id}
           numColumns={3}
           columnWrapperStyle={{ gap: GAP }}
-          contentContainerStyle={{ paddingHorizontal: SIDE, gap: GAP, paddingBottom: insets.bottom + 24 }}
+          contentContainerStyle={{ paddingHorizontal: SIDE, gap: GAP, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           onEndReached={() => { if (media.hasNextPage && !media.isFetchingNextPage) void media.fetchNextPage(); }}
           onEndReachedThreshold={PAGE_LEAD}
           renderItem={({ item }) => (

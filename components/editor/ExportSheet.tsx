@@ -7,7 +7,7 @@ import SectionExportPicker from "./SectionExportPicker";
 import type { DesignPageSection } from "../../libs/editor/pageDetails";
 import { pageFilenamePatternError } from "../../libs/editor/pageFilenamePattern";
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,6 +16,8 @@ import { Chip } from "./EditorPanels";
 import { GIF_CONTENT_LIMIT } from "../../libs/editor/gif";
 import type { ExportScope } from "../../libs/editor/exportRanges";
 import { parsePageExportOrder, type PageExportScope } from "../../libs/editor/pageExports";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 export default function ExportSheet(props: {
   visible: boolean;
@@ -79,11 +81,12 @@ export default function ExportSheet(props: {
     else props.onExport(format === "jpeg" ? "jpeg" : "png", target, effectivePageScope, format === "png" && transparent, filenamePattern, jpegQuality);
   };
   return (
-    <Modal visible={props.visible} transparent animationType="slide" onRequestClose={props.onCancel}>
+    <SheetModal visible={props.visible} onRequestClose={props.onCancel}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-      <Pressable className="flex-1 bg-black/60" onPress={props.onCancel} accessibilityRole="button" accessibilityLabel={t("common.close")} />
+      <Pressable className="flex-1" onPress={props.onCancel} accessibilityRole="button" accessibilityLabel={t("common.close")} />
       {/* The modal draws behind the nav bar (edge-to-edge), so the sheet pays the inset itself. */}
-      <DraggableSheet onPullClose={props.onCancel} enabled={!props.busy} className="rounded-t-3xl bg-theme-neutrals-800 p-5" style={{ maxHeight: "90%", flexShrink: 1, paddingBottom: insets.bottom + 20 }}>
+      <DraggableSheet onPullClose={props.onCancel} enabled={!props.busy} className="overflow-hidden rounded-t-[20px] p-5" style={{ maxHeight: "90%", flexShrink: 1, paddingBottom: insets.bottom + 20 }}>
+        <DrawerSurface />
         <SheetScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 14 }}>
         <Text className="text-white text-lg font-semibold">{t("editor.app.export")}</Text>
         <View>
@@ -161,6 +164,6 @@ export default function ExportSheet(props: {
         </SheetScrollView>
       </DraggableSheet>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 }

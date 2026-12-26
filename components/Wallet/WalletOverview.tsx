@@ -282,7 +282,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     <GlassModal visible={receive} onClose={() => setReceive(false)} presentation="bottom" scrollable>
       <View style={s.sheet}>
         <Text style={s.title}>{t('wallet.receiveTokens')}</Text>
-        {wallet.solanaAddress && <PageTabs value={receiveNetwork} onChange={setReceiveNetwork} tabs={[{ id: 'evm', label: t('wallet.evmAddressLabel') }, { id: 'solana', label: 'Solana' }]} />}
+        {wallet.solanaAddress && <PageTabs style={{ paddingHorizontal: 0 }} value={receiveNetwork} onChange={setReceiveNetwork} tabs={[{ id: 'evm', label: t('wallet.evmAddressLabel') }, { id: 'solana', label: 'Solana' }]} />}
         <Text style={s.muted}>{t(receiveNetwork === 'solana' ? 'wallet.solanaAddressHint' : 'wallet.receiveDescription')}</Text>
         {!!receiveAddress && <AddressQr address={receiveAddress} />}
         <Text selectable style={s.address}>{receiveAddress}</Text>
@@ -374,7 +374,7 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
   return <GlassModal visible onClose={onClose} presentation="bottom" scrollable>
     <View style={s.sheet}>
       <Text style={s.title}>{t('wallet.importCustomToken')}</Text>
-      <PageTabs value={chain} onChange={id => { setChain(id); setToken(null); setError(''); }} tabs={WALLET_CHAINS.map(item => ({ id: String(item.id), label: item.name }))} />
+      <PageTabs style={{ paddingHorizontal: 0 }} value={chain} onChange={id => { setChain(id); setToken(null); setError(''); }} tabs={WALLET_CHAINS.map(item => ({ id: String(item.id), label: item.name }))} />
       <TextInput accessibilityLabel={t('wallet.tokenContractAddress')} placeholder={t('wallet.tokenContractAddress')} placeholderTextColor="#999" value={address} onChangeText={value => { setAddress(value); setToken(null); }} editable={!busy} autoCapitalize="none" autoCorrect={false} style={[s.input, FIELD_TEXT]} />
       {!!error && <Text style={s.error}>{error}</Text>}
       {token && <Text style={s.label}>{token.name} · {tokenLabel(token.symbol)} · {token.decimals} {t('wallet.decimals')}</Text>}

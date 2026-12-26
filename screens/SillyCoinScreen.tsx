@@ -47,6 +47,7 @@ import {
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName, personHandle } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -628,7 +629,7 @@ const SillyCoinScreen = () => {
           </Pressable>
         )}
       />
-      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} keyboardShouldPersistTaps="handled">
         {isLoading && wallet ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (

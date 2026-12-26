@@ -1,5 +1,6 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
+jest.mock('../../components/ui/SheetModal', () => ({ __esModule: true, default: 'Modal' }));
 jest.mock('../../components/ui/CustomSwitch', () => ({ __esModule: true, default: require('react-native').Switch }));
 jest.mock('@react-navigation/native', () => ({ NavigationRouteContext: require('react').createContext(undefined) }));
 import React from 'react';
@@ -10,6 +11,7 @@ import AgentSheet from '../../components/editor/AgentSheet';
 
 jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: 'GestureRoot' }));
 jest.mock('../../components/ui/DraggableSheet', () => ({ __esModule: true, default: 'View', SheetScrollView: 'ScrollView' }));
+jest.mock('../../components/ui/SheetGlass', () => ({ __esModule: true, default: () => null, DrawerSurface: () => null }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TextInput: 'TextInput', Modal: 'Modal',

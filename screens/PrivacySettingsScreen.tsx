@@ -76,6 +76,7 @@ import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
 import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, TIP_NAME_VISIBILITY_KEY, VISITS_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic, tipNameShown, visitsArePublic } from '../libs/profile-privacy';
 import { useRtlRows } from '../libs/rtl-rows';
+import EmptyArt from '../components/ui/EmptyArt';
 
 const logger = createLogger('PrivacySettings');
 
@@ -1210,7 +1211,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           </View>
           {requests.length === 0 && !requestsLoading ? (
             <View className="flex-1 items-center justify-center py-12">
-              <Icon name="UserPlus" size={36} color="#4b5563" />
+              <EmptyArt icon="accounts" />
               <Text className="text-theme-neutrals-500 text-sm mt-3">{t('settings.noPendingRequests')}</Text>
             </View>
           ) : (

@@ -455,7 +455,7 @@ const LandIn = memo(function LandIn({ lineKey, landed, glow, children }: { lineK
   useEffect(() => {
     if (again) return;
     landed.add(lineKey);
-    rise.value = withSpring(1, { damping: 18, stiffness: 200 });
+    rise.value = withSpring(1, { damping: 28, stiffness: 200 });
     if (glow) shine.value = withDelay(200, withTiming(0, { duration: 1600 }));
   }, [again, glow, landed, lineKey, rise, shine]);
   // Fades in where it lands. No slide: a line still sliding was drawn over

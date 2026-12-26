@@ -1,9 +1,10 @@
 import React from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { KitButton, PageSection, ThemeIcon, useKitColors } from "../page/PageKit";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import { getTokenLaunchStatus, isValidLaunchEmail, joinTokenLaunch } from "../../services/token-launch.service";
 
 /** Remembered on the device too, so a slow network never asks twice. */
@@ -94,7 +95,10 @@ export default function TokenLaunchNotify() {
           <>
             <Text className="text-theme-neutrals-400" style={styles.body}>{t("tokenLaunch.riftStatus")}</Text>
             {loading ? (
-              <ActivityIndicator style={{ marginTop: 20 }} color="#A1A1AA" />
+              <View style={styles.form}>
+                <SkeletonBlock style={{ height: 44, borderRadius: radius }} />
+                <SkeletonBlock style={{ height: 42, borderRadius: radius }} />
+              </View>
             ) : accountEmail ? (
               <View style={styles.form}>
                 <KitButton label={busy ? "…" : t("tokenLaunch.notifyMe")} onPress={() => void submit(true)} disabled={busy} />

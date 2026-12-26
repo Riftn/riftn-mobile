@@ -44,6 +44,7 @@ import {
 
   type WorkDispute,
 } from "../hooks/useWork";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Draft = { worker: string; poster: string; notes: string; workerAddr: string; pay: boolean };
 
@@ -245,7 +246,7 @@ export default function WorkDisputesScreen() {
       <ScreenHeader title={t("work.disputesTitle")} icon="governance" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
-          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

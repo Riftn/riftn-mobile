@@ -166,7 +166,7 @@ export function WhaleLocked({ whale }: { whale: WhaleChat }) {
   return (
     <View testID="whale-locked" style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, overflow: "hidden" }}>
       <WhaleDecoyChat />
-      <View style={{ alignItems: "center", gap: 12, borderRadius: 24, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 32, paddingVertical: 28 }}>
+      <View style={{ alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 32, paddingVertical: 28 }}>
         <FlukeIcon size={56} color="#FFFFFF" />
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{whale.community?.name}</Text>
         <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>

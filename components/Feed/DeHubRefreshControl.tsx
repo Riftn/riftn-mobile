@@ -21,12 +21,17 @@ export const DeHubRefreshControl = ({
   useEffect(() => {
     if (home?.enabled && onRefresh) return home.register(onRefresh);
   }, [home, onRefresh]);
+  // Lists also load again by themselves (coming back to a page, a new filter).
+  // Told about those, the iPhone opens the pull gap and the whole list drops.
+  const [pulled, setPulled] = useState(false);
+  useEffect(() => { if (!refreshing) setPulled(false); }, [refreshing]);
+  const pull = onRefresh && (() => { setPulled(true); onRefresh(); });
   return (
   <RefreshControl
     {...rest}
     enabled={home?.enabled ? false : rest.enabled}
-    refreshing={home?.enabled ? false : refreshing}
-    onRefresh={onRefresh}
+    refreshing={!home?.enabled && pulled && refreshing}
+    onRefresh={pull}
     tintColor={HIDDEN}
     colors={[HIDDEN]}
     progressBackgroundColor={HIDDEN}

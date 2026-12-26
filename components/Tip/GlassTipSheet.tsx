@@ -1157,7 +1157,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                         {offerAd && user?.walletAddress ? (
                           // Seen from the start, pressed once the account is checked: coming in
                           // late it pushed the gifts up under the thumb.
-                          <View pointerEvents={privacyChecking ? "none" : "auto"}>
+                          <View collapsable={false} pointerEvents={privacyChecking ? "none" : "auto"}>
                             <CreatorSupportAd key={tokenId} postId={tokenId} wallet={user.walletAddress} quiet />
                           </View>
                         ) : null}
@@ -1450,7 +1450,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
               /* Sent: the person it went to, with a tick. */
               <View style={styles.successWrap}>
                 <Animated.View
-                  entering={ZoomIn.duration(400).springify().damping(12)}
+                  entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))}
                   style={styles.sentFace}
                 >
                   <SocialAvatar address={toAddress} uri={recipientAvatar} size={72} name={recipientLabel} />

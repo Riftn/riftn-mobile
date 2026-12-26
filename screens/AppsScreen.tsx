@@ -42,6 +42,7 @@ import { toastError, toastSuccess } from "../libs";
 import env from "../config/env";
 import { ARCADE_GAMES } from "../config/arcade-games";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type WallApp = {
   key: string;
@@ -258,7 +259,7 @@ export default function AppsScreen() {
         }
       />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffffff" />}
       >

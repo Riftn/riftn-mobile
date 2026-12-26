@@ -1,12 +1,12 @@
 import React from "react";
 import {
-  ActivityIndicator,
   Image,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation as _useCopy } from "react-i18next";
 import {
   COIN_CHAIN_NAMES,
@@ -73,11 +73,7 @@ const CoinPayList: React.FC<{
         })}
       </Text>}
       {coins.length === 0 ? (
-        <ActivityIndicator
-          size="small"
-          color="#A6A9AC"
-          style={{ paddingVertical: 12 }}
-        />
+        <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : (
         coins.map((coin) => {
           const key = coinKey(coin);

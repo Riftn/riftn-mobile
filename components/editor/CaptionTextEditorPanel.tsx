@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { captionTime, type CaptionTextPlan } from "../../libs/editor/captionText";
 import { useCaptionTextEditor } from "../../libs/editor/useCaptionTextEditor";
 import type { ProjectSnapshot, TextClip } from "../../libs/editor/types";
+import { Tick } from "../ui/TickRow";
 
 export default function CaptionTextEditorPanel({ project, disabled, onApply, onSeek }: {
   project: ProjectSnapshot; disabled: boolean; onApply: (plan: CaptionTextPlan) => boolean; onSeek: (clip: TextClip) => void;
@@ -20,7 +21,7 @@ export default function CaptionTextEditorPanel({ project, disabled, onApply, onS
       <TextInput accessibilityLabel={t("editor.captions.findText", { defaultValue: "Find in captions" })} placeholder={t("editor.captions.findText", { defaultValue: "Find in captions" })} placeholderTextColor="#777" value={editor.query} maxLength={20000} editable={!editor.blocked} onChangeText={editor.setQuery} className="rounded-xl border border-white/10 bg-theme-background p-3 text-white" />
       <TextInput accessibilityLabel={t("editor.captions.replaceText", { defaultValue: "Replace with" })} placeholder={t("editor.captions.replaceText", { defaultValue: "Replace with" })} placeholderTextColor="#777" value={editor.replacement} maxLength={20000} editable={!editor.blocked} onChangeText={editor.setReplacement} className="rounded-xl border border-white/10 bg-theme-background p-3 text-white" />
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: editor.matchCase }} disabled={editor.blocked} onPress={() => editor.setMatchCase(value => !value)} className={button}>
-        <Text className="text-white">{editor.matchCase ? "✓ " : "○ "}{t("editor.captions.matchCase", { defaultValue: "Match case" })}</Text>
+        <View className="flex-row items-center gap-3"><Tick checked={editor.matchCase} /><Text className="text-white">{t("editor.captions.matchCase", { defaultValue: "Match case" })}</Text></View>
       </Pressable>
       <Pressable accessibilityRole="button" disabled={editor.blocked || !editor.replaceCount} onPress={editor.replace} className={button} style={{ opacity: editor.blocked || !editor.replaceCount ? 0.4 : 1 }}>
         <Text className="text-white">{t("editor.captions.replaceCount", { defaultValue: "Replace in {{total}} captions", total: editor.replaceCount })}</Text>

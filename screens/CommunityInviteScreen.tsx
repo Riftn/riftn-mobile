@@ -12,9 +12,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
@@ -24,7 +22,7 @@ import { storageImageSource } from "../libs/cdnImage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useFlatPage } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import { theme } from "../theme";
 import { useAuthActions } from "../context/AuthContext";
@@ -36,7 +34,10 @@ import { memberCountLabel } from "../libs/member-count";
 import { toastError, toastSuccess } from "../libs/toast";
 import type { CommunityInvitePreview } from "../types/community";
 import CommunityDescription from "../components/Communities/CommunityDescription";
-import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { ButtonLoader } from "../components/DeHubLoader";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
+import { RouteBusyMark } from "../context/RouteBusyContext";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const CommunityInviteScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -46,6 +47,7 @@ const CommunityInviteScreen: React.FC = () => {
   const code: string = route.params?.code || "";
   const walletAddress = useWalletAddress();
   const { requireAuth } = useAuthActions();
+  const flat = useFlatPage();
 
   const [preview, setPreview] = useState<CommunityInvitePreview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -131,8 +133,17 @@ const CommunityInviteScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <View className="flex-1 items-center justify-center">
-          <PageContentSkeleton />
+        <RouteBusyMark />
+        <View accessible accessibilityRole="progressbar" accessibilityLabel={t("common.loading")}>
+          <SkeletonBlock style={styles.bannerWrap} />
+          <SkeletonBlock style={styles.avatarShape} />
+          <ScenePane style={flat ? undefined : styles.words}>
+            <View style={styles.wordsShape}>
+              <SkeletonBlock style={{ width: "52%", height: 20 }} />
+              <SkeletonBlock style={{ width: "30%", height: 12 }} />
+              <SkeletonBlock style={{ width: "88%", height: 12 }} />
+            </View>
+          </ScenePane>
         </View>
       </View>
     );
@@ -183,7 +194,7 @@ const CommunityInviteScreen: React.FC = () => {
   return (
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader title={preview.name || t("communities.title")} />
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 48 }}>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}>
         <View style={styles.bannerWrap}>
           {preview.banner_url ? (
             <Image source={storageImageSource(preview.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
@@ -205,7 +216,7 @@ const CommunityInviteScreen: React.FC = () => {
           </View>
         </View>
 
-        <View className="px-4 pt-12">
+        <ScenePane style={flat ? undefined : styles.words}><View className="px-4 pt-12 pb-4">
           <Text className="text-white text-xl font-bold" numberOfLines={2}>
             {preview.name || t("communities.title")}
           </Text>
@@ -217,17 +228,13 @@ const CommunityInviteScreen: React.FC = () => {
             <CommunityDescription text={preview.description} className="text-zinc-300 text-sm mt-3 leading-5" />
           )}
 
-          <TouchableOpacity
-            style={[styles.actionBtn, joining && styles.btnDisabled]}
+          <KitButton
+            style={styles.join}
+            label={joinLabel}
+            icon={joining ? <ButtonLoader size={16} /> : undefined}
             onPress={handleJoin}
             disabled={joining}
-          >
-            {joining ? (
-              <ActivityIndicator size="small" color="#000" />
-            ) : (
-              <Text style={styles.actionBtnText}>{joinLabel}</Text>
-            )}
-          </TouchableOpacity>
+          />
 
           {!!preview.requires_approval && (
             <Text className="text-zinc-500 text-xs mt-3">
@@ -236,39 +243,33 @@ const CommunityInviteScreen: React.FC = () => {
               })}
             </Text>
           )}
-        </View>
+        </View></ScenePane>
       </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  bannerWrap: { height: 140, position: "relative" },
+  // Above the words' pane, which the picture hangs over.
+  bannerWrap: { height: 140, position: "relative", zIndex: 1 },
+  words: { marginTop: 8 },
   banner: { width: "100%", height: "100%" },
   avatarOverlay: { position: "absolute", left: 16, bottom: -32 },
   avatarBox: {
     width: 72,
     height: 72,
     borderRadius: 12,
-    backgroundColor: "#111316",
+    backgroundColor: theme.colors.neutrals[800],
     borderWidth: 3,
-    borderColor: "#010305",
+    borderColor: theme.colors.neutrals[900],
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
   avatar: { width: "100%", height: "100%" },
-  actionBtn: {
-    marginTop: 20,
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  actionBtnText: { color: "#000", fontWeight: "700", fontSize: 14 },
-  btnDisabled: { opacity: 0.6 },
+  avatarShape: { position: "absolute", left: 16, top: 100, width: 72, height: 72, borderRadius: 12, zIndex: 2 },
+  wordsShape: { paddingHorizontal: 16, paddingTop: 52, paddingBottom: 20, gap: 10 },
+  join: { marginTop: 20 },
 });
 
 export default CommunityInviteScreen;

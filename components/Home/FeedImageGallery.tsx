@@ -1,9 +1,10 @@
 import { usePerfProbe } from "../../libs/perfTrace";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { galleryIndex, rememberGalleryIndex, subscribeGallery } from '../../libs/media-presentation';
 import { measureImageAspect, warmFeedImage } from '../common/SmartImage';
 import { useDataSaver } from '../../hooks/useDataSaver';
-import { InteractionManager, ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { InteractionManager, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { knownImageAspect, rememberImageAspect } from '../../hooks/useImageAspect';
 import { FEED_BENTO_RADIUS, fitFeedImageWithin } from '../../libs/feed-image-layout';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -76,7 +77,7 @@ function FeedImageGallery({ images, width, fallbackWidth, active, prioritizeMedi
   const viewport = useRef({ x: 0, width: fallbackWidth });
   const [visible, setVisible] = useState<number[]>([0, 1]);
   const { liteMode } = useDataSaver();
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = useUprightWindow();
   const { isMinimal } = useAppTheme();
   const bleed = useFeedBleed();
   const edgeToEdge = isMinimal || !!bleed;

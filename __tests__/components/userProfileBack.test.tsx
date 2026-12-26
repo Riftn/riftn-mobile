@@ -4,6 +4,7 @@ import UserProfileBottomSheet from '../../components/UserProfile/UserProfileBott
 
 jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: () => null, useCardFrost: () => false }));
 jest.mock("../../components/Profile/ProfilePane", () => ({ __esModule: true, default: ({ children }: { children: unknown }) => children, PROFILE_PANE_END: 16 }));
+jest.mock("../../navigation/RouteLoadingShell", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: () => null }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => false }));

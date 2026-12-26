@@ -382,7 +382,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
             style={[styles.minimalTab, { backgroundColor: minimalPage(isLight) }, indicatorStyle, hiddenUnderSearch]}
             pointerEvents="none"
           />}
-          <View style={[styles.navRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
+          <View collapsable={false} style={[styles.navRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
             <Pressable
               onPress={backMode ? onBackPress : onFilterPress}
               style={styles.minimalButton}
@@ -468,7 +468,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
           </Reanimated.View>}
           {skin?.brackets ? <HudBrackets color={skin.brackets} /> : null}
 
-          <View style={[styles.navRow, styles.pillRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
+          <View collapsable={false} style={[styles.navRow, styles.pillRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
             {/* Leading slot, web parity: filter toggle normally, the image
                 drawer's back arrow while that drawer is up. */}
             <Pressable

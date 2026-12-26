@@ -2308,7 +2308,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (index === null) {
       edgeBounce.value = withSequence(
         withTiming(direction * -28, { duration: 120 }),
-        withSpring(0, { damping: 14, stiffness: 220 }),
+        withSpring(0, { damping: 30, stiffness: 220 }),
       );
       return;
     }

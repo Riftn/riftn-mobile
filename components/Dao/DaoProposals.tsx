@@ -437,9 +437,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
           {t("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}
         </Text>
         {isLoading ? (
-          <View style={{ paddingVertical: 24, alignItems: "center" }}>
-            <PageContentSkeleton />
-          </View>
+          <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : isError ? (
           <Text style={[styles.reject, { textAlign: "center", paddingVertical: 20 }]}>
             {t("copy.794c8cef5f67", { defaultValue: "Could not load DAO proposals." })}

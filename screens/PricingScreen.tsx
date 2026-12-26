@@ -18,6 +18,7 @@ import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthActions } from "../context/AuthContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { tokenExamples } from "../libs/aiPlanOffers";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** 1,000 Tokens is $1. */
 const AMOUNTS_USD = [5, 20, 50, 100];
@@ -33,7 +34,7 @@ export default function PricingScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader title={t("nav.pricing")} icon="buy" />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <Text style={styles.title}>{t("pricing.payAsYouGo")}</Text>
           <Text style={styles.subtitle}>{t("pricing.payAsYouGoText")}</Text>

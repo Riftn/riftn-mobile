@@ -5,6 +5,8 @@ import { feedbackCopy } from '../../i18n/adFeedback';
 import { choices, showValue, week } from '../../libs/feedback';
 import { useInbox } from '../../hooks/useAdResponse';
 import { useAdCampaigns } from '../../hooks/useAds';
+import ThemePanel from '../ui/ThemePanel';
+import { useKitColors } from '../page/PageKit';
 
 interface Props {
   campaign: string | null;
@@ -15,6 +17,7 @@ interface Props {
 export function AdDashboard({ campaign, select, openInbox }: Props) {
   const { t, i18n } = useTranslation();
   const copy = feedbackCopy(i18n.language);
+  const { activeBg } = useKitColors();
   const metrics = copy.metrics;
   const campaigns = useAdCampaigns();
   const inbox = useInbox(campaign);
@@ -26,18 +29,18 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
   const notes = inbox.data?.pages.flatMap(page => page.notes) ?? [];
   const ctr = totals[0] ? (100 * totals[1] / totals[0]).toFixed(2) + '%' : '—';
   const ecpm = totals[0] ? showValue(2, 1000 * totals[2] / totals[0]) : '—';
-  return <View style={s.panel}>
+  return <ThemePanel frost style={s.panel}>
     <View style={s.row}>
       <Text style={s.title}>{openInbox ? copy.performance : copy.feedback}</Text>
       <Pressable accessibilityRole="button" style={s.button} disabled={inbox.isFetching} onPress={() => void inbox.refetch()}>
-        <Text style={s.muted}>{inbox.isFetching ? t('common.loading') : t('common.refresh')}</Text>
+        <Text style={s.muted}>{t('common.refresh')}</Text>
       </Pressable>
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       {[{ id: null, name: copy.all }, ...(campaigns.data ?? [])].map(c =>
         <Pressable key={c.id ?? 'all'} accessibilityRole="button" accessibilityState={{ selected: campaign === c.id }}
           style={[s.filter, campaign === c.id && s.selected]} onPress={() => select(c.id)}>
-          <Text style={s.text} numberOfLines={1}>{campaign === c.id ? '✓ ' : ''}{c.name}</Text>
+          <Text style={s.text} numberOfLines={1}>{c.name}</Text>
         </Pressable>)}
     </ScrollView>
     {inbox.isError && <Text accessibilityRole="alert" style={s.text}>{t('common.failedToLoad')} · {t('common.tryAgain')}</Text>}
@@ -59,7 +62,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
             accessibilityLabel={d.day + ' ' + showValue(metric, d.values[metric]) + ' ' + metrics[metric]}
             accessibilityState={{ selected: day === i }} style={s.day} onPress={() => setDay(i)}>
             <View style={s.column}>
-              <View style={[s.bar, { height: 96 * d.values[metric] / max, opacity: day === i ? 1 : 0.5 }]}/>
+              <View style={[s.bar, { backgroundColor: activeBg, height: 96 * d.values[metric] / max, opacity: day === i ? 1 : 0.5 }]}/>
             </View>
             <Text numberOfLines={1} adjustsFontSizeToFit style={[s.muted, day === i && s.active]}>{d.label}</Text>
           </Pressable>)}
@@ -69,7 +72,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
         <Text style={s.muted}>{copy.responses} · {totals[3]} · {copy.week} (UTC)</Text>
         {choices.map(key => <View key={key} style={s.row}>
           <Text style={[s.text,{ width: 110 }]}>{copy[key]}</Text>
-          <View style={s.track}><View style={[s.bar,{ height: 7, width: (100 * counts[key] / Math.max(1,totals[3]) + '%') as `${number}%` }]}/></View>
+          <View style={s.track}><View style={[s.bar,{ backgroundColor: activeBg, height: 7, width: (100 * counts[key] / Math.max(1,totals[3]) + '%') as `${number}%` }]}/></View>
           <Text style={s.text}>{counts[key]}</Text>
         </View>)}
       </>}
@@ -86,26 +89,26 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
       {!openInbox && inbox.hasNextPage && <Pressable accessibilityRole="button" disabled={inbox.isFetching} style={s.filter}
         onPress={() => void inbox.fetchNextPage()}><Text style={s.text}>{t('common.loadMore')}</Text></Pressable>}
     </>}
-  </View>;
+  </ThemePanel>;
 }
 
 const s = StyleSheet.create({
-  panel: { padding: 16, gap: 13, backgroundColor: '#101115', borderRadius: 18, marginVertical: 12 },
+  panel: { padding: 16, gap: 13, backgroundColor: '#101115', borderRadius: 16, marginVertical: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
-  cell: { flexBasis: '46%', flexGrow: 1, padding: 12, borderRadius: 12, backgroundColor: '#1b1d22', borderColor: '#292b30', borderWidth: 1, gap: 4 },
-  filter: { minHeight: 44, maxWidth: 250, paddingHorizontal: 13, borderRadius: 12, borderColor: '#393b42', borderWidth: 1, justifyContent: 'center' },
-  selected: { backgroundColor: '#38261e', borderColor: '#ff996f' },
-  title: { color: '#fafafa', fontWeight: '700', fontSize: 23, letterSpacing: -0.8 },
+  cell: { flexBasis: '46%', flexGrow: 1, padding: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, gap: 4 },
+  filter: { minHeight: 44, maxWidth: 250, paddingHorizontal: 13, borderRadius: 12, borderColor: 'rgba(255,255,255,0.16)', borderWidth: 1, justifyContent: 'center' },
+  selected: { backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.6)' },
+  title: { color: '#fafafa', fontWeight: '700', fontSize: 20 },
   value: { color: '#fafafa', fontWeight: '700', fontSize: 24, fontVariant: ['tabular-nums'] },
   heading: { color: '#fafafa', fontWeight: '700', fontSize: 16 },
   text: { color: '#f6f7fa', fontSize: 14, lineHeight: 20 },
   muted: { color: '#bec2cc', fontSize: 12, lineHeight: 18 },
   active: { color: '#fafafa', textDecorationLine: 'underline' },
   chart: { flexDirection: 'row', gap: 6 },
-  column: { justifyContent: 'flex-end', height: 100, borderBottomWidth: 1, borderBottomColor: '#383940' },
+  column: { justifyContent: 'flex-end', height: 100, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.14)' },
   day: { flex: 1, gap: 5, alignItems: 'stretch' },
-  track: { height: 7, backgroundColor: '#292b30', flex: 1, borderRadius: 4, overflow: 'hidden' },
-  bar: { backgroundColor: '#ff9468', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  note: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#383940', gap: 7, paddingTop: 13 },
+  track: { height: 7, backgroundColor: 'rgba(255,255,255,0.12)', flex: 1, borderRadius: 4, overflow: 'hidden' },
+  bar: { borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  note: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.14)', gap: 7, paddingTop: 13 },
   button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 },
 });

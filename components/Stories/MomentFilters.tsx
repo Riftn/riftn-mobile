@@ -9,7 +9,7 @@
  *     frame picture. Saved filters are public and get their own link.
  */
 import React, { useState } from "react";
-import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Slider from "@react-native-community/slider";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
@@ -138,6 +138,10 @@ export function FilterActions({ filter, onRemoved }: { filter: MadeFilter; onRem
       setBusy(false);
     }
   };
+  const askRemove = () => Alert.alert(t("madeFilters.deleteAsk", { defaultValue: "Delete this filter?" }), undefined, [
+    { text: t("common.cancel"), style: "cancel" },
+    { text: t("common.delete"), style: "destructive", onPress: () => void remove() },
+  ]);
   const report = (reason: string) => {
     setReporting(false);
     reportFilter(filter.id, reason)
@@ -156,7 +160,7 @@ export function FilterActions({ filter, onRemoved }: { filter: MadeFilter; onRem
           <Text style={styles.chipText}>{t("madeFilters.share", { defaultValue: "Share" })}</Text>
         </TouchableOpacity>
         {filter.mine ? (
-          <TouchableOpacity onPress={() => void remove()} disabled={busy} style={[styles.chip, styles.glass]} accessibilityRole="button">
+          <TouchableOpacity onPress={askRemove} disabled={busy} style={[styles.chip, styles.glass]} accessibilityRole="button">
             <Icon name="Trash2" size={16} color="#fca5a5" />
             <Text style={[styles.chipText, { color: "#fca5a5" }]}>{t("madeFilters.delete", { defaultValue: "Delete filter" })}</Text>
           </TouchableOpacity>

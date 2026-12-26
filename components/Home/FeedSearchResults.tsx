@@ -98,7 +98,7 @@ const ShimmerTile = ({ width, height, radius = 8, delay = 0, lens }: { width: nu
 /** Tiles fade up one after another; under the lens they grow out of it instead. */
 function tileEntering(order: number, lens?: boolean) {
   const delay = Math.min(order, 14) * 50;
-  return (lens ? ZoomIn.springify().damping(16).stiffness(170) : FadeInDown.duration(420).easing(Easing.out(Easing.cubic)))
+  return (lens ? ZoomIn.springify().damping(26).stiffness(170) : FadeInDown.duration(420).easing(Easing.out(Easing.cubic)))
     .delay(delay)
     .reduceMotion(ReduceMotion.System);
 }

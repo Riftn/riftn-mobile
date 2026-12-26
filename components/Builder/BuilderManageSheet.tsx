@@ -5,7 +5,8 @@
  * every saved version with one-tap restore.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -216,7 +217,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
         <View>
           <Text style={h}>{t("builder.manage.versions")}</Text>
           {versions === null ? (
-            <ActivityIndicator color="#fff" />
+            <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : versions.length === 0 ? (
             <Text style={dim}>{t("builder.manage.noVersions")}</Text>
           ) : (

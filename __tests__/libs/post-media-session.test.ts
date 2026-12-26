@@ -33,6 +33,22 @@ describe('post media sessions', () => {
     expect(hasPostVideoSession('clip')).toBe(false);
   });
 
+  it('keeps a player made for a card that takes long to reach the screen', () => {
+    const dispose = jest.fn();
+    const session = postMediaSession<any>('video:slow', dispose);
+    session.value = { pause: jest.fn() };
+    jest.advanceTimersByTime(6000);
+    expect(hasPostVideoSession('slow')).toBe(true);
+    const release = claimPostMedia('video:slow', session, {});
+    release();
+    jest.advanceTimersByTime(2000);
+    expect(dispose).toHaveBeenCalledTimes(1);
+    // A drawing that never reached the screen is still let go in the end.
+    postMediaSession<any>('video:dropped', dispose).value = { pause: jest.fn() };
+    jest.advanceTimersByTime(20000);
+    expect(hasPostVideoSession('dropped')).toBe(false);
+  });
+
   it('replays a tapped preview about to end, preserving an ordinary handoff or mid-clip tap', () => {
     const session = postMediaSession<any>('video:tapped', jest.fn());
     const player = { currentTime: 59.8, duration: 60, pause: jest.fn() };
@@ -76,7 +92,7 @@ describe('post media sessions', () => {
     expect(dispose).toHaveBeenCalledTimes(2);
     const abandoned = postMediaSession<any>('video:abandoned', dispose);
     abandoned.value = { pause: jest.fn() };
-    jest.advanceTimersByTime(2000);
+    jest.advanceTimersByTime(20000);
     expect(abandoned.value).toBeNull();
     expect(dispose).toHaveBeenCalledTimes(5);
   });

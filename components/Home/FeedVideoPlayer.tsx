@@ -1,4 +1,5 @@
 import { GateWatermarks } from './FeedGatePreview';
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
 import { afterCoin, ppvTokenLabel, tokensWord } from '../../libs/token-label';
 import { usePerfProbe } from "../../libs/perfTrace";
@@ -30,7 +31,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
-  useWindowDimensions,
   GestureResponderEvent,
   PanResponder,
   Animated,
@@ -718,7 +718,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // strip is paper, so the picture carries all four corners itself.
   const roundPage = postPage && !isMinimal;
   const pictureRound = roundPage && isLight ? PAGE_PICTURE_ROUND : null;
-  const windowSize = useWindowDimensions();
+  const windowSize = useUprightWindow();
   const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
 
   // Feed preview: the clip plays muted as it is, with only an unmute button
@@ -885,7 +885,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // A chapter tapped on the post info page opens the post at that moment.
   const [chapterStart] = useState(() => (postPage ? takePostStartTime(tokenId) : 0));
   useEffect(() => {
-    if (!(chapterStart > 0) || !player) return;
+    if (!(chapterStart > 0) || !player || videoSession.value !== player) return;
     if (player.status === "readyToPlay" && player.duration > 0) player.currentTime = Math.min(chapterStart, player.duration);
     else resumeAtRef.current = chapterStart;
   }, [player, chapterStart]);
@@ -1088,6 +1088,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       return;
     }
     if (hasStartedAutoplay || leaving) return;
+    // Released since this was drawn: the next pass has the new player.
+    if (videoSession.value !== player) return;
     if (videoSession.userPaused || player.playing) return;
     // Visible, but the scroll position gave autoplay to another card. This one
     // stays mounted and tappable; it just does not start itself.
@@ -1116,7 +1118,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       flushPendingPlay();
     }, autoplaySettled ? 0 : AUTOPLAY_DELAY);
     return () => { if (autoplayTimerRef.current) { clearTimeout(autoplayTimerRef.current); autoplayTimerRef.current = null; } };
-  }, [canPlay, isVisible, leaving, isAutoplayActive, hasStartedAutoplay, liteMode, autoplayEnabled, autoplaySettled, flushPendingPlay, clearHideTimer, startHideTimer, beginStarting, endStarting]);
+  }, [player, videoSession, canPlay, isVisible, leaving, isAutoplayActive, hasStartedAutoplay, liteMode, autoplayEnabled, autoplaySettled, flushPendingPlay, clearHideTimer, startHideTimer, beginStarting, endStarting]);
 
   // Autoplay is exclusive: when the scroll hands it to another card, a card
   // that started ITSELF gives up the screen and its native player. One the
@@ -1339,7 +1341,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // now that the player exists to honour it.
   const startOnMountRef = useRef(startOnMount);
   useEffect(() => {
-    if (startOnMountRef.current && !player.playing) handleVideoPress();
+    if (!startOnMountRef.current) return;
+    let playing = false;
+    try { playing = player.playing; } catch {}
+    if (!playing) handleVideoPress();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -2586,7 +2591,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     const bleed = useFeedBleed();
     const isMinimal = minimalTheme || !!bleed;
     const edgeToEdge = isMinimal || postPage;
-    const windowSize = useWindowDimensions();
+    const windowSize = useUprightWindow();
     const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
     const splitControls = !hideControls && !feedPreview;
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);

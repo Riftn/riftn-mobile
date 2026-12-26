@@ -47,6 +47,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { tabPressIntentOf } from "../navigation/tabPressIntent";
 import { RouteBusyMark } from "../context/RouteBusyContext";
 import { PAGE_LEAD } from "../libs/pageLead";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const fallbackCategories = ["All"];
 
@@ -639,7 +640,7 @@ const FeedScreen = () => {
             onViewableItemsChanged={handleFeedViewability}
             viewabilityConfig={viewabilityConfig}
             extraData={visibilityExtraData}
-            contentContainerStyle={{ paddingBottom: 80 }}
+            contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
             onScrollToIndexFailed={handleScrollToIndexFailed}
             initialNumToRender={4}
             maxToRenderPerBatch={4}

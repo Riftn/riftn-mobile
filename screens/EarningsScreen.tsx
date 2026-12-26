@@ -58,6 +58,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import Icon from "../components/ui/Icon";
 import { tokensWord } from "../libs/token-label";
 import { earningPostLink } from "../libs/earning-post-link";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
@@ -721,7 +722,7 @@ function Audience({ tz, enabled }: { tz: string; enabled: boolean }) {
   });
   return (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
       showsVerticalScrollIndicator={false}
       refreshControl={<DeHubRefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={theme.colors.accent} />}
     >
@@ -819,14 +820,14 @@ export default function EarningsScreen() {
     body = <InsightsTab tz={tz} />;
   } else if (tab === "compare") {
     body = (
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
         <EarningsComparisonCard />
       </ScrollView>
     );
   } else {
     body = (
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
       >

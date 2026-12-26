@@ -150,6 +150,8 @@ export function ProfilePane({ active, shown = active, tab, onArt, scroll, onScro
   return (
     <ProfilePaneScrollContext.Provider value={scroll}>
       <View
+        // Always a view of its own, or its pictures blink as it is shown.
+        collapsable={false}
         style={shown ? paneStyles.active : paneStyles.hidden}
         pointerEvents={shown ? "auto" : "none"}
         accessibilityElementsHidden={!shown}

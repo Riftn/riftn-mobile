@@ -3,9 +3,7 @@ import React, { useEffect, useCallback } from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import Icon from "../ui/Icon";
 import { PageSection } from "../page/PageKit";
-import { miniAddress } from "../../libs/strings.util";
 import { openInApp, getTransactionLink } from "../../libs/links.utils";
 import { getDpayTnx } from "../../services";
 import { formatRelativeFromNow } from "../../libs/date.util";
@@ -13,6 +11,8 @@ import baseIcon from "../../assets/chains/base-icon.png";
 import bnbIcon from "../../assets/chains/bnb-icon.png";
 import { toastError } from "../../libs/toast";
 import { formatDistance } from "date-fns";
+import EmptyArt from "../ui/EmptyArt";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 type Tx = {
   id: string;
@@ -35,7 +35,7 @@ const StatusPill: React.FC<{ label: string; intent: "green" | "red" | "grey" | "
     intent === "grey" ? "bg-gray-600 text-white" :
     "bg-white text-black";
   return (
-    <View className={`px-2 py-0.5 rounded-full mr-2 ${cls}`}>
+    <View className={`px-2 py-0.5 rounded-lg ${cls}`}>
       <Text className={`text-xs ${intent === 'white' ? 'text-black' : 'text-white'}`}>{label}</Text>
     </View>
   );
@@ -110,36 +110,17 @@ const DpayTransactions: React.FC = () => {
         key={tx.id}
         activeOpacity={0.85}
         onPress={onPress}
-        className={`bg-theme-neutrals-800/90 rounded-xl p-4 mb-2 border border-theme-neutrals-700 ${!tx.txHash ? 'opacity-70' : ''}`}
+        className="flex-row items-center gap-3 border-b border-white/10 py-3"
       >
-        <View className="flex-row justify-between items-center">
-          <View className="flex-row items-center">
-            {iconSource ? (
-              <Image source={iconSource} className="w-4 h-4 mr-2" />
-            ) : (
-              <View className="w-4 h-4 mr-2 rounded-full bg-theme-neutrals-700" />
-            )}
-            <Text className="text-gray-300 text-xs">{tokenLabel(tx.tokenSymbol?.toUpperCase())}</Text>
-          </View>
-          <View className="flex-row items-center">
-            {tx.stripeStatus ? <StatusPill label={String(tx.stripeStatus)} intent={stripeIntent} /> : null}
-            {tx.sendStatus ? <StatusPill label={String(tx.sendStatus)} intent={sendIntent} /> : null}
-          </View>
+        {iconSource ? <Image source={iconSource} className="h-6 w-6" /> : null}
+        <View className="flex-1">
+          <Text className="text-white text-sm font-semibold">{tx.amountToken.toLocaleString()} {tokenLabel(tx.tokenSymbol?.toUpperCase())}</Text>
+          <Text className="text-gray-400 text-xs">{formatDistance(tx.createdAt as string, new Date(), { addSuffix: true })}</Text>
         </View>
-        <View className="flex-row justify-between items-end mt-2">
-          <View>
-            <Text className="text-white text-lg font-semibold">{tx.amountToken.toLocaleString()}</Text>
-            <Text className="text-gray-400 text-xs">≈ {tx.approxFiat.toFixed(2)} {tx.currency}</Text>
-          </View>
-          <View className="flex-row items-center">
-            <Ionicons name="time-outline" size={14} color="#A1A1AA" />
-            <Text className="text-gray-400 text-[11px] ml-1">{formatDistance(tx.createdAt as string, new Date(), { addSuffix: true })}</Text>
-          </View>
-        </View>
-        <View className="flex-row justify-between items-center mt-2">
-          <Text className="text-gray-300 text-xs">{miniAddress(tx.address)}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#A1A1AA" />
-        </View>
+        {/* A finished payment says nothing; only one that waits or failed does. */}
+        {tx.stripeStatus && stripeIntent !== "green" ? <StatusPill label={String(tx.stripeStatus).replace(/_/g, " ")} intent={stripeIntent} /> : null}
+        {tx.sendStatus && sendIntent !== "green" ? <StatusPill label={String(tx.sendStatus).replace(/_/g, " ")} intent={sendIntent} /> : null}
+        <Text className="text-gray-300 text-sm">{tx.approxFiat.toFixed(2)} {tx.currency}</Text>
       </TouchableOpacity>
     );
   }, [t]);
@@ -161,30 +142,10 @@ const DpayTransactions: React.FC = () => {
       }
     >
       {loading ? (
-        <>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <View key={i} className="bg-theme-neutrals-800/90 rounded-xl p-4 mb-2 border border-theme-neutrals-700/60">
-              <View className="flex-row justify-between items-center">
-                <View className="w-24 h-3 rounded bg-theme-neutrals-700/60" />
-                <View className="w-20 h-5 rounded bg-theme-neutrals-700/60" />
-              </View>
-              <View className="flex-row justify-between items-end mt-3">
-                <View>
-                  <View className="w-28 h-5 rounded bg-theme-neutrals-700/60 mb-2" />
-                  <View className="w-24 h-3 rounded bg-theme-neutrals-700/60" />
-                </View>
-                <View className="w-16 h-3 rounded bg-theme-neutrals-700/60" />
-              </View>
-              <View className="flex-row justify-between items-center mt-2">
-                <View className="w-28 h-3 rounded bg-theme-neutrals-700/60" />
-                <View className="w-4 h-4 rounded bg-theme-neutrals-700/60" />
-              </View>
-            </View>
-          ))}
-        </>
+        <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
       ) : items.length === 0 ? (
         <View className="items-center py-10">
-          <Icon name="Receipt" size={32} color="#3F3F46" />
+          <EmptyArt icon="wallet" />
           <Text className="text-zinc-400 text-xs mt-3 text-center">
             {t("commandCentre.noTransactionsFound")}
           </Text>

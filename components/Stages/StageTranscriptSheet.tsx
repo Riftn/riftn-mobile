@@ -10,8 +10,6 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  StyleSheet,
-  Image,
   Share,
 } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
@@ -36,6 +34,9 @@ import { ShareLinks } from "../../navigation/linking.config";
 import * as FileSystem from "expo-file-system/legacy";
 import { Alert, Platform } from "react-native";
 import { someone } from "../../libs/person-name";
+import EmptyArt from "../ui/EmptyArt";
+import { KitButton } from "../page/PageKit";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 interface Props {
   space: AudioSpace | null;
@@ -140,71 +141,49 @@ interface SegmentRowProps {
   canRename: boolean;
   query: string;
   quoteLabel: string;
+  renameLabel: string;
   onRename: (speakerId: string) => void;
   onQuote: (segmentText: string, speakerLabel: string) => void;
   onSeek: (seconds: number) => void;
 }
 
 const SegmentRow = React.memo(function SegmentRow({
-  segment, speakerLabel, textColClass, isActive, canRename, query, quoteLabel, onRename, onQuote, onSeek,
+  segment, speakerLabel, textColClass, isActive, canRename, query, quoteLabel, renameLabel, onRename, onQuote, onSeek,
 }: SegmentRowProps) {
   return (
-    <View
-      className={`border rounded-xl p-3 mb-2 transition ${
-        isActive
-          ? "bg-zinc-800/50 border-purple-500/40"
-          : "bg-zinc-900/20 border-zinc-900/40"
-      }`}
-      style={
-        isActive
-          ? { backgroundColor: "rgba(255,255,255,0.1)", borderColor: "rgba(255,255,255,0.3)" }
-          : { backgroundColor: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.05)" }
-      }
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={() => onSeek(segment.start)}
+      accessibilityRole="button"
+      className="rounded-lg px-3 py-3"
+      style={isActive ? { backgroundColor: "rgba(255,255,255,0.1)" } : undefined}
     >
-      {/* Segment Header */}
-      <View className="flex-row items-center justify-between mb-2">
-        <View className="flex-row items-center gap-2 flex-1">
-          <View className="w-5 h-5 rounded bg-white/10 items-center justify-center">
-            <Icon name="User" size={11} color="#D4D4D8" />
-          </View>
-          <Text
-            className={`text-xs font-bold ${textColClass} flex-1`}
-            numberOfLines={1}
-          >
-            {speakerLabel}
-          </Text>
-          {canRename && (
-            <TouchableOpacity
-              onPress={() => onRename(segment.speaker)}
-              className="p-1 rounded bg-white/10 mr-1"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Icon name="Pencil" size={10} color="#A6A9AC" />
-            </TouchableOpacity>
-          )}
-        </View>
-        <View className="flex-row items-center gap-2">
+      <View className="flex-row items-center gap-3 mb-1">
+        <Text className={`text-xs font-bold ${textColClass} shrink`} numberOfLines={1}>
+          {speakerLabel}
+        </Text>
+        {canRename && (
           <TouchableOpacity
-            onPress={() => onQuote(segment.text, speakerLabel)}
-            className="p-1 rounded bg-white/10"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            onPress={() => onRename(segment.speaker)}
+            accessibilityRole="button"
+            accessibilityLabel={renameLabel}
+            hitSlop={{ top: 14, bottom: 14, left: 10, right: 10 }}
           >
-            <Text className="text-[10px] text-purple-300 font-semibold px-1">{quoteLabel}</Text>
+            <Icon name="Pencil" size={12} color="#A6A9AC" />
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => onSeek(segment.start)}
-            className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5"
-          >
-            <Text style={{ color: "#A6A9AC" }} className="text-[10px] font-mono font-medium">
-              {formatTimestamp(segment.start)}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        )}
+        <View className="flex-1" />
+        <TouchableOpacity
+          onPress={() => onQuote(segment.text, speakerLabel)}
+          hitSlop={{ top: 14, bottom: 14, left: 10, right: 6 }}
+        >
+          <Text style={{ color: "#D4D4D8" }} className="text-xs font-semibold">{quoteLabel}</Text>
+        </TouchableOpacity>
+        <Text style={{ color: "#A6A9AC" }} className="text-xs font-medium">{formatTimestamp(segment.start)}</Text>
       </View>
 
-      {/* Segment Text */}
       <HighlightText text={segment.text} query={query} />
-    </View>
+    </TouchableOpacity>
   );
 });
 
@@ -217,6 +196,7 @@ interface SegmentListProps {
   speakerOrder: Map<string, number>;
   getSpeakerLabel: (speakerId: string) => string;
   quoteLabel: string;
+  renameLabel: string;
   onRename: (speakerId: string) => void;
   onQuote: (segmentText: string, speakerLabel: string) => void;
   onSeek: (seconds: number) => void;
@@ -229,7 +209,7 @@ interface SegmentListProps {
  * here, and one that crosses into the next redraws those two rows only.
  */
 const SegmentList = React.memo(function SegmentList({
-  segments, activeIndex, query, isHost, speakerMap, speakerOrder, getSpeakerLabel, quoteLabel, onRename, onQuote, onSeek,
+  segments, activeIndex, query, isHost, speakerMap, speakerOrder, getSpeakerLabel, quoteLabel, renameLabel, onRename, onQuote, onSeek,
 }: SegmentListProps) {
   // One label per speaker, not one lookup (and translation) per row.
   const labels = useMemo(() => {
@@ -249,6 +229,7 @@ const SegmentList = React.memo(function SegmentList({
           canRename={isHost && speakerMap?.[segment.speaker]?.type !== "ai"}
           query={query}
           quoteLabel={quoteLabel}
+          renameLabel={renameLabel}
           onRename={onRename}
           onQuote={onQuote}
           onSeek={onSeek}
@@ -266,8 +247,8 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
   const themeVars = useThemeRootStyle();
   const privacyOptions = useMemo(
     () => [
-      { label: `👁️ ${t("settings.public")}`, value: "public" },
-      { label: `👥 ${t("communities.membersLabel")}`, value: "members" },
+      { label: t("settings.public"), value: "public" },
+      { label: t("communities.membersLabel"), value: "members" },
       { label: t("settings.private"), value: "private" },
     ],
     [t]
@@ -732,20 +713,17 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     // A fixed height, not just a ceiling: everything inside is flex-1, and a
     // flex-1 column in a panel with no height of its own measures 0, so the
     // sheet opened as a thin strip stuck to the bottom of the screen.
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" panelHeight="90%">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" panelHeight="90%" onBack={renamingSpeaker ? () => setRenamingSpeaker(null) : undefined}>
       <View className="flex-1 w-full rounded-t-3xl p-4 relative" style={themeVars}>
         {/* Header */}
         <View className="flex-row items-center justify-between border-b border-white/10 pb-3 mb-3">
-          <View className="flex-row items-center gap-2">
-            <Icon name="FileText" size={20} color="#D4D4D8" />
-            <View>
-              <Text style={{ color: "#FFFFFF" }} className="font-bold text-base" numberOfLines={1}>{t("transcript.title")}</Text>
-              {space?.title && (
-                <Text style={{ color: "#A6A9AC" }} className="text-xs" numberOfLines={1}>
-                  {space.title}
-                </Text>
-              )}
-            </View>
+          <View className="flex-1">
+            <Text style={{ color: "#FFFFFF" }} className="font-bold text-base" numberOfLines={1}>{t("transcript.title")}</Text>
+            {space?.title && (
+              <Text style={{ color: "#A6A9AC" }} className="text-xs" numberOfLines={1}>
+                {space.title}
+              </Text>
+            )}
           </View>
           <View className="flex-row items-center gap-2">
             {isHost && transcript && (
@@ -769,15 +747,36 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
           </View>
         </View>
 
-        {/* Loading / Status overlay */}
-        {isTranscriptLoading && !transcript ? (
-          <View className="flex-1 items-center justify-center py-20 gap-3">
-            <ButtonLoader size={36} />
-            <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.loading")}</Text>
+        {renamingSpeaker ? (
+          <View className="gap-3">
+            <Text style={{ color: "#FFFFFF" }} className="font-semibold text-sm">{t("transcript.renameSpeaker")}</Text>
+            <TextInput
+              value={renameText}
+              onChangeText={setRenameText}
+              placeholder={t("transcript.speakerPlaceholder")}
+              placeholderTextColor="#8B8D90"
+              className="bg-white/5 border border-white/10 rounded-xl h-12 px-3 text-white"
+              style={FIELD_TEXT}
+              autoCapitalize="none"
+              autoFocus
+            />
+            <View className="flex-row justify-end gap-2">
+              <KitButton fit label={t("common.cancel")} onPress={() => setRenamingSpeaker(null)} />
+              <KitButton
+                fit
+                variant="primary"
+                label={t("common.save")}
+                icon={isSavingRename ? <ButtonLoader size={14} /> : undefined}
+                disabled={isSavingRename}
+                onPress={() => void runSaveRename()}
+              />
+            </View>
           </View>
+        ) : isTranscriptLoading && !transcript ? (
+          <PageContentSkeleton section={false} shape="rows" count={6} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : !space?.recording_url ? (
           <View className="flex-1 items-center justify-center py-20 gap-3">
-            <Icon name="FileText" size={40} color="rgba(255,255,255,0.2)" />
+            <EmptyArt icon="stages" />
             <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.noRecording")}</Text>
           </View>
         ) : status === "pending" || status === "processing" ? (
@@ -790,7 +789,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
           </View>
         ) : status === "failed" ? (
           <View className="flex-1 items-center justify-center py-20 gap-4">
-            <Icon name="RefreshCw" size={32} color="#F4F4F5" />
+            <EmptyArt icon="stages" />
             <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.failed")}</Text>
             {transcript?.error && <Text style={{ color: "#E4E4E7" }} className="text-xs px-6 text-center">{transcript.error}</Text>}
             <TouchableOpacity
@@ -830,10 +829,9 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             {(summary || chapters.length > 0 || transcript?.summary_status === "processing") && (
               <View className="mb-4 gap-2">
                 <View className="flex-row items-center gap-2">
-                  <Icon name="Sparkles" size={13} color="#D4D4D8" />
-                  <Text className="text-purple-300 font-bold text-xs">{t("stages.aiSummary")}</Text>
+                  <Text style={{ color: "#FFFFFF" }} className="font-bold text-xs">{t("stages.aiSummary")}</Text>
                   {transcript?.summary_status === "processing" && (
-                    <Text className="text-[10px] text-zinc-400 font-medium italic">{t("stages.generatingSummary")}</Text>
+                    <Text style={{ color: "#A6A9AC" }} className="text-xs">{t("stages.generatingSummary")}</Text>
                   )}
                 </View>
                 {summary ? (
@@ -845,12 +843,12 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                       <TouchableOpacity
                         key={i}
                         onPress={() => seekTo(chapter.start)}
-                        className="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 flex-row items-center mr-2"
+                        className="px-3 py-2 rounded-lg bg-white/10 flex-row items-center mr-2"
                       >
-                        <Text className="text-purple-300 font-mono text-[10px] mr-1.5">
+                        <Text style={{ color: "#A6A9AC" }} className="text-xs mr-1.5">
                           {formatTimestamp(chapter.start)}
                         </Text>
-                        <Text style={{ color: "#FFFFFF" }} className="text-[11px] font-medium">{chapter.title}</Text>
+                        <Text style={{ color: "#FFFFFF" }} className="text-xs font-medium">{chapter.title}</Text>
                       </TouchableOpacity>
                     ))}
                   </ScrollView>
@@ -895,14 +893,16 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               {/* Toolbar Buttons */}
               <TouchableOpacity
                 onPress={handleCopy}
-                className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 items-center justify-center"
+                className="w-10 h-10 items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t("common.copy")}
               >
                 <Icon name="Copy" size={16} color="#fff" />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleDownload}
                 disabled={segments.length === 0}
-                className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 items-center justify-center"
+                className="w-10 h-10 items-center justify-center"
                 accessibilityRole="button"
                 accessibilityLabel={t("settings.download")}
               >
@@ -910,7 +910,9 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleShare}
-                className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 items-center justify-center"
+                className="w-10 h-10 items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t("stories.share")}
               >
                 <Icon name="Share2" size={16} color="#fff" />
               </TouchableOpacity>
@@ -920,7 +922,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             {language !== "original" && translation?.status === "processing" && (
               <View className="flex-row items-center gap-2 mb-2 ml-1">
                 <ActivityIndicator size="small" color="#D4D4D8" />
-                <Text className="text-xs text-purple-300 italic">{t("transcript.translating")}</Text>
+                <Text style={{ color: "#A6A9AC" }} className="text-xs">{t("transcript.translating")}</Text>
               </View>
             )}
             {language !== "original" && translation?.status === "failed" && (
@@ -944,6 +946,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                   speakerOrder={fallbackSpeakerMap}
                   getSpeakerLabel={getSpeakerLabel}
                   quoteLabel={t("transcript.quote")}
+                  renameLabel={t("transcript.renameSpeaker")}
                   onRename={renameSpeaker}
                   onQuote={quoteSegment}
                   onSeek={seekTo}
@@ -956,45 +959,6 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                 </View>
               )}
             </SheetScrollView>
-          </View>
-        )}
-
-        {/* Rename Speaker Overlay Popover */}
-        {renamingSpeaker && (
-          <View
-            style={StyleSheet.absoluteFillObject}
-            className="dark-surface bg-black/70 items-center justify-center p-4 z-50 rounded-xl"
-          >
-            <View
-              className="border border-white/10 rounded-xl p-4 w-full max-w-xs shadow-2xl"
-              style={{ backgroundColor: "#0C0C0E" }}
-            >
-              <Text className="text-white font-bold text-sm mb-1">{t("transcript.renameSpeaker")}</Text>
-              <TextInput
-                value={renameText}
-                onChangeText={setRenameText}
-                placeholder={t("transcript.speakerPlaceholder")}
-                placeholderTextColor="#8B8D90"
-                className="dark-surface bg-black/50 border border-white/10 rounded-xl h-10 px-3 text-white text-xs mb-4"
-                autoFocus
-              />
-              <View className="flex-row justify-end gap-2">
-                <TouchableOpacity
-                  onPress={() => setRenamingSpeaker(null)}
-                  className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15"
-                >
-                  <Text className="text-white text-xs font-semibold">{t("common.cancel")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => void runSaveRename()}
-                  disabled={isSavingRename}
-                  className="px-4 py-2 rounded-xl bg-purple-600 flex-row items-center gap-1.5"
-                >
-                  {isSavingRename && <ButtonLoader size={14} />}
-                  <Text className="text-white text-xs font-semibold">{t("common.save")}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
           </View>
         )}
       </View>

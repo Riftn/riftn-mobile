@@ -10,6 +10,7 @@ import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { usePickerPacks, type CreatorPack, type PackItem, type PackKind } from "../../libs/creator-packs/api";
@@ -115,6 +116,8 @@ export function PackStrip({
 
 export function PackGrid({ kind, items, onSelect }: { kind: PackKind; items: PackItem[]; onSelect: (url: string) => void }) {
   const gif = kind === "gif";
+  // A GIF fills its tile, so the tile waits in the loading wash. A sticker has no tile.
+  const Tile = gif ? SkeletonBlock : View;
   return (
     <View className="flex-row flex-wrap">
       {items.map((it) => (
@@ -125,8 +128,8 @@ export function PackGrid({ kind, items, onSelect }: { kind: PackKind; items: Pac
           accessibilityLabel={it.emoji ?? undefined}
           className={gif ? "w-1/2 p-1" : "w-1/4 p-1"}
         >
-          <View
-            className={`w-full rounded-lg overflow-hidden ${gif ? "bg-theme-neutrals-800" : "p-1"}`}
+          <Tile
+            className={`w-full rounded-lg overflow-hidden ${gif ? "" : "p-1"}`}
             style={{ aspectRatio: gif ? 16 / 9 : 1 }}
           >
             <SmartImage
@@ -135,7 +138,7 @@ export function PackGrid({ kind, items, onSelect }: { kind: PackKind; items: Pac
               style={{ width: "100%", height: "100%" }}
               contentFit={gif ? "cover" : "contain"}
             />
-          </View>
+          </Tile>
         </Pressable>
       ))}
     </View>

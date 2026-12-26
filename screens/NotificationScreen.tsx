@@ -143,6 +143,7 @@ import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
 import NameBadge from "../components/common/NameBadge";
 import { wallRows } from "../components/common/RowWall";
 import { errorLine } from "../libs/friendly-error";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
@@ -1279,7 +1280,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           {isModerationDecision && (
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 8 }}>
               {appealRef ? (
-                <View style={[{ backgroundColor: '#27272a', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }, isMinimal && MINIMAL_OUTLINE]}>
+                <View style={[{ backgroundColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }, isMinimal && MINIMAL_OUTLINE]}>
                   <Text style={{ color: '#a1a1aa', fontSize: 12, fontWeight: '500' }}>
                     {t('moderation.appealSentRef', { defaultValue: 'Appeal sent · {{ref}}', ref: appealRef })}
                   </Text>
@@ -3150,7 +3151,7 @@ const NotificationScreen = () => {
           data={filteredNotifications}
           keyExtractor={keyExtractor}
           renderItem={wallRows(renderItem, "notifications")}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           renderScrollComponent={renderDrawerScroll}
           onScroll={rowTap.noteScroll}
           keyboardShouldPersistTaps="handled"
@@ -3165,7 +3166,7 @@ const NotificationScreen = () => {
           renderItem={wallRows(renderItem, "notifications")}
           // Rows with a day heading above them are taller; keep them in their own pool.
           getItemType={rowTypeOf}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           // Pull to refresh comes from the drawer (see PageDrawer `refresh`).
           renderScrollComponent={PageDrawerScrollView}
           onScroll={rowTap.noteScroll}
@@ -3260,7 +3261,7 @@ function CommunityRequestActions({ item, viewer, accentFill, accentInk, onAccept
   if (state === 'declined') {
     return (
       <Text className="text-theme-neutrals-400" style={{ fontSize: 13, marginTop: 10 }}>
-        {t('settings.decline')} ✓
+        {t('settings.decline')}
       </Text>
     );
   }

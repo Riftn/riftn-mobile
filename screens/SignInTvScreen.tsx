@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { ScreenNames } from '../navigation/ScreenNames';
+import type { AppStackParamList } from '../navigation/types';
 import ScreenHeader from '../components/ScreenHeader';
 import { ScenePane } from "../components/page/PageKit";
 import NowOnTvCard from '../components/TV/NowOnTvCard';
@@ -46,7 +49,9 @@ export default function SignInTvScreen() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [code, setCode] = useState('');
+  // A TV's own link (riftn.com/link?code=...) brings its code along.
+  const linked = useRoute<RouteProp<AppStackParamList, ScreenNames.SignInTv>>().params?.code;
+  const [code, setCode] = useState(() => normalisePairingCode(linked ?? ''));
   const [phase, setPhase] = useState<Phase>('entry');
   const [target, setTarget] = useState<TvPairingTarget | null>(null);
   const [busy, setBusy] = useState(false);

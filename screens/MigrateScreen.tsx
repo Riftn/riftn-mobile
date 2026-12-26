@@ -68,6 +68,7 @@ import {
 
 import { formatCount } from '../libs/format-count';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 /** The last profile address pasted, so coming back does not mean typing a
  * channel URL on a phone keyboard again. */
 const PROFILE_URL_KEY = 'dehub:migrate:profile-url';
@@ -797,7 +798,7 @@ export default function MigrateScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingTop: 12,
-            paddingBottom: insets.bottom + 32,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           }}
         />
       )}

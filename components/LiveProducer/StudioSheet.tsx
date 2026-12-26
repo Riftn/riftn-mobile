@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Image, Modal, Text, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
@@ -16,6 +16,8 @@ import {
   SOURCE_POSITIONS,
   SOURCE_SIZES,
 } from "../../libs/phone-studio/scenes";
+import SheetModal from "../ui/SheetModal";
+import SheetGlass from "../ui/SheetGlass";
 
 type Tab = "scenes" | "background" | "sources" | "widgets" | "sound";
 const TABS: Tab[] = ["scenes", "background", "sources", "widgets"];
@@ -88,7 +90,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
             : t("studioDeck.widgets.tab");
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={visible} dim={0} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <TouchableOpacity
         className="flex-1"
@@ -98,9 +100,10 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
         accessibilityLabel={t("common.close")}
       />
       <DraggableSheet onPullClose={onClose} headerHeight={52}
-        className="bg-zinc-950 border-t border-white/10 rounded-t-2xl px-4 pt-4"
+        className="overflow-hidden rounded-t-[20px] px-4 pt-4"
         style={{ paddingBottom: Math.max(32, insets.bottom + 16), maxHeight: "70%" }}
       >
+        <SheetGlass />
         <View className="flex-row items-center justify-between mb-3">
           <Text className="text-white text-base font-semibold">{t("studioDeck.phone.title")}</Text>
           <TouchableOpacity
@@ -143,7 +146,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
         </SheetScrollView>
       </DraggableSheet>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 };
 
@@ -158,14 +161,12 @@ function ScenesPanel({ studio }: { studio: PhoneStudio }) {
             key={id}
             onPress={() => studio.setScene(id)}
             activeOpacity={0.85}
-            className={`mb-2 px-3 py-3 rounded-xl border ${
-              selected ? "bg-white/15 border-white/30" : "bg-white/5 border-white/10"
-            }`}
+            className={`mb-1 px-3 py-3 rounded-lg ${selected ? "bg-white/15" : ""}`}
             accessibilityRole="button"
             accessibilityState={{ selected }}
           >
             <Text className="text-white text-sm font-semibold">{t(`studioDeck.scenes.names.${id}`)}</Text>
-            <Text className="text-white/50 text-[11px] mt-0.5">{t(`studioDeck.scenes.hints.${id}`)}</Text>
+            <Text className="text-white/60 text-xs mt-0.5">{t(`studioDeck.scenes.hints.${id}`)}</Text>
           </TouchableOpacity>
         );
       })}

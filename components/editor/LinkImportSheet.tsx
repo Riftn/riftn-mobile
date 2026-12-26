@@ -1,7 +1,7 @@
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as FileSystem from "expo-file-system/legacy";
 import { downloadEditorImport, getConverterImport, queueConverterImport } from "../../services/converter.service";
@@ -9,6 +9,9 @@ import { linkImportProgress } from "../../libs/editor/linkImport";
 import { probeGeneratedMedia } from "../../libs/editor/generatedMediaProbe";
 import { importClipFile } from "../../libs/editor/storage";
 import { toastError, toastSuccess } from "../../libs/toast";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
+import { Tick } from "../ui/TickRow";
 
 type Imported = Awaited<ReturnType<typeof importClipFile>>;
 const POLL_MS = 2500;
@@ -64,16 +67,17 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
 
   const close = () => { run.current++; setStatus(null); onClose(); };
   const check = (on: boolean, label: string, toggle: () => void) => (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: busy }} disabled={busy} onPress={toggle} className="flex-row items-start gap-2 py-1.5">
-      <Text className="text-white">{on ? "☑" : "☐"}</Text><Text className="flex-1 text-xs text-white/75">{label}</Text>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: busy }} disabled={busy} onPress={toggle} className="min-h-11 flex-row items-center gap-3">
+      <Tick checked={on} /><Text className="flex-1 text-xs text-white/75">{label}</Text>
     </Pressable>
   );
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+    <SheetModal visible={visible} onRequestClose={close}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-      <Pressable className="flex-1 justify-end bg-black/50" onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close")}>
+      <Pressable className="flex-1 justify-end" onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close")}>
         <DraggableSheet onPullClose={close} enabled={!busy}>
-        <Pressable className="rounded-t-2xl border border-white/10 bg-theme-neutrals-900 p-4 pb-8" onPress={() => {}}>
+        <Pressable className="overflow-hidden rounded-t-[20px] p-4 pb-8" onPress={() => {}}>
+          <DrawerSurface />
           <Text className="mb-3 text-base font-semibold text-white">{t("editor.linkImport.open")}</Text>
           <TextInput value={url} onChangeText={setUrl} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="url"
             placeholder={t("editor.linkImport.placeholder")} placeholderTextColor="rgba(255,255,255,0.4)" accessibilityLabel={t("editor.linkImport.placeholder")}
@@ -89,6 +93,6 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
       </DraggableSheet>
       </Pressable>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 }

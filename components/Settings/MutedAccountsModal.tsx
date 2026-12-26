@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRenderItemInfo } from 'react-native';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
-import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import PersonAvatar from '../common/PersonAvatar';
@@ -11,6 +10,7 @@ import { getAvatarUrl } from '../../libs/misc';
 import { toastSuccess, toastError } from '../../libs';
 import { personName } from "../../libs/person-name";
 import { PAGE_LEAD } from '../../libs/pageLead';
+import EmptyArt from '../ui/EmptyArt';
 
 export type MutedAccountsModalProps = {
   visible: boolean;
@@ -135,7 +135,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
             <PageContentSkeleton section round count={4} style={{ paddingVertical: 16 }} />
           ) : loadError && items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
-              <Icon name="WifiOff" size={32} color="#4b5563" />
+              <EmptyArt icon="accounts" />
               <Text className="text-theme-neutrals-400 text-sm mt-2 text-center">{t('settings.failedLoadMuted')}</Text>
               <TouchableOpacity
                 onPress={() => fetchMuted(1)}
@@ -147,7 +147,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
             </View>
           ) : items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
-              <Icon name="CircleCheck" size={32} color="#4b5563" />
+              <EmptyArt icon="accounts" />
               <Text className="text-theme-neutrals-400 text-sm mt-2">{t('settings.noMutedUsers')}</Text>
             </View>
           ) : (

@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
 import Icon from "../ui/Icon";
 import { ReactionEmoji } from "./ReactionEmoji";
 import { nextHeartTilt, subscribeTapBursts, type TapBurst } from "../../libs/tap-reaction-layer";
@@ -33,7 +34,7 @@ const keepInside = (value: number, extent: number) =>
 function TapReactionLayer() {
   const [bursts, setBursts] = useState<Live[]>([]);
   const nextId = useRef(0);
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useUprightWindow();
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {

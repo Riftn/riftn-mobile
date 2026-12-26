@@ -2,6 +2,7 @@ import WebPurchaseLink from "../common/WebPurchaseLink";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import * as WebBrowser from "expo-web-browser";
 import Slider from "@react-native-community/slider";
@@ -153,7 +154,6 @@ const MultiPostPanel: React.FC = () => {
       <SettingsAnchor id="multipost">
         <View className="mt-4">
           <Text className="text-white text-lg font-semibold">{t("multiPost.title")}</Text>
-          <Text className="text-theme-neutrals-400 text-sm mt-1">{t("multiPost.intro")}</Text>
         </View>
       </SettingsAnchor>
 
@@ -212,7 +212,7 @@ const MultiPostPanel: React.FC = () => {
 
       <SettingsSection label={t("multiPost.connectedHeading")} icon="Link2">
         {status.isLoading ? (
-          <ActivityIndicator className="my-4" color="#fff" />
+          <PageContentSkeleton section shape="controls" count={3} />
         ) : status.isError ? (
           <Text className="text-red-400 text-sm p-4">{t("multiPost.loadFailed")}</Text>
         ) : accounts.length === 0 ? (

@@ -96,6 +96,7 @@ import {
 import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
 import { newRows } from "../libs/feed-pages";
 import { useAskAhead } from "../hooks/useAskAhead";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** The filter panel draws its own translated "All" pill, so the list never carries one. */
 const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !== "all");
@@ -1259,7 +1260,7 @@ const SearchScreen: React.FC = () => {
         <ScrollView
           className={flat ? undefined : "px-4"}
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: 24 }}
+          contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -1331,7 +1332,7 @@ const SearchScreen: React.FC = () => {
         <ScrollView
           className={flat ? undefined : "px-4"}
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: 24 }}
+          contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

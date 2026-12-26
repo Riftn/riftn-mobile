@@ -8,7 +8,7 @@
  * browser; off-chain lines (card payments, plan invoices) say so.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +20,7 @@ import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { formatCount } from "../../libs/format-count";
 import { tokenLabel } from "../../libs/token-label";
+import SheetModal from "../ui/SheetModal";
 
 type Chain = "bsc" | "base";
 
@@ -168,24 +169,21 @@ export default function FinanceLedgerSheet({
   const line = { borderColor: colors.border };
 
   return (
-    <Modal visible={!!target} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={!!target} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View style={styles.overlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
           <DraggableSheet
             onPullClose={onClose}
             dragArea="header"
-            headerHeight={72}
+            headerHeight={52}
             style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: Math.max(20, insets.bottom + 8) }]}
             testID="finance-ledger-sheet"
           >
             <View style={[styles.handle, { backgroundColor: colors.border }]} />
             <View style={styles.head}>
               <Icon name="Receipt" size={18} color={colors.mutedForeground} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[styles.title, ink]}>{tax ? t("stats.taxLedger.title") : t("stats.ledger.title")}</Text>
-                <Text style={[styles.small, muted]}>{tax ? t("stats.taxLedger.subtitle") : t("stats.ledger.subtitle")}</Text>
-              </View>
+              <Text style={[styles.title, ink, { flex: 1 }]}>{tax ? t("stats.taxLedger.title") : t("stats.ledger.title")}</Text>
             </View>
 
             {query.isPending ? (
@@ -302,7 +300,7 @@ export default function FinanceLedgerSheet({
           </DraggableSheet>
         </View>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -326,7 +324,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "hsla(0, 0%, 0%, 0.6)", justifyContent: "flex-end" },
+  overlay: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10 },
   handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: 12 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 12 },

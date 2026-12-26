@@ -1,5 +1,5 @@
 import React, { memo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,9 @@ import { listCreatorAssets } from '../../services/creator.service';
 import type { CreatorMode, CreatorReferenceAsset } from '../../libs/creatorStudio';
 import { toastError } from '../../libs/toast';
 import CreatorMediaPreview from './CreatorMediaPreview';
+import SheetModal from '../ui/SheetModal';
+import { DrawerSurface } from '../ui/SheetGlass';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 interface Props {
   assets: CreatorReferenceAsset[];
@@ -72,19 +75,20 @@ export default memo(function CreatorReferenceAssets({ assets, mode, onChange, on
       })}
     </ScrollView>
     {!!assets.length && <Text className="mt-1 text-[11px] text-theme-neutrals-400">{t(mode === '3d' ? 'creator.referenceSingle' : 'creator.referenceHint')}</Text>}
-    <Modal visible={pickerVisible || libraryVisible} transparent animationType="slide" onRequestClose={() => { onClose(); setLibraryVisible(false); }}>
-      <View className="flex-1 justify-end bg-black/70">
+    <SheetModal visible={pickerVisible || libraryVisible} onRequestClose={() => { onClose(); setLibraryVisible(false); }}>
+      <View className="flex-1 justify-end">
         <Pressable className="flex-1" onPress={() => { onClose(); setLibraryVisible(false); }} accessibilityLabel={t('common.close')} />
-        <View className="max-h-[75%] rounded-t-3xl bg-theme-neutrals-900 p-4 pb-8">
+        <View className="max-h-[75%] overflow-hidden rounded-t-[20px] p-4 pb-8">
+          <DrawerSurface />
           <Text className="mb-3 text-lg font-bold text-theme-neutrals-100">{t('dm.attachImage')}</Text>
           {busy && <ActivityIndicator color="#A1A1AA" />}
           {!libraryVisible ? <>
-            <Pressable onPress={() => { onClose(); setLibraryVisible(true); }} disabled={busy} accessibilityRole="button" className="mb-2 rounded-xl bg-theme-neutrals-800 p-4"><Text className="text-theme-neutrals-100">{t('creator.referenceLibrary')}</Text></Pressable>
-            <Pressable onPress={() => void pick()} disabled={busy} accessibilityRole="button" className="rounded-xl bg-theme-neutrals-800 p-4"><Text className="text-theme-neutrals-100">{t('creator.referenceUpload')}</Text></Pressable>
+            <Pressable onPress={() => { onClose(); setLibraryVisible(true); }} disabled={busy} accessibilityRole="button" className="min-h-12 justify-center border-b border-white/10 py-3"><Text className="text-theme-neutrals-100">{t('creator.referenceLibrary')}</Text></Pressable>
+            <Pressable onPress={() => void pick()} disabled={busy} accessibilityRole="button" className="min-h-12 justify-center py-3"><Text className="text-theme-neutrals-100">{t('creator.referenceUpload')}</Text></Pressable>
           </> : <ScrollView>
-            {library.isLoading && <ActivityIndicator color="#A1A1AA" />}
-            {!choices.length && <Text className="text-theme-neutrals-400">{t(wallet ? 'creator.libraryEmpty' : 'creator.signInToSee')}</Text>}
-            {choices.map(job => <Pressable key={job.id} className="mb-2 flex-row items-center gap-3 rounded-xl bg-theme-neutrals-800 p-2" onPress={async () => {
+            {library.isLoading && <PageContentSkeleton section={false} count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
+            {!library.isLoading && !choices.length && <Text className="text-theme-neutrals-400">{t(wallet ? 'creator.libraryEmpty' : 'creator.signInToSee')}</Text>}
+            {choices.map(job => <Pressable key={job.id} className="flex-row items-center gap-3 py-2" onPress={async () => {
               if (job.kind === 'video') {
                 // A library video needs its metadata before the payment quote is prepared.
                 try {
@@ -110,6 +114,6 @@ export default memo(function CreatorReferenceAssets({ assets, mode, onChange, on
           <Pressable onPress={() => { onClose(); setLibraryVisible(false); }} className="mt-3 self-end p-2"><Text className="text-theme-neutrals-100">{t('common.close')}</Text></Pressable>
         </View>
       </View>
-    </Modal>
+    </SheetModal>
   </View>;
 });

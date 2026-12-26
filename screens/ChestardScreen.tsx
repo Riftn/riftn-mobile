@@ -42,6 +42,7 @@ import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '../li
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName, personHandle } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 // Skia draws the snapshot; binaries without it just don't offer one.
 const snapshotLib = optionalSkia(() => require('../libs/chestardSnapshot') as typeof import('../libs/chestardSnapshot'));
@@ -530,7 +531,7 @@ const ChestardScreen = () => {
           </Pressable>
         )}
       />
-      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
         {(isLoading && wallet) || !fontsLoaded ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (

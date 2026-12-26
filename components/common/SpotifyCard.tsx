@@ -38,6 +38,7 @@ import { Image } from 'expo-image';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
+import FloatingBarSurface from '../ui/FloatingBarSurface';
 import BlurSafeImage from './BlurSafeImage';
 import { outsideImage } from '../../libs/outside-image';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -366,6 +367,7 @@ export function SpotifyNowPlayingBar() {
   const image = current.image ? outsideImage(current.image) : null;
   return (
     <View style={[styles.bar, theme === 'glass' && skin?.card]}>
+      <FloatingBarSurface radius={17} />
       {!!image && (
         <View style={[styles.washWrap, styles.barWash]} pointerEvents="none">
           <BlurSafeImage source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />

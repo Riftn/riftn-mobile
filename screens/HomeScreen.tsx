@@ -1,6 +1,7 @@
 import { namedFeedLabel } from '../i18n/named-feed-label';
+import { useUprightWindow } from "../hooks/useUprightWindow";
 import React, { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useDeferredValue } from "react";
-import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import { completesHomeMenuSwipe } from '../libs/swipe-back';
 import { useBackPress } from "../hooks/useBackPress";
@@ -396,7 +397,7 @@ function StandardHomeScreen() {
   const imageFeedToken = useRef(0);
   const [filters, setFilters] = useState<FeedFilters>(savedFilters);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
-  const { width: pageWidth, height: pageHeight } = useWindowDimensions();
+  const { width: pageWidth, height: pageHeight } = useUprightWindow();
   const isFocused = useIsFocusedLazy();
   const { skin, theme, colors, accent, isLight } = useAppTheme();
   const solidTop = useSolidTop();
@@ -775,6 +776,9 @@ function StandardHomeScreen() {
   // Again once the post is up: a glide in the last frames before that could
   // still have sent the header away.
   useEffect(() => { if (feedPost) showHeader(); }, [feedPost, showHeader]);
+  // The filters hang from the bar, and its button closes them: a scroll that
+  // had just put the bar away left them open with no way out in sight.
+  useEffect(() => { if (filterPanelVisible) showHeader(); }, [filterPanelVisible, showHeader]);
   // The edge swipe is the same Back as the pill's arrow and the system back.
   useSwipeBackAction(closeFeedPost, !!feedPost && !feedProfileVisible);
   useBackPress(closeFeedPost, !!feedPost && !feedProfileVisible);
@@ -809,9 +813,12 @@ function StandardHomeScreen() {
   // Back on another feed goes to the feed Home opens on before it leaves the
   // app. The callback never changes, so a layer opened over the feed (comments,
   // the menu) has always registered later and takes the press first.
-  const switchFeedRef = useRef(handleNavPostTypeChange);
-  switchFeedRef.current = handleNavPostTypeChange;
-  const toHomeFeed = useCallback(() => switchFeedRef.current(getDefaultFeedTab()), []);
+  // Scrolled down on that feed the top bar is away. The feed Back lands on may
+  // stand at its top, where an empty band was left in the bar's place.
+  const backToHomeFeed = () => { showHeader(); handleNavPostTypeChange(getDefaultFeedTab()); };
+  const switchFeedRef = useRef(backToHomeFeed);
+  switchFeedRef.current = backToHomeFeed;
+  const toHomeFeed = useCallback(() => switchFeedRef.current(), []);
   useBackPress(toHomeFeed, activeIndex !== indexForPostType(getDefaultFeedTab(), TAB_ORDER) && !feedPost && !imageFeed && !feedProfileVisible && !searchOpen && !filterPanelVisible);
 
   useBackPress(hideUserProfile, feedProfileVisible);

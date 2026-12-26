@@ -34,6 +34,7 @@ import { FIELD_TEXT } from "../../theme/inputs";
 import { useTranslation } from "react-i18next";
 import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
+import EmptyArt from "../ui/EmptyArt";
 
 type Person = Partial<User> & { address?: string; followsYou?: boolean; followedAt?: string; followers?: number };
 
@@ -341,7 +342,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             </View>
           ) : (
             <View className="py-10 items-center px-6">
-              <Ionicons name="person-outline" size={36} color="#4B5563" />
+              <EmptyArt icon="accounts" />
               <Text className="text-theme-neutrals-300 text-[14px] mt-3">{t("dm.noAccountsFound")}</Text>
               <Text className="text-theme-neutrals-500 text-[12px] mt-1 text-center">{t("dm.trySearching")}</Text>
             </View>

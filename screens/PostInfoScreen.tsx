@@ -945,16 +945,8 @@ const styles = StyleSheet.create({
   },
   smallButton: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.12)" },
   buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  option: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  optionActive: { backgroundColor: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.25)" },
+  option: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginHorizontal: -12, borderRadius: 10 },
+  optionActive: { backgroundColor: "rgba(255,255,255,0.08)" },
   listing: {
     flexDirection: "row",
     alignItems: "center",

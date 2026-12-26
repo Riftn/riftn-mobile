@@ -302,9 +302,7 @@ export default function BoostSheet({
                     key={power.key}
                     onPress={() => power.enabled && setChosen(power.key)}
                     disabled={!power.enabled}
-                    className={`flex-row items-start gap-3 rounded-xl border p-3 ${
-                      isChosen ? "border-white/30 bg-white/10" : "border-white/10 bg-white/[0.02]"
-                    } ${power.enabled ? "" : "opacity-50"}`}
+                    className={`flex-row items-start gap-3 rounded-lg p-3 ${isChosen ? "bg-white/10" : ""} ${power.enabled ? "" : "opacity-50"}`}
                   >
                     <SuperPowerIcon power={power.key} style={{ width: 32, height: 32, marginTop: -4 }} />
                     <View className="min-w-0 flex-1">

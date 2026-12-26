@@ -29,6 +29,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 
 import Icon from "../ui/Icon";
+import FloatingBarSurface from "../ui/FloatingBarSurface";
 import { useStages } from "../../context/StageContext";
 import { setVolume, useMediaVolume } from "../../libs/video-preferences";
 import { setMutedState, useMediaMuted } from "../../libs/videoMutedState";
@@ -129,6 +130,7 @@ const AudioPostMiniPlayer: React.FC = () => {
       accessibilityLabel={t("audioPost.cornerPlayer")}
     >
       {theme === 'glass' && <LinearGradient pointerEvents="none" colors={['rgba(225,255,255,.16)', 'transparent']} style={StyleSheet.absoluteFill} />}
+      <FloatingBarSurface radius={17} />
       <View style={styles.row}>
         <TouchableOpacity
           onPress={() => setOpen(true)}
@@ -254,6 +256,7 @@ const styles = StyleSheet.create({
     right: 16,
     borderRadius: 18,
     backgroundColor: "#0C0C0E",
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
     paddingHorizontal: 12,

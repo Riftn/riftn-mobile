@@ -8,6 +8,7 @@ import { localRange, planEvents, plannerLabels, togglePlan } from '../../libs/ev
 import { formatCount } from '../../libs/format-count';
 import { sessionLabels } from '../../libs/community-sessions';
 import { toastError, toastSuccess } from '../../libs/toast';
+import { Tick } from "../ui/TickRow";
 
 export function EventPlanner({ events }: { events: readonly EventTime[] }) {
   const { i18n } = useTranslation();
@@ -65,7 +66,7 @@ export function EventPlanner({ events }: { events: readonly EventTime[] }) {
             <Pressable key={event.event_number} accessibilityRole="checkbox" accessibilityState={{ checked }}
               style={[styles.row, checked && styles.selected]}
               onPress={() => setSelected(prev => togglePlan(prev, event.event_number))}>
-              <Text style={styles.title}>{checked ? '☑' : '☐'}</Text>
+              <Tick checked={checked} />
               <View style={styles.content}>
                 <Text style={styles.title}>{event.title}</Text>
                 <Text style={styles.hint}>{localRange(event, language)}</Text>
@@ -80,7 +81,8 @@ export function EventPlanner({ events }: { events: readonly EventTime[] }) {
           </Pressable>
         )}
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: titles }} style={styles.row} onPress={() => setTitles(!titles)}>
-          <Text style={styles.title}>{titles ? '☑ ' : '☐ '}{labels.titles}</Text>
+          <Tick checked={titles} />
+          <Text style={styles.title}>{labels.titles}</Text>
         </Pressable>
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" disabled={!count || saving} accessibilityState={{ disabled: !count || saving }}

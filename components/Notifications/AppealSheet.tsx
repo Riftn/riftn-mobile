@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
-  Modal,
   Pressable,
   Text,
   TextInput,
@@ -19,6 +18,8 @@ import { appealModerationDecision } from "../../services/moderation.service";
 import useKeyboard from "../../hooks/useKeyboard";
 import { useAppTheme } from "../../context/ThemeContext";
 import { errorLine } from "../../libs/friendly-error";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 /**
  * Appeal a moderation decision.
@@ -100,11 +101,11 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView
         behavior="padding"
-        style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.6)" }}
+        style={{ flex: 1, justifyContent: "flex-end" }}
       >
         {/* Tapping the dimmed page above the sheet closes it, like every other sheet. */}
         <Pressable
@@ -115,7 +116,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
         />
         <DraggableSheet onPullClose={onClose}
           style={{
-            backgroundColor: "#09090B",
+            overflow: "hidden",
             maxHeight: "90%",
             borderTopLeftRadius: 20,
             borderTopRightRadius: 20,
@@ -124,6 +125,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             gap: 12,
           }}
         >
+          <DrawerSurface />
           <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
           {/* A handle, no close button: drag the header down to close. */}
           <View style={{ alignItems: "center", marginTop: -8, paddingVertical: 4 }}>
@@ -158,7 +160,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             style={{
               minHeight: 120,
               maxHeight: 220,
-              backgroundColor: "#18181B",
+              backgroundColor: "rgba(255,255,255,0.06)",
               borderRadius: 12,
               borderWidth: 1,
               borderColor: "#27272a",
@@ -207,7 +209,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
 </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 };
 

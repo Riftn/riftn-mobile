@@ -35,6 +35,7 @@ import {
   useOpenTrades,
   type FractionOffer,
 } from "../../hooks/useFractionMarket";
+import EmptyArt from "../ui/EmptyArt";
 
 interface Props {
   onSignIn: () => void;
@@ -204,7 +205,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
             // A failed lookup is not "you hold nothing". Gated on an empty list so
             // a failed background refetch keeps the cached holdings on screen.
             <View style={styles.emptyBox}>
-              <Icon name="WifiOff" size={30} color="#3F3F46" />
+              <EmptyArt icon="fractions" />
               <Text style={styles.emptyText}>{t("fractions.loadFailed")}</Text>
               <Pressable
                 onPress={() => portfolio.refetch()}
@@ -217,7 +218,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
             </View>
           ) : positions.length + deletedPosts.length === 0 ? (
             <View style={styles.emptyBox}>
-              <Icon name="Image" size={30} color="#3F3F46" />
+              <EmptyArt icon="fractions" />
               <Text style={styles.emptyText}>{t("fractions.noneHeldYet")}</Text>
               <Text style={styles.emptyHint}>{t("fractions.noneHeldHint")}</Text>
             </View>

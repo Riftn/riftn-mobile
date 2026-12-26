@@ -35,6 +35,7 @@ import {
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/gratitude`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -557,7 +558,7 @@ const GratitudeScreen = () => {
       <ScreenHeader title={t('games.gratitude.title')} icon="arcade" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           keyboardShouldPersistTaps="handled"
         >
           {gameId ? (

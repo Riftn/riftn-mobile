@@ -49,7 +49,7 @@ import { isRequestBoardCommand } from '../libs/feature-prompt';
 import { type QuickAction } from '../components/Assistant/QuickActionChips';
 import AssistantStage from '../components/Assistant/AssistantStage';
 import ThinkingDots from '../components/Assistant/ThinkingDots';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle } from 'react-native-reanimated';
 import { isLowEndDevice } from '../libs/deviceTier';
 import { useVoiceChat } from '../hooks/useVoiceChat';
 import { useJobPayment } from '../hooks/useAiPayment';
@@ -74,7 +74,7 @@ import MentionSuggestions from '../components/common/MentionSuggestions';
 import { useAuthState, useUser } from '../context/AuthContext';
 import { getAuthToken } from '../libs/auth.utils';
 import { useAIConversation, type ConversationEntry } from '../hooks/useAIConversation';
-import { useComposerKeyboard } from '../hooks/useComposerKeyboard';
+import { useKeyboardRide } from '../hooks/useKeyboardRide';
 import { useMentions } from '../hooks/useMentions';
 import {
   streamAIChat,
@@ -289,9 +289,11 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
   // Read once for the header badge. The sheet runs the same query, so opening
   // it costs no second request.
   const { data: supportTickets } = useMySupportTickets(!!user);
-  // Composer lifted onto the keyboard's measured top — see hooks/useComposerKeyboard.ts.
-  const composerKeyboard = useComposerKeyboard(0, { gap: 0, restingOffset: studio ? 0 : TAB_BAR_HEIGHT });
-  const { lift: kbLift, isVisible: kbVisible } = composerKeyboard;
+  // The composer goes up and down with the keys, frame by frame, and the page
+  // above it gives way. At rest it sits over the tab bar.
+  const composerRest = studio ? 0 : TAB_BAR_HEIGHT;
+  const { ref: composerRef, lift: keysLift } = useKeyboardRide(studio ? 'studio' : 'assistant');
+  const composerRide = useAnimatedStyle(() => ({ marginBottom: Math.max(composerRest, keysLift.value) }), [composerRest]);
   const flatListRef = useRef<FlatList<AIChatMessage>>(null);
   // Follow the newest text only while the reader sits at the bottom. Scrolling
   // up mid-answer leaves them where they are and offers "Jump to latest".
@@ -1329,7 +1331,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         appendLocalMessage({
           id: pending.messageId,
           role: 'assistant',
-          content: pending.content || `⏳ ${_copy("copy.c12e822ce71a", { defaultValue: "Resuming processing…" })}`,
+          content: pending.content || _copy("copy.c12e822ce71a", { defaultValue: "Resuming processing…" }),
           isToolProcessing: true,
           toolRequestId: pending.requestId,
           toolAppId: pending.appId,
@@ -2283,8 +2285,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         </Animated.View>
       )}
 
-      <View ref={composerKeyboard.ref} collapsable={false} onLayout={composerKeyboard.onLayout}
-        style={{ marginBottom: kbVisible ? kbLift : studio ? 0 : TAB_BAR_HEIGHT }}>
+      <Animated.View ref={composerRef} collapsable={false} style={composerRide}>
         {editingMediaUrl && <View className="flex-row items-center justify-between gap-3 px-4 py-3">
           <View className="flex-row items-center gap-2">
             <ActivityIndicator size="small" color="#A1A1AA" />
@@ -2368,7 +2369,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           voiceNoteWallet={walletAddress}
           voiceActive={voice.isVoiceMode}
         />}
-      </View>
+      </Animated.View>
 
       <WhenOpened open={supportVisible}>
         {() => (

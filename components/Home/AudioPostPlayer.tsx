@@ -1,4 +1,5 @@
 import { useMediaVolume, setVolume } from '../../libs/video-preferences';
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { glowLine } from "../ui/glow";
 import { useMediaMuted, setMutedState as setSelfMuted } from '../../libs/videoMutedState';
 import React, { memo, useCallback, useEffect, useRef, useState, useMemo } from "react";
@@ -10,7 +11,6 @@ import {
   Pressable,
   ScrollView,
   FlatList,
-  useWindowDimensions,
   Modal,
   StyleSheet,
   LayoutChangeEvent,
@@ -485,7 +485,7 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootStyle = useThemeRootStyle();
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = useUprightWindow();
   const label = (v: VisualizerStyle) => VISUALIZER_STYLES.find((s) => s.value === v)?.label ?? v;
   // Close first, then switch: the new style mounts once the drawer is on its way out.
   const pick = useCallback((v: VisualizerStyle) => { setOpen(false); requestAnimationFrame(() => onStyleChange(v)); }, [onStyleChange]);

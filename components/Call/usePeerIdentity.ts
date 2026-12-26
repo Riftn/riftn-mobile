@@ -109,6 +109,17 @@ function resolvePeer(address: string): Promise<Resolved | null> {
 }
 
 /**
+ * Whoever starts the call from a chat already knows who it is: the call opened
+ * on "Someone" and a stand-in letter until the server had answered.
+ */
+export function introducePeer(peerAddress: string, name: string, avatarPath?: string | null): void {
+  const address = peerAddress.toLowerCase();
+  if (!address || !name || known.has(address)) return;
+  // Old on purpose, so the call still asks for the latest.
+  known.set(address, { identity: { address, name, avatarUrl: peerAvatar(avatarPath) }, at: 0 });
+}
+
+/**
  * Resolves the other side of a call to a username and avatar.
  *
  * The call screens used to carry a `// TODO: fetch username` and showed a

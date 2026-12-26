@@ -18,6 +18,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getAccountSummariesByUsernames, type AccountSummary } from "../../services/user.service";
 import { getAvatarUrl } from "../../libs/misc";
+import Icon from "../ui/Icon";
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 1200;
@@ -35,7 +36,7 @@ interface ApprovedTestimonial {
 function CheckBox({ checked }: { checked: boolean }) {
   return (
     <View style={[styles.box, checked && styles.boxChecked]}>
-      {checked ? <Text style={styles.boxTick}>✓</Text> : null}
+      {checked ? <Icon name="Check" size={13} color={StyleSheet.flatten(styles.boxTick).color as string} strokeWidth={3.5} /> : null}
     </View>
   );
 }

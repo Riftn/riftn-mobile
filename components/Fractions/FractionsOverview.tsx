@@ -26,7 +26,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
-import Icon, { type IconName } from "../ui/Icon";
+import Icon from "../ui/Icon";
 import { PageSection, useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { cdnImage, storageImageSource } from "../../libs/cdnImage";
@@ -62,6 +62,8 @@ import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useBrowseListings, type StoreListing } from "../../hooks/useStores";
 import { personName, shortWallet } from "../../libs/person-name";
+import EmptyArt from "../ui/EmptyArt";
+import type { ThemeIconKey } from "../../theme/icons";
 
 export type OverviewSection = "browse" | "nfts" | "drops" | "accounts" | "usernames" | "stores" | "portfolio" | "activity";
 
@@ -153,7 +155,7 @@ function SkeletonTile({ index }: { index: number }) {
 }
 
 /** Same footprint as a row of tiles: the loading row and the empty message. */
-function RowFrame({ loading, icon, text, action }: { loading?: boolean; icon?: IconName; text?: string; action?: React.ReactNode }) {
+function RowFrame({ loading, icon, text, action }: { loading?: boolean; icon?: ThemeIconKey; text?: string; action?: React.ReactNode }) {
   if (loading) {
     return (
       <View style={[styles.row, styles.rowContent, styles.frameRow]} testID="overview-row-loading">
@@ -163,7 +165,7 @@ function RowFrame({ loading, icon, text, action }: { loading?: boolean; icon?: I
   }
   return (
     <View style={[styles.row, styles.empty]}>
-      {icon ? <Icon name={icon} size={28} color="#71717A" /> : null}
+      {icon ? <EmptyArt icon={icon} size={40} /> : null}
       {text ? <Text className="text-theme-neutrals-400" style={styles.emptyText}>{text}</Text> : null}
       {action}
     </View>
@@ -192,7 +194,7 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
   const { data: wholes = [] } = useWholeSales("live");
   const [wholeSel, setWholeSel] = useState<WholeSale | null>(null);
   if (isLoading && !wholes.length) return <RowFrame loading />;
-  if (!listings.length && !wholes.length) return <RowFrame icon="Tag" text={t("fractions.noneForSale")} />;
+  if (!listings.length && !wholes.length) return <RowFrame icon="fractions" text={t("fractions.noneForSale")} />;
   return (
     <>
     {!!wholeSel && <WholeSaleSheet sale={wholeSel} onClose={() => setWholeSel(null)} />}
@@ -274,7 +276,7 @@ const NftsRow = memo(function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget)
   }, [listings.data, showcase.data, t]);
   // Wait for both, so listings never land in front of mints already on screen.
   if (listings.isLoading || showcase.isLoading) return <RowFrame loading />;
-  if (!items.length) return <RowFrame icon="Gem" text={t("fractions.noneForSale")} />;
+  if (!items.length) return <RowFrame icon="nfts" text={t("fractions.noneForSale")} />;
   return (
     <Row>
       {items.map((n) => (
@@ -332,7 +334,7 @@ const DropsRow = memo(function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost:
       </Row>
     );
   }
-  return <RowFrame icon="Sparkles" text={t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })} />;
+  return <RowFrame icon="nftmarket" text={t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })} />;
 });
 
 /**
@@ -355,7 +357,7 @@ const AccountsRow = memo(function AccountsRow({ onSignIn }: { onSignIn: () => vo
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame icon="Users" text={t("accounts.noListings")} />
+        <RowFrame icon="accounts" text={t("accounts.noListings")} />
       ) : (
         <Row>
           {rows.map((l) => (
@@ -414,7 +416,7 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame icon="AtSign" text={isError ? t("usernames.loadFailed") : t("usernames.noListings")} />
+        <RowFrame icon="usernames" text={isError ? t("usernames.loadFailed") : t("usernames.noListings")} />
       ) : (
         <Row>
           {rows.map((l) => (
@@ -459,7 +461,7 @@ const StoresRow = memo(function StoresRow() {
   const { data, isLoading } = useBrowseListings("all", "newest", "");
   const rows = (data ?? []).slice(0, ROW_MAX);
   if (isLoading) return <RowFrame loading />;
-  if (!rows.length) return <RowFrame icon="Store" text={t("fractions.storesNoneForSale", { defaultValue: "Nothing in the stores yet" })} />;
+  if (!rows.length) return <RowFrame icon="stores" text={t("fractions.storesNoneForSale", { defaultValue: "Nothing in the stores yet" })} />;
   const usd = (n: number) => `$${Number(n).toLocaleString(appLocale(), { maximumFractionDigits: 2 })}`;
   return (
     <Row>
@@ -493,7 +495,7 @@ const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOp
   if (!wallet) {
     return (
       <RowFrame
-        icon="Wallet"
+        icon="wallet"
         text={t("fractions.signInToSee")}
         action={<SmallChip label={t("common.signIn")} onPress={onSignIn} />}
       />
@@ -501,7 +503,7 @@ const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOp
   }
   const positions = livePositions(all);
   if (isLoading) return <RowFrame loading />;
-  if (!positions.length) return <RowFrame icon="Wallet" text={t("fractions.noneHeldYet")} />;
+  if (!positions.length) return <RowFrame icon="wallet" text={t("fractions.noneHeldYet")} />;
   return (
     <Row>
       {positions.slice(0, ROW_MAX).map((p) => (
@@ -533,7 +535,7 @@ const ActivityPart = memo(function ActivityPart({ onOpenPost, onOpenNft }: { onO
         {Array.from({ length: FEED_ROWS }, (_, i) => <ActivityRowSkeleton key={i} index={i} invisible={!isLoading} />)}
         {!isLoading ? (
           <View style={[StyleSheet.absoluteFill, styles.empty]}>
-            <Icon name="Activity" size={28} color="#71717A" />
+            <EmptyArt icon="fractions" size={40} />
             <Text style={styles.emptyText}>{t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })}</Text>
           </View>
         ) : null}

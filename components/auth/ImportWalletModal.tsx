@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
+import { Alert, View, Text, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import GlassModal from "../ui/GlassModal";
 import {
   AuthButton,
@@ -312,7 +312,14 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
                     />
                     <AuthIconButton
                       icon="trash-outline"
-                      onPress={() => handleDelete(item.address)}
+                      onPress={() => Alert.alert(
+                        t("auth.removeAccount", { name: item.username || miniAddress(item.address) }),
+                        t("auth.removeAccountWarning"),
+                        [
+                          { text: t("common.cancel"), style: "cancel" },
+                          { text: t("common.remove"), style: "destructive", onPress: () => void handleDelete(item.address) },
+                        ],
+                      )}
                       disabled={busy}
                       accessibilityLabel={t("auth.removeAccount", { name: item.username || miniAddress(item.address) })}
                     />

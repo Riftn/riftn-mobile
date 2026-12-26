@@ -1,7 +1,7 @@
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useTranslation } from 'react-i18next';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
@@ -9,6 +9,9 @@ import { payRiftn, toastTokensShort } from '../../libs/riftn-pay';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { fetchVoiceCloneStatus, releaseStageVoice, submitVoiceClone, VoiceCloneError, type VoiceCloneStatus } from '../../services/voiceClone.service';
 import { tokenSheet } from "../common/StorefrontGate";
+import SheetModal from '../ui/SheetModal';
+import { DrawerSurface } from '../ui/SheetGlass';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 type Sample = { uri: string; name: string; mimeType: string };
 
@@ -77,15 +80,16 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
   const free = !!status && (status.entitled || status.creditedRetry);
   const ready = !!status && (status.owned || !!sample) && !recorder.isRecording && !busy;
   const pill = 'rounded-xl border border-white/15 px-3 py-3';
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+  return <SheetModal visible={visible} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-    <Pressable className="flex-1 justify-end bg-black/60" onPress={busy ? undefined : onClose} accessibilityLabel={t('common.close')}>
+    <Pressable className="flex-1 justify-end" onPress={busy ? undefined : onClose} accessibilityLabel={t('common.close')}>
       <DraggableSheet onPullClose={onClose} enabled={!busy && !recorder.isRecording}>
-        <Pressable className="gap-3 rounded-t-3xl border border-white/10 bg-theme-neutrals-900 p-5 pb-10" onPress={() => {}}>
+        <Pressable className="gap-3 overflow-hidden rounded-t-[20px] p-5 pb-10" onPress={() => {}}>
+        <DrawerSurface />
         <Text className="text-base font-semibold text-theme-neutrals-100">{t('editor.voiceClone.title')}</Text>
         <Text className="text-xs text-theme-neutrals-400">{t('editor.voiceClone.description')}</Text>
         {!wallet ? <Text className="text-sm text-theme-neutrals-300">{t('creator.signInToGenerate')}</Text>
-          : loading || !status ? <ActivityIndicator color="white" />
+          : loading || !status ? <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           : <>
             {status.owned
               ? <Text className="text-sm text-theme-neutrals-300">{t('editor.voiceClone.owned', { name: status.voiceName ?? '' })}</Text>
@@ -113,7 +117,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
       </DraggableSheet>
     </Pressable>
     </GestureHandlerRootView>
-    </Modal>;
+    </SheetModal>;
 }
 
 export const VoiceCloneSheet = tokenSheet(VoiceCloneSheetInner, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/creator" }));

@@ -29,6 +29,7 @@ import { ScenePane } from "../components/page/PageKit";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { supabase } from "../services/supabase";
 import { toastError, toastSuccess } from "../libs";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 interface CreatorForm {
   x_username: string;
@@ -140,7 +141,7 @@ export default function CreatorsScreen() {
       <ScreenHeader title={t("creators.title")} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

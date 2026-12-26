@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenHeader from '../components/ScreenHeader';
+import { DeHubRefreshControl } from '../components/Feed/DeHubRefreshControl';
 import { KitButton, PageEmpty, PageTabs } from '../components/page/PageKit';
 import { useOpenSignIn } from '../hooks/useOpenSignIn';
 import { CharactersTab } from '../components/Creator/CharactersTab';
@@ -268,8 +269,7 @@ export default function CreatorScreen() {
         keyExtractor={(item) => item.id}
         numColumns={2}
         ListHeaderComponent={header}
-        refreshing={query.isRefetching}
-        onRefresh={() => void query.refetch()}
+        refreshControl={<DeHubRefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
         onEndReached={() => { if (tab === 'library' && query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage(); }}
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: PAD }}
         contentContainerStyle={{ paddingBottom: 32, gap: GAP }}

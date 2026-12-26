@@ -1,10 +1,12 @@
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React from "react";
-import { Modal, View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { VIDEO_LOOKS, type VideoLookId } from "./videoLooks";
+import SheetModal from "../ui/SheetModal";
+import SheetGlass from "../ui/SheetGlass";
 
 interface VideoLookSheetProps {
   visible: boolean;
@@ -34,10 +36,9 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal
+    <SheetModal
       visible={visible}
-      transparent
-      animationType="slide"
+      dim={0}
       onRequestClose={onClose}
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -51,9 +52,10 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
       {/* A fixed bottom pad sat the hint under the gesture bar on edge-to-edge
           phones; the old 32pt stays the floor where there is no inset. */}
       <DraggableSheet onPullClose={onClose} headerHeight={52}
-        className="bg-zinc-950 border-t border-white/10 rounded-t-2xl px-4 pt-4"
+        className="overflow-hidden rounded-t-[20px] px-4 pt-4"
         style={{ paddingBottom: Math.max(32, insets.bottom + 16) }}
       >
+        <SheetGlass />
         <View className="flex-row items-center justify-between mb-3">
           <Text className="text-white text-base font-semibold">
             {t("videoLooks.title")}
@@ -111,7 +113,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
         
       </DraggableSheet>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 };
 

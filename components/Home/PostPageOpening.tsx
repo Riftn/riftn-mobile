@@ -1,5 +1,6 @@
 import React from "react";
-import { Platform, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
+import { Platform, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import PostFeedNav from "./PostFeedNav";
@@ -15,7 +16,7 @@ export const POST_STAGE_MAX_WIDTH = 640;
 /** The logo bar stays over the post on phones. Immersive has none to keep. */
 export function usePostPageLogo(): boolean {
   const { skin, theme } = useAppTheme();
-  const { width } = useWindowDimensions();
+  const { width } = useUprightWindow();
   return width < POST_STAGE_MAX_WIDTH && !(theme === "immersive" && !skin);
 }
 

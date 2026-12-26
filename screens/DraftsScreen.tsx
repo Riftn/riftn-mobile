@@ -17,6 +17,7 @@ import { useDrafts } from "../hooks/useDrafts";
 import type { Draft } from "../hooks/useDrafts";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { appLocale } from "../libs/date.util";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 
 /** `t` is passed in: these run outside the component. */
@@ -162,7 +163,7 @@ const DraftsScreen: React.FC = () => {
           keyExtractor={keyExtractor}
           contentContainerStyle={{
             flexGrow: 1,
-            paddingBottom: 20,
+            paddingBottom: TAB_BAR_CONTENT_INSET + 24,
           }}
           ListEmptyComponent={<PageEmpty icon="files" title={t("drafts.emptyTitle")} />}
           showsVerticalScrollIndicator={false}

@@ -1,5 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import React, { memo, useCallback, useMemo, useRef, useState, useEffect } from "react";
+import React, { memo, useCallback, useMemo, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -39,13 +39,11 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
   type,
 }) => {
   const { t } = useTranslation();
-  const inputRef = useRef<TextInput>(null);
   const [query, setQuery] = useSurfaceDraft("components/Upload/CategoryDrawer.tsx:query", "");
 
   useEffect(() => {
     if (visible) {
       setQuery.initialize("");
-      setTimeout(() => inputRef.current?.focus(), 300);
     }
   }, [visible, setQuery]);
 
@@ -168,7 +166,6 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
           <View className="mx-4 mb-2 flex-row items-center bg-white/5 border border-white/10 rounded-xl px-3" style={{ height: 44 }}>
             <Ionicons name="search" size={16} color="#6F7174" />
             <TextInput
-              ref={inputRef}
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={handleSubmit}

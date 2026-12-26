@@ -26,6 +26,7 @@ import { ShareLinks } from "../navigation/linking.config";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { getAppliedJobs, getCompany, type Job } from "../services/careers.service";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Long posts open on a tap, so a screen of jobs stays a list. */
 const PREVIEW = 220;
@@ -95,7 +96,7 @@ export default function CompanyCareersScreen() {
         ) : undefined}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
-        <ScrollView contentContainerStyle={[careersStyles.content, !ours && { paddingTop: 0 }, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[careersStyles.content, !ours && { paddingTop: 0 }, { paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {ours && <RiftnRoles />}
           {!ours && isLoading && <PageContentSkeleton count={5} />}
           {!ours && error && !company ? (missing ? (

@@ -37,24 +37,21 @@ export function BioTagRemoveRow({ ownerAddress, bio, viewerUsername, onDone }: {
     }
   };
   return (
-    <>
-      <TouchableOpacity
-        accessibilityRole="button"
-        disabled={busy}
-        accessibilityState={{ disabled: busy }}
-        onPress={run}
-        activeOpacity={0.7}
-        className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
-      >
-        <View className="w-5 h-5 items-center justify-center mr-3">
-          {busy ? <ActivityIndicator size="small" color="#F4F4F5" /> : <Ionicons name="at-outline" size={18} color="#F4F4F5" />}
-        </View>
-        <View className="flex-1">
-          <Text className="text-white text-[15px] font-medium">{t("profileOptions.removeBioTag")}</Text>
-          <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t("profileOptions.removeBioTagHint")}</Text>
-        </View>
-      </TouchableOpacity>
-      <View className="mx-5 my-1 h-px bg-white/10" />
-    </>
+    <TouchableOpacity
+      accessibilityRole="button"
+      disabled={busy}
+      accessibilityState={{ disabled: busy }}
+      onPress={run}
+      activeOpacity={0.7}
+      className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
+    >
+      <View className="w-5 h-5 items-center justify-center mr-3">
+        {busy ? <ActivityIndicator size="small" color="#F4F4F5" /> : <Ionicons name="at-outline" size={18} color="#F4F4F5" />}
+      </View>
+      <View className="flex-1">
+        <Text className="text-white text-[15px] font-medium">{t("profileOptions.removeBioTag")}</Text>
+        <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t("profileOptions.removeBioTagHint")}</Text>
+      </View>
+    </TouchableOpacity>
   );
 }

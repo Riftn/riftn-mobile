@@ -18,6 +18,7 @@ import { KeepDarkScope } from "../libs/jsx/tone";
 import { getCompanies } from "../services/careers.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 export default function CareersScreen() {
   const { t } = useTranslation();
@@ -30,7 +31,7 @@ export default function CareersScreen() {
   return (
     <View className="bg-theme-background" style={careersStyles.root}>
       <ScreenHeader appearance="plain" title={t("careers.pageTitle")} icon="careers" />
-      <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} showsVerticalScrollIndicator={false}>
         <ShowHero
           label={t("careers.workAtRiftn")}
           slides={[{

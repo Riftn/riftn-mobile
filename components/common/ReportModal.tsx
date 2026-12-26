@@ -132,18 +132,12 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         ? {
             title: t("postOptions.reportVideo"),
             subtitle: t("report.whyVideo"),
-            icon: "flag-outline" as keyof typeof Ionicons.glyphMap,
-            iconColor: accentColor,
-            iconBg: "bg-yellow-500/15",
             successMessage: t("toasts.reported_for_moderation"),
           }
         : type === "comment"
         ? {
             title: t("comments.reportCommentTitle"),
             subtitle: t("comments.reportCommentDescription"),
-            icon: "flag-outline" as keyof typeof Ionicons.glyphMap,
-            iconColor: accentColor,
-            iconBg: "bg-yellow-500/15",
             successMessage: t("toasts.reported_for_moderation"),
           }
         : {
@@ -151,9 +145,6 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
             subtitle: userName
               ? t("report.whyName", { name: userName })
               : t("report.whyUser"),
-            icon: "person-remove-outline" as keyof typeof Ionicons.glyphMap,
-            iconColor: accentColor,
-            iconBg: "bg-orange-500/15",
             successMessage: t("toasts.reported_for_moderation"),
           },
     [type, userName, t]
@@ -276,15 +267,6 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         {/* Header */}
         <View className="flex-row items-center justify-between mb-4 pt-2">
           <View className="flex-row items-center flex-1 mr-3">
-            <View
-              className={`w-9 h-9 rounded-xl ${headerConfig.iconBg} items-center justify-center mr-2`}
-            >
-              <Ionicons
-                name={headerConfig.icon}
-                size={18}
-                color={headerConfig.iconColor}
-              />
-            </View>
             <View className="flex-1">
               <Text className="text-white text-lg font-bold">
                 {headerConfig.title}
@@ -314,11 +296,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
                 key={reason.id}
                 onPress={() => setSelectedReason(reason.id)}
                 activeOpacity={0.7}
-                className={`flex-row items-center px-4 py-3 rounded-xl mb-1.5 border ${
-                  isSelected
-                    ? "bg-white/10 border-white/20"
-                    : "bg-white/5 border-transparent"
-                }`}
+                className={`flex-row items-center px-3 py-3 rounded-lg ${isSelected ? "bg-white/10" : ""}`}
               >
                 <Ionicons
                   name={reason.icon}

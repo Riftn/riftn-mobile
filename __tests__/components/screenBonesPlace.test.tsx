@@ -13,6 +13,7 @@ jest.mock("react-native", () => ({
 }));
 jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", useCardFrost: () => false }));
 jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
+jest.mock('../../components/ui/FeedPillSurface', () => ({ FeedPillSurface: 'FeedPillSurface', FeedPillBrackets: 'FeedPillBrackets' }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 24 }) }));
 jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ isLight: false, isMinimal: false }) }));
 jest.mock("../../theme/sceneText", () => ({ useSceneText: () => null }));

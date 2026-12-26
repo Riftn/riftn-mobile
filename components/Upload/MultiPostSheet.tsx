@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import Slider from "@react-native-community/slider";
 import GlassModal from "../ui/GlassModal";
@@ -86,11 +87,10 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
           <Icon name="Share2" size={18} color={colors.foreground} />
           <Text className="text-base font-semibold" style={{ color: colors.foreground }}>{t("multiPost.title")}</Text>
         </View>
-        <Text className="text-sm mt-1" style={{ color: colors.mutedForeground }}>{t("multiPost.intro")}</Text>
 
         {label(t("multiPost.alsoPostTo"), using > 0 ? t("multiPost.creditsUsed", { count: using, balance }) : undefined)}
         {loading ? (
-          <ActivityIndicator color={colors.foreground} className="my-3" />
+          <PageContentSkeleton section shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : failed ? (
           <Text className="text-sm text-red-400">{t("multiPost.loadFailed")}</Text>
         ) : accounts.length === 0 ? (

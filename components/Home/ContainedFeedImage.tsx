@@ -1,7 +1,8 @@
 import { usePerfProbe } from "../../libs/perfTrace";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Image } from "expo-image";
-import { ActivityIndicator, Platform, Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from 'react-i18next';
 import { FEED_BENTO_RADIUS, fitFeedImageWithin } from "../../libs/feed-image-layout";
 import { rememberImageAspect, useImageAspect } from "../../hooks/useImageAspect";
@@ -61,7 +62,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
   const [result, setResult] = useState<{ uri: string; status: 'loaded' | 'failed'; animated?: boolean }>();
   const [attempt, setAttempt] = useState(0);
   const status = result?.uri === uri ? result.status : 'loading';
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = useUprightWindow();
   const androidFeed = Platform.OS === "android" && !postPage;
   const canAnimate = !androidFeed || (result?.uri === uri && result.animated === true);
   const animate = useSettledAutoplay(active && canAnimate, uri, 400, androidFeed);

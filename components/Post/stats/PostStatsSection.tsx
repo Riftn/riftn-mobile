@@ -5,7 +5,8 @@ import { tokenLabel } from '../../../libs/token-label';
  * sections as web's PostStatsPanel.
  */
 import React, { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
@@ -277,7 +278,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   const show = (...parts: StatsPart[]) => part === "all" || parts.includes(part);
 
   if (part === "earnings" && !canReadEarnings) return null;
-  if (isLoading) return <ActivityIndicator color="#8B8D90" style={{ paddingVertical: 24 }} />;
+  if (isLoading) return <PageContentSkeleton section shape="figures" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />;
   if (isError || !data) return null;
 
   const { reach, engagement, watching, followers, money, usual, hourly } = data;

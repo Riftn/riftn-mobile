@@ -14,9 +14,9 @@ describe("governance comment box", () => {
 
   it("docks outside the scroll and rides the keyboard itself", () => {
     expect(source).not.toContain("<KeyboardAvoidingView");
-    expect(source).toContain("useComposerKeyboard(0, { gap: 0 })");
+    expect(source).toContain("useKeyboardRide(");
     const scrollEnd = source.indexOf("</ScrollView>");
-    expect(source.indexOf("ref={composerKeyboard.ref}")).toBeGreaterThan(scrollEnd);
+    expect(source.indexOf("ref={composerRef}")).toBeGreaterThan(scrollEnd);
     expect(source.indexOf("ref={inputRef}")).toBeGreaterThan(scrollEnd);
   });
 });

@@ -1,6 +1,7 @@
 import { useFeedPillRefreshing, setFeedPillMounted } from '../../libs/feed-pill-refresh';
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useEffect, useRef } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { menuEnter, menuExit } from './feedDrawerMotion';
 import { useNavigation } from "@react-navigation/native";
@@ -85,7 +86,7 @@ export const IslandCapsule = memo(function IslandCapsule({
   const { isSignedIn } = useAuthState();
   const user = useUser();
   const navigation = useNavigation<any>();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useUprightWindow();
   const { colors } = useAppTheme();
   const unread = user?.notificationCount || 0;
   const { requireAuth } = useAuthActions();

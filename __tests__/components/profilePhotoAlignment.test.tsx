@@ -5,7 +5,7 @@ import { useFeedFrameAspect } from '../../hooks/useFeedFrameAspect';
 import { useSettledAutoplay } from '../../hooks/useSettledAutoplay';
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
-jest.mock('react-native', () => ({ Platform:{OS:'android'}, View:'View', Text:'Text', useWindowDimensions:()=>({width:390,height:844}) }));
+jest.mock('react-native', () => ({ Platform:{OS:'android'}, View:'View', Text:'Text', useWindowDimensions:()=>({width:390,height:844}), Dimensions:{get:()=>({width:390,height:844}),addEventListener:()=>({remove(){}})} }));
 jest.mock('expo-image',()=>({Image:{}}));
 jest.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key})}));
 jest.mock('../../hooks/useImageAspect',()=>({useImageAspect:()=>({ratio:1,measuredRatio:null,onLoad:jest.fn()})}));

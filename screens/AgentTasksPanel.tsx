@@ -14,6 +14,7 @@ import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windo
 import { requireAiConsent } from '../libs/ai-consent';
 import { formatCount } from '../libs/format-count';
 import { errorLine } from '../libs/friendly-error';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 const actionNames: Record<string, string> = { dehub_follow: 'agents.tasks.follow', dehub_vote: 'agents.tasks.reaction', dehub_post_create: 'agents.tasks.post', dehub_comment: 'agents.tasks.comment', dehub_update_profile: 'agents.tasks.profile', dehub_view: 'agents.tasks.window.view' };
 
@@ -78,7 +79,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       </View>
       {historyId === task.id && <>
         {history.error && <Text style={styles.error}>{errorLine(history.error)}</Text>}
-        {history.isLoading && <Text style={styles.muted}>{t('agents.tasks.loadingActivity')}</Text>}
+        {history.isLoading && <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0 }} />}
         {history.data?.actions.map(action => <View key={action.id} style={styles.card}>
           <Text style={styles.text}>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })}</Text>
           <Text style={styles.muted}>{new Date(action.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text>
@@ -162,7 +163,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     {create.isSuccess && <Text accessibilityRole="alert" style={styles.text}>{t('agents.tasks.queued')}</Text>}
     {currentTasks.length > 0 && <Text style={styles.title}>{t('agents.tasks.list')}</Text>}
     {tasks.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(tasks.error)}</Text>}
-    {tasks.isLoading && <Text style={styles.muted}>{t('agents.tasks.loading')}</Text>}
+    {tasks.isLoading && <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
     {swarmGroups.map(id => {
       const members = taskList.filter(task => task.swarm_id === id);
       const activeGroup = members.some(task => ['queued', 'running', 'paused', 'failed'].includes(task.status));

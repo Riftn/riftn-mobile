@@ -61,6 +61,7 @@ import {
 } from "../hooks/useStores";
 import { PersonName } from "../components/common/PersonName";
 import { usePersonName } from "../hooks/usePersonName";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Listings settle in DHB on Base, matching web's ListingDetailDrawer. */
 
@@ -235,7 +236,7 @@ export default function ListingDetailScreen() {
 
       <View style={{ flex: 1 }}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
@@ -517,17 +518,7 @@ const styles = StyleSheet.create({
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12 },
   ratingText: { color: "#A1A1AA", fontSize: 12.5, fontWeight: "600" },
 
-  sellerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginTop: 16,
-    padding: 10,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
+  sellerRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, paddingVertical: 8 },
   sellerName: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "600" },
   sellerAddr: { color: "#A1A1AA", fontSize: 11, marginTop: 2 },
 

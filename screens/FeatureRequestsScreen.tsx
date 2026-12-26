@@ -172,6 +172,8 @@ import { usePersonHandle } from "../hooks/usePersonName";
 import { wallRows } from "../components/common/RowWall";
 import { OnPaneContext } from "../components/page/openPage";
 import { SceneGlass, useTilePane } from "../components/page/tileGlass";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import EmptyArt from "../components/ui/EmptyArt";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
@@ -189,8 +191,8 @@ type CategoryChip = FeatureCategory | "all" | typeof NOT_FEASIBLE;
 
 
 const SORTS: { key: FeatureSort; labelKey: string }[] = [
-  { key: "most_voted", labelKey: "features.mostVoted" },
   { key: "newest", labelKey: "features.newest" },
+  { key: "most_voted", labelKey: "features.mostVoted" },
 ];
 
 const CATEGORY_I18N: Record<FeatureCategory, string> = {
@@ -723,7 +725,6 @@ const FeatureCard: React.FC<{
                     style={[styles.sheetChip, active && styles.sheetChipActive]}
                   >
                     <Text style={[styles.sheetChipText, active && styles.sheetChipTextActive]}>
-                      {active ? "✓ " : ""}
                       {t(CATEGORY_I18N[key])}
                     </Text>
                   </Pressable>
@@ -766,7 +767,7 @@ const FeatureCard: React.FC<{
               <Icon name="Lock" size={16} color="#A1A1AA" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
-                <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")}</Text>
+                <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it.")}</Text>
               </View>
             </View>
           )}
@@ -859,7 +860,7 @@ const FeatureCard: React.FC<{
 
           {/* Actions — tip · dislike · share · comment · like, spread edge to
               edge exactly as the feed's FeedActionBar does. */}
-          <View pointerEvents={tipsWaiting ? "none" : "auto"} style={[styles.actionRow, tipsWaiting && styles.actionRowWaiting]}>
+          <View collapsable={false} pointerEvents={tipsWaiting ? "none" : "auto"} style={[styles.actionRow, tipsWaiting && styles.actionRowWaiting]}>
             {tips?.open && (
               <Pressable
                 onPress={handleTip}
@@ -1056,7 +1057,7 @@ const PromptComposer: React.FC<{
   };
 
   return (
-    <ThemePanel frost style={[styles.promptPanel, Platform.OS === "android" && skin?.card, boxless]}>
+    <ThemePanel frost style={[styles.promptPanel, Platform.OS === "android" && skin?.card, boxless, boxless && styles.openGutter]}>
       <Text style={styles.promptHeading}>{t("features.promptHeading", "What should we build next?")}</Text>
       <TextInput ref={inputRef} value={description} onChangeText={setDescription}
         accessibilityLabel={t("features.promptLabel", "Your prompt")}
@@ -1151,7 +1152,7 @@ const PromptComposer: React.FC<{
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
-          <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")}</Text>
+          <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it.")}</Text>
         </View>
       </View>
       <Text style={[styles.promptCount, { marginBottom: 8 }]}>{t("features.deviceInfoNote", "Device info is attached to help us fix bugs.")}</Text>
@@ -1168,7 +1169,7 @@ const PromptComposer: React.FC<{
         <Text style={styles.fieldLabel}>{t("features.categoryLabel")}</Text>
         <View style={styles.catWrap}>{CATEGORY_KEYS.map(key => <Pressable key={key} onPress={() => setCategory(key)} disabled={submitting}
           accessibilityRole="button" accessibilityState={{ selected: category === key }} style={[styles.sheetChip, category === key && styles.sheetChipActive]}>
-          <Text style={[styles.sheetChipText, category === key && styles.sheetChipTextActive]}>{category === key ? "✓ " : ""}{t(CATEGORY_I18N[key])}</Text>
+          <Text style={[styles.sheetChipText, category === key && styles.sheetChipTextActive]}>{t(CATEGORY_I18N[key])}</Text>
         </Pressable>)}</View>
         <Text style={styles.fieldLabel}>{t("features.promptDevice", "Device & OS (for bugs)")}</Text>
         <TextInput value={device} onChangeText={setDevice} onFocus={onInputFocus} maxLength={DEVICE_MAX} editable={!submitting} style={styles.input} />
@@ -1981,7 +1982,7 @@ function FeatureRequestsBoard() {
           // Minimal: rows run edge to edge and butt up — the hairline is the gap.
           contentContainerStyle={{
             paddingHorizontal: flat ? 0 : 8,
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
             paddingTop: flat ? 0 : 8,
             gap: flat ? 0 : 12,
           }}
@@ -2039,7 +2040,7 @@ function FeatureRequestsBoard() {
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
             </ThemePanel>
           ) : <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
-              <Icon name="Lightbulb" size={44} color="#3F3F46" />
+              <EmptyArt icon="features" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
               {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
@@ -2089,6 +2090,8 @@ const GLASS_BORDER = "rgba(255,255,255,0.30)";
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  // The open page draws no box, and its rows sit 16 from the edge.
+  openGutter: { paddingHorizontal: 16 },
   promptPanel: { padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "#18181B", marginBottom: 12 },
   promptHeading: { color: "#FAFAFA", fontSize: 18, fontWeight: "700", marginBottom: 4 },
   promptHint: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },

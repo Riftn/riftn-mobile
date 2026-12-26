@@ -6,7 +6,7 @@ import { panesForPlainPage, splitPanes, type Bone } from '../../libs/bonePanes';
 import { skeletonFill } from '../../libs/skeleton-fill';
 import { useSceneText } from '../../theme/sceneText';
 import { FrostAt, useCardFrost } from '../theme/CardFrost';
-import NavPillSurface from '../ui/NavPillSurface';
+import { FeedPillBrackets, FeedPillSurface } from '../ui/FeedPillSurface';
 
 /**
  * [measured width, height, top inset, "x,y,w,h,radius,kind;…"]: a page's real
@@ -111,12 +111,15 @@ function shapes(raw: string) {
 /** From this many square points on, a picture waits as softly as a card: as strongly as a line of text it is a slab. */
 const BIG_PICTURE = 5000;
 
+/** In thousandths of the width: a pane that starts this close to the edge is standing on the page's margin. */
+const MARGIN = 60;
+
 /** A page drawn as grey shapes where its text, pictures and cards will be. */
 export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { isMinimal, isLight, skin, accent } = useAppTheme();
-  const [, , measuredTop, raw] = entry;
+  const [measuredWidth, , measuredTop, raw] = entry;
   // On scenery the page's words stand on glass. Its panes are there from the
   // start: grey bars on the bare picture, then dark panes under the words, read
   // as two pages.
@@ -152,14 +155,19 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
     <View ref={box} onLayout={readOrigin} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
       {panes.map(({ x, y, w, h, r, bar, runsOn }, i) => {
+        // A page's margins are the same number of points on every phone: a pane
+        // near an edge keeps its measured gap, or it moves when the page lands.
+        const end = x + w;
+        const left = ((x <= MARGIN ? measuredWidth : width) * x) / 1000;
+        const right = end >= 1000 - MARGIN ? width - (measuredWidth * (1000 - end)) / 1000 : (width * end) / 1000;
         const place = {
           position: 'absolute' as const,
-          left: (x / 1000) * width,
+          left,
           top: y + shift,
-          width: (w / 1000) * width,
+          width: right - left,
           ...(runsOn ? { bottom: -r } : { height: h }),
         };
-        if (bar) return <View key={`pane-${i}`} style={place}><NavPillSurface /></View>;
+        if (bar) return <View key={`pane-${i}`} style={place}><FeedPillSurface /><FeedPillBrackets /></View>;
         const radius = square ? 0 : r;
         const blurred = frosted && !!skin;
         return (

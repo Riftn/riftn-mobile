@@ -70,6 +70,7 @@ import {
   workProfileName,
   type WorkProfile,
 } from "../hooks/useWorkProfiles";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 /** `#online` holds the game's own menu back — the lobby here is the menu. */
 const FRAME_URL = `${WEBSITE_LINK}/chess-game/crown.html#online`;
@@ -874,7 +875,7 @@ const ArcadeChessOnlineScreen = () => {
             <ScenePane gutter={12} style={styles.list}>
             <Text style={[styles.sectionTitle, styles.listTitle]}>{t("arcade.chessOnline.openChallenges")}</Text>
             {lobbyLoading ? (
-              <Text style={styles.muted}>{t("arcade.chessOnline.loadingLobby")}</Text>
+              <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0 }} />
             ) : openChallenges.length === 0 ? (
               <Text style={styles.muted}>{t("arcade.chessOnline.noChallenges")}</Text>
             ) : (

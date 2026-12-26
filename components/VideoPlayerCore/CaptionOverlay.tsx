@@ -17,7 +17,6 @@ import {
   View,
   Text,
   Pressable,
-  Modal,
   ScrollView,
   StyleSheet,
   ActivityIndicator,
@@ -55,6 +54,7 @@ import {
   applyCorrections,
 } from '../../hooks/useTranscriptCorrections';
 import CaptionFixSheet from './CaptionFixSheet';
+import SheetModal from '../ui/SheetModal';
 
 /** How far the caption line sits above the player's bottom chrome. */
 const CAPTION_LIFT = 14;
@@ -408,10 +408,8 @@ const CaptionOverlay: React.FC<Props> = ({
         <MediaControlIcon name="Captions" />
       </Pressable>}
 
-      <Modal
+      <SheetModal
         visible={pickerOpen}
-        transparent
-        animationType="slide"
         onRequestClose={() => setPickerOpen(false)}
       >
         <Pressable style={styles.backdrop} onPress={() => setPickerOpen(false)} />
@@ -518,7 +516,7 @@ const CaptionOverlay: React.FC<Props> = ({
             ))}
           </ScrollView>
         </View>
-      </Modal>
+      </SheetModal>
 
       <CaptionFixSheet
         visible={fixOpen}
@@ -585,7 +583,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     zIndex: 21,
   },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
+  backdrop: { flex: 1 },
   sheet: {
     position: 'absolute',
     left: 0,

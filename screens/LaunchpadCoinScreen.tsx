@@ -43,6 +43,7 @@ import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { chainLabel, mockLaunchpadTrade, type LaunchpadToken } from "../services/launchpad.service";
 import { PersonName } from "../components/common/PersonName";
 import { usePersonName } from "../hooks/usePersonName";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const QUICK_AMOUNTS = ["1", "10", "100", "1000"];
 
@@ -281,7 +282,7 @@ export default function LaunchpadCoinScreen() {
       <ScreenHeader title={token ? `$${token.symbol}` : t("launchpad.title")} subtitle={token?.name} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}

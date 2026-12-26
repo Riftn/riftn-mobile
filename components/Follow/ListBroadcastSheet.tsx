@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -175,7 +176,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
                   />
                   <Text style={{ color: MUTED, fontSize: 12, fontWeight: "500" }}>{t("network.broadcast.yourPosts")}</Text>
                   {mine.isLoading ? (
-                    <ActivityIndicator color="#fff" />
+                    <PageContentSkeleton section shape="grid" count={3} columns={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
                   ) : posts.length === 0 ? (
                     <Text style={{ color: MUTED, fontSize: 13 }}>{t("network.broadcast.noPosts")}</Text>
                   ) : (

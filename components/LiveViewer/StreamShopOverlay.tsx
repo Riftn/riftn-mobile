@@ -25,7 +25,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   ScrollView,
   ActivityIndicator,
   TextInput,
@@ -57,6 +56,8 @@ import WhenOpened from "../ui/WhenOpened";
 import { TokenAmount } from "../common/TokenAmount";
 import { useAppTokens } from "../../hooks/useAppTokens";
 import { errorLine } from "../../libs/friendly-error";
+import SheetModal from "../ui/SheetModal";
+import SheetGlass from "../ui/SheetGlass";
 
 /** Below this, say how many are left — urgency is only fair when it's true. */
 const LOW_STOCK_THRESHOLD = 10;
@@ -250,18 +251,19 @@ function CheckoutSheetInner({
   };
 
   return (
-    <Modal visible={visible && !yielded} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={visible && !yielded} onRequestClose={onClose}>
       {/* The shipping and note inputs sit near the bottom of the sheet; without
           this the keyboard covered them on both platforms (edge-to-edge Android
           ignores adjustResize, iOS never resizes a modal window). */}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1 justify-end dark-surface bg-black/60"
+        className="flex-1 justify-end dark-surface"
       >
         <View
-          className="bg-zinc-900 rounded-t-3xl border-t border-white/10 px-4 pt-4"
+          className="overflow-hidden rounded-t-[20px] px-4 pt-4"
           style={{ paddingBottom: kbUp ? 32 : Math.max(32, insets.bottom + 16) }}
         >
+          <SheetGlass />
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white font-semibold text-base flex-1 mr-3" numberOfLines={1}>
               {quote?.variantLabel ? `${listing.title} · ${quote.variantLabel}` : listing.title}
@@ -396,7 +398,7 @@ function CheckoutSheetInner({
           ) : null}
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -415,12 +417,13 @@ function ProductSheet({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end dark-surface bg-black/60">
+    <SheetModal visible={visible} onRequestClose={onClose}>
+      <View className="flex-1 justify-end dark-surface">
         <View
-          className="bg-zinc-900 rounded-t-3xl border-t border-white/10 px-4 pt-4 max-h-[70%]"
+          className="overflow-hidden rounded-t-[20px] px-4 pt-4 max-h-[70%]"
           style={{ paddingBottom: Math.max(32, insets.bottom + 16) }}
         >
+          <SheetGlass />
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white font-semibold text-base">{t("liveShop.title")}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={10}>
@@ -435,7 +438,7 @@ function ProductSheet({
                 <TouchableOpacity
                   key={product.id}
                   onPress={() => onSelect(product)}
-                  className="flex-row items-center p-2 mb-2 rounded-2xl border border-white/10 bg-white/5"
+                  className="flex-row items-center p-2 mb-1"
                 >
                   <Thumb uri={product.store_listings?.images?.[0]} size={56} radius={12} />
                   <View className="flex-1 ml-3">
@@ -462,7 +465,7 @@ function ProductSheet({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </SheetModal>
   );
 }
 

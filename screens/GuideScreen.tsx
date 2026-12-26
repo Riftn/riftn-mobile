@@ -18,6 +18,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty, ScenePane } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { useRoute } from "@react-navigation/native";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -174,7 +175,7 @@ export default function GuideScreen() {
       </ThemePanel>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 24, paddingTop: 8, gap: 8 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 8, gap: 8 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >

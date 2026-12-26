@@ -29,6 +29,7 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { confirmCompany, editJob, getMyCareers, postJob, sendWorkEmailCode, type JobDraft, type MyJob } from "../services/careers.service";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 function Steps({ step }: { step: 1 | 2 | 3 }) {
   const { t } = useTranslation();
@@ -63,7 +64,6 @@ function ShareLink({ link }: { link: string }) {
           <View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Icon name={copied ? "Check" : "Copy"} size={20} color="#FFFFFF" /></View>
         </Pressable>
       </View>
-      <Text style={careersStyles.muted}>{t("careers.shareHint")}</Text>
     </PageSection>
   );
 }
@@ -125,7 +125,7 @@ export default function PostJobScreen() {
     <View className="bg-theme-background" style={careersStyles.root}>
       <ScreenHeader appearance="plain" title={t("careers.postJob")} subtitle={theCompany?.name} icon="careers" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
-        <ScrollView ref={scroll} contentContainerStyle={[careersStyles.content, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={[careersStyles.content, { paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {!isSignedIn && (
             <PageEmpty icon="careers" title={t("careers.hiringTitle")} body={t("careers.hiringBody")} action={<KitButton label={t("careers.signIn")} onPress={() => openSignIn()} />} />
           )}

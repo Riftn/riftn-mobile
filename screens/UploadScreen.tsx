@@ -4684,7 +4684,6 @@ export default function UploadScreen() {
                 <View pointerEvents="none">
                   <FeedCard item={previewItem} isVisible={false} isAutoplayActive={false} enablePreview={false} disablePress />
                 </View>
-                <Text className="text-xs text-center mt-3" style={{ color: themeColors.mutedForeground }}>{t("upload.preview.hint")}</Text>
               </View>
             ) : null}
           </GlassModal>

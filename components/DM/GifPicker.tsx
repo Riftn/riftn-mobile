@@ -1,7 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Platform, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import SmartImage from '../common/SmartImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { usePackWallet } from '../packs/PackGate';
 import { useKidsModeLock } from '../../hooks/useKidsModeLock';
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import SheetModal from '../ui/SheetModal';
 
 export type GifPickerProps = {
   visible: boolean;
@@ -136,14 +137,15 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
         accessibilityRole="button"
         accessibilityLabel={item.title || undefined}
       >
-        <View className="w-full aspect-square rounded-md overflow-hidden bg-theme-neutrals-800 items-center justify-center">
+        {/* The same wash the empty grid had, so a tile only changes once: into its picture. */}
+        <SkeletonBlock className="w-full aspect-square rounded-lg overflow-hidden items-center justify-center">
           <SmartImage
             source={{ uri: thumb }}
             recyclingKey={thumb}
             style={{ width: '100%', height: '100%' }}
             contentFit="cover"
           />
-        </View>
+        </SkeletonBlock>
       </TouchableOpacity>
     );
   }, [onPick]);
@@ -151,9 +153,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
   const onPressClose = useCallback(() => onClose(), [onClose]);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent statusBarTranslucent navigationBarTranslucent>
-      {/* Full screen, so the part under the panel is blurred too. */}
-      <SheetBackdrop backdrop={backdrop} />
+    <SheetModal visible={visible} onRequestClose={onClose} backdrop={<SheetBackdrop backdrop={backdrop} />}>
       {/* Edge-to-edge Android doesn't resize for the keyboard — lift the sheet. */}
       <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end">
         <TouchableOpacity activeOpacity={1} onPress={onClose} className="flex-1" />
@@ -224,7 +224,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                   {loading ? (
                     <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
                       {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                        <View key={i} style={{ width: "33.33%", padding: 3.5 }}><SkeletonBlock style={{ aspectRatio: 1, borderRadius: 8 }} /></View>
+                        <View key={i} className="w-1/3 p-1"><SkeletonBlock className="w-full aspect-square rounded-lg" /></View>
                       ))}
                     </View>
                   ) : error ? (
@@ -247,7 +247,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
           )}
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 };
 

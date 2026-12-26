@@ -22,7 +22,6 @@ import ShortsGridCard, { useShortsCardSize, GRID_GAP, shortsPosterUri } from "./
 import { brickShape, packBricks, type BrickRow } from "../../libs/shorts-bricks";
 import { storedVideoAspect } from "../../libs/video-aspect";
 import ShortsGridSkeleton from "./ShortsGridSkeleton";
-import Icon from "../ui/Icon";
 import { getShortsFeed } from "../../services/feed.unified.service";
 import type { UnifiedFeedItem, ShortsFeedParams } from "../../services/feed.unified.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -37,6 +36,7 @@ import FeedLoadError from "../Feed/FeedLoadError";
 import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
 import { useWarmAhead } from "../../hooks/useWarmAhead";
+import EmptyArt from "../ui/EmptyArt";
 
 export interface ShortsGridHandle {
   scrollToTopAndRefresh: () => void;
@@ -544,7 +544,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
         ListEmptyComponent={
           !initialLoading && !loadingMore ? (
             <View className="flex-1 items-center justify-center py-20">
-              <Icon name="Film" size={48} color="#555" />
+              <EmptyArt icon="videos" />
               <Text className="text-theme-neutrals-400 text-sm mt-4">{t("feed.noShortsFound")}</Text>
             </View>
           ) : null

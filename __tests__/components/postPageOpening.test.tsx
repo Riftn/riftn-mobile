@@ -8,12 +8,13 @@ let mockLook: { theme: string; skin?: object } = { theme: "winter", skin: {} };
 let mockWidth = 390;
 jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", FrostCard: "View", useCardFrost: () => false }));
 jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
+jest.mock('../../components/ui/FeedPillSurface', () => ({ FeedPillSurface: 'FeedPillSurface', FeedPillBrackets: 'FeedPillBrackets' }));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ canGoBack: () => true, goBack: mockGoBack }) }));
 jest.mock("react-native", () => ({
   View: "View", Pressable: "Pressable", Platform: { OS: "android" },
   StyleSheet: { absoluteFill: {} },
-  useWindowDimensions: () => ({ width: mockWidth }),
+  Dimensions: { get: () => ({ width: mockWidth, height: 844 }), addEventListener: () => ({ remove() {} }) },
 }));
 jest.mock("../../context/ThemeContext", () => ({
   useAppTheme: () => ({ isLight: false, pageColors: { background: "#000" }, ...mockLook }),

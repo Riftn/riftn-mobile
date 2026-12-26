@@ -73,7 +73,7 @@ const UploadProgressPill: React.FC = () => {
 
   useEffect(() => {
     if (shouldShow) {
-      translateY.value = withSpring(0, { damping: 18, stiffness: 160 });
+      translateY.value = withSpring(0, { damping: 26, stiffness: 160 });
       opacity.value = withTiming(1, { duration: 200 });
     } else {
       setMinimized(false);

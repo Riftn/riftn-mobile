@@ -66,6 +66,7 @@ import {
 } from "../hooks/useWork";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { PersonName } from "../components/common/PersonName";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const num = (n: number, max = 4) =>
   (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: max });
@@ -273,7 +274,7 @@ export default function WorkJobDetailScreen() {
 
       <View style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           refreshControl={
@@ -1041,7 +1042,7 @@ const styles = StyleSheet.create({
 
   modalBackdrop: {
     flex: 1,
-    backgroundColor: Platform.OS === "android" ? "transparent" : "rgba(0,0,0,0.6)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center",
     paddingHorizontal: 22,
   },

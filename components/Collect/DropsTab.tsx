@@ -6,6 +6,7 @@ import { ppvTokenLabel } from '../../libs/token-label';
  */
 import React, { memo, useCallback, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
@@ -165,7 +166,7 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
   const navigation = useNavigation<any>();
   const now = useNow();
   const openAuction = useCallback(
-    (a: Auction) => navigation.navigate(ScreenNames.NftMarket, { chain: a.chainId, contract: a.contract, token: a.tokenId }),
+    (a: Auction) => navigation.push(ScreenNames.Fractions, { tab: "nfts", chain: a.chainId, contract: a.contract, token: a.tokenId }),
     [navigation],
   );
   const drop = useQuery({ queryKey: ["drops", "current"], queryFn: collect.currentDrop, staleTime: 60_000 });
@@ -188,7 +189,7 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
           {d && next > 0 ? <Text style={styles.faint}>{t("collect.nextDropIn", { time: timeLeft(next), defaultValue: "Next drop in {{time}}" })}</Text> : null}
         </View>
         {drop.isLoading ? (
-          <ActivityIndicator color="#fff" style={{ marginVertical: 24 }} />
+          <PageContentSkeleton section shape="tiles" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : d?.items.length ? (
           <View style={styles.grid}>
             {d.items.map((item) => (

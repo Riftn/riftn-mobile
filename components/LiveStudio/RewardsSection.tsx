@@ -97,7 +97,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
             </View>
           ) : null}
           {list.map((r) => (
-            <View key={r.id} className="rounded-xl border border-theme-neutrals-700 p-3 gap-2.5">
+            <View key={r.id} className="gap-2.5 py-2">
               <View className="flex-row items-center gap-2">
                 <TextInput
                   value={r.title}
@@ -173,7 +173,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
         [...pending, ...handled].map((r) => {
           const name = personName(r.viewer);
           return (
-            <View key={r.id} className={`flex-row items-start gap-3 rounded-xl border border-theme-neutrals-700 p-2.5 ${r.status === "pending" ? "" : "opacity-60"}`}>
+            <View key={r.id} className={`flex-row items-start gap-3 py-2 ${r.status === "pending" ? "" : "opacity-60"}`}>
               <PersonAvatar person={r.viewer} uri={getAvatarUrl(r.viewer.avatarImageUrl, 32)} size={32} name={name} />
               <View className="flex-1">
                 <Text className="text-white text-sm" numberOfLines={2}>

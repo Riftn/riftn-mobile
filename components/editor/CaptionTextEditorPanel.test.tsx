@@ -7,7 +7,8 @@ import { subtitleLayers } from "../../libs/editor/subtitles";
 import { DEFAULT_SETTINGS } from "../../libs/editor/types";
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
-jest.mock("react-native", () => ({ View: "View", Text: "Text", TextInput: "TextInput", Pressable: "Pressable", Platform: { OS: "ios" }, StyleSheet: { flatten: (style: unknown) => style } }));
+jest.mock("react-native", () => ({ View: "View", Text: "Text", TextInput: "TextInput", Pressable: "Pressable", Platform: { OS: "ios" }, StyleSheet: { create: (style: unknown) => style, flatten: (style: unknown) => style } }));
+jest.mock("../ui/Icon", () => "Icon");
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string, options?: Record<string, unknown>) => String(options?.defaultValue ?? key).replace("{{total}}", String(options?.total ?? "")) }) }));
 function setup() {
   let id = 0;

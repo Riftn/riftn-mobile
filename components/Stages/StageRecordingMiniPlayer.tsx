@@ -26,6 +26,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
+import FloatingBarSurface from "../ui/FloatingBarSurface";
 import StageRateButton from "./StageRateButton";
 import StageWaveform from "./StageWaveform";
 import StageRecordingDubEngine from './StageRecordingDubEngine';
@@ -58,6 +59,7 @@ const StageRecordingMiniPlayer: React.FC = () => {
       style={[styles.container, theme === 'glass' && skin?.card, liveBarShowing && styles.aboveLiveBar]}
       accessibilityLabel={t("stages.recordingPlayback")}
     >
+      <FloatingBarSurface radius={17} />
       <View style={styles.titleRow}>
         <Text style={styles.title} numberOfLines={1}>
           {title}
@@ -118,6 +120,7 @@ const styles = StyleSheet.create({
     right: 16,
     borderRadius: 18,
     backgroundColor: "#0C0C0E",
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
     paddingHorizontal: 12,

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { apiClient } from '../../libs/api.client';
 import GlassModal from '../ui/GlassModal';
 import { KitButton } from '../page/PageKit';
+import SkeletonBlock from '../Feed/SkeletonBlock';
 
 export function PpvPreviewButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
@@ -68,9 +69,7 @@ function PreviewPlayer({ tokenId, signedIn }: { tokenId: string; signedIn: boole
       ) : url ? (
         <Clip url={url} onError={onError} />
       ) : (
-        <Text accessibilityLiveRegion="polite" className="text-sm text-theme-neutrals-100">
-          {t('ppvPreview.loading', { defaultValue: 'Loading preview…' })}
-        </Text>
+        <SkeletonBlock style={{ width: '100%', height: '100%' }} />
       )}
     </View>
   );

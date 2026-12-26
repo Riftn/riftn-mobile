@@ -6,11 +6,12 @@
  * when it stops. The times come from the player through libs/video-clock.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
+import EmptyArt from "../ui/EmptyArt";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
 import { useSegmentActions, useVideoSegments } from "../../hooks/useVideoSegments";
@@ -166,18 +167,18 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
             <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : segments.length === 0 ? (
             <View style={{ paddingVertical: 18, alignItems: "center", gap: 8 }}>
-              <Icon name="Video" size={22} color="#71717A" />
+              <EmptyArt icon="videos" />
               <Text className="text-theme-neutrals-500 text-sm">
                 {t("copy.e5f6facf9cbe", { defaultValue: "Nothing marked on this video yet" })}
               </Text>
             </View>
           ) : (
-            segments.map((segment) => {
+            segments.map((segment, i) => {
               const mine = !!wallet && segment.address?.toLowerCase() === wallet;
               return (
                 <View
                   key={segment.id}
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, borderBottomWidth: i < segments.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.08)" }}
                 >
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text className="text-white text-sm" numberOfLines={1}>
@@ -192,7 +193,10 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
                   </View>
                   {mine ? (
                     <Pressable
-                      onPress={() => remove.mutate(segment.id)}
+                      onPress={() => Alert.alert(t("copy.77f3aefe8b8b", { defaultValue: "Remove your mark" }), undefined, [
+                        { text: t("common.cancel"), style: "cancel" },
+                        { text: t("common.remove"), style: "destructive", onPress: () => remove.mutate(segment.id) },
+                      ])}
                       hitSlop={6}
                       style={{ padding: 8 }}
                       accessibilityRole="button"

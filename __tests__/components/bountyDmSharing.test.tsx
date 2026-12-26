@@ -11,6 +11,7 @@ const mockDelivery = jest.fn(async () => true);
 const mockStatus = jest.fn(async () => ({ perMessageFee: 0, freeAccessUsers: [] as string[] }));
 const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
+jest.mock('../../components/ui/EmptyArt', () => () => null);
 jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null }));
 jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
 jest.mock('../../context/WebSocketContext', () => ({ useWebSocketApi: () => ({}) }));

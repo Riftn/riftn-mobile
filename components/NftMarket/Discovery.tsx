@@ -15,6 +15,7 @@ import { cdnImage } from '../../libs/cdnImage';
 import { PAGE_LEAD } from '../../libs/pageLead';
 import { KitButton, PageEmpty, PaneRow, ScenePane, useTileGlass } from '../page/PageKit';
 import PageContentSkeleton from '../common/PageContentSkeleton';
+import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 
 /** Fractions for sale that match an NFT search, above the OpenSea results. */
@@ -155,7 +156,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
     numColumns={grid ? 2 : 1} columnWrapperStyle={grid ? s.columns : undefined} contentContainerStyle={{ paddingTop: 8, paddingBottom: bottom }}
     keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" keyExtractor={keyOf} initialNumToRender={10} windowSize={7}
     ListHeaderComponent={header} ListEmptyComponent={empty} onEndReached={() => { if (d.rows.length && !feed.isError) d.more(); }} onEndReachedThreshold={PAGE_LEAD}
-    refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={mode === 'saved' || d.busy ? undefined : () => { void feed.refetch(); if (collection) void details.refetch(); }}
+    refreshControl={<DeHubRefreshControl enabled={mode !== 'saved' && !d.busy} refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => { void feed.refetch(); if (collection) void details.refetch(); }} />}
     renderItem={({ item: r, index }) => grid ? <ItemTile entry={r} width={tile} onPress={() => d.open(r)} /> : <PaneRow first={index === 0} last={index === d.rows.length - 1}>
       <View style={[s.listRow, index > 0 && s.divider]}>
         <Pressable accessibilityRole="button" style={[s.row, s.flex]} onPress={() => r.mints ? onNative(r) : d.open(r)}>

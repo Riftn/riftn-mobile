@@ -41,6 +41,7 @@ import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
 import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
 import { appLocale } from '../../libs/date.util';
 import { AuthButton, AuthTextButton, authText } from '../auth/AuthControls';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 const EmptyOwnership: React.FC<{ icon: any; label: string }> = ({ icon, label }) => (
   <View className="items-center justify-center py-8">
@@ -64,7 +65,7 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
       <AuthTextButton label={t('common.retry')} onPress={() => query.refetch()} />
     </View>
   );
-  if (!rows) return <Text style={authText.body}>{t('common.loading')}</Text>;
+  if (!rows) return <PageContentSkeleton section={false} shape="controls" count={2} style={{ paddingHorizontal: 16, paddingVertical: 8 }} />;
   if (!rows.length) return <>{empty}</>;
   return (
     <View className="p-4" style={{ gap: 8 }}>
@@ -86,7 +87,7 @@ const BackupReminderBanner: React.FC<{ onBackUp: () => void; onDismiss: () => vo
 }) => {
   const { t } = useTranslation();
   return (
-    <View className="mx-4 mt-4 p-4 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700">
+    <View className="mx-4 mt-4">
       <Text style={authText.body}>{t('walletBackup.backupDescription')}</Text>
       <View className="flex-row items-center mt-3" style={{ gap: 12 }}>
         <AuthButton variant="primary" size="compact" icon="shield-checkmark-outline" label={t('walletBackup.backUp')} onPress={onBackUp} />

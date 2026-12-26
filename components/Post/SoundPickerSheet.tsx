@@ -16,6 +16,7 @@ import {
   Platform,
   Linking,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
@@ -769,7 +770,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
               keyboardDismissMode="interactive"
               ListEmptyComponent={
                 loading ? (
-                  <ActivityIndicator style={{ marginTop: 40 }} color="#A1A1AA" />
+                  <PageContentSkeleton section count={6} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
                 ) : (
                   <Text style={styles.emptyText}>
                     {failed
@@ -848,7 +849,7 @@ const styles = StyleSheet.create({
   partHint: { fontSize: 12, color: "#8A8D91" },
   lengthRow: { flexDirection: "row", gap: 8 },
   lengthChip: { flex: 1, height: 36 },
-  useBtn: { height: 50, borderRadius: 25, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  useBtn: { height: 50, borderRadius: 12, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   useBtnText: { fontSize: 16, fontWeight: "700", color: "#09090B" },
   searchContainer: {
     flexDirection: "row",

@@ -116,7 +116,7 @@ const s = StyleSheet.create({
   ghost: { height: 46, alignItems: "center", justifyContent: "center" },
   ghostText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
   danger: {
-    height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center",
+    height: 52, borderRadius: 12, alignItems: "center", justifyContent: "center",
     backgroundColor: "rgba(239,68,68,0.22)", borderWidth: 1, borderColor: "rgba(248,113,113,0.4)",
   },
   dangerText: { color: "#FEE2E2", fontSize: 16, fontWeight: "600" },

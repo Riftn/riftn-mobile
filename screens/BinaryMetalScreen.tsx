@@ -36,6 +36,7 @@ import {
   bytesOf, clip, fileName, formatClock, isStyle, positionAt, settingsOf, tabBars, timeline,
   type BinaryMetalOptions, type BinaryMetalStyle,
 } from '../libs/binaryMetal';
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_URL = `${WEBSITE_LINK}/music/binary-metal`;
 const RENDER_URL = `${WEBSITE_LINK}/binary-metal/render.html`;
@@ -378,7 +379,7 @@ const BinaryMetalScreen = () => {
           </Pressable>
         )}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
         <PageSection eyebrow={t('binaryMetal.typeLabel')}>
           <View style={[styles.inputBox, { borderColor: c.hairline, backgroundColor: c.chipBg }]}>
             <TextInput

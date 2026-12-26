@@ -54,6 +54,7 @@ import { PackCover } from "../components/packs/PackPickerParts";
 import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
 import { packErrorMessage, usePackWallet, usePacksNavigation } from "../components/packs/PackGate";
 import { usePersonName } from "../hooks/usePersonName";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: "creatorPacks.kind.emoji",
@@ -262,7 +263,7 @@ export default function PackScreen() {
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScreenHeader title={t("creatorPacks.title")} />
       <ScrollView
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

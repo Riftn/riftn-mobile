@@ -6,6 +6,7 @@ import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { setDubMix, useDubMix } from '../../libs/dub-mix';
+import SheetGlass from '../ui/SheetGlass';
 
 interface Props {
   visible: boolean;
@@ -25,6 +26,7 @@ export default function DubVolumeSheet({ visible, onClose, muted, onToggleMute, 
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.close')} />
         <DraggableSheet onPullClose={onClose} dragArea="header" style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 20) }]} accessibilityViewIsModal>
+          <SheetGlass />
           <View style={styles.header}>
             <Text style={styles.title}>{t('dub.audio')}</Text>
             <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.close')}>
@@ -57,7 +59,7 @@ export default function DubVolumeSheet({ visible, onClose, muted, onToggleMute, 
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
-  panel: { width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: '#171717', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24 },
+  panel: { width: '100%', maxWidth: 480, alignSelf: 'center', overflow: 'hidden', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#fff', fontSize: 17, fontWeight: '600' },
   close: { color: '#fff', fontSize: 28 },

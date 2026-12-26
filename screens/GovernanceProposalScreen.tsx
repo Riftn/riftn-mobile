@@ -29,6 +29,7 @@ import {
   Alert,
   Dimensions,
 } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import type { TFunction } from "i18next";
 import Icon from "../components/ui/Icon";
@@ -45,7 +46,7 @@ import { useTranslation as useAutoTranslate } from "../hooks/useTranslation";
 import { formatCompactNumber } from "../libs";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
-import { useComposerKeyboard } from "../hooks/useComposerKeyboard";
+import { useKeyboardRide } from "../hooks/useKeyboardRide";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   useGovernanceProposal,
@@ -211,7 +212,9 @@ export default function GovernanceProposalScreen() {
   // on the post page and in DMs. Inside the scroll, under a
   // KeyboardAvoidingView, the screen pan lifted it a second time: the box sat
   // behind the keys and the screen slid off into black.
-  const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
+  // The reply box goes up and down with the keys, and the page above gives way.
+  const { ref: composerRef, lift: keysLift } = useKeyboardRide("proposal");
+  const composerRide = useAnimatedStyle(() => ({ marginBottom: keysLift.value }));
 
   const user = useUser() as any;
   const { isSignedIn, needsUsername } = useAuthState();
@@ -597,11 +600,10 @@ export default function GovernanceProposalScreen() {
             </PageSection>
             </View>
           </ScrollView>
-          <View
-            ref={composerKeyboard.ref}
+          <Animated.View
+            ref={composerRef}
             collapsable={false}
-            onLayout={composerKeyboard.onLayout}
-            style={[styles.composerDock, { marginBottom: composerKeyboard.lift }]}
+            style={[styles.composerDock, composerRide]}
           >
             {replyTo && (
               <View style={styles.replyingBar}>
@@ -651,7 +653,7 @@ export default function GovernanceProposalScreen() {
                 <Text style={styles.signInText}>{t("governance.discussion.signInToComment")}</Text>
               </Pressable>
             )}
-          </View>
+          </Animated.View>
         </>
       )}
       <RepostShareSheet

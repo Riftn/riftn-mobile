@@ -38,7 +38,7 @@
 import { openExternalLink } from "../../libs/links.utils";
 import React, { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, Modal, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SmartImage from "./SmartImage";
 import { storageImage } from "../../libs/cdnImage";
@@ -48,6 +48,8 @@ import type { StreamProduct } from "../../hooks/useStreamShopping";
 import type { ShopLink } from "../../services/nft.service";
 import { CheckoutSheet } from "../LiveViewer/StreamShopOverlay";
 import PageContentSkeleton from "./PageContentSkeleton";
+import SheetModal from "../ui/SheetModal";
+import SheetGlass from "../ui/SheetGlass";
 
 interface ShopBoardProps {
   /** The post's tokenId — what `stream_products` is keyed on. */
@@ -103,7 +105,7 @@ const ListingRow = memo(function ListingRow({
     <TouchableOpacity
       onPress={onBuy}
       activeOpacity={0.8}
-      className="flex-row items-center px-3 py-3 rounded-xl bg-white/[0.06] border border-white/10 mb-1.5"
+      className="flex-row items-center py-3"
     >
       <View
         style={{ width: 40, height: 40, borderRadius: 10 }}
@@ -175,17 +177,18 @@ export default memo(function ShopBoard({
         <Text className="text-theme-neutrals-500 text-xs ml-1.5">{total}</Text>
       </TouchableOpacity>
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View className="flex-1 justify-end" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+      <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
+        <View className="flex-1 justify-end">
           {/* The dim area above the board closes it — a bottom sheet that can
               only be dismissed by its own small X is the one people get stuck
               in. */}
           <TouchableOpacity className="flex-1" activeOpacity={1} onPress={() => setOpen(false)} />
 
           <View
-            className="dark-surface bg-black/90 border-t border-white/10"
+            className="dark-surface overflow-hidden"
             style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "70%" }}
           >
+            <SheetGlass />
             <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
               <View className="flex-row items-center">
                 <Icon name="ShoppingBag" size={16} color="#fff" />
@@ -223,7 +226,7 @@ export default memo(function ShopBoard({
                       key={`${link.url}-${index}`}
                       onPress={() => void openExternalLink(link.url)}
                       activeOpacity={0.8}
-                      className="flex-row items-center px-3 py-3 rounded-xl bg-white/[0.06] border border-white/10 mb-1.5"
+                      className="flex-row items-center py-3"
                     >
                       <View className="flex-1 mr-3">
                         <Text className="text-white text-sm" numberOfLines={1}>
@@ -250,7 +253,7 @@ export default memo(function ShopBoard({
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </SheetModal>
 
       {checkout ? (
         <CheckoutSheet

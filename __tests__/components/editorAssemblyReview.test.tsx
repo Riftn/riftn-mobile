@@ -9,6 +9,7 @@ import { useAssembly } from "../../libs/editor/useAssembly";
 import { assemblyRequest, type AssemblySession } from "../../libs/editor/assembly";
 import type { ProjectSnapshot } from "../../libs/editor/types";
 
+jest.mock('../../components/ui/TickRow', () => ({ __esModule: true, default: 'TickRow', Tick: () => null }));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ View: "View", Text: "Text", TextInput: "TextInput", Pressable: "Pressable", StyleSheet: { flatten: (style: unknown) => style } }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -86,7 +87,7 @@ it("reviews file-only prompts through actual native controls in named order with
   const screen = render(<NamedHarness />);
   expect(screen.getByLabelText("Footage.mp4").props.accessibilityState.checked).toBe(true);
   expect(screen.getByText("1. Footage.mp4")).toBeTruthy(); expect(screen.getByText("2. Photo.png")).toBeTruthy();
-  expect(screen.getByLabelText("✓ Song.wav")).toBeTruthy(); expect(JSON.stringify(source)).toBe(before);
+  expect(screen.getByLabelText("Song.wav").props.accessibilityState.selected).toBe(true); expect(JSON.stringify(source)).toBe(before);
   await act(async () => fireEvent.press(screen.getByLabelText("nav.create")));
   expect(create).toHaveBeenCalledWith(source, expect.objectContaining({
     shots: [{ id: "@assembly-library:video", offset: 0, duration: 5 }, { id: "@assembly-library:photo", offset: 0, duration: 5 }], soundId: "@assembly-library:song",

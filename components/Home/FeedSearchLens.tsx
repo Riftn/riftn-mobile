@@ -11,6 +11,7 @@ import { androidFrostSupported, useFrostedSource } from "../ui/FrostedBackdrop";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { useAppTheme } from "../../context/ThemeContext";
 import { feedSearchTabFor, homeFeedOrder, type FeedSearchTab } from "../../libs/feed-search";
+import { storage } from "../../libs/storage";
 import { SNAP_SPRING } from "../../theme/motion";
 
 /**
@@ -31,10 +32,20 @@ const LABELS: Record<FeedSearchTab, string> = { home: "Home", shorts: "Shorts", 
 export const LENS_HEIGHT = 52;
 /** Room the results keep free under the docked lens. */
 export const LENS_DOCK_SPACE = LENS_HEIGHT + 20;
-const DROP = { damping: 15, stiffness: 170, mass: 0.9 };
+const DROP = { damping: 26, stiffness: 190, mass: 0.9 };
 const DRAG_CLOSE = 70;
 /** A quick flick up closes too, even when it travels less than DRAG_CLOSE. */
 const FLICK_CLOSE = 700;
+
+/**
+ * How tall the keyboard was last time. The lens goes straight to the spot above
+ * it: it used to drop to the middle of the screen, where the keyboard then
+ * covered it, so Android pushed the whole page up and the lens jumped back.
+ */
+const KEYBOARD_KEY = "keyboard-height";
+let keyboardSeen = storage.getNumber(KEYBOARD_KEY) ?? 0;
+/** Before the first keyboard: a guess that is never too low on Android, where the page would be pushed up. */
+const keyboardGuess = (height: number) => Platform.OS === "android" ? Math.min(height * 0.54, 430) : height * 0.44;
 
 interface FeedSearchLensProps {
   tab: FeedSearchTab;
@@ -108,13 +119,19 @@ const FeedSearchLens: React.FC<FeedSearchLensProps> = ({
   const blurSource = useFrostedSource();
 
   useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => setKeyboard(e.endCoordinates.height));
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => {
+      const tall = e.endCoordinates.height;
+      if (tall !== keyboardSeen) storage.set(KEYBOARD_KEY, tall);
+      keyboardSeen = tall;
+      setKeyboard(tall);
+    });
     const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboard(0));
     return () => { show.remove(); hide.remove(); };
   }, []);
 
-  // Resting spot: just above the keyboard, never above the pill.
-  const restY = Math.max(dockY + 24, Math.min(height - keyboard - LENS_HEIGHT - 64, height * 0.45));
+  // Resting spot: just above the keyboard, here or on its way, never above the pill.
+  const keys = keyboard || keyboardSeen || keyboardGuess(height);
+  const restY = Math.max(dockY + 24, Math.min(height - keys - LENS_HEIGHT - 64, height * 0.45));
   const targetY = docked ? dockY + 10 : restY;
 
   const open = useSharedValue(0);
@@ -123,7 +140,7 @@ const FeedSearchLens: React.FC<FeedSearchLensProps> = ({
   const closing = useRef(false);
 
   useEffect(() => {
-    open.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.back(1.6)) });
+    open.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) });
     const id = setTimeout(() => inputRef.current?.focus(), 80);
     return () => clearTimeout(id);
   }, [open]);

@@ -134,7 +134,7 @@ export function BuyTokensDial({ packs, value, onChange, owned, balance, price, p
 
   return (
     <View>
-      <View className="flex-row items-center" style={{ gap: 5, opacity: balance === undefined ? 0 : 1 }}>
+      <View collapsable={false} className="flex-row items-center" style={{ gap: 5, opacity: balance === undefined ? 0 : 1 }}>
         <Text style={{ color: muted, fontSize: 14 }}>{t("tokenPacks.have", { defaultValue: "You have {{amount}}", amount: (balance ?? 0).toLocaleString() })}</Text>
         <Image source={tokenCoin} accessibilityIgnoresInvertColors style={{ width: 16, height: 16 }} />
       </View>

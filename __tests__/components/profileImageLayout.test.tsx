@@ -38,6 +38,7 @@ jest.mock('../../libs/profileFeedOrigin', () => ({
 }));
 jest.mock('../../components/Home/FeedCard', () => 'FeedCard');
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/EmptyArt', () => 'EmptyArt');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false, colors: { card: '#18181b' } }) }));
 jest.mock('../../hooks/useCinematicPhone', () => ({ useCinematicPhone: () => false }));
 jest.mock('../../navigation/tabBarLayout', () => ({ TAB_BAR_CONTENT_INSET: 80 }));

@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../hooks/useHomePostFilter";
+import { useUprightWindow } from "../hooks/useUprightWindow";
 import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "../components/Home/VideoSetControls";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
@@ -73,7 +74,6 @@ import {
   FlatList,
   RefreshControl,
   ScrollView,
-  useWindowDimensions,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -825,7 +825,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   // Live window size, not a module-level snapshot: on iPad the pager cells
   // and tap zones were sized for the launch orientation.
   const { t } = useCopy();
-  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useUprightWindow();
   const immersivePhone = appTheme.theme === "immersive" && item.postType !== "short" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
   const navigation = useNavigation<any>();
   // A still slide or lock card links on to the post page. Hand it this slide's
@@ -4073,7 +4073,7 @@ export function ScrollerHome() {
     if (to === 0) { requireAuth(() => setFollowing(true)); return; }
     selectType(homeTypes[to - 1][0]);
   }, [requireAuth, setFollowing, selectType]);
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = useUprightWindow();
   // The bottom band holds the timeline and caption: a drag there scrubs.
   const flickFloor = screenHeight - 170;
   const flick = useMemo(() => Gesture.Pan()
@@ -4322,7 +4322,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const [loadRetry, setLoadRetry] = useState(0);
   const fetchingRef = useRef(false);
   const shuffleSeedRef = useRef<string | undefined>(feedParams.shuffleSeed);
-  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useUprightWindow();
   const [containerHeight, setContainerHeight] = useState(SCREEN_HEIGHT);
   const miniReveal = useSharedValue(0);
   // A drag down on the first short pulls the whole viewer off the bottom.

@@ -10,6 +10,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ScenePane } from "../page/PageKit";
 import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
 import { deadlineLabel, fmt, WARN } from "./fractionFormat";
@@ -34,7 +35,7 @@ const TradeRow: React.FC<{
   const counterpartyName = usePersonName(counterparty);
 
   return (
-    <View style={[styles.row, overdue && styles.rowOverdue]}>
+    <View style={styles.row}>
       <View style={styles.rowHead}>
         <Icon name={direction === "out" ? "ArrowUpRight" : "ArrowDownLeft"} size={13} color="#A1A1AA" />
         <Text style={styles.rowMeta} numberOfLines={1}>
@@ -109,7 +110,7 @@ const SettlementRail: React.FC = () => {
   if (!count) return null;
 
   return (
-    <View style={styles.section}>
+    <ScenePane gutter={16}>
       <Text style={styles.heading}>
         {t("fractions.openTrades")} <Text style={styles.headingCount}>({count})</Text>
       </Text>
@@ -152,27 +153,18 @@ const SettlementRail: React.FC = () => {
           secondaryPending={decline.isPending && decline.variables?.id === trade.id}
         />
       ))}
-    </View>
+    </ScenePane>
   );
 };
 
 const styles = StyleSheet.create({
-  section: { gap: 8 },
   heading: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
   headingCount: { color: "#52525B" },
-  row: {
-    padding: 12,
-    gap: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  rowOverdue: { backgroundColor: "rgba(252,211,77,0.06)", borderColor: "rgba(252,211,77,0.22)" },
+  row: { gap: 6, paddingVertical: 10 },
   rowHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   rowMeta: { flex: 1, color: "#A1A1AA", fontSize: 12 },
   deadline: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 0 },
-  deadlineText: { color: "#808089", fontSize: 10.5, flexShrink: 0 },
+  deadlineText: { color: "#A1A1AA", fontSize: 11, flexShrink: 0 },
   rowBody: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   rowMain: { flex: 1, minWidth: 0, gap: 2 },
   qty: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
@@ -188,7 +180,7 @@ const styles = StyleSheet.create({
   },
   actionPending: { opacity: 0.6 },
   actionText: { color: "#09090B", fontSize: 12.5, fontWeight: "700", flexShrink: 0 },
-  waiting: { color: "#808089", fontSize: 11.5, flexShrink: 0 },
+  waiting: { color: "#A1A1AA", fontSize: 12, flexShrink: 0 },
   secondary: {
     paddingHorizontal: 10,
     paddingVertical: 8,

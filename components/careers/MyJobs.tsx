@@ -18,6 +18,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import type { AppStackParamList } from "../../navigation/types";
 import { getApplicants, setJobOpen, type Applicant, type MyJob } from "../../services/careers.service";
 import { CareersSheet, PersonPicture, Rows, careersStyles } from "./CareersParts";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   const { t } = useTranslation();
@@ -30,8 +31,8 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
     navigation.navigate(ScreenNames.Chat, { targetAddress: person.address, title: person.name });
   };
   return (
-    <CareersSheet visible={open} onClose={() => setOpen(false)} onDismiss={onClose} title={job.title} subtitle={t("careers.applicantsHint")}>
-      {isLoading && <Text style={careersStyles.muted}>{t("common.loading")}</Text>}
+    <CareersSheet visible={open} onClose={() => setOpen(false)} onDismiss={onClose} title={job.title}>
+      {isLoading && <PageContentSkeleton section={false} round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
       {isError && <Text style={careersStyles.muted}>{t("careers.errGeneric")}</Text>}
       <Rows>
         {people.map((person) => (

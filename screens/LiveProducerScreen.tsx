@@ -1816,12 +1816,12 @@ const LiveProducerScreen: React.FC = () => {
                   className="mx-4 mt-1"
                   pointerEvents="none"
                 >
-                  <View className="bg-indigo-600/70 rounded-xl px-4 py-2.5 items-center border border-indigo-400/20">
+                  <View className="dark-surface bg-black/60 rounded-xl px-4 py-2.5 items-center">
                     <Text className="text-white font-semibold text-xs">
                       {t("goLive.scheduledStream")}
                     </Text>
                     {scheduledForDate ? (
-                      <Text className="text-white/80 text-[10px] mt-0.5">
+                      <Text className="text-white/80 text-xs mt-0.5">
                         {t("goLive.scheduledAt", {
                           date: scheduledForDate.toLocaleDateString(appLocale()),
                           time: scheduledForDate.toLocaleTimeString(appLocale(), {
@@ -1963,8 +1963,7 @@ const LiveProducerScreen: React.FC = () => {
               className="absolute inset-0 z-30 items-center justify-center dark-surface bg-black/70"
               pointerEvents="box-none"
             >
-              <View className="dark-surface bg-black/80 rounded-xl px-6 py-5 items-center border border-white/10 mx-8">
-                <Text className="text-yellow-400 text-2xl mb-2">{"⏸"}</Text>
+              <View className="mx-8 items-center">
                 <Text className="text-white font-semibold text-sm">
                   {t("goLive.connectionInterrupted")}
                 </Text>
@@ -1977,7 +1976,7 @@ const LiveProducerScreen: React.FC = () => {
                       {Math.floor(graceCountdown / 60)}:
                       {String(graceCountdown % 60).padStart(2, "0")}
                     </Text>
-                    <Text className="text-white/50 text-[10px] mt-1">
+                    <Text className="text-white/70 text-xs mt-1">
                       {t("goLive.streamWillEnd")}
                     </Text>
                   </View>

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Modal, Pressable, Share, ScrollView, Text, View, StyleSheet, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { clients, useClientTree } from "./useClientTree";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 export function ClientSource({ close }: { close: () => void }) {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export function ClientSource({ close }: { close: () => void }) {
               <Text style={s.label}>{row.type === "dir" ? "›" : Math.ceil(row.size / 1024) + " KB"}</Text>
             </Pressable>)
             : view.text !== undefined ? <ScrollView horizontal><Text selectable style={s.code}>{view.text}</Text></ScrollView>
-            : <Text style={[s.label, { padding: 16 }]}>{t('common.loading')}</Text>}
+            : <PageContentSkeleton section={false} shape="controls" count={6} style={{ paddingHorizontal: 16, paddingVertical: 12 }} />}
         </ScrollView>
         </>}
       </View>

@@ -44,6 +44,7 @@ import {
   BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, COVER_PALETTES, HeaderButton, bookInputStyle, booksStyles, genreLabel,
   useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const MAX_FREE_READERS = 200;
 const FREE_AFTER = [0, 1, 2, 3, 5, 7, 14, 30];
@@ -702,7 +703,7 @@ export default function BookPublishScreen() {
       />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + 48 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

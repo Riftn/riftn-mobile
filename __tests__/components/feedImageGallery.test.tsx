@@ -25,6 +25,7 @@ jest.mock('../../hooks/useDataSaver', () => ({ useDataSaver: () => ({ liteMode: 
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView',
   useWindowDimensions: () => ({ width: 400, height: 900 }),
+  Dimensions: { get: () => ({ width: 400, height: 900 }), addEventListener: () => ({ remove() {} }) },
   StyleSheet: { flatten: (style: unknown) => style },
 }));
 jest.mock('../../components/Home/ContainedFeedImage', () => ({

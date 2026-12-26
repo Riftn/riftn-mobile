@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { CINEMA_DIRECTION_FIELDS, normalizeCinemaDirection, type CinemaDirection, type CinemaField } from '../../libs/cinemaDirection';
+import SheetModal from '../ui/SheetModal';
+import { DrawerSurface } from '../ui/SheetGlass';
+import Icon from "../ui/Icon";
 
 interface Props {
   value: CinemaDirection;
@@ -39,20 +42,22 @@ export function CinemaDirectionControls({ value, onChange, mode, disabled }: Pro
         </View>
         {Object.keys(direction).length > 0 && <Pressable accessibilityRole="button" disabled={disabled} onPress={() => { onChange({}); close(); }} className="mt-3"><Text className="text-xs text-theme-neutrals-300 underline">{text('reset', 'Clear direction')}</Text></Pressable>}
       </>}
-      <Modal visible={Boolean(field)} transparent animationType="slide" onRequestClose={close}>
-        <View className="flex-1 justify-end bg-black/60">
+      <SheetModal visible={Boolean(field)} onRequestClose={close}>
+        <View className="flex-1 justify-end">
           <Pressable accessibilityRole="button" accessibilityLabel={text('close', 'Close')} className="flex-1" onPress={close} />
-          <View className="max-h-[75%] rounded-t-2xl bg-theme-neutrals-900 p-4 pb-8">
+          <View className="max-h-[75%] overflow-hidden rounded-t-[20px] p-4 pb-8">
+            <DrawerSurface />
             <Text accessibilityRole="header" className="mb-3 text-lg font-semibold text-theme-neutrals-100">{field && text(`${field.id}.label`, field.label)}</Text>
             <ScrollView>{field && ['', ...field.options].map((option, index) => (
-              <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: (direction[field.id] ?? '') === option }} disabled={disabled} className="border-b border-theme-neutrals-700 py-3" onPress={() => { onChange(normalizeCinemaDirection({ ...direction, [field.id]: option })); close(); }}>
-                <Text className="text-theme-neutrals-100">{index ? text(`${field.id}.${index - 1}`, option) : text('none', 'No direction')}{(direction[field.id] ?? '') === option ? ' ✓' : ''}</Text>
+              <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: (direction[field.id] ?? '') === option }} disabled={disabled} className="min-h-12 flex-row items-center gap-3 border-b border-white/10 py-3" onPress={() => { onChange(normalizeCinemaDirection({ ...direction, [field.id]: option })); close(); }}>
+                <Text className="flex-1 text-theme-neutrals-100">{index ? text(`${field.id}.${index - 1}`, option) : text('none', 'No direction')}</Text>
+                {(direction[field.id] ?? '') === option ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}
               </Pressable>
             ))}</ScrollView>
             <Pressable accessibilityRole="button" onPress={close} className="mt-3 py-2"><Text className="text-center text-theme-neutrals-300">{text('close', 'Close')}</Text></Pressable>
           </View>
         </View>
-      </Modal>
+      </SheetModal>
     </View>
   );
 }

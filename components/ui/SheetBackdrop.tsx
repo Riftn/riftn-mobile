@@ -35,6 +35,9 @@ const SCRIM = {
   minimal: "rgba(0,0,0,0.6)",
 } as const;
 
+/** The plain dim behind a drawer that does not blur the page. */
+export const plainScrim = (light: boolean, minimal: boolean) => (minimal ? SCRIM.minimal : SCRIM.plain[light ? "light" : "dark"]);
+
 export interface SheetBackdropState {
   /** Which blur this backdrop draws, if any. */
   blur: "ios" | "android" | null;

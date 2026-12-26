@@ -198,7 +198,7 @@ export type AppStackParamList = {
   [ScreenNames.LiveStudio]: { recap?: string } | undefined;
   [ScreenNames.ActiveSessions]: undefined;
   [ScreenNames.TvRequests]: undefined;
-  [ScreenNames.SignInTv]: undefined;
+  [ScreenNames.SignInTv]: { code?: string } | undefined;
   [ScreenNames.YourVideos]: undefined;
   [ScreenNames.LikedVideos]: undefined;
   [ScreenNames.SavedPosts]: undefined;

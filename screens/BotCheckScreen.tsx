@@ -15,6 +15,7 @@ import { WEBSITE_LINK } from "../config/links";
 import { BotCheckError, isPostLink, tidyQuery, useBotCheck, type CheckProblem } from "../libs/botcheck";
 import { shareWithRef } from "../libs/shareRef";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_URL = `${WEBSITE_LINK}/botcheck`;
 const PROBLEM_TEXT: Record<CheckProblem, string> = {
@@ -116,7 +117,7 @@ export default function BotCheckScreen() {
           </Pressable>
         }
       />
-      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} keyboardShouldPersistTaps="handled">
         <PageSection>
           <Text style={styles.body}>{tx("intro")}</Text>
           <View style={comparing ? styles.formStacked : styles.form}>

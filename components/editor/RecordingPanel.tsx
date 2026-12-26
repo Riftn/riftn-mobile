@@ -12,6 +12,7 @@ import Icon from "../ui/Icon";
 import { newId } from "../../libs/editor/project";
 import { ownScreenCapture } from "../../libs/editor/screenCaptureOwnership";
 import { recoverScreenCaptures, screenCaptureCapabilities, screenCaptureDriver, type CaptureCapabilities, type CaptureState } from "../../modules/screen-capture";
+import { Tick } from "../ui/TickRow";
 
 type ScreenTake = { capture: ReturnType<typeof ownScreenCapture>; bridge: ReturnType<typeof screenCaptureDriver>; id: string; unsubscribe: () => void };
 type Take = { task: NonNullable<ReturnType<typeof projectTask>>; mode: "audio" | "camera" | "screen"; at: number; active: boolean; stopping: boolean; cancelled: boolean; started: number; closeAudio: (() => Promise<void>) | null; screen?: ScreenTake };
@@ -191,8 +192,8 @@ export default function RecordingPanel({ at, scope, recordingScope, subscribe, o
       {capabilities?.available && <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void screen(); }} className="flex-1 items-center rounded-xl bg-white/10 px-4 py-3"><Icon name="Monitor" size={22} color="#fff" /><Text className="text-white">{t("editor.blend.screen")}</Text></Pressable>}
     </View>}
     {!recording && capabilities?.available && <View className="flex-row" style={{ gap: 16 }}>
-      {capabilities.systemAudio && <Pressable accessibilityRole="checkbox" accessibilityLabel={t("creator.navAudio")} accessibilityState={{ checked: systemAudio, disabled: busy }} disabled={busy} onPress={() => setSystemAudio(value => !value)}><Text className="text-white">{systemAudio ? "☑" : "☐"} {t("creator.navAudio")}</Text></Pressable>}
-      {capabilities.microphone && <Pressable accessibilityRole="checkbox" accessibilityLabel={t("comments.recordVoice")} accessibilityState={{ checked: voiceover, disabled: busy }} disabled={busy} onPress={() => setVoiceover(value => !value)}><Text className="text-white">{voiceover ? "☑" : "☐"} {t("comments.recordVoice")}</Text></Pressable>}
+      {capabilities.systemAudio && <Pressable accessibilityRole="checkbox" accessibilityLabel={t("creator.navAudio")} accessibilityState={{ checked: systemAudio, disabled: busy }} disabled={busy} onPress={() => setSystemAudio(value => !value)}><View className="min-h-11 flex-row items-center gap-3"><Tick checked={systemAudio} /><Text className="text-white">{t("creator.navAudio")}</Text></View></Pressable>}
+      {capabilities.microphone && <Pressable accessibilityRole="checkbox" accessibilityLabel={t("comments.recordVoice")} accessibilityState={{ checked: voiceover, disabled: busy }} disabled={busy} onPress={() => setVoiceover(value => !value)}><View className="min-h-11 flex-row items-center gap-3"><Tick checked={voiceover} /><Text className="text-white">{t("comments.recordVoice")}</Text></View></Pressable>}
     </View>}
     {!recording && recovered.map(value => <Pressable key={value.sessionId} accessibilityRole="button" disabled={busy} onPress={() => { void screen(value); }}><Text className="text-white">{t("editor.cloud.restore")} · {t("editor.blend.screen")} {Math.floor(value.playheadMs / 60000)}:{String(Math.floor(value.playheadMs / 1000) % 60).padStart(2, "0")}</Text></Pressable>)}
     {status && <Text className="text-theme-neutrals-400">{status}</Text>}

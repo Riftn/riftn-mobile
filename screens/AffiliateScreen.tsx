@@ -86,6 +86,7 @@ import { LIGHT_PAGE_FILL } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personName, someone } from "../libs/person-name";
 import { holdPerson } from "../libs/item-menu";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const AFFILIATES_PAGE_SIZE = 12;
 
@@ -189,7 +190,6 @@ const StatCard: React.FC<{
 const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountSummary }> = ({ entry, profile }) => {
   const { showUserProfile } = useUserProfileSheet();
   const { t } = useTranslation();
-  const { row } = useFlatStyles();
 
   const username = profile?.username || null;
   const name = personName({ displayName: profile?.displayName, username });
@@ -197,7 +197,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
 
   return (
     <Pressable
-      style={[styles.row, row && styles.minimalListRow]}
+      style={styles.row}
       onPress={() => showUserProfile(username || entry.address, { source: "affiliate" })}
       onLongPress={() => holdPerson({ ...profile, address: entry.address }, () => showUserProfile(username || entry.address, { source: "affiliate" }))}
     >
@@ -458,7 +458,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32, paddingTop: 4 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -539,7 +539,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                         <Path d={icon} stroke="#fff" strokeWidth={1.5} fill="none" />
                       </Svg>
                     </View>
-                    <Text style={styles.passLabel}>{background === id ? "✓ " : ""}{bgName(id)}</Text>
+                    <Text style={styles.passLabel}>{bgName(id)}</Text>
                   </Pressable>
                 )) : PASS_STYLES.map(({ id, motif, dark }) => (
                   <Pressable key={id} accessibilityRole="button" accessibilityLabel={styleName(id)}
@@ -550,7 +550,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                         <Path d={motif} stroke={dark ? "#fff" : "#000"} strokeWidth={1.25} fill="none" />
                       </Svg>
                     </View>
-                    <Text style={styles.passLabel}>{design === id ? "✓ " : ""}{styleName(id)}</Text>
+                    <Text style={styles.passLabel}>{styleName(id)}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -793,7 +793,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             <PageContentSkeleton style={{ marginVertical: 24 }} />
           ) : list.length === 0 ? (
             <PageEmpty
-              icon={<View style={{ marginBottom: 10 }}><Icon name="Users" size={32} color="#3F3F46" /></View>}
+              icon="accounts"
               title={
                 tab === "direct"
                   ? t("affiliate.emptyDirect", "No affiliates yet")
@@ -991,19 +991,7 @@ const styles = StyleSheet.create({
 
   tabs: { paddingHorizontal: 0, marginTop: 8 },
 
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    borderRadius: 14,
-    padding: 10,
-    marginTop: 8,
-  },
-  // Referred accounts read as one list: hairline rows, no gaps between them.
-  minimalListRow: { ...minimalRow, borderRadius: 0, marginTop: 0, paddingHorizontal: 0 },
+  row: { ...minimalRow, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 0, paddingHorizontal: 0, paddingVertical: 10 },
   rowName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   rowNameSkeleton: {
     height: 14,

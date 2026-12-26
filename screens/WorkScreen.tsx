@@ -40,6 +40,7 @@ import {
 import LoadErrorState from "../components/ui/LoadErrorState";
 import BountyShareButton from "../components/Work/BountyShareButton";
 import { wallRows } from "../components/common/RowWall";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 type SortKey = "newest" | "highest_pay" | "ending_soon";
 
@@ -288,7 +289,7 @@ export default function WorkScreen() {
             </PaneRow>
           ), "jobs")}
           contentContainerStyle={{
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
             paddingTop: 2,
           }}
           showsVerticalScrollIndicator={false}

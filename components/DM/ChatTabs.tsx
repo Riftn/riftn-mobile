@@ -1,6 +1,6 @@
 import { CharCount } from "../ui/CharCount";
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,8 @@ import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { onAccent } from "../../theme/scrollerColors";
 import { MAX_CHAT_TAB_NAME } from "../../services/dm/dm.api";
 import type { ChatTabView } from "../../hooks/useChatTabs";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 /*
  * Tabs above the chat list: All, Direct, Groups, Requests and the tabs
@@ -25,7 +27,6 @@ const PILL = { ...CHIP, height: 34, borderRadius: 17, paddingHorizontal: 16, mar
 // The open tab gets a glowing line under its label in the theme's colour,
 // same as the web tabs on Messages and /chat (no filled pill).
 const BEAM = { position: "absolute" as const, left: 12, right: 12, bottom: 0, height: 2, borderRadius: 2 };
-const SHEET_BG = "#0e0e10";
 // Colourful tabs: glossy pills with button corners (web styles/colourful-chat.css).
 const CF_TAB = { ...CHIP, height: 34, borderRadius: 10, paddingHorizontal: 14, marginRight: 2 };
 const CF_TAB_FILL = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0, borderRadius: 10, borderWidth: 1, overflow: "hidden" as const };
@@ -178,10 +179,11 @@ function Sheet({ visible, title, onClose, children, footer }: { visible: boolean
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <SheetModal visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)" }} onPress={onClose} />
-        <View style={{ maxHeight: "88%", backgroundColor: SHEET_BG, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", paddingBottom: Math.max(14, insets.bottom) }}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} />
+        <View style={{ maxHeight: "88%", overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: Math.max(14, insets.bottom) }}>
+          <DrawerSurface />
           <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.2)", marginTop: 8 }} />
           {!!title && (
             <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 14, paddingBottom: 8 }}>
@@ -195,7 +197,7 @@ function Sheet({ visible, title, onClose, children, footer }: { visible: boolean
           {footer && <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 20, paddingTop: 12 }}>{footer}</View>}
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 }
 

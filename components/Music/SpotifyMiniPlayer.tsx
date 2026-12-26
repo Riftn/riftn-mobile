@@ -183,7 +183,7 @@ function SpotifyMiniPlayerPanel({ uri }: { uri: string }) {
       <View style={[styles.container, aboveLiveBar && styles.aboveLiveBar]} pointerEvents="box-none">
         {showBar && <SpotifyNowPlayingBar />}
         {/* Same element whether shown or not, so the song never reloads. */}
-        <View style={[styles.frame, !showEmbed && styles.frameHidden]} pointerEvents={showEmbed ? 'auto' : 'none'}>
+        <View collapsable={false} style={[styles.frame, !showEmbed && styles.frameHidden]} pointerEvents={showEmbed ? 'auto' : 'none'}>
           {web}
         </View>
         {showEmbed && (

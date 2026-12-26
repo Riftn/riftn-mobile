@@ -5,7 +5,7 @@
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -13,6 +13,8 @@ import { InlineEmoji } from "../common/EmojiText";
 import { getAvatarUrl } from "../../libs/misc";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import { personName } from "../../libs/person-name";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 export function ChatReactorsSheet({
   reactions,
@@ -58,13 +60,14 @@ export function ChatReactorsSheet({
   }, [reactions, entries]);
 
   return (
-    <Modal visible={!!reactions} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={!!reactions} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       {/* Fills sit on plain Views: a filled Pressable gets the theme's see-through
           control material, which left this sheet with no background. */}
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
         <DraggableSheet onPullClose={onClose} style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
+          <DrawerSurface />
           <View style={styles.handle} />
           <Text style={styles.title}>{t("communities.chatPanel.reactions", { defaultValue: "Reactions" })}</Text>
           <SheetScrollView style={{ maxHeight: 420 }}>
@@ -98,13 +101,13 @@ export function ChatReactorsSheet({
         </DraggableSheet>
       </View>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "hsla(0, 0%, 0%, 0.6)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#18181B", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10 },
+  overlay: { flex: 1, justifyContent: "flex-end" },
+  sheet: { overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10 },
   handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)", marginBottom: 12 },
   title: { color: "#FFFFFF", fontSize: 16, fontWeight: "600", marginBottom: 8 },
   group: { marginBottom: 10 },

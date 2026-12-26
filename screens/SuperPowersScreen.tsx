@@ -56,6 +56,7 @@ import BuyDhbSheet from "../components/Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -427,7 +428,7 @@ export default function SuperPowersScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: systemColors.background },
-  content: { paddingTop: 4, paddingBottom: 48 },
+  content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET + 24 },
   intro: { color: systemColors.mutedForeground, fontSize: 13, lineHeight: 19, paddingHorizontal: 16, paddingBottom: 12 },
   loading: { paddingVertical: 32, alignItems: "center" },
 

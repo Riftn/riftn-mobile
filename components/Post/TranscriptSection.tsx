@@ -199,7 +199,6 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
 
               {!!overview && (
                 <View style={[styles.card, styles.rowTop]}>
-                  <Icon name="Sparkles" size={14} color="rgba(255,255,255,0.6)" />
                   <Text style={[styles.lineText, { flex: 1 }]}>{overview}</Text>
                 </View>
               )}
@@ -285,14 +284,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, paddingVertical: 8 },
-  card: {
-    gap: 6,
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
+  card: { gap: 6, paddingVertical: 6 },
   line: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   stamp: { color: "rgba(255,255,255,0.5)", fontSize: 11, fontFamily: "monospace", paddingTop: 2, minWidth: 38 },
   lineText: { flex: 1, color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 19 },

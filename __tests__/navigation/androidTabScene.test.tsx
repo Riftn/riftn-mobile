@@ -34,24 +34,31 @@ it('paints only the selected tab, without remounting the saved tab', () => {
     return <Text>{value}</Text>;
   }
   let tree: ReactTestRenderer;
-  act(() => {
-    tree = create(
-      <NavigationContext.Provider value={navigation as never}>
-        <NavigationRouteContext.Provider value={{ key: 'home', name: 'Home' } as never}>
-          <AndroidTabScene><SavedTab /></AndroidTabScene>
+  const tabs = (messages: boolean) => (
+    <NavigationContext.Provider value={navigation as never}>
+      <NavigationRouteContext.Provider value={{ key: 'home', name: 'Home' } as never}>
+        <AndroidTabScene><SavedTab /></AndroidTabScene>
+      </NavigationRouteContext.Provider>
+      {messages ? (
+        <NavigationRouteContext.Provider value={{ key: 'dm', name: 'DM' } as never}>
+          <AndroidTabScene><Text>Messages</Text></AndroidTabScene>
         </NavigationRouteContext.Provider>
-      </NavigationContext.Provider>,
-    );
-  });
-  const scene = () => tree!.root.findByProps({ testID: 'android-tab-scene' });
+      ) : null}
+    </NavigationContext.Provider>
+  );
+  act(() => { tree = create(tabs(false)); });
+  const scene = () => tree!.root.findAllByProps({ testID: 'android-tab-scene' })[0];
   act(() => updateValue!('saved scroll/filter state'));
   expect(scene().props.pointerEvents).toBe('auto');
   act(() => {
     selected = 'dm';
     listeners.get('state')?.forEach(listener => listener());
   });
-  expect(scene().props.style).toContainEqual({ opacity: 0 });
   expect(scene().props.pointerEvents).toBe('none');
+  // Messages is opened for the first time: until it is built, Home stays.
+  expect(scene().props.style).not.toContainEqual({ opacity: 0 });
+  act(() => tree!.update(tabs(true)));
+  expect(scene().props.style).toContainEqual({ opacity: 0 });
   expect(scene().props.importantForAccessibility).toBe('no-hide-descendants');
   // Native keeps the full scene geometry while hidden. Do not collapse its
   // glass headers to a zero-width box as the web route cache previously did.
@@ -66,7 +73,7 @@ it('paints only the selected tab, without remounting the saved tab', () => {
   });
   expect(scene().props.style).not.toContainEqual({ opacity: 0 });
   expect(scene().props.pointerEvents).toBe('auto');
-  expect(tree!.root.findByType(Text).props.children).toBe('saved scroll/filter state');
+  expect(tree!.root.findAllByType(Text)[0].props.children).toBe('saved scroll/filter state');
   expect(mounts).toBe(1);
   // A screen pushed over the tabs blurs them but leaves the tab selected:
   // the transparent Shorts viewer needs the feed painted underneath.

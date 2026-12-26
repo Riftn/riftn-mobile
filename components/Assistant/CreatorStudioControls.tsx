@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from '../ui/Icon';
 import { CREATOR_VIDEO_RULES } from '../../config/creator-video-rules';
@@ -16,6 +16,8 @@ import {
   CREATOR_MODE_KEYS, creatorAspects, creatorModels,
   normalizeCreatorSettings, type CreatorMode, type CreatorStudioSettings,
 } from '../../libs/creatorStudio';
+import SheetModal from '../ui/SheetModal';
+import { DrawerSurface } from '../ui/SheetGlass';
 
 interface Props {
   prompt?: string;
@@ -183,13 +185,14 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
       </View>}
       {(more || settings.mode === 'audio') && <CinemaDirectionControls value={settings.cinemaDirection ?? {}} onChange={cinemaDirection => onChange({ ...settings, cinemaDirection })} mode={settings.mode} disabled={disabled} />}
       {settings.mode === 'audio' && <CreatorAudioControls value={settings.audioSettings} text={prompt} disabled={disabled} scopeKey={draftScope} onChange={audioSettings => onChange({ ...settings, audioSettings })} />}
-      <Modal visible={picker !== null} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
-        <View className="flex-1 justify-end bg-black/70">
+      <SheetModal visible={picker !== null} onRequestClose={() => setPicker(null)}>
+        <View className="flex-1 justify-end">
           <Pressable className="flex-1" onPress={() => setPicker(null)} accessibilityLabel={t('common.close')} />
           {/* The header and search stay fixed; only the option list scrolls.
               shrink lets the list give up height inside the capped sheet
               instead of pushing past it. */}
-          <View className="max-h-[70%] rounded-t-3xl bg-theme-neutrals-900 px-4 pb-8 pt-4">
+          <View className="max-h-[70%] overflow-hidden rounded-t-[20px] px-4 pb-8 pt-4">
+            <DrawerSurface />
             <View className="mb-3 flex-row items-center justify-between">
               <Text accessibilityRole="header" className="text-xs font-semibold text-theme-neutrals-400">
                 {picker === 'model' ? t('creatorFlow.model') : picker === 'aspect' ? t('creatorFlow.aspectRatio') : picker === 'resolution' ? t('creatorFlow.resolution') : ''}
@@ -202,20 +205,20 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
               value={modelSearch} onChangeText={setModelSearch}
               placeholder={t('common.search')} accessibilityLabel={t('common.search')}
               placeholderTextColor="#71717A" autoCorrect={false}
-              className="mb-3 rounded-xl bg-theme-neutrals-800 px-4 py-3 text-theme-neutrals-100"
+              className="mb-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-theme-neutrals-100"
             />}
             <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }}>
               {!visibleOptions.length && <Text className="p-4 text-theme-neutrals-400">{t('common.noResults')}</Text>}
               {visibleOptions.map((option) => (
-                <Pressable key={option.id} onPress={() => choose(option.id)} className="mb-2 rounded-2xl bg-theme-neutrals-800 p-4" accessibilityRole="button">
-                  <Text className="font-bold text-theme-neutrals-100">{option.name}</Text>
+                <Pressable key={option.id} onPress={() => choose(option.id)} className="min-h-12 justify-center border-b border-white/10 py-3" accessibilityRole="button">
+                  <Text className="font-semibold text-theme-neutrals-100">{option.name}</Text>
                   {!!option.description && <Text className="mt-1 text-xs text-theme-neutrals-400">{option.description}</Text>}
                 </Pressable>
               ))}
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </SheetModal>
     </View>
   );
 }

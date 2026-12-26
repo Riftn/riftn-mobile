@@ -36,6 +36,7 @@ import {
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName, personHandle } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const INK = '#FFFFFF';
 const MUTED = '#A1A1AA';
@@ -318,7 +319,7 @@ const PlayCoinsScreen = () => {
   return (
     <View className="bg-theme-background" style={{ flex: 1 }}>
       <ScreenHeader title={t('games.playcoins.title')} icon="wallet" />
-      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} keyboardShouldPersistTaps="handled">
         {isLoading ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : error && !data ? (

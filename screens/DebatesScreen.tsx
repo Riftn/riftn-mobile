@@ -41,6 +41,7 @@ import {
 } from '../libs/debates';
 import { topicsForPage } from '../libs/debate-topics';
 import { personHandle, someone } from "../libs/person-name";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_URL = `${WEBSITE_LINK}/debates`;
 type Person = { wallet: string; username: string | null; avatar: string | null };
@@ -511,7 +512,7 @@ export default function DebatesScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ScreenHeader title={t('debates.title')} icon="debates" />
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} keyboardShouldPersistTaps="handled">
         {moveLine && creating && me ? (
         <CreateForm me={me} initialTitle={moveTopic}
           heading={t('publicChat.moveToDebate')} body={t('publicChat.moveToDebateBody')} submitLabel={t('publicChat.moveToDebateSubmit')}

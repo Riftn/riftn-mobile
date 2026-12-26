@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { useUprightWindow } from "../../hooks/useUprightWindow";
 /**
  * ShortsCarousel – the "Scroll" rail in the home feed.
  *
@@ -8,7 +9,7 @@ import { useHomePostFilter } from "../../hooks/useHomePostFilter";
  * the same size, so the posts under it never move.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, FlatList, Platform, useWindowDimensions, type ListRenderItem } from "react-native";
+import { View, FlatList, Platform, type ListRenderItem } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useNavigation } from "@react-navigation/native";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
@@ -145,7 +146,7 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
 
 /** The rail before its posts arrive: same height, same tiles, nothing to tap. */
 export const ShortsRailSeat = React.memo(function ShortsRailSeat() {
-  const { width } = useWindowDimensions();
+  const { width } = useUprightWindow();
   const tiles = Math.ceil(width / (CARD_WIDTH + CARD_GAP));
   return (
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
@@ -203,7 +204,7 @@ const ShortsCarousel: React.FC<{
 
   const keyExtractor = useCallback((item: UnifiedFeedItem) => String(item.tokenId ?? item.id), []);
 
-  const { width } = useWindowDimensions();
+  const { width } = useUprightWindow();
   const initialTiles = Math.ceil(width / (CARD_WIDTH + CARD_GAP)) + 1;
   // Keeps a sideways drag on the rail from turning Home's feed tabs.
   const scrollGuard = useHorizontalScrollGuard();

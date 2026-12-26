@@ -21,6 +21,7 @@ import { ProfileArticleTileContext, useResolvedArticleTile } from "../Profile/Ar
 import GlassModal from "../ui/GlassModal";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import ConfirmBlockModal from "../common/ConfirmBlockModal";
+import ConfirmModal from "../common/ConfirmModal";
 import WhenOpened from "../ui/WhenOpened";
 import ReportModal from "../common/ReportModal";
 import LendBadgeSheet from "./LendBadgeSheet";
@@ -531,7 +532,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
           maxHeight="80%"
           blurIntensity={50}
         >
-          <View className="pb-4 pt-2" style={{ backgroundColor: "rgba(10,10,12,0.85)" }}>
+          <View className="pb-4 pt-2">
             {menuAskAi && onAskAi ? (
               <ProfileAskAiRows
                 username={profileData?.username || ""}
@@ -559,8 +560,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
             </TouchableOpacity>
 
-            <View className="mx-5 my-1 h-px bg-white/10" />
-
             {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
             <TouchableOpacity
               onPress={handleMenuTip}
@@ -582,7 +581,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
             )}
 
             {/* Lending a badge is on every platform: badges come from in-app tokens. */}
-            <View className="mx-5 my-1 h-px bg-white/10" />
 
             <TouchableOpacity
               onPress={handleMenuLendBadge}
@@ -597,8 +595,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
             </TouchableOpacity>
 
-            <View className="mx-5 my-1 h-px bg-white/10" />
-
             <TouchableOpacity
               onPress={handleMenuShare}
               activeOpacity={0.7}
@@ -611,8 +607,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 <Text className="text-white text-[15px] font-medium">{t("profileOptions.shareProfile")}</Text>
               </View>
             </TouchableOpacity>
-
-            <View className="mx-5 my-1 h-px bg-white/10" />
 
             <TouchableOpacity
               onPress={handleMenuCopyUrl}
@@ -627,46 +621,38 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
             </TouchableOpacity>
 
-            <View className="mx-5 my-1 h-px bg-white/10" />
-
             {!isPrivate && (
-              <>
-                <TouchableOpacity
-                  onPress={handleMenuCopyRssFeed}
-                  activeOpacity={0.7}
-                  className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
-                >
-                  <View className="w-5 h-5 items-center justify-center mr-3">
-                    <Ionicons name="logo-rss" size={18} color="#fff" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-[15px] font-medium">{t("profileOptions.copyRssFeed")}</Text>
-                  </View>
-                </TouchableOpacity>
-
-                <View className="mx-5 my-1 h-px bg-white/10" />
-              </>
+              <TouchableOpacity
+                onPress={handleMenuCopyRssFeed}
+                activeOpacity={0.7}
+                className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
+              >
+                <View className="w-5 h-5 items-center justify-center mr-3">
+                  <Ionicons name="logo-rss" size={18} color="#fff" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-white text-[15px] font-medium">{t("profileOptions.copyRssFeed")}</Text>
+                </View>
+              </TouchableOpacity>
             )}
 
-            {followsYou && (
-              <>
-                <TouchableOpacity
-                  onPress={handleRemoveFollowerPress}
-                  activeOpacity={0.7}
-                  className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
-                >
-                  <View className="w-5 h-5 items-center justify-center mr-3">
-                    <Ionicons name="person-remove-outline" size={18} color="#fff" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-[15px] font-medium">
-                      {t("profileOptions.removeFollower")}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+            <View className="mx-5 my-1 h-px bg-white/10" />
 
-                <View className="mx-5 my-1 h-px bg-white/10" />
-              </>
+            {followsYou && (
+              <TouchableOpacity
+                onPress={handleRemoveFollowerPress}
+                activeOpacity={0.7}
+                className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
+              >
+                <View className="w-5 h-5 items-center justify-center mr-3">
+                  <Ionicons name="person-remove-outline" size={18} color="#fff" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-white text-[15px] font-medium">
+                    {t("profileOptions.removeFollower")}
+                  </Text>
+                </View>
+              </TouchableOpacity>
             )}
 
             {showProfileMenu && !isOwnProfile && !isBlocked && viewer && profileAddress && (
@@ -701,8 +687,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               </View>
             </TouchableOpacity>
 
-            <View className="mx-5 my-1 h-px bg-white/10" />
-
             <TouchableOpacity
               onPress={handleReportPress}
               activeOpacity={0.7}
@@ -723,41 +707,16 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
       )}</WhenOpened>
 
       <WhenOpened open={showRemoveFollowerConfirm}>{() => (
-        <GlassModal
+        <ConfirmModal
           visible={showRemoveFollowerConfirm}
-          onClose={() => setShowRemoveFollowerConfirm(false)}
-          presentation="center"
-          maxHeight="40%"
-          blurIntensity={50}
-        >
-          <View className="px-5 py-6 items-center">
-            <View className="w-14 h-14 rounded-2xl bg-white/10 items-center justify-center mb-4">
-              <Ionicons name="person-remove-outline" size={28} color="#fff" />
-            </View>
-            <Text className="text-white text-lg font-semibold text-center mb-2">
-              {t("profileOptions.removeFollowerTitle")}
-            </Text>
-            <Text className="text-theme-neutrals-400 text-sm text-center mb-6 leading-5">
-              {t("profileOptions.removeFollowerBody", { name: profileData?.displayName || t("profileOptions.thisUser") })}
-            </Text>
-            <View className="flex-row gap-3 w-full">
-              <TouchableOpacity
-                onPress={() => setShowRemoveFollowerConfirm(false)}
-                className="flex-1 bg-theme-neutrals-800 py-3 rounded-xl items-center"
-                activeOpacity={0.7}
-              >
-                <Text className="text-white font-semibold">{t("common.cancel")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleConfirmRemoveFollower}
-                className="flex-1 bg-white/15 border border-white/25 py-3 rounded-xl items-center"
-                activeOpacity={0.7}
-              >
-                <Text className="text-white font-semibold">{t("follow.remove")}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </GlassModal>
+          title={t("profileOptions.removeFollowerTitle")}
+          description={t("profileOptions.removeFollowerBody", { name: profileData?.displayName || t("profileOptions.thisUser") })}
+          confirmText={t("follow.remove")}
+          cancelText={t("common.cancel")}
+          confirmKind="danger"
+          onConfirm={handleConfirmRemoveFollower}
+          onCancel={() => setShowRemoveFollowerConfirm(false)}
+        />
       )}</WhenOpened>
 
       <WhenOpened open={showBlockConfirm}>

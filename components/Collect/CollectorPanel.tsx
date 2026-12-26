@@ -5,7 +5,7 @@
  */
 import { saveWithCare } from "../../libs/file-safety";
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, Linking, ActivityIndicator } from "react-native";
+import { Alert, View, Text, TextInput, Pressable, StyleSheet, Linking, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
@@ -150,7 +150,10 @@ export default function CollectorPanel({ tokenId }: { tokenId: number | string }
                   </Pressable>
                 ) : null}
                 {isCreator ? (
-                  <Pressable onPress={() => run(`rm:${f.id}`, () => collect.removeFile(tokenId, f.id))} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("collect.removeFile", { defaultValue: "Remove file" })}>
+                  <Pressable onPress={() => Alert.alert(t("collect.removeFileAsk", { defaultValue: "Remove this file?" }), undefined, [
+                    { text: t("common.cancel"), style: "cancel" },
+                    { text: t("common.remove"), style: "destructive", onPress: () => void run(`rm:${f.id}`, () => collect.removeFile(tokenId, f.id)) },
+                  ])} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("collect.removeFile", { defaultValue: "Remove file" })}>
                     <Icon name="Trash" size={18} color="rgba(255,255,255,0.5)" />
                   </Pressable>
                 ) : null}

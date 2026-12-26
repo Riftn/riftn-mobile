@@ -40,6 +40,7 @@ import {
   formatLargeNumber,
   type UnifiedAsset,
 } from "../hooks/useTopAssets";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const PAGE_SIZE = 100;
 
@@ -193,7 +194,7 @@ export default function Top100Screen() {
             />
           )}
           contentContainerStyle={{
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           }}
           showsVerticalScrollIndicator={false}
           refreshControl={

@@ -19,7 +19,6 @@ import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -30,6 +29,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCorrectionActions } from "../../hooks/useTranscriptCorrections";
 import useKeyboard from "../../hooks/useKeyboard";
+import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 const MAX_TEXT = 500;
 
@@ -81,7 +82,7 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <KeyboardAvoidingView
@@ -89,6 +90,7 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
         style={styles.wrap}
       >
         <DraggableSheet onPullClose={onClose} style={[styles.sheet, { paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16) }]}>
+          <DrawerSurface />
           <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10 }}>
           <View style={styles.header}>
             <Text style={styles.title}>{t("transcript.fixThisLine")}</Text>
@@ -137,16 +139,16 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
 </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.6)" },
+  backdrop: { ...StyleSheet.absoluteFillObject },
   wrap: { flex: 1, justifyContent: "flex-end" },
   sheet: {
     maxHeight: "90%",
-    backgroundColor: "#09090B",
+    overflow: "hidden",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,

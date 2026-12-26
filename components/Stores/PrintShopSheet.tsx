@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
+import { Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import CustomSwitch from "../ui/CustomSwitch";
@@ -19,6 +19,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts, useSiteKey } from "../../hooks/usePrintShop";
 import type { PrintShop, PrintShopRow, ShopProvider } from "../../services/print-shop.service";
 import { errorLine } from "../../libs/friendly-error";
+import SheetModal from "../ui/SheetModal";
 
 /** The seller's listings, to tell what is already in the store and at what price. */
 type Listed = { id: string; price: number }[];
@@ -54,7 +55,7 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
       <KitButton variant="quiet" label={connected ? t("printShop.myShops") : t("printShop.connectShop")} onPress={() => { setPicked(null); setOpen(true); }} style={{ marginTop: 8 }} />
       <WhenOpened open={open}>
         {() => (
-          <Modal visible={open} animationType="slide" transparent onRequestClose={back}>
+          <SheetModal visible={open} onRequestClose={back}>
             <View style={styles.backdrop}>
               <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t("common.close")} />
               <KeyboardAvoidingView behavior="padding">
@@ -95,7 +96,7 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
                 </View>
               </KeyboardAvoidingView>
             </View>
-          </Modal>
+          </SheetModal>
         )}
       </WhenOpened>
     </>
@@ -368,7 +369,7 @@ function Disconnect({ provider }: { provider: ShopProvider }) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
+  backdrop: { flex: 1, justifyContent: "flex-end" },
   sheet: {
     backgroundColor: SHEET_GLASS_FILL, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: SHEET_GLASS_BORDER,
     paddingHorizontal: 18, paddingTop: 16,

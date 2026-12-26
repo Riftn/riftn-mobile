@@ -469,7 +469,7 @@ const SavedPostsScreen: React.FC = () => {
             style={styles.modalBackdrop}
             onPress={() => setShowMenuModal(false)}
           >
-            <View style={styles.menuContainer}>
+            <ThemePanel solid style={styles.menuContainer}>
               <View style={styles.menuHeader}>
                 <Text style={styles.menuTitle} numberOfLines={1}>
                   {activeMenuFolder?.name}
@@ -512,7 +512,7 @@ const SavedPostsScreen: React.FC = () => {
               >
                 <Text style={styles.menuCancelBtnText}>{t("common.cancel")}</Text>
               </TouchableOpacity>
-            </View>
+            </ThemePanel>
           </Pressable>
         </Modal>
 
@@ -520,7 +520,7 @@ const SavedPostsScreen: React.FC = () => {
         <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
           visible={showEditModal}
           transparent
-          animationType="slide"
+          animationType="fade"
           onRequestClose={() => {
             setShowEditModal(false);
             setFolderPublic(false);
@@ -747,7 +747,7 @@ const SavedPostsScreen: React.FC = () => {
           style={styles.modalBackdrop}
           onPress={() => setShowMenuModal(false)}
         >
-          <View style={styles.menuContainer}>
+          <ThemePanel solid style={styles.menuContainer}>
             <View style={styles.menuHeader}>
               <Text style={styles.menuTitle} numberOfLines={1}>
                 {activeMenuFolder?.name}
@@ -784,7 +784,7 @@ const SavedPostsScreen: React.FC = () => {
             >
               <Text style={styles.menuCancelBtnText}>{t("common.cancel")}</Text>
             </TouchableOpacity>
-          </View>
+          </ThemePanel>
         </Pressable>
       </Modal>
 
@@ -792,7 +792,7 @@ const SavedPostsScreen: React.FC = () => {
       <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
         visible={showCreateModal}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => {
           setShowCreateModal(false);
           setFolderPublic(false);
@@ -859,7 +859,7 @@ const SavedPostsScreen: React.FC = () => {
       <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
         visible={showEditModal}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => {
           setShowEditModal(false);
           setFolderPublic(false);
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: Platform.OS === "android" ? "transparent" : "rgba(0,0,0,0.6)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,

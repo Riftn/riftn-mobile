@@ -42,6 +42,8 @@ let menuRestorePending = false;
  */
 let menuPeek = false;
 let peekCancelled = false;
+/** Set while a page is put back: it was there before, so it has no entrance. */
+let puttingBack = false;
 const listeners = new Set<() => void>();
 
 export type PageEvent =
@@ -88,6 +90,20 @@ export function takeMenuRestore(): boolean {
   const pending = menuRestorePending;
   menuRestorePending = false;
   return pending;
+}
+
+/** Whether this action is a Back that may have to put a page back (see onNavigationState). */
+export function mayPutPageBack(type: string | undefined): boolean {
+  return !!type && BACK_ACTIONS.has(type) && trip?.origin.kind === "route" && !!trip.target;
+}
+
+/** Read by the stack's options: a page put back appears at once, as it was. */
+export function isPuttingPageBack(): boolean {
+  return puttingBack;
+}
+
+export function setPuttingPageBack(on: boolean): void {
+  puttingBack = on;
 }
 
 /** The route key a Back will return from, if any (for swipe-back on tabs). */
@@ -228,5 +244,6 @@ export function resetReturnTrip(): void {
   menuRestorePending = false;
   menuPeek = false;
   peekCancelled = false;
+  puttingBack = false;
   emit();
 }
