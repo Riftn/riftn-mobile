@@ -1,0 +1,15 @@
+in | stop ; link https://riftn.com/app ; wait 25
+e1-wall | link https://riftn.com/app/shorts ; wait 7 ; swipe 200 600 200 600 60 ; wait 6 ; swipe 360 1200 360 300 160 ; wait 4 ; back ; wait 3
+e2-homevideo | link https://riftn.com/app ; wait 5 ; swipe 360 800 360 800 60 ; wait 6 ; back ; wait 4
+e3-story | link https://riftn.com/app ; wait 3 ; swipe 300 300 300 300 60 ; wait 5 ; back ; wait 3
+e4-post | link https://riftn.com/app/post/10215 ; wait 6 ; swipe 360 600 360 600 60 ; wait 5 ; back ; wait 3 ; back ; wait 3
+e5-images | link https://riftn.com/app ; wait 3 ; tap Images ; wait 5 ; swipe 480 900 480 900 60 ; wait 4 ; back ; wait 3
+e6-newmsg | link dehub://app/messages ; wait 4 ; tap New direct message ; wait 4 ; back ; wait 1 ; back ; wait 2
+e7-missing | link dehub://nobodyhasthis12 ; wait 12 ; back ; wait 3
+e8-wallet | link dehub://app/wallet ; wait 10 ; swipe 360 1200 360 700 300 ; wait 2 ; back ; wait 3
+e9-profile | link https://riftn.com/@dailymovement ; wait 8 ; swipe 120 1250 120 1250 60 ; wait 5 ; back ; wait 4 ; back ; wait 3
+e10-menu | link https://riftn.com/app ; wait 4 ; tap Open menu ; wait 3 ; back ; wait 2
+e11-settings | link dehub://app/settings ; wait 6 ; back ; wait 2
+e12-live | link https://riftn.com/app ; wait 3 ; tap Live ; wait 5 ; swipe 360 700 360 700 60 ; wait 6 ; back ; wait 3
+e13-videos | link https://riftn.com/app ; wait 4 ; tap Videos ; wait 6 ; swipe 360 700 360 700 60 ; wait 7 ; back ; wait 4
+e14-shorts | link https://riftn.com/app/shorts ; wait 7 ; swipe 200 600 200 600 60 ; wait 5 ; swipe 360 1200 360 300 160 ; wait 3 ; swipe 360 1200 360 300 160 ; wait 3 ; back ; wait 4
