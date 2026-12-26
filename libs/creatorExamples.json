@@ -10,10 +10,10 @@
     "source": "https://fal.ai/models/fal-ai/kling-video/v2.6/pro/text-to-video"
   },
   "3d": {
-    "model": "Tripo 2.5",
+    "model": "Tripo",
     "url": "https://v3.fal.media/files/zebra/NA4WkhbpI-XdOIFc4cDIk_tripo_model_812c3a8a-6eb3-4c09-9f40-0563d27ae7ea.glb",
     "posterUrl": "https://v3.fal.media/files/panda/zDTAHqp8ifMOT3upZ1xJv_legacy.webp",
-    "source": "https://fal.ai/models/tripo3d/tripo/v2.5/text-to-3d"
+    "source": "https://fal.ai/models/tripo3d/h3.1/text-to-3d"
   },
   "audio": {
     "model": "ACE-Step",

@@ -28,8 +28,12 @@ function CardPicture({ card, fills }: { card: OpenFrom; fills: boolean }) {
   const room = useWindowDimensions();
   const width = fills ? Math.max(room.width, room.height * card.aspect) : room.width;
   return (
-    <View style={{ width, height: width / card.aspect }}>
-      <TappedPicture from={card} width={width} />
+    // Out of the loader's way: side by side in the middle, the two pushed each
+    // other apart, and the picture was there twice.
+    <View style={styles.middle}>
+      <View style={{ width, height: width / card.aspect }}>
+        <TappedPicture from={card} width={width} />
+      </View>
     </View>
   );
 }
@@ -73,6 +77,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  middle: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   unknown: { opacity: 0 },
   dim: { backgroundColor: "rgba(0,0,0,0.45)" },
 });

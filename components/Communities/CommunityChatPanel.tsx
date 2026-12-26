@@ -660,7 +660,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const [cleanOnSend, setCleanOnSend] = useDraftState<boolean>(`community:${community.id}:clean`, false);
   const [sending, setSending] = useState(false);
   const messageMenu = useMessageMenu<HeldLine>();
-  const holdLine = useCallback((held: HeldLine) => messageMenu.open({ ...held, inset: ride.lift.value }), [messageMenu, ride.lift]);
+  const holdLine = useCallback((held: HeldLine) => messageMenu.open({ ...held, inset: ride.rise.value }), [messageMenu, ride.rise]);
   const [reactorsFor, setReactorsFor] = useState<{ id: string; emoji: string } | null>(null);
   // Message whose full emoji picker is open. The action sheet closes first:
   // iOS will not stack a second modal on one that is still presenting.

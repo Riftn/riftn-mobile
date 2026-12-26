@@ -1,4 +1,4 @@
-import { knownPerson, rememberPeople } from '../../libs/known-people';
+import { knownPerson, rememberAuthor, rememberPeople } from '../../libs/known-people';
 
 it('finds a person by address or @username, whoever listed them', () => {
   rememberPeople([
@@ -24,4 +24,13 @@ it('lets go of the oldest, and of the end of a long list before its top', () => 
   expect(knownPerson('before')).toBeNull();
   expect(knownPerson('p0')).not.toBeNull();
   expect(knownPerson('p899')).toBeNull();
+});
+
+it('knows who made a post, without hiding a fuller row about them', () => {
+  rememberAuthor({ minter: '0x0a', mintername: 'mira', minterDisplayName: 'Mira', minterAvatarUrl: 'avatars/a.jpg' });
+  expect(knownPerson('mira')?.avatarImageUrl).toBe('avatars/a.jpg');
+  rememberPeople([{ address: '0x0b', username: 'jonas', badgeBalance: 5 }]);
+  rememberAuthor({ minter: '0x0b', mintername: 'jonas' });
+  expect(knownPerson('jonas')?.badgeBalance).toBe(5);
+  rememberAuthor(null);
 });

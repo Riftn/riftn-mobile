@@ -4,6 +4,11 @@ import { CREATOR_DEFAULTS, creatorDurations, creatorInputIssue, creatorVideoOpti
 import { getTemplate } from '../../libs/creatorTemplates';
 
 describe('native Creator jobs', () => {
+  it('opens a setup saved with a switched-off model on one that still runs', () => {
+    expect(normalizeCreatorSettings({ ...CREATOR_DEFAULTS['3d'], model: 'tripo-2.5' }).model).toBe('tripo-3.1');
+    for (const model of ['luma-ray2', 'luma-ray2-flash']) expect(VIDEO_MODELS).toHaveProperty([normalizeCreatorSettings({ ...CREATOR_DEFAULTS.video, model }).model]);
+    for (const model of ['hidream-i1-dev', 'sd-3.5-medium', 'lumina-2', 'qwen-image-max']) expect(normalizeCreatorSettings({ ...CREATOR_DEFAULTS.image, model }).model).toBe(CREATOR_DEFAULTS.image.model);
+  });
   it('submits zero seeds and end frames, and clears incompatible options on model switches', () => {
     const endFrame = { uri: 'https://example.com/end.jpg', label: 'Finish', kind: 'image' as const };
     const settings = normalizeCreatorSettings({ ...CREATOR_DEFAULTS.video, model: 'seedance-2.5', seed: '0', endFrame });
@@ -95,8 +100,10 @@ describe('native Creator jobs', () => {
 
   it('validates direction before presenting a payment', () => {
     expect(creatorInputIssue({ ...CREATOR_DEFAULTS.image, model: 'gemini-3.1-flash-image' }, true)).toBeNull();
-    const textOnly = Object.values(VIDEO_MODELS).find((model) => !model.supports.includes('image-to-video'))!;
-    expect(creatorInputIssue({ ...CREATOR_DEFAULTS.video, model: textOnly.id }, true)).toBe('creator.studioCannotAnimate');
+    // Every model on offer can animate a picture today, so stand in one that cannot.
+    VIDEO_MODELS['text-only'] = { ...VIDEO_MODELS[CREATOR_DEFAULTS.video.model], id: 'text-only', supports: ['text-to-video'] };
+    expect(creatorInputIssue({ ...CREATOR_DEFAULTS.video, model: 'text-only' }, true)).toBe('creator.studioCannotAnimate');
+    delete VIDEO_MODELS['text-only'];
     expect(creatorInputIssue({ ...CREATOR_DEFAULTS['3d'], model: 'trellis' }, false)).toBe('creator.studioNeedsImage');
   });
   it('exposes image expansion with its required source and optional English prompt', () => {

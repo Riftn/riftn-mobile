@@ -10,7 +10,8 @@
  * on the same Moment. The creator is still a window above the app.
  */
 import React, { useContext, useEffect, useState } from "react";
-import { Modal, Platform } from "react-native";
+import { Platform } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { CommonActions, NavigationContainerRefContext, StackActions } from "@react-navigation/native";
 import { subscribe, useSnapshot } from "valtio";
 import { closeStoryCreator, closeStoryViewer, requestCloseStoryCreator, storiesState } from "../../store/stories.store";
@@ -134,7 +135,7 @@ export default function StoriesHost() {
   }, [creator, nav, viewerLeftAt]);
 
   return (
-    <Modal
+    <DarkPageModal
       visible={!!creator && creatorShown}
       animationType={creator && !creator.remixSource && creator.postTokenId == null ? "slide" : "fade"}
       presentationStyle="fullScreen"
@@ -144,6 +145,6 @@ export default function StoriesHost() {
       {creator ? (
         <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} post={creator.post} filter={creator.filter as MadeFilter | undefined} photo={creator.photo} />
       ) : null}
-    </Modal>
+    </DarkPageModal>
   );
 }

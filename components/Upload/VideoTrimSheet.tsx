@@ -5,7 +5,8 @@
  * the trim goes to the server with the post, which cuts the uploaded draft.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Modal, PanResponder, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, PanResponder, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
@@ -181,7 +182,7 @@ export default function VideoTrimSheet({ uri, duration, initial, onClose, onAppl
   const onStrip = (e: LayoutChangeEvent) => setStripW(e.nativeEvent.layout.width);
 
   return (
-    <Modal visible animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <DarkPageModal visible animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <View className="flex-1 bg-black dark-surface" style={{ paddingTop: insets.top, paddingBottom: insets.bottom + 8 }}>
         <View className="flex-row items-center justify-between px-4 py-3">
           <Pressable
@@ -285,6 +286,6 @@ export default function VideoTrimSheet({ uri, duration, initial, onClose, onAppl
           </View>
         </View>
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }

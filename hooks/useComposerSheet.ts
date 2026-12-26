@@ -104,7 +104,9 @@ export function useComposerSheet({ navigation, enabled, onDismiss, willPrompt, o
     if (!active) return;
     if (slidesIn) y.value = withTiming(0, OPEN);
     const timer = setTimeout(() => startTransition(() => setExtrasReady(true)), OPEN.duration + 60);
-    return () => clearTimeout(timer);
+    // A busy phone kept putting that off: the options under the text were an empty box for seconds.
+    const latest = setTimeout(() => setExtrasReady(true), OPEN.duration + 400);
+    return () => { clearTimeout(timer); clearTimeout(latest); };
     // Mount-only: the sheet slides up once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

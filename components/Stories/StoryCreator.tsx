@@ -101,6 +101,12 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
   const { width } = useWindowDimensions();
   const shown = useMemo(() => (post ? peekPostMoment(post, postImageIndex, feedPhotoWidth(width)) : null), [post, postImageIndex, width]);
 
+  // The card you see while the file loads stays up until the editor has drawn its own:
+  // taken away with the switch, the picture was black for a moment.
+  const [drawn, setDrawn] = useState(false);
+  const onDrawn = React.useCallback(() => setDrawn(true), []);
+  const waiting = postTokenId != null && (!picked || (!!shown && !drawn));
+
   // "Share to Moment": start in the editor with the post already in it.
   React.useEffect(() => {
     if (postTokenId == null) return;
@@ -166,12 +172,15 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root}>
         {picked ? (
-          <Editor picked={picked} onBack={() => (fromPost ? setConfirmDiscard(true) : setPicked(null))} onClose={onClose} showClose={!fromPost} remixSourceId={remixSource?.id} remixLabel={remixSource ? remixLabel : undefined} initialFilter={filter} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} />
-        ) : postTokenId != null ? (
-          <WaitingPost shown={shown} onClose={onClose} />
-        ) : (
+          <Editor picked={picked} onBack={() => (fromPost ? setConfirmDiscard(true) : setPicked(null))} onClose={onClose} showClose={!fromPost} remixSourceId={remixSource?.id} remixLabel={remixSource ? remixLabel : undefined} initialFilter={filter} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} onDrawn={onDrawn} />
+        ) : postTokenId != null ? null : (
           <CameraStart onClose={onClose} remixLabel={remixLabel} onPick={(from) => void take(from)} onPhoto={setPicked} />
         )}
+        {waiting ? (
+          <View style={StyleSheet.absoluteFill} pointerEvents={picked ? "none" : "auto"} importantForAccessibility={picked ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={!!picked}>
+            <WaitingPost shown={shown} onClose={onClose} />
+          </View>
+        ) : null}
         <ConfirmModal
           visible={confirmDiscard}
           title={t("composerKit.discardMoment", { defaultValue: "Discard this story?" })}
@@ -332,7 +341,7 @@ function CameraStart({ onClose, remixLabel, onPick, onPhoto }: {
   );
 }
 
-function Editor({ picked: original, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
+function Editor({ picked: original, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter, onDrawn }: {
   picked: Picked;
   initialFilter?: MadeFilter;
   onBack: () => void;
@@ -344,6 +353,8 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
   customLifetime: boolean;
   customAudience: boolean;
   customPhotoDuration: boolean;
+  /** Its picture is on the screen. */
+  onDrawn?: () => void;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -548,24 +559,31 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
   const fit = picked.width > picked.height * 1.34 ? "contain" : "cover";
   const hiddenCount = layers.filter((l) => l.hidden && l.text.trim()).length;
   const [videoDrawn, setVideoDrawn] = useState(false);
+  // Words have no picture to wait for, and one that never comes must not hold the editor back.
+  React.useEffect(() => {
+    if (!onDrawn) return;
+    if (picked.details?.kind === "text") { onDrawn(); return; }
+    const timer = setTimeout(onDrawn, 1200);
+    return () => clearTimeout(timer);
+  }, [onDrawn, picked.details?.kind]);
   const { theme, isLight } = useAppTheme();
   const shareColors = isLight ? undefined : SHARE_COLORS[theme];
   // Kept between renders: dragging a text layer or typing re-renders this editor
   // on every move, and the video, the photos and the drawn look do not change then.
   const preview = useMemo(() => picked.kind === "video" ? (
     <>
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details && !postFill ? "cover" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} onFirstFrameRender={() => setVideoDrawn(true)} />
-      {picked.poster && !videoDrawn ? <Image source={{ uri: picked.poster }} style={StyleSheet.absoluteFill} contentFit={postFill ? fit : "cover"} /> : null}
+      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details && !postFill ? "cover" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} onFirstFrameRender={() => { setVideoDrawn(true); onDrawn?.(); }} />
+      {picked.poster && !videoDrawn ? <Image source={{ uri: picked.poster }} onDisplay={onDrawn} style={StyleSheet.absoluteFill} contentFit={postFill ? fit : "cover"} /> : null}
     </>
   ) : (
     <>
       <Image source={{ uri: picked.uri }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={24} />
-      <Image source={{ uri: picked.uri }} placeholder={picked.poster ? { uri: picked.poster } : undefined} placeholderContentFit="contain" style={StyleSheet.absoluteFill} contentFit="contain" />
+      <Image source={{ uri: picked.uri }} onDisplay={onDrawn} placeholder={picked.poster ? { uri: picked.poster } : undefined} placeholderContentFit="contain" style={StyleSheet.absoluteFill} contentFit="contain" />
       {PhotoPreview && (look !== "none" || backdrop !== "blur" || (canFilter && filterMatrix)) ? (
         <PhotoPreview uri={picked.uri} width={editorW} height={editorH} look={look} backdrop={backdrop} filterMatrix={canFilter ? filterMatrix : null} />
       ) : null}
     </>
-  ), [picked.kind, picked.uri, picked.poster, picked.details, videoDrawn, player, postFill, fit, look, backdrop, canFilter, filterMatrix, editorW, editorH]);
+  ), [picked.kind, picked.uri, picked.poster, picked.details, videoDrawn, player, postFill, fit, look, backdrop, canFilter, filterMatrix, editorW, editorH, onDrawn]);
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 10 }}>

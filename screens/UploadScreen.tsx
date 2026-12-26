@@ -27,6 +27,7 @@ import {
   Platform,
   Modal,
   Keyboard,
+  useWindowDimensions,
   PanResponder,
   StyleSheet,
 } from "react-native";
@@ -201,6 +202,8 @@ const TITLE_MAX = POST_TITLE_MAX;
 /** Height of the options box under the text, and while the text is being typed in. */
 const OPTIONS_ROOM = 181;
 const OPTIONS_ROOM_TYPING = 105;
+/** On a phone shorter than this the keyboard leaves room for one option, or for none beside a quoted post. */
+const SHORT_PHONE = 860;
 
 /** The handle owns the pan, leaving image taps and the composer's scrolling alone. */
 /** Photo tiles: one row, each in its real shape between these widths. */
@@ -452,9 +455,11 @@ export default function UploadScreen() {
   // row on a mostly empty screen (Requests board). It gives way together with
   // the rising keys. Waiting for the "keyboard shown" event left no room for
   // the text until then, and the first line slid out of view and back.
+  const { height: phoneHeight } = useWindowDimensions();
+  const typingRoom = phoneHeight >= SHORT_PHONE ? OPTIONS_ROOM_TYPING : incomingQuotedTokenId ? 0 : 53;
   const optionsRoomStyle = useAnimatedStyle(() => ({
-    maxHeight: writing ? OPTIONS_ROOM - (OPTIONS_ROOM - OPTIONS_ROOM_TYPING) * Math.min(1, kbLiftValue.value / 160) : OPTIONS_ROOM,
-  }), [writing]);
+    maxHeight: writing ? OPTIONS_ROOM - (OPTIONS_ROOM - typingRoom) * Math.min(1, kbLiftValue.value / 160) : OPTIONS_ROOM,
+  }), [writing, typingRoom]);
   const { saveDraft, deleteDraft } = useDrafts(authUser?.address);
 
   const avatarUri = useMemo(

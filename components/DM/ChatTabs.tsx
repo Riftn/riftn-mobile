@@ -369,7 +369,6 @@ export function ChatTabsManager({ visible, tabs, canAdd, onReorder, onHide, onEd
   return (
     <Sheet visible={visible} title={t("chatTabs.edit", { defaultValue: "Edit tabs" })} onClose={onClose}
       footer={<Btn kind="white" label={t("common.done", { defaultValue: "Done" })} onPress={onClose} />}>
-      <Text style={{ color: "#71717A", fontSize: 13, marginBottom: 12 }}>{t("chatTabs.editHintApp", { defaultValue: "Use the arrows to reorder. Hidden tabs keep their chats." })}</Text>
       {tabs.map((tab, i) => (
         <View key={tab.id} testID={`chat-tab-row-${tab.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 48, paddingVertical: 8, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: "rgba(255,255,255,0.14)", opacity: tab.hidden ? 0.6 : 1 }}>
           <View style={{ flex: 1 }}>

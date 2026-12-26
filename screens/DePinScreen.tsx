@@ -329,19 +329,18 @@ export default function DePinScreen() {
             <React.Fragment key={step.key}>
               {i > 0 && step.key !== "offlineNode" && (
                 <View style={styles.flowArrow}>
-                  <Icon name="ArrowDown" size={16} color="#52525B" />
+                  <Icon name="ArrowDown" size={16} color="#A1A1AA" />
                 </View>
               )}
               <View
                 style={[
                   styles.flowStep,
-                  step.key === "viewer" && styles.flowStepLight,
                   step.muted && styles.flowStepMuted,
                   step.key === "offlineNode" && { marginTop: 8 },
                 ]}
               >
                 <View style={styles.flowStepHead}>
-                  <Icon name={step.icon} size={20} color={step.key === "viewer" ? "#09090B" : step.muted ? "#71717A" : "#FFFFFF"} />
+                  <Icon name={step.icon} size={20} color={step.muted ? "#A1A1AA" : "#FFFFFF"} />
                   {step.key === "availableReplicas" && (
                     <View style={styles.inlineStatus}>
                       <Icon name="Check" size={13} color="#D4D4D8" />
@@ -349,12 +348,10 @@ export default function DePinScreen() {
                     </View>
                   )}
                 </View>
-                <Text style={[styles.flowTitle, step.key === "viewer" && styles.textDark, step.muted && styles.textMuted]}>
+                <Text style={[styles.flowTitle, step.muted && styles.textMuted]}>
                   {t(`depin.${step.key}`)}
                 </Text>
-                <Text style={[styles.cardBody, step.key === "viewer" && styles.textDarkSoft]}>
-                  {t(`depin.${step.key}Body`)}
-                </Text>
+                <Text style={styles.cardBody}>{t(`depin.${step.key}Body`)}</Text>
               </View>
             </React.Fragment>
           ))}
@@ -518,14 +515,11 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.12)",
     backgroundColor: "rgba(255,255,255,0.05)",
   },
-  flowStepLight: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
   flowStepMuted: { backgroundColor: "rgba(255,255,255,0.02)", borderColor: "rgba(255,255,255,0.08)" },
   flowStepHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   inlineStatus: { flexDirection: "row", alignItems: "center", gap: 4 },
   inlineStatusText: { color: "#D4D4D8", fontSize: 12, fontWeight: "500" },
   flowTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: 10 },
-  textDark: { color: "#09090B" },
-  textDarkSoft: { color: "#52525B" },
   textMuted: { color: "#D4D4D8" },
   ruleRow: {
     flexDirection: "row",

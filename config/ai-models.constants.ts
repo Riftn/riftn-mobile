@@ -367,15 +367,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     defaultDuration: 5,
     maxDuration: 15,
   },
-  'luma-ray2': {
-    id: 'luma-ray2',
-    name: 'Luma Ray 2',
-    get description() { return _translateCopy("copy.897e18877075", { defaultValue: "Photorealistic, dreamy aesthetic (720p)" }); },
-    emoji: '✨',
-    tier: 'premium',
-    baseCostUsd: 0.9,
-    supports: ['text-to-video'],
-  },
   'seedance-1.5-pro': {
     id: 'seedance-1.5-pro',
     supportsNegativePrompt: true,
@@ -497,18 +488,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     defaultDuration: 5,
     maxDuration: 10,
   },
-  'luma-ray2-flash': {
-    id: 'luma-ray2-flash',
-    name: 'Luma Ray 2 Flash',
-    get description() { return _translateCopy("copy.18ecea8f32e4", { defaultValue: "Dreamy Luma aesthetic, budget tier" }); },
-    emoji: '✨',
-    tier: 'fast',
-    baseCostUsd: 0.4,
-    perSecondCostUsd: 0.08,
-    supports: ['text-to-video', 'image-to-video'],
-    defaultDuration: 5,
-    maxDuration: 9,
-  },
   'pixverse-v5': {
     id: 'pixverse-v5',
     supportsNegativePrompt: true,
@@ -621,7 +600,7 @@ export const AI_TOOL_MODELS: Record<string, AiToolModel> = {
   'dia-tts': {
     id: 'dia-tts',
     tool: 'dia-tts',
-    name: 'Dia TTS',
+    name: 'Gemini TTS',
     get description() { return _translateCopy("copy.1edd473d8b41", { defaultValue: "Ultra-realistic dialogue & speech" }); },
     emoji: '🗣️',
     category: 'tts',

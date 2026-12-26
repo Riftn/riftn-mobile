@@ -28,6 +28,9 @@ import {
 import SmartImage from "../common/SmartImage";
 import Animated, { FadeIn, FadeOut, SlideInDown } from "react-native-reanimated";
 import { useBackPress } from "../../hooks/useBackPress";
+import { useComposerTray } from "../../hooks/useComposerTray";
+import type { TrayLift } from "../../hooks/useKeyboardRide";
+import MessageSurface from "./MessageSurface";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { sendAIChat } from "../../services/ai.service";
@@ -119,6 +122,8 @@ interface ChatInputBarProps {
   onStartVoice: () => void;
   /** Voice + round video notes from one button: tap switches, hold records, slide up locks. */
   noteGesture?: NoteGesture;
+  /** Holds the bar up over the drawer the + opens. */
+  trayLift: TrayLift;
   onTypingChange?: (isTyping: boolean) => void;
   disabled?: boolean;
   disabledMessage?: string;
@@ -194,7 +199,7 @@ const ICON = "#A1A1AA";
 const ICON_ACTIVE = "#F4F4F5";
 const ICON_OFF = "#52525B";
 /* The drawer + opens: four squared tiles a row, each with its name. */
-const TRAY = { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8, paddingTop: 6, paddingBottom: 10, rowGap: 12 } as const;
+const TRAY = { position: "absolute", top: "100%", left: 0, right: 0, flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8, paddingTop: 6, paddingBottom: 10, rowGap: 12 } as const;
 const TRAY_CELL = { width: "25%", alignItems: "center" } as const;
 const TRAY_TILE = { width: 54, height: 54, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" } as const;
 const TRAY_LABEL = { marginTop: 6, fontSize: 11.5, fontWeight: "600", textAlign: "center", lineHeight: 14, paddingHorizontal: 2 } as const;
@@ -219,6 +224,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   onSendGif,
   onStartVoice,
   noteGesture,
+  trayLift,
   onTypingChange,
   disabled = false,
   disabledMessage,
@@ -277,10 +283,10 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   const studioBase = useRef(0);
   const [gifUrl, setGifUrl] = useState<string | null>(null);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
-  const [trayOpen, setTrayOpen] = useState(false);
+  const tray = useComposerTray(trayLift);
+  const trayOpen = tray.open;
   // Back puts the drawer away. Without this it left the whole chat.
-  const closeTray = useCallback(() => setTrayOpen(false), []);
-  useBackPress(closeTray, trayOpen);
+  useBackPress(tray.close, trayOpen);
   // The paperclip: one button, then "photo or video" (gallery) or "file or
   // audio" (anything else on the phone).
   const [composerFocused, setComposerFocused] = useState(false);
@@ -891,12 +897,11 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   const toggleTray = () => {
     haptic.tap();
     if (trayOpen) {
-      setTrayOpen(false);
+      tray.close();
       return;
     }
-    Keyboard.dismiss();
     refreshClipImage();
-    setTrayOpen(true);
+    tray.show();
   };
   // Scheduling is for a new message, so the clock steps aside during an edit.
   const canSchedule = !!onSchedulePress && !editingMessage;
@@ -912,7 +917,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   // runs exactly what its old button ran; one a chat doesn't allow (tips,
   // polls, schedule while editing) is left out.
   // Built only while the drawer is open: closed, this ran on every key typed.
-  const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = !trayOpen ? [] : [
+  const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = !tray.drawn ? [] : [
     { key: "any", icon: "Paperclip", label: t("dm.attachFileOrAudio", { defaultValue: "File or audio" }), onPress: () => { void handlePickAnyFile(); } },
     ...(canAddTip && onTipPress
       ? [{ key: "tip", icon: "Gem" as const, label: t("dm.trayTip", { defaultValue: "Tip" }), onPress: onTipPress }]
@@ -1265,7 +1270,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               value={text}
               onChangeText={handleInputChange}
               onSelectionChange={mentions.handleSelectionChange}
-              onFocus={() => { setComposerFocused(true); setTrayOpen(false); refreshClipImage(); }}
+              onFocus={() => { setComposerFocused(true); if (tray.drawn) tray.closeForKeys(); refreshClipImage(); }}
               onBlur={() => {
                 setComposerFocused(false);
                 stopTyping();
@@ -1396,29 +1401,6 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             )}
           </View>
           </ColourfulComposerFrame>
-          {trayOpen ? (
-            <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={TRAY} testID="dm-tray">
-              {trayOptions.map((o) => (
-                <TouchableOpacity
-                  key={o.key}
-                  onPress={() => { haptic.tap(); setTrayOpen(false); o.onPress(); }}
-                  onLongPress={o.onLongPress}
-                  disabled={o.disabled || enhancing}
-                  activeOpacity={0.7}
-                  style={TRAY_CELL}
-                  accessibilityRole="button"
-                  accessibilityLabel={o.label}
-                  accessibilityState={{ disabled: !!o.disabled || enhancing }}
-                  testID={`dm-tray-${o.key}`}
-                >
-                  <View style={[TRAY_TILE, o.disabled || enhancing ? { opacity: 0.4 } : null]}>
-                    <Icon name={o.icon} size={23} color="#F4F4F5" />
-                  </View>
-                  <Text numberOfLines={2} className="text-white" style={[TRAY_LABEL, o.disabled || enhancing ? { opacity: 0.5 } : null]}>{o.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </Animated.View>
-          ) : null}
         {/* Up whenever the other side spoke last and the composer is empty,
             beneath the tools row, and stands down while the keyboard owns
             focus. Whether
@@ -1440,6 +1422,32 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             />
           </Animated.View>
         )}
+        {/* Hangs under the box, not in it: the box and the lines are lifted
+            over it the way they are over the keys. */}
+        {tray.drawn ? (
+          <View style={TRAY} onLayout={tray.onLayout} testID="dm-tray">
+            <MessageSurface material={false} edge={false} />
+            {trayOptions.map((o) => (
+              <TouchableOpacity
+                key={o.key}
+                onPress={() => { haptic.tap(); tray.close(); o.onPress(); }}
+                onLongPress={o.onLongPress}
+                disabled={o.disabled || enhancing}
+                activeOpacity={0.7}
+                style={TRAY_CELL}
+                accessibilityRole="button"
+                accessibilityLabel={o.label}
+                accessibilityState={{ disabled: !!o.disabled || enhancing }}
+                testID={`dm-tray-${o.key}`}
+              >
+                <View style={[TRAY_TILE, o.disabled || enhancing ? { opacity: 0.4 } : null]}>
+                  <Icon name={o.icon} size={23} color="#F4F4F5" />
+                </View>
+                <Text numberOfLines={2} className="text-white" style={[TRAY_LABEL, o.disabled || enhancing ? { opacity: 0.5 } : null]}>{o.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
 
       </View>
 

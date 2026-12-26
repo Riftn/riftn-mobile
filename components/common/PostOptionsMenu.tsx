@@ -90,6 +90,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { copyMessageMedia, type CopyMediaKind } from "../../libs/copyMessageMedia";
 
 import { listenToPost } from '../../libs/post-listen';
+import { stripSoundtrackTag } from "../../libs/parseSoundtrack";
 
 export interface PostOptionsMenuProps {
   canListen?: boolean;
@@ -404,7 +405,7 @@ const QuickBlock: React.FC<{ quick: QuickActions; onClose: () => void }> = memo(
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
   const run = (fn?: () => void) => () => { onClose(); if (fn) setTimeout(fn, 250); };
-  const words = (quick.text || "").trim();
+  const words = stripSoundtrackTag(quick.text);
   return (
     <View className="border-b border-white/10 pb-1 mb-1">
       {!!quick.onReact && (

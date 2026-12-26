@@ -61,7 +61,7 @@ export function PackStrip({
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ gap: 4, paddingVertical: 6, alignItems: "center" }}
-      style={{ flexGrow: 0 }}
+      style={{ flexGrow: 0, flexShrink: 0 }}
     >
       {saved && (
         <Pressable

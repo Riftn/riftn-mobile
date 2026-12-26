@@ -45,19 +45,6 @@ export const CREATOR_VIDEO_RULES: Record<string, CreatorVideoRules> ={
   ],
   "supportsResolution":  false
   },
-  "luma-ray2":  {
-  "aspectRatios":  [
-  "16:9",
-  "9:16",
-  "1:1",
-  "3:4",
-  "4:3"
-  ],
-  "supportsResolution":  false,
-  "allowedDurations":  [
-  5
-  ]
-  },
   "runway-gen4":  {
   "minDuration":  5,
   "maxDuration":  10,
@@ -254,24 +241,6 @@ export const CREATOR_VIDEO_RULES: Record<string, CreatorVideoRules> ={
   "1:1"
   ],
   "supportsResolution":  true
-  },
-  "luma-ray2-flash":  {
-  "minDuration":  5,
-  "maxDuration":  9,
-  "defaultDuration":  5,
-  "allowedDurations":  [
-  5,
-  9
-  ],
-  "aspectRatios":  [
-  "16:9",
-  "9:16",
-  "4:3",
-  "3:4",
-  "21:9",
-  "9:21"
-  ],
-  "supportsResolution":  false
   },
   "pixverse-v5":  {
   "minDuration":  5,

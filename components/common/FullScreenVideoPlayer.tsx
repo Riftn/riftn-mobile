@@ -4,7 +4,8 @@ import { useSettledVideoSource } from '../../hooks/useSettledVideoSource';
 import { PersistentVideoView } from './PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo } from '../../libs/pictureInPicture';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, TouchableOpacity, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import DarkPageModal from "../ui/DarkPageModal";
 import { LinearGradient } from 'expo-linear-gradient';
 import { MediaControlIcon } from './MediaControlGlyph';
 import { isSideways, videoTransform, type DmVideoOptions } from '../../libs/dm-video-options';
@@ -205,7 +206,7 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
   }, []);
 
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={handleClose}>
+    <DarkPageModal visible={visible} animationType="fade" onRequestClose={handleClose}>
       <View className="flex-1 dark-surface bg-black">
         {/* Close button */}
         <View className="absolute z-50" style={{ top: insets.top + 8, left: sideInset + 16 }}>
@@ -291,7 +292,7 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
           </View>
         </View>
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 };
 

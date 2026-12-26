@@ -19,6 +19,7 @@ import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import ScreenHeader from "../components/ScreenHeader";
 import ArcadeStreet from "../components/Arcade/ArcadeStreet";
+import StreetWait from "../components/Arcade/StreetWait";
 import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageSection } from "../components/page/PageKit";
@@ -211,7 +212,6 @@ const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
 const LIST_KEY = "riftn.arcade.list";
-const STREET_NIGHT = "#070912";
 
 const ArcadeScreen = () => {
   const navigation = useNavigation<any>();
@@ -243,14 +243,15 @@ const ArcadeScreen = () => {
     else if (who) showUserProfile(who);
   };
 
-  if (view === null) return <View style={[styles.screen, { backgroundColor: STREET_NIGHT }]} />;
+  const leave = () => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Home);
+  if (view === null) return <StreetWait onBack={leave} />;
   return (
     <View style={styles.screen}>
       {view === "street" && able ? (
         <ArcadeStreet
           kids={kids}
           covered={squareOpen}
-          onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Home)}
+          onBack={leave}
           onList={() => choose("list")}
           onFailed={() => setAble(false)}
           onGame={openPlace}

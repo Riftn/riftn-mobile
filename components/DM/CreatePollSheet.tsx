@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   StyleSheet,
   Platform,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
@@ -55,6 +56,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   // A Modal draws outside the app root, so it needs the theme variables itself.
   const rootStyle = useThemeRootStyle();
   const { createPoll, loading } = useCreatePoll();
@@ -137,8 +139,9 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
         <DraggableSheet onPullClose={onClose} headerHeight={52}
           entering={SlideInDown.duration(300)}
           exiting={SlideOutDown.duration(200)}
-          className="overflow-hidden rounded-t-[20px] border-t border-white/10 max-h-[80%]"
-          style={[{ paddingBottom: insets.bottom + 16 }, rootStyle]}
+          className="overflow-hidden rounded-t-[20px] border-t border-white/10"
+          // In points: a share of a parent as tall as the drawer itself cut a fifth off it.
+          style={[{ maxHeight: windowHeight * 0.9, paddingBottom: insets.bottom + 16 }, rootStyle]}
         >
           <DrawerSurface backdropBlurred={backdrop.blurred} />
           {/* Header */}

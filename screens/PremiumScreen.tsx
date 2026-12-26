@@ -24,7 +24,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { KitButton, PageSection, ScenePane } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { PremiumInsights } from "../components/Premium/PremiumInsights";
 import { PremiumMembership } from "../components/Premium/PremiumMembership";
@@ -93,11 +93,7 @@ export default function PremiumScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
-        <View style={styles.hero}>
-          <View style={styles.pill}>
-            <Icon name="Sparkles" size={13} color="#D4D4D8" />
-            <Text style={styles.pillText}>{t("premium.introducing")}</Text>
-          </View>
+        <ScenePane style={styles.hero}>
           <Text style={styles.heroTitle}>{t("premium.heroLineOne")}</Text>
           <Text style={[styles.heroTitle, styles.heroTitleDim]}>{t("premium.heroLineTwo")}</Text>
           <Text style={styles.heroBlurb}>{t("premium.heroText")}</Text>
@@ -109,7 +105,7 @@ export default function PremiumScreen() {
               </Text>
             </Text>
           )}
-        </View>
+        </ScenePane>
 
         {me?.plan ? (
           <>
@@ -130,9 +126,7 @@ export default function PremiumScreen() {
         <View style={styles.dives}>
           {DEEP_DIVES.map((d) => (
             <View key={d.key} style={styles.dive}>
-              <View style={styles.diveIcon}>
-                <Icon name={d.icon} size={22} color="#FFFFFF" />
-              </View>
+              <Icon name={d.icon} size={24} color="#FFFFFF" />
               <Text style={styles.diveTitle}>{t(stem("dive", d.key, "Title"))}</Text>
               <Text style={styles.diveBody}>{t(stem("dive", d.key, "Body"))}</Text>
             </View>
@@ -144,10 +138,6 @@ export default function PremiumScreen() {
             the App Store gate like the wallet does. */}
         {TOKEN_SPENDING_ENABLED && (
           <PageSection style={styles.center}>
-            <View style={styles.stakerHead}>
-              <Icon name="Crown" size={13} color="#A1A1AA" />
-              <Text style={styles.stakerKicker}>{t("premium.stakerThankYou")}</Text>
-            </View>
             <Text style={styles.stakerTitle}>{t("premium.stakeGetPremium")}</Text>
             <Text style={styles.stakerBlurb}>{t("premium.stakeText")}</Text>
             <KitButton
@@ -165,7 +155,7 @@ export default function PremiumScreen() {
           ))}
         </PageSection>
 
-        <View style={styles.footer}>
+        <ScenePane style={styles.footer}>
           <Text style={styles.footerText}>{t("premium.footerNote")}</Text>
           <Text style={styles.footerText}>
             {t("premium.lookingForTokens")}{" "}
@@ -173,7 +163,7 @@ export default function PremiumScreen() {
               {t("premium.seeTokens")}
             </Text>
           </Text>
-        </View>
+        </ScenePane>
       </ScrollView>
       {topUp.sheet}
     </View>
@@ -183,19 +173,6 @@ export default function PremiumScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   hero: { alignItems: "center", paddingTop: 12, paddingBottom: 20, paddingHorizontal: 16 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    marginBottom: 14,
-  },
-  pillText: { color: "#D4D4D8", fontSize: 11 },
   heroTitle: { color: "#FFFFFF", fontSize: 34, fontWeight: "800", textAlign: "center", lineHeight: 38 },
   heroTitleDim: { color: "rgba(255,255,255,0.6)" },
   heroBlurb: { color: "#A1A1AA", fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 12 },
@@ -206,21 +183,8 @@ const styles = StyleSheet.create({
   notice: { color: "#71717A", fontSize: 12, lineHeight: 17, textAlign: "center", marginTop: 8, marginBottom: 20, paddingHorizontal: 16 },
   dives: { gap: 22 },
   dive: { gap: 6 },
-  diveIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    marginBottom: 4,
-  },
   diveTitle: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
   diveBody: { color: "#A1A1AA", fontSize: 13, lineHeight: 20 },
-  stakerHead: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 8 },
-  stakerKicker: { color: "#A1A1AA", fontSize: 12 },
   stakerTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", textAlign: "center" },
   stakerBlurb: { color: "#A1A1AA", fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 8 },
   faqItem: {

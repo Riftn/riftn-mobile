@@ -95,7 +95,7 @@ function CreatorSupportAd({ postId, wallet, quiet = false }: { postId: number; w
   if (!open) return <Pressable accessibilityRole="button" hitSlop={6} onPress={() => { setOpen(true); void start(); }} style={{ minHeight: 40, justifyContent: 'center' }}>
     <Text style={{ color: '#F9FBFF', fontSize: 13, fontWeight: '600', textAlign: 'center' }}>{t('tip.watchAd', 'Watch an ad instead, free')}</Text>
   </Pressable>;
-  return <View style={{ gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginTop: quiet ? 8 : 0, marginBottom: quiet ? 0 : 16 }}>
+  return <View style={{ gap: 8, marginTop: quiet ? 8 : 0, marginBottom: quiet ? 0 : 16 }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('creatorSupport.watch')} disabled={loading || !!ad} onPress={start} style={{ padding: 12, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)' }}>
       <Text style={{ color: '#fff', textAlign: 'center', fontWeight: '600' }}>{loading ? t('creatorSupport.loading') : t('creatorSupport.watch')}</Text>
     </Pressable>

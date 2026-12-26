@@ -32,4 +32,11 @@ export function rememberPeople(rows: readonly (KnownPerson | null | undefined)[]
   }
 }
 
+/** A post's author, as the post carries them. A list that knows more wins. */
+export function rememberAuthor(post: Record<string, any> | null | undefined): void {
+  const username = post?.minterUsername || post?.mintername;
+  if (!post?.minter || knownPerson(post.minter)) return;
+  rememberPeople([{ address: post.minter, username, displayName: post.minterDisplayName, avatarImageUrl: post.minterAvatarUrl }]);
+}
+
 export const knownPerson = (who: string | null | undefined): KnownPerson | null => people.get(keyOf(who)) ?? null;
