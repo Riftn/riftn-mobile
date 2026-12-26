@@ -9,6 +9,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { ProfileTabError } from "./ProfileTabNote";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useRefreshOnReturn } from "../../hooks/useRefreshOnReturn";
 import { useUser } from "../../context/AuthContext";
 import { TAB_LIST_FRESH_MS } from "../../libs/tab-list-cache";
 import { createFeedPageReader } from "../../libs/feed-pages";
@@ -73,7 +74,7 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
   }), [address, sortBy, sortOrder, search, category, range, isPPV, hasBounty, isLocked]);
   // Keep paging inside this pane so appending a page doesn't re-render the
   // surrounding profile or any other tab. Each filter owns its pages.
-  const { data, isLoading, isError, hasNextPage, fetchNextPage, refetch } = useInfiniteQuery({
+  const { data, dataUpdatedAt, isLoading, isError, hasNextPage, fetchNextPage, refetch } = useInfiniteQuery({
     queryKey: ["profile-images", viewer, feedParams],
     enabled: !!address,
     staleTime: TAB_LIST_FRESH_MS,
@@ -85,6 +86,8 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
     getNextPageParam: (last, _, page) =>
       last.pagination.hasMore && last.result.length ? page + 1 : undefined,
   });
+  // Deep in the photos the reader keeps their place.
+  useRefreshOnReturn(() => dataUpdatedAt, () => { if ((data?.pages.length ?? 0) <= 1) void refetch(); });
   const deletedVersion = useDeletedPostsVersion();
   // A deletion invalidates earlier pages too. Otherwise visit just the new page.
   // eslint-disable-next-line react-hooks/exhaustive-deps

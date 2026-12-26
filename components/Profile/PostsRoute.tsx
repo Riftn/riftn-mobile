@@ -33,6 +33,7 @@ import { openPostBgPicker } from "./PostBgPicker";
 import Icon from "../ui/Icon";
 import { isPostDeletedSync, useDeletedPostsVersion } from "../../libs/deleted-posts-store";
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
+import { useRefreshOnReturn } from "../../hooks/useRefreshOnReturn";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
 import { PaneAnimatedFlashList } from "./profilePaneFlashList";
@@ -183,8 +184,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
       }
       if (!isRefresh) setLoading(true);
       setLoadFailed(false);
-      postEndRef.current = false;
-      postPageRef.current = 0;
 
       const postsPromise = loadPostsPage(address, 0, false).catch((error) => {
         console.warn("[PostsRoute] posts load failed", error);
@@ -228,9 +227,21 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
 
   useEffect(() => {
     if (loading || loadFailed) return;
-    writeTabList(postsKey, posts, postPageRef.current, postEndRef.current);
-    writeTabList(repliesKey, replies, 0, true);
+    // Reading a cached array must not restart its freshness window. Otherwise
+    // frequent visits can keep the same old posts fresh indefinitely.
+    if (readTabList(postsKey)?.items !== posts) {
+      writeTabList(postsKey, posts, postPageRef.current, postEndRef.current);
+    }
+    if (readTabList(repliesKey)?.items !== replies) {
+      writeTabList(repliesKey, replies, 0, true);
+    }
   }, [postsKey, repliesKey, posts, replies, loading, loadFailed]);
+
+  // Deep in the posts the reader keeps their place.
+  useRefreshOnReturn(
+    () => (loading ? undefined : readTabList(postsKey)?.savedAt),
+    () => { if (postPageRef.current === 0) void loadAll(true); },
+  );
 
   const loadMorePosts = useCallback(async () => {
     if (!address || loadingMore || postEndRef.current || loading) return;
