@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   dim: { color: "#b6b6bd" },
   close: { marginLeft: "auto", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   shortcuts: { flexDirection: "row", gap: 6, paddingHorizontal: 16, paddingVertical: 12 },
-  action: { flex: 1, gap: 8, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingVertical: 12, paddingHorizontal: 4, backgroundColor: "#29292c" },
+  action: { flex: 1, gap: 8, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingVertical: 12, paddingHorizontal: 4, backgroundColor: "rgba(255,255,255,0.1)" },
   label: { textAlign: "center", fontSize: 12, fontWeight: "600", color: "#fff" },
   pressed: { opacity: 0.7 },
   sound: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 24 },
