@@ -1185,7 +1185,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     [captionWithoutLinks, assetRefs],
   );
 
-  const { isLoading: imgTranslating, error: imgTranslateError, result: imgTranslateResult, translateImage, clearResult: clearImgResult } =
+  const { isLoading: imgTranslating, error: imgTranslateError, result: imgTranslateResult, pages: imgTranslatePages, translateImage, translateImages, clearResult: clearImgResult } =
     useImageTranslation();
   const [showImgTranslationSheet, setShowImgTranslationSheet] = useKeyedState(postKey, false);
   const [isDeleted, setIsDeleted] = useKeyedState(postKey, false);
@@ -1390,11 +1390,11 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [navigation, galleryImages, hasImages, hideUserProfile, onBeforeNavigate, isActuallyGated, matureGate.isGated, soundtrack, tokenId, item, photoViewerKey, canDownloadImage]);
 
   const handleTranslateImage = useCallback(() => {
-    const imageUrl = galleryImages[0];
-    if (!imageUrl) return;
+    if (!galleryImages[0]) return;
     setShowImgTranslationSheet(true);
-    translateImage(imageUrl);
-  }, [galleryImages, translateImage, setShowImgTranslationSheet]);
+    if (galleryImages.length === 1) return void translateImage(galleryImages[0]);
+    void translateImages(galleryImages).then((agreed) => { if (!agreed) { setShowImgTranslationSheet(false); clearImgResult(); } });
+  }, [galleryImages, translateImage, translateImages, clearImgResult, setShowImgTranslationSheet]);
 
   const queryClient = useQueryClient();
 
@@ -3022,6 +3022,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           isLoading={imgTranslating}
           error={imgTranslateError}
           result={imgTranslateResult}
+          pages={imgTranslatePages}
         />
       )}
     </>

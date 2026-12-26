@@ -11,6 +11,9 @@ import {
 import { ButtonLoader } from "../DeHubLoader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Image } from "expo-image";
+import type { ImageTranslationPage } from "../../hooks/useImageTranslation";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import type { ImageTranslateResponse } from "../../services/translation.service";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 
@@ -20,6 +23,8 @@ interface Props {
   isLoading: boolean;
   error: string | null;
   result: ImageTranslateResponse | null;
+  /** A post with several pictures: each one with its own words, in the post's order. */
+  pages?: ImageTranslationPage[];
 }
 
 const LANG_NAMES: Record<string, string> = {
@@ -63,7 +68,41 @@ const LANG_NAMES: Record<string, string> = {
   get sw() { return _translateCopy("copy.ef13b74e5743", { defaultValue: "Swahili" }); },
 };
 
-const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, error, result }) => {
+/** One picture of several: the picture, then its words. */
+function TranslatedPicture({ page, first }: { page: ImageTranslationPage; first: boolean }) {
+  const { t } = useTranslation();
+  const [showOriginal, setShowOriginal] = useState(false);
+  const { result } = page;
+  return (
+    <View
+      testID={`translated-picture-${page.loading ? "loading" : result?.hasText ? "text" : "none"}`}
+      style={{ flexDirection: "row", gap: 12, paddingTop: first ? 0 : 16, borderTopWidth: first ? 0 : 1, borderTopColor: "rgba(255,255,255,0.08)" }}
+    >
+      <Image source={{ uri: page.url }} style={{ width: 48, height: 64, borderRadius: 8 }} contentFit="cover" accessible={false} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        {page.loading ? (
+          <View style={{ gap: 8, paddingTop: 4 }} accessible accessibilityLabel={t("feedCard.imageTranslating")}>
+            <SkeletonBlock style={{ width: "92%", height: 12 }} />
+            <SkeletonBlock style={{ width: "74%", height: 12 }} />
+          </View>
+        ) : result?.hasText ? (
+          <>
+            <Text style={{ color: "#fff", fontSize: 14, lineHeight: 22 }}>{showOriginal ? result.extractedText : result.translatedText}</Text>
+            {result.extractedText !== result.translatedText && (
+              <TouchableOpacity onPress={() => setShowOriginal((v) => !v)} accessibilityRole="button" hitSlop={{ top: 6, bottom: 6 }} style={{ alignSelf: "flex-start", paddingVertical: 8 }}>
+                <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600" }}>{showOriginal ? t("common.translate") : t("feedCard.originalText")}</Text>
+              </TouchableOpacity>
+            )}
+          </>
+        ) : (
+          <Text style={{ color: "#A6A9AC", fontSize: 14, lineHeight: 22 }}>{page.error ?? t("feedCard.imageNoText")}</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, error, result, pages }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [showOriginal, setShowOriginal] = useState(false);
@@ -109,6 +148,8 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
             </View>
 
             <SheetScrollView style={{ padding: 16 }} contentContainerStyle={{ gap: 12 }}>
+              {pages?.map((page, i) => <TranslatedPicture key={page.url + i} page={page} first={i === 0} />)}
+
               {/* Loading */}
               {isLoading && (
                 <View style={{ alignItems: "center", paddingVertical: 40, gap: 12 }}>
