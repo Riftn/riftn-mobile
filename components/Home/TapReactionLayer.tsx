@@ -2,7 +2,7 @@ import React, { memo, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
 import Icon from "../ui/Icon";
 import { ReactionEmoji } from "./ReactionEmoji";
-import { subscribeTapBursts, type TapBurst } from "../../libs/tap-reaction-layer";
+import { nextHeartTilt, subscribeTapBursts, type TapBurst } from "../../libs/tap-reaction-layer";
 import { TAP_LIKE_ANIMATION_MS, TAP_LOVE_ANIMATION_MS } from "../../libs/tap-gesture";
 
 /** Room the widest burst needs around its centre; taps near an edge slide in. */
@@ -72,6 +72,7 @@ const BurstView = memo(function BurstView({ burst, x, y, reduceMotion, onDone }:
   burst: Live; x: number; y: number; reduceMotion: boolean; onDone: () => void;
 }) {
   const progress = useRef(new Animated.Value(0)).current;
+  const [tilt] = useState(nextHeartTilt);
   const love = burst.reaction === "love";
   const emoji = !love && burst.reaction !== "like";
 
@@ -105,6 +106,7 @@ const BurstView = memo(function BurstView({ burst, x, y, reduceMotion, onDone }:
             { translateY: progress.interpolate({ inputRange: [0, 0.2, 0.68, 1], outputRange: [6, 0, -2, -14] }) },
             { rotateX: progress.interpolate({ inputRange: [0, 0.2, 1], outputRange: ["18deg", "0deg", "-4deg"] }) },
             { scale: progress.interpolate({ inputRange: [0, 0.2, 0.42, 1], outputRange: [0.76, 1.1, 1, 0.92] }) },
+            { rotate: emoji ? "0deg" : `${tilt}deg` },
           ],
         }}
       >
