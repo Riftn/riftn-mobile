@@ -202,6 +202,36 @@ const CATEGORY_I18N: Record<FeatureCategory, string> = {
 };
 
 const CATEGORY_KEYS = Object.keys(CATEGORY_LABELS) as FeatureCategory[];
+const FILTER_GAP = 4;
+
+// Leave the first overflowing filter just beyond the viewport. Measure the
+// translated labels themselves so changing text size or author works too.
+function usePromptStrip(enabled: boolean, showSorts: boolean) {
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const measure = (key: string) => ({ nativeEvent }: LayoutChangeEvent) => {
+    const width = nativeEvent.layout.width;
+    setWidths(old => old[key] === width ? old : { ...old, [key]: width });
+  };
+  let remaining = widths.viewport;
+  let edge: string | undefined;
+  const keys = showSorts ? [...SORTS.map(sort => sort.key), "divider"] : [];
+  if (enabled && remaining) {
+    for (const key of [...keys, "all", ...CATEGORY_KEYS, NOT_FEASIBLE]) {
+      if (widths[key] == null || remaining <= 0) break;
+      if (widths[key] > remaining) {
+        // A single oversized control must still be scrollable from its start.
+        if (remaining < widths.viewport) edge = key;
+        break;
+      }
+      remaining -= widths[key] + FILTER_GAP;
+    }
+  }
+  return {
+    measure,
+    viewport: enabled ? widths.viewport : undefined,
+    inset: (key: string) => key === edge ? { marginStart: remaining } : undefined,
+  };
+}
 
 /**
  * Rows predate the current category set, so a stored value can be one this
@@ -1216,6 +1246,9 @@ function FeatureRequestsBoard() {
   const [sort, setSort] = useState<FeatureSort>("newest");
   const [category, setCategory] = useState<CategoryChip>("all");
   const showNotFeasible = tab === "requests" && category === NOT_FEASIBLE;
+  const strip = usePromptStrip(tab === "requests", !showNotFeasible);
+  const { fontScale } = useWindowDimensions();
+  const chipHeight = { height: tab === "requests" ? Math.max(32, Math.ceil(18 * fontScale) + 8) : 32 };
   // A real category for the queries: the Not feasible chip filters by status.
   const listCategory: FeatureCategory | "all" = category === NOT_FEASIBLE ? "all" : category;
   // Not feasible only lives on the Requests tab; leaving it falls back to All.
@@ -1877,7 +1910,7 @@ function FeatureRequestsBoard() {
             accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : t("features.byPerson", "By person")}
             accessibilityState={{ selected: !!person }}
             testID="build-by-person"
-            style={[styles.chip, styles.chipRow, styles.personFilter, !!person && chipOn]}
+            style={[styles.chip, chipHeight, styles.chipRow, styles.personFilter, !!person && chipOn]}
           >
             {!!person && <Icon name="X" size={13} color={scroller && skin ? skin.centreIcon : "#FFFFFF"} />}
             <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && chipTextOn]}>
@@ -1890,6 +1923,7 @@ function FeatureRequestsBoard() {
           keyboardShouldPersistTaps="handled"
           // flexGrow: 0 — without it the strip expands to fill the column
           // and squashes the list underneath it.
+          onLayout={strip.measure("viewport")}
           style={[styles.strip, styles.bentoFooterSorts]}
           contentContainerStyle={[styles.stripContent, styles.sorts]}
         >
@@ -1900,20 +1934,28 @@ function FeatureRequestsBoard() {
                 onPress={() => setSort(s.key)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sort === s.key }}
-                style={[styles.chip, styles.sortChip, sort === s.key && chipOn]}
+                onLayout={strip.measure(s.key)}
+                style={[
+                  styles.chip, chipHeight, strip.inset(s.key), styles.sortChip,
+                  strip.viewport && s.key === "most_voted"
+                    ? { maxWidth: strip.viewport, minHeight: chipHeight.height, height: "auto" }
+                    : null,
+                  sort === s.key && chipOn,
+                ]}
               >
                 <Text style={[styles.chipText, sort === s.key && chipTextOn]}>
                   {t(s.labelKey)}
                 </Text>
               </Pressable>
             ))}
-            <View style={styles.filterDivider} />
+            <View onLayout={strip.measure("divider")} style={[styles.filterDivider, strip.inset("divider")]} />
           </>}
           <Pressable
             onPress={() => setCategory("all")}
             accessibilityRole="button"
             accessibilityState={{ selected: category === "all" }}
-            style={[styles.chip, category === "all" && chipOn]}
+            onLayout={strip.measure("all")}
+            style={[styles.chip, chipHeight, strip.inset("all"), category === "all" && chipOn]}
           >
             <Text style={[styles.chipText, category === "all" && chipTextOn]}>
               {t("features.all")}
@@ -1925,7 +1967,8 @@ function FeatureRequestsBoard() {
               onPress={() => setCategory(key)}
               accessibilityRole="button"
               accessibilityState={{ selected: category === key }}
-              style={[styles.chip, category === key && chipOn]}
+              onLayout={strip.measure(key)}
+              style={[styles.chip, chipHeight, strip.inset(key), category === key && chipOn]}
             >
               <Text style={[styles.chipText, category === key && chipTextOn]}>
                 {t(CATEGORY_I18N[key])}
@@ -1937,7 +1980,8 @@ function FeatureRequestsBoard() {
               onPress={() => setCategory(NOT_FEASIBLE)}
               accessibilityRole="button"
               accessibilityState={{ selected: category === NOT_FEASIBLE }}
-              style={[styles.chip, category === NOT_FEASIBLE && chipOn, styles.chipRow]}
+              onLayout={strip.measure(NOT_FEASIBLE)}
+              style={[styles.chip, chipHeight, strip.inset(NOT_FEASIBLE), category === NOT_FEASIBLE && chipOn, styles.chipRow]}
             >
               <Text style={[styles.chipText, category === NOT_FEASIBLE && chipTextOn]}>
                 {t("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}
@@ -2229,8 +2273,8 @@ const styles = StyleSheet.create({
   personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
   // Not `flex: 1`: the strip's own flexGrow 0 wins over it and left it 0 wide.
   bentoFooterSorts: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
-  // Both sorts whole beside "By person" on a 360pt phone.
-  sorts: { gap: 4 },
+  // Keep the sort chips compact beside the pinned author filter.
+  sorts: { gap: FILTER_GAP },
   sortChip: { paddingHorizontal: 10 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   sourceLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },
