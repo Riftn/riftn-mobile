@@ -51,6 +51,8 @@ import AssistantStage from '../components/Assistant/AssistantStage';
 import ThinkingDots from '../components/Assistant/ThinkingDots';
 import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle } from 'react-native-reanimated';
 import { isLowEndDevice } from '../libs/deviceTier';
+import { newTurnId, turnStartedAt } from '../libs/turnId';
+import { rememberTime } from '../libs/usualTime';
 import { useVoiceChat } from '../hooks/useVoiceChat';
 import { useJobPayment } from '../hooks/useAiPayment';
 import ChatHistorySheet from '../components/Assistant/ChatHistorySheet';
@@ -69,7 +71,6 @@ import { VIRAL_EFFECTS, VIRAL_EFFECT_MODEL, viralEffect } from '../config/viral-
 import { MOTION_TEMPLATE_PROMPT, viralTemplate, type ViralTemplate } from '../config/viral-templates';
 import MusicConfirmSheet, { type MusicParams } from '../components/Assistant/MusicConfirmSheet';
 import PosterConfigSheet, { type PosterConfig } from '../components/Assistant/PosterConfigSheet';
-import { ImageGenerationSkeleton } from '../components/Assistant/GenerationSkeleton';
 import MentionSuggestions from '../components/common/MentionSuggestions';
 import { useAuthState, useUser } from '../context/AuthContext';
 import { getAuthToken } from '../libs/auth.utils';
@@ -191,6 +192,8 @@ interface PendingVideo {
   content: string;
   /** Thread the placeholder lives in, so the result lands even if another thread is open. */
   conversationId?: string;
+  /** For how long this maker usually takes (libs/usualTime). */
+  maker?: string;
 }
 
 async function readLyrics(tokenId: number) {
@@ -217,11 +220,9 @@ interface PendingTool {
   messageId: string;
   content: string;
   conversationId?: string;
+  /** For how long this maker usually takes (libs/usualTime). */
+  maker?: string;
 }
-
-let turnSeq = 0;
-/** Unique enough within a session, and stable once written to a saved thread. */
-const newTurnId = (): string => `t-${Date.now()}-${(turnSeq += 1)}`;
 
 /** 3D models read JPG and PNG only, and phones and our own library hold plenty of WebP. */
 async function plainPicture(uri: string): Promise<string> {
@@ -342,7 +343,10 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
 
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  // What is being made before it has a turn of its own in the thread. That turn takes its id, so it stays in the same row.
+  const [making, setMaking] = useState<NonNullable<AIChatMessage['making']> & { id: string; landed?: boolean } | null>(null);
+  // Its turn is in the thread now. The run itself is over once that is saved.
+  const landMaking = useCallback(() => setMaking((now) => now && { ...now, landed: true }), []);
   const [activeTools, setActiveTools] = useState<string[]>([]);
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
   /** The in-flight assistant answer: rendered as a bubble, saved only on done. */
@@ -818,7 +822,10 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     ) => {
       const finishDraft = pendingDraftCompletion.current;
       setIsLoading(true);
-      setIsGeneratingImage(true);
+      const maker = `image:${model}`;
+      let since = Date.now();
+      let turn = newTurnId();
+      setMaking({ id: turn, kind: 'image', prompt, maker });
       scrollToEnd();
 
       const results: AIChatMessage[] = [];
@@ -852,6 +859,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             : res.error;
           // `clearHistory` means the conversation itself is what tripped the
           // filter, so carrying it forward would fail every following turn.
+          landMaking();
           if (res.clearHistory && quantity === 1) {
             startNewConversation();
             await saveMessage([{ role: 'assistant', content: message, isError: true }]);
@@ -863,11 +871,18 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         }
 
         if (res.imageUrl) {
-          results.push({ id: newTurnId(), role: 'assistant', content: res.text || '', imageUrl: res.imageUrl });
+          results.push({ id: turn, role: 'assistant', content: res.text || '', imageUrl: res.imageUrl });
+          rememberTime(maker, (Date.now() - since) / 1000);
+          since = Date.now();
+          turn = newTurnId();
+          // In the same moment as the picture, or both would be on screen.
+          if (isCurrent() && results.length < quantity) setMaking({ id: turn, kind: 'image', prompt, maker });
+          else landMaking();
           await saveMessage([...history, ...results]);
           finishDraft();
           toastSuccess(t('assistant.imageGenerated'));
         } else {
+          landMaking();
           results.push({
               role: 'assistant',
               content: res.text || _copy("copy.b6063af3e303", { defaultValue: "The image couldn't be generated. Try a different prompt." }),
@@ -882,16 +897,17 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         onError: async err => {
           log.error('image generation failed:', err, { kind: 'image', model, errorCode: errorCodeOf(err) });
           results.push({ role: 'assistant', content: describeError(err), isError: true });
+          landMaking();
           await saveMessage([...history, ...results]);
         } });
         if (batchResult.remaining && isCurrent()) toastError(t('creator.batchStopped', { submitted: batchResult.submitted, quantity, remaining: batchResult.remaining,
           defaultValue: 'Batch stopped after {{submitted}} of {{quantity}} submissions. {{remaining}} were not submitted. Completed images are saved.' }));
       } finally {
         setIsLoading(false);
-        setIsGeneratingImage(false);
+        setMaking(null);
       }
     },
-    [walletAddress, saveMessage, scrollToEnd, startNewConversation, describeError, _copy, t],
+    [walletAddress, saveMessage, scrollToEnd, startNewConversation, describeError, landMaking, _copy, t],
   );
 
   /* ── Video ───────────────────────────────────────────────────────────── */
@@ -923,6 +939,12 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     },
     [saveMessage],
   );
+
+  /** It is there, so this is how long that maker takes. */
+  const noteTime = useCallback((pending: PendingVideo | PendingTool) => {
+    const since = turnStartedAt(pending.messageId);
+    if (pending.maker && since) rememberTime(pending.maker, (Date.now() - since) / 1000);
+  }, []);
 
   const pollVideo = useCallback(
     async (pending: PendingVideo) => {
@@ -963,6 +985,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         });
         if (res.status === 'succeeded' && res.videoUrl) {
           stopPoll(pending.predictionId);
+          noteTime(pending);
           AsyncStorage.removeItem(PENDING_VIDEO_KEY).catch(() => {});
           deliver({
             content: '',
@@ -1009,7 +1032,10 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     ) => {
       const videoModel = VIDEO_MODELS[model];
       const finishDraft = pendingDraftCompletion.current;
+      const messageId = newTurnId();
+      const maker = `video:${model}`;
       setIsLoading(true);
+      setMaking({ id: messageId, kind: 'video', prompt: avatar?.prompt ?? prompt, maker });
       scrollToEnd();
 
       try {
@@ -1025,6 +1051,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           },
           walletAddress,
         );
+        // Whatever came back takes its place in the same moment.
+        landMaking();
 
         if (res.error) {
           await saveMessage([
@@ -1036,7 +1064,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
 
         // Some providers answer immediately; most hand back a prediction id.
         if (res.videoUrl) {
-          await saveMessage([...history, { role: 'assistant', content: '', videoUrl: res.videoUrl }]);
+          await saveMessage([...history, { id: messageId, role: 'assistant', content: '', videoUrl: res.videoUrl }]);
           toastSuccess(t('toasts.video_generated'));
           return;
         }
@@ -1054,7 +1082,6 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         }
 
         const content = `🎬 ${_copy("copy.0871e306f2e9", { defaultValue: "Generating video with {{value1}}…", value1: `**${videoModel?.name || model}**` })}\n\n_${_copy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`;
-        const messageId = newTurnId();
         await saveMessage([
           ...history,
           {
@@ -1075,6 +1102,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           messageId,
           content,
           conversationId: getConversationId() ?? undefined,
+          maker,
         };
         // Persist so a backgrounded app that gets killed still finishes the
         // render it has already been charged for.
@@ -1084,15 +1112,17 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         scrollToEnd();
       } catch (err) {
         log.error('video generation failed:', err, { kind: 'video', model, errorCode: errorCodeOf(err) });
+        landMaking();
         await saveMessage([
           ...history,
           { role: 'assistant', content: describeError(err), isError: true },
         ]);
       } finally {
         setIsLoading(false);
+        setMaking(null);
       }
     },
-    [walletAddress, saveMessage, scrollToEnd, startVideoPoll, describeError, _copy],
+    [walletAddress, saveMessage, scrollToEnd, startVideoPoll, describeError, landMaking, _copy],
   );
 
   /* ── fal.ai tools ────────────────────────────────────────────────────── */
@@ -1136,6 +1166,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         if (res.status === 'succeeded') {
           stopPoll(pending.requestId);
           AsyncStorage.removeItem(PENDING_TOOL_KEY).catch(() => {});
+          if (pending.kind === 'model3d') noteTime(pending);
           const toolModel = pending.kind === 'model3d' ? MODEL3D_MODELS[pending.toolKey] : AI_TOOL_MODELS[pending.toolKey];
           deliver({
             isToolProcessing: false,
@@ -1288,27 +1319,32 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     setModel3dPaywallVisible(false);
     setIsLoading(true);
     const history = messagesRef.current;
+    const messageId = newTurnId();
+    const maker = `model3d:${creator.model}`;
+    setMaking({ id: messageId, kind: 'model3d', prompt: pendingPrompt, maker });
     try {
       const res = await runModel3d({ model: creator.model, prompt: pendingPrompt,
         sourceImage: pendingSourceImage, textureQuality: creator.textureQuality, txHash }, walletAddress);
+      landMaking();
       if (res.error || res.status === 'failed') throw new Error(res.error || t('creator.studioGenerationFailed'));
       if (res.modelUrl) {
-        await saveMessage([...history, { role: 'assistant', content: `[${t('creator.studioOpenModel')}](${res.modelUrl})`, imageUrl: res.imageUrl, modelUrl: res.modelUrl }]);
+        await saveMessage([...history, { id: messageId, role: 'assistant', content: `[${t('creator.studioOpenModel')}](${res.modelUrl})`, imageUrl: res.imageUrl, modelUrl: res.modelUrl }]);
         return;
       }
       if (!res.requestId || !res.appId) throw new Error(t('creator.studioMissingJob'));
-      const messageId = newTurnId();
       const content = t('creator.studioGeneratingModel');
       await saveMessage([...history, { id: messageId, role: 'assistant', content, isToolProcessing: true,
         toolRequestId: res.requestId, toolAppId: res.appId, toolType: creator.model }]);
       const pending: PendingTool = { kind: 'model3d', requestId: res.requestId, appId: res.appId,
-        toolKey: creator.model, messageId, content, conversationId: getConversationId() ?? undefined };
+        toolKey: creator.model, messageId, content, conversationId: getConversationId() ?? undefined, maker };
       await AsyncStorage.setItem(PENDING_TOOL_KEY, JSON.stringify(pending));
       startToolPoll(pending);
     } catch (err) {
+      landMaking();
       await saveMessage([...history, { role: 'assistant', content: describeError(err), isError: true }]);
     } finally {
       setIsLoading(false);
+      setMaking(null);
       setPendingStudio(null);
       setPendingSourceImage(undefined);
       scrollToEnd();
@@ -2012,6 +2048,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     startNewConversation();
     setAttachedImage(null);
     setIsLoading(false);
+    setMaking(null);
   }, [startNewConversation]);
 
   // Ask AI from a profile's ⋮ menu: a fresh chat, the ask sent straight away,
@@ -2058,6 +2095,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       streamRef.current = null;
       setStreamingContent(null);
       setIsLoading(false);
+      setMaking(null);
       loadConversation(entry);
       },
     [loadConversation],
@@ -2066,9 +2104,10 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
   /* ── Render ──────────────────────────────────────────────────────────── */
 
   const renderedMessages = useMemo(() => {
+    if (making && !making.landed) return [...messages, { id: making.id, role: 'assistant' as const, content: '', making }];
     if (streamingContent === null) return messages;
     return [...messages, { role: 'assistant' as const, content: streamingContent, isStreaming: true }];
-  }, [messages, streamingContent]);
+  }, [messages, streamingContent, making]);
 
   const renderMessage = useCallback(
     ({ item }: { item: AIChatMessage }) => {
@@ -2076,6 +2115,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       const bubble = (
       <AssistantBubble
         message={item}
+        wide={studio}
         onImagePress={handleImagePress}
         onAttachImage={handleAttachGenerated}
         onCopyImage={copyImage}
@@ -2092,7 +2132,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       );
       return fresh ? <Animated.View entering={FadeInDown.duration(220)}>{bubble}</Animated.View> : bubble;
     },
-    [handleImagePress, handleAttachGenerated, handlePostSong, handlePostMedia, handleEditMedia, editingMediaUrl, handleRetry, downloadVideo, user?.username, _copy],
+    [handleImagePress, handleAttachGenerated, handlePostSong, handlePostMedia, handleEditMedia, editingMediaUrl, handleRetry, downloadVideo, user?.username, _copy, studio],
   );
 
   const keyExtractor = useCallback(
@@ -2268,12 +2308,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             else if (isLoading) setShowJump(true);
           }}
           ListFooterComponent={
-            isGeneratingImage ? (
-              <View style={s.footerRow}>
-                <Image source={AI_AVATAR} style={s.typingAvatar} />
-                <ImageGenerationSkeleton />
-              </View>
-            ) : isLoading && streamingContent === null ? (
+            !making && isLoading && streamingContent === null ? (
               <Animated.View style={s.typingRow} entering={lowEnd ? undefined : FadeIn.duration(180)}>
                 <Image source={AI_AVATAR} style={s.typingAvatar} />
                 <View style={s.typingBubble}>
@@ -2485,7 +2520,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         }}
         quoteKind="image"
         quoteExtras={{ quantity: pendingStudio?.imageBatch ?? 1 }}
-        isBusy={isGeneratingImage}
+        isBusy={making?.kind === 'image'}
         onClose={() => setImagePaywallVisible(false)}
         onConfirm={handleImageConfirm}
         prompt={pendingPrompt} picture={pendingSourceImage}
@@ -2597,11 +2632,6 @@ const s = StyleSheet.create({
   typingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     marginBottom: 12,
   },
   typingAvatar: {
