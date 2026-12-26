@@ -17,6 +17,7 @@ const mockEar = jest.fn();
 jest.mock('../../modules/call-screen', () => ({
   completeNativeMute: (id: string, applied: boolean) => mockCompleteMute(id, applied),
   callScreenSupported: () => true,
+  setSystemRingtone: () => true,
   systemRingtoneSupported: () => true,
   addCallScreenListener: (fn: (e: any) => void) => { mockListener = fn; return () => { mockListener = null; }; },
   takePendingCallActions: () => Promise.resolve(mockPending.splice(0)),
@@ -27,6 +28,11 @@ jest.mock('../../modules/call-screen', () => ({
 jest.mock('../../services/push/push.service', () => ({ refreshPushRegistration: jest.fn(() => Promise.resolve(true)) }));
 
 import { refreshPushRegistration } from '../../services/push/push.service';
+jest.mock('expo-audio', () => ({}));
+jest.mock('expo-notifications', () => ({ getPresentedNotificationsAsync: async () => [] }));
+jest.mock('../../libs/call-ringback', () => ({}));
+import { startCallRingtone, stopCallRingtone } from '../../libs/call-ringtone';
+import { saveRingtone } from '../../libs/ringtone-choice';
 import { useNativeCallScreen } from '../../hooks/useNativeCallScreen';
 
 function fakeCall(overrides: Record<string, unknown> = {}): any {
@@ -116,6 +122,22 @@ describe('useNativeCallScreen', () => {
     mockEnd.mockClear();
     rerender({ call: fakeCall() });
     expect(mockEnd).toHaveBeenCalledWith('c1');
+  });
+
+  it('keeps CallKit if the choice changes between ring start and the first screen effect', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'ios';
+    try {
+      startCallRingtone('pushed', false);
+      await saveRingtone({ pick: 'aurora' });
+      const call = fakeCall({ currentCall: { id: 'pushed', status: 'ringing' }, isIncoming: true });
+      renderHook(() => useNativeCallScreen(call));
+      expect(mockEnd).not.toHaveBeenCalled();
+    } finally {
+      stopCallRingtone();
+      await saveRingtone({});
+      Platform.OS = os;
+    }
   });
 
   it('keeps CallKit ringing on iOS until the session ends', () => {

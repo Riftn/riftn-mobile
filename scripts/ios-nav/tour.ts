@@ -466,7 +466,7 @@ const PAGE_PARAMS: Record<string, object> = {
 /** Pages the shell tour opens on top of the page tour's list. */
 const SHELL_EXTRA_PAGES = [
   "Books", "Book", "BookPublish", "MyFiles", "Music", "PlayCoins", "PlayCoin", "MyWeek", "FractionEarnings", "Debates",
-  "Moderation", "Jackpot", "NftMarketPro", "CommunityDetail", "Stores", "StoreDetail", "Advertise", "Pack", "RemixList",
+  "Moderation", "Jackpot", "BotCheck", "NftMarketPro", "CommunityDetail", "Stores", "StoreDetail", "Advertise", "Pack", "RemixList",
   "CreatorFlow", "LaunchpadCreate", "WorkPost", "WorkHistory", "WorkDisputes", "LiveStudio", "TvRequests",
   "SignInTv", "Prompt", "ConnectGuide", "FollowList", "PostInfo", "Feed",
 ] as const;
