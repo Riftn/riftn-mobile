@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../../ui/CustomSwitch";
@@ -75,9 +76,7 @@ export function AutoModTab({ community }: { community: Community }) {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center py-10">
-        <ActivityIndicator color="#fff" />
-      </View>
+      <PageContentSkeleton section shape="controls" count={5} style={{ paddingVertical: 12 }} />
     );
   }
   if (error || !data) {
@@ -98,14 +97,11 @@ export function AutoModTab({ community }: { community: Community }) {
   };
   const wordsChanged = parseBannedWords(words).join("\n") !== serverWords;
 
-  const Toggle = ({ id, title, hint, value, onChange, disabled }: {
-    id: string; title: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean;
+  const Toggle = ({ id, title, value, onChange, disabled }: {
+    id: string; title: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean;
   }) => (
     <View className="flex-row items-center gap-3 py-3 border-b border-white/5">
-      <View className="flex-1 pr-2">
-        <Text className="text-white text-sm font-medium">{title}</Text>
-        {!!hint && <Text className="text-zinc-400 text-xs mt-0.5">{hint}</Text>}
-      </View>
+      <Text className="flex-1 pr-2 text-white text-sm font-medium">{title}</Text>
       {saving === id && <ActivityIndicator size="small" color="#fff" />}
       <CustomSwitch value={value} onValueChange={onChange} disabled={busy || disabled} />
     </View>
@@ -134,29 +130,25 @@ export function AutoModTab({ community }: { community: Community }) {
   return (
     <ScrollView
       className="flex-1"
-      contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 8 }}
       keyboardShouldPersistTaps="handled"
     >
       {/* Token trades are not shown in the App Store build (3.1.1). */}
       {!IS_APP_STORE_BUILD && (
         <View style={styles.card}>
-          <Text className="text-white text-sm font-medium">{t("communities.buyBot.title", { defaultValue: "Buy bot" })}</Text>
           {!token.address ? (
-            <Text className="text-zinc-400 text-xs mt-1">
-              {t("communities.buyBot.noToken", { defaultValue: "Link a token from the group header (edit, then Ticker) and every buy shows up in this chat." })}
+            <Text className="text-zinc-400 text-sm">
+              {t("communities.buyBot.noToken", { defaultValue: "Add your token to post its buys here: edit the group, then Ticker." })}
             </Text>
           ) : !token.supported ? (
-            <Text className="text-zinc-400 text-xs mt-1">
+            <Text className="text-zinc-400 text-sm">
               {t("communities.buyBot.unsupported", {
-                defaultValue: "${{symbol}} is on a chain or pool type the buy bot does not watch yet. Supported: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools).",
+                defaultValue: "${{symbol}} is on a chain we can’t post buys from yet.",
                 symbol: token.symbol ?? "",
               })}
             </Text>
           ) : (
             <>
-              <Text className="text-zinc-400 text-xs mt-1">
-                {t("communities.buyBot.hint", { defaultValue: "Posts every ${{symbol}} buy into this chat, about a minute after it happens.", symbol: token.symbol ?? "" })}
-              </Text>
               <Toggle
                 id="bb-enabled"
                 title={t("communities.buyBot.enabled", { defaultValue: "Post buy alerts" })}
@@ -193,13 +185,9 @@ export function AutoModTab({ community }: { community: Community }) {
       )}
 
       <View style={styles.card}>
-        <Text className="text-white text-sm font-medium">{t("communities.automod.title", { defaultValue: "Auto-mod" })}</Text>
-        <Text className="text-zinc-400 text-xs mt-1">
-          {t("communities.automod.hint", { defaultValue: "Blocks a message before anyone sees it and tells the sender why. Owners and admins are never blocked." })}
-        </Text>
         <Toggle
           id="am-enabled"
-          title={t("communities.automod.enabled", { defaultValue: "Auto-mod on" })}
+          title={t("communities.automod.title", { defaultValue: "Auto-mod" })}
           value={automod.enabled}
           onChange={(v) => void save("am-enabled", { automod: { enabled: v } })}
         />
@@ -207,9 +195,6 @@ export function AutoModTab({ community }: { community: Community }) {
         <View style={!automod.enabled && { opacity: 0.5 }} pointerEvents={automod.enabled ? "auto" : "none"}>
           <View className="py-3 border-b border-white/5">
             <Text className="text-white text-sm font-medium">{t("communities.automod.bannedWords", { defaultValue: "Banned words" })}</Text>
-            <Text className="text-zinc-400 text-xs mt-0.5">
-              {t("communities.automod.bannedWordsHint", { defaultValue: "One per line or comma. Whole words only, and spaced-out spellings like s.c.a.m are caught too." })}
-            </Text>
             <TextInput
               value={words}
               onChangeText={setWords}
@@ -221,10 +206,7 @@ export function AutoModTab({ community }: { community: Community }) {
               placeholderTextColor="#71717a"
               style={styles.input}
             />
-            <View className="flex-row items-center justify-between mt-2">
-              <Text className="text-zinc-500 text-xs">
-                {t("communities.automod.wordCount", { defaultValue: "{{count}} words", count: parseBannedWords(words).length })}
-              </Text>
+            <View className="flex-row justify-end mt-2">
               <TouchableOpacity
                 disabled={!wordsChanged || busy}
                 onPress={() => void save("am-words", { automod: { banned_words: parseBannedWords(words) } })}
@@ -239,7 +221,6 @@ export function AutoModTab({ community }: { community: Community }) {
           <Toggle
             id="am-links"
             title={t("communities.automod.blockLinks", { defaultValue: "Block links" })}
-            hint={t("communities.automod.blockLinksHint", { defaultValue: "Off-site links and Telegram/Discord invites. Riftn links still work." })}
             value={automod.block_links}
             onChange={(v) => void save("am-links", { automod: { block_links: v } })}
           />
@@ -256,19 +237,13 @@ export function AutoModTab({ community }: { community: Community }) {
           </View>
           <Toggle
             id="am-repeats"
-            title={t("communities.automod.repeats", { defaultValue: "Block repeats" })}
-            hint={t("communities.automod.repeatsHint", { defaultValue: "Stops someone sending the same line again within 10 minutes." })}
+            title={t("communities.automod.repeats", { defaultValue: "Block repeated messages" })}
             value={automod.block_repeats}
             onChange={(v) => void save("am-repeats", { automod: { block_repeats: v } })}
           />
           <Toggle
             id="am-flood"
-            title={t("communities.automod.flood", { defaultValue: "Anti-flood" })}
-            hint={t("communities.automod.floodHint", {
-              defaultValue: "At most {{max}} messages every {{seconds}}s per person.",
-              max: automod.flood_max,
-              seconds: automod.flood_seconds,
-            })}
+            title={t("communities.automod.flood", { defaultValue: "Limit messages per person" })}
             value={automod.flood_enabled}
             onChange={(v) => void save("am-flood", { automod: { flood_enabled: v } })}
           />
@@ -315,11 +290,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   card: {
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 14,
+    paddingBottom: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.1)",
   },
   input: {
     marginTop: 8,

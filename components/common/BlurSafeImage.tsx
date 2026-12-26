@@ -97,6 +97,10 @@ export function AndroidBlurredImage({ source, style, contentFit = "cover", blurR
   return (
     <View
       style={[style as any, { overflow: "hidden" }]}
+      // Two copies lie on top of each other here. Android fades each one on its
+      // own unless told otherwise, so a see-through backdrop jumped brighter the
+      // moment the soft copy arrived.
+      needsOffscreenAlphaCompositing
       onLayout={onLayout}
       accessible={accessible}
       accessibilityLabel={accessibilityLabel}

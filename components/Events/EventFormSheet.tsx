@@ -202,8 +202,8 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
       }
       toastError(
         editing
-          ? t("copy.ab77f2abb3ae", { defaultValue: "Failed to update event" })
-          : t("copy.d980d2b4ac8b", { defaultValue: "Failed to create event" }),
+          ? t("copy.ab77f2abb3ae", { defaultValue: "Couldn't update event" })
+          : t("copy.d980d2b4ac8b", { defaultValue: "Couldn't create event" }),
       );
     },
   });

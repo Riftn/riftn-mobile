@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
   bar: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, maxWidth: "100%", paddingLeft: 12, paddingRight: 5, borderRadius: 999, borderWidth: 1 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FF453A" },
   text: { flexShrink: 1, fontSize: 13, fontWeight: "600" },
-  stop: { height: 30, paddingHorizontal: 12, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  stop: { height: 30, paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   stopText: { fontSize: 13, fontWeight: "700" },
 });

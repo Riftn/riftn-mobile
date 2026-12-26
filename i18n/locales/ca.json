@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Color de la bombolla",
     "allTitle": "Color de la bombolla per a tots els xats",
-    "allHint": "Acoloreix els teus missatges a tots els xats. El color propi d'un xat continua tenint prioritat.",
     "resetTheme": "Restableix el valor per defecte del tema"
   },
   "netError": {"friendly": "Problema de connexió. Comprova la connexió a internet i torna-ho a provar."},
@@ -772,7 +771,7 @@
     "aa2c45a2661e": "Moció més ràpida Kling amb so sincronitzat",
     "aa86f8f06a80": "Socialista",
     "ab9ea682af4e": "Idioma original",
-    "abfe6d40e5fc": "Text a parla",
+    "4dfe412f5171": "Text a parla",
     "ad2cbb28a08f": "Només subscriptors",
     "adad75f48d49": "Votar en contra",
     "ae16d3d53b5c": "/editor",
@@ -3460,14 +3459,6 @@
     "extractDataDesc": "Descarregar una còpia de totes les teves dades",
     "download": "Descarregar",
     "dataExportSubmitted": "Sol·licitud d'exportació de dades enviada. Rebràs un correu quan les teves dades estiguin preparades.",
-    "geoBlocking": "Bloqueig geogràfic",
-    "geoBlockingDesc": "Bloquejar usuaris de països específics de veure el teu contingut",
-    "selectCountries": "Selecciona països per bloquejar...",
-    "countryBlocked": "país bloquejat",
-    "countriesBlocked": "països bloquejats",
-    "blockCountries": "Bloquejar països",
-    "searchCountries": "Cercar països...",
-    "noCountriesFound": "No s'han trobat països",
     "theme": "Tema",
     "layout": "Disposició",
     "media": "Multimèdia",
@@ -3507,8 +3498,6 @@
     "autoPlay": "Reproducció automàtica de vídeos",
     "autoplayPausePrompt": "Configuració de reproducció automàtica",
     "autoPlayDesc": "Reproduir automàticament els vídeos al feed",
-    "autoPlayMuted": "Inicia la reproducció automàtica sense so",
-    "autoPlayMutedDesc": "Els vídeos que es reprodueixen sols sempre comencen amb el so apagat",
     "showAnimations": "Mostrar animacions",
     "showAnimationsDesc": "Activar transicions i efectes suaus",
     "coinPlacement": "Ubicació de la moneda",
@@ -3585,10 +3574,6 @@
     "note": "Nota",
     "loginDescription": "Inicia sessió per accedir i gestionar la configuració del teu compte.",
     "account": "Compte",
-    "activeChain": "Cadena Activa",
-    "activeChainDesc": "Tria la xarxa a utilitzar per a pujades, saldos i transaccions.",
-    "chainSwitchUnavailable": "El canvi de cadena no està disponible temporalment mentre finalitzem el suport multixarxa. Estigues atent!",
-    "chainActive": "Actiu",
     "gasSponsorship": "Patrocini de Gas",
     "gasActive": "Actiu",
     "gasOff": "Desactivat",
@@ -3598,7 +3583,6 @@
     "dataSaverDesc": "Redueix l'ús d'imatges i vídeos",
     "highQualityImages": "Imatges d'alta qualitat",
     "highQualityImagesDesc": "Carrega sempre els originals. La pantalla completa ja ho fa",
-    "comingSoon": "Properament",
     "accountPrivacy": "Privacitat del Compte",
     "accountPrivacyDesc": "Compte privat, amaga els seguidors",
     "activeSessions": "Sessions actives",
@@ -3884,7 +3868,6 @@
       "hintDeny": "Es demana als sistemes d'intel·ligència artificial i als rastrejadors que respectin aquest senyal que no entrenin en el teu àudio, obres d'art i escriptura. Els rastrejadors que ignoren el senyal no queden bloquejats per aquest.",
       "saved": "Preferència d'entrenament d'IA desada"
     },
-    "chainIdLabel": "Cadena ID: {{id}}",
     "exportPkConfirmPhrase": "ENTENC",
     "exportPkCopy": "Copia la clau privada",
     "e2eAutomatic": "Automàtic",
@@ -6046,7 +6029,6 @@
     "loadFailed": "No s'han pogut carregar els teus fluxos. Estira cap avall per tornar-ho a provar.",
     "mobileIntro": "Els fluxos es construeixen i s'executen al llenç al web. Aquí pots llegir, compartir, canviar el nom i organitzar els fluxos del teu compte.",
     "mobileIntroReadOnly": "Llegeix, comparteix, canvia el nom i organitza els fluxos del teu compte.",
-    "newFlowOnCanvas": "Nou flux al llenç",
     "noFlows": "Encara no hi ha fluxos al teu compte.",
     "node": "Node",
     "nodeCount_one": "Node {{count}}",
@@ -6069,7 +6051,6 @@
     "audioSavePending": "L'àudio és a punt, però el desament a la biblioteca privada està pendent. Reprèn per recollir-lo.",
     "freeResultUnknown": "La resposta de la tasca gratuïta s'ha interromput. No es tornarà a enviar automàticament. Tria Torna a provar la tasca gratuïta i després reprèn; el pagament i les altres tasques es conserven.",
     "formAuthor": "Edita el flux",
-    "formAuthorHint": "Crea un flux amb entrades tipades. Desa'l aquí o organitza'l al llenç web.",
     "chooseSavedMedia": "Tria contingut desat",
     "model": "Model",
     "formInput": "Entrada: {{handle}}",
@@ -7091,7 +7072,6 @@
       "rightNotHeld": "Tu mateix no tens aquest dret",
       "customTitle": "Títol personalitzat",
       "customTitlePlaceholder": "Administrador",
-      "customTitleHint": "Es mostra en lloc de la insígnia d'Admin per defecte.",
       "saveChanges": "Desa els canvis",
       "promote": "Promoure",
       "tabs": {
@@ -7153,7 +7133,6 @@
       "muteTitle": "Silenciar {{name}}",
       "banTitle": "Banejar {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} de {{max}}",
       "moveRuleUp": "Moure regla amunt",
       "moveRuleDown": "Moure regla avall",
       "deleteRule": "Eliminar regla",
@@ -7241,7 +7220,6 @@
       "inviteExpiryLabel": "Caduca",
       "inviteLimitLabel": "Límit de membres",
       "inviteRequireApproval": "S'ha de demanar l'aprovació de l'administrador",
-      "inviteRequireApprovalHint": "Els usuaris que utilitzen aquest enllaç han de ser aprovats abans de poder unir-se.",
       "createLink": "Crea enllaç",
       "noInvites": "Cap enllaç d'invitació encara. Crea un per convidar persones directament.",
       "permissionsUpdated": "Permesos actualitzats",
@@ -7255,10 +7233,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 hora"
       },
-      "slowModeOffHint": "Els membres poden enviar missatges sense cap retard.",
-      "slowModeOnHint": "Els membres poden enviar un missatge cada {{label}}. Els administradors estan exemptats.",
       "defaultPermissions": "Permesos de membre per defecte",
-      "defaultPermissionsHint": "Allò que tothom pot fer aquí, a menys que un dret d'administrador digui el contrari.",
       "slowModeTitle": "Mod de velocitat",
       "log": {
         "verbs": {
@@ -7380,7 +7355,6 @@
       "cleared": "Tothom s'hi pot tornar a unir",
       "saveFailed": "No s'ha pogut desar la regla de titulars",
       "title": "Només titulars",
-      "explain": "Només les carteres que tenen aquest token poden unir-se i xatejar. Els saldos es llegeixen de la cadena quan algú s'hi uneix.",
       "which": "Token",
       "dehubTokens": "Tokens de Riftn",
       "otherToken": "Un altre token",
@@ -7395,18 +7369,11 @@
       "bannedWords": "Paraules bandejades",
       "floodMax": "{{count}} missatges",
       "saved": "Desat",
-      "wordCount": "{{count}} paraules",
       "title": "Automoderació",
-      "hint": "Bloqueja un missatge abans que ningú el vegi i explica el motiu a qui l'envia. Els propietaris i administradors no es bloquegen mai.",
-      "enabled": "Automoderació activada",
-      "bannedWordsHint": "Una per línia o separades per comes. Només paraules senceres; també es detecten grafies espaiades com e.s.t.a.f.a.",
       "bannedWordsPlaceholder": "estafa\nrug pull",
       "blockLinks": "Bloqueja els enllaços",
-      "blockLinksHint": "Enllaços externs i invitacions de Telegram/Discord. Els enllaços de Riftn continuen funcionant.",
       "repeats": "Bloqueja les repeticions",
-      "repeatsHint": "Impedeix que algú torni a enviar la mateixa línia en 10 minuts.",
       "flood": "Antiinundació",
-      "floodHint": "Com a màxim {{max}} missatges cada {{seconds}} s per persona.",
       "noAccess": "Només el propietari i els administradors poden canviar aquesta configuració.",
       "saveFailed": "No s'ha pogut desar. Torna-ho a provar.",
       "saveWords": "Desa les paraules",
@@ -7428,10 +7395,8 @@
     "changeBanner": "Canvia el bàner",
     "changeAvatar": "Canvia la imatge",
     "buyBot": {
-      "title": "Bot de compres",
       "any": "Qualsevol import",
       "enabled": "Publica alertes de compra",
-      "hint": "Publica cada compra de ${{symbol}} en aquest xat, aproximadament un minut després que passi.",
       "minUsd": "Compra mínima per publicar",
       "noToken": "Vincula un token des de la capçalera del grup (edita i després Ticker) i cada compra apareixerà en aquest xat.",
       "unsupported": "${{symbol}} és en una cadena o un tipus de pool que el bot de compres encara no vigila. Compatibles: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (pools de tipus Uniswap v2/v3)."
@@ -11120,16 +11085,12 @@
     },
     "checklist": {
       "title": "Començant",
-      "subtitle": "Uns pocs passos curts per configurar-te a Riftn.",
       "progress": "{{done}} de {{total}} fet",
-      "go": "Porta'm allà",
       "done": "Marca com a fet",
-      "skip": "Omet aquest pas",
       "dismiss": "Amaga els passos per començar",
       "reopen": "Obre la guia",
       "finishedTitle": "Això és tot — ben fet.",
-      "finishedBody": "Gràcies per dir-nos com ha anat cada pas. Les teves respostes van directament a la gent que ho està construint.",
-      "chip": "Començant"
+      "finishedBody": "Gràcies per dir-nos com ha anat cada pas. Les teves respostes van directament a la gent que ho està construint."
     },
     "rating": {
       "question": "Ha estat fàcil?",
@@ -11517,7 +11478,6 @@
     "app": {
       "newDesign": "Disseny nou",
       "yourDesigns": "Els teus dissenys",
-      "noDesigns": "Els dissenys que facis es desen en aquest telèfon i apareixen aquí.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Història",
       "aspectPost": "Publicació",
@@ -15815,21 +15775,14 @@
   "liveStudio": {
     "controls": {
       "title": "Controls ràpids",
-      "intro": "Per a mid-stream. Cada interruptor es manté per a tothom que ho vegi, a l'aplicació i a OBS, fins que el tornis a girar.",
       "alertsPaused": "Posa en pausa les alertes",
-      "alertsPausedHint": "No hi ha avisos de regals, seguiment o regles a la pantalla. Els comptadors, els gols i el quadre de xat continuen.",
       "soundsMuted": "Silencia els sons d'alerta",
-      "soundsMutedHint": "Les teves regles deixen de sonar.",
       "readAloudMuted": "Atura la lectura en veu alta",
-      "readAloudMutedHint": "Els missatges de regals i les línies de regles ja no es llegeixen.",
       "failed": "Aquest canvi no ha canviat. Torna-ho a provar."
     },
     "title": "Estudi en directe",
-    "subtitle": "Alertes i widgets per a les teves transmissions",
-    "intro": "Tot el que afegeixis aquí apareix a les teves transmissions per a cada espectador a l'aplicació Riftn — tant si engega en directe des del teu telèfon, el navegador, una targeta de captura o un codificador.",
     "open": "Obre Live Studio",
     "settingsLinkTitle": "Alertes i widgets",
-    "settingsLinkBody": "Alertes de propina, objectius i més a les teves transmissions, configurats a Live Studio.",
     "preview": "Previsualització",
     "landscape": "Paisatge",
     "portrait": "Retrat",
@@ -15841,7 +15794,6 @@
     "visible": "Mostra a la transmissió",
     "remove": "Elimina widget",
     "settings": "Configuració",
-    "selectHint": "Selecciona un widget per canviar-lo.",
     "noSettings": "Aquest widget no té res per configurar.",
     "test": "Prova d'alertes",
     "testHint": "Les proves d'alertes es reprodueixen aquí i enlloc més. Els espectadors mai les veuen.",
@@ -15885,30 +15837,6 @@
       "streamer_level": "Nivell de streamer",
       "tip_jar": "Pot de regals"
     },
-    "hints": {
-      "spin_wheel": "On giren les rodes de les teves regles",
-      "tip_alert": "Celebra cada propina, ajustada al seu nivell",
-      "follow_alert": "Mostra cada nou seguidor",
-      "subscribe_alert": "Mostra cada nou subscriptor",
-      "share_alert": "Mostra quan algú comparteix el teu flux",
-      "join_alert": "Benvingut a cada espectador quan arribin",
-      "goal_bar": "Rastreja les propines o seguidors cap a un objectiu",
-      "top_supporters": "Els teus majors donants en aquest flux",
-      "viewer_count": "Quant de persones estan veient",
-      "text": "Una línia de text o un tercer inferior",
-      "frame": "Un marc al voltant del teu flux",
-      "stream_timer": "Mostra quant de temps portes emetent",
-      "reaction_counter": "Compta cada reacció que rep la teva emissió",
-      "event_feed": "Els últims regals, seguidors, subscriptors i persones que comparteixen la teva retransmissió",
-      "chat_box": "Mostra els missatges de xat de la teva emissió a la pantalla",
-      "ticker": "Una línia del teu propi text que es desplaça per la pantalla",
-      "rule_alert": "On apareixen les alertes de les teves normes",
-      "poll": "La teva enquesta en directe, amb un botó de vot per a cada opció",
-      "subathon_timer": "Un compte enrere que regala, segueix i les subscripcions fan retrocedir",
-      "points_board": "Els teus millors espectadors per punts de visualització i regals",
-      "streamer_level": "El teu nivell de streamer i la teva ratxa setmanal, del teu perfil",
-      "tip_jar": "Un pot que s'omple a mesura que arriben regals pagats"
-    },
     "fields": {
       "style": "Estil",
       "celebration": "Celebració",
@@ -15947,12 +15875,9 @@
     "obs": {
       "title": "Usar amb OBS",
       "connected": "OBS connectat",
-      "notConnected": "OBS no connectat",
       "showIn": "Mostra els teus widgets",
       "inApp": "A l'aplicació Riftn",
-      "inAppHint": "Cada espectador dibuixa els seus sobre el teu stream. Funciona des del teu mòbil, el navegador, una targeta de captura o OBS, i no et costa res.",
       "inVideo": "Al meu vídeo (OBS)",
-      "inVideoHint": "OBS els incorpora a la teva imatge, així que estan als teus replays i en qualsevol lloc on es vegi el teu stream.",
       "warnDoubles": "La teva sobreposició d'OBS està connectada, però els teus widgets també estan configurats per mostrar-se a l'aplicació Riftn, així que els espectadors veuen cada alerta dues vegades.",
       "switchToVideo": "Mostra'ls al meu vídeo en canvi",
       "warnNoObs": "En aquests moments no hi ha cap superposició d'OBS connectada. Fins que no afegeixis l'origen del navegador, els usuaris no veuran els teus ginys.",
@@ -15971,7 +15896,6 @@
       "wheelHint": "Entre 2 i 12. Riftn tria on s'atura la roda per tal que tots els usuaris vegin el mateix resultat. Utilitza {result} en una acció d'alerta, lectura en veu alta o xat per donar-li un nom.",
       "add": "Afegeix una regla",
       "title": "Normes",
-      "intro": "Quan passa alguna cosa al teu flux, Riftn fa el que tu triïs: mostra una alerta, reprodueix un so, llegeix alguna cosa en veu alta, publica al teu xat o diu al teu Discord.",
       "limit": "Has arribat al límit de {{count}} normes.",
       "loadFailed": "No s'han pogut carregar les normes. Actualitza la pàgina per tornar-ho a provar.",
       "empty": "Encara no hi ha cap regla. Afegeix-ne una per respondre a suggeriments, seguiments o ordres de xat.",
@@ -16092,7 +16016,6 @@
       "votes_one": "{{count}} vota",
       "votes_other": "{{count}} vots",
       "replaceHint": "Iniciar un nou sondeig tanca el que està obert.",
-      "widgetHint": "Mostra la teva enquesta en directe. En els visualitzadors de l'aplicació Riftn, toca una opció per votar; en OBS, diu a les persones que escriguin {{command}} i un número al xat.",
       "sample": {
         "a": "Alguna cosa nova",
         "b": "Un vell favorit",
@@ -16101,19 +16024,16 @@
     },
     "moderation": {
       "title": "Moderació del xat",
-      "intro": "Regles per al xat sota tots els teus streams. Mai no arriben al xat principal de Riftn: algú que banis aquí encara pot parlar a qualsevol altre lloc.",
       "loadFailed": "Les teves configuracions de moderació no es poden carregar. Refresca la pàgina per intentar-ho de nou.",
       "save": "Desa les regles del xat",
       "saved": "Les regles del xat s'han desat.",
       "saveFailed": "Aquest canvi no es pot desar.",
       "slowMode": "Mode lent",
-      "slowModeHint": "Quants segons ha d'esperar cada espectador entre missatges. Tu i els teus moderadors no heu d'esperar.",
       "off": "Desactivat",
       "seconds_one": "{{count}} segon",
       "seconds_other": "{{count}} segons",
       "followersOnly": "Només seguidors",
       "subscribersOnly": "Només subscriptors",
-      "subscribersOnlyHint": "Desactiva \"només seguidors\".",
       "bannedWords": "Paraules prohibides",
       "bannedWordsHint": "Separa amb comes. Escriure una paraula lletra per lletra no el contorna.",
       "wordAction": "Quan algú utilitza una",
@@ -16146,7 +16066,6 @@
     },
     "subathon": {
       "title": "Subató",
-      "intro": "Un compte enrere al teu flux. Cada regal de pagament, seguiment i subscripció afegeix temps, de manera que l'habitació et manté viu.",
       "secondsPerThousand": "Segons afegits per cada 1000 fitxes obsequiats",
       "secondsPerFollow": "Segons afegits per seguit",
       "secondsPerSubscribe": "Segons afegits per subscripció",
@@ -16158,14 +16077,12 @@
       "stop": "Atura",
       "addFive": "Afegeix 5 minuts",
       "removeFive": "Aconsegueix 5 minuts de descans",
-      "failed": "No ha funcionat. Torna-ho a provar.",
-      "widgetHint": "Mostra el compte enrere de la subató. Comença des del panell Subathon a Live Studio."
+      "failed": "No ha funcionat. Torna-ho a provar."
     },
     "points": {
       "title": "Espectadors lleials",
       "intro": "Els espectadors guanyen un punt per cada minut que et miren i un per cada 100 fitxes que regalen. El xat i les reaccions no guanyen res, de manera que no es poden acumular punts.",
-      "empty": "Encara no hi ha punts. S'acumulen a mesura que la gent observa i regala.",
-      "widgetHint": "Afegeix el giny Visualitzadors lleials per mostrar aquesta llista a la transmissió."
+      "empty": "Encara no hi ha punts. S'acumulen a mesura que la gent observa i regala."
     },
     "destinations": {
       "platform": "Plataforma",
@@ -16181,7 +16098,6 @@
         "error": "Error"
       },
       "title": "Destinacions de multitransmissió",
-      "intro": "Ves en directe a Riftn una vegada i enviem la teva transmissió a totes les plataformes activades aquí, de franc. Comença pocs segons després que vagis en directe.",
       "add": "Afegeix una destinació",
       "empty": "Encara no hi ha destinacions. Afegeix Twitch, YouTube, Kick o qualsevol servidor RTMP.",
       "server": "URL del servidor",
@@ -16694,7 +16610,6 @@
       "day": "Dia",
       "month": "Mes",
       "year": "Any",
-      "sub": "El teu aniversari és privat. Tria un aspecte; el pots canviar quan vulguis.",
       "birthday": "Data de naixement",
       "pick": "Tria el teu aniversari",
       "invalid": "Introdueix la data de naixement completa.",
@@ -16703,12 +16618,10 @@
     },
     "name": {
       "title": "El teu nom",
-      "placeholder": "El teu nom",
-      "sub": "Aquest és el nom que la gent veu a les teves publicacions."
+      "placeholder": "El teu nom"
     },
     "card": {
       "name": "El teu nom",
-      "followers": "seguidors",
       "interests": "Els teus interessos",
       "following": "seguint"
     },
@@ -16735,33 +16648,25 @@
     "preview": "Previsualització",
     "username": {
       "title": "El teu @nomdusuari",
-      "sub": "Lletres, números i guions baixos. El pots canviar més endavant.",
       "yours": "@{{name}} és teu"
     },
     "photo": {
       "title": "La teva foto",
-      "sub": "Opcional. La gent segueix més ràpid quan veu una cara.",
       "choose": "Tria una foto",
       "change": "Tria'n una altra"
     },
     "interests": {
-      "title": "Els teus interessos",
-      "sub": "Tria'n almenys 3. Sortiran primer a les teves categories."
+      "title": "Els teus interessos"
     },
     "people": {
       "title": "La teva gent",
-      "sub": "Toca per seguir. Les seves publicacions omplen el teu feed de Seguint.",
-      "empty": "Ara mateix no hi ha suggeriments. A Explora trobaràs més gent.",
       "followers": "{{count}} seguidors"
     },
     "done": {
-      "title": "Tens bon aspecte, {{name}}",
-      "sub": "Tothom veu aquesta targeta a partir d'avui.",
-      "eyebrow": "Perfil actiu"
+      "title": "Tens bon aspecte, {{name}}"
     },
     "enter": "Entra a Riftn",
     "pickMore": "Tria'n {{count}} més",
-    "cardHint": "Així és com et veurà la gent",
     "followFailed": "No s'ha pogut seguir. Torna-ho a provar."
   },
   "tokenPayments": {

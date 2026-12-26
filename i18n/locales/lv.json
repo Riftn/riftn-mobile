@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Burbuļa krāsa",
     "allTitle": "Burbuļa krāsa visām tērzēšanām",
-    "allHint": "Iekrāso jūsu ziņas katrā tērzēšanā. Tērzēšanas pašas krāsai joprojām ir priekšroka.",
     "resetTheme": "Atiestatīt uz motīva noklusējumu"
   },
   "netError": {"friendly": "Savienojuma problēma. Lūdzu, pārbaudiet interneta savienojumu un mēģiniet vēlreiz."},
@@ -774,7 +773,7 @@
     "aa2c45a2661e": "Ātrāka Kling kustība ar sinhronizētu skaņu",
     "aa86f8f06a80": "Sociālists",
     "ab9ea682af4e": "Oriģinālvaloda",
-    "abfe6d40e5fc": "Runa ierakstīšana",
+    "4dfe412f5171": "Runa ierakstīšana",
     "ad2cbb28a08f": "Tikai abonentam",
     "adad75f48d49": "Atbalstīt zemāk.",
     "ae16d3d53b5c": "/editor",
@@ -3462,14 +3461,6 @@
     "extractDataDesc": "Lejupielādēt visu savu datu kopiju",
     "download": "Lejupielādēt",
     "dataExportSubmitted": "Datu eksporta pieprasījums iesniegts. Saņemsiet e-pastu, kad dati būs gatavi.",
-    "geoBlocking": "Ģeobloķēšana",
-    "geoBlockingDesc": "Bloķēt lietotājus no konkrētām valstīm, lai tie nevarētu skatīt jūsu saturu",
-    "selectCountries": "Izvēlieties valstis bloķēšanai...",
-    "countryBlocked": "valsts bloķēta",
-    "countriesBlocked": "valstis bloķētas",
-    "blockCountries": "Bloķēt valstis",
-    "searchCountries": "Meklēt valstis...",
-    "noCountriesFound": "Valstis nav atrastas",
     "theme": "Motīvs",
     "layout": "Izkārtojums",
     "media": "Mediji",
@@ -3509,8 +3500,6 @@
     "autoPlay": "Video automātiskā atskaņošana",
     "autoplayPausePrompt": "Automātiskās atskaņošanas iestatījums",
     "autoPlayDesc": "Automātiski atskaņot video plūsmā",
-    "autoPlayMuted": "Sākt automātisko atskaņošanu bez skaņas",
-    "autoPlayMutedDesc": "Video, kas atskaņojas paši, vienmēr sākas ar izslēgtu skaņu",
     "showAnimations": "Rādīt animācijas",
     "showAnimationsDesc": "Iespējot gludas pārejas un efektus",
     "coinPlacement": "Monētas izvietojums",
@@ -3587,10 +3576,6 @@
     "note": "Piezīme",
     "loginDescription": "Piesakieties, lai piekļūtu un pārvaldītu konta iestatījumus.",
     "account": "Konts",
-    "activeChain": "Aktīvā ķēde",
-    "activeChainDesc": "Izvēlieties tīklu, ko izmantot augšupielādēm, atlikumiem un darījumiem.",
-    "chainSwitchUnavailable": "Ķēdes pārslēgšana ir īslaicīgi nepieejama, kamēr mēs pabeidzam vairāku ķēžu atbalstu. Sekojiet līdzi!",
-    "chainActive": "Aktīvs",
     "gasSponsorship": "Gāzes sponsorēšana",
     "gasActive": "Aktīvs",
     "gasOff": "Izslēgts",
@@ -3600,7 +3585,6 @@
     "dataSaverDesc": "Samaziniet attēlu un video lietojumu",
     "highQualityImages": "Augstas kvalitātes attēli",
     "highQualityImagesDesc": "Vienmēr ielādēt oriģinālus. Pilnekrāna režīmā tas jau notiek",
-    "comingSoon": "Drīzumā",
     "accountPrivacy": "Konta privātums",
     "accountPrivacyDesc": "Privāts konts, slēpt sekotājus",
     "activeSessions": "Aktīvās sesijas",
@@ -3886,7 +3870,6 @@
       "hintDeny": "AI sistēmas un rāpuļprogrammas, kas respektē šo signālu, tiek lūgtas neapmācīt jūsu audio, mākslas darbus un rakstīšanu. Rāpuļprogrammas, kas ignorē signālu, ar to netiek bloķētas.",
       "saved": "MI apmācības preference ir saglabāta"
     },
-    "chainIdLabel": "Ķēdes ID: {{id}}",
     "exportPkConfirmPhrase": "ES SAPROTU",
     "exportPkCopy": "Kopēt privāto atslēgu",
     "e2eAutomatic": "Automātiski",
@@ -6064,7 +6047,6 @@
     "loadFailed": "Nevarēja ielādēt jūsu plūsmas. Pavelciet uz leju, lai mēģinātu vēlreiz.",
     "mobileIntro": "Plūsmas tiek veidotas un darbinātas uz audekla tīmeklī. Šeit varat lasīt, kopīgot, pārdēvēt un kārtot plūsmas savā kontā.",
     "mobileIntroReadOnly": "Lasiet, kopīgojiet, pārdēvējiet un kārtojiet plūsmas savā kontā.",
-    "newFlowOnCanvas": "Jauna plūsma uz pamatnes",
     "noFlows": "Tavā kontā vēl nav plūsmu.",
     "node": "Mezgls",
     "nodeCount_one": "{{count}} mezgls",
@@ -6088,7 +6070,6 @@
     "audioSavePending": "Audio ir gatavs, bet tā saglabāšana privātajā bibliotēkā vēl gaida. Atsāciet, lai to saņemtu.",
     "freeResultUnknown": "Bezmaksas uzdevuma atbilde tika pārtraukta. Tā netiks automātiski iesniegta atkārtoti. Izvēlieties Atkārtot bezmaksas uzdevumu, pēc tam atsāciet; jūsu maksājums un citi darbi tiek saglabāti.",
     "formAuthor": "Rediģēt plūsmu",
-    "formAuthorHint": "Veidojiet plūsmu ar tipizētām ievadēm. Saglabājiet to šeit vai sakārtojiet tīmekļa audeklā.",
     "chooseSavedMedia": "Izvēlēties saglabāto multividi",
     "formInput": "Ievade: {{handle}}",
     "reviewRun": "Pārskatīt palaišanu",
@@ -7109,7 +7090,6 @@
       "rightNotHeld": "Jums pašam nav šādu tiesību",
       "customTitle": "Pielāgots nosaukums",
       "customTitlePlaceholder": "Administrators",
-      "customTitleHint": "Tiek rādīts noklusējuma Administratora nozīmītes vietā.",
       "saveChanges": "Saglabāt izmaiņas",
       "promote": "Paaugstināt",
       "tabs": {
@@ -7171,7 +7151,6 @@
       "muteTitle": "Noklusināt {{name}}",
       "banTitle": "Bloķēt {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} no {{max}}",
       "moveRuleUp": "Pārvietot noteikumu uz augšu",
       "moveRuleDown": "Pārvietot noteikumu uz leju",
       "deleteRule": "Dzēst noteikumu",
@@ -7259,7 +7238,6 @@
       "inviteExpiryLabel": "Derīguma termiņš",
       "inviteLimitLabel": "Biedru limits",
       "inviteRequireApproval": "Pieprasīt administratora apstiprinājumu",
-      "inviteRequireApprovalHint": "Pirms pievienošanās ir jāapstiprina personas, kas izmanto šo saiti.",
       "createLink": "Izveidot saiti",
       "noInvites": "Pagaidām nav nevienas uzaicinājuma saites. Izveidojiet tādu, lai uzaicinātu cilvēkus tieši.",
       "permissionsUpdated": "Atļaujas atjauninātas",
@@ -7273,10 +7251,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 stunda"
       },
-      "slowModeOffHint": "Dalībnieki var nosūtīt ziņojumus bez kavēšanās.",
-      "slowModeOnHint": "Dalībnieki var nosūtīt vienu ziņojumu katru {{label}}. Administratori ir atbrīvoti.",
       "defaultPermissions": "Noklusējuma dalībnieku atļaujas",
-      "defaultPermissionsHint": "Ko šeit var darīt ikviens, ja vien administratora tiesības nenosaka citādi.",
       "slowModeTitle": "Lēnais režīms",
       "log": {
         "verbs": {
@@ -7399,7 +7374,6 @@
       "cleared": "Ikviens atkal var pievienoties",
       "saveFailed": "Neizdevās saglabāt turētāju noteikumu",
       "title": "Tikai turētājiem",
-      "explain": "Pievienoties un tērzēt var tikai maki, kuros ir šis žetons. Atlikumi tiek nolasīti no ķēdes, kad kāds pievienojas.",
       "dehubTokens": "Riftn žetoni",
       "otherToken": "Cits žetons",
       "token": "Žetona līgums",
@@ -7413,18 +7387,11 @@
       "bannedWords": "Aizliegti vārdi",
       "floodMax": "{{count}} ziņojumi",
       "saved": "Saglabāts",
-      "wordCount": "{{count}} vārdi",
       "title": "Auto-moderēšana",
-      "hint": "Bloķē ziņu, pirms kāds to redz, un paskaidro sūtītājam iemeslu. Īpašnieki un administratori nekad netiek bloķēti.",
-      "enabled": "Auto-moderēšana ieslēgta",
-      "bannedWordsHint": "Pa vienam rindā vai atdalīti ar komatu. Tikai veseli vārdi, un tiek notverti arī izretināti varianti, piemēram, k.r.ā.p.n.i.e.c.ī.b.a.",
       "bannedWordsPlaceholder": "krāpniecība\nrug pull",
       "blockLinks": "Bloķēt saites",
-      "blockLinksHint": "Ārējās saites un Telegram/Discord uzaicinājumi. Riftn saites joprojām darbojas.",
       "repeats": "Bloķēt atkārtojumus",
-      "repeatsHint": "Neļauj kādam 10 minūšu laikā vēlreiz nosūtīt to pašu rindu.",
       "flood": "Pretplūdu aizsardzība",
-      "floodHint": "Ne vairāk kā {{max}} ziņas ik pēc {{seconds}} s vienam cilvēkam.",
       "noAccess": "Šos iestatījumus var mainīt tikai īpašnieks un administratori.",
       "saveFailed": "Neizdevās saglabāt. Mēģiniet vēlreiz.",
       "saveWords": "Saglabāt vārdus",
@@ -7446,10 +7413,8 @@
     "changeBanner": "Mainīt reklāmkarogu",
     "changeAvatar": "Mainīt attēlu",
     "buyBot": {
-      "title": "Pirkumu bots",
       "any": "Jebkurš apjoms",
       "enabled": "Publicēt pirkumu brīdinājumus",
-      "hint": "Publicē katru ${{symbol}} pirkumu šajā tērzēšanā aptuveni minūti pēc tā notikšanas.",
       "minUsd": "Mazākais publicējamais pirkums",
       "noToken": "Piesaistiet žetonu grupas galvenē (rediģēt, pēc tam Tikeris), un katrs pirkums parādīsies šajā tērzēšanā.",
       "unsupported": "${{symbol}} ir ķēdē vai pūla tipā, ko pirkumu bots vēl neuzrauga. Atbalstīti: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism un Avalanche (Uniswap v2/v3 tipa pūli)."
@@ -11130,16 +11095,12 @@
     },
     "checklist": {
       "title": "Sākums",
-      "subtitle": "Daži īsi soļi, lai sevi ieviestu Riftn.",
       "progress": "{{done}} no {{total}} pabeigts",
-      "go": "Aizvediet mani tur",
       "done": "Atzīmēt kā pabeigtu",
-      "skip": "Izlaist šo soli",
       "dismiss": "Paslēpt sākuma soļus",
       "reopen": "Atvērt ceļvedi",
       "finishedTitle": "Tas ir viss — labi padarīts.",
-      "finishedBody": "Paldies, ka pastāstījāt, kā noritēja katrs solis. Jūsu atbildes nonāk tieši pie cilvēkiem, kas to veido.",
-      "chip": "Sākums"
+      "finishedBody": "Paldies, ka pastāstījāt, kā noritēja katrs solis. Jūsu atbildes nonāk tieši pie cilvēkiem, kas to veido."
     },
     "rating": {
       "question": "Vai tas bija viegli?",
@@ -11527,7 +11488,6 @@
     "app": {
       "newDesign": "Jauns dizains",
       "yourDesigns": "Jūsu dizaini",
-      "noDesigns": "Jūsu veidotie dizaini tiek saglabāti šajā tālrunī un parādās šeit.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Stāsts",
       "aspectPost": "Ieraksts",
@@ -15826,21 +15786,14 @@
     "landscape": "Horizontāls",
     "controls": {
       "title": "Ātrā vadība",
-      "intro": "Vidējai straumei. Katrs slēdzis tiek turēts visiem, kas skatās, lietotnē un OBS, līdz jūs to apgriežat atpakaļ.",
       "alertsPaused": "Apturēt paziņojumus",
-      "alertsPausedHint": "Ekrānā nav neviena dāvanas, sekošanas vai noteikumu brīdinājuma. Skaitītāji, mērķi un tērzēšanas lodziņš turpina darboties.",
       "soundsMuted": "Izslēgt brīdinājuma skaņas",
-      "soundsMutedHint": "Jūsu noteikumi pārtrauc atskaņot skaņas.",
       "readAloudMuted": "Apturēt audio lasīšanu",
-      "readAloudMutedHint": "Dāvanu ziņojumi un noteikumu rindas vairs netiek nolasītas.",
       "failed": "Šis slēdzis nemainījās. Mēģiniet vēlreiz."
     },
     "title": "Tiešraides studija",
-    "subtitle": "Paziņojumi un logrīki jūsu straumēm",
-    "intro": "Viss, ko šeit pievienojat, tiek rādīts jūsu straumēs katram skatītājam Riftn lietotnē — neatkarīgi no tā, vai skatāties tiešraidē no tālruņa, pārlūkprogrammas, tveršanas kartes vai kodētāja.",
     "open": "Atvērt Live Studio",
     "settingsLinkTitle": "Brīdinājumi un logrīki",
-    "settingsLinkBody": "Padomu paziņojumi, mērķi un daudz kas cits par jūsu straumēm, kas iestatītas Live Studio.",
     "preview": "Priekšskatīt",
     "portrait": "Portretis",
     "stageLabel": "Jūsu straume",
@@ -15851,7 +15804,6 @@
     "visible": "Rādīt straumē",
     "remove": "Noņemt logrīku",
     "settings": "Iestatījumi",
-    "selectHint": "Izvēlieties logrīku, lai to mainītu.",
     "noSettings": "Šim logrīkam nav ko iestatīt.",
     "test": "Testa brīdinājumi",
     "testHint": "Testa brīdinājumi tiek atskaņoti šeit un nekur citur. Skatītāji tos nekad neredz.",
@@ -15895,30 +15847,6 @@
       "streamer_level": "Straumētāja līmenis",
       "tip_jar": "Dāvanu trauciņš"
     },
-    "hints": {
-      "spin_wheel": "Kur griežas jūsu noteikumu riteņi",
-      "tip_alert": "Svētē katru pārdevumu, tam atbilstoši tā līmenim",
-      "follow_alert": "Rādīt katru jauno sekotāju",
-      "subscribe_alert": "Rādīt katru jauno abonentu",
-      "share_alert": "Rādīt, kad kāds dalās ar jūsu straumē",
-      "join_alert": "Labprātīgi svin katru skatītāju, kad tie ienāk",
-      "goal_bar": "Sekoja pārdevumiem vai sekotājiem uz mērķa",
-      "top_supporters": "Jūsu lielākie atbalstītāji šajā straumē",
-      "viewer_count": "Cik cilvēku skata",
-      "text": "Teksta rinda vai zemāka trešā daļa",
-      "frame": "Robaina apkārt jūsu straumē",
-      "stream_timer": "Parāda, cik ilgi esat veicis apraidi",
-      "reaction_counter": "Skaita katru jūsu apraides reakciju",
-      "event_feed": "Jaunākās dāvanas, sekotāji, abonenti un cilvēki, kas dalās ar jūsu pārraidi",
-      "chat_box": "Rāda apraides tērzēšanas ziņojumus ekrānā",
-      "ticker": "Jūsu teksta rindiņa, kas ritinās pa ekrānu",
-      "rule_alert": "Kur tiek parādīti jūsu noteikumu paziņojumi",
-      "poll": "Jūsu tiešsaistes aptauja ar balsošanas pogu katrai opcijai",
-      "subathon_timer": "Skaitītājs, kuru dāvanas, sekotāji un abonementi atgrūž atpakaļ",
-      "points_board": "Jūsu augstākā skatītāji pēc punktiem no skatīšanas un dāvināšanas",
-      "streamer_level": "Jūsu straumētāja līmenis un iknedēļas sērija no jūsu profila",
-      "tip_jar": "Burka, kas piepildās, kad ienāk apmaksātas dāvanas"
-    },
     "fields": {
       "style": "Stils",
       "celebration": "Svētības",
@@ -15957,12 +15885,9 @@
     "obs": {
       "title": "Lieto ar OBS",
       "connected": "OBS savienots",
-      "notConnected": "OBS nav savienots",
       "showIn": "Rādī manu gadījumus",
       "inApp": "Riftn priemakā",
-      "inAppHint": "Katram skatītājam gadījums tiek pievienots virs tava straumes. Strādā no tava mobilo telefona, pārlūkprogrammas, iekārtas, kas pārraidī straumes, vai OBS, un tas tev nekustīgi maksa.",
       "inVideo": "Mūsu video (OBS)",
-      "inVideoHint": "OBS iekļauj gadījumus tavai attēla, tāpēc tie ir tavai atkārtotajā straumē un visur, kur tava straume tiek skatīta.",
       "warnDoubles": "Tava OBS pārklājums ir savienots, bet gadījumi ir iestatīti, lai redzētu arī Riftn priemakā, tāpēc skatītāji redz katru paziņojumu divreiz.",
       "switchToVideo": "Rādī tos manā video vietā.",
       "warnNoObs": "Pašlaik nav pievienots neviens OBS pārklājums. Kamēr nepievienosiet pārlūkprogrammas avotu, skatītāji neredzēs jūsu logrīkus.",
@@ -15980,7 +15905,6 @@
       "wheelSegments": "Riteņu segmenti, viens rindā",
       "wheelHint": "No 2 līdz 12. Riftn izvēlas vietu, kur ritenis apstājas, tāpēc visi skatītāji redz vienu un to pašu rezultātu. Izmantojiet {result} brīdinājumā, lasīšanas vai tērzēšanas darbībā, lai to nosauktu.",
       "title": "Noteikumi",
-      "intro": "Kad jūsu straumē kaut kas notiek, Riftn dara to, ko jūs izvēlaties: parāda brīdinājumu, atskaņo skaņu, lasa kaut ko skaļi, publicē jūsu tērzēšanā vai stāsta jūsu Discord.",
       "add": "Pievienot noteikumu",
       "limit": "Jūs esat sasniedzis {{count}} noteikumu ierobežojumu.",
       "loadFailed": "Jūsu noteikumus nevarēja ielādēt. Atsvaidziniet lapu, lai mēģinātu vēlreiz.",
@@ -16102,7 +16026,6 @@
       "votes_one": "{{count}} balsoti",
       "votes_other": "{{count}} balsis",
       "replaceHint": "Jaunas aptaujas sākšana aizver atvērto aptauju.",
-      "widgetHint": "Parāda jūsu tiešraides aptauju. Riftn lietotnes skatītājos pieskarieties opcijai balsot; OBS tas liek cilvēkiem ierakstīt {{command}} un numuru tērzēšanā.",
       "sample": {
         "a": "Kaut kas jauns",
         "b": "Vecs favorīts",
@@ -16111,19 +16034,16 @@
     },
     "moderation": {
       "title": "Tērzēšanas regulēšana",
-      "intro": "Noteikumi tērzēšanai visās jūsu straumēs. Viņi nekad nesaskaras ar Riftn galveno tērzēšanu: kāds, kuru jūs šeit aizliedzat, joprojām var runāt visur citur.",
       "loadFailed": "Jūsu moderācijas iestatījumus nevarēja ielādēt. Atsvaidziniet lapu, lai mēģinātu vēlreiz.",
       "save": "Saglabāt tērzēšanas noteikumus",
       "saved": "Tērzēšanas noteikumi ir saglabāti.",
       "saveFailed": "Šīs izmaiņas nevarēja saglabāt.",
       "slowMode": "Lēnais režīms",
-      "slowModeHint": "Cik ilgi katrs skatītājs gaida starp ziņojumiem. Jūs un jūsu moderatori nekad negaida.",
       "off": "Izslēgts",
       "seconds_one": "{{count}} sekunde",
       "seconds_other": "{{count}} sekundes",
       "followersOnly": "Tikai sekotāji",
       "subscribersOnly": "Tikai abonentiem",
-      "subscribersOnlyHint": "Ignorē tikai sekotājus.",
       "bannedWords": "Aizliegtie vārdi",
       "bannedWordsHint": "Atdaliet ar komatiem. Izrunājot burtu pa burtam, tas netiek noapaļots.",
       "wordAction": "Kad kāds to izmanto",
@@ -16156,7 +16076,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Taisnīgas skaita uz jūsu straumē. Katrs maksāts dāvanu, sekotājs un abonements pievieno laiku, lai telpa turpinātu jūs uz ekrāna.",
       "secondsPerThousand": "Sekundes, kas pievienojas katrām 1 000 žetoni dāvanai",
       "secondsPerFollow": "Sekundes, kas pievienojas katram sekotājam",
       "secondsPerSubscribe": "Sekundes, kas pievienojas katram abonentam",
@@ -16168,14 +16087,12 @@
       "stop": "Apturēt",
       "addFive": "Pievienot 5 minūtes",
       "removeFive": "Noņemt 5 minūtes",
-      "failed": "Šis nav strādājis. Mēģiniet vēlreiz.",
-      "widgetHint": "Rādīt jūsu Subathon skaitīšanas laiku. Sākt to no Subathon paneles Live Studio."
+      "failed": "Šis nav strādājis. Mēģiniet vēlreiz."
     },
     "points": {
       "title": "Uzticīgie skatītāji",
       "intro": "Skatītāji iegūst punktu katru minūti, ko skatās jūs, un vienu punktu katrām 100 žetoni dāvanai. Chat un reakcijas nav vērtīgi, tāpēc punktus nevar \"izaugt\".",
-      "empty": "Joprojām nav punktu. Tie uzkrājās, kad cilvēki skatās un dāvinā.",
-      "widgetHint": "Pievienojiet \"Uzticīgie skatītāji\" gadīti, lai šis saraksts redzēts straumē."
+      "empty": "Joprojām nav punktu. Tie uzkrājās, kad cilvēki skatās un dāvinā."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16191,7 +16108,6 @@
         "connecting": "Savienojas"
       },
       "title": "Multistraumēšanas galamērķi",
-      "intro": "Sāciet tiešraidi Riftn vienreiz, un mēs bez maksas pārsūtīsim jūsu straumi uz katru šeit ieslēgto platformu. Tā sākas dažu sekunžu laikā pēc tiešraides sākuma.",
       "add": "Pievienot galamērķi",
       "empty": "Vēl nav galamērķu. Pievienojiet Twitch, YouTube, Kick vai jebkuru RTMP serveri.",
       "server": "Servera URL",
@@ -16714,7 +16630,6 @@
       "day": "Diena",
       "month": "Mēnesis",
       "year": "Gads",
-      "sub": "Jūsu dzimšanas diena paliek privāta. Izvēlieties izskatu, to var mainīt jebkurā laikā.",
       "birthday": "Dzimšanas datums",
       "pick": "Izvēlieties savu dzimšanas dienu",
       "invalid": "Ievadiet pilnu dzimšanas datumu.",
@@ -16723,12 +16638,10 @@
     },
     "name": {
       "title": "Jūsu vārds",
-      "placeholder": "Jūsu vārds",
-      "sub": "Šo vārdu cilvēki redz pie jūsu ierakstiem."
+      "placeholder": "Jūsu vārds"
     },
     "card": {
       "name": "Jūsu vārds",
-      "followers": "sekotāji",
       "interests": "Jūsu intereses",
       "following": "seko"
     },
@@ -16755,33 +16668,25 @@
     "preview": "Aizmirstīt",
     "username": {
       "title": "Jūsu @lietotājvārds",
-      "sub": "Burti, cipari un pasvītras. To varēsiet mainīt vēlāk.",
       "yours": "@{{name}} ir jūsu"
     },
     "photo": {
       "title": "Jūsu foto",
-      "sub": "Neobligāti. Cilvēki ātrāk seko sejām.",
       "choose": "Izvēlēties foto",
       "change": "Izvēlēties citu"
     },
     "interests": {
-      "title": "Jūsu intereses",
-      "sub": "Izvēlieties vismaz 3. Tās būs pirmās jūsu kategorijās."
+      "title": "Jūsu intereses"
     },
     "people": {
       "title": "Jūsu cilvēki",
-      "sub": "Pieskarieties, lai sekotu. Viņu ieraksti piepilda jūsu Sekoto plūsmu.",
-      "empty": "Pašlaik nav ieteikumu. Sadaļā Atklāt ir vairāk cilvēku.",
       "followers": "{{count}} sekotāji"
     },
     "done": {
-      "title": "Izskatās lieliski, {{name}}",
-      "sub": "No šodienas visi redz šo kartīti.",
-      "eyebrow": "Profils aktīvs"
+      "title": "Izskatās lieliski, {{name}}"
     },
     "enter": "Ienākt Riftn",
     "pickMore": "Izvēlieties vēl {{count}}",
-    "cardHint": "Šādi jūs redzēs citi",
     "followFailed": "Neizdevās sekot. Mēģiniet vēlreiz."
   },
   "tokenPayments": {

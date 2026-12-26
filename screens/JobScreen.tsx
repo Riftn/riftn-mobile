@@ -1,6 +1,7 @@
 /** One job on its own screen (riftn.com/careers/<company>/<job>), under a link anyone can read. */
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, Share, Text, View } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
@@ -69,7 +70,7 @@ export default function JobScreen() {
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView contentContainerStyle={[careersStyles.content, { paddingTop: 0, paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          {isLoading && <View style={{ paddingVertical: 64, alignItems: "center" }}><DeHubLoader size={48} /></View>}
+          {isLoading && <PageContentSkeleton shape="article" count={4} />}
           {error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} body={t("careers.noCompanyBody")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (

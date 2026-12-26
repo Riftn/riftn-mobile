@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "बबल का रंग",
     "allTitle": "सभी चैट के लिए बबल का रंग",
-    "allHint": "हर चैट में आपके अपने संदेशों को रंग देता है। किसी चैट का अपना रंग फिर भी प्राथमिक रहता है।",
     "resetTheme": "थीम के डिफ़ॉल्ट पर रीसेट करें"
   },
   "netError": {"friendly": "कनेक्सन में दिक्कत हय। आपन इंटरनेट जाँच के फिर से कोसिस करू।"},
@@ -887,7 +886,7 @@
     "a77a65e67991": "पुरान अंग्रेजी",
     "aa86f8f06a80": "Socialist",
     "ab9ea682af4e": "Original Language",
-    "abfe6d40e5fc": "स्पीच-टू-टेक्स्ट",
+    "4dfe412f5171": "स्पीच-टू-टेक्स्ट",
     "ae16d3d53b5c": "/editor",
     "af4707aebdfa": "OpenAI $",
     "b0aa8a6c35b4": "लाइक",
@@ -3134,7 +3133,6 @@
     "everyone": "हर कोई",
     "glass": "Glass",
     "dhbBalanceIncludesStaked": "Wallet aur staked tokens milake",
-    "chainActive": "सक्रिय",
     "gasActive": "सक्रिय",
     "privacyPolicy": "गोपनीयता नीति",
     "notifPurchases": "Blerjet",
@@ -3363,14 +3361,6 @@
     "extractData": "डेटा निकाला",
     "extractDataDesc": "आपन सेभे डेटा कर एगो कॉपी डाउनलोड करा",
     "dataExportSubmitted": "डेटा निकालेक कर अनुरोध भेजाय गेलक। डेटा तइयार होले तोहके ईमेल मिली।",
-    "geoBlocking": "देस रोक",
-    "geoBlockingDesc": "खास देस कर यूजर के तोहर सामग्री देखेक से रोका",
-    "selectCountries": "रोकेक ले देस चुना...",
-    "countryBlocked": "देस रोकल",
-    "countriesBlocked": "देस रोकल",
-    "blockCountries": "देस रोका",
-    "searchCountries": "देस खोजा...",
-    "noCountriesFound": "कोनो देस नी मिललक",
     "theme": "थीम",
     "layout": "बनावट",
     "media": "मीडिया",
@@ -3399,8 +3389,6 @@
     "autoPlay": "वीडियो अपने चलावा",
     "autoPlayDesc": "फीड में वीडियो अपने से चलावा",
     "autoplayPausePrompt": "अपने चलेक कर सेटिंग",
-    "autoPlayMuted": "अपने चलेक बिना आवाज सुरू करा",
-    "autoPlayMutedDesc": "अपने चलेक वाला वीडियो हमेसा आवाज बंद रहके सुरू होवेला",
     "showAnimations": "एनिमेसन देखावा",
     "showAnimationsDesc": "चिकना बदलाव आउर इफेक्ट चालू करा",
     "coinPlacement": "सिक्का कर जगह",
@@ -3470,7 +3458,6 @@
     "loginDescription": "आपन खाता सेटिंग देखेक आउर सँभालेक ले लॉग इन करा।",
     "account": "खाता",
     "dataSaver": "डेटा बचत",
-    "comingSoon": "जल्दी",
     "support": "सहायता",
     "reportBug": "बग बतावा",
     "termsOfService": "सेवा कर सर्त",
@@ -3633,9 +3620,6 @@
     "dmAllowNewDisabled": "पहिले DM चालू करा",
     "dmPerMessageFeeDesc": "हर मैसेज ले पइसा लेवा। मुफत ले 0 रखा।",
     "dmAllDisabledNote": "सब DM बंद हे। नवा DM आपे आप रुकल हे।",
-    "activeChain": "चालू चेन",
-    "activeChainDesc": "अपलोड, बैलेंस आउर लेन-देन ले नेटवर्क चुना।",
-    "chainSwitchUnavailable": "मल्टी-चेन सपोर्ट पूरा करेक तक चेन बदलेक अभी बंद हे। जुड़ल रहा!",
     "gasSponsorship": "गैस स्पॉन्सरसिप",
     "gasSponsoredDesc": "फीस ऐप भरेला",
     "gasImportedDesc": "इम्पोर्ट करल अकाउंट ले नी मिलेला",
@@ -3771,7 +3755,6 @@
     "smsVerifyFailed": "हमरे ऊ कोड पक्का नी कर सकली।",
     "smsRemoveFailed": "हमरे ऊ नंबर नी हटाए सकली।",
     "badgeDelegationNoteAny": "एगो स्लॉट तोहर खुलल बैज में से एगो दोसर अकाउंट के उधार देवेला। जब मन करे वापस ले लेवा — स्लॉट एक दिन बाद खाली होवेला।",
-    "chainIdLabel": "चेन ID: {{id}}",
     "exportPkConfirmPhrase": "I UNDERSTAND",
     "avatarUpdateFailed": "अवतार अपडेट नी होलक",
     "coverUpdateFailed": "कवर अपडेट नी होलक",
@@ -6594,7 +6577,6 @@
       "inviteExpiryLabel": "Expires",
       "inviteLimitLabel": "Member limit",
       "inviteRequireApproval": "Admin ke approval ke jarurat hai",
-      "inviteRequireApprovalHint": "Log jo is link ka istemal karte hain unhe judne se pehle approve karna hoga.",
       "createLink": "Link banayein",
       "noInvites": "Abhi tak koi invite link nahi hai. Logo ko seedhe invite karne ke liye ek banayein.",
       "permissionsUpdated": "Permissions update ho gaye",
@@ -6608,10 +6590,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 ghanta"
       },
-      "slowModeOffHint": "Members bina delay ke message bhej sakte hain.",
-      "slowModeOnHint": "Members {{label}} mein ek message bhej sakte hain. Admins ko chhoot hai.",
       "defaultPermissions": "Default member permissions",
-      "defaultPermissionsHint": "Yahan sab kya kar sakte hain jab tak koi admin right iske alawa kuch na kahe.",
       "slowModeTitle": "Slow mode",
       "log": {
         "verbs": {
@@ -6722,7 +6701,6 @@
       "roleMember": "सदस्य",
       "rightNotHeld": "ई अधिकार तोहर आपन लग नखे",
       "customTitle": "आपन पदवी",
-      "customTitleHint": "साधारन Admin बैज के जगह देखाई।",
       "saveChanges": "बदलाव सेव करा",
       "promote": "आगे बढ़ावा",
       "editAdminRights": "एडमिन अधिकार बदला",
@@ -6765,7 +6743,6 @@
       "purgeBody": "{{name}} ई कम्युनिटी में जे भी मैसेज भेजलक ऊ सब हट जाई।",
       "kickBody": "{{name}} कम्युनिटी से हट जाई। ऊ बाद में फिर जुड़ सकेला।",
       "bannedUntil": "{{date}} तक बैन",
-      "rulesCount": "{{max}} में से {{used}}",
       "moveRuleUp": "नियम उपरे करा",
       "moveRuleDown": "नियम नीचे करा",
       "revokeInviteBody": "ई लिंक तुरंते काम करेक बंद करी। जे लोग एकर से पहिले जुड़लयँ ऊमन रहबयँ।"
@@ -6832,7 +6809,6 @@
       "cleared": "अब फिर से केउ भी जुड़ सकेला",
       "saveFailed": "होल्डर नियम सेव नी होलक",
       "title": "खाली होल्डर ले",
-      "explain": "खाली ई टोकन वाला वॉलेट जुड़ आउर चैट कर सकयँ। केउ जुड़ले चेन से बैलेंस पढ़ल जाथे।",
       "dehubTokens": "Riftn टोकन",
       "otherToken": "दोसर टोकन",
       "token": "टोकन कॉन्ट्रैक्ट",
@@ -6882,18 +6858,11 @@
     "automod": {
       "bannedWords": "बान शब्द",
       "saved": "सेव हो गेल",
-      "wordCount": "{{count}} kelime",
       "title": "ऑटो-मॉड",
-      "hint": "केउ देखेक पहिले मैसेज रोकेला आउर भेजेक वाला के कारन बतावेला। मालिक आउर एडमिन कभी नी रुकयँ।",
-      "enabled": "ऑटो-मॉड चालू",
-      "bannedWordsHint": "एक लाइन में एगो या कॉमा से अलग। खाली पूरा सब्द, आउर s.c.a.m जइसन फइलाल हिज्जे भी पकड़ाएला।",
       "bannedWordsPlaceholder": "ठगी\nरग पुल",
       "blockLinks": "लिंक रोका",
-      "blockLinksHint": "बाहरी लिंक आउर Telegram/Discord बोलावा। Riftn लिंक चलते रही।",
       "repeats": "दोहराव रोका",
-      "repeatsHint": "10 मिनट कर भीतरे ओहे लाइन फिर भेजेक से रोकेला।",
       "flood": "बाढ़ रोक",
-      "floodHint": "हर झन ले हर {{seconds}}से में जादा से जादा {{max}} मैसेज।",
       "floodMax": "{{count}} मैसेज",
       "noAccess": "खाली मालिक आउर एडमिन ई सेटिंग बदल सकयँ।",
       "saveFailed": "सेव नी होलक। फिर कोसिस करा।",
@@ -6987,10 +6956,8 @@
     "changeBanner": "बैनर बदला",
     "changeAvatar": "फोटो बदला",
     "buyBot": {
-      "title": "खरीद बॉट",
       "any": "कोनो भी साइज",
       "enabled": "खरीद अलर्ट पोस्ट करा",
-      "hint": "हर ${{symbol}} खरीद के होवेक करीब एक मिनट बाद ई चैट में पोस्ट करेला।",
       "minUsd": "पोस्ट करे ले सबले छोट खरीद",
       "noToken": "ग्रुप हेडर से एगो टोकन जोड़ा (बदला, फिर Ticker) आउर हर खरीद ई चैट में देखाई।",
       "unsupported": "${{symbol}} अइसन चेन या पूल किसिम में हे जेके खरीद बॉट अभी नी देखेला। चलेला: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism आउर Avalanche (Uniswap v2/v3 जइसन पूल)।"
@@ -10506,16 +10473,12 @@
     },
     "checklist": {
       "title": "सुरुआत करा",
-      "subtitle": "Riftn में आपन के तैयार करेक ले कुछ छोटे कदम।",
       "progress": "{{total}} में से {{done}} पूरा",
-      "go": "मोके उहाँ ले चला",
       "done": "पूरा भेलक लिखा",
-      "skip": "ई कदम छोड़ा",
       "dismiss": "सुरुआत वाला कदम लुकावा",
       "reopen": "गाइड खोला",
       "finishedTitle": "बस एतने — बढ़िया करला।",
-      "finishedBody": "हर कदम कइसन रहलक बताएक ले धन्यवाद। तोर जवाब सीधा एके बनावेवाला मन लगे जाएला।",
-      "chip": "सुरुआत करा"
+      "finishedBody": "हर कदम कइसन रहलक बताएक ले धन्यवाद। तोर जवाब सीधा एके बनावेवाला मन लगे जाएला।"
     },
     "rating": {
       "question": "का ई आसान रहलक?",
@@ -16456,12 +16419,10 @@
   "welcome": {
     "name": {
       "title": "Tor naam",
-      "placeholder": "Tor naam",
-      "sub": "ई नाम लोग तोहर पोस्ट में देखबयँ।"
+      "placeholder": "Tor naam"
     },
     "card": {
       "name": "Tor naam",
-      "followers": "अनुयायी",
       "interests": "तोहर रुचि",
       "following": "फॉलो करत"
     },
@@ -16487,7 +16448,6 @@
     "preview": "Önizle",
     "about": {
       "title": "Riftn में स्वागत हय",
-      "sub": "तोहर जनमदिन गुप्त रही। एगो लुक चुना, कभी भी बदल सकेला।",
       "birthday": "जनम तारीख",
       "pick": "अपन जनमदिन चुना",
       "day": "दिन",
@@ -16499,34 +16459,26 @@
     },
     "username": {
       "title": "तोहर @username",
-      "sub": "अक्षर, नंबर आउर अंडरस्कोर। बाद में बदल सकेला।",
       "yours": "@{{name}} तोहर हय"
     },
     "photo": {
       "title": "तोहर फोटो",
-      "sub": "जरूरी नखे। लोग चेहरा देख के जल्दी फॉलो करेंना।",
       "choose": "एगो फोटो चुना",
       "change": "दूसर चुना"
     },
     "interests": {
-      "title": "तोहर रुचि",
-      "sub": "कम से कम 3 चुना। ई तोहर कैटेगरी में पहिले आई।"
+      "title": "तोहर रुचि"
     },
     "people": {
       "title": "तोहर लोग",
-      "sub": "फॉलो करे ले दबावा। ओखनी कर पोस्ट तोहर Following फीड में आई।",
-      "empty": "अभी कोनो सुझाव नखे। Explore में आउर लोग मिलबयँ।",
       "followers": "{{count}} फॉलोअर"
     },
     "done": {
-      "title": "बढ़िया लागत हय, {{name}}",
-      "sub": "आज से सब लोग ई कार्ड देखबयँ।",
-      "eyebrow": "प्रोफाइल चालू"
+      "title": "बढ़िया लागत हय, {{name}}"
     },
     "enter": "Riftn में जावा",
     "skipPhoto": "अभी छोड़ा",
     "pickMore": "आउर {{count}} चुना",
-    "cardHint": "लोग तोहके अइसने देखबयँ",
     "followFailed": "फॉलो नी होय पारलक। फेर से आजमावा।"
   },
   "tokenPayments": {

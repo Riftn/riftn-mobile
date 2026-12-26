@@ -134,7 +134,7 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
             onPress={() => { onMarkAllRead(); onClose(); }}
             disabled={!hasUnread}
             accessibilityRole="button"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 14, borderRadius: 16, backgroundColor: accentFill, opacity: hasUnread ? 1 : 0.45 }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 14, borderRadius: 8, backgroundColor: accentFill, opacity: hasUnread ? 1 : 0.45 }}
           >
             <Icon name="CheckCheck" size={15} color={accentInk} />
             <Text style={{ fontSize: 13, fontWeight: "600", color: accentInk }}>

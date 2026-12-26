@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Pufakcha rangi",
     "allTitle": "Barcha chatlar uchun pufakcha rangi",
-    "allHint": "Har bir chatda o‘z xabarlaringizni bo‘yaydi. Chatning o‘z rangi baribir ustun turadi.",
     "resetTheme": "Mavzu standartiga qaytarish"
   },
   "netError": {"friendly": "Ulanishda muammo. Internetingizni tekshirib, qaytadan urinib ko‘ring."},
@@ -776,7 +775,7 @@
     "aa2c45a2661e": "Bekoratli harakat bilan sinxronlashtirilgan so'z",
     "aa86f8f06a80": "Sotsialist",
     "ab9ea682af4e": "Asl til",
-    "abfe6d40e5fc": "Nutqdan matnga",
+    "4dfe412f5171": "Nutqdan matnga",
     "ad2cbb28a08f": "Faqat obunachi uchun",
     "adad75f48d49": "Ovoz qilish",
     "ae16d3d53b5c": "/muharrir",
@@ -3462,14 +3461,6 @@
     "extractDataDesc": "Barcha maʼlumotlaringiz nusxasini yuklab oling",
     "download": "Yuklab olish",
     "dataExportSubmitted": "Maʼlumotlarni eksport qilish soʻrovi yuborildi.",
-    "geoBlocking": "Geografik bloklash",
-    "geoBlockingDesc": "Muayyan mamlakatlardan foydalanuvchilarni bloklang",
-    "selectCountries": "Bloklanadigan mamlakatlarni tanlang...",
-    "countryBlocked": "Mamlakat bloklandi",
-    "countriesBlocked": "Mamlakatlar bloklandi",
-    "blockCountries": "Mamlakatlarni bloklash",
-    "searchCountries": "Mamlakatlarni qidirish...",
-    "noCountriesFound": "Mamlakat topilmadi",
     "theme": "Mavzu",
     "layout": "Tartib",
     "media": "Media",
@@ -3509,8 +3500,6 @@
     "autoPlay": "Avtomatik ijro",
     "autoplayPausePrompt": "Avtomatik ijro sozlamasi",
     "autoPlayDesc": "Lentada videolarni avtomatik ijro etish",
-    "autoPlayMuted": "Avtomatik ijroni ovozsiz boshlash",
-    "autoPlayMutedDesc": "O'zi ijro etiladigan videolar har doim ovozsiz boshlanadi",
     "showAnimations": "Animatsiyalarni koʻrsatish",
     "showAnimationsDesc": "Silliq oʻtishlar va effektlarni yoqish",
     "coinPlacement": "Tanga joylashuvi",
@@ -3587,10 +3576,6 @@
     "note": "Eslatma",
     "loginDescription": "Hisob sozlamalaringizni boshqarish uchun kiring.",
     "account": "Hisob",
-    "activeChain": "Faol zanjir",
-    "activeChainDesc": "Yuklashlar, balanslar va operatsiyalar uchun ishlatiladigan tarmogʻni tanlang.",
-    "chainSwitchUnavailable": "Koʻp zanjirli qoʻllab-quvvatlashni yakunlash jarayonida zanjirni almashtirish vaqtincha mavjud emas. Kuzatib boring!",
-    "chainActive": "Faol",
     "gasSponsorship": "Gaz homiyligi",
     "gasActive": "Faol",
     "gasOff": "Oʻchiq",
@@ -3600,7 +3585,6 @@
     "dataSaverDesc": "Rasm va videolardan foydalanishni kamaytirish",
     "highQualityImages": "Yuqori sifatli rasmlar",
     "highQualityImagesDesc": "Har doim asl nusxani yuklash. To'liq ekranda bu allaqachon shunday",
-    "comingSoon": "Tez orada",
     "accountPrivacy": "Hisob maxfiyligi",
     "accountPrivacyDesc": "Shaxsiy hisob, kuzatuvchilarni yashirish",
     "activeSessions": "Faol sessiyalar",
@@ -3886,7 +3870,6 @@
       "hintDeny": "Ushbu signalga rioya qiladigan sun'iy intellekt tizimlari va qidiruv tizimlaridan sizning audio, badiiy asaringiz va yozuvlaringiz ustida mashq qilmaslik so'raladi. Signalni e'tiborsiz qoldiradigan qidiruv tizimlari u tomonidan bloklanmaydi.",
       "saved": "Sun'iy intellekt bo'yicha o'qitish afzalligi saqlandi"
     },
-    "chainIdLabel": "Zanjir ID: {{id}}",
     "exportPkConfirmPhrase": "MEN TUSHUNDIM",
     "exportPkCopy": "Maxfiy kalitni nusxalash",
     "e2eAutomatic": "Avtomatik",
@@ -6082,7 +6065,6 @@
     "loadFailed": "Oqimlaringizni yuklab bo'lmadi. Qayta urinish uchun pastga torting.",
     "mobileIntro": "Oqimlar veb-saytdagi kanvasda yaratiladi va ishga tushiriladi. Bu yerda siz hisobingizdagi oqimlarni o'qishingiz, ulashishingiz, nomini o'zgartirishingiz va tartibga solishingiz mumkin.",
     "mobileIntroReadOnly": "Hisobingizdagi oqimlarni o'qing, ulashing, nomini o'zgartiring va tartibga soling.",
-    "newFlowOnCanvas": "Tuvaldagi yangi oqim",
     "noFlows": "Hisobingizda hali hech qanday oqim yo'q.",
     "node": "Kontent",
     "nodeCount_one": "{{count}} tugun",
@@ -6105,7 +6087,6 @@
     "audioSavePending": "Audio tayyor, lekin uni shaxsiy kutubxonaga saqlash kutilmoqda. Uni olish uchun davom ettiring.",
     "freeResultUnknown": "Bepul vazifa javobi uzilib qoldi. U avtomatik ravishda qayta yuborilmaydi. Bepul vazifani qayta urinish ni tanlang, so'ng davom ettiring; to'lovingiz va boshqa vazifalar saqlanadi.",
     "formAuthor": "Flow'ni tahrirlash",
-    "formAuthorHint": "Turlangan kirishlar bilan flow yarating. Uni shu yerda saqlang yoki veb-kanvasda joylashtiring.",
     "chooseSavedMedia": "Saqlangan mediani tanlash",
     "model": "Model",
     "formInput": "Kirish: {{handle}}",
@@ -7127,7 +7108,6 @@
       "rightNotHeld": "Sizda bunga o'zingiz haqqingiz yo'q",
       "customTitle": "Maxsus sarlavha",
       "customTitlePlaceholder": "Administrator",
-      "customTitleHint": "Standart administrator nishoni o'rniga ko'rsatiladi.",
       "saveChanges": "O'zgarishlarni saqlash",
       "promote": "Targ'ibot qilish",
       "tabs": {
@@ -7189,7 +7169,6 @@
       "muteTitle": "{{name}} ovozini o'chirish",
       "banTitle": "{{name}} ni taqiqlash",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} / {{max}}",
       "moveRuleUp": "Qoidani yuqoriga ko'chirish",
       "moveRuleDown": "Qoidani pastga ko'chirish",
       "deleteRule": "Qoidani o'chirish",
@@ -7277,7 +7256,6 @@
       "inviteExpiryLabel": "Muddat",
       "inviteLimitLabel": "A'zolar cheklanganligi",
       "inviteRequireApproval": "Administrator tomonidan tasdiqlanishi talab qilinadi",
-      "inviteRequireApprovalHint": "Ushbu havoladan foydalanadigan odamlar qo'shilishdan oldin tasdiqlanishi kerak.",
       "createLink": "Havola yaratish",
       "noInvites": "Hali taklifnoma havolalari yo'q. Odamlarni to'g'ridan-to'g'ri taklif qilish uchun bitta havola yarating.",
       "permissionsUpdated": "Ruxsatnomalar yangilandi",
@@ -7291,10 +7269,7 @@
         "fifteenMinutes": "15 daqiqa",
         "oneHour": "1 soat"
       },
-      "slowModeOffHint": "A'zolar kechiktirmasdan xabar yuborishlari mumkin.",
-      "slowModeOnHint": "A'zolar har bir {{label}} ga bitta xabar yuborishlari mumkin. Administratorlar bundan mustasno.",
       "defaultPermissions": "Standart a'zolik ruxsatnomalari",
-      "defaultPermissionsHint": "Agar administrator boshqacha ko'rsatmasa, bu yerda hamma nima qila oladi.",
       "slowModeTitle": "Sekin rejim",
       "log": {
         "verbs": {
@@ -7416,7 +7391,6 @@
       "cleared": "Endi yana har kim qo'shila oladi",
       "saveFailed": "Egalik qoidasini saqlab bo'lmadi",
       "title": "Faqat egalar uchun",
-      "explain": "Faqat bu tokenga ega hamyonlar qo'shilib, chat qila oladi. Kimdir qo'shilganda balanslar zanjirdan o'qiladi.",
       "which": "Token",
       "dehubTokens": "Riftn tokenlari",
       "otherToken": "Boshqa token",
@@ -7431,18 +7405,11 @@
       "bannedWords": "Cheklangan so‘zlar",
       "floodMax": "{{count}} xabarlar",
       "saved": "Saqlandi",
-      "wordCount": "{{count}} so&#39;zlari",
       "title": "Avto-moderatsiya",
-      "hint": "Xabarni hech kim ko'rishidan oldin bloklaydi va yuboruvchiga sababini aytadi. Egalar va adminlar hech qachon bloklanmaydi.",
-      "enabled": "Avto-moderatsiya yoqilgan",
-      "bannedWordsHint": "Har qatorda bittadan yoki vergul bilan. Faqat to'liq so'zlar, s.c.a.m kabi bo'lib yozilganlari ham ushlanadi.",
       "bannedWordsPlaceholder": "firibgarlik\nrug pull",
       "blockLinks": "Havolalarni bloklash",
-      "blockLinksHint": "Tashqi havolalar va Telegram/Discord takliflari. Riftn havolalari ishlayveradi.",
       "repeats": "Takrorlarni bloklash",
-      "repeatsHint": "Kimdir 10 daqiqa ichida bir xil qatorni yana yuborishini to'xtatadi.",
       "flood": "Floodga qarshi",
-      "floodHint": "Har bir kishi uchun har {{seconds}} soniyada ko'pi bilan {{max}} ta xabar.",
       "noAccess": "Bu sozlamalarni faqat ega va adminlar o'zgartira oladi.",
       "saveFailed": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
       "saveWords": "So'zlarni saqlash",
@@ -7464,10 +7431,8 @@
     "changeBanner": "Bannerni o'zgartirish",
     "changeAvatar": "Rasmni o'zgartirish",
     "buyBot": {
-      "title": "Xarid boti",
       "any": "Istalgan hajm",
       "enabled": "Xarid xabarlarini joylash",
-      "hint": "Har bir ${{symbol}} xaridini sodir bo'lganidan taxminan bir daqiqa o'tib shu chatga joylaydi.",
       "minUsd": "Joylanadigan eng kichik xarid",
       "noToken": "Guruh sarlavhasidan token ulang (tahrirlash, so'ng Tiker) va har bir xarid shu chatda ko'rinadi.",
       "unsupported": "${{symbol}} xarid boti hali kuzatmaydigan zanjir yoki hovuz turida. Qo'llab-quvvatlanadi: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism va Avalanche (Uniswap v2/v3 uslubidagi hovuzlar)."
@@ -11148,16 +11113,12 @@
     },
     "checklist": {
       "title": "Boshlash",
-      "subtitle": "Riftnda o'zingizni sozlash uchun bir nechta qisqa qadamlar.",
       "progress": "{{done}} dan {{total}} bajarildi",
-      "go": "Menga olib boring",
       "done": "Bajarildi deb belgilash",
-      "skip": "Bu qadamni o'tkazib yuborish",
       "dismiss": "Boshlash qadamlarini yashirish",
       "reopen": "Yo'riqnomani ochish",
       "finishedTitle": "Bu hammasi — yaxshi bajarildi.",
-      "finishedBody": "Har bir qadam qanday o'tganini aytganingiz uchun rahmat. Sizning javoblaringiz buni yaratayotgan odamlarga to'g'ridan-to'g'ri boradi.",
-      "chip": "Boshlash"
+      "finishedBody": "Har bir qadam qanday o'tganini aytganingiz uchun rahmat. Sizning javoblaringiz buni yaratayotgan odamlarga to'g'ridan-to'g'ri boradi."
     },
     "rating": {
       "question": "Bu oson bo'ldimi?",
@@ -11582,7 +11543,6 @@
     "app": {
       "newDesign": "Yangi dizayn",
       "yourDesigns": "Dizaynlaringiz",
-      "noDesigns": "Yaratgan dizaynlaringiz shu telefonda saqlanadi va shu yerda ko‘rinadi.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Hikoya",
       "aspectPost": "Joylash",
@@ -15880,21 +15840,14 @@
   "liveStudio": {
     "controls": {
       "title": "Tezkor boshqaruv elementlari",
-      "intro": "Strim o'rtasida. Har bir tugma ilovada va OBSda tomosha qilayotgan har bir kishi uchun uni orqaga qaytarmaguningizcha ushlab turiladi.",
       "alertsPaused": "Bildirishnomalarni to'xtatib turish",
-      "alertsPausedHint": "Ekranda sovg'a, amal qilish yoki qoida bo'yicha ogohlantirishlar yo'q. Hisoblagichlar, gollar va chat oynasi ishlashda davom etadi.",
       "soundsMuted": "Ogohlantirish tovushlarini o'chirish",
-      "soundsMutedHint": "Sizning qoidalaringiz tovushlarni ijro etishni to'xtatadi.",
       "readAloudMuted": "Ovoz chiqarib o'qishni to'xtating",
-      "readAloudMutedHint": "Sovg'a xabarlari va qoidalar satrlari endi o'qib chiqilmaydi.",
       "failed": "Bu tugma o'zgarmadi. Qaytadan urinib ko'ring."
     },
     "title": "Jonli studiya",
-    "subtitle": "Strimlaringiz uchun ogohlantirishlar va vidjetlar",
-    "intro": "Bu yerga qo'shgan barcha narsalaringiz Riftn ilovasidagi har bir tomoshabin uchun — telefoningizdan, brauzeringizdan, yozib olish kartasidan yoki kodlovchidan jonli efirga chiqsangiz ham — strimlaringiz orqali ko'rsatiladi.",
     "open": "Jonli studiyani oching",
     "settingsLinkTitle": "Ogohlantirishlar va vidjetlar",
-    "settingsLinkBody": "Live Studio’da sozlangan translyatsiyalaringiz bo‘yicha maslahatlar, maqsadlar va boshqa ko‘p narsalarni oling.",
     "preview": "Oldindan ko'rish",
     "landscape": "Landshaft",
     "portrait": "Portret",
@@ -15906,7 +15859,6 @@
     "visible": "Strimda ko'rsatish",
     "remove": "Vidjetni olib tashlash",
     "settings": "Sozlamalar",
-    "selectHint": "O'zgartirish uchun vidjetni tanlang.",
     "noSettings": "Bu vidjetda sozlash uchun hech narsa yo'q.",
     "test": "Sinov ogohlantirishlari",
     "testHint": "Sinov ogohlantirishlari boshqa hech qayerda emas, shu yerda ijro etiladi. Tomoshabinlar ularni hech qachon ko'rmaydilar.",
@@ -15950,30 +15902,6 @@
       "streamer_level": "Striming darajasi",
       "tip_jar": "Sovg'a idishi"
     },
-    "hints": {
-      "spin_wheel": "Qoidalaringizdagi g'ildiraklar qayerda aylanadi",
-      "tip_alert": "Har bir choychaqani, o'z darajasiga mos ravishda nishonlaydi",
-      "follow_alert": "Har bir yangi izdoshni ko'rsatadi",
-      "subscribe_alert": "Har bir yangi obunachini ko'rsatadi",
-      "share_alert": "Kimdir sizning strimingizni ulashganda ko'rsatiladi",
-      "join_alert": "Har bir tomoshabin kelganida ularni kutib oladi",
-      "goal_bar": "Maqsadga yo'naltirilgan maslahatlar yoki izdoshlarni kuzatib boradi",
-      "top_supporters": "Bu oqimdagi eng katta chayqovchilaringiz",
-      "viewer_count": "Qancha odam tomosha qilmoqda",
-      "text": "Matn satri yoki pastki uchdan bir qismi",
-      "frame": "Oqimingiz atrofidagi chegara",
-      "stream_timer": "Qancha vaqtdan beri efirga uzatayotganingizni ko'rsatadi",
-      "reaction_counter": "Sizning eshittirishingizga berilgan har bir reaksiya hisobga olinadi",
-      "event_feed": "Eng so'nggi sovg'alar, izdoshlar, obunachilar va translyatsiyangizni baham ko'rayotgan odamlar",
-      "chat_box": "Ekranda eshittirishingizning chat xabarlarini ko'rsatadi",
-      "ticker": "Ekran bo'ylab aylantiriladigan o'zingizning matningiz qatori",
-      "rule_alert": "Sizning qoidangizning xabarlarini koʻrish joyi",
-      "poll": "Jonli so'rovnomangiz, har bir variant uchun ovoz berish tugmasi bilan",
-      "subathon_timer": "Sovg'alar, obunalar va obunalar orqaga suriladigan ortga qaytish davri",
-      "points_board": "Tomosha qilish va sovg'a qilish orqali ball olish bo'yicha eng ko'p tomoshabinlaringiz",
-      "streamer_level": "Profilingizdan olingan strimer darajangiz va haftalik seriyangiz",
-      "tip_jar": "Pullik sovg'alar kelishi bilan to'ladigan banka"
-    },
     "fields": {
       "banner": "Banner",
       "style": "Uslub",
@@ -16012,12 +15940,9 @@
     "obs": {
       "title": "OBS bilan foydalaning",
       "connected": "OBS ulangan",
-      "notConnected": "OBS ulanmagan",
       "showIn": "Vidjetlaringizni ko'rsating",
       "inApp": "Riftn ilovasida",
-      "inAppHint": "Har bir tomoshabinning ilovasi ularni sizning strimingiz orqali jalb qiladi. Telefoningizdan, brauzeringizdan, yozib olish kartangizdan yoki OBS dan ishlaydi va sizga hech qanday xarajat qilmaydi.",
       "inVideo": "Mening videomda (OBS)",
-      "inVideoHint": "OBS ularni rasmingizga yozib qo'yadi, shunda ular sizning takroriy ijrolaringizda va translyatsiyangiz tomosha qilinadigan har qanday joyda bo'ladi.",
       "warnDoubles": "OBS ustki qatlamingiz ulangan, ammo vidjetlaringiz ham Riftn ilovasida ko'rsatilishi uchun sozlangan, shuning uchun tomoshabinlar har bir ogohlantirishni ikki marta ko'rishadi.",
       "switchToVideo": "Buning o'rniga ularni videomda ko'rsating",
       "warnNoObs": "Hozirda OBS ustki qatlami ulanmagan. Brauzer manbasini qo'shmaguningizcha, tomoshabinlar sizning vidjetlaringizni ko'ra olmaydi.",
@@ -16035,7 +15960,6 @@
       "wheelSegments": "G'ildirak segmentlari, har bir qatorda bittadan",
       "wheelHint": "2 dan 12 gacha. Riftn g'ildirak qayerda to'xtashini tanlaydi, shuning uchun hamma tomosha qilayotganlar bir xil natijani ko'rishadi. Ogohlantirish, ovoz chiqarib o'qish yoki chat harakatlarida {result} dan foydalaning.",
       "title": "Qoidalar",
-      "intro": "Sizning streamingizda bir narsa sodir boʻlganda, Riftn sizning tanlangichingizga koʻra amalga oshiradi: xabar koʻrsatadi, ovoz oʻynaydi, narsani aytib beradi, chatga yozib yuboradi yoki Discordingizga xabar yuboradi.",
       "add": "Qoidani qoʻshish",
       "limit": "Siz {{count}} qoidalarining chegarasiga yetdingiz.",
       "loadFailed": "Qoidangiz yuklanmadi. Saytni qayta yuklang va qayta urinib koʻring.",
@@ -16157,7 +16081,6 @@
       "votes_one": "{{count}} ovoz berish",
       "votes_other": "{{count}} ovozlar",
       "replaceHint": "Yangi so'rovnomani boshlash ochiq bo'lgan so'rovnomani yopadi.",
-      "widgetHint": "Jonli soʻrovnomangizni koʻrsatadi. Riftn ilovasida tomoshabinlar ovoz berish uchun variantni bosishadi; OBS ilovasida esa odamlarga chatda {{command}} va raqamni yozishni aytadi.",
       "sample": {
         "a": "Yangi narsa",
         "b": "Eski sevimli",
@@ -16166,19 +16089,16 @@
     },
     "moderation": {
       "title": "Chatni moderatsiya qilish",
-      "intro": "Barcha oqimlaringiz ostidagi chat qoidalari. Ular hech qachon Riftnning asosiy chatiga yetib bormaydi: siz bu yerda taqiqlagan odam boshqa joyda gaplashishi mumkin.",
       "loadFailed": "Moderatsiya sozlamalaringizni yuklab bo'lmadi. Qayta urinish uchun sahifani yangilang.",
       "save": "Chat qoidalarini saqlang",
       "saved": "Chat qoidalari saqlandi.",
       "saveFailed": "Bu oʻzgarishni saqlab boʻlmadi.",
       "slowMode": "Sekin rejim",
-      "slowModeHint": "Har bir tomoshabin xabarlar orasida qancha vaqt kutishi. Siz va moderatorlaringiz hech qachon kutishmaydi.",
       "off": "O'chirilgan",
       "seconds_one": "{{count}} soniya",
       "seconds_other": "{{count}} soniya",
       "followersOnly": "Faqat izdoshlar",
       "subscribersOnly": "Faqat obunachilar uchun",
-      "subscribersOnlyHint": "Faqat izdoshlarni bekor qiladi.",
       "bannedWords": "Taqiqlangan so'zlar",
       "bannedWordsHint": "Vergul bilan ajrating. So'zni harfma-harf yozib yozish uni aylanib o'tmaydi.",
       "wordAction": "Kimdir ulardan birini ishlatganda",
@@ -16211,7 +16131,6 @@
     },
     "subathon": {
       "title": "Subaton",
-      "intro": "Strimingizdagi ortga hisoblash. Har bir pullik sovg'a, obuna va obuna vaqtni oshiradi, shuning uchun xona sizni jonli efirda ushlab turadi.",
       "secondsPerThousand": "Har 1000 tokenlar sovg'a qilingan har bir kishi uchun qo'shilgan soniyalar",
       "secondsPerFollow": "Har bir kuzatuv uchun qo'shilgan soniyalar",
       "secondsPerSubscribe": "Har bir obuna uchun qo'shilgan soniyalar",
@@ -16223,14 +16142,12 @@
       "stop": "Toʻxtatish",
       "addFive": "5 daqiqa qo'shing",
       "removeFive": "5 daqiqada uchib ketish",
-      "failed": "Bu ish bermadi. Qaytadan urinib ko'ring.",
-      "widgetHint": "Subatoningizning ortga hisoblash vaqtini ko'rsatadi. Uni Live Studio'dagi Subaton panelidan boshlang."
+      "failed": "Bu ish bermadi. Qaytadan urinib ko'ring."
     },
     "points": {
       "title": "Sodiq tomoshabinlar",
       "intro": "Tomoshabinlar sizni tomosha qilgan har bir daqiqasi uchun ball va sovg'a qilgan har 100 tokenlar uchun bitta ball olishadi. Chat va reaksiyalar hech narsa bermaydi, shuning uchun ballarni qayta ishlash mumkin emas.",
-      "empty": "Hali ochko yo'q. Odamlar tomosha qilib, sovg'a qilishgan sari ular ko'payib boradi.",
-      "widgetHint": "Ushbu ro'yxatni jonli efirda ko'rsatish uchun sodiq tomoshabinlar vidjetini qo'shing."
+      "empty": "Hali ochko yo'q. Odamlar tomosha qilib, sovg'a qilishgan sari ular ko'payib boradi."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16246,7 +16163,6 @@
         "connecting": "Ulanmoqda"
       },
       "title": "Multistrim manzillari",
-      "intro": "Riftn'da bir marta jonli efirga chiqing, biz strimingizni bu yerda yoqilgan barcha platformalarga bepul uzatamiz. U jonli efirga chiqqaningizdan bir necha soniya ichida boshlanadi.",
       "add": "Manzil qo'shish",
       "empty": "Hali manzillar yo'q. Twitch, YouTube, Kick yoki istalgan RTMP serverni qo'shing.",
       "server": "Server URL",
@@ -16769,7 +16685,6 @@
       "day": "Kun",
       "month": "Oy",
       "year": "Yil",
-      "sub": "Tug'ilgan kuningiz maxfiy qoladi. Ko'rinishni tanlang, uni istalgan vaqtda o'zgartirishingiz mumkin.",
       "birthday": "Tug'ilgan sana",
       "pick": "Tug'ilgan kuningizni tanlang",
       "invalid": "To'liq tug'ilgan sanangizni kiriting.",
@@ -16778,12 +16693,10 @@
     },
     "name": {
       "title": "Ismingiz",
-      "placeholder": "Ismingiz",
-      "sub": "Bu odamlar postlaringizda ko'radigan ism."
+      "placeholder": "Ismingiz"
     },
     "card": {
       "name": "Ismingiz",
-      "followers": "izdoshlar",
       "interests": "Qiziqishlaringiz",
       "following": "kuzatilmoqda"
     },
@@ -16810,33 +16723,25 @@
     "preview": "Koʻrinish",
     "username": {
       "title": "Sizning @username",
-      "sub": "Harflar, raqamlar va pastki chiziq. Keyinroq o'zgartirishingiz mumkin.",
       "yours": "@{{name}} sizniki"
     },
     "photo": {
       "title": "Sizning rasmingiz",
-      "sub": "Ixtiyoriy. Odamlar yuzlarni tezroq kuzatadi.",
       "choose": "Rasm tanlash",
       "change": "Boshqasini tanlash"
     },
     "interests": {
-      "title": "Qiziqishlaringiz",
-      "sub": "Kamida 3 tasini tanlang. Ular toifalaringizda birinchi bo'ladi."
+      "title": "Qiziqishlaringiz"
     },
     "people": {
       "title": "Sizning odamlaringiz",
-      "sub": "Kuzatish uchun bosing. Ularning postlari Obunalar lentangizni to'ldiradi.",
-      "empty": "Hozircha tavsiyalar yo'q. Kashf qilish bo'limida topiladigan odamlar ko'proq.",
       "followers": "{{count}} obunachi"
     },
     "done": {
-      "title": "Ajoyib ko'rinyapti, {{name}}",
-      "sub": "Bugundan boshlab bu kartochkani hamma ko'radi.",
-      "eyebrow": "Profil faol"
+      "title": "Ajoyib ko'rinyapti, {{name}}"
     },
     "enter": "Riftn'ga kirish",
     "pickMore": "Yana {{count}} ta tanlang",
-    "cardHint": "Odamlar sizni shunday ko'radi",
     "followFailed": "Kuzatib bo'lmadi. Qayta urinib ko'ring."
   },
   "tokenPayments": {

@@ -177,6 +177,15 @@ const SYSTEM_LIGHT_VALUES = {
 };
 export const SYSTEM_LIGHT_ROOT_VARS = vars(SYSTEM_LIGHT_VALUES);
 
+/**
+ * On a phone System Light starts from the dark values: the colour pass
+ * (libs/jsx/tone.js) turns class colours light as React Native draws them, so
+ * light values came out turned around twice (white page drawn #0B0B0B, ink
+ * text white). In a browser the classes are real CSS the pass never sees, and
+ * the light values are drawn as they are.
+ */
+const TURNED_LATER = Platform.OS !== 'web';
+
 const SYSTEM_VALUES = {
   ...DARK_COLOR_VARS,
   '--radius-sm': 4,
@@ -242,12 +251,12 @@ export const MINIMAL_ROOT_VARS = vars({
 });
 
 /**
- * Minimal in light mode: System Light's values (same iPhone rule as there, see
- * useThemeRootStyle) with square corners. On Minimal's own pure black every
+ * Minimal in light mode: System Light's values (same phone rule as there, see
+ * TURNED_LATER) with square corners. On Minimal's own pure black every
  * class-painted page stayed black, because the colour pass keeps pure black.
  */
 export const MINIMAL_LIGHT_ROOT_VARS = vars({
-  ...(Platform.OS === 'ios' ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
+  ...(TURNED_LATER ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
   ...SQUARE_VARS,
 });
 
@@ -535,24 +544,22 @@ export const DarkRoomProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 );
 
 /**
- * Scroller Light's variables: System Light's (same iPhone rule as there, see
- * useThemeRootStyle) with Scroller's accent on the accent tokens.
+ * Scroller Light's variables: System Light's (same phone rule as there, see
+ * TURNED_LATER) with Scroller's accent on the accent tokens.
  */
 const SCROLLER_LIGHT_ROOT_VARS = new Map<string, ReturnType<typeof vars>>();
 function scrollerLightRootVars(accentHex: string) {
   let v = SCROLLER_LIGHT_ROOT_VARS.get(accentHex);
   if (!v) {
-    // Android draws these values as they are, so black and white is ink
-    // here with white on it. iPhone draws the dark values through the colour
-    // pass, which turns the white accent to ink by itself.
-    const ios = Platform.OS === 'ios';
-    const fill = !ios && isMonoAccent(accentHex) ? '#0B0B0D' : accentHex;
+    // A phone turns the white accent to ink by itself (TURNED_LATER). In a
+    // browser black and white is ink here with white on it.
+    const fill = !TURNED_LATER && isMonoAccent(accentHex) ? '#0B0B0D' : accentHex;
     const accent = hexTriplet(fill);
     v = vars({
-      ...(ios ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
+      ...(TURNED_LATER ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
       '--color-theme-accent': accent,
       '--color-theme-accent-secondary': accent,
-      '--color-theme-accent-foreground': hexTriplet(ios ? '#000000' : onAccent(fill)),
+      '--color-theme-accent-foreground': hexTriplet(TURNED_LATER ? '#000000' : onAccent(fill)),
     });
     if (SCROLLER_LIGHT_ROOT_VARS.size > 20) SCROLLER_LIGHT_ROOT_VARS.clear();
     SCROLLER_LIGHT_ROOT_VARS.set(accentHex, v);
@@ -565,13 +572,7 @@ export function useThemeRootStyle() {
   const { isMinimal, isLight, skin, theme, themeChoice } = useAppTheme();
   if (isMinimal) return isLight ? MINIMAL_LIGHT_ROOT_VARS : MINIMAL_ROOT_VARS;
   if (themeChoice === COLOURFUL) return COLOURFUL_ROOT_VARS;
-  // iPhone runs System Light on the dark values: the colour pass
-  // (libs/jsx/tone.js) turns class colours light as React Native draws them,
-  // so light values here came out turned around twice (white page drawn
-  // #0B0B0B, ink text white). Where the light values reached a screen and
-  // where they did not changed page by page, which is why some iPhone pages
-  // were fine and Requests, profiles, settings and notifications were not.
   if (isLight && skin) return scrollerLightRootVars(skin.tabIconActive);
-  if (isLight) return Platform.OS === 'ios' ? SYSTEM_ROOT_VARS : SYSTEM_LIGHT_ROOT_VARS;
+  if (isLight) return TURNED_LATER ? SYSTEM_ROOT_VARS : SYSTEM_LIGHT_ROOT_VARS;
   return skin ? skinRootVars(theme, skin) : SYSTEM_ROOT_VARS;
 }

@@ -38,6 +38,7 @@ import {
   Pressable,
   ActivityIndicator,
 } from "react-native";
+import PageContentSkeleton from "./PageContentSkeleton";
 import SmartImage from "./SmartImage";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -310,7 +311,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                   <Pressable accessibilityState={{ selected: picked }}
                     key={name}
                     onPress={() => setCategory(picked ? "" : name)}
-                    className={`rounded-full border px-3 py-1.5 ${
+                    className={`rounded-lg border px-3 py-1.5 ${
                       picked ? "border-white/40 bg-white/15" : "border-white/10"
                     }`}
                   >
@@ -350,9 +351,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               </View>
 
               {loadingPosts ? (
-                <View className="py-6">
-                  <ActivityIndicator color="#fff" />
-                </View>
+                <PageContentSkeleton section count={3} style={{ paddingVertical: 12 }} />
               ) : null}
 
               {!loadingPosts && posts.length === 0 ? (
@@ -429,9 +428,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                 })}
               </Text>
               {loadingComments ? (
-                <View className="py-6">
-                  <ActivityIndicator color="#fff" />
-                </View>
+                <PageContentSkeleton section round count={3} style={{ paddingVertical: 12 }} />
               ) : null}
               {!loadingComments && ((replies as any)?.result?.items ?? []).length === 0 ? (
                 <Text className="py-4 text-xs text-zinc-500">
@@ -463,9 +460,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
           {home === "stage" ? (
             <>
               {loadingStages ? (
-                <View className="py-6">
-                  <ActivityIndicator color="#fff" />
-                </View>
+                <PageContentSkeleton section count={3} style={{ paddingVertical: 12 }} />
               ) : null}
               {!loadingStages && (stages ?? []).length === 0 ? (
                 <Text className="py-4 text-xs text-zinc-500">
@@ -530,7 +525,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                           prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name],
                         )
                       }
-                      className={`rounded-full border px-3 py-1.5 ${
+                      className={`rounded-lg border px-3 py-1.5 ${
                         picked ? "border-white/40 bg-white/15" : "border-white/10"
                       }`}
                     >

@@ -10,7 +10,8 @@
  * Dark values only: libs/jsx/tone flips them on the light themes.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import PageContentSkeleton from "./PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import GlassModal from "../ui/GlassModal";
@@ -116,7 +117,7 @@ export function EnsCardSheet({ name, onClose }: { name: string | null; onClose: 
         </View>
 
         {state.status === "loading" ? (
-          <View style={styles.center}><ActivityIndicator color={INK} /></View>
+          <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0 }} />
         ) : state.status === "error" ? (
           <View style={{ gap: 12 }}>
             <Text style={styles.bio}>{t("ensCard.unavailable", { defaultValue: "Could not load this name. Try again." })}</Text>
@@ -191,7 +192,6 @@ const styles = StyleSheet.create({
   name: { color: INK, fontSize: 18, fontWeight: "700" },
   addressRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3 },
   address: { color: MUTED, fontSize: 13, fontWeight: "600" },
-  center: { paddingVertical: 20, alignItems: "center" },
   bio: { color: INK, fontSize: 13.5, lineHeight: 19 },
   socials: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   social: {

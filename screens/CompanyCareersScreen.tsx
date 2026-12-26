@@ -1,6 +1,7 @@
 /** "Careers at [Company]" (riftn.com/careers/<company>): only that company's jobs. */
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, Share, Text, View } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -96,7 +97,7 @@ export default function CompanyCareersScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView contentContainerStyle={[careersStyles.content, !ours && { paddingTop: 0 }, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {ours && <RiftnRoles />}
-          {!ours && isLoading && <View style={{ paddingVertical: 64, alignItems: "center" }}><DeHubLoader size={48} /></View>}
+          {!ours && isLoading && <PageContentSkeleton count={5} />}
           {!ours && error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} body={t("careers.noCompanyBody")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (

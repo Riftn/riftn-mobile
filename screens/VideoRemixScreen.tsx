@@ -92,7 +92,7 @@ function VideoRemixForAccount() {
     if (message.type !== "recorded") return;
     const recording = readRemixRecording(message);
     if (!recording || !FileSystem.cacheDirectory) {
-      saveFailed(t("remix.invalidRecording", { defaultValue: "The recording could not be read. Please record another take." })); return;
+      saveFailed(t("remix.invalidRecording", { defaultValue: "The recording could not be read. Record another take." })); return;
     }
     savingRef.current = true; setSaving(true); setError(null);
     const current = generation.current;
@@ -108,7 +108,7 @@ function VideoRemixForAccount() {
       const project = { ...result.project, clips: result.project.clips.map(clip => clip.id === result.clipId ? { ...clip, label: attributionText, href: params.sourceUrl } : clip) };
       await saveProject(project);
       if (mounted.current && current === generation.current) navigation.replace(ScreenNames.MediaEditor, { projectId: project.id });
-    } catch { if (mounted.current) saveFailed(t("remix.saveFailed", { defaultValue: "The remix could not be saved. Please try again." })); }
+    } catch { if (mounted.current) saveFailed(t("remix.saveFailed", { defaultValue: "The remix could not be saved. Try again." })); }
     finally {
       await FileSystem.deleteAsync(temporary, { idempotent: true }).catch(() => {});
       savingRef.current = false;

@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -124,9 +125,7 @@ const SolanaTab: React.FC = () => {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center py-16">
-        <ActivityIndicator size="small" color="#fff" />
-      </View>
+      <PageContentSkeleton section shape="figures" count={4} style={{ paddingTop: 16 }} />
     );
   }
 

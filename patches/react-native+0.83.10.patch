@@ -348,3 +348,84 @@ index 9d49450..691622a 100644
    var node = instance.node,
      updatePayload = ReactNativePrivateInterface.createAttributePayload(
        { style: { display: "none" } },
+diff --git a/node_modules/react-native/Libraries/Text/Text.js b/node_modules/react-native/Libraries/Text/Text.js
+index 0f1c2aa..5d3b7e1 100644
+--- a/node_modules/react-native/Libraries/Text/Text.js
++++ b/node_modules/react-native/Libraries/Text/Text.js
+@@ -19,6 +19,7 @@
+ import usePressability from '../Pressability/usePressability';
+ import flattenStyle from '../StyleSheet/flattenStyle';
+ import processColor from '../StyleSheet/processColor';
++import PixelRatio from '../Utilities/PixelRatio';
+ import Platform from '../Utilities/Platform';
+ import TextAncestorContext from './TextAncestorContext';
+ import {NativeText, NativeVirtualText} from './TextNativeComponent';
+@@ -27,6 +28,40 @@
+ 
+ export type {TextProps} from './TextProps';
+ 
++// Android cuts a line off at its own height, and Manrope reaches further down
++// than a tight lineHeight leaves room for: the tails of g, y and p were sliced
++// flat. The text box gets that much more room, and gives the same back as a
++// negative margin, so nothing around it moves.
++const TAIL = 0.255;
++const DESCENT = 0.3;
++const NATURAL = 1.366;
++function roomForTails(style: $FlowFixMe, scales: boolean): $FlowFixMe {
++  const {lineHeight} = style;
++  if (
++    typeof lineHeight !== 'number' ||
++    style.height != null ||
++    style.maxHeight != null ||
++    style.borderWidth ||
++    (style.backgroundColor != null && style.backgroundColor !== 'transparent')
++  ) {
++    return null;
++  }
++  const size = typeof style.fontSize === 'number' ? style.fontSize : 14;
++  const missing =
++    (TAIL - DESCENT) * size + (NATURAL * size - lineHeight) / 2;
++  // Rounding to whole pixels can cost one more.
++  if (missing <= -0.5) {
++    return null;
++  }
++  const need = Math.ceil((missing + 1) * (scales ? PixelRatio.getFontScale() : 1));
++  const padding = style.paddingBottom ?? style.paddingVertical ?? style.padding ?? 0;
++  const margin = style.marginBottom ?? style.marginVertical ?? style.margin ?? 0;
++  if (typeof padding !== 'number' || typeof margin !== 'number' || padding >= need) {
++    return null;
++  }
++  return {paddingBottom: need, marginBottom: margin - (need - padding)};
++}
++
+ type TextForwardRef = React.ElementRef<
+   typeof NativeText | typeof NativeVirtualText,
+ >;
+@@ -195,6 +230,13 @@
+         overrides.verticalAlign = undefined;
+       }
+ 
++      if (Platform.OS === 'android' && restProps.onLayout == null) {
++        const room = roomForTails(processedStyle, allowFontScaling !== false);
++        if (room != null) {
++          overrides = Object.assign(overrides || {}, room);
++        }
++      }
++
+       if (overrides != null) {
+         // $FlowFixMe[incompatible-type]
+         _style = [_style, overrides];
+@@ -444,6 +486,13 @@
+         overrides.verticalAlign = undefined;
+       }
+ 
++      if (Platform.OS === 'android' && restProps.onLayout == null) {
++        const room = roomForTails(processedStyle, allowFontScaling !== false);
++        if (room != null) {
++          overrides = Object.assign(overrides || {}, room);
++        }
++      }
++
+       if (overrides != null) {
+         // $FlowFixMe[incompatible-type]
+         _style = [_style, overrides];

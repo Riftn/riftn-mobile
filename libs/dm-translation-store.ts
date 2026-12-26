@@ -137,7 +137,7 @@ export async function toggleDmTranslation(id: string, content?: string | null): 
     flipped(id, 'translation');
   } catch {
     set(id, undefined);
-    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Please try again.' }));
+    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Try again.' }));
   }
 }
 
@@ -186,7 +186,7 @@ export async function translateOwnDm(id: string, content?: string | null): Promi
     set(id, { status: 'shown', text: result.translatedText! });
   } catch {
     set(id, undefined);
-    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Please try again.' }));
+    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Try again.' }));
   }
 }
 
@@ -224,7 +224,7 @@ export async function translateDmTo(
     set(id, { status: 'shown', text: out, to: lang, ...(knownLang(result.sourceLang) && { lang: result.sourceLang }) });
   } catch {
     set(id, current);
-    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Please try again.' }));
+    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Try again.' }));
   }
 }
 

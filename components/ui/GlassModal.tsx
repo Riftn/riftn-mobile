@@ -62,6 +62,11 @@ export interface GlassModalProps {
   wrapPanel?: boolean;
   // When false, disable closing via backdrop press and Android back button
   dismissible?: boolean;
+  /**
+   * One step back inside the sheet, while it is past its first step. The phone's
+   * Back does the same as the arrow drawn there instead of closing everything.
+   */
+  onBack?: () => void;
   /** For static sheet content. Lists keep their own scroll container. */
   scrollable?: boolean;
   /**
@@ -121,6 +126,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   panelHeight,
   wrapPanel = true,
   dismissible = true,
+  onBack,
   scrollable = false,
   yieldToWalletUnlock = true,
   surface = 'theme',
@@ -364,7 +370,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
       // keep the window fade.
       animationType={slides ? "none" : "fade"}
       // Prevent Android back button from closing when not dismissible
-      onRequestClose={dismissible ? onClose : () => {}}
+      onRequestClose={dismissible ? onBack ?? onClose : () => {}}
       // Stepping aside for the unlock prompt is not the sheet closing.
       onDismiss={yielded ? undefined : onDismiss}
       onShow={onShow}
@@ -382,13 +388,11 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
           instead of stopping short of both. */}
       <KeepDark.Provider value={inDarkRoom && keepDark}>
       <GestureHandlerRootView style={styles.container}>
-      <SwipeBackBoundary onBack={dismissible ? onClose : undefined} enabled={visible && !yielded && dismissible}>
+      <SwipeBackBoundary onBack={dismissible ? onBack ?? onClose : undefined} enabled={visible && !yielded && dismissible}>
       <View style={styles.container}>
-        {/* Drawers (and "full" cards) blur the page behind them; a centered
-            card keeps the plain dim it always had. A tap anywhere on it still
-            dismisses. */}
-        {blurBackdrop ? (
-          <BackdropFade style={slides ? [StyleSheet.absoluteFill, backdropStyle] : StyleSheet.absoluteFill}>
+        {/* Drawers (and "full" cards) blur the page behind them, a centred
+            card only dims it. A tap anywhere on it dismisses. */}
+        <BackdropFade style={slides ? [StyleSheet.absoluteFill, backdropStyle] : StyleSheet.absoluteFill}>
           <TouchableOpacity
             activeOpacity={1}
             onPress={() => { if (dismissible && shownRef.current) onClose(); }}
@@ -396,24 +400,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
           >
             <SheetBackdrop backdrop={backdrop} />
           </TouchableOpacity>
-          </BackdropFade>
-        ) : Platform.OS === "android" ? (
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={() => { if (dismissible) onClose(); }}
-            style={StyleSheet.absoluteFill}
-          />
-        ) : (
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={() => {
-              if (dismissible) onClose();
-            }}
-            style={StyleSheet.absoluteFill}
-          >
-            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.35)" }} />
-          </TouchableOpacity>
-        )}
+        </BackdropFade>
 
         {/* The insets live on this layer, not on the KeyboardAvoidingView:
             `behavior="padding"` composes its own paddingBottom over whatever

@@ -137,7 +137,7 @@ export async function saveToLibrary(uri: string, kind: 'image' | 'video'): Promi
     return true;
   } catch (err) {
     log.error('save failed:', err);
-    toastError(kind === 'video' ? _translateCopy('copy.350564d8416e', { defaultValue: 'Failed to save video' }) : _translateCopy('copy.e6255632a5bb', { defaultValue: 'Failed to save image' }));
+    toastError(kind === 'video' ? _translateCopy('copy.350564d8416e', { defaultValue: "Couldn't save video" }) : _translateCopy('copy.e6255632a5bb', { defaultValue: "Couldn't save image" }));
     return false;
   }
 }

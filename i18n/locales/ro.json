@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Culoarea bulei",
     "allTitle": "Culoarea bulei pentru toate conversațiile",
-    "allHint": "Colorează propriile mesaje în fiecare conversație. Culoarea proprie a unei conversații are în continuare prioritate.",
     "resetTheme": "Resetează la culoarea implicită a temei"
   },
   "netError": {"friendly": "Problemă de conexiune. Verifică internetul și încearcă din nou."},
@@ -776,7 +775,7 @@
     "aa2c45a2661e": "Mișcarea Kling mai rapidă cu sunet sincronizat",
     "aa86f8f06a80": "Socialist",
     "ab9ea682af4e": "Limba originală",
-    "abfe6d40e5fc": "Vorbirea la text",
+    "4dfe412f5171": "Vorbirea la text",
     "ad2cbb28a08f": "Abonat Exclusiv",
     "adad75f48d49": "Vot în scădere",
     "ae16d3d53b5c": "/editor",
@@ -3484,14 +3483,6 @@
     "extractDataDesc": "Descarcă o copie a tuturor datelor tale",
     "download": "Descarcă",
     "dataExportSubmitted": "Cererea de export de date a fost trimisă. Vei primi un e-mail când datele tale vor fi gata.",
-    "geoBlocking": "Blocare geografică",
-    "geoBlockingDesc": "Blochează utilizatorii din anumite țări să îți vadă conținutul",
-    "selectCountries": "Selectează țările de blocat...",
-    "countryBlocked": "țară blocată",
-    "countriesBlocked": "țări blocate",
-    "blockCountries": "Blochează țări",
-    "searchCountries": "Caută țări...",
-    "noCountriesFound": "Nu s-au găsit țări",
     "theme": "Temă",
     "layout": "Aspect",
     "media": "Media",
@@ -3531,8 +3522,6 @@
     "autoPlay": "Redare automată video-uri",
     "autoplayPausePrompt": "Setare redare automată",
     "autoPlayDesc": "Redă automat video-urile din flux",
-    "autoPlayMuted": "Pornește redarea automată fără sunet",
-    "autoPlayMutedDesc": "Videoclipurile care pornesc singure încep mereu cu sunetul oprit",
     "showAnimations": "Afișează animații",
     "showAnimationsDesc": "Activează tranziții și efecte fluide",
     "coinPlacement": "Plasare monedă",
@@ -3609,10 +3598,6 @@
     "note": "Notă",
     "loginDescription": "Conectează-te pentru a accesa și gestiona setările contului tău.",
     "account": "Cont",
-    "activeChain": "Lanț activ",
-    "activeChainDesc": "Alege rețeaua de utilizat pentru încărcări, solduri și tranzacții.",
-    "chainSwitchUnavailable": "Comutarea lanțului este indisponibilă temporar în timp ce finalizăm suportul multi-lanț. Rămâi pe fază!",
-    "chainActive": "Activ",
     "gasSponsorship": "Sponsorizare gaz",
     "gasActive": "Activ",
     "gasOff": "Oprit",
@@ -3622,7 +3607,6 @@
     "dataSaverDesc": "Reduce utilizarea imaginilor și videoclipurilor",
     "highQualityImages": "Imagini de calitate înaltă",
     "highQualityImagesDesc": "Încarcă mereu originalele. Ecranul complet face deja asta",
-    "comingSoon": "În curând",
     "accountPrivacy": "Confidențialitatea contului",
     "accountPrivacyDesc": "Cont privat, ascunde urmăritorii",
     "activeSessions": "Sesiuni active",
@@ -3908,7 +3892,6 @@
       "hintDeny": "Sistemele AI și crawlerele care respectă acest semnal sunt rugate să nu se instruiască cu privire la audio, grafică și scriere. Șenilele care ignoră semnalul nu sunt blocate de acesta.",
       "saved": "Preferința de instruire AI salvată"
     },
-    "chainIdLabel": "ID lanț: {{id}}",
     "exportPkConfirmPhrase": "AM ÎNȚELES",
     "exportPkCopy": "Copiază cheia privată",
     "e2eAutomatic": "Automat",
@@ -6084,7 +6067,6 @@
     "loadFailed": "Nu s-au putut încărca fluxurile tale. Trage în jos pentru a încerca din nou.",
     "mobileIntro": "Fluxurile sunt construite și rulate pe pânza de pe web. Aici poți citi, partaja, redenumi și organiza fluxurile din contul tău.",
     "mobileIntroReadOnly": "Citește, partajează, redenumește și organizează fluxurile din contul tău.",
-    "newFlowOnCanvas": "Flux nou pe pânză",
     "noFlows": "Nu există încă fluxuri în contul tău.",
     "node": "Nod",
     "nodeCount_one": "Nod {{count}}",
@@ -6107,7 +6089,6 @@
     "audioSavePending": "Audio-ul e gata, dar salvarea în biblioteca privată este în așteptare. Reia ca să-l colectezi.",
     "freeResultUnknown": "Răspunsul sarcinii gratuite a fost întrerupt. Nu va fi retrimis automat. Alege Reîncearcă sarcina gratuită, apoi reia; plata și celelalte joburi sunt păstrate.",
     "formAuthor": "Editează flow-ul",
-    "formAuthorHint": "Construiește un flow cu intrări tipizate. Salvează-l aici sau aranjează-l pe canvasul web.",
     "newNativeFlow": "Flow nou",
     "chooseSavedMedia": "Alege media salvată",
     "formInput": "Intrare: {{handle}}",
@@ -7129,7 +7110,6 @@
       "rightNotHeld": "Nici dvs. nu aveți acest drept",
       "customTitle": "Titlu personalizat",
       "customTitlePlaceholder": "Administrator",
-      "customTitleHint": "Afișat în locul insignei de administrator implicite.",
       "saveChanges": "Salvează modificările",
       "promote": "Promovează",
       "tabs": {
@@ -7191,7 +7171,6 @@
       "muteTitle": "Silențiază {{name}}",
       "banTitle": "Interzice {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} din {{max}}",
       "moveRuleUp": "Mută regula în sus",
       "moveRuleDown": "Mută regula în jos",
       "deleteRule": "Șterge regula",
@@ -7279,7 +7258,6 @@
       "inviteExpiryLabel": "Expiră",
       "inviteLimitLabel": "Limita membrilor",
       "inviteRequireApproval": "Se cere aprobarea administratorului",
-      "inviteRequireApprovalHint": "Persoanele care folosesc acest link trebuie să fie aprobate înainte de a se alătura.",
       "createLink": "Creează link",
       "noInvites": "Nu există încă linkuri de invitație. Creați unul pentru a invita oamenii direct.",
       "permissionsUpdated": "Permissoanele au fost actualizate",
@@ -7293,10 +7271,7 @@
         "fifteenMinutes": "15 minute",
         "oneHour": "1 oră"
       },
-      "slowModeOffHint": "Membrii pot trimite mesaje fără întârziere.",
-      "slowModeOnHint": "Membrii pot trimite un mesaj la fiecare {{label}}. Administratorii sunt scutiți.",
       "defaultPermissions": "Permissoanele membrilor de bază",
-      "defaultPermissionsHint": "Ce poate face oricine aici, cu excepția unei permissoane de administrator.",
       "slowModeTitle": "Modul lent",
       "log": {
         "verbs": {
@@ -7418,7 +7393,6 @@
       "cleared": "Oricine se poate alătura din nou",
       "saveFailed": "Regula pentru deținători nu a putut fi salvată",
       "title": "Doar deținători",
-      "explain": "Doar portofelele care dețin acest token se pot alătura și pot scrie în chat. Soldurile sunt citite din blockchain când cineva se alătură.",
       "which": "Token",
       "dehubTokens": "Tokenuri Riftn",
       "otherToken": "Alt token",
@@ -7433,18 +7407,11 @@
       "bannedWords": "Cuvinte interzise",
       "floodMax": "Mesajele lui {{count}}",
       "saved": "Salvat",
-      "wordCount": "{{count}} cuvinte",
       "title": "Moderare automată",
-      "hint": "Blochează un mesaj înainte să-l vadă cineva și îi spune expeditorului de ce. Proprietarii și administratorii nu sunt niciodată blocați.",
-      "enabled": "Moderare automată activă",
-      "bannedWordsHint": "Câte unul pe rând sau separate prin virgulă. Doar cuvinte întregi; sunt prinse și scrierile spațiate, ca s.c.a.m.",
       "bannedWordsPlaceholder": "țeapă\nrug pull",
       "blockLinks": "Blochează linkurile",
-      "blockLinksHint": "Linkuri externe și invitații Telegram/Discord. Linkurile Riftn funcționează în continuare.",
       "repeats": "Blochează repetările",
-      "repeatsHint": "Împiedică pe cineva să trimită același rând din nou în 10 minute.",
       "flood": "Anti-flood",
-      "floodHint": "Cel mult {{max}} mesaje la fiecare {{seconds}} s de persoană.",
       "noAccess": "Doar proprietarul și administratorii pot schimba aceste setări.",
       "saveFailed": "Nu s-a putut salva. Încearcă din nou.",
       "saveWords": "Salvează cuvintele",
@@ -7466,10 +7433,8 @@
     "changeBanner": "Schimbă bannerul",
     "changeAvatar": "Schimbă imaginea",
     "buyBot": {
-      "title": "Bot de cumpărări",
       "any": "Orice sumă",
       "enabled": "Postează alerte de cumpărare",
-      "hint": "Postează fiecare cumpărare de ${{symbol}} în acest chat, la aproximativ un minut după ce are loc.",
       "minUsd": "Cea mai mică cumpărare postată",
       "noToken": "Leagă un token din antetul grupului (editează, apoi Ticker) și fiecare cumpărare apare în acest chat.",
       "unsupported": "${{symbol}} este pe un lanț sau tip de pool pe care botul de cumpărări nu îl urmărește încă. Suportate: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism și Avalanche (pooluri de tip Uniswap v2/v3)."
@@ -11150,16 +11115,12 @@
     },
     "checklist": {
       "title": "Început",
-      "subtitle": "Câțiva pași scurți pentru a vă configura pe Riftn.",
       "progress": "{{done}} din {{total}} finalizat",
-      "go": "Du-mă acolo",
       "done": "Marchează ca finalizat",
-      "skip": "Sari peste acest pas",
       "dismiss": "Ascunde pașii de început",
       "reopen": "Deschide ghidul",
       "finishedTitle": "Acesta este tot — bine făcut.",
-      "finishedBody": "Vă mulțumim că ne-ați spus cum a decurs fiecare pas. Răspunsurile dumneavoastră ajung direct la persoanele care construiesc acest lucru.",
-      "chip": "Început"
+      "finishedBody": "Vă mulțumim că ne-ați spus cum a decurs fiecare pas. Răspunsurile dumneavoastră ajung direct la persoanele care construiesc acest lucru."
     },
     "rating": {
       "question": "A fost ușor?",
@@ -11566,7 +11527,6 @@
     "app": {
       "newDesign": "Design nou",
       "yourDesigns": "Designurile tale",
-      "noDesigns": "Designurile pe care le creezi sunt salvate pe acest telefon și apar aici.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Poveste",
       "aspectPost": "Postare",
@@ -15864,21 +15824,14 @@
   "liveStudio": {
     "controls": {
       "title": "Comenzi rapide",
-      "intro": "Pentru mijlocul fluxului. Fiecare comutator este valabil pentru toată lumea care urmărește, în aplicație și în OBS, până când îl întoarceți.",
       "alertsPaused": "Întrerupe alertele",
-      "alertsPausedHint": "Nu există alerte privind cadourile, respectarea sau regulile pe ecran. Contoarele, obiectivele și caseta de chat continuă.",
       "soundsMuted": "Dezactivați sunetul alertei",
-      "soundsMutedHint": "Regulile tale nu mai redă sunete.",
       "readAloudMuted": "Oprire citire cu voce tare",
-      "readAloudMutedHint": "Mesajele cadou și liniile de reguli nu mai sunt citite.",
       "failed": "Comutatorul nu s-a schimbat. Încearcă din nou."
     },
     "title": "Studio live",
-    "subtitle": "Alerte și widget-uri pentru fluxurile dvs.",
-    "intro": "Tot ceea ce adăugați aici apare peste fluxurile dvs. pentru fiecare vizualizator din aplicația Riftn — indiferent dacă accesați live de pe telefon, browser, o cartelă de captură sau un codificator.",
     "open": "Deschide Live Studio",
     "settingsLinkTitle": "Alerte și widget-uri",
-    "settingsLinkBody": "Alerte de recompense, obiective și multe altele pe fluxurile tale, configurate în Live Studio.",
     "preview": "Previzualizare",
     "landscape": "Peisaj",
     "portrait": "Portret",
@@ -15890,7 +15843,6 @@
     "visible": "Afișează în flux",
     "remove": "Elimină widgetul",
     "settings": "Setări",
-    "selectHint": "Selectați un widget pentru a-l modifica.",
     "noSettings": "Acest widget nu are nimic de configurat.",
     "test": "Alerte de testare",
     "testHint": "Alertele de testare sunt redate aici și nicăieri altundeva. Spectatorii nu le văd niciodată.",
@@ -15934,30 +15886,6 @@
       "streamer_level": "Nivel streamer",
       "tip_jar": "Borcan de cadouri"
     },
-    "hints": {
-      "spin_wheel": "Unde se învârt roțile din regulile tale",
-      "tip_alert": "Celebrează fiecare sugestie, proporțională cu nivelul ei",
-      "follow_alert": "Arată fiecare nou urător",
-      "subscribe_alert": "Arată fiecare nou abonat",
-      "share_alert": "Arată când cineva partajează difuzarea ta",
-      "join_alert": "Bine ați venit, fiecare vizionar, pe măsură ce ajung",
-      "goal_bar": "Urmează sugestiile sau urătorii către un obiectiv",
-      "top_supporters": "Cele mai mari sugestoare din această difuzare",
-      "viewer_count": "Câte persoane te privesc",
-      "text": "O linie de text sau un subtitlu inferior",
-      "frame": "O margine în jurul difuzării tale",
-      "stream_timer": "Afișează de cât timp transmiteți",
-      "reaction_counter": "Contorizează fiecare reacție pe care o primește difuzarea dvs.",
-      "event_feed": "Cele mai recente cadouri, adepți, abonați și persoane care vă împărtășesc difuzarea",
-      "chat_box": "Afișează mesajele de chat ale difuzării pe ecran",
-      "ticker": "Un rând din propriul text care se derulează pe ecran",
-      "rule_alert": "Unde apar alertele regulilor tale",
-      "poll": "Sondajul dvs. live, cu un buton de vot pentru fiecare opțiune",
-      "subathon_timer": "O numărătoare inversă pe care cadourile, abonamentele și abonamentele o resping",
-      "points_board": "Spectatorii dvs. de top după puncte de la vizionarea și oferirea de cadouri",
-      "streamer_level": "Nivelul dvs. de streamer și dunga săptămânală, din profilul dvs.",
-      "tip_jar": "Un borcan care se umple pe măsură ce cadourile plătite vin"
-    },
     "fields": {
       "style": "Stil",
       "celebration": "Celebrare",
@@ -15996,12 +15924,9 @@
     "obs": {
       "title": "Folosește cu OBS",
       "connected": "OBS conectat",
-      "notConnected": "OBS nu este conectat",
       "showIn": "Arată widget-urile tale",
       "inApp": "În aplicația Riftn",
-      "inAppHint": "Fiecare vizionare din aplicație le desenează peste stream-ul tău. Funcționează de pe telefon, browser, o cardă de captură sau OBS și nu îți costă nimic.",
       "inVideo": "În videoclipul meu (OBS)",
-      "inVideoHint": "OBS le \"arde\" în imaginea ta, așa că sunt în replay-uri și oriunde este vizionat stream-ul.",
       "warnDoubles": "Overlay-ul tău OBS este conectat, dar widget-urile sunt setate să apară și în aplicația Riftn, așa că vizionarii văd fiecare alertă de două ori.",
       "switchToVideo": "Arată-le în videoclipul meu în schimb",
       "warnNoObs": "Nicio suprapunere OBS nu este conectată în acest moment. Până când nu adaugi sursa browserului, spectatorii nu vor vedea widget-urile tale.",
@@ -16020,7 +15945,6 @@
       "wheelHint": "Între 2 și 12. Riftn alege unde se oprește roata, astfel încât toți cei care urmăresc să vadă același rezultat. Utilizați {result} într-o alertă, citire cu voce tare sau acțiune de chat pentru a o numi.",
       "test": "Testează",
       "title": "Reguli",
-      "intro": "Când se întâmplă ceva în fluxul dvs., Riftn face ceea ce alegeți: afișează o alertă, redă un sunet, citește ceva cu voce tare, postează în chat sau vă spune Discord.",
       "add": "Adaugă o regulă",
       "limit": "Ai atins limita de {{count}} reguli.",
       "loadFailed": "Regulile tale nu au putut fi încărcate. Reîmprospătează pagina pentru a încerca din nou.",
@@ -16141,7 +16065,6 @@
       "votes_one": "{{count}} vot",
       "votes_other": "{{count}} voturi",
       "replaceHint": "Începerea unui nou sondaj îl închide pe cel deschis.",
-      "widgetHint": "Afișează sondajul live. În aplicația Riftn, spectatorii ating o opțiune de vot; în OBS le spune oamenilor să tasteze {{command}} și un număr în chat.",
       "sample": {
         "a": "Ceva nou",
         "b": "Un vechi favorit",
@@ -16150,19 +16073,16 @@
     },
     "moderation": {
       "title": "Moderarea chatului",
-      "intro": "Reguli pentru chat sub toate difuziunile tale. Ele nu ajung niciodată în chat-ul principal Riftn: cineva pe care îl interziici aici poate încă să vorbească oriunde altundeva.",
       "loadFailed": "Setările tale de moderare nu au putut fi încărcate. Reîncărcă pagina pentru a încerca din nou.",
       "save": "Salvează regulile chatului",
       "saved": "Regulile chatului au fost salvate.",
       "saveFailed": "Această schimbare nu a putut fi salvată.",
       "slowMode": "Mod slow",
-      "slowModeHint": "Cât de mult trebuie să aștepte fiecare vizionare între mesaje. Tu și moderatorii tăi nu așteptați.",
       "off": "Oprit",
       "seconds_one": "{{count}} secundă",
       "seconds_other": "{{count}} secunde",
       "followersOnly": "Doar abonați",
       "subscribersOnly": "Doar abonați",
-      "subscribersOnlyHint": "Suprascrie \"doar abonați\".",
       "bannedWords": "Cuvinte interzise",
       "bannedWordsHint": "Separați cu virgule. Scrie un cuvânt literă cu literă nu îl ocolește.",
       "wordAction": "Când cineva folosește unul",
@@ -16195,7 +16115,6 @@
     },
     "subathon": {
       "title": "Subatonul",
-      "intro": "O numărătoare inversă pentru fluxul dvs. Fiecare cadou plătit, urmărire și abonament adaugă timp, astfel încât camera să te țină în viață.",
       "secondsPerThousand": "Secunde adăugate la 1.000 tokenuri înzestrați",
       "secondsPerFollow": "Secunde adăugate per urmărire",
       "secondsPerSubscribe": "Secunde adăugate per abonament",
@@ -16207,14 +16126,12 @@
       "stop": "Oprește",
       "addFive": "Adaugă 5 minute",
       "removeFive": "Decolați 5 minute",
-      "failed": "Asta nu a funcționat. Încearcă din nou.",
-      "widgetHint": "Afișează numărătoarea inversă pentru subaton. Porniți-l din panoul Subathon din Live Studio."
+      "failed": "Asta nu a funcționat. Încearcă din nou."
     },
     "points": {
       "title": "Spectatori fideli",
       "intro": "Spectatorii câștigă un punct pentru fiecare minut în care te urmăresc și unul pentru fiecare 100 tokenuri pe care îl oferă cadou. Chat-ul și reacțiile nu câștigă nimic, astfel încât punctele nu pot fi câștigate.",
-      "empty": "Încă nu există puncte. Ele se acumulează pe măsură ce oamenii privesc și dăruiesc.",
-      "widgetHint": "Adăugați widgetul Vizitatori fideli pentru a afișa această listă în flux."
+      "empty": "Încă nu există puncte. Ele se acumulează pe măsură ce oamenii privesc și dăruiesc."
     },
     "destinations": {
       "platform": "Platformă",
@@ -16230,7 +16147,6 @@
         "connecting": "Se conectează"
       },
       "title": "Destinații multistream",
-      "intro": "Intră live pe Riftn o singură dată și îți trimitem streamul gratuit pe fiecare platformă activată aici. Pornește la câteva secunde după ce intri live.",
       "add": "Adaugă destinație",
       "empty": "Încă nu există destinații. Adaugă Twitch, YouTube, Kick sau orice server RTMP.",
       "server": "URL-ul serverului",
@@ -16750,7 +16666,6 @@
       "day": "Zi",
       "month": "Luna",
       "year": "Anul",
-      "sub": "Ziua ta de naștere rămâne privată. Alege un aspect, îl poți schimba oricând.",
       "birthday": "Data nașterii",
       "pick": "Alege ziua de naștere",
       "invalid": "Introdu data completă a nașterii.",
@@ -16759,12 +16674,10 @@
     },
     "name": {
       "title": "Numele meu",
-      "placeholder": "Numele meu",
-      "sub": "Acesta este numele pe care îl văd oamenii la postările tale."
+      "placeholder": "Numele meu"
     },
     "card": {
       "name": "Numele meu",
-      "followers": "urmăritori",
       "interests": "Interesele tale",
       "following": "urmărești"
     },
@@ -16791,33 +16704,25 @@
     "preview": "Previsualizare",
     "username": {
       "title": "@username-ul tău",
-      "sub": "Litere, cifre și liniuțe de subliniere. Îl poți schimba mai târziu.",
       "yours": "@{{name}} este al tău"
     },
     "photo": {
       "title": "Fotografia ta",
-      "sub": "Opțional. Oamenii urmăresc mai repede o față.",
       "choose": "Alege o fotografie",
       "change": "Alege alta"
     },
     "interests": {
-      "title": "Interesele tale",
-      "sub": "Alege cel puțin 3. Vor apărea primele în categoriile tale."
+      "title": "Interesele tale"
     },
     "people": {
       "title": "Oamenii tăi",
-      "sub": "Atinge pentru a urmări. Postările lor îți umplu fluxul Urmărești.",
-      "empty": "Nicio sugestie acum. În Explorează găsești mai mulți oameni.",
       "followers": "{{count}} urmăritori"
     },
     "done": {
-      "title": "Arăți bine, {{name}}",
-      "sub": "Toată lumea vede acest card de azi.",
-      "eyebrow": "Profil activ"
+      "title": "Arăți bine, {{name}}"
     },
     "enter": "Intră în Riftn",
     "pickMore": "Mai alege {{count}}",
-    "cardHint": "Așa te vor vedea oamenii",
     "followFailed": "Nu s-a putut urmări. Încearcă din nou."
   },
   "tokenPayments": {

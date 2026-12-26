@@ -55,6 +55,8 @@ export default function EnhanceSheet({
     if (!visible) { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }
   }, [visible]);
 
+  const toMenu = useCallback(() => { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }, []);
+
   const pickLanguage = useCallback(
     (code: string) => {
       onClose();
@@ -78,6 +80,7 @@ export default function EnhanceSheet({
     <GlassModal
       visible={visible}
       onClose={onClose}
+      onBack={styleView || langView || suggestView ? toMenu : undefined}
       presentation="bottom" dragFromContent
       maxHeight="60%"
       blurIntensity={40}
@@ -86,7 +89,7 @@ export default function EnhanceSheet({
         <View className="px-4 pb-3 border-b border-white/10">
           {(styleView || langView || suggestView) && (
             <TouchableOpacity
-              onPress={() => { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }}
+              onPress={toMenu}
               activeOpacity={0.7}
               className="flex-row items-center mb-2"
               accessibilityRole="button"

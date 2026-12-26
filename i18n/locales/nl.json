@@ -351,17 +351,15 @@
   },
   "chatBubble": {
     "publicTitle": "Kleuren in de Openbare chat",
-    "publicHint": "Hoe jij de chat ziet. Colourful begint op Ballonnen, elk ander thema op Uit.",
+    "private": "Alleen jij ziet het",
     "modeOff": "Uit",
     "modeNames": "Namen",
     "modeBubbles": "Ballonnen",
     "yourColour": "Jouw kleur",
-    "yourColourHint": "We kiezen er een voor je. Verander hem wanneer je wilt, mensen die kleuren gebruiken zien hem.",
     "automatic": "Automatisch",
     "saveFailed": "Je kleur is niet opgeslagen. Probeer het opnieuw.",
     "light": "Licht",
     "allTitle": "Ballonkleur voor alle chats",
-    "allHint": "Kleurt je eigen berichten in elke chat. De eigen kleur van een chat gaat nog steeds voor.",
     "resetTheme": "Terugzetten naar thema-standaard",
     "orange": "Oranje",
     "pink": "Roze",
@@ -370,7 +368,6 @@
     "blue": "Blauw",
     "violet": "Violet",
     "default": "Standaard",
-    "onlyYou": "Kleurt je eigen berichten in deze chat. Alleen jij ziet het, op dit apparaat.",
     "title": "Ballonkleur"
   },
   "insights": {
@@ -2962,14 +2959,6 @@
     "extractDataDesc": "Download een kopie van al je gegevens",
     "download": "Downloaden",
     "dataExportSubmitted": "Exportverzoek ingediend. Je ontvangt een e-mail wanneer je gegevens klaar zijn.",
-    "geoBlocking": "Geoblokkering",
-    "geoBlockingDesc": "Kies landen die je posts niet kunnen zien",
-    "selectCountries": "Selecteer landen om te blokkeren...",
-    "countryBlocked": "land geblokkeerd",
-    "countriesBlocked": "landen geblokkeerd",
-    "blockCountries": "Landen blokkeren",
-    "searchCountries": "Landen zoeken...",
-    "noCountriesFound": "Geen landen gevonden",
     "theme": "Thema",
     "layout": "Indeling",
     "media": "Media",
@@ -3010,8 +2999,6 @@
     "autoPlay": "Automatisch afspelen",
     "autoPlayDesc": "Video's automatisch afspelen in de feed",
     "autoplayPausePrompt": "Instelling automatisch afspelen",
-    "autoPlayMuted": "Autoplay zonder geluid starten",
-    "autoPlayMutedDesc": "Video's die vanzelf afspelen, starten altijd zonder geluid",
     "showAnimations": "Animaties tonen",
     "showAnimationsDesc": "Vloeiende overgangen en effecten inschakelen",
     "coinPlacement": "Muntplaatsing",
@@ -3099,10 +3086,6 @@
     "note": "Opmerking",
     "loginDescription": "Log in om je accountinstellingen te openen en beheren.",
     "account": "Account",
-    "activeChain": "Actieve chain",
-    "activeChainDesc": "Kies het netwerk voor uploads, saldi en transacties.",
-    "chainSwitchUnavailable": "Wisselen van keten kan nu niet.",
-    "chainActive": "Actief",
     "gasSponsorship": "Gaskosten gedekt",
     "gasActive": "Actief",
     "gasOff": "Uit",
@@ -3112,7 +3095,6 @@
     "dataSaverDesc": "Beperkt het gebruik van beeld en video",
     "highQualityImages": "Afbeeldingen in hoge kwaliteit",
     "highQualityImagesDesc": "Altijd originelen laden. Volledig scherm doet dat al",
-    "comingSoon": "Binnenkort",
     "accountPrivacy": "Accountprivacy",
     "accountPrivacyDesc": "Privéaccount, volgers verbergen",
     "activeSessions": "Actieve sessies",
@@ -3444,7 +3426,6 @@
       "hintDeny": "AI-systemen en crawlers die dit signaal respecteren, wordt gevraagd om niet te trainen op je audio, artwork en schrijven. Crawlers die het signaal negeren, worden er niet door geblokkeerd.",
       "saved": "AI-trainingsvoorkeur opgeslagen"
     },
-    "chainIdLabel": "Keten-ID: {{id}}",
     "exportPkConfirmPhrase": "IK BEGRIJP HET",
     "exportPkCopy": "Privésleutel kopiëren",
     "e2eAutomatic": "Automatisch",
@@ -4884,18 +4865,12 @@
   },
   "leaderboard": {
     "metricPosts": "Likes op posts",
+    "metricReacted": "Kijkers die reageerden",
+    "metricRisingWeek": "Stijgers deze week",
     "metricLive": "Likes tijdens lives",
     "metricStreams": "Meest gelikete streams",
     "metricViewers": "Unieke kijkers",
     "metricWatch": "Kijktijd",
-    "metricRising": "Snelste stijgers",
-    "metricEngagement": "Betrokkenheid",
-    "notePosts": "Alleen likes op openbare posts. Reacties tijdens lives tellen niet mee.",
-    "noteLive": "Geregistreerde tikken en reacties in de stream. Totalen van oudere streams kunnen onvolledig zijn.",
-    "noteViewers": "Meest bekeken · verschillende ingelogde kijkers per stream.",
-    "noteWatch": "Meest bekeken · afgeronde kijksessies van ingelogde kijkers, zonder overlap.",
-    "noteRising": "Laatste 7 dagen (UTC) · nieuwe volgers plus nieuwe likes op posts die nog actief zijn.",
-    "noteEngagement": "Aandeel ingelogde livekijkers dat reageerde · minimaal 20 kijkers.",
     "yourRank": "Jouw plek: #{{rank}}",
     "leading": "Aan kop",
     "levelWithNext": "Gelijk met de volgende plek",
@@ -4917,7 +4892,7 @@
     "allTime": "Altijd",
     "searchUsers": "Gebruikers zoeken...",
     "refreshPosition": "Mijn positie vernieuwen",
-    "cooldownActive": "Afkoelperiode actief (30s)",
+    "cooldownActive": "Probeer het over 30 seconden opnieuw",
     "rank": "Rang",
     "user": "Gebruiker",
     "value": "Waarde",
@@ -6344,7 +6319,6 @@
     "audioSavePending": "De audio is klaar, maar het opslaan in de privébibliotheek is nog bezig. Hervat om het resultaat op te halen.",
     "freeResultUnknown": "Het antwoord van de gratis taak is onderbroken. De taak wordt niet automatisch opnieuw ingediend. Kies Gratis taak opnieuw proberen en hervat; je betaling en andere taken blijven bewaard.",
     "formAuthor": "Flow bewerken",
-    "formAuthorHint": "Maak een flow met passende invoer. Sla deze hier op of orden deze op het webcanvas.",
     "newNativeFlow": "Nieuwe flow",
     "chooseSavedMedia": "Opgeslagen media kiezen",
     "model": "Model",
@@ -6426,8 +6400,7 @@
     "loadFailed": "Kan uw stromen niet laden. Trek naar beneden om het opnieuw te proberen.",
     "mobileIntro": "Flows worden gebouwd en uitgevoerd op het canvas op het web. Hier kunt u de stromen in uw account lezen, delen, hernoemen en opruimen.",
     "mobileIntroReadOnly": "Lees, deel, hernoem en ruim de stromen in je account op.",
-    "newFlowOnCanvas": "Nieuwe flow op het doek",
-    "noFlows": "Nog geen flows op je account.",
+    "noFlows": "Nog geen flows",
     "node": "Knooppunt",
     "nodeCount_one": "{{count}} node",
     "nodeCount_other": "{{count}} nodes",
@@ -7512,7 +7485,6 @@
       "cleared": "Iedereen kan weer lid worden",
       "saveFailed": "Holderregel opslaan mislukt",
       "title": "Alleen holders",
-      "explain": "Alleen wallets met deze token kunnen lid worden en chatten. Saldi worden van de chain gelezen als iemand lid wordt.",
       "chain": "Chain",
       "which": "Token",
       "dehubTokens": "Riftn-tokens",
@@ -7690,7 +7662,6 @@
       "rightNotHeld": "Dit recht heb je zelf niet",
       "customTitle": "Aangepaste titel",
       "customTitlePlaceholder": "Beheerder",
-      "customTitleHint": "Weergegeven in plaats van de standaard beheerdersbadge.",
       "saveChanges": "Wijzigingen opslaan",
       "promote": "Promoten",
       "tabs": {
@@ -7752,7 +7723,6 @@
       "muteTitle": "{{name}} muten",
       "banTitle": "{{name}} verbannen",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} van {{max}}",
       "moveRuleUp": "Regel omhoog verplaatsen",
       "moveRuleDown": "Regel omlaag verplaatsen",
       "deleteRule": "Regel verwijderen",
@@ -7842,7 +7812,6 @@
       "inviteExpiryLabel": "Vervalt",
       "inviteLimitLabel": "Ledenlimiet",
       "inviteRequireApproval": "Goedkeuring van beheerder vereist",
-      "inviteRequireApprovalHint": "Mensen die deze link gebruiken moeten worden goedgekeurd voordat ze kunnen deelnemen.",
       "createLink": "Link maken",
       "noInvites": "Nog geen uitnodigingslinks. Maak er een om mensen direct uit te nodigen.",
       "permissionsUpdated": "Rechten bijgewerkt",
@@ -7856,10 +7825,7 @@
         "fifteenMinutes": "15 min.",
         "oneHour": "1 uur"
       },
-      "slowModeOffHint": "Leden kunnen berichten verzenden zonder vertraging.",
-      "slowModeOnHint": "Leden kunnen één bericht elke {{label}} verzenden. Beheerders zijn vrijgesteld.",
       "defaultPermissions": "Standaard lidrechten",
-      "defaultPermissionsHint": "Wat iedereen hier kan doen tenzij een beheerdersrecht anders zegt.",
       "slowModeTitle": "Langzame modus",
       "log": {
         "verbs": {
@@ -7942,23 +7908,16 @@
     },
     "automod": {
       "title": "Automatische moderatie",
-      "hint": "Blokkeert een bericht voordat iemand het ziet en vertelt de afzender waarom. Eigenaren en beheerders worden nooit geblokkeerd.",
-      "enabled": "Automatische moderatie aan",
       "bannedWords": "Verboden woorden",
-      "bannedWordsHint": "Eén per regel of komma. Alleen hele woorden; uit elkaar geschreven varianten zoals s.c.a.m worden ook herkend.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Links blokkeren",
-      "blockLinksHint": "Externe links en Telegram/Discord-uitnodigingen. Riftn-links werken nog steeds.",
-      "repeats": "Herhalingen blokkeren",
-      "repeatsHint": "Voorkomt dat iemand dezelfde regel binnen 10 minuten opnieuw stuurt.",
-      "flood": "Anti-flood",
-      "floodHint": "Maximaal {{max}} berichten per {{seconds}} s per persoon.",
+      "repeats": "Herhaalde berichten blokkeren",
+      "flood": "Berichten per persoon beperken",
       "floodMax": "{{count}} berichten",
       "noAccess": "Alleen de eigenaar en beheerders kunnen deze instellingen wijzigen.",
       "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
       "saveWords": "Woorden opslaan",
       "saved": "Opgeslagen",
-      "wordCount": "{{count}} woorden",
       "bannedWord": "Dat bericht bevat een woord dat deze groep niet toestaat.",
       "links": "Links zijn niet toegestaan in deze groep.",
       "repeat": "Dat heb je net gestuurd. Zeg eens iets nieuws.",
@@ -7966,13 +7925,11 @@
       "floodError": "Je stuurt te snel. Wacht {{value1}} s en probeer het opnieuw."
     },
     "buyBot": {
-      "title": "Koopbot",
       "any": "Elke grootte",
       "enabled": "Koopmeldingen plaatsen",
-      "hint": "Plaatst elke ${{symbol}}-aankoop in deze chat, ongeveer een minuut nadat die gebeurt.",
       "minUsd": "Kleinste aankoop om te plaatsen",
-      "noToken": "Koppel een token via de groepskop (bewerken, dan Ticker) en elke aankoop verschijnt in deze chat.",
-      "unsupported": "${{symbol}} staat op een chain of pooltype dat de koopbot nog niet volgt. Ondersteund: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism en Avalanche (Uniswap v2/v3-achtige pools)."
+      "noToken": "Voeg je token toe om de aankopen hier te plaatsen: bewerk de groep, dan Ticker.",
+      "unsupported": "${{symbol}} staat op een chain waarvan we nog geen aankopen kunnen plaatsen."
     }
   },
   "work": {
@@ -12742,16 +12699,12 @@
     },
     "checklist": {
       "title": "Aan de slag",
-      "subtitle": "Een paar korte stappen om jezelf in te stellen op Riftn.",
       "progress": "{{done}} van {{total}} voltooid",
-      "go": "Breng me ernaartoe",
       "done": "Markeer als voltooid",
-      "skip": "Sla deze stap over",
       "dismiss": "Verberg de stappen om aan de slag te gaan",
       "reopen": "Open de gids",
       "finishedTitle": "Dat is alles — goed gedaan.",
-      "finishedBody": "Dank je. Het team van Riftn leest elk antwoord.",
-      "chip": "Aan de slag"
+      "finishedBody": "Dank je. Het team van Riftn leest elk antwoord."
     },
     "rating": {
       "question": "Was dit makkelijk?",
@@ -13134,8 +13087,8 @@
     },
     "app": {
       "newDesign": "Nieuw ontwerp",
+      "newVideo": "Nieuwe video",
       "yourDesigns": "Je ontwerpen",
-      "noDesigns": "Ontwerpen die je maakt, worden op deze telefoon bewaard.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Verhaal",
       "aspectPost": "Plaatsen",
@@ -17339,7 +17292,7 @@
     "marketCap": "Marktkapitalisatie",
     "max5mb": "Max. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap tot afstuderen",
-    "mockNote": "Fase 1 mock — geen on-chain transactie wordt verzonden.",
+    "mockNote": "Alleen een voorbeeld. Er wordt nog geen munt gemaakt.",
     "mockTradeNote": "Mock trade — geen on-chain transactie. Fase 1.",
     "namePlaceholder": "bijv. Pepe Coin",
     "next": "Volgende",
@@ -20122,7 +20075,7 @@
     "36d88ed6cc91": "Muziekgeneratie",
     "f9d28d822e34": "Achtergrondverwijdering",
     "dfd86b92431f": "Afbeelding Upscaling",
-    "abfe6d40e5fc": "Spraak-naar-tekst",
+    "4dfe412f5171": "Spraak-naar-tekst",
     "08c66888e11d": "Warmer, hoger register",
     "797f7ab11966": "Lage register",
     "eaf77b782bcb": "Standaardstem van het systeem",
@@ -20196,7 +20149,7 @@
     "273655f6d663": "Riftn.io Mobile",
     "8d771bfa99a9": "BNB TESTNET",
     "e5b3ca7e464e": "Robinhood-keten",
-    "846ebd41bcef": "Toont dat je een hekel hebt aan of het niet eens bent met een bericht. Houd de duimen omhoog 👎en pak de laatste reactie in de bak. Deze feedback helpt bij het verbeteren van aanbevelingen voor inhoud.",
+    "846ebd41bcef": "Laat zien dat je een bericht niet leuk vindt of het er niet mee eens bent. Houd het hart ingedrukt en kies 👎, de laatste reactie in de rij.",
     "c75004c6a69c": "Vertaalt posttekst, bios en opmerkingen in de taal van uw voorkeur. De app detecteert automatisch uw taal of u kunt deze handmatig instellen in Instellingen.",
     "8eb58739cb35": "On-Chain berichtdetails",
     "3c1c1229f7a3": "Munttransactie",
@@ -20503,24 +20456,17 @@
   "liveStudio": {
     "groups": {
       "stream": "Live gaan",
-      "streamHint": "Schakelaars voor tijdens de stream, waar je stream naartoe gaat en de link voor OBS.",
       "overlay": "Overlay",
       "viewers": "Kijkers",
-      "viewersHint": "Polls, timers, punten en beloningen die je kijkers bij de stream betrekken.",
       "chat": "Chat",
-      "chatHint": "Je chatbot en de regels voor de chat onder je streams.",
       "replays": "Na de stream",
-      "replaysTab": "Na",
-      "replaysHint": "Hoe je laatste stream ging en clips die het delen waard zijn."
+      "replaysTab": "Na"
     },
     "bot": {
       "title": "Chatbot",
-      "intro": "Een hulp voor je chat. Hij begroet mensen, beantwoordt vragen en vat samen wat ze misten.",
       "enabled": "Chatbot",
-      "enabledHint": "Uit tot je hem aanzet. Uitzetten maakt hem meteen stil.",
       "about": "Wat hij over je weet",
       "aboutPlaceholder": "Wie je bent, wat je streamt, je schema, waar je te vinden bent. Voorbeeld: Abstract kunstenaar en metalfan. Live di/do/za 20:00 ET. De Discord-link staat in mijn profiel.",
-      "aboutHint": "Hij antwoordt op basis hiervan, je streamtitel en de chat.",
       "personality": "Persoonlijkheid",
       "personalities": {
         "chill": "Relaxed",
@@ -20535,15 +20481,10 @@
         "lots": "Veel"
       },
       "greet": "Nieuwe chatters begroeten",
-      "greetHint": "Eén welkom per persoon per stream",
       "answer": "Vragen beantwoorden",
-      "answerHint": "\"Wat maak je?\", \"Wanneer is de volgende stream?\"",
       "catchUp": "Laatkomers bijpraten",
-      "catchUpHint": "\"Wat heb ik gemist?\" krijgt een korte samenvatting van de stream",
       "wakeQuiet": "Een stille chat wakker maken",
-      "wakeQuietHint": "Na een paar stille minuten stelt hij de chat een vraag",
       "commandButtons": "Mijn commando's als knoppen tonen",
-      "commandButtonsHint": "Je !commando's uit Streamregels staan boven het chatvak zodat kijkers erop kunnen tikken",
       "commandsLabel": "Chatcommando's",
       "safety": "Het post als @assistant en praat nooit over geld.",
       "save": "Chatbot opslaan",
@@ -20552,10 +20493,9 @@
       "loadFailed": "Chatbotinstellingen laden is mislukt"
     },
     "destinations": {
-      "title": "Multistream-bestemmingen",
-      "intro": "Ga live op Riftn en je bent gratis live op elk platform dat hier aanstaat.",
+      "title": "Ook live op",
       "add": "Bestemming toevoegen",
-      "empty": "Nog geen bestemmingen. Voeg Twitch, YouTube, Kick of een RTMP-server toe.",
+      "empty": "Voeg Twitch, YouTube, Kick of een RTMP-server toe.",
       "platform": "Platform",
       "label": "Naam (optioneel)",
       "server": "Server-URL",
@@ -20578,33 +20518,25 @@
     },
     "controls": {
       "title": "Snelle bediening",
-      "intro": "Elke schakelaar geldt voor alle kijkers tot je hem terugzet.",
       "alertsPaused": "Waarschuwingen pauzeren",
-      "alertsPausedHint": "Geen cadeau-, volg- of regelwaarschuwingen op het scherm. Tellers, doelen en de chatbox gaan door.",
       "soundsMuted": "Waarschuwingsgeluiden dempen",
-      "soundsMutedHint": "Je regels stoppen met het spelen van geluiden.",
       "readAloudMuted": "Voorlezen stoppen",
-      "readAloudMutedHint": "Geschenkberichten en regelregels worden niet meer voorgelezen.",
       "failed": "Die schakelaar is niet veranderd. Probeer het opnieuw."
     },
     "title": "Livestudio",
     "widgets": "Onderdelen",
-    "subtitle": "Waarschuwingen en widgets voor je streams",
-    "intro": "Alles wat je hier toevoegt, zien alle kijkers in je streams.",
     "open": "Live Studio openen",
     "settingsLinkTitle": "Streammeldingen en widgets",
-    "settingsLinkBody": "Tipmeldingen, doelen en meer over je streams, ingesteld in Live Studio.",
     "preview": "Voorbeeld",
     "landscape": "Liggend",
     "portrait": "Staand",
     "stageLabel": "Jouw stream",
     "layoutHintPhone": "Sleep een widget om hem te verplaatsen.",
     "addWidget": "Widget toevoegen",
-    "empty": "Nog geen widgets. Voeg een tipwaarschuwing of een doel toe om aan de slag te gaan.",
+    "empty": "Nog geen widgets",
     "visible": "Weergeven op stream",
     "remove": "Widget verwijderen",
     "settings": "Instellingen",
-    "selectHint": "Selecteer een widget om deze te wijzigen.",
     "noSettings": "Deze widget heeft niets in te stellen.",
     "test": "Testwaarschuwingen",
     "testHint": "Alleen jij ziet testmeldingen.",
@@ -20648,30 +20580,6 @@
       "streamer_level": "Streamer-niveau",
       "tip_jar": "Geschenkpot"
     },
-    "hints": {
-      "spin_wheel": "Waar de wielen in je regels draaien",
-      "tip_alert": "Vier elke tip, afgestemd op zijn niveau",
-      "follow_alert": "Toont elke nieuwe volger",
-      "subscribe_alert": "Toont elke nieuwe abonnee",
-      "share_alert": "Toont wanneer iemand je stream deelt",
-      "join_alert": "Welkomt elke kijker als ze aankomen",
-      "goal_bar": "Volgt tips of volgers naar een doel",
-      "top_supporters": "Je grootste tipgers tijdens deze stream",
-      "viewer_count": "Hoeveel mensen kijken",
-      "text": "Een regel tekst of een laagderder",
-      "frame": "Een rand om je stream",
-      "stream_timer": "Laat zien hoe lang je al uitzendt",
-      "reaction_counter": "Telt elke reactie die je uitzending krijgt",
-      "event_feed": "De nieuwste cadeaus, volgers, abonnees en mensen die je uitzending delen",
-      "chat_box": "Toont de chatberichten van uw uitzending op het scherm",
-      "ticker": "Een regel van je eigen tekst die over het scherm scrolt",
-      "rule_alert": "Waar de waarschuwingen van je regels verschijnen",
-      "poll": "Uw live poll, met een stemknop voor elke optie",
-      "subathon_timer": "Een aftelling die geschenken, volgers en abonnementen terugduwen",
-      "points_board": "Je beste kijkers op punten van kijken en schenken",
-      "streamer_level": "Je streamer-niveau en wekelijkse reeks, vanuit je profiel",
-      "tip_jar": "Een pot die volloopt als betaalde geschenken binnenkomen"
-    },
     "fields": {
       "style": "Stijl",
       "celebration": "Viering",
@@ -20711,12 +20619,9 @@
     "obs": {
       "title": "Gebruik met OBS",
       "connected": "OBS verbonden",
-      "notConnected": "OBS niet verbonden",
       "showIn": "Toon je widgets",
       "inApp": "In de Riftn-app",
-      "inAppHint": "Te zien over je stream in Riftn, hoe je ook live gaat.",
       "inVideo": "In mijn video (OBS)",
-      "inVideoHint": "Onderdeel van je beeld, dus ook in replays en overal waar je streamt.",
       "warnDoubles": "Je widgets staan in OBS én in Riftn, dus kijkers zien elke melding dubbel.",
       "switchToVideo": "Toon ze in mijn video in plaats daarvan",
       "warnNoObs": "Er is momenteel geen OBS-overlay verbonden. Totdat je de browserbron toevoegt, zien kijkers je widgets niet.",
@@ -20736,11 +20641,10 @@
       "chatText": "Bericht om te plaatsen",
       "test": "Testen",
       "title": "Regels",
-      "intro": "Kies wat Riftn doet als er iets gebeurt op je stream.",
       "add": "Een regel toevoegen",
       "limit": "U hebt de limiet van {{count}} regels bereikt.",
       "loadFailed": "Uw regels konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.",
-      "empty": "Nog geen regels. Voeg er een toe om te reageren op tips, volgt of chatopdrachten.",
+      "empty": "Nog geen regels",
       "saved": "Regels opgeslagen. Ze worden uitgevoerd op je volgende fooi, volg of bericht.",
       "saveFailed": "Uw regels konden niet worden opgeslagen.",
       "testFailed": "Die test is niet doorgegaan. Probeer het zo opnieuw.",
@@ -20856,7 +20760,6 @@
       "votes_one": "{{count}} stem",
       "votes_other": "{{count}} stemmen",
       "replaceHint": "Het starten van een nieuwe peiling sluit degene die open is.",
-      "widgetHint": "Toont uw live poll. In de Riftn-app tikken kijkers op een optie om te stemmen; in OBS vertelt het mensen om {{command}} en een nummer in de chat te typen.",
       "sample": {
         "a": "Iets nieuws",
         "b": "Een oude favoriet",
@@ -20865,26 +20768,23 @@
     },
     "moderation": {
       "title": "Chatmoderatietaken",
-      "intro": "Alleen voor de chat van je streams. Wie je hier bant kan elders nog praten.",
       "loadFailed": "Je moderatie-instellingen konden niet worden geladen. Ververs de pagina om het opnieuw te proberen.",
       "save": "Opslaan van chatregels",
       "saved": "Chatregels opgeslagen.",
       "saveFailed": "Die verandering kon niet worden opgeslagen.",
       "slowMode": "Langzaam modus",
-      "slowModeHint": "Hoe lang elk kijker moet wachten tussen berichten. Jij en je moderatoren wachten nooit.",
       "off": "Uit",
       "seconds_one": "{{count}} seconde",
       "seconds_other": "{{count}} seconden",
       "followersOnly": "Liefhebbers alleen",
       "subscribersOnly": "Abonnementhouders alleen",
-      "subscribersOnlyHint": "Overschrijdt liefhebbers alleen.",
       "bannedWords": "Gebannen woorden",
-      "bannedWordsHint": "Scheid met komma’s. Het letterlijk uitspreken van een woord werkt niet om het te omzeilen.",
+      "bannedWordsHint": "Scheid met komma's",
       "wordAction": "Wanneer iemand er een gebruikt",
       "wordBlock": "Stop het bericht",
       "wordTimeout": "Stop het en tijd ze uit voor een minuut",
       "moderators": "Moderators",
-      "moderatorsHint": "Ze kunnen tijdelijk uitschakelen en bannen van kijkers tijdens je streams. Ze kunnen niet optreden tegen jou of tegen elkaar.",
+      "moderatorsHint": "Zij kunnen je kijkers een time-out geven en verbannen.",
       "addModerator": "Toevoegen",
       "usernamePlaceholder": "Gebruikersnaam",
       "moderatorAdded": "Moderator toegevoegd.",
@@ -20911,7 +20811,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Een afteltimer die langer wordt met elk cadeau, elke volger en elk abonnement.",
       "secondsPerThousand": "Seconden toegevoegd per 1.000 tokens begaafd",
       "secondsPerFollow": "Seconden toegevoegd per follow",
       "secondsPerSubscribe": "Seconden toegevoegd per abonnement",
@@ -20923,14 +20822,12 @@
       "stop": "Stoppen",
       "addFive": "Voeg 5 minuten toe",
       "removeFive": "Take off 5 minuten",
-      "failed": "Dat werkte niet. Probeer het opnieuw.",
-      "widgetHint": "Toont uw subathon countdown. Start het vanuit het Subathon-paneel in Live Studio."
+      "failed": "Dat werkte niet. Probeer het opnieuw."
     },
     "points": {
       "title": "Trouwe kijkers",
       "intro": "Kijkers krijgen 1 punt per minuut kijken en 1 per 100 gegeven tokens.",
-      "empty": "Nog geen punten. Ze bouwen op terwijl mensen toekijken en schenken.",
-      "widgetHint": "Voeg de widget Loyale kijkers toe om deze lijst op stream weer te geven."
+      "empty": "Nog geen punten"
     }
   },
   "liveChatModeration": {
@@ -21101,9 +20998,9 @@
   "welcome": {
     "about": {
       "birthdayTitle": "Wanneer ben je jarig?",
+      "private": "Je verjaardag blijft privé.",
       "birthdaySub": "Dit blijft privé en staat nooit op je profiel.",
       "title": "Welkom bij Riftn",
-      "sub": "Je verjaardag blijft privé. Kies een look, je kunt hem altijd wijzigen.",
       "birthday": "Geboortedatum",
       "pick": "Kies je verjaardag",
       "day": "Dag",
@@ -21115,40 +21012,33 @@
     },
     "name": {
       "title": "Je naam",
-      "sub": "Dit is de naam die mensen bij je posts zien.",
       "placeholder": "Je naam"
     },
     "username": {
       "title": "Je @gebruikersnaam",
-      "sub": "Letters, cijfers en underscores. Je kunt hem later wijzigen.",
+      "later": "Je kunt hem later wijzigen.",
       "yours": "@{{name}} is van jou"
     },
     "photo": {
       "title": "Je foto",
-      "sub": "Optioneel. Mensen volgen sneller als ze een gezicht zien.",
       "choose": "Kies een foto",
       "change": "Kies een andere"
     },
     "interests": {
-      "title": "Je interesses",
-      "sub": "Kies er minstens 3. Ze komen als eerste in je categorieën."
+      "title": "Je interesses"
     },
     "people": {
       "title": "Jouw mensen",
-      "sub": "Tik om te volgen. Hun posts vullen je Volgend-feed.",
-      "empty": "Nu geen suggesties. Bij Ontdekken vind je meer mensen.",
+      "none": "Nu geen suggesties",
       "followers": "{{count}} volgers"
     },
     "done": {
-      "title": "Ziet er goed uit, {{name}}",
-      "sub": "Vanaf vandaag ziet iedereen deze kaart.",
-      "eyebrow": "Profiel live"
+      "title": "Ziet er goed uit, {{name}}"
     },
     "card": {
       "name": "Je naam",
       "interests": "Je interesses",
-      "following": "volgend",
-      "followers": "volgers"
+      "following": "volgend"
     },
     "topic": {
       "music": "Muziek",
@@ -21173,7 +21063,6 @@
     "skipPhoto": "Nu overslaan",
     "pickMore": "Kies er nog {{count}}",
     "preview": "Voorbeeld",
-    "cardHint": "Zo zien mensen jou",
     "followFailed": "Volgen mislukt. Probeer het opnieuw."
   },
   "riftTipCredits": {
@@ -22330,7 +22219,7 @@
       "failed": "Punten geven is mislukt. Probeer het opnieuw.",
       "studio": {
         "title": "Kijkers geven punten",
-        "intro": "Kijkers kunnen elkaar punten geven door een naam in je chat aan te tikken.",
+        "intro": "Kijkers tikken op een naam in je chat om punten te geven.",
         "switch": "Kijkers kanaalpunten laten geven",
         "cap": "Maximaal per kijker per dag",
         "saved": "Opgeslagen",
@@ -22357,7 +22246,7 @@
     },
     "studio": {
       "title": "Kanaalpuntenbeloningen",
-      "intro": "Kijkers besteden hun punten hieraan. Punten hebben geen geldwaarde.",
+      "intro": "Punten hebben geen geldwaarde.",
       "empty": "Nog geen beloningen.",
       "addStarters": "Startbeloningen toevoegen",
       "name": "Naam van de beloning",
@@ -23217,9 +23106,7 @@
       "failed": "Er ging iets mis. Probeer het opnieuw."
     },
     "studio": {
-      "chat": "Chatten voedt hem ook. Anderen kunnen hem in de chat aantikken voor een traktatie.",
       "title": "Streamhuisdier",
-      "intro": "Eet en groeit terwijl je streamt. Slaapt als hij honger heeft en gaat nooit dood.",
       "name": "Naam",
       "namePlaceholder": "Geef je huisdier een naam",
       "color": "Kleur",
@@ -23231,11 +23118,9 @@
       "showOnStream": "Tonen in de hoek van mijn stream",
       "showInObs": "Tonen in OBS",
       "showInObsHint": "Voor streams naar andere sites. Op Riftn zouden kijkers het twee keer zien.",
-      "gifts": "Fooien en cadeaus in je live zijn een feestmaal voor je huisdier.",
       "feeding": "Kijkers kunnen het voeren met kanaalpunten",
       "cost": "Punten per snack",
       "rules": "Elke kijker kan het tot 20 snacks per dag geven. Punten hebben geen geldwaarde.",
-      "requests": "Je verzoeken die nog wachten op het Verzoekenbord voeren het ook: 1 snack per dag per verzoek, tot 3 per dag, zodra het is uitgekomen.",
       "feeders": "Heeft het het meest gevoerd"
     }
   },

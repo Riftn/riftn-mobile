@@ -3,6 +3,7 @@ import { __resetDraftCacheForTests } from '../../libs/draft-cache';
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 
+jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
 jest.mock('../../components/page/tileGlass', () => ({ SceneGlass: () => null, useTileGlass: () => ({ frost: null }), useTilePane: () => undefined }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 

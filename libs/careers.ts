@@ -61,6 +61,6 @@ export function careersError(t: TFunction, error: unknown): string {
     case 'BAD_PICTURE': return t('careers.errPicture', 'That picture could not be used. Try another one.');
     case 'JOB_CLOSED': return t('careers.errClosed', 'This job is closed.');
     case 'OWN_JOB': return t('careers.errOwn', "This is your own company's job.");
-    default: return t('careers.errGeneric', 'Something went wrong. Please try again.');
+    default: return t('careers.errGeneric', 'Something went wrong. Try again.');
   }
 }

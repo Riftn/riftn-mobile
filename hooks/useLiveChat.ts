@@ -84,6 +84,8 @@ const EVENTS = {
 const CHAT_AROUND_SIZE = 40;
 /** Older messages come in bigger pages: one hard flick goes further than 20 lines. */
 const OLDER_PAGE = 60;
+/** How long an expired session may take to renew before the chat says it is not connected. */
+const RENEW_WAIT_MS = 10_000;
 
 export interface UseLiveChatReturn {
   connected: boolean;
@@ -152,11 +154,19 @@ export const useLiveChat = (
   const roomIdRef = useRef<string | undefined>(roomId);
   roomIdRef.current = roomId;
   const joinPayload = () => (roomIdRef.current ? { roomId: roomIdRef.current } : undefined);
-  const { isSignedIn } = useAuthState();
+  const { isSignedIn, isBootLoading } = useAuthState();
 
   const [connected, setConnected] = useState(false);
-  // True from the first frame, or the page opens on "not connected" before joining.
-  const [joining, setJoining] = useState(!!isSignedIn);
+  // True from the first frame, or the page opens on "not connected" before
+  // joining. Opened by a link, the app is still finding out who is signed in,
+  // and a known person's expired session takes a moment more to renew.
+  const renewing = !isSignedIn && !!user;
+  const [joining, setJoining] = useState(!!(isSignedIn || isBootLoading || renewing));
+  useEffect(() => {
+    if (isSignedIn || isBootLoading) return;
+    const timer = setTimeout(() => setJoining(false), renewing ? RENEW_WAIT_MS : 0);
+    return () => clearTimeout(timer);
+  }, [isSignedIn, isBootLoading, renewing]);
   const [messages, setMessages] = useState<LiveChatMessageData[]>([]);
   // Simulator check only (scripts/ios-nav/tour.ts creates the set): lets the
   // check change the lines the way socket events would. Never set in the app.
@@ -231,13 +241,16 @@ export const useLiveChat = (
     // waits behind the socket handshake and the token read, which on a phone
     // network is several round trips; this one is one. Whichever lands first
     // paints, and the join always has the last word.
-    loadInitialLiveChatMessages(roomId, myAddressRef.current)
+    const history = loadInitialLiveChatMessages(roomId, myAddressRef.current)
       .then((res) => {
-        if (cancelled || joinedRef.current || hasNewerRef.current || !res?.messages?.length) return;
+        if (!res?.messages?.length) return false;
+        if (cancelled || joinedRef.current || hasNewerRef.current) return true;
         setMessages(res.messages.map(normalizeMsg).filter(stillVisible).reverse());
         setHasMore(res.hasMore);
+        return true;
       })
-      .catch((e) => log.debug("History prefetch failed:", e));
+      .catch((e) => { log.debug("History prefetch failed:", e); return false; });
+    let failedTries = 0;
 
     const connect = async () => {
       const token = await getAuthToken();
@@ -278,7 +291,12 @@ export const useLiveChat = (
 
       socket.on("connect_error", (err) => {
         log.debug("Connect error:", err.message);
-        if (!cancelled) setJoining(false);
+        failedTries += 1;
+        // One failed try is ordinary on a phone network and the next follows in
+        // two seconds. "Not connected" only when there is nothing to read either.
+        void history.then((readable) => {
+          if (!cancelled && !joinedRef.current && (readable || failedTries > 1)) setJoining(false);
+        });
       });
 
       socket.on("disconnect", (reason) => {
@@ -685,7 +703,7 @@ export const useLiveChat = (
       if (await deliver(renewed)) return true;
     }
     if (signedOut || !renewed) {
-      toastError(t("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
+      toastError(t("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
     }
     return false;
   }, [roomId, requireRoom, user?.walletAddress, user?.address, stillVisible]);

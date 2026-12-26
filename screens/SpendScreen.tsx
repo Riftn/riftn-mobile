@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   statusText: { flexGrow: 1, flexShrink: 1 },
   meta: { fontSize: 13 },
   strong: { fontSize: 14, fontWeight: '600' },
-  choice: { justifyContent: 'center', minHeight: 44, borderRadius: 22, paddingHorizontal: 12 },
+  choice: { justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 12 },
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   rules: { fontSize: 14, lineHeight: 20 },
   disclaimer: { marginHorizontal: 16, fontSize: 13 },

@@ -1,4 +1,4 @@
-import { metrics, explain, scoreText, personal, type Metric, type AudienceFields } from "../libs/audience-board";
+import { metrics, scoreText, personal, type Metric, type AudienceFields } from "../libs/audience-board";
 import { rankLive, type LiveMetric } from "../libs/live-board";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -166,8 +166,7 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
             style={{ paddingHorizontal: 16, paddingTop: 2 }}
             tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: t(metrics[id]) }))}
           />
-          <Text className="mx-4 my-1 text-xs text-theme-neutrals-400">{t(explain(metric))}</Text>
-          {!!position && <Text className="mx-4 mb-1 text-sm font-semibold text-theme-neutrals-50">{position}</Text>}
+          {!!position && <Text className="mx-4 my-1 text-sm font-semibold text-theme-neutrals-50">{position}</Text>}
         </>}
         {sortCategory !== "likes" || metric !== "rising" ? <LeaderboardTimePills active={period} onSelect={onPeriodChange} /> : null}
         {sortCategory === "ogChallenge" ? <OgChallengeNote /> : null}

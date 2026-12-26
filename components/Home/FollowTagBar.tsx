@@ -72,7 +72,7 @@ export default function FollowTagBar({ tag, onClear }: { tag: string; onClear: (
           accessibilityRole="button"
           accessibilityState={{ selected: following, disabled: pending }}
           accessibilityLabel={following ? t("followedTags.unfollow", { tag: name }) : t("followedTags.follow", { tag: name })}
-          className={`ml-2 rounded-full px-3 py-1 ${following ? "border border-white/20" : "bg-white"}`}
+          className={`ml-2 rounded-lg px-3 py-1 ${following ? "border border-white/20" : "bg-white"}`}
         >
           <Text className={`text-xs font-semibold ${following ? "text-white" : "text-black"}`}>
             {following ? t("followedTags.following") : t("followedTags.follow", { tag: name })}

@@ -7,6 +7,7 @@
  */
 import React, { useMemo, useState } from "react";
 import { FlatList, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -118,7 +119,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
         </View>
       </View>
       {loading ? (
-        <View style={{ paddingTop: 40 }}><DeHubLoader /></View>
+        <PageContentSkeleton section shape="grid" columns={3} count={12} style={{ paddingTop: 12 }} />
       ) : !items.length ? (
         <PageEmpty
           icon="images"

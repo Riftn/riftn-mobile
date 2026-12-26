@@ -14,6 +14,7 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
+import ThemeSurface from "../ui/ThemeSurface";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useAuthState } from "../../context/AuthContext";
 import { useOnboarding } from "../../context/OnboardingChecklistContext";
@@ -62,10 +63,11 @@ const ReviewPromptCard: React.FC = () => {
       style={{ position: "absolute", left: 12, right: 12, bottom: TAB_BAR_CONTENT_INSET + 8 }}
     >
       <View
-        className="flex-row items-center rounded-2xl bg-theme-neutrals-800 border border-white/10 px-4 py-3"
+        className="flex-row items-center rounded-2xl border border-white/10 px-4 py-3 overflow-hidden"
         style={{ gap: 12 }}
         accessibilityRole="summary"
       >
+        <ThemeSurface radius={16} />
         <Icon name="Star" size={20} color={colors.accent} />
         <View className="flex-1">
           <Text className="text-white text-sm font-semibold">{t("reviewCard.title", "Enjoying Riftn?")}</Text>

@@ -4,6 +4,7 @@ import { Modal } from 'react-native';
 import ReactionInfoSheet from '../../components/Home/ReactionInfoSheet';
 
 const mockShowProfile = jest.fn();
+jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Pressable: 'Pressable', Modal: 'Modal', ActivityIndicator: 'ActivityIndicator',

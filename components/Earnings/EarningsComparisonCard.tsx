@@ -282,24 +282,11 @@ const EarningsComparisonCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   tilesRow: { flexDirection: "row", gap: 6, marginBottom: 12 },
-  tile: {
-    flex: 1,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-    borderRadius: 10,
-    padding: 10,
-  },
+  tile: { flex: 1 },
   tileLabel: { color: "#A6A9AC", fontSize: 12 },
   tileValue: { color: "#F9FBFF", fontSize: 15, fontWeight: "700", marginTop: 2 },
   tileSub: { color: "#A6A9AC", fontSize: 12, marginTop: 2 },
-  platformRow: {
-    backgroundColor: "rgba(255,255,255,0.02)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-    borderRadius: 10,
-    padding: 10,
-  },
+  platformRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)", paddingVertical: 10 },
   // The card's padding already insets the text; the rows only need the rule.
   minimalPlatformRow: { ...minimalRow, paddingHorizontal: 0 },
   platformTop: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -341,15 +328,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   estimatorGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
-  estimatorCell: {
-    flexBasis: "48%",
-    flexGrow: 1,
-    backgroundColor: "rgba(255,255,255,0.02)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-    borderRadius: 10,
-    padding: 10,
-  },
+  estimatorCell: { flexBasis: "48%", flexGrow: 1 },
   estimatorValue: { color: "#F9FBFF", fontSize: 13, fontWeight: "700", marginTop: 2 },
   footnote: { flexDirection: "row", gap: 8, marginTop: 12, paddingRight: 8 },
   footnoteText: { color: "#A6A9AC", fontSize: 12, lineHeight: 17, flex: 1 },

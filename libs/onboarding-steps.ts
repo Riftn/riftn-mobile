@@ -112,3 +112,13 @@ export function nextOnboardingStep(
     }) || null
   );
 }
+
+/** The step finished last, the one "Was this easy?" is about. */
+export function lastDoneStep(steps: OnboardingSteps | null | undefined): OnboardingStepId | null {
+  let last: { id: OnboardingStepId; at: string } | null = null;
+  for (const { id } of ONBOARDING_STEPS) {
+    const state = steps?.[id];
+    if (state?.done && (!last || (state.at ?? '') >= last.at)) last = { id, at: state.at ?? '' };
+  }
+  return last?.id ?? null;
+}

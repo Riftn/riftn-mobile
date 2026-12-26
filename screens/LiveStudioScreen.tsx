@@ -9,6 +9,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Animated, Easing, ScrollView, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, type RouteProp } from "@react-navigation/native";
@@ -18,7 +19,7 @@ import { useUser } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { SettingsOptionModal } from "../components/Settings/SettingsPrimitives";
@@ -66,26 +67,16 @@ const PREVIEW_STATS = { totalTips: 0, followers: 0 };
 const GROUPS = ["stream", "overlay", "viewers", "chat", "replays"] as const;
 type GroupId = (typeof GROUPS)[number];
 
-function Group({ id, title, onY, children }: { id: GroupId; title: string; onY: (id: GroupId, y: number) => void; children: React.ReactNode }) {
-  return (
-    <View onLayout={(e) => onY(id, e.nativeEvent.layout.y)} style={{ gap: 12 }}>
-      <View style={{ paddingTop: 8, paddingHorizontal: 4 }}>
-        <Text className="text-white text-[20px] font-bold">{title}</Text>
-      </View>
-      {children}
-    </View>
-  );
+// No heading of its own: the tabs in the header already say which group this is.
+function Group({ id, onY, children }: { id: GroupId; onY: (id: GroupId, y: number) => void; children: React.ReactNode }) {
+  return <View onLayout={(e) => onY(id, e.nativeEvent.layout.y)}>{children}</View>;
 }
 
 function Section({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <View className="rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 p-4 gap-3">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-white text-[15px] font-semibold">{title}</Text>
-        {right}
-      </View>
-      {children}
-    </View>
+    <PageSection title={title} action={right}>
+      <View className="gap-3">{children}</View>
+    </PageSection>
   );
 }
 
@@ -286,9 +277,7 @@ export default function LiveStudioScreen() {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("liveStudio.title")} canGoBack />
-        <View className="flex-1 items-center justify-center">
-          <DeHubLoader size={48} />
-        </View>
+        <PageContentSkeleton shape="controls" count={8} />
       </View>
     );
   }
@@ -315,7 +304,7 @@ export default function LiveStudioScreen() {
         ref={scrollRef}
         onScroll={onScroll}
         scrollEventThrottle={32}
-        contentContainerStyle={{ padding: 16, gap: 32, paddingBottom: insets.bottom + 96 }}
+        contentContainerStyle={{ paddingTop: 10, paddingBottom: insets.bottom + 96 }}
         keyboardShouldPersistTaps="handled"
       >
 
@@ -325,7 +314,7 @@ export default function LiveStudioScreen() {
           </Section>
         ) : null}
 
-        <Group id="stream" title={t("liveStudio.groups.stream")} onY={onGroupY}>
+        <Group id="stream" onY={onGroupY}>
           <Section title={t("liveStudio.controls.title")}>
             <QuickControls overlay={data} queryKey={MY_OVERLAY_KEY} />
           </Section>
@@ -336,14 +325,12 @@ export default function LiveStudioScreen() {
 
           <Section
             title={t("liveStudio.obs.title")}
-            right={
-              <View className={`flex-row items-center px-2 py-0.5 rounded-full ${data.obsConnected ? "bg-emerald-500/15" : "bg-theme-neutrals-700"}`}>
-                <View className={`w-1.5 h-1.5 rounded-full mr-1.5 ${data.obsConnected ? "bg-emerald-400" : "bg-theme-neutrals-500"}`} />
-                <Text className={`text-[11px] font-medium ${data.obsConnected ? "text-emerald-300" : "text-theme-neutrals-400"}`}>
-                  {data.obsConnected ? t("liveStudio.obs.connected") : t("liveStudio.obs.notConnected")}
-                </Text>
+            right={data.obsConnected ? (
+              <View className="flex-row items-center px-2 py-0.5 rounded-full bg-emerald-500/15">
+                <View className="w-1.5 h-1.5 rounded-full mr-1.5 bg-emerald-400" />
+                <Text className="text-[11px] font-medium text-emerald-300">{t("liveStudio.obs.connected")}</Text>
               </View>
-            }
+            ) : undefined}
           >
             <Text className="text-white text-sm font-medium">{t("liveStudio.obs.showIn")}</Text>
             {(["app", "video"] as const).map((option) => (
@@ -414,7 +401,7 @@ export default function LiveStudioScreen() {
           </Section>
         </Group>
 
-        <Group id="overlay" title={t("liveStudio.groups.overlay")} onY={onGroupY}>
+        <Group id="overlay" onY={onGroupY}>
           <Section
             title={t("liveStudio.preview")}
           >
@@ -476,21 +463,17 @@ export default function LiveStudioScreen() {
                 </View>
               ))
             )}
-            <View className="border-t border-theme-neutrals-700 pt-3 gap-3">
-              {selected ? (
-                <>
-                  <Text className="text-white text-sm font-semibold">{t(`liveStudio.kinds.${selected.kind}`)}</Text>
-                  <WidgetSettingsForm
-                    widget={selected}
-                    portrait={portrait}
-                    onSettings={(settings) => update(selected.id, { settings })}
-                    onRect={(rect) => move(selected.id, rect)}
-                  />
-                </>
-              ) : (
-                <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.selectHint")}</Text>
-              )}
-            </View>
+            {selected ? (
+              <View className="border-t border-theme-neutrals-700 pt-3 gap-3">
+                <Text className="text-white text-sm font-semibold">{t(`liveStudio.kinds.${selected.kind}`)}</Text>
+                <WidgetSettingsForm
+                  widget={selected}
+                  portrait={portrait}
+                  onSettings={(settings) => update(selected.id, { settings })}
+                  onRect={(rect) => move(selected.id, rect)}
+                />
+              </View>
+            ) : null}
           </Section>
 
           <Section title={t("liveStudio.test")}>
@@ -514,7 +497,7 @@ export default function LiveStudioScreen() {
           </Section>
         </Group>
 
-        <Group id="viewers" title={t("liveStudio.groups.viewers")} onY={onGroupY}>
+        <Group id="viewers" onY={onGroupY}>
           <Section title={t("liveStudio.polls.title")}>
             <PollEditor poll={poll} onPoll={setPoll} />
           </Section>
@@ -536,7 +519,7 @@ export default function LiveStudioScreen() {
           </Section>
         </Group>
 
-        <Group id="chat" title={t("liveStudio.groups.chat")} onY={onGroupY}>
+        <Group id="chat" onY={onGroupY}>
           <Section title={t("liveStudio.bot.title")}>
             <StreamBotEditor />
           </Section>
@@ -548,7 +531,7 @@ export default function LiveStudioScreen() {
 
         {/* Right after a stream its recap sits at the top, so this group has nothing left to show. */}
         {!justEnded ? (
-          <Group id="replays" title={t("liveStudio.groups.replays")} onY={onGroupY}>
+          <Group id="replays" onY={onGroupY}>
             <Section title={t("liveRecap.lastStream")}>
               <RecapSection address={myAddress} />
             </Section>
@@ -583,7 +566,6 @@ export default function LiveStudioScreen() {
         options={OVERLAY_KINDS.map((kind) => ({
           value: kind,
           label: t(`liveStudio.kinds.${kind}`),
-          description: t(`liveStudio.hints.${kind}`),
         }))}
         onSelect={(value) => add(value as OverlayKind)}
       />

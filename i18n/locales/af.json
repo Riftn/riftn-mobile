@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Borrelkleur",
     "allTitle": "Borrelkleur vir alle kletse",
-    "allHint": "Kleur jou eie boodskappe in elke klets. 'n Klets se eie kleur wen steeds.",
     "resetTheme": "Herstel na tema-verstek"
   },
   "netError": {"friendly": "Verbindingsprobleem. Kontroleer asseblief jou internet en probeer weer."},
@@ -769,7 +768,7 @@
     "aa2c45a2661e": "Vinniger Kling-beweging met gesinkroniseerde geluid",
     "aa86f8f06a80": "Sosialistiese",
     "ab9ea682af4e": "Oorspronklike taal",
-    "abfe6d40e5fc": "Spraak-na-teks",
+    "4dfe412f5171": "Spraak-na-teks",
     "ad2cbb28a08f": "Slegs vir intekenare",
     "adad75f48d49": "Afstem",
     "ae16d3d53b5c": "/redigeerder",
@@ -3457,14 +3456,6 @@
     "extractDataDesc": "Laai 'n kopie van al jou data af",
     "download": "Laai af",
     "dataExportSubmitted": "Data-uitvoer versoek ingedien. Jy sal 'n e-pos ontvang wanneer jou data gereed is.",
-    "geoBlocking": "Geo-blokkering",
-    "geoBlockingDesc": "Blokkeer gebruikers van spesifieke lande om jou inhoud te sien",
-    "selectCountries": "Kies lande om te blokkeer...",
-    "countryBlocked": "land geblokkeer",
-    "countriesBlocked": "lande geblokkeer",
-    "blockCountries": "Blokkeer lande",
-    "searchCountries": "Soek lande...",
-    "noCountriesFound": "Geen lande gevind nie",
     "theme": "Tema",
     "layout": "Uitleg",
     "media": "Media",
@@ -3504,8 +3495,6 @@
     "autoPlay": "Outo-speel Video's",
     "autoplayPausePrompt": "Outospeel-instelling",
     "autoPlayDesc": "Speel video's outomaties in die voer",
-    "autoPlayMuted": "Begin outospeel sonder klank",
-    "autoPlayMutedDesc": "Video's wat vanself speel, begin altyd met die klank af",
     "showAnimations": "Wys Animiasies",
     "showAnimationsDesc": "Aktiveer gladde oorgange en effekte",
     "coinPlacement": "Muntplasing",
@@ -3582,10 +3571,6 @@
     "note": "Nota",
     "loginDescription": "Teken in om jou rekeninginstellings te bekyk en te bestuur.",
     "account": "Rekening",
-    "activeChain": "Aktiewe Ketting",
-    "activeChainDesc": "Kies die netwerk om te gebruik vir uploads, balanse en transaksies.",
-    "chainSwitchUnavailable": "Kettingwisseling is tans nie beskikbaar terwyl ons multi-ketting ondersteuning finaliseer nie. Bly ingeskakel!",
-    "chainActive": "Aktief",
     "gasSponsorship": "Gassponsoring",
     "gasActive": "Aktief",
     "gasOff": "Af",
@@ -3595,7 +3580,6 @@
     "dataSaverDesc": "Verminder beeld- en video-gebruik",
     "highQualityImages": "Beelde van hoë gehalte",
     "highQualityImagesDesc": "Laai altyd die oorspronklikes. Volskerm doen dit reeds",
-    "comingSoon": "Binnekort",
     "accountPrivacy": "Rekeningprivaatheid",
     "accountPrivacyDesc": "Privaat rekening, versteek volgelinge",
     "activeSessions": "Aktiewe Sessies",
@@ -3879,7 +3863,6 @@
       "saved": "AI-opleidingsvoorkeur gestoor"
     },
     "security": "Sekuriteit",
-    "chainIdLabel": "Ketting ID: {{id}}",
     "exportPkConfirmPhrase": "EK VERSTAAN",
     "exportPkCopy": "Kopieer privaat sleutel",
     "e2eAutomatic": "Outomaties",
@@ -6074,7 +6057,6 @@
     "loadFailed": "Kon nie jou vloei laai nie. Trek af om weer te probeer.",
     "mobileIntro": "Vloei word gebou en uitgevoer op die doek op die web. Hier kan jy die vloei op jou rekening lees, deel, hernoem en opruim.",
     "mobileIntroReadOnly": "Lees, deel, hernoem en ruim die vloei op jou rekening op.",
-    "newFlowOnCanvas": "Nuwe vloei op die doek",
     "noFlows": "Nog geen vloei op jou rekening nie.",
     "node": "Nodus",
     "nodeCount_one": "{{count}} nodus",
@@ -6097,7 +6079,6 @@
     "audioSavePending": "Die klank is gereed, maar die stoor in die private biblioteek is hangend. Hervat om dit te kry.",
     "freeResultUnknown": "Die gratis taak se antwoord is onderbreek. Dit sal nie outomaties weer ingedien word nie. Kies Probeer gratis taak weer en hervat dan; jou betaling en ander take word behou.",
     "formAuthor": "Wysig vloei",
-    "formAuthorHint": "Bou 'n vloei met getikte insette. Stoor dit hier, of rangskik dit op die webdoek.",
     "chooseSavedMedia": "Kies gestoorde media",
     "model": "Model",
     "formInput": "Inset: {{handle}}",
@@ -7123,7 +7104,6 @@
       "rightNotHeld": "Jy het nie hierdie reg om jouself",
       "customTitle": "Pasgemaakte titel",
       "customTitlePlaceholder": "Administrateur",
-      "customTitleHint": "Vertoon in plaas van die verstek Admin-kenteken.",
       "saveChanges": "Stoor veranderinge",
       "promote": "Bevorder",
       "tabs": {
@@ -7185,7 +7165,6 @@
       "muteTitle": "Demp {{name}}",
       "banTitle": "Bann {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} van {{max}}",
       "moveRuleUp": "Skuif reël op",
       "moveRuleDown": "Skuif reël af",
       "deleteRule": "Vee reël uit",
@@ -7273,7 +7252,6 @@
       "inviteExpiryLabel": "Verstreke",
       "inviteLimitLabel": "Lidlimiet",
       "inviteRequireApproval": "Vrae om administratiewe goedkeuring",
-      "inviteRequireApprovalHint": "Mense wat hierdie skakel gebruik, moet goedgekeur word voordat hulle kan byvoeg.",
       "createLink": "Skakel skep",
       "noInvites": "Geen uitnodigings skakels nog nie. Skep een om mense direk uit te nooi.",
       "permissionsUpdated": "Toestemminge geaktualiseer",
@@ -7287,10 +7265,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 uur"
       },
-      "slowModeOffHint": "Lidmate kan boodskappe sonder vertraging stuur.",
-      "slowModeOnHint": "Lidmate kan een boodskap elke {{label}} stuur. Administrateurs is uitgesluit.",
       "defaultPermissions": "Standaard lidtoestemminge",
-      "defaultPermissionsHint": "Wat almal kan doen hier, ten minste totdat 'n administrateur se reg het dit anders gestel het.",
       "slowModeTitle": "Gangbaan",
       "log": {
         "verbs": {
@@ -7412,7 +7387,6 @@
       "cleared": "Enigiemand kan weer aansluit",
       "saveFailed": "Kon nie die houerreël stoor nie",
       "title": "Slegs houers",
-      "explain": "Net beursies wat hierdie token hou, kan aansluit en klets. Saldo's word van die ketting gelees wanneer iemand aansluit.",
       "which": "Token",
       "dehubTokens": "Riftn-tokens",
       "otherToken": "'n Ander token",
@@ -7427,18 +7401,11 @@
       "bannedWords": "Gebane woorde",
       "floodMax": "{{count}} boodskappe",
       "saved": "Gered",
-      "wordCount": "{{count}} woorde",
       "title": "Outo-moderering",
-      "hint": "Blokkeer 'n boodskap voordat iemand dit sien en sê vir die sender hoekom. Eienaars en administrateurs word nooit geblokkeer nie.",
-      "enabled": "Outo-moderering aan",
-      "bannedWordsHint": "Een per reël of komma. Slegs hele woorde, en uitgespasieerde spellings soos s.c.a.m word ook gevang.",
       "bannedWordsPlaceholder": "bedrog\nrug pull",
       "blockLinks": "Blokkeer skakels",
-      "blockLinksHint": "Skakels na ander werwe en Telegram/Discord-uitnodigings. Riftn-skakels werk steeds.",
       "repeats": "Blokkeer herhalings",
-      "repeatsHint": "Keer dat iemand dieselfde reël binne 10 minute weer stuur.",
       "flood": "Teen-oorstroming",
-      "floodHint": "Hoogstens {{max}} boodskappe elke {{seconds}}s per persoon.",
       "noAccess": "Net die eienaar en administrateurs kan hierdie instellings verander.",
       "saveFailed": "Kon nie stoor nie. Probeer weer.",
       "saveWords": "Stoor woorde",
@@ -7460,10 +7427,8 @@
     "changeBanner": "Verander banier",
     "changeAvatar": "Verander prent",
     "buyBot": {
-      "title": "Koopbot",
       "any": "Enige grootte",
       "enabled": "Plaas koopwaarskuwings",
-      "hint": "Plaas elke ${{symbol}}-aankoop in hierdie klets, omtrent 'n minuut nadat dit gebeur.",
       "minUsd": "Kleinste aankoop om te plaas",
       "noToken": "Koppel 'n token vanaf die groepopskrif (wysig, dan Ticker) en elke aankoop verskyn in hierdie klets.",
       "unsupported": "${{symbol}} is op 'n ketting of poeltipe wat die koopbot nog nie dophou nie. Ondersteun: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism en Avalanche (Uniswap v2/v3-styl poele)."
@@ -11152,16 +11117,12 @@
     },
     "checklist": {
       "title": "Om te begin",
-      "subtitle": "'n Paar kort stappe om jouself op Riftn op te stel.",
       "progress": "{{done}} van {{total}} gedoen",
-      "go": "Neem my daarheen",
       "done": "Merk as gedoen",
-      "skip": "Slaan hierdie stap oor",
       "dismiss": "Versteek die begin-stappe",
       "reopen": "Maak die gids oop",
       "finishedTitle": "Dit is alles — mooi gedoen.",
-      "finishedBody": "Dankie dat jy ons vertel het hoe elke stap gegaan het. Jou antwoorde gaan reguit na die mense wat dit bou.",
-      "chip": "Om te begin"
+      "finishedBody": "Dankie dat jy ons vertel het hoe elke stap gegaan het. Jou antwoorde gaan reguit na die mense wat dit bou."
     },
     "rating": {
       "question": "Was dit maklik?",
@@ -11641,7 +11602,6 @@
     "app": {
       "newDesign": "Nuwe ontwerp",
       "yourDesigns": "Jou ontwerpe",
-      "noDesigns": "Ontwerpe wat jy maak, word op hierdie foon gestoor en verskyn hier.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Storie",
       "aspectPost": "Plasing",
@@ -15939,21 +15899,14 @@
   "liveStudio": {
     "controls": {
       "title": "Vinnige kontroles",
-      "intro": "Vir middelstroom. Elke skakelaar hou vir almal wat kyk, in die app en in OBS, totdat jy dit terugdraai.",
       "alertsPaused": "Pouseer waarskuwings",
-      "alertsPausedHint": "Geen geskenk, volg of reël waarskuwings op die skerm nie. Telers, doelwitte en die kletsboks gaan voort.",
       "soundsMuted": "Doof alarmgeluide",
-      "soundsMutedHint": "Jou reëls hou op om geluide te speel.",
       "readAloudMuted": "Hou op om hardop te lees",
-      "readAloudMutedHint": "Geskenkboodskappe en reëllyne word nie meer gelees nie.",
       "failed": "Die skakelaar het nie verander nie. Probeer weer."
     },
     "title": "Live Studio",
-    "subtitle": "Waarskuwings en widgets vir jou stroom",
-    "intro": "Alles wat jy hier byvoeg, verskyn oor jou strome vir elke kyker in die Riftn‑app — of jy nou regstreeks vanaf jou foon, die blaaier, 'n capture‑kaart of 'n enkodeerder gaan.",
     "open": "Maak Live Studio oop",
     "settingsLinkTitle": "Waarskuwings en widgets",
-    "settingsLinkBody": "Fooitwaarskuwings, doelwitte en meer oor jou strome, opgestel in Live Studio.",
     "preview": "Voorskou",
     "landscape": "Landskap",
     "portrait": "Portret",
@@ -15965,7 +15918,6 @@
     "visible": "Wys op stroom",
     "remove": "Verwyder widget",
     "settings": "Instellings",
-    "selectHint": "Kies 'n widget om dit te verander.",
     "noSettings": "Hierdie widget het niks om op te stel nie.",
     "test": "Toetswaarskuwings",
     "testHint": "Toetswaarskuwings speel hier en nêrens anders nie. Kykers sien dit nooit nie.",
@@ -16009,30 +15961,6 @@
       "streamer_level": "Stroomvlak",
       "tip_jar": "Geskenkpot"
     },
-    "hints": {
-      "spin_wheel": "Waar die wiele in jou reëls draai",
-      "tip_alert": "Vier elke tip, aangepas na sy vlak",
-      "follow_alert": "Toon elke nuwe volger",
-      "subscribe_alert": "Toon elke nuwe abonnee",
-      "share_alert": "Toon wanneer iemand jou stroom deel",
-      "join_alert": "Welkom elke kykers as hulle aankom",
-      "goal_bar": "Volg tips of volgers na ’n doelwit",
-      "top_supporters": "Jou grootste tippeurs tydens hierdie stroom",
-      "viewer_count": "Hoeveel mense kyk",
-      "text": "’n Reël van tekst of ’n laerderder",
-      "frame": "’n Rand om jou stroom",
-      "stream_timer": "Wys hoe lank jy al uitgesaai het",
-      "reaction_counter": "Tel elke reaksie wat jou uitsending kry",
-      "event_feed": "Die nuutste geskenke, volgelinge, intekenare en mense wat jou uitsending deel",
-      "chat_box": "Wys jou uitsending se kletsboodskappe op die skerm",
-      "ticker": "'n Reël van jou eie teks wat oor die skerm blaai",
-      "rule_alert": "Waar jou reëls se waarskuwings verskyn",
-      "poll": "Jou regstreekse peiling, met 'n stemknoppie vir elke opsie",
-      "subathon_timer": "'N aftelling wat geskenke, volg en intekeninge terugstoot",
-      "points_board": "Jou top kykers deur punte van kyk en geskenke",
-      "streamer_level": "Jou streamer vlak en weeklikse streep, van jou profiel",
-      "tip_jar": "'N pot wat vul as betaalde geskenke kom in"
-    },
     "fields": {
       "style": "Styl",
       "celebration": "Viering",
@@ -16071,12 +15999,9 @@
     "obs": {
       "title": "Gebruik met OBS",
       "connected": "OBS verbind",
-      "notConnected": "OBS nie verbind nie",
       "showIn": "Toon jou widgets",
       "inApp": "In die Riftn-app",
-      "inAppHint": "Elke kykers se app teken dit oor jou stroom. Werk vanaf jou telefoon, die browser, 'n afkapkaartjie of OBS, en kost jou niks.",
       "inVideo": "In my video (OBS)",
-      "inVideoHint": "OBS brand dit in jou beeld in, sodat dit in jou herhalings en waar ook al jou stroom gekyk word, is.",
       "warnDoubles": "U OBS-oorlaag is verbind, maar u widgets is ook ingestel om in die Riftn-app getoon te word, dus sien kykers elke waarskuwing tweemaal.",
       "switchToVideo": "Toon dit in my video in plaas daarvan.",
       "warnNoObs": "Geen OBS-oorleg is op die oomblik gekoppel nie. Totdat u die blaaierbron bygevoeg het, sal kykers nie u widgets sien nie.",
@@ -16094,7 +16019,6 @@
       "wheelSegments": "Wielsegmente, een per lyn",
       "wheelHint": "Tussen twee en twaalf. Riftn kies waar die wiel stop, sodat almal wat kyk dieselfde resultaat sien. Gebruik {result} in 'n waarskuwing, lees hardop of gesels aksie om dit te noem.",
       "title": "Reëls",
-      "intro": "Wanneer iets op jou stroom gebeur, doen Riftn wat jy kies: wys 'n waarskuwing, speel 'n geluid, lees iets hardop, plaas in jou klets of vertel jou Discord.",
       "add": "Voeg 'n reël by",
       "limit": "Jy het die limiet van {{count}} reëls bereik.",
       "loadFailed": "Jou reëls kon nie gelaai word nie. Verfris die bladsy om weer te probeer.",
@@ -16216,7 +16140,6 @@
       "votes_one": "{{count}} stem",
       "votes_other": "{{count}} stemme",
       "replaceHint": "Begin 'n nuwe stembus sluit die een wat oop is.",
-      "widgetHint": "Wys jou live stembus. In die Riftn-app klik kykers op 'n opsie om te stem; in OBS sê dit vir mense om {{command}} en 'n nommer in die klets in te tik.",
       "sample": {
         "a": "Iets nuuts",
         "b": "'n Ou gunsteling",
@@ -16225,19 +16148,16 @@
     },
     "moderation": {
       "title": "Praatmoderasie",
-      "intro": "Reëls vir die praat onder al jou streams. Hulle kom nooit by Riftn se hoofpraat nie: iemand wat jy hier verbied, kan steeds ooral praat.",
       "loadFailed": "Jou moderasiebewerkings kon nie gelas word nie. Verver die blad om weer te probeer.",
       "save": "Spaar praatreëls",
       "saved": "Praatreëls gespaar.",
       "saveFailed": "Daar kon hierdie verandering nie gespaar word nie.",
       "slowMode": "Slangmodus",
-      "slowModeHint": "Hoe lank elke kykenaar tussen boodskappe moet wag. Jy en jou moderators hoef nie te wag nie.",
       "off": "Uit",
       "seconds_one": "{{count}} sekonde",
       "seconds_other": "{{count}} sekondes",
       "followersOnly": "Slegs volgelinge",
       "subscribersOnly": "Slegs abonnees",
-      "subscribersOnlyHint": "Oorskry slegs volgelinge.",
       "bannedWords": "Verbode woorde",
       "bannedWordsHint": "Skeid met kommas. Om ’n woord letter vir letter uit te spreek, help nie nie.",
       "wordAction": "Wanneer iemand een gebruik",
@@ -16270,7 +16190,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "'N Telling op jou stroom. Elke betaalde geskenk, volg en intekening voeg tyd toe, sodat die kamer jou lewendig hou.",
       "secondsPerThousand": "Sekondes bygevoeg per 1,000 tokens begaafde",
       "secondsPerFollow": "Sekondes bygevoeg per volg",
       "secondsPerSubscribe": "Sekondes bygevoeg per intekening",
@@ -16282,14 +16201,12 @@
       "stop": "Stop.",
       "addFive": "Voeg 5 minute by",
       "removeFive": "Laat staan vir 5 minute",
-      "failed": "Dit het nie gewerk nie. Probeer weer.",
-      "widgetHint": "Wys jou subathon aftelling. Begin dit vanaf die Subathon-paneel in Live Studio."
+      "failed": "Dit het nie gewerk nie. Probeer weer."
     },
     "points": {
       "title": "Lojale kykers",
       "intro": "Kykers verdien 'n punt vir elke minuut wat hulle na jou kyk en een vir elke 100 tokens wat hulle gee. Geselsies en reaksies verdien niks, dus kan punte nie gekweek word nie.",
-      "empty": "Nog geen punte nie. Hulle bou op soos mense kyk en geskenk.",
-      "widgetHint": "Voeg die lojale kykers-widget by om hierdie lys op stroom te wys."
+      "empty": "Nog geen punte nie. Hulle bou op soos mense kyk en geskenk."
     },
     "destinations": {
       "platform": "PlatinumName",
@@ -16305,7 +16222,6 @@
         "connecting": "Koppel tans"
       },
       "title": "Multistroom-bestemmings",
-      "intro": "Gaan een keer regstreeks op Riftn en ons stuur jou stroom gratis na elke platform wat hier aangeskakel is. Dit begin binne 'n paar sekondes nadat jy regstreeks gaan.",
       "add": "Voeg bestemming by",
       "empty": "Nog geen bestemmings nie. Voeg Twitch, YouTube, Kick of enige RTMP-bediener by.",
       "server": "Bediener-URL",
@@ -16828,7 +16744,6 @@
       "day": "Dag",
       "month": "Maand",
       "year": "Jaar",
-      "sub": "Jou verjaardag bly privaat. Kies 'n voorkoms, jy kan dit enige tyd verander.",
       "birthday": "Geboortedatum",
       "pick": "Kies jou verjaardag",
       "invalid": "Voer jou volledige geboortedatum in.",
@@ -16837,12 +16752,10 @@
     },
     "name": {
       "title": "Jou naam",
-      "placeholder": "Jou naam",
-      "sub": "Dit is die naam wat mense op jou plasings sien."
+      "placeholder": "Jou naam"
     },
     "card": {
       "name": "Jou naam",
-      "followers": "volgers",
       "interests": "Jou belangstellings",
       "following": "volg"
     },
@@ -16869,33 +16782,25 @@
     "preview": "Voorskou",
     "username": {
       "title": "Jou @gebruikersnaam",
-      "sub": "Letters, syfers en onderstrepe. Jy kan dit later verander.",
       "yours": "@{{name}} is joune"
     },
     "photo": {
       "title": "Jou foto",
-      "sub": "Opsioneel. Mense volg gesigte vinniger.",
       "choose": "Kies 'n foto",
       "change": "Kies 'n ander een"
     },
     "interests": {
-      "title": "Jou belangstellings",
-      "sub": "Kies minstens 3. Hulle kom eerste in jou kategorieë."
+      "title": "Jou belangstellings"
     },
     "people": {
       "title": "Jou mense",
-      "sub": "Tik om te volg. Hul plasings vul jou Volg-voer.",
-      "empty": "Geen voorstelle nou nie. Verken het meer mense om te vind.",
       "followers": "{{count}} volgers"
     },
     "done": {
-      "title": "Lyk goed, {{name}}",
-      "sub": "Almal sien hierdie kaart van vandag af.",
-      "eyebrow": "Profiel regstreeks"
+      "title": "Lyk goed, {{name}}"
     },
     "enter": "Betree Riftn",
     "pickMore": "Kies nog {{count}}",
-    "cardHint": "Dit is hoe mense jou sal sien",
     "followFailed": "Kon nie volg nie. Probeer weer."
   },
   "tokenPayments": {

@@ -516,7 +516,7 @@ export const useUserProfileData = (
         }
       } catch (e) {
         if (!isTargetPrivate) setAcceptedFollow(false);
-        reportActionError(e, _copy("copy.f5a7643bdaac", { defaultValue: "Failed to follow user" }));
+        reportActionError(e, _copy("copy.f5a7643bdaac", { defaultValue: "Couldn't follow user" }));
       } finally {
         followInFlight.current = false;
         if (isTargetPrivate && isMountedRef.current) setFollowLoading(false);
@@ -577,7 +577,7 @@ export const useUserProfileData = (
         await unfollowUser(acct, target);
       } catch (e) {
         show(true);
-        toastError(wasPending ? _copy("copy.00b3a926f704", { defaultValue: "Failed to cancel request" }) : _copy("copy.c8450665a9ad", { defaultValue: "Failed to unfollow user" }));
+        toastError(wasPending ? _copy("copy.00b3a926f704", { defaultValue: "Couldn't cancel request" }) : _copy("copy.c8450665a9ad", { defaultValue: "Couldn't unfollow user" }));
       } finally {
         followInFlight.current = false;
       }
@@ -613,7 +613,7 @@ export const useUserProfileData = (
         await removeFollower(target);
       } catch (e) {
         console.error("[useUserProfileData] removeFollower error", e);
-        toastError(_copy("copy.19e72055ad95", { defaultValue: "Failed to remove follower" }));
+        toastError(_copy("copy.19e72055ad95", { defaultValue: "Couldn't remove follower" }));
         // Revert
         setFollowsYou(true);
         setData((prev) => {
@@ -735,7 +735,7 @@ export const useUserProfileData = (
         profileCache.delete(target);
       } catch (e) {
         console.error("[useUserProfileData] block error", e);
-        toastError(_copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+        toastError(_copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
       } finally {
         setBlockLoading(false);
       }
@@ -760,7 +760,7 @@ export const useUserProfileData = (
         profileCache.delete(target);
       } catch (e) {
         console.error("[useUserProfileData] unblock error", e);
-        toastError(_copy("copy.91509428edaa", { defaultValue: "Failed to unblock user" }));
+        toastError(_copy("copy.91509428edaa", { defaultValue: "Couldn't unblock user" }));
       } finally {
         setBlockLoading(false);
       }

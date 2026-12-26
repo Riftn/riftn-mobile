@@ -336,16 +336,16 @@ export function TopBuildersPin({ bottom }: { bottom: number }) {
   const pin = useMemo(() => pinFor(builders, me), [builders, me]);
   if (isLoading || !pin || builders.length === 0) return null;
   const text = pin.gap && pin.target
-    ? t("features.topBuilders.gap", "{{n}} pts to pass {{name}}", { n: pin.gap, name: `@${name(pin.target)}` })
+    ? t("features.topBuilders.gap", "{{n}} pts to pass {{name}}", { n: formatCount(pin.gap), name: `@${name(pin.target)}` })
     : t("features.topBuilders.join", "Post a prompt that ships to join the board");
   return (
     <View pointerEvents="box-none" style={[styles.pinWrap, { bottom }]}>
       <View style={styles.pin}>
-        <Text style={[styles.rank, { width: 30 }]}>{pin.rank ? `#${pin.rank}` : "–"}</Text>
+        {pin.rank ? <Text style={styles.rank}>{pin.rank}</Text> : null}
         <View style={styles.mid}>
           <View style={styles.topLine}>
             <Text style={styles.name}>{t("features.topBuilders.you", "You")}</Text>
-            <Text style={styles.points}>{t("features.topBuilders.pts", "{{n}} pts", { n: pin.points })}</Text>
+            {pin.points > 0 ? <Text style={styles.points}>{formatCount(pin.points)}</Text> : null}
           </View>
           <Text style={styles.breakdown} numberOfLines={1}>{text}</Text>
           {pin.target && (

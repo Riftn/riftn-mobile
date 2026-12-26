@@ -17,12 +17,12 @@ import { getPostLikers } from "../../services/nft.service";
 import { REACTION_LIST } from "../../libs/reactions";
 import { engagementWeight } from "../../libs/engagement-weight";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
-import { truncate } from "../../libs/strings.util";
 
 import { formatCount } from '../../libs/format-count';
 import { PhotoLikeBubbles } from "./PhotoLikeBubbles";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
+import { personName } from "../../libs/person-name";
 
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
@@ -63,7 +63,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
       ) : (
         <View style={{ gap: 8 }}>
           {people.map((person) => {
-            const displayName = person.displayName || person.username || truncate(person.address, 12, "..");
+            const displayName = personName(person);
             const weight = engagementWeight(person.badgeBalance, undefined, person.username);
             const badge = person.hideBadgeAndBalance || weight <= 1 ? null : getBadgeUrlFor(person);
             return (

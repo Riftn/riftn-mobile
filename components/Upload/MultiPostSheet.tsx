@@ -113,7 +113,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
                   {a.pending ? (
                     a.approvalUrl ? (
                       <TouchableOpacity onPress={() => Linking.openURL(a.approvalUrl!)} accessibilityRole="button"
-                        className="px-3 py-1 rounded-full" style={{ borderWidth: 1, borderColor: colors.border }}>
+                        className="px-3 py-1 rounded-lg" style={{ borderWidth: 1, borderColor: colors.border }}>
                         <Text className="text-xs" style={{ color: colors.foreground }}>{t("multiPost.approve")}</Text>
                       </TouchableOpacity>
                     ) : null

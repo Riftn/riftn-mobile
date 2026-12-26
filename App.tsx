@@ -400,26 +400,18 @@ const ThemedRootView: React.FC<{ children: React.ReactNode }> = ({ children }) =
 };
 
 /**
- * The theme's colour variables once more, inside the safe-area provider, for
- * everything drawn outside a screen: profile and other sheets, overlays, the
- * strips above and below the navigator. On iPhone the root view's variables
- * did not reach them, so System Light showed those parts with the dark
- * colours (black bars, white text on black). System Light also paints its
+ * The theme's colour variables for everything below, on a plain View: the
+ * gesture root above is no part the styling library knows, so on Android what
+ * it is given goes nowhere. Every canvas theme then drew its wells, boxes and
+ * page colours in System's near black there. Under System Light these are the
+ * dark values (TURNED_LATER in ThemeContext). System Light also paints its
  * white here: the root's own `bg-theme-background` came out black on iPhone.
  */
 const ThemeVarsLayer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const vars = useThemeRootStyle();
   const { isLight } = useAppTheme();
   // Kept between renders, as in ThemedRootView.
-  const style = useMemo(
-    () => [FILL, isLight ? LIGHT_FILL : null, Platform.OS === "ios" ? vars : null],
-    [vars, isLight],
-  );
-  // iPhone only: on Android a second set of root variables left Settings and
-  // the post page header on the dark colours in System Light (black page,
-  // white title). Android's screens carry their own (ScreenErrorBoundary).
-  // On iPhone these are the dark values under System Light too (see
-  // useThemeRootStyle), so every screen starts from the same colours.
+  const style = useMemo(() => [FILL, isLight ? LIGHT_FILL : null, vars], [vars, isLight]);
   return <View style={style}>{children}</View>;
 };
 

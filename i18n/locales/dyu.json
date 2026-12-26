@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Couleur des bulles",
     "allTitle": "Couleur des bulles pour toutes les discussions",
-    "allHint": "Colore vos propres messages dans toutes les discussions. La couleur propre à une discussion reste prioritaire.",
     "resetTheme": "Rétablir la couleur du thème"
   },
   "netError": {"friendly": "Jɛɲɔgɔya gɛlɛya. I ka i ka ɛntɛrinɛti lajɛ ka segin ka a kɛ."},
@@ -2261,7 +2260,7 @@
     "aa21cfda3bbf": "Fɛɛn minw be sɔrɔ o kɔnɔ",
     "aa86f8f06a80": "Sosialisitigi",
     "ab9ea682af4e": "Kanw ka kan ka kɛcogo kelen ye",
-    "abfe6d40e5fc": "Ka kuma ɲɔgɔn fɛ",
+    "4dfe412f5171": "Ka kuma ɲɔgɔn fɛ",
     "ad2cbb28a08f": "Sɔbɔskribɛri kelenpe",
     "adad75f48d49": "O ye n' ka miiriya ye.",
     "ae16d3d53b5c": "/editor",
@@ -3444,14 +3443,6 @@
     "extractDataDesc": "I ka kunnafoniw bɛɛ kopi ta",
     "download": "A jigin",
     "dataExportSubmitted": "Kunnafoniw bɔli ɲinini cira. I bɛna email sɔrɔ ni i ka kunnafoniw labɛnna.",
-    "geoBlocking": "Jamanaw bali",
-    "geoBlockingDesc": "Jamana dɔw baarakɛlaw bali ka i ka kow lajɛ",
-    "selectCountries": "Jamana minnu ka kan ka bali, olu sugandi...",
-    "countryBlocked": "jamana balilen",
-    "countriesBlocked": "jamana balilenw",
-    "blockCountries": "Jamanaw bali",
-    "searchCountries": "Jamanaw ɲini...",
-    "noCountriesFound": "Jamana si ma sɔrɔ",
     "theme": "Cogoya",
     "layout": "Labɛnni",
     "media": "Kɔrɔbɔ",
@@ -3491,8 +3482,6 @@
     "autoPlay": "Video yɛrɛ ka daminɛ",
     "autoplayPausePrompt": "Video yɛrɛ ka daminɛ labɛnni",
     "autoPlayDesc": "Videow daminɛ u yɛrɛ ma feed kɔnɔ",
-    "autoPlayMuted": "Autoplay daminɛ kumakan tɛ",
-    "autoPlayMutedDesc": "Widewo minnu bɛ tɔgɔla u yɛrɛ ma, olu bɛ daminɛ tuma bɛɛ kumakan tɛ",
     "showAnimations": "Lamaga jaw jira",
     "showAnimationsDesc": "Tɛmɛni nɔgɔmanw ni ɲɛgɛnw daminɛ",
     "coinPlacement": "Wari bilayɔrɔ",
@@ -3569,10 +3558,6 @@
     "note": "Kɔlɔsili",
     "loginDescription": "Don walasa ka se i ka konti labɛnniw ma ani k'u ɲɛnabɔ.",
     "account": "Jatebɔsɛbɛn",
-    "activeChain": "Chain min bɛ baara la",
-    "activeChainDesc": "Ɲɛtaa sugandi min bɛna kɛ ka fɛnw bila, ka warijatew ni sanniw kɛ.",
-    "chainSwitchUnavailable": "Chain yɛlɛmali tɛ se ka kɛ sisan k'a sɔrɔ an bɛ chain caman dɛmɛ labanna. Aw ye to aw makɔnɔ!",
-    "chainActive": "A bɛ baara la",
     "gasSponsorship": "Gas sara dɛmɛ",
     "gasActive": "A bɛ baara la",
     "gasOff": "A datugulen don",
@@ -3582,7 +3567,6 @@
     "dataSaverDesc": "Ja ni video baarakɛ dɔgɔya",
     "highQualityImages": "Ja ɲumanw",
     "highQualityImagesDesc": "Tuma bɛɛ fɔlɔw don. Ɛkaran fanba b'a kɛ ka ban",
-    "comingSoon": "A bɛ na sɔɔni",
     "accountPrivacy": "Jatebɔsɛbɛn gundo",
     "accountPrivacyDesc": "Jatebɔsɛbɛn gundo, tugubagaw dogo",
     "activeSessions": "Donni minnu bɛ baara la",
@@ -3862,7 +3846,6 @@
       "hintDeny": "O la, aw ka kan ka aw ka kumakanw, aw ka dɔnkiliw ani aw ka sɛbɛri kɛcogow degi. Mɔgɔ minw tɛ sɔn ka kuma, olu tɛ se ka kuma.",
       "saved": "Kalan min ka di mɔgɔ ye"
     },
-    "chainIdLabel": "ID de chaîne : {{id}}",
     "exportPkConfirmPhrase": "JE COMPRENDS",
     "exportPkCopy": "Gundo kile ladege",
     "e2eAutomatic": "Automatique",
@@ -6038,7 +6021,6 @@
     "loadFailed": "A tun tɛ se ka to ka taga. N'i b'a fɛ ka dɔ fara i ka baara kan, i ka banba k'o kɛ.",
     "mobileIntro": "O kɔ, u ye yiriw dilan ani u ye baara kɛ n'u ye ɛntɛrɛnɛti kan. O yɔrɔ la, i be se ka wari min sɔrɔ i ka wari la, i be se k'o kalan, k'a tilan, k'a tɔgɔ yɛlɛma ani k'a mara.",
     "mobileIntroReadOnly": "I ka wari kalan, k'a tilan, k'a tɔgɔ yɛlɛma ani k'a mara i ka wari la.",
-    "newFlowOnCanvas": "O kɔ, a ye fani dɔ don a kaan na.",
     "noFlows": "O kama, a tun man nɔgɔ ka mɔgɔ si ka wari sɔrɔ.",
     "node": "Nɔɔrɔ",
     "nodeCount_one": "{{count}} node",
@@ -6061,7 +6043,6 @@
     "audioSavePending": "Kumakan labɛnnen don, nka a marali gundo bibliyotɛki kɔnɔ ma ban fɔlɔ. A taa ɲɛ walasa ka a ta.",
     "freeResultUnknown": "Baara fu jaabi tigɛra. A tɛna ci tugun a yɛrɛ ma. Baara fu lajɛ tugun sugandi, o kɔ a taa ɲɛ; i ka sarali ani baara tɔw bɛ mara.",
     "formAuthor": "Flow labɛn",
-    "formAuthorHint": "Flow dɔ dabɔ ni donnifɛn sugu ye. A mara yan, walima a ladɛ web kanvas kan.",
     "newNativeFlow": "Flow kura",
     "chooseSavedMedia": "Fɛn maralen sugandi",
     "formInput": "Donnifɛn: {{handle}}",
@@ -7074,7 +7055,6 @@
       "inMessages": "A bɛ Messages kɔnɔ"
     },
     "manage": {
-      "slowModeOnHint": "Mɛnbɛw bɛ se ka kibaru kelen ci waati o waati {{label}}. Kuntigiw tɛ o kɔnɔ.",
       "dismissAdminTitle": "Mɔgɔ min be baara kɛ",
       "cancel": "Kanali",
       "dismissAdmin": "Mɔgɔ min be baara kɛ",
@@ -7084,7 +7064,6 @@
       "rightNotHeld": "I ka kan ka min kɛ, o tɛ i yɛrɛ ta ye.",
       "customTitle": "Tɔgɔdafɛ",
       "customTitlePlaceholder": "K'a to a ka baara la",
-      "customTitleHint": "O kɔrɔ ko, a ka ɲi ka kɛ ni tagamasiɲɛ ye min be weele ko \"Admin\" wala \"Admin\" tagamasiɲɛ.",
       "saveChanges": "Ka yɛlɛmani dɔw kɛ",
       "promote": "An ka dɛmɛ don",
       "tabs": {
@@ -7145,7 +7124,6 @@
       "muteTitle": "Ala ka Kuma {{name}}",
       "banTitle": "O ye {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} ka {{max}}",
       "moveRuleUp": "I ka kan ka to ka koo bɛɛ kɛ",
       "moveRuleDown": "Ka to ka to ka kuma",
       "deleteRule": "Fanga min be sɔrɔ a ka sariya la",
@@ -7229,7 +7207,6 @@
       "inviteExpiryLabel": "A laban",
       "inviteLimitLabel": "Fanga min be mɔgɔ ka baara la",
       "inviteRequireApproval": "Ka sɔn ka baara kɛ ni mɔgɔ dɔ ye",
-      "inviteRequireApprovalHint": "Mɔgɔ minw be tɛmɛ o link kan, olu ka kan ka sɔn o ma sanni u ka se ka don.",
       "createLink": "Fanga be mɔgɔ minw na, olu ka kan",
       "noInvites": "Mɔgɔ si tɛ yen Gayɛli gɛrɛfɛ. I yɛrɛ labɛn ka mɔgɔw weele ka na i ka soo.",
       "permissionsUpdated": "Ladili kuraw",
@@ -7243,9 +7220,7 @@
         "fifteenMinutes": "miniti 15",
         "oneHour": "1 houru"
       },
-      "slowModeOffHint": "Mɔgɔ minw be se ka kuma, u be se ka kuma u fɛ joona joona.",
       "defaultPermissions": "Mɔgɔ minw be se ka baara kɛ ni mɔgɔ wɛrɛw ye, olu ka kan ka",
-      "defaultPermissionsHint": "Mɔgɔ bɛɛ be se ka mun lo kɛ yan n'a ma fɔ ko a tɛ se ka koo dɔ kɛ min bɛnnin tɛ?",
       "slowModeTitle": "Modɛli min be yɛlɛma dɔɔni dɔɔni",
       "log": {
         "verbs": {
@@ -7372,7 +7347,6 @@
       "cleared": "Mɔgɔ bɛɛ bɛ se ka don tugun",
       "saveFailed": "Tigi sariya ma se ka mara",
       "title": "Tigiw dɔrɔn",
-      "explain": "Wallet minnu bɛ nin token mara, olu dɔrɔn de bɛ se ka don ani ka baro kɛ. Balance bɛ kalan chain kan ni mɔgɔ dɔ donna.",
       "dehubTokens": "Riftn tokenw",
       "otherToken": "Token wɛrɛ",
       "token": "Token contrat",
@@ -7388,20 +7362,13 @@
       "floodMax": "{{count}} sɛbɛ",
       "saved": "An kisira",
       "title": "Auto-mod",
-      "hint": "A bɛ bataki bali sani mɔgɔ si k'a ye, ka a ciba kunko fɔ a ye. Tigiw ni adminw tɛ bali abada.",
-      "enabled": "Auto-mod bɛ yen",
-      "bannedWordsHint": "Kelen sira kelen-kelen bɛɛ la walima virgule. Daɲɛ dafalenw dɔrɔn, ani sɛbɛncogo farafaralenw i n'a fɔ s.c.a.m fana bɛ minɛ.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Lienw bali",
-      "blockLinksHint": "Kɛnɛma lienw ani Telegram/Discord weleliw. Riftn lienw bɛ baara kɛ hali bi.",
       "repeats": "Segin-seginni bali",
-      "repeatsHint": "A bɛ mɔgɔ bali ka sira kelen ci tugun miniti 10 kɔnɔ.",
       "flood": "Anti-flood",
-      "floodHint": "Mɔgɔ kelen-kelen bɛɛ: bataki {{max}} dɔrɔn {{seconds}}s kɔnɔ.",
       "noAccess": "Tigi ni adminw dɔrɔn de bɛ se ka nin paramètres yɛlɛma.",
       "saveFailed": "A ma se ka mara. A lajɛ tugun.",
       "saveWords": "Daɲɛw mara",
-      "wordCount": "daɲɛ {{count}}",
       "bannedWord": "Daɲɛ dɔ bɛ o bataki kɔnɔ nin jɛkulu tɛ sɔn min ma.",
       "links": "Lienw tɛ sɔn nin jɛkulu kɔnɔ.",
       "repeat": "I ye o ci sisan. Fɛn kura dɔ fɔ.",
@@ -7420,10 +7387,8 @@
     "changeBanner": "Bannière yɛlɛma",
     "changeAvatar": "Ja yɛlɛma",
     "buyBot": {
-      "title": "Sanni bot",
       "any": "Bonya o bonya",
       "enabled": "Sanni alerte bila",
-      "hint": "A bɛ ${{symbol}} sanni bɛɛ bila nin baro in kɔnɔ, miniti kelen ɲɔgɔn a kɛlen kɔ.",
       "minUsd": "Sanni fitinin min bɛ bila",
       "noToken": "Token dɔ siri ka bɔ jɛkulu kuncɛ la (modifier, o kɔ Ticker) ani sanni bɛɛ bɛ bɔ nin baro in kɔnɔ.",
       "unsupported": "${{symbol}} bɛ chain walima pool suguya dɔ kan sanni bot tɛ min filɛ fɔlɔ. Minnu bɛ yen: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ani Avalanche (pool minnu bɛ i ko Uniswap v2/v3)."
@@ -11111,12 +11076,8 @@
     },
     "checklist": {
       "title": "Daminɛ",
-      "go": "N taa yen",
       "done": "A taamasiyɛn ko a kɛra",
-      "chip": "Daminɛ",
-      "subtitle": "Sen surun dɔw walasa ka i yɛrɛ labɛn Riftn kan.",
       "progress": "{{done}} kɛra {{total}} la",
-      "skip": "Nin sen tɛmɛ",
       "dismiss": "Daminɛ senw dogo",
       "reopen": "Ɲɛminɛli yɛlɛ",
       "finishedTitle": "O de bɛɛ ye — i ye a kɛ ka ɲɛ.",
@@ -11508,7 +11469,6 @@
     "app": {
       "newDesign": "Desɛn kura",
       "yourDesigns": "I ka desɛnw",
-      "noDesigns": "I bɛ desɛn minnu kɛ, olu bɛ mara nin telefɔni in kan ani u bɛ bɔ yan.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Sitori",
       "aspectPost": "Pɔsi",
@@ -15805,16 +15765,11 @@
   },
   "liveStudio": {
     "saveFailed": "A tɛ se ka mara. Aw ye aw ka connection kɔrɔsi ka a bɛn tugun.",
-    "settingsLinkBody": "Tip alerts, goals ani wɛrɛw i ka streams kan, a kɛ a kɔnɔ Live Studio.",
     "controls": {
       "title": "Kɔrɔbɔli minw be se ka kɛ joona joona",
-      "intro": "O cogo kelen na, mɔgɔ o mɔgɔ be se k'a filɛ, a be se k'a filɛ, a be se k'a filɛ ani a be se k'a filɛ OBS kɔnɔ, fɔɔ i k'a yɛlɛma.",
       "alertsPaused": "K'a to a ka baara la",
-      "alertsPausedHint": "Mɔgɔ tɛ sɔn ka sɔn, a tɛ sɔn ka koo dɔ kɛ min be mɔgɔ bali ka sɔn. An ka ladiliw, an ka laɲinitaw ani an ka baro kɛyɔrɔ be to ka taga.",
       "soundsMuted": "O ye mankanba ye.",
-      "soundsMutedHint": "A tun tɛ se ka to ka mankan kɛ.",
       "readAloudMuted": "Aw ka to ka kalan kɛ",
-      "readAloudMutedHint": "O kama, a tun man nɔgɔ ka mɔgɔ weele ka na a ka soo.",
       "failed": "N'i ma siran, o be yɛlɛma ka kɛ ten."
     },
     "polls": {
@@ -15841,7 +15796,6 @@
       "votes_one": "Kalata {{count}}",
       "votes_other": "{{count}}vousêtes ici: Barakɛ",
       "replaceHint": "Jula poll koonu tun jɛ, jula poll fɔ buɲɛ.",
-      "widgetHint": "I ka ɲɛnamaya kɛcogo yira. Riftn ka app kɔnɔ, mɔgɔ minw be filɛli kɛ, olu be se ka vote kɛ. OBS kɔnɔ, u b'a fɔ mɔgɔw ye k'u ka {{command}} sɛbɛn ani k'u ka nimɔrɔ dɔ sɛbɛ.",
       "sample": {
         "a": "Fɛɛn kura dɔ",
         "b": "2. ka kɛ mɔgɔ ɲɛnagwɛlenw ye",
@@ -15849,8 +15803,6 @@
       }
     },
     "title": "Live Studio",
-    "subtitle": "Aw ka lasɔmini kumaw ni aw ka fɔrɔmasɔnw",
-    "intro": "I be fɛɛn o fɛɛn fara o kan, o be ye i ka barokunw kan, mɔgɔ o mɔgɔ be filɛli kɛ Riftn ka porogramu kɔnɔ — i ka telefɔni, i ka barokun lajɛbaga, i ka kariti wala i ka coder kan.",
     "open": "O kɔ, u ye kalan kɛ.",
     "settingsLinkTitle": "Kalanw ni lasɔminiw",
     "preview": "ƝƐNAMAYA",
@@ -15864,7 +15816,6 @@
     "visible": "Ka to ka to ka filɛli kɛ",
     "remove": "Ka widgetw bɔ",
     "settings": "Fɛɛn minw be se k'an dɛmɛ",
-    "selectHint": "I ka ɲi ka widget dɔ sugandi walisa k'a yɛlɛma.",
     "noSettings": "O widget tɛ se ka sigi sen kan.",
     "test": "Kɔrɔbɔli",
     "testHint": "Kɔrɔbɔli lasɔmini kumaw be se ka kɛ yan ani yɔrɔ si. Mɔgɔ minw be filɛli kɛ, olu tɛ yen.",
@@ -15907,30 +15858,6 @@
       "streamer_level": "Fɛɛn minw be se ka kɛ",
       "tip_jar": "A ye min fɔ, o ye tiɲɛ ye"
     },
-    "hints": {
-      "tip_alert": "A bɛ tip bɛɛ bonya, a bɛ a tier kɔrɔsi",
-      "top_supporters": "I ka tipper belebelew nin stream in na",
-      "spin_wheel": "I ka sariya kɔnɔ, i ka kan ka min fɔ, o ye tiɲɛ ye.",
-      "poll": "I ka ɲɛnamaya kɛcogo ka di i ye, i ka vote tuguni kelen kelen bɛɛ la",
-      "follow_alert": "Ka tugu mɔgɔ kuraw kɔ",
-      "subscribe_alert": "A ka kan ka kɛ i ka mɔgɔ kuraw bɛɛ ka kan ka kɛ i ka mɔgɔ kuraw ye",
-      "share_alert": "N'i ye mɔgɔ dɔ ye min be to ka kuma i fɛ",
-      "join_alert": "Aw ye mɔgɔ minw bɛɛ ye, aw ye olu bɛɛ fo.",
-      "goal_bar": "Ka tugu mɔgɔ dɔ kɔ ka taga a ka koo dɔ la",
-      "viewer_count": "Mɔgɔ caaman be filɛli kɛra",
-      "text": "A sabanan ye dɔɔnin ye, a sabanan ye dɔɔnin ye.",
-      "frame": "O kɔ, a ye sira ta ka taga n'a ye.",
-      "stream_timer": "Ayiwa, sisan, denmisɛn, a fɔ an ye an ka saan saba ye sisan wa?",
-      "reaction_counter": "I ka kan ka min fɔ, o ye tiɲɛ ye",
-      "event_feed": "I ka kalan labanw, i ka kalandenw, i ka sɛbɛw ani i ka kalanw jɛnsɛnbagaw",
-      "chat_box": "- I ka videokalanw yira i ka filɛli la",
-      "ticker": "O kɔ, a ye fɛɛn dɔ yira a la min be se k'a bali ka fɛɛn dɔ ye.",
-      "rule_alert": "I ka sariyaw be yɔrɔ min na",
-      "subathon_timer": "O la, mɔgɔ minw be sɔn ka fɛɛn dɔ di, olu be sɔn ka fɛɛn dɔ di.",
-      "points_board": "I ka mɔgɔ minw ye mɔgɔbabaw ye, i ka olu filɛ ani k'u ka nilifɛnw di u ma",
-      "streamer_level": "I ka kunnafoniw hakɛ ani i ka dɔgɔkun o dɔgɔkun kunnafoniw, i ka kunnafoniw kɔnɔ",
-      "tip_jar": "O kɔ, a ye fɛɛn dɔ di a ma min tun ka kan ka kɛ a yɛrɛ ta ye."
-    },
     "fields": {
       "minAmount": "Tip fitini min bɛ ka yira (o ye koo ɲuman ye.)",
       "size": "Hakɛ",
@@ -15969,12 +15896,9 @@
     "obs": {
       "title": "Ka baara kɛ ni OBS ye",
       "connected": "OMS ka ɲɛsin mɔgɔ wɛrɛw ma",
-      "notConnected": "O tɛ se ka kɛ",
       "showIn": "- I ka widgetw yira",
       "inApp": "O ye baara kɛcogo dɔ ye min be se k'a to mɔgɔ be se ka baara kɛ n'a",
-      "inAppHint": "O la, i bena a ye ko i ye mɔgɔ dɔ ye min be se k'i ka baara kɛ. I ka telefɔni, i ka porogaramu, i ka kariti wala i ka OBS ka baara kɛ, o tɛ wari bɔ i la.",
       "inVideo": "Ne ka videwo kɔnɔ (OBS)",
-      "inVideoHint": "OBS b'u jɛni i ka jaa kɔnɔ, o la, u be i ka sɛbɛw kɔnɔ ani yɔrɔ o yɔrɔ i be filɛli kɛra.",
       "warnDoubles": "I ka OBS ka kan ka bila ɲɔgɔn na, nka i ka widgetw fana bena yira Riftn ka porogramu kɔnɔ walisa mɔgɔ minw be filɛli kɛ, olu ka se k'u ka lasɔmini kumaw bɛɛ ye siɲɛ fila.",
       "switchToVideo": "N' tun b'a fɛ k'a ye n' ka videwo kɔnɔ",
       "warnNoObs": "O kama, an ka ɲi k'an yɛrɛ tanga o ma. Sanni i ka taga bɔ yɔrɔ min na, mɔgɔ minw b'i filɛ, olu tɛna i ka widgetw ye.",
@@ -15994,7 +15918,6 @@
       "placeholdersLive": "I ka barokun kɔnɔ, i ka {name}, {title} ani {link}: i tɔgɔ, i ka kunnafoni tɔgɔ ani i ka link dɔ kɛ k'a filɛ.",
       "cooldown": "Attendre entre les utilisations (secondes)",
       "title": "Sariya",
-      "intro": "Ni koo dɔ kɛra i ka site web kan, Riftn b'a fɛ ka min kɛ, a b'o kɛ: a be lasɔmini dɔ yira, a be mankan dɔ bɔ, a be fɛɛn dɔ kalan ni kaanba ye, a be kuma i ka site web kɔnɔ wala a be kuma i ka Discord koo la.",
       "add": "A ka sariya sigi",
       "limit": "I sera dan na {{count}} Rules.",
       "loadFailed": "I ka sariyaw tɛ se ka sigi sen kan. ka to ka sɛbɛ nin ɲɛɛ tugu",
@@ -16092,7 +16015,6 @@
     },
     "moderation": {
       "title": "Modération de chat",
-      "intro": "Règles pour le chat sous tous vos streams. Ils n'atteignent jamais le chat principal de Riftn : quelqu'un que vous bannissez ici peut toujours parler ailleurs.",
       "seconds_one": "{{count}} seconde",
       "subscribersOnly": "Abonnés uniquement",
       "loadFailed": "I nin ka sɛbɛn tɛ se ka dɔn. Fɔ̀li jɔ̀ kɔ̀nɔ̀ ka ɲɛ̀nɛ̀.",
@@ -16100,11 +16022,9 @@
       "saved": "O kama, an ka kan ka baro kɛ ni ɲɔgɔn ye.",
       "saveFailed": "O yɛlɛmani tun tɛ se ka kisi.",
       "slowMode": "Modɛli min be yɛlɛma dɔɔni dɔɔni",
-      "slowModeHint": "Mɔgɔ minw be to ka kuma, olu be kɔnɔni kɛ fɔɔ tuma juman? Aw ni aw ka lasigidenw tɛna kɔnɔni kɛ abada.",
       "off": "O kɔ, a bɔra",
       "seconds_other": "{{count}} segɔn",
       "followersOnly": "Mɔgɔ minw be tugu u kɔ",
-      "subscribersOnlyHint": "Mɔgɔ minw be tugu a kɔ, olu dɔrɔn lo ka kan ka tugu a kɔ.",
       "bannedWords": "Kuma minw man kan ka fɔ",
       "bannedWordsHint": "Ka kuma dɔ sɛbɛ ka bɔ bataki dɔ kɔnɔ, o tɛ se ka yɛlɛma.",
       "wordAction": "Ni mɔgɔ dɔ ye dɔ ta",
@@ -16137,7 +16057,6 @@
     },
     "subathon": {
       "title": "O kɔ, a ye mɔgɔ dɔ weele ka",
-      "intro": "O kɔ, a ye dɔ fara a ka fanga kan. N'i ye fɛɛn dɔ di, i ka tugu a kɔ ani i ka sɛbɛri kɛ, o be dɔ fara i ka wagati kan walisa i ka to i ka soo.",
       "secondsPerThousand": "O kɔ, a ye dɔ fara a ka wari kan.",
       "secondsPerFollow": "O kɔ, a ye dɔ fara a kan",
       "secondsPerSubscribe": "Siginiden kelen kelen bɛɛ ka kan ka kɛ siginiden ye",
@@ -16149,14 +16068,12 @@
       "stop": "Aw kana aw yɛrɛ minɛ",
       "addFive": "Dakun duuru tɛmɛna.",
       "removeFive": "Aw ka miniti fila kɛ sani aw ka taga.",
-      "failed": "N'i ma siran, o be yɛlɛma ka kɛ ten.",
-      "widgetHint": "I ka jatiminɛ kɛcogo yira. I ka kan ka bɔ o yɔrɔ la ka bɔ o yɔrɔ la."
+      "failed": "N'i ma siran, o be yɛlɛma ka kɛ ten."
     },
     "points": {
       "title": "Mɔgɔ minw be kantigiya kɛ",
       "intro": "Mɔgɔ minw be filɛli kɛ, olu be pikiri kɛ miniti o miniti ani u be pikiri kɛ o ye koo ɲuman ye. 100 o miniti. O kama, u tɛ se ka pikiri kɛ.",
-      "empty": "O tɛ foyi ye halibi. U be lɔ i n'a fɔ mɔgɔw be filɛli kɛ cogo min na ani ka nilifɛn dɔ di u ma.",
-      "widgetHint": "I ka kan ka mɔgɔ kantigiw ka widget dɔ fara a kan walisa k'a yira ko i ye mɔgɔ kantigiw ye."
+      "empty": "O tɛ foyi ye halibi. U be lɔ i n'a fɔ mɔgɔw be filɛli kɛ cogo min na ani ka nilifɛn dɔ di u ma."
     },
     "destinations": {
       "platform": "Yɔrɔba",
@@ -16172,7 +16089,6 @@
         "connecting": "A bɛ ka siri"
       },
       "title": "Multistream taayɔrɔw",
-      "intro": "Live kɛ Riftn kan siɲɛ kelen, an bɛ i ka stream ci platform bɛɛ ma minnu dayɛlɛlen bɛ yan, fu. A bɛ daminɛ segɔn dama dɔ kɔnɔ i ka live daminɛ kɔfɛ.",
       "add": "Taayɔrɔ fara a kan",
       "empty": "Taayɔrɔ si tɛ yen fɔlɔ. Twitch, YouTube, Kick walima RTMP server o server fara a kan.",
       "server": "Server URL",
@@ -16695,7 +16611,6 @@
       "day": "Tile",
       "month": "Kalo",
       "year": "San",
-      "sub": "I wolodon bɛ to gundo la. Ɲɛ dɔ sugandi, i bɛ se k'a yɛlɛma waati o waati.",
       "birthday": "Wolodon",
       "pick": "I wolodon sugandi",
       "invalid": "I wolodon dafalen sɛbɛn.",
@@ -16704,12 +16619,10 @@
     },
     "name": {
       "title": "I tɔgɔ",
-      "placeholder": "I tɔgɔ",
-      "sub": "Nin ye tɔgɔ ye mɔgɔw bɛ min ye i ka postw kan."
+      "placeholder": "I tɔgɔ"
     },
     "card": {
       "name": "I tɔgɔ",
-      "followers": "uwuwuwuwuwuuw",
       "interests": "I diyanyekow",
       "following": "a bɛ tugu"
     },
@@ -16736,33 +16649,25 @@
     "preview": "Fɔlɔ filɛli",
     "username": {
       "title": "I ka @username",
-      "sub": "Sɛbɛndenw, jatedenw ani tirew. I bɛ se k'a yɛlɛma kɔfɛ.",
       "yours": "@{{name}} ye i ta ye"
     },
     "photo": {
       "title": "I ka ja",
-      "sub": "A tɛ wajibi ye. Mɔgɔw bɛ ɲɛdaw tugu joona.",
       "choose": "Ja dɔ sugandi",
       "change": "Wɛrɛ sugandi"
     },
     "interests": {
-      "title": "I diyanyekow",
-      "sub": "3 sugandi a dɔgɔya la. U bɛ kɛ fɔlɔ ye i ka suguw kɔnɔ."
+      "title": "I diyanyekow"
     },
     "people": {
       "title": "I ka mɔgɔw",
-      "sub": "A digi ka tugu. U ka postw bɛ i ka Tugulenw feed fa.",
-      "empty": "Ladilikan si tɛ sisan. Explore la mɔgɔ caman bɛ yen ka sɔrɔ.",
       "followers": "tugubaga {{count}}"
     },
     "done": {
-      "title": "A ka ɲi kosɛbɛ, {{name}}",
-      "sub": "Mɔgɔ bɛɛ bɛ nin kariti ye ka bɔ bi la.",
-      "eyebrow": "Profil bɛ baara la"
+      "title": "A ka ɲi kosɛbɛ, {{name}}"
     },
     "enter": "Don Riftn kɔnɔ",
     "pickMore": "{{count}} wɛrɛ sugandi",
-    "cardHint": "Mɔgɔw bɛna i ye cogo min na, o ye nin ye",
     "followFailed": "A ma se ka tugu. A lajɛ tugun."
   },
   "tokenPayments": {

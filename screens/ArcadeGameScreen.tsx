@@ -490,8 +490,8 @@ const ArcadeGameScreen = () => {
               body:JSON.stringify(d.body), signal:AbortSignal.timeout(20000),
             });
             const data = await response.json();
-            reply(response.ok && !data.error ? {data} : {error:data.error || t("copy.d97728568f6d", { defaultValue: "Could not connect. Please retry." })});
-          } catch { reply({error:t("copy.f42ceacc6bc8", { defaultValue: "Connection interrupted. Please retry." })}); }
+            reply(response.ok && !data.error ? {data} : {error:data.error || t("copy.d97728568f6d", { defaultValue: "Could not connect. Try again." })});
+          } catch { reply({error:t("copy.f42ceacc6bc8", { defaultValue: "Connection interrupted. Try again." })}); }
           return;
         }
         if (game?.socialPresence && d.source === 'gods-eye-view') {

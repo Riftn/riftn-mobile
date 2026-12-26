@@ -10,7 +10,6 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  ActivityIndicator,
   Keyboard,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -49,7 +48,6 @@ import { PageTabs, PageEmpty, PaneRow, ScenePane } from "../components/page/Page
 import { useSceneText } from "../theme/sceneText";
 import { formatCount } from "../libs/format-count";
 import { getAvatarUrl } from "../libs/misc";
-import { truncate } from "../libs/strings.util";
 import Avatar from "../components/common/Avatar";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import ScreenHeader from "../components/ScreenHeader";
@@ -73,6 +71,7 @@ import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
 import { newRows } from "../libs/feed-pages";
 import { useAskAhead } from "../hooks/useAskAhead";
 import { SceneGlass } from "../components/page/tileGlass";
+import { personHandle, personName, someone } from "../libs/person-name";
 
 type RouteParams = {
   FollowList: {
@@ -153,7 +152,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
     const { t } = useTranslation();
     const { isMinimal } = useAppTheme();
     const user = item.user;
-    const displayName = user.displayName || user.username || truncate(user.address, 12, "..");
+    const displayName = personName(user);
     const avatarUrl = getAvatarUrl(user.avatarImageUrl);
     const hasUsername = !!user.username;
 
@@ -293,7 +292,7 @@ interface FollowRequestRowProps {
 const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
   ({ item, onAccept, onReject, onPress }) => {
     const { t } = useTranslation();
-    const displayName = item.user.displayName || item.user.username || truncate(item.user.address, 12, "..");
+    const displayName = personName(item.user);
     const avatarUrl = getAvatarUrl(item.user.avatarImageUrl);
 
     const handlePress = useCallback(() => {
@@ -1234,7 +1233,7 @@ const FollowListScreen: React.FC = () => {
     async (action: NetworkPersonAction, item: FollowListItem) => {
       const target = item.user;
       const key = lower(target.address);
-      const name = target.displayName || target.username || truncate(target.address, 12, "..");
+      const name = personName(target);
       const close = () => setMenuPerson(null);
       switch (action) {
         case "profile":
@@ -1449,9 +1448,7 @@ const FollowListScreen: React.FC = () => {
   const ListFooterComponent = useMemo(() => {
     if (loadingMore) {
       return (
-        <View className="py-6 items-center">
-          <ActivityIndicator size="small" color="#fff" />
-        </View>
+        <PageContentSkeleton section round count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View className="h-6" />;
@@ -1479,7 +1476,7 @@ const FollowListScreen: React.FC = () => {
   // Same name as the menu tile that opens it.
   const headerTitle = isOwner
     ? t("network.friends")
-    : username ? `@${username}` : truncate(address, 12, "..");
+    : personHandle({ username }, someone());
   const filterOptions: { id: ListFilter; label: string }[] | null = isOwnFollowersList
       ? [{ id: "all", label: t("network.filterAll") }, { id: "notFollowedBack", label: t("network.notFollowedBack") }]
       : null;
@@ -1602,9 +1599,7 @@ const FollowListScreen: React.FC = () => {
             }
             ListFooterComponent={
               requestsLoadingMore ? (
-                <View className="py-6 items-center">
-                  <ActivityIndicator size="small" color="#fff" />
-                </View>
+                <PageContentSkeleton section round count={2} style={{ paddingVertical: 12 }} />
               ) : null
             }
             ListEmptyComponent={

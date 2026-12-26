@@ -118,7 +118,7 @@ const CommunityInviteScreen: React.FC = () => {
         toastError(
           communityErrorMessage(
             error,
-            t("communities.invite.joinFailed", { defaultValue: "Failed to join" }),
+            t("communities.invite.joinFailed", { defaultValue: "Couldn't join" }),
           ),
         );
       } finally {

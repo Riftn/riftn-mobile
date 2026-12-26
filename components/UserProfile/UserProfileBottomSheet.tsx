@@ -89,7 +89,7 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
   // then dissolves. Swapped at once, a canvas theme showed bare wallpaper with
   // a second, fainter placeholder on it before the profile came up.
   const reducedMotion = useReducedMotion();
-  const { busy, covered, hides, fading } = useShellCover(!!Content, { reducedMotion, off: embedded });
+  const { busy, covered, hides, fading, dropped, gone } = useShellCover(!!Content, { reducedMotion, off: embedded });
   // The profile brings its own bottom bar, but only once it has built. Until
   // then the opening page covered the bar underneath, so the bar blinked out
   // for ~0.4s on every profile open. Hold one in place until the page's own
@@ -133,7 +133,7 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
           </RouteBusyContext.Provider> : null}
           {/* One copy from the tap until it has dissolved (ShellCover). */}
           {(Content ? covered : visible || usernameOrAddress)
-            ? <ShellCover over={!!Content} fading={fading} duration={SHELL_REVEAL_MS}>{shell}</ShellCover> : null}
+            ? <ShellCover over={!!Content} fading={fading} dropped={dropped} duration={SHELL_REVEAL_MS} onGone={gone}>{shell}</ShellCover> : null}
         </ProfileSongVisibleContext.Provider>
       </FeedPlaybackActiveContext.Provider>
       {android ? null : bar}

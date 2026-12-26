@@ -471,7 +471,7 @@ function DmVideoStudio({
     borderWidth: 1,
     borderColor: active ? WHITE : LINE,
     backgroundColor: active ? WHITE : "transparent",
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 7,
   });
@@ -505,7 +505,7 @@ function DmVideoStudio({
             {onReplace ? (
               <Pressable onPress={onReplace} hitSlop={6} accessibilityRole="button" accessibilityLabel={_copy("upload.changeVideo", { defaultValue: "Change video" })}
                 testID="studio-replace"
-                style={{ height: 36, borderRadius: 18, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6 }}>
+                style={{ height: 36, borderRadius: 8, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Icon name="Upload" size={15} color={WHITE} />
                 <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>{_copy("editPost.replace")}</Text>
               </Pressable>
@@ -766,13 +766,13 @@ function DmVideoStudio({
                 {tab === "trim" && piecesProp && (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
                     <Pressable onPress={splitHere} accessibilityRole="button" testID="studio-split"
-                      style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
+                      style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
                       <Icon name="Scissors" size={14} color={WHITE} />
                       <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>{_copy("dmVideo.split", { defaultValue: "Split" })}</Text>
                     </Pressable>
                     {piece != null && pieceList.length > 1 && (
                       <Pressable onPress={dropPiece} accessibilityRole="button" testID="studio-piece-delete"
-                        style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
+                        style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
                         <Icon name={isDropped(pieceList[piece], dropped) ? "Undo2" : "Trash2"} size={14} color={WHITE} />
                         <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>
                           {isDropped(pieceList[piece], dropped)
@@ -794,7 +794,7 @@ function DmVideoStudio({
                 )}
                 {tab === "cover" && onUploadCover && (
                   <Pressable onPress={onUploadCover} accessibilityRole="button"
-                    style={{ alignSelf: "flex-start", marginTop: 8, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
+                    style={{ alignSelf: "flex-start", marginTop: 8, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
                     {coverPictureUri
                       ? <SmartImage source={{ uri: coverPictureUri }} recyclingKey={coverPictureUri} contentFit="cover" style={{ width: 20, height: 20, borderRadius: 4 }} />
                       : <Icon name="Upload" size={14} color={WHITE} />}
@@ -862,7 +862,7 @@ function DmVideoStudio({
                   <Text style={{ color: MUTED, fontSize: 11 }}>{_copy("dmVideo.textHint", { defaultValue: "Add words that stay on the whole video. Drag to move, pinch to size." })}</Text>
                 )}
                 <Pressable onPress={addText} disabled={texts.length >= MAX_VIDEO_TEXTS} accessibilityRole="button" testID="studio-text-add"
-                  style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7, opacity: texts.length >= MAX_VIDEO_TEXTS ? 0.4 : 1 }}>
+                  style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7, opacity: texts.length >= MAX_VIDEO_TEXTS ? 0.4 : 1 }}>
                   <Icon name="Plus" size={14} color={WHITE} />
                   <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>{_copy("dmVideo.textAdd", { defaultValue: "Add text" })}</Text>
                 </Pressable>
@@ -893,7 +893,7 @@ function DmVideoStudio({
               </View>
             )}
             {tab === "mirror" && (
-              <View style={{ flexDirection: "row", borderRadius: 999, borderWidth: 1, borderColor: LINE, overflow: "hidden" }}>
+              <View style={{ flexDirection: "row", borderRadius: 8, borderWidth: 1, borderColor: LINE, overflow: "hidden" }}>
                 {[false, true].map((m) => {
                   const on = !!options.mirror === m;
                   return (
@@ -908,7 +908,7 @@ function DmVideoStudio({
               </View>
             )}
             {tab === "speed" && (
-              <View style={{ flexDirection: "row", borderRadius: 999, borderWidth: 1, borderColor: LINE, overflow: "hidden" }}>
+              <View style={{ flexDirection: "row", borderRadius: 8, borderWidth: 1, borderColor: LINE, overflow: "hidden" }}>
                 {VIDEO_SPEEDS.map((sp) => {
                   const on = (options.speed ?? 1) === sp;
                   return (
@@ -923,7 +923,7 @@ function DmVideoStudio({
             {tab === "rotate" && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Pressable onPress={() => set({ rotate: nextQuarterTurn(options.rotate) || undefined })} accessibilityRole="button"
-                  style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 999, backgroundColor: WHITE, paddingVertical: 9 }}>
+                  style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 8, backgroundColor: WHITE, paddingVertical: 9 }}>
                   <Icon name="RotateCw" size={16} color="#000" />
                   <Text style={{ color: "#000", fontSize: 12, fontWeight: "700" }}>{_copy("dmVideo.rotate90", { defaultValue: "Rotate 90°" })}</Text>
                 </Pressable>

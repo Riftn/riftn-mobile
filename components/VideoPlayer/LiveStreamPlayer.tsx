@@ -1814,7 +1814,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (next) toastSuccess(t("toasts.reposted"));
       const rollback = () => {
         revertEngagement(key, { isReposted: wasReposted, repostCount: prevCount });
-        toastError(next ? t("copy.7527dc6722fc", { defaultValue: "Failed to repost" }) : t("copy.06f3a3e5ca20", { defaultValue: "Failed to remove repost" }));
+        toastError(next ? t("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }) : t("copy.06f3a3e5ca20", { defaultValue: "Couldn't remove repost" }));
       };
       toggleRepost(sharePostId)
         .then((res) => {
@@ -3147,7 +3147,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       )}
       {external && isStreamOwner && isLiveEffective && streamId && (
         <Pressable accessibilityRole="button" style={{ position: "absolute", top: insets.top + 60, right: 16, zIndex: 120 }}
-          className="rounded-full bg-red-700 px-4 py-2"
+          className="rounded-lg bg-red-700 px-4 py-2"
           onPress={() => Alert.alert(t("externalLive.confirm"), t("externalLive.keep"), [
             { text: t("common.cancel"), style: "cancel" },
             { text: t("externalLive.end"), style: "destructive", onPress: async () => {
@@ -3284,7 +3284,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                   accessibilityRole="link"
                   onPress={() => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(originalId) })}
                   style={{ marginLeft: EDGE, marginTop: 6, maxWidth: "80%" }}
-                  className="self-start rounded-full bg-black/60 px-3 py-2"
+                  className="self-start rounded-lg bg-black/60 px-3 py-2"
                 >
                   <Text className="text-white text-sm" numberOfLines={1}>
                     {t("converter.viewPost")} · {sharePost.quotedPost?.name || sharePost.quotedPost?.description || "#" + originalId}

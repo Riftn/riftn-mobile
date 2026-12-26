@@ -303,7 +303,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
       {!editing && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
           {suggestions.map((s) => (
-            <TouchableOpacity key={s} onPress={() => setName(s)} style={{ height: 30, borderRadius: 15, paddingHorizontal: 11, justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}>
+            <TouchableOpacity key={s} onPress={() => setName(s)} style={{ height: 30, borderRadius: 8, paddingHorizontal: 11, justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}>
               <Text style={{ color: "#D4D4D8", fontSize: 12.5, fontWeight: "600" }}>{s}</Text>
             </TouchableOpacity>
           ))}

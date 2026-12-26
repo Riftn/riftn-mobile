@@ -824,7 +824,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: "700", color: "#fff" },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
   libraryRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginBottom: 10 },
-  chip: { height: 32, paddingHorizontal: 14, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "transparent" },
+  chip: { height: 32, paddingHorizontal: 14, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "transparent" },
   // Fills take the theme's control material, so the pick shows as a ring.
   chipOn: { backgroundColor: "rgba(255,255,255,0.22)", borderColor: "rgba(255,255,255,0.75)" },
   chipText: { fontSize: 14, fontWeight: "500", color: "rgba(255,255,255,0.7)" },

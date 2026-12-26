@@ -15,7 +15,8 @@
  * asked for.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -95,9 +96,7 @@ const CopyAddressSheet: React.FC<CopyAddressSheetProps> = ({
       </TouchableOpacity>
 
       {loading && !solanaAddress ? (
-        <View className="mx-4 mb-4 px-4 py-5 rounded-2xl bg-theme-neutrals-800/60 items-center">
-          <ActivityIndicator color="#9ca3af" />
-        </View>
+        <PageContentSkeleton section count={1} style={{ width: "auto", marginHorizontal: 16, marginBottom: 16, paddingVertical: 14 }} />
       ) : null}
 
       {solanaAddress ? (

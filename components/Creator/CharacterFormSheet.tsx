@@ -78,7 +78,7 @@ export function CharacterFormSheet({ visible, onClose, editing, wallet, username
         : t('copy.2b81be13f577', { defaultValue: 'Character created' }));
       onClose();
     },
-    onError: () => toastError(t('copy.2c07997249ab', { defaultValue: 'Failed to save' })),
+    onError: () => toastError(t('copy.2c07997249ab', { defaultValue: "Couldn't save" })),
   });
   const busy = uploading || save.isPending;
 

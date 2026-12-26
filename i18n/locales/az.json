@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Qabarcıq rəngi",
     "allTitle": "Bütün söhbətlər üçün qabarcıq rəngi",
-    "allHint": "Hər söhbətdə öz mesajlarınızı rəngləyir. Söhbətin öz rəngi yenə üstündür.",
     "resetTheme": "Mövzunun standartına qaytar"
   },
   "netError": {"friendly": "Bağlantı problemi. İnterneti yoxlayın və yenidən cəhd edin."},
@@ -771,7 +770,7 @@
     "aa2c45a2661e": "Sinxronlaşdırılmış səslə daha sürətli Kling hərəkəti",
     "aa86f8f06a80": "Sosialist",
     "ab9ea682af4e": "Orijinal Dil",
-    "abfe6d40e5fc": "Danışığa əsaslanan transkripsiya",
+    "4dfe412f5171": "Danışığa əsaslanan transkripsiya",
     "ad2cbb28a08f": "Yalnız Abunəçi",
     "adad75f48d49": "Daunvot",
     "ae16d3d53b5c": "/redaktor",
@@ -3458,14 +3457,6 @@
     "extractDataDesc": "Bütün məlumatlarınızın surətini endirin",
     "download": "Endir",
     "dataExportSubmitted": "Məlumat ixracı sorğusu göndərildi. Məlumatlarınız hazır olduqda e-poçt alacaqsınız.",
-    "geoBlocking": "Geo-Bloklama",
-    "geoBlockingDesc": "Müəyyən ölkələrdən istifadəçilərin məzmununuzu görməsini bloklayın",
-    "selectCountries": "Bloklamaq üçün ölkələr seçin...",
-    "countryBlocked": "ölkə bloklandı",
-    "countriesBlocked": "ölkə bloklandı",
-    "blockCountries": "Ölkələri Blokla",
-    "searchCountries": "Ölkələri axtar...",
-    "noCountriesFound": "Ölkə tapılmadı",
     "theme": "Mövzu",
     "layout": "Düzən",
     "media": "Mətbuat",
@@ -3505,8 +3496,6 @@
     "autoPlay": "Videoları Avto-oynat",
     "autoplayPausePrompt": "Avto-oynatma ayarı",
     "autoPlayDesc": "Lentdə videoları avtomatik oynat",
-    "autoPlayMuted": "Avtomatik oynatmanı səssiz başlat",
-    "autoPlayMutedDesc": "Özü oynayan videolar həmişə səssiz başlayır",
     "showAnimations": "Animasiyaları Göstər",
     "showAnimationsDesc": "Hamar keçidlər və effektləri aktivləşdir",
     "coinPlacement": "Sikkə Yerləşdirməsi",
@@ -3583,10 +3572,6 @@
     "note": "Qeyd",
     "loginDescription": "Hesab parametrlərinizə daxil olmaq və idarə etmək üçün daxil olun.",
     "account": "Hesab",
-    "activeChain": "Aktiv Zəncir",
-    "activeChainDesc": "Yükləmələr, balanslar və əməliyyatlar üçün istifadə ediləcək şəbəkəni seçin.",
-    "chainSwitchUnavailable": "Çox zəncir dəstəyini yekunlaşdırarkən zəncir dəyişdirmə müvəqqəti olaraq mövcud deyil. Xəbərdar olacağıq!",
-    "chainActive": "Aktiv",
     "gasSponsorship": "Qaz Sponsorluğu",
     "gasActive": "Aktiv",
     "gasOff": "Söndür",
@@ -3596,7 +3581,6 @@
     "dataSaverDesc": "Şəkil və video istifadəsini azaldın",
     "highQualityImages": "Yüksək keyfiyyətli şəkillər",
     "highQualityImagesDesc": "Həmişə orijinalları yüklə. Tam ekranda artıq belədir",
-    "comingSoon": "Tezliklə",
     "accountPrivacy": "Hesab Məxfiliyi",
     "accountPrivacyDesc": "Şəxsi hesab, izləyiciləri gizlədin",
     "activeSessions": "Aktiv Səanslar",
@@ -3877,7 +3861,6 @@
       "hintDeny": "Bu siqnala hörmət edən AI sistemləri və tarayıcılardan audio, incəsənət və yazı üzərində məşq etməmələri xahiş olunur. Siqnala məhəl qoymayan sürünənlər bununla bloklanmır.",
       "saved": "AI təlimi tərcihləri yaddaşda saxlanıldı"
     },
-    "chainIdLabel": "Zəncir ID: {{id}}",
     "exportPkConfirmPhrase": "BAŞA DÜŞDÜM",
     "exportPkCopy": "Şəxsi açarı köçür",
     "e2eAutomatic": "Avtomatik",
@@ -6046,7 +6029,6 @@
     "loadFailed": "Axınlarınızı yükləmək mümkün olmadı. Yenidən cəhd etmək üçün aşağı çəkin.",
     "mobileIntro": "Axınlar internetdə kətan üzərində qurulur və işə salınır. Burada hesabınızdakı axınları oxuya, paylaşa, adını dəyişdirə və səliqəyə sala bilərsiniz.",
     "mobileIntroReadOnly": "Hesabınızdakı axınları oxuyun, paylaşın, adını dəyişdirin və səliqəyə salın.",
-    "newFlowOnCanvas": "Kətan üzərində yeni axın",
     "noFlows": "Hələ hesabınızda heç bir axın yoxdur.",
     "node": "Heç biri",
     "nodeCount_other": "{{count}} qovşaqları",
@@ -6069,7 +6051,6 @@
     "audioSavePending": "Audio hazırdır, amma şəxsi kitabxanaya saxlanması gözləmədədir. Onu götürmək üçün davam edin.",
     "freeResultUnknown": "Pulsuz tapşırığın cavabı kəsildi. Avtomatik olaraq yenidən göndərilməyəcək. Pulsuz tapşırığı təkrarla seçin, sonra davam edin; ödənişiniz və digər işlər saxlanılır.",
     "formAuthor": "Axını redaktə et",
-    "formAuthorHint": "Tipli girişlərlə axın qurun. Onu burada saxlayın və ya veb kətanda düzün.",
     "chooseSavedMedia": "Saxlanılmış media seç",
     "model": "Model",
     "formInput": "Giriş: {{handle}}",
@@ -7091,7 +7072,6 @@
       "rightNotHeld": "Bu sizin özünüzdə yoxdur",
       "customTitle": "Fərdi başlıq",
       "customTitlePlaceholder": "İdarəçi",
-      "customTitleHint": "Standart Admin nişanı əvəzinə göstərilsin.",
       "saveChanges": "Dəyişiklikləri yaddaşda saxla",
       "promote": "Təşviq et",
       "tabs": {
@@ -7153,7 +7133,6 @@
       "muteTitle": "{{name}} -i səssizləşdir",
       "banTitle": "{{name}} -i qadağan et",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{max}} -dan {{used}}",
       "moveRuleUp": "Qaydanı yuxarı apar",
       "moveRuleDown": "Qaydanı aşağı apar",
       "deleteRule": "Qaydanı sil",
@@ -7241,7 +7220,6 @@
       "inviteExpiryLabel": "Bitmə tarixi",
       "inviteLimitLabel": "Üzv limiti",
       "inviteRequireApproval": "İnzibati təsdiq tələb olunur",
-      "inviteRequireApprovalHint": "Bu linki istifadə edən şəxslər qoşulmadan əvvəl təsdiqlənməlidir.",
       "createLink": "Link yarat",
       "noInvites": "Hələ dəvət linkləri yoxdur. İnsanları birbaşa dəvət etmək üçün bir link yaradın.",
       "permissionsUpdated": "İcazələr yeniləndi",
@@ -7255,10 +7233,7 @@
         "fifteenMinutes": "15 dəqiqə",
         "oneHour": "1 saat"
       },
-      "slowModeOffHint": "Üzvlər gecikmə olmadan mesaj göndərə bilərlər.",
-      "slowModeOnHint": "Üzvlər hər {{label}} də bir mesaj göndərə bilərlər. Administratorlar istisna edilir.",
       "defaultPermissions": "Standart üzv icazələri",
-      "defaultPermissionsHint": "Administrator hüququ başqa cür deyilsə, hər kəsin burada edə biləcəyi şeylər.",
       "slowModeTitle": "Yavaş rejim",
       "log": {
         "verbs": {
@@ -7380,7 +7355,6 @@
       "cleared": "Hər kəs yenidən qoşula bilər",
       "saveFailed": "Sahib qaydası saxlanıla bilmədi",
       "title": "Yalnız sahiblər",
-      "explain": "Yalnız bu tokeni saxlayan cüzdanlar qoşula və söhbət edə bilər. Kimsə qoşulanda balanslar zəncirdən oxunur.",
       "which": "Token",
       "dehubTokens": "Riftn tokenləri",
       "otherToken": "Başqa token",
@@ -7395,18 +7369,11 @@
       "bannedWords": "Məhkum edilən sözlər",
       "floodMax": "{{count}} mesaj",
       "saved": "Saxlanıldı",
-      "wordCount": "{{count}} sözləri",
       "title": "Avto-moderasiya",
-      "hint": "Mesajı kimsə görməzdən əvvəl bloklayır və göndərənə səbəbini bildirir. Sahiblər və adminlər heç vaxt bloklanmır.",
-      "enabled": "Avto-moderasiya aktivdir",
-      "bannedWordsHint": "Hər sətirdə bir və ya vergüllə. Yalnız tam sözlər, s.c.a.m kimi aralı yazılışlar da tutulur.",
       "bannedWordsPlaceholder": "fırıldaq\nrug pull",
       "blockLinks": "Keçidləri blokla",
-      "blockLinksHint": "Kənar sayt keçidləri və Telegram/Discord dəvətləri. Riftn keçidləri işləməyə davam edir.",
       "repeats": "Təkrarları blokla",
-      "repeatsHint": "Kiminsə eyni sətri 10 dəqiqə ərzində yenidən göndərməsinin qarşısını alır.",
       "flood": "Anti-flud",
-      "floodHint": "Hər nəfər üçün hər {{seconds}} saniyədə ən çox {{max}} mesaj.",
       "noAccess": "Bu parametrləri yalnız sahib və adminlər dəyişə bilər.",
       "saveFailed": "Saxlamaq alınmadı. Yenidən cəhd edin.",
       "saveWords": "Sözləri saxla",
@@ -7428,10 +7395,8 @@
     "changeBanner": "Banneri dəyiş",
     "changeAvatar": "Şəkli dəyiş",
     "buyBot": {
-      "title": "Alış botu",
       "any": "İstənilən ölçü",
       "enabled": "Alış xəbərdarlıqlarını paylaş",
-      "hint": "Hər ${{symbol}} alışını baş verdikdən təxminən bir dəqiqə sonra bu söhbətə yazır.",
       "minUsd": "Paylaşılacaq ən kiçik alış",
       "noToken": "Qrup başlığından token bağlayın (redaktə et, sonra Tiker) və hər alış bu söhbətdə görünəcək.",
       "unsupported": "${{symbol}} alış botunun hələ izləmədiyi zəncir və ya pul növündədir. Dəstəklənənlər: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism və Avalanche (Uniswap v2/v3 tipli pullar)."
@@ -11120,16 +11085,12 @@
     },
     "checklist": {
       "title": "Başlanğıc",
-      "subtitle": "Riftn-da özünüzü təyin etmək üçün bir neçə qısa addım.",
       "progress": "{{done}}-dan {{total}} tamamlandı",
-      "go": "Məni aparın",
       "done": "Tamamlandı olaraq qeyd edin",
-      "skip": "Bu addımı keçin",
       "dismiss": "Başlanğıc addımlarını gizləyin",
       "reopen": "Bələdçini açın",
       "finishedTitle": "Budur hər şey - yaxşı iş.",
-      "finishedBody": "Hər addımın necə keçdiyini bizə bildirdiyiniz üçün təşəkkür edirik. Cavablarınız birbaşa bunu quran insanlara gedir.",
-      "chip": "Başlanğıc"
+      "finishedBody": "Hər addımın necə keçdiyini bizə bildirdiyiniz üçün təşəkkür edirik. Cavablarınız birbaşa bunu quran insanlara gedir."
     },
     "rating": {
       "question": "Bu asan idi?",
@@ -11517,7 +11478,6 @@
     "app": {
       "newDesign": "Yeni dizayn",
       "yourDesigns": "Dizaynlarınız",
-      "noDesigns": "Hazırladığınız dizaynlar bu telefonda saxlanılır və burada görünür.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Hekayə",
       "aspectPost": "Yazı",
@@ -15815,21 +15775,14 @@
   "liveStudio": {
     "controls": {
       "title": "Cəld nəzarətlər",
-      "intro": "Orta axın üçün. Hər bir keçid onu geri çevirənə qədər tətbiqdə və OBS-də izləyən hər kəs üçün nəzərdə tutulur.",
       "alertsPaused": "Xəbərdarlıqlara fasilə ver",
-      "alertsPausedHint": "Ekranda hədiyyə, əməl və ya qayda xəbərdarlıqları yoxdur. Sayğaclar, hədəflər və söhbət qutusu davam edir.",
       "soundsMuted": "Səssiz xəbərdarlıq səsləri",
-      "soundsMutedHint": "Qaydalarınız səsləri səsləndirməyi dayandırır.",
       "readAloudMuted": "Ucadan oxumağı dayandırın",
-      "readAloudMutedHint": "Hədiyyə mesajları və qayda xətləri artıq oxunmur.",
       "failed": "Bu keçid dəyişmədi. Yenidən cəhd edin."
     },
     "title": "Canlı Studio",
-    "subtitle": "Sizning yayımınız üçün xəbərdarlıqlar və vidjetlər",
-    "intro": "Burada əlavə etdiyiniz hər şey Riftn tətbiqində hər bir izləyici üçün yayımınızın üstündə görünür — telefonunuzdan, brauzerdən, tutma kartından və ya kodlayıcıdan canlı yayım etdiyiniz halda.",
     "open": "Live Studio-nu açın",
     "settingsLinkTitle": "Xəbərdarlıqlar və vidjetlər",
-    "settingsLinkBody": "İpucu xəbərdarlıqları, məqsədlər və daha çoxunu yayımınızın üstündə, Live Studio-da quraşdırın.",
     "preview": "Önizləmə",
     "landscape": "Üfüqi",
     "portrait": "Şaquli",
@@ -15841,7 +15794,6 @@
     "visible": "Yayımda göstər",
     "remove": "Vidjeti sil",
     "settings": "Ayarlar",
-    "selectHint": "Bir vidjeti seçin və onu dəyişdirin.",
     "noSettings": "Bu vidjet üçün heç bir şey quraşdırılmayıb.",
     "test": "Xəbərdarlıqları sınaqdan keçirin",
     "testHint": "Test alerts burada və heç bir yerdə çalınır. İzləyicilər heç vaxt görmürlər.",
@@ -15885,30 +15837,6 @@
       "streamer_level": "Axınçı səviyyəsi",
       "tip_jar": "Hədiyyə bankası"
     },
-    "hints": {
-      "spin_wheel": "Qaydalarınızdakı təkərlərin fırlandığı yer",
-      "tip_alert": "Hər bir təklifə təşəkkür edir, boyu təyinatına görə dəyişir.",
-      "follow_alert": "Hər yeni izləyicini göstərir",
-      "subscribe_alert": "Hər yeni abunəçini göstərir",
-      "share_alert": "Kimsə axınınızı paylaşdıqda göstərir",
-      "join_alert": "Hər bir izləyicini gəldiyi kimi qarşılayır",
-      "goal_bar": "Hədəfə doğru ipucları və ya izləyiciləri izləyir",
-      "top_supporters": "Bu axınla ən böyük ipucularınız",
-      "viewer_count": "Neçə nəfər izləyir",
-      "text": "Mətn xətti və ya daha aşağı üçüncü xətt",
-      "frame": "Axınınızın ətrafında sərhəd",
-      "stream_timer": "Yayımlandığınız müddətin nə qədər olduğunu göstərir",
-      "reaction_counter": "Yayımınızın göstərdiyi hər reaksiyanı sayır",
-      "event_feed": "Yayımınızı paylaşan ən son hədiyyələr, izləyicilər, abunəçilər və insanlar",
-      "chat_box": "Yayımınızın söhbət mesajlarını ekranda göstərir",
-      "ticker": "Ekranda sürüşdürülən öz mətninizin sətri",
-      "rule_alert": "Sizin quranızın xəbərləri yerə düşür",
-      "poll": "Canlı sorğunuz, hər bir seçim üçün səs düyməsi ilə",
-      "subathon_timer": "Hədiyyə, izləyici və abunələrin geri itələdiyi geri sayım",
-      "points_board": "İzləmə və hədiyyə etmə nöqtələrinə görə ən yaxşı izləyiciləriniz",
-      "streamer_level": "Profilinizdən axın səviyyəsi və həftəlik zolağınız",
-      "tip_jar": "Ödənişli hədiyyələrin daxil olduğu banka"
-    },
     "fields": {
       "metricTips": "Bu axınla bağlı ipucları",
       "style": "Üslub",
@@ -15947,12 +15875,9 @@
     "obs": {
       "title": "OBS ilə istifadə edin",
       "connected": "OBS qoşuldu",
-      "notConnected": "OBS qoşulmayıb",
       "showIn": "Vidcetlərinizi göstərin",
       "inApp": "Riftn tətbiqində",
-      "inAppHint": "Hər izləyicinin tətbiqi onları axınınıza çəkir. Telefonunuzdan, brauzerdən, ələ kartınızdan və ya OBS-dən işləyir və heç bir xərciniz çıxmır.",
       "inVideo": "Videomda (OBS)",
-      "inVideoHint": "OBS onları şəklinizə yandırır, buna görə də onlar replaysınızdadır və axınınızın izləndiyi hər yerdə.",
       "warnDoubles": "OBS overlay-nız qoşulub, lakin vidcetləriniz də Riftn tətbiqində göstərilmək üçün təyin edilib. Odur ki, izləyicilər hər xəbərdarlığı iki dəfə görürlər.",
       "switchToVideo": "Əvəzində onları videomda göstərin",
       "warnNoObs": "Hal-hazırda heç bir OBS örtük qoşulmayıb. Brauzer mənbəyini əlavə edənə qədər izləyicilər vidcetlərinizi görməyəcək.",
@@ -15970,7 +15895,6 @@
       "wheelSegments": "Hər sətirdə bir təkər seqmentləri",
       "wheelHint": "2-12 yaş arası. Riftn təkərin dayandığı yeri seçir, buna görə də izləyən hər kəs eyni nəticəni görür. Ad vermək üçün xəbərdarlıq, ucadan oxumaq və ya söhbət hərəkətində {result} istifadə edin.",
       "title": "Quranlar",
-      "intro": "Sizin stream-inizdə bir şey baş verdikdə, Riftn sizin seçdiyiniz kimi işləyir: xəbər göstərir, səs çıxarır, bir şeyi səsli oxuyur, sizin çatınızda yazıb yoxsa Discord-ınıza bildirir.",
       "add": "Quran əlavə et",
       "limit": "{{count}} quranınızın sərhədinə çatdıq.",
       "loadFailed": "Quranlarınız yüklənmədi. Səhifəni tazələyərək yenidən cəhd edin.",
@@ -16092,7 +16016,6 @@
       "votes_one": "{{count}} səs",
       "votes_other": "{{count}} səs",
       "replaceHint": "Yeni sorğuya başlamaq açıq olanı bağlayır.",
-      "widgetHint": "Canlı sorğunuzu göstərir. Riftn tətbiqində izləyicilər səs vermək seçiminə basır; OBS-də insanlara {{command}} və söhbət zamanı bir sıra yazın deyir.",
       "sample": {
         "a": "Yeni bir şey",
         "b": "Köhnə favorit",
@@ -16101,19 +16024,16 @@
     },
     "moderation": {
       "title": "Söhbətin moderasiyası",
-      "intro": "Bütün axınlarınızın altındakı söhbət qaydaları. Onlar heç vaxt Riftn-ın əsas söhbətinə çatmırlar: burada qadağan etdiyiniz şəxs hələ də hər yerdə danışa bilər.",
       "loadFailed": "Moderatə ayarlarını yükləmək mümkün olmadı. Səhifəni yeniləyib yenidən cəhd edin.",
       "save": "Söhbət qaydalarını yaddaşda saxla",
       "saved": "Çat qaydaları qorundu.",
       "saveFailed": "Bu dəyişikliyi qorumaq mümkün olmadı.",
       "slowMode": "Yavaş rejimi",
-      "slowModeHint": "Görücülərin mesajlar arasında neçə dəqiqə gözləmələri. Siz və moderatorlarınız gözləməzsiniz.",
       "off": "Deaktiv",
       "seconds_one": "{{count}} saniyə",
       "seconds_other": "{{count}} saniyə",
       "followersOnly": "Yalnız izləyicilər",
       "subscribersOnly": "Yalnız abunəçilər",
-      "subscribersOnlyHint": "Aboneləri əks edir.",
       "bannedWords": "Qadağan olunmuş sözlər",
       "bannedWordsHint": "Virgül ilə ayrın. Bir sözü hərf hərf yazmaq onu əks etmir.",
       "wordAction": "Bir şəxs belə bir söz istifadə etdikdə",
@@ -16146,7 +16066,6 @@
     },
     "subathon": {
       "title": "Subafon",
-      "intro": "Axınınızda geri sayım. Hər ödənilmiş hədiyyəyə əməl edin və abunəlik vaxt əlavə edir, odur ki, otaq sizi canlı saxlayır.",
       "secondsPerThousand": "Hər 1000 token üçün saniyələr əlavə edildi",
       "secondsPerFollow": "Hər bir izləyiciyə saniyələr əlavə edildi",
       "secondsPerSubscribe": "Saniyələr hər abunə üçün əlavə edildi",
@@ -16158,14 +16077,12 @@
       "stop": "Dayan",
       "addFive": "5 dəqiqə əlavə et",
       "removeFive": "5 dəqiqə ayırın",
-      "failed": "Bu alınmadı. Yenidən cəhd edin.",
-      "widgetHint": "Subathon üzrə geri ödənişinizi göstərir. Onu Live Studio-da Subathon panelindən başlayın."
+      "failed": "Bu alınmadı. Yenidən cəhd edin."
     },
     "points": {
       "title": "Sadiq izləyicilər",
       "intro": "İzləyicilər sizi izlədikləri hər dəqiqə və hədiyyə etdikləri hər 100 token üçün bir xal qazanır. Söhbət və reaksiyalar heç bir şey qazanmır, buna görə də xallar fermada saxlanıla bilməz.",
-      "empty": "Hələ xal yoxdur. Onlar insanların izlədiyi və hədiyyə etdiyi kimi yaranır.",
-      "widgetHint": "Bu siyahını yayımda göstərmək üçün Sadiq izləyicilər vidcetini əlavə edin."
+      "empty": "Hələ xal yoxdur. Onlar insanların izlədiyi və hədiyyə etdiyi kimi yaranır."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16181,7 +16098,6 @@
         "connecting": "Qoşulur"
       },
       "title": "Multistrim istiqamətləri",
-      "intro": "Riftn-də bir dəfə canlı yayıma başlayın, yayımınızı burada aktiv edilmiş hər platformaya pulsuz ötürürük. Canlı yayıma başladıqdan bir neçə saniyə sonra başlayır.",
       "add": "İstiqamət əlavə et",
       "empty": "Hələ istiqamət yoxdur. Twitch, YouTube, Kick və ya istənilən RTMP serveri əlavə edin.",
       "server": "Server URL-i",
@@ -16704,7 +16620,6 @@
       "day": "Gün",
       "month": "Ay",
       "year": "İl",
-      "sub": "Doğum gününüz gizli qalır. Görünüş seçin, onu istənilən vaxt dəyişə bilərsiniz.",
       "birthday": "Doğum tarixi",
       "pick": "Doğum gününüzü seçin",
       "invalid": "Tam doğum tarixinizi daxil edin.",
@@ -16713,12 +16628,10 @@
     },
     "name": {
       "title": "Adınız",
-      "placeholder": "Adınız",
-      "sub": "Bu, insanların postlarınızda gördüyü addır."
+      "placeholder": "Adınız"
     },
     "card": {
       "name": "Adınız",
-      "followers": "izləyicilər",
       "interests": "Maraqlarınız",
       "following": "izlənilir"
     },
@@ -16745,33 +16658,25 @@
     "preview": "Önbaxış",
     "username": {
       "title": "@istifadəçi adınız",
-      "sub": "Hərflər, rəqəmlər və alt xətlər. Sonra dəyişə bilərsiniz.",
       "yours": "@{{name}} sizindir"
     },
     "photo": {
       "title": "Şəkliniz",
-      "sub": "İstəyə bağlı. İnsanlar üzləri daha tez izləyir.",
       "choose": "Şəkil seçin",
       "change": "Başqasını seçin"
     },
     "interests": {
-      "title": "Maraqlarınız",
-      "sub": "Ən azı 3 seçin. Onlar kateqoriyalarınızda birinci gəlir."
+      "title": "Maraqlarınız"
     },
     "people": {
       "title": "Sizin insanlarınız",
-      "sub": "İzləmək üçün toxunun. Onların postları İzlənilənlər lentinizi doldurur.",
-      "empty": "Hazırda təklif yoxdur. Kəşf et bölməsində tapılacaq daha çox insan var.",
       "followers": "{{count}} izləyici"
     },
     "done": {
-      "title": "Əla görünür, {{name}}",
-      "sub": "Bu kartı bu gündən hər kəs görür.",
-      "eyebrow": "Profil aktivdir"
+      "title": "Əla görünür, {{name}}"
     },
     "enter": "Riftn-ə daxil ol",
     "pickMore": "Daha {{count}} seçin",
-    "cardHint": "İnsanlar sizi belə görəcək",
     "followFailed": "İzləmək alınmadı. Yenidən cəhd edin."
   },
   "tokenPayments": {

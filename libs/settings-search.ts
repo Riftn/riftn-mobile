@@ -91,7 +91,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'feed-toggles', label: 'Reset feed filters', labelKey: 'settings.feedToggles', keywords: 'filters sort default remember clear' },
   { tab: 'appearance', anchor: 'media', label: 'Media', labelKey: 'settings.media', keywords: 'video images playback' },
   { tab: 'appearance', anchor: 'media', label: 'Auto-play', labelKey: 'settings.autoPlay', keywords: 'autoplay play automatically' },
-  { tab: 'appearance', anchor: 'media', label: 'Start autoplay muted', labelKey: 'settings.autoPlayMuted', keywords: 'autoplay mute muted sound audio silent quiet volume' },
   { tab: 'appearance', anchor: 'media', label: 'Data Saver', labelKey: 'settings.dataSaver', keywords: 'bandwidth mobile data quality' },
   { tab: 'appearance', anchor: 'media', label: 'High quality images', labelKey: 'settings.highQualityImages', keywords: 'resolution sharp' },
   { tab: 'appearance', anchor: 'media', label: 'Playback Speed Per Channel', labelKey: 'settings.channelSpeed', keywords: 'speed rate' },
@@ -139,7 +138,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'account-security', label: 'Blocked accounts', labelKey: 'settings.blockedAccounts', keywords: 'block unblock mute not interested fewer hidden' },
   { tab: 'privacy', anchor: 'account-security', label: 'Muted words', labelKey: 'keywordFilters.title', keywords: 'filter keyword word phrase hide spoiler mute' },
   { tab: 'privacy', anchor: 'your-data', label: 'Your Data', labelKey: 'settings.yourData', keywords: 'export download import gdpr' },
-  { tab: 'privacy', anchor: 'geo-blocking', label: 'Geo-blocking', labelKey: 'settings.geoBlocking', keywords: 'country region restrict' },
 
   // Content
   { tab: 'content', anchor: 'post-settings', label: 'Posting chain', labelKey: 'settings.postingChain', keywords: 'post settings mint blockchain network base bnb ethereum solana database default post visibility auto-save drafts' },

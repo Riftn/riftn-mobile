@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Barva bubliny",
     "allTitle": "Barva bubliny pro všechny chaty",
-    "allHint": "Obarví vaše zprávy ve všech chatech. Vlastní barva chatu má stále přednost.",
     "resetTheme": "Obnovit výchozí barvu motivu"
   },
   "netError": {"friendly": "Problém s připojením. Zkontrolujte internet a zkuste to znovu."},
@@ -770,7 +769,7 @@
     "aa2c45a2661e": "Rychlejší pohyb Kling s synchronizovaným zvukem",
     "aa86f8f06a80": "Sociálista",
     "ab9ea682af4e": "Původní jazyk",
-    "abfe6d40e5fc": "Přepis řeči",
+    "4dfe412f5171": "Přepis řeči",
     "ad2cbb28a08f": "Pouze pro odběratele",
     "adad75f48d49": "Hlasuj dolů",
     "ae16d3d53b5c": "/editor",
@@ -3480,14 +3479,6 @@
     "extractDataDesc": "Stáhněte kopii všech vašich dat",
     "download": "Stáhnout",
     "dataExportSubmitted": "Žádost o export odeslána.",
-    "geoBlocking": "Geografické blokování",
-    "geoBlockingDesc": "Zablokujte uživatelům z určitých zemí zobrazení vašeho obsahu",
-    "selectCountries": "Vyberte země k blokování...",
-    "countryBlocked": "Země zablokována",
-    "countriesBlocked": "Země zablokovány",
-    "blockCountries": "Blokovat země",
-    "searchCountries": "Hledat země...",
-    "noCountriesFound": "Žádné země nenalezeny",
     "theme": "Motiv",
     "layout": "Rozložení",
     "media": "Média",
@@ -3527,8 +3518,6 @@
     "autoPlay": "Automatické přehrávání videí",
     "autoplayPausePrompt": "Nastavení automatického přehrávání",
     "autoPlayDesc": "Videa se přehrávají automaticky",
-    "autoPlayMuted": "Spouštět automatické přehrávání ztlumeně",
-    "autoPlayMutedDesc": "Videa, která se přehrají sama, vždy začnou bez zvuku",
     "showAnimations": "Zobrazit animace",
     "showAnimationsDesc": "Zapnout přechodové efekty",
     "coinPlacement": "Umístění mince",
@@ -3605,10 +3594,6 @@
     "note": "Poznámka",
     "loginDescription": "Přihlaste se pro přístup a správu nastavení svého účtu.",
     "account": "Účet",
-    "activeChain": "Aktivní řetězec",
-    "activeChainDesc": "Vyberte síť, kterou chcete použít pro nahrávání, zůstatky a transakce.",
-    "chainSwitchUnavailable": "Přepínání řetězců je dočasně nedostupné, zatímco finalizujeme podporu více řetězců. Zůstaňte naladěni!",
-    "chainActive": "Aktivní",
     "gasSponsorship": "Sponzorství plynu",
     "gasActive": "Aktivní",
     "gasOff": "Vypnuto",
@@ -3618,7 +3603,6 @@
     "dataSaverDesc": "Snížit využití obrázků a videí",
     "highQualityImages": "Obrázky ve vysoké kvalitě",
     "highQualityImagesDesc": "Vždy načíst originály. Na celou obrazovku to už dělá",
-    "comingSoon": "Brzy",
     "accountPrivacy": "Soukromí účtu",
     "accountPrivacyDesc": "Soukromý účet, skrýt sledující",
     "activeSessions": "Aktivní relace",
@@ -3904,7 +3888,6 @@
       "hintDeny": "Umělá inteligence a prohledávače, které respektují tento signál, jsou žádány, aby netrénovaly na vašem zvuku, uměleckých dílech a psaní. Prohledávače, které ignorují signál, nejsou blokovány.",
       "saved": "Předvolba školení AI uložena"
     },
-    "chainIdLabel": "ID řetězce: {{id}}",
     "exportPkConfirmPhrase": "ROZUMÍM",
     "exportPkCopy": "Kopírovat soukromý klíč",
     "e2eAutomatic": "Automaticky",
@@ -6070,7 +6053,6 @@
     "loadFailed": "Nepodařilo se načíst vaše toky. Přejeďte dolů a zkuste to znovu.",
     "mobileIntro": "Toky jsou vytvářeny a spouštěny na plátně na webu. Zde si můžete prohlížet, sdílet, přejmenovávat a spravovat toky ve svém účtu.",
     "mobileIntroReadOnly": "Prohlížejte, sdílejte, přejmenovávejte a spravujte toky ve svém účtu.",
-    "newFlowOnCanvas": "Nový tok na plátně",
     "noFlows": "Ve vašem účtu zatím nejsou žádné toky.",
     "node": "Uzel",
     "nodeCount_one": "{{count}} uzel",
@@ -6093,7 +6075,6 @@
     "audioSavePending": "Audio je připravené, ale jeho uložení do soukromé knihovny čeká. Pokračujte a vyzvedněte si ho.",
     "freeResultUnknown": "Odpověď bezplatné úlohy byla přerušena. Nebude automaticky odeslána znovu. Zvolte Zopakovat bezplatnou úlohu a pak pokračujte; vaše platba a ostatní úlohy zůstávají zachovány.",
     "formAuthor": "Upravit flow",
-    "formAuthorHint": "Sestavte flow s typovanými vstupy. Uložte ho zde, nebo ho uspořádejte na webovém plátně.",
     "chooseSavedMedia": "Vybrat uložená média",
     "model": "Model",
     "formInput": "Vstup: {{handle}}",
@@ -7116,7 +7097,6 @@
       "rightNotHeld": "Sám toto právo nemáte",
       "customTitle": "Vlastní název",
       "customTitlePlaceholder": "Správce",
-      "customTitleHint": "Zobrazeno místo výchozího odznaku správce.",
       "saveChanges": "Uložit změny",
       "promote": "Propagovat",
       "tabs": {
@@ -7178,7 +7158,6 @@
       "muteTitle": "Ztlumit {{name}}",
       "banTitle": "Zabanovat {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} z {{max}}",
       "moveRuleUp": "Přesunout pravidlo nahoru",
       "moveRuleDown": "Přesunout pravidlo dolů",
       "deleteRule": "Smazat pravidlo",
@@ -7265,7 +7244,6 @@
       "inviteExpiryLabel": "Vyprší",
       "inviteLimitLabel": "Limit členů",
       "inviteRequireApproval": "Vyžadovat schválení správce",
-      "inviteRequireApprovalHint": "Lidé, kteří používají tento odkaz, musí být schváleni, než se mohou připojit.",
       "createLink": "Vytvořit odkaz",
       "noInvites": "Zatím žádné pozvánky. Vytvořte jednu, abyste přímě pozvali lidi.",
       "permissionsUpdated": "Oprávnění aktualizována",
@@ -7279,10 +7257,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 hodina"
       },
-      "slowModeOffHint": "Členové mohou posílat zprávy bez prodlevy.",
-      "slowModeOnHint": "Členové mohou posílat jednu zprávu každých {{label}}. Správci jsou osvobozeni.",
       "defaultPermissions": "Výchozí oprávnění členů",
-      "defaultPermissionsHint": "Co může každý dělat zde, pokud správce neříká jinak.",
       "slowModeTitle": "Pomalý režim",
       "log": {
         "verbs": {
@@ -7404,7 +7379,6 @@
       "cleared": "Připojit se může opět kdokoli",
       "saveFailed": "Pravidlo pro držitele se nepodařilo uložit",
       "title": "Jen pro držitele",
-      "explain": "Připojit se a chatovat mohou jen peněženky držící tento token. Zůstatky se čtou z blockchainu, když se někdo připojuje.",
       "which": "Token",
       "dehubTokens": "Tokeny Riftn",
       "otherToken": "Jiný token",
@@ -7419,18 +7393,11 @@
       "bannedWords": "Zakázaná slova",
       "floodMax": "{{count}} zprávy/zpráv",
       "saved": "Uloženo",
-      "wordCount": "{{count}} slov",
       "title": "Auto-mod",
-      "hint": "Zablokuje zprávu dřív, než ji kdokoli uvidí, a řekne odesílateli proč. Vlastníci a správci nejsou nikdy blokováni.",
-      "enabled": "Auto-mod zapnut",
-      "bannedWordsHint": "Jedno na řádek nebo oddělené čárkou. Pouze celá slova; zachytí i rozepsané varianty jako p.o.d.v.o.d.",
       "bannedWordsPlaceholder": "podvod\nrug pull",
       "blockLinks": "Blokovat odkazy",
-      "blockLinksHint": "Externí odkazy a pozvánky na Telegram/Discord. Odkazy na Riftn stále fungují.",
       "repeats": "Blokovat opakování",
-      "repeatsHint": "Zabrání někomu poslat stejný řádek znovu během 10 minut.",
       "flood": "Proti zahlcení",
-      "floodHint": "Nejvýše {{max}} zpráv každých {{seconds}} s na osobu.",
       "noAccess": "Tato nastavení může měnit jen vlastník a správci.",
       "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
       "saveWords": "Uložit slova",
@@ -7452,10 +7419,8 @@
     "changeBanner": "Změnit banner",
     "changeAvatar": "Změnit obrázek",
     "buyBot": {
-      "title": "Bot nákupů",
       "any": "Jakákoli velikost",
       "enabled": "Zveřejňovat upozornění na nákupy",
-      "hint": "Zveřejní každý nákup ${{symbol}} do tohoto chatu, asi minutu poté, co proběhne.",
       "minUsd": "Nejmenší nákup ke zveřejnění",
       "noToken": "Propojte token v záhlaví skupiny (upravit, pak Ticker) a každý nákup se objeví v tomto chatu.",
       "unsupported": "${{symbol}} je na řetězci nebo typu poolu, který bot nákupů zatím nesleduje. Podporováno: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism a Avalanche (pooly ve stylu Uniswap v2/v3)."
@@ -11144,16 +11109,12 @@
     },
     "checklist": {
       "title": "Začínáme",
-      "subtitle": "Několik krátkých kroků k nastavení na Riftnu.",
       "progress": "{{done}} z {{total}} hotovo",
-      "go": "Vezměte mě tam",
       "done": "Označit jako hotovo",
-      "skip": "Přeskočit tento krok",
       "dismiss": "Skrýt kroky pro začátek",
       "reopen": "Otevřít průvodce",
       "finishedTitle": "To je vše — dobře hotovo.",
-      "finishedBody": "Děkujeme, že jste nám řekli, jak každý krok proběhl. Vaše odpovědi jdou přímo lidem, kteří to staví.",
-      "chip": "Začínáme"
+      "finishedBody": "Děkujeme, že jste nám řekli, jak každý krok proběhl. Vaše odpovědi jdou přímo lidem, kteří to staví."
     },
     "rating": {
       "question": "Bylo to snadné?",
@@ -11541,7 +11502,6 @@
     "app": {
       "newDesign": "Nový návrh",
       "yourDesigns": "Vaše návrhy",
-      "noDesigns": "Návrhy, které vytvoříte, se ukládají v tomto telefonu a zobrazí se tady.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Příběh",
       "aspectPost": "Příspěvek",
@@ -15839,21 +15799,14 @@
   "liveStudio": {
     "controls": {
       "title": "Rychlé ovládání",
-      "intro": "Pro střední proud. Každý přepínač drží pro každého, kdo sleduje, v aplikaci a v OBS, dokud jej nepřepnete zpět.",
       "alertsPaused": "Pozastavit upozornění",
-      "alertsPausedHint": "Na obrazovce nejsou žádná upozornění na dárky, sledování nebo pravidla. Počítadla, cíle a chatovací pole pokračují.",
       "soundsMuted": "Ztlumit zvuky upozornění",
-      "soundsMutedHint": "Vaše pravidla přestanou hrát zvuky.",
       "readAloudMuted": "Zastavit čtení nahlas",
-      "readAloudMutedHint": "Dárkové zprávy a řádky pravidel se již nečtou.",
       "failed": "Tento přepínač se nezměnil. Zkuste to znovu."
     },
     "title": "Live Studio",
-    "subtitle": "Upozornění a widgety pro vaše přenosy",
-    "intro": "Všechno, co sem přidáte, se zobrazí nad vašimi přenosy pro každého diváka v aplikaci Riftn — ať už přenášíte z telefonu, prohlížeče, capture karty nebo enkodéru.",
     "open": "Otevřít Live Studio",
     "settingsLinkTitle": "Upozornění a widgety",
-    "settingsLinkBody": "Upozornění na tipy, cíle a další nad vašimi přenosy, nastavené v Live Studio.",
     "preview": "Náhled",
     "landscape": "Na šířku",
     "portrait": "Na výšku",
@@ -15865,7 +15818,6 @@
     "visible": "Zobrazit na přenosu",
     "remove": "Odebrat widget",
     "settings": "Nastavení",
-    "selectHint": "Vyberte widget, abyste ho změnili.",
     "noSettings": "Tento widget nic nenastavuje.",
     "test": "Testovat upozornění",
     "testHint": "Testovací upozornění se přehrají zde a nikde jinde. Diváci je nikdy nevidí.",
@@ -15909,30 +15861,6 @@
       "streamer_level": "Úroveň streameru",
       "tip_jar": "Dárková nádoba"
     },
-    "hints": {
-      "spin_wheel": "Kde se točí kola ve vašich pravidlech",
-      "tip_alert": "Oslavuje každé spropitné, dimenzované podle úrovně",
-      "follow_alert": "Zobrazí každého nového sledujícího",
-      "subscribe_alert": "Zobrazí každého nového odběratele",
-      "share_alert": "Zobrazuje, když někdo sdílí váš stream",
-      "join_alert": "Uvítá každého diváka, jakmile dorazí",
-      "goal_bar": "Sleduje tipy nebo sledující směrem k cíli",
-      "top_supporters": "Vaše největší spropitné v tomto streamu",
-      "viewer_count": "Kolik lidí se dívá",
-      "text": "Řádek textu nebo dolní třetina",
-      "frame": "Hranice kolem vašeho streamu",
-      "stream_timer": "Zobrazuje, jak dlouho vysíláte",
-      "reaction_counter": "Počítá každou reakci, kterou vaše vysílání dostane",
-      "event_feed": "Nejnovější dárky, následovníci, odběratelé a lidé sdílející vaše vysílání",
-      "chat_box": "Zobrazí chatové zprávy vašeho vysílání na obrazovce",
-      "ticker": "Řádek vlastního textu, který se posouvá po obrazovce",
-      "rule_alert": "Kde se zobrazují upozornění na tvá pravidla",
-      "poll": "Váš živý průzkum, s tlačítkem pro hlasování pro každou variantu",
-      "subathon_timer": "Počítadlo dolů, které odkládá dary, follows a předplatné",
-      "points_board": "Vaši nejlepší diváci podle bodů za sledování a darování",
-      "streamer_level": "Vaše úroveň streameru a týdenní pruh, z vašeho profilu",
-      "tip_jar": "Sklenice, která se naplní při příchodu zaplacených dárků"
-    },
     "fields": {
       "style": "Styl",
       "celebration": "Oslava",
@@ -15971,12 +15899,9 @@
     "obs": {
       "title": "Použití s OBS",
       "connected": "OBS připojeno",
-      "notConnected": "OBS není připojen",
       "showIn": "Zobrazit widgety",
       "inApp": "V aplikaci Riftn",
-      "inAppHint": "Aplikace každého diváka je kreslí přes váš stream. Funguje z telefonu, prohlížeče, karty nebo OBS a nic vás nestojí.",
       "inVideo": "V mém videu (OBS)",
-      "inVideoHint": "OBS je vypálí do vašeho obrazu, takže jsou ve vašich záznamech a všude tam, kde je sledován váš stream.",
       "warnDoubles": "Vaše překrytí OBS je připojeno, ale vaše widgety jsou také nastaveny tak, aby se zobrazovaly v aplikaci Riftn, takže diváci vidí každé upozornění dvakrát.",
       "switchToVideo": "Místo toho je ukažte v mém videu",
       "warnNoObs": "Momentálně není připojeno žádné překrytí OBS. Dokud nepřidáte zdroj prohlížeče, diváci vaše widgety neuvidí.",
@@ -15994,7 +15919,6 @@
       "wheelSegments": "Segmenty kol, jeden na řádek",
       "wheelHint": "Mezi 2 a 12. Riftn vybírá, kde se kolo zastaví, takže každý, kdo se dívá, vidí stejný výsledek. K pojmenování použijte {result} v upozornění, nahlas při čtení nebo v chatu.",
       "title": "Pravidla",
-      "intro": "Když se na vašem streamu něco stane, společnost Riftn udělá to, co si vyberete: zobrazí upozornění, přehraje zvuk, přečte něco nahlas, zveřejní příspěvky ve vašem chatu nebo sdělí váš Discord.",
       "add": "Přidat pravidlo",
       "limit": "Dosáhli jste limitu {{count}} pravidel.",
       "loadFailed": "Pravidla se nepodařilo načíst. Obnov stránku a zkus to znovu.",
@@ -16116,7 +16040,6 @@
       "votes_one": "{{count}} hlas",
       "votes_other": "{{count}} hlasy",
       "replaceHint": "Začátek nového průzkumu ukončí ten, který je otevřený.",
-      "widgetHint": "Zobrazuje váš živý průzkum. V aplikaci Riftn diváci klepnou na variantu pro hlasování; v OBS se lidem říká, aby napsali {{command}} a číslo v čatu.",
       "sample": {
         "a": "Něco nového",
         "b": "Starý oblíbenec",
@@ -16125,19 +16048,16 @@
     },
     "moderation": {
       "title": "Moderace chatu",
-      "intro": "Pravidla pro chat pod všemi vašimi přenosy. Nikdy se nedostanou do hlavní chatové místnosti Riftnu: někoho, koho zde zakážete, může stále mluvit všude jinde.",
       "loadFailed": "Vaše nastavení moderace se nepodařilo načíst. Obnovte stránku a zkuste to znovu.",
       "save": "Uložit pravidla chatu",
       "saved": "Pravidla chatu uložena.",
       "saveFailed": "Tato změna se nepodařilo uložit.",
       "slowMode": "Pomalý mód",
-      "slowModeHint": "Jak dlouho každý divák čeká mezi zprávami. Vy a vaši moderátoři nikdy nečekáte.",
       "off": "Vypnuto",
       "seconds_one": "{{count}} sekunda",
       "seconds_other": "{{count}} sekund",
       "followersOnly": "Pouze přátelé",
       "subscribersOnly": "Pouze předplatitelé",
-      "subscribersOnlyHint": "Překonává omezení pouze pro přátele.",
       "bannedWords": "Zakázané slovo",
       "bannedWordsHint": "Oddělte čárkami. Psaní slova písmeno po písmenu ho neobchází.",
       "wordAction": "Když někdo použije jedno",
@@ -16170,7 +16090,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Počítadlo dolů na vašem streamu. Každý placený dar, follow a předplatné přidává čas, takže místnost vás udržuje online.",
       "secondsPerThousand": "Vteřiny přidané za 1 000 tokeny darovaných",
       "secondsPerFollow": "Vteřiny přidané za follow",
       "secondsPerSubscribe": "Vteřiny přidané za předplatné",
@@ -16182,14 +16101,12 @@
       "stop": "Zastavit",
       "addFive": "Přidat 5 minut",
       "removeFive": "Odebrat 5 minut",
-      "failed": "To nefungovalo. Zkuste to znovu.",
-      "widgetHint": "Zobrazuje počítadlo dolů Subathonu. Spusťte jej z panelu Subathon v Live Studio."
+      "failed": "To nefungovalo. Zkuste to znovu."
     },
     "points": {
       "title": "Věrní diváci",
       "intro": "Diváci získávají bod za každou minutu, kterou vás sledují, a jeden bod za každých 100 tokeny, které darují. Čat a reakce nic nezaslouží, takže body nelze farmovat.",
-      "empty": "Zatím žádné body. Body se hromadí, jak lidé sledují a darují.",
-      "widgetHint": "Přidejte widget Věrní diváci, abyste tuto seznam zobrazili na streamu."
+      "empty": "Zatím žádné body. Body se hromadí, jak lidé sledují a darují."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16205,7 +16122,6 @@
         "connecting": "Připojování"
       },
       "title": "Cíle multistreamu",
-      "intro": "Jděte živě na Riftn jednou a my váš stream pošleme na všechny zde zapnuté platformy, zdarma. Začne během několika sekund od spuštění vysílání.",
       "add": "Přidat cíl",
       "empty": "Zatím žádné cíle. Přidejte Twitch, YouTube, Kick nebo jakýkoli RTMP server.",
       "server": "URL serveru",
@@ -16733,7 +16649,6 @@
       "day": "Den",
       "month": "Měsíc",
       "year": "Rok",
-      "sub": "Vaše datum narození zůstane soukromé. Vyberte vzhled, můžete ho kdykoli změnit.",
       "birthday": "Datum narození",
       "pick": "Vyberte datum narození",
       "invalid": "Zadejte celé datum narození.",
@@ -16742,12 +16657,10 @@
     },
     "name": {
       "title": "Vaše jméno",
-      "placeholder": "Vaše jméno",
-      "sub": "Toto jméno lidé uvidí u vašich příspěvků."
+      "placeholder": "Vaše jméno"
     },
     "card": {
       "name": "Vaše jméno",
-      "followers": "následovníci",
       "interests": "Vaše zájmy",
       "following": "sleduje"
     },
@@ -16774,33 +16687,25 @@
     "preview": "Nahlédnout",
     "username": {
       "title": "Vaše @uživatelské jméno",
-      "sub": "Písmena, číslice a podtržítka. Později ho můžete změnit.",
       "yours": "@{{name}} je vaše"
     },
     "photo": {
       "title": "Vaše fotka",
-      "sub": "Volitelné. Lidé sledují tváře rychleji.",
       "choose": "Vybrat fotku",
       "change": "Vybrat jinou"
     },
     "interests": {
-      "title": "Vaše zájmy",
-      "sub": "Vyberte alespoň 3. Budou první ve vašich kategoriích."
+      "title": "Vaše zájmy"
     },
     "people": {
       "title": "Vaši lidé",
-      "sub": "Klepněte pro sledování. Jejich příspěvky naplní váš feed Sledované.",
-      "empty": "Momentálně žádné návrhy. V Objevovat najdete další lidi.",
       "followers": "{{count}} sledujících"
     },
     "done": {
-      "title": "Vypadá to skvěle, {{name}}",
-      "sub": "Tuto kartu od dnešního dne vidí všichni.",
-      "eyebrow": "Profil je aktivní"
+      "title": "Vypadá to skvěle, {{name}}"
     },
     "enter": "Vstoupit do Riftn",
     "pickMore": "Vyberte ještě {{count}}",
-    "cardHint": "Takto vás lidé uvidí",
     "followFailed": "Nepodařilo se sledovat. Zkuste to znovu."
   },
   "tokenPayments": {

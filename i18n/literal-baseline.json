@@ -93,7 +93,6 @@
   "components/Profile/SubscribersRoute.tsx": 0,
   "components/ReviewModal.tsx": 0,
   "components/ScreenHeader.tsx": 0,
-  "components/Settings/ChainSwitchModal.tsx": 1,
   "components/Settings/ExportPrivateKeyModal.tsx": 0,
   "components/Settings/GeoBlockingSection.tsx": 0,
   "components/Settings/LanguageSelectModal.tsx": 0,

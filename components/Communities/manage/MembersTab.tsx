@@ -15,6 +15,7 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../../hooks/useSe
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { rosterCopy, rosterFilters } from "../../../libs/community-rights-reason";
 import { useMemberRoster } from "../../../libs/use-member-roster";
@@ -245,8 +246,8 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               accessibilityState={{ selected: filter === key }}
               onPress={() => choose(key)}
               className={filter === key
-                ? "min-h-11 justify-center rounded-full border border-white/60 bg-white/15 px-3"
-                : "min-h-11 justify-center rounded-full border border-white/10 px-3"}>
+                ? "min-h-11 justify-center rounded-lg border border-white/60 bg-white/15 px-3"
+                : "min-h-11 justify-center rounded-lg border border-white/10 px-3"}>
               <Text className={filter === key ? "text-sm font-semibold text-white" : "text-sm text-zinc-300"}>
                 {labels[key]}
               </Text>
@@ -254,9 +255,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
           ))}
         </View>
         {membersQuery.isLoading ? (
-          <View className="py-8 items-center">
-            <ActivityIndicator size="small" color="#F4F4F5" />
-          </View>
+          <PageContentSkeleton section round count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : shown.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
             {search.trim() || filter !== "all"

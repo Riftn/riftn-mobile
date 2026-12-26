@@ -251,7 +251,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       toastSuccess(t("profile.arrange.saved", "Your order is saved"));
     } catch {
       queryClient.setQueryData(queryKey, previous);
-      toastError(t("profile.arrange.saveFailed", "Could not save your order. Please try again."));
+      toastError(t("profile.arrange.saveFailed", "Could not save your order. Try again."));
     } finally {
       setSaving(false);
     }

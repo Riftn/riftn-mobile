@@ -12,7 +12,8 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../../hooks/useSe
  * that would fail on submit.
  */
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import Icon from "../../ui/Icon";
 import { ADMIN_RIGHTS, getCommunityAbilities } from "../../../libs/community-permissions";
@@ -80,9 +81,7 @@ export function AdministratorsTab({ community, membership }: Props) {
 
   if (isLoading) {
     return (
-      <View className="items-center justify-center py-10">
-        <ActivityIndicator size="small" color="#F4F4F5" />
-      </View>
+      <PageContentSkeleton section round count={4} style={{ paddingVertical: 12 }} />
     );
   }
 

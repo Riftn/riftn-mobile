@@ -238,7 +238,7 @@ export default function BoostSheet({
               </Text>
             )}
 
-            <View className="flex-row items-center gap-3 rounded-2xl bg-white/5 p-4">
+            <View className="flex-row items-center gap-3">
               {!!badgeUrl && (
                 <BadgeArtwork source={badgeUrl} style={{ width: 36, height: 36 }} resizeMode="contain" />
               )}

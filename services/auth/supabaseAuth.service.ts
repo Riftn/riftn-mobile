@@ -109,7 +109,7 @@ export async function sendEmailOtp(email: string): Promise<{ alreadySent: boolea
       return { alreadySent: true, retryInSeconds: wait ? Math.max(1, Number(wait[1])) : EMAIL_CODE_RESEND_SECONDS };
     }
     log.warn("sendEmailOtp:error", error.message);
-    throw new Error(serverAuthText(error.message, _translateCopy("copy.b5b241f9894b", { defaultValue: "Failed to send code" })));
+    throw new Error(serverAuthText(error.message, _translateCopy("copy.b5b241f9894b", { defaultValue: "Couldn't send code" })));
   }
   log.trace?.('otp-sent');
   return { alreadySent: false, retryInSeconds: EMAIL_CODE_RESEND_SECONDS };
@@ -138,7 +138,7 @@ export async function signInWithEmailPassword(
     throw new Error(serverAuthText(error.message, _translateCopy("copy.4d4ff2e3b9f6", { defaultValue: "Invalid email or password" })));
   }
   const userId = data?.user?.id;
-  if (!userId) throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Please try again." }));
+  if (!userId) throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." }));
   return userId;
 }
 
@@ -155,7 +155,7 @@ export async function verifyEmailOtp(email: string, token: string): Promise<stri
     throw new Error(serverAuthText(error.message, _translateCopy("copy.b7873bf19d98", { defaultValue: "Invalid or expired code" })));
   }
   const userId = data?.user?.id;
-  if (!userId) throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Please try again." }));
+  if (!userId) throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." }));
   return userId;
 }
 
@@ -194,11 +194,11 @@ export async function sendPhoneOtp(
   });
   if (error) {
     log.warn("sendPhoneOtp:invoke:error", error.message);
-    throw new Error(serverAuthText(error.message, _translateCopy("copy.b5b241f9894b", { defaultValue: "Failed to send code" })));
+    throw new Error(serverAuthText(error.message, _translateCopy("copy.b5b241f9894b", { defaultValue: "Couldn't send code" })));
   }
   if (data?.error) {
     log.warn("sendPhoneOtp:error", data.error);
-    throw new Error(serverAuthText(data.error, _translateCopy("copy.b5b241f9894b", { defaultValue: "Failed to send code" })));
+    throw new Error(serverAuthText(data.error, _translateCopy("copy.b5b241f9894b", { defaultValue: "Couldn't send code" })));
   }
 }
 
@@ -229,7 +229,7 @@ export async function verifyPhoneOtp(phone: string, token: string,
   const session = data?.session;
   if (!session?.access_token || !session?.refresh_token) {
     log.warn("verifyPhoneOtp:missing-session");
-    throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Please try again." }));
+    throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." }));
   }
 
   const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
@@ -239,7 +239,7 @@ export async function verifyPhoneOtp(phone: string, token: string,
   const userId = sessionData?.session?.user?.id;
   if (sessionError || !userId) {
     log.warn("verifyPhoneOtp:setSession:error", sessionError?.message);
-    throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Please try again." })));
+    throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." })));
   }
   if (onVerified) await onVerified(userId, data.passkeyTicket);
   return userId;
@@ -459,17 +459,17 @@ async function sessionFromTelegramRedirect(url: string): Promise<string> {
   });
   if (error) {
     log.warn("telegram:exchange:invoke:error", error.message);
-    throw new Error(serverAuthText(error.message, _translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Please try again." })));
+    throw new Error(serverAuthText(error.message, _translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Try again." })));
   }
   if (data?.error) {
     log.warn("telegram:exchange:error", data.error);
-    throw new Error(serverAuthText(data.error, _translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Please try again." })));
+    throw new Error(serverAuthText(data.error, _translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Try again." })));
   }
 
   const session = data?.session;
   if (!session?.access_token || !session?.refresh_token) {
     log.warn("telegram:missing-session");
-    throw new Error(_translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Please try again." }));
+    throw new Error(_translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Try again." }));
   }
 
   const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
@@ -479,7 +479,7 @@ async function sessionFromTelegramRedirect(url: string): Promise<string> {
   const userId = sessionData?.session?.user?.id;
   if (sessionError || !userId) {
     log.warn("telegram:setSession:error", sessionError?.message);
-    throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Please try again." })));
+    throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.79c2eecb4e83", { defaultValue: "Telegram sign-in failed. Try again." })));
   }
   return userId;
 }

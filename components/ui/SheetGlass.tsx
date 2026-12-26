@@ -134,13 +134,13 @@ export function SheetGlassFill({ style, blur = true, backdropBlurred = false, al
   // allThemes: glass under the canvas themes and Minimal too (the bell
   // drawer), dark or pale by the theme's tone.
   const glass = (allThemes || (!skin && !isMinimal)) && (fill === SHEET_GLASS_FILL || fill === SHEET_GLASS_FILL_TONED || allThemes);
-  if (!glass) return <View pointerEvents="none" style={style} />;
   // Winter's other drawers are its own blue glass: near black, these looked
   // like they came from another theme.
   if (skin?.pillTint) {
     const ThemeSurface = require("./ThemeSurface").default;
     return <View pointerEvents="none" style={[style, styles.clear]}><ThemeSurface /></View>;
   }
+  if (!glass) return <View pointerEvents="none" style={style} />;
   if (theme === "immersive" && blur) {
     return <View pointerEvents="none" style={[style, { backgroundColor: colors.card }]} />;
   }

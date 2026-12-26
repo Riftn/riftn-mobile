@@ -45,7 +45,7 @@ export function useCommunityChatHistory<T extends CommunityMessagePosition>(opti
     [query.data, accessDenied],
   );
   const referenceMessages = useMemo(
-    () => accessDenied ? [] : (query.data?.pages ?? []).flatMap(page => page.references),
+    () => accessDenied ? [] : (query.data?.pages ?? []).flatMap(page => page?.references ?? []),
     [query.data, accessDenied],
   );
   const pinned = accessDenied ? null : query.data?.pages[0]?.pinned_message ?? null;

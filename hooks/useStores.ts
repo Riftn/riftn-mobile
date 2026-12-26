@@ -205,7 +205,7 @@ export function useCreateStore() {
     },
     onError: (e: any) => {
       log.error("Create store failed:", e);
-      toastError(e, _copy("copy.dd4cbcccd151", { defaultValue: "Failed to create store" }));
+      toastError(e, _copy("copy.dd4cbcccd151", { defaultValue: "Couldn't create store" }));
     },
   });
 }
@@ -240,7 +240,7 @@ export function useUpdateStore() {
     },
     onError: (e: any) => {
       log.error("Update store failed:", e);
-      toastError(e, _copy("copy.716ad8641567", { defaultValue: "Failed to update store" }));
+      toastError(e, _copy("copy.716ad8641567", { defaultValue: "Couldn't update store" }));
     },
   });
 }
@@ -336,7 +336,7 @@ export function useCreateListing() {
     },
     onError: (e: any) => {
       log.error("Create listing failed:", e);
-      toastError(e, _copy("copy.c5bf66554c8f", { defaultValue: "Failed to create listing" }));
+      toastError(e, _copy("copy.c5bf66554c8f", { defaultValue: "Couldn't create listing" }));
     },
   });
 }
@@ -565,7 +565,7 @@ export function useCreateReview() {
     },
     onError: (e: any) => {
       log.error("Create review failed:", e);
-      toastError(e, _copy("copy.31696badc2ca", { defaultValue: "Failed to submit review" }));
+      toastError(e, _copy("copy.31696badc2ca", { defaultValue: "Couldn't submit review" }));
     },
   });
 }

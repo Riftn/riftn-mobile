@@ -435,7 +435,7 @@ export function useCreateJob() {
     },
     onError: (e: any) => {
       log.error("Create job failed:", e);
-      toastError(e, _copy("copy.4a9b1d39db85", { defaultValue: "Failed to post job" }));
+      toastError(e, _copy("copy.4a9b1d39db85", { defaultValue: "Couldn't post job" }));
     },
   });
 }
@@ -492,7 +492,7 @@ export function useApplyToJob() {
     },
     onError: (e: any) => {
       log.error("Apply failed:", e);
-      toastError(e, _copy("copy.b3ec56659c25", { defaultValue: "Failed to apply" }));
+      toastError(e, _copy("copy.b3ec56659c25", { defaultValue: "Couldn't apply" }));
     },
   });
 }
@@ -526,7 +526,7 @@ export function useAwardApplicant() {
     },
     onError: (e: any) => {
       log.error("Award failed:", e);
-      toastError(e, _copy("copy.b979cda45ed2", { defaultValue: "Failed to award" }));
+      toastError(e, _copy("copy.b979cda45ed2", { defaultValue: "Couldn't award" }));
     },
   });
 }
@@ -588,7 +588,7 @@ export function useSubmitProof() {
     },
     onError: (e: any) => {
       log.error("Submit proof failed:", e);
-      toastError(e, _copy("copy.5a10bd65eb3a", { defaultValue: "Failed to submit proof" }));
+      toastError(e, _copy("copy.5a10bd65eb3a", { defaultValue: "Couldn't submit proof" }));
     },
   });
 }
@@ -669,7 +669,7 @@ export function useApproveSubmission() {
     },
     onError: (e: any) => {
       log.error("Approve failed:", e);
-      toastError(e, _copy("copy.de0c2e40fd7a", { defaultValue: "Failed to approve" }));
+      toastError(e, _copy("copy.de0c2e40fd7a", { defaultValue: "Couldn't approve" }));
     },
   });
 }
@@ -725,7 +725,7 @@ export function useRejectSubmission() {
     },
     onError: (e: any) => {
       log.error("Reject failed:", e);
-      toastError(e, _copy("copy.46960413b9a8", { defaultValue: "Failed to reject" }));
+      toastError(e, _copy("copy.46960413b9a8", { defaultValue: "Couldn't reject" }));
     },
   });
 }
@@ -787,7 +787,7 @@ export function useLeaveReview() {
     },
     onError: (e: any) => {
       log.error("Leave review failed:", e);
-      toastError(e, _copy("copy.843991d1d9b3", { defaultValue: "Failed to leave review" }));
+      toastError(e, _copy("copy.843991d1d9b3", { defaultValue: "Couldn't leave review" }));
     },
   });
 }
@@ -816,7 +816,7 @@ export function useOpenDispute() {
     },
     onError: (e: any) => {
       log.error("Open dispute failed:", e);
-      toastError(e, _copy("copy.f3749b3c1a06", { defaultValue: "Failed to open dispute" }));
+      toastError(e, _copy("copy.f3749b3c1a06", { defaultValue: "Couldn't open dispute" }));
     },
   });
 }

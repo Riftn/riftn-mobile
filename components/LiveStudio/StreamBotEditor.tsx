@@ -20,18 +20,16 @@ import {
   type StreamBotSettings,
 } from "../../services/livechat.service";
 import { Chips, Label } from "./WidgetSettingsForm";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 const myStreamBotKey = ["my-stream-bot"] as const;
 const PERSONALITIES: StreamBotPersonality[] = ["chill", "hype", "funny", "formal"];
 const CHATTINESS: StreamBotChattiness[] = ["quiet", "normal", "lots"];
 
-function Row({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function Row({ label, value, onChange, disabled }: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <View className={`flex-row items-center justify-between gap-4 ${disabled ? "opacity-50" : ""}`}>
-      <View className="flex-1">
-        <Text className="text-white text-sm font-medium">{label}</Text>
-        {hint ? <Text className="text-theme-neutrals-500 text-xs mt-1">{hint}</Text> : null}
-      </View>
+      <Text className="flex-1 text-white text-sm font-medium">{label}</Text>
       <CustomSwitch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={label} />
     </View>
   );
@@ -66,17 +64,15 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
     setDirty(true);
   };
 
-  if (isLoading) return null;
+  if (isLoading) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
   if (isError || !settings) {
     return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.bot.loadFailed")}</Text>;
   }
 
   return (
     <View className="gap-4">
-      
       <Row
         label={t("liveStudio.bot.enabled")}
-        hint={t("liveStudio.bot.enabledHint")}
         value={settings.enabled}
         // On/off saves straight away: it is the one setting people flip mid-stream.
         onChange={(v) => {
@@ -99,8 +95,7 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
             onChangeText={(about) => change({ about })}
             style={{ minHeight: 96, textAlignVertical: "top" }}
           />
-          <View className="flex-row justify-between mt-1.5" style={{ gap: 8 }}>
-            <Text className="flex-1 text-theme-neutrals-500 text-xs">{t("liveStudio.bot.aboutHint")}</Text>
+          <View className="flex-row justify-end mt-1.5">
             <CharCount className="text-theme-neutrals-500 text-xs" length={settings.about.length} max={STREAM_BOT_ABOUT_MAX} />
           </View>
         </View>
@@ -120,19 +115,17 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
             onChange={(chattiness) => change({ chattiness })}
           />
         </View>
-        <Row label={t("liveStudio.bot.greet")} hint={t("liveStudio.bot.greetHint")} value={settings.greet} onChange={(greet) => change({ greet })} />
-        <Row label={t("liveStudio.bot.answer")} hint={t("liveStudio.bot.answerHint")} value={settings.answer} onChange={(answer) => change({ answer })} />
-        <Row label={t("liveStudio.bot.catchUp")} hint={t("liveStudio.bot.catchUpHint")} value={settings.catchUp} onChange={(catchUp) => change({ catchUp })} />
+        <Row label={t("liveStudio.bot.greet")} value={settings.greet} onChange={(greet) => change({ greet })} />
+        <Row label={t("liveStudio.bot.answer")} value={settings.answer} onChange={(answer) => change({ answer })} />
+        <Row label={t("liveStudio.bot.catchUp")} value={settings.catchUp} onChange={(catchUp) => change({ catchUp })} />
         <Row
           label={t("liveStudio.bot.wakeQuiet")}
-          hint={t("liveStudio.bot.wakeQuietHint")}
           value={settings.wakeQuiet && settings.chattiness !== "quiet"}
           disabled={settings.chattiness === "quiet"}
           onChange={(wakeQuiet) => change({ wakeQuiet })}
         />
         <Row
           label={t("liveStudio.bot.commandButtons")}
-          hint={t("liveStudio.bot.commandButtonsHint")}
           value={settings.commandButtons}
           onChange={(commandButtons) => change({ commandButtons })}
         />

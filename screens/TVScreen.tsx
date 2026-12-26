@@ -35,6 +35,7 @@ import {
   PanResponder,
   useWindowDimensions,
 } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 import LiveBufferRing from "../components/LiveViewer/LiveBufferRing";
 import { DeHubLoader } from "../components/DeHubLoader";
@@ -436,9 +437,7 @@ const TVTopBar: React.FC<{
           <Pressable style={[styles.backdrop, { top }]} onPress={close} accessibilityLabel={t("common.close")} />
           <ThemePanel style={[styles.dropdown, { top, maxHeight }]}>
             {panel === "filters" && !options.length ? (
-              <View style={styles.center}>
-                <DeHubLoader size={40} />
-              </View>
+              <PageContentSkeleton section shape="controls" count={5} style={{ paddingVertical: 16 }} />
             ) : panel === "filters" ? (
               <FlatList
                 data={options}
@@ -494,9 +493,7 @@ const TVTopBar: React.FC<{
                 }
               />
             ) : results.isPending ? (
-              <View style={styles.center}>
-                <DeHubLoader size={40} />
-              </View>
+              <PageContentSkeleton section shape="tiles" count={6} style={{ paddingVertical: 12 }} />
             ) : (
               <FlatList
                 data={results.data ?? []}
@@ -768,18 +765,20 @@ export default function TVScreen() {
               while typing. iOS counts the home indicator in the keyboard
               height, so only there is the padding dropped. */}
           <MenuViewport>
-            <TVChatPanel
-              key={channel.id}
-              transparent
-              channelId={channel.id}
-              enabled
-              bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
-            />
+            <ScenePane edge style={styles.chat}>
+              <TVChatPanel
+                key={channel.id}
+                transparent
+                channelId={channel.id}
+                enabled
+                bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
+              />
+            </ScenePane>
           </MenuViewport>
         </>
       ) : waiting ? (
         // The same rows, waiting: nothing moves when the channel arrives.
-        <View pointerEvents="none">
+        <View pointerEvents="none" style={styles.chat}>
           <ScenePane edge style={styles.info}>
           <View style={styles.meta}>
             <View style={[styles.logo, { width: 40, height: 40 }]} />
@@ -794,6 +793,7 @@ export default function TVScreen() {
             ))}
           </View>
           </ScenePane>
+          <ScenePane edge style={styles.chat} />
         </View>
       ) : channels.isError ? (
         <PageEmpty
@@ -842,6 +842,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   info: { marginTop: 8 },
+  chat: { flex: 1, minHeight: 0 },
   meta: {
     flexDirection: "row",
     alignItems: "center",

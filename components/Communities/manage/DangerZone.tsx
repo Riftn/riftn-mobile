@@ -20,6 +20,7 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
+import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../../ui/Icon";
@@ -182,9 +183,7 @@ export function DangerZone({ community, membership, onClose }: DangerZoneProps) 
         </View>
 
         {isLoading ? (
-          <View className="py-8 items-center">
-            <ActivityIndicator size="small" color="#F4F4F5" />
-          </View>
+          <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : shown.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
             {search.trim()

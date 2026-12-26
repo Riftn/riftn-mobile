@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRenderItemInfo } from 'react-native';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
@@ -131,9 +132,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
       <View className="p-4 pb-6">
         <View className="bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden" style={{ maxHeight: 400 }}>
           {loading ? (
-            <View className="px-4 py-8 items-center justify-center">
-              <ActivityIndicator size="small" color="#F4F4F5" />
-            </View>
+            <PageContentSkeleton section round count={4} style={{ paddingVertical: 16 }} />
           ) : loadError && items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
               <Icon name="WifiOff" size={32} color="#4b5563" />
@@ -161,9 +160,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
               onEndReachedThreshold={PAGE_LEAD}
               ListFooterComponent={
                 loadingMore ? (
-                  <View className="py-3 items-center">
-                    <ActivityIndicator size="small" color="#F4F4F5" />
-                  </View>
+                  <PageContentSkeleton section round count={1} style={{ paddingVertical: 12 }} />
                 ) : null
               }
             />

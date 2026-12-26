@@ -7,8 +7,8 @@ export const metrics = {
   streams: 'leaderboard.metricStreams',
   viewers: 'leaderboard.metricViewers',
   watch: 'leaderboard.metricWatch',
-  rising: 'leaderboard.metricRising',
-  engagement: 'leaderboard.metricEngagement',
+  rising: 'leaderboard.metricRisingWeek',
+  engagement: 'leaderboard.metricReacted',
 } as const;
 export type Metric = keyof typeof metrics;
 export interface AudienceFields {
@@ -21,18 +21,6 @@ export interface AudienceFields {
   gap?: number | null;
   score?: number;
   rank?: number;
-}
-
-/** The i18n key of the line that says what a part counts. */
-export function explain(metric: Metric) {
-  switch (metric) {
-    case 'watch': return 'leaderboard.noteWatch';
-    case 'viewers': return 'leaderboard.noteViewers';
-    case 'rising': return 'leaderboard.noteRising';
-    case 'engagement': return 'leaderboard.noteEngagement';
-    case 'streams': case 'live': return 'leaderboard.noteLive';
-    default: return 'leaderboard.notePosts';
-  }
 }
 
 export function scoreText(metric: Metric, score: number) {

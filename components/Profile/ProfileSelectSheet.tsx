@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -142,7 +143,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
         ? t("profile.select.hidden", "Posts hidden. Only you can see them now.")
         : t("profile.select.shown", "Everyone can see these posts again"));
     }
-    if (result.failed.length) toastError(t("profile.select.changeFailed", "Some posts could not be changed. Please try again."));
+    if (result.failed.length) toastError(t("profile.select.changeFailed", "Some posts could not be changed. Try again."));
     setWorking(null);
     setSelected(new Set(result.failed));
   };
@@ -168,7 +169,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
       toastSuccess(t("profile.select.done", "Posts deleted"));
     }
     if (result.held.length) toastError(t("profile.select.held", "People own fractions of some posts, so those can't be deleted. You can hide them instead."));
-    if (result.failed.length) toastError(t("profile.select.failed", "Some posts could not be deleted. Please try again."));
+    if (result.failed.length) toastError(t("profile.select.failed", "Some posts could not be deleted. Try again."));
     setWorking(null);
     setAsking(false);
     setSelected(new Set([...result.held, ...result.failed]));
@@ -209,7 +210,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
         </View>
         {state === "failed" && <Text className="text-white/80 text-sm text-center" style={styles.note}>{t("profile.arrange.loadFailed", "Could not load your posts. Close this and try again.")}</Text>}
         {state === "ready" && rows.length === 0 && <Text className="text-white/80 text-sm text-center" style={styles.note}>{t("profile.select.empty", "You have no posts yet.")}</Text>}
-        {state === "loading" && rows.length === 0 && <View style={styles.note}><ActivityIndicator color="#FFFFFF" /></View>}
+        {state === "loading" && rows.length === 0 && <PageContentSkeleton section count={5} />}
         {rows.length > 0 && (
           <FlatList
             data={rows}

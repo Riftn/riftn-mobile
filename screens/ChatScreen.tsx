@@ -2547,7 +2547,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       const rollback = computeBlockDmState(target);
       setDmDisabled(rollback.disabled);
       setDmReason(rollback.reason);
-      toastError(e, confirmMode === "block" ? t("copy.4fe0d0facd1a", { defaultValue: "Failed to block" }) : t("copy.576a5b77b7f1", { defaultValue: "Failed to unblock" }));
+      toastError(e, confirmMode === "block" ? t("copy.4fe0d0facd1a", { defaultValue: "Couldn't block" }) : t("copy.576a5b77b7f1", { defaultValue: "Couldn't unblock" }));
     } finally {
       setBlockLoading(false);
       setConfirmVisible(false);

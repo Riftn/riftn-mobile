@@ -1,4 +1,4 @@
-import { ThemeIcon } from "../components/page/PageKit";
+import { KitButton, ThemeIcon } from "../components/page/PageKit";
 import { usePerfProbe, perfMark } from "../libs/perfTrace";
 import ThemePanel from '../components/ui/ThemePanel';
 import { SheetFrost } from '../components/theme/CardFrost';
@@ -177,7 +177,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { POST_TITLE_MAX, splitTitleFromText } from "../libs/post-title-split";
 import { BASE_POST_TEXT_CHARS, formatCharCount, postTextLimit } from "../libs/post-text-limit";
 import { haptic } from "../libs/haptics";
-import { useAppTheme, useThemeRootStyle } from "../context/ThemeContext";
+import { useAppTheme } from "../context/ThemeContext";
 import LinkPreviewCard from "../components/common/LinkPreviewCard";
 import { extractUrlsFromText } from "../libs/link-preview";
 import { PostDictationButton } from "../components/Upload/PostDictationButton";
@@ -355,8 +355,10 @@ const isVideoAsset = (asset: PickedAsset): boolean =>
  * pass like the rest of the screen.
  */
 const DIALOG_INK = { color: "#FFFFFF" };
-const DIALOG_SOFT = { color: "rgba(255,255,255,0.8)" };
 const DIALOG_MUTED = { color: "#A6A9AC" };
+const ASK_ROW = { flexDirection: "row", gap: 8 } as const;
+const ASK_HALF = { flex: 1 };
+const ASK_STACK = { gap: 8 };
 
 
 export default function UploadScreen() {
@@ -748,7 +750,6 @@ export default function UploadScreen() {
   const [showSaveDraftModal, setShowSaveDraftModal] = useState(false);
   // The draft popups draw in their own window, outside the screen's theme
   // colours, so System Light printed white text on the light panel.
-  const draftModalTheme = useThemeRootStyle();
   const [showDiscardModal, setShowDiscardModal] = useState(false);
   const [showPlanForm, setShowPlanForm] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
@@ -1289,13 +1290,15 @@ export default function UploadScreen() {
 
   // A post being written with more than three words is saved to Drafts on
   // close instead of asking; shorter content still gets the keep-or-discard
-  // prompt. A live setup with anything in it always asks before closing.
+  // prompt, and so does everything once "Auto-save drafts" is off in Settings.
+  // A live setup with anything in it always asks before closing.
+  const { autoSaveDrafts } = useAppPrefs();
   const autoDraftOnClose = useMemo(() => {
-    if (isLiveMode || isStageMode) return false;
+    if (!autoSaveDrafts || isLiveMode || isStageMode) return false;
     const words = `${titleText} ${articleMode ? articleBody.replace(/<[^>]*>/g, " ") : bodyText}`
       .split(/\s+/).filter(Boolean).length;
     return words > AUTO_DRAFT_MIN_WORDS;
-  }, [isLiveMode, isStageMode, titleText, articleMode, articleBody, bodyText]);
+  }, [autoSaveDrafts, isLiveMode, isStageMode, titleText, articleMode, articleBody, bodyText]);
   const autoDraftRef = useRef<() => void>(() => {});
 
   /** Close handler – placed before useUploadPost; isUploading guard is in the X button's disabled prop */
@@ -1595,6 +1598,11 @@ export default function UploadScreen() {
   // Intercept Android back button (uses activeIsUploading, i.e. live mode only)
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      // The little music menu is the top thing: Back puts it away first.
+      if (showAudioMenu) {
+        setShowAudioMenu(false);
+        return true;
+      }
       // Leaving would drop the live upload; say why back did nothing instead
       // of swallowing the press silently.
       if (activeIsUploading) {
@@ -1612,7 +1620,7 @@ export default function UploadScreen() {
       return false; // let default back happen
     });
     return () => sub.remove();
-  }, [formHasContent, activeIsUploading, autoDraftOnClose]);
+  }, [formHasContent, activeIsUploading, autoDraftOnClose, showAudioMenu]);
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [confirmText, setConfirmText] = useState("");
@@ -4847,28 +4855,16 @@ export default function UploadScreen() {
             maxHeight="40%"
             blurIntensity={30}
           >
-            <View className="p-5" style={draftModalTheme}>
+            <View className="p-5">
               <Text className="text-lg font-bold text-center mb-2" style={DIALOG_INK}>
                 {t("drafts.saveTitle")}
               </Text>
               <Text className="text-sm text-center mb-4" style={DIALOG_MUTED}>
                 {t("drafts.savePrompt")}
               </Text>
-              <View className="flex-row">
-                <TouchableOpacity
-                  onPress={() => setShowSaveDraftModal(false)}
-                  activeOpacity={0.7}
-                  className="flex-1 px-4 py-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 mr-2"
-                >
-                  <Text className="text-center font-medium" style={DIALOG_INK}>{t("common.cancel")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={handleConfirmSaveDraft}
-                  activeOpacity={0.7}
-                  className="flex-1 px-4 py-3 rounded-xl bg-white"
-                >
-                  <Text className="text-black text-center font-semibold">{t("common.save")}</Text>
-                </TouchableOpacity>
+              <View style={ASK_ROW}>
+                <KitButton fit variant="quiet" style={ASK_HALF} label={t("common.cancel")} onPress={() => setShowSaveDraftModal(false)} />
+                <KitButton fit style={ASK_HALF} label={t("common.save")} onPress={() => void handleConfirmSaveDraft()} />
               </View>
             </View>
           </GlassModal>
@@ -4900,26 +4896,17 @@ export default function UploadScreen() {
               <Text className="text-sm mb-4" style={DIALOG_MUTED}>
                 {t("upload.madeForKidsConfirmComments")}
               </Text>
-              <View className="flex-row">
-                <TouchableOpacity
-                  onPress={() => setForKidsConfirmOpen(false)}
-                  activeOpacity={0.7}
-                  className="flex-1 px-4 py-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 mr-2"
-                >
-                  <Text className="text-center font-medium" style={DIALOG_INK}>{t("common.cancel")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
+              <View style={ASK_ROW}>
+                <KitButton fit variant="quiet" style={ASK_HALF} label={t("common.cancel")} onPress={() => setForKidsConfirmOpen(false)} />
+                <KitButton
+                  fit
+                  style={ASK_HALF}
+                  label={t("upload.madeForKidsConfirmYes")}
                   onPress={() => {
                     setIsForKids(true);
                     setForKidsConfirmOpen(false);
                   }}
-                  activeOpacity={0.7}
-                  className="flex-1 px-4 py-3 rounded-xl bg-white"
-                >
-                  <Text className="text-black text-center font-semibold">
-                    {t("upload.madeForKidsConfirmYes")}
-                  </Text>
-                </TouchableOpacity>
+                />
               </View>
             </View>
           </GlassModal>
@@ -5099,35 +5086,17 @@ export default function UploadScreen() {
             blurIntensity={30}
             dismissible={false}
           >
-            <View className="p-5" style={draftModalTheme}>
+            <View className="p-5">
               <Text className="text-lg font-bold text-center mb-2" style={DIALOG_INK}>
                 {t("upload.discardPostTitle")}
               </Text>
               <Text className="text-sm text-center mb-4" style={DIALOG_MUTED}>
                 {t("upload.discardPostBody")}
               </Text>
-              <View className="gap-3">
-                <TouchableOpacity
-                  onPress={handleDiscardSaveDraft}
-                  activeOpacity={0.7}
-                  className="px-4 py-3 rounded-xl bg-white"
-                >
-                  <Text className="text-black text-center font-semibold">{t("upload.saveToDrafts")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={handleDiscard}
-                  activeOpacity={0.7}
-                  className="px-4 py-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700"
-                >
-                  <Text className="text-center font-medium" style={DIALOG_SOFT}>{t("upload.discard")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setShowDiscardModal(false)}
-                  activeOpacity={0.7}
-                  className="px-4 py-2"
-                >
-                  <Text className="text-center text-sm" style={DIALOG_MUTED}>{t("common.cancel")}</Text>
-                </TouchableOpacity>
+              <View style={ASK_STACK}>
+                <KitButton fit label={t("upload.saveToDrafts")} onPress={() => void handleDiscardSaveDraft()} />
+                <KitButton fit variant="quiet" label={t("upload.discard")} onPress={handleDiscard} />
+                <KitButton fit variant="quiet" label={t("common.cancel")} onPress={() => setShowDiscardModal(false)} />
               </View>
             </View>
           </GlassModal>

@@ -31,7 +31,7 @@ const DmLockedStateComponent: React.FC<DmLockedStateProps> = ({ status, busy, pe
   const { isLight } = useAppTheme();
 
   const body = status === "error"
-    ? t("messages.encryptionSetupFailed", { defaultValue: "Encryption setup failed. Please try again." })
+    ? t("messages.encryptionSetupFailed", { defaultValue: "Encryption setup failed. Try again." })
     : t("messages.lockedBody", {
         name: peerName,
         defaultValue: "Your chat with {{name}} is end-to-end encrypted. Unlock your wallet on this device to open it.",

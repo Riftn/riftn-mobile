@@ -148,9 +148,7 @@ export const ScreenErrorBoundary: FC<ScreenErrorBoundaryProps> = ({ name, childr
       scope={`screen:${name}`}
       renderFallback={(retry) => <ScreenErrorFallback retry={retry} />}
     >
-      {/* iPhone only, and the dark values there under System Light too
-          (useThemeRootStyle): the colour pass turns them light on both
-          platforms, so light values were turned around a second time. */}
+      {/* iPhone only: Android gets them from the root (ThemeVarsLayer). */}
       <View style={style}>{children}</View>
     </ErrorBoundary>
     </HeldPage>

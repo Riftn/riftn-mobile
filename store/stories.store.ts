@@ -83,7 +83,7 @@ export function closeStoryCreator() {
 }
 
 let creatorBackGuard: (() => void) | null = null;
-/** The creator can take the system back (a moment shared from a post asks first). */
+/** The creator can take the system back (close a panel, or go one step back). */
 export function setCreatorBackGuard(guard: (() => void) | null) {
   creatorBackGuard = guard;
 }

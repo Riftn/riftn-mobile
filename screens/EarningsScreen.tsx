@@ -690,7 +690,7 @@ function Transactions({ range, tz, source, setSource, summary, onOpen }: { onOpe
       {source ? <Text testID="earning-hint" style={[styles.rowMeta, { fontSize: 13, paddingHorizontal: 16, paddingTop: 4 }]}>{filterHint(t, source)}</Text> : null}
       {source ? <Text style={[styles.rowMeta, { paddingHorizontal: 16, paddingTop: 8 }]}>{t("earnings.txCount", { n: formatCount(total), defaultValue: "{{n}} payments" })}</Text> : null}
       {list.isLoading ? (
-        <View style={styles.center}><DeHubLoader size={40} /></View>
+        <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
       ) : list.isLoadingError ? (
         <View style={{ padding: 16 }}><KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => list.refetch()} /></View>
       ) : items.length ? (
@@ -904,13 +904,12 @@ export default function EarningsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
   toolbar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   hero: { color: "#FFFFFF", fontSize: 30, fontWeight: "700", lineHeight: 38, marginTop: 2 },
   change: { color: MUTED, fontSize: 12, fontWeight: "600", marginTop: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.05)", padding: 12, gap: 2 },
+  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, gap: 2, paddingVertical: 6 },
   tilePress: { flexGrow: 1, flexBasis: "45%", minWidth: 0, flexDirection: "row" },
   tileLabel: { color: MUTED, fontSize: 12, fontWeight: "600" },
   tileValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", lineHeight: 24 },

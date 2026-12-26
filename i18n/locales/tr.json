@@ -351,17 +351,15 @@
   },
   "chatBubble": {
     "publicTitle": "Genel Sohbet'te renkler",
-    "publicHint": "Sohbeti nasıl gördüğün. Renkli tema Baloncuklar ile, diğer temalar Kapalı ile başlar.",
+    "private": "Bunu yalnızca sen görürsün",
     "modeOff": "Kapalı",
     "modeNames": "Adlar",
     "modeBubbles": "Baloncuklar",
     "yourColour": "Senin rengin",
-    "yourColourHint": "Senin için bir renk seçeriz. İstediğin zaman değiştir, renkleri kullananlar görür.",
     "automatic": "Otomatik",
     "saveFailed": "Rengin kaydedilmedi. Tekrar dene.",
     "light": "Açık",
     "allTitle": "Tüm sohbetler için balon rengi",
-    "allHint": "Her sohbette kendi mesajlarını renklendirir. Bir sohbetin kendi rengi yine önceliklidir.",
     "resetTheme": "Tema varsayılanına sıfırla",
     "orange": "Turuncu",
     "pink": "Pembe",
@@ -370,7 +368,6 @@
     "blue": "Mavi",
     "violet": "Mor",
     "default": "Varsayılan",
-    "onlyYou": "Bu sohbetteki kendi mesajlarını renklendirir. Yalnızca sen, bu cihazda görürsün.",
     "title": "Balon rengi"
   },
   "insights": {
@@ -3817,14 +3814,6 @@
     "extractDataDesc": "Tüm verilerinizin bir kopyasını indirin",
     "download": "İndir",
     "dataExportSubmitted": "Veri dışa aktarma isteği gönderildi. Verileriniz hazır olduğunda e-posta alacaksınız.",
-    "geoBlocking": "Coğrafi Engelleme",
-    "geoBlockingDesc": "Gönderilerini göremeyecek ülkeleri seç",
-    "selectCountries": "Engellenecek ülkeleri seçin...",
-    "countryBlocked": "ülke engellendi",
-    "countriesBlocked": "ülke engellendi",
-    "blockCountries": "Ülkeleri Engelle",
-    "searchCountries": "Ülke ara...",
-    "noCountriesFound": "Ülke bulunamadı",
     "theme": "Tema",
     "layout": "Düzen",
     "media": "Medya",
@@ -3865,8 +3854,6 @@
     "autoPlay": "Videoları Otomatik Oynat",
     "autoPlayDesc": "Akıştaki videoları otomatik oynat",
     "autoplayPausePrompt": "Otomatik oynatma ayarı",
-    "autoPlayMuted": "Otomatik oynatmayı sessiz başlat",
-    "autoPlayMutedDesc": "Kendiliğinden oynayan videolar her zaman sessiz başlar",
     "showAnimations": "Animasyonları Göster",
     "showAnimationsDesc": "Yumuşak geçişleri ve efektleri etkinleştir",
     "coinPlacement": "Coin Yerleşimi",
@@ -3954,10 +3941,6 @@
     "note": "Not",
     "loginDescription": "Hesap ayarlarınıza erişmek için giriş yapın.",
     "account": "Hesap",
-    "activeChain": "Aktif Zincir",
-    "activeChainDesc": "Yüklemeler, bakiyeler ve işlemler için kullanılacak ağı seçin.",
-    "chainSwitchUnavailable": "Zincir değiştirme şu anda kullanılamıyor.",
-    "chainActive": "Aktif",
     "gasSponsorship": "Gas Sponsorluğu",
     "gasActive": "Aktif",
     "gasOff": "Kapalı",
@@ -3967,7 +3950,6 @@
     "dataSaverDesc": "Görüntü ve video kullanımını azalt",
     "highQualityImages": "Yüksek Kaliteli Görseller",
     "highQualityImagesDesc": "Her zaman orijinalleri yükle. Tam ekran zaten öyle yapıyor",
-    "comingSoon": "Yakında",
     "accountPrivacy": "Hesap Gizliliği",
     "accountPrivacyDesc": "Özel hesap, takipçileri gizle",
     "activeSessions": "Aktif Oturumlar",
@@ -4299,7 +4281,6 @@
       "hintDeny": "Bu sinyale saygı duyan yapay zeka sistemleri ve tarayıcılardan ses, sanat eseriniz ve yazınız üzerinde eğitim almamaları istenir. Sinyali görmezden gelen tarayıcılar sinyal tarafından engellenmez.",
       "saved": "Yapay zeka eğitim tercihi kaydedildi"
     },
-    "chainIdLabel": "Zincir Kimliği: {{id}}",
     "exportPkConfirmPhrase": "ANLADIM",
     "exportPkCopy": "Özel anahtarı kopyala",
     "e2eAutomatic": "Otomatik",
@@ -5552,18 +5533,12 @@
   },
   "leaderboard": {
     "metricPosts": "Gönderi beğenileri",
+    "metricReacted": "Tepki veren izleyiciler",
+    "metricRisingWeek": "Bu hafta yükselenler",
     "metricLive": "Canlı yayın beğenileri",
     "metricStreams": "En çok beğenilen yayınlar",
     "metricViewers": "Tekil izleyiciler",
     "metricWatch": "İzlenme süresi",
-    "metricRising": "En hızlı yükselenler",
-    "metricEngagement": "Etkileşim oranı",
-    "notePosts": "Yalnızca herkese açık gönderilerdeki beğeniler. Canlı yayın tepkileri dahil değildir.",
-    "noteLive": "Yayındaki kayıtlı dokunuşlar ve tepkiler. Eski yayınların toplamları eksik olabilir.",
-    "noteViewers": "En çok izlenenler · yayın başına giriş yapmış farklı izleyiciler.",
-    "noteWatch": "En çok izlenenler · giriş yapmış izleyicilerin tamamlanan izlemeleri, çakışanlar hariç.",
-    "noteRising": "Son 7 gün (UTC) · yeni takipçiler ve hâlâ duran yeni gönderi beğenileri.",
-    "noteEngagement": "Giriş yapmış canlı yayın izleyicilerinden tepki verenlerin oranı · en az 20 izleyici.",
     "yourRank": "Sıran #{{rank}}",
     "leading": "Lider",
     "levelWithNext": "Bir üst sırayla eşit",
@@ -5585,7 +5560,7 @@
     "allTime": "Tüm Zamanlar",
     "searchUsers": "Kullanıcı ara...",
     "refreshPosition": "Konumumu yenile",
-    "cooldownActive": "Bekleme süresi aktif (30sn)",
+    "cooldownActive": "30 saniye sonra tekrar dene",
     "rank": "Sıra",
     "user": "Kullanıcı",
     "value": "Değer",
@@ -7016,7 +6991,6 @@
     "audioSavePending": "Ses hazır ancak özel kitaplığa kaydedilmesi bekleniyor. Sonucu almak için sürdürün.",
     "freeResultUnknown": "Ücretsiz görevin yanıtı kesildi. Otomatik olarak yeniden gönderilmez. Ücretsiz görevi yeniden dene seçeneğini seçip sürdürün; ödemeniz ve diğer işler korunur.",
     "formAuthor": "Akışı düzenle",
-    "formAuthorHint": "Uyumlu girdilerle bir akış oluşturun. Burada kaydedin veya web tuvalinde düzenleyin.",
     "newNativeFlow": "Yeni akış",
     "chooseSavedMedia": "Kayıtlı medya seç",
     "model": "Model",
@@ -7098,8 +7072,7 @@
     "loadFailed": "Akışlarınız yüklenemedi. Tekrar denemek için aşağı çekin.",
     "mobileIntro": "Akışlar web üzerindeki tuval üzerine inşa edilir ve çalıştırılır. Burada hesabınızdaki akışları okuyabilir, paylaşabilir, yeniden adlandırabilir ve düzenleyebilirsiniz.",
     "mobileIntroReadOnly": "Hesabınızdaki akışları okuyun, paylaşın, yeniden adlandırın ve düzenleyin.",
-    "newFlowOnCanvas": "Tuvalde yeni akış",
-    "noFlows": "Hesabınızda henüz akış yok.",
+    "noFlows": "Henüz akış yok",
     "node": "Düğüm",
     "nodeCount_one": "{{count}} düğüm",
     "nodeCount_other": "{{count}} düğüm",
@@ -8184,7 +8157,6 @@
       "cleared": "Artık herkes katılabilir",
       "saveFailed": "Sahip kuralı kaydedilemedi",
       "title": "Yalnızca sahipler",
-      "explain": "Yalnızca bu tokena sahip cüzdanlar katılıp sohbet edebilir. Biri katıldığında bakiyeler zincirden okunur.",
       "chain": "Zincir",
       "which": "Token",
       "dehubTokens": "Riftn tokenları",
@@ -8362,7 +8334,6 @@
       "rightNotHeld": "Kendiniz bu hakka sahip değilsiniz",
       "customTitle": "Özel başlık",
       "customTitlePlaceholder": "Yönetici",
-      "customTitleHint": "Varsayılan Yönetici rozeti yerine gösterilir.",
       "saveChanges": "Değişiklikleri kaydet",
       "promote": "Terfi ettir",
       "tabs": {
@@ -8424,7 +8395,6 @@
       "muteTitle": "{{name}}'yu sustur",
       "banTitle": "{{name}}'yu yasakla",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{max}}'den {{used}}",
       "moveRuleUp": "Kuralı yukarı taşı",
       "moveRuleDown": "Kuralı aşağı taşı",
       "deleteRule": "Kuralı sil",
@@ -8514,7 +8484,6 @@
       "inviteExpiryLabel": "Süresi dolacak",
       "inviteLimitLabel": "Üye limiti",
       "inviteRequireApproval": "Yönetici onayı gerektiriyor",
-      "inviteRequireApprovalHint": "Katılımcılar bu bağlantıya tıkladıktan sonra onaylanmaları gerekir.",
       "createLink": "Bağlantı oluştur",
       "noInvites": "Davet bağlantıları henüz yok. doğrudan davet etmek için bir bağlantı oluşturun.",
       "permissionsUpdated": "İzinler güncellendi",
@@ -8528,10 +8497,7 @@
         "fifteenMinutes": "15 dakika",
         "oneHour": "1 saat"
       },
-      "slowModeOffHint": "Üyeler gecikme olmadan mesaj gönderebilir.",
-      "slowModeOnHint": "Üyeler {{label}} arayla bir mesaj gönderebilir. Yöneticiler bu sınırdan muaftır.",
       "defaultPermissions": "Varsayılan üye izinleri",
-      "defaultPermissionsHint": "Burada herkes yapabilir, bir yönetici yetkisi yoksa.",
       "slowModeTitle": "Yavaş mod",
       "log": {
         "verbs": {
@@ -8614,23 +8580,16 @@
     },
     "automod": {
       "title": "Otomatik moderasyon",
-      "hint": "Bir mesajı kimse görmeden engeller ve gönderene nedenini söyler. Sahipler ve yöneticiler asla engellenmez.",
-      "enabled": "Otomatik moderasyon açık",
       "bannedWords": "Yasaklı kelimeler",
-      "bannedWordsHint": "Her satıra bir tane veya virgülle. Yalnızca tam kelimeler; s.c.a.m gibi aralıklı yazımlar da yakalanır.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Bağlantıları engelle",
-      "blockLinksHint": "Site dışı bağlantılar ve Telegram/Discord davetleri. Riftn bağlantıları çalışmaya devam eder.",
-      "repeats": "Tekrarları engelle",
-      "repeatsHint": "Birinin aynı satırı 10 dakika içinde tekrar göndermesini engeller.",
-      "flood": "Flood koruması",
-      "floodHint": "Kişi başına her {{seconds}} sn’de en fazla {{max}} mesaj.",
+      "repeats": "Tekrarlanan mesajları engelle",
+      "flood": "Kişi başına mesajı sınırla",
       "floodMax": "{{count}} mesaj",
       "noAccess": "Bu ayarları yalnızca sahip ve yöneticiler değiştirebilir.",
       "saveFailed": "Kaydedilemedi. Tekrar dene.",
       "saveWords": "Kelimeleri kaydet",
       "saved": "Kaydedildi",
-      "wordCount": "{{count}} kelime",
       "bannedWord": "Bu mesajda bu grubun izin vermediği bir kelime var.",
       "links": "Bu grupta bağlantılara izin verilmiyor.",
       "repeat": "Bunu az önce gönderdin. Yeni bir şey söylemeyi dene.",
@@ -8638,13 +8597,11 @@
       "floodError": "Çok hızlı gönderiyorsun. {{value1}} sn bekle ve tekrar dene."
     },
     "buyBot": {
-      "title": "Alım botu",
       "any": "Her boyut",
       "enabled": "Alım bildirimlerini paylaş",
-      "hint": "Her ${{symbol}} alımını, gerçekleştikten yaklaşık bir dakika sonra bu sohbete gönderir.",
       "minUsd": "Paylaşılacak en küçük alım",
-      "noToken": "Grup başlığından bir token bağla (düzenle, sonra Ticker) ve her alım bu sohbette görünsün.",
-      "unsupported": "${{symbol}}, alım botunun henüz izlemediği bir zincirde veya havuz türünde. Desteklenenler: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ve Avalanche (Uniswap v2/v3 tarzı havuzlar)."
+      "noToken": "Alımları burada paylaşmak için tokenini ekle: grubu düzenle, ardından Ticker.",
+      "unsupported": "${{symbol}} henüz alımlarını paylaşamadığımız bir ağda."
     }
   },
   "work": {
@@ -13463,16 +13420,12 @@
     },
     "checklist": {
       "title": "Başlarken",
-      "subtitle": "Riftn'da kendinizi kurmanız için birkaç kısa adım.",
       "progress": "{{done}} / {{total}} tamamlandı",
-      "go": "Beni oraya götür",
       "done": "Tamamlandı olarak işaretle",
-      "skip": "Bu adımı atla",
       "dismiss": "Başlangıç adımlarını gizle",
       "reopen": "Rehberi aç",
       "finishedTitle": "Hepsi bu kadar — harika iş.",
-      "finishedBody": "Teşekkürler. Riftn ekibi her yanıtı okuyor.",
-      "chip": "Başlarken"
+      "finishedBody": "Teşekkürler. Riftn ekibi her yanıtı okuyor."
     },
     "rating": {
       "question": "Bu kolay mıydı?",
@@ -13791,8 +13744,8 @@
     },
     "app": {
       "newDesign": "Yeni tasarım",
+      "newVideo": "Yeni video",
       "yourDesigns": "Tasarımlarınız",
-      "noDesigns": "Yaptığın tasarımlar bu telefonda saklanır.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Hikâye",
       "aspectPost": "Gönderi",
@@ -17961,7 +17914,7 @@
     "max5mb": "En fazla 5MB",
     "mcap": "P. değeri",
     "mcapToGraduation": "Mezuniyete {{current}} / {{target}} piyasa değeri",
-    "mockNote": "Aşama 1 denemesi — zincir üstünde hiçbir işlem gönderilmez.",
+    "mockNote": "Yalnızca önizleme. Henüz bir coin oluşturulmaz.",
     "mockTradeNote": "Deneme işlemi — zincir üstünde işlem yapılmaz. Aşama 1.",
     "namePlaceholder": "örn. Pepe Coin",
     "next": "İleri",
@@ -20771,7 +20724,7 @@
     "36d88ed6cc91": "Müzik Üretimi",
     "f9d28d822e34": "Arka Plan Kaldırma",
     "dfd86b92431f": "Görüntü Ölçeklendirme",
-    "abfe6d40e5fc": "Konuşmadan Metne",
+    "4dfe412f5171": "Konuşmadan Metne",
     "08c66888e11d": "Daha sıcak, daha yüksek kayıt",
     "797f7ab11966": "Alt yazmaç",
     "eaf77b782bcb": "Sistem varsayılan sesi",
@@ -20845,7 +20798,7 @@
     "273655f6d663": "Riftn.io Mobil",
     "8d771bfa99a9": "BNB Testnet",
     "e5b3ca7e464e": "Robinhood Chain",
-    "846ebd41bcef": "Bir gönderiyi beğenmediğinizi veya kabul etmediğinizi gösterir. Başparmaklarınızı yukarı kaldırın ve tepsideki son 👎reaksiyonu seçin. Bu geri bildirim, içerik önerilerinin iyileştirilmesine yardımcı olur.",
+    "846ebd41bcef": "Bir gönderiyi beğenmediğini veya katılmadığını gösterir. Kalbi basılı tut ve tepsideki son tepki olan 👎 seç.",
     "c75004c6a69c": "Gönderi metnini, biyografileri ve yorumları tercih ettiğiniz dile çevirir. Uygulama dilinizi otomatik olarak algılar veya Ayarlar'dan manuel olarak ayarlayabilirsiniz.",
     "8eb58739cb35": "Zincir İçi Gönderi Ayrıntıları",
     "3c1c1229f7a3": "Darphane İşlemi",
@@ -21117,24 +21070,17 @@
   "liveStudio": {
     "groups": {
       "stream": "Canlı yayın",
-      "streamHint": "Yayın sırasındaki anahtarlar, yayınının gideceği yerler ve OBS bağlantısı.",
       "overlay": "Kaplama",
       "viewers": "İzleyiciler",
-      "viewersHint": "İzleyenleri yayına katan anketler, sayaçlar, puanlar ve ödüller.",
       "chat": "Sohbet",
-      "chatHint": "Sohbet botun ve yayınlarının altındaki sohbetin kuralları.",
       "replays": "Yayından sonra",
-      "replaysTab": "Sonra",
-      "replaysHint": "Son yayının nasıl geçti ve paylaşmaya değer klipler."
+      "replaysTab": "Sonra"
     },
     "bot": {
       "title": "Sohbet botu",
-      "intro": "Sohbetin için bir yardımcı. İnsanları karşılar, soruları yanıtlar ve kaçırdıklarını özetler.",
       "enabled": "Sohbet botu",
-      "enabledHint": "Sen açana kadar kapalıdır. Kapatınca hemen susar.",
       "about": "Senin hakkında bildikleri",
       "aboutPlaceholder": "Kim olduğun, ne yayınladığın, programın, seni nerede bulabilecekleri. Örnek: Soyut sanatçı ve metal hayranı. Sal/Per/Cmt 20:00 ET canlı. Discord bağlantısı profilimde.",
-      "aboutHint": "Bunu, yayın başlığını ve sohbeti kullanarak yanıt verir.",
       "personality": "Kişilik",
       "personalities": {
         "chill": "Sakin",
@@ -21149,15 +21095,10 @@
         "lots": "Çok"
       },
       "greet": "İlk kez yazanları selamla",
-      "greetHint": "Her yayında kişi başına bir karşılama",
       "answer": "Soruları yanıtla",
-      "answerHint": "\"Ne yapıyorsun?\", \"Sonraki yayın ne zaman?\"",
       "catchUp": "Geç gelenleri bilgilendir",
-      "catchUpHint": "\"Ne kaçırdım?\" yayının kısa bir özetini alır",
       "wakeQuiet": "Sessiz sohbeti canlandır",
-      "wakeQuietHint": "Birkaç dakika sessizlikten sonra sohbete bir soru sorar",
       "commandButtons": "Komutlarımı düğme olarak göster",
-      "commandButtonsHint": "Yayın kurallarındaki !komutların sohbet kutusunun üstünde görünür, izleyiciler dokunabilir",
       "commandsLabel": "Sohbet komutları",
       "safety": "@assistant olarak yazar ve asla paradan bahsetmez.",
       "save": "Sohbet botunu kaydet",
@@ -21166,10 +21107,9 @@
       "loadFailed": "Sohbet botu ayarları yüklenemedi"
     },
     "destinations": {
-      "title": "Çoklu yayın hedefleri",
-      "intro": "Riftn'de yayına gir, burada açık olan her platformda ücretsiz yayında ol.",
+      "title": "Şurada da yayınla",
       "add": "Hedef ekle",
-      "empty": "Henüz hedef yok. Twitch, YouTube, Kick veya herhangi bir RTMP sunucusu ekle.",
+      "empty": "Twitch, YouTube, Kick veya herhangi bir RTMP sunucusu ekle.",
       "platform": "Platform",
       "label": "Ad (isteğe bağlı)",
       "server": "Sunucu URL",
@@ -21192,21 +21132,14 @@
     },
     "controls": {
       "title": "Hızlı kontroller",
-      "intro": "Her anahtar, geri alana kadar izleyen herkes için geçerlidir.",
       "alertsPaused": "Uyarıları duraklat",
-      "alertsPausedHint": "Ekranda hediye, takip veya kural uyarısı yok. Sayaçlar, hedefler ve sohbet kutusu devam eder.",
       "soundsMuted": "Uyarı seslerini sessize al",
-      "soundsMutedHint": "Kurallarınız sesleri çalmayı bırakır.",
       "readAloudMuted": "Sesli okumayı durdur",
-      "readAloudMutedHint": "Hediye mesajları ve kural satırları artık okunmuyor.",
       "failed": "Bu anahtar değişmedi. Tekrar deneyin."
     },
     "title": "Canlı Stüdyo",
-    "subtitle": "Akışlarınız için uyarılar ve widget'lar",
-    "intro": "Buraya eklediğin her şey yayınlarında tüm izleyicilere görünür.",
     "open": "Canlı Stüdyoyu Aç",
     "settingsLinkTitle": "Yayın uyarıları ve widget'lar",
-    "settingsLinkBody": "Canlı Stüdyo'da kurduğunuz akışlarınız üzerinden bahşiş uyarıları, hedefler ve daha fazlası.",
     "preview": "Ön izleme",
     "landscape": "Yatay",
     "portrait": "Dikey",
@@ -21214,11 +21147,10 @@
     "layoutHintPhone": "Taşımak için bir widget'ı sürükle.",
     "widgets": "Widget'lar",
     "addWidget": "Widget ekle",
-    "empty": "Henüz widget yok. Başlamak için bir bahşiş uyarısı veya hedef ekleyin.",
+    "empty": "Henüz widget yok",
     "visible": "Akışta göster",
     "remove": "Widget'ı kaldır",
     "settings": "Ayarlar",
-    "selectHint": "Değiştirmek için bir widget seçin.",
     "noSettings": "Bu widget'ın kurulacak bir şeyi yok.",
     "test": "Test uyarıları",
     "testHint": "Test uyarılarını yalnızca sen görürsün.",
@@ -21262,30 +21194,6 @@
       "streamer_level": "Yayıncı seviyesi",
       "tip_jar": "Hediye kavanozu"
     },
-    "hints": {
-      "spin_wheel": "Kurallarınızdaki çarkların döndüğü yer",
-      "tip_alert": "Seviyesine göre boyutlandırılmış her bahşişi kutlar",
-      "follow_alert": "Her yeni takipçiyi gösterir",
-      "subscribe_alert": "Her yeni aboneyi gösterir",
-      "share_alert": "Birisi akışınızı paylaştığında gösterilir",
-      "join_alert": "Her izleyiciyi geldikçe karşılar",
-      "goal_bar": "Bir hedefe yönelik ipuçlarını veya takipçileri izler",
-      "top_supporters": "Bu yayına en çok bahşiş verenler",
-      "viewer_count": "Kaç kişi izliyor",
-      "text": "Bir metin satırı veya alt üçte bir",
-      "frame": "Akışınızın etrafında bir kenarlık",
-      "stream_timer": "Ne kadar süredir yayın yaptığınızı gösterir",
-      "reaction_counter": "Yayınınızın aldığı her tepkiyi sayar",
-      "event_feed": "En son hediyeler, takipçiler, aboneler ve yayınınızı paylaşan kişiler",
-      "chat_box": "Yayınınızın sohbet mesajlarını ekranda gösterir",
-      "ticker": "Ekranda kayan kendi metninizin bir satırı",
-      "rule_alert": "Kurallarınızın uyarılarının göründüğü yer",
-      "poll": "Her seçenek için bir oy düğmesiyle canlı anketiniz",
-      "subathon_timer": "Hediye, takip ve aboneliklerin geri çekildiği bir geri sayım",
-      "points_board": "İzleme ve hediye verme puanlarına göre en iyi izleyicileriniz",
-      "streamer_level": "Profilinizden yayıncı seviyeniz ve haftalık seriniz",
-      "tip_jar": "Ücretli hediyeler geldikçe dolan bir kavanoz"
-    },
     "fields": {
       "banner": "Afiş",
       "style": "Stil",
@@ -21325,12 +21233,9 @@
     "obs": {
       "title": "OBS ile kullanım",
       "connected": "OBS bağlandı",
-      "notConnected": "OBS bağlı değil",
       "showIn": "Widget'larınızı gösterin",
       "inApp": "Riftn uygulamasında",
-      "inAppHint": "Nasıl yayın yaparsan yap, Riftn'de yayınının üzerinde görünür.",
       "inVideo": "Videomda (OBS)",
-      "inVideoHint": "Görüntünün parçası; tekrarlarda ve yayın yaptığın her yerde görünür.",
       "warnDoubles": "Widget'ların hem OBS'de hem Riftn'de; izleyiciler her uyarıyı iki kez görür.",
       "switchToVideo": "Bunun yerine onları videomda göster",
       "warnNoObs": "Şu anda OBS bindirmesi bağlı değil. Tarayıcı kaynağını ekleyene kadar görüntüleyenler widget'larınızı görmez.",
@@ -21350,11 +21255,10 @@
       "enabled": "Kural açık",
       "test": "Dene",
       "title": "Kurallar",
-      "intro": "Yayınında bir şey olduğunda Riftn'in ne yapacağını seç.",
       "add": "Kural ekle",
       "limit": "{{count}} kural sınırına ulaştınız.",
       "loadFailed": "Kurallarınız yüklenemedi. Tekrar denemek için sayfayı yenileyin.",
-      "empty": "Henüz kural yok. İpuçlarına, takiplere veya sohbet komutlarına yanıt vermek için bir tane ekleyin.",
+      "empty": "Henüz kural yok",
       "saved": "Kurallar kaydedildi. Kurallar bir sonraki ipucunuzda, uygulamanızda veya mesajınızda çalışır.",
       "saveFailed": "Kurallarınız kaydedilemedi.",
       "testFailed": "O test geçmedi. Birazdan tekrar deneyin.",
@@ -21470,7 +21374,6 @@
       "votes_one": "{{count}} oy",
       "votes_other": "{{count}} oy",
       "replaceHint": "Yeni bir anket başlatmak, açık olanı kapatır.",
-      "widgetHint": "Canlı anketinizi gösterir. Riftn uygulamasında izleyiciler oy vermek için bir seçeneğe dokunur; OBS'de insanlara {{command}} ve sohbette bir sayı yazmalarını söyler.",
       "sample": {
         "a": "Yeni bir şey",
         "b": "Eski bir favori",
@@ -21479,26 +21382,23 @@
     },
     "moderation": {
       "title": "Sohbet yönetimi",
-      "intro": "Yalnızca yayınlarındaki sohbet için. Burada yasakladıkların başka yerlerde konuşabilir.",
       "loadFailed": "Yönetim ayarlarınız yüklenemedi. Sayfayı yenilemek için tekrar deneyin.",
       "save": "Sohbet kurallarını kaydet",
       "saved": "Sohbet kuralları kaydedildi.",
       "saveFailed": "Bu değişiklik kaydedilemedi.",
       "slowMode": "Yavaş mod",
-      "slowModeHint": "Her izleyici mesajlar arasında ne kadar bekleyeceği. Sen ve yöneticiler beklemezsiniz.",
       "off": "Kapalı",
       "seconds_one": "{{count}} saniye",
       "seconds_other": "{{count}} saniye",
       "followersOnly": "Takipçiler sadece",
       "subscribersOnly": "Abone sadece",
-      "subscribersOnlyHint": "Takipçileri geçersiz kılar.",
       "bannedWords": "Yasaklı kelimeler",
-      "bannedWordsHint": "Virgülle ayırın. Bir kelimeyi harf harf yazmak onu geçmez.",
+      "bannedWordsHint": "Virgülle ayır",
       "wordAction": "Kimsenin birini kullanırsa",
       "wordBlock": "Mesajı durdur",
       "wordTimeout": "Kes şunu ve bir dakikalığına onları zaman aşımına uğrat",
       "moderators": "Moderatörler",
-      "moderatorsHint": "Zaman aşımına uğrayabilir ve akışlarınızdaki izleyicileri yasaklayabilirler. Sana ya da birbirlerine karşı hareket edemezler.",
+      "moderatorsHint": "İzleyicilerini geçici olarak susturabilir ve yasaklayabilirler.",
       "addModerator": "Ekle",
       "usernamePlaceholder": "Kullanıcı adı",
       "moderatorAdded": "Moderatör eklendi.",
@@ -21525,7 +21425,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Her hediye, takip ve abonelikle uzayan bir geri sayım.",
       "secondsPerThousand": "Hediye edilen 1.000 token başına saniye eklendi",
       "secondsPerFollow": "Takip başına saniye eklendi",
       "secondsPerSubscribe": "Abonelik başına saniye eklendi",
@@ -21537,14 +21436,12 @@
       "stop": "Durdur",
       "addFive": "5 dakika ekleyin",
       "removeFive": "Kalkış 5 dakika",
-      "failed": "Bu işe yaramadı. Tekrar deneyin.",
-      "widgetHint": "Subathon geri sayımınızı gösterir. Live Studio'daki Subathon panelinden başlatın."
+      "failed": "Bu işe yaramadı. Tekrar deneyin."
     },
     "points": {
       "title": "Sadık izleyiciler",
       "intro": "İzleyiciler izlenen her dakika için 1, hediye edilen her 100 token için 1 puan kazanır.",
-      "empty": "Henüz puan yok. İnsanlar izledikçe ve hediye ettikçe birikirler.",
-      "widgetHint": "Bu listeyi akışta göstermek için Sadık görüntüleyenler widget'ını ekleyin."
+      "empty": "Henüz puan yok"
     }
   },
   "liveChatModeration": {
@@ -21715,9 +21612,9 @@
   "welcome": {
     "about": {
       "birthdayTitle": "Doğum günün ne zaman?",
+      "private": "Doğum günün gizli kalır.",
       "birthdaySub": "Gizli kalır ve profilinde asla görünmez.",
       "title": "Riftn'a hoş geldin",
-      "sub": "Doğum günün gizli kalır. Bir görünüm seç, istediğin zaman değiştirebilirsin.",
       "birthday": "Doğum tarihi",
       "pick": "Doğum gününü seç",
       "day": "Gün",
@@ -21729,40 +21626,33 @@
     },
     "name": {
       "title": "Adın",
-      "sub": "Gönderilerinde insanların gördüğü ad bu.",
       "placeholder": "Adın"
     },
     "username": {
       "title": "@kullanıcı adın",
-      "sub": "Harf, rakam ve alt çizgi. Daha sonra değiştirebilirsin.",
+      "later": "Daha sonra değiştirebilirsin.",
       "yours": "@{{name}} artık senin"
     },
     "photo": {
       "title": "Fotoğrafın",
-      "sub": "İsteğe bağlı. İnsanlar yüzü görünce daha hızlı takip eder.",
       "choose": "Fotoğraf seç",
       "change": "Başka birini seç"
     },
     "interests": {
-      "title": "İlgi alanların",
-      "sub": "En az 3 tane seç. Kategorilerinde ilk onlar görünür."
+      "title": "İlgi alanların"
     },
     "people": {
       "title": "Senin insanların",
-      "sub": "Takip etmek için dokun. Gönderileri Takip Edilenler akışını doldurur.",
-      "empty": "Şu an öneri yok. Keşfet'te daha fazla kişi bulabilirsin.",
+      "none": "Şu anda öneri yok",
       "followers": "{{count}} takipçi"
     },
     "done": {
-      "title": "Harika görünüyorsun, {{name}}",
-      "sub": "Bugünden itibaren herkes bu kartı görüyor.",
-      "eyebrow": "Profil yayında"
+      "title": "Harika görünüyorsun, {{name}}"
     },
     "card": {
       "name": "Adın",
       "interests": "İlgi alanların",
-      "following": "takip edilen",
-      "followers": "takipçi"
+      "following": "takip edilen"
     },
     "topic": {
       "music": "Müzik",
@@ -21787,7 +21677,6 @@
     "skipPhoto": "Şimdilik geç",
     "pickMore": "{{count}} tane daha seç",
     "preview": "Önizleme",
-    "cardHint": "İnsanlar seni böyle görecek",
     "followFailed": "Takip edilemedi. Tekrar dene."
   },
   "riftTipCredits": {
@@ -22945,7 +22834,7 @@
       "failed": "Puan verilemedi. Tekrar dene.",
       "studio": {
         "title": "İzleyiciler puan verir",
-        "intro": "İzleyiciler sohbette bir isme dokunarak birbirine puan verebilir.",
+        "intro": "İzleyiciler puan vermek için sohbette bir ada dokunur.",
         "switch": "İzleyicilerin kanal puanı vermesine izin ver",
         "cap": "Bir izleyicinin günde verebileceği en fazla",
         "saved": "Kaydedildi",
@@ -22972,7 +22861,7 @@
     },
     "studio": {
       "title": "Kanal puanı ödülleri",
-      "intro": "İzleyiciler puanlarını bunlara harcar. Puanların para değeri yoktur.",
+      "intro": "Puanların nakit değeri yoktur.",
       "empty": "Henüz ödül yok.",
       "addStarters": "Başlangıç ödüllerini ekle",
       "name": "Ödül adı",
@@ -23832,9 +23721,7 @@
       "failed": "Bir sorun oluştu. Tekrar dene."
     },
     "studio": {
-      "chat": "Sohbet etmek de onu besler. Başkaları sohbette dokunup ona ödül verebilir.",
       "title": "Yayın evcil hayvanı",
-      "intro": "Sen yayındayken yer ve büyür. Acıkınca uyur, asla ölmez.",
       "name": "Ad",
       "namePlaceholder": "Evcil hayvanına ad ver",
       "color": "Renk",
@@ -23846,11 +23733,9 @@
       "showOnStream": "Yayınımın köşesinde göster",
       "showInObs": "OBS'te göster",
       "showInObsHint": "Diğer sitelere yapılan yayınlar için. Riftn'de izleyiciler onu iki kez görür.",
-      "gifts": "Yayınındaki bahşişler ve hediyeler onun için bir ziyafettir.",
       "feeding": "İzleyiciler kanal puanlarıyla besleyebilir",
       "cost": "Atıştırmalık başına puan",
       "rules": "Her izleyici günde en fazla 20 atıştırmalık verebilir. Puanların parasal değeri yoktur.",
-      "requests": "İstekler panosunda hâlâ bekleyen isteklerin de onu besler: yumurtadan çıktıktan sonra her biri günde 1 atıştırmalık, günde en fazla 3.",
       "feeders": "En çok besleyenler"
     }
   },

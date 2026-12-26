@@ -1220,7 +1220,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     : 0;
 
   const endReached = hasNextPage === false;
-  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Failed to load" }) : null;
+  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Couldn't load" }) : null;
 
   // The rows the list is handed (see rowsForList).
   // An inactive pager can retain a previous account's grid or Following rows.

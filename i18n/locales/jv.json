@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Werna gelembung",
     "allTitle": "Werna gelembung kanggo kabeh obrolan",
-    "allHint": "Menehi werna pesenmu dhewe ing saben obrolan. Werna obrolan dhewe tetep diutamakake.",
     "resetTheme": "Balekake menyang gawan tema"
   },
   "netError": {"friendly": "Masalah sambungan. Mangga priksa internet sampeyan lan coba maneh."},
@@ -2281,7 +2280,7 @@
     "aa2c45a2661e": "Gerakan Kling sing luwih cepet kanthi swara sing disinkronake",
     "aa86f8f06a80": "Sosialis",
     "ab9ea682af4e": "Kanggo ngerti atawa ngarso ngarso kanggo ngerti, ngarso kanggo ngerti.",
-    "abfe6d40e5fc": "Ucapan ke Teks",
+    "4dfe412f5171": "Ucapan ke Teks",
     "ad2cbb28a08f": "Anggota Langganan",
     "ae16d3d53b5c": "Situs Editor",
     "ae644a180614": "Prompt panjang, teks multibasa, dan editan yang menjaga identitas",
@@ -3448,14 +3447,6 @@
     "extractDataDesc": "Unduh salinan kabeh datamu",
     "download": "Unduh",
     "dataExportSubmitted": "Panjalukan ekspor data wis dikirim. Kowe bakal nampa email nalika data wis siap.",
-    "geoBlocking": "Blokir Geo",
-    "geoBlockingDesc": "Blokir pangguna saka negara tartamtu supaya ora bisa ndeleng kontenmu",
-    "selectCountries": "Pilih negara sing arep diblokir...",
-    "countryBlocked": "negara diblokir",
-    "countriesBlocked": "negara diblokir",
-    "blockCountries": "Blokir Negara",
-    "searchCountries": "Goleki negara...",
-    "noCountriesFound": "Ora nemokake negara",
     "theme": "Tema",
     "layout": "Tata Letak",
     "media": "Media",
@@ -3495,8 +3486,6 @@
     "autoPlay": "Putar Otomatis Video",
     "autoplayPausePrompt": "Setelan putar otomatis",
     "autoPlayDesc": "Video ing feed diputer otomatis",
-    "autoPlayMuted": "Wiwiti puter otomatis tanpa swara",
-    "autoPlayMutedDesc": "Video sing muter dhewe tansah diwiwiti kanthi swara mati",
     "showAnimations": "Tampilake Animasi",
     "showAnimationsDesc": "Aktifake transisi lan efek sing alus",
     "coinPlacement": "Panggonan Koin",
@@ -3573,10 +3562,6 @@
     "note": "Cathetan",
     "loginDescription": "Mlebu kanggo ngatur setelan akunmu.",
     "account": "Akun",
-    "activeChain": "Rantai Aktif",
-    "activeChainDesc": "Pilih jaringan sing bakal digunakake kanggo unggahan, saldo, lan transaksi.",
-    "chainSwitchUnavailable": "Panggantian rantai sauntara ora kasedhiya nalika kita ngrampungake dhukungan multi-rantai. Tetep tune!",
-    "chainActive": "Aktif",
     "gasSponsorship": "Sponsor Gas",
     "gasActive": "Aktif",
     "gasOff": "Mati",
@@ -3586,7 +3571,6 @@
     "dataSaverDesc": "Ngurangi panggunaan gambar & video",
     "highQualityImages": "Gambar kualitas dhuwur",
     "highQualityImagesDesc": "Tansah ngemot sing asli. Layar kebak wis nglakoni",
-    "comingSoon": "Ora suwe",
     "accountPrivacy": "Kerahasiaan Akun",
     "accountPrivacyDesc": "Akun pribadi, sembunyikan pengikut",
     "activeSessions": "Sesi Aktif",
@@ -3840,7 +3824,6 @@
       "hintDeny": "Sistem lan crawler AI sing ngurmati sinyal iki dijaluk supaya ora nglatih audio, karya seni, lan tulisanmu. Crawler sing nglirwakake sinyal ora diblokir dening iku.",
       "saved": "Preferensi latihan AI disimpen"
     },
-    "chainIdLabel": "Rante ID: {{id}}",
     "exportPkConfirmPhrase": "AKU PENGERTI",
     "exportPkCopy": "Salin kunci pribadi",
     "e2eAutomatic": "Otomatis",
@@ -6046,7 +6029,6 @@
     "loadFailed": "Ora bisa mbukak alur sampeyan. Tarik mudhun kanggo nyoba maneh.",
     "mobileIntro": "Alur dibangun lan dijalanke ing kanvas ing web. Ing kene sampeyan bisa maca, nuduhake, menehi jeneng maneh lan ngatur alur ing akun sampeyan.",
     "mobileIntroReadOnly": "Maca, nuduhake, menehi jeneng maneh lan ngatur alur ing akun sampeyan.",
-    "newFlowOnCanvas": "Alur anyar ing kanvas",
     "noFlows": "Ora ana alur ing akun sampeyan.",
     "node": "Simpul",
     "nodeCount_one": "Simpul {{count}}",
@@ -6069,7 +6051,6 @@
     "audioSavePending": "Audio wis siap, nanging nyimpen menyang perpustakaan pribadi isih ditundha. Terusna kanggo njupuk.",
     "freeResultUnknown": "Respon tugas gratis kepedhot. Ora bakal dikirim maneh kanthi otomatis. Pilih Baleni tugas gratis, banjur terusna; pembayaran lan tugas liyane tetep disimpen.",
     "formAuthor": "Sunting alur",
-    "formAuthorHint": "Gawe alur nganggo input sing ana jinise. Simpen ing kene, utawa tata ing kanvas web.",
     "chooseSavedMedia": "Pilih media simpenan",
     "model": "Model",
     "formInput": "Input: {{handle}}",
@@ -7091,7 +7072,6 @@
       "rightNotHeld": "Sampeyan ora duwe hak iki dhewe",
       "customTitle": "Gelar khusus",
       "customTitlePlaceholder": "Admin",
-      "customTitleHint": "Ditampilake tinimbang lencana Admin standar.",
       "saveChanges": "Simpen owah-owahan",
       "promote": "Promosikake",
       "tabs": {
@@ -7153,7 +7133,6 @@
       "muteTitle": "Bungkem {{name}}",
       "banTitle": "Blokir {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} saka {{max}}",
       "moveRuleUp": "Pindhah aturan munggah",
       "moveRuleDown": "Pindhah aturan mudhun",
       "deleteRule": "Busak aturan",
@@ -7240,7 +7219,6 @@
       "inviteExpiryLabel": "Sudah kadaluwarsa",
       "inviteLimitLabel": "Batas anggota",
       "inviteRequireApproval": "Kudu diwènèhaké otorisasi déning pamimpin",
-      "inviteRequireApprovalHint": "Orang-orang sing nggunakaké link iki wajib diaprobasi sadurungé bisa nggabung.",
       "createLink": "Tebal link",
       "noInvites": "Siji inggih punika link undangan.",
       "permissionsUpdated": "Ijin diupdate",
@@ -7254,8 +7232,6 @@
         "fifteenMinutes": "15 menit",
         "oneHour": "1 jam"
       },
-      "slowModeOffHint": "Anggota bisa nulis pesan tanpa kena tunggu.",
-      "defaultPermissionsHint": "Kajaba ana pangaturan saka pamong kang wis diatur, kabeh wong bisa ngelakoni ing ngisor iki.",
       "slowModeTitle": "Sedhèng",
       "log": {
         "verbs": {
@@ -7297,7 +7273,6 @@
         "showMore": "Tampilake luwih akeh ({{value}})"
       },
       "searchTruncated": "Nuduhake {{limit}} pisanan — terus ngetik kanggo nyaring.",
-      "slowModeOnHint": "Anggota bisa ngirim siji pesen saben {{label}}. Admin dibebasake.",
       "defaultPermissions": "Izin anggota standar",
       "searchMembers": "Golek miturut jeneng, @username utawa dompet",
       "noMemberMatches": "Ora ana anggota sing cocog karo telusuran kasebut."
@@ -7379,7 +7354,6 @@
       "cleared": "Sapa wae bisa gabung maneh",
       "saveFailed": "Ora bisa nyimpen aturan sing nduwe",
       "title": "Mung sing nduwe",
-      "explain": "Mung dompet sing nduwe token iki sing bisa gabung lan ngobrol. Saldo diwaca saka chain nalika ana wong gabung.",
       "which": "Token",
       "dehubTokens": "Token Riftn",
       "otherToken": "Token liyane",
@@ -7395,18 +7369,11 @@
       "bannedWords": "Kata-kata terlarang",
       "floodMax": "Pesan {{count}}",
       "saved": "Disimpen",
-      "wordCount": "{{count}} kata",
       "title": "Auto-mod",
-      "hint": "Ngalangi pesen sadurunge ana sing ndeleng lan ngandhani sing ngirim apa sebabe. Pemilik lan admin ora tau dialangi.",
-      "enabled": "Auto-mod urip",
-      "bannedWordsHint": "Siji saben baris utawa koma. Mung tembung wutuh, lan ejaan sing dipisah kaya s.c.a.m uga kecekel.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Alangi link",
-      "blockLinksHint": "Link njaba lan undhangan Telegram/Discord. Link Riftn tetep bisa.",
       "repeats": "Alangi baleni",
-      "repeatsHint": "Ngalangi wong ngirim baris sing padha maneh sajrone 10 menit.",
       "flood": "Anti-banjir",
-      "floodHint": "Paling akeh {{max}} pesen saben {{seconds}}s saben wong.",
       "noAccess": "Mung pemilik lan admin sing bisa ngganti setelan iki.",
       "saveFailed": "Ora bisa nyimpen. Coba maneh.",
       "saveWords": "Simpen tembung",
@@ -7428,10 +7395,8 @@
     "changeBanner": "Ganti banner",
     "changeAvatar": "Ganti gambar",
     "buyBot": {
-      "title": "Bot tuku",
       "any": "Ukuran apa wae",
       "enabled": "Kirim notifikasi tuku",
-      "hint": "Ngirim saben tuku ${{symbol}} menyang obrolan iki, kira-kira semenit sawise kedadeyan.",
       "minUsd": "Tuku paling cilik sing dikirim",
       "noToken": "Sambungake token saka header grup (sunting, banjur Ticker) lan saben tuku bakal katon ing obrolan iki.",
       "unsupported": "${{symbol}} ana ing chain utawa jinis pool sing durung dipantau bot tuku. Sing didhukung: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism lan Avalanche (pool gaya Uniswap v2/v3)."
@@ -11119,16 +11084,12 @@
     },
     "checklist": {
       "title": "Miwiti",
-      "subtitle": "Sawetara langkah cekak kanggo nyiyapake sampeyan ing Riftn.",
       "progress": "{{done}} saka {{total}} rampung",
-      "go": "Gawa aku menyang kana",
       "done": "Tandhani wis rampung",
-      "skip": "Lewati langkah iki",
       "dismiss": "Sembunyikan langkah miwiti",
       "reopen": "Buka pandhuan",
       "finishedTitle": "Iku kabeh — wis rampung kanthi apik.",
-      "finishedBody": "Matur nuwun wis ngandhani kepiye saben langkah. Jawaban sampeyan langsung dikirim menyang wong sing nggawe iki.",
-      "chip": "Miwiti"
+      "finishedBody": "Matur nuwun wis ngandhani kepiye saben langkah. Jawaban sampeyan langsung dikirim menyang wong sing nggawe iki."
     },
     "rating": {
       "question": "Apa iki gampang?",
@@ -11520,7 +11481,6 @@
     "app": {
       "newDesign": "Desain anyar",
       "yourDesigns": "Desainmu",
-      "noDesigns": "Desain sing kokgawe disimpen ing HP iki lan katon ing kene.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Crita",
       "aspectPost": "Kiriman",
@@ -15816,19 +15776,12 @@
       "alertsPaused": "Jeda pemberitahuan",
       "soundsMuted": "Bunyi peringatan bisu",
       "title": "Kontrol cepet",
-      "intro": "Kanggo ngisor-midstream. Tiwa tiwa ngandhok pike pisan kanggo semuanya ngandhok ngliwat di app lan di OBS, sampe kanggo ngelungguh kanggo ngembok.",
-      "alertsPausedHint": "Gak ada pemberian hadiah, notifikasi follow, atau peringatan aturan di layar. Angka-angka counter, tujuan, dan kotak obrolan tetap berjalan.",
-      "soundsMutedHint": "Aturan mu mandheg main swara.",
       "readAloudMuted": "Gak usah baca ngelantur.",
-      "readAloudMutedHint": "Pesen hadiah lan baris aturan ora maneh diwaca.",
       "failed": "Gwé switch ini gak nganti. Coba lanang."
     },
     "title": "Live Studio",
-    "subtitle": "Alerts lan widgets kanggo streams mu",
-    "intro": "Kabeh apa sing ditambahake ing kene katon ing streams mu kanggo saben pemirsa ing aplikasi Riftn — apa apa kowe live saka ponsel, browser, capture card utawa encoder.",
     "open": "Buka Live Studio",
     "settingsLinkTitle": "Alerts lan widgets",
-    "settingsLinkBody": "Tip alerts, goals lan liyane ing streams mu, diatur ing Live Studio.",
     "preview": "Pratinjau",
     "landscape": "Lanskap",
     "portrait": "Potret",
@@ -15840,7 +15793,6 @@
     "visible": "Tampilake ing stream",
     "remove": "Busak widget",
     "settings": "Setelan",
-    "selectHint": "Pilih widget kanggo ngganti.",
     "noSettings": "Widget iki ora ana sing kudu diatur.",
     "test": "Uji peringatan",
     "testHint": "Test alerts main ing kene lan ora ana papan liyane. Pemirsa ora bakal ndeleng.",
@@ -15884,30 +15836,6 @@
       "points_board": "Penonton setya",
       "tip_jar": "Kotak hadiah"
     },
-    "hints": {
-      "chat_box": "Nggawe pesanan chat broadcastmu ditampilin di layar",
-      "ticker": "Baris tulisan sendiri yang berjalan di layar",
-      "spin_wheel": "Ngendi roda-roda ing aturan-aturanmu muter",
-      "tip_alert": "Ngaweni tiap tip, saking ukuran tiernya",
-      "follow_alert": "Ndakékan tiap pengikut baru",
-      "subscribe_alert": "Ndakékan tiap subscriber baru",
-      "share_alert": "Ndakékan kalau orang share streammu",
-      "join_alert": "Ngaweni tiap penonton kalau datang",
-      "goal_bar": "Ngelacak tip atau pengikut menuju target",
-      "top_supporters": "Top supporters tiap stream",
-      "viewer_count": "Berapa orang yang ngeliat",
-      "text": "Baris teks atau lower third",
-      "frame": "Border saking streammu",
-      "stream_timer": "Kanggo ngerti ngampi ngenteni wong ngajeng streaming.",
-      "reaction_counter": "Kanggo ngitung reaksi-ngenine ngoko broadcast mo.",
-      "event_feed": "Kanggo ngisor-ngisorin ingkang terbaru, pengikut, pengikut berlangganan, lan wong-wong ing ngasaringan broadcast mo.",
-      "rule_alert": "Endi aturan-aturan penting mu katon",
-      "poll": "Pemilihan live kamu, dengan tombol suara untuk tiap opsi",
-      "subathon_timer": "Hitung mundur sing hadiah, follow lan subscription mundur maneh",
-      "points_board": "Penonton paling dhuwur mu miturut poin saka nonton lan hadiah",
-      "streamer_level": "Level streamer dan *streak* mingguan dari profilmu",
-      "tip_jar": "Satu kandang yang penuh karena hadiah yang dibayar masuk"
-    },
     "fields": {
       "slow": "Lambat",
       "style": "Gaya",
@@ -15947,12 +15875,9 @@
       "link": "Link source browser",
       "title": "Gunakake karo OBS",
       "connected": "OBS terhubung",
-      "notConnected": "OBS ora terhubung",
       "showIn": "Tampilake widget mu",
       "inApp": "Ing aplikasi Riftn",
-      "inAppHint": "Saben aplikasi pemirsa nggambar ing stream mu. Gumana saka ponsel mu, browser, kartu tangkap utawa OBS, lan ora biaya apa-apa.",
       "inVideo": "Ing video ku (OBS)",
-      "inVideoHint": "OBS ngobong ing gambar mu, dadi ana ing replay mu lan ing endi wae stream mu ditonton.",
       "warnDoubles": "Overlay OBS mu terhubung, nanging widget mu uga disetel kanggo ditampilake ing aplikasi Riftn, dadi pemirsa ndeleng saben alert loro kali.",
       "switchToVideo": "Tampilake ing video ku tinimbang",
       "warnNoObs": "Ora ana overlay OBS sing nyambung saiki. Nganti sampeyan nambah sumber browser, pamirsa ora bakal ndeleng widget sampeyan.",
@@ -15969,7 +15894,6 @@
       "wheelSegments": "Segmen roda, satu per baris",
       "wheelHint": "Antara 2 lan 12. Riftn milih ngendi roda mandheg, supaya kabeh sing nonton weruh asil sing padha. Gunakake {result} ing alert, read-aloud utawa chat action kanggo jenenge.",
       "title": "Aturan",
-      "intro": "Nalika ana sing kedadeyan ing streammu, Riftn nindakake apa sing kowe pilih: nampilake alert, muter swara, maca bab-bab kanthi swara, ngirim ing chatmu utawa ngandhani Discord-mu.",
       "add": "Tambah aturan",
       "limit": "Kamu udh capai batas aturan {{count}} ini.",
       "loadFailed": "Kloe atur-aturan ingkang ngajadi gak bisa ditulung. Klik \"Refresh\" gunae ngulik.",
@@ -16091,7 +16015,6 @@
       "votes_one": "{{count}} suara",
       "votes_other": "{{count}} suara",
       "replaceHint": "Mulai pemilihan baru bakal tutup yang sedang terbuka.",
-      "widgetHint": "Nampilin pemilihan live kamu. Di Riftn app penonton klik opsi untuk ngevoting; di OBS bilangin orang ngetik {{command}} lan angka di chat.",
       "sample": {
         "a": "Yang baru",
         "b": "Favorit lama",
@@ -16100,19 +16023,16 @@
     },
     "moderation": {
       "title": "Moderasi chat",
-      "intro": "Aturan chat di bawah semua streammu. Gak pernah sampai ke main chat Riftn: orang yang kamu ban di sini masih bisa ngobrol dimana-mana lagi.",
       "loadFailed": "Pengaturan moderasimu gak bisa dimuat. Segarkan halaman untuk coba lagi.",
       "save": "Simpan aturan chat",
       "saved": "Aturan chat udah disimpan.",
       "saveFailed": "Perubahan ini gak bisa disimpan.",
       "slowMode": "Mode lambat",
-      "slowModeHint": "Berapa lama penonton tunggu sebelum nulis pesan. Kamu dan moderator gak usah tunggu.",
       "off": "Mati",
       "seconds_one": "{{count}} detik",
       "seconds_other": "{{count}} detik",
       "followersOnly": "Hanya pengikut",
       "subscribersOnly": "Hanya subscriber",
-      "subscribersOnlyHint": "Mengganti \"hanya pengikut\".",
       "bannedWords": "Kata-kata yang dilarang",
       "bannedWordsHint": "Pisahin dengan koma. Menulis kata satu per satu huruf gak bisa ngeluarin.",
       "wordAction": "Kalo seseorang pakai kata yang dilarang itu",
@@ -16145,7 +16065,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Hitung mundur ing streammu. Saben hadiah bayar, follow lan subscription nambah wektu, dadi kamar tetep kowe live.",
       "secondsPerThousand": "Detik ditambah per 1.000 token hadiah",
       "secondsPerFollow": "Detik ditambah per follow",
       "secondsPerSubscribe": "Detik ditambah per subscription",
@@ -16157,14 +16076,12 @@
       "stop": "Mandheg",
       "addFive": "Tambah 5 menit",
       "removeFive": "Kurangi 5 menit",
-      "failed": "Iku ora bisa. Coba maneh.",
-      "widgetHint": "Nunjukake hitung mundur subathonmu. Mulai saka panel Subathon ing Live Studio."
+      "failed": "Iku ora bisa. Coba maneh."
     },
     "points": {
       "title": "Penonton setya",
       "intro": "Penonton entuk poin saben menit nonton kowe lan siji saben 100 token sing hadiah. Chat lan reaksi ora entuk apa-apa, dadi poin ora bisa ditani.",
-      "empty": "Durung ana poin. Padha kumpul nalika wong nonton lan hadiah.",
-      "widgetHint": "Tambah widget Loyal viewers kanggo nunjukake daftar iki ing stream."
+      "empty": "Durung ana poin. Padha kumpul nalika wong nonton lan hadiah."
     },
     "destinations": {
       "platform": "Pramuka",
@@ -16180,7 +16097,6 @@
         "connecting": "Nyambungake"
       },
       "title": "Tujuan multistream",
-      "intro": "Siaran langsung ing Riftn sepisan lan stream-mu dikirim menyang saben platform sing diurupake ing kene, gratis. Diwiwiti sawetara detik sawise sampeyan siaran.",
       "add": "Tambah tujuan",
       "empty": "Durung ana tujuan. Tambahna Twitch, YouTube, Kick utawa server RTMP apa wae.",
       "server": "URL server",
@@ -16703,7 +16619,6 @@
       "day": "Dina",
       "month": "Sasi",
       "year": "Taun",
-      "sub": "Ulang taunmu tetep pribadi. Pilih tampilan, bisa kokganti kapan wae.",
       "birthday": "Tanggal lair",
       "pick": "Pilih ulang taunmu",
       "invalid": "Lebokake tanggal lairmu kanthi lengkap.",
@@ -16712,12 +16627,10 @@
     },
     "name": {
       "title": "Jenengmu",
-      "placeholder": "Jenengmu",
-      "sub": "Iki jeneng sing dideleng wong ing kirimanmu."
+      "placeholder": "Jenengmu"
     },
     "card": {
       "name": "Jenengmu",
-      "followers": "pengikut",
       "interests": "Minatmu",
       "following": "ngetut"
     },
@@ -16744,33 +16657,25 @@
     "preview": "Pratélanan",
     "username": {
       "title": "@username-mu",
-      "sub": "Aksara, angka lan garis ngisor. Bisa kokganti mengko.",
       "yours": "@{{name}} dadi duwekmu"
     },
     "photo": {
       "title": "Fotomu",
-      "sub": "Opsional. Wong luwih cepet ngetut rai.",
       "choose": "Pilih foto",
       "change": "Pilih liyane"
     },
     "interests": {
-      "title": "Minatmu",
-      "sub": "Pilih paling ora 3. Bakal dadi sing pisanan ing kategorimu."
+      "title": "Minatmu"
     },
     "people": {
       "title": "Wong-wongmu",
-      "sub": "Tutul kanggo ngetut. Kirimane bakal ngebaki feed Ngetut-mu.",
-      "empty": "Saiki ora ana saran. Jelajahi duwe luwih akeh wong kanggo ditemokake.",
       "followers": "{{count}} pengikut"
     },
     "done": {
-      "title": "Apik tenan, {{name}}",
-      "sub": "Kabeh wong ndeleng kertu iki wiwit dina iki.",
-      "eyebrow": "Profil aktif"
+      "title": "Apik tenan, {{name}}"
     },
     "enter": "Mlebu Riftn",
     "pickMore": "Pilih {{count}} maneh",
-    "cardHint": "Kaya ngene wong bakal ndeleng sampeyan",
     "followFailed": "Ora bisa ngetut. Coba maneh."
   },
   "tokenPayments": {

@@ -901,7 +901,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           };
           try { pc.addEventListener?.("icegatheringstatechange", fn); } catch {}
         });
-        if (!localDesc?.sdp) throw new Error(_translateCopy("copy.31af95f9d13d", { defaultValue: "Failed to gather ICE candidates" }));
+        if (!localDesc?.sdp) throw new Error(_translateCopy("copy.31af95f9d13d", { defaultValue: "Couldn't connect" }));
         dbg('posting offer to WHIP', { gen: myGen });
         let resp: Awaited<ReturnType<typeof fetch>>;
         // A dropped post never errors, it hangs — and the network-failure

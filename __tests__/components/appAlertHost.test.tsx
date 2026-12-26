@@ -59,3 +59,15 @@ it("treats Back as the cancel button, and keeps a question that must be answered
   expect(modal(tree).dismissible).toBe(false);
   act(() => tree.unmount());
 });
+
+it("fills the one thing to do, and nothing in a list to pick from", () => {
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<AppAlertHost />); });
+  act(() => Alert.alert("Choose media source", undefined, [{ text: "Photos" }, { text: "Files" }, { text: "Cancel", style: "cancel" }]));
+  expect(button(tree, "Photos").variant).toBe("quiet");
+  expect(button(tree, "Files").variant).toBe("quiet");
+  act(() => button(tree, "Cancel").onPress());
+  act(() => Alert.alert("Save?", undefined, [{ text: "Cancel", style: "cancel" }, { text: "Save" }]));
+  expect(button(tree, "Save").variant).toBe("primary");
+  act(() => tree.unmount());
+});

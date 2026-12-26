@@ -4,24 +4,22 @@
  * sponsorship, then the three ownership sections (Fractions, Usernames,
  * Offers) from the portfolio and username market.
  *
- * Active chain and Back up wallet live here too — web keeps the chain
- * selector in the settings header and Export under Privacy → Account Security
- * (`WalletRecoveryTools`); on mobile both are wallet concerns and this is the
- * wallet tab.
+ * Back up wallet lives here too — web keeps Export under Privacy → Account
+ * Security (`WalletRecoveryTools`); on mobile it is a wallet concern and this
+ * is the wallet tab.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import WhenOpened from '../ui/WhenOpened';
-import ChainSwitchModal from './ChainSwitchModal';
 import BackupWalletModal from './BackupWalletModal';
 import ResetWalletModal from './ResetWalletModal';
 import SwitchAccountModal from './SwitchAccountModal';
 import CopyAddressSheet from '../Wallet/CopyAddressSheet';
 import BadgeDelegationSection from './BadgeDelegationSection';
 import SolanaWalletRow from './SolanaWalletRow';
-import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
+import { useRtlRows, RTL_ALIGN } from '../../libs/rtl-rows';
 import { SettingsScrollView } from './SettingsAnchor';
 import { SettingsSection, SettingsLinkRow, SettingsInfoRow, Divider } from './SettingsPrimitives';
 import { fractionPostNumber } from '../../libs/fractionPostNumber';
@@ -43,11 +41,6 @@ import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
 import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
 import { appLocale } from '../../libs/date.util';
 import { AuthButton, AuthTextButton, authText } from '../auth/AuthControls';
-
-const CHAIN_ICONS: Record<number, any> = {
-  [ChainId.BASE_MAINNET]: require('../../assets/chains/base-icon.png'),
-  [ChainId.BSC_MAINNET]: require('../../assets/chains/bnb-icon.png'),
-};
 
 const EmptyOwnership: React.FC<{ icon: any; label: string }> = ({ icon, label }) => (
   <View className="items-center justify-center py-8">
@@ -109,7 +102,6 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const user = useUser();
   const { chainId, authMethod } = useProvider();
   const { signOut } = useAuthActions();
-  const [chainModalVisible, setChainModalVisible] = useState(false);
   const [exportPkVisible, setExportPkVisible] = useState(false);
   const [switchAccountVisible, setSwitchAccountVisible] = useState(false);
   const [resettingLink, setResettingLink] = useState(false);
@@ -153,13 +145,6 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const dhbBalance = appTokensOn
     ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
     : legacyDhb;
-
-  const chainLabel =
-    chainId === ChainId.BASE_MAINNET
-      ? 'Base'
-      : chainId === ChainId.BSC_MAINNET
-        ? 'BNB'
-        : t("copy.f68ce866a5b4", { defaultValue: "Chain {{value1}}", value1: chainId ?? 'N/A' });
 
   /**
    * The wallet is payable on two address spaces, so this row asks which one
@@ -241,25 +226,6 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
           description={t('settings.dhbBalanceIncludesStaked')}
           onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
         />
-        <Divider />
-        <TouchableOpacity
-          onPress={() => setChainModalVisible(true)}
-          activeOpacity={0.7}
-          className={`px-4 py-2 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}
-        >
-          <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>
-            {chainId && CHAIN_ICONS[chainId] ? (
-              <Image source={CHAIN_ICONS[chainId]} className="w-5 h-5 rounded-full" />
-            ) : (
-              <Icon name="Link" size={20} color="#8B8D90" />
-            )}
-          </View>
-          <View className={rtl ? 'flex-1 ml-2' : 'flex-1 mr-2'}>
-            <Text className="text-white text-base leading-5 font-medium">{t('settings.activeChain')}</Text>
-            <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>{chainLabel}</Text>
-          </View>
-          <Icon name={onwardChevron(rtl)} size={18} color="#6b7280" />
-        </TouchableOpacity>
         {!gasSponsored && (
           <>
             <Divider />
@@ -372,16 +338,8 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
         </>
       )}
 
-      {/* Five sheets that are nearly always closed: none is mounted until the
+      {/* Four sheets that are nearly always closed: none is mounted until the
           first time it is opened. */}
-      <WhenOpened open={chainModalVisible}>
-        {() => (
-          <ChainSwitchModal
-            visible={chainModalVisible}
-            onClose={() => setChainModalVisible(false)}
-          />
-        )}
-      </WhenOpened>
       <WhenOpened open={exportPkVisible}>
         {() => (
           <BackupWalletModal

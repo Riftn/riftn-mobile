@@ -33,8 +33,8 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
 } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
@@ -155,9 +155,7 @@ export default function ShopSheet({
             creator's, which is worth more to both sides than a referral. */}
         <Text className="text-white/70 text-sm mb-2">{t("upload.shopFromYours")}</Text>
         {listingsLoading ? (
-          <View className="py-4 items-center">
-            <ActivityIndicator color="#808089" />
-          </View>
+          <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingBottom: 12 }} />
         ) : sellable.length === 0 ? (
           <Text className="text-theme-neutrals-500 text-xs mb-3">
             {t("upload.shopNothingOnSale")}
@@ -212,7 +210,7 @@ export default function ShopSheet({
           return (
             <View
               key={index}
-              className="p-3 rounded-xl border border-white/10 bg-white/[0.02] mb-2"
+              className="py-3"
             >
               <View className="flex-row items-center justify-between mb-2">
                 <Text className="text-theme-neutrals-500 text-xs">{t("upload.shopLinkN", { n: index + 1 })}</Text>

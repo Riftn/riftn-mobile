@@ -59,7 +59,7 @@ describe('services/auth/supabaseAuth.service email + password', () => {
     mockSignIn.mockResolvedValueOnce({ data: { user: null }, error: null });
 
     await expect(signInWithEmailPassword('demo@dehub.io', 'hunter2')).rejects.toThrow(
-      'Sign-in failed. Please try again.',
+      'Sign-in failed. Try again.',
     );
   });
 });

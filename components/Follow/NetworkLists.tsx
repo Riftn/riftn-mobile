@@ -459,7 +459,7 @@ export default function NetworkLists({
         />
       )}
 
-      <GlassModal visible={!!optionsFor} onClose={closeOptions} presentation="bottom" maxHeight="70%" scrollable>
+      <GlassModal visible={!!optionsFor} onClose={closeOptions} onBack={optionsView !== "menu" ? () => setOptionsView("menu") : undefined} presentation="bottom" maxHeight="70%" scrollable>
         {optionsFor ? (
           <View className="pb-4">
             <Text className="text-white text-[17px] font-semibold px-4 pt-2 pb-3" numberOfLines={1}>{labelOf(optionsFor)}</Text>

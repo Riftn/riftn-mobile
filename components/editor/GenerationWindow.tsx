@@ -63,7 +63,7 @@ export default function GenerationWindow({ state, onState, draft, onAdd }: {
   const title = t('upload.generateContent', { defaultValue: 'Generate content' });
   return <>
     {state === 'minimized' && <Pressable accessibilityRole="button" accessibilityLabel={title}
-      onPress={() => onState('open')} className="absolute right-4 rounded-full border border-white/20 bg-theme-neutrals-800 px-4 py-3"
+      onPress={() => onState('open')} className="absolute right-4 rounded-lg border border-white/20 bg-theme-neutrals-800 px-4 py-3"
       style={{ bottom: insets.bottom + 12, zIndex: 50 }}>
       <Text className="text-sm font-semibold text-theme-neutrals-100">{title}</Text>
     </Pressable>}

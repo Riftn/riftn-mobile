@@ -95,7 +95,6 @@ describe('searchSettings', () => {
     expect(top('nsfw')?.anchor).toBe('content-filtering');
     expect(top('2fa')?.anchor).toBe('account-security');
     expect(top('dnd')?.anchor).toBe('dm-access');
-    expect(top('country')?.anchor).toBe('geo-blocking');
   });
 
   it('finds the badge visibility control by its translated prefix', async () => {

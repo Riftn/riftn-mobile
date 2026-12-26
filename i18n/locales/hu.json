@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Buborék színe",
     "allTitle": "Buborék színe minden csevegéshez",
-    "allHint": "Minden csevegésben kiszínezi a saját üzeneteidet. Egy csevegés saját színe továbbra is elsőbbséget élvez.",
     "resetTheme": "Visszaállítás a téma alapértelmezésére"
   },
   "netError": {"friendly": "Kapcsolódási hiba. Ellenőrizd az internetkapcsolatot, és próbáld újra."},
@@ -800,7 +799,7 @@
     "aa2c45a2661e": "Gyorsabb Kling mozdulatok a szinkron hanggal",
     "aa86f8f06a80": "Szocialista",
     "ab9ea682af4e": "Eredeti nyelv",
-    "abfe6d40e5fc": "Beszéd- és szövegátvitel",
+    "4dfe412f5171": "Beszéd- és szövegátvitel",
     "ad2cbb28a08f": "Csak előfizető",
     "adad75f48d49": "Leszavazás",
     "ae16d3d53b5c": "/editor",
@@ -3486,14 +3485,6 @@
     "extractDataDesc": "Töltse le adatainak másolatát",
     "download": "Letöltés",
     "dataExportSubmitted": "Export kérelem elküldve.",
-    "geoBlocking": "Földrajzi blokkolás",
-    "geoBlockingDesc": "Bizonyos országok felhasználóinak blokkolása",
-    "selectCountries": "Válasszon országokat...",
-    "countryBlocked": "Ország blokkolva",
-    "countriesBlocked": "Országok blokkolva",
-    "blockCountries": "Országok blokkolása",
-    "searchCountries": "Országok keresése...",
-    "noCountriesFound": "Nem található ország",
     "theme": "Téma",
     "layout": "Elrendezés",
     "media": "Média",
@@ -3533,8 +3524,6 @@
     "autoPlay": "Videók automatikus lejátszása",
     "autoplayPausePrompt": "Automatikus lejátszás beállítása",
     "autoPlayDesc": "Videók automatikusan lejátszódnak",
-    "autoPlayMuted": "Automatikus lejátszás némítva",
-    "autoPlayMutedDesc": "A maguktól induló videók mindig hang nélkül kezdődnek",
     "showAnimations": "Animációk megjelenítése",
     "showAnimationsDesc": "Átmeneti effektek bekapcsolása",
     "coinPlacement": "Érme elhelyezése",
@@ -3611,10 +3600,6 @@
     "note": "Megjegyzés",
     "loginDescription": "Jelentkezzen be fiókbeállításainak eléréséhez és kezeléséhez.",
     "account": "Fiók",
-    "activeChain": "Aktív Lánc",
-    "activeChainDesc": "Válassza ki a feltöltésekhez, egyenlegekhez és tranzakciókhoz használni kívánt hálózatot.",
-    "chainSwitchUnavailable": "A láncváltás ideiglenesen nem elérhető, amíg befejezzük a több láncot támogató funkciót. Maradjon velünk!",
-    "chainActive": "Aktív",
     "gasSponsorship": "Gázszponzorálás",
     "gasActive": "Aktív",
     "gasOff": "Ki",
@@ -3624,7 +3609,6 @@
     "dataSaverDesc": "Kép- és videóhasználat csökkentése",
     "highQualityImages": "Jó minőségű képek",
     "highQualityImagesDesc": "Mindig az eredetit töltse be. Teljes képernyőn már így működik",
-    "comingSoon": "Hamarosan",
     "accountPrivacy": "Fiók adatvédelme",
     "accountPrivacyDesc": "Privát fiók, követők elrejtése",
     "activeSessions": "Aktív munkamenetek",
@@ -3910,7 +3894,6 @@
       "hintDeny": "Azokat az MI-rendszereket és robotokat, amelyek tiszteletben tartják ezt a jelet, arra kérjük, hogy ne gyakoroljanak a hangra, a műalkotásokra és az írásra. Azok a lánctalpasok, amelyek figyelmen kívül hagyják a jelet, nem blokkolják azt.",
       "saved": "AI képzési preferencia mentve"
     },
-    "chainIdLabel": "Lánc azonosító: {{id}}",
     "exportPkConfirmPhrase": "ÉRTEM",
     "exportPkCopy": "Magánkulcs másolása",
     "e2eAutomatic": "Automatikus",
@@ -6076,7 +6059,6 @@
     "loadFailed": "Nem sikerült betölteni a folyamataidat. Húzd le az újrapróbáláshoz.",
     "mobileIntro": "A folyamatok a weben, a vásznon épülnek és futnak. Itt elolvashatod, megoszthatod, átnevezheted és rendszerezheted a fiókodban lévő folyamatokat.",
     "mobileIntroReadOnly": "Olvasd el, oszd meg, nevezd át és rendszerezd a fiókodban lévő folyamatokat.",
-    "newFlowOnCanvas": "Új folyamat a vásznon",
     "noFlows": "Még nincsenek folyamatok a fiókodban.",
     "node": "Csomópont",
     "nodeCount_one": "{{count}} csomópont",
@@ -6100,7 +6082,6 @@
     "audioSavePending": "A hang elkészült, de a privát tárba mentése függőben van. Folytasd a begyűjtéshez.",
     "freeResultUnknown": "Az ingyenes feladat válasza megszakadt. Nem lesz automatikusan újra elküldve. Válaszd az Ingyenes feladat újrapróbálása lehetőséget, majd folytasd; a fizetésed és a többi feladat megmarad.",
     "formAuthor": "Folyamat szerkesztése",
-    "formAuthorHint": "Építs folyamatot típusos bemenetekkel. Mentsd el itt, vagy rendezd el a webes vásznon.",
     "chooseSavedMedia": "Mentett média kiválasztása",
     "formInput": "Bemenet: {{handle}}",
     "reviewRun": "Futtatás áttekintése",
@@ -7121,7 +7102,6 @@
       "rightNotHeld": "Te magad nem rendelkezel ezzel a joggal",
       "customTitle": "Egyedi cím",
       "customTitlePlaceholder": "Rendszergazda",
-      "customTitleHint": "Az alapértelmezett rendszergazdai jelvény helyett jelenik meg.",
       "saveChanges": "Módosítások mentése",
       "promote": "Előléptetés",
       "tabs": {
@@ -7183,7 +7163,6 @@
       "muteTitle": "{{name}} némítása",
       "banTitle": "{{name}} kitiltása",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} / {{max}}",
       "moveRuleUp": "Szabály feljebb mozgatása",
       "moveRuleDown": "Szabály lejjebb mozgatása",
       "deleteRule": "Szabály törlése",
@@ -7270,7 +7249,6 @@
       "inviteExpiryLabel": "Lejárat",
       "inviteLimitLabel": "Tagsági korlát",
       "inviteRequireApproval": "Adminisztrátori jóváhagyás szükséges",
-      "inviteRequireApprovalHint": "A linket használókat jóvá kell hagyatni, mielőtt csatlakozhatnának.",
       "createLink": "Link létrehozása",
       "noInvites": "Még nincsenek meghívólinkek. Hozz létre egyet, amellyel közvetlenül meghívhatod az embereket.",
       "permissionsUpdated": "Engedélyek frissítve",
@@ -7284,10 +7262,7 @@
         "fifteenMinutes": "15 perc",
         "oneHour": "1 óra"
       },
-      "slowModeOffHint": "A tagok késedelem nélkül küldhetnek üzeneteket.",
-      "slowModeOnHint": "A tagok minden {{label}} után küldhetnek egy üzenetet. Az adminisztrátorok mentességet élveznek.",
       "defaultPermissions": "Alapértelmezett tagsági engedélyek",
-      "defaultPermissionsHint": "Amit itt mindenki megtehet, hacsak egy adminisztrátori jog másként nem rendelkezik.",
       "slowModeTitle": "Lassú üzemmód",
       "log": {
         "verbs": {
@@ -7411,7 +7386,6 @@
       "cleared": "Újra bárki csatlakozhat",
       "saveFailed": "Nem sikerült menteni a birtokosi szabályt",
       "title": "Csak birtokosoknak",
-      "explain": "Csak az ezt a tokent birtokló pénztárcák csatlakozhatnak és cseveghetnek. Az egyenlegeket csatlakozáskor a láncról olvassuk be.",
       "dehubTokens": "Riftn tokenek",
       "otherToken": "Másik token",
       "token": "Token szerződés",
@@ -7425,18 +7399,11 @@
       "bannedWords": "Betiltott szavak",
       "floodMax": "{{count}} üzenetek",
       "saved": "Mentve",
-      "wordCount": "{{count}} szó",
       "title": "Automod",
-      "hint": "Letiltja az üzenetet, mielőtt bárki látná, és közli a küldővel az okát. A tulajdonosokat és adminokat sosem tiltja le.",
-      "enabled": "Automod bekapcsolva",
-      "bannedWordsHint": "Soronként vagy vesszővel elválasztva egy. Csak teljes szavak, és a szétszedett írásmódokat, mint az s.c.a.m, is kiszűri.",
       "bannedWordsPlaceholder": "átverés\nrug pull",
       "blockLinks": "Linkek tiltása",
-      "blockLinksHint": "Külső linkek és Telegram/Discord meghívók. A Riftn linkek továbbra is működnek.",
       "repeats": "Ismétlések tiltása",
-      "repeatsHint": "Megakadályozza, hogy valaki 10 percen belül újra elküldje ugyanazt a sort.",
       "flood": "Floodvédelem",
-      "floodHint": "Személyenként legfeljebb {{max}} üzenet {{seconds}} másodpercenként.",
       "noAccess": "Ezeket a beállításokat csak a tulajdonos és az adminok módosíthatják.",
       "saveFailed": "Nem sikerült menteni. Próbáld újra.",
       "saveWords": "Szavak mentése",
@@ -7458,10 +7425,8 @@
     "changeBanner": "Borítókép módosítása",
     "changeAvatar": "Kép módosítása",
     "buyBot": {
-      "title": "Vételi bot",
       "any": "Bármekkora",
       "enabled": "Vételi riasztások posztolása",
-      "hint": "Minden ${{symbol}} vételt posztol ebbe a csevegésbe, nagyjából egy perccel utána.",
       "minUsd": "Legkisebb posztolandó vétel",
       "noToken": "Kapcsolj hozzá egy tokent a csoport fejlécéből (szerkesztés, majd Ticker), és minden vétel megjelenik ebben a csevegésben.",
       "unsupported": "A(z) ${{symbol}} olyan láncon vagy pooltípuson van, amelyet a vételi bot még nem figyel. Támogatott: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism és Avalanche (Uniswap v2/v3-stílusú poolok)."
@@ -11149,16 +11114,12 @@
     },
     "checklist": {
       "title": "Elkezdeni",
-      "subtitle": "Néhány rövid lépés a Riftnon való beállításhoz.",
       "progress": "{{done}} / {{total}} kész",
-      "go": "Vigyen oda",
       "done": "Jelölje készre",
-      "skip": "Hagyja ki ezt a lépést",
       "dismiss": "Elrejteni az induló lépéseket",
       "reopen": "Nyissa meg az útmutatót",
       "finishedTitle": "Ez minden – ügyesen csináltad.",
-      "finishedBody": "Köszönjük, hogy elmondta, hogyan mentek az egyes lépések. Válaszai egyenesen azokhoz jutnak, akik ezt építik.",
-      "chip": "Elkezdeni"
+      "finishedBody": "Köszönjük, hogy elmondta, hogyan mentek az egyes lépések. Válaszai egyenesen azokhoz jutnak, akik ezt építik."
     },
     "rating": {
       "question": "Ez könnyű volt?",
@@ -11546,7 +11507,6 @@
     "app": {
       "newDesign": "Új terv",
       "yourDesigns": "A terveid",
-      "noDesigns": "Az általad készített tervek ezen a telefonon tárolódnak, és itt jelennek meg.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Történet",
       "aspectPost": "Bejegyzés",
@@ -15844,21 +15804,14 @@
   "liveStudio": {
     "controls": {
       "title": "Gyorsvezérlés",
-      "intro": "Az adatfolyam közepére. Minden kapcsoló mindenki számára elérhető, aki nézi, az alkalmazásban és az OBS-ben, amíg vissza nem fordítja.",
       "alertsPaused": "Riasztások szüneteltetése",
-      "alertsPausedHint": "Nincsenek ajándék-, követési vagy szabályértesítések a képernyőn. Folytassa a számlálókat, a célokat és a csevegődobozt.",
       "soundsMuted": "Figyelmeztető hangok elnémítása",
-      "soundsMutedHint": "A szabályaid nem játszanak le hangokat.",
       "readAloudMuted": "Olvasás leállítása hangosan",
-      "readAloudMutedHint": "Az ajándéküzenetek és a szabálysorok már nem olvashatók fel.",
       "failed": "Ez a kapcsoló nem változott. Próbálkozz újra."
     },
     "title": "Élő Stúdió",
-    "subtitle": "Riasztások és widgetek az adatfolyamokhoz",
-    "intro": "Minden, amit itt hozzáadsz, a Riftn alkalmazás minden nézője számára megjelenik a streameken keresztül — függetlenül attól, hogy a telefonodról, a böngésződből, egy rögzítőkártyáról vagy egy kódolóról kapcsolsz be.",
     "open": "Élő Stúdió megnyitása",
     "settingsLinkTitle": "Riasztások és widgetek",
-    "settingsLinkBody": "Tippelj riasztásokat, célokat és egyebeket a streamjeiden keresztül, és állítsd be őket a Live Studio-ban.",
     "preview": "Előnézet",
     "landscape": "Fekvő",
     "portrait": "Álló",
@@ -15870,7 +15823,6 @@
     "visible": "Megjelenítés az adatfolyamban",
     "remove": "Widget eltávolítása",
     "settings": "Beállítások",
-    "selectHint": "Válasszon ki egy widgetet a módosításhoz.",
     "noSettings": "Ez a widgetet semmi nem kell beállítani.",
     "test": "Tesztriasztások",
     "testHint": "A tesztriasztások itt játszódnak le, és sehol máshol. A nézők soha nem látják őket.",
@@ -15914,30 +15866,6 @@
       "streamer_level": "Streamer szint",
       "tip_jar": "Ajándékdoboz"
     },
-    "hints": {
-      "spin_wheel": "Ahol a szabályaid kerekei forognak",
-      "tip_alert": "Mindent megünnepel a tip, méretétől függően",
-      "follow_alert": "Megmutatja minden új követőt",
-      "subscribe_alert": "Megmutatja minden új feliratkozót",
-      "share_alert": "Megmutatja, amikor valaki megosztja a streamedet",
-      "join_alert": "Üdvözöl minden új nézőt, ahogy megérkeznek",
-      "goal_bar": "Nyomon követi a tippek vagy követők célját",
-      "top_supporters": "Legnagyszerűbb tipereid ez a streamben",
-      "viewer_count": "Hány ember nézi",
-      "text": "Egy sor szöveg vagy alsó harmad",
-      "frame": "Egy keret a streamed körül",
-      "stream_timer": "Megmutatja, hogy mióta sugározol",
-      "reaction_counter": "Minden reakciót megszámol, amit az adásod kap",
-      "event_feed": "A legújabb ajándékok, követők, előfizetők és az adásodat megosztó emberek",
-      "chat_box": "Megjeleníti az adás csevegési üzeneteit a képernyőn",
-      "ticker": "A saját szöveged egy sora, amely végiggörgeti a képernyőt",
-      "rule_alert": "Itt jelennek meg a szabályaidra vonatkozó értesítések",
-      "poll": "Élő szavazásod, szavazógombbal minden opcióhoz",
-      "subathon_timer": "A visszaszámlálás, amely az ajándékokat, a követéseket és az előfizetéseket visszaszorítja",
-      "points_board": "A legjobb nézők pontonként a nézésből és az ajándékozásból",
-      "streamer_level": "A streamer szinted és a heti csíkszámod a profilodból",
-      "tip_jar": "Egy befőttesüveg, ami megtelik, ahogy a fizetett ajándékok beérkeznek"
-    },
     "fields": {
       "style": "Stílus",
       "celebration": "Ünneplés",
@@ -15976,12 +15904,9 @@
     "obs": {
       "title": "OBS használatával",
       "connected": "OBS kapcsolva",
-      "notConnected": "OBS nem kapcsolva",
       "showIn": "Mutasd meg a widgeteid",
       "inApp": "A Riftn alkalmazásban",
-      "inAppHint": "Minden néző alkalmazás rajzolja fel őket a streamed videódra, működik telefonodról, a böngészőből, egy fogókártyáról vagy OBS-ből, és ingyenesen.",
       "inVideo": "A videóimban (OBS)",
-      "inVideoHint": "Az OBS beépíti őket a képedbe, így a visszajátszásokban és mindenhol, ahol a streamed videódat nézik, ott vannak.",
       "warnDoubles": "Az OBS felülettel kapcsolódsz, de a widgetek beállítva vannak arra, hogy a Riftn alkalmazásban is megjelenjenek, így a nézők minden figyelmeztetést kétszer látnak.",
       "switchToVideo": "Mutasd őket a videóimban helyette",
       "warnNoObs": "Jelenleg nincs csatlakoztatva OBS-átfedés. Amíg nem adja hozzá a böngésző forrását, a nézők nem fogják látni a widgeteket.",
@@ -15999,7 +15924,6 @@
       "wheelSegments": "Kerékszegmensek, soronként egy",
       "wheelHint": "2 és 12 között. A Riftn kiválasztja, hol álljon meg a kerék, így mindenki ugyanazt az eredményt látja. Használd a (z){result} karaktert értesítésben, olvasási hangon vagy csevegési műveletben a megnevezéséhez.",
       "title": "Szabályok",
-      "intro": "Amikor valami történik az adatfolyamodban, a Riftn azt teszi, amit te választasz: figyelmeztetést jelenít meg, hangot játszik le, hangosan felolvas valamit, bejegyzéseket tesz közzé a csevegésedben, vagy elmondja a Discordnak.",
       "add": "Szabály hozzáadása",
       "limit": "Elérted a {{count}} szabályban meghatározott korlátot.",
       "loadFailed": "A szabályaidat nem sikerült betölteni. Frissítsd az oldalt az újabb próbálkozáshoz.",
@@ -16121,7 +16045,6 @@
       "votes_one": "{{count}} szavazat",
       "votes_other": "{{count}} szavazat",
       "replaceHint": "Egy új szavazás indítása bezárja a nyitottat.",
-      "widgetHint": "Megjeleníti az élő szavazást. A Riftn alkalmazásban a nézők koppintanak egy választási lehetőségre a szavazáshoz; az OBS-ben azt mondja az embereknek, hogy írjanak be {{command}} -t és egy számot a csevegésbe.",
       "sample": {
         "a": "Valami új",
         "b": "Egy régi kedvenc",
@@ -16130,19 +16053,16 @@
     },
     "moderation": {
       "title": "Chat-moderálás",
-      "intro": "A chat szabályai mind a streamjeid alatt. Soha nem érnek el a Riftn fő chatjéig: aki itt tiltott, mégis beszélhet máshol.",
       "loadFailed": "A moderálási beállításod nem tudódott betölteni. Frissítsd az oldalt és próbáld újra.",
       "save": "Mentse a chat szabályokat",
       "saved": "Chat szabályok mentve.",
       "saveFailed": "Ez a változtatás nem menthető.",
       "slowMode": "Lassú mód",
-      "slowModeHint": "Hogy hosszú ideig várnak a nézők üzenetek között. Te és a moderátorod nem vártok.",
       "off": "Kikapcsolt",
       "seconds_one": "{{count}} másodperc",
       "seconds_other": "{{count}} másodperc",
       "followersOnly": "Csak követők",
       "subscribersOnly": "Csak előfizetők",
-      "subscribersOnlyHint": "Átírja a követők csak beállítást.",
       "bannedWords": "Tiltott szavak",
       "bannedWordsHint": "Vesszőkkel elválasztva. Egy szó betűről betűre való felírása nem kerülgeti.",
       "wordAction": "Ha valaki használ egyet",
@@ -16175,7 +16095,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Visszaszámlálás a patakodon. Minden fizetett ajándék, követés és előfizetés időt ad, így a szoba életben tart.",
       "secondsPerThousand": "Hozzáadott másodpercek száma 1000 ajándékozott tokenek után",
       "secondsPerFollow": "Hozzáadott másodpercek száma követésenként",
       "secondsPerSubscribe": "Másodperc hozzáadva előfizetésenként",
@@ -16187,14 +16106,12 @@
       "stop": "Leállítás",
       "addFive": "Adj hozzá 5 percet",
       "removeFive": "Felszállás 5 perc múlva",
-      "failed": "Ez nem sikerült. Próbálkozz újra.",
-      "widgetHint": "Megjeleníti a subathon visszaszámlálását. Indítsd el a Live Studio Subathon paneléről."
+      "failed": "Ez nem sikerült. Próbálkozz újra."
     },
     "points": {
       "title": "Hűséges nézők",
       "intro": "A nézők egy pontot kapnak minden percért, amit néznek, és egyet minden 100 tokenek után, amit ajándékba adnak. A csevegés és a reakciók nem keresnek semmit, így a pontokat nem lehet előállítani.",
-      "empty": "Még nincs pont. Úgy épülnek fel, ahogy az emberek nézik és ajándékozzák.",
-      "widgetHint": "Adja hozzá a Hűséges nézők widgetet, hogy megjelenítse ezt a listát az adatfolyamban."
+      "empty": "Még nincs pont. Úgy épülnek fel, ahogy az emberek nézik és ajándékozzák."
     },
     "destinations": {
       "label": "Név (nem kötelező)",
@@ -16209,7 +16126,6 @@
         "connecting": "Csatlakozás"
       },
       "title": "Multistream célpontok",
-      "intro": "Indíts egyszer élő adást a Riftnon, és ingyen továbbítjuk az adásodat minden itt bekapcsolt platformra. Az élő adás indulása után néhány másodpercen belül elindul.",
       "add": "Célpont hozzáadása",
       "empty": "Még nincsenek célpontok. Adj hozzá Twitch-et, YouTube-ot, Kicket vagy bármilyen RTMP szervert.",
       "platform": "Platform",
@@ -16712,7 +16628,6 @@
       "day": "Nap",
       "month": "Hónap",
       "year": "Év",
-      "sub": "A születésnapod privát marad. Válassz megjelenést, bármikor módosíthatod.",
       "birthday": "Születési dátum",
       "pick": "Válaszd ki a születésnapodat",
       "invalid": "Add meg a teljes születési dátumodat.",
@@ -16721,12 +16636,10 @@
     },
     "name": {
       "title": "Név",
-      "placeholder": "Név",
-      "sub": "Ezt a nevet látják az emberek a bejegyzéseiden."
+      "placeholder": "Név"
     },
     "card": {
       "name": "Név",
-      "followers": "követők",
       "interests": "Érdeklődési köreid",
       "following": "követed"
     },
@@ -16753,33 +16666,25 @@
     "preview": "Előnézet",
     "username": {
       "title": "A @felhasználóneved",
-      "sub": "Betűk, számok és aláhúzásjelek. Később módosíthatod.",
       "yours": "@{{name}} a tiéd"
     },
     "photo": {
       "title": "A fotód",
-      "sub": "Nem kötelező. Az emberek gyorsabban követik az arcokat.",
       "choose": "Fotó kiválasztása",
       "change": "Másik választása"
     },
     "interests": {
-      "title": "Érdeklődési köreid",
-      "sub": "Válassz legalább 3-at. Ezek kerülnek előre a kategóriáidban."
+      "title": "Érdeklődési köreid"
     },
     "people": {
       "title": "A te embereid",
-      "sub": "Koppints a követéshez. Bejegyzéseik megtöltik a Követed hírfolyamodat.",
-      "empty": "Most nincsenek javaslatok. A Felfedezés oldalon több embert találsz.",
       "followers": "{{count}} követő"
     },
     "done": {
-      "title": "Jól nézel ki, {{name}}",
-      "sub": "Mától mindenki ezt a kártyát látja.",
-      "eyebrow": "Profil élesítve"
+      "title": "Jól nézel ki, {{name}}"
     },
     "enter": "Belépés a Riftnba",
     "pickMore": "Válassz még {{count}}-t",
-    "cardHint": "Így fognak látni az emberek",
     "followFailed": "Nem sikerült követni. Próbáld újra."
   },
   "tokenPayments": {

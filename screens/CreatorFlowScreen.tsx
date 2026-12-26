@@ -191,21 +191,10 @@ export default function CreatorFlowScreen() {
           onRefresh={() => void flows.refetch()}
           contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           ListHeaderComponent={
-            <PageSection style={{ gap: 12 }}>
-              <Text style={styles.body}>{t('creatorFlow.formAuthorHint')}</Text>
+            <PageSection>
               <Pressable accessibilityRole="button" style={styles.secondaryBtn} onPress={() => { if (wallet) setAuthor({ wallet }); }}>
                 <Icon name="Plus" size={16} color="#FFFFFF" /><Text style={styles.secondaryText}>{t('creatorFlow.newNativeFlow')}</Text>
               </Pressable>
-              {DIGITAL_PURCHASES_ENABLED && (
-                <Pressable
-                  accessibilityRole="link"
-                  style={styles.secondaryBtn}
-                  onPress={() => void openInApp(`https://riftn.com/creator/flow`)}
-                >
-                  <Icon name="Plus" size={16} color="#FFFFFF" />
-                  <Text style={styles.secondaryText}>{t("creatorFlow.newFlowOnCanvas")}</Text>
-                </Pressable>
-              )}
             </PageSection>
           }
           ListEmptyComponent={
@@ -338,7 +327,6 @@ export default function CreatorFlowScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  body: { color: "#A1A1AA", fontSize: 14, lineHeight: 21 },
   primaryBtnSmall: { borderRadius: 10, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingVertical: 10 },
   primaryText: { color: "#000000", fontSize: 14, fontWeight: "700" },
   secondaryBtn: {

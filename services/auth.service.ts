@@ -47,7 +47,7 @@ export class WalletNotLinkedError extends Error {
  * theirs.
  */
 export class WalletLinkAmbiguousError extends Error {
-  constructor(message = _translateCopy("copy.e95f83545df9", { defaultValue: "This login is linked to more than one wallet. Please sign in with your wallet." })) {
+  constructor(message = _translateCopy("copy.e95f83545df9", { defaultValue: "This login is linked to more than one wallet. Sign in with your wallet." })) {
     super(message);
     this.name = "WalletLinkAmbiguousError";
   }
@@ -179,7 +179,7 @@ export const AuthService = {
       const isAmbiguous =
         error?.code === "WALLET_LINK_AMBIGUOUS" ||
         /more than one wallet/i.test(error?.message || "");
-      if (isAmbiguous) throw new WalletLinkAmbiguousError(_translateCopy("copy.dcc4b20621e4", { defaultValue: "This login is linked to more than one profile. Please contact support." }));
+      if (isAmbiguous) throw new WalletLinkAmbiguousError(_translateCopy("copy.dcc4b20621e4", { defaultValue: "This login is linked to more than one profile. Contact support." }));
       if (error?.code === "WALLET_NOT_LINKED") {
         throw new WalletNotLinkedError(error?.message);
       }

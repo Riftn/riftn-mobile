@@ -59,7 +59,7 @@ function DictationControl({ wallet, setText, maxChars, atLimit }: Props) {
     },
   });
 
-  const label = transcribing ? t('copy.4e9a93669648') : recorder.isRecording ? t('editor.voiceClone.stop') : t('copy.abfe6d40e5fc');
+  const label = transcribing ? t('copy.4e9a93669648') : recorder.isRecording ? t('editor.voiceClone.stop') : t('copy.4dfe412f5171');
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label}
       disabled={transcribing || recorder.isStopping || (atLimit && !recorder.isRecording)}

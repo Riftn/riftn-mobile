@@ -276,7 +276,7 @@ export default function VideoTrimSheet({ uri, duration, initial, onClose, onAppl
             <Pressable
               onPress={setCover}
               disabled={savingCover}
-              className="flex-row items-center px-3 py-2 rounded-full bg-white/10 border border-white/20"
+              className="flex-row items-center px-3 py-2 rounded-lg bg-white/10 border border-white/20"
               accessibilityRole="button"
             >
               {savingCover ? <ActivityIndicator size="small" color="#fff" /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#ffd84d" }} />}

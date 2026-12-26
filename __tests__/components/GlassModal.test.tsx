@@ -120,9 +120,21 @@ it.each(['ios', 'android'])('blurs the page behind a drawer on %s and still dism
   }
 });
 
-it('keeps the plain dim behind a centered card', () => {
-  const screen = render(<GlassModal visible presentation="center" onClose={jest.fn()}><View /></GlassModal>);
-  expect(screen.UNSAFE_queryByType('SheetBackdrop' as any)).toBeNull();
+// Android had nothing behind the card at all: "Discard post?" lay on the
+// composer like another part of it.
+it.each(['ios', 'android'])('dims the page behind a centered card without blurring it on %s', (os) => {
+  const platform = jest.requireMock('react-native').Platform;
+  platform.OS = os;
+  try {
+    const close = jest.fn();
+    const screen = render(<GlassModal visible presentation="center" onClose={close}><View /></GlassModal>);
+    const backdrop = screen.UNSAFE_getByType('SheetBackdrop' as any);
+    expect(backdrop.props.backdrop.blur).toBeNull();
+    fireEvent.press(backdrop.parent!);
+    expect(close).toHaveBeenCalledTimes(1);
+  } finally {
+    platform.OS = 'ios';
+  }
 });
 
 it('does not dismiss a locked drawer from the backdrop', () => {
@@ -130,6 +142,22 @@ it('does not dismiss a locked drawer from the backdrop', () => {
   const screen = render(<GlassModal visible presentation="bottom" dismissible={false} onClose={close}><View /></GlassModal>);
   fireEvent.press(screen.UNSAFE_getByType('SheetBackdrop' as any).parent!);
   expect(close).not.toHaveBeenCalled();
+});
+
+it('takes one step back inside a drawer with steps, and closes it from its first step', () => {
+  const onClose = jest.fn();
+  const onBack = jest.fn();
+  const { UNSAFE_getByType, rerender } = render(<GlassModal visible onClose={onClose} onBack={onBack} presentation="bottom"><View /></GlassModal>);
+  UNSAFE_getByType('Modal' as never).props.onRequestClose();
+  expect(UNSAFE_getByType('SwipeBackBoundary' as never).props.onBack).toBe(onBack);
+  expect(onBack).toHaveBeenCalledTimes(1);
+  expect(onClose).not.toHaveBeenCalled();
+  rerender(<GlassModal visible onClose={onClose} onBack={onBack} dismissible={false} presentation="bottom"><View /></GlassModal>);
+  UNSAFE_getByType('Modal' as never).props.onRequestClose();
+  expect(onBack).toHaveBeenCalledTimes(1);
+  rerender(<GlassModal visible onClose={onClose} presentation="bottom"><View /></GlassModal>);
+  UNSAFE_getByType('Modal' as never).props.onRequestClose();
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 it('uses theme material by default and permits deliberate solid panels', () => {

@@ -62,6 +62,14 @@ comes from `global.__keyboardDoneLabel`, set in `i18n/index.ts`. And
 to `on-drag` for up-and-down lists on iOS, so dragging any page closes the
 keyboard; a list that sets its own mode keeps it. JavaScript only.
 
+The same patch keeps the tails of g, y and p whole on Android. A line is cut
+off at its own height there, and Manrope needs about 1.28 times the text size;
+with less (16 on 20, say) the last line lost the bottom of its letters.
+`Libraries/Text/Text.js` gives such a text the missing room as bottom padding
+and takes the same back as a negative margin, so nothing around it moves. Text
+with a fill, a border, a set height or an `onLayout` is left alone. JavaScript
+only.
+
 `react-native-reanimated+4.2.1.patch` stops an animated style from writing
 values it already has. `useAnimatedStyle` wrote its values to every view it was
 attached to, even when they were exactly what React had rendered (a transform

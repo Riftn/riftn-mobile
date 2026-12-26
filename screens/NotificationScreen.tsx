@@ -28,6 +28,7 @@ import {
   InteractionManager,
   AppState,
 } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 import { DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { FlashList } from "@shopify/flash-list";
@@ -643,9 +644,7 @@ function FilteredNotificationsSection({
       </TouchableOpacity>
       <Collapsible open={open}>
         {items === null ? (
-          <View className="py-4 items-center">
-            <ActivityIndicator size="small" color="#F4F4F5" />
-          </View>
+          <PageContentSkeleton section round count={3} style={{ paddingVertical: 12 }} />
         ) : items.length === 0 ? (
           <Text className="px-4 pb-4 text-theme-neutrals-500 text-sm">{t("notificationFilters.filteredEmpty")}</Text>
         ) : (
@@ -2978,9 +2977,7 @@ const NotificationScreen = () => {
   const ListFooter = useMemo(() => (
     <>
       {loadingMore ? (
-        <View className="py-6 items-center">
-          <ActivityIndicator size="small" color="#F4F4F5" />
-        </View>
+        <PageContentSkeleton section round count={2} style={{ paddingVertical: 12 }} />
       ) : null}
       {walletAddress && showFiltered ? <FilteredNotificationsSection renderRow={renderItem} /> : null}
     </>

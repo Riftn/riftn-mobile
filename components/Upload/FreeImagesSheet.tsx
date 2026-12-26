@@ -1,5 +1,6 @@
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -191,7 +192,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
             <Text style={[styles.searchNote, { color: themeColors.mutedForeground }]}>{t(forArticleCover ? "freeImages.coverNote" : "freeImages.note")}</Text>
           </View>
           {loading ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={themeColors.foreground} /></View>
+            <PageContentSkeleton section shape="grid" columns={3} count={12} />
           ) : (
             <FlatList
               renderScrollComponent={(props) => <SheetScrollView {...props} />}

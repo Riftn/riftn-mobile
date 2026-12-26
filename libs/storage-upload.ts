@@ -21,7 +21,7 @@ export async function storageWalletHeaders(): Promise<Record<string, string>> {
   const user = await getAuthUser();
   const wallet = (user?.walletAddress || user?.address || '').toLowerCase();
   const session = wallet ? await ensureWalletSession(wallet) : null;
-  if (!session) throw new Error(translateCopy('copy.25038f9d0520', { defaultValue: 'Session verification is temporarily unavailable. Please retry.' }));
+  if (!session) throw new Error(translateCopy('copy.25038f9d0520', { defaultValue: 'Session verification is temporarily unavailable. Try again.' }));
   return { 'x-wallet-address': wallet, 'x-wallet-session': session.token };
 }
 

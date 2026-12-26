@@ -66,8 +66,8 @@ const PERMISSION_COPY: Record<PermissionKind, PermissionCopyEntry> = {
       get title() { return _translateCopy("copy.579cddb816f2", { defaultValue: "Camera access required" }); },
       get message() {
         return Platform.OS === "ios"
-          ? _translateCopy("copy.1ce8f4323ac9", { defaultValue: "Camera access was denied. Please enable it in Settings → Riftn → Camera to go live." })
-          : _translateCopy("copy.de1f4a628d37", { defaultValue: "Camera access was denied. Please enable it in Settings → Apps → Riftn → Permissions to go live." });
+          ? _translateCopy("copy.1ce8f4323ac9", { defaultValue: "Camera access was denied. Enable it in Settings → Riftn → Camera to go live." })
+          : _translateCopy("copy.de1f4a628d37", { defaultValue: "Camera access was denied. Enable it in Settings → Apps → Riftn → Permissions to go live." });
       },
     },
   },
@@ -84,8 +84,8 @@ const PERMISSION_COPY: Record<PermissionKind, PermissionCopyEntry> = {
       get title() { return _translateCopy("copy.0b6a294eb3ca", { defaultValue: "Microphone access required" }); },
       get message() {
         return Platform.OS === "ios"
-          ? _translateCopy("copy.28f7beb11d62", { defaultValue: "Microphone access was denied. Please enable it in Settings → Riftn → Microphone." })
-          : _translateCopy("copy.aece76552fe8", { defaultValue: "Microphone access was denied. Please enable it in Settings → Apps → Riftn → Permissions." });
+          ? _translateCopy("copy.28f7beb11d62", { defaultValue: "Microphone access was denied. Enable it in Settings → Riftn → Microphone." })
+          : _translateCopy("copy.aece76552fe8", { defaultValue: "Microphone access was denied. Enable it in Settings → Apps → Riftn → Permissions." });
       },
     },
   },

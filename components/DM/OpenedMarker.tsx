@@ -28,7 +28,7 @@ const OpenedMarker: React.FC<Props> = ({ kind = "image", mine, openedAt, onCamer
   const ink = mine ? "#FFFFFF" : "#F4F4F5";
   const when = openedAt ? formatMessageTime(openedAt) : "";
   const label = deliveryStatus === "sending" ? t("dm.sending", "Sending…")
-    : deliveryStatus === "failed" ? t("dm.failedToSend", "Failed to send")
+    : deliveryStatus === "failed" ? t("dm.failedToSend", "Couldn't send")
     : deliveryStatus === "sent" ? t("dm.openTimer.sent", "Sent")
     : t("dm.openTimer.opened", "Opened");
   return (

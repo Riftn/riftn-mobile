@@ -38,7 +38,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`mr-2 mb-2 rounded-full px-3 py-1.5 ${selected ? 'bg-white' : 'bg-white/10'}`}
+      className={`mr-2 mb-2 rounded-lg px-3 py-1.5 ${selected ? 'bg-white' : 'bg-white/10'}`}
     >
       <Text className={`text-xs ${selected ? 'text-black font-semibold' : 'text-white'}`}>{label}</Text>
     </TouchableOpacity>

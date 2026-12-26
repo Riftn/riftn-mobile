@@ -41,7 +41,7 @@ export default function PostingChainSetting() {
       }
       setAppPref('postingChainId', next);
     } catch {
-      toastError(_copy("copy.b17c87d6ac6b", { defaultValue: "Could not save posting chain. Please try again." }));
+      toastError(_copy("copy.b17c87d6ac6b", { defaultValue: "Could not save posting chain. Try again." }));
     } finally {
       setSaving(false);
     }

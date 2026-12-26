@@ -12,6 +12,7 @@ import { tokenLabel } from '../libs/token-label';
  */
 import React, { useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView } from "react-native";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -180,9 +181,7 @@ export default function LaunchpadCoinScreen() {
   let body: React.ReactNode;
   if (tokenQuery.isLoading) {
     body = (
-      <View style={styles.center}>
-        <DeHubLoader size={48} />
-      </View>
+      <PageContentSkeleton shape="figures" count={5} />
     );
   } else if (tokenQuery.isError || !token) {
     body = (
@@ -297,7 +296,6 @@ export default function LaunchpadCoinScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 72, gap: 12 },
   panel: {
     borderRadius: 16,
     borderWidth: 1,

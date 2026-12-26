@@ -16,5 +16,5 @@ export async function selectSessionProvider<T extends Provider>(
       return smartProvider;
     }
   }
-  throw new Error(_translateCopy('copy.605643525f9f', { defaultValue: 'Your Smart Wallet is temporarily unavailable. Please try again. Nothing was sent.' }));
+  throw new Error(_translateCopy('copy.605643525f9f', { defaultValue: 'Your Smart Wallet is temporarily unavailable. Try again. Nothing was sent.' }));
 }

@@ -97,15 +97,16 @@ export default function ChatBubbleColorSheet({ chatId, visible, onClose }: Props
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom">
       <View testID="chat-bubble-color" style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 4 }}>
-        <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: "600" }}>{title}</Text>
-        <Text style={{ color: colors.mutedForeground, fontSize: 14, marginTop: 2, marginBottom: 12 }}>
-          {pub ? t("chatBubble.publicHint") : all ? t("chatBubble.allHint") : t("chatBubble.onlyYou")}
-        </Text>
+        <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: "600", marginBottom: pub ? 12 : 0 }}>{title}</Text>
+        {pub ? null : (
+          <Text style={{ color: colors.mutedForeground, fontSize: 14, marginTop: 2, marginBottom: 12 }}>
+            {t("chatBubble.private", "Only you see it")}
+          </Text>
+        )}
         {pub ? (
           <>
             <ChatColourModeSwitch label={title} />
-            <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: "600", marginTop: 18 }}>{t("chatBubble.yourColour")}</Text>
-            <Text style={{ color: colors.mutedForeground, fontSize: 14, marginTop: 2, marginBottom: 6 }}>{t("chatBubble.yourColourHint")}</Text>
+            <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: "600", marginTop: 18, marginBottom: 6 }}>{t("chatBubble.yourColour")}</Text>
           </>
         ) : null}
         <View accessibilityRole="radiogroup">

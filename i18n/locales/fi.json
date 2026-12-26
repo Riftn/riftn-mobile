@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Kuplan väri",
     "allTitle": "Kuplan väri kaikille keskusteluille",
-    "allHint": "Värittää omat viestisi jokaisessa keskustelussa. Keskustelun oma väri menee silti edelle.",
     "resetTheme": "Palauta teeman oletus"
   },
   "netError": {"friendly": "Yhteysongelma. Tarkista internetyhteys ja yritä uudelleen."},
@@ -770,7 +769,7 @@
     "aa2c45a2661e": "Nopeampi Kling-liike äänestä synkronoitu",
     "aa86f8f06a80": "Sosialistinen",
     "ab9ea682af4e": "Alkuperäinen kieli",
-    "abfe6d40e5fc": "Puheen tekstiksi",
+    "4dfe412f5171": "Puheen tekstiksi",
     "ad2cbb28a08f": "Vain tilaaja",
     "adad75f48d49": "Alennetaan",
     "ae16d3d53b5c": "Toimittaja",
@@ -3460,14 +3459,6 @@
     "extractDataDesc": "Lataa kopio kaikista tiedoistasi",
     "download": "Lataa",
     "dataExportSubmitted": "Vientipyyntö lähetetty. Saat sähköpostin kun tietosi ovat valmiit.",
-    "geoBlocking": "Maantieteellinen esto",
-    "geoBlockingDesc": "Estä tiettyjen maiden käyttäjiä näkemästä sisältöäsi",
-    "selectCountries": "Valitse estettävät maat...",
-    "countryBlocked": "maa estetty",
-    "countriesBlocked": "maata estetty",
-    "blockCountries": "Estä maat",
-    "searchCountries": "Etsi maita...",
-    "noCountriesFound": "Maita ei löytynyt",
     "theme": "Teema",
     "layout": "Asettelu",
     "media": "Media",
@@ -3507,8 +3498,6 @@
     "autoPlay": "Automaattinen toisto",
     "autoplayPausePrompt": "Automaattisen toiston asetus",
     "autoPlayDesc": "Toista videot automaattisesti",
-    "autoPlayMuted": "Aloita automaattinen toisto mykistettynä",
-    "autoPlayMutedDesc": "Itsestään alkavat videot alkavat aina ilman ääntä",
     "showAnimations": "Näytä animaatiot",
     "showAnimationsDesc": "Ota sulavasiirtymät käyttöön",
     "coinPlacement": "Kolikon sijainti",
@@ -3585,10 +3574,6 @@
     "note": "Huomautus",
     "loginDescription": "Kirjaudu sisään hallinnoidaksesi tiliäsi.",
     "account": "Tili",
-    "activeChain": "Aktiivinen ketju",
-    "activeChainDesc": "Valitse verkko, jota käytetään latauksiin, saldoihin ja tapahtumiin.",
-    "chainSwitchUnavailable": "Ketjun vaihtaminen on väliaikaisesti pois käytöstä, kun viimeistelemme moniketjutukea. Pysy kuulolla!",
-    "chainActive": "Aktiivinen",
     "gasSponsorship": "Kaasun sponsorointi",
     "gasActive": "Aktiivinen",
     "gasOff": "Pois päältä",
@@ -3598,7 +3583,6 @@
     "dataSaverDesc": "Vähennä kuvan ja videon käyttöä",
     "highQualityImages": "Korkealaatuiset kuvat",
     "highQualityImagesDesc": "Lataa aina alkuperäiset. Koko näytöllä näin tehdään jo",
-    "comingSoon": "Pian",
     "accountPrivacy": "Tilin yksityisyys",
     "accountPrivacyDesc": "Yksityinen tili, piilota seuraajat",
     "activeSessions": "Aktiiviset istunnot",
@@ -3884,7 +3868,6 @@
       "hintDeny": "Tekoälyjärjestelmiä ja indeksoijia, jotka kunnioittavat tätä signaalia, pyydetään olemaan harjoittelematta ääni-, taideteos- ja kirjoitustaidettasi. Ryömijät, jotka jättävät signaalin huomiotta, eivät ole sen estämiä.",
       "saved": "Tekoälykoulutusasetus tallennettu"
     },
-    "chainIdLabel": "Ketjun tunnus: {{id}}",
     "exportPkConfirmPhrase": "YMMÄRRÄN",
     "exportPkCopy": "Kopioi yksityinen avain",
     "e2eAutomatic": "Automaattinen",
@@ -6046,7 +6029,6 @@
     "loadFailed": "Kulkujasi ei voitu ladata. Vedä alaspäin ja yritä uudelleen.",
     "mobileIntro": "Virrat rakennetaan ja ajetaan verkossa olevalle kankaalle. Täällä voit lukea, jakaa, nimetä uudelleen ja siistiä tililläsi olevia virtauksia.",
     "mobileIntroReadOnly": "Lue, jaa, nimeä uudelleen ja puhdista tililläsi olevat virrat.",
-    "newFlowOnCanvas": "Uusi virtaus kankaalle",
     "noFlows": "Ei vielä rahavirtoja tililläsi.",
     "node": "Solmukohta",
     "nodeCount_one": "{{count}} solmu",
@@ -6070,7 +6052,6 @@
     "audioSavePending": "Ääni on valmis, mutta sen tallennus yksityiseen kirjastoon on kesken. Jatka noutaaksesi sen.",
     "freeResultUnknown": "Ilmaisen tehtävän vastaus keskeytyi. Sitä ei lähetetä automaattisesti uudelleen. Valitse Yritä ilmaista tehtävää uudelleen ja jatka sitten; maksusi ja muut työt säilyvät.",
     "formAuthor": "Muokkaa flow'ta",
-    "formAuthorHint": "Rakenna flow tyypitetyillä syötteillä. Tallenna se tähän tai järjestä se verkon kanvaasilla.",
     "chooseSavedMedia": "Valitse tallennettu media",
     "formInput": "Syöte: {{handle}}",
     "reviewRun": "Tarkista ajo",
@@ -7091,7 +7072,6 @@
       "rightNotHeld": "Sinulla ei ole tätä oikeutta itse",
       "customTitle": "Mukautettu otsikko",
       "customTitlePlaceholder": "Ylläpitäjä",
-      "customTitleHint": "Näytetään oletusarvoisen järjestelmänvalvojan merkin sijaan.",
       "saveChanges": "Tallenna muutokset",
       "promote": "Mainosta",
       "tabs": {
@@ -7153,7 +7133,6 @@
       "muteTitle": "Mykistä {{name}}",
       "banTitle": "Estä {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} / {{max}}",
       "moveRuleUp": "Siirrä sääntöä ylöspäin",
       "moveRuleDown": "Siirrä sääntöä alaspäin",
       "deleteRule": "Poista sääntö",
@@ -7241,7 +7220,6 @@
       "inviteExpiryLabel": "Päättymisaika",
       "inviteLimitLabel": "Jäsenmäärärajoitus",
       "inviteRequireApproval": "Vaadi ylläpitäjän hyväksyntä",
-      "inviteRequireApprovalHint": "Ihmiset, jotka käyttävät tätä linkkiä, on hyväksyttävä ennen kuin he voivat liittyä.",
       "createLink": "Luo linkki",
       "noInvites": "Ei vielä kutsulinkkejä. Luo sellainen kutsuaksesi ihmisiä suoraan.",
       "permissionsUpdated": "Käyttöoikeudet päivitetty",
@@ -7255,10 +7233,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 tunti"
       },
-      "slowModeOffHint": "Jäsenet voivat lähettää viestejä viipymättä.",
-      "slowModeOnHint": "Jäsenet voivat lähettää yhden viestin {{label}} välein. Ylläpitäjät ovat vapautettuja.",
       "defaultPermissions": "Oletusjäsenten käyttöoikeudet",
-      "defaultPermissionsHint": "Mitä kaikki voivat tehdä täällä, ellei ylläpitäjän oikeus toisin määrää.",
       "slowModeTitle": "Hidas tila",
       "log": {
         "verbs": {
@@ -7380,7 +7355,6 @@
       "cleared": "Kuka tahansa voi taas liittyä",
       "saveFailed": "Haltijasääntöä ei voitu tallentaa",
       "title": "Vain haltijoille",
-      "explain": "Vain tätä tokenia pitävät lompakot voivat liittyä ja keskustella. Saldot luetaan ketjusta, kun joku liittyy.",
       "which": "Token",
       "dehubTokens": "Riftn-tokenit",
       "otherToken": "Muu token",
@@ -7395,18 +7369,11 @@
       "bannedWords": "Kielletyt sanat",
       "floodMax": "{{count}} viestiä",
       "saved": "Tallennettu",
-      "wordCount": "{{count}} sanaa",
       "title": "Automoderointi",
-      "hint": "Estää viestin ennen kuin kukaan näkee sen ja kertoo lähettäjälle syyn. Omistajia ja ylläpitäjiä ei koskaan estetä.",
-      "enabled": "Automoderointi päällä",
-      "bannedWordsHint": "Yksi per rivi tai pilkulla eroteltuna. Vain kokonaiset sanat, ja myös välistetyt kirjoitusasut kuten h.u.i.j.a.u.s tunnistetaan.",
       "bannedWordsPlaceholder": "huijaus\nrug pull",
       "blockLinks": "Estä linkit",
-      "blockLinksHint": "Ulkoiset linkit ja Telegram/Discord-kutsut. Riftn-linkit toimivat edelleen.",
       "repeats": "Estä toistot",
-      "repeatsHint": "Estää samaa riviä lähettämästä uudelleen 10 minuutin sisällä.",
       "flood": "Tulvasuoja",
-      "floodHint": "Enintään {{max}} viestiä {{seconds}} sekunnin välein per henkilö.",
       "noAccess": "Vain omistaja ja ylläpitäjät voivat muuttaa näitä asetuksia.",
       "saveFailed": "Tallennus ei onnistunut. Yritä uudelleen.",
       "saveWords": "Tallenna sanat",
@@ -7428,10 +7395,8 @@
     "changeBanner": "Vaihda banneri",
     "changeAvatar": "Vaihda kuva",
     "buyBot": {
-      "title": "Ostobotti",
       "any": "Mikä tahansa koko",
       "enabled": "Julkaise ostoilmoitukset",
-      "hint": "Julkaisee jokaisen ${{symbol}}-oston tähän keskusteluun noin minuutin kuluttua sen tapahtumisesta.",
       "minUsd": "Pienin julkaistava osto",
       "noToken": "Yhdistä token ryhmän otsakkeesta (muokkaa, sitten Ticker), niin jokainen osto näkyy tässä keskustelussa.",
       "unsupported": "${{symbol}} on ketjussa tai pooltyypissä, jota ostobotti ei vielä seuraa. Tuetut: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3 -tyyliset poolit)."
@@ -11120,16 +11085,12 @@
     },
     "checklist": {
       "title": "Aloittaminen",
-      "subtitle": "Muutama lyhyt vaihe Riftniin asettumiseen.",
       "progress": "{{done}} / {{total}} suoritettu",
-      "go": "Vie minut sinne",
       "done": "Merkitse suoritetuksi",
-      "skip": "Ohita tämä vaihe",
       "dismiss": "Piilota aloitusvaiheet",
       "reopen": "Avaa opas",
       "finishedTitle": "Siinä kaikki – hyvin tehty.",
-      "finishedBody": "Kiitos, että kerroit meille, miten kukin vaihe sujui. Vastauksesi menevät suoraan niille, jotka rakentavat tätä.",
-      "chip": "Aloittaminen"
+      "finishedBody": "Kiitos, että kerroit meille, miten kukin vaihe sujui. Vastauksesi menevät suoraan niille, jotka rakentavat tätä."
     },
     "rating": {
       "question": "Oliko tämä helppoa?",
@@ -11517,7 +11478,6 @@
     "app": {
       "newDesign": "Uusi suunnitelma",
       "yourDesigns": "Suunnitelmasi",
-      "noDesigns": "Tekemäsi suunnitelmat tallentuvat tähän puhelimeen ja näkyvät täällä.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Tarina",
       "aspectPost": "Julkaisu",
@@ -15815,21 +15775,14 @@
   "liveStudio": {
     "controls": {
       "title": "Pikaohjaimet",
-      "intro": "Keskilähetykseen. Jokainen kytkin pitää kaikille katsojille, sovelluksessa ja OBS: ssä, kunnes käännät sen takaisin.",
       "alertsPaused": "Keskeytä hälytykset",
-      "alertsPausedHint": "Ei lahja-, seuranta- tai sääntöhälytyksiä näytöllä. Laskurit, tavoitteet ja chat-ruutu jatkavat toimintaansa.",
       "soundsMuted": "Mykistä hälytysäänet",
-      "soundsMutedHint": "Sääntösi lakkaavat soittamasta ääniä.",
       "readAloudMuted": "Lopeta ääneen lukeminen",
-      "readAloudMutedHint": "Lahjaviestejä ja sääntörivejä ei enää lueta ääneen.",
       "failed": "Kytkin ei muuttunut. Yritä uudelleen."
     },
     "title": "Live-studio",
-    "subtitle": "Hälytykset ja widgetit suoratoistoihisi",
-    "intro": "Kaikki tähän lisäämäsi näkyy suoratoistossasi kaikille Riftn-sovelluksen katsojille — olitpa sitten puhelimessa, selaimessa, tallennuskortissa tai kooderissa.",
     "open": "Avaa Live Studio",
     "settingsLinkTitle": "Hälytykset ja pienoissovellukset",
-    "settingsLinkBody": "Vinkkihälytykset, tavoitteet ja paljon muuta suoratoistoissasi, jotka on määritetty Live Studiossa.",
     "preview": "Esikatselu",
     "landscape": "Maisema",
     "portrait": "Pystysuuntainen",
@@ -15841,7 +15794,6 @@
     "visible": "Näytä suoratoistossa",
     "remove": "Poista widgetti",
     "settings": "Asetukset",
-    "selectHint": "Valitse widgetti muuttaaksesi sitä.",
     "noSettings": "Tällä pienoisohjelmalla ei ole mitään määritettävää.",
     "test": "Testihälytykset",
     "testHint": "Testihälytykset toimivat täällä eikä missään muualla. Katsojat eivät koskaan näe niitä.",
@@ -15885,30 +15837,6 @@
       "streamer_level": "Suoratoistotaso",
       "tip_jar": "Lahjapurkki"
     },
-    "hints": {
-      "spin_wheel": "Sääntöjesi pyörät pyörivät",
-      "tip_alert": "Juhlii jokaista tippiä sen tason mukaan",
-      "follow_alert": "Näyttää jokaisen uuden seuraajan",
-      "subscribe_alert": "Näyttää jokaisen uuden tilaajan",
-      "share_alert": "Näyttää, kun joku jakaa streamisi",
-      "join_alert": "Toivottaa jokaisen katsojan tervetulleeksi hänen saapuessaan",
-      "goal_bar": "Seuraa vinkkejä tai seuraajia kohti tavoitetta",
-      "top_supporters": "Suurimmat tippaajasi tässä suoratoistossa",
-      "viewer_count": "Kuinka monta ihmistä katselee",
-      "text": "Tekstirivi tai alempi kolmasosa",
-      "frame": "Raja virran ympärillä",
-      "stream_timer": "Näyttää, kuinka kauan olet lähettänyt",
-      "reaction_counter": "Laskee jokaisen lähetyksesi saaman reaktion",
-      "event_feed": "Uusimmat lahjat, seuraajat, tilaajat ja ihmiset, jotka jakavat lähetyksesi",
-      "chat_box": "Näyttää lähetyksesi chat-viestit näytöllä",
-      "ticker": "Rivi omaa tekstiäsi, joka vierittää näytön poikki",
-      "rule_alert": "Missä sääntöjesi hälytykset näkyvät",
-      "poll": "Livekyselysi, jossa on äänestyspainike jokaiselle vaihtoehdolle",
-      "subathon_timer": "Lähtölaskenta, joka antaa lahjoja, seuraa ja tilaukset työntävät takaisin",
-      "points_board": "Suosituimmat katsojasi katsomalla ja lahjoittamalla saatujen pisteiden mukaan",
-      "streamer_level": "Suoratoistotasosi ja viikoittainen putkesi profiilistasi",
-      "tip_jar": "Purkki, joka täyttyy maksettujen lahjojen tullessa"
-    },
     "fields": {
       "style": "Tyyli",
       "celebration": "Juhla",
@@ -15947,12 +15875,9 @@
     "obs": {
       "title": "Käytä OBS: n kanssa",
       "connected": "OBS yhdistetty",
-      "notConnected": "OBS ei ole yhdistetty",
       "showIn": "Näytä pienoissovelluksesi",
       "inApp": "Riftn-sovelluksessa",
-      "inAppHint": "Kunkin katsojan sovellus piirtää ne streamisi yli. Toimii puhelimella, selaimella, kaappauskortilla tai OBS: llä, eikä maksa mitään.",
       "inVideo": "Videossani (OBS)",
-      "inVideoHint": "OBS polttaa ne kuvaasi, joten ne ovat toistossasi ja kaikkialla, missä streamiasi katsotaan.",
       "warnDoubles": "OBS-peittokuvasi on yhdistetty, mutta myös pienoissovelluksesi on asetettu näkymään Riftn-sovelluksessa, joten katsojat näkevät jokaisen hälytyksen kahdesti.",
       "switchToVideo": "Näytä ne sen sijaan videollani",
       "warnNoObs": "OBS-peittoa ei ole liitetty juuri nyt. Ennen kuin lisäät selainlähteen, katsojat eivät näe pienoissovelluksiasi.",
@@ -15970,7 +15895,6 @@
       "wheelSegments": "Pyörän segmentit, yksi per rivi",
       "wheelHint": "2 ja 12 välillä. Riftn valitsee, mihin pyörä pysähtyy, joten kaikki katsojat näkevät saman tuloksen. Käytä {result} -toimintoa hälytyksessä, ääneenluku- tai keskustelutoiminnossa sen nimeämiseen.",
       "title": "Säännöt",
-      "intro": "Kun suoratoistossasi tapahtuu jotain, Riftn tekee mitä haluat: näyttää hälytyksen, soittaa äänen, lukee jotain ääneen, julkaisee viestejä chatissa tai kertoo Discordistasi.",
       "add": "Lisää sääntö",
       "limit": "Olet saavuttanut {{count}} säännön rajan.",
       "loadFailed": "Sääntöjäsi ei voitu ladata. Päivitä sivu ja yritä uudelleen.",
@@ -16092,7 +16016,6 @@
       "votes_one": "{{count}} äänestys",
       "votes_other": "{{count}} ääntä",
       "replaceHint": "Uuden kyselyn aloittaminen sulkee avoimen kyselyn.",
-      "widgetHint": "Näyttää livekyselysi. Riftn-sovelluksen katsojat napauttavat äänestysvaihtoehtoa; OBS: ssä se kehottaa ihmisiä kirjoittamaan {{command}} ja numeron chatissa.",
       "sample": {
         "a": "Jotain uutta",
         "b": "Vanha suosikki",
@@ -16101,19 +16024,16 @@
     },
     "moderation": {
       "title": "Chat-moderointi",
-      "intro": "Sääntöjä chattiin kaikkien suoratoistojesi alla. Ne eivät koskaan pääse Riftnin päächattiin: ketä sinä kiellet täältä, voi puhua kaikkialla muualla.",
       "loadFailed": "Moderointiasetuksiasi ei voitu ladata. Palauta sivu ja yritä uudelleen.",
       "save": "Tallenna chat-säännöt",
       "saved": "Chat-säännöt tallennettu.",
       "saveFailed": "Muutos ei voinut tallentua.",
       "slowMode": "Hidas tila",
-      "slowModeHint": "Kuinka kauan katsojat odottavat viestien välillä. Sinä ja moderaattorisi eivät koskaan odota.",
       "off": "Pois päältä",
       "seconds_one": "{{count}} sekuntia",
       "seconds_other": "{{count}} sekuntia",
       "followersOnly": "Ainoastaan seuraajat",
       "subscribersOnly": "Ainoastaan tilanneet",
-      "subscribersOnlyHint": "Ohittaa seuraajien ainoan tilan.",
       "bannedWords": "Kielletyt sanat",
       "bannedWordsHint": "Erillään pilkulla. Kirjoittamalla sana kirjaimittain ei ohiteta sitä.",
       "wordAction": "Kun joku käyttää yhtä",
@@ -16146,7 +16066,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Lähtölaskenta suoratoistossasi. Jokainen maksettu lahja, seuraa ja tilaa lisää aikaa, joten huone pitää sinut hengissä.",
       "secondsPerThousand": "Sekuntia lisätty 1 000 tokenia: n lahjaa kohden",
       "secondsPerFollow": "Sekuntia lisätty per seuraaminen",
       "secondsPerSubscribe": "Sekuntia lisätty tilausta kohden",
@@ -16158,14 +16077,12 @@
       "stop": "Pysäytä",
       "addFive": "Lisää 5 minuuttia",
       "removeFive": "Lähtö 5 minuuttia",
-      "failed": "Se ei toiminut. Yritä uudelleen.",
-      "widgetHint": "Näyttää subathon-lähtölaskentasi. Aloita se Live Studion Subathon-paneelista."
+      "failed": "Se ei toiminut. Yritä uudelleen."
     },
     "points": {
       "title": "Uskolliset katsojat",
       "intro": "Katsojat ansaitsevat pisteen jokaisesta katselemastaan minuutista ja yhden jokaisesta lahjoittamastaan 100 tokenia: stä. Chat ja reaktiot eivät tuota mitään, joten pisteitä ei voi kerätä.",
-      "empty": "Ei vielä pisteitä. Niitä kertyy, kun ihmiset katsovat ja antavat lahjoja.",
-      "widgetHint": "Lisää Uskolliset katsojat -widgetti näyttääksesi tämän luettelon streamissa."
+      "empty": "Ei vielä pisteitä. Niitä kertyy, kun ihmiset katsovat ja antavat lahjoja."
     },
     "destinations": {
       "platform": "Alusta",
@@ -16181,7 +16098,6 @@
         "connecting": "Yhdistetään"
       },
       "title": "Multistream-kohteet",
-      "intro": "Siirry suoraan Riftnissä kerran, niin välitämme striimisi ilmaiseksi kaikille tässä päälle kytketyille alustoille. Se alkaa muutaman sekunnin kuluessa siitä, kun menet suoraan.",
       "add": "Lisää kohde",
       "empty": "Ei vielä kohteita. Lisää Twitch, YouTube, Kick tai mikä tahansa RTMP-palvelin.",
       "server": "Palvelimen URL",
@@ -16709,7 +16625,6 @@
       "day": "Päivä",
       "month": "Kuukausi",
       "year": "Vuosi",
-      "sub": "Syntymäpäiväsi pysyy yksityisenä. Valitse ulkoasu, voit vaihtaa sen milloin tahansa.",
       "birthday": "Syntymäaika",
       "pick": "Valitse syntymäpäiväsi",
       "invalid": "Anna koko syntymäaikasi.",
@@ -16718,12 +16633,10 @@
     },
     "name": {
       "title": "Nimi",
-      "placeholder": "Nimi",
-      "sub": "Tämä nimi näkyy ihmisille julkaisuissasi."
+      "placeholder": "Nimi"
     },
     "card": {
       "name": "Nimi",
-      "followers": "seuraajat",
       "interests": "Kiinnostuksen kohteesi",
       "following": "seuraa"
     },
@@ -16750,33 +16663,25 @@
     "preview": "Esikatselu",
     "username": {
       "title": "Sinun @käyttäjänimesi",
-      "sub": "Kirjaimia, numeroita ja alaviivoja. Voit vaihtaa sen myöhemmin.",
       "yours": "@{{name}} on sinun"
     },
     "photo": {
       "title": "Kuvasi",
-      "sub": "Valinnainen. Ihmiset seuraavat kasvoja nopeammin.",
       "choose": "Valitse kuva",
       "change": "Valitse toinen"
     },
     "interests": {
-      "title": "Kiinnostuksen kohteesi",
-      "sub": "Valitse vähintään 3. Ne näkyvät ensimmäisinä kategorioissasi."
+      "title": "Kiinnostuksen kohteesi"
     },
     "people": {
       "title": "Sinun ihmisesi",
-      "sub": "Napauta seurataksesi. Heidän julkaisunsa täyttävät Seuratut-syötteesi.",
-      "empty": "Ei ehdotuksia juuri nyt. Tutki-sivulta löydät lisää ihmisiä.",
       "followers": "{{count}} seuraajaa"
     },
     "done": {
-      "title": "Näyttää hyvältä, {{name}}",
-      "sub": "Kaikki näkevät tämän kortin tästä päivästä alkaen.",
-      "eyebrow": "Profiili julkaistu"
+      "title": "Näyttää hyvältä, {{name}}"
     },
     "enter": "Siirry Riftniin",
     "pickMore": "Valitse vielä {{count}}",
-    "cardHint": "Näin ihmiset näkevät sinut",
     "followFailed": "Seuraaminen ei onnistunut. Yritä uudelleen."
   },
   "tokenPayments": {

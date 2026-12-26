@@ -684,7 +684,7 @@ export const CATEGORY_LABELS: Record<AiToolCategory, { label: string; emoji: str
   tts: { get label() { return _translateCopy("copy.06a2701c2a41", { defaultValue: "Text-to-Speech" }); }, emoji: '🗣️' },
   'background-removal': { get label() { return _translateCopy("copy.f9d28d822e34", { defaultValue: "Background Removal" }); }, emoji: '✂️' },
   upscale: { get label() { return _translateCopy("copy.dfd86b92431f", { defaultValue: "Image Upscaling" }); }, emoji: '🔍' },
-  'speech-to-text': { get label() { return _translateCopy("copy.abfe6d40e5fc", { defaultValue: "Speech-to-Text" }); }, emoji: '📝' },
+  'speech-to-text': { get label() { return _translateCopy("copy.4dfe412f5171", { defaultValue: "Speech to text" }); }, emoji: '📝' },
 };
 
 /** Which tool a detected request defaults to before the user changes it. */

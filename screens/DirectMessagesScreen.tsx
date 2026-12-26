@@ -57,7 +57,6 @@ import ConversationContextMenu from "../components/DM/ConversationContextMenu";
 import { useUser, useAuthState, type User } from "../context/AuthContext";
 import { preloadPublicLiveChatHistory } from "../services/livechat.service";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
-import { truncateAddress } from "../libs/strings.util";
 import { toastSuccess, toastError } from "../libs/toast";
 import { setAppPref, useAppPrefs } from "../hooks/useAppPrefs";
 import { toast } from "sonner-native";
@@ -393,10 +392,7 @@ const DirectMessagesInner: React.FC = () => {
   );
 
   const handleCtxOpenChat = useCallback((ctxConv: DmConversation, ctxUser?: DmUser) => {
-    const title =
-      ctxUser?.displayName ||
-      ctxUser?.username ||
-      truncateAddress(ctxUser?.address || "");
+    const title = personName(ctxUser);
     navigation.navigate(ScreenNames.Chat as any, {
       conversationId: ctxConv._id,
       title,
@@ -651,10 +647,7 @@ const DirectMessagesInner: React.FC = () => {
       }
       perfMark("chat:open");
       if (chatPrefs.get(conv._id)?.markedUnread) void updateChatPref(conv._id, { unread: false });
-      const title =
-        otherUser?.displayName ||
-        otherUser?.username ||
-        truncateAddress(otherUser?.address || "");
+      const title = personName(otherUser);
       navigation.navigate(ScreenNames.Chat as any, {
         conversationId: conv._id,
         title,
@@ -674,8 +667,7 @@ const DirectMessagesInner: React.FC = () => {
         setSavedOpen(true);
         return;
       }
-      const title =
-        personName(u as any);
+      const title = personName(u as any);
       // Check existing conversation
       const existing = conversations.find((c: DmConversation) =>
         c.participants?.some(

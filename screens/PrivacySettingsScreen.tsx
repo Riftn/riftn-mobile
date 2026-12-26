@@ -56,7 +56,6 @@ import { getShowLastSeen } from '../libs/last-seen';
 import { getShowListening } from '../libs/now-playing';
 import { TV_TIPS_CUSTOMS_KEY, tvTipsOn } from '../libs/tv-tips';
 import { AUTO_CHAPTERS_KEY, autoChaptersShown } from '../libs/auto-chapters';
-import GeoBlockingSection from '../components/Settings/GeoBlockingSection';
 import DataPortabilitySection from '../components/Settings/DataPortabilitySection';
 import {
   SettingsSection,
@@ -994,8 +993,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {/* Streamer level + stream pet cards under your profile (Requests c131a094). */}
         <ProfileCardsSection />
 
-        {/* Profile discoverability — both switches are `comingSoon` on web too
-            (`PrivacySettings` → Profile Visibility). */}
         {isNewMember && (
         <SettingsSection
           label={t('settings.profileVisibility')}
@@ -1094,9 +1091,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <DataPortabilitySection />
         </SettingsAnchor>
 
-        <SettingsAnchor id="geo-blocking">
-          <GeoBlockingSection />
-        </SettingsAnchor>
       </SettingsScrollView>
 
       <HiddenAccountsModal

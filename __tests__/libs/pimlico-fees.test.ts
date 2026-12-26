@@ -24,8 +24,8 @@ describe('user-operation fees and errors', () => {
       details: 'maxPriorityFeePerGas must be at least 1000\nURL: https://rpc.example/?apikey=secret\nRequest body: signature',
     } });
     expect(detail).toBe('maxPriorityFeePerGas must be at least 1000');
-    expect(userOperationValidationMessage(detail)).toContain('gas quote changed');
-    expect(userOperationValidationMessage('AA25 invalid account nonce')).toContain('nonce changed');
+    expect(userOperationValidationMessage(detail)).toContain('network fee changed');
+    expect(userOperationValidationMessage('AA25 invalid account nonce')).toContain('changed in your wallet');
   });
 });
 

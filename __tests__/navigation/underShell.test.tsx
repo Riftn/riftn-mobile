@@ -13,7 +13,7 @@ jest.mock('react-native-reanimated', () => {
       get value() { return now; },
       set value(next: any) {
         if (typeof next === 'number') { now = next; return; }
-        setTimeout(() => { now = next.to; }, next.duration);
+        setTimeout(() => { now = next.to; next.done?.(true); }, next.duration + (next.delay ?? 0));
       },
     };
   };
@@ -21,7 +21,9 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true, default: { View: 'AnimatedView' }, Easing: { inOut: () => 0, quad: 0 },
     useSharedValue: (at: number) => { const ref = useRef(null); ref.current ??= shared(at); return ref.current; },
     useAnimatedStyle: (style: () => object) => ({ get opacity() { return (style() as { opacity: number }).opacity; } }),
-    withTiming: (to: number, { duration }: { duration: number }) => ({ to, duration }),
+    withTiming: (to: number, { duration }: { duration: number }, done?: (finished: boolean) => void) => ({ to, duration, done }),
+    withDelay: (delay: number, next: object) => ({ ...next, delay }),
+    runOnJS: (fn: () => void) => fn,
   };
 });
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -108,5 +110,26 @@ it('dissolves the shell on the same clock', () => {
   act(() => { tree.update(<ShellCover fading duration={220}>shell</ShellCover>); });
   act(() => { jest.advanceTimersByTime(220); });
   expect(opacity()).toBe(0);
+  act(() => tree.unmount());
+});
+
+it('says it is gone only once it is out of sight, and gives a dropped one two frames', () => {
+  const gone = jest.fn();
+  let tree!: ReturnType<typeof create>;
+  const at = (fading: boolean, dropped: boolean) => <ShellCover fading={fading} dropped={dropped} duration={220} onGone={gone}>shell</ShellCover>;
+  const opacity = () => tree.root.findByType('AnimatedView' as any).props.style[1].opacity;
+  act(() => { tree = create(at(false, false)); });
+  act(() => { tree.update(at(true, false)); });
+  act(() => { jest.advanceTimersByTime(219); });
+  expect(gone).not.toHaveBeenCalled();
+  act(() => { jest.advanceTimersByTime(1); });
+  expect(gone).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+  act(() => { tree = create(at(false, true)); });
+  act(() => { jest.advanceTimersByTime(30); });
+  expect(opacity()).toBe(1);
+  act(() => { jest.advanceTimersByTime(10); });
+  expect(opacity()).toBe(0);
+  expect(gone).toHaveBeenCalledTimes(2);
   act(() => tree.unmount());
 });

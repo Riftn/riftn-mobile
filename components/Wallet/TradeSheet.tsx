@@ -247,7 +247,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
   );
 
   return (
-    <GlassModal visible={visible} onClose={() => { if (!busy) onClose(); }} dismissible={!busy} presentation="bottom" maxHeight="90%" scrollable>
+    <GlassModal visible={visible} onClose={() => { if (!busy) onClose(); }} onBack={step !== "choose" && step !== "done" ? back : undefined} dismissible={!busy} presentation="bottom" maxHeight="90%" scrollable>
       <View className="px-5 pt-5 pb-6">
         <View className="flex-row items-center mb-4">
           {step !== "choose" && step !== "done" && (
@@ -275,7 +275,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
           </View>
         )}
         {!!aiReply && step !== "done" && (
-          <View className="flex-row rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 mb-3">
+          <View className="flex-row mb-4">
             <Icon name="Sparkles" size={14} color="#d4d4d8" />
             <Text className="flex-1 text-sm text-zinc-200 ml-2 leading-5">{aiReply}</Text>
           </View>

@@ -1992,7 +1992,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
               }}
               activeOpacity={0.7}
               accessibilityRole="button"
-              className="mt-3 px-5 py-2.5 rounded-full bg-theme-neutrals-800"
+              className="mt-3 px-5 py-2.5 rounded-lg bg-theme-neutrals-800"
             >
               <Text className="text-white text-sm font-semibold">{t("common.retry")}</Text>
             </TouchableOpacity>

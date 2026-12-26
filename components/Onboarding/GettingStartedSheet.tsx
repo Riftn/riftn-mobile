@@ -2,15 +2,15 @@
  * Getting Started — the checklist sheet
  * =====================================
  * The app's copy of web's right-rail bento, as the bottom sheet every other
- * multi-step thing in this app uses. Seven steps, one plain sentence each, a
- * "take me there", a tick, a skip, and — once a step is behind you — "Was this
- * easy?".
+ * multi-step thing in this app uses. One row per step: tap it to go there, tap
+ * its circle to tick it off. Only the next step says a word about itself, and
+ * only the step just finished asks "Was this easy?".
  *
  * The rating is asked per step rather than once at the end on purpose: "was
  * the app easy" produces a mood, "was setting a username easy" produces a fix.
  */
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 
@@ -21,6 +21,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useOnboarding } from "../../context/OnboardingChecklistContext";
 import {
   ONBOARDING_STEPS,
+  lastDoneStep,
   nextOnboardingStep,
   type OnboardingStepDef,
 } from "../../libs/onboarding-steps";
@@ -31,10 +32,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 // pop so the Root already underneath is reused rather than stacked again.
 const TAB_DESTINATIONS = new Set<ScreenNames>([ScreenNames.Home, ScreenNames.Explore]);
 
-// The step buttons are about 28pt tall and Skip is a bare word: reach past
-// the drawn edge so a near miss still counts.
-const STEP_BUTTON_SLOP = { top: 8, bottom: 8 };
-const STEP_SKIP_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
+const RATING_SLOP = { top: 12, bottom: 12, left: 9, right: 9 };
 
 interface GettingStartedSheetProps {
   visible: boolean;
@@ -59,6 +57,8 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
   if (!onboarding) return null;
 
   const { steps, settled, total, percentage, complete } = onboarding;
+  // Asked about the step just finished, not in a column of eight.
+  const rated = lastDoneStep(steps);
 
   const go = (step: OnboardingStepDef) => {
     onboarding.recordView(step.id);
@@ -74,7 +74,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="85%">
-      <View className="px-5 pb-4 pt-2" style={{ flexShrink: 1 }}>
+      <View className="px-5 pb-4 pt-5" style={{ flexShrink: 1 }}>
         <Text className="text-white text-xl font-bold">
           {complete
             ? t("onboarding.checklist.finishedTitle")
@@ -82,119 +82,75 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
         </Text>
         {complete ? <Text className="text-theme-neutrals-400 text-sm mt-1">{t("onboarding.checklist.finishedBody")}</Text> : null}
 
-        <View className="h-1.5 rounded-full bg-theme-neutrals-800 overflow-hidden mt-4">
+        <View
+          accessibilityLabel={t("onboarding.checklist.progress", { done: settled, total })}
+          className="h-1.5 rounded-full bg-white/15 overflow-hidden mt-3"
+        >
           <View
             style={{ width: `${percentage}%`, backgroundColor: colors.accent }}
             className="h-full rounded-full"
           />
         </View>
-        <Text className="text-theme-neutrals-500 text-xs mt-1.5">
-          {t("onboarding.checklist.progress", { done: settled, total })}
-        </Text>
 
-        <SheetScrollView className="mt-4" showsVerticalScrollIndicator={false}>
-          {ONBOARDING_STEPS.map((step) => {
+        <SheetScrollView className="mt-2" showsVerticalScrollIndicator={false}>
+          {ONBOARDING_STEPS.map((step, index) => {
             const state = steps[step.id] || {};
-            const settledStep = !!state.done || !!state.skipped;
+            const done = !!state.done || !!state.skipped;
+            const title = t(`onboarding.steps.${step.id}.title`);
             return (
-              <View
-                key={step.id}
-                className="rounded-xl bg-theme-neutrals-800 p-4 mb-3"
-                style={settledStep ? { opacity: 0.7 } : undefined}
-              >
-                <View className="flex-row items-start" style={{ gap: 10 }}>
-                  <Icon name={step.icon} size={18} color={colors.neutrals[400]} />
-                  <View className="flex-1">
-                    <Text
-                      className="text-white text-sm font-semibold"
-                      style={state.done ? { textDecorationLine: "line-through" } : undefined}
+              <View key={step.id} className={index ? "border-t border-white/10" : undefined}>
+                <View style={styles.row}>
+                    <Pressable
+                      onPress={() => { if (!done) onboarding.markDone(step.id); }}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: done }}
+                      accessibilityLabel={t("onboarding.checklist.done")}
+                      hitSlop={{ top: 14, bottom: 14, left: 14, right: 10 }}
                     >
-                      {t(`onboarding.steps.${step.id}.title`)}
-                    </Text>
-                    <Text className="text-theme-neutrals-400 text-xs mt-1 leading-5">
-                      {t(`onboarding.steps.${step.id}.body`)}
-                    </Text>
-
-                    {!settledStep ? (
-                      <View className="flex-row items-center mt-3" style={{ gap: 10, flexWrap: "wrap" }}>
-                        <TouchableOpacity
-                          onPress={() => go(step)}
-                          activeOpacity={0.8}
-                          hitSlop={STEP_BUTTON_SLOP}
-                          className="rounded-lg px-3 py-1.5"
-                          style={{ backgroundColor: "#FFFFFF" }}
-                        >
-                          <Text className="text-xs font-semibold" style={{ color: "#09090B" }}>
-                            {t("onboarding.checklist.go")}
-                          </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => onboarding.markDone(step.id)}
-                          activeOpacity={0.8}
-                          hitSlop={STEP_BUTTON_SLOP}
-                          className="rounded-lg px-3 py-1.5 bg-white/10 border border-white/20"
-                        >
-                          <Text className="text-white/80 text-xs font-semibold">
-                            {t("onboarding.checklist.done")}
-                          </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => onboarding.skip(step.id)}
-                          activeOpacity={0.7}
-                          hitSlop={STEP_SKIP_SLOP}
-                        >
-                          <Text className="text-theme-neutrals-500 text-xs">
-                            {t("onboarding.checklist.skip")}
-                          </Text>
-                        </TouchableOpacity>
+                      <View style={[styles.tick, done && styles.tickOn]}>
+                        {done ? <Icon name="Check" size={14} color="#09090B" strokeWidth={3} /> : null}
                       </View>
-                    ) : null}
-
-                    {/* A rating only makes sense about something you actually
-                        did, so a skipped step is never asked. */}
-                    {state.done ? (
-                      <View className="flex-row items-center mt-3" style={{ gap: 12 }}>
-                        {state.rating ? (
-                          <Text className="text-theme-neutrals-500 text-xs">
-                            {t("onboarding.rating.thanks")}
-                          </Text>
-                        ) : (
-                          <>
-                            <Text className="text-theme-neutrals-400 text-xs">
-                              {t("onboarding.rating.question")}
-                            </Text>
-                            <TouchableOpacity
-                              accessibilityLabel={t("onboarding.rating.easy")}
-                              onPress={() => onboarding.rate(step.id, "easy")}
-                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                              <Icon name="ThumbsUp" size={16} color={colors.neutrals[400]} />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              accessibilityLabel={t("onboarding.rating.hard")}
-                              onPress={() => onboarding.rate(step.id, "hard")}
-                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                              <Icon name="ThumbsDown" size={16} color={colors.neutrals[400]} />
-                            </TouchableOpacity>
-                          </>
-                        )}
-                      </View>
-                    ) : null}
-                  </View>
+                    </Pressable>
+                    <Pressable onPress={() => go(step)} accessibilityRole="button" style={styles.open}>
+                    <View style={styles.words}>
+                      <Text className={done ? "text-theme-neutrals-400 text-[15px]" : "text-white text-[15px] font-semibold"}>{title}</Text>
+                      {step.id === nextStepId ? (
+                        <Text className="text-theme-neutrals-400 text-[13px] leading-5 mt-0.5">
+                          {t(`onboarding.steps.${step.id}.body`)}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Icon name="ChevronRight" size={16} color={colors.neutrals[400]} />
+                    </Pressable>
                 </View>
+                {step.id === rated ? (
+                  <View style={styles.rating}>
+                    <Text className="text-theme-neutrals-400 text-[13px] flex-1">
+                      {state.rating ? t("onboarding.rating.thanks") : t("onboarding.rating.question")}
+                    </Text>
+                    {state.rating ? null : (
+                      <>
+                        <TouchableOpacity
+                          accessibilityLabel={t("onboarding.rating.easy")}
+                          onPress={() => onboarding.rate(step.id, "easy")}
+                          hitSlop={RATING_SLOP}
+                        >
+                          <Icon name="ThumbsUp" size={18} color={colors.neutrals[400]} />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          accessibilityLabel={t("onboarding.rating.hard")}
+                          onPress={() => onboarding.rate(step.id, "hard")}
+                          hitSlop={RATING_SLOP}
+                        >
+                          <Icon name="ThumbsDown" size={18} color={colors.neutrals[400]} />
+                        </TouchableOpacity>
+                      </>
+                    )}
+                  </View>
+                ) : null}
               </View>
             );
           })}
-
-          {complete ? (
-            <View className="self-start rounded-md bg-white/10 border border-white/20 px-2 py-1 mb-3 flex-row items-center">
-              <Icon name="Trophy" size={11} color={colors.neutrals[200]} />
-              <Text className="text-white/75 text-[10px] font-semibold ml-1">
-                {t("onboarding.checklist.chip")}
-              </Text>
-            </View>
-          ) : null}
 
           <TouchableOpacity
             onPress={() => {
@@ -202,7 +158,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
               onClose();
             }}
             activeOpacity={0.7}
-            className="items-center py-3 mb-2"
+            className="items-center py-3 mb-2 mt-1"
           >
             <Text className="text-theme-neutrals-500 text-sm">
               {t("onboarding.checklist.dismiss")}
@@ -213,5 +169,14 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
     </GlassModal>
   );
 };
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center" },
+  open: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14, minHeight: 52, paddingVertical: 12, paddingLeft: 14 },
+  words: { flex: 1, minWidth: 0 },
+  tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.6)", alignItems: "center", justifyContent: "center" },
+  tickOn: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
+  rating: { flexDirection: "row", alignItems: "center", gap: 18, paddingLeft: 38, paddingRight: 2, paddingBottom: 12 },
+});
 
 export default GettingStartedSheet;

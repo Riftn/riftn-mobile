@@ -103,7 +103,7 @@ const CrossPostPicker: React.FC<{ onManage: () => void }> = ({ onManage }) => {
               onPress={() => selectCrossPostAccount(wallet, a.id, !on)}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
-              className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full"
+              className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg"
               style={{
                 borderWidth: 1,
                 borderColor: on ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
@@ -120,7 +120,7 @@ const CrossPostPicker: React.FC<{ onManage: () => void }> = ({ onManage }) => {
         <TouchableOpacity
           onPress={onManage}
           accessibilityRole="button"
-          className="px-2.5 py-1 rounded-full"
+          className="px-2.5 py-1 rounded-lg"
           style={{ borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.2)" }}
         >
           <Text className="text-theme-neutrals-400 text-xs">{t("multiPost.manage")}</Text>

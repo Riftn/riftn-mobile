@@ -50,7 +50,7 @@ const EmailLoginFlow: React.FC<EmailLoginFlowProps> = ({
     const value = email.trim();
     if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       setEmailError(value
-        ? t("loginModal.invalidEmail", "Please enter a valid email address")
+        ? t("loginModal.invalidEmail", "Enter a valid email address")
         : t("loginModal.emailPlaceholder", "Please enter your email address"));
       inputRef.current?.focus();
       onExpand?.(containerRef.current);

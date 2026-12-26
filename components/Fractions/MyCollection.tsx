@@ -11,6 +11,7 @@
  */
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
@@ -220,9 +221,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   }
 
   const loader = (
-    <View style={styles.loader}>
-      <DeHubLoader size={48} />
-    </View>
+    <PageContentSkeleton section shape="tiles" count={4} />
   );
   // A list that could not be read says so, with a way to try again, instead
   // of passing for an empty one.
@@ -402,7 +401,6 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   pad: { paddingHorizontal: 16 },
-  loader: { alignItems: "center", paddingVertical: 32 },
   created: { gap: 10 },
   none: { alignItems: "center", gap: 6, paddingVertical: 28, paddingHorizontal: 20 },
   noneText: { color: "#D4D4D8", fontSize: 13, textAlign: "center" },

@@ -283,7 +283,7 @@ function Choice({ label, active, onPress }: { label: string; active: boolean; on
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: active }}
       onPress={onPress} style={{
-        paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 22,
+        paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 10,
         backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.07)',
       }}>
       <Text style={{ color: active ? '#101014' : '#A1A1AA', fontWeight: '600', fontSize: 13, textDecorationLine: active ? 'underline' : 'none' }}>{label}</Text>

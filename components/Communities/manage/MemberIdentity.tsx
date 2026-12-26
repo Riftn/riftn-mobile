@@ -13,8 +13,8 @@ import React from "react";
 import { View } from "react-native";
 import { FeedCardHeader } from "../../Home/FeedCardHeader";
 import { getAvatarUrl, getBadgeUrlFor } from "../../../libs/misc";
-import { shortWallet } from "../../../hooks/useCommunityAdmin";
 import type { AccountSummary } from "../../../services/user.service";
+import { personName } from "../../../libs/person-name";
 
 const AVATAR_SIZE = 32;
 
@@ -29,7 +29,7 @@ interface Props {
 
 export function MemberIdentity({ address, identity, children, trailing }: Props) {
   const username = identity?.username?.trim() || undefined;
-  const displayName = identity?.displayName?.trim() || username || shortWallet(address);
+  const displayName = personName(identity);
   const avatar = getAvatarUrl(identity?.avatarImageUrl || "");
   const badgeImage = identity ? getBadgeUrlFor(identity) : undefined;
 

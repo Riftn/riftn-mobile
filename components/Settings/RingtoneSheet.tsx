@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import Slider from "@react-native-community/slider";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
@@ -357,17 +358,17 @@ function SongList({ preview, busy, onPick, onFail }: { preview: Preview; busy: b
         contentContainerStyle={styles.pad}
         onEndReachedThreshold={PAGE_LEAD}
         onEndReached={() => { if (songs.hasNextPage && !songs.isFetchingNextPage) void songs.fetchNextPage(); }}
-        ListEmptyComponent={(
+        ListEmptyComponent={songs.isLoading ? <PageContentSkeleton section round count={7} style={{ paddingHorizontal: 0, paddingVertical: 12 }} /> : (
           <View style={styles.note}>
-            {songs.isLoading ? <ActivityIndicator color="#A1A1AA" /> : songs.isError ? (
+            {songs.isError ? (
               <>
-                <Text style={styles.help}>{t("common.failedToLoad", "Failed to load")}</Text>
+                <Text style={styles.help}>{t("common.failedToLoad", "Couldn't load")}</Text>
                 <PrimaryButton neutral title={t("common.retry", "Retry")} onPress={() => void songs.refetch()} />
               </>
             ) : <Text style={styles.help}>{t("ringtone.noMusic")}</Text>}
           </View>
         )}
-        ListFooterComponent={songs.isFetchingNextPage ? <View style={styles.note}><ActivityIndicator color="#A1A1AA" /></View> : null}
+        ListFooterComponent={songs.isFetchingNextPage ? <PageContentSkeleton section round count={1} style={{ paddingHorizontal: 0, paddingVertical: 12 }} /> : null}
         renderItem={({ item: song, index }) => (
           <View style={[row, index > 0 && styles.hairline]}>
             <PlayDot on={playing === song.key} onPress={() => { if (playing === song.key) stop(); else void play(song.key, () => ({ uri: song.url }), onFail); }}

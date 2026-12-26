@@ -136,19 +136,13 @@ export function RulesTab({ community, membership }: RulesTabProps) {
           <Text className="text-white text-sm font-medium">
             {t("communities.manage.rulesTitle", { defaultValue: "Community rules" })}
           </Text>
-          <Text className="text-zinc-400 text-xs">
-            {t("communities.manage.rulesCount", {
-              used: rules.length,
-              max: MAX_RULES,
-              defaultValue: "{{used}} of {{max}}",
-            })}
-          </Text>
+          <CharCount className="text-zinc-400 text-xs" length={rules.length} max={MAX_RULES} />
         </View>
 
         {rules.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
             {t("communities.manage.rulesEmpty", {
-              defaultValue: "No rules yet. Add the first one below.",
+              defaultValue: "No rules yet",
             })}
           </Text>
         ) : (
@@ -251,12 +245,10 @@ export function RulesTab({ community, membership }: RulesTabProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    padding: 14,
-    marginBottom: 10,
+    paddingBottom: 14,
+    marginBottom: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255,255,255,0.1)",
   },
   input: {
     flex: 1,

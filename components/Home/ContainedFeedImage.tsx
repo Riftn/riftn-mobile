@@ -11,7 +11,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedBleed } from "./feedBleed";
 import AltTextBadge from "./AltTextBadge";
-import { photoOnHand, PhotoShownContext, rememberPhoto } from "../../libs/photos-on-hand";
+import { photoOnHand, PhotoShownContext, rememberPhoto, rememberPhotoSize } from "../../libs/photos-on-hand";
 
 interface ContainedFeedImageProps {
   uri: string;
@@ -158,6 +158,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           made that visible as square photo corners inside a rounded bento.
           Clip in a plain View using the exact radius the card uses instead. */}
       <View
+        onLayout={fills || tallCrop ? undefined : event => rememberPhotoSize(uri, event.nativeEvent.layout.width, event.nativeEvent.layout.height)}
         style={{
           width: ownColumn ? "100%" : dimensions.width,
           height: flows ? "100%" : dimensions.height,
@@ -193,7 +194,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
         {drawBitmap && status === 'loading' && !copy && <LateSpinner />}
         {drawBitmap && status === 'failed' && <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')}
-            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 22 }}
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 10 }}
             onPress={event => { event.stopPropagation(); setResult(undefined); setAttempt(n => n + 1); }}>
             <Text style={{ color: '#fff' }}>{t('common.retry')}</Text>
           </Pressable>

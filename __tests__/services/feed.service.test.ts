@@ -74,7 +74,7 @@ describe('services/feed.service', () => {
 
     it('wraps API errors', async () => {
       mockPost.mockRejectedValueOnce(new Error('API down'));
-      await expect(savePost(1)).rejects.toThrow('Failed to save post');
+      await expect(savePost(1)).rejects.toThrow("Couldn't save post");
     });
   });
 

@@ -303,7 +303,7 @@ const OwnTokenComingSoonCard: React.FC = () => {
               <Text style={styles.symbol}>$RIFT</Text>
               <Text style={styles.name} numberOfLines={1}>{OWN_TOKEN_NAME}</Text>
               <View style={styles.soonBadge}>
-                <Text style={styles.soonBadgeText}>{t('hero.comingSoon', 'Coming Soon')}</Text>
+                <Text style={styles.soonBadgeText}>{t('hero.comingSoon', 'Coming soon')}</Text>
               </View>
             </View>
             <Text style={styles.soonTitle}>{t('tokenLaunch.riftTitle', '$RIFT on-chain launch')}</Text>

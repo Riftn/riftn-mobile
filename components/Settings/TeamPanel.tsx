@@ -282,9 +282,9 @@ function MemberCard({ member, onSaved }: { member: TeamMemberRow; onSaved: (next
   const status = member.status === 'invited' ? t('teamAccess.invitedStatus', 'Invite sent') : roleCopy(t, member.role).title;
 
   return (
-    <View className="rounded-xl border border-theme-neutrals-700/60 bg-theme-neutrals-800/50 mb-2" testID={`team-member-${member.username || member.address}`}>
+    <View className="border-b border-white/[0.06]" testID={`team-member-${member.username || member.address}`}>
       <TouchableOpacity onPress={() => setOpen((v) => !v)} activeOpacity={0.7} accessibilityState={{ expanded: open }}>
-        <View className="flex-row items-center p-3">
+        <View className="flex-row items-center py-3">
           <Face person={member} />
           <View className="w-3" />
           <PersonLine person={member} extra={status} />
@@ -297,7 +297,7 @@ function MemberCard({ member, onSaved }: { member: TeamMemberRow; onSaved: (next
         </View>
       </TouchableOpacity>
       {open && (
-        <View className="px-3 pb-3 pt-3 border-t border-white/[0.06]">
+        <View className="pb-3">
           <RolePicker
             value={member.role}
             disabled={busy}
@@ -490,7 +490,7 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
           <Text className="text-theme-neutrals-400 text-[13px]">{t('teamAccess.noDrafts', 'No drafts waiting.')}</Text>
         ) : (
           items.map((draft) => (
-            <View key={draft.id} className="rounded-xl border border-theme-neutrals-700/60 bg-theme-neutrals-800/50 p-3 mb-2">
+            <View key={draft.id} className="border-b border-white/[0.06] py-3">
               <View className="flex-row items-center mb-2">
                 <Face person={draft.author} size={24} open />
                 <Text className="text-theme-neutrals-400 text-[13px] ml-2" numberOfLines={1}>

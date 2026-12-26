@@ -5,6 +5,7 @@ import { RecentActionsTab } from '../../components/Communities/manage/RecentActi
 
 let mockAllowed = true;
 const mockIdentityBatch = jest.fn();
+jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (options: Record<string, unknown>) => options.ios ?? options.default },

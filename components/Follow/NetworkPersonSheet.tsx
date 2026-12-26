@@ -121,7 +121,7 @@ export default function NetworkPersonSheet({
   };
 
   return (
-    <GlassModal visible={!!person} onClose={onClose} presentation="bottom" maxHeight="85%" scrollable>
+    <GlassModal visible={!!person} onClose={onClose} onBack={view !== "menu" ? () => setView("menu") : undefined} presentation="bottom" maxHeight="85%" scrollable>
       {user ? (
         <View className="pb-4">
           {/* Who this is about. */}

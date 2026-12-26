@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Köpürjik reňki",
     "allTitle": "Ähli söhbetdeşlikler üçin köpürjik reňki",
-    "allHint": "Her söhbetdeşlikde öz habarlaryňyzy reňkleýär. Söhbetdeşligiň öz reňki henizem öňde durýar.",
     "resetTheme": "Temanyň adaty reňkine gaýtar"
   },
   "netError": {"friendly": "Baglanyşyk meselesi. Internetiňizi barlaň we täzeden synanyşyň."},
@@ -2263,7 +2262,7 @@
     "aa2c45a2661e": "Sinhron sesli has çalt Kling hereketi",
     "aa86f8f06a80": "Soçalist",
     "ab9ea682af4e": "Asl dil",
-    "abfe6d40e5fc": "Söýgi-söýgi",
+    "4dfe412f5171": "Söýgi-söýgi",
     "ad2cbb28a08f": "Diňe Saýlan",
     "adad75f48d49": "Otrisatel ses (Downvote)",
     "ae16d3d53b5c": "/Edit",
@@ -3449,14 +3448,6 @@
     "extractDataDesc": "Ähli maglumatlaryňyzyň nusgasyny göçürip almak",
     "download": "Göçürip almak",
     "dataExportSubmitted": "Eksport haýyşy iberildi.",
-    "geoBlocking": "Geografiki petiklemek",
-    "geoBlockingDesc": "Belli ýurtlardaky ulanyjylaryň mazmunyňyzy görmegini petiklemek",
-    "selectCountries": "Petiklejek ýurtlaryňyzy saýlaň...",
-    "countryBlocked": "ýurt petiklendi",
-    "countriesBlocked": "ýurt petiklendi",
-    "blockCountries": "Ýurtlary petiklemek",
-    "searchCountries": "Ýurtlary gözlemek...",
-    "noCountriesFound": "Ýurt tapylmady",
     "theme": "Mowzuk",
     "layout": "Ýerleşdiriş",
     "media": "Mediýa",
@@ -3496,8 +3487,6 @@
     "autoPlay": "Awtomatik oýnamak",
     "autoplayPausePrompt": "Awtomatik oýnatmak sazlamasy",
     "autoPlayDesc": "Wideolary awtomatik oýnamak",
-    "autoPlayMuted": "Awtomatik oýnatmany sessiz başla",
-    "autoPlayMutedDesc": "Özbaşdak oýnaýan wideolar hemişe sessiz başlaýar",
     "showAnimations": "Animasiýalary görkezmek",
     "showAnimationsDesc": "Ýumşak geçişleri açmak",
     "coinPlacement": "Teňňäniň ýeri",
@@ -3574,10 +3563,6 @@
     "note": "Bellik",
     "loginDescription": "Hasabyňyza girmek we dolandyrmak üçin giriň.",
     "account": "Hasap",
-    "activeChain": "Işjeň zynjyr",
-    "activeChainDesc": "Ýüklemeler, balanslar we amallar üçin ulanyljak toru saýlaň.",
-    "chainSwitchUnavailable": "Zynjyr çalşygy köp zynjyr goldawyny tamamlanyp gutarýança wagtlaýynça elýeterli däl. Biziň bilen galyp, täzelikleriň habarçysy boluň!",
-    "chainActive": "Işjeň",
     "gasSponsorship": "Gaz sponsorlygy",
     "gasActive": "Işjeň",
     "gasOff": "Öçük",
@@ -3587,7 +3572,6 @@
     "dataSaverDesc": "Surat we wideonyň ulanylyşyny azaldyň",
     "highQualityImages": "Ýokary hilli suratlar",
     "highQualityImagesDesc": "Elmydama asyl nusgalary ýükle. Doly ekran eýýäm şeýle edýär",
-    "comingSoon": "Gysga wagtdan",
     "accountPrivacy": "Hasap privacy",
     "accountPrivacyDesc": "Hususy hasap, yzdaşlaryňyzy gizle",
     "activeSessions": "Işjeň sessiýalar",
@@ -3871,7 +3855,6 @@
       "hintDeny": "Bu habary berjaý edýän AI sistemasy we krawler ses, sanat we ýazgylaryňyzda tälim bermezligi haýyş edýärler. Sinyaly äsgermezlik edýän krawler ony saklamaýarlar.",
       "saved": "Öwrenme terjimesi halas boldy"
     },
-    "chainIdLabel": "Zynjyr ID: {{id}}",
     "exportPkConfirmPhrase": "DÜŞÜNÝÄRIN",
     "exportPkCopy": "Hususy açary göçüriň",
     "e2eAutomatic": "Awtomatiki",
@@ -6061,7 +6044,6 @@
     "loadFailed": "Akymlaryňyzy ýüklemek başartmady. Synanyşmak üçin aşak süýräň.",
     "mobileIntro": "Akymlar webdäki kanwada gurulýar we işledilýär. Bu ýerde akymlaryňyzy okap, paýlaşyp, atlandyryp we tertipläp bilersiňiz.",
     "mobileIntroReadOnly": "Akymlaryňyzy okap, paýlaşyp, atlandyryp we tertipläp bilersiňiz.",
-    "newFlowOnCanvas": "Kanwadaky täze akym",
     "noFlows": "Akymlaryňyz heniz ýok.",
     "node": "Düwün",
     "nodeCount_one": "{{count}} düwün",
@@ -6084,7 +6066,6 @@
     "audioSavePending": "Ses taýýar, ýöne onuň şahsy kitaphana ýatda saklanmagy garaşylýar. Ony almak üçin dowam ediň.",
     "freeResultUnknown": "Mugt meseläniň jogaby kesildi. Ol awtomatik gaýtadan iberilmez. Mugt meseläni gaýtala saýlaň, soňra dowam ediň; tölegiňiz we beýleki işleriňiz saklanýar.",
     "formAuthor": "Akymy üýtget",
-    "formAuthorHint": "Görnüşli girişler bilen akym guruň. Ony şu ýerde ýatda saklaň ýa-da web kanwasynda tertipläň.",
     "chooseSavedMedia": "Ýatda saklanan media saýla",
     "model": "Model",
     "formInput": "Giriş: {{handle}}",
@@ -7106,7 +7087,6 @@
       "rightNotHeld": "Sen bu hakyňy özüňe bermeýärsiň",
       "customTitle": "Adat ady",
       "customTitlePlaceholder": "Admin",
-      "customTitleHint": "Öňki Admin tagmasynyň ýerine görkezilýär.",
       "saveChanges": "Özgertmeleri Gaýd Et",
       "promote": "Öwret",
       "tabs": {
@@ -7168,7 +7148,6 @@
       "muteTitle": "{{name}}-niň sesini öçüriň",
       "banTitle": "{{name}}-ni gadagan ediň",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} / {{max}}",
       "moveRuleUp": "Düzgüni ýokaryk göter",
       "moveRuleDown": "Düzgüni aşak at",
       "deleteRule": "Düzgüni aýyr",
@@ -7256,7 +7235,6 @@
       "inviteExpiryLabel": "Bitirenler",
       "inviteLimitLabel": "Üyelik çägi",
       "inviteRequireApproval": "Admin tassyklamagy zerur",
-      "inviteRequireApprovalHint": "Bu baglanyşygy ulanýan adamlar goşulmanka tassyklanmaly.",
       "createLink": "Baglanyşyk döretmek",
       "noInvites": "Heniz çakylyk baglanyşygy ýok. Adamlary göni çagyrmak üçin biri dörediň.",
       "permissionsUpdated": "Iýzalar täzelendi",
@@ -7270,10 +7248,7 @@
         "fifteenMinutes": "15 dəqiqə",
         "oneHour": "1 sagat"
       },
-      "slowModeOffHint": "Agzalar gijikdirmezden hat iberip bilerler.",
-      "slowModeOnHint": "Agzalar her {{label}} bir hat iberip biler. Adminler muňa degişli däl.",
       "defaultPermissions": "Awtomatiki agza iýzalary",
-      "defaultPermissionsHint": "Admin hukugy başgaça aýtmasa, hemmeler näme edip bilýär.",
       "slowModeTitle": "Ýuwaş mod",
       "log": {
         "verbs": {
@@ -7395,7 +7370,6 @@
       "cleared": "Her kes ýene goşulyp biler",
       "saveFailed": "Eýe düzgünini ýatda saklap bolmady",
       "title": "Diňe eýeler",
-      "explain": "Diňe bu tokeni saklaýan gapjyklar goşulyp we çatlaşyp biler. Kimdir biri goşulanda balanslar zynjyrdan okalýar.",
       "which": "Token",
       "dehubTokens": "Riftn tokenleri",
       "otherToken": "Başga token",
@@ -7410,18 +7384,11 @@
       "bannedWords": "Yasaklı sözcükler",
       "floodMax": "{{count}} habarları",
       "saved": "Saklanan",
-      "wordCount": "{{count}} sözler",
       "title": "Awto-moderasiýa",
-      "hint": "Habary hiç kim görmänkä bloklaýar we iberijä sebäbini aýdýar. Eýeler we administratorlar hiç haçan bloklanmaýar.",
-      "enabled": "Awto-moderasiýa açyk",
-      "bannedWordsHint": "Her setirde ýa-da otur bilen biri. Diňe doly sözler, s.c.a.m ýaly aralykly ýazylyşlar hem tutulýar.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Baglanyşyklary blokla",
-      "blockLinksHint": "Daşarky baglanyşyklar we Telegram/Discord çakylyklary. Riftn baglanyşyklary işlemegini dowam etdirýär.",
       "repeats": "Gaýtalamalary blokla",
-      "repeatsHint": "Kimdir biriniň 10 minudyň içinde şol bir setiri ýene ibermegini saklaýar.",
       "flood": "Anti-flud",
-      "floodHint": "Her adam üçin her {{seconds}}s-da iň köp {{max}} habar.",
       "noAccess": "Bu sazlamalary diňe eýe we administratorlar üýtgedip bilýär.",
       "saveFailed": "Ýatda saklap bolmady. Gaýtadan synanyşyň.",
       "saveWords": "Sözleri ýatda sakla",
@@ -7443,10 +7410,8 @@
     "changeBanner": "Banneri üýtget",
     "changeAvatar": "Suraty üýtget",
     "buyBot": {
-      "title": "Satyn alyş boty",
       "any": "Islendik möçber",
       "enabled": "Satyn alyş duýduryşlaryny goý",
-      "hint": "Her ${{symbol}} satyn alşyny bolanyndan takmynan bir minut soň bu çata goýýar.",
       "minUsd": "Goýmak üçin iň kiçi satyn alyş",
       "noToken": "Topar sözbaşysyndan token baglaň (üýtget, soňra Ticker) we her satyn alyş bu çatda görüner.",
       "unsupported": "${{symbol}} satyn alyş botunyň entek yzarlamaýan zynjyrynda ýa-da howuz görnüşinde. Goldanylýanlar: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism we Avalanche (Uniswap v2/v3 görnüşli howuzlar)."
@@ -11127,16 +11092,12 @@
     },
     "checklist": {
       "title": "Başlamak",
-      "subtitle": "Riftn-da özüňizi ýerleşdirmek üçin birnäçe gysga ädim.",
       "progress": "{{done}} -dan {{total}} tamamlandy",
-      "go": "Meni alyp bar",
       "done": "Tamamlanan diýip belläň",
-      "skip": "Bu ädimiňizi geçiň",
       "dismiss": "Başlamak ädimlerini gizle",
       "reopen": "Görkezmäni aç",
       "finishedTitle": "Bu hemmesi — gowy tamamlandy.",
-      "finishedBody": "Her ädimiň nähili geçenini bize aýdanyňyz üçin sag boluň. Jogaplaryňyz göni ony gurluşykçylara barýar.",
-      "chip": "Başlamak"
+      "finishedBody": "Her ädimiň nähili geçenini bize aýdanyňyz üçin sag boluň. Jogaplaryňyz göni ony gurluşykçylara barýar."
     },
     "rating": {
       "question": "Bu aňsat boldumy?",
@@ -11524,7 +11485,6 @@
     "app": {
       "newDesign": "Täze dizaýn",
       "yourDesigns": "Dizaýnlaryňyz",
-      "noDesigns": "Döreden dizaýnlaryňyz şu telefonda saklanýar we şu ýerde görünýär.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Hekaýa",
       "aspectPost": "Ýazgy",
@@ -15824,13 +15784,9 @@
     "unsaved": "Ýatda saklanmadyk üýtgeşmeler",
     "controls": {
       "title": "Tizden seret",
-      "intro": "Her bir üýtgeşik her kes üçin saklanýar, siz ony yzyna öwrüp barýançaňyz, ulagda we OBS-de.",
       "alertsPaused": "Ägälikleri sakla",
-      "alertsPausedHint": "Ekranda hiç hili sowgat, yzygiderli ýa-da düzgünli duýduryş ýok. Çatmaçlar, maksatlar we çatmaçlar dowam edýär.",
       "soundsMuted": "Ýuwaş duýduryş sesleri",
-      "soundsMutedHint": "Siziň kanunlaryňyz sesleri çalmagy bes edýär.",
       "readAloudMuted": "Sesli okamakdan saklaň",
-      "readAloudMutedHint": "Hediýeler we düzgünler indi okalmaýar.",
       "failed": "Bu üýtgeşik üýtgemeýär, ýene synanyň."
     },
     "polls": {
@@ -15857,7 +15813,6 @@
       "ended": "Saýlama ýapyldy",
       "votes_one": "{{count}} ses",
       "replaceHint": "Täze seslenme başlanda, açylýan seslenme ýapylýar.",
-      "widgetHint": "Öňki saýlamalaryňyzy görkeziň. Riftn-da seredýänler seslenmek üçin bir saýlama tapýarlar; OBS-de adamlara {{command}} we gürrüňdeşlik sanyny ýazmagy haýyş edýärler.",
       "sample": {
         "a": "Täze bir zat",
         "b": "Gel ýene, gel meniň favoritim",
@@ -15865,11 +15820,8 @@
       }
     },
     "title": "Öýlü Studio",
-    "subtitle": "Siziň akmalaryňyz üçin duýduryşlar we widgetler",
-    "intro": "Bu ýerde goşýan ähli zatlar Riftn-da her bir seredýän üçin akmalaryňyzda görünýär - siz telefonyňyzdan, brauzerinizden, tutýan kartyňyzdan ýa-da kodlaýjydan direlseňiz-de.",
     "open": "Öýlü stúdio aç",
     "settingsLinkTitle": "Alarmlar we widgetler",
-    "settingsLinkBody": "Öňki ýaly, siz hem öz akmalaryňyzda duýduryşlar, maksatlar we başgalar bilen meşgullanýarsyňyz.",
     "preview": "Öwren",
     "landscape": "Landşaýp",
     "portrait": "Resim",
@@ -15881,7 +15833,6 @@
     "visible": "Garawul diňi we Garawul diňi",
     "remove": "Widgeti Çykar",
     "settings": "Saýlamalar",
-    "selectHint": "Bulary üýtgetmek üçin bir widget saýlaň.",
     "noSettings": "Bu widgetde gurulmak üçin hiç zat ýok.",
     "test": "Alarmlar",
     "testHint": "Bu ýerde we başga hiç ýerde synalýan duýduryşlar oýnaýar. Paraşallar ony hiç haçan görmediler.",
@@ -15923,30 +15874,6 @@
       "streamer_level": "Streamer derejesi",
       "tip_jar": "Hediýe küýzesi"
     },
-    "hints": {
-      "spin_wheel": "Kanunlaryňyzyň tigirleri nirede döwülýär",
-      "poll": "Her bir saýlama üçin bir seslenme tugmasy bilen",
-      "tip_alert": "Ol her bir çüýreçini, her bir çüýreçini,",
-      "follow_alert": "Her täze şägirdi görkez",
-      "subscribe_alert": "Ähli täze abonentleri görkez",
-      "share_alert": "Kimdir biri seniň akymyňy paýlaşanda görkeziň",
-      "join_alert": "Her kes gelende hoşgeldin",
-      "goal_bar": "Ýolbaşçylyk maslahatynyň (Ýolbaşçylyk maslahaty)",
-      "top_supporters": "Seniň iň beýik çopanlaryň bu çopan",
-      "viewer_count": "Bu ýerde näçe adam görýär",
-      "text": "Çykyş haty ýa-da aşakdaky üçünji hat",
-      "frame": "Seniň akymyň daş-töwereginde",
-      "stream_timer": "Biz ýene-de näçe wagt ýaşap bileris?",
-      "reaction_counter": "Öwrenýän her bir reaksiýany hasapla",
-      "event_feed": "Soňky sowgatlar, şägirtler, abonentler we siziň habaryňyzy paýlaýan adamlar",
-      "chat_box": "Çat habarlaryny ekranda görkeziň",
-      "ticker": "Öz metiniňizden bir hat ekranda ýaýradylýar",
-      "rule_alert": "Kanunlaryňyzyň duýduryşlary nirede görünýär",
-      "subathon_timer": "Hediýeler, yzyna eýermek we ýazylanlary yzyna çekmek",
-      "points_board": "Seniň iň gowy diňleýjileriň seredýän we sowgat berýän ýerleri bilen",
-      "streamer_level": "Siziň akmaç derejäňiz we hepdede bir gezek, profilyňyzdan",
-      "tip_jar": "Bir çuwal pully sowgatlar ýaly dolup-daşýar"
-    },
     "fields": {
       "banner": "Baner",
       "style": "Şablony",
@@ -15985,12 +15912,9 @@
     "obs": {
       "title": "OBS ile kullanýlýr",
       "connected": "OBS baýly",
-      "notConnected": "OBS baýly deyil",
       "showIn": "Sizdiñ widgetlarýnýzý görüntüleyýn",
       "inApp": "Riftn uýgulamasýnda",
-      "inAppHint": "Her seýirçiň uýgulamasý, akýmýnýz üstüne çýkarýr. Telefonýnýz, tarayyçy, yakalaýyýçy aýgýt ýa da OBSdan işleýer, sizge üçün üçün ödemeýer.",
       "inVideo": "Menim videoýmda (OBS)",
-      "inVideoHint": "OBS, onlarý sizdiñ resýmýnýza ýakýp, öyleki onlar akýmýnýzýn yanygýnda ýa da akýmýnýzý izleyýen her yerde görünýr.",
       "warnDoubles": "Sizdiñ OBS üstü katmaný baýly, amma widgetlarýnýz da Riftn uýgulamasýnda görüntülenýp izleyýçiler her xabarý iki defa görýr.",
       "switchToVideo": "Videoýmda onlarý görüntüleyýn ýa da",
       "warnNoObs": "OBS-iň hiç hili üstünligi şu wagt baglanyşykly däl. Siz brauzeriniň manysyny goşýançaňyz, seredýänler widgetleriňizi görmezler.",
@@ -16010,7 +15934,6 @@
       "placeholdersLive": "Tekstiňizde {name}, {title} we {link} ulanyň: adyňyz, ýaýlymyň ady we tomaşa etmek üçin baglanyşyk.",
       "test": "Synag",
       "title": "Kanunlar",
-      "intro": "Eger siz akmaňyzda bir zat bolanda, Riftn saýlan zadyňyzy edýär: duýduryş görkezip, ses çalýar, sesli bir zat okaýar, gürrüňdeşligiňizi goýýar ýa-da Discord-a habar berýär.",
       "add": "Ol bir düzgüni goýdy",
       "limit": "Siz {{count}}Rulesçäkine ýetdiňiz.",
       "loadFailed": "Dur, aýyplama haty taýýar däl. Sahypa täzeden täzeden synalýar.",
@@ -16109,19 +16032,16 @@
     "moderation": {
       "unban": "Gadagançylygy aýyr",
       "title": "Çat moderasiýasy",
-      "intro": "Ähli akmalaryň astynda gürrüňdeşlik üçin düzgünler. Olar hiç haçan Riftn-yň esasy gürrüňine ýetmeýärler: siz bu ýerde gadagan edýän adam başga ýerlerde gürleşip biler.",
       "loadFailed": "Siziň moderasiýa guramalaryňyz ýüklenip bilmedi. Sahypa täzeden täzeden synalýar.",
       "save": "Çat kadalaryny Gaýd Et",
       "saved": "Çat kadalary halas boldy.",
       "saveFailed": "Bu ýagdaýda, çäreler listelenip bolmaýar.",
       "slowMode": "Ýuwaş mod",
-      "slowModeHint": "Her bir seredýän adam habarlaryň arasyndaky wagtyny näçe wagt garaşýar? Siz we moderatorlar hiç haçan garaşmaň.",
       "off": "Çyk",
       "seconds_one": "{{count}} ikinji",
       "seconds_other": "{{count}} sekunda",
       "followersOnly": "Diňe diňleýjiler",
       "subscribersOnly": "Diňe ýazylanlar",
-      "subscribersOnlyHint": "Diňe yzyna eýerenler.",
       "bannedWords": "Gadagan edilen sözler",
       "bannedWordsHint": "Commas bilen aýrylyş. Bir sözüň hatyny harp bilen ýazmak onuň töwereginde tapylmaýar.",
       "wordAction": "Kimdir biri ony ulananda",
@@ -16153,7 +16073,6 @@
     },
     "subathon": {
       "title": "Subaton",
-      "intro": "Siziň akyşyňyzda bir hasabat. Her bir sowgat, yzygiderli we ýazylan sowgat wagtyňy artdyrýar, şonuň üçin otagyň ýaşaýşyny sakla.",
       "secondsPerThousand": "Her 1000 tokenlar üçin bir saniyelik goşmaça",
       "secondsPerFollow": "Galyberse-de, ikinji gezek",
       "secondsPerSubscribe": "Sekundlar her bir imza üçin goşuldy",
@@ -16165,14 +16084,12 @@
       "stop": "Dur",
       "addFive": "5 minutyň dowamynda",
       "removeFive": "Bäş minutdan soň",
-      "failed": "Ol ýene-de şeýle dolanyp gelýär.",
-      "widgetHint": "Siz öz subatonlaryňyzyň sanyny görkeziň. Muny Live Studio-da Subathon panelinden başlaň."
+      "failed": "Ol ýene-de şeýle dolanyp gelýär."
     },
     "points": {
       "title": "Wepaly diňleýjiler",
       "intro": "Görýänler sizi görýän her bir minut üçin bir we beren her 100 tokenlar üçin bir dereje gazanýarlar. Çat we reaksiýalar hiç zat etmeýär, şol sebäpli pikirleri ösdürmek mümkin däl.",
-      "empty": "Hany, hiç hili pikir ýok. Olar adamlar seredip, sowgat hökmünde gurulýar.",
-      "widgetHint": "Bu listany akyşda görkezmek üçin wepaly diňleýjiler widgetini goşyň."
+      "empty": "Hany, hiç hili pikir ýok. Olar adamlar seredip, sowgat hökmünde gurulýar."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16188,7 +16105,6 @@
         "connecting": "Birikdirilýär"
       },
       "title": "Multiýaýlym ugurlary",
-      "intro": "Riftn-da bir gezek göni ýaýlyma çykyň, biz ýaýlymyňyzy şu ýerde açylan her platforma mugt iberýäris. Göni ýaýlyma çykanyňyzdan birnäçe sekuntda başlaýar.",
       "add": "Ugur goş",
       "empty": "Entek ugur ýok. Twitch, YouTube, Kick ýa-da islendik RTMP serweri goşuň.",
       "server": "Serwer URL",
@@ -16711,7 +16627,6 @@
       "day": "Gün",
       "month": "Aý",
       "year": "Ýyl",
-      "sub": "Doglan günüňiz gizlin galýar. Görnüş saýlaň, ony islendik wagt üýtgedip bilersiňiz.",
       "birthday": "Doglan senesi",
       "pick": "Doglan günüňizi saýlaň",
       "invalid": "Doly doglan senäňizi giriziň.",
@@ -16720,12 +16635,10 @@
     },
     "name": {
       "title": "Ady",
-      "placeholder": "Ady",
-      "sub": "Bu adamlaryň ýazgylaryňyzda görýän ady."
+      "placeholder": "Ady"
     },
     "card": {
       "name": "Ady",
-      "followers": "şägirtler",
       "interests": "Gyzyklanmalaryňyz",
       "following": "yzarlaýar"
     },
@@ -16752,33 +16665,25 @@
     "preview": "Koʻrish",
     "username": {
       "title": "@ulanyjy adyňyz",
-      "sub": "Harplar, sanlar we aşaky çyzyklar. Ony soňra üýtgedip bilersiňiz.",
       "yours": "@{{name}} siziňki"
     },
     "photo": {
       "title": "Suratyňyz",
-      "sub": "Hökman däl. Adamlar ýüzleri has çalt yzarlaýarlar.",
       "choose": "Surat saýla",
       "change": "Başgasyny saýla"
     },
     "interests": {
-      "title": "Gyzyklanmalaryňyz",
-      "sub": "Iň az 3 saýlaň. Olar kategoriýalaryňyzda birinji durýar."
+      "title": "Gyzyklanmalaryňyz"
     },
     "people": {
       "title": "Adamlaryňyz",
-      "sub": "Yzarlamak üçin basyň. Olaryň ýazgylary Yzarlaýanlar lentaňyzy doldurýar.",
-      "empty": "Häzir teklip ýok. Gözle bölüminde tapmak üçin has köp adam bar.",
       "followers": "{{count}} yzarlaýjy"
     },
     "done": {
-      "title": "Gowy görünýär, {{name}}",
-      "sub": "Şu günden her kes bu karty görýär.",
-      "eyebrow": "Profil işjeň"
+      "title": "Gowy görünýär, {{name}}"
     },
     "enter": "Riftn-a gir",
     "pickMore": "Ýene {{count}} saýlaň",
-    "cardHint": "Adamlar sizi şeýle görer",
     "followFailed": "Yzarlap bolmady. Gaýtadan synanyşyň."
   },
   "tokenPayments": {

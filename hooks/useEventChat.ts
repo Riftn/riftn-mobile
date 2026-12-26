@@ -124,7 +124,7 @@ export function useEventChat(eventId: string | undefined, walletAddress: string 
         walletAddress,
       );
       if (error) {
-        toastError(t("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+        toastError(t("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
         throw error;
       }
       await queryClient.invalidateQueries({ queryKey: key });
@@ -159,7 +159,7 @@ export function useEventChat(eventId: string | undefined, walletAddress: string 
         walletAddress,
       );
       if (error) {
-        toastError(t("copy.da8e926af644", { defaultValue: "Failed to edit message" }));
+        toastError(t("copy.da8e926af644", { defaultValue: "Couldn't edit message" }));
         queryClient.invalidateQueries({ queryKey: key });
         return false;
       }

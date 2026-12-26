@@ -296,7 +296,7 @@ export function useCreatePoll() {
       // A chat poll also comes back as the message it was sent as.
       return res.message ? { ...res.result, message: res.message } : res.result;
     } catch (e: any) {
-      toastError(e?.message || _copy("copy.c653104b4b35", { defaultValue: "Failed to create poll" }));
+      toastError(e?.message || _copy("copy.c653104b4b35", { defaultValue: "Couldn't create poll" }));
       throw e;
     } finally {
       setLoading(false);
@@ -321,7 +321,7 @@ export function useVoteOnPoll() {
       } catch (e: any) {
         if (e?.code === "POLL_DEVICE_USED") toastError(_copy("liveOverlay.poll.deviceUsed"));
         else if (e?.code === "POLL_DEVICE_REQUIRED") toastError(_copy("liveOverlay.poll.deviceRequired"));
-        else toastError(e?.message || _copy("copy.b1ae867aaa75", { defaultValue: "Failed to vote" }));
+        else toastError(e?.message || _copy("copy.b1ae867aaa75", { defaultValue: "Couldn't vote" }));
         throw e;
       } finally {
         setLoading(false);
@@ -344,7 +344,7 @@ export function useRemovePollVote() {
       invalidatePoll(tokenId);
       toastSuccess(_copy("copy.fc26f8c718dd", { defaultValue: "Vote removed" }));
     } catch (e: any) {
-      toastError(e?.message || _copy("copy.d088f437ef49", { defaultValue: "Failed to remove vote" }));
+      toastError(e?.message || _copy("copy.d088f437ef49", { defaultValue: "Couldn't remove vote" }));
       throw e;
     } finally {
       setLoading(false);
@@ -365,7 +365,7 @@ export function useClosePoll() {
       invalidatePoll(tokenId);
       toastSuccess(_copy("copy.6611b6805965", { defaultValue: "Poll closed" }));
     } catch (e: any) {
-      toastError(e?.message || _copy("copy.bc3baadc3fc7", { defaultValue: "Failed to close poll" }));
+      toastError(e?.message || _copy("copy.bc3baadc3fc7", { defaultValue: "Couldn't close poll" }));
       throw e;
     } finally {
       setLoading(false);

@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Ngjyra e flluskës",
     "allTitle": "Ngjyra e flluskës për të gjitha bisedat",
-    "allHint": "Ngjyros mesazhet e tua në çdo bisedë. Ngjyra e vetë bisedës ka ende përparësi.",
     "resetTheme": "Rikthe në parazgjedhjen e temës"
   },
   "netError": {"friendly": "Problem me lidhjen. Kontrollo internetin dhe provo përsëri."},
@@ -801,7 +800,7 @@
     "aa2c45a2661e": "Lëvizja më e shpejtë Kling me zë të sinkronizuar",
     "aa86f8f06a80": "Socialist",
     "ab9ea682af4e": "Gjuha origjinale",
-    "abfe6d40e5fc": "E folura në tekst",
+    "4dfe412f5171": "E folura në tekst",
     "ad2cbb28a08f": "Pjesëmarrës i Paguar",
     "adad75f48d49": "Votimi kundër",
     "ae16d3d53b5c": "/editor",
@@ -3488,14 +3487,6 @@
     "extractDataDesc": "Shkarko një kopje të të gjitha të dhënave tuaja",
     "download": "Shkarko",
     "dataExportSubmitted": "Kërkesa për eksport të dhënash u dërgua. Do të merrni një email kur të dhënat tuaja janë gati.",
-    "geoBlocking": "Bllokimi Gjeografik",
-    "geoBlockingDesc": "Blloko përdoruesit nga vende specifike nga shikimi i përmbajtjes suaj",
-    "selectCountries": "Zgjidh vendet për bllokuar...",
-    "countryBlocked": "vend i bllokuar",
-    "countriesBlocked": "vende të bllokuara",
-    "blockCountries": "Blloko Vendet",
-    "searchCountries": "Kërko vende...",
-    "noCountriesFound": "Nuk u gjetën vende",
     "theme": "Tema",
     "layout": "Paraqitja",
     "media": "Media",
@@ -3535,8 +3526,6 @@
     "autoPlay": "Luaj automatikisht Videot",
     "autoplayPausePrompt": "Cilësimi i luajtjes automatike",
     "autoPlayDesc": "Luaj automatikisht videot në feed",
-    "autoPlayMuted": "Nis luajtjen automatike pa zë",
-    "autoPlayMutedDesc": "Videot që luhen vetë nisin gjithmonë me zërin të fikur",
     "showAnimations": "Shfaq Animacionet",
     "showAnimationsDesc": "Aktivizo kalime të buta dhe efekte",
     "coinPlacement": "Vendosja e Monedhës",
@@ -3613,10 +3602,6 @@
     "note": "Shënim",
     "loginDescription": "Hyni për të aksesuar dhe menaxhuar cilësimet e llogarisë suaj.",
     "account": "Llogari",
-    "activeChain": "Zinxhiri aktiv",
-    "activeChainDesc": "Zgjidhni rrjetin për t'u përdorur për ngarkime, bilance dhe transaksione.",
-    "chainSwitchUnavailable": "Ndryshimi i zinxhirit është i pa aksesueshëm përkohësisht ndërsa finalizojmë mbështetjen për shumë zinxhirë. Qëndroni të informuar!",
-    "chainActive": "Aktiv",
     "gasSponsorship": "Sponsorizimi i gazit",
     "gasActive": "Aktiv",
     "gasOff": "Fikur",
@@ -3626,7 +3611,6 @@
     "dataSaverDesc": "Reduktoni përdorimin e imazheve dhe videove",
     "highQualityImages": "Imazhe me cilësi të lartë",
     "highQualityImagesDesc": "Ngarko gjithmonë origjinalet. Ekrani i plotë e bën tashmë",
-    "comingSoon": "Së shpejti",
     "accountPrivacy": "Privatësia e llogarisë",
     "accountPrivacyDesc": "Llogari private, fshih ndjekësit",
     "activeSessions": "Sesionet aktive",
@@ -3912,7 +3896,6 @@
       "hintDeny": "Sistemet AI dhe zvarritësit që respektojnë këtë sinjal u kërkohet të mos trajnohen në audio, vepra arti dhe shkrime. Zvarritësit që injorojnë sinjalin nuk bllokohen prej tij.",
       "saved": "Preferenca e trajnimit të AI u ruajt"
     },
-    "chainIdLabel": "ID zinxhiri: {{id}}",
     "exportPkConfirmPhrase": "UNË E KUPOJ",
     "exportPkCopy": "Kopjo çelësin privat",
     "e2eAutomatic": "Automatike",
@@ -6090,7 +6073,6 @@
     "loadFailed": "Nuk mund të ngarkoni rrjedhat tuaja. Tërhiqu poshtë për të provuar përsëri.",
     "mobileIntro": "Rrjedhat ndërtohen dhe funksionojnë në kanavacë në internet. Këtu mund të lexosh, të ndash, të riemërosh dhe të rregullosh rrjedhat në llogarinë tënde.",
     "mobileIntroReadOnly": "Lexoni, ndani, riemërtoni dhe rregulloni rrjedhat në llogarinë tuaj.",
-    "newFlowOnCanvas": "Rrjedhje e re në kanavacë",
     "noFlows": "Nuk ka ende rrjedhje në llogarinë tënde.",
     "node": "Nyjë",
     "nodeCount_one": "{{count}} nyja",
@@ -6114,7 +6096,6 @@
     "audioSavePending": "Audioja është gati, por ruajtja në bibliotekën private është në pritje. Vazhdo për ta marrë.",
     "freeResultUnknown": "Përgjigjja e detyrës falas u ndërpre. Nuk do të dërgohet sërish automatikisht. Zgjidh Riprovo detyrën falas, pastaj vazhdo; pagesa dhe punët e tjera ruhen.",
     "formAuthor": "Redakto flow-n",
-    "formAuthorHint": "Ndërto një flow me hyrje të tipizuara. Ruaje këtu, ose rregulloje në kanavacën web.",
     "chooseSavedMedia": "Zgjidh median e ruajtur",
     "formInput": "Hyrja: {{handle}}",
     "reviewRun": "Shqyrto ekzekutimin",
@@ -7135,7 +7116,6 @@
       "rightNotHeld": "Ju nuk e keni këtë të drejtë vetë",
       "customTitle": "Titull i personalizuar",
       "customTitlePlaceholder": "Administratori",
-      "customTitleHint": "Shfaqet në vend të distinktivit të paracaktuar të Administratorit.",
       "saveChanges": "Ruaj ndryshimet",
       "promote": "Promovo",
       "tabs": {
@@ -7197,7 +7177,6 @@
       "muteTitle": "Hesht {{name}}",
       "banTitle": "Ndalo {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} nga {{max}}",
       "moveRuleUp": "Lëviz rregullin lart",
       "moveRuleDown": "Lëviz rregullin poshtë",
       "deleteRule": "Fshij rregullin",
@@ -7285,7 +7264,6 @@
       "inviteExpiryLabel": "Skadon",
       "inviteLimitLabel": "Kufiri i anëtarëve",
       "inviteRequireApproval": "Kërko miratimin e administratorit",
-      "inviteRequireApprovalHint": "Njerëzit që përdorin këtë link duhet të miratohen para se të mund të bashkohen.",
       "createLink": "Krijo linkun",
       "noInvites": "Nuk ka ende linqe ftesash. Krijo një për të ftuar njerëzit drejtpërdrejt.",
       "permissionsUpdated": "Lejet u përditësuan",
@@ -7299,10 +7277,7 @@
         "fifteenMinutes": "15 min",
         "oneHour": "1 orë"
       },
-      "slowModeOffHint": "Anëtarët mund të dërgojnë mesazhe pa vonesë.",
-      "slowModeOnHint": "Anëtarët mund të dërgojnë një mesazh çdo {{label}}. Përjashtohen administratorët.",
       "defaultPermissions": "Lejet standarde të anëtarëve",
-      "defaultPermissionsHint": "Çfarë mund të bëjnë të gjithë këtu, përveç nëse një e drejtë e administratorit thotë ndryshe.",
       "slowModeTitle": "Modaliteti i ngadaltë",
       "log": {
         "verbs": {
@@ -7425,7 +7400,6 @@
       "cleared": "Kushdo mund të bashkohet sërish",
       "saveFailed": "Rregulli i mbajtësve nuk u ruajt",
       "title": "Vetëm për mbajtësit",
-      "explain": "Vetëm portofolet që mbajnë këtë token mund të bashkohen dhe të bisedojnë. Bilancet lexohen nga zinxhiri kur dikush bashkohet.",
       "dehubTokens": "Tokenat Riftn",
       "otherToken": "Një token tjetër",
       "token": "Kontrata e tokenit",
@@ -7439,18 +7413,11 @@
       "bannedWords": "Fjalë të banuara",
       "floodMax": "Mesazhet e {{count}}-it",
       "saved": "Ruajtur",
-      "wordCount": "{{count}} fjalët",
       "title": "Auto-moderimi",
-      "hint": "Bllokon një mesazh para se ta shohë kushdo dhe i tregon dërguesit arsyen. Pronarët dhe administratorët nuk bllokohen kurrë.",
-      "enabled": "Auto-moderimi aktiv",
-      "bannedWordsHint": "Një për rresht ose me presje. Vetëm fjalë të plota, dhe shkrimet e ndara si m.a.s.h.t.r.i.m kapen gjithashtu.",
       "bannedWordsPlaceholder": "mashtrim\nrug pull",
       "blockLinks": "Blloko lidhjet",
-      "blockLinksHint": "Lidhjet jashtë faqes dhe ftesat Telegram/Discord. Lidhjet e Riftn funksionojnë ende.",
       "repeats": "Blloko përsëritjet",
-      "repeatsHint": "Ndalon dikë të dërgojë të njëjtin rresht përsëri brenda 10 minutave.",
       "flood": "Anti-përmbytje",
-      "floodHint": "Maksimumi {{max}} mesazhe çdo {{seconds}}s për person.",
       "noAccess": "Vetëm pronari dhe administratorët mund t'i ndryshojnë këto cilësime.",
       "saveFailed": "Nuk u ruajt. Provo sërish.",
       "saveWords": "Ruaj fjalët",
@@ -7472,10 +7439,8 @@
     "changeBanner": "Ndrysho banerin",
     "changeAvatar": "Ndrysho foton",
     "buyBot": {
-      "title": "Bot blerjesh",
       "any": "Çdo madhësi",
       "enabled": "Posto njoftime blerjesh",
-      "hint": "Poston çdo blerje ${{symbol}} në këtë bisedë, rreth një minutë pasi ndodh.",
       "minUsd": "Blerja më e vogël për t'u postuar",
       "noToken": "Lidh një token nga koka e grupit (modifiko, pastaj Ticker) dhe çdo blerje shfaqet në këtë bisedë.",
       "unsupported": "${{symbol}} është në një zinxhir ose lloj pool-i që boti i blerjeve nuk e ndjek ende. Të mbështetura: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism dhe Avalanche (pool-e të stilit Uniswap v2/v3)."
@@ -11156,16 +11121,12 @@
     },
     "checklist": {
       "title": "Fillimi",
-      "subtitle": "Disa hapa të shkurtër për t'u vendosur në Riftn.",
       "progress": "{{done}} nga {{total}} e kryer",
-      "go": "Më çoni atje",
       "done": "Shëno si të kryer",
-      "skip": "Kaloje këtë hap",
       "dismiss": "Fshih hapat e fillimit",
       "reopen": "Hap udhëzuesin",
       "finishedTitle": "Kjo është gjithçka — mirë e bërë.",
-      "finishedBody": "Faleminderit që na treguat se si shkoi çdo hap. Përgjigjet tuaja shkojnë drejt tek njerëzit që po e ndërtojnë këtë.",
-      "chip": "Fillimi"
+      "finishedBody": "Faleminderit që na treguat se si shkoi çdo hap. Përgjigjet tuaja shkojnë drejt tek njerëzit që po e ndërtojnë këtë."
     },
     "rating": {
       "question": "A ishte e lehtë?",
@@ -11553,7 +11514,6 @@
     "app": {
       "newDesign": "Dizajn i ri",
       "yourDesigns": "Dizajnet tuaja",
-      "noDesigns": "Dizajnet që krijoni ruhen në këtë telefon dhe shfaqen këtu.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Histori",
       "aspectPost": "Postim",
@@ -15851,13 +15811,9 @@
   "liveStudio": {
     "controls": {
       "title": "Kontrolle të shpejta",
-      "intro": "Për rrjedhën e mesme. Çdo ndërprerës mban për të gjithë që shikojnë, në aplikacion dhe në OBS, derisa ta ktheni mbrapsht.",
       "alertsPaused": "Pezullo lajmërimet",
-      "alertsPausedHint": "Nuk ka lajmërime për dhurata, ndjekje ose rregulla në ekran. Numëratorët, golat dhe kutia e bisedës vazhdojnë.",
       "soundsMuted": "Tingujt e alarmit të heshtur",
-      "soundsMutedHint": "Rregullat e tua ndalojnë së luajturi tinguj.",
       "readAloudMuted": "Ndalo leximin me zë",
-      "readAloudMutedHint": "Mesazhet e dhuratave dhe rregullat nuk lexohen më.",
       "failed": "Ky çelës nuk ndryshoi. Provo përsëri."
     },
     "polls": {
@@ -15884,7 +15840,6 @@
       "votes_one": "{{count}} votë",
       "votes_other": "{{count}} vota",
       "replaceHint": "Fillimi i një sondazhi të ri mbyll atë që është i hapur.",
-      "widgetHint": "Shfaq sondazhin tënd të drejtpërdrejtë. Në aplikacionin Riftn, shikuesit shtypin një opsion për të votuar; në OBS u thotë njerëzve të shkruajnë {{command}} dhe një numër në bisedë.",
       "sample": {
         "a": "Diçka e re",
         "b": "Një i preferuar i vjetër",
@@ -15892,11 +15847,8 @@
       }
     },
     "title": "Live Studio",
-    "subtitle": "Alerte dhe gadxhet për streamet tuaja",
-    "intro": "Çdo gjë që shtoni këtu shfaqet mbi streamet tuaja për të gjithë shikuesit në aplikacionin Riftn — aq sa të jetë live nga telefoni, browseri, një kartë e kapur ose një kodues.",
     "open": "Hap Live Studio",
     "settingsLinkTitle": "Alerte dhe gadxhet",
-    "settingsLinkBody": "Alerte për tipet, qëllime dhe më shumë mbi streamet tuaja, konfiguruar në Live Studio.",
     "preview": "Përshkrim",
     "landscape": "Përgjegjës",
     "portrait": "Portret",
@@ -15908,7 +15860,6 @@
     "visible": "Shfaq në stream",
     "remove": "Fshi gadxhet",
     "settings": "Setet",
-    "selectHint": "Zgjedh një gadxhet për të ndryshuar atë.",
     "noSettings": "Ky gadxhet nuk ka asgjë që duhet të konfiguruar.",
     "test": "Provo alertet",
     "testHint": "Alerte të prova të luajnë këtu dhe në asnjë vend tjetër. Shikuesit asnjëherë nuk i shohin ato.",
@@ -15952,30 +15903,6 @@
       "streamer_level": "Niveli i transmetuesit",
       "tip_jar": "Kavanoz dhuratë"
     },
-    "hints": {
-      "spin_wheel": "Ku rrotullohen rrotat në rregullat e tua",
-      "poll": "Sondazhi yt i drejtpërdrejtë, me një buton votimi për çdo opsion",
-      "tip_alert": "Feston çdo bakshish, të madhësisë sipas nivelit të tij",
-      "follow_alert": "Shfaq çdo ndjekës të ri",
-      "subscribe_alert": "Shfaq çdo pajtimtar të ri",
-      "share_alert": "Shfaqet kur dikush ndan transmetimin tënd",
-      "join_alert": "Mirëpret çdo shikues ndërsa mbërrijnë",
-      "goal_bar": "Ndiq sugjerimet ose ndjekësit drejt një objektivi",
-      "top_supporters": "Këshillat e tua më të mëdha e japin këtë rrjedhë",
-      "viewer_count": "Sa njerëz po shikojnë",
-      "text": "Një rresht teksti ose një e treta më e ulët",
-      "frame": "Një kufi rreth rrjedhës tënde",
-      "stream_timer": "Tregon se sa kohë ke që transmeton",
-      "reaction_counter": "Numëron çdo reagim që merr transmetimi yt",
-      "event_feed": "Dhuratat më të fundit, ndjekësit, abonentët dhe njerëzit që ndajnë transmetimin tënd",
-      "chat_box": "Shfaq mesazhet e bisedës së transmetimit tënd në ekran",
-      "ticker": "Një rresht i tekstit tënd që lëviz nëpër ekran",
-      "rule_alert": "Këtu ku shfaqen alerte të regujave tuaja",
-      "subathon_timer": "Një numërim mbrapsht që dhuratat, ndjekjet dhe abonimet shtyjnë prapa",
-      "points_board": "Shikuesit e tu më të mirë sipas pikëve nga shikimi dhe dhurimi",
-      "streamer_level": "Niveli i streamer-it dhe intervali javor, nga profili yt",
-      "tip_jar": "Vjen një kavanoz që mbushet me dhurata të paguara"
-    },
     "fields": {
       "style": "Stili",
       "celebration": "Festim",
@@ -16014,12 +15941,9 @@
     "obs": {
       "title": "Përdoreni me OBS",
       "connected": "OBS i lidhur",
-      "notConnected": "OBS nuk është i lidhur",
       "showIn": "Shfaq widget-et e tua",
       "inApp": "Në aplikacionin Riftn",
-      "inAppHint": "Aplikacioni i secilit shikues i tërheq ato mbi rrjedhën tënde. Punon nga telefoni yt, shfletuesi, një kartë regjistrimi ose OBS dhe nuk të kushton asgjë.",
       "inVideo": "Në videon time (OBS)",
-      "inVideoHint": "OBS i djeg ato në foton tënde, kështu që ato janë në përsëritjet e tua dhe kudo që shikohet transmetimi yt.",
       "warnDoubles": "Mbivendosja e OBS-së është e lidhur, por widget-et e tua janë vendosur gjithashtu për t 'u shfaqur në aplikacionin Riftn, në mënyrë që shikuesit të shohin çdo lajmërim dy herë.",
       "switchToVideo": "Më mirë tregoji në videon time",
       "warnNoObs": "Asnjë mbivendosje OBS nuk është e lidhur tani. Derisa të shtosh burimin e shfletuesit, shikuesit nuk do t 'i shohin widget-et e tua.",
@@ -16038,7 +15962,6 @@
       "wheelHint": "Midis 2 dhe 12. Riftn zgjedh vendin ku ndalet rrota, kështu që të gjithë që shikojnë shohin të njëjtin rezultat. Përdor {result} në një lajmërim, lexim me zë ose bisedë për ta emëruar atë.",
       "placeholdersLive": "Përdor {name}, {title} dhe {link} në tekstin tënd: emrin tënd, titullin e transmetimit dhe një link për ta parë atë.",
       "title": "Rregullat",
-      "intro": "Kur ndodh një gjë në stream-in tuaj, Riftn bëhet çfarë e keni zgjedhur: shfaqet një alert, luhet një zëri, lexohet një gjë në shpremë, postohet në chat-in tuaj ose i thotë Discord-it.",
       "add": "Shto një rregull",
       "limit": "Ke arritur kufirin e rregullave {{count}}.",
       "loadFailed": "Regujt tuaja nuk u shfrytëzuan. Rifreshoni faqen për të provuar përsëri.",
@@ -16137,19 +16060,16 @@
     },
     "moderation": {
       "title": "Moderimi i chatit",
-      "intro": "Rregullat për chatin në të gjitha strema të tuaja. Ata nuk arrinë në chatin kryesor të Riftn: dikush që ke blerë këtu ende mund të flasë në çdo vend tjetër.",
       "loadFailed": "Nuk mund të ngarkohen rregullat e moderimit. Përpiqet përsëri.",
       "save": "Ruaj rregullat e chatit",
       "saved": "Rregullat e chatit ruajtën.",
       "saveFailed": "Kjo ndryshim nuk mund të ruhet.",
       "slowMode": "Modi i ngadalshëm",
-      "slowModeHint": "Sa i gjatë çdo shikuesi duhet të mësonë mesazhet. Ti dhe moderatorët e tu nuk mësonë.",
       "off": "Of",
       "seconds_one": "{{count}} sekondë",
       "seconds_other": "{{count}} sekonda",
       "followersOnly": "Folësit vetëm",
       "subscribersOnly": "Anëtarët e përfundimtarët vetëm",
-      "subscribersOnlyHint": "Zbërzhjet anëtarëve të përfundimtareve.",
       "bannedWords": "Fjalët e blerë",
       "bannedWordsHint": "Separo me komë. Shkruajja një fjalë me shkronja nuk e rresulton.",
       "wordAction": "Kur dikush përdor një",
@@ -16182,7 +16102,6 @@
     },
     "subathon": {
       "title": "Nënaton",
-      "intro": "Një numërim mbrapsht në rrjedhën tënde. Çdo dhuratë, ndjekje dhe abonim i paguar shton kohë, kështu që dhoma të mban gjallë.",
       "secondsPerThousand": "Sekonda të shtuara për 1,000 tokena të dhuruara",
       "secondsPerFollow": "Sekonda të shtuara për ndjekje",
       "secondsPerSubscribe": "Sekonda të shtuara për abonim",
@@ -16194,14 +16113,12 @@
       "stop": "Ndalo",
       "addFive": "Shto 5 minuta",
       "removeFive": "Largohu 5 minuta",
-      "failed": "Kjo nuk funksionoi. Provo përsëri.",
-      "widgetHint": "Shfaq numërimin mbrapsht të subatonit tënd. Nise nga paneli Subathon në Live Studio."
+      "failed": "Kjo nuk funksionoi. Provo përsëri."
     },
     "points": {
       "title": "Shikues besnikë",
       "intro": "Shikuesit fitojnë një pikë për çdo minutë që të shikojnë dhe një për çdo 100 tokena që dhurojnë. Biseda dhe reagimet nuk fitojnë asgjë, kështu që pikët nuk mund të kultivohen.",
-      "empty": "Ende nuk ka pikë. Ata ndërtohen ndërsa njerëzit shikojnë dhe dhurojnë.",
-      "widgetHint": "Shto widget-in e shikuesve besnikë për ta shfaqur këtë listë në transmetim."
+      "empty": "Ende nuk ka pikë. Ata ndërtohen ndërsa njerëzit shikojnë dhe dhurojnë."
     },
     "destinations": {
       "platform": "Platforma",
@@ -16217,7 +16134,6 @@
         "connecting": "Po lidhet"
       },
       "title": "Destinacionet e multistream",
-      "intro": "Shko live në Riftn një herë dhe ne e dërgojmë transmetimin tënd në çdo platformë të aktivizuar këtu, falas. Fillon brenda pak sekondash pasi del live.",
       "add": "Shto destinacion",
       "empty": "Ende pa destinacione. Shto Twitch, YouTube, Kick ose çdo server RTMP.",
       "server": "URL e serverit",
@@ -16714,7 +16630,6 @@
       "day": "Ditë",
       "month": "Muaj",
       "year": "Vit",
-      "sub": "Ditëlindja jote mbetet private. Zgjidh një pamje, mund ta ndryshosh kurdo.",
       "birthday": "Data e lindjes",
       "pick": "Zgjidh ditëlindjen",
       "invalid": "Fut datën e plotë të lindjes.",
@@ -16723,12 +16638,10 @@
     },
     "name": {
       "title": "Emri yt",
-      "placeholder": "Emri yt",
-      "sub": "Ky është emri që njerëzit shohin në postimet e tua."
+      "placeholder": "Emri yt"
     },
     "card": {
       "name": "Emri yt",
-      "followers": "ndjekësit",
       "interests": "Interesat e tua",
       "following": "duke ndjekur"
     },
@@ -16755,33 +16668,25 @@
     "preview": "Shfaq paraprakisht",
     "username": {
       "title": "@username-i yt",
-      "sub": "Shkronja, numra dhe nënvija. Mund ta ndryshosh më vonë.",
       "yours": "@{{name}} është i yti"
     },
     "photo": {
       "title": "Fotoja jote",
-      "sub": "Opsionale. Njerëzit ndjekin më shpejt fytyrat.",
       "choose": "Zgjidh një foto",
       "change": "Zgjidh një tjetër"
     },
     "interests": {
-      "title": "Interesat e tua",
-      "sub": "Zgjidh të paktën 3. Ato dalin të parat në kategoritë e tua."
+      "title": "Interesat e tua"
     },
     "people": {
       "title": "Njerëzit e tu",
-      "sub": "Prek për të ndjekur. Postimet e tyre mbushin rrjedhën Duke ndjekur.",
-      "empty": "Asnjë sugjerim tani. Eksploro ka më shumë njerëz për të gjetur.",
       "followers": "{{count}} ndjekës"
     },
     "done": {
-      "title": "Duket mirë, {{name}}",
-      "sub": "Të gjithë e shohin këtë kartë që nga sot.",
-      "eyebrow": "Profili është live"
+      "title": "Duket mirë, {{name}}"
     },
     "enter": "Hyr në Riftn",
     "pickMore": "Zgjidh edhe {{count}}",
-    "cardHint": "Kështu do të të shohin njerëzit",
     "followFailed": "Ndjekja nuk u krye. Provo përsëri."
   },
   "tokenPayments": {

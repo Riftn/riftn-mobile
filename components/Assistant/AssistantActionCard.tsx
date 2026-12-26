@@ -375,7 +375,7 @@ const s = StyleSheet.create({
   avatarText: { color: 'rgba(255,255,255,0.7)', fontSize: 10 },
   name: { color: 'rgba(255,255,255,0.92)', fontSize: 14, flexShrink: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minWidth: 36, height: 36, paddingHorizontal: 8, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  chip: { minWidth: 36, height: 36, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
   chipOn: { borderColor: 'rgba(255,255,255,0.92)', borderWidth: 2, backgroundColor: 'rgba(255,255,255,0.22)', transform: [{ scale: 1.08 }] },
   // Opacity carries the pick: theme colour remapping can flatten a border.
   chipIdle: { opacity: 0.5 },
@@ -385,7 +385,7 @@ const s = StyleSheet.create({
   fill: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.8)' },
   doneRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { alignItems: 'center', justifyContent: 'center', height: 38, borderRadius: 19, paddingHorizontal: 16 },
+  btn: { alignItems: 'center', justifyContent: 'center', height: 38, borderRadius: 10, paddingHorizontal: 16 },
   primary: { flex: 1, backgroundColor: '#FFFFFF' },
   primaryText: { color: '#000000', fontSize: 14, fontWeight: '600' },
   ghost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },

@@ -7,7 +7,8 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
@@ -172,9 +173,7 @@ export function StickerPanel({ onSelect, beforeLeave }: { onSelect: (url: string
 
   if (loading) {
     return (
-      <View className="py-8 items-center justify-center">
-        <ActivityIndicator size="small" color="#F4F4F5" />
-      </View>
+      <PageContentSkeleton section shape="grid" columns={4} count={12} style={{ paddingHorizontal: 8, paddingTop: 8 }} />
     );
   }
   if (!packs.length) return <EmptyPacks kind="sticker" beforeLeave={beforeLeave} />;

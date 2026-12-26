@@ -12,6 +12,7 @@
 import { fractionPostNumber } from "../../libs/fractionPostNumber";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from "react-native";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon, { type IconName } from "../ui/Icon";
@@ -198,9 +199,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           }
         >
           {portfolio.isLoading ? (
-            <View style={styles.loader}>
-              <DeHubLoader size={48} />
-            </View>
+            <PageContentSkeleton section shape="tiles" count={4} style={{ paddingVertical: 12 }} />
           ) : portfolio.isError && allPositions.length === 0 ? (
             // A failed lookup is not "you hold nothing". Gated on an empty list so
             // a failed background refetch keeps the cached holdings on screen.
@@ -329,7 +328,6 @@ const styles = StyleSheet.create({
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   heading: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
   headingAside: { color: "#52525B", fontSize: 11.5 },
-  loader: { alignItems: "center", paddingVertical: 32 },
   emptyBox: {
     alignItems: "center",
     gap: 6,

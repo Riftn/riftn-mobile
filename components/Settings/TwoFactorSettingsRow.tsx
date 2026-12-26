@@ -139,6 +139,10 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
   // The progress bar belongs to turning it on, not to getting new codes.
   const settingUp = stepIndex >= 0 && (step === 'intro' || !!setup);
 
+  const before: Partial<Record<Step, Step>> = { link: 'intro', confirm: 'link', off: 'manage', 'new-codes': 'manage' };
+  const previous = before[step];
+  const stepBack = previous ? () => { setCode(''); setError(null); setStep(previous); } : undefined;
+
   const enterCode = (title: string, body: string, action: (v?: string) => void, label: string) => (
     <View style={{ gap: 16 }}>
       <Header title={title} body={body} />
@@ -155,7 +159,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
   );
 
   return (
-    <GlassModal visible={open} onClose={onClose} presentation="bottom" maxHeight="92%" dismissible={!busy && step !== 'codes'}>
+    <GlassModal visible={open} onClose={onClose} onBack={stepBack} presentation="bottom" maxHeight="92%" dismissible={!busy && step !== 'codes'}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, gap: 16 }}>
         {settingUp && (
           <View style={styles.progress} accessibilityElementsHidden>

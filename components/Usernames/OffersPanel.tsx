@@ -410,14 +410,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
 
-  card: {
-    borderRadius: 14,
-    padding: 14,
-    gap: 11,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
+  card: { gap: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)", paddingVertical: 14 },
   cardHead: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   grow: { flex: 1 },
   handle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
@@ -439,13 +432,7 @@ const styles = StyleSheet.create({
   moneyDhbText: { color: "#808089", fontSize: 11 },
 
   block: { gap: 9 },
-  notice: {
-    padding: 11,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.30)",
-  },
+  notice: {  },
   noticeText: { color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
   fieldLabel: { color: "#808089", fontSize: 11, fontWeight: "600" },
@@ -493,14 +480,19 @@ const styles = StyleSheet.create({
   ghostBtnText: { color: "#A1A1AA", fontSize: 14, fontWeight: "600" },
 
   pastRow: {
+
     flexDirection: "row",
+
     alignItems: "center",
+
     gap: 10,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+
+    borderTopWidth: StyleSheet.hairlineWidth,
+
+    borderTopColor: "rgba(255,255,255,0.1)",
+
+    paddingVertical: 12,
+
   },
 });
 

@@ -43,7 +43,6 @@ export const PointsSection = React.memo(function PointsSection({ address }: { ad
           </View>
         ))
       )}
-      <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.points.widgetHint")}</Text>
     </View>
   );
 });

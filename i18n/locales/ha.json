@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Launin kumfa",
     "allTitle": "Launin kumfa ga duk hirarraki",
-    "allHint": "Yana canza launin saƙonninka a kowace hira. Launin hirar kanta har yanzu shi ke rinjaye.",
     "resetTheme": "Mayar da tsohon launin jigo"
   },
   "netError": {"friendly": "Matsalar haɗi. Da fatan za a duba intanet ɗinka sannan a sake gwadawa."},
@@ -2271,7 +2270,7 @@
     "aa21cfda3bbf": "Nau'in Abun ciki",
     "aa2c45a2661e": "Motsin Kling mai sauri tare da sauti mai daidaitawa",
     "ab9ea682af4e": "Original Language",
-    "abfe6d40e5fc": "Magana-zuwa-Text",
+    "4dfe412f5171": "Magana-zuwa-Text",
     "ad2cbb28a08f": "Subscriber Sai kawai",
     "ae16d3d53b5c": "/edita",
     "ae644a180614": "Saƙonni masu tsawo, rubutu na harsuna da yawa, da gyare-gyaren da ke kiyaye ainihi",
@@ -3454,14 +3453,6 @@
     "extractDataDesc": "Sauke kwafin duk bayananka",
     "download": "Sauke",
     "dataExportSubmitted": "An aika buƙatar fitar da bayanan. Za ka karɓi imel lokacin da bayananka suke a shirye.",
-    "geoBlocking": "Toshe Yanki",
-    "geoBlockingDesc": "Toshe masu amfani daga wasu ƙasashe daga ganin abun cikinka",
-    "selectCountries": "Zaɓi ƙasashen da za a toshe...",
-    "countryBlocked": "ƙasa an toshe",
-    "countriesBlocked": "ƙasashe an toshe",
-    "blockCountries": "Toshe Ƙasashe",
-    "searchCountries": "Bincika ƙasashe...",
-    "noCountriesFound": "Ba a sami ƙasashe ba",
     "theme": "Jigo",
     "layout": "Tsari",
     "media": "Kafofin watsa labaru",
@@ -3501,8 +3492,6 @@
     "autoPlay": "Bidiyo ta atomatik",
     "autoplayPausePrompt": "Saitin kunna ta atomatik",
     "autoPlayDesc": "Bidiyo ta tashi ta atomatik a cikin jerin",
-    "autoPlayMuted": "Fara kunna kai tsaye ba sauti",
-    "autoPlayMutedDesc": "Bidiyoyin da ke kunnawa da kansu koyaushe za su fara ba tare da sauti ba",
     "showAnimations": "Nuna motsi",
     "showAnimationsDesc": "Kunna sauye-sauye masu laushi da tasiri",
     "coinPlacement": "Wurin tsabar kuɗi",
@@ -3579,10 +3568,6 @@
     "note": "Bayanin kula",
     "loginDescription": "Shiga don samun dama da sarrafa saituna na asusunka.",
     "account": "Asusu",
-    "activeChain": "Sarkar da ke aiki",
-    "activeChainDesc": "Zaɓi hanyar sadarwa don amfani da uploads, balansai da ma'amaloli.",
-    "chainSwitchUnavailable": "Canza sarkar ba ta samuwa a yanzu yayin da muke kammala goyan bayan sarkar da yawa. Ku ci gaba da kasancewa!",
-    "chainActive": "Aiki",
     "gasSponsorship": "Taimakon Gas",
     "gasActive": "Aiki",
     "gasOff": "Kashe",
@@ -3592,7 +3577,6 @@
     "dataSaverDesc": "Rage amfani da hotuna & bidiyo",
     "highQualityImages": "Hotuna masu inganci",
     "highQualityImagesDesc": "Kullum ka loda na asali. Cikakken allo ya riga ya yi haka",
-    "comingSoon": "Nan da sannu",
     "accountPrivacy": "Sirrin Asusu",
     "accountPrivacyDesc": "Asusu mai zaman kansa, ɓoye masu biyo baya",
     "activeSessions": "Sesshin da ke aiki",
@@ -3873,7 +3857,6 @@
       "hintDeny": "AI tsarin da crawlers da ke girmama wannan siginar ana tambayar su kada su horar da sauti, zane-zane da rubutu. Crawlers da suka yi watsi da siginar ba a toshe shi ba.",
       "saved": "AI horo fifiko ceto"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "NAYI Imani",
     "exportPkCopy": "Kwafin maɓalli na sirri",
     "e2eAutomatic": "Ta atomatik",
@@ -6042,7 +6025,6 @@
     "loadFailed": "An kasa loda ayyukanka. Ja ƙasa don gwadawa sake.",
     "mobileIntro": "Ana gina ayyuka kuma ana gudanar da su a kan zane a yanar gizo. Anan zaka iya karantawa, raba, sake suna da kuma tsaftace ayyukan da ke asusunka.",
     "mobileIntroReadOnly": "Karanta, raba, sake suna da kuma tsaftace ayyukan da ke asusunka.",
-    "newFlowOnCanvas": "Sabon aiki a kan zane",
     "noFlows": "Babu ayyuka a asusunka tukuna.",
     "node": "Node",
     "nodeCount_one": "{{count}} node",
@@ -6066,7 +6048,6 @@
     "audioSavePending": "Sautin ya shirya, amma ajiyarsa a ɗakin sirri tana jira. Ci gaba don karɓar shi.",
     "freeResultUnknown": "An katse amsar aikin kyauta. Ba za a sake aika shi kai tsaye ba. Zaɓi Sake gwada aikin kyauta, sannan ka ci gaba; ana riƙe biyanka da sauran ayyuka.",
     "formAuthor": "Gyara tsari",
-    "formAuthorHint": "Gina tsari da shigarwa masu nau'i. Ajiye shi a nan, ko tsara shi a kan zane na yanar gizo.",
     "chooseSavedMedia": "Zaɓi kafofin da aka ajiye",
     "formInput": "Shigarwa: {{handle}}",
     "reviewRun": "Duba gudanarwa",
@@ -7087,7 +7068,6 @@
       "rightNotHeld": "Ba ku da wannan dama da kanku",
       "customTitle": "Sunan al'ada",
       "customTitlePlaceholder": "Mai Gudanarwa",
-      "customTitleHint": "Shown maimakon tsoho Admin badge.",
       "saveChanges": "Ajiye canje-canje",
       "promote": "Ƙaddamarwa",
       "tabs": {
@@ -7149,7 +7129,6 @@
       "muteTitle": "Hana magana ga {{name}}",
       "banTitle": "Hana {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} daga {{max}}",
       "moveRuleUp": "Daga sama da doka",
       "moveRuleDown": "Daga ƙasa da doka",
       "deleteRule": "Share doka",
@@ -7237,7 +7216,6 @@
       "inviteExpiryLabel": "Yana ƙarewa",
       "inviteLimitLabel": "Iyakacin memba",
       "inviteRequireApproval": "Ana buƙatar amincewar mai gudanarwa",
-      "inviteRequireApprovalHint": "Mutanen da suka yi amfani da wannan hanyar haɗin za a buƙaci a amince da su kafin su iya shiga.",
       "createLink": "Ƙirƙiri hanyar haɗi",
       "noInvites": "Babu hanyoyin gayyata tukuna. Ƙirƙiri ɗaya don gayyatar mutane kai tsaye.",
       "permissionsUpdated": "An sabunta izini",
@@ -7251,10 +7229,7 @@
         "fifteenMinutes": "15 minti",
         "oneHour": "1 awa"
       },
-      "slowModeOffHint": "Membobi za su iya aika saƙonni ba tare da jinkiri ba.",
-      "slowModeOnHint": "Membobi za su iya aika saƙo ɗaya kowane {{label}}. Masu gudanarwa ba sa cikin wannan.",
       "defaultPermissions": "Izinin membobi na asali",
-      "defaultPermissionsHint": "Abin da kowa zai iya yi a nan sai dai idan dama ta mai gudanarwa ta ce in ba haka ba.",
       "slowModeTitle": "Yanayin jinkiri",
       "log": {
         "verbs": {
@@ -7377,7 +7352,6 @@
       "cleared": "Kowa zai iya sake shiga",
       "saveFailed": "Ba a iya ajiye dokar mai riƙewa ba",
       "title": "Masu riƙewa kawai",
-      "explain": "Walat masu riƙe wannan alamar ne kawai za su iya shiga da yin hira. Ana karanta ma'auni daga sarka idan wani ya shiga.",
       "dehubTokens": "Alamun Riftn",
       "otherToken": "Wata alama",
       "token": "Kwangilar alama",
@@ -7391,18 +7365,11 @@
       "bannedWords": "Kalmomin da aka haramta",
       "floodMax": "Sakon {{count}}",
       "saved": "An adana",
-      "wordCount": "{{count}} kalmomin",
       "title": "Auto-mod",
-      "hint": "Yana toshe saƙo kafin kowa ya gan shi kuma yana gaya wa mai aikawa dalili. Ba a taɓa toshe masu mallaka da masu gudanarwa ba.",
-      "enabled": "Auto-mod a kunne",
-      "bannedWordsHint": "Ɗaya a kowane layi ko waƙafi. Cikakkun kalmomi kawai, kuma ana kama rubutun da aka raba kamar s.c.a.m.",
       "bannedWordsPlaceholder": "zamba\nrug pull",
       "blockLinks": "Toshe hanyoyin haɗi",
-      "blockLinksHint": "Hanyoyin haɗi na waje da gayyatar Telegram/Discord. Hanyoyin haɗin Riftn suna aiki har yanzu.",
       "repeats": "Toshe maimaitawa",
-      "repeatsHint": "Yana hana wani aika layi ɗaya sake cikin minti 10.",
       "flood": "Hana ambaliya",
-      "floodHint": "Aƙalla saƙonni {{max}} a kowane {{seconds}}s ga kowane mutum.",
       "noAccess": "Mai mallaka da masu gudanarwa ne kawai za su iya canza waɗannan saitunan.",
       "saveFailed": "Ba a iya ajiyewa ba. Sake gwadawa.",
       "saveWords": "Ajiye kalmomi",
@@ -7424,10 +7391,8 @@
     "changeBanner": "Canza banner",
     "changeAvatar": "Canza hoto",
     "buyBot": {
-      "title": "Bot na saye",
       "any": "Kowane girma",
       "enabled": "Buga faɗakarwar saye",
-      "hint": "Yana buga kowane sayen ${{symbol}} a cikin wannan hirar, kusan minti ɗaya bayan ya faru.",
       "minUsd": "Mafi ƙarancin saye da za a buga",
       "noToken": "Haɗa alama daga kan ƙungiyar (gyara, sannan Ticker) kuma kowane saye zai bayyana a wannan hirar.",
       "unsupported": "${{symbol}} yana kan sarka ko nau'in pool da bot na saye bai fara kallo ba tukuna. Ana goyon baya: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism da Avalanche (pools irin na Uniswap v2/v3)."
@@ -11116,16 +11081,12 @@
     },
     "checklist": {
       "title": "Fara",
-      "subtitle": "'Yan matakai kaɗan don saita kanku akan Riftn.",
       "progress": "{{done}} daga cikin {{total}} an gama",
-      "go": "Kai ni can",
       "done": "Alama a matsayin gama",
-      "skip": "Wuce wannan mataki",
       "dismiss": "Boye matakan fara aiki",
       "reopen": "Bude jagorar",
       "finishedTitle": "Wannan shine komai — an gama da kyau.",
-      "finishedBody": "Na gode da gaya mana yadda kowane mataki ya kasance. Amsoshin ku suna zuwa kai tsaye ga mutanen da ke gina wannan.",
-      "chip": "Fara"
+      "finishedBody": "Na gode da gaya mana yadda kowane mataki ya kasance. Amsoshin ku suna zuwa kai tsaye ga mutanen da ke gina wannan."
     },
     "rating": {
       "question": "Shin wannan yayi sauƙi?",
@@ -11513,7 +11474,6 @@
     "app": {
       "newDesign": "Sabon zane",
       "yourDesigns": "Zanenka",
-      "noDesigns": "Zanen da ka yi ana ajiye su a wannan wayar kuma suna bayyana a nan.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Labari",
       "aspectPost": "Rubutu",
@@ -15811,21 +15771,14 @@
   "liveStudio": {
     "title": "Situdiyon Kai Tsaye",
     "open": "Bugi Live Studio",
-    "subtitle": "Alerts da widgets don kayan aiki na streams naka",
     "controls": {
       "title": "Saurin sarrafawa",
-      "intro": "Domin tsakiyar-lokaci. Kowane canji rike ga kowa da kowa kallo, a cikin app da kuma a OBS, har sai ka flip shi baya.",
       "alertsPaused": "Dakatar da faɗakarwa",
-      "alertsPausedHint": "Babu kyauta, bi ko mulkin faɗakarwa akan allo. Masu ba da shawara, manufofi da akwatin tattaunawa suna ci gaba.",
       "soundsMuted": "Sautunan faɗakarwa na Mute",
-      "soundsMutedHint": "Ka dokokinka sun daina yin sauti.",
       "readAloudMuted": "Dakatar da karanta-aloud",
-      "readAloudMutedHint": "Saƙonnin kyauta da layukan mulki ba a sake karantawa ba.",
       "failed": "Wannan canjin bai canza ba. sake gwadawa."
     },
-    "intro": "Duk abin da kuka ƙara a nan ya bayyana a kan kogunan ku ga kowane mai kallo a cikin aikace-aikacen Riftn — ko kuna tafiya kai tsaye daga wayarku, mai bincike, katin kamawa ko encoder.",
     "settingsLinkTitle": "Faɗakarwa da widgets",
-    "settingsLinkBody": "Tip faerts, manufofi da ƙari a kan rafi, kafa a Live Studio.",
     "preview": "Gabatarwa",
     "landscape": "Yanayin shimfidar wuri",
     "portrait": "Hoton Hotuna",
@@ -15837,7 +15790,6 @@
     "visible": "Nuna a kan rafi",
     "remove": "Cire widget",
     "settings": "Saituna",
-    "selectHint": "Zaɓi widget din don canza shi.",
     "noSettings": "Wannan widget din ba shi da wani abu da za a kafa.",
     "test": "Faɗakarwar gwaji",
     "testHint": "Faɗakarwar gwaji suna wasa a nan kuma babu wani wuri. Masu kallo ba su taɓa ganin su ba.",
@@ -15881,30 +15833,6 @@
       "streamer_level": "Streamer matakin",
       "tip_jar": "Kyauta jar"
     },
-    "hints": {
-      "tip_alert": "Yana murnar kowane kyauta, gwargwadon matsayinsa",
-      "spin_wheel": "Inda ƙafafun da ke cikin dokokinku ke juyawa",
-      "follow_alert": "Nuna kowane sabon mabiya",
-      "subscribe_alert": "Nuna kowane sabon mai biyan kuɗi",
-      "share_alert": "Nuna lokacin da wani ya raba rafi naka",
-      "join_alert": "Maraba da kowane mai kallo yayin da suka isa",
-      "goal_bar": "Tracks tukwici ko mabiya zuwa manufa",
-      "top_supporters": "Your manyan tippers wannan rafi",
-      "viewer_count": "Mutane nawa ne suke kallo",
-      "text": "Layin rubutu ko ƙananan na uku",
-      "frame": "Iyakar da ke kewaye da raƙuman ku",
-      "stream_timer": "Nuna tsawon lokacin da kake watsa shirye-shirye",
-      "reaction_counter": "Lissafi kowane martani da watsa shirye-shiryenku ke samu",
-      "event_feed": "Sabbin kyaututtuka, mabiya, masu biyan kuɗi da mutane suna raba watsa shirye-shiryen ku",
-      "chat_box": "Nuna saƙonnin tattaunawar watsa shirye-shiryenku akan allon",
-      "ticker": "Layin rubutunku wanda ke gungurawa a duk faɗin allon",
-      "rule_alert": "Inda gargajiyar dokoki ta bayyana",
-      "poll": "Zaben ku na rayuwa, tare da maɓallin jefa kuri'a ga kowane zaɓi",
-      "subathon_timer": "Countdown da kyauta, bin jiya da subscriptions suna tura baya",
-      "points_board": "Masu kallo mafi girma ta points daga kallo da ba da kyauta",
-      "streamer_level": "Your streamer matakin da mako-mako streak, daga your profile",
-      "tip_jar": "Gwangwani da ke cikawa yayin da aka biya kyauta ya shigo"
-    },
     "fields": {
       "banner": "Gida",
       "glow": "Sokin ido",
@@ -15943,12 +15871,9 @@
     "obs": {
       "title": "Yi amfani da OBS",
       "connected": "OBS da aka haɗa",
-      "notConnected": "OBS ba a haɗa shi ba",
       "showIn": "Nuna widgets ɗinku",
       "inApp": "A cikin aikace-aikacen Riftn",
-      "inAppHint": "Aikace-aikacen kowane mai kallo yana jawo su a kan rafi. Yana aiki daga wayarka, mai bincike, katin kamawa ko OBS, kuma ba ku da komai.",
       "inVideo": "A cikin bidiyo na (OBS)",
-      "inVideoHint": "OBS yana ƙone su a cikin hotonka, don haka suna cikin maimaitawa kuma duk inda aka kalli rafi naka.",
       "warnDoubles": "OBS overlay ɗinku yana da alaƙa, amma widgets ɗinku ma an saita su nuna a cikin aikace-aikacen Riftn, don haka masu kallo suna ganin kowane faɗakarwa sau biyu.",
       "switchToVideo": "Nuna su a cikin bidiyo na maimakon",
       "warnNoObs": "Babu OBS overlay da aka haɗa a yanzu. Har sai kun ƙara tushen burauzar, masu kallo ba za su ga widgets ɗinku ba.",
@@ -15967,7 +15892,6 @@
       "wheelHint": "Tsakanin 2 zuwa 12. Riftn yana zaɓar inda dabaran ke tsayawa, don haka kowa da kowa yana kallo yana ganin irin wannan sakamako. Yi amfani da {result} a cikin faɗakarwa, karanta-aloud ko aikin hira don suna shi.",
       "chatHint": "Ana aikawa daga asusunka zuwa hirar watsa shirinka. Ba zai iya maimaita saƙon mai kallo ba.",
       "title": "Dokoki",
-      "intro": "Lokacin da wani abu ya faru akan rafin ku, Riftn yana yin abin da kuke zaɓa: nuna gargajiya, kunna sauti, karanta wani abu a jiya, aika a chat ku ko gaya wa Discord ku.",
       "add": "Ƙara dokoki",
       "limit": "Kun isa iyaka na {{count}} dokoki.",
       "loadFailed": "Dokoki ku ba za su iya lodata ba. Sake juyar da shafi don gwada gida.",
@@ -16088,7 +16012,6 @@
       "votes_one": "{{count}} kuri'a",
       "votes_other": "{{count}} kuri'u",
       "replaceHint": "Fara sabon zabe ya rufe wanda yake buɗewa.",
-      "widgetHint": "Nuna kuri'unku na kai tsaye. A cikin masu kallo na aikace-aikacen Riftn suna buga wani zaɓi don jefa kuri'a; a cikin OBS yana gaya wa mutane su rubuta {{command}} da lambar a cikin hira.",
       "sample": {
         "b": "Tsohon da aka fi so",
         "a": "Wani sabon abu",
@@ -16096,11 +16019,9 @@
       }
     },
     "moderation": {
-      "slowModeHint": "Tsawon lokacin da kowane mai kallo zai jira tsakanin saƙonni. Kai da masu kula da kai ba za ku taɓa jira ba.",
       "moderatorsHint": "Za su iya dakatar da masu kallo na ɗan lokaci da kuma hana su a cikin watsa shirye-shiryenka. Ba za su iya yi maka ko junansu ba.",
       "unban": "Cire hanawa",
       "title": "Tattaunawa matsakaici",
-      "intro": "Sharuɗɗa don hira a ƙarƙashin duk raƙuman ku. Ba su taɓa isa babban tattaunawar Riftn ba: wanda kuka haramta a nan har yanzu yana iya magana a ko'ina.",
       "loadFailed": "Saitunan matsakaicin ku ba za a iya ɗora su ba. Sake sabunta shafin don sake gwadawa.",
       "save": "Ajiye dokokin hira",
       "saved": "Ka'idojin hira da aka ajiye.",
@@ -16111,7 +16032,6 @@
       "seconds_other": "{{count}} dakika",
       "followersOnly": "Mabiya kawai",
       "subscribersOnly": "Masu biyan kuɗi kawai",
-      "subscribersOnlyHint": "Yana wuce mabiya kawai.",
       "bannedWords": "Kalmomin da aka haramta",
       "bannedWordsHint": "Raba tare da commas. Rubuta kalma daga wasika ba ya samun zagaye da shi.",
       "wordAction": "Lokacin da wani ya yi amfani da daya",
@@ -16142,7 +16062,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Countdown akan jirinka. Kowane kyauta da aka biya, bin jiya da subscription suna ƙara lokaci, don haka dakin zai ci gida ka.",
       "secondsPerThousand": "Sekonda da aka ƙara per 1,000 isassun da aka ba da kyauta",
       "secondsPerFollow": "Sekonda da aka ƙara per bin jiya",
       "secondsPerSubscribe": "Sekonda da aka ƙara per subscription",
@@ -16154,14 +16073,12 @@
       "stop": "Tsaya",
       "addFive": "Ƙara minudu 5",
       "removeFive": "Cire minudu 5",
-      "failed": "Hakan bai aiki ba. Gwada sake.",
-      "widgetHint": "Nuna countdown na subathon. Fara shi daga Subathon panel a Live Studio."
+      "failed": "Hakan bai aiki ba. Gwada sake."
     },
     "points": {
       "title": "Masu aminci na jama'a",
       "intro": "Masu kallo suna samun point guda daya ga kowane minudu da suke kallo ka da guda daya ga kowane 100 isassun da suke ba da kyauta. Chat da reactions ba sa samun komai, don haka ba za a iya noma points.",
-      "empty": "Babu points har yanzu. Suna gina yayin da jama'a ke kallo da ba da kyauta.",
-      "widgetHint": "Ƙara Loyal viewers widget don nuna wannan jerin akan jirinka."
+      "empty": "Babu points har yanzu. Suna gina yayin da jama'a ke kallo da ba da kyauta."
     },
     "destinations": {
       "platform": "Dandali",
@@ -16177,7 +16094,6 @@
         "connecting": "Ana haɗawa"
       },
       "title": "Wuraren rafi da yawa",
-      "intro": "Fara kai tsaye a Riftn sau ɗaya kuma za mu tura rafinka zuwa kowane dandali da aka kunna a nan, kyauta. Yana farawa cikin 'yan daƙiƙa bayan ka fara kai tsaye.",
       "add": "Ƙara wuri",
       "empty": "Babu wurare tukuna. Ƙara Twitch, YouTube, Kick ko kowane sabar RTMP.",
       "server": "URL na sabar",
@@ -16700,7 +16616,6 @@
       "day": "Rana",
       "month": "Wata",
       "year": "Shekara",
-      "sub": "Ranar haihuwarka tana zama sirri. Zaɓi kallo, za ka iya canza shi kowane lokaci.",
       "birthday": "Ranar haihuwa",
       "pick": "Zaɓi ranar haihuwarka",
       "invalid": "Shigar da cikakkiyar ranar haihuwarka.",
@@ -16709,12 +16624,10 @@
     },
     "name": {
       "title": "Sunanka",
-      "placeholder": "Sunanka",
-      "sub": "Wannan shine sunan da mutane ke gani a rubuce-rubucenka."
+      "placeholder": "Sunanka"
     },
     "card": {
       "name": "Sunanka",
-      "followers": "mabiya",
       "interests": "Abubuwan da kake so",
       "following": "ana bi"
     },
@@ -16741,33 +16654,25 @@
     "preview": "Gabatarwa",
     "username": {
       "title": "@username ɗinka",
-      "sub": "Haruffa, lambobi da layin ƙasa. Za ka iya canza shi daga baya.",
       "yours": "@{{name}} naka ne"
     },
     "photo": {
       "title": "Hotonka",
-      "sub": "Na zaɓi. Mutane suna bin fuskoki da sauri.",
       "choose": "Zaɓi hoto",
       "change": "Zaɓi wani"
     },
     "interests": {
-      "title": "Abubuwan da kake so",
-      "sub": "Zaɓi aƙalla 3. Suna zuwa farko a cikin rukunanka."
+      "title": "Abubuwan da kake so"
     },
     "people": {
       "title": "Mutanenka",
-      "sub": "Taɓa don bi. Rubuce-rubucensu suna cika ciyarwarka ta Ana bi.",
-      "empty": "Babu shawarwari yanzu. Bincika yana da ƙarin mutanen da za a samu.",
       "followers": "Mabiya {{count}}"
     },
     "done": {
-      "title": "Kana da kyau, {{name}}",
-      "sub": "Kowa yana ganin wannan katin daga yau.",
-      "eyebrow": "Bayanin martaba yana aiki"
+      "title": "Kana da kyau, {{name}}"
     },
     "enter": "Shiga Riftn",
     "pickMore": "Zaɓi ƙarin {{count}}",
-    "cardHint": "Haka mutane za su gan ka",
     "followFailed": "Ba a iya bi ba. Sake gwadawa."
   },
   "tokenPayments": {

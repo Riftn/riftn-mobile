@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Lokon'ny bobongoka",
     "allTitle": "Lokon'ny bobongoka ho an'ny resaka rehetra",
-    "allHint": "Manome loko ny hafatrao amin'ny resaka rehetra. Ny lokon'ny resaka manokana no mbola manan-danja.",
     "resetTheme": "Avereno amin'ny lokon'ny lohahevitra"
   },
   "netError": {"friendly": "Olana amin'ny fifandraisana. Jereo ny internet-nao dia andramo indray."},
@@ -2259,7 +2258,7 @@
     "aa2c45a2661e": "Hetsika Kling haingana kokoa miaraka amin'ny feo mirindra",
     "aa86f8f06a80": "Sosialista",
     "ab9ea682af4e": "Fiteny niaviany",
-    "abfe6d40e5fc": "Famoahana lahatsoratra avy amin'ny feo",
+    "4dfe412f5171": "Famoahana lahatsoratra avy amin'ny feo",
     "ad2cbb28a08f": "Ho an'ny mpanjifa ihany",
     "adad75f48d49": "Misy fanambarana",
     "ae16d3d53b5c": "/mpamoaka lahatsoratra",
@@ -3448,14 +3447,6 @@
     "extractDataDesc": "Alao kopia ny angon-drakitrao rehetra",
     "download": "Alao",
     "dataExportSubmitted": "Nalefa ny fangatahana fanondranana. Handray mailaka ianao rehefa vonona ny angon-drakitrao.",
-    "geoBlocking": "Fanampinanana ara-jeografia",
-    "geoBlockingDesc": "Sakano ny mpampiasa avy amin'ny firenena sasany tsy hahita ny atinanao",
-    "selectCountries": "Safidio ny firenena hosakanana...",
-    "countryBlocked": "firenena voasakana",
-    "countriesBlocked": "firenena voasakana",
-    "blockCountries": "Sakano firenena",
-    "searchCountries": "Hikaroka firenena...",
-    "noCountriesFound": "Tsy nahitana firenena",
     "theme": "Lohahevitra",
     "layout": "Fandaharana",
     "media": "Fitaovana",
@@ -3495,8 +3486,6 @@
     "autoPlay": "Mitanjaka ho azy",
     "autoplayPausePrompt": "Fikirana fandefasana ho azy",
     "autoPlayDesc": "Alefaso ho azy ny horonan-tsary amin'ny vaovao",
-    "autoPlayMuted": "Atombohy tsy misy feo ny fandefasana ho azy",
-    "autoPlayMutedDesc": "Ny horonan-tsary mandeha ho azy dia manomboka tsy misy feo foana",
     "showAnimations": "Asehoy ny hetsika",
     "showAnimationsDesc": "Avoahy ny fihovana malefaka sy ny vokatr'izy ireo",
     "coinPlacement": "Toeran'ny vola",
@@ -3573,10 +3562,6 @@
     "note": "Fanamarihana",
     "loginDescription": "Midira mba hitantana ny kaontinao sy ny safidianao.",
     "account": "Kaonty",
-    "activeChain": "Rantsana mavitrika",
-    "activeChainDesc": "Fidiro ny tambajotra hampiasaina amin'ny fampidirana, fifandanjana ary fifanakalozana.",
-    "chainSwitchUnavailable": "Mbola tsy azo atao ny fanovana rojo raha mbola mamarana ny fanohanana rojo maro izahay. Mijanona ho eo!",
-    "chainActive": "Mavitrika",
     "gasSponsorship": "Fanohanana entona",
     "gasActive": "Mavitrika",
     "gasOff": "Maty",
@@ -3586,7 +3571,6 @@
     "dataSaverDesc": "Ahenao ny fampiasana sary sy video",
     "highQualityImages": "Sary tsara kalitao",
     "highQualityImagesDesc": "Ampidiro foana ny tany am-boalohany. Efa manao izany ny efijery feno",
-    "comingSoon": "Tsy ho ela",
     "accountPrivacy": "Fahanginan'ny kaonty",
     "accountPrivacyDesc": "Kaonty tsy miankina, manaova miafina ny mpanaraka",
     "activeSessions": "Seh-miasa mavitrika",
@@ -3867,7 +3851,6 @@
       "hintDeny": "Ny rafitra AI sy ny mpitsikilo izay manaja ity mari-pamantarana ity dia angatahana tsy hampiofana ny feo, ny zavakanto ary ny soratra. Tsy voasakana ireo mpidoroka tsy miraharaha ny fanairana.",
       "saved": "AI fiofanana voatahiry"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "AZAHO KOA",
     "exportPkCopy": "Kopia ny lakilasy manokana",
     "e2eAutomatic": "Mandrakaraka",
@@ -6069,7 +6052,6 @@
     "loadFailed": "Tsy afaka nanaisotra ny kiraronao aho. Mipetraha eto mba hanandrana indray.",
     "mobileIntro": "Ny fiatoana dia natsangana ary mihazakazaka eo amin'ny lamba ao amin'ny tranonkala. Eto dia afaka mamaky, mizara, manova anarana sy mandamina ny tsy fampindramam-bola ao amin'ny kaontinao.",
     "mobileIntroReadOnly": "Vakio, zaraina, ovay ny anarana ary alamino ireo fikorianan'ny kaontinao.",
-    "newFlowOnCanvas": "New mikoriana eo amin'ny lamba",
     "noFlows": "Na izany aza dia tsy mbola nandray fanapahan-kevitra mikasika izay zavatra hitranga ao amin'ny kaontinao ianao.",
     "node": "Feh izany ny",
     "nodeCount_one": "{{count}} node",
@@ -6093,7 +6075,6 @@
     "audioSavePending": "Vonona ny feo, saingy mbola miandry ny fitahirizana ao amin'ny tranomboky manokana. Tohizo mba hakana azy.",
     "freeResultUnknown": "Tapaka ny valin'ny asa maimaim-poana. Tsy halefa indray ho azy izy. Safidio Andramo indray ny asa maimaim-poana, avy eo tohizo; voatahiry ny fandoavanao sy ny asa hafa.",
     "formAuthor": "Ovay ny flow",
-    "formAuthorHint": "Manamboara flow misy fampidirana voafaritra. Tahirizo eto, na alamino ao amin'ny canvas web.",
     "chooseSavedMedia": "Safidio media voatahiry",
     "formInput": "Fampidirana: {{handle}}",
     "reviewRun": "Jereo ny fanatanterahana",
@@ -7114,7 +7095,6 @@
       "rightNotHeld": "Tsy ianao irery no mahatsapa toy izany koa.",
       "customTitle": "Lohateny safidy",
       "customTitlePlaceholder": "Mpitantana",
-      "customTitleHint": "Aseho fa tsy ny badge Admin tsotra.",
       "saveChanges": "Tehirizo ireo fanovana",
       "promote": "Hanandratra",
       "tabs": {
@@ -7176,7 +7156,6 @@
       "muteTitle": "Fadio ny hanao resaka {{name}}",
       "banTitle": "Voarara {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} amin'ny {{max}}",
       "moveRuleUp": "Afindra ambony ny fitsipika",
       "moveRuleDown": "Afindra midina ny fitsipika",
       "deleteRule": "Fafao ny fitsipika",
@@ -7264,7 +7243,6 @@
       "inviteExpiryLabel": "Tapitra",
       "inviteLimitLabel": "Fetra mpikambana",
       "inviteRequireApproval": "Mangataka fankatoavana avy amin'ny admin",
-      "inviteRequireApprovalHint": "Olona mampiasa ity rohy ity dia tsy maintsy ekena alohan'ny ahafahany miditra.",
       "createLink": "Mamory rohy",
       "noInvites": "Tsy mbola misy rohy fanasana. Mamoròna iray hanasana mivantana ny olona.",
       "permissionsUpdated": "Nohavaozina ny fahazoan-dàlana",
@@ -7278,10 +7256,7 @@
         "fifteenMinutes": "15 minitra",
         "oneHour": "1 ora"
       },
-      "slowModeOffHint": "Afaka mandefa hafatra tsy misy fahatarana ny mpikambana.",
-      "slowModeOnHint": "Afaka mandefa hafatra iray isaky ny {{label}} ny mpikambana. Tsy voakasik'ireo admin.",
       "defaultPermissions": "Fahazoan-dàlana default ho an'ny mpikambana",
-      "defaultPermissionsHint": "Izay azon’ny rehetra atao eto raha tsy misy lalàna hafa milaza hafa avy amin’ny admin.",
       "slowModeTitle": "Fomba miadana",
       "log": {
         "verbs": {
@@ -7402,7 +7377,6 @@
       "cleared": "Afaka miditra indray ny rehetra",
       "saveFailed": "Tsy voatahiry ny fitsipiky ny mpitazona",
       "title": "Mpitazona ihany",
-      "explain": "Ny kitapom-bola mitazona ity token ity ihany no afaka miditra sy miresaka. Vakiana avy amin'ny chain ny fitambaram-bola rehefa misy miditra.",
       "which": "Token",
       "dehubTokens": "Token Riftn",
       "otherToken": "Token hafa",
@@ -7418,18 +7392,11 @@
       "bannedWords": "Teny voarara",
       "floodMax": "Hafatra {{count}}",
       "saved": "Voavonjy",
-      "wordCount": "{{count}} teny",
       "title": "Auto-mod",
-      "hint": "Manakana hafatra alohan'ny hahitan'olona azy ary milaza amin'ny mpandefa ny antony. Tsy voasakana mihitsy ny tompony sy ny mpitantana.",
-      "enabled": "Mandeha ny auto-mod",
-      "bannedWordsHint": "Iray isaky ny andalana na faingo. Teny feno ihany, ary voasambotra koa ny tsipelina misaraka toy ny s.c.a.m.",
       "bannedWordsPlaceholder": "hosoka\nrug pull",
       "blockLinks": "Sakano ny rohy",
-      "blockLinksHint": "Rohy ivelany sy fanasana Telegram/Discord. Mbola mandeha ny rohy Riftn.",
       "repeats": "Sakano ny famerenana",
-      "repeatsHint": "Manakana olona tsy handefa andalana mitovy indray ao anatin'ny 10 minitra.",
       "flood": "Anti-flood",
-      "floodHint": "Hafatra {{max}} farafahabetsany isaky ny {{seconds}}s isaky ny olona.",
       "noAccess": "Ny tompony sy ny mpitantana ihany no afaka manova ireo fikirana ireo.",
       "saveFailed": "Tsy voatahiry. Andramo indray.",
       "saveWords": "Tehirizo ny teny",
@@ -7451,10 +7418,8 @@
     "changeBanner": "Ovay ny banner",
     "changeAvatar": "Ovay ny sary",
     "buyBot": {
-      "title": "Bot fividianana",
       "any": "Habe rehetra",
       "enabled": "Mamoaha fampandrenesana fividianana",
-      "hint": "Mamoaka ao amin'ity chat ity ny fividianana ${{symbol}} rehetra, iray minitra eo ho eo aorian'ny nitrangany.",
       "minUsd": "Fividianana kely indrindra hoavoaka",
       "noToken": "Ampifandraiso token avy amin'ny lohatenin'ny vondrona (ovay, avy eo Ticker) ary hiseho ao amin'ity chat ity ny fividianana rehetra.",
       "unsupported": "Ao amin'ny chain na karazana pool mbola tsy arahin'ny bot fividianana ny ${{symbol}}. Zaka: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ary Avalanche (pool karazana Uniswap v2/v3)."
@@ -11135,16 +11100,12 @@
     },
     "checklist": {
       "title": "Fanombohana",
-      "subtitle": "Dingana vitsivitsy fohy mba hametrahana ny tenanao ao amin'ny Riftn.",
       "progress": "{{done}} amin'ny {{total}} vita",
-      "go": "Ento aho",
       "done": "Marka ho vita",
-      "skip": "Atsipazo ity dingana ity",
       "dismiss": "Afenina ny dingana fanombohana",
       "reopen": "Sokafy ny torolalana",
       "finishedTitle": "Izay rehetra izany — vita tsara.",
-      "finishedBody": "Misaotra anao nilaza taminay ny fahombiazan'ny dingana tsirairay. Ny valinteninao dia alefa mivantana any amin'ireo olona manangana izany.",
-      "chip": "Fanombohana"
+      "finishedBody": "Misaotra anao nilaza taminay ny fahombiazan'ny dingana tsirairay. Ny valinteninao dia alefa mivantana any amin'ireo olona manangana izany."
     },
     "rating": {
       "question": "Noraizina ve izany?",
@@ -11608,7 +11569,6 @@
     "app": {
       "newDesign": "Famolavolana vaovao",
       "yourDesigns": "Ny famolavolanao",
-      "noDesigns": "Voatahiry amin'ity finday ity ny famolavolana ataonao ary miseho eto.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Tantara",
       "aspectPost": "Lahatsoratra",
@@ -15906,13 +15866,9 @@
   "liveStudio": {
     "controls": {
       "title": "Fifehezana haingana",
-      "intro": "Ho an'ny onjam-peo. Ny jiro tsirairay dia mitazona ny rehetra mijery, ao amin'ny app sy ao amin'ny OBS, mandra-piverinao azy.",
       "alertsPaused": "Fampilazana fiatoana",
-      "alertsPausedHint": "Tsy misy fanomezana, araho na manapaka fampandrenesana eo amin'ny efijery. Mitoetra hatrany ny Counters, ny tanjona ary ny boaty amin'ny chat.",
       "soundsMuted": "Manajanona ny feo fanairana",
-      "soundsMutedHint": "Ajanony ny milalao ny feo.",
       "readAloudMuted": "Ajanony vakiana-foana",
-      "readAloudMutedHint": "Ny fanomezana ny hafatra sy fitsipika dia tsy atao intsony.",
       "failed": "Tsy niova izany fanovana izany. Andramo indray."
     },
     "polls": {
@@ -15939,7 +15895,6 @@
       "votes_one": "{{count}} vote",
       "votes_other": "{{count}} Vato",
       "replaceHint": "Nakatona ny birao fandatsaham-bato izay misokatra.",
-      "widgetHint": "Mampiseho ny fandrotsaham-bato mivantana nataonao izany. Ao amin'ny fampiharana Riftn, mahita safidy iray hifidianana ny mpijery; ao amin'ny OBS, milaza amin'ny vahoaka izy mba hitendry ny {{command}} sy ny maro amin'ny karajia.",
       "sample": {
         "a": "Zava-baovao",
         "b": "Fa Andriamanitra tia mpanome amim-pifaliana.",
@@ -15947,11 +15902,8 @@
       }
     },
     "title": "Live Studio",
-    "subtitle": "Alerts sy widgets ho an'ny iyong streams",
-    "intro": "Ny lahat ng idadagdag mo dito ay lilitaw sa iyong streams para sa bawat viewer sa Riftn app — mula pa man sa pagpunta ka live mula sa iyong telepono, sa browser, sa capture card o sa encoder.",
     "open": "Buksan ang Live Studio",
     "settingsLinkTitle": "Alerts at widgets",
-    "settingsLinkBody": "Tip alerts, goals at marami pang iba sa iyong streams, i-set up sa Live Studio.",
     "preview": "Fijerena",
     "landscape": "Fahafahana",
     "portrait": "Stock label",
@@ -15963,7 +15915,6 @@
     "visible": "Ipakita sa stream",
     "remove": "Alisin ang widget",
     "settings": "Fikiran'ny AI",
-    "selectHint": "Pumili ng widget upang baguhin ito.",
     "noSettings": "Walang dapat i-set up sa widget na ito.",
     "test": "Fitsapana fampahatsiahivana",
     "testHint": "Ang test alerts ay tumutugtog dito at sa walang ibang lugar. Hindi kailanman nakikita ng viewers ang mga ito.",
@@ -16007,30 +15958,6 @@
       "streamer_level": "Dingana mirohotra",
       "tip_jar": "Fanomezana siny"
     },
-    "hints": {
-      "join_alert": "Mandray ny mpijery tsirairay rehefa tonga",
-      "spin_wheel": "Aiza ny kodiarana ao amin'ny fitsipika mihodina",
-      "poll": "Ny fifidianana mivantana, amin'ny bokotra fifidianana ho an'ny safidy tsirairay",
-      "tip_alert": "Mankalaza ny torohevitra rehetra, ny salantsalany",
-      "follow_alert": "Mampiseho ny mpanaraka vaovao tsirairay",
-      "subscribe_alert": "Mampiseho ny mpanjifa vaovao tsirairay",
-      "share_alert": "Mampiseho rehefa misy olona mizara ny renirano",
-      "goal_bar": "Tracks toro-hevitra na ny mpanara-dia mankany amin'ny lasibatra",
-      "top_supporters": "Ny lehibe indrindra tippers io renirano",
-      "viewer_count": "Firy ny olona mijery",
-      "text": "Lahatsoratra na ampahatelony ambany",
-      "frame": "Ny sisin-tany manodidina ny renirano",
-      "stream_timer": "Mampiseho ny halavan'ny fotoana nandefasanao",
-      "reaction_counter": "Manisa ny fanehoan-kevitra rehetra ataon'ny fampielezam-peo",
-      "event_feed": "Ny fanomezam-pahasoavana farany, ny mpanaraka, ny mpanjifany ary ny olona mizara ny fampielezam-peo",
-      "chat_box": "Mampiseho ny hafatra amin'ny chat alefanao amin'ny efijery",
-      "ticker": "Tsipika avy amin'ny andinin-teninao manokana izay manavatsava ny fàfana",
-      "rule_alert": "Ny toerana misy ny fitsipikao dia misy ny fampandrenesana",
-      "subathon_timer": "A countdown fa ny fanomezam-pahasoavana, manaraka sy ny famandrihana manosika indray",
-      "points_board": "Ny mpijery ambony amin'ny fijerinao sy ny fanomezam-boninahitra",
-      "streamer_level": "Ny haavon'ny renirano sy ny isan-kerinandro streak, avy amin'ny mombamomba azy",
-      "tip_jar": "Ny siny izay mameno ny toy ny fanomezana karama tonga ao"
-    },
     "fields": {
       "style": "Endrika",
       "celebration": "Fankalazana",
@@ -16069,12 +15996,9 @@
     "obs": {
       "title": "Ampiasao miaraka amin'ny OBS",
       "connected": "OBS mifandray",
-      "notConnected": "OBS tsy mifandray",
       "showIn": "Asehoy ny iyong widget",
       "inApp": "Ao amin'ny Riftn app",
-      "inAppHint": "Ny sary an'ny mpijery tsirairay dia manao azy ireo eo amin'ny iyong stream. Miasa avy amin'ny iyong finday, ny navigateur, ny capture card na OBS, ary tsy mihinana na inona.",
       "inVideo": "Ao amin'ny iyong video (OBS)",
-      "inVideoHint": "Ny OBS dia manasaka azy ireo ao amin'ny iyong sary, noho izany dia ao amin'ny iyong replay sy saika saika ny iyong stream dia jerena.",
       "warnDoubles": "Ny iyong OBS overlay dia mifandray, saingy ny iyong widget dia aseho ihany koa ao amin'ny Riftn app, noho izany ny mpijery dia mahita ny fampitandremana tsirairay indroa.",
       "switchToVideo": "Asehoy azy ireo ao amin'ny iyong video fa ho",
       "warnNoObs": "Tsy misy onjam-pifandraisana amin'ny Ghaneana amin'izao fotoana izao. Raha tsy ampidirinao ny loharanon'ny navigateur, dia tsy hahita ny widgets ny mpijery.",
@@ -16094,7 +16018,6 @@
       "placeholdersLive": "Ampiasao ny {name}, {title} sy {link} ao amin'ny lahatsoratrao: ny anaranao, ny lohatenin'ny fahitalavitra ary ny rohy hijerena azy.",
       "blockedWords": "Teny voarara",
       "title": "Fitsipika",
-      "intro": "Raha misy zavatra mitranga eo amin'ny renirano, Riftn dia manao izay safidinao: maneho fanairana, mitendry feo, mamaky zavatra mafy, lahatsoratra ao amin'ny chat na milaza ny Discord anao.",
       "add": "Manampia fitsipika iray",
       "limit": "Tonga eo amin'ny fetran'ny {{count}} fitsipika ianao.",
       "loadFailed": "Tsy azo hampiharina ny lalànao. Manavao ny pejy raha hanandrana indray.",
@@ -16192,19 +16115,16 @@
     },
     "moderation": {
       "title": "Fomba fandanjalanjana karajia",
-      "intro": "Fitsipika momba ny chat eo ambanin'ny renirano rehetra. Tsy tonga any amin'ny resaka lehiben'i Riftn mihitsy izy ireo: mbola afaka miresaka any an-kafa ny olona izay norarànao eto.",
       "loadFailed": "Tsy mety aseho ny fandrindrana ny fandrindrana nataonao. Manavao ny pejy raha hanandrana indray.",
       "save": "Vonjeo ny fitsipika amin'ny chat",
       "saved": "Notehirizina ny fitsipiky ny karajia.",
       "saveFailed": "Raha tsy izany dia tsy azo atao ny miova amin'izany.",
       "slowMode": "Fiasan'ny meda",
-      "slowModeHint": "Hafiriana izay no iandrasan'ny mpijery tsirairay ny hafatra. Ianao sy ny mpandrindra anao dia tsy miandry velively.",
       "off": "Mitsahatra",
       "seconds_one": "{{count}} second",
       "seconds_other": "{{count}} segondra",
       "followersOnly": "Mpanara-dia ihany",
       "subscribersOnly": "Mpanjifa ihany",
-      "subscribersOnlyHint": "Ilay Mpahary irery ihany.",
       "bannedWords": "Teny voarara",
       "bannedWordsHint": "Manasaraka amin'ny commas. Ny fanoratana taratasy iray amin'ny taratasy dia tsy mihodina amin'izany.",
       "wordAction": "Na dia olona iray aza",
@@ -16237,7 +16157,6 @@
     },
     "subathon": {
       "title": "Subathon",
-      "intro": "Fanisana eo amin'ny toeranao. Ny fanomezana aloa rehetra, manaraka ary famandrihana dia manampy fotoana, noho izany dia mitazona anao ny efitrano.",
       "secondsPerThousand": "Segondra fanampiny isaky ny 1,000 marika nomena",
       "secondsPerFollow": "Segondra fanampiny isaky ny manaraka",
       "secondsPerSubscribe": "Segondra nanampy isaky ny famandrihana",
@@ -16249,14 +16168,12 @@
       "stop": "Fijanonana",
       "addFive": "Ampio ny 5 minitra",
       "removeFive": "Tazony lavitra ny lahatsarinao: 5 minitra eo",
-      "failed": "Tsy nandeha izany. Andramo indray.",
-      "widgetHint": "Mampiseho ny subathon fanisana. Manomboka izany avy amin'ny tontolon'ny Subathon ao amin'ny Live Studio."
+      "failed": "Tsy nandeha izany. Andramo indray."
     },
     "points": {
       "title": "Mpijery tsy mivadika",
       "intro": "Ny mpijery dia mahazo teboka iray isaky ny minitra mijery anao sy iray isaky ny 100 marika izy ireo fanomezana. Tsy mahazo na inona na inona ny karajia sy ny fanehoan-kevitra, noho izany tsy azo fambolen-kazo ny hevitra.",
-      "empty": "Tsy mbola misy hevitra. Mivoatra izy ireo rehefa mijery sy manome ny olona.",
-      "widgetHint": "Add ny tsy fivadihana Widget mpijery mba hampisehoana izany lisitra amin'ny on Stream."
+      "empty": "Tsy mbola misy hevitra. Mivoatra izy ireo rehefa mijery sy manome ny olona."
     },
     "destinations": {
       "platform": "Sehatra",
@@ -16272,7 +16189,6 @@
         "connecting": "Mampifandray"
       },
       "title": "Toerana alefana multistream",
-      "intro": "Mandehana mivantana indray mandeha ao amin'ny Riftn ary halefanay any amin'ny sehatra rehetra navelona eto ny stream-nao, maimaim-poana. Manomboka ao anatin'ny segondra vitsivitsy aorian'ny fandehananao mivantana izy.",
       "add": "Ampio toerana alefana",
       "empty": "Mbola tsy misy toerana alefana. Ampio Twitch, YouTube, Kick na mpizara RTMP rehetra.",
       "server": "URL-n'ny mpizara",
@@ -16795,7 +16711,6 @@
       "day": "Andro",
       "month": "Volana",
       "year": "Taona",
-      "sub": "Mijanona ho tsiambaratelo ny tsingerintaona nahaterahanao. Misafidiana endrika, azonao ovaina amin'ny fotoana rehetra.",
       "birthday": "Daty nahaterahana",
       "pick": "Safidio ny tsingerintaona nahaterahanao",
       "invalid": "Ampidiro feno ny daty nahaterahanao.",
@@ -16804,12 +16719,10 @@
     },
     "name": {
       "title": "Ny anaranao",
-      "placeholder": "Ny anaranao",
-      "sub": "Ity no anarana hitan'ny olona amin'ny lahatsoratrao."
+      "placeholder": "Ny anaranao"
     },
     "card": {
       "name": "Ny anaranao",
-      "followers": "mpanara-dia",
       "interests": "Ny zavatra tianao",
       "following": "arahina"
     },
@@ -16836,33 +16749,25 @@
     "preview": "Topimaso",
     "username": {
       "title": "Ny @anaranao",
-      "sub": "Litera, isa ary tsipika ambany. Azonao ovaina any aoriana.",
       "yours": "Anao ny @{{name}}"
     },
     "photo": {
       "title": "Ny saripikanao",
-      "sub": "Tsy voatery. Haingana kokoa ny olona manaraka tarehy.",
       "choose": "Misafidiana sary",
       "change": "Misafidiana hafa"
     },
     "interests": {
-      "title": "Ny zavatra tianao",
-      "sub": "Misafidiana farafahakeliny 3. Izy ireo no voalohany amin'ny sokajinao."
+      "title": "Ny zavatra tianao"
     },
     "people": {
       "title": "Ny olonao",
-      "sub": "Tsindrio hanaraka. Ny lahatsoratr'izy ireo no mameno ny famahanana Arahina.",
-      "empty": "Tsy misy soso-kevitra amin'izao. Misy olona maro kokoa ao amin'ny Hijery.",
       "followers": "Mpanaraka {{count}}"
     },
     "done": {
-      "title": "Tsara tarehy, {{name}}",
-      "sub": "Hitan'ny rehetra manomboka anio ity karatra ity.",
-      "eyebrow": "Mivantana ny mombamomba"
+      "title": "Tsara tarehy, {{name}}"
     },
     "enter": "Midira ao amin'ny Riftn",
     "pickMore": "Misafidiana {{count}} fanampiny",
-    "cardHint": "Toy izao no hahitan'ny olona anao",
     "followFailed": "Tsy voaraha. Andramo indray."
   },
   "tokenPayments": {

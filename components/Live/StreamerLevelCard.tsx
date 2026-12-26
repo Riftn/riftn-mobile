@@ -134,7 +134,7 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={() => setCardsOpen(true)}
-          className="mt-3 self-start flex-row items-center rounded-full border border-white/15 bg-white/10 px-3 py-1.5"
+          className="mt-3 self-start flex-row items-center rounded-lg border border-white/15 bg-white/10 px-3 py-1.5"
         >
           <Icon name="Layers" size={13} color="#ffffff" />
           <Text className="text-white text-xs ml-1.5">{t("live.progress.viewCards")}</Text>

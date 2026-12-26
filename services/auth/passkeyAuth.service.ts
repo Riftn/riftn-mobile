@@ -55,7 +55,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   });
   if (error) {
     log.warn("invoke:error", error.message);
-    throw new PasskeyLoginError(error.message || _translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Please try again." }));
+    throw new PasskeyLoginError(error.message || _translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Try again." }));
   }
   if (data?.error) {
     log.warn("server:error", data.error, data.code);
@@ -74,7 +74,7 @@ function isCancel(e: unknown): boolean {
 async function adoptSession(session: { access_token?: string; refresh_token?: string } | undefined): Promise<string> {
   if (!session?.access_token || !session?.refresh_token) {
     log.warn("missing-session");
-    throw new Error(_translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Please try again." }));
+    throw new Error(_translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Try again." }));
   }
   const { data, error } = await supabase.auth.setSession({
     access_token: session.access_token,
@@ -83,7 +83,7 @@ async function adoptSession(session: { access_token?: string; refresh_token?: st
   const userId = data?.session?.user?.id;
   if (error || !userId) {
     log.warn("setSession:error", error?.message);
-    throw new Error(error?.message || _translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Please try again." }));
+    throw new Error(error?.message || _translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Try again." }));
   }
   return userId;
 }

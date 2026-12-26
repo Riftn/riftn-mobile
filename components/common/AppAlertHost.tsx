@@ -36,7 +36,10 @@ export default function AppAlertHost() {
   const stacked = buttons.length > 2;
   // Stacked, the way out comes last.
   const ordered = stacked && cancel ? [...buttons.filter((button) => button !== cancel), cancel] : buttons;
-  const main = buttons.filter((button) => button.style !== "cancel" && button.style !== "destructive").pop();
+  // One thing to do is the filled button. A list to pick from has no main one:
+  // "Photo library" and "Video from files" are the same kind of choice.
+  const choices = buttons.filter((button) => button.style !== "cancel" && button.style !== "destructive");
+  const main = cancel && choices.length > 1 ? undefined : choices[choices.length - 1];
 
   return (
     <GlassModal visible={!!current} onClose={leave} dismissible={canLeave}>

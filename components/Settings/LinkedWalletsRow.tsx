@@ -155,7 +155,7 @@ export default function LinkedWalletsRow() {
           : t('linkedWallets.rowDesc', 'Count tokens you keep in other wallets for your leaderboard rank and badge.')}
         onPress={show}
       />
-      <GlassModal visible={open} onClose={close} presentation="bottom" maxHeight="92%" scrollable dismissible={!busy}>
+      <GlassModal visible={open} onClose={close} onBack={data && step !== 'home' ? () => go('home') : undefined} presentation="bottom" maxHeight="92%" scrollable dismissible={!busy}>
         <View style={s.sheet}>
           <Text accessibilityRole="header" style={s.title}>{
             step === 'link' ? t('linkedWallets.first', 'Link a wallet') : step === 'unlink' ? t('coldWallet.unlinkTitle', 'Unlink this wallet?') : t('linkedWallets.title', 'Linked wallets')
@@ -176,5 +176,5 @@ const s = StyleSheet.create({
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)' },
   icon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },
   chevron: { width: 16 }, mono: { color: '#fff', fontFamily: 'monospace', fontSize: 12, lineHeight: 18 },
-  box: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
+  box: {  },
 });

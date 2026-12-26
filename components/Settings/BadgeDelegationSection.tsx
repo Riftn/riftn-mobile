@@ -30,7 +30,8 @@ import {
   useRevokeDelegation,
   useSetDelegationAcceptance,
 } from '../../hooks/useBadgeDelegations';
-import { badgeImageFor, truncateAddress } from '../../libs';
+import { badgeImageFor } from '../../libs';
+import { usePersonName } from '../../hooks/usePersonName';
 import type { DelegationEntry } from '../../services/badge-delegation.service';
 
 const TierBadge: React.FC<{ tier: string }> = ({ tier }) => {
@@ -51,10 +52,11 @@ const DelegationRow: React.FC<{
   onEnd: () => void;
 }> = ({ entry, label, ending, onEnd }) => {
   const { t } = useTranslation();
+  const name = usePersonName(entry.address);
   return (
   <View className="px-4 py-2 flex-row items-center">
     <View className="flex-1 mr-2">
-      <Text className="text-white text-sm font-mono">{truncateAddress(entry.address, 8, 6)}</Text>
+      <Text numberOfLines={1} className="text-white text-sm">{name}</Text>
       <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{label}</Text>
     </View>
     <View className="mr-3">
@@ -64,7 +66,7 @@ const DelegationRow: React.FC<{
       onPress={onEnd}
       disabled={ending}
       activeOpacity={0.7}
-      accessibilityLabel={t('settings.badgeDelegationEnd', { address: entry.address })}
+      accessibilityLabel={t('settings.badgeDelegationEnd', { address: name })}
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
     >
       {ending ? (

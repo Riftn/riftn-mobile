@@ -7,6 +7,8 @@ type Art = ClipArt;
 /** After its last frame the moving emoji rests this long, then melts into the still one. */
 const REST_MS = 140;
 const MELT_MS = 240;
+/** Too faint to see, but drawn: Android builds no surface for a view at 0, so the moving emoji came up after the still one had left. */
+const UNSEEN = 0.01;
 
 /**
  * Plays an emoji's moving file once over the still emoji and hands back.
@@ -85,11 +87,12 @@ export function useClipPlayer() {
     s.phase = "loading";
     s.key += 1;
     s.ms = art.ms;
+    clipOpacity.setValue(UNSEEN);
     setClip({ ...art, key: s.key });
     // A file that never arrives must not stay pending.
     s.timer = setTimeout(reset, 5000);
     return true;
-  }, [s, reset]);
+  }, [s, reset, clipOpacity]);
 
   /** Show it and start it. `covered`: a flying copy has just landed on top, so it appears at once. */
   const begin = useCallback((covered: boolean) => {

@@ -3,7 +3,6 @@
   "chatBubble": {
     "title": "Kulay ng bubble",
     "allTitle": "Kulay ng bubble para sa lahat ng chat",
-    "allHint": "Kinukulayan ang sarili mong mga mensahe sa bawat chat. Ang sariling kulay ng isang chat pa rin ang masusunod.",
     "resetTheme": "I-reset sa default ng tema"
   },
   "netError": {"friendly": "May problema sa koneksyon. Pakisuri ang iyong internet at subukang muli."},
@@ -772,7 +771,7 @@
     "aa2c45a2661e": "Mas mabilis na paggalaw ng Kling na may sinimultang tunog",
     "aa86f8f06a80": "Sosyalista",
     "ab9ea682af4e": "Orihinal na Wika",
-    "abfe6d40e5fc": "Ang Speech-to-Text",
+    "4dfe412f5171": "Ang Speech-to-Text",
     "ad2cbb28a08f": "Subscriber Only",
     "adad75f48d49": "I - downvote",
     "ae16d3d53b5c": "/editor",
@@ -3480,14 +3479,6 @@
     "extractDataDesc": "Mag-download ng kopya ng lahat ng iyong data",
     "download": "Mag-download",
     "dataExportSubmitted": "Naisumite na ang kahilingan sa pag-export ng data. Makakatanggap ka ng email kapag handa na ang iyong data.",
-    "geoBlocking": "Geo-Blocking",
-    "geoBlockingDesc": "I-block ang mga user mula sa mga partikular na bansa sa pagtingin sa iyong nilalaman",
-    "selectCountries": "Pumili ng mga bansang i-block...",
-    "countryBlocked": "bansang naka-block",
-    "countriesBlocked": "mga bansang naka-block",
-    "blockCountries": "I-block ang mga Bansa",
-    "searchCountries": "Maghanap ng mga bansa...",
-    "noCountriesFound": "Walang nahanap na bansa",
     "theme": "Tema",
     "layout": "Layout",
     "media": "Medyo",
@@ -3527,8 +3518,6 @@
     "autoPlay": "Awtomatikong Pag-play ng Mga Video",
     "autoplayPausePrompt": "Setting ng auto play",
     "autoPlayDesc": "Awtomatikong i-play ang mga video sa feed",
-    "autoPlayMuted": "Simulan ang autoplay nang naka-mute",
-    "autoPlayMutedDesc": "Laging nagsisimulang walang tunog ang mga video na kusang nagpe-play",
     "showAnimations": "Magpakita ng Mga Animasyon",
     "showAnimationsDesc": "Paganahin ang makinis na mga transition at epekto",
     "coinPlacement": "Paglalagay ng Barya",
@@ -3605,10 +3594,6 @@
     "note": "Tandaan",
     "loginDescription": "Mag-log in para ma-access at mapamahalaan ang mga setting ng iyong account.",
     "account": "Konto",
-    "activeChain": "Aktibong Chain",
-    "activeChainDesc": "Piliin ang network na gagamitin para sa mga upload, balanse, at transaksyon.",
-    "chainSwitchUnavailable": "Pansamantalang hindi magagamit ang pagpapalit ng chain habang tinatapos namin ang suporta para sa maraming chain. Manatiling nakatutok!",
-    "chainActive": "Aktibo",
     "gasSponsorship": "Sponsorship ng Gas",
     "gasActive": "Aktibo",
     "gasOff": "Naka-off",
@@ -3618,7 +3603,6 @@
     "dataSaverDesc": "Bawasan ang paggamit ng imahe at video",
     "highQualityImages": "Mga Larawang De-kalidad",
     "highQualityImagesDesc": "Palaging i-load ang orihinal. Ginagawa na ito ng fullscreen",
-    "comingSoon": "Malapit na",
     "accountPrivacy": "Privacy ng Account",
     "accountPrivacyDesc": "Pribadong account, itago ang mga tagasubaybay",
     "activeSessions": "Mga Aktibong Sesyon",
@@ -3904,7 +3888,6 @@
       "hintDeny": "Ang mga sistema ng AI at mga crawler na iginagalang ang signal na ito ay hinihiling na huwag sanayin sa iyong audio, likhang sining at pagsulat. Crawlers na huwag pansinin ang signal ay hindi hinarangan ng mga ito.",
       "saved": "Na - save ang preperensiya sa pagsasanay ng AI"
     },
-    "chainIdLabel": "Chain ID: {{id}}",
     "exportPkConfirmPhrase": "NAUNAWAAN KO",
     "exportPkCopy": "Kopyahin ang pribadong susi",
     "e2eAutomatic": "Awtomatiko",
@@ -6112,7 +6095,6 @@
     "loadFailed": "Hindi ma-load ang iyong mga flow. Hilahin pababa para subukang muli.",
     "mobileIntro": "Ang mga flow ay ginagawa at pinapatakbo sa canvas sa web. Dito maaari mong basahin, ibahagi, palitan ang pangalan, at ayusin ang mga flow sa iyong account.",
     "mobileIntroReadOnly": "Basahin, ibahagi, palitan ang pangalan, at ayusin ang mga flow sa iyong account.",
-    "newFlowOnCanvas": "Bagong flow sa canvas",
     "noFlows": "Wala pang mga flow sa iyong account.",
     "node": "Node",
     "nodeCount_one": "{{count}} node",
@@ -6136,7 +6118,6 @@
     "audioSavePending": "Handa na ang audio, pero nakabinbin pa ang pag-save nito sa pribadong library. Ituloy para makuha ito.",
     "freeResultUnknown": "Naantala ang tugon ng libreng task. Hindi na ito awtomatikong isusumite ulit. Piliin ang Subukan ulit ang libreng task, saka ituloy; mananatili ang bayad mo at iba pang job.",
     "formAuthor": "I-edit ang flow",
-    "formAuthorHint": "Bumuo ng flow na may typed inputs. I-save ito rito, o ayusin ito sa web canvas.",
     "chooseSavedMedia": "Pumili ng naka-save na media",
     "formInput": "Input: {{handle}}",
     "reviewRun": "Suriin ang run",
@@ -7157,7 +7138,6 @@
       "rightNotHeld": "Wala kang karapatan na ito sa iyong sarili",
       "customTitle": "Iniangkop na pamagat",
       "customTitlePlaceholder": "Admin",
-      "customTitleHint": "Ipinapakita sa halip na default na badge ng Admin.",
       "saveChanges": "I - save ang mga pagbabago",
       "promote": "I - promote",
       "tabs": {
@@ -7219,7 +7199,6 @@
       "muteTitle": "I-mute si {{name}}",
       "banTitle": "I-ban si {{name}}",
       "reasonCounter": "{{len}}/200",
-      "rulesCount": "{{used}} ng {{max}}",
       "moveRuleUp": "Ilipat ang tuntunin pataas",
       "moveRuleDown": "Ilipat ang tuntunin pababa",
       "deleteRule": "Burahin ang tuntunin",
@@ -7306,7 +7285,6 @@
       "inviteExpiryLabel": "Mag - e - expire",
       "inviteLimitLabel": "Limitasyon ng miyembro",
       "inviteRequireApproval": "Kailangan ng pahintulot ng admin",
-      "inviteRequireApprovalHint": "Ang mga tao na gumagamit ng link na ito ay kailangang pahintulutan bago sila makasali.",
       "createLink": "Makalikha ng link",
       "noInvites": "Walang paunang inaayos na mga link ng inaanyo. Makalikha ng isa para sa direktang pag-iimbita ng mga tao.",
       "permissionsUpdated": "Pinatibay ang mga karapatan",
@@ -7320,10 +7298,7 @@
         "fifteenMinutes": "15 minuto",
         "oneHour": "1 oras"
       },
-      "slowModeOffHint": "Ang mga miyembro ay pwedeng magpadala ng mensahe nang walang paghihintay.",
-      "slowModeOnHint": "Ang mga miyembro ay pwedeng magpadala ng isang mensahe bawat {{label}}. Ang mga admin ay hindi kasama.",
       "defaultPermissions": "Ang mga karapatan ng miyembro ng default",
-      "defaultPermissionsHint": "Ang lahat ng mga bagay na ang mga tao ay pwedeng gawin dito maliban kung mayroon kang karapatan ng admin na nagsasabi ng iba.",
       "slowModeTitle": "Ang slow mode",
       "log": {
         "verbs": {
@@ -7446,7 +7421,6 @@
       "cleared": "Puwede nang sumali ulit ang kahit sino",
       "saveFailed": "Hindi ma-save ang holder rule",
       "title": "Para sa holder lang",
-      "explain": "Mga wallet lang na may hawak ng token na ito ang puwedeng sumali at mag-chat. Binabasa ang mga balanse mula sa chain kapag may sumali.",
       "which": "Token",
       "dehubTokens": "Riftn tokens",
       "otherToken": "Ibang token",
@@ -7461,18 +7435,11 @@
       "bannedWords": "Mga ipinagbabawal na salita",
       "floodMax": "Mga mensahe ni {{count}}",
       "saved": "Nai-save",
-      "wordCount": "{{count}} mga salita",
       "title": "Auto-mod",
-      "hint": "Hinaharangan ang mensahe bago pa ito makita ng kahit sino at sinasabi sa nagpadala kung bakit. Hindi kailanman hinaharangan ang mga owner at admin.",
-      "enabled": "Naka-on ang auto-mod",
-      "bannedWordsHint": "Isa bawat linya o kuwit. Buong salita lang, at nahuhuli rin ang mga spelling na may pagitan gaya ng s.c.a.m.",
       "bannedWordsPlaceholder": "scam\nrug pull",
       "blockLinks": "Harangan ang mga link",
-      "blockLinksHint": "Mga link sa labas ng site at mga imbitasyon sa Telegram/Discord. Gumagana pa rin ang mga Riftn link.",
       "repeats": "Harangan ang mga ulit",
-      "repeatsHint": "Pinipigilan ang pagpapadala ng parehong linya ulit sa loob ng 10 minuto.",
       "flood": "Anti-flood",
-      "floodHint": "Hanggang {{max}} mensahe bawat {{seconds}}s bawat tao.",
       "noAccess": "Ang owner at mga admin lang ang puwedeng magbago ng mga setting na ito.",
       "saveFailed": "Hindi ma-save. Subukan ulit.",
       "saveWords": "I-save ang mga salita",
@@ -7494,10 +7461,8 @@
     "changeBanner": "Palitan ang banner",
     "changeAvatar": "Palitan ang larawan",
     "buyBot": {
-      "title": "Buy bot",
       "any": "Kahit anong laki",
       "enabled": "Mag-post ng buy alerts",
-      "hint": "Ipo-post ang bawat ${{symbol}} buy sa chat na ito, mga isang minuto matapos itong mangyari.",
       "minUsd": "Pinakamaliit na buy na ipo-post",
       "noToken": "Mag-link ng token mula sa header ng grupo (edit, saka Ticker) at lalabas sa chat na ito ang bawat buy.",
       "unsupported": "Nasa chain o uri ng pool ang ${{symbol}} na hindi pa binabantayan ng buy bot. Suportado: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism at Avalanche (mga pool na gaya ng Uniswap v2/v3)."
@@ -11178,16 +11143,12 @@
     },
     "checklist": {
       "title": "Pagsisimula",
-      "subtitle": "Ilang maikling hakbang para ma-set up ang iyong sarili sa Riftn.",
       "progress": "{{done}} ng {{total}} tapos na",
-      "go": "Dalhin mo ako doon",
       "done": "Markahan bilang tapos",
-      "skip": "Laktawan ang hakbang na ito",
       "dismiss": "Itago ang mga hakbang sa pagsisimula",
       "reopen": "Buksan ang gabay",
       "finishedTitle": "Tapos na ang lahat — mahusay na nagawa.",
-      "finishedBody": "Salamat sa pagsasabi sa amin kung kumusta ang bawat hakbang. Ang iyong mga sagot ay direktang napupunta sa mga taong gumagawa nito.",
-      "chip": "Pagsisimula"
+      "finishedBody": "Salamat sa pagsasabi sa amin kung kumusta ang bawat hakbang. Ang iyong mga sagot ay direktang napupunta sa mga taong gumagawa nito."
     },
     "rating": {
       "question": "Madali ba ito?",
@@ -11709,7 +11670,6 @@
     "app": {
       "newDesign": "Bagong disenyo",
       "yourDesigns": "Ang iyong mga disenyo",
-      "noDesigns": "Ang mga disenyong gagawin mo ay nase-save sa phone na ito at lalabas dito.",
       "dimensions": "{{width}} × {{height}}",
       "aspectStory": "Kuwento",
       "aspectPost": "Pagsusulat",
@@ -16007,21 +15967,14 @@
   "liveStudio": {
     "controls": {
       "title": "Mga mabilisang kontrol",
-      "intro": "Para sa mid - stream. Ang bawat switch ay humahawak para sa lahat ng nanonood, sa app at sa OBS, hanggang sa i - flip mo ito pabalik.",
       "alertsPaused": "I - pause ang mga alerto",
-      "alertsPausedHint": "Walang regalo, sundin o panuntunan ang mga alerto sa screen. Ang mga counter, mga layunin at ang chat box ay patuloy na nagpapatuloy.",
       "soundsMuted": "I - mute ang mga tunog ng alerto",
-      "soundsMutedHint": "Tumigil sa pagtugtog ng mga tunog ang iyong mga alituntunin.",
       "readAloudMuted": "Itigil ang read - loud",
-      "readAloudMutedHint": "Hindi na nababasa ang mga mensahe ng regalo at mga linya ng panuntunan.",
       "failed": "Hindi nagbago ang switch na iyon. Subukan muli."
     },
     "title": "Instagram",
-    "subtitle": "Mga alerto at widget para sa iyong mga stream",
-    "intro": "Lumilitaw ang lahat ng iyong idaragdag dito sa iyong mga stream para sa bawat viewer sa Riftn app — live ka man mula sa iyong telepono, browser, capture card o encoder.",
     "open": "Buksan ang Live Studio",
     "settingsLinkTitle": "Mga alerto at widget",
-    "settingsLinkBody": "Mga tip sa alerto, layunin at higit pa sa iyong mga stream, i - set up sa Live Studio.",
     "preview": "I - preview",
     "landscape": "Tanawin",
     "portrait": "Potra",
@@ -16033,7 +15986,6 @@
     "visible": "Ipakita sa stream",
     "remove": "Alisin ang widget",
     "settings": "Mga Setting",
-    "selectHint": "Pumili ng widget para baguhin ito.",
     "noSettings": "Ang widget na ito ay walang mai - set up.",
     "test": "Subukan ang mga alerto",
     "testHint": "Ang mga alerto sa pagsubok ay naglalaro dito at wala sa ibang lugar. Hindi sila nakikita ng mga manonood.",
@@ -16077,30 +16029,6 @@
       "streamer_level": "Antas ng streamer",
       "tip_jar": "Garapon na regalo"
     },
-    "hints": {
-      "spin_wheel": "Kung saan ang mga gulong sa iyong mga panuntunan ay umiikot",
-      "tip_alert": "Pagpupugay sa bawat tip ayon sa kanilang antas",
-      "follow_alert": "Naririto ang bawat bagong tagasunod",
-      "subscribe_alert": "Naririto ang bawat bagong tagasubskriba",
-      "share_alert": "Narito kapag may sinong nag-i-share sa iyong stream",
-      "join_alert": "Nagpapagaling sa bawat manonood kapag sila ay dumarating",
-      "goal_bar": "Nagtatala ng mga tip o tagasunod patungong isang layunin",
-      "top_supporters": "Ang mga pinakamalaking tagasuporta sa stream na ito",
-      "viewer_count": "Magkano ang mga taong nagmomonitor",
-      "text": "Isang linya ng teksto o isang lower third",
-      "frame": "Isang hangganan sa iyong stream",
-      "stream_timer": "Ipinapakita kung gaano katagal ka nang nagsasahimpapawid",
-      "reaction_counter": "Binibilang ang bawat reaksyon na nakukuha ng iyong broadcast",
-      "event_feed": "Ang pinakabagong mga regalo, mga tagasunod, mga tagasuskribi at mga taong nagbabahagi ng iyong broadcast",
-      "chat_box": "Ipinapakita ang mga mensahe sa chat ng iyong broadcast sa screen",
-      "ticker": "Isang linya ng iyong sariling teksto na nag - scroll sa buong screen",
-      "rule_alert": "Kung saan lumilitaw ang mga alerto ng iyong mga panuntunan",
-      "poll": "Ang iyong live poll, na may isang pindutan ng boto para sa bawat pagpipilian",
-      "subathon_timer": "Ang isang countdown na mga regalo, mga sumusunod at mga subscription itulak pabalik",
-      "points_board": "Ang iyong mga nangungunang manonood ayon sa mga puntos mula sa panonood at pagbibigay ng regalo",
-      "streamer_level": "Ang iyong antas ng streamer at lingguhang streak, mula sa iyong profile",
-      "tip_jar": "Ang isang garapon na pumupuno bilang bayad na mga regalo ay pumapasok"
-    },
     "fields": {
       "style": "Estilo",
       "celebration": "Pagpupugay",
@@ -16139,12 +16067,9 @@
     "obs": {
       "title": "Gamitin sa OBS",
       "connected": "Nakakonekta ang OBS",
-      "notConnected": "Hindi nakakonekta ang OBS",
       "showIn": "Ipakita ang iyong mga widget",
       "inApp": "Sa app ng Riftn",
-      "inAppHint": "Bawat tagapano sa app ay naglalagay ng mga ito sa iyong stream. Gumagana mula sa iyong selpon, browser, capture card, o OBS, at walang bayad.",
       "inVideo": "Sa video ko (OBS)",
-      "inVideoHint": "Ang OBS ay naglalagay ng mga ito sa iyong larawan, kaya ito ay nasa mga replays at sa anumang lugar kung saan nakikita ang iyong stream.",
       "warnDoubles": "Ang overlay ng OBS mo ay nakakonekta, ngunit ang mga widget mo ay din ay natatagpuan upang ipakita sa app ng Riftn, kaya nakikita ng mga tagapano ang bawat alert dalawang beses.",
       "switchToVideo": "Ipakita sila sa video ko naman.",
       "warnNoObs": "Walang OBS overlay ay konektado ngayon. Hanggang sa idagdag mo ang pinagmulan ng browser, hindi makikita ng mga manonood ang iyong mga widget.",
@@ -16164,7 +16089,6 @@
       "removeAction": "Alisin ang aksyon",
       "test": "Subukan",
       "title": "Mga Panuntunan",
-      "intro": "Kapag may nangyari sa iyong stream, ginagawa ng Riftn ang iyong pinili: nagpapakita ng alerto, nagpe - play ng tunog, nagbabasa ng isang bagay nang malakas, mga post sa iyong chat o nagsasabi sa iyong Discord.",
       "add": "Magdagdag ng alituntunin",
       "limit": "Naabot mo na ang limitasyon ng {{count}} na mga alituntunin.",
       "loadFailed": "Hindi ma - load ang iyong mga alituntunin. I - refresh ang page para subukang muli.",
@@ -16284,7 +16208,6 @@
       "votes_one": "{{count}} bumoto",
       "votes_other": "{{count}} mga boto",
       "replaceHint": "Ang pagsisimula ng isang bagong poll ay nagsasara sa isa na bukas.",
-      "widgetHint": "Ipakita ang iyong live poll. Sa Riftn app, mag - tap ang mga manonood ng opsyon para bumoto; sa OBS, sinasabi nito sa mga tao na mag - type ng {{command}} at numero sa chat.",
       "sample": {
         "a": "May bago",
         "b": "Isang lumang paborito",
@@ -16294,18 +16217,15 @@
     "moderation": {
       "save": "I-save ang mga patakaran ng chat",
       "title": "Pagmo - moderate ng chat",
-      "intro": "Mga panuntunan para sa chat sa ilalim ng lahat ng iyong mga stream. Hindi nila kailanman maabot ang pangunahing chat ng Riftn: ang isang taong pinagbawalan mo dito ay maaari pa ring makipag - usap sa lahat ng dako.",
       "loadFailed": "Hindi ma - load ang iyong mga setting ng pag - moderate. I - refresh ang page para subukang muli.",
       "saved": "Na - save ang mga panuntunan sa chat.",
       "saveFailed": "Hindi mase - save ang pagbabagong iyon.",
       "slowMode": "Mabagal na mode",
-      "slowModeHint": "Gaano katagal naghihintay ang bawat viewer sa pagitan ng mga mensahe. Ikaw at ang iyong mga moderator ay hindi kailanman naghihintay.",
       "off": "Naka - off",
       "seconds_one": "{{count}} segundo",
       "seconds_other": "{{count}} segundo",
       "followersOnly": "Mga tagasunod lamang",
       "subscribersOnly": "Mga subscriber lang",
-      "subscribersOnlyHint": "Overrides mga tagasunod lamang.",
       "bannedWords": "Mga ipinagbabawal na salita",
       "bannedWordsHint": "Paghiwalayin sa mga kuwit. Ang pagbaybay ng isang salita sa pamamagitan ng sulat ay hindi nakakakuha ng bilog na ito.",
       "wordAction": "Kapag ang isang tao ay gumagamit ng isang",
@@ -16339,7 +16259,6 @@
     "subathon": {
       "title": "Subathon",
       "addFive": "Magdagdag ng 5 minuto",
-      "intro": "Isang countdown sa iyong stream. Ang bawat bayad na regalo, follow at subscription ay nagdaragdag ng oras, kaya pinapanatili ka ng kuwarto.",
       "secondsPerThousand": "Mga segundo na idinagdag sa bawat 1,000 token gifted",
       "secondsPerFollow": "Mga segundo na idinagdag kada follow",
       "secondsPerSubscribe": "Mga segundo na idinagdag kada subscription",
@@ -16350,14 +16269,12 @@
       "start": "Simulan ang countdown",
       "stop": "Ihinto",
       "removeFive": "Mag - alis ng 5 minuto",
-      "failed": "Hindi iyon gumana. Subukan muli.",
-      "widgetHint": "Ipinapakita ang iyong countdown ng subathon. Simulan ito mula sa Subathon panel sa Live Studio."
+      "failed": "Hindi iyon gumana. Subukan muli."
     },
     "points": {
       "title": "Mga tapat na manonood",
       "intro": "Ang mga manonood ay kumikita ng isang puntos para sa bawat minuto na pinapanood ka nila at isa para sa bawat 100 token na kanilang regalo. Ang chat at mga reaksyon ay walang kinikita, kaya hindi maaaring magsaka ang mga puntos.",
-      "empty": "Wala pang puntos. Nagtatayo sila habang nanonood at nagbibigay ng regalo ang mga tao.",
-      "widgetHint": "Idagdag ang widget na Mga matapat na manonood para maipakita ang listahang ito sa stream."
+      "empty": "Wala pang puntos. Nagtatayo sila habang nanonood at nagbibigay ng regalo ang mga tao."
     },
     "destinations": {
       "label": "Pangalan (opsyonal)",
@@ -16372,7 +16289,6 @@
         "connecting": "Kumokonekta"
       },
       "title": "Mga destinasyon ng multistream",
-      "intro": "Mag-live sa Riftn nang isang beses at ipapadala namin ang stream mo sa bawat platform na naka-on dito, nang libre. Magsisimula ito ilang segundo matapos kang mag-live.",
       "add": "Magdagdag ng destinasyon",
       "empty": "Wala pang destinasyon. Magdagdag ng Twitch, YouTube, Kick o anumang RTMP server.",
       "platform": "Platform",
@@ -16901,7 +16817,6 @@
       "day": "Araw",
       "month": "Buwan",
       "year": "Taon",
-      "sub": "Mananatiling pribado ang kaarawan mo. Pumili ng itsura, puwede mo itong baguhin anumang oras.",
       "birthday": "Petsa ng kapanganakan",
       "pick": "Piliin ang kaarawan mo",
       "invalid": "Ilagay ang buong petsa ng kapanganakan mo.",
@@ -16910,12 +16825,10 @@
     },
     "name": {
       "title": "Ang iyong pangalan",
-      "placeholder": "Ang iyong pangalan",
-      "sub": "Ito ang pangalang makikita ng mga tao sa mga post mo."
+      "placeholder": "Ang iyong pangalan"
     },
     "card": {
       "name": "Ang iyong pangalan",
-      "followers": "mga tagasunod",
       "interests": "Mga interes mo",
       "following": "sinusundan"
     },
@@ -16942,33 +16855,25 @@
     "preview": "Pagsusuri",
     "username": {
       "title": "Ang @username mo",
-      "sub": "Mga titik, numero at underscore. Puwede mo itong baguhin mamaya.",
       "yours": "Sa iyo na ang @{{name}}"
     },
     "photo": {
       "title": "Ang larawan mo",
-      "sub": "Opsyonal. Mas mabilis mag-follow ang mga tao kapag may mukha.",
       "choose": "Pumili ng larawan",
       "change": "Pumili ng iba"
     },
     "interests": {
-      "title": "Mga interes mo",
-      "sub": "Pumili ng hindi bababa sa 3. Mauuna ang mga ito sa mga kategorya mo."
+      "title": "Mga interes mo"
     },
     "people": {
       "title": "Ang mga tao mo",
-      "sub": "I-tap para i-follow. Pupunuin ng mga post nila ang Following feed mo.",
-      "empty": "Walang mungkahi sa ngayon. Mas marami pang tao sa Explore.",
       "followers": "{{count}} tagasunod"
     },
     "done": {
-      "title": "Ang ganda, {{name}}",
-      "sub": "Makikita ng lahat ang card na ito simula ngayon.",
-      "eyebrow": "Live na ang profile"
+      "title": "Ang ganda, {{name}}"
     },
     "enter": "Pumasok sa Riftn",
     "pickMore": "Pumili ng {{count}} pa",
-    "cardHint": "Ganito ka makikita ng mga tao",
     "followFailed": "Hindi ma-follow. Subukan ulit."
   },
   "tokenPayments": {
