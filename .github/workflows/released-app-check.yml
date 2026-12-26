@@ -24,12 +24,12 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, mode: film, plan: r14, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system, mode: film, plan: r14, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system-light, mode: film, plan: r14, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: hazy, mode: film, plan: r14, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: minimal, mode: film, plan: r14, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: immersive, mode: film, plan: r14, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: film, plan: r15, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: system, nav: threebutton, mode: film, plan: r15, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: system-light, nav: gestural, mode: film, plan: r15, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: hazy, nav: gestural, mode: film, plan: r15, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: osaka, nav: '', mode: film, plan: r15, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: immersive, nav: gestural, mode: film, plan: r15, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -60,7 +60,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
           disable-animations: false
-          script: OURS=${{ matrix.ours }} MODE=${{ matrix.mode }} PLAN=${{ matrix.plan }} SEEN=${{ matrix.seen }} PART=${{ matrix.part }} PARTS=${{ matrix.parts }} bash check/run.sh ${{ matrix.theme }}
+          script: NAV=${{ matrix.nav }} OURS=${{ matrix.ours }} MODE=${{ matrix.mode }} PLAN=${{ matrix.plan }} SEEN=${{ matrix.seen }} PART=${{ matrix.part }} PARTS=${{ matrix.parts }} bash check/run.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

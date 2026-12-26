@@ -12,6 +12,17 @@ $A settings put global hide_error_dialogs 1
 $A svc power stayon true
 $A getprop ro.product.cpu.abilist
 
+# The system buttons, as on a real phone: gestural or threebutton. Off by default on this skin.
+if [ -n "${NAV:-}" ]; then
+  $A setprop qemu.hw.mainkeys 0
+  $A setprop sys.boot_completed 0
+  $A stop; sleep 3; $A start
+  for i in $(seq 60); do [ "$($A getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+  sleep 8
+  $A cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.$NAV
+  sleep 4; echo "nav: $NAV $($A cmd overlay list 2>/dev/null | grep -E '\[x\].*navbar' | tr -d '\r' | head -3)"
+fi
+
 shot() { $A screencap -p /data/local/tmp/s.png && adb pull /data/local/tmp/s.png "shots/$1.png" >/dev/null; }
 open() { $A am start -W -a android.intent.action.VIEW -d "$1" $PKG 2>&1 | grep -E "TotalTime|Error" ; }
 restart() { $A am force-stop $PKG; sleep 1; open dehub://app; }
