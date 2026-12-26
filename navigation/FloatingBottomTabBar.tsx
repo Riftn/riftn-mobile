@@ -1198,13 +1198,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                     <KeepDarkScope>
                       <View style={[
                         styles.mediaCreate,
-                        // As tall as an icon and its label together, edge to edge.
-                        scroller && { width: 48, height: 37, borderRadius: 12, top: 1.5, backgroundColor: colors.accent },
+                        // A little taller than an icon and its label together, centred in the bar.
+                        scroller && { width: 54, height: 42, borderRadius: 13, top: 1, backgroundColor: colors.accent },
                         scroller && raisedKey(colors.accent),
                         scroller && isLight && { borderWidth: 1, borderColor: "rgba(11, 11, 13, 0.12)" },
                       ]}>
-                        {scroller && <RaisedKeyShade radius={12} />}
-                        <Icon name="Plus" size={26} color={scroller ? "#000" : "#fff"} />
+                        {scroller && <RaisedKeyShade radius={13} />}
+                        <Icon name="Plus" size={scroller ? 29 : 26} color={scroller ? "#000" : "#fff"} />
                       </View>
                     </KeepDarkScope>
                   ) : (
