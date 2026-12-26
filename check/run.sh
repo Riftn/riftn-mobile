@@ -99,7 +99,7 @@ PART=${PART:-0}; PARTS=${PARTS:-1}; n=0
 while read -r -u 3 NAME LINK; do
   [ -z "$NAME" ] && continue
   n=$((n+1)); [ $((n % PARTS)) -eq "$PART" ] || continue
-  $A am force-stop $PKG; open "$LINK" >/dev/null; sleep "${WAIT:-7}"
+  $A am force-stop $PKG; open "$LINK" >/dev/null; sleep "${WAIT:-12}"
   shot "$NAME"
   $A input swipe 360 1250 360 250 300; sleep 2; shot "$NAME-b"
   $A pidof $PKG >/dev/null || { echo "!! the app closed on $NAME"; $A "logcat -d -s AndroidRuntime:E ReactNativeJS:E" | tail -8; restart; sleep 20; }

@@ -24,12 +24,12 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, nav: gestural, mode: film, plan: r16, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system, nav: threebutton, mode: film, plan: r16, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system-light, nav: gestural, mode: film, plan: r16, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: hazy, nav: gestural, mode: film, plan: r16, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: minimal, nav: gestural, mode: film, plan: r16, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: immersive, nav: threebutton, mode: film, plan: r16, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: pages, plan: none, part: 0, parts: 4, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: pages, plan: none, part: 1, parts: 4, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: pages, plan: none, part: 2, parts: 4, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: pages, plan: none, part: 3, parts: 4, ours: 1, apk: fix, code: signed }
+          - { theme: hazy, nav: gestural, mode: pages, plan: none, part: 0, parts: 2, ours: 1, apk: fix, code: signed }
+          - { theme: hazy, nav: gestural, mode: pages, plan: none, part: 1, parts: 2, ours: 1, apk: fix, code: signed }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
