@@ -28,8 +28,9 @@ import SettlementRail from "./SettlementRail";
 import { FractionSheet } from "./SheetParts";
 import PortfolioTab from "./PortfolioTab";
 import { collect } from "../../services/collect.service";
-import { nftMarket, listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
+import { listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
 import { useCollectedNfts } from "../../hooks/useCollectedNfts";
+import { useMyNftListings } from "../../hooks/useMyNftListings";
 import { useFractionWallet, useMyListings, TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { useFractionPortfolio, livePositions, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useHiddenCards } from "../../hooks/useHiddenCards";
@@ -140,12 +141,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
     staleTime: 15_000,
   });
   const nftSelling = !!wallet && kind === "nfts" && part === "selling";
-  const nftListings = useQuery({
-    queryKey: ["nft-market", "my-listings", wallet],
-    queryFn: () => nftMarket.orders({ kind: "listing", maker: wallet, status: "active", limit: 60 }),
-    enabled: nftSelling,
-    staleTime: 20_000,
-  });
+  const nftListings = useMyNftListings(wallet, nftSelling);
   const auctions = useQuery({
     queryKey: ["nft-market", "auctions", "seller", wallet],
     queryFn: () => collect.auctions({ seller: wallet, limit: 40 }),
@@ -159,7 +155,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   const asFractions = useMemo(() => new Set(allPositions.map((p) => cardKey(p))), [allPositions]);
   const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n))).length;
   const fractionTotal = positions.filter((p) => !hidden.has(cardKey(p))).length;
-  const nftOrders = nftListings.data?.items ?? [];
+  const nftOrders = nftListings.orders;
   const liveAuctions = auctions.data?.items ?? [];
 
   // Created: what was made in the market's maker, then (fractions) the posts
@@ -326,6 +322,14 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
                   onPress: () => onOpenNft({ chainId: o.chainId, contract: o.contract, tokenId: o.tokenId, name: o.nftName, image: o.nftImage }),
                 }))}
               />
+              {nftListings.hasNextPage && (
+                <KitButton
+                  variant="quiet"
+                  disabled={nftListings.isFetching}
+                  label={nftListings.isFetchNextPageError ? t("common.retry") : t("nftMarket.loadMore", { defaultValue: "Load more" })}
+                  onPress={() => void nftListings.fetchNextPage()}
+                />
+              )}
             </PageSection>
           ) : null}
         </>

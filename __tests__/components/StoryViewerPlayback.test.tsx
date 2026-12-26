@@ -6,7 +6,8 @@ import { Image } from 'expo-image';
 import StoryViewer from '../../components/Stories/StoryViewer';
 import StoryComments from '../../components/Stories/StoryComments';
 import { sendStoryReply } from '../../components/Stories/story-reply';
-import { deleteStory, getStoryComments, type ShelfEntry, type StoryItem } from '../../services/stories.service';
+import { markStoryViewed, deleteStory, getStoryComments, type ShelfEntry, type StoryItem } from '../../services/stories.service';
+import { markActivityViewed } from '../../libs/activity-viewed';
 import { hasAudioFocus, requestAudioFocus } from '../../libs/audioFocus';
 import { requestFeedVideoFocus } from '../../libs/feedVideoFocus';
 
@@ -14,6 +15,8 @@ jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 let mockReduceMotion: (value: boolean) => void;
 const mockStart = jest.fn();
+const mockPosition = jest.fn();
+let mockPan: Record<string, (event: object, gesture: object) => boolean | void>;
 jest.mock('react-native', () => ({
   AccessibilityInfo: {
     isReduceMotionEnabled: () => Promise.resolve(true),
@@ -27,10 +30,10 @@ jest.mock('react-native', () => ({
   KeyboardAvoidingView: 'KeyboardAvoidingView', ActivityIndicator: 'ActivityIndicator',
   useWindowDimensions: () => ({ width: 390, height: 844 }),
   Dimensions: { get: () => ({ width: 390, height: 844 }) },
-  PanResponder: { create: () => ({ panHandlers: {} }) },
+  PanResponder: { create: (handlers: typeof mockPan) => { mockPan = handlers; return { panHandlers: {} }; } },
   Animated: {
     View: 'Animated.View',
-    Value: function Value() { return { setValue: () => undefined, stopAnimation: () => undefined, interpolate: () => 0 }; },
+    Value: function Value() { return { setValue: mockPosition, stopAnimation: () => undefined, interpolate: () => 0 }; },
     spring: () => ({ start: (done?: () => void) => done?.() }),
     // Turns between people; the bars filling and the covers letting go are not counted.
     timing: (_: unknown, { duration, easing }: { duration: number; easing?: { linear?: boolean } }) => (easing && !easing.linear && duration <= 340
@@ -79,9 +82,10 @@ jest.mock('../../components/Stories/MomentIcons', () => ({ MomentHeart: 'MomentH
 jest.mock('../../components/Stories/MomentCaption', () => () => null);
 jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
+jest.mock('../../libs/activity-viewed', () => ({ markActivityViewed: jest.fn() }));
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({
-  momentStill: (item: { mediaUrl: string } | undefined) => item?.mediaUrl ?? null,
+  momentStill: (item?: StoryItem) => item?.type === 'video' ? item.posterUrl : item?.mediaUrl ?? null,
   markStoryViewed: jest.fn(async () => undefined),
   deleteStory: jest.fn(async () => ({ ok: true })),
   getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
@@ -93,7 +97,7 @@ jest.mock('../../hooks/useSearchFollowState', () => ({ useSearchFollowStates: ()
 const mockOwnEdgeSwipe = jest.fn();
 jest.mock('../../hooks/useSwipeBack', () => ({ useOwnEdgeSwipe: () => mockOwnEdgeSwipe() }));
 
-function mount(durations: number[], author = 'owner', nextAuthor?: string) {
+function mount(durations: number[], author = 'owner', nextAuthor?: string, video = false) {
   const items: StoryItem[] = durations.map((durationMs, index) => ({
     id: `moment-${index}`, type: 'photo', durationMs, mediaUrl: `https://example.com/${index}.jpg`,
     mentions: [], audience: 'everyone', createdAt: new Date().toISOString(), viewed: false,
@@ -108,7 +112,7 @@ function mount(durations: number[], author = 'owner', nextAuthor?: string) {
   if (nextAuthor) entries.push({
     ...entries[0], own: false,
     author: { ...entries[0].author, address: nextAuthor, username: nextAuthor },
-    items: [{ ...items[0], id: 'next', address: nextAuthor }],
+    items: [{ ...items[0], id: 'next', address: nextAuthor, type: video ? 'video' : 'photo' }],
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const onClose = jest.fn();
@@ -242,6 +246,45 @@ it('animates only author changes and stops immediately when motion is reduced', 
   expect(page().getByLabelText('other')).toBeTruthy();
   tap(0);
   expect(mockStart).toHaveBeenCalledTimes(1);
+  dispose();
+});
+
+it.each([false, true])('previews the full drag and cancels without viewing the next author (reduced=%s)', reduced => {
+  const { viewer, dispose, load } = mount([30_000], 'owner', 'other');
+  act(() => mockReduceMotion(reduced));
+  const move = { dx: -20, dy: 0, moveY: 400 };
+  expect(mockPan.onMoveShouldSetPanResponder({}, move)).toBe(true);
+  act(() => { mockPan.onPanResponderGrant({}, { ...move, dx: 0 }); });
+  expect(mockPosition).toHaveBeenCalledWith(reduced ? 0 : 20 / 390);
+  act(() => { mockPan.onPanResponderMove({}, { ...move, dx: -6 }); });
+  expect(mockPosition).toHaveBeenCalledWith(reduced ? 0 : 26 / 390);
+  act(() => { mockPan.onPanResponderTerminate({}, move); });
+  act(() => mockStart.mock.calls.at(-1)![0]({ finished: true }));
+  load();
+  expect(within(viewer.getByTestId('story-page')).getByLabelText('owner')).toBeTruthy();
+  expect(markStoryViewed).not.toHaveBeenCalled();
+  expect(markActivityViewed).not.toHaveBeenCalledWith(['story:next']);
+  dispose();
+});
+
+it('returns to the same author on a quick reversal to the touch origin', () => {
+  const { viewer, dispose, onClose } = mount([30_000], 'owner', 'other');
+  act(() => mockReduceMotion(false));
+  const move = { dx: -30, dy: 0, moveY: 400 };
+  expect(mockPan.onMoveShouldSetPanResponder({}, move)).toBe(true);
+  act(() => { mockPan.onPanResponderGrant({}, { ...move, dx: 0 }); });
+  act(() => { mockPan.onPanResponderRelease({}, { ...move, dx: 30, vx: 0.6 }); });
+  expect(onClose).not.toHaveBeenCalled();
+  act(() => mockStart.mock.calls.at(-1)![0]({ finished: true }));
+  expect(within(viewer.getByTestId('story-page')).getByLabelText('owner')).toBeTruthy();
+  expect(markStoryViewed).not.toHaveBeenCalled();
+  dispose();
+});
+
+it('uses the author fallback on a video cover without a poster', () => {
+  const { viewer, dispose } = mount([30_000], 'owner', 'other', true);
+  const next = viewer.getAllByTestId('story-cover', { includeHiddenElements: true })[1];
+  expect(next.findByProps({ name: 'other', size: 96 })).toBeTruthy();
   dispose();
 });
 

@@ -575,7 +575,7 @@ export default function StoryViewer({
   const settleDrag = useCallback(() => {
     Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
   }, [dragY]);
-  /** Where a sideways drag began; null while the finger goes up or down. */
+  /** Horizontal displacement before PanResponder zeroed dx on grant. */
   const sideways = useRef<number | null>(null);
   // Swipe up on your moment for viewers, down to close, or sideways to change person.
   const pan = useMemo(
@@ -590,20 +590,34 @@ export default function StoryViewer({
         return !sheet && !typing && focus !== "typing" && focus !== "sheet" && !openingOriginal
           && startY > edgeTop && startY < Dimensions.get("window").height - edgeBottom;
       };
+      let activationX: number | null = null;
+      const preview = (dx: number) => {
+        const pulled = -dx / width;
+        const nobody = pulled < 0 ? authorIdx === 0 : authorIdx === list.length - 1;
+        pointing.current = authorIdx + (reduceMotion ? 0 : Math.max(-1, Math.min(1, pulled)) * (nobody ? 0.15 : 1));
+        turn.setValue(pointing.current);
+      };
       return PanResponder.create({
         // A clear downward drag is taken before the tap zones, the shared
         // post card or a video can keep it, so swipe-down always closes.
         onMoveShouldSetPanResponderCapture: (_e, g) => canDrag(g) && g.dy > 14 && g.dy > Math.abs(g.dx) * 1.2,
-        onMoveShouldSetPanResponder: (_e, g) => canDrag(g) && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
+        onMoveShouldSetPanResponder: (_e, g) => {
+          if (!canDrag(g) || Math.max(Math.abs(g.dy), Math.abs(g.dx)) <= 14) return false;
+          activationX = heading.current === null && Math.abs(g.dx) > Math.abs(g.dy) ? g.dx : null;
+          return true;
+        },
+        onPanResponderReject: () => { activationX = null; },
         onPanResponderTerminationRequest: () => false,
-        onPanResponderGrant: () => setHeld(true),
+        onPanResponderGrant: () => {
+          setHeld(true);
+          sideways.current = activationX;
+          activationX = null;
+          if (sideways.current !== null) preview(sideways.current);
+        },
         onPanResponderMove: (_e, g) => {
-          if (sideways.current === null && heading.current === null && Math.abs(g.dx) > Math.abs(g.dy)) sideways.current = g.dx;
+          if (sideways.current === null && heading.current === null && Math.abs(g.dx) > Math.abs(g.dy)) sideways.current = 0;
           if (sideways.current !== null) {
-            const pulled = (sideways.current - g.dx) / width;
-            const nobody = pulled < 0 ? authorIdx === 0 : authorIdx === list.length - 1;
-            pointing.current = authorIdx + (reduceMotion ? 0 : Math.max(-1, Math.min(1, pulled)) * (nobody ? 0.15 : 1));
-            turn.setValue(pointing.current);
+            preview(sideways.current + g.dx);
             return;
           }
           dragY.setValue(g.dy > 0 && g.dy > Math.abs(g.dx) ? g.dy : 0);
@@ -611,12 +625,16 @@ export default function StoryViewer({
         onPanResponderRelease: (_e, g) => {
           setHeld(false);
           const pulling = sideways.current !== null;
+          // A reversal back to the touch origin is a cancellation, not a flick
+          // to the opposite author. Keep the existing post-grant thresholds.
+          const totalX = (sideways.current ?? 0) + g.dx;
           sideways.current = null;
           const turning = heading.current !== null && Math.abs(g.dx) > Math.abs(g.dy);
           // Far enough, or a quick flick.
           const way = g.dx < 0 ? 1 : -1;
           if (pulling || turning) {
-            if ((Math.abs(g.dx) > 70 && g.vx * way < 0.1) || (Math.abs(g.dx) > 24 && g.vx * way < -0.35)) goAuthor(way);
+            const distance = Math.min(Math.abs(g.dx), -way * totalX);
+            if ((distance > 70 && g.vx * way < 0.1) || (distance > 24 && g.vx * way < -0.35)) goAuthor(way);
             else if (pulling) turnTo(authorIdx);
             return;
           }
