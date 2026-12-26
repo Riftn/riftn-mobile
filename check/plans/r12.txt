@@ -1,0 +1,10 @@
+-in | stop ; link https://riftn.com/app ; wait 25
+r1-inbox | link dehub://app/messages ; wait 6 ; tap Search conversations ; wait 2 ; back ; wait 2
+r2-chat | link dehub://app/messages ; wait 5 ; tap Noor ; wait 5 ; back ; wait 2
+r3-newmsg | link dehub://app/messages ; wait 5 ; tap New direct message ; wait 2 ; tap Name or @username ; wait 3 ; back ; wait 2 ; back ; wait 2
+r4-badge | link https://riftn.com/app/post/10215 ; wait 7 ; back ; wait 2
+r5-me | link dehub://harborlight ; wait 7 ; all 6
+r6-settings | link dehub://app/settings ; wait 6 ; swipe 360 1250 360 450 300 ; wait 1 ; swipe 360 1250 360 450 300 ; wait 1 ; swipe 360 1250 360 450 300 ; wait 1 ; back ; wait 2
+r7-notifset | link dehub://app/settings/notifications ; wait 6 ; back ; wait 2
+r8-refresh | link https://riftn.com/app ; wait 4 ; swipe 360 500 360 1250 400 ; wait 5
+r9-privacy | link dehub://app/settings ; wait 5 ; tap Privacy ; wait 4 ; back ; wait 2
