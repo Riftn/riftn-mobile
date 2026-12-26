@@ -96,13 +96,17 @@ if [ "${MODE:-pages}" = links ]; then
 fi
 
 PART=${PART:-0}; PARTS=${PARTS:-1}; n=0
+$A logcat -G 8M; $A logcat -c
 while read -r -u 3 NAME LINK; do
   [ -z "$NAME" ] && continue
   n=$((n+1)); [ $((n % PARTS)) -eq "$PART" ] || continue
-  $A am force-stop $PKG; open "$LINK" >/dev/null; sleep "${WAIT:-12}"
+  $A log -t ReactNativeJS "== $NAME"
+  $A am force-stop $PKG; open "$LINK" >/dev/null; sleep "${WAIT:-28}"
   shot "$NAME"
   $A input swipe 360 1250 360 250 300; sleep 2; shot "$NAME-b"
   $A pidof $PKG >/dev/null || { echo "!! the app closed on $NAME"; $A "logcat -d -s AndroidRuntime:E ReactNativeJS:E" | tail -8; restart; sleep 20; }
-done 3< check/pages.txt
+done 3< ${LIST:-check/pages.txt}
+$A "logcat -d -v time -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-3000 > shots/app.log
+grep -a "== \|film error\|FATAL" shots/app.log | grep -a -B1 "film error\|FATAL" | cut -c1-900 | tail -60
 echo "done: $(ls shots | wc -l) pictures"
 true

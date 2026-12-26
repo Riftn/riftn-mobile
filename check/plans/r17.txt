@@ -1,0 +1,10 @@
+in | stop ; link https://riftn.com/app ; wait 25
+f1-wall | link https://riftn.com/app/shorts ; wait 8 ; swipe 200 600 200 600 60 ; wait 7 ; back ; wait 4
+f2-wall-right | swipe 520 600 520 600 60 ; wait 7 ; back ; wait 4
+f3-swipeback | swipe 200 600 200 600 60 ; wait 6 ; swipe 360 1200 360 300 160 ; wait 5 ; swipe 360 400 360 1300 160 ; wait 5 ; back ; wait 4
+f4-story | link https://riftn.com/app ; wait 5 ; swipe 300 300 300 300 60 ; wait 6 ; back ; wait 3
+f5-live | link https://riftn.com/app ; wait 3 ; tap Live ; wait 8 ; swipe 360 700 360 700 60 ; wait 8 ; back ; wait 4
+f6-wallet | link dehub://app/wallet ; wait 12 ; back ; wait 3
+f7-messages | link dehub://app/messages ; wait 8 ; back ; wait 3
+f8-homevideo | link https://riftn.com/app ; wait 6 ; swipe 360 800 360 800 60 ; wait 7 ; back ; wait 4
+f9-homeafter | stop ; link https://riftn.com/app/shorts ; wait 18 ; back ; wait 12
