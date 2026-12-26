@@ -2,6 +2,7 @@ import { CharCount } from "../components/ui/CharCount";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQueryClient } from "@tanstack/react-query";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
+import { useAvatarOwner } from "../components/Profile/useAvatarOwner";
 import React, { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useGateToHome } from "../hooks/useGateToHome";
@@ -138,6 +139,13 @@ const EditProfileScreen = () => {
   // old CDN copy); these mark the ones already sent so they don't go again.
   const [sentAvatar, setSentAvatar] = useState<string | null>(null);
   const [sentCover, setSentCover] = useState<string | null>(null);
+  const avatarOwner = isSignedIn ? user?.address || user?.walletAddress : undefined;
+  const currentAvatarOwner = useAvatarOwner(avatarOwner);
+  React.useLayoutEffect(() => {
+    setLocalAvatar(null);
+    setRemoveAvatar(false);
+    setSentAvatar(null);
+  }, [avatarOwner]);
   const newAvatar = localAvatar && localAvatar !== sentAvatar ? localAvatar : null;
   const newCover = localCover && localCover !== sentCover ? localCover : null;
   const imageMenu = useProfileImageMenu();
@@ -282,14 +290,16 @@ const EditProfileScreen = () => {
       const manip = await resizeAndCompress(uri, isAvatar
         ? { width: AVATAR_UPLOAD_SIDE, height: AVATAR_UPLOAD_SIDE, compress: 0.9, format: "jpeg" }
         : { width: 1500, height: 500, compress: 0.85, format: "jpeg" });
+      if (isAvatar && !currentAvatarOwner()) return;
       setLocal(manip);
     } catch (e) {
+      if (isAvatar && !currentAvatarOwner()) return;
       toastError(e, t(isAvatar ? "settings.avatarUpdateFailed" : "settings.coverUpdateFailed"));
       setLocal(null);
     } finally {
       setProcessing(false);
     }
-  }, [t]);
+  }, [t, currentAvatarOwner]);
 
   const { pickCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => { void handlePasted("cover", uri); }, [handlePasted]));
   const handlePickCover = useCallback(async () => {
@@ -377,6 +387,7 @@ const EditProfileScreen = () => {
         ? { ...(socialCustoms ?? customsBase), publicTimeZone: selectedTimeZone || false }
         : socialCustoms;
       if (mergedCustoms) payload.customs = JSON.stringify(mergedCustoms);
+      if (newAvatar && !currentAvatarOwner()) return false;
       await patchUser?.({
         ...(mergedCustoms ? { customs: mergedCustoms as any } : {}),
         displayName: payload.displayName,
@@ -404,7 +415,9 @@ const EditProfileScreen = () => {
         payload.cover = coverFile;
         payload.coverImg = coverFile;
       }
+      if (newAvatar && !currentAvatarOwner()) return false;
       await AuthService.updateProfile(payload);
+      if (newAvatar && !currentAvatarOwner()) return false;
       const address = user?.address || user?.walletAddress;
       if ((newAvatar || payload.removeAvatar) && address) {
         void queryClient.invalidateQueries({ queryKey: ["social-avatar", address.toLowerCase()] });
@@ -438,6 +451,7 @@ const EditProfileScreen = () => {
       await refreshUser?.();
       return true;
     } catch (e) {
+      if (newAvatar && !currentAvatarOwner()) return false;
       if (prevUserSnapshot && typeof patchUser === "function") {
         try {
           await patchUser(prevUserSnapshot as any);
@@ -448,7 +462,7 @@ const EditProfileScreen = () => {
     } finally {
       setSaving(false);
     }
-  }, [displayName, username, aboutMe,
+  }, [currentAvatarOwner, displayName, username, aboutMe,
     twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink,
     socialFollowers, newAvatar, newCover, removeAvatar, removeCover, user, queryClient, patchUser, refreshUser, initial, fieldsChanged, fieldsBlocked, fieldRows, selectedTimeZone, timeZoneChanged, usernameSavable, setAboutMe, setDiscordLink, setDisplayName, setFacebookLink, setInstagramLink, setSocialFollowers, setTelegramLink, setTiktokLink, setTwitterLink, setUsername, setYoutubeLink, t]);
 
@@ -755,7 +769,7 @@ const EditProfileScreen = () => {
         </ScrollView>
       </KeyboardAvoidingView>
       <ProfileImageMenu
-        owner={user?.address || user?.walletAddress}
+        owner={avatarOwner}
         target={imageMenu.target}
         onClose={imageMenu.close}
         canEdit

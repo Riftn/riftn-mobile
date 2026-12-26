@@ -18381,6 +18381,9 @@
     "neverLink": "Tîma Riftn qet bi DM girêdanekê ji bo rastkirina profîl an berîka te ji te re naşîne. Girêdanan venekî, berîka xwe girê nede û tiştekî îmze neke. Vî hesabî asteng bike û ragihîne."
   },
   "profileImage": {
+    "reposition": "Cihê wê biguherîne",
+    "cropFailed": "Ev wêne nehat sererastkirin.",
+    "saveCrop": "Tu dixwazî vê wêneya profîlê tomar bikî?",
     "change": "Biguherîne",
     "view": "Wêneyê bibîne",
     "viewMoment": "Kêliyê bibîne"

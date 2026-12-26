@@ -20327,6 +20327,9 @@
     "deleted_other": "تم حذف {{count}} رسائل"
   },
   "profileImage": {
+    "reposition": "تغيير الموضع",
+    "cropFailed": "تعذّر تعديل هذه الصورة.",
+    "saveCrop": "هل تريد حفظ صورة الملف الشخصي هذه؟",
     "change": "تغيير",
     "view": "عرض الصورة",
     "viewMoment": "عرض القصة"

@@ -20301,6 +20301,9 @@
     "deleted_other": "{{count}} messages supprimés"
   },
   "profileImage": {
+    "reposition": "Repositionner",
+    "cropFailed": "Impossible de modifier cette image.",
+    "saveCrop": "Enregistrer cette photo de profil ?",
     "change": "Changer",
     "view": "Voir la photo",
     "viewMoment": "Voir la story"

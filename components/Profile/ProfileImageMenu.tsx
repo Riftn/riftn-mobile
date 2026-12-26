@@ -15,7 +15,9 @@ import ImageCropPicker from "react-native-image-crop-picker";
 import HoldSheet, { type HoldLayout, type HoldTile } from "../ui/HoldSheet";
 import { AVATAR_UPLOAD_SIDE } from "../../libs/assets.util";
 import { Buffer } from "buffer";
-import { copyImage, materialise } from "../../libs/assistantMedia";
+import { randomUUID } from "expo-crypto";
+import { avatarFormat } from "./avatar-format";
+import { copyImage } from "../../libs/assistantMedia";
 import { toastError, toastInfo } from "../../libs/toast";
 
 export type ProfileImageKind = "avatar" | "cover";
@@ -143,22 +145,25 @@ export default function ProfileImageMenu({ target, onClose, canEdit, owner, imag
   useLayoutEffect(() => () => { session.current++; }, [owner, avatar]);
 
   async function reposition() {
-    if (!avatar || busy.current) return;
+    if (!avatar || busy.current || !FileSystem.cacheDirectory) return;
     const id = session.current;
     busy.current = true;
     onClose();
-    let path: string | undefined;
+    // Give the native editor a private working copy, even for a cached avatar.
+    // Only this path belongs to us. Never unlink a URI supplied by the picker.
+    const path = `${FileSystem.cacheDirectory}avatar-edit-${randomUUID()}.jpg`;
     try {
-      path = await materialise(avatar, "image");
+      if (avatar.startsWith("https://")) {
+        const { status } = await FileSystem.downloadAsync(avatar, path);
+        if (status < 200 || status >= 300) throw new Error(t("settings.avatarUpdateFailed"));
+      } else {
+        await FileSystem.copyAsync({ from: avatar, to: path });
+      }
       const data = await FileSystem.readAsStringAsync(path, {
         encoding: FileSystem.EncodingType.Base64, position: 0, length: 65536,
       });
       if (session.current !== id) return;
-      const header = Buffer.from(data, "base64").toString("latin1");
-      // A CDN filename alone need not identify an animated image.
-      if (!(header.startsWith("\xff\xd8\xff") ||
-        (header.startsWith("\x89PNG") && !header.includes("acTL")) ||
-        (header.startsWith("RIFF") && header.slice(8, 12) === "WEBP" && !header.includes("ANIM")))) {
+      if (!avatarFormat(Buffer.from(data, "base64"))) {
         toastInfo(t("profileImage.cropFailed", { defaultValue: "This picture could not be edited." }));
         return;
       }
@@ -166,21 +171,18 @@ export default function ProfileImageMenu({ target, onClose, canEdit, owner, imag
         path, ...PROFILE_IMAGE_CROP.avatar, mediaType: "photo",
         cropperCircleOverlay: false, compressImageQuality: 0.9, forceJpg: true,
       });
-      if (!result.path || result.path === path) return;
-      const discard = () => { void FileSystem.deleteAsync(result.path, { idempotent: true }).catch(() => {}); };
-      if (session.current !== id) return discard();
+      if (session.current !== id || !result.path || result.path === path || result.path === avatar) return;
       Alert.alert(t("profileImage.saveCrop", { defaultValue: "Save this profile picture?" }), undefined, [
-        { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel", onPress: discard },
+        { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel" },
         { text: t("common.save", { defaultValue: "Save" }), onPress: () => {
           if (session.current === id) onPasted?.("avatar", result.path);
-          else discard();
         } },
       ]);
     } catch (e) {
       if (!isCancel(e) && session.current === id) toastError(e, t("settings.avatarUpdateFailed"));
     } finally {
       busy.current = false;
-      if (path && path !== avatar) void FileSystem.deleteAsync(path, { idempotent: true }).catch(() => {});
+      void FileSystem.deleteAsync(path, { idempotent: true }).catch(() => {});
     }
   }
 
@@ -200,8 +202,8 @@ export default function ProfileImageMenu({ target, onClose, canEdit, owner, imag
   if (canEdit && onChange) {
     tiles.push({ key: "change", icon: "ImagePlus", label: t("profileImage.change"), prime: true, onPress: () => { onClose(); onChange(kind); } });
   }
-  if (kind === "avatar" && avatar && !/\.gif(?:[?#]|$)/i.test(avatar) &&
-    (avatar.startsWith("https://") || (FileSystem.cacheDirectory && avatar.startsWith(FileSystem.cacheDirectory)))) {
+  if (kind === "avatar" && avatar && FileSystem.cacheDirectory && !/\.(gif|apng|svg|avif|heic)(?:[?#]|$)/i.test(avatar) &&
+    (avatar.startsWith("https://") || avatar.startsWith(FileSystem.cacheDirectory))) {
     tiles.push({ key: "reposition", icon: "Crop", label: t("profileImage.reposition", { defaultValue: "Reposition" }), onPress: () => { void reposition(); } });
   }
   if (canEdit && onPasted) {

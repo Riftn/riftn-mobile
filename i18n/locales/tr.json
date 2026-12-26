@@ -21162,6 +21162,9 @@
     "deleted_other": "{{count}} mesaj silindi"
   },
   "profileImage": {
+    "reposition": "Yeniden konumlandır",
+    "cropFailed": "Bu resim düzenlenemedi.",
+    "saveCrop": "Bu profil fotoğrafı kaydedilsin mi?",
     "change": "Değiştir",
     "view": "Fotoğrafı gör",
     "viewMoment": "Hikayeyi görüntüle"

@@ -20417,6 +20417,9 @@
     "deleted_other": "Deleted {{count}} messages"
   },
   "profileImage": {
+    "reposition": "Reposition",
+    "cropFailed": "This picture could not be edited.",
+    "saveCrop": "Save this profile picture?",
     "change": "Change",
     "view": "View photo",
     "viewMoment": "View story"

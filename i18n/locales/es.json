@@ -20297,6 +20297,9 @@
     "deleted_other": "{{count}} mensajes eliminados"
   },
   "profileImage": {
+    "reposition": "Reposicionar",
+    "cropFailed": "No se pudo editar esta imagen.",
+    "saveCrop": "¿Guardar esta foto de perfil?",
     "change": "Cambiar",
     "view": "Ver foto",
     "viewMoment": "Ver historia"

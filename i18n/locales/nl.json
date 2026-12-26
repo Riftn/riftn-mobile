@@ -20547,6 +20547,9 @@
     "deleted_other": "{{count}} berichten verwijderd"
   },
   "profileImage": {
+    "reposition": "Verplaatsen",
+    "cropFailed": "Deze afbeelding kon niet worden bewerkt.",
+    "saveCrop": "Deze profielfoto opslaan?",
     "change": "Wijzigen",
     "view": "Foto bekijken",
     "viewMoment": "Story bekijken"

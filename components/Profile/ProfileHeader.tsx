@@ -2,6 +2,7 @@ import { profileAvatarRadius } from "../../libs/avatar-shape";
 import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from './useProfileCollapse';
 import BadgeArtwork from "../common/BadgeArtwork";
 import { PremiumMark } from "../Premium/PremiumMark";
+import { useAvatarOwner } from "./useAvatarOwner";
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
@@ -142,6 +143,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const displayName = user?.displayName || t("copy.b764cdc0eab7", { defaultValue: "Unknown" });
   const username = user?.username || user?.address || "";
   const address = user?.walletAddress || user?.address || "";
+  const currentAvatarOwner = useAvatarOwner(address);
+  React.useLayoutEffect(() => { setLocalAvatarUri(null); }, [address]);
   // The chips by the name (new member, early supporter and the milestone
   // badges) follow your Badge Museum switch: off means none.
   const { data: museum } = useMilestones(address);
@@ -294,6 +297,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           compress: 0.85,
           format: "jpeg",
         });
+        if (isAvatar && !currentAvatarOwner()) return;
         if (isAvatar) setLocalAvatarUri(manipUri);
         else setLocalCoverUri(manipUri);
         const file = createRNImageFile(manipUri, kind);
@@ -301,6 +305,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           ? { avatar: file, avatarImg: file }
           : { cover: file, coverImg: file };
         await AuthService.updateProfile(payload);
+        if (isAvatar && !currentAvatarOwner()) return;
         if (isAvatar) {
           await patchUser?.({ avatarImageUrl: `${user?.avatarImageUrl || ""}` });
         } else {
@@ -309,6 +314,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         await refreshUser?.();
         toastSuccess(isAvatar ? t("profile.avatarUpdated") : t("profile.coverUpdated"));
       } catch (e) {
+        if (isAvatar && !currentAvatarOwner()) return;
         toastError(e, t("stores.uploadFailed"));
         if (isAvatar) setLocalAvatarUri(null);
         else setLocalCoverUri(null);
@@ -316,7 +322,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         isAvatar ? setUploadingAvatar(false) : setUploadingCover(false);
       }
     },
-    [user, patchUser, refreshUser, t]
+    [user, patchUser, refreshUser, t, currentAvatarOwner]
   );
 
   const startChangeAvatar = useCallback(async () => {
