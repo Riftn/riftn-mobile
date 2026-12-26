@@ -1,0 +1,4 @@
+in | stop ; link https://riftn.com/app ; wait 25
+s1-photo | link https://riftn.com/app/shorts ; wait 16 ; xy 536 535 ; wait 26 ; shot one ; back ; wait 5
+s2-video | link https://riftn.com/app ; wait 6 ; link https://riftn.com/app/shorts ; wait 18 ; xy 200 1050 ; wait 26 ; shot two ; back ; wait 5
+s3-photo2 | link https://riftn.com/app/shorts ; wait 18 ; xy 536 1050 ; wait 26 ; shot three ; swipe 360 1100 360 300 200 ; wait 8 ; back ; wait 5

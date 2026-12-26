@@ -1,0 +1,9 @@
+in | stop ; link https://riftn.com/app ; wait 25
+c1-filter | link https://riftn.com/app ; wait 5 ; xy 57 178 ; wait 9 ; shot filter ; tap Most liked ; wait 9 ; shot filterset ; xy 57 178 ; wait 6 ; shot filterclosed ; xy 57 178 ; wait 6 ; tap Reset filters ; wait 6 ; shot filterreset ; back ; wait 3
+c2-tip | link https://riftn.com/app/post/10361 ; wait 16 ; swipe 360 900 360 600 400 ; wait 3 ; labels post ; tap Tip ; wait 8 ; shot tip ; back ; wait 3
+c3-info | tap Post info ; wait 9 ; shot info ; back ; wait 4
+c4-wallet | link https://riftn.com/app/wallet ; wait 14 ; shot wallet
+c5-messages | link https://riftn.com/app/messages ; wait 12 ; shot messages
+c6-saved | link https://riftn.com/app/saved ; wait 12 ; shot saved
+c7-search | link https://riftn.com/app/search ; wait 14 ; shot search
+c8-settings | link https://riftn.com/app/settings ; wait 12 ; shot settings
