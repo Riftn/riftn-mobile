@@ -1,0 +1,9 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a1-tabs | xy 265 1412 ; wait 7 ; xy 166 1412 ; wait 4 ; xy 455 1412 ; wait 7 ; xy 166 1412 ; wait 4 ; xy 553 1412 ; wait 7 ; xy 166 1412 ; wait 4
+a2-search | xy 147 180 ; wait 7 ; shot searchopen ; type music ; wait 7 ; shot searchwords ; back ; wait 3 ; back ; wait 5 ; shot searchgone
+a3-gif | link https://riftn.com/app/messages ; wait 12 ; xy 360 800 ; wait 10 ; xy 154 1455 ; wait 8 ; shot gif ; back ; wait 4 ; back ; wait 4
+a4-images | link https://riftn.com/app ; wait 5 ; link https://riftn.com/app/images ; wait 9 ; swipe 360 1200 360 400 300 ; wait 2 ; swipe 360 1200 360 400 300 ; wait 3 ; back ; wait 5 ; shot imagesback
+a5-nfts | link https://riftn.com/app/nfts ; wait 10 ; shot nfts ; swipe 360 1200 360 500 400 ; wait 4 ; back ; wait 4
+a6-story | xy 185 300 ; wait 7 ; shot story ; swipe 360 500 360 1200 300 ; wait 5 ; shot storygone
+a7-maker | xy 75 300 ; wait 9 ; labels maker ; back ; wait 4 ; labels maker2 ; back ; wait 5 ; shot makergone
+a8-folder | link https://riftn.com/app/bookmarks ; wait 10 ; tap Folders ; wait 5 ; labels folders ; tap New folder ; wait 6 ; shot folder ; back ; wait 4 ; back ; wait 4

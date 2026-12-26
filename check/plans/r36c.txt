@@ -1,0 +1,13 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+c01-filter | xy 55 180 ; wait 5 ; shot filter ; swipe 360 1000 360 500 400 ; wait 3 ; back ; wait 4 ; shot filtergone
+c02-menu | xy 40 90 ; wait 6 ; shot menu ; swipe 300 1200 300 500 400 ; wait 3 ; back ; wait 4 ; shot menugone
+c03-video | xy 360 760 ; wait 8 ; shot video ; xy 360 500 ; wait 1 ; shot controls ; labels video ; wait 4 ; back ; wait 5 ; shot videogone
+c04-full | xy 360 760 ; wait 7 ; xy 360 500 ; wait 1 ; tap Full screen ; wait 6 ; shot full ; back ; wait 4 ; shot fullgone ; back ; wait 4
+c05-live | link https://riftn.com/app/live ; wait 9 ; labels live ; swipe 360 1200 360 500 400 ; wait 3 ; back ; wait 5
+c06-receive | link https://riftn.com/app/wallet ; wait 10 ; tap Receive ; wait 5 ; shot receive ; back ; wait 4 ; tap Buy ; wait 7 ; shot buy ; back ; wait 5 ; back ; wait 4
+c07-create | xy 360 1412 ; wait 8 ; type hello ; wait 3 ; shot typed ; back ; wait 3 ; back ; wait 4 ; labels ask ; back ; wait 4
+c08-book | link https://riftn.com/books ; wait 9 ; tap Read ; wait 9 ; shot book ; swipe 600 800 120 800 250 ; wait 4 ; back ; wait 5 ; back ; wait 4
+c09-market | link https://riftn.com/app/nftmarket ; wait 9 ; xy 360 600 ; wait 8 ; shot collection ; back ; wait 5 ; back ; wait 4
+c10-event | link https://riftn.com/events ; wait 9 ; xy 360 500 ; wait 8 ; shot event ; back ; wait 5 ; back ; wait 4
+c11-community | link https://riftn.com/communities/riftn ; wait 10 ; tap Posts ; wait 6 ; tap Members ; wait 6 ; tap About ; wait 5 ; shot about ; back ; wait 4
+c12-music | link https://riftn.com/app/music ; wait 10 ; shot music ; xy 660 560 ; wait 7 ; shot playing ; back ; wait 5

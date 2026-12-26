@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+b01-usernames | link https://riftn.com/app/usernames ; wait 7 ; back ; wait 4
+b02-apps | link https://riftn.com/app/apps ; wait 7 ; back ; wait 4
+b03-accounts | link https://riftn.com/app/accounts ; wait 7 ; back ; wait 4
+b04-communities | link https://riftn.com/app/communities ; wait 7 ; back ; wait 4
+b05-books | link https://riftn.com/app/books ; wait 7 ; back ; wait 4
+b06-builder | link https://riftn.com/app/builder ; wait 7 ; back ; wait 4
+b07-cinema | link https://riftn.com/app/cinema ; wait 7 ; back ; wait 4
+b08-stages | link https://riftn.com/app/stages ; wait 7 ; back ; wait 4
+b09-raffle | link https://riftn.com/app/raffle ; wait 7 ; back ; wait 4
+b10-pricing | link https://riftn.com/app/pricing ; wait 7 ; back ; wait 4
+b11-premium | link https://riftn.com/app/premium ; wait 7 ; back ; wait 4
+b12-work | link https://riftn.com/app/work ; wait 7 ; back ; wait 4
+b13-stats | link https://riftn.com/app/stats ; wait 7 ; back ; wait 4
+b14-events | link https://riftn.com/app/events ; wait 7 ; back ; wait 4
+b15-leaderboard | link https://riftn.com/app/leaderboard ; wait 7 ; back ; wait 4
