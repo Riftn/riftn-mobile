@@ -1,0 +1,28 @@
+name: Live playback in Safari
+on:
+  push:
+    branches: [checks/live-start-safari]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: macos-15
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        net: ['0 0', '10 80', '8 100']
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -- ${{ matrix.net }}
+          if [ "$1" != 0 ]; then
+            sudo dnctl pipe 1 config bw "$1"Mbit/s delay "$2" queue 100
+            sudo dnctl pipe 2 config delay "$2"
+            (cat /etc/pf.conf; echo 'dummynet in quick proto { tcp udp } from 138.68.188.224 to any pipe 1'; echo 'dummynet out quick proto { tcp udp } from any to 138.68.188.224 pipe 2') > pf.conf
+            sudo pfctl -f pf.conf; sudo pfctl -E
+          fi
+          sudo safaridriver --enable
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          safaridriver -p 5555 &
+          sleep 3; python3 drive.py

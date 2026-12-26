@@ -1,0 +1,11 @@
+<!doctype html><video id=v muted playsinline width=360></video><script src=hls.min.js></script><script>
+const q=new URLSearchParams(location.search),v=document.getElementById('v'),u=q.get('u');
+const t0=performance.now();window.R={first:-1,frozen:0,longest:0,freezes:0,last:0,errs:[],mse:!!window.MediaSource};
+let lt=0,lf=0,inF=false;const now=()=>(performance.now()-t0)/1000;
+setInterval(()=>{const t=now(),f=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality().totalVideoFrames:0;
+ if(v.currentTime>lt+0.01&&!v.paused&&lt>0||(v.currentTime>0&&R.first<0&&v.readyState>=2)){ if(R.first<0)R.first=t; else if(t-R.last>0.5){R.frozen+=t-R.last;R.longest=Math.max(R.longest,t-R.last);R.freezes++} R.last=t}
+ lt=v.currentTime;R.frames=f;R.t=t;R.rs=v.readyState;R.bank=v.buffered.length?v.buffered.end(v.buffered.length-1)-v.currentTime:0},50);
+v.addEventListener('error',()=>R.errs.push('media '+(v.error&&v.error.code)));
+if(q.get('m')=='native'){v.src=u;v.play().catch(e=>R.errs.push(e.name))}
+else{const h=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:60,liveSyncDuration:3});h.on('hlsError',(_,d)=>R.errs.push(d.details));h.loadSource(u);h.attachMedia(v);v.play().catch(e=>R.errs.push(e.name));h.on('hlsManifestParsed',()=>v.play().catch(()=>{}))}
+</script>
