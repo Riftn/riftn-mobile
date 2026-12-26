@@ -1,0 +1,19 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a00-app-playcoins | link https://riftn.com/app/playcoins ; wait 9 ; shot app-playcoins ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a01-buy | link https://riftn.com/buy ; wait 9 ; shot buy ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a02-swap | link https://riftn.com/swap ; wait 9 ; shot swap ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a03-stake | link https://riftn.com/stake ; wait 9 ; shot stake ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a04-pricing | link https://riftn.com/pricing ; wait 9 ; shot pricing ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a05-advertise | link https://riftn.com/advertise ; wait 9 ; shot advertise ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a06-ads | link https://riftn.com/ads ; wait 9 ; shot ads ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a07-bounty | link https://riftn.com/bounty ; wait 9 ; shot bounty ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a08-jackpot | link https://riftn.com/jackpot ; wait 9 ; shot jackpot ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a09-christmasjackpot | link https://riftn.com/christmasjackpot ; wait 9 ; shot christmasjackpot ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a10-dao | link https://riftn.com/dao ; wait 9 ; shot dao ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a11-depin | link https://riftn.com/depin ; wait 9 ; shot depin ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a12-compare | link https://riftn.com/compare ; wait 9 ; shot compare ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a13-converter | link https://riftn.com/converter ; wait 9 ; shot converter ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a14-wrap-up | link https://riftn.com/wrap-up ; wait 9 ; shot wrap-up ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a15-top-100 | link https://riftn.com/top-100 ; wait 9 ; shot top-100 ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a16-app-fraction-earnings | link https://riftn.com/app/fraction-earnings ; wait 9 ; shot app-fraction-earnings ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a17-connect | link https://riftn.com/connect ; wait 9 ; shot connect ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3

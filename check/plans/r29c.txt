@@ -1,0 +1,19 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a00-arcade-chestard | link https://riftn.com/arcade/chestard ; wait 9 ; shot arcade-chestard ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a01-arcade-kings-gambit-online | link https://riftn.com/arcade/kings-gambit/online ; wait 9 ; shot arcade-kings-gambit-online ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a02-arcade-okey | link https://riftn.com/arcade/okey ; wait 9 ; shot arcade-okey ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a03-arcade-sillycoin | link https://riftn.com/arcade/sillycoin ; wait 9 ; shot arcade-sillycoin ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a04-arcade-spend | link https://riftn.com/arcade/spend ; wait 9 ; shot arcade-spend ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a05-arcade-splurge | link https://riftn.com/arcade/splurge ; wait 9 ; shot arcade-splurge ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a06-arcade-streamwich | link https://riftn.com/arcade/streamwich ; wait 9 ; shot arcade-streamwich ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a07-arcade-gratitude | link https://riftn.com/arcade/gratitude ; wait 9 ; shot arcade-gratitude ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a08-arcade-correspondence-chess | link https://riftn.com/arcade/correspondence-chess ; wait 9 ; shot arcade-correspondence-chess ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a09-tv | link https://riftn.com/tv ; wait 9 ; shot tv ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a10-app-notifications | link https://riftn.com/app/notifications ; wait 9 ; shot app-notifications ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a11-requests | link https://riftn.com/requests ; wait 9 ; shot requests ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a12-botcheck | link https://riftn.com/botcheck ; wait 9 ; shot botcheck ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a13-guide | link https://riftn.com/guide ; wait 9 ; shot guide ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a14-glossary | link https://riftn.com/glossary ; wait 9 ; shot glossary ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a15-settings-tv-requests | link https://riftn.com/settings/tv-requests ; wait 9 ; shot settings-tv-requests ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a16-signin | link https://riftn.com/signin ; wait 9 ; shot signin ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a17-welcome | link https://riftn.com/welcome ; wait 9 ; shot welcome ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3

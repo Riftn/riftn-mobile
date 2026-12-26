@@ -1,0 +1,19 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 40 ; shot home
+a00-creator | link https://riftn.com/creator ; wait 9 ; shot creator ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a01-creator-flow | link https://riftn.com/creator/flow ; wait 9 ; shot creator-flow ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a02-creator-gallery | link https://riftn.com/creator/gallery ; wait 9 ; shot creator-gallery ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a03-creator-learn | link https://riftn.com/creator/learn ; wait 9 ; shot creator-learn ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a04-creator-maboroshi | link https://riftn.com/creator/maboroshi ; wait 9 ; shot creator-maboroshi ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a05-creator-remake | link https://riftn.com/creator/remake ; wait 9 ; shot creator-remake ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a06-live-studio | link https://riftn.com/live-studio ; wait 9 ; shot live-studio ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a07-app-jobs-post | link https://riftn.com/app/jobs/post ; wait 9 ; shot app-jobs-post ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a08-app-books-new | link https://riftn.com/app/books/new ; wait 9 ; shot app-books-new ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a09-app-launchpad-create | link https://riftn.com/app/launchpad/create ; wait 9 ; shot app-launchpad-create ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a10-editor | link https://riftn.com/editor ; wait 9 ; shot editor ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a11-migrate-youtube | link https://riftn.com/migrate-youtube ; wait 9 ; shot migrate-youtube ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a12-motion | link https://riftn.com/motion ; wait 9 ; shot motion ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a13-work-history | link https://riftn.com/work/history ; wait 9 ; shot work-history ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a14-work-disputes | link https://riftn.com/work/disputes ; wait 9 ; shot work-disputes ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a15-app-careers | link https://riftn.com/app/careers ; wait 9 ; shot app-careers ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a16-feedback | link https://riftn.com/feedback ; wait 9 ; shot feedback ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
+a17-feedbuilder | link https://riftn.com/feedbuilder ; wait 9 ; shot feedbuilder ; swipe 360 1150 360 500 400 ; wait 2 ; back ; wait 3
