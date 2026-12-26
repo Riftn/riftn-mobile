@@ -18,6 +18,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Alert, Platform, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
+import NavIconsSheet from './NavIconsSheet';
 import LanguageSelectModal from './LanguageSelectModal';
 import ReadLanguagesRows from './ReadLanguagesRows';
 import AutoTranslateRow from './AutoTranslateRow';
@@ -114,6 +115,7 @@ const AppearancePanel: React.FC = () => {
   const [separatorModalVisible, setSeparatorModalVisible] = useState(false);
   const [shareIconModalVisible, setShareIconModalVisible] = useState(false);
   const [doubleTapModalVisible, setDoubleTapModalVisible] = useState(false);
+  const [navIconsVisible, setNavIconsVisible] = useState(false);
   const [navColourModalVisible, setNavColourModalVisible] = useState(false);
   const [navCentreModalVisible, setNavCentreModalVisible] = useState(false);
   const [deleteChoiceVisible, setDeleteChoiceVisible] = useState(false);
@@ -385,6 +387,10 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        <SettingsAnchor id="bottom-bar-icons">
+          <SettingsLinkRow icon="Grip" label={t('settings.navIcons', 'Bottom bar icons')} onPress={() => setNavIconsVisible(true)} />
+        </SettingsAnchor>
+        <Divider />
         {/* Scroller and Immersive always move by five, so there it shows on and locked. */}
         <SettingsAnchor id="bottom-bar-fives">
           <SettingsToggleRow
@@ -563,6 +569,7 @@ const AppearancePanel: React.FC = () => {
       </SettingsSection>
 
       {chatColoursVisible ? <ChatBubbleColorSheet chatId={PUBLIC_CHAT_BUBBLE_ID} visible onClose={() => setChatColoursVisible(false)} /> : null}
+      <NavIconsSheet visible={navIconsVisible} onClose={() => setNavIconsVisible(false)} />
       <ChatTextSizePicker visible={chatTextModalVisible} onClose={() => setChatTextModalVisible(false)} />
 
       <SettingsOptionModal

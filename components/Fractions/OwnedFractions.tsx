@@ -25,6 +25,7 @@ import { useHiddenCards } from "../../hooks/useHiddenCards";
 import { formatCount } from "../../libs/format-count";
 import { haptic } from "../../libs/haptics";
 import { cardKey } from "../../libs/hidden-cards";
+import { fractionAsks } from "../../libs/my-asks";
 import { filterOwned, type OwnedFilter } from "../../libs/owned-fractions";
 import { getEarningPosts } from "../../services/earnings.service";
 import ThemeSurface from "../ui/ThemeSurface";
@@ -35,13 +36,18 @@ import { ActionRow } from "./FractionActionsSheet";
 import FractionPositionGrid from "./FractionPositionGrid";
 import { FractionSheet } from "./SheetParts";
 
-export function useOwnedFractions(wallet: string | null | undefined, positions: PortfolioPosition[], deletedPosts: PortfolioPosition[] = []) {
+const NO_LISTINGS: FractionListing[] = [];
+
+export function useOwnedFractions(wallet: string | null | undefined, positions: PortfolioPosition[], deletedPosts: PortfolioPosition[] = [], listings: FractionListing[] = NO_LISTINGS) {
   const [chip, setFilterState] = useState<OwnedFilter>("all");
-  // The chip goes away with the last deleted post.
-  const filter = chip === "deleted" && !deletedPosts.length ? "all" : chip;
   /** Null = not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const { hidden, setHidden, saving } = useHiddenCards(wallet);
+  const asks = useMemo(() => fractionAsks(listings), [listings]);
+  const visible = positions.filter((p) => !hidden.has(cardKey(p)));
+  const onSale = visible.filter((p) => asks.has(cardKey(p))).length;
+  // A chip goes away with the last deleted post, or the last one for sale.
+  const filter = (chip === "deleted" && !deletedPosts.length) || ((chip === "sale" || chip === "unsold") && !onSale) ? "all" : chip;
   const { data: earners } = useQuery({
     queryKey: ["earning-posts", wallet?.toLowerCase()],
     queryFn: getEarningPosts,
@@ -49,7 +55,7 @@ export function useOwnedFractions(wallet: string | null | undefined, positions: 
     staleTime: 5 * 60_000,
   });
   const earning = useMemo(() => (earners ? new Set(earners.map((e) => String(e.tokenId))) : null), [earners]);
-  const shown = useMemo(() => filterOwned(positions, filter, hidden, earning), [positions, filter, hidden, earning]);
+  const shown = useMemo(() => filterOwned(positions, filter, hidden, earning, asks), [positions, filter, hidden, earning, asks]);
   const hiddenCount = useMemo(() => positions.filter((p) => hidden.has(cardKey(p))).length, [positions, hidden]);
   return {
     filter,
@@ -70,6 +76,9 @@ export function useOwnedFractions(wallet: string | null | undefined, positions: 
     setHidden,
     saving,
     hiddenCount,
+    asks,
+    onSale,
+    unsold: visible.length - onSale,
     hasEarning: !!earning,
     shown,
     deletedPosts,
@@ -103,6 +112,10 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
         onChange={owned.setFilter}
         tabs={[
           { id: "all", label: t("fractions.all") },
+          ...(owned.onSale ? [
+            { id: "sale" as const, label: t("fractions.forSaleTab", { defaultValue: "For sale" }), count: owned.onSale },
+            { id: "unsold" as const, label: t("fractions.notForSale", { defaultValue: "Not for sale" }), count: owned.unsold || undefined },
+          ] : []),
           { id: "photos", label: t("fractions.ownPhotos", { defaultValue: "Photos" }) },
           { id: "videos", label: t("fractions.ownVideos", { defaultValue: "Videos" }) },
           { id: "music", label: t("fractions.ownMusic", { defaultValue: "Music" }) },
@@ -127,6 +140,7 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
       ) : (
         <FractionPositionGrid
           positions={shown}
+          asks={owned.asks}
           onOpen={onOpen}
           onSell={onSell}
           onSend={onSend}

@@ -95,7 +95,7 @@ it("uses the same media summary on both profile entry points", () => {
 
 it("keeps the first page independent of drag order and forwards Shorts from pushed screens", () => {
   const bar = source("navigation/FloatingBottomTabBar.tsx");
-  expect(bar).toContain("[MEDIA_HOME, scroller ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE]");
+  expect(bar).toContain('[MEDIA_HOME, fixedFirst === "scroller" ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE]');
   // Signed out, the bell stays a bell: read from the filtered list it became a second Profile.
   expect(bar).toContain("const alerts = id === MEDIA_ALERTS ? ALERTS_ITEM : undefined");
   expect(bar).toContain("else requireAuth(() => handleScrollItemPress(alerts))");

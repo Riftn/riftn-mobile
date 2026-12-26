@@ -28,6 +28,7 @@ import { COLLECTED_CHAINS, COLLECTED_VISIBILITY_KEY, collectedIsPublic, useColle
 import { useFractionPortfolio } from "../../hooks/useFractionPortfolio";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
+import { nftKey, type NftAsk } from "../../libs/my-asks";
 import { cardKey } from "../../libs/hidden-cards";
 import { formatCount } from "../../libs/format-count";
 import { toastError } from "../../libs/toast";
@@ -82,7 +83,7 @@ function HideSwitch() {
   );
 }
 
-const assetId = (n: CollectedNft) => `${n.chainId}:${n.contract.toLowerCase()}:${n.tokenId}`;
+const assetId = (n: CollectedNft) => nftKey(n);
 
 /**
  * NFTs hidden from the wallet grid, saved on the account (synced preferences
@@ -145,7 +146,7 @@ function oldestMintedFirst(items: CollectedNft[]): CollectedNft[] {
   return [...timed, ...untimed];
 }
 
-export default function CollectedGrid({ address, own, showSwitch, quickRemove, manage, skip, horizontalInset = 0 }: {
+export default function CollectedGrid({ address, own, showSwitch, quickRemove, manage, skip, asks, horizontalInset = 0 }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
@@ -157,6 +158,8 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   manage?: boolean;
   /** Leaves these out, as `chainId:tokenId` of Riftn posts (the ones held as fractions). */
   skip?: Set<string>;
+  /** What is for sale, by nftKey: its price goes on the picture, and with `manage` it gets its own chips. */
+  asks?: Map<string, NftAsk>;
   /** Padding the parent already puts on each side, for the tile size. */
   horizontalInset?: number;
 }) {
@@ -190,7 +193,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   const spamCount = useMemo(() => held.filter(isSpamNft).length, [held]);
   const items = useMemo(() => (showSpam ? held : held.filter((n) => !isSpamNft(n))), [held, showSpam]);
   const chainsHeld = COLLECTED_CHAINS.filter((c) => items.some((n) => n.chainId === c));
-  const [list, setList] = useState<"all" | "hidden">("all");
+  const [list, setList] = useState<"all" | "sale" | "unsold" | "hidden">("all");
   const onHidden = !!manage && list === "hidden";
   /** The NFT whose menu is open. */
   const [menu, setMenu] = useState<CollectedNft | null>(null);
@@ -270,7 +273,11 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   const split = inWallet && fractionCount > 0 && nftCount > 0;
   const ofKind = split && kind !== "all" ? sorted.filter((n) => isFraction(n) === (kind === "fractions")) : sorted;
   const selected = chain === "all" ? ofKind : ofKind.filter((n) => String(n.chainId) === chain);
-  const shown = editing || !canEdit ? selected : selected.filter(n => hidden.has(assetId(n)) === onHidden);
+  const inView = editing || !canEdit ? selected : selected.filter(n => hidden.has(assetId(n)) === onHidden);
+  const onSale = manage && asks?.size ? items.filter((n) => asks.has(assetId(n)) && !hidden.has(assetId(n))).length : 0;
+  // The last one sold takes its chips with it.
+  const saleList = onSale > 0 && (list === "sale" || list === "unsold") ? list : null;
+  const shown = saleList ? inView.filter((n) => !!asks?.has(assetId(n)) === (saleList === "sale")) : inView;
 
   // Preview is always whole rows: COLUMNS x PREVIEW_ROWS, then a row block per "Show more".
   const [blocks, setBlocks] = useState(1);
@@ -330,7 +337,25 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
       {own && showSwitch ? <HideSwitch /> : null}
       {manage && canEdit ? (
         <ChipRow inset={horizontalInset}>
-          <MarketChip label={t("collected.all", { defaultValue: "All" })} on={!onHidden} onPress={() => setList("all")} />
+          <MarketChip label={t("collected.all", { defaultValue: "All" })} on={!onHidden && !saleList} onPress={() => setList("all")} />
+          {onSale ? (
+            <MarketChip
+              label={t("fractions.forSaleTab", { defaultValue: "For sale" })}
+              count={hasNextPage ? undefined : onSale}
+              on={saleList === "sale"}
+              onPress={() => setList("sale")}
+              testID="collected-for-sale"
+            />
+          ) : null}
+          {onSale ? (
+            <MarketChip
+              label={t("fractions.notForSale", { defaultValue: "Not for sale" })}
+              count={hasNextPage ? undefined : items.filter((n) => !hidden.has(assetId(n))).length - onSale}
+              on={saleList === "unsold"}
+              onPress={() => setList("unsold")}
+              testID="collected-not-for-sale"
+            />
+          ) : null}
           <MarketChip
             label={t("fractions.ownHidden", { defaultValue: "Hidden" })}
             count={items.filter((n) => hidden.has(assetId(n))).length}
@@ -404,6 +429,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
                 postTokenId={n.riftnPost ? n.tokenId : undefined}
                 chainId={n.chainId}
                 badge={!removable && n.standard === "erc1155" && n.balance !== "1" ? `×${formatCount(Number(n.balance))}` : null}
+                ask={asks?.get(id)}
                 dimmed={off}
                 onMore={manage && canEdit ? () => setMenu(n) : undefined}
                 onPress={() => editable ? toggle(id) : open(n)}

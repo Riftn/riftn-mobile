@@ -5,6 +5,7 @@ import { createAuthHeaders } from "../libs/auth.utils";
 import { tokenRefreshManager } from "../libs/token-refresh";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { checkBufferedUploadSize } from "./upload-limits";
+import { CONNECTION_LOST } from "./upload-again";
 
 const APP_VERSION = Constants.expoConfig?.version ?? "1.0.0";
 const PLATFORM = Platform.OS;
@@ -140,7 +141,11 @@ export async function xhrUploadFormData<T = any>(
     };
 
     xhr.onerror = () => {
-      settle(() => reject(new Error(_translateCopy("copy.ad73ec994362", { defaultValue: "Network error during upload" }))));
+      settle(() => {
+        const err: XhrUploadError = new Error(_translateCopy("copy.ad73ec994362", { defaultValue: "Network error during upload" }));
+        err.code = CONNECTION_LOST;
+        reject(err);
+      });
     };
 
     xhr.ontimeout = () => {
