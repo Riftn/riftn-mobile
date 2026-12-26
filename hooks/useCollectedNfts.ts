@@ -25,8 +25,15 @@ export function useCollectedNfts(address: string | null | undefined, enabled = t
     queryFn: async ({ pageParam }): Promise<CollectedPage> => {
       if (!pageParam) return nftMarket.collected(address!);
       const pages = await Promise.all(
-        Object.entries(pageParam).map(([chain, key]) =>
-          nftMarket.collected(address!, Number(chain), key).catch(() => ({ ...MISS, failed: [Number(chain)] }))),
+        Object.entries(pageParam).map(async ([chain, key]) => {
+          const id = Number(chain);
+          const page = await nftMarket.collected(address!, id, key).catch(() => null);
+          // Keep the requested cursor on failure, including a stalled response.
+          if (!page || page.failed.includes(id) || page.more[chain] === key) {
+            return { ...(page ?? MISS), more: { [chain]: key }, failed: [id] };
+          }
+          return page;
+        }),
       );
       return pages.reduce<CollectedPage>((acc, p) => ({
         hidden: acc.hidden || p.hidden,
@@ -45,10 +52,16 @@ export function useCollectedNfts(address: string | null | undefined, enabled = t
     seen.add(key);
     return true;
   });
+  const initialFailures = pages[0]?.failed ?? [];
+  const last = pages[pages.length - 1];
+  const lastFailures = last?.failed ?? [];
+  const retryPage = pages.length > 1 && lastFailures.some(id => last.more[id] != null);
   return {
     ...query,
     items,
     hidden: pages[0]?.hidden ?? false,
-    failed: pages[pages.length - 1]?.failed ?? [],
+    failed: [...new Set([...initialFailures, ...lastFailures])],
+    retryPage,
+    retryFailed: () => retryPage ? query.fetchNextPage() : query.refetch(),
   };
 }
