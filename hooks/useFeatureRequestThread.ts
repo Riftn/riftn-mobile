@@ -12,7 +12,7 @@ import { notifyBuildMentions } from '../libs/build-mentions';
  * number taken from its first 48 bits, and the map back lives next to the list.
  */
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Image } from "react-native";
 import { socialAvatarKey } from "./useSocialAvatar";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +28,8 @@ import { contentTypeForExtension, fileExtension, uploadLocalFileToBucket } from 
 import { isPositiveReaction, type PostReaction } from "../libs/reactions";
 import type { Comment } from "../services/nft.service";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
-import { fileBoardRequest, patchFeatureRow } from "./useFeatureRequests";
+import { fileBoardRequest, isFeatureStatusEditor, patchFeatureRow } from "./useFeatureRequests";
+import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { pingFeatureComments, watchFeatureComments } from "../libs/feature-comment-live";
 import { isAssistantAddress } from "../libs/assistant";
 
@@ -129,6 +130,9 @@ function useWallet(): string | null {
 /** How often an open thread re-reads, in case a ping was missed. */
 const POLL_MS = 15_000;
 
+const countThreads = (threads: FeatureThread[]): number =>
+  threads.reduce((sum, thread) => sum + 1 + thread.replies.length, 0);
+
 /** A private request's thread is read as the signed-in wallet (poster or team only). */
 export function useFeatureRequestThread(featureRequestId: string | null, privateRequest = false) {
   const viewer = useWallet();
@@ -142,7 +146,7 @@ export function useFeatureRequestThread(featureRequestId: string | null, private
     });
   }, [featureRequestId, queryClient]);
 
-  return useQuery({
+  const result = useQuery({
     queryKey: queryKey(featureRequestId, viewer),
     enabled: !!featureRequestId,
     staleTime: 10_000,
@@ -228,10 +232,24 @@ export function useFeatureRequestThread(featureRequestId: string | null, private
       return {
         threads: list,
         rows: numbered,
-        total: list.reduce((sum, thread) => sum + 1 + thread.replies.length, 0),
+        total: countThreads(list),
       };
     },
   });
+
+  // Nobody reads a comment across a block. The team still sees every one.
+  const blockedVersion = useBlockedAuthorsVersion();
+  const everyone = isFeatureStatusEditor(viewer);
+  const data = useMemo(() => {
+    if (!result.data || everyone) return result.data;
+    const open = (comment: Comment) => !isAuthorBlocked(comment.address);
+    const threads = result.data.threads
+      .filter((thread) => open(thread.comment))
+      .map((thread) => (thread.replies.every(open) ? thread : { ...thread, replies: thread.replies.filter(open) }));
+    return { ...result.data, threads, total: countThreads(threads) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result.data, everyone, blockedVersion]);
+  return { ...result, data };
 }
 
 /** Marks an error as the attachment failing, not the comment. */
