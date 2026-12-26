@@ -933,8 +933,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const shownAmount = !isSolanaTip && !directToken && amount ? Number(amount).toLocaleString() : amount;
   const quickAmounts: readonly number[] = directToken ? DIRECT_QUICK_AMOUNTS : QUICK_AMOUNTS;
   const maxAmount = directBalance != null ? Math.floor(directBalance * 100) / 100 : Math.min(Math.floor(balance), limitTip);
-  // The gifts are the quick amounts, on a live and on a post. A coin from the wallet is counted in dollars, so it gets plain amounts.
-  const showGifts = gifts && !isSolanaTip && !isLocked && !directToken;
+  // Chat borrows the pictures to pick a Token amount. Confirmation stays a message tip.
+  const chatPresets = !!chatMessageId && useApp && !payerUnknown;
+  const showGifts = (gifts || chatPresets) && !isSolanaTip && !isLocked && !directToken;
   const showChips = !isSolanaTip && !isLocked && !showGifts;
   const playsTier = gifts && !isSolanaTip && numericAmount > 0 ? tierFromAmount(giftSizeInDhb(numericAmount, !!directToken)) : null;
   const offerAd = visible && tipContext === 'content' && tokenId > 0 && !commentId && !isLocked && !isSelf && !isSolanaTip && !isBusy && !recipientPrivate;
