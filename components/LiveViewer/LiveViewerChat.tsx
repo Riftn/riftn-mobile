@@ -8,7 +8,9 @@ import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import SwipeToReply from "../Chat/SwipeToReply";
+import SwipeToReply, { type SwipeAway } from "../Chat/SwipeToReply";
+import { useSwipeChatAway } from "../../hooks/useSwipeChatAway";
+import { LiveChatAwayTab } from "./LiveChatAwayTab";
 import { View, Text, FlatList, Pressable, TouchableOpacity } from "react-native";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { Image } from "expo-image";
@@ -504,16 +506,18 @@ interface ChatRowProps extends ChatBubbleProps {
   highlighted: boolean;
   onReply?: (activity: ChatActivity) => void;
   holding: boolean;
+  /** Phone viewer: a long swipe on a line puts the whole chat away. */
+  away?: SwipeAway;
 }
 
 /** One row of the list. A new line redraws only itself, not every row around it. */
-const ChatRow = memo(function ChatRow({ a, lineKey, settled, landed, flight, highlighted, onUserPress, onHold, onReply, holding, onShowReactors, me }: ChatRowProps) {
+const ChatRow = memo(function ChatRow({ a, lineKey, settled, landed, flight, highlighted, onUserPress, onHold, onReply, holding, away, onShowReactors, me }: ChatRowProps) {
   const plain = <ChatBubble a={a} onUserPress={onUserPress} onHold={onHold} onShowReactors={onShowReactors} me={me} />;
   const lit = highlighted
     ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10 }}>{plain}</View>
     : plain;
   const bubble = onReply && a.status === StreamActivityType.MESSAGE && a.id && !a.optimistic
-    ? <SwipeToReply onReply={onReply} payload={a} enabled={!holding}>{lit}</SwipeToReply>
+    ? <SwipeToReply onReply={onReply} payload={a} enabled={!holding} away={away}>{lit}</SwipeToReply>
     : lit;
   if (settled) return bubble;
   if (flight) return <FlightLand flight={flight}>{bubble}</FlightLand>;
@@ -529,6 +533,15 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   const short = linesHeight != null && linesHeight < overlayHeight;
   const { showUserProfile } = useUserProfileSheet();
   const { gesture: clearGesture, defer } = useHoldDragClear(short ? linesHeight : overlayHeight, onClearScreen);
+  // Only over the picture, where the chat covers something. The same places that can clear the screen.
+  const canPutAway = !fillPanel && !!onClearScreen;
+  const { gone, swipe, gesture: awayGesture, style: awayStyle, bringBack } = useSwipeChatAway(canPutAway && !holding);
+  const chatGone = useRef(gone);
+  chatGone.current = gone;
+  const overPicture = useMemo(
+    () => (clearGesture && awayGesture ? Gesture.Race(clearGesture, awayGesture) : clearGesture ?? awayGesture),
+    [clearGesture, awayGesture],
+  );
   const holdLine = useCallback((...held: Parameters<NonNullable<typeof onHold>>) => {
     if (!defer(() => onHold?.(...held))) onHold?.(...held);
   }, [defer, onHold]);
@@ -586,7 +599,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   useEffect(() => {
     setChatAnchor((cb) => {
       const node = anchorRef.current;
-      if (!node) { cb(null); return; }
+      if (!node || chatGone.current) { cb(null); return; }
       node.measureInWindow((x, y, width) => cb(width ? { x, y, width } : null));
     });
     return () => setChatAnchor(null);
@@ -614,12 +627,13 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
           onHold={onHold && holdLine}
           onReply={onReply}
           holding={holding}
+          away={swipe}
           onShowReactors={mine ? onShowReactors : undefined}
           me={myAddress}
         />
       );
     },
-    [handleUserPress, onHold, holdLine, onReply, holding, keyExtractor, myAddress, onShowReactors, highlightId]
+    [handleUserPress, onHold, holdLine, onReply, holding, swipe, keyExtractor, myAddress, onShowReactors, highlightId]
   );
 
   // A line you just sent always comes into view, even when you had scrolled
@@ -685,24 +699,27 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   return (
     <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: short ? linesHeight : overlayHeight, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
       {fillPanel ? list : (
+        <Animated.View style={[{ flex: 1 }, awayStyle]} pointerEvents={gone ? "none" : "box-none"} accessibilityElementsHidden={gone} importantForAccessibility={gone ? "no-hide-descendants" : "auto"}>
         <MaskedView
           pointerEvents="box-none"
           style={{ flex: 1 }}
           maskElement={<LinearGradient style={{ flex: 1 }} colors={fade && !short ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.15, 1]} />}
         >
-          {clearGesture ? (
-            <GestureDetector gesture={clearGesture}>
+          {overPicture ? (
+            <GestureDetector gesture={overPicture}>
               <View collapsable={false} pointerEvents="box-none" style={{ flex: 1 }}>{list}</View>
             </GestureDetector>
           ) : list}
         </MaskedView>
+        </Animated.View>
       )}
       <View ref={anchorRef} collapsable={false} pointerEvents="none"
         style={{ position: "absolute", left: 16, right: 16, bottom: 12, height: 1 }} />
       {/* Beside the last line while you read back: one tap returns to the newest. */}
       <View pointerEvents="box-none" style={{ position: "absolute", right: 4, bottom: 8 }}>
-        <UnreadJumpButton show={readingBack && !holding} up={false} count={0} onPress={toNewest} />
+        <UnreadJumpButton show={readingBack && !holding && !gone} up={false} count={0} onPress={toNewest} />
       </View>
+      {gone ? <LiveChatAwayTab activities={activities} me={myAddress} onOpen={bringBack} /> : null}
     </ReactionArrivalScope>
   );
 };

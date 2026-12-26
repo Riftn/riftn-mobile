@@ -51,6 +51,7 @@ jest.mock("../../components/Premium/PremiumMark", () => ({ PremiumMark: "Premium
 jest.mock("../../components/LiveViewer/PointsIcon", () => ({ PointsIcon: "PointsIcon" }));
 jest.mock("../../components/ui/TranslateButton", () => "TranslateButton");
 jest.mock("../../components/Chat/measureMessageRow", () => ({ measureMessageRow: jest.fn() }));
+jest.mock("../../components/LiveViewer/LiveChatAwayTab", () => ({ LiveChatAwayTab: "LiveChatAwayTab" }));
 jest.mock("../../components/DM/UnreadJump", () => ({ UnreadJumpButton: "UnreadJumpButton" }));
 jest.mock("../../components/Chat/SwipeToReply", () => ({ __esModule: true, default: ({ children }: any) => children }));
 jest.mock("../../components/ChatReactions/ReactionArrival", () => ({
