@@ -114,6 +114,7 @@ import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest"
 import { useAutoLight } from "../../libs/useAutoLight";
 import { useGuestRoom } from "../../libs/guest-room";
 import { isSharedLiveReady, onLiveStall, isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { useLiveVolumeUp } from "../../libs/volumeKeyUnmute";
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from "../../libs/liveLightCopy";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
@@ -3073,6 +3074,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     : onScreen || (whepLive.suspended && !rejoining) || gated ? null
     : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? "video"
     : overlayStatus === "loading" ? "poster" : "none";
+  // Keep the key local to foreground playback. Tip speech, gifts and any
+  // subsequent mini player keep the viewer's original mute choice.
+  const keySound = useLiveVolumeUp(
+    viewerFocused && isLiveEffective && !isEndedEffective && !isPlayingReplay,
+    ownerStatus === "viewer" && isPlayable && surface === "video" && isMuted &&
+      !embedded && !onScreen && !clipPreviewing && !isPausedEffective && !timeshifted,
+    () => isSharedLivePlayerPlaying(effectiveVideoUrl),
+  );
   const replayWaits = surface === "video" && isPlayingReplay && !!loadingPoster && !replayDrawn;
   useEffect(() => {
     if (!replayWaits) return;
@@ -3118,7 +3127,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       onPosterShown={markReplayDrawn}
       fullscreen
       hideTopControls
-      muted={playbackMuted}
+      muted={playbackMuted && !keySound.audible}
       pictureFit={coverPortrait ? "cover" : "contain"}
       onVideoSize={onVideoSize}
       onPPVSuccess={refreshDoor}
@@ -3277,8 +3286,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 startedAt={startedAtDate}
                 startedPending={!streamEntity}
                 isLive={isLiveEffective && !isEndedEffective}
-                isMuted={isMuted}
-                onToggleMute={toggleMute}
+                isMuted={isMuted && !keySound.audible}
+                onToggleMute={keySound.audible ? keySound.clear : toggleMute}
                 fallbackMinter={minterProp}
                 onOptionsPress={panelOpen ? undefined : () => setShowOptionsMenu(true)}
                 onMinimise={canMinimise ? minimiseLive : undefined}
