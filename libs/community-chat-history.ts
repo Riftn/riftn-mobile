@@ -47,7 +47,7 @@ export function communityHistoryMessages<T extends CommunityMessagePosition>(
 ): T[] {
   const byId = new Map<string, T>();
   // Newer pages win when a realtime event temporarily overlaps page boundaries.
-  for (const page of data?.pages ?? []) for (const row of page.messages) {
+  for (const page of data?.pages ?? []) for (const row of page?.messages ?? []) {
     if (!byId.has(row.id)) byId.set(row.id, row);
   }
   return sortCommunityMessages([...byId.values()]);

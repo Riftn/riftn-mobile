@@ -21,7 +21,6 @@ import { SNAP_SPRING } from "../../theme/motion";
  * the results grid shows below it.
  *
  *   [feed icon] [filters] [search box .........] [↑]
- *                      in Images · Drag up to close
  *
  * Closing: the ↑ button, dragging the lens up, tapping the blur, or tapping
  * the lit tab again. The feed icon opens a row of the other feeds.
@@ -30,8 +29,8 @@ import { SNAP_SPRING } from "../../theme/motion";
 const ICONS: Record<FeedSearchTab, IconName> = { home: "House", shorts: "Shorts", images: "Image", videos: "Video", text: "Quote", music: "Mic" };
 const LABELS: Record<FeedSearchTab, string> = { home: "Home", shorts: "Shorts", images: "Images", videos: "Videos", text: "Text", music: "Music" };
 export const LENS_HEIGHT = 52;
-/** Room the results keep free under the docked lens and its caption. */
-export const LENS_DOCK_SPACE = LENS_HEIGHT + 34;
+/** Room the results keep free under the docked lens. */
+export const LENS_DOCK_SPACE = LENS_HEIGHT + 20;
 const DROP = { damping: 15, stiffness: 170, mass: 0.9 };
 const DRAG_CLOSE = 70;
 /** A quick flick up closes too, even when it travels less than DRAG_CLOSE. */
@@ -262,11 +261,6 @@ const FeedSearchLens: React.FC<FeedSearchLensProps> = ({
             </Pressable>
           </View>
         </GestureDetector>
-        <Text style={styles.caption} pointerEvents="none">
-          {_copy("copy.1d7234ff1b79", { defaultValue: "in {{feed}}", feed: LABELS[tab] })}
-          {" · "}
-          {_copy("copy.e122e5c2b563", { defaultValue: "Drag up to close" })}
-        </Text>
         {picking ? (
           <View style={styles.picker}>
             {order.map(feedSearchTabFor).filter((v): v is FeedSearchTab => !!v).map((v) => (
@@ -316,7 +310,6 @@ const styles = StyleSheet.create({
   },
   slot: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   input: { flex: 1, minWidth: 0, height: 40, fontSize: 15, color: "#FFFFFF", paddingHorizontal: 6, paddingVertical: 0 },
-  caption: { marginTop: 6, fontSize: 11, color: "#A1A1AA", textAlign: "center" },
   picker: {
     marginTop: 6,
     flexDirection: "row",

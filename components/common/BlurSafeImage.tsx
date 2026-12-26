@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image as ExpoImage, type ImageProps } from "expo-image";
 import { Platform, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { optionalSkia } from "../../libs/skia";
@@ -49,18 +49,33 @@ const BAKED_FADE_MS = 180;
 type SafeBlurProps = Pick<ImageProps, "source" | "style" | "contentFit" | "blurRadius" | "accessible" | "accessibilityLabel" | "testID" | "cachePolicy" | "autoplay"> & {
   onError?: () => void;
   onLoadEnd?: () => void;
+  /**
+   * The size it will take, when the page already knows it (a full screen
+   * backdrop). Without it the picture waits to be measured, and that answer is
+   * late while a page opens: black bars stood round a photo until it came.
+   */
+  startSize?: { width: number; height: number };
 };
 
+/** The size to draw the small copy at, kept while the box only changes a little so the picture isn't loaded again. */
+export function steadySample(prev: { w: number; h: number } | null, box: { w: number; h: number } | null, radius: number): { w: number; h: number } | null {
+  if (!box || box.w <= 0 || box.h <= 0) return null;
+  const w = blurSampleWidth(box.w, radius);
+  const h = Math.max(1, Math.round((w * box.h) / box.w));
+  return prev && prev.w === w && Math.abs(prev.h - h) <= prev.h * 0.1 ? prev : { w, h };
+}
+
 /** The Android path on its own, for components that already wrap expo-image. */
-export function AndroidBlurredImage({ source, style, contentFit = "cover", blurRadius, accessible, accessibilityLabel, testID, cachePolicy, autoplay, onError, onLoadEnd }: SafeBlurProps) {
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+export function AndroidBlurredImage({ source, style, contentFit = "cover", blurRadius, accessible, accessibilityLabel, testID, cachePolicy, autoplay, onError, onLoadEnd, startSize }: SafeBlurProps) {
+  const [box, setBox] = useState<{ w: number; h: number } | null>(() => (startSize ? { w: startSize.width, h: startSize.height } : null));
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     setBox((prev) => (prev && prev.w === width && prev.h === height ? prev : { w: width, h: height }));
   }, []);
   // Never fall back to the full picture: blur also hides locked media.
-  const sample = box && box.w > 0 && box.h > 0 ? blurSampleWidth(box.w, blurRadius ?? 0) : 0;
-  const sampleH = sample && box ? (sample * box.h) / box.w : 0;
+  const sampleRef = useRef<{ w: number; h: number } | null>(null);
+  const sample = steadySample(sampleRef.current, box, blurRadius ?? 0);
+  useEffect(() => { sampleRef.current = sample; });
   const uri = sourceUri(source);
   const fit = contentFit === "contain" ? "contain" : "cover";
   const [baked, setBaked] = useState<{ key: string; uri: string } | null>(null);
@@ -88,7 +103,7 @@ export function AndroidBlurredImage({ source, style, contentFit = "cover", blurR
       testID={testID}
       pointerEvents="none"
     >
-      {sample > 0 && box ? (
+      {sample && box ? (
         <ExpoImage
           source={source}
           autoplay={autoplay}
@@ -99,11 +114,11 @@ export function AndroidBlurredImage({ source, style, contentFit = "cover", blurR
           onLoadEnd={onLoadEnd}
           style={{
             position: "absolute",
-            width: sample,
-            height: sampleH,
-            left: (box.w - sample) / 2,
-            top: (box.h - sampleH) / 2,
-            transform: [{ scale: box.w / sample }],
+            width: sample.w,
+            height: sample.h,
+            left: (box.w - sample.w) / 2,
+            top: (box.h - sample.h) / 2,
+            transform: [{ scaleX: box.w / sample.w }, { scaleY: box.h / sample.h }],
           }}
         />
       ) : null}
@@ -115,12 +130,13 @@ export function AndroidBlurredImage({ source, style, contentFit = "cover", blurR
 }
 
 /** Drop-in for expo-image's Image wherever it is given a blurRadius. */
-export default function BlurSafeImage(props: ImageProps) {
+export default function BlurSafeImage({ startSize, ...props }: ImageProps & Pick<SafeBlurProps, "startSize">) {
   if (!needsSafeBlur(props.blurRadius)) return <ExpoImage {...props} />;
   const { onError, onLoadEnd } = props;
   return (
     <AndroidBlurredImage
       {...props}
+      startSize={startSize}
       onError={onError ? () => onError({ error: "load failed" } as any) : undefined}
       onLoadEnd={onLoadEnd ? () => onLoadEnd() : undefined}
     />

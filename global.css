@@ -106,4 +106,12 @@
     --color-theme-accent-foreground: 9 9 11;
     --color-theme-accent-secondary: 161 161 170;
   }
+
+  /* A box that turns into a dark surface later on. NativeWind builds a box and
+     everything in it again when its first variable arrives, so this one has a
+     variable from the start: "page-surface" always, "dark-surface" on top
+     while it is dark. */
+  .page-surface {
+    --page-surface: 1;
+  }
 }

@@ -21,6 +21,7 @@
  * Plain JS for the same reason as ./shape.js.
  */
 const React = require("react");
+const { isPlain, react } = require("./plain");
 
 let on = false;
 let cache = new WeakMap();
@@ -305,14 +306,24 @@ function toneProps(props) {
 }
 
 const DARK_SURFACE = /(?:^|\s)dark-surface(?=\s|$)/;
+const PAGE_SURFACE = /(?:^|\s)page-surface(?=\s|$)/;
 const SOFT_CLASS_TEXT = /(^|\s)text-white\/(?:4[05]|5[05]|6[05])(?=\s|$)/g;
 
-/** Renders `__keepType` with everything it draws, itself included, on the dark colours. */
+/**
+ * Renders `__keepType` with everything it draws, itself included, on the dark
+ * colours. A box that turns dark later on (a banner that arrives, a player
+ * that fills the screen) is called `page-surface` the whole time and
+ * `dark-surface` only while it is one: it goes through here either way, so
+ * nothing in it is built again when it turns.
+ */
 const KeepDarkHost = React.forwardRef(function KeepDarkHost(props, ref) {
-  const { __keepType: type, ...rest } = props;
+  const { __keepType: type, __turns: turns, ...rest } = props;
+  const around = React.useContext(KeepDark);
   // Never without something to draw: an empty type here took the screen down.
   if (!type) return rest.children ?? null;
-  return jsxAny(KeepDark.Provider, { value: true, children: jsxAny(type, ref ? { ...rest, ref } : rest) });
+  const value = !turns || DARK_SURFACE.test(rest.className) || around;
+  const [t, p] = turns ? paint(type, rest) : [type, rest];
+  return jsxAny(KeepDark.Provider, { value, children: jsxAny(t, ref ? { ...p, ref } : p) });
 });
 
 let darkControlStyle;
@@ -374,11 +385,8 @@ function accentFillInk(style) {
 }
 
 let routeProps;
-const ToneFill = React.forwardRef(function ToneFill(props, ref) {
-  const { __toneType: type, __toned: _toned, ...rest } = props;
-  const dark = React.useContext(KeepDark);
-  const room = React.useContext(DarkRoom);
-  const ink = React.useContext(OnAccent);
+/** The props an element draws with where it stands. */
+function chosenProps(rest, dark, room, ink) {
   // Toned from the props as they arrive here, not as they were when the
   // element was made: a parent can clone in more (ScrollView hands its
   // refreshControl a `style`), and the earlier copy would drop them.
@@ -390,8 +398,90 @@ const ToneFill = React.forwardRef(function ToneFill(props, ref) {
   // Pressable lost its whole style (the Notifications pill's tabs shrank to
   // their bare icons). It is worked out again here for the real element.
   if (!routeProps) routeProps = require("./shape").routeProps;
-  const routed = routeProps(chosen);
-  return jsxAny(type, ref ? { ...routed, ref } : routed);
+  return routeProps(chosen);
+}
+
+/** The real element, past NativeWind when it has no class for it to read (./plain.js). */
+function draw(type, props, ref) {
+  const own = ref ? { ...props, ref } : props;
+  if (!isPlain(type, own)) return jsxAny(type, own);
+  return Array.isArray(own.children) ? react.jsxs(type, own) : react.jsx(type, own);
+}
+
+const ToneFill = React.forwardRef(function ToneFill(props, ref) {
+  const { __toneType: type, __toned: _toned, ...rest } = props;
+  const dark = React.useContext(KeepDark);
+  const room = React.useContext(DarkRoom);
+  const ink = React.useContext(OnAccent);
+  return draw(type, chosenProps(rest, dark, room, ink), ref);
+});
+
+// What `dark-surface` sets the class colours to, handed to a picture's
+// children as a context value: the class itself on the box, there only while
+// the picture is, made NativeWind build the box and everything in it again.
+// Null where there is no such context (the web build, tests): the class it is.
+let classNames;
+const NO_NAMES = React.createContext(null);
+function classNamesContext() {
+  if (classNames === undefined) {
+    classNames = null;
+    try {
+      const { Platform } = require("react-native");
+      const { VariableContext, getStyle } = require("react-native-css-interop/dist/runtime/native/styles");
+      if (Platform?.OS && Platform.OS !== "web" && VariableContext && getStyle) classNames = { VariableContext, getStyle, made: new WeakMap() };
+    } catch (_) {
+      // Not in this build or test.
+    }
+  }
+  return classNames;
+}
+function darkNames(around) {
+  const { getStyle, made } = classNames;
+  const hit = around && made.get(around);
+  if (hit) return hit;
+  const names = Object.assign({}, around instanceof Map ? Object.fromEntries(around) : around);
+  for (const rule of getStyle("dark-surface")?.n ?? []) {
+    for (const [name, value] of rule.variables ?? []) names[name] = value;
+  }
+  if (around) made.set(around, names);
+  return names;
+}
+
+/**
+ * A box with other elements in it. What it is wrapped in is settled the first
+ * time it draws and only ever grows, never shrinks: whether it holds a
+ * picture, has a gap where one may come, or has a grey to turn around all
+ * change while it is on screen, and React builds everything inside again
+ * whenever the wrapping changes. A short went black for a moment that way when
+ * its opening picture left, and a box lost its place with every line that came
+ * and went beside it.
+ */
+const ToneBox = React.forwardRef(function ToneBox(props, ref) {
+  const { __toneType: type, __over: over, ...rest } = props;
+  const dark = React.useContext(KeepDark);
+  const room = React.useContext(DarkRoom);
+  const ink = React.useContext(OnAccent);
+  const colours = classNamesContext();
+  const names = React.useContext(colours ? colours.VariableContext : NO_NAMES);
+  const kept = React.useRef(null);
+  if (kept.current === null) kept.current = { picture: hasEmptySlot(rest.children), accent: false };
+  const own = typeof rest.children === "function" || rest.style === undefined ? null : accentFillInk(rest.style);
+  if (over) kept.current.picture = true;
+  if (own) kept.current.accent = true;
+  let children = rest.children;
+  // Dark over a picture, otherwise whatever is around it.
+  if (kept.current.picture) children = jsxAny(KeepDark.Provider, { value: over || dark, children });
+  // A bright accent fill: its labels read in black, not the pass's white.
+  if (kept.current.accent) children = jsxAny(OnAccent.Provider, { value: own || ink, children });
+  let next = chosenProps(rest, dark, room, ink);
+  if (children !== rest.children) next = { ...next, children };
+  if (!kept.current.picture) return draw(type, next, ref);
+  if (colours) return jsxAny(colours.VariableContext.Provider, { value: over ? darkNames(names) : names, children: draw(type, next, ref) });
+  // Not on a style function: NativeWind would drop that style.
+  if (over && typeof next.style !== "function") {
+    next.className = typeof next.className === "string" ? `${next.className} dark-surface` : "dark-surface";
+  }
+  return draw(type, next, ref);
 });
 
 // Picture types. Read lazily: the JSX runtime loads before any of them.
@@ -441,7 +531,7 @@ function isMediaFrame(type, props) {
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
     if (!child || typeof child !== "object" || !child.props) continue;
-    const t = child.type === ToneFill ? child.props.__toneType : child.type === KeepDarkHost ? child.props.__keepType : child.type;
+    const t = child.props.__toneType || child.props.__keepType || child.type;
     if (isMediaType(t) && fills(child.props.style)) return true;
   }
   return false;
@@ -451,7 +541,8 @@ function isMediaFrame(type, props) {
 let boxTypes;
 function isBox(type) {
   if (!boxTypes) {
-    boxTypes = new Set([require("react-native").View, require("react-native").Animated?.View]);
+    const { View, Animated, Pressable, TouchableOpacity } = require("react-native");
+    boxTypes = new Set([View, Animated?.View, Pressable, TouchableOpacity]);
     try {
       boxTypes.add(require("react-native-reanimated").default.View);
     } catch (_) {
@@ -476,6 +567,36 @@ function PictureScope({ over, children }) {
   return jsxAny(KeepDark.Provider, { value: over || around, children });
 }
 
+/**
+ * What loses something when it is built again: a list its place, a field its
+ * keyboard, a picture its pixels. Boxes are asked about on their own.
+ */
+let keptTypes;
+function isKept(type) {
+  if (!keptTypes) {
+    const { ScrollView, FlatList, SectionList, TextInput, KeyboardAvoidingView, Animated } = require("react-native");
+    keptTypes = new Set([ScrollView, FlatList, SectionList, TextInput, KeyboardAvoidingView, Animated?.ScrollView, Animated?.FlatList]);
+    keptTypes.delete(undefined);
+  }
+  return keptTypes.has(type) || isMediaType(type);
+}
+
+const COLOUR_KEYS = [...TEXT_KEYS, ...BORDER_KEYS, "backgroundColor"];
+/**
+ * Whether a style may have a grey in it now or at another moment: it is put
+ * together from parts, or names a colour. Such an element always goes through
+ * the pass, so it stays the same one when the grey comes or goes.
+ */
+function mayRepaint(style) {
+  if (!style) return false;
+  if (typeof style === "function" || Array.isArray(style)) return true;
+  if (typeof style !== "object") return false;
+  for (let i = 0; i < COLOUR_KEYS.length; i++) {
+    if (COLOUR_KEYS[i] in style) return true;
+  }
+  return false;
+}
+
 /** The type and props an element is created with while System Light is on. */
 function tone(type, props) {
   // An element already wrapped by this pass comes back through it whenever a
@@ -483,36 +604,21 @@ function tone(type, props) {
   // cloning its child). Wrapping KeepDarkHost a second time replaced its
   // `__keepType` with itself, the inner one then had no type to draw, and the
   // whole screen fell to the error page (the side menu's rows in System Light).
-  if (!on || !props || typeof props !== "object" || type === ToneFill || type === KeepDarkHost) return [type, props];
-  if (typeof props.className === "string" && props.className.indexOf("dark-surface") !== -1 && DARK_SURFACE.test(props.className)) {
+  if (!on || !props || typeof props !== "object" || type === ToneFill || type === ToneBox || type === KeepDarkHost) return [type, props];
+  const turns = typeof props.className === "string" && props.className.indexOf("page-surface") !== -1 && PAGE_SURFACE.test(props.className);
+  if (turns || (typeof props.className === "string" && props.className.indexOf("dark-surface") !== -1 && DARK_SURFACE.test(props.className))) {
     // The whole element goes inside the provider, not just its children: a
     // View draws through React Native's own JSX (View -> its native view),
     // and that inner element also passes through here. Outside the provider
     // it had the surface's own fill turned around, so a light profile's pale
     // text tile (#F2F2F4) came out near-black under its ink words.
-    return [KeepDarkHost, { ...props, __keepType: type }];
+    return [KeepDarkHost, turns ? { ...props, __keepType: type, __turns: true } : { ...props, __keepType: type }];
   }
-  const over = isMediaFrame(type, props);
-  // A box with an empty slot may hold its picture later, or held it a moment
-  // ago (a poster leaving once its clip plays). It gets the same scope either
-  // way: wrapping it only while the picture was there built everything beside
-  // the picture again each time it came or went, and a video opened from the
-  // feed stopped and started over 2.5 seconds in.
-  if (isBox(type) ? over || hasEmptySlot(props.children) : over) {
-    props = { ...props, children: jsxAny(PictureScope, { over, children: props.children }) };
-  }
-  if (over) {
-    // Class colours too (`text-white` over the picture), as `dark-surface`
-    // does. Not on a style function: NativeWind would drop that style.
-    if (typeof props.style !== "function") {
-      props.className = typeof props.className === "string" ? `${props.className} dark-surface` : "dark-surface";
-    }
-  }
-  // A bright accent fill: its labels read in black, not the pass's white.
-  if (props.children != null && props.style !== undefined) {
-    const ink = accentFillInk(props.style);
-    if (ink) props = { ...props, children: jsxAny(OnAccent.Provider, { value: ink, children: props.children }) };
-  }
+  return paint(type, props);
+}
+
+/** The same for an element that is no dark surface itself. */
+function paint(type, props) {
   // Muted class text (`text-white/40` to `/65`) is ink at that same strength
   // here, 2.6:1 to 5:1 on white. Inline greys are held to 7:1 above; the
   // class ones get the strength that matches (#545454).
@@ -520,10 +626,30 @@ function tone(type, props) {
     const className = props.className.replace(SOFT_CLASS_TEXT, "$1text-white/70");
     if (className !== props.className) props = { ...props, className };
   }
-  const toned = toneProps(props);
-  if (toned === props) return [type, props];
-  // ToneFill tones again from the props it is handed, so nothing of `toned`
-  // has to travel with the element.
+  const over = isMediaFrame(type, props);
+  if (isBox(type)) {
+    if ("children" in props && (over || Array.isArray(props.children) || mayRepaint(props.style))) {
+      return [ToneBox, { ...props, __toneType: type, __over: over }];
+    }
+  } else {
+    if (over) {
+      props = { ...props, children: jsxAny(PictureScope, { over, children: props.children }) };
+      // Class colours too (`text-white` over the picture), as `dark-surface`
+      // does. Not on a style function: NativeWind would drop that style.
+      if (typeof props.style !== "function") {
+        props.className = typeof props.className === "string" ? `${props.className} dark-surface` : "dark-surface";
+      }
+    }
+    // A bright accent fill: its labels read in black, not the pass's white.
+    if (props.children != null && props.style !== undefined) {
+      const ink = accentFillInk(props.style);
+      if (ink) props = { ...props, children: jsxAny(OnAccent.Provider, { value: ink, children: props.children }) };
+    }
+    if (isKept(type) && mayRepaint(props.style)) return [ToneFill, { ...props, __toneType: type }];
+  }
+  if (toneProps(props) === props) return [type, props];
+  // ToneFill tones again from the props it is handed, so nothing of the
+  // toned copy has to travel with the element.
   return [ToneFill, { ...props, __toneType: type }];
 }
 
@@ -532,4 +658,4 @@ function KeepDarkScope({ children }) {
   return jsxAny(KeepDark.Provider, { value: true, children });
 }
 
-module.exports = { setLightTone, setToneAccent, isLightToneOn, tone, toneColor, KeepDark, DarkRoom, OnAccent, KeepDarkScope, KeepDarkHost, ToneFill };
+module.exports = { setLightTone, setToneAccent, isLightToneOn, tone, toneColor, KeepDark, DarkRoom, OnAccent, KeepDarkScope, KeepDarkHost, ToneFill, ToneBox };

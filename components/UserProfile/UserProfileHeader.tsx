@@ -541,7 +541,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         />
       )}
 
-      <View collapsable={false} style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }} className={featuredCommunity?.banner_url ? 'dark-surface' : undefined}>
+      <View collapsable={false} style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }} className={featuredCommunity?.banner_url ? 'page-surface dark-surface' : 'page-surface'}>
         <ProfileReveal enabled={media} open={!media || expanded}>
         <PinnedCommunityWash community={featuredCommunity} />
         {!media && (
