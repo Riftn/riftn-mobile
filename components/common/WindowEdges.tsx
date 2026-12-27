@@ -36,17 +36,6 @@ export function BetweenBars({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * The shade a page lays over the scenery so its words can be read. The page
- * stands between the clock and the home line, the shade does not: cut off with
- * the page it drew a line across the picture under the clock and above the
- * phone's own bar.
- */
-export function PageShade({ color }: { color: string }) {
-  const { top, bottom } = useSafeAreaInsets();
-  return <View pointerEvents="none" testID="page-shade" style={{ position: "absolute", left: 0, right: 0, top: -top, bottom: -bottom, backgroundColor: color }} />;
-}
-
 /** What has its typing box at the bottom edge: a chat inside a page that reaches the bottom of the window. */
 export function AboveButtons({ children }: { children: ReactNode }) {
   const { bottom } = useSafeAreaInsets();

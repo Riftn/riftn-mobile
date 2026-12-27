@@ -27,7 +27,7 @@ import {
 } from "react-native";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
 import PageSafeArea from "../../components/common/PageSafeArea";
-import { PageShade } from "../../components/common/WindowEdges";
+import { useSceneVeil } from "../../components/theme/SceneVeil";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { useTranslation } from "react-i18next";
@@ -73,7 +73,7 @@ const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
   const { skin, colors, isLight } = useAppTheme();
   // The veil keeps white text readable on a canvas; on a light page it only greys the white.
-  const veiled = !!skin && !isLight;
+  useSceneVeil(useIsFocused() && !!skin && !isLight);
   // Null until the saved step is read, so a resumed setup never flashes the welcome.
   const [welcome, setWelcome] = useState<boolean | null>(null);
   const [step, setStep] = useState(0);
@@ -206,7 +206,6 @@ const OnboardingScreen: React.FC = () => {
   if (welcome !== false) {
     return (
       <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
-        {veiled ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
         <PageSafeArea style={styles.safe}>
           {welcome ? <WelcomeStep onStart={() => setWelcome(false)} onSignIn={() => void finish()} /> : null}
         </PageSafeArea>
@@ -219,8 +218,7 @@ const OnboardingScreen: React.FC = () => {
     // unpainted, Android showed black behind dark System Light text.
     <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
       {/* A canvas theme's live backdrop shows through this screen (the auth
-          stack leaves it see-through), with a veil so text stays readable. */}
-      {veiled ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
+          stack leaves it see-through). */}
       <PageSafeArea style={styles.safe}>
         <View style={styles.header}>
           <TouchableOpacity
