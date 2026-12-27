@@ -50,22 +50,32 @@ export const CardFrost = memo(function CardFrost({ radius, tint, page, placer }:
       : <ClockedPicture frost={frost} />;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-      {arriving ? <Arriving tint={tint}>{glass}</Arriving> : glass}
+      {glass}
+      {arriving ? <Arriving tint={tint} /> : null}
     </View>
   );
 });
 
-/** The first glass after a start fades in over the tint the pane had: every pane on the page changed colour in one frame. */
-function Arriving({ tint, children }: { tint?: unknown; children: React.ReactNode }) {
-  const seen = useSharedValue(0);
-  useEffect(() => { seen.value = withTiming(1, { duration: 280 }); }, [seen]);
-  const fade = useAnimatedStyle(() => ({ opacity: seen.value }));
-  return (
-    <>
-      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tint as string }]} /> : null}
-      <Animated.View needsOffscreenAlphaCompositing collapsable={false} style={[StyleSheet.absoluteFill, fade]}>{children}</Animated.View>
-    </>
-  );
+const ARRIVE_MS = 280;
+/**
+ * The first glass after a start comes out from under the tint the pane had:
+ * every pane on the page changed colour in one frame.
+ *
+ * It is the tint that fades, never the glass. A page that is covered by
+ * another one is frozen, and a fade that runs there is lost: Home behind the
+ * sign-in page kept its glass at zero for as long as the app was open. A lost
+ * fade now only means the tint goes in one step.
+ */
+function Arriving({ tint }: { tint?: unknown }) {
+  const [here, setHere] = useState(!!tint);
+  const left = useSharedValue(1);
+  useEffect(() => {
+    left.value = withTiming(0, { duration: ARRIVE_MS });
+    const gone = setTimeout(() => setHere(false), ARRIVE_MS + 40);
+    return () => clearTimeout(gone);
+  }, [left]);
+  const fade = useAnimatedStyle(() => ({ opacity: left.value }));
+  return here ? <Animated.View testID="frost-tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint as string }, fade]} /> : null;
 }
 
 type ShownFrost = NonNullable<Frost>;
@@ -93,17 +103,17 @@ function useFirstSpot(box: RefObject<unknown>, skip: boolean): Spot | null {
   }, [box, skip]);
   return spot;
 }
-/** One copy of the scene. The one that takes over fades in on top of the one before it. */
+/** One copy of the scene. The old one fades off the one that takes over, which is whole from the start (see Arriving). */
 function Copy({ uri, frost }: { uri: string; frost: ShownFrost }) {
-  const [fades] = useState(!!frost.was && frost.was !== uri);
-  const seen = useSharedValue(fades ? 0 : 1);
-  useEffect(() => { if (fades) seen.value = withTiming(1, { duration: FROST_FADE_MS }); }, [fades, seen]);
+  const goes = uri !== frost.uri;
+  const seen = useSharedValue(1);
+  useEffect(() => { seen.value = goes ? withTiming(0, { duration: FROST_FADE_MS }) : 1; }, [goes, seen]);
   const style = useAnimatedStyle(() => ({ opacity: seen.value }));
   return <Animated.Image source={{ uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }, style]} />;
 }
-/** Fills the box that is moved to its place. Keyed by picture, so the copy that was on top stays as it is under the next. */
+/** Fills the box that is moved to its place. Keyed by picture, so the copy that was there stays as it is, on top of the next. */
 function Copies({ frost }: { frost: ShownFrost }) {
-  return <>{[...new Set([frost.was, frost.uri])].map((uri) => (uri ? <Copy key={uri} uri={uri} frost={frost} /> : null))}</>;
+  return <>{[...new Set([frost.uri, frost.was])].map((uri) => (uri ? <Copy key={uri} uri={uri} frost={frost} /> : null))}</>;
 }
 const pictureBox = (frost: ShownFrost) => ({ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }) as const;
 
