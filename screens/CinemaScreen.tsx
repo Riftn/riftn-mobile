@@ -60,6 +60,7 @@ import {
   rememberLocale,
 } from "../libs/cinema-locales";
 import GlassModal from "../components/ui/GlassModal";
+import SheetEmpty from "../components/ui/SheetEmpty";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -304,7 +305,7 @@ export default function CinemaScreen() {
             ) : search.isError ? (
               <LoadErrorState compact onRetry={search.refetch} />
             ) : debounced.length < 2 ? null : results.length === 0 ? (
-              <Text style={styles.body}>{t("cinema.nothingFound", { query: debounced })}</Text>
+              <SheetEmpty icon="search" text={t("cinema.nothingFound", { query: debounced })} />
             ) : null}
           </View>
         </PageSection>
@@ -343,7 +344,6 @@ export default function CinemaScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  body: { color: "#A1A1AA", fontSize: 15, lineHeight: 23 },
   small: { color: "#71717A", fontSize: 12, lineHeight: 18 },
   searchBox: {
     flexDirection: "row",

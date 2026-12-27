@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import { CleanWords } from "../components/page/CleanWords";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
+import { UnderHeader } from "../components/common/UnderHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import { useGroupDirectory, type GroupSort } from "../hooks/useGroupDirectory";
 import CommunityCard from "../components/Communities/CommunityCard";
@@ -59,7 +60,7 @@ const CommunitiesScreen: React.FC = () => {
   const searchMaterial = useSearchFieldMaterial(true);
   const { openRow } = useFlatStyles();
   const { t } = useTranslation();
-  const { headerProps, listProps, refreshOffset } = useCollapsibleScreen('communities');
+  const { headerProps, underProps, listProps, refreshOffset } = useCollapsibleScreen('communities');
   const navigation = useNavigation<any>();
   const user = useUser() as any;
   const { isSignedIn } = useAuthState();
@@ -237,7 +238,7 @@ const CommunitiesScreen: React.FC = () => {
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">
-      <Animated.FlatList
+      <UnderHeader {...underProps}><Animated.FlatList
         key={section}
         {...listProps({ paddingHorizontal: tiles ? 8 : side })}
         data={listLoading ? NO_ROWS : rows}
@@ -348,7 +349,7 @@ const CommunitiesScreen: React.FC = () => {
             </View>
           );
         }, "communities")}
-      />
+      /></UnderHeader>
       {/* After the list, not before it: the header floats over the content and
           Android decides draw order by sibling order. */}
       <CollapsibleHeader {...headerProps}>

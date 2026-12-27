@@ -20,9 +20,11 @@ import NameBadge from "../common/NameBadge";
 interface SearchAccountCardProps {
   account: SearchAccountResult;
   onFollowChange?: (address: string, newState: FollowState) => void;
+  /** The list ends here: no line under it. */
+  last?: boolean;
 }
 
-const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange }) => {
+const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange, last }) => {
   const { t: _copy } = _useCopy();
   const { showUserProfile } = useUserProfileSheet();
   const authUser = useUser() as { address?: string } | null;
@@ -62,7 +64,8 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
   const displayAvatar = avatarSrc && avatarSrc !== "default-avatar" ? avatarSrc : undefined;
   const followers = account.followers ?? 0;
   const showCount = isOwnAccount || parseFollowLists(account.customs).showCounts;
-  const aboutMe = account.aboutMe || "";
+  // A line break in a bio left the second line as three dots.
+  const aboutMe = (account.aboutMe || "").replace(/\s+/g, " ").trim();
   // Balance and grandfathered tier together, so a result row wears the badge
   // its owner wears on their own profile.
   const badgeImg = account.hideBadgeAndBalance ? undefined : getBadgeUrlFor(account);
@@ -85,7 +88,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
       activeOpacity={0.8}
       onPress={handlePress}
       onLongPress={() => holdPerson(account, handlePress)}
-      className="py-3 flex-row items-center border-b border-theme-neutrals-800"
+      className={`py-3 flex-row items-center ${last ? "" : "border-b border-theme-neutrals-800"}`}
     >
       <Avatar uri={displayAvatar} size={48} name={displayName} />
       <View className="flex-1 ml-3 mr-2">
@@ -99,17 +102,13 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
           </Text>
           <NameBadge address={account.address} badge={badgeImg} size={14} lineHeight={20} />
         </View>
-        {/* <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
-          @{username}
-        </Text> */}
+        <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
+          @{username}{showCount ? ` · ${formatCompactNumber(followers)}${_copy("copy.916a8b871759", { defaultValue: " followers" })}` : ""}
+        </Text>
         {aboutMe ? (
-          <Text className="text-theme-neutrals-500 text-xs mt-1" numberOfLines={2}>
+          <Text className="text-theme-neutrals-400 text-xs mt-1" numberOfLines={2}>
             {aboutMe}
           </Text>
-        ) : null}
-        {showCount ? (
-        <Text className="text-theme-neutrals-600 text-[11px] mt-1">
-          {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
         ) : null}
       </View>
       {renderFollowButton()}

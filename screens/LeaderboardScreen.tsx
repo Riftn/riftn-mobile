@@ -20,6 +20,7 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
+import { UnderHeader } from "../components/common/UnderHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import LeaderboardCategoryPills, {
   DEFAULT_SORT_CATEGORY,
@@ -263,7 +264,7 @@ const keptRows = (): LBRow[] | null => {
 
 const LeaderboardScreen = () => {
   const { t } = useTranslation();
-  const { headerProps, listProps, refreshOffset, headerHeight, standInStyle, showHeader } = useCollapsibleScreen('leaderboard');
+  const { headerProps, underProps, listProps, refreshOffset, headerHeight, standInStyle, showHeader } = useCollapsibleScreen('leaderboard');
   const navigation = useNavigation<any>();
   const authUser = useUser();
   const { showUserProfile } = useUserProfileSheet();
@@ -637,7 +638,7 @@ const LeaderboardScreen = () => {
           <LoadErrorState onRetry={handleRetry} />
         </View>
       ) : (
-        <Animated.FlatList
+        <UnderHeader {...underProps}><Animated.FlatList
           {...listProps()}
           data={filteredData}
           keyExtractor={keyExtractor}
@@ -660,7 +661,7 @@ const LeaderboardScreen = () => {
           getItemLayout={getItemLayout}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-        />
+        /></UnderHeader>
       )}
       {/* Search box and category pills ride with the title bar, the way the
           Explore header does — they are chrome, not list content. Rendered

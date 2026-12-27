@@ -1,5 +1,6 @@
 import { useVideoRefresh } from '../hooks/useVideoRefresh';
 import { scopeSearchPage, parseAuthorSearch } from '../libs/author-search';
+import { UnderHeader } from "../components/common/UnderHeader";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createSearchRequestGuard } from '../libs/search-request-guard';
@@ -62,7 +63,9 @@ import { useIsFocusedLazy } from "../hooks/useIsFocusedLazy";
 import { useQueryClient } from '@tanstack/react-query';
 import ScreenHeader from "../components/ScreenHeader";
 import { PILL_ROW_HEIGHT } from "../components/page/pillMetrics";
-import { PageEmpty, PageTabs, useFlatPage } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, PaneRow, useFlatPage, useSideGap } from "../components/page/PageKit";
+import { EXPLORE_GUTTER, ExploreSection } from "../components/Search/ExploreSection";
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import SwipeableRow from "../components/common/SwipeableRow";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -75,7 +78,6 @@ import { resolveViewCount } from "../libs/numbers.util";
 import SearchAccountCard from "../components/Search/SearchAccountCard";
 import SearchAccountChip from "../components/Search/SearchAccountChip";
 import FeedCardSkeleton from "../components/Feed/FeedCardSkeleton";
-import { ExploreSection } from "../components/Search/ExploreSection";
 import type { FollowState } from "../components/Search/SearchAccountChip";
 import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
@@ -121,7 +123,8 @@ const VisibleExploreCard = React.memo(function VisibleExploreCard({ item, rowKey
   autoplay?: boolean;
 }) {
   const { isVisible, isAutoplay } = useRowVisibility(store, rowKey);
-  return <View className="px-4"><FeedCard item={item} isVisible={isVisible} isAutoplayActive={autoplay && isAutoplay} /></View>;
+  const side = useSideGap();
+  return <View style={{ paddingHorizontal: side }}><FeedCard item={item} isVisible={isVisible} isAutoplayActive={autoplay && isAutoplay} /></View>;
 });
 
 const VisibleSearchCard = React.memo(function VisibleSearchCard({ item, rowKey, store }: {
@@ -383,8 +386,8 @@ const SearchScreen: React.FC = () => {
   const [videoQuery, setVideoQuery] = useState<string | null>(null);
   const [contentPagination, setContentPagination] = useState<SearchPagination | null>(null);
 
-  // Loading
-  const [loading, setLoading] = useState(false);
+  // Loading. A page opened with a search never shows the idle view first.
+  const [loading, setLoading] = useState(() => !!routeParams?.q?.trim());
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -975,12 +978,14 @@ const SearchScreen: React.FC = () => {
     ({ item, index }: { item: SearchAccountResult; index: number }) => {
       if (reading.current) personDrawn(index);
       return (
-        <View className="px-4">
-          <SearchAccountCard account={item} onFollowChange={handleFollowChange} />
-        </View>
+        <PaneRow first={index === 0} last={index === accounts.length - 1}>
+          <View style={{ paddingHorizontal: flat ? 16 : 12 }}>
+            <SearchAccountCard account={item} onFollowChange={handleFollowChange} last={index === accounts.length - 1} />
+          </View>
+        </PaneRow>
       );
     },
-    [handleFollowChange, personDrawn],
+    [handleFollowChange, personDrawn, accounts.length, flat],
   );
 
   const accountKeyExtractor = useCallback(
@@ -992,24 +997,11 @@ const SearchScreen: React.FC = () => {
     if (activeTab !== "all" || accounts.length === 0) return null;
 
     return (
-      <View className="mb-2">
-        <View className="flex-row items-center justify-between px-4 mb-2">
-          <Text className="text-theme-neutrals-400 text-xs font-semibold">
-            {t("screens.accounts")}
-          </Text>
-          <TouchableOpacity
-            onPress={() => handleTabChange("accounts")}
-            activeOpacity={0.7}
-          >
-            <Text className="text-theme-accent text-xs font-semibold">
-              {t("search.seeAll")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16 }}
+      <ExploreSection first icon="accounts" title={t("screens.accounts")} action={t("search.seeAll")} onAction={() => handleTabChange("accounts")}>
+        <FadeEdgeRow
+          fadeWidth={CHIP_FADE}
+          style={{ marginHorizontal: flat ? -EXPLORE_GUTTER : -12 }}
+          contentContainerStyle={{ paddingHorizontal: flat ? EXPLORE_GUTTER - 6 : 6 }}
         >
           {accounts.map((account) => (
             <SearchAccountChip
@@ -1018,10 +1010,10 @@ const SearchScreen: React.FC = () => {
               onFollowChange={handleFollowChange}
             />
           ))}
-        </ScrollView>
-      </View>
+        </FadeEdgeRow>
+      </ExploreSection>
     );
-  }, [activeTab, accounts, handleFollowChange, handleTabChange]);
+  }, [activeTab, accounts, handleFollowChange, handleTabChange, flat, t]);
 
   // Scroller: posts are a two-column wall. With no topic picked the discovery
   // lists sit after its first rows, as on phone web.
@@ -1454,7 +1446,7 @@ const SearchScreen: React.FC = () => {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? keyboardOffset : 0}
       >
-        <MenuViewport>{renderContent()}</MenuViewport>
+        <MenuViewport><UnderHeader height={headerHeight}>{renderContent()}</UnderHeader></MenuViewport>
       </KeyboardAvoidingView>
 
       {/* Declared after the content on purpose: it is positioned over the

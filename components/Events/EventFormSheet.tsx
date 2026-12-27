@@ -184,8 +184,8 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
       queryClient.invalidateQueries({ queryKey: ["community-events"] });
       toastSuccess(
         editing
-          ? t("copy.1603d5423679", { defaultValue: "Event updated!" })
-          : t("copy.0de0253da6f1", { defaultValue: "Event created!" }),
+          ? t("copy.1603d5423679", { defaultValue: "Event updated" })
+          : t("copy.0de0253da6f1", { defaultValue: "Event created" }),
       );
       setTitle.complete(title, "");
       setDescription.complete(description, "");

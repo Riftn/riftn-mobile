@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { ppvTokenLabel, tokenLabel } from '../libs/token-label';
 /**
@@ -13,7 +14,6 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
-  ScrollView,
   TextInput,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -244,9 +244,8 @@ export default function WorkScreen() {
       </View>
 
       {/* Currency + sort */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <FadeEdgeRow
+        fadeWidth={CHIP_FADE}
         style={styles.strip}
         contentContainerStyle={[styles.chipRow, { paddingHorizontal: 0 }]}
       >
@@ -273,7 +272,7 @@ export default function WorkScreen() {
             </Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </FadeEdgeRow>
       </ScreenHeader>
 
       {isLoading || (showCompletedFallback && completedLoading) ? (

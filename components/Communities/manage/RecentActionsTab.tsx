@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../../ui/FadeEdgeRow";
 import { translateCopy as _translateCopy } from '../../../i18n/copy';
 /**
  * RecentActionsTab
@@ -25,6 +26,7 @@ import { memberLabel, useCommunityAdminLogQuery, useMemberIdentities } from "../
 import type { AccountSummary } from "../../../services/user.service";
 import { ADMIN_LOG_VERBS, getCommunityAbilities, isForever } from "../../../libs/community-permissions";
 import type { Community, CommunityAdminLogEntry, CommunityMember } from "../../../types/community";
+import SheetEmpty from "../../ui/SheetEmpty";
 
 const INITIAL_CAP = 100;
 const STEP = 50;
@@ -359,9 +361,8 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
           </TouchableOpacity>
         )}
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <FadeEdgeRow
+        fadeWidth={CHIP_FADE}
         contentContainerStyle={styles.filterRow}
       >
         {FILTERS.map((item) => {
@@ -378,7 +379,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
             </TouchableOpacity>
           );
         })}
-      </ScrollView>
+      </FadeEdgeRow>
 
       {data && searching && <Text className="text-zinc-400 text-xs mt-2">{copy.matches} · {entries.length} / {data.length}</Text>}
       {isLoading ? (
@@ -386,14 +387,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
       ) : failed ? (
         <LoadErrorState compact onRetry={refetch} />
       ) : searching && !visible.length ? null : visible.length === 0 ? (
-        <View className="py-10 items-center gap-2">
-          <Icon name="History" size={24} color="#A1A1AA" />
-          <Text className="text-zinc-400 text-sm text-center">
-            {t("communities.manage.log.empty", {
-              defaultValue: "Nothing here yet.",
-            })}
-          </Text>
-        </View>
+        <SheetEmpty icon="communities" text={t("communities.manage.log.empty", { defaultValue: "Nothing here yet." })} />
       ) : (
         <View className="mt-1">
           {visible.map((entry) => (

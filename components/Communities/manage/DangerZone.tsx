@@ -36,6 +36,7 @@ import { getCommunityAbilities } from "../../../libs/community-permissions";
 import { ScreenNames } from "../../../navigation/ScreenNames";
 import type { Community, CommunityMember } from "../../../types/community";
 import LoadErrorState from "../../ui/LoadErrorState";
+import SheetEmpty from "../../ui/SheetEmpty";
 
 const PAGE_SIZE = 30;
 
@@ -188,15 +189,16 @@ export function DangerZone({ community, membership, onClose }: DangerZoneProps) 
         ) : isError && !members ? (
           <LoadErrorState compact onRetry={refetch} />
         ) : shown.length === 0 ? (
-          <Text className="text-zinc-400 text-xs text-center py-8">
-            {search.trim()
+          <SheetEmpty
+            icon="profile"
+            text={search.trim()
               ? t("communities.manage.danger.noMatches", {
                   defaultValue: "No member matches that search.",
                 })
               : t("communities.manage.danger.noCandidates", {
                   defaultValue: "No other active members to hand this community to.",
                 })}
-          </Text>
+          />
         ) : (
           <View className="mt-1">
             {shown.map((member) => {

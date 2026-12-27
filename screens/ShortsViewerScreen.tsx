@@ -5057,9 +5057,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         <Text className="text-white/50 text-sm mt-3 font-medium">
           {t("player.allCaughtUp")}
         </Text>
-        {!home && <Text className="text-white/60 text-xs mt-1">
-          {t("player.checkBackForShorts")}
-        </Text>}
       </View>
     );
   }, [home, noMoreShorts, items.length, containerHeight, t]);
@@ -5106,9 +5103,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             <Text className="text-white/50 text-sm mt-3 font-medium">
               {t("player.allCaughtUp")}
             </Text>
-            <Text className="text-white/60 text-xs mt-1">
-              {home ? t(home.following ? "feed.followingEmpty" : "feed.noPostsYet") : t("player.checkBackForShorts")}
-            </Text>
+            {home && <Text className="text-white/60 text-xs mt-1">
+              {t(home.following ? "feed.followingEmpty" : "feed.noPostsYet")}
+            </Text>}
           </>
         )}
       </View>

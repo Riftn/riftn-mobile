@@ -15,6 +15,7 @@ import { toastError } from "../../libs/toast";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
 import KeyboardSpace, { useKeyedHeight } from "../ui/KeyboardSpace";
+import SheetEmpty from "../ui/SheetEmpty";
 
 export interface FreeImagePick {
   uri: string;
@@ -211,7 +212,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
             scrollEnabled={!!items}
             contentContainerStyle={GRID_CONTENT}
             keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} /> : <Text style={{ textAlign: "center", marginTop: 40, color: themeColors.mutedForeground }}>{t("freeImages.empty")}</Text>}
+            ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} /> : <SheetEmpty icon="images" text={t("freeImages.empty")} />}
             renderItem={items ? renderTile : waitingTile}
           />
           <KeyboardSpace />

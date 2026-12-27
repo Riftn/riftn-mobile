@@ -12,6 +12,7 @@ import { buildFeedImageUrls, getImageUrl, resolveThumbnail, DEFAULT_BANNER_SENTI
 import { toastError, toastSuccess } from "../../libs/toast";
 import { ReorderItem, useReorder } from "../common/Reorder";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import SheetEmpty from "../ui/SheetEmpty";
 
 /**
  * Where a creator drags their own posts into the order visitors see first.
@@ -148,13 +149,15 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
   };
 
   const untitled = t("profile.post", "Post");
+  const nothing = state === "ready" && rows.length === 0;
+
   return (
     <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%">
       <View className="px-3 pb-5 pt-2" style={styles.sheet}>
         <Text className="text-white text-lg font-semibold px-1">{t("profile.arrange.title", "Arrange your posts")}</Text>
-        <Text className="text-white/70 text-[13px] px-1 mt-1 mb-3">
+        {!nothing && <Text className="text-white/70 text-[13px] px-1 mt-1 mb-3">
           {t("profile.arrange.hint", "Hold a post and drag it to its new place. Visitors see this order first.")}
-        </Text>
+        </Text>}
         <Animated.ScrollView
           ref={reorder.scrollRef}
           onLayout={reorder.onViewportLayout}
@@ -166,7 +169,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
         >
           {state === "loading" && <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />}
           {state === "failed" && <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />}
-          {state === "ready" && rows.length === 0 && <Text className="text-white/70 text-sm text-center" style={styles.note}>{t("profile.arrange.empty", "Nothing to arrange yet. Post something first.")}</Text>}
+          {nothing && <SheetEmpty icon="posts" text={t("profile.arrange.empty", "Nothing to arrange yet. Post something first.")} />}
           {state === "ready" && rows.length > 0 && (
             <View style={styles.grid}>
               {reorder.order.map((id, index) => {
@@ -196,7 +199,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
             </View>
           )}
         </Animated.ScrollView>
-        <View style={styles.actions}>
+        {!nothing && <View style={styles.actions}>
           {hasCustomOrder && (
             <Pressable
               onPress={() => finish([])}
@@ -219,7 +222,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
               {saving ? t("profile.arrange.saving", "Saving...") : t("profile.arrange.save", "Save order")}
             </Text>
           </Pressable>
-        </View>
+        </View>}
       </View>
     </GlassModal>
   );
@@ -236,7 +239,6 @@ const styles = StyleSheet.create({
   numberText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700", fontVariant: ["tabular-nums"] },
   caption: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 6, paddingTop: 10, paddingBottom: 5, backgroundColor: "rgba(0,0,0,0.45)" },
   captionText: { color: "#FFFFFF", fontSize: 11 },
-  note: { paddingVertical: 28 },
   actions: { flexDirection: "row", gap: 8, paddingTop: 10 },
   button: { height: 44 },
   buttonMain: { flex: 1 },

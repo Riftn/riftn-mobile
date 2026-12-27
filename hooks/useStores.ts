@@ -201,7 +201,7 @@ export function useCreateStore() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-stores"] });
-      toastSuccess(_copy("copy.b48875b564b2", { defaultValue: "Store created!" }));
+      toastSuccess(_copy("copy.b48875b564b2", { defaultValue: "Store created" }));
     },
     onError: (e: any) => {
       log.error("Create store failed:", e);
@@ -236,7 +236,7 @@ export function useUpdateStore() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-stores"] });
       qc.invalidateQueries({ queryKey: ["store"] });
-      toastSuccess(_copy("copy.494f351679ab", { defaultValue: "Store updated!" }));
+      toastSuccess(_copy("copy.494f351679ab", { defaultValue: "Store updated" }));
     },
     onError: (e: any) => {
       log.error("Update store failed:", e);
@@ -332,7 +332,7 @@ export function useCreateListing() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-store-listings"] });
       qc.invalidateQueries({ queryKey: ["store-listings-browse"] });
-      toastSuccess(_copy("copy.c2e1e173fbc9", { defaultValue: "Listing created!" }));
+      toastSuccess(_copy("copy.c2e1e173fbc9", { defaultValue: "Listing created" }));
     },
     onError: (e: any) => {
       log.error("Create listing failed:", e);
@@ -574,7 +574,7 @@ export function useCreateReview() {
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ["store-reviews", vars.listing_id] });
-      toastSuccess(_copy("copy.b0dd0a526e86", { defaultValue: "Review submitted!" }));
+      toastSuccess(_copy("copy.b0dd0a526e86", { defaultValue: "Review submitted" }));
     },
     onError: (e: any) => {
       log.error("Create review failed:", e);

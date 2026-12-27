@@ -24,6 +24,7 @@ import { baseLanguage } from "../../libs/read-languages";
 import { translateDmTo, getDmTranslation, dmTranslatableText } from "../../libs/dm-translation-store";
 import { targetLanguageLabel } from "../../libs/translate-target-label";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import SheetEmpty from "../ui/SheetEmpty";
 
 export interface TranslateToRequest {
   /** The message id the translation is stored under. */
@@ -167,9 +168,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
           </TouchableOpacity>
         ))}
         {results.length === 0 ? (
-          <Text style={[styles.sub, { textAlign: "center", paddingVertical: 24, fontSize: 13 }]}>
-            {t("dmTranslateTo.none", { defaultValue: "No language found" })}
-          </Text>
+          <SheetEmpty icon="search" text={t("dmTranslateTo.none", { defaultValue: "No language found" })} />
         ) : null}
       </SheetScrollView>
     </GlassModal>

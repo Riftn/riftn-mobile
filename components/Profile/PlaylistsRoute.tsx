@@ -320,8 +320,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
               <ProfileEmptyState
                 gutter={8}
                 kind="playlists"
-                title={open.name}
-                subtitle={itemsError ? t("bookmarks.playlist.unavailable") : t("bookmarks.playlist.noPosts")}
+                title={itemsError ? t("bookmarks.playlist.unavailable") : t("bookmarks.playlist.noPosts")}
               />
             )}
           </View>
@@ -432,7 +431,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   ) : error ? (
     <ProfileTabError gutter={8} message={error.message || t("savedPosts.fetchFoldersFailed")} onRetry={() => void load()} />
   ) : !isOwnProfile ? (
-    <ProfileEmptyState gutter={8} kind="playlists" title={t("profile.tabPlaylists")} subtitle={t("bookmarks.playlist.emptyVisitor")} />
+    <ProfileEmptyState gutter={8} kind="playlists" title={t("bookmarks.playlist.emptyVisitor")} />
   ) : editing ? null : (
     <Pressable
       onPress={() => {

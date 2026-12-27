@@ -26,7 +26,6 @@ import Animated, {
   withSpring,
   runOnJS,
   Easing,
-  FadeInDown,
   ZoomIn,
 } from "react-native-reanimated";
 import DraggableSheet from "../ui/DraggableSheet";
@@ -496,12 +495,12 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
                 </View>
               </Animated.View>
 
-              <Animated.Text entering={FadeInDown.delay(200).duration(350)} style={styles.successTitle}>
+              <Text style={styles.successTitle}>
                 {t("ppv.unlocked")}
-              </Animated.Text>
-              <Animated.Text entering={FadeInDown.delay(300).duration(350)} style={styles.successSub}>
+              </Text>
+              <Text style={styles.successSub}>
                 {contentType === "image" ? t("ppv.canViewImage") : t("ppv.canWatchVideo")}
-              </Animated.Text>
+              </Text>
             </View>
           )}
           <KeyboardSpace />

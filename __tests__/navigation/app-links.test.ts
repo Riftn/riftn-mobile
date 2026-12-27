@@ -234,7 +234,7 @@ describe('/app routes', () => {
 
   it('opens images on Home and a search over it', () => {
     expect(target(resolve('/app/images')).state.routes[0].params).toEqual({ feedTab: 'feed-images' });
-    expect(target(resolve('/app/search?q=cat'))).toMatchObject({ name: 'Search', params: { query: 'cat' } });
+    expect(target(resolve('/app/search?q=cat'))).toMatchObject({ name: 'Search', params: { q: 'cat' } });
   });
 
   it('sends the developer page to the Apps store rather than the player', () => {

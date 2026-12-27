@@ -154,6 +154,7 @@ import { stripBold } from "../../libs/bold-markup";
 import { personName, shortWallet } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
 import { wallRows } from "../common/RowWall";
+import EmptyArt from "../ui/EmptyArt";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -1491,6 +1492,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const listEmpty = useMemo(
     () => (
       <View style={styles.center}>
+        <EmptyArt icon="messages" />
         <Text style={styles.dim}>
           {t("communities.noMessagesYet", { defaultValue: "No messages yet" })}
         </Text>

@@ -93,7 +93,7 @@ const exploreState = (query?: string) =>
         name: ScreenNames.App,
         state: {
           routes: query
-            ? [{ name: ScreenNames.Root }, { name: ScreenNames.Search, params: { query } }]
+            ? [{ name: ScreenNames.Root }, { name: ScreenNames.Search, params: { q: query } }]
             : [{ name: ScreenNames.Root, state: { routes: [{ name: ScreenNames.Explore }] } }],
         },
       },

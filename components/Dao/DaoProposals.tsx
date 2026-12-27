@@ -34,6 +34,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import { ConfirmTick } from "../ui/ConfirmTick";
 import { haptic } from "../../libs/haptics";
 import { PersonName } from "../common/PersonName";
+import SheetEmpty from "../ui/SheetEmpty";
 
 // Intl constructors are slow on Hermes and every card formats several
 // numbers, so each formatter is built once per locale.
@@ -442,11 +443,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
         ) : isError ? (
           <LoadErrorState compact onRetry={refetch} />
         ) : proposals.length === 0 ? (
-          <View style={{ alignItems: "center", paddingVertical: 20, gap: 4 }}>
-            <Icon name="ShoppingCart" size={22} color="#52525B" />
-            <Text style={styles.body}>{t("copy.1f5440e72187", { defaultValue: "No proposals yet" })}</Text>
-            <Text style={styles.faint}>{t("copy.7d524ee72c64", { defaultValue: "Open the first buy offer or spending request." })}</Text>
-          </View>
+          <SheetEmpty icon="dao" text={t("copy.1f5440e72187", { defaultValue: "No proposals yet" })} />
         ) : (
           <View style={{ gap: 10 }}>
             {proposals.map((p) => (

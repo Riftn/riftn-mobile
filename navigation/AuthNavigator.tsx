@@ -92,14 +92,6 @@ export default function AuthNavigator() {
           gestureEnabled: false,
         }}
       />
-      <Stack.Screen
-        name={ScreenNames.ImportWallet}
-        getComponent={() => require("../screens/auth/ImportWalletScreen").default}
-        options={{
-          gestureEnabled: true,
-          gestureDirection: 'horizontal',
-        }}
-      />
     </Stack.Navigator>
   );
 }

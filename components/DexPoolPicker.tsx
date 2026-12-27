@@ -12,6 +12,7 @@ import { listPools, POOL_CHAIN_INFO, type DexPool } from '../libs/dex-pools';
 import DexAddPoolSheet from './DexAddPoolSheet';
 import WhenOpened from './ui/WhenOpened';
 import LoadErrorState from "./ui/LoadErrorState";
+import SheetEmpty from "./ui/SheetEmpty";
 
 const DEHUB_COIN = require('../assets/web-icons/dehub-coin.png');
 // Ticker and venue names, not prose: the same in every language.
@@ -70,7 +71,7 @@ export default function DexPoolPicker({ current, rightContent }: { current: DexP
             </TouchableOpacity>)}
             {isLoading && <View style={s.note}><ActivityIndicator color="#20c997" /><Text style={s.muted}>{t('dex.pools.loading')}</Text></View>}
             {isLoadingError && <LoadErrorState compact onRetry={refetch} />}
-            {!isLoading && !isLoadingError && !!query && !filtered.length && <Text style={[s.muted, s.note]}>{t('dex.pools.noMatch')}</Text>}
+            {!isLoading && !isLoadingError && !!query && !filtered.length && <SheetEmpty icon="search" text={t('dex.pools.noMatch')} />}
           </ScrollView>
           <TouchableOpacity accessibilityRole="button" style={s.add} onPress={() => { close(); setAdding(true); }}><Text style={s.addText}>+ {t('dex.pools.add')}</Text></TouchableOpacity>
         </Pressable>

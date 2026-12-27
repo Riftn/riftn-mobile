@@ -10,8 +10,9 @@
  * on first open rather than all at once when the sheet appears.
  */
 import { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
+import { CHIP_FADE, FadeEdgeRow } from "../../ui/FadeEdgeRow";
 import GlassModal from "../../ui/GlassModal";
 import Icon from "../../ui/Icon";
 import type { IconName } from "../../ui/Icon";
@@ -207,9 +208,8 @@ export function CommunityManageSheet({
         </View>
 
         <View style={styles.stripWrap}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
+          <FadeEdgeRow
+            fadeWidth={CHIP_FADE}
             contentContainerStyle={styles.strip}
           >
             {tabs.map((tab) => {
@@ -227,7 +227,7 @@ export function CommunityManageSheet({
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
+          </FadeEdgeRow>
         </View>
 
         <View className="flex-1">{renderActive()}</View>

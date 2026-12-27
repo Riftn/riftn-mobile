@@ -157,7 +157,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.lockContentTokenSymbol]: token.symbol,
         }, null, {});
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('Amount for lock content is invalid!');
+        expect(r.error).toBe('Enter a valid amount to hold');
       });
 
       it('flags a missing token symbol', () => {
@@ -167,7 +167,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.lockContentChainIds]: token.chainId,
         }, null, {});
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('Token for lock content is invalid!');
+        expect(r.error).toBe('Pick a token to hold');
       });
 
       it('flags an amount below the minimum', () => {
@@ -178,7 +178,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.lockContentTokenSymbol]: token.symbol,
         }, null, {});
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('Amount for lock content is too small!');
+        expect(r.error).toBe('The amount to hold is too small');
       });
 
       it('accepts a well-formed lock', () => {
@@ -201,7 +201,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.payPerViewChainIds]: token.chainId,
         }, null, {});
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('Token for pay per view is invalid!');
+        expect(r.error).toBe('Pick a token for pay per view');
       });
 
       it('accepts a well-formed PPV config', () => {
@@ -231,7 +231,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.addBountyAmount]: 0,
         }, null, {});
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('Amount for bounty is invalid!');
+        expect(r.error).toBe('Enter a valid bounty amount');
       });
 
       it('rejects a token/chain pair that is not supported', () => {
@@ -251,7 +251,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.addBountyFirstXViewers]: 1,
         }, null, { [token.address]: 1000 });
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('You need to input correct bounty amount!');
+        expect(r.error).toBe('Enter a valid bounty amount');
       });
 
       it('rejects an insufficient balance', () => {
@@ -260,7 +260,7 @@ describe('libs/validators.util', () => {
           [token.address]: 1,
         });
         expect(r.isError).toBe(true);
-        expect(r.error).toContain('enough token balance');
+        expect(r.error).toContain('Not enough tokens for this bounty');
       });
 
       it('reads the balance by symbol off the user when no address key exists', () => {

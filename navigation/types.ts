@@ -29,7 +29,6 @@ export type AuthStackParamList = {
   [ScreenNames.Onboarding]: undefined;
   [ScreenNames.SignIn]: undefined;
   [ScreenNames.SetProfile]: undefined;
-  [ScreenNames.ImportWallet]: undefined;
 };
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> = CompositeScreenProps<
@@ -189,7 +188,7 @@ export type AppStackParamList = {
     sharedIn?: string;
   };
   [ScreenNames.Search]: {
-    query?: string;
+    q?: string;
     /** `newMembers` scrolls the idle Explore view to the New members rail. */
     section?: "newMembers";
   } | undefined;

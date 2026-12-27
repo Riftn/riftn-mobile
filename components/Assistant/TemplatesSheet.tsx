@@ -41,6 +41,7 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import KeyboardSpace from '../ui/KeyboardSpace';
+import SheetEmpty from "../ui/SheetEmpty";
 
 interface TemplatesSheetProps {
   visible: boolean;
@@ -171,7 +172,7 @@ const TemplatesSheetComponent: React.FC<TemplatesSheetProps> = ({
             returnKeyType="search"
           />
           <SheetScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
-            {!templates.length && <Text accessibilityRole="text" style={[s.hint, s.empty]}>{t('explorePage.noResults')}</Text>}
+            {!templates.length && <SheetEmpty icon="search" text={t('explorePage.noResults')} />}
             {templates.map((tpl) => {
               const selected = activeId === tpl.id;
               return (
@@ -235,7 +236,6 @@ const s = StyleSheet.create({
   title: { color: '#F9FBFF', fontSize: 18, fontWeight: '700' },
   scrollContent: { paddingVertical: 8, paddingBottom: 32 },
   search: { marginHorizontal: 20, marginTop: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', color: '#F9FBFF', fontSize: 14 },
-  empty: { paddingHorizontal: 20, paddingVertical: 16 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

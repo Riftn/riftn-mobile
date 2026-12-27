@@ -1,7 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { FC, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import SmartImage from "../common/SmartImage";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useUser } from "../../context/AuthContext";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
@@ -12,7 +11,6 @@ import GlassFollowButton from "../ui/GlassFollowButton";
 import { reportActionError } from "../../libs/error-feedback";
 import type { SearchAccountResult } from "../../services/search.service";
 import { parseFollowLists } from "../../libs/profile-privacy";
-import { useAppTheme } from "../../context/ThemeContext";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
 
@@ -29,7 +27,6 @@ export interface FollowState {
 const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange }) => {
   const { t: _copy } = _useCopy();
   const { showUserProfile } = useUserProfileSheet();
-  const { skin } = useAppTheme();
   const authUser = useUser() as { address?: string } | null;
   const myAddress = authUser?.address;
 
@@ -71,12 +68,11 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
       activeOpacity={0.8}
       onPress={handlePress}
       onLongPress={() => holdPerson(account, handlePress)}
-      className="w-[150px] items-center rounded-xl py-3.5 px-3 mr-2.5"
-      style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}
+      className="w-[128px] items-center py-2 px-1.5"
     >
       <Avatar uri={displayAvatar} size={72} name={displayName} />
 
-      <View className="flex-row items-center mt-2 px-0.5" style={{ maxWidth: 130 }}>
+      <View className="flex-row items-center mt-2 px-0.5" style={{ maxWidth: 116 }}>
         <Text
           className="text-white text-sm font-semibold text-center flex-shrink"
           numberOfLines={1}
@@ -92,7 +88,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
         @{username}
       </Text>
       {showCount ? (
-      <Text className="text-theme-neutrals-500 text-[11px] mt-0.5">
+      <Text className="text-theme-neutrals-400 text-[11px] mt-0.5">
         {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
       ) : null}
 

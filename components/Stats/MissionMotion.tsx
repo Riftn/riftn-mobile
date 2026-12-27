@@ -33,7 +33,7 @@ export function MissionFill({ percent, order, style }: { percent: number; order:
       width.value = percent;
       return;
     }
-    const wait = order * 120;
+    const wait = Math.min(order, 5) * 60;
     width.value = withDelay(wait, withTiming(percent, GLIDE));
     sweep.value = 0;
     sweep.value = withDelay(wait + 1250, withTiming(1, SWEEP));

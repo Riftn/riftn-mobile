@@ -72,6 +72,7 @@ import {
 import { someone } from "../libs/person-name";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useRouteBusy } from "../context/RouteBusyContext";
+import SheetEmpty from "../components/ui/SheetEmpty";
 
 /** `#online` holds the game's own menu back — the lobby here is the menu. */
 const FRAME_URL = `${WEBSITE_LINK}/chess-game/crown.html#online`;
@@ -321,9 +322,7 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
       ) : isLoadingError ? (
         <LoadErrorState compact onRetry={refetch} />
       ) : rows.length === 0 ? (
-        <View style={styles.ladderEmpty}>
-          <Text style={styles.ladderEmptyText}>{t("arcade.kingsGambitBoardEmpty")}</Text>
-        </View>
+        <SheetEmpty icon="arcade" text={t("arcade.kingsGambitBoardEmpty")} />
       ) : (
         rows.map((row, index) => (
           <LadderRow key={row.wallet} row={row} rank={index + 1} mine={Boolean(wallet) && row.wallet === wallet} />
@@ -903,8 +902,6 @@ const styles = StyleSheet.create({
   rowYou: { color: "#A1A1AA", fontSize: 12, fontWeight: "400" },
   rowMeta: { color: "#A1A1AA", fontSize: 12 },
   ladder: { marginTop: 8 },
-  ladderEmpty: { paddingVertical: 16 },
-  ladderEmptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
   ladderRow: {
     flexDirection: "row",
     alignItems: "center",

@@ -65,6 +65,7 @@ import ItemMenuHost from "../common/ItemMenuHost";
 import SafetyHost from "../Safety/SafetyHost";
 import { holdPerson } from "../../libs/item-menu";
 import { personName } from "../../libs/person-name";
+import SheetEmpty from "../ui/SheetEmpty";
 const SHEET_FRACTION = 0.7;
 const PAGE_LIMIT = 50;
 
@@ -307,7 +308,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
             <LoadErrorState compact onRetry={() => fetchPage(0)} />
           ) : sections.length === 0 && anonymousCount === 0 ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: "#6F7174", fontSize: 14 }}>{t("reactionInfo.empty")}</Text>
+              <SheetEmpty icon="profile" text={t("reactionInfo.empty")} />
             </View>
           ) : (
             <SectionList

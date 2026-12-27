@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import { CharCount } from "../ui/CharCount";
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -111,11 +112,9 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
     if (x !== undefined) scroller.current?.scrollTo({ x: Math.max(0, x - 40), animated: true });
   }, [active]);
   return (
-    <ScrollView
-      ref={scroller}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
+    <FadeEdgeRow
+      scrollRef={scroller}
+      fadeWidth={CHIP_FADE}
       contentContainerStyle={bare
         ? { paddingLeft: 12, paddingRight: 18, gap: 4, alignItems: "center" }
         : { paddingHorizontal: 12, paddingTop: 4, paddingBottom: 8, gap: 4, alignItems: "center" }}
@@ -172,7 +171,7 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
         <Icon name="SlidersHorizontal" size={16} color="#71717A" />
       </TouchableOpacity>
       </>)}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

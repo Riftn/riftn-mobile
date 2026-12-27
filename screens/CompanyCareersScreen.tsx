@@ -135,7 +135,7 @@ export default function CompanyCareersScreen() {
                   </Rows>
                 </PagePanel>
               ) : (
-                <ShowEmpty small object="suitcase" title={t("careers.noJobs")} body={t("careers.noJobsBody")} />
+                <ShowEmpty small object="suitcase" title={t("careers.noJobs")} />
               )}
             </>
           )}

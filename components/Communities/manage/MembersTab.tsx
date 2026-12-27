@@ -37,6 +37,7 @@ import {
   useWalletAddress,
 } from "../../../hooks/useCommunityAdmin";
 import type { Community, CommunityMember } from "../../../types/community";
+import SheetEmpty from "../../ui/SheetEmpty";
 
 const PAGE = 30;
 
@@ -261,11 +262,12 @@ export function MembersTab({ community, membership }: MembersTabProps) {
         ) : membersQuery.isLoadingError ? (
           <LoadErrorState compact onRetry={() => membersQuery.refetch()} />
         ) : shown.length === 0 ? (
-          <Text className="text-zinc-400 text-xs text-center py-8">
-            {search.trim() || filter !== "all"
+          <SheetEmpty
+            icon="profile"
+            text={search.trim() || filter !== "all"
               ? t("communities.manage.noMembersMatch", { defaultValue: "No member matches that." })
               : t("communities.manage.noMembers", { defaultValue: "No members yet." })}
-          </Text>
+          />
         ) : (
           <>
             {shown.map((member) => {

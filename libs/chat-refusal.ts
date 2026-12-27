@@ -25,7 +25,7 @@ export function chatRefusalText(data: ChatRefusalPayload | null | undefined): st
     const wait = formatChatWait(data.retryAfterSeconds);
     return (
       t("copy.chatSlowDown", {
-        defaultValue: "Slow down! Too many messages in a row. Try again in {{wait}}, or wait for someone else to reply.",
+        defaultValue: "Slow down. Too many messages in a row. Try again in {{wait}}, or wait for someone else to reply.",
         wait,
       }) || `Slow down! Too many messages in a row. Try again in ${wait}, or wait for someone else to reply.`
     );

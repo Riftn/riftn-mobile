@@ -8,6 +8,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import SkeletonBlock from "../Feed/SkeletonBlock";
@@ -56,10 +57,8 @@ export function PackStrip({
   const { t } = useTranslation();
   const { openPacks } = usePacksNavigation(beforeLeave, kind);
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
+    <FadeEdgeRow
+      fadeWidth={CHIP_FADE}
       contentContainerStyle={{ gap: 4, paddingVertical: 6, alignItems: "center" }}
       style={{ flexGrow: 0, flexShrink: 0 }}
     >
@@ -111,7 +110,7 @@ export function PackStrip({
       >
         <Icon name="Plus" size={16} color="#A1A1AA" />
       </Pressable>
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

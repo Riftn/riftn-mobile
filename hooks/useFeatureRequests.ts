@@ -929,7 +929,7 @@ export function useSubmitFeatureRequest() {
         toastSuccess(_copy("features.private.posted", { defaultValue: "Posted privately. Only you and the team can see it." }));
         return;
       }
-      toastSuccess(_copy("copy.27873a08f25d", { defaultValue: "Feature request submitted!" }));
+      toastSuccess(_copy("copy.27873a08f25d", { defaultValue: "Feature request submitted" }));
     },
     onError: (error) => {
       log.error("Submit feature request failed:", error);
@@ -990,7 +990,7 @@ export function useEditFeatureRequest() {
     },
     onSuccess: () => {
       invalidateFeatureRows(queryClient);
-      toastSuccess(_copy("copy.b8af57e311aa", { defaultValue: "Feature request updated!" }));
+      toastSuccess(_copy("copy.b8af57e311aa", { defaultValue: "Feature request updated" }));
     },
     onError: (error) => {
       log.error("Edit feature request failed:", error);

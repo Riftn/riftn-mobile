@@ -12,6 +12,7 @@ import { markPostDeleted } from "../../libs/deleted-posts-store";
 import { runOnPosts, togglePost, visibilityChange } from "../../libs/post-selection";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { loadArrangeRows, type ArrangeRow } from "./ProfileArrangeSheet";
+import SheetEmpty from "../ui/SheetEmpty";
 
 /**
  * Where a creator ticks several of their own posts and hides or deletes them in
@@ -195,12 +196,14 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
       ? t("common.delete", "Delete")
       : t("profile.select.delete", { defaultValue: "Delete {{total}}", total: chosen });
 
+  const nothing = state === "ready" && rows.length === 0;
+
   return (
     <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%" dismissible={!busy}>
       <View className="px-3 pb-5 pt-2" style={styles.sheet}>
         <Text className="text-white text-lg font-semibold px-1">{t("profile.select.title", "Your posts")}</Text>
-        <Text className="text-white/80 text-[13px] px-1 mt-1">{t("profile.select.hint", "Tap posts to hide or delete them.")}</Text>
-        <View style={styles.selectRow}>
+        {!nothing && <Text className="text-white/80 text-[13px] px-1 mt-1">{t("profile.select.hint", "Tap posts to hide or delete them.")}</Text>}
+        {!nothing && <View style={styles.selectRow}>
           <Text className="text-white text-sm font-semibold px-1" style={styles.number}>
             {t("profile.select.chosen", { defaultValue: "{{total}} selected", total: chosen })}
           </Text>
@@ -209,9 +212,9 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
               {allChosen ? t("profile.select.none", "Clear all") : t("profile.select.all", "Select all")}
             </Text>
           </Pressable>
-        </View>
+        </View>}
         {state === "failed" && <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />}
-        {state === "ready" && rows.length === 0 && <Text className="text-white/80 text-sm text-center" style={styles.note}>{t("profile.select.empty", "You have no posts yet.")}</Text>}
+        {nothing && <SheetEmpty icon="posts" text={t("profile.select.empty", "You have no posts yet.")} />}
         {state === "loading" && rows.length === 0 && <PageContentSkeleton section count={5} />}
         {rows.length > 0 && (
           <FlatList
@@ -237,7 +240,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
             {t("profile.select.confirm", "Delete the selected posts? This can't be undone.")}
           </Text>
         )}
-        <View style={styles.actions}>
+        {!nothing && <View style={styles.actions}>
           <Pressable
             onPress={() => (asking ? setAsking(false) : onClose())}
             disabled={busy}
@@ -273,7 +276,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
               <Text style={styles.deleteText} numberOfLines={1}>{deleteLabel}</Text>
             </View>
           </Pressable>}
-        </View>
+        </View>}
       </View>
     </GlassModal>
   );
@@ -295,7 +298,6 @@ const styles = StyleSheet.create({
   tickOn: { backgroundColor: "hsla(0, 0%, 100%, 1)", borderColor: "rgba(0,0,0,0.35)", borderWidth: 1 },
   caption: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 6, paddingTop: 10, paddingBottom: 5, backgroundColor: "rgba(0,0,0,0.45)" },
   captionText: { color: "#FFFFFF", fontSize: 11 },
-  note: { paddingVertical: 28 },
   actions: { flexDirection: "row", gap: 8, paddingTop: 10 },
   button: { height: 44 },
   buttonMain: { flex: 1 },

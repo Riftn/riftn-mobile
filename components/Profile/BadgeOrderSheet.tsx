@@ -173,6 +173,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
           onLayout={reorder.onViewportLayout}
           scrollEnabled={!reorder.draggingId}
           style={styles.scroll}
+          contentContainerStyle={styles.inside}
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
@@ -189,7 +190,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
                       <ReorderItem key={id} id={id} ctx={reorder.ctx} style={styles.slot}>
                         <View
                           testID="badge-order-line"
-                          style={[styles.row, styles.lineRow, lifted && { backgroundColor: rowFill, borderColor: liftLine }]}
+                          style={[styles.row, lifted && { backgroundColor: rowFill, borderColor: liftLine }]}
                         >
                           <Text style={[styles.lineLabel, { color: muted }]}>{t("badgeOrder.under")}</Text>
                           <View style={[styles.rule, { backgroundColor: rowLine }]} />
@@ -205,7 +206,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
                         testID={`badge-order-row-${id}`}
                         accessible
                         accessibilityLabel={label(badgeId)}
-                        style={[styles.row, { backgroundColor: rowFill, borderColor: lifted ? liftLine : rowLine }]}
+                        style={[styles.row, lifted && { backgroundColor: rowFill, borderColor: liftLine }]}
                       >
                         <View pointerEvents="none" style={styles.art}>{art(badgeId)}</View>
                         <Text numberOfLines={1} style={[styles.label, { color: ink }]}>{label(badgeId)}</Text>
@@ -216,7 +217,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
                 })}
               </View>
               {!!category && (
-                <View testID="badge-order-category-word" style={[styles.switchRow, { backgroundColor: rowFill, borderColor: rowLine }]}>
+                <View testID="badge-order-category-word" style={[styles.switchRow, { borderColor: rowLine }]}>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={[styles.label, { color: ink }]}>{t("badgeOrder.asWord", { name: t(category.labelKey) })}</Text>
                     <Text style={[styles.switchHint, { color: muted }]}>{t("badgeOrder.asWordHint")}</Text>
@@ -257,12 +258,14 @@ const styles = StyleSheet.create({
   sheet: { maxHeight: "100%" },
   title: { fontSize: 18, fontWeight: "600" },
   hint: { fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 8 },
-  scroll: { flexGrow: 0 },
+  // The box of a lifted badge is 8 wider than the words on both sides.
+  scroll: { flexGrow: 0, marginHorizontal: -8 },
+  inside: { paddingHorizontal: 8 },
   lane: { fontSize: 12, fontWeight: "600", paddingTop: 4, paddingBottom: 6 },
-  list: { gap: GAP, paddingBottom: 8 },
+  list: { gap: GAP, paddingBottom: 8, marginHorizontal: -8 },
   slot: { height: ROW },
-  row: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 12, paddingRight: 10, borderRadius: 12, borderWidth: 1 },
-  lineRow: { borderColor: "transparent" },
+  // Plain rows: only the one in your hand is a box.
+  row: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 7, borderRadius: 12, borderWidth: 1, borderColor: "transparent" },
   lineLabel: { fontSize: 12, fontWeight: "600" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
   art: { minWidth: 32, height: 32, alignItems: "center", justifyContent: "center", overflow: "visible" },
@@ -272,7 +275,7 @@ const styles = StyleSheet.create({
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" },
   disabled: { opacity: 0.45 },
-  switchRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4, marginBottom: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4, marginBottom: 8, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
   switchHint: { fontSize: 12, lineHeight: 16, marginTop: 2 },
 });
 

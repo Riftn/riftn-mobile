@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { recordAcceptedFollow } from '../libs/accepted-follow-requests';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import ThemePanel from '../components/ui/ThemePanel';
@@ -7,7 +8,6 @@ import {
   View,
   Text,
   FlatList,
-  ScrollView,
   TouchableOpacity,
   TextInput,
   Keyboard,
@@ -1502,12 +1502,10 @@ const FollowListScreen: React.FC = () => {
       <ScreenHeader title={headerTitle} />
 
       <ScenePane pinned>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <View className="border-b border-theme-neutrals-800"><FadeEdgeRow
+        fadeWidth={CHIP_FADE}
         style={{ flexGrow: 0, flexShrink: 0 }}
         contentContainerStyle={{ flexGrow: 1 }}
-        className="border-b border-theme-neutrals-800"
       >
         {tabs.map((tab) => {
           const isActive = listFilter === "notFollowingBack"
@@ -1552,7 +1550,7 @@ const FollowListScreen: React.FC = () => {
             </TouchableOpacity>
           );
         })}
-      </ScrollView>
+      </FadeEdgeRow></View>
       </ScenePane>
 
       {/* Content */}

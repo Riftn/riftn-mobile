@@ -19,6 +19,7 @@ import { usersSearch } from "../../services/user.service";
 import { answerCoAuthorInvite, getCoAuthors, inviteCoAuthor, removeCoAuthor } from "../../services/coAuthors.service";
 import { closeCoAuthorSheet, coAuthorName, useCoAuthorSheetRequest, useCoAuthorState, type CoAuthorUser } from "../../libs/coAuthors";
 import { CoAuthorFace } from "./CoAuthorBits";
+import SheetEmpty from "../ui/SheetEmpty";
 
 const MAX = 3;
 
@@ -174,7 +175,7 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
 
         {loaded && isCreator && results === "failed" && <LoadErrorState compact onRetry={() => setSearchAttempt((n) => n + 1)} />}
         {loaded && isCreator && Array.isArray(results) && !results.length && (
-          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center", paddingVertical: 12 }}>{t("fractions.giftNoOne")}</Text>
+          <SheetEmpty icon="profile" text={t("fractions.giftNoOne")} />
         )}
         {loaded && isCreator && Array.isArray(results) && results.map((u) => (
           <PersonRow

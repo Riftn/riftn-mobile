@@ -15,6 +15,7 @@ import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
+import SheetEmpty from "../ui/SheetEmpty";
 
 type Kind = "stake" | "unstake";
 interface StakingRecord {
@@ -114,13 +115,12 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
           ) : isLoadingError ? (
             <LoadErrorState compact onRetry={refetch} />
           ) : records.length === 0 ? (
-            <View className="py-6 items-center">
-              <Text className="text-white/70 text-sm font-semibold">
-                {open === "stake"
+            <SheetEmpty
+              icon="staking"
+              text={open === "stake"
                   ? t("copy.4574472bb474", { defaultValue: "No deposits yet" })
                   : t("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })}
-              </Text>
-            </View>
+            />
           ) : (
             records.map((rec, i) => {
               const explorer =
