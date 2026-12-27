@@ -70,7 +70,7 @@ import { WRAP_YEAR, wrapUpInSeason } from "../../libs/year-wrap";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
-import { useCoverEditor } from "./useCoverEditor";
+import { AVATAR_RATIO, useCoverEditor } from "./useCoverEditor";
 import ProfileSongRow from "./ProfileSongRow";
 import ListeningCard from "./ListeningCard";
 import JoinedInfo from "./JoinedInfo";
@@ -339,10 +339,14 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     }
   }, [processAndUpload, t]);
 
-  const { pickCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => {
+  const { pickCover, editCurrent: editCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => {
     setLocalCoverUri(uri);
     void processAndUpload("cover", uri);
   }, [processAndUpload]));
+  const { editCurrent: editAvatar, editor: avatarEditor } = useCoverEditor(useCallback((uri: string) => {
+    setLocalAvatarUri(uri);
+    void processAndUpload("avatar", uri);
+  }, [processAndUpload]), AVATAR_RATIO);
   const startChangeCover = useCallback(async () => {
     try {
       await runWithPermissions(["photos"], pickCover);
@@ -768,6 +772,9 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         }
         hasImage={(kind) => (kind === "avatar" ? hasAvatar : hasCover)}
         onChange={(kind) => (kind === "avatar" ? startChangeAvatar() : startChangeCover())}
+        onEdit={editAvatar && editCover ? (kind, url) => {
+          (kind === "avatar" ? editAvatar(url) : editCover(url)).catch((e) => toastError(e, t("profile.couldNotPickImage")));
+        } : undefined}
         onPasted={(kind, uri) => {
           if (kind === "avatar") setLocalAvatarUri(uri);
           else setLocalCoverUri(uri);
@@ -776,6 +783,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         onRemove={(kind) => { void removeImage(kind); }}
       />
       {coverEditor}
+      {avatarEditor}
     </View>
   );
 };
