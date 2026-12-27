@@ -38,3 +38,25 @@ it('keeps what is on the card when the blurred picture arrives', () => {
   expect(tree.root.findAllByType(Text)).toHaveLength(1);
   expect(mounted).toHaveBeenCalledTimes(1);
 });
+
+// A fade that runs on a covered (frozen) page is lost: Home behind the sign-in page kept its glass at zero.
+it('never fades the glass itself, only the tint over it, and drops the tint without waiting for the fade', () => {
+  jest.useFakeTimers();
+  mockFrost = { uri: 'data:image/png;base64,1', width: 390, height: 844 };
+  let tree!: TestRenderer.ReactTestRenderer;
+  act(() => { tree = TestRenderer.create(<FrostCard style={{ backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 12 }} />); });
+  const tint = () => tree.root.findAllByProps({ testID: 'frost-tint' });
+  expect(tint()).toHaveLength(1);
+  expect(tint()[0].findAllByType('AnimatedImage' as never)).toHaveLength(0);
+  act(() => { jest.advanceTimersByTime(400); });
+  expect(tint()).toHaveLength(0);
+  expect(tree.root.findAllByType('AnimatedImage' as never)).toHaveLength(1);
+  jest.useRealTimers();
+});
+
+it('puts the new copy of a moving scene whole under the old one', () => {
+  mockFrost = { uri: 'new', was: 'old', width: 390, height: 844 };
+  let tree!: TestRenderer.ReactTestRenderer;
+  act(() => { tree = TestRenderer.create(<FrostCard style={{ backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 12 }} />); });
+  expect(tree.root.findAllByType('AnimatedImage' as never).map((image) => image.props.source.uri)).toEqual(['new', 'old']);
+});
