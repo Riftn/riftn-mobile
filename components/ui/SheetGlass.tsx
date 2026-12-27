@@ -1,15 +1,31 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import {
   SHEET_GLASS_FILL,
   SHEET_GLASS_FILL_BLURRED,
   SHEET_GLASS_FILL_UNBLURRED,
 } from "../../theme/sheetGlass";
 import { useAppTheme } from "../../context/ThemeContext";
+import { MOTION } from "../../theme/motion";
 import { useDrawerBlurSource } from "./FrostedBackdrop";
 import { KeepDarkScope, toneColor } from "../../libs/jsx/tone";
+
+/**
+ * Android draws the page's blur a few frames after the drawer has set off, so
+ * the thin wash slid up over sharp words. The drawer travels solid and turns to
+ * glass once it stands still.
+ */
+function TravelBase() {
+  const cover = useSharedValue(1);
+  useEffect(() => {
+    cover.value = withDelay(MOTION.open, withTiming(0, { duration: MOTION.open }));
+  }, [cover]);
+  const style = useAnimatedStyle(() => ({ opacity: cover.value }));
+  return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#0C0C0E" }, style]} />;
+}
 
 /**
  * The liquid glass layers behind a drawer's content, as on web: the page
@@ -32,6 +48,7 @@ function GlassLayers({ blur = true, backdropBlurred = false }: LayerProps) {
   return (
     <>
       {ios && own ? <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} /> : null}
+      {backdropBlurred && !ios ? <TravelBase /> : null}
       {android ? (
         <>
           {/* The blur can land a frame after the sheet appears; keep the dark
@@ -122,8 +139,9 @@ const SHEET_GLASS_FILL_TONED = toneColor(SHEET_GLASS_FILL, true);
 /**
  * Drop-in for a drawer's own absolute-fill background view. Where that view
  * is painted SHEET_GLASS_FILL it becomes liquid glass in the default dark
- * theme and pale frost in System Light; canvas themes and Minimal keep the
- * view exactly as styled (the colour pass repaints the fill for them).
+ * theme and pale frost in System Light, and the theme's own drawer material on
+ * the scenery themes, as every other drawer there. Minimal keeps the view
+ * exactly as styled (the colour pass repaints the fill for it).
  * `allThemes` keeps the glass under every theme.
  * `blur={false}` for a sheet drawn inside the feed itself (inline Shorts);
  * `backdropBlurred` when its SheetBackdrop already blurs the page.
@@ -134,9 +152,9 @@ export function SheetGlassFill({ style, blur = true, backdropBlurred = false, al
   // allThemes: glass under the canvas themes and Minimal too (the bell
   // drawer), dark or pale by the theme's tone.
   const glass = (allThemes || (!skin && !isMinimal)) && (fill === SHEET_GLASS_FILL || fill === SHEET_GLASS_FILL_TONED || allThemes);
-  // Winter's other drawers are its own blue glass: near black, these looked
-  // like they came from another theme.
-  if (skin?.pillTint) {
+  // The scenery themes' other drawers wear the theme's colour: near black,
+  // these looked like they came from another theme.
+  if (skin && (skin.pillTint || !allThemes)) {
     const ThemeSurface = require("./ThemeSurface").default;
     return <View pointerEvents="none" style={[style, styles.clear]}><ThemeSurface /></View>;
   }

@@ -12,6 +12,7 @@ import Avatar from "../common/Avatar";
 import { InlineEmoji } from "../common/EmojiText";
 import { getAvatarUrl } from "../../libs/misc";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
+import { PersonName } from "../common/PersonName";
 import { personName } from "../../libs/person-name";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
@@ -79,7 +80,6 @@ export function ChatReactorsSheet({
                 </View>
                 {who.map((address) => {
                   const p = profiles[address.toLowerCase()];
-                  const name = personName(p);
                   return (
                     <Pressable
                       key={address}
@@ -87,9 +87,9 @@ export function ChatReactorsSheet({
                       onPress={() => { onClose(); onOpenProfile?.(p?.username || address); }}
                       accessibilityRole="button"
                     >
-                      <Avatar uri={getAvatarUrl(p?.avatarImageUrl || "")} size={32} name={name} />
+                      <Avatar uri={getAvatarUrl(p?.avatarImageUrl || "")} size={32} name={personName(p, "")} />
                       <View style={{ marginLeft: 10, flex: 1 }}>
-                        <Text style={styles.name} numberOfLines={1}>{name}</Text>
+                        <Text style={styles.name} numberOfLines={1}><PersonName address={address} person={p} /></Text>
                         {!!p?.username && <Text style={styles.handleText} numberOfLines={1}>@{p.username}</Text>}
                       </View>
                     </Pressable>

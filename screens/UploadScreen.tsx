@@ -3802,7 +3802,7 @@ export default function UploadScreen() {
               <TouchableOpacity
                 onPress={() => setShowSoundPicker(true)}
                 activeOpacity={0.8}
-                className="mt-3 self-start bg-white/10 rounded-full px-3 h-8 flex-row items-center"
+                className="mt-3 self-start bg-white/10 rounded-lg px-3 h-8 flex-row items-center"
                 accessibilityRole="button"
                 testID="upload-add-sound"
               >
@@ -3815,7 +3815,7 @@ export default function UploadScreen() {
               <View className="mt-3 bg-white/5 rounded-lg px-3 py-2 flex-row items-center">
                 <Icon name="Music" size={14} color="#A1A1AA" />
                 <Text className="text-white text-xs ml-1.5 flex-1" numberOfLines={1} onPress={() => setShowSoundPicker(true)}>
-                  {attachedSound.title} — {attachedSound.creator}{soundPartLabel(attachedSound.url)}
+                  {attachedSound.title} · {attachedSound.creator}{soundPartLabel(attachedSound.url)}
                 </Text>
                 <TouchableOpacity
                   onPress={clearSound}

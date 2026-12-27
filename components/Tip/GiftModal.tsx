@@ -587,10 +587,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     className="flex-1 text-white text-[13px] ml-2"
                   />
                 </View>
-                <View className="flex-row justify-between mt-1">
-                  <Text className="text-[11px] text-white/60 flex-1 pr-2">
-                    {t("liveGift.ttsHint", { defaultValue: "Read aloud to everyone watching when your gift lands." }) as string}
-                  </Text>
+                <View className="flex-row justify-end mt-1">
                   <CharCount className="text-[11px] text-white/40" length={message.length} max={MAX_TTS_CHARS} />
                 </View>
               </View>

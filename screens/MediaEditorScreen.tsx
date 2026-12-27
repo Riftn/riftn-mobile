@@ -1158,7 +1158,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
   };
 
   const createAssembly = async (original: ProjectSnapshot, plan: AssemblyPlan, signal: AbortSignal, library: AssemblyAsset[]) => {
-    return createAssemblyEdit(original, plan, `${original.title} — ${t("editor.video.video")}`, {
+    return createAssemblyEdit(original, plan, `${original.title} · ${t("editor.video.video")}`, {
       current: h.latest, commit: (source, copy) => {
         h.fork(source, copy); setSelectedId(null); setPlaying(false); setTime(0); setTimelineOpen(true);
       },

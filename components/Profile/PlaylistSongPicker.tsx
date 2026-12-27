@@ -74,7 +74,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
             : <Icon name="Music" size={18} color="rgba(255,255,255,0.55)" />}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.title} numberOfLines={1}>{item.name || "—"}</Text>
+          <Text style={styles.title} numberOfLines={1}>{item.name || t("copy.f59ab8d1331b", { defaultValue: "Untitled" })}</Text>
           <Text style={styles.sub} numberOfLines={1}>
             {(item.minterDisplayName || item.mintername || "") + " · " + (item.songKind === "song"
               ? t("bookmarks.playlist.kindSong", { defaultValue: "Song" })
@@ -90,7 +90,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%" panelHeight="88%">
       <View style={styles.sheet} testID="playlist-song-picker">
         <Text style={styles.heading}>{t("bookmarks.playlist.fromRiftnTitle", { defaultValue: "Add songs from Riftn" })}</Text>
         <GlowTabs<Scope>
@@ -121,7 +121,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
             keyExtractor={item => String(item.tokenId ?? item.id)}
             renderItem={renderItem}
             keyboardShouldPersistTaps="handled"
-            style={{ maxHeight: 420 }}
+            style={{ flex: 1 }}
           />
         )}
       </View>
@@ -130,7 +130,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
 }
 
 const styles = StyleSheet.create({
-  sheet: { padding: 16, gap: 10 },
+  sheet: { flex: 1, paddingHorizontal: 16, paddingTop: 16, gap: 10 },
   heading: { color: "#F9FBFF", fontSize: 18, fontWeight: "600" },
   input: {
     color: "#F9FBFF", borderColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderRadius: 12,

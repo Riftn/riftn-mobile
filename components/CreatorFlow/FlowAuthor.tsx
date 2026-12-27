@@ -109,7 +109,7 @@ export default function FlowAuthor({ wallet, flow, onClose, onSaved }: Props) {
   if (signedOwner !== wallet.toLowerCase()) return null;
   return <DarkPageModal visible animationType="slide" onRequestClose={close}>
     <View style={[styles.root, { paddingTop: insets.top + 10 }]}>
-      {head(t('creatorFlow.formAuthor'), close)}
+      {head(t(flow ? 'creatorFlow.formAuthor' : 'creatorFlow.newNativeFlow'), close)}
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 30, gap: 14 }} keyboardShouldPersistTaps="handled">
         <TextInput accessibilityLabel={t('creatorFlow.flowName')} value={name} editable={!busy} maxLength={120} onChangeText={value => { setName(value); setPlan(null); }} placeholder={t('creatorFlow.flowName')} placeholderTextColor="#8a8a93" style={styles.input} />
         <View style={styles.wrap}>{TYPES.map(type => <React.Fragment key={type}>{button(t(`creatorFlow.${LABELS[type]}`), () => add(type), busy || nodes.length >= 100, { icon: 'Plus' })}</React.Fragment>)}</View>
@@ -156,14 +156,15 @@ export default function FlowAuthor({ wallet, flow, onClose, onSaved }: Props) {
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         {busy && <ActivityIndicator color="white" />}
         {button(t('creatorFlow.save'), () => void save(), busy, { main: true })}
-        {button(t('creatorFlow.previewSavedMedia'), () => setPreview(true), busy)}
-        {DIGITAL_PURCHASES_ENABLED || !hasPaidNodes ? button(t('creatorFlow.reviewRun'), () => void prepare(), busy || !nodes.length) : <Text style={styles.muted}>{t('creatorFlow.paidUnavailable')}</Text>}
+        {/* Nothing to look at or run until the first piece is added. */}
+        {!!nodes.length && button(t('creatorFlow.previewSavedMedia'), () => setPreview(true), busy)}
+        {!nodes.length ? null : DIGITAL_PURCHASES_ENABLED || !hasPaidNodes ? button(t('creatorFlow.reviewRun'), () => void prepare(), busy) : <Text style={styles.muted}>{t('creatorFlow.paidUnavailable')}</Text>}
         {plan && <View style={styles.card}>
           <Text style={styles.label}>{plan.resume ? t('creatorFlow.resumeRun') : t('creatorFlow.confirmPrice', { price: plan.priceDhb.toFixed(2) })}</Text>
           <Text style={styles.muted}>{t('creatorFlow.recoveryHint')}</Text>
           {button(plan.resume ? t('creatorFlow.resumeRun') : plan.priceDhb > 0 ? t('creatorFlow.payAndRun') : t('creatorFlow.run'), () => void execute(), busy)}
         </View>}
-        {button(t('creatorFlow.newRun'), () => { void restartNativeFlowRun(wallet, id).then(() => { if (current()) { setPlan(null); setError(''); } }).catch(fail); }, busy)}
+        {!!nodes.length && button(t('creatorFlow.newRun'), () => { void restartNativeFlowRun(wallet, id).then(() => { if (current()) { setPlan(null); setError(''); } }).catch(fail); }, busy)}
       </ScrollView>
       <DarkPageModal visible={!!libraryFor} transparent animationType="slide" onRequestClose={() => setLibraryFor(null)}>
         <View style={[styles.root, { paddingTop: insets.top + 12 }]}>

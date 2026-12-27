@@ -184,7 +184,7 @@ export default function TeamUpSheet({
   );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent panelHeight={address ? "88%" : undefined}>
       <View style={styles.sheet}>
         <View style={styles.header}>
           <View style={styles.headerText}>
@@ -626,14 +626,14 @@ export default function TeamUpSheet({
 const styles = StyleSheet.create({
   // Shrink to the panel's cap rather than a % max-height, which resolves
   // against nothing, and a fixed 560 list, which outgrew small phones.
-  sheet: { width: '100%', flexShrink: 1, paddingHorizontal: 16, paddingBottom: 16 },
+  sheet: { width: '100%', flexShrink: 1, flexGrow: 1, paddingHorizontal: 16, paddingBottom: 16 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 14 },
   headerText: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   powerIcon: { width: 32, height: 32 },
   title: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   subtitle: { color: '#A1A1AA', fontSize: 12, lineHeight: 17, marginTop: 4 },
-  scroll: { flexShrink: 1 },
+  scroll: { flex: 1 },
   scrollContent: { gap: 12, paddingBottom: 8 },
   panel: { gap: 9 },
   panelTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },

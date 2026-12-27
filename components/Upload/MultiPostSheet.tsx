@@ -144,7 +144,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
               style={{ width: "48.5%", gap: 8, backgroundColor: FILL, borderWidth: 1, borderColor: colors.border, opacity: connecting && connecting !== platform ? 0.5 : 1 }}
             >
               <PlatformMark platform={platform} size={14} color={colors.foreground} />
-              <Text className="flex-1 text-sm" style={{ color: colors.foreground }} numberOfLines={1}>{PLATFORM_NAMES[platform]}</Text>
+              <Text className="flex-1 text-sm" style={{ color: colors.foreground }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{PLATFORM_NAMES[platform]}</Text>
               {connecting === platform
                 ? <ActivityIndicator size="small" color={colors.foreground} />
                 : <Icon name="Plus" size={14} color={colors.mutedForeground} />}

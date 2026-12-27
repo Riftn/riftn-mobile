@@ -11,7 +11,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
-import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -51,9 +50,7 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
   const body = stage === "failed"
     ? t("follow.followBackConfirmBody", "They already follow you. Private accounts get a follow request.")
     : stage === "done"
-    ? (failed > 0
-      ? t("follow.followedBackSome", { defaultValue: "Followed back {{followed}} people; {{failed}} failed", followed, failed })
-      : t("follow.followBackDoneBody", "You can find them all in Following."))
+    ? (failed > 0 ? t("follow.followBackLeft", { count: failed, defaultValue: "{{count}} could not be followed" }) : "")
     : stage === "working"
       ? t("follow.followingBackProgress", { defaultValue: "Following back {{completed}} of {{total}}", completed, total: count })
       : t("follow.followBackConfirmBody", "They already follow you. Private accounts get a follow request.");
@@ -63,13 +60,8 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
   return (
     <GlassModal visible={!!stage} onClose={onClose} presentation="bottom" dragFromContent>
       <View style={s.body} testID={`follow-back-all-${stage ?? "closed"}`}>
-        <View style={s.tile}>
-          {stage === "working"
-            ? <ActivityIndicator size="small" color="#FFFFFF" />
-            : <Icon name={stage === "done" ? "Check" : "UserPlus"} size={32} color="#FFFFFF" />}
-        </View>
         <Text style={s.title}>{title}</Text>
-        <Text style={s.copy} accessibilityLiveRegion="polite">{body}</Text>
+        {!!body && <Text style={s.copy} accessibilityLiveRegion="polite">{body}</Text>}
         {stage === "working" && (
           <View style={s.track}>
             <View style={[s.fill, { width: `${Math.round(progress * 100)}%` }]} />
@@ -172,10 +164,6 @@ export default FollowBackAllSheet;
 
 const s = StyleSheet.create({
   body: { alignItems: "center", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, gap: 12 },
-  tile: {
-    width: 64, height: 64, borderRadius: 20, alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
-  },
   title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", textAlign: "center", marginTop: 4 },
   copy: { color: "#A1A1AA", fontSize: 14, lineHeight: 20, textAlign: "center", maxWidth: 300 },
   track: { alignSelf: "stretch", height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden" },

@@ -297,7 +297,7 @@ const StylePicker: React.FC<StylePickerProps> = memo(({ style: activeStyle, onSt
           style={{
             paddingHorizontal: 10,
             paddingVertical: 5,
-            borderRadius: 999,
+            borderRadius: 8,
             // Faint dark backing so labels stay readable over white-heavy themes.
             backgroundColor: "rgba(0,0,0,0.28)",
             opacity: isActive ? 1 : 0.6,

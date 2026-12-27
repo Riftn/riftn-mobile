@@ -48,9 +48,9 @@ export function usePersonName(address: string | null | undefined, known?: Person
 /** "@username" for an address, resolved the same way. */
 export function usePersonHandle(address: string | null | undefined, known?: PersonLike | null): string {
   const own = personHandle(known);
-  const looked = usePersonLookup(address, own ? known : null);
+  const { data, isLoading } = useQuery(personQuery(address, own ? known : null));
   if (own) return own;
-  if (looked) return personHandle(looked);
-  if (looked === null && address) return shortWallet(address);
-  return "";
+  if (isLoading) return "";
+  // An account can have no username: a short address beats an empty row.
+  return personHandle(data) || personName(data, shortWallet(address));
 }

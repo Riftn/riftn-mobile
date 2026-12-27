@@ -1,3 +1,4 @@
+import { formatNumber } from '../../libs/numbers.util';
 import { TokenWord } from "./TokenAmount";
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
@@ -37,9 +38,9 @@ export function PaymentBalance({ wallet, chainId, network }: {
           <Text className="text-white text-xs underline">{t('nearBuy.balanceUnknown')} · {t('common.retry')}</Text>
         </Pressable>
       ) : (
-        <Text className="text-white text-xs">{balance.data ?? '…'} <TokenWord symbol={'DHB'} /></Text>
+        <Text className="text-white text-xs">{balance.data == null ? '…' : formatNumber(Number(balance.data), 2)} <TokenWord symbol={'DHB'} /></Text>
       )}
-      {enabled && credits && <Text className="text-zinc-300 text-xs">{t('appTokens.rowHint')} · {credits.balance} <TokenWord symbol={'DHB'} /></Text>}
+      {enabled && credits && <Text className="text-zinc-300 text-xs">{t('appTokens.rowHint')} · {formatNumber(Number(credits.balance), 2)} <TokenWord symbol={'DHB'} /></Text>}
     </View>
   );
 }

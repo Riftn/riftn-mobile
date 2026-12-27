@@ -58,7 +58,7 @@ const SubscriptionCreditsPill: React.FC = () => {
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={canSpend}
-          className="flex-row items-center rounded-full bg-white/10 border border-white/10 px-2.5 h-7"
+          className="flex-row items-center rounded-lg bg-white/10 border border-white/10 px-2.5 h-7"
         >
           {/* One line: what can be spent here, in dollars — Studio balance,
               DHB, USDT and USDC. A coin next to a bare "≈ $" read as a token

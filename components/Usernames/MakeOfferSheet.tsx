@@ -95,8 +95,6 @@ const MakeOfferSheet: React.FC<Props> = ({ username, visible, onClose, isAuthed,
             </Pressable>
           </View>
 
-          <Text style={styles.blurb}>{t("profile.enterOfferAmount")}</Text>
-
           <View style={styles.inputRow}>
             <Text style={styles.inputPrefix}>$</Text>
             <TextInput
@@ -171,7 +169,6 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   title: { flex: 1, color: "#FFFFFF", fontSize: 16.5, fontWeight: "700" },
-  blurb: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18 },
 
   inputRow: {
     flexDirection: "row",

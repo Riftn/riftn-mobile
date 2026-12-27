@@ -381,9 +381,9 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
             )}
 
             {loading ? (
-              <PageContentSkeleton section count={4} />
+              <View style={styles.folderList}><PageContentSkeleton section count={4} /></View>
             ) : failed ? (
-              <LoadErrorState compact onRetry={loadFoldersAndContainment} />
+              <View style={styles.folderList}><LoadErrorState compact onRetry={loadFoldersAndContainment} /></View>
             ) : (
               <FlatList
                 renderScrollComponent={(props) => <SheetScrollView {...props} />}

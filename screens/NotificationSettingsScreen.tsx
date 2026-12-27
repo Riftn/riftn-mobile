@@ -849,7 +849,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                         onPress={() => updatePrefs({ policy: { ...(prefs.policy ?? {}), [key]: value } })}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
-                        className={`mr-2 mb-1 rounded-full px-3 py-1.5 ${selected ? 'bg-white' : 'bg-white/10'}`}
+                        className={`mr-2 mb-1 rounded-lg px-3 py-1.5 ${selected ? 'bg-white' : 'bg-white/10'}`}
                       >
                         <Text className={`text-xs ${selected ? 'text-black font-semibold' : 'text-white'}`}>
                           {t(`notificationFilters.${value}`)}

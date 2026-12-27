@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.4 },
   join: {
     flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 11, flexShrink: 0,
-    borderRadius: 999, backgroundColor: "#F4F4F5",
+    borderRadius: 8, backgroundColor: "#F4F4F5",
   },
   joinText: { color: "#0A0A0C", fontSize: 13, fontWeight: "700" },
   joinFull: { backgroundColor: "rgba(255,255,255,0.14)" },

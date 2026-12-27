@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { View, Text, Pressable, TextInput, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
-import DarkPageModal from "../ui/DarkPageModal";
+import React, { useState } from "react";
+import { View, Text, Pressable, TextInput, ScrollView, ActivityIndicator, KeyboardAvoidingView, Modal, Platform, StyleSheet } from "react-native";
+import ThemeSurface from "../ui/ThemeSurface";
+import { KitButton } from "../page/PageKit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import { createQuiz, draftQuiz, isQuizDraftValid, type QuizDraft } from "../../services/quiz.service";
 import { toastError } from "../../libs/toast";
 import KeyboardSpace from "../ui/KeyboardSpace";
@@ -32,7 +34,7 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
   const [writing, setWriting] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (visible) setDraft({ topic: "", questions: [], pointsPerQuestion: 10 }); }, [visible]);
+  useOnOpen(visible, () => setDraft({ topic: "", questions: [], pointsPerQuestion: 10 }));
 
   const write = async () => {
     if (!draft.topic.trim() || writing) return;
@@ -70,9 +72,10 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
   const valid = isQuizDraftValid(draft);
 
   return (
-    <DarkPageModal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <View style={{ flex: 1, backgroundColor: "rgba(10,10,12,1)", paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+          <ThemeSurface page />
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, height: 52 }}>
             <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.close")}>
               <Icon name="X" size={22} color={WHITE} />
@@ -93,21 +96,19 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
                 placeholder={t("quiz.topicPlaceholder")}
                 placeholderTextColor={MUTED}
                 maxLength={120}
-                style={{ flex: 1, color: WHITE, fontSize: 15, borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 12, height: 44 }}
+                style={{ flex: 1, minWidth: 0, color: WHITE, fontSize: 15, borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 12, height: 44 }}
               />
-              <Pressable onPress={write} disabled={!draft.topic.trim() || writing} accessibilityRole="button">
-                <View style={{ height: 44, borderRadius: 10, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.12)", opacity: draft.topic.trim() ? 1 : 0.5 }}>
-                  {writing ? <ActivityIndicator size="small" color={WHITE} /> : (
-                    <Text style={{ color: WHITE, fontSize: 14, fontWeight: "600" }}>{draft.questions.length ? t("quiz.rewrite") : t("quiz.write")}</Text>
-                  )}
-                </View>
-              </Pressable>
+              <KitButton
+                label={draft.questions.length ? t("quiz.rewrite") : t("quiz.write")}
+                icon={writing ? <ActivityIndicator size="small" color="#71717A" /> : undefined}
+                disabled={!draft.topic.trim() || writing}
+                onPress={write}
+              />
             </View>
-            <Text style={{ color: MUTED, fontSize: 12 }}>{t("quiz.editorHint")}</Text>
-            <Text style={{ color: MUTED, fontSize: 12 }}>{t("quiz.dailyHint")}</Text>
+            <Text style={{ color: MUTED, fontSize: 12 }}>{t(draft.questions.length ? "quiz.editorHint" : "quiz.dailyHint")}</Text>
 
             {draft.questions.map((q, qi) => (
-              <View key={qi} style={{ gap: 6, borderWidth: 1, borderColor: LINE, borderRadius: 12, padding: 10 }}>
+              <View key={qi} style={{ gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderColor: LINE, paddingTop: 12 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <TextInput
                     value={q.q}
@@ -177,7 +178,7 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
           <KeyboardSpace />
         </View>
       </KeyboardAvoidingView>
-    </DarkPageModal>
+    </Modal>
   );
 };
 

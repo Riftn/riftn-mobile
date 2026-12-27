@@ -47,7 +47,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
     const { signInWithWallet } = useAuthActions();
     const [secretInput, setSecretInput] = useState<string>("");
     const [showPk, setShowPk] = useState<boolean>(false);
-    useSecureScreen(visible, "import-wallet-modal");
+    const safe = useSecureScreen(visible, "import-wallet-modal");
     const [isImporting, setIsImporting] = useState<boolean>(false);
   const [accounts, setAccounts] = useState<LocalAccount[]>([]);
   const [clipboardPk, setClipboardPk] = useState<string | null>(null);
@@ -218,7 +218,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
 
     return (
       <GlassModal
-        visible={visible}
+        visible={visible && safe}
         onClose={onClose}
         presentation="center"
         blurIntensity={50}

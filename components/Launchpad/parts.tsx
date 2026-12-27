@@ -12,10 +12,11 @@ import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
 import type { LaunchpadToken, LaunchpadTrade } from "../../services/launchpad.service";
 import { PersonName } from "../../components/common/PersonName";
+import { PageSection } from "../page/PageKit";
 
 /** Status is a database slug; the reader wants their own language. */
 export const STATUS_KEYS: Record<string, string> = {
-  bonding: "launchpad.statusBonding",
+  // "Bonding" is what every new coin does: the ring already shows how far.
   graduating: "launchpad.statusGraduating",
   graduated: "launchpad.statusGraduated",
 };
@@ -102,7 +103,7 @@ export function CoinCard({ token, onPress }: { token: LaunchpadToken; onPress: (
       <View style={styles.statRow}>
         <Stat label={t("launchpad.mcap")} value={fmtUsd(token.market_cap_usd)} />
         <Stat label={t("launchpad.vol24h")} value={fmtUsd(token.volume_24h)} />
-        <Stat label={t("launchpad.status")} value={t(STATUS_KEYS[token.status] ?? "launchpad.statusBonding")} />
+        {STATUS_KEYS[token.status] ? <Stat label={t("launchpad.status")} value={t(STATUS_KEYS[token.status])} /> : null}
       </View>
     </Pressable>
   );
@@ -126,11 +127,7 @@ export function FeeBreakdown() {
     { labelKey: "launchpad.feePlatform", pct: 10 },
   ];
   return (
-    <View style={styles.panel}>
-      <View style={styles.panelHead}>
-        <Text style={styles.panelTitle}>{t("launchpad.feeSplit")}</Text>
-        <Text style={styles.muted}>{t("launchpad.feePerTrade")}</Text>
-      </View>
+    <PageSection title={t("launchpad.feeSplit")} action={<Text style={styles.muted}>{t("launchpad.feePerTrade")}</Text>}>
       {rows.map((r) => (
         <View key={r.labelKey} style={styles.feeRow}>
           <Text style={styles.feeLabel} numberOfLines={1}>{t(r.labelKey)}</Text>
@@ -140,23 +137,18 @@ export function FeeBreakdown() {
           <Text style={styles.feePct}>{`${r.pct}%`}</Text>
         </View>
       ))}
-    </View>
+    </PageSection>
   );
 }
 
 export function TrendingBar({ tokens, onOpen }: { tokens: LaunchpadToken[]; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
   return (
-    <View style={[styles.panel, { padding: 0 }]}>
-      <View style={styles.trendHead}>
-        <Icon name="Flame" size={14} color="rgba(255,255,255,0.8)" />
-        <Text style={styles.trendTitle}>{t("launchpad.trending")}</Text>
-        <Text style={styles.trendHint} numberOfLines={1}>{t("launchpad.trendingHint")}</Text>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ padding: 8, gap: 8 }}>
+    <PageSection title={t("launchpad.trending")}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 20 }}>
         {tokens.map((tok, i) => (
           <Pressable key={tok.id} style={styles.trendChip} onPress={() => onOpen(tok.id)} accessibilityRole="button">
-            <Text style={styles.trendRank}>{`#${i + 1}`}</Text>
+            <Text style={styles.trendRank}>{i + 1}</Text>
             <CoinThumb token={tok} size={28} />
             <View>
               <Text style={styles.trendSymbol}>{`$${tok.symbol}`}</Text>
@@ -168,7 +160,7 @@ export function TrendingBar({ tokens, onOpen }: { tokens: LaunchpadToken[]; onOp
           </Pressable>
         ))}
       </ScrollView>
-    </View>
+    </PageSection>
   );
 }
 
@@ -177,26 +169,22 @@ export function LiveActivity({ trades }: { trades: LaunchpadTrade[] }) {
   // Nothing traded yet: the page already says there are no coins.
   if (!trades.length) return null;
   return (
-    <View style={[styles.panel, { padding: 0 }]}>
-      <View style={styles.trendHead}>
-        <View style={styles.liveDot} />
-        <Text style={styles.trendTitle}>{t("launchpad.liveActivity")}</Text>
-      </View>
-      {trades.map((trade) => (
-        <View key={trade.id} style={styles.tradeRow}>
+    <PageSection title={t("launchpad.liveActivity")}>
+      {trades.map((trade, i) => (
+        <View key={trade.id} style={[styles.tradeRow, i === 0 && { borderTopWidth: 0 }]}>
           <Icon
             name={trade.side === "buy" ? "ArrowUpRight" : "ArrowDownLeft"}
             size={14}
             color={trade.side === "buy" ? "#FFFFFF" : "rgba(255,255,255,0.6)"}
           />
-          <Text style={styles.mono} numberOfLines={1}><PersonName address={trade.trader_address} /></Text>
+          <Text style={styles.trader} numberOfLines={1}><PersonName address={trade.trader_address} /></Text>
           <Text style={styles.muted}>{t(trade.side === "buy" ? "launchpad.bought" : "launchpad.sold")}</Text>
           <Text style={styles.tradeAmount}>
             {Number(trade.dhb_in).toFixed(2)} <DhbCoin size={11} />
           </Text>
         </View>
       ))}
-    </View>
+    </PageSection>
   );
 }
 
@@ -211,13 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   thumbText: { color: "rgba(255,255,255,0.6)", fontWeight: "700" },
-  card: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(0,0,0,0.6)",
-    padding: 16,
-  },
+  card: { padding: 16 },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   name: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", flexShrink: 1 },
@@ -225,61 +207,32 @@ const styles = StyleSheet.create({
   muted: { color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 2 },
   desc: { color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 17, marginTop: 6 },
   statRow: { flexDirection: "row", gap: 8, marginTop: 12 },
-  stat: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.05)" },
+  stat: { flex: 1 },
   statLabel: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   statValue: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", marginTop: 2 },
-  panel: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    // Near-black, not black: System Light turns it pale (pure black scrims stay dark).
-    backgroundColor: "rgba(9,9,11,0.6)",
-    padding: 16,
-    overflow: "hidden",
-  },
-  panelHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  panelTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   feeRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 },
   feeLabel: { color: "rgba(255,255,255,0.7)", fontSize: 12, width: 96 },
   feeTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.05)", overflow: "hidden" },
   feeFill: { height: "100%", backgroundColor: "rgba(255,255,255,0.6)" },
   feePct: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", width: 34, textAlign: "right" },
-  trendHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.10)",
-  },
-  trendTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  trendHint: { color: "rgba(255,255,255,0.6)", fontSize: 11, flexShrink: 1 },
   trendChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-    backgroundColor: "rgba(255,255,255,0.05)",
   },
-  trendRank: { color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: "700" },
+  trendRank: { color: "rgba(255,255,255,0.5)", fontSize: 11 },
   trendSymbol: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   trendVol: { flexDirection: "row", alignItems: "center", gap: 3 },
   trendVolText: { color: "rgba(255,255,255,0.5)", fontSize: 11 },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FFFFFF" },
   tradeRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 16,
     paddingVertical: 9,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: "rgba(255,255,255,0.05)",
   },
-  mono: { color: "rgba(255,255,255,0.8)", fontSize: 12, fontFamily: "monospace", flexShrink: 1 },
+  trader: { color: "rgba(255,255,255,0.8)", fontSize: 12, flexShrink: 1 },
   tradeAmount: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", marginLeft: "auto" },
 });

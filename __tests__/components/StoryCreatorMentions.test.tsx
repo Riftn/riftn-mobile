@@ -43,6 +43,14 @@ jest.mock("expo-image-picker", () => ({
 }));
 jest.mock("expo-file-system/legacy", () => ({}));
 jest.mock("../../components/ui/Icon", () => "Icon");
+jest.mock("react-native-reanimated", () => ({
+  __esModule: true,
+  default: { View: "View" },
+  useAnimatedStyle: (style: () => unknown) => style(),
+  useSharedValue: (value: unknown) => ({ value }),
+  withDelay: (_ms: number, value: unknown) => value,
+  withTiming: (value: unknown) => value,
+}));
 jest.mock("../../components/common/Avatar", () => "Avatar");
 jest.mock("../../components/common/MentionSuggestions", () => {
   const { createElement } = jest.requireActual("react");

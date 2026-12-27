@@ -24,7 +24,7 @@ export function MaintenanceScreen({ checking = false, failed = false, onRetry }:
           <Image source={require('../assets/maintenance/clock.png')} style={styles.clock} resizeMode="contain" accessible={false} />
           <Text accessibilityRole="header" style={styles.title}>{t('maintenance.title')}</Text>
           <Text style={styles.description}>{t('maintenance.description')}</Text>
-          <PrimaryButton neutral title={t(checking ? 'maintenance.checking' : 'maintenance.retry')} disabled={checking} onPress={onRetry} style={styles.button} />
+          <PrimaryButton neutral="fixed" title={t(checking ? 'maintenance.checking' : 'maintenance.retry')} disabled={checking} onPress={onRetry} style={styles.button} />
           <Text accessibilityLiveRegion="polite" style={styles.feedback}>{failed ? t('maintenance.checkFailed') : ''}</Text>
         </View>
       </ScrollView>

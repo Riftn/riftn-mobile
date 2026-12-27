@@ -19,7 +19,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { useRouteBusy } from "../context/RouteBusyContext";
-import { KitButton, PageEmpty, PageSection, PageTabs, SceneGlass } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PaneRow, PageTabs, SceneGlass } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { CoinCard, LiveActivity, TrendingBar } from "../components/Launchpad/parts";
@@ -112,10 +112,13 @@ export default function LaunchpadScreen() {
           />
         </View>
 
-        {(trendingQuery.data?.length ?? 0) > 0 && (
-          <TrendingBar tokens={trendingQuery.data ?? []} onOpen={openCoin} />
-        )}
       </View>
+
+      {(trendingQuery.data?.length ?? 0) > 0 && (
+        <View style={{ marginTop: 12 }}>
+          <TrendingBar tokens={trendingQuery.data ?? []} onOpen={openCoin} />
+        </View>
+      )}
     </View>
   );
 
@@ -143,19 +146,17 @@ export default function LaunchpadScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(x: LaunchpadToken) => x.id}
-        renderItem={wallRows(({ item }) => (
-          <View style={styles.gutter}>
+        renderItem={wallRows(({ item, index }) => (
+          <PaneRow first={index === 0} last={index === filtered.length - 1}>
+            {index > 0 && <View style={styles.line} />}
             <CoinCard token={item} onPress={() => openCoin(item.id)} />
-          </View>
+          </PaneRow>
         ), "coins")}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         ListFooterComponent={
-          <View style={[styles.gutter, { marginTop: 14 }]}>
-            <LiveActivity trades={tradesQuery.data ?? []} />
-          </View>
+          <LiveActivity trades={tradesQuery.data ?? []} />
         }
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -170,6 +171,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   tabsWrap: { flexGrow: 0 },
   gutter: { paddingHorizontal: 16, gap: 14 },
+  line: { height: StyleSheet.hairlineWidth, marginHorizontal: 16, backgroundColor: "rgba(255,255,255,0.10)" },
   heroTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800", marginTop: 6 },
   heroSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 19, marginTop: 4 },
   createBtn: {

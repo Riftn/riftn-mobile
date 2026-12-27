@@ -1548,11 +1548,11 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           onOpenList={() => setPinsOpen(true)}
         />
       )}
-      <CommunityPinsSheet visible={pinsOpen} onClose={() => setPinsOpen(false)} items={pinItems} colors={appTheme.colors} onJump={(id) => jumpToMessage(id)} />
+      <CommunityPinsSheet visible={pinsOpen} onClose={() => setPinsOpen(false)} items={pinItems} onJump={(id) => jumpToMessage(id)} />
 
       {historyError ? (
         <Pressable onPress={() => void refreshHistory()} style={styles.showMore} accessibilityRole="button">
-          <Text style={styles.showMoreText}>{t("common.failedToLoad")} — {t("common.retry")}</Text>
+          <Text style={styles.showMoreText}>{t("common.failedToLoad")} · {t("common.retry")}</Text>
         </Pressable>
       ) : null}
       {isLoading ? (

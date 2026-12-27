@@ -186,7 +186,7 @@ export function CommunityManageSheet({
       panelHeight="92%"
       maxHeight="92%"
     >
-      <View className="flex-1 bg-theme-neutrals-900">
+      <View className="flex-1">
         <View style={styles.header}>
           <View className="flex-1 pr-3">
             <Text className="text-white text-base font-semibold" numberOfLines={1}>

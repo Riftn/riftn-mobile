@@ -2,7 +2,7 @@
  * One event, opened from a card: port of dehubweb's EventDetailDrawer.
  *
  * Shows the cover (tap for full screen), date, place and details; Going /
- * Interested; who is coming; the event chat; and the share link. Gated events
+ * Interested; who is coming; and the event chat. Gated events
  * verify a Base payment before admitting the guest. Private events take requests the
  * creator approves or denies here. The creator, or a community admin with the
  * manage events right, can edit or delete.
@@ -38,7 +38,6 @@ import GeneratedEventCover from "./GeneratedEventCover";
 import { storageImageSource } from "../../libs/cdnImage";
 import { getAvatarUrl } from "../../libs/misc";
 import { appLocale, formatEventRange } from "../../libs/date.util";
-import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 import { ShareLinks } from "../../navigation/linking.config";
 import { getAccountSummaries } from "../../services/user.service";
@@ -54,6 +53,7 @@ import {
   type EventRsvp,
 } from "../../services/events.service";
 import { usePersonName } from "../../hooks/usePersonName";
+import { PersonName } from "../common/PersonName";
 import { personName } from "../../libs/person-name";
 
 
@@ -69,7 +69,6 @@ const ICON_BTN_SLOP = { top: 6, bottom: 6, left: 5, right: 5 } as const;
 const SMALL_ICON_SLOP = { top: 6, bottom: 6, left: 4, right: 4 } as const;
 const GUESTS_SLOP = { top: 10, bottom: 10, left: 8, right: 8 } as const;
 const FOOTER_BTN_SLOP = { top: 7, bottom: 7 } as const;
-const COPY_LINK_SLOP = { top: 8, bottom: 12, left: 12, right: 12 } as const;
 
 /** Somebody waiting to be let in: the request itself only carries a wallet. */
 function PendingGuest({ address }: { address: string }) {
@@ -260,14 +259,6 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     Share.share({ message: `${event.title}\n${link}` }).catch(() => {});
   };
 
-  const statusLine = isApproved
-    ? t("events.youreApproved")
-    : isPending
-      ? t("events.requestPending")
-      : isDenied
-        ? t("events.requestDenied")
-        : t("events.requestAccessToAttend");
-
   const profileById = new Map(guestProfiles.map((p) => [p.address.toLowerCase(), p]));
 
   return (
@@ -333,7 +324,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 <View style={styles.cardRow}>
                   <View style={styles.rowGap}>
                     <DhbCoin size={18} />
-                    <Text style={styles.cardTitle}>{tokenPay.on ? `${t("tokenEntry.fee")} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}` : t("events.entryFeeCoins", { count: event.gate_fee })}</Text>
+                    <Text style={styles.cardTitle}>{`${t("tokenEntry.fee")} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}`}</Text>
                   </View>
                   {isCreator ? (
                     <Text style={styles.faint}>{t("events.youAreCreator")}</Text>
@@ -366,10 +357,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 <View style={styles.cardRow}>
                   <View style={[styles.rowGap, { flex: 1 }]}>
                     <Icon name="Lock" size={15} color="#A1A1AA" />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.cardTitle}>{t("events.privateEvent")}</Text>
-                      <Text style={styles.faint}>{statusLine}</Text>
-                    </View>
+                    <Text style={styles.cardTitle}>{t("events.privateEvent")}</Text>
                   </View>
                   {isApproved ? (
                     <View style={styles.rowGap}>
@@ -430,15 +418,14 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
               </View>
             )}
 
-            <RsvpButtons
+            {canInteract && <RsvpButtons
               mine={holdsPrivatePlace || status === "going" ? "going" : status === "interested" ? "interested" : null}
               labels={{
                 going: t("events.going"),
                 interested: t("events.interested"),
               }}
               onAnswer={handleRsvp}
-              style={canInteract ? undefined : { opacity: 0.5 }}
-            />
+            />}
 
             {!!event.description && (
               <View>
@@ -469,7 +456,6 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                     ) : (
                       guestAddrs.slice(0, 100).map((addr) => {
                         const p = profileById.get(addr.toLowerCase());
-                        const name = personName(p);
                         return (
                           <Pressable
                             key={addr}
@@ -477,9 +463,9 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                             onPress={() => showUserProfile(p?.username || addr, { source: "event" })}
                             onLongPress={() => holdPerson({ ...p, address: addr }, () => showUserProfile(p?.username || addr, { source: "event" }))}
                           >
-                            <Avatar uri={p?.avatarImageUrl ? getAvatarUrl(p.avatarImageUrl, 30) : undefined} name={name} size={30} />
+                            <Avatar uri={p?.avatarImageUrl ? getAvatarUrl(p.avatarImageUrl, 30) : undefined} name={personName(p, "")} size={30} />
                             <View style={{ flex: 1 }}>
-                              <Text style={styles.cardTitle} numberOfLines={1}>{name}</Text>
+                              <Text style={styles.cardTitle} numberOfLines={1}><PersonName address={addr} person={p} /></Text>
                               {!!p?.username && <Text style={styles.faint}>@{p.username}</Text>}
                             </View>
                           </Pressable>
@@ -491,22 +477,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
               </View>
             )}
 
-            {canInteract ? (
-              <EventChat eventId={event.id} restricted={hasFee || isPrivate} />
-            ) : (
-              <View style={styles.locked}>
-                <Icon name="Lock" size={18} color="#52525B" />
-                <Text style={[styles.faint, { textAlign: "center" }]}>
-                  {isGated
-                    ? t("events.payFeeForChat")
-                    : isPending
-                      ? t("events.requestPendingReview")
-                      : isDenied
-                        ? t("events.requestWasDenied")
-                        : t("events.requestAccessForChat")}
-                </Text>
-              </View>
-            )}
+            {canInteract && <EventChat eventId={event.id} restricted={hasFee || isPrivate} />}
 
             <View style={styles.footer}>
               <Pressable
@@ -542,17 +513,6 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 </>
               )}
             </View>
-            <Pressable
-              onPress={() => {
-                copyToClipboard(link);
-                toastSuccess(t("copy.d12860c21e78", { defaultValue: "Link copied" }));
-              }}
-              style={[styles.rowGap, { alignSelf: "center" }]}
-              hitSlop={COPY_LINK_SLOP}
-            >
-              <Icon name="Link" size={12} color="#71717A" />
-              <Text style={styles.faint}>{t("copy.dbf362d4f210", { defaultValue: "Copy link" })}</Text>
-            </Pressable>
           </View>
         </ScrollView>
         </MenuViewport>
@@ -622,7 +582,6 @@ const styles = StyleSheet.create({
   smallIcon: { padding: 7, borderRadius: 10 },
   section: { color: "#fff", fontSize: 14, fontWeight: "600", marginBottom: 6 },
   desc: { color: "#A1A1AA", fontSize: 14, lineHeight: 20 },
-  locked: { alignItems: "center", gap: 8, paddingVertical: 20 },
   footer: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 12, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },
   footerBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10 },
   lightbox: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", alignItems: "center", justifyContent: "center" },

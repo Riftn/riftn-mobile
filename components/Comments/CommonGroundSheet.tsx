@@ -218,8 +218,6 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
           </View>
         )}
 
-        <Text className="text-theme-neutrals-400 text-xs">{t("conversation.commonGround.privateNote")}</Text>
-
         <View className="flex-row items-center" style={{ justifyContent: step > 1 ? "space-between" : "flex-end", gap: 8 }}>
           {step > 1 && (
             <Pressable

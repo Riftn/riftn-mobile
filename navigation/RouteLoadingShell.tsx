@@ -43,13 +43,17 @@ function PostOpening(props: { onBack: () => void; params?: object }) {
  *
  * Native-stack can animate this before evaluating the destination module.
  */
-export default function RouteLoadingShell({ onBack, profile = false, who, route }: {
+export default function RouteLoadingShell({ onBack, profile: asProfile = false, who: seed, route }: {
   onBack?: () => void;
   profile?: boolean;
   /** The profile being opened: its photo and name show at once when a card already loaded them. */
   who?: string | null;
   route?: { name?: string; params?: object };
 }) {
+  // Someone from a live's audience opens on a page of the stack, and it is their profile.
+  const guest = route?.name === 'LiveAttendeeProfile';
+  const profile = asProfile || guest;
+  const who = seed ?? (guest ? (route?.params as { identifier?: string } | undefined)?.identifier : undefined);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { pageColors, isLight, skin, theme } = useAppTheme();

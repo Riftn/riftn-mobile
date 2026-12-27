@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { optionalNativePackage } from "../libs/optionalNative";
 
@@ -35,13 +35,28 @@ export function listenForScreenshot(onCapture: () => void): () => void {
  * field, and laying a black view over the app while the screen is captured.
  * App Review rejects that under Guideline 4 as a custom take on the system
  * screenshot, so iOS keeps the normal system behaviour.
+ *
+ * Returns whether the block is on. A Modal is a window of its own on Android,
+ * and it takes the block over from the app's window only at the moment it is
+ * created: open it with `visible={visible && safe}`. Opened at once, it stayed
+ * readable in screenshots and recordings while the page behind it went black.
  */
-export function useSecureScreen(active: boolean, key: string): void {
+export function useSecureScreen(active: boolean, key: string): boolean {
+  const blocks = !!ScreenCapture && Platform.OS === "android";
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    if (!active || !ScreenCapture || Platform.OS !== "android") return;
-    ScreenCapture.preventScreenCaptureAsync(key).catch(() => {});
+    if (!active || !blocks || !ScreenCapture) return;
+    let live = true;
+    const open = () => { if (live) setOn(true); };
+    ScreenCapture.preventScreenCaptureAsync(key).catch(() => {}).then(open);
+    // Signing in must never hang on it.
+    const late = setTimeout(open, 600);
     return () => {
+      live = false;
+      clearTimeout(late);
+      setOn(false);
       ScreenCapture.allowScreenCaptureAsync(key).catch(() => {});
     };
-  }, [active, key]);
+  }, [active, blocks, key]);
+  return !blocks || on;
 }

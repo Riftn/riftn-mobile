@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, PageSection } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
@@ -36,6 +36,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { FIELD_TEXT } from "../theme/inputs";
 import { sanitizeAmountInput } from "../libs/amount-input";
 import { appLocale } from "../libs/date.util";
+import { formatCount } from "../libs/format-count";
 import { toastError, toastSuccess } from "../libs/toast";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
@@ -90,7 +91,7 @@ function TradePanel({ token }: { token: LaunchpadToken }) {
       : t(side === "buy" ? "launchpad.buySymbol" : "launchpad.sellSymbol", { symbol: token.symbol });
 
   return (
-    <View style={styles.panel}>
+    <PageSection>
       <View style={styles.segment}>
         {(["buy", "sell"] as const).map((s) => {
           const active = side === s;
@@ -135,7 +136,7 @@ function TradePanel({ token }: { token: LaunchpadToken }) {
         <Text style={[styles.tradeText, (closed || busy) && styles.tradeTextDisabled]}>{label}</Text>
       </Pressable>
       <Text style={styles.note}>{t("launchpad.mockTradeNote")}</Text>
-    </View>
+    </PageSection>
   );
 }
 
@@ -192,9 +193,9 @@ export default function LaunchpadCoinScreen() {
   } else {
     const target = Number(token.graduation_target_usd) || 42000;
     body = (
-      <View style={{ gap: 14 }}>
-        {/* Header */}
-        <View style={[styles.panel, styles.headRow]}>
+      <View>
+        <PageSection>
+          <View style={styles.headRow}>
           <CoinThumb token={token} size={64} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.coinName} numberOfLines={2}>
@@ -204,62 +205,58 @@ export default function LaunchpadCoinScreen() {
               {`${t("launchpad.byCreator", { creator: creatorName })} · ${chainLabel(token.chain_id)}`}
             </Text>
           </View>
-          <BondingCurveProgress progressBps={token.progress_bps} size={64} />
-        </View>
+            <BondingCurveProgress progressBps={token.progress_bps} size={64} />
+          </View>
+          <View style={styles.banner}>
+            <Text style={styles.bannerText}>
+              {t("launchpad.mcapToGraduation", { current: fmtUsd(token.market_cap_usd), target: fmtUsd(target) })}
+            </Text>
+            {STATUS_KEYS[token.status] ? <Text style={styles.bannerStatus}>{t(STATUS_KEYS[token.status])}</Text> : null}
+          </View>
+        </PageSection>
 
-        {/* Graduation */}
-        <View style={styles.banner}>
-          <Text style={styles.bannerText}>
-            {t("launchpad.mcapToGraduation", { current: fmtUsd(token.market_cap_usd), target: fmtUsd(target) })}
-          </Text>
-          <Text style={styles.bannerStatus}>{t(STATUS_KEYS[token.status] ?? "launchpad.statusBonding")}</Text>
-        </View>
-
-        {/* Price bars */}
-        <View style={[styles.panel, styles.chart]}>
-          {bars.length === 0 ? (
-            <Text style={styles.chartEmpty}>{t("launchpad.chartAfterFirstTrade")}</Text>
-          ) : (
-            bars.map((b) => (
-              <View key={b.id} style={[styles.bar, { height: `${b.height}%`, opacity: b.opacity }]} />
-            ))
-          )}
-        </View>
+        {bars.length > 0 && (
+          <PageSection>
+            <View style={styles.chart}>
+              {bars.map((b) => (
+                <View key={b.id} style={[styles.bar, { height: `${b.height}%`, opacity: b.opacity }]} />
+              ))}
+            </View>
+          </PageSection>
+        )}
 
         {!!token.description && (
-          <View style={styles.panel}>
+          <PageSection>
             <Text style={styles.description}>{token.description}</Text>
-          </View>
+          </PageSection>
         )}
 
         {DIGITAL_PURCHASES_ENABLED && <TradePanel token={token} />}
 
-        <View style={[styles.panel, { gap: 8 }]}>
+        <PageSection>
           <Row k={t("launchpad.marketCap")} v={fmtUsd(token.market_cap_usd)} />
           <Row k={t("launchpad.volume24h")} v={fmtUsd(token.volume_24h)} />
           <Row
             k={t("launchpad.supplySold")}
-            v={Math.floor(Number(token.supply_sold) || 0).toLocaleString(appLocale())}
+            v={formatCount(Math.floor(Number(token.supply_sold) || 0))}
           />
           <Row
             k={t("launchpad.curve")}
             v={t(CURVE_KEYS[token.curve_type ?? "standard"] ?? "launchpad.curveStandard")}
           />
           <Row k={t("launchpad.pair")} v={tokenLabel()} />
-        </View>
+        </PageSection>
 
         <FeeBreakdown />
 
-        {/* Recent trades */}
-        <View style={[styles.panel, { padding: 0 }]}>
-          <Text style={styles.tradesHead}>{t("launchpad.recentTrades")}</Text>
-          {trades.length === 0 && <Text style={[styles.muted, { padding: 16 }]}>{t("launchpad.noTrades")}</Text>}
-          {trades.map((trade) => (
-            <View key={trade.id} style={styles.tradeRow}>
+        <PageSection title={t("launchpad.recentTrades")}>
+          {trades.length === 0 && <Text style={styles.muted}>{t("launchpad.noTrades")}</Text>}
+          {trades.map((trade, i) => (
+            <View key={trade.id} style={[styles.tradeRow, i === 0 && { borderTopWidth: 0 }]}>
               <Text style={[styles.tradeCell, trade.side !== "buy" && styles.tradeSell]}>
                 {t(trade.side === "buy" ? "launchpad.sideBuy" : "launchpad.sideSell")}
               </Text>
-              <Text style={[styles.tradeCell, styles.mono]} numberOfLines={1}>
+              <Text style={[styles.tradeCell, styles.trader]} numberOfLines={1}>
                 <PersonName address={trade.trader_address} />
               </Text>
               <Text style={[styles.tradeCell, { textAlign: "right" }]}>
@@ -270,7 +267,7 @@ export default function LaunchpadCoinScreen() {
               </Text>
             </View>
           ))}
-        </View>
+        </PageSection>
       </View>
     );
   }
@@ -280,7 +277,7 @@ export default function LaunchpadCoinScreen() {
       <ScreenHeader title={token ? `$${token.symbol}` : t("launchpad.title")} subtitle={token?.name} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
@@ -295,14 +292,6 @@ export default function LaunchpadCoinScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  panel: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(0,0,0,0.6)",
-    padding: 16,
-    overflow: "hidden",
-  },
   headRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   coinName: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
   coinSymbol: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontWeight: "500" },
@@ -312,17 +301,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    marginTop: 14,
   },
   bannerText: { color: "rgba(255,255,255,0.7)", fontSize: 12, flex: 1 },
   bannerStatus: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  chart: { height: 200, flexDirection: "row", alignItems: "flex-end", gap: 3 },
-  chartEmpty: { flex: 1, alignSelf: "center", textAlign: "center", color: "rgba(255,255,255,0.4)", fontSize: 13 },
+  chart: { height: 168, flexDirection: "row", alignItems: "flex-end", gap: 3 },
   bar: { flex: 1, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.6)" },
   description: { color: "rgba(255,255,255,0.8)", fontSize: 14, lineHeight: 20 },
   segment: {
@@ -372,22 +355,12 @@ const styles = StyleSheet.create({
   tradeText: { color: "#000000", fontSize: 15, fontWeight: "700" },
   tradeTextDisabled: { color: "rgba(255,255,255,0.6)" },
   note: { color: "rgba(255,255,255,0.6)", fontSize: 11, textAlign: "center", marginTop: 10 },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+  row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4 },
   rowKey: { color: "rgba(255,255,255,0.5)", fontSize: 14 },
   rowValue: { color: "#FFFFFF", fontSize: 14, textTransform: "capitalize" },
-  tradesHead: {
-    color: "rgba(255,255,255,0.8)",
-    fontSize: 12,
-    fontWeight: "600",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.10)",
-  },
   tradeRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
     paddingVertical: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: "rgba(255,255,255,0.05)",
@@ -395,5 +368,5 @@ const styles = StyleSheet.create({
   tradeCell: { flex: 1, color: "#FFFFFF", fontSize: 12 },
   tradeSell: { color: "rgba(255,255,255,0.6)" },
   tradeTime: { color: "rgba(255,255,255,0.5)", textAlign: "right" },
-  mono: { color: "rgba(255,255,255,0.7)", fontFamily: "monospace" },
+  trader: { color: "rgba(255,255,255,0.7)" },
 });

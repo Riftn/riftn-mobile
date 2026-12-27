@@ -20,6 +20,7 @@ import { useFocusedInterval } from "../../hooks/useFocusedInterval";
 import { PersonName } from "../../components/common/PersonName";
 import { cdnImage } from "../../libs/cdnImage";
 import SmartImage from "../common/SmartImage";
+import { KitButton, PageSection } from "../page/PageKit";
 
 const money = (amount: number) => amount.toLocaleString(undefined, { maximumFractionDigits: amount >= 100 ? 0 : 2 });
 
@@ -37,20 +38,23 @@ function useNow() {
 const Stats = memo(function Stats({ stats }: { stats: MarketStats }) {
   const { t } = useTranslation();
   const cells = [
-    [t("collect.statSales", { defaultValue: "Sales this week" }), formatCount(stats.sales)],
-    [t("collect.statVolume"), stats.volume.length ? stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${ppvTokenLabel(v.symbol)}`).join("\n") : "0"],
-    [t("collect.statAuctions", { defaultValue: "Live auctions" }), formatCount(stats.liveAuctions)],
-    [t("collect.statCollectors", { defaultValue: "Collectors" }), formatCount(stats.collectors)],
-  ];
+    [t("collect.statSales", { defaultValue: "Sales this week" }), stats.sales && formatCount(stats.sales)],
+    [t("collect.statVolume"), stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${ppvTokenLabel(v.symbol)}`).join("\n")],
+    [t("collect.statAuctions", { defaultValue: "Live auctions" }), stats.liveAuctions && formatCount(stats.liveAuctions)],
+    [t("collect.statCollectors", { defaultValue: "Collectors" }), stats.collectors && formatCount(stats.collectors)],
+  ].filter(([, value]) => value);
+  if (!cells.length) return null;
   return (
-    <View style={styles.statsGrid}>
-      {cells.map(([label, value]) => (
-        <View key={label} style={styles.stat}>
-          <Text style={styles.faint} numberOfLines={1}>{label}</Text>
-          <Text style={styles.statValue}>{value}</Text>
-        </View>
-      ))}
-    </View>
+    <PageSection>
+      <View style={styles.statsGrid}>
+        {cells.map(([label, value]) => (
+          <View key={label} style={styles.stat}>
+            <Text style={styles.faint} numberOfLines={1}>{label}</Text>
+            <Text style={styles.statValue}>{value}</Text>
+          </View>
+        ))}
+      </View>
+    </PageSection>
   );
 });
 
@@ -123,13 +127,11 @@ const PutForward = memo(function PutForward() {
   };
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{t("collect.putForwardTitle", { defaultValue: "Get your post in the next drop" })}</Text>
+    <PageSection title={t("collect.putForwardTitle", { defaultValue: "Get your post in the next drop" })}>
+      <View style={styles.stack}>
       <Text style={styles.muted}>{t("collect.putForwardBody", { defaultValue: "Pick one of your minted posts. Each Monday we choose what goes in the drop." })}</Text>
       {!open ? (
-        <Pressable onPress={() => setOpen(true)} style={styles.btnQuiet} accessibilityRole="button">
-          <Text style={styles.btnQuietText}>{t("collect.putForward", { defaultValue: "Put a post forward" })}</Text>
-        </Pressable>
+        <KitButton label={t("collect.putForward", { defaultValue: "Put a post forward" })} onPress={() => setOpen(true)} style={{ alignSelf: "flex-start" }} />
       ) : posts.isLoading ? (
         <ActivityIndicator color="#fff" />
       ) : minted.length ? (
@@ -158,7 +160,8 @@ const PutForward = memo(function PutForward() {
       ) : (
         <Text style={styles.muted}>{t("collect.noMinted", { defaultValue: "Mint a post first, then you can put it forward." })}</Text>
       )}
-    </View>
+      </View>
+    </PageSection>
   );
 });
 
@@ -181,14 +184,11 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
     <ScrollView contentContainerStyle={styles.body} testID="drops-tab">
       {stats.data ? <Stats stats={stats.data} /> : null}
 
-      <View style={styles.section}>
-        <View style={styles.head}>
-          <View style={{ flex: 1 }}>
-            {d ? <Text style={styles.eyebrow}>{t("collect.dropNumber", { n: d.number, defaultValue: "Drop {{n}}" })}</Text> : null}
-            <Text style={styles.sectionTitle}>{d?.title || t("collect.thisWeek", { defaultValue: "This week's drop" })}</Text>
-          </View>
-          {d && next > 0 ? <Text style={styles.faint}>{t("collect.nextDropIn", { time: timeLeft(next), defaultValue: "Next drop in {{time}}" })}</Text> : null}
-        </View>
+      <PageSection
+        eyebrow={d ? t("collect.dropNumber", { n: d.number, defaultValue: "Drop {{n}}" }) : undefined}
+        title={d?.title || t("collect.thisWeek", { defaultValue: "This week's drop" })}
+        action={d && next > 0 ? <Text style={styles.faint}>{t("collect.nextDropIn", { time: timeLeft(next), defaultValue: "Next drop in {{time}}" })}</Text> : null}
+      >
         {drop.isLoading ? (
           <PageContentSkeleton section shape="tiles" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : d?.items.length ? (
@@ -204,31 +204,29 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
             <Text style={styles.name}>{t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })}</Text>
           </View>
         )}
-      </View>
+      </PageSection>
 
       {live.length ? (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("collect.statAuctions", { defaultValue: "Live auctions" })}</Text>
+        <PageSection title={t("collect.statAuctions", { defaultValue: "Live auctions" })}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {live.map((a) => {
               const left = Date.parse(a.endsAt) - now;
               return <AuctionCard key={a.id} auction={a} timeLabel={left > 0 ? timeLeft(left) : null} onOpen={openAuction} />;
             })}
           </ScrollView>
-        </View>
+        </PageSection>
       ) : null}
 
       {stats.data?.topSellers.length ? (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("collect.topSellers", { defaultValue: "Top sellers this week" })}</Text>
+        <PageSection title={t("collect.topSellers", { defaultValue: "Top sellers this week" })}>
           {stats.data.topSellers.slice(0, 5).map((s, i) => (
-            <View key={s.address} style={styles.applyRow}>
+            <View key={s.address} style={[styles.applyRow, i === 0 && styles.firstRow]}>
               <Text style={[styles.faint, { width: 16 }]}>{i + 1}</Text>
               <Text style={[styles.name, { flex: 1 }]} numberOfLines={1}><PersonName handle address={s.address} person={s.profile} /></Text>
               <Text style={styles.muted}>{t("collect.nSales", { n: formatCount(s.sales), defaultValue: "{{n}} sales" })}</Text>
             </View>
           ))}
-        </View>
+        </PageSection>
       ) : null}
 
       {signedIn ? <PutForward /> : null}
@@ -237,14 +235,12 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
 }
 
 const styles = StyleSheet.create({
-  body: { padding: 8, gap: 12, paddingBottom: 120 },
-  statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  stat: { flexBasis: "48%", flexGrow: 1, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
+  body: { paddingTop: 8, paddingBottom: 120 },
+  stack: { gap: 10 },
+  firstRow: { borderTopWidth: 0, paddingTop: 0 },
+  statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  stat: { width: "47%" },
   statValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", marginTop: 2 },
-  section: { backgroundColor: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", borderWidth: 1, borderRadius: 14, padding: 14, gap: 10 },
-  head: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  eyebrow: { color: "#808089", fontSize: 12, fontWeight: "600" },
-  sectionTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 },
   gridCell: { width: "50%", padding: 4 },
   card: { borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
@@ -256,7 +252,6 @@ const styles = StyleSheet.create({
   faint: { color: "rgba(255,255,255,0.45)", fontSize: 12 },
   ok: { color: "#6EE7B7", fontSize: 12 },
   applyRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)" },
-  btnQuiet: { alignSelf: "flex-start", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.1)" },
   btnQuietSmall: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.1)" },
   btnQuietText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
 });
