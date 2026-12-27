@@ -69,7 +69,8 @@ export interface GiftQuote {
 
 export interface GiftResult { giftId: string; status: string; count: number; granted: number }
 
-export type GiftTarget = { recipient: string } | { count: number; streamId: string };
+export type GiftTarget = ({ recipient: string } | { count: number; streamId: string }) &
+  { paymentMethod?: string; expectedUnitMicros?: number; expectedDuration?: number };
 
 const unwrap = (res: any) => {
   const body = res?.data ?? res;

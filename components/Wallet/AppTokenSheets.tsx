@@ -6,7 +6,9 @@ import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, Scro
 import Animated, { Easing, FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Switch } from "react-native";
+import { getMySubscriptions, setSubscriptionRenewal, type Subscription } from "../../services/subscription.service";
 import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { DhbCoin } from "../common/DhbCoin";
@@ -303,6 +305,29 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void; onSend?: () => void }> = ({ open, onClose, onSend }) => {
   const { t } = useTranslation();
   const { data, isLoading, refetch } = useAppTokens(open);
+  const user = useUser();
+  const wallet = user?.walletAddress || user?.address;
+  const [savingRenewal, setSavingRenewal] = useState(false);
+  const [renewalFailed, setRenewalFailed] = useState(false);
+  const renewals = useQuery({
+    queryKey: ["subscription-renewals", wallet],
+    queryFn: getMySubscriptions,
+    enabled: open && !!wallet,
+    retry: false,
+  });
+  const changeRenewal = async (sub: Subscription) => {
+    setSavingRenewal(true);
+    setRenewalFailed(false);
+    try {
+      const saved = await setSubscriptionRenewal(sub, !sub.autoRenew);
+      if (saved.autoRenew !== !sub.autoRenew) setRenewalFailed(true);
+    } catch {
+      setRenewalFailed(true);
+    } finally {
+      await renewals.refetch();
+      setSavingRenewal(false);
+    }
+  };
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="p-5 gap-4">
@@ -320,6 +345,19 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
           </TouchableOpacity>
         )}
         {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
+        {renewals.data?.filter(s => s.isActive && s.renewalTokens && s.renewalMonths).map(sub => (
+          <View key={sub.id} className="flex-row items-center gap-3">
+            <View className="flex-1">
+              <Text className="text-white">{sub.plan?.name} · {new Date(sub.endDate).toLocaleDateString()}</Text>
+              <Text className="text-white/75">{t("subscriptions.renewEvery", {
+                amount: fmt(sub.renewalTokens!), days: sub.renewalMonths === 12 ? 365 : sub.renewalMonths! * 30,
+              })}</Text>
+            </View>
+            <Switch value={!!sub.autoRenew} disabled={savingRenewal}
+              accessibilityLabel={t("subscriptions.renewSetting")} onValueChange={() => void changeRenewal(sub)} />
+          </View>
+        ))}
+        {(renewalFailed || renewals.isError) && <Text className="text-white">{t("subscriptions.renewError")}</Text>}
         <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>

@@ -65,6 +65,8 @@ export interface Subscription {
   isLifetime?: boolean;
   chainId?: number;
   autoRenew?: boolean;
+  renewalTokens?: number;
+  renewalMonths?: number;
   transactionHash?: string;
   createdAt?: string;
 }
@@ -81,7 +83,7 @@ export interface SubscriptionIntent {
   price: number;
   currency: string;
   decimals?: number;
-  settlementMode?: "onchain_usdt" | "dhb_custody";
+  settlementMode?: "onchain_usdt" | "dhb_custody" | "app_tokens";
   dhbToken?: string;
   treasuryAddress?: string;
   dhbAmount?: number;
@@ -283,17 +285,26 @@ export async function updatePlan(
 export async function buyPlan(
   planId: string,
   chainId?: number,
+  withTokens = false,
 ): Promise<SubscriptionIntent | undefined> {
   const res = await apiClient.post<Envelope<SubscriptionIntent>>("/plan/buy", {
     planId,
+    ...(withTokens ? { paymentMethod: "app_tokens" } : {}),
     ...(chainId ? { chainId } : {}),
   });
   return unwrap<SubscriptionIntent>(res, "data", "subscription");
 }
 
 /** Pay for the checkout `buyPlan` opened from the token balance. A retry never charges twice. */
-export async function payPlanWithTokens(subId: string): Promise<void> {
-  await apiClient.post("/plan/buy/tokens", { subId }, { isAuthRequired: true });
+export async function payPlanWithTokens(subId: string, autoRenew = false): Promise<void> {
+  const result = await apiClient.post<{ active: boolean }>("/plan/buy/tokens", { subId, autoRenew }, { isAuthRequired: true });
+  if (!result?.active) throw Object.assign(new Error("Subscription expired"), { code: "PRICE_CHANGED" });
+}
+
+export function setSubscriptionRenewal(sub: Subscription, enabled: boolean) {
+  return apiClient.post<{ autoRenew: boolean }>("/subscription/renewal", {
+    subId: sub.id, enabled, tokens: sub.renewalTokens, months: sub.renewalMonths,
+  }, { isAuthRequired: true });
 }
 
 /** Tell the API a plan is now listed on chain, so it can verify and publish it. */
