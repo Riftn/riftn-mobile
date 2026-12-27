@@ -1,0 +1,13 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+-w0 | link https://riftn.com/app ; wait 5
+e01-pop76-83 | link https://riftn.com/app?sheets=76-83 ; wait 39
+-w1 | link https://riftn.com/app ; wait 5
+e02-pop83-90 | link https://riftn.com/app?sheets=83-90 ; wait 39
+-w2 | link https://riftn.com/app ; wait 5
+e03-pop90-94 | link https://riftn.com/app?sheets=90-94 ; wait 24
+-h0 | link https://riftn.com/app ; wait 7
+e04-golive | link https://riftn.com/app/golive ; wait 14 ; shot golive ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 7
+e05-assistant | link https://riftn.com/app/assistant ; wait 13 ; shot assistant ; xy 360 1330 ; wait 4 ; shot assistantkeys ; back ; wait 3 ; back ; wait 4
+-h2 | link https://riftn.com/app ; wait 7
+e06-multi | link https://riftn.com/app/settings?tab=multipost ; wait 14 ; shot multi ; swipe 360 1200 360 500 300 ; wait 3 ; shot multi2

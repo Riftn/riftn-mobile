@@ -1,0 +1,15 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+-w0 | link https://riftn.com/app ; wait 5
+a01-pop0-7 | link https://riftn.com/app?sheets=0-7 ; wait 39
+-w1 | link https://riftn.com/app ; wait 5
+a02-pop7-14 | link https://riftn.com/app?sheets=7-14 ; wait 39
+-w2 | link https://riftn.com/app ; wait 5
+a03-pop14-19 | link https://riftn.com/app?sheets=14-19 ; wait 29
+-h0 | link https://riftn.com/app ; wait 7
+a04-looks1 | link https://riftn.com/app?looks=2-12 ; wait 61
+-h2 | link https://riftn.com/app ; wait 7
+a06-looks2 | link https://riftn.com/app?looks=12-21 ; wait 56
+-h3 | link https://riftn.com/app ; wait 7
+a07-street | link https://riftn.com/arcade ; wait 3 ; shot streetwait ; wait 14 ; back ; wait 5
+-h4 | link https://riftn.com/app ; wait 7
+a08-poll | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Add to your message ; wait 4 ; xy 446 1210 ; wait 5 ; shot poll ; xy 360 900 ; wait 4 ; shot pollkeys ; back ; wait 3 ; back ; wait 4

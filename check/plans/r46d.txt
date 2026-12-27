@@ -1,0 +1,13 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+-w0 | link https://riftn.com/app ; wait 5
+d01-pop57-64 | link https://riftn.com/app?sheets=57-64 ; wait 39
+-w1 | link https://riftn.com/app ; wait 5
+d02-pop64-71 | link https://riftn.com/app?sheets=64-71 ; wait 39
+-w2 | link https://riftn.com/app ; wait 5
+d03-pop71-76 | link https://riftn.com/app?sheets=71-76 ; wait 29
+-h0 | link https://riftn.com/app ; wait 7
+d04-flow | link https://riftn.com/creator/flow ; wait 13 ; tap New flow ; wait 6 ; shot flownew ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 7
+d05-queue | link https://riftn.com/app/uploads ; wait 12 ; shot uploads ; back ; wait 4
+-h2 | link https://riftn.com/app ; wait 7
+d06-language | link https://riftn.com/app/settings ; wait 14 ; xy 284 100 ; wait 6 ; tap Language ; wait 6 ; shot language ; tap Dansk ; wait 9 ; shot danish

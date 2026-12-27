@@ -1,0 +1,13 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+-w0 | link https://riftn.com/app ; wait 5
+f01-pop94-101 | link https://riftn.com/app?sheets=94-101 ; wait 39
+-w1 | link https://riftn.com/app ; wait 5
+f02-pop101-108 | link https://riftn.com/app?sheets=101-108 ; wait 39
+-w2 | link https://riftn.com/app ; wait 5
+f03-pop108-112 | link https://riftn.com/app?sheets=108-112 ; wait 24
+-h0 | link https://riftn.com/app ; wait 7
+f04-nft | link https://riftn.com/app/fractions ; wait 13 ; tap Create ; wait 7 ; shot nftcreate ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 7
+f05-square | link https://riftn.com/arcade ; wait 14 ; shot street ; xy 360 800 ; wait 9 ; shot square ; back ; wait 5
+-h2 | link https://riftn.com/app ; wait 7
+f06-agents | link https://riftn.com/app/agents ; wait 12 ; tap Check follower growth ; wait 5 ; shot growth ; tap Voice, permissions and news ; wait 5 ; tap New task from a template ; wait 5 ; shot task

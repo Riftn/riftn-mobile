@@ -1,0 +1,15 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+-w0 | link https://riftn.com/app ; wait 5
+b01-pop19-26 | link https://riftn.com/app?sheets=19-26 ; wait 39
+-w1 | link https://riftn.com/app ; wait 5
+b02-pop26-33 | link https://riftn.com/app?sheets=26-33 ; wait 39
+-w2 | link https://riftn.com/app ; wait 5
+b03-pop33-38 | link https://riftn.com/app?sheets=33-38 ; wait 29
+-h0 | link https://riftn.com/app ; wait 7
+b04-toasts | link https://riftn.com/app?toasts=1 ; wait 20
+-h1 | link https://riftn.com/app ; wait 7
+b05-files | link https://riftn.com/app/files ; wait 12 ; tap All ; wait 5 ; tap Starred ; wait 5 ; tap All ; wait 4 ; shot files
+-h2 | link https://riftn.com/app ; wait 7
+b06-article | link https://riftn.com/app ; wait 8 ; xy 360 1412 ; wait 6 ; tap Article ; wait 6 ; shot article ; xy 360 700 ; wait 5 ; shot articlekeys ; back ; wait 3 ; back ; wait 4
+-h3 | link https://riftn.com/app ; wait 7
+b07-teamup | link https://riftn.com/app/superpowers ; wait 12 ; tap Team up ; wait 7 ; shot teamup ; back ; wait 4
