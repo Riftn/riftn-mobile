@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
@@ -76,6 +76,7 @@ function Label({ children }: { children: React.ReactNode }) {
 const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = null, onClose }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [tab, setTab] = useState<Tab>("scenes");
 
   const tabLabel = (id: Tab) =>
@@ -99,9 +100,10 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
         accessibilityRole="button"
         accessibilityLabel={t("common.close")}
       />
+      {/* One height for every tab: the drawer used to jump as you went through them. */}
       <DraggableSheet onPullClose={onClose} headerHeight={52}
         className="overflow-hidden rounded-t-[20px] px-4 pt-4"
-        style={{ paddingBottom: Math.max(32, insets.bottom + 16), maxHeight: "70%" }}
+        style={{ paddingBottom: Math.max(32, insets.bottom + 16), height: Math.round(height * 0.5) }}
       >
         <SheetGlass />
         <View className="flex-row items-center justify-between mb-3">
@@ -137,7 +139,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
           })}
         </View>
 
-        <SheetScrollView showsVerticalScrollIndicator={false}>
+        <SheetScrollView key={tab} style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
           {tab === "scenes" ? <ScenesPanel studio={studio} /> : null}
           {tab === "background" ? <BackgroundPanel studio={studio} /> : null}
           {tab === "sources" ? <SourcesPanel studio={studio} /> : null}

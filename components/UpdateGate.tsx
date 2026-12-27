@@ -16,13 +16,12 @@
  *   - below min_version: a prompt that cannot be dismissed.
  */
 import React, { useEffect, useState } from "react";
-import { Linking, Platform, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Platform, Text, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Application from "expo-application";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "./ui/GlassModal";
-import { theme } from "../theme";
+import { KitButton } from "./page/PageKit";
 import { supabase } from "../services/supabase";
 import { APP_STORE_LINK, GOOGLE_PLAY_LINK } from "../config/links";
 import { updateMode, type UpdateMode } from "../libs/app-version";
@@ -71,42 +70,19 @@ export default function UpdateGate() {
       visible={!!mode}
       onClose={putOff}
       presentation="center"
-      blurIntensity={80}
+      surface="theme"
       dismissible={mode !== "required"}
     >
-      <View className="rounded-xl p-6 mx-6">
-        <View className="items-center mb-4">
-          <View className="bg-theme-accent/10 rounded-2xl p-4">
-            <Ionicons name="arrow-up-circle-outline" size={48} color={theme.colors.accent} />
-          </View>
+      <View style={{ padding: 20, gap: 16 }}>
+        <View style={{ gap: 6 }}>
+          <Text className="text-white text-lg font-bold">{t("updateGate.title")}</Text>
+          <Text className="text-theme-neutrals-400 text-sm leading-5">
+            {mode === "required" ? t("updateGate.requiredBody") : t("updateGate.recommendedBody")}
+          </Text>
         </View>
-
-        <Text className="text-white text-2xl font-bold text-center mb-2">{t("updateGate.title")}</Text>
-
-        <Text className="text-theme-neutrals-400 text-sm text-center mb-6">
-          {mode === "required" ? t("updateGate.requiredBody") : t("updateGate.recommendedBody")}
-        </Text>
-
-        <View className="gap-3">
-          <TouchableOpacity
-            onPress={() => Linking.openURL(storeUrl).catch(() => undefined)}
-            className="bg-theme-accent rounded-xl py-3 px-6 items-center"
-            activeOpacity={0.8}
-            accessibilityRole="button"
-          >
-            <Text className="text-theme-accent-foreground text-base font-semibold">{t("updateGate.update")}</Text>
-          </TouchableOpacity>
-
-          {mode === "recommended" ? (
-            <TouchableOpacity
-              onPress={putOff}
-              className="py-3 px-6 items-center"
-              activeOpacity={0.7}
-              accessibilityRole="button"
-            >
-              <Text className="text-theme-neutrals-400 text-base">{t("ppv.notNow")}</Text>
-            </TouchableOpacity>
-          ) : null}
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {mode === "recommended" ? <KitButton fit style={{ flex: 1 }} variant="quiet" label={t("ppv.notNow")} onPress={putOff} /> : null}
+          <KitButton fit style={{ flex: 1 }} label={t("updateGate.update")} onPress={() => { Linking.openURL(storeUrl).catch(() => undefined); }} />
         </View>
       </View>
     </GlassModal>

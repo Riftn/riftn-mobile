@@ -208,6 +208,9 @@ function arcadeListingSlug(game: { slug: string } | { screen: ScreenNames }): st
   return game.screen.toLowerCase();
 }
 
+/** The games whose maker can ask tokens for a start. */
+const PRICED = ["okey", "gratitude", "spend", "chestard"];
+
 const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
@@ -286,6 +289,14 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
+  const priceOf = (slug: string | null) => {
+    const known = listings.data?.prices;
+    if (slug && PRICED.includes(slug) && !known) return null;
+    const rule = slug ? known?.[slug] : undefined;
+    if (!rule?.price) return t("arcade.price", { price: t("arcade.priceFree") });
+    const tokens = t("arcade.priceTokens", { amount: rule.price.toLocaleString() });
+    return t("arcade.price", { price: rule.mode === "daily" && rule.free ? t("arcade.priceAfterFree", { free: formatCount(rule.free), tokens }) : tokens });
+  };
   const changeListing = useMutation({
     mutationFn: ({ slug, hidden }: { slug: string; hidden: boolean }) => setArcadeListing(slug, hidden),
     onSuccess: async ({ slug, hidden }) => {
@@ -364,7 +375,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
           });
           const profile = group.username ? profiles.find((entry) => entry.username?.toLowerCase() === group.username) : undefined;
           const name = profile?.displayName?.trim() || group.name || (
-            group.id === "riftn" ? t("arcade.riftnOriginals") : t("arcade.otherGames")
+            group.id === "riftn" ? "Riftn" : t("arcade.otherGames")
           );
           const avatarUrl = profile?.avatarImageUrl ? getAvatarUrl(profile.avatarImageUrl, 32) : group.avatarUrl;
           const { username, profileUrl } = group;
@@ -374,7 +385,10 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
           const identity = (
             <>
               <Avatar uri={avatarUrl === "default-avatar" ? undefined : avatarUrl} name={name.replace(/^@/, "")} size={32} />
-              <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>{name}</Text>
+              <View style={styles.creatorWords}>
+                <Text className="text-theme-neutrals-400" style={[styles.createdBy, onScene]} numberOfLines={1}>{t("arcade.createdBy")}</Text>
+                <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>{name}</Text>
+              </View>
             </>
           );
 
@@ -384,7 +398,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
                 {openProfile ? (
                   <Pressable
                     accessibilityRole="link"
-                    accessibilityLabel={name}
+                    accessibilityLabel={`${t("arcade.createdBy")} ${name}`}
                     onPress={openProfile}
                     style={({ pressed }) => [styles.creatorIdentity, pressed && styles.cardPressed]}
                   >
@@ -410,6 +424,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
                   const slug = arcadeListingSlug(game);
                   const canEdit = slug !== null && listings.data?.editable.includes(slug);
                   const hidden = slug !== null && Boolean(listings.data?.hidden.includes(slug));
+                  const price = priceOf(slug);
                   const loading = changeListing.isPending && changeListing.variables?.slug === slug;
                   const action = t(hidden ? "arcade.showListing" : "arcade.hideListing");
                   return (
@@ -444,6 +459,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
                           </View>
                         </Pressable>
                       )}
+                      {price && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={2}>{price}</Text>}
                       {canEdit && slug && <ArcadePricing slug={slug} />}
                       {canEdit && (
                         <PrimaryButton
@@ -590,6 +606,9 @@ const styles = StyleSheet.create({
   creatorHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, marginBottom: 8, gap: 12 },
   creatorIdentity: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   creatorName: { flexShrink: 1, fontSize: 14, fontWeight: "600" },
+  creatorWords: { flexShrink: 1 },
+  createdBy: { fontSize: 11, lineHeight: 15 },
+  price: { fontSize: 12, lineHeight: 16, fontWeight: "600", paddingHorizontal: 12 },
   gameCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
   // Every card of a shelf is as tall as its tallest, its buttons on one line.
   creatorGames: { paddingHorizontal: 8, gap: 8, alignItems: "stretch" },

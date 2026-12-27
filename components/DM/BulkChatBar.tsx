@@ -4,24 +4,18 @@
  * read (or unread), send one reply to all of them, or delete. Same actions and
  * copy as the website's BulkChatBar.
  */
-import React, { memo, useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import React, { memo, useState } from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import Icon from "../ui/Icon";
 import ThemeSurface from "../ui/ThemeSurface";
 import { FIELD_TEXT } from "../../theme/inputs";
-import KeyboardSpace from "../ui/KeyboardSpace";
+import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
+import { useRiseFocus } from "../../hooks/useRiseFocus";
 
 interface Props {
   count: number;
@@ -46,9 +40,11 @@ const INK = "#F4F4F5";
 const MUTED = "#A1A1AA";
 const DANGER = "#F87171";
 
-function BarButton({ icon, label, onPress, disabled, color = INK, testID }: {
+function BarButton({ icon, label, name = label, onPress, disabled, color = INK, testID }: {
   icon: string;
   label: string;
+  /** What a screen reader says, where the short word under the icon isn't enough. */
+  name?: string;
   onPress: () => void;
   disabled?: boolean;
   color?: string;
@@ -59,7 +55,7 @@ function BarButton({ icon, label, onPress, disabled, color = INK, testID }: {
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={name}
       accessibilityState={{ disabled: !!disabled }}
       testID={testID}
       style={({ pressed }) => ({ flex: 1, opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
@@ -110,7 +106,8 @@ function BulkChatBarComponent({ count, deletableCount, allUnread, onToggleUnread
           <View style={{ flexDirection: "row", gap: 4 }}>
             <BarButton
               icon={allUnread ? "MailOpen" : "Mail"}
-              label={allUnread ? t("chatBulk.read", { defaultValue: "Mark read" }) : t("chatBulk.unread", { defaultValue: "Mark unread" })}
+              label={allUnread ? t("chatBulk.readShort") : t("chatBulk.unreadShort")}
+              name={allUnread ? t("chatBulk.read") : t("chatBulk.unread")}
               onPress={onToggleUnread}
               disabled={none}
               testID="chat-bulk-unread"
@@ -159,12 +156,7 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
   const { t } = useTranslation();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const boxRef = useRef<TextInput>(null);
-  useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => boxRef.current?.focus(), 120);
-    return () => clearTimeout(id);
-  }, [open]);
+  const focus = useRiseFocus();
 
   const send = async () => {
     const body = text.trim();
@@ -181,66 +173,42 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
     }
   };
 
-  if (!open) return null;
-  const canSend = !!text.trim() && !sending;
-
   return (
-    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => { if (!sending) onClose(); }}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", paddingHorizontal: 20 }} onPress={() => { if (!sending) onClose(); }}>
-          <Pressable testID="chat-bulk-reply-sheet" style={{ borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", padding: 16 }}>
-            <ThemeSurface radius={16} />
-            <Text style={{ fontSize: 17, fontWeight: "700", color: INK }}>
-              {t("chatBulk.replyTitle", { defaultValue: "Reply to {{count}} chats", count })}
-            </Text>
-            <Text style={{ fontSize: 13, lineHeight: 18, color: MUTED, marginTop: 4 }}>
-              {t("chatBulk.replyHint", { defaultValue: "Each person gets this as a normal message in their own chat." })}
-            </Text>
-            <TextInput
-              ref={boxRef}
-              testID="chat-bulk-reply-input"
-              value={text}
-              onChangeText={setText}
-              multiline
-              maxLength={4000}
-              placeholder={t("chatBulk.replyPlaceholder", { defaultValue: "Write a message…" })}
-              placeholderTextColor="#71717A"
-              style={[FIELD_TEXT, {
-                position: "relative", zIndex: 1, marginTop: 12, minHeight: 96, maxHeight: 180, padding: 12, borderRadius: 12,
-                borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.05)",
-                color: INK, fontSize: 15, textAlignVertical: "top",
-              }]}
-            />
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
-              <Pressable
-                onPress={onClose}
-                disabled={sending}
-                accessibilityRole="button"
-                style={({ pressed }) => ({ height: 40, paddingHorizontal: 16, borderRadius: 12, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
-              >
-                <Text style={{ fontSize: 14, fontWeight: "600", color: "#D4D4D8" }}>{t("chatBulk.cancel", { defaultValue: "Cancel" })}</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => void send()}
-                disabled={!canSend}
-                accessibilityRole="button"
-                testID="chat-bulk-reply-send"
-                style={({ pressed }) => ({ opacity: !canSend ? 0.4 : pressed ? 0.8 : 1 })}
-              >
-                {/* The fill sits on an inner View so themed Pressable repaints leave it alone. */}
-                <View style={{ height: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  {sending && <ActivityIndicator size="small" color={INK} />}
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: INK }}>
-                    {t("chatBulk.sendAll", { defaultValue: "Send to {{count}}", count })}
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          </Pressable>
-        </Pressable>
-        <KeyboardSpace bare />
-      </KeyboardAvoidingView>
-    </Modal>
+    <GlassModal visible={open} onClose={onClose} onRise={focus.onRise} presentation="center" surface="theme" dismissible={!sending}>
+      <View testID="chat-bulk-reply-sheet" style={{ padding: 16, gap: 12 }}>
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: INK }}>
+            {t("chatBulk.replyTitle", { defaultValue: "Reply to {{count}} chats", count })}
+          </Text>
+          <Text style={{ fontSize: 13, lineHeight: 18, color: MUTED }}>
+            {t("chatBulk.replyHint", { defaultValue: "Each person gets this as a normal message in their own chat." })}
+          </Text>
+        </View>
+        <TextInput
+          ref={focus.field}
+          autoFocus={focus.autoFocus}
+          testID="chat-bulk-reply-input"
+          value={text}
+          onChangeText={setText}
+          multiline
+          maxLength={4000}
+          placeholder={t("chatBulk.replyPlaceholder", { defaultValue: "Write a message…" })}
+          placeholderTextColor="#71717A"
+          style={[FIELD_TEXT, {
+            minHeight: 96, maxHeight: 180, padding: 12, borderRadius: 12,
+            borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.05)",
+            color: INK, fontSize: 15, textAlignVertical: "top",
+          }]}
+        />
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <KitButton style={{ flex: 1 }} variant="quiet" label={t("chatBulk.cancel", { defaultValue: "Cancel" })} onPress={onClose} disabled={sending} />
+          <View style={{ flex: 1 }} testID="chat-bulk-reply-send">
+            <KitButton label={t("chatBulk.sendAll", { defaultValue: "Send to {{count}}", count })} onPress={() => void send()}
+              disabled={sending || !text.trim()} icon={sending ? <ButtonLoader /> : undefined} />
+          </View>
+        </View>
+      </View>
+    </GlassModal>
   );
 }
 

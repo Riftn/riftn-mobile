@@ -235,11 +235,10 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
                 numberOfLines={1}
                 style={[
                   styles.count,
-                  { color: count > 0 ? colors.foreground : colors.mutedForeground },
-                  count === 0 && styles.countZero,
+                  { color: colors.foreground },
                 ]}
               >
-                {formatCompactNumber(count)}
+                {count > 0 ? formatCompactNumber(count) : " "}
               </Text>
             </Pressable>
           );
@@ -256,7 +255,6 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
           }}
           style={({ pressed }) => [styles.infoRow, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
         >
-          <Icon name="Info" size={18} color="#8B8D90" strokeWidth={1.9} />
           <Text style={styles.infoText}>{t("feedCard.seeWhoReacted")}</Text>
         </Pressable>
       )}
@@ -365,7 +363,6 @@ const styles = StyleSheet.create({
     backgroundColor: DIVIDER,
   },
   count: { fontSize: 11, lineHeight: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
-  countZero: { opacity: 0.45, fontWeight: "500" },
   infoRow: {
     flexDirection: "row",
     alignItems: "center",
