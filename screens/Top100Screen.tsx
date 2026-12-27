@@ -29,7 +29,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, useSideGap } from "../components/page/PageKit";
 import CashtagSheet from "../components/Home/CashtagSheet";
 import { theme } from "../theme";
 import { useTranslation } from "react-i18next";
@@ -115,6 +115,7 @@ const AssetRow: React.FC<{ asset: UnifiedAsset; rank: number; onPress: () => voi
 };
 
 export default function Top100Screen() {
+  const side = useSideGap();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -155,7 +156,7 @@ export default function Top100Screen() {
         icon="stats"
       />
 
-      <View style={styles.searchWrap}>
+      <View style={[styles.searchWrap, { marginHorizontal: side }]}>
         <Icon name="Search" size={15} color="#808089" />
         <TextInput
           value={search}
@@ -238,7 +239,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginHorizontal: 12,
     marginBottom: 10,
     paddingHorizontal: 12,
     paddingVertical: 9,

@@ -317,6 +317,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
               <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} />
             ) : (
               <ProfileEmptyState
+                gutter={8}
                 kind="playlists"
                 title={open.name}
                 subtitle={itemsError ? t("bookmarks.playlist.unavailable") : t("bookmarks.playlist.noPosts")}
@@ -428,9 +429,9 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   const emptyComponent = reading ? (
     <ProfileTilesLoading columns={2} count={4} ratio={16 / 13} gap={12} radius={14} />
   ) : error ? (
-    <ProfileTabError message={error.message || t("savedPosts.fetchFoldersFailed")} onRetry={() => void load()} />
+    <ProfileTabError gutter={8} message={error.message || t("savedPosts.fetchFoldersFailed")} onRetry={() => void load()} />
   ) : !isOwnProfile ? (
-    <ProfileEmptyState kind="playlists" title={t("profile.tabPlaylists")} subtitle={t("bookmarks.playlist.emptyVisitor")} />
+    <ProfileEmptyState gutter={8} kind="playlists" title={t("profile.tabPlaylists")} subtitle={t("bookmarks.playlist.emptyVisitor")} />
   ) : editing ? null : (
     <Pressable
       onPress={() => {

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 import { APP_THEMES } from '../../theme/colors';
 import { themeIconUrl, THEME_ICON_REVISION, THEME_ICON_KEYS } from '../../theme/icons';
 import { PAGE_IDENTITY_ICONS, pageIdentityIcon } from '../../theme/pageIdentity';
@@ -34,4 +36,14 @@ it('uses published artwork for every routed page and rejects missing artwork', (
   expect(themeIconUrl('hazy', 'creator')).toContain('/hazy/wand.webp');
   expect(themeIconUrl('hazy', 'unpublished-key')).toBeUndefined();
   expect(pageIdentityIcon('unknown-page')).toBeUndefined();
+});
+
+it('draws a published picture on every empty page', () => {
+  const root = join(__dirname, '../..');
+  const files = ['components', 'screens'].flatMap((dir) =>
+    (readdirSync(join(root, dir), { recursive: true }) as string[]).filter((f) => f.endsWith('.tsx')).map((f) => join(root, dir, f)));
+  const missing = files.flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/<(?:PageEmpty|EmptyArt)\s+icon="([^"]+)"/g)]
+      .filter(([, key]) => !themeIconUrl('winter', key)).map(([, key]) => `${file.slice(root.length + 1)}: ${key}`));
+  expect(missing).toEqual([]);
 });

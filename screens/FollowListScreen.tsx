@@ -44,7 +44,7 @@ import ReportModal from "../components/common/ReportModal";
 import NetworkPersonSheet, { type NetworkPersonAction } from "../components/Follow/NetworkPersonSheet";
 import NetworkLists, { type NetworkSort } from "../components/Follow/NetworkLists";
 import { useFollowGroups, FAVORITES_GROUP_ID, type FollowGroup } from "../libs/follow-groups";
-import { KitButton, PageTabs, PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageTabs, PageEmpty, PaneRow, ScenePane, useKitColors, useSideGap } from "../components/page/PageKit";
 import { useSceneText } from "../theme/sceneText";
 import { formatCount } from "../libs/format-count";
 import { getAvatarUrl } from "../libs/misc";
@@ -413,6 +413,8 @@ const FollowListScreen: React.FC = () => {
   const canViewList = isOwner || (!hideFollowers && !tabHidden);
   const [searchQuery, setSearchQuery] = useSurfaceDraft("screens/FollowListScreen.tsx:searchQuery", "");
   const searchMaterial = useSearchFieldMaterial(true);
+  const kit = useKitColors();
+  const side = { paddingHorizontal: useSideGap() };
   const { tile } = useFlatStyles();
   const sceneText = useSceneText();
   const isOfficialAccount = lower(address) === OFFICIAL_ACCOUNT_ADDRESS;
@@ -1612,7 +1614,7 @@ const FollowListScreen: React.FC = () => {
       ) : (
         <>
           {/* Search and Sort Row */}
-          <View className="px-4 py-3 flex-row items-center gap-3">
+          <View className="py-3 flex-row items-center gap-3" style={side}>
             <View className="flex-1 flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-4 h-10" style={searchMaterial.surface}>
               <SceneGlass />
               <Ionicons name="search" size={18} color="#A1A1AA" />
@@ -1641,10 +1643,8 @@ const FollowListScreen: React.FC = () => {
             </View>
             <TouchableOpacity
               onPress={() => setShowSortPicker(!showSortPicker)}
-              className={`h-10 px-3 rounded-xl flex-row items-center ${
-                showSortPicker ? "bg-white" : "bg-theme-neutrals-800/60"
-              }`}
-              style={showSortPicker ? undefined : tile}
+              className={`h-10 px-3 rounded-xl flex-row items-center ${showSortPicker ? "" : "bg-theme-neutrals-800/60"}`}
+              style={showSortPicker ? { backgroundColor: kit.activeBg } : tile}
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t("network.sort")}
@@ -1652,7 +1652,7 @@ const FollowListScreen: React.FC = () => {
               <Ionicons
                 name="options-outline"
                 size={20}
-                color={showSortPicker ? "#000" : "#fff"}
+                color={showSortPicker ? kit.activeInk : "#fff"}
               />
             </TouchableOpacity>
           </View>
@@ -1664,13 +1664,13 @@ const FollowListScreen: React.FC = () => {
                 value={listFilter}
                 onChange={(id) => setListFilter(id)}
                 size="sm"
-                style={{ paddingTop: 0, paddingBottom: 0, paddingHorizontal: 16 }}
+                style={{ paddingTop: 0, paddingBottom: 0, ...side }}
               />
             </View>
           )}
 
           {followBackButtonVisible && (
-            <View className="px-4 pb-3">
+            <View className="pb-3" style={side}>
               <FollowBackAllButton
                 onPress={handleFollowBackAll}
                 finding={isFindingFollowBacks}
@@ -1684,7 +1684,7 @@ const FollowListScreen: React.FC = () => {
 
           {/* Sort Picker Dropdown */}
           {showSortPicker && (
-            <View className="px-4 pb-3">
+            <View className="pb-3" style={side}>
               <ThemePanel frost={10.5} className="bg-theme-neutrals-800 rounded-xl overflow-hidden">
                 {SORT_OPTIONS.map((option, index) => (
                   <TouchableOpacity

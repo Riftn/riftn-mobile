@@ -88,6 +88,7 @@ jest.mock('../../components/ui/LoadErrorState', () => () => null);
 jest.mock('../../components/ScreenHeader', () => ({ tabs, children, ...props }: any) =>
   require('react').createElement('ScreenHeader', props, tabs, children));
 jest.mock('../../components/page/PageKit', () => ({
+  useSideGap: () => 8,
   // Tabs as plain pressable labels, so the test can still tap "Collections".
   PageTabs: ({ tabs, onChange }: { tabs: { id: string; label: string }[]; onChange: (id: string) => void }) => {
     const R = require('react');

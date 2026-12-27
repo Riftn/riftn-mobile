@@ -65,7 +65,7 @@ import { theme } from "../theme";
 import { matchesStageSearch, STAGE_TOPICS, type StageTopic } from "../libs/stage-topics";
 import { COLOURFUL } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
-import { useSceneText } from "../theme/sceneText";
+import { SceneGlass, useTilePane } from "../components/page/tileGlass";
 import { MINIMAL_INSET } from "../theme/minimal";
 import { wallRows } from "../components/common/RowWall";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
@@ -110,7 +110,7 @@ export default function StagesScreen() {
   const scheduledId = (useRoute().params as { scheduledId?: string } | undefined)?.scheduledId;
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
-  const onScene = useSceneText();
+  const glass = useTilePane();
   const appTheme = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: unknown };
   const { isMinimal } = appTheme;
   const colourful = appTheme.themeChoice === COLOURFUL;
@@ -509,9 +509,10 @@ export default function StagesScreen() {
         case "header": {
           const recent = colourful && item.key === "h-recent";
           return (
-            <View style={[styles.sectionHeader, isMinimal && styles.minimalSectionHeader]}>
+            <View style={[styles.sectionHeader, isMinimal && styles.minimalSectionHeader, glass && styles.sectionHeaderOnGlass]}>
+              <SceneGlass />
               {recent && <Icon name="History" size={17} color="#A78BFA" />}
-              <Text style={[styles.sectionTitle, recent && styles.recentTitle, onScene]}>{item.label}</Text>
+              <Text style={[styles.sectionTitle, recent && styles.recentTitle]}>{item.label}</Text>
               {!!item.actionLabel && (
                 <TouchableOpacity
                   onPress={item.onAction}
@@ -519,7 +520,7 @@ export default function StagesScreen() {
                   accessibilityRole="button"
                   style={recent && styles.recentAction}
                 >
-                  <Text style={[styles.sectionAction, recent && styles.recentActionLabel, onScene]}>{item.actionLabel}</Text>
+                  <Text style={[styles.sectionAction, recent && styles.recentActionLabel]}>{item.actionLabel}</Text>
                   {recent && <Icon name="ChevronRight" size={14} color="#A1A1AA" />}
                 </TouchableOpacity>
               )}
@@ -717,15 +718,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     marginTop: 8,
+    marginBottom: 8,
   },
   sectionTitle: {
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "700",
   },
+  sectionHeaderOnGlass: { marginHorizontal: 8, marginTop: 0, paddingHorizontal: 12, height: 44 },
   minimalSectionHeader: {
     paddingHorizontal: MINIMAL_INSET,
     marginTop: 0,
+    marginBottom: 0,
     paddingTop: 16,
     paddingBottom: 8,
   },

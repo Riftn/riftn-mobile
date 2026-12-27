@@ -204,9 +204,9 @@ export default function StoreDetailScreen() {
           }
           ListEmptyComponent={
             listingsError ? (
-              <LoadErrorState onRetry={refetch} />
+              <LoadErrorState gutter={H_PADDING} onRetry={refetch} />
             ) : (
-              <PageEmpty icon="stores" title={t("stores.noActiveListings")} />
+              <PageEmpty gutter={H_PADDING} icon="stores" title={t("stores.noActiveListings")} />
             )
           }
         />

@@ -13,6 +13,7 @@ import {
   IMMERSIVE_LIGHT,
   SCROLLER_LIGHT,
   isLightChoice,
+  pickedInk,
   type AppThemeName,
   type ThemeColors,
 } from '../theme/colors';
@@ -77,7 +78,7 @@ const SYSTEM_CONTROL_SURFACE = {
   borderRadius: 12,
 };
 
-/** What a picked key adds to its theme's key: a raised fill and an ink rim. */
+/** What a picked key adds to its theme's key: a raised fill and a brighter rim. */
 const pickedKey = (fill: ColorValue | undefined, ink: string) => ({ backgroundColor: fill, borderColor: ink, borderTopColor: ink });
 
 /** The same see-through colour, two and a half times as strong. */
@@ -381,11 +382,13 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { ...lightPage, accent: fill, accentSecondary: fill, accentForeground: onAccent(fill) };
   }, [picked, greys, isLight, lightPage, colors]);
 
+  const accentFill = `rgb(${accentKey})`;
   const controlMaterial = useMemo(() => skin ? {
     surface: theme === 'scroller' ? skin.strip : skin.centre,
     // Words on glass are white on every scene; the accent marks only what is picked.
     foreground: theme === 'scroller' ? skin.tabIcon : '#FFFFFF',
-    picked: pickedKey(theme === 'scroller' ? skin.stripActive.backgroundColor : raised(skin.centre.backgroundColor), theme === 'scroller' ? skin.tabIcon : skin.centreIcon),
+    picked: pickedKey(theme === 'scroller' ? skin.stripActive.backgroundColor : raised(skin.centre.backgroundColor), theme === 'scroller' ? skin.tabIcon : 'rgba(255,255,255,0.45)'),
+    ...(theme === 'scroller' ? null : { pickedSolid: pickedKey(accentFill, accentFill), pickedInk: pickedInk(theme) }),
     ownedSurfaces: [skin.card, skin.strip, skin.stripActive, skin.barFill, skin.barBorder],
   } : isLight ? {
     // Written dark like everything else and turned around by the tone pass:
@@ -415,7 +418,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     foreground: '#FFFFFF',
     picked: pickedKey(theme === 'minimal' ? '#262626' : 'rgba(255,255,255,0.28)', '#FFFFFF'),
     ownedSurfaces: [],
-  }, [skin, theme, isLight]);
+  }, [skin, theme, isLight, accentFill]);
   setControlMaterial(controlMaterial);
 
   setActiveTheme(theme, themeChoice, picked

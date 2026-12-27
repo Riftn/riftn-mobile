@@ -54,7 +54,7 @@ describe("profile posts tab load failure", () => {
     const emptyBranch = posts.indexOf('<ProfileEmptyState kind="posts"');
     expect(failedBranch).toBeGreaterThan(-1);
     expect(failedBranch).toBeLessThan(emptyBranch);
-    expect(read("components/Profile/ProfileTabNote.tsx")).toContain('t("common.failedToLoad")');
+    expect(read("components/Profile/ProfileTabNote.tsx")).toContain("<LoadErrorState message={message || undefined} onRetry={onRetry}");
     expect(posts).toContain("<ProfileTabError onRetry={() => loadAll()} />");
     expect(posts.match(/setLoadFailed\(true\)/g)).toHaveLength(2);
     expect(posts).toContain("setLoadFailed(false)");

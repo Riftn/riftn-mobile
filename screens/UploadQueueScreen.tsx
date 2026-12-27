@@ -217,7 +217,7 @@ const UploadQueueScreen: React.FC<any> = () => {
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 }}
-        ListEmptyComponent={<PageEmpty icon="files" title={t("upload.noUploads")} />}
+        ListEmptyComponent={<PageEmpty gutter={16} icon="files" title={t("upload.noUploads")} />}
         showsVerticalScrollIndicator={false}
       />
     </View>

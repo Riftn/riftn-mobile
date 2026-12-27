@@ -19,6 +19,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewProps, ty
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { useAppTheme } from "../../context/ThemeContext";
+import { pickedInk } from "../../theme/colors";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import { themeIconUrl } from "../../theme/icons";
 import { PageHeaderContext } from './PageHeaderContext';
@@ -33,7 +34,6 @@ type Rgb = [number, number, number];
 const HAIRLINE = "rgba(255,255,255,0.08)";
 /** Whether a fill lets the page through. A solid key keeps its colour and needs no blur behind it. */
 const seeThrough = (fill: unknown) => typeof fill === "string" && Number(/^rgba\([^)]*,\s*([\d.]+)\s*\)$/.exec(fill)?.[1] ?? 1) < 0.9;
-const BRIGHT_INK_THEMES = new Set<string>(["hazy", "swarms", "lavalamp", "island"]);
 
 export function useKitColors() {
   const app = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: Rgb };
@@ -50,8 +50,7 @@ export function useKitColors() {
     chipBg: immersive ? "#292929" : app.theme === "scroller" ? "#262628" : app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
     chipInk: immersive ? "#F1F1F1" : "rgba(255,255,255,0.72)",
     activeBg: themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
-    // The brighter accents (hazy, swarms, lavalamp, island) carry white ink, as on web.
-    activeInk: themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
+    activeInk: themed ? pickedInk(app.theme) : "#0B0B0C",
     card: app.colors?.card ?? "#18181B",
     cardMaterial: app.skin?.card,
     page: app.skin?.page,
@@ -303,6 +302,24 @@ export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children
   );
 }
 
+/**
+ * The picked chip of a hand made row over a painted scene: the accent fill
+ * KitButton gives it. Null on the open page, which keeps its own look.
+ */
+export function usePickedChip(): { box: ViewStyle; word: { color: string } } | null {
+  const c = useKitColors();
+  if (c.flat || c.scroller) return null;
+  return { box: { backgroundColor: c.activeBg, borderColor: c.activeBg }, word: { color: c.activeInk } };
+}
+
+/**
+ * Side gap of a field, a picture or a row of chips that stands among the panes:
+ * their edge over a painted scene, the words' line on the open page.
+ */
+export function useSideGap(): number {
+  return useKitColors().flat ? 16 : 8;
+}
+
 export { useFlatPage };
 export { SceneGlass, useTileGlass, useTilePane } from "./tileGlass";
 
@@ -311,11 +328,14 @@ export function PageEmpty({
   title,
   body,
   action,
+  gutter,
 }: {
   icon?: string | React.ReactNode;
   title: string;
   body?: string;
   action?: React.ReactNode;
+  /** Side padding of the list it sits in, so its pane is as wide as the others. */
+  gutter?: number;
 }) {
   const { immersive, flat, cardMaterial } = useKitColors();
   const onPane = React.useContext(OnPaneContext);
@@ -329,7 +349,7 @@ export function PageEmpty({
     </View>
   );
   // Straight on a painted scene the words were lost in it.
-  return onGlass ? <ScenePane style={styles.emptyPane}>{empty}</ScenePane> : empty;
+  return onGlass ? <ScenePane style={styles.emptyPane} gutter={gutter}>{empty}</ScenePane> : empty;
 }
 
 export function KitButton({

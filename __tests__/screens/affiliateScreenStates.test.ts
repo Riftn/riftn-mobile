@@ -37,9 +37,9 @@ describe('affiliate screen after a failed load', () => {
   });
 
   it('says on the share card that it could not load, with a retry', () => {
-    const start = source.indexOf('{!loading && !stats?.code && (');
+    const start = source.indexOf('!loading && !stats?.code ? (');
     expect(start).toBeGreaterThan(-1);
-    const block = source.slice(start, source.indexOf('</View>', start));
+    const block = source.slice(start, source.indexOf(') : (', start));
     expect(block).toContain('<LoadErrorState compact onRetry={onRefresh} />');
   });
 

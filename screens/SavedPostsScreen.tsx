@@ -34,7 +34,7 @@ import type { ScreenNames } from "../navigation/ScreenNames";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, useSideGap } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import PostsInfiniteList from "../components/Profile/PostsInfiniteList";
 import { useAuthState } from "../context/AuthContext";
@@ -114,6 +114,7 @@ function savedMatches(item: GetNFTsResult, q: string): boolean {
 
 const SavedPostsScreen: React.FC = () => {
   const searchMaterial = useSearchFieldMaterial(true);
+  const side = useSideGap();
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
@@ -617,7 +618,7 @@ const SavedPostsScreen: React.FC = () => {
 
       {activeTab === "saved" ? (
         <View style={{ flex: 1 }}>
-          <View style={[styles.savedSearchWrap, searchMaterial.surface]}>
+          <View style={[styles.savedSearchWrap, searchMaterial.surface, { marginHorizontal: side }]}>
             <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
@@ -641,7 +642,7 @@ const SavedPostsScreen: React.FC = () => {
               </Pressable>
             )}
           </View>
-          <View style={styles.savedMenus}>
+          <View style={[styles.savedMenus, { paddingHorizontal: side }]}>
             <View style={styles.savedMenu}>
               <Dropdown
                 compact
@@ -722,9 +723,9 @@ const SavedPostsScreen: React.FC = () => {
               }
               ListEmptyComponent={
                 foldersError ? (
-                  <LoadErrorState onRetry={() => fetchFoldersList()} />
+                  <LoadErrorState gutter={16} onRetry={() => fetchFoldersList()} />
                 ) : (
-                  <PageEmpty icon="bookmarks" title={t("savedPosts.noCollections")} />
+                  <PageEmpty gutter={16} icon="bookmarks" title={t("savedPosts.noCollections")} />
                 )
               }
               showsVerticalScrollIndicator={false}
@@ -938,7 +939,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginHorizontal: 16,
     marginTop: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   savedSearchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
-  savedMenus: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  savedMenus: { flexDirection: "row", gap: 8, paddingVertical: 10 },
   savedMenu: { flex: 1 },
   historyNote: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
   minimalCreateCard: {

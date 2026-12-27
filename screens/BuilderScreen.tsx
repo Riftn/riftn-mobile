@@ -16,9 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
-import { useSceneText } from "../theme/sceneText";
 import ScreenHeader from "../components/ScreenHeader";
-import { useKitColors } from "../components/page/PageKit";
+import { KitButton, ScenePane, useKitColors, useSideGap } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import LiquidGlass from "../components/ui/LiquidGlass";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -64,7 +63,7 @@ export default function BuilderScreen() {
   const page = useRef<ScrollView>(null);
   /** Where the box you type in ends, Send button included. */
   const boxEnd = useRef(0);
-  const onScene = useSceneText();
+  const side = useSideGap();
   const { isSignedIn } = useAuthState();
   const queryClient = useQueryClient();
   const [tier, setTier] = useSurfaceDraft<string>("screens/BuilderScreen.tsx:tier", "anthropic/claude-sonnet-5.5");
@@ -125,17 +124,16 @@ export default function BuilderScreen() {
             const hidden = boxEnd.current + 12 - nativeEvent.layout.height;
             if (hidden > 0 && inputRef.current?.isFocused()) page.current?.scrollTo({ y: hidden, animated: true });
           }}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: side, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={onScene && styles.intro}>
-            <SceneGlass radius={16} />
+          <ScenePane gutter={side}>
             <Text style={styles.title}>{t("builder.landerTitle")}</Text>
             <Text style={styles.subtitle}>{t("builder.landerSubtitle")}</Text>
-          </View>
+          </ScenePane>
 
           <View
-            style={{ marginTop: onScene ? 12 : 22 }}
+            style={{ marginTop: kit.flat ? 22 : 0 }}
             onLayout={({ nativeEvent }) => { boxEnd.current = nativeEvent.layout.y + nativeEvent.layout.height; }}
           >
           <LiquidGlass className="rounded-2xl">
@@ -173,15 +171,13 @@ export default function BuilderScreen() {
                   {active.label} · {t("builder.perPrompt", { price: usd(active.typicalMicros / 1_000_000) })}
                 </Text>
               )}
-              <Pressable
+              <KitButton
+                label={t("builder.sendToAssistant")}
+                icon={<Icon name="ArrowUp" size={18} />}
                 onPress={send}
                 disabled={!canSend}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.send, !canSend && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}
-              >
-                <Text style={styles.sendText}>{t("builder.sendToAssistant")}</Text>
-                <Icon name="ArrowUp" size={18} color="#000" strokeWidth={2.5} />
-              </Pressable>
+                style={{ alignSelf: "flex-end", marginTop: 10 }}
+              />
             </View>
           </LiquidGlass>
           </View>
@@ -204,11 +200,11 @@ export default function BuilderScreen() {
           </View>
 
           {!!showcase?.length && (
-            <View style={{ marginTop: 32 }}>
+            <ScenePane gutter={side} style={{ marginTop: 16 }} openStyle={{ marginTop: 32 }}>
               <View style={styles.showcaseHeader}>
-                <Text style={[styles.showcaseTitle, onScene]}>{t("builder.builtThisWeek")}</Text>
+                <Text style={styles.showcaseTitle}>{t("builder.builtThisWeek")}</Text>
                 <Pressable accessibilityRole="link" onPress={() => nav.navigate(ScreenNames.Apps)} hitSlop={8}>
-                  <Text style={[styles.seeAll, onScene]}>{t("builder.seeAllApps")}</Text>
+                  <Text style={styles.seeAll}>{t("builder.seeAllApps")}</Text>
                 </Pressable>
               </View>
               <View style={styles.grid}>
@@ -219,19 +215,15 @@ export default function BuilderScreen() {
                     onPress={() => nav.navigate(ScreenNames.MiniApp, { slug: app.slug, from: "store" })}
                     style={({ pressed }) => [styles.tile, pressed && { opacity: 0.7 }]}
                   >
-                    <LiquidGlass className="rounded-2xl">
-                      <View style={[styles.tileArt, { backgroundColor: app.splash_background_color ?? "rgba(255,255,255,0.08)" }]}>
-                        {app.icon_url ? <Image source={{ uri: app.icon_url }} style={styles.tileIcon} /> : null}
-                      </View>
-                      <View style={{ padding: 10 }}>
-                        <Text style={styles.tileName} numberOfLines={1}>{app.name}</Text>
-                        <Text style={styles.tileDomain} numberOfLines={1}>{app.domain}</Text>
-                      </View>
-                    </LiquidGlass>
+                    <View style={[styles.tileArt, { backgroundColor: app.splash_background_color ?? "rgba(255,255,255,0.08)" }]}>
+                      {app.icon_url ? <Image source={{ uri: app.icon_url }} style={styles.tileIcon} /> : null}
+                    </View>
+                    <Text style={styles.tileName} numberOfLines={1}>{app.name}</Text>
+                    <Text style={styles.tileDomain} numberOfLines={1}>{app.domain}</Text>
                   </Pressable>
                 ))}
               </View>
-            </View>
+            </ScenePane>
           )}
 
           <BuilderModelCard />
@@ -244,23 +236,9 @@ export default function BuilderScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   title: { color: "#fff", fontSize: 30, fontWeight: "800", textAlign: "center", lineHeight: 35 },
-  intro: { padding: 16 },
   subtitle: { color: "#c9c9ce", fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 12, paddingHorizontal: 6 },
   composer: { padding: 14 },
   input: { color: "#fff", fontSize: 17, minHeight: 64, maxHeight: 160, textAlignVertical: "top", paddingVertical: 4 },
-  send: {
-    alignSelf: "flex-end",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginTop: 10,
-    height: 42,
-    paddingLeft: 14,
-    paddingRight: 12,
-    borderRadius: 14,
-    backgroundColor: "#fff",
-  },
-  sendText: { color: "#000", fontSize: 15, fontWeight: "700" },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 12 },
   chip: {
     borderRadius: 8,
@@ -286,10 +264,10 @@ const styles = StyleSheet.create({
   showcaseHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   showcaseTitle: { color: "#fff", fontSize: 18, fontWeight: "700" },
   seeAll: { color: "#949499", fontSize: 14 },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 14 },
   tile: { width: "48.5%" },
-  tileArt: { aspectRatio: 16 / 10, alignItems: "center", justifyContent: "center", borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  tileArt: { aspectRatio: 16 / 10, alignItems: "center", justifyContent: "center", borderRadius: 12 },
   tileIcon: { width: 48, height: 48, borderRadius: 14 },
-  tileName: { color: "#fff", fontSize: 14, fontWeight: "600" },
+  tileName: { color: "#fff", fontSize: 14, fontWeight: "600", marginTop: 8 },
   tileDomain: { color: "#949499", fontSize: 12, marginTop: 2 },
 });

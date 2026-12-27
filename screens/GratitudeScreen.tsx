@@ -21,7 +21,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, useKitColors } from '../components/page/PageKit';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useUser } from '../context/AuthContext';
 import { useAppTheme } from '../context/ThemeContext';
@@ -427,10 +427,11 @@ function GameRow({ game, wallet, onOpen }: { game: GratitudeGame; wallet: string
 }
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const c = useKitColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: active }}>
-      <View style={[styles.choice, { backgroundColor: active ? INK : FILL }]}>
-        <Text style={[styles.choiceText, { color: active ? '#0B0B0C' : '#D4D4D8' }]}>{label}</Text>
+      <View style={[styles.choice, { backgroundColor: active ? c.activeBg : FILL }]}>
+        <Text style={[styles.choiceText, { color: active ? c.activeInk : '#D4D4D8' }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -440,6 +441,7 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const labels = useComputerLabels();
+  const c = useKitColors();
   const [mode, setMode] = useState<'friend' | 'computer'>('friend');
   const [opponent, setOpponent] = useState('');
   const [days, setDays] = useState(2);
@@ -484,8 +486,8 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
         <View style={styles.modes} accessibilityRole="tablist">
           {(['friend', 'computer'] as const).map((m) => (
             <Pressable key={m} style={{ flex: 1 }} onPress={() => setMode(m)} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}>
-              <View style={[styles.mode, mode === m ? { backgroundColor: INK } : null]}>
-                <Text style={[styles.choiceText, { color: mode === m ? '#0B0B0C' : '#D4D4D8' }]}>
+              <View style={[styles.mode, mode === m ? { backgroundColor: c.activeBg } : null]}>
+                <Text style={[styles.choiceText, { color: mode === m ? c.activeInk : '#D4D4D8' }]}>
                   {m === 'friend' ? t('games.gratitude.withFriend') : t('games.gratitude.withComputer')}
                 </Text>
               </View>
@@ -570,7 +572,7 @@ const GratitudeScreen = () => {
           ) : (
             <>
               <PageEmpty
-                icon={<Icon name="Heart" size={40} color={SOFT} />}
+                icon="arcade"
                 title={t('games.signInToPlay')}
                 action={<KitButton label={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}
               />

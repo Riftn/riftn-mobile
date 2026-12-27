@@ -1,10 +1,9 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
-import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { LATE_ROW_HOLD_MS, RouteBusyContext, useRouteBusy } from "../../context/RouteBusyContext";
-import EmptyArt from "../ui/EmptyArt";
+import LoadErrorState from "../ui/LoadErrorState";
 
 /**
  * What a profile tab shows under the profile's top while it has no rows.
@@ -65,20 +64,7 @@ export function PlansLoading() {
   );
 }
 
-export function ProfileTabError({ message, onRetry }: { message?: string | null; onRetry: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24, gap: 12 }}>
-      <EmptyArt icon="profile" />
-      <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center" }}>{message || t("common.failedToLoad")}</Text>
-      <Pressable
-        onPress={onRetry}
-        hitSlop={8}
-        accessibilityRole="button"
-        style={{ height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.30)", borderRadius: 12, paddingHorizontal: 16, justifyContent: "center", alignItems: "center" }}
-      >
-        <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "500" }}>{t("common.retry")}</Text>
-      </Pressable>
-    </View>
-  );
+/** `gutter` is the side padding of the list it stands in. */
+export function ProfileTabError({ message, onRetry, gutter }: { message?: string | null; onRetry: () => void; gutter?: number }) {
+  return <LoadErrorState message={message || undefined} onRetry={onRetry} gutter={gutter} />;
 }

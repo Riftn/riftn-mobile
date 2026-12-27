@@ -24,7 +24,7 @@ import CommunityCard from "../components/Communities/CommunityCard";
 import { CommunityTile, CommunityTilesLoading } from "../components/Communities/CommunityTile";
 import CreateCommunitySheet from "../components/Communities/CreateCommunitySheet";
 import Icon from "../components/ui/Icon";
-import { PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, ScenePane, useSideGap } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { theme } from "../theme";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
@@ -180,6 +180,7 @@ const CommunitiesScreen: React.FC = () => {
   const listed: Row[] = showGroups ? groups : communities;
   // Scroller draws communities as tiles, two to a row, each section on its own.
   const tiles = !showGroups && appTheme.theme === "scroller";
+  const side = useSideGap();
   const rows = useMemo<Row[]>(() => {
     if (!tiles) return listed;
     const out: Row[] = [];
@@ -238,7 +239,7 @@ const CommunitiesScreen: React.FC = () => {
     <View className="flex-1 bg-theme-neutrals-900">
       <Animated.FlatList
         key={section}
-        {...listProps({ paddingHorizontal: tiles ? 8 : 16 })}
+        {...listProps({ paddingHorizontal: tiles ? 8 : side })}
         data={listLoading ? NO_ROWS : rows}
         keyExtractor={(item) => item.id}
         initialNumToRender={8}

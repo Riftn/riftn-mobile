@@ -22,7 +22,7 @@ jest.mock("react-native", () => ({
   },
 }));
 jest.mock("react-native-reanimated", () => ({
-  __esModule: true, default: { View: "AnimatedView" }, FadeIn: { duration: () => ({}) },
+  __esModule: true, default: { View: "AnimatedView" }, FadeIn: { duration: () => ({}) }, FadeInDown: { duration: () => ({ withInitialValues: () => ({}) }) },
   useSharedValue: (value: number) => ({ value }), useAnimatedStyle: (style: () => object) => style(),
 }));
 jest.mock("react-native-gesture-handler", () => ({

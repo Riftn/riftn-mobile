@@ -41,7 +41,7 @@ import Avatar from "../components/common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, PageTabs, PaneRow } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow, usePickedChip, useSideGap } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -210,6 +210,8 @@ export function UsernamesBody({
   onTab: (tab: UsernamesTab) => void;
   initialHandle?: string;
 }) {
+  const side = useSideGap();
+  const picked = usePickedChip();
   const scroller = useAppTheme().theme === "scroller";
   const searchMaterial = useSearchFieldMaterial(true);
   const { t } = useTranslation();
@@ -299,7 +301,7 @@ export function UsernamesBody({
     <View style={styles.body}>
       {tab === "browse" ? (
         <>
-          <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
+          <View style={[styles.searchWrap, { marginHorizontal: side }, searchMaterial.surface, scroller && styles.scrollerSearch]}>
             <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
@@ -334,15 +336,15 @@ export function UsernamesBody({
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.chipScroll}
-            contentContainerStyle={styles.chipRow}
+            contentContainerStyle={[styles.chipRow, { paddingHorizontal: side }]}
           >
             {USERNAME_SORTS.map((s) => (
               <Pressable accessibilityState={{ selected: sort === s.value }}
                 key={s.value}
                 onPress={() => setSort(s.value)}
-                style={[styles.chip, sort === s.value && styles.chipActive]}
+                style={[styles.chip, sort === s.value && (picked?.box ?? styles.chipActive)]}
               >
-                <Text style={[styles.chipText, sort === s.value && styles.chipTextActive]}>
+                <Text style={[styles.chipText, sort === s.value && (picked?.word ?? styles.chipTextActive)]}>
                   {t(`usernames.sorts.${s.labelKey}`)}
                 </Text>
               </Pressable>
@@ -354,9 +356,9 @@ export function UsernamesBody({
                 // Tapping the active band clears it, so there is always a way
                 // back to "any price" without a separate Clear control.
                 onPress={() => setBand(band === b.key ? null : b.key)}
-                style={[styles.chip, band === b.key && styles.chipActive]}
+                style={[styles.chip, band === b.key && (picked?.box ?? styles.chipActive)]}
               >
-                <Text style={[styles.chipText, band === b.key && styles.chipTextActive]}>
+                <Text style={[styles.chipText, band === b.key && (picked?.word ?? styles.chipTextActive)]}>
                   {b.label}
                 </Text>
               </Pressable>
@@ -380,7 +382,7 @@ export function UsernamesBody({
                   <UsernameCard listing={item} onPress={() => openListing(item)} />
                 </PaneRow>
               )}
-              ListHeaderComponent={banner ? <View style={styles.bannerWrap}>{banner}</View> : null}
+              ListHeaderComponent={banner ? <View style={{ paddingHorizontal: side }}>{banner}</View> : null}
               contentContainerStyle={{
                 paddingBottom: insets.bottom + 96,
               }}
@@ -465,7 +467,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginHorizontal: H_PADDING,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 12,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
 
   chipScroll: { flexGrow: 0, flexShrink: 0 },
-  chipRow: { gap: 8, paddingHorizontal: H_PADDING, paddingVertical: 10, alignItems: "center" },
+  chipRow: { gap: 8, paddingVertical: 10, alignItems: "center" },
   chip: {
     paddingHorizontal: 14,
     // A fixed height, not vertical padding: text-only chips in a centred
@@ -522,7 +523,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "rgba(255,255,255,0.12)",
   },
-  bannerWrap: { paddingHorizontal: H_PADDING },
   // minWidth: 0 lets this shrink so the price stays on the row. Without it the
   // flex child keeps its intrinsic width and pushes the price off the edge.
   cardMain: { flex: 1, minWidth: 0, gap: 6 },

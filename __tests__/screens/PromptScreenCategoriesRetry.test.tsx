@@ -1,6 +1,16 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
-jest.mock("../../components/page/PageKit", () => ({ SceneGlass: () => null, ScenePane: "View" }));
+jest.mock("../../components/page/PageKit", () => ({ SceneGlass: () => null, ScenePane: "View", useSideGap: () => 8,
+  KitButton: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => {
+    const { createElement } = jest.requireActual("react");
+    return createElement("Pressable", { onPress, disabled }, createElement("Text", null, label));
+  },
+}));
+jest.mock("../../components/ui/LoadErrorState", () => ({ onRetry }: { onRetry: () => void }) => {
+  const { createElement, Fragment } = jest.requireActual("react");
+  return createElement(Fragment, null, createElement("Text", null, "common.failedToLoad"),
+    createElement("Pressable", { onPress: onRetry }, createElement("Text", null, "common.retry")));
+});
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }) }));
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';

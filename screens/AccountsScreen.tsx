@@ -43,7 +43,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useBrowseAccounts, ACCOUNT_SORTS } from "../hooks/useAccountMarket";
 import type { AccountListing, AccountSort } from "../services/account-market.service";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane, usePickedChip, useSideGap } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import NameBadge from "../components/common/NameBadge";
 import { SceneGlass } from "../components/page/tileGlass";
@@ -176,6 +176,8 @@ export default function AccountsScreen() {
  * draw this, so the two never drift apart.
  */
 export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; initialHandle?: string }) {
+  const side = useSideGap();
+  const picked = usePickedChip();
   const scroller = useAppTheme().theme === "scroller";
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -215,7 +217,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
     <View style={styles.body}>
       {tab === "browse" ? (
         <>
-          <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
+          <View style={[styles.searchWrap, { marginHorizontal: side }, searchMaterial.surface, scroller && styles.scrollerSearch]}>
             <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
@@ -250,15 +252,15 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.chipScroll}
-            contentContainerStyle={styles.chipRow}
+            contentContainerStyle={[styles.chipRow, { paddingHorizontal: side }]}
           >
             {ACCOUNT_SORTS.map((s) => (
               <Pressable accessibilityState={{ selected: sort === s.value }}
                 key={s.value}
                 onPress={() => setSort(s.value)}
-                style={[styles.chip, sort === s.value && styles.chipActive]}
+                style={[styles.chip, sort === s.value && (picked?.box ?? styles.chipActive)]}
               >
-                <Text style={[styles.chipText, sort === s.value && styles.chipTextActive]}>
+                <Text style={[styles.chipText, sort === s.value && (picked?.word ?? styles.chipTextActive)]}>
                   {t(`accounts.sorts.${s.labelKey}`)}
                 </Text>
               </Pressable>
@@ -270,9 +272,9 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
                 // Tapping the active band clears it, so there is always a way
                 // back to "any price" without a separate Clear control.
                 onPress={() => setBand(band === b.key ? null : b.key)}
-                style={[styles.chip, band === b.key && styles.chipActive]}
+                style={[styles.chip, band === b.key && (picked?.box ?? styles.chipActive)]}
               >
-                <Text style={[styles.chipText, band === b.key && styles.chipTextActive]}>
+                <Text style={[styles.chipText, band === b.key && (picked?.word ?? styles.chipTextActive)]}>
                   {t(`accounts.bands.${b.key}`)}
                 </Text>
               </Pressable>
@@ -349,7 +351,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginHorizontal: H_PADDING,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 12,
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
 
   chipScroll: { flexGrow: 0, flexShrink: 0 },
-  chipRow: { gap: 8, paddingHorizontal: H_PADDING, paddingVertical: 10, alignItems: "center" },
+  chipRow: { gap: 8, paddingVertical: 10, alignItems: "center" },
   chip: {
     paddingHorizontal: 14,
     // A fixed height, not vertical padding: text-only chips in a centred

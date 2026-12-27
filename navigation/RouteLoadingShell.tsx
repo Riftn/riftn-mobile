@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StatusBar, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -90,6 +90,7 @@ export default function RouteLoadingShell({ onBack, profile: asProfile = false, 
     // Black on every theme: bare scenery (or a white page) first looked like nothing had opened.
     return (
       <View testID="route-loading-shell" className="dark-surface" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' }}>
+        <StatusBar barStyle="light-content" />
         <View accessibilityRole="progressbar"><ButtonLoader size={36} /></View>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={onBack ?? (() => navigation.goBack())}
           style={{ position: 'absolute', top: 0, left: 8, width: 48, height: insets.top + 56 }} />

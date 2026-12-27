@@ -646,9 +646,9 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
         />
       ) : <View style={styles.spacer} />}
       ListEmptyComponent={activeQuery.isLoading ? loading : activeQuery.isError ? (
-        <LoadErrorState onRetry={activeQuery.refetch} />
+        <LoadErrorState gutter={16} onRetry={activeQuery.refetch} />
       ) : (showcaseFooter || openSeaFooter) ? null : (
-        <PageEmpty icon="nfts" title={t("market.noMatches", { defaultValue: "No matching orders" })} />
+        <PageEmpty gutter={16} icon="nfts" title={t("market.noMatches", { defaultValue: "No matching orders" })} />
       )}
     />
   );
@@ -749,8 +749,8 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           />
         );
       }}
-      ListEmptyComponent={wallet.isLoading ? loading : wallet.isError ? <LoadErrorState onRetry={wallet.refetch} /> : (
-        <PageEmpty icon="nfts" title={t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
+      ListEmptyComponent={wallet.isLoading ? loading : wallet.isError ? <LoadErrorState gutter={16} onRetry={wallet.refetch} /> : (
+        <PageEmpty gutter={16} icon="nfts" title={t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
       )}
     />
   );

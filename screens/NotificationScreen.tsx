@@ -2986,7 +2986,7 @@ const NotificationScreen = () => {
   const ListFooter = useMemo(() => (
     <>
       {loadingMore ? (
-        <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section round count={2} style={{ paddingVertical: 12 }} />
       ) : null}
       {walletAddress && showFiltered ? <FilteredNotificationsSection renderRow={renderItem} /> : null}
     </>

@@ -19,7 +19,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { useRouteBusy } from "../context/RouteBusyContext";
-import { KitButton, PageEmpty, PageSection, PaneRow, PageTabs, SceneGlass } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PaneRow, PageTabs, SceneGlass, useSideGap } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { CoinCard, LiveActivity, TrendingBar } from "../components/Launchpad/parts";
@@ -72,6 +72,7 @@ export default function LaunchpadScreen() {
   );
   const openCreate = useCallback(() => navigation.navigate(ScreenNames.LaunchpadCreate), [navigation]);
 
+  const side = useSideGap();
   // The trending strip sits above the list: the opening placeholder waits for it.
   useRouteBusy(trendingQuery.isLoading);
   const refreshing = tokensQuery.isRefetching;
@@ -96,7 +97,7 @@ export default function LaunchpadScreen() {
         )}
       </PageSection>
 
-      <View style={[styles.gutter, { marginTop: 12 }]}>
+      <View style={{ marginTop: 12, paddingHorizontal: side }}>
         {/* Search */}
         <View style={styles.searchBox}>
           <SceneGlass radius={12} />
@@ -111,7 +112,6 @@ export default function LaunchpadScreen() {
             style={[styles.searchInput, FIELD_TEXT]}
           />
         </View>
-
       </View>
 
       {(trendingQuery.data?.length ?? 0) > 0 && (
@@ -170,7 +170,6 @@ export default function LaunchpadScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   tabsWrap: { flexGrow: 0 },
-  gutter: { paddingHorizontal: 16, gap: 14 },
   line: { height: StyleSheet.hairlineWidth, marginHorizontal: 16, backgroundColor: "rgba(255,255,255,0.10)" },
   heroTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800", marginTop: 6 },
   heroSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 19, marginTop: 4 },

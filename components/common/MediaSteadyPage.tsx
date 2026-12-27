@@ -80,10 +80,23 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
       </View>
     );
   }
-  return <View style={pads ? { flex: 1, marginTop: top, marginBottom: android ? bottom : 0 } : FILL}>{children}</View>;
+  const page = <View style={pads ? { flex: 1, marginTop: top, marginBottom: android ? bottom : 0 } : FILL}>{children}</View>;
+  if (!BLACK_PAGES.includes(name)) return page;
+  // Black to the edges of the window: on a light theme the strips behind the
+  // clock and the system buttons stood white above and below it.
+  return (
+    <>
+      <View testID="black-page-strips" pointerEvents="none"
+        style={{ position: "absolute", left: 0, right: 0, top: android ? 0 : -top, bottom: android ? 0 : -bottom, backgroundColor: "#000" }} />
+      {page}
+    </>
+  );
 }
 
 const FILL = { flex: 1 } as const;
+
+/** Pages that are black on every theme but keep between the bars. */
+const BLACK_PAGES: readonly string[] = [ScreenNames.ArcadeGame, ScreenNames.WrapUp];
 
 /** Pages that are a sheet over the page they were opened from, on Android. */
 const ANDROID_SHEETS: readonly string[] = [ScreenNames.Upload, ScreenNames.SignIn, ScreenNames.Notifications];

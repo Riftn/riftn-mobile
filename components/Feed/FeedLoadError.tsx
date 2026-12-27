@@ -7,7 +7,7 @@ import { KitButton, PageEmpty } from "../page/PageKit";
 export default function FeedLoadError({ message, onRetry, fill = true }: { message: string; onRetry: () => void; fill?: boolean }) {
   const { t } = useTranslation();
   return (
-    <View accessibilityLiveRegion="polite" style={{ flex: fill ? 1 : undefined, justifyContent: "center", paddingHorizontal: 12 }}>
+    <View accessibilityLiveRegion="polite" style={{ flex: fill ? 1 : undefined, justifyContent: "center" }}>
       <PageEmpty title={message} action={<KitButton label={t("common.retry")} onPress={onRetry} />} />
     </View>
   );

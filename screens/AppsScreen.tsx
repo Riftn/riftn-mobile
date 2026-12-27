@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageSection, SceneGlass, ScenePane } from "../components/page/PageKit";
+import { PageSection, SceneGlass, ScenePane, useSideGap } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -111,6 +111,7 @@ function CoverWall({ apps }: { apps: WallApp[] }) {
 }
 
 export default function AppsScreen() {
+  const side = useSideGap();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
@@ -264,7 +265,7 @@ export default function AppsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffffff" />}
       >
-        <View style={[styles.search, styles.gutter]}>
+        <View style={[styles.search, { marginHorizontal: side }]}>
           <SceneGlass radius={12} />
           <Icon name="Search" size={16} color="#A1A1AA" />
           <TextInput
@@ -361,7 +362,6 @@ export default function AppsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingTop: 4, gap: 8 },
-  gutter: { marginHorizontal: 16 },
   intro: { color: "#A1A1AA", fontSize: 12, lineHeight: 18, paddingHorizontal: 16 },
   list: { gap: 14 },
   row: {

@@ -21,10 +21,13 @@ interface ProfileEmptyStateProps {
   kind: ProfileEmptyStateKind;
   title: string;
   subtitle?: string;
+  action?: React.ReactNode;
+  /** Side padding of the list it stands in. */
+  gutter?: number;
 }
 
-const ProfileEmptyState: React.FC<ProfileEmptyStateProps> = ({ kind, title, subtitle }) => (
-  <PageEmpty icon={ICONS[kind]} title={title} body={subtitle} />
+const ProfileEmptyState: React.FC<ProfileEmptyStateProps> = ({ kind, title, subtitle, action, gutter }) => (
+  <PageEmpty icon={ICONS[kind]} title={title} body={subtitle} action={action} gutter={gutter} />
 );
 
 export default memo(ProfileEmptyState);

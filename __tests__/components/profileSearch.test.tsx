@@ -22,6 +22,7 @@ jest.mock("../../components/Profile/ProfileImageGrid", () => ({ ListHeaderCompon
 jest.mock("../../components/Profile/ProfileEmptyState", () => "Empty");
 jest.mock("../../components/ui/Icon", () => "Icon");
 jest.mock("../../components/ui/GlassModal", () => () => null);
+jest.mock("../../components/page/tileGlass", () => ({ SceneGlass: () => null, useTilePane: () => undefined }));
 jest.mock("../../components/ui/glow", () => ({ glowLine: () => ({}) }));
 jest.mock("../../theme/inputs", () => ({}));
 jest.mock("../../theme/minimal", () => ({}));

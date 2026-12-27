@@ -16,6 +16,7 @@ import { SheetScrollView } from '../ui/DraggableSheet';
 import { KitButton, PageEmpty } from '../page/PageKit';
 import { OnPaneContext } from '../page/openPage';
 import ThemeSurface from '../ui/ThemeSurface';
+import LoadErrorState from '../ui/LoadErrorState';
 import ScreenHeader, { SCREEN_HEADER_TITLE_FONT_SIZE } from '../ScreenHeader';
 import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
@@ -393,7 +394,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             </View>
           )}
           {list.isLoading && <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
-          {list.isError && <Text style={{ color: INK, paddingVertical: 8 }} onPress={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</Text>}
+          {list.isError && <LoadErrorState compact onRetry={() => list.refetch()} />}
           {empty && (
             <OnPaneContext.Provider value>
               <PageEmpty icon="messages" title={folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty' }) : t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}

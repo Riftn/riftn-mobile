@@ -14,7 +14,6 @@
  * All colours are hsla so the System Light tone pass leaves them alone.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSceneText } from '../theme/sceneText';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,7 +26,7 @@ import { Haptics } from '../libs/haptics';
 import Icon from '../components/ui/Icon';
 import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, ScenePane } from "../components/page/PageKit";
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useUser } from '../context/AuthContext';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
@@ -446,7 +445,6 @@ function PlayCoinGame({ wallet, data, pal }: { wallet: string | null; data: Play
 
 const PlayCoinScreen = () => {
   const { t } = useTranslation();
-  const onScene = useSceneText();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -482,10 +480,12 @@ const PlayCoinScreen = () => {
         ) : (
           <PageEmpty icon="arcade" title={error ? errorText(error) : t('games.playcoins.notFound', { symbol })} />
         )}
-        <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PlayCoins)} hitSlop={6}>
-          <Text style={[styles.seeAll, onScene]}>{t('games.playcoins.seeAll')}</Text>
-        </Pressable>
-        <Text style={[styles.disclaimer, onScene]}>{t('games.playcoins.disclaimer')}</Text>
+        <ScenePane>
+          <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PlayCoins)} hitSlop={6}>
+            <Text style={styles.seeAll}>{t('games.playcoins.seeAll')}</Text>
+          </Pressable>
+          <Text style={styles.disclaimer}>{t('games.playcoins.disclaimer')}</Text>
+        </ScenePane>
       </ScrollView>
       <ArcadeShareSheet open={shareOpen} onClose={() => setShareOpen(false)} slug={`playcoins/${symbol}`} title={title} />
     </View>
@@ -529,8 +529,8 @@ const styles = StyleSheet.create({
   rank: { width: 20, textAlign: 'center', color: FAINT, fontSize: 12, fontWeight: '700' },
   boardName: { flex: 1, minWidth: 0, color: WHITE, fontSize: 14 },
   boardCoins: { fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  seeAll: { color: SOFT, fontSize: 13, fontWeight: '600', textAlign: 'center', textDecorationLine: 'underline', marginVertical: 10 },
-  disclaimer: { color: SOFT, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 20, paddingTop: 12 },
+  seeAll: { color: SOFT, fontSize: 13, fontWeight: '600', textAlign: 'center', textDecorationLine: 'underline' },
+  disclaimer: { color: SOFT, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 12, paddingTop: 12 },
 });
 
 export default PlayCoinScreen;

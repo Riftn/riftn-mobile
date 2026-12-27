@@ -1,9 +1,9 @@
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import PlanCard from "../Subscription/PlanCard";
 import PlanFormSheet from "../Subscription/PlanFormSheet";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import { KitButton } from "../page/PageKit";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { getPlans, type SubscriptionPlan } from "../../services/subscription.service";
@@ -96,30 +96,18 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
           loading ? (
             <PlansLoading />
           ) : error ? (
-            <ProfileTabError message={error} onRetry={fetchPlans} />
+            <ProfileTabError gutter={8} message={error} onRetry={fetchPlans} />
           ) : isOwnProfile ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24 }}>
-              <ProfileEmptyState
-                kind="subscribers"
-                title={t("subscriptions.subscriberContent")}
-                subtitle={t("subscriptions.subscriberContentSub")}
-              />
-              {DIGITAL_PURCHASES_ENABLED && (
-              <View>
-                <AccentButtonGradient>
-                  <TouchableOpacity
-                    onPress={handleCreatePress}
-                    activeOpacity={0.7}
-                    style={{ paddingHorizontal: 24, paddingVertical: 10 }}
-                  >
-                    <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "700" }}>{t("subscriptions.createFirstPlan")}</Text>
-                  </TouchableOpacity>
-                </AccentButtonGradient>
-              </View>
-              )}
-            </View>
+            <ProfileEmptyState
+              gutter={8}
+              kind="subscribers"
+              title={t("subscriptions.subscriberContent")}
+              subtitle={t("subscriptions.subscriberContentSub")}
+              action={DIGITAL_PURCHASES_ENABLED ? <KitButton label={t("subscriptions.createFirstPlan")} onPress={handleCreatePress} /> : undefined}
+            />
           ) : (
             <ProfileEmptyState
+              gutter={8}
               kind="subscribers"
               title={t("profile.noPlans")}
               subtitle={t("profile.noPlansSub")}
@@ -130,14 +118,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
           <>
             <ProfileHeaderBleed side={8} top={12}>{listHeader}</ProfileHeaderBleed>
             {isOwnProfile && !loading && !error && plans.length > 0 && DIGITAL_PURCHASES_ENABLED ? (
-              <TouchableOpacity
-                onPress={handleCreatePress}
-                activeOpacity={0.7}
-                className="flex-row items-center justify-center gap-2 bg-white/10 border border-white/20 rounded-xl py-3 mb-3"
-              >
-                <Icon name="Plus" size={16} color="#FFFFFF" />
-                <Text className="text-white font-semibold text-sm">{t("subscriptions.addNewPlan")}</Text>
-              </TouchableOpacity>
+              <KitButton variant="quiet" icon={<Icon name="Plus" size={16} color="#FFFFFF" />} label={t("subscriptions.addNewPlan")} onPress={handleCreatePress} style={{ marginBottom: 12 }} />
             ) : null}
           </>
         }

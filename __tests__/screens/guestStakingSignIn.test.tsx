@@ -43,6 +43,7 @@ jest.mock('../../components/page/PageKit', () => {
     ThemeIcon: () => null,
     useFlatPage: () => true,
     useKitColors: () => ({}),
+    useSideGap: () => 16,
   };
 });
 jest.mock('../../hooks/useKeyboardLayout', () => ({ useKeyboardOffset: (...args: unknown[]) => mockKeyboardOffset(...args) }));

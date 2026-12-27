@@ -1035,7 +1035,7 @@ const DirectMessagesInner: React.FC = () => {
             next to it, the search field always there under it, then the tabs
             on their own row with the underline. */}
         <FrostCard testID="dm-top-row" style={skin?.material === "scene"
-          ? [skin.card, { paddingVertical: 6, marginHorizontal: chatSpacing.inset, marginTop: 4 }]
+          ? [skin.card, { paddingVertical: 6, marginHorizontal: chatSpacing.side, marginTop: 4 }]
           : { paddingTop: 4 }}>
           <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: theme === "scroller" ? 96 : 16, paddingRight: theme === "scroller" ? 6 : 12, gap: 6 }}>
             {/* Scroller: the title in the middle and bare icons, like its other pages. */}
@@ -1101,7 +1101,7 @@ const DirectMessagesInner: React.FC = () => {
           renderItem={wallRows(renderRow, "inbox")}
           keyboardShouldPersistTaps="handled"
           {...inboxMotion}
-          contentContainerStyle={{ paddingHorizontal: chatSpacing.inset, paddingTop: 6, paddingBottom: (picking ? 150 : 80) + (Platform.OS === "android" ? keyboardLift : 0) }}
+          contentContainerStyle={{ paddingTop: 6, paddingBottom: (picking ? 150 : 80) + (Platform.OS === "android" ? keyboardLift : 0) }}
           extraData={bulkIds}
           className="flex-1"
           ListHeaderComponent={listHeader}

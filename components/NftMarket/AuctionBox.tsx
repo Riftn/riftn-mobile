@@ -218,10 +218,6 @@ const styles = StyleSheet.create({
   bidRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   unit: { color: "#A1A1AA", fontSize: 14, fontWeight: "600" },
   chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
-  chip: { paddingHorizontal: 12, height: 30, justifyContent: "center", borderRadius: 8, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
-  chipActive: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.5)" },
-  chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600" },
-  chipTextActive: { color: "#FFFFFF" },
 });
 
 export default AuctionBox;

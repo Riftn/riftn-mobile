@@ -154,9 +154,9 @@ export default function TvRequestsScreen() {
           onTv ? null : loading ? (
             <PageContentSkeleton style={{ paddingTop: 0 }} />
           ) : failed ? (
-            <LoadErrorState onRetry={load} />
+            <LoadErrorState gutter={16} onRetry={load} />
           ) : (
-            <PageEmpty icon="tv" title={t('tv.nothingWaiting')} body={t('tv.nothingWaitingBody')} />
+            <PageEmpty gutter={16} icon="tv" title={t('tv.nothingWaiting')} body={t('tv.nothingWaitingBody')} />
           )
         }
         renderItem={({ item }) => (

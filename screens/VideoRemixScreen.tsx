@@ -6,6 +6,7 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { useTranslation } from "react-i18next";
 import * as Crypto from "expo-crypto";
 import * as FileSystem from "expo-file-system/legacy";
+import { PageEmpty } from "../components/page/PageKit";
 import { useUser } from "../context/AuthContext";
 import { runWithPermissions } from "../libs/permissions.util";
 import { videoNeedsAccess } from "../libs/video-access";
@@ -120,7 +121,7 @@ function VideoRemixForAccount() {
       {(saving || opening) && <ActivityIndicator color="white" />}
     </View>
     {!!error && <Text accessibilityRole="alert" style={{ color: "#fca5a5", paddingHorizontal: 16, paddingBottom: 10 }}>{error}</Text>}
-    {!validSource ? <Text style={{ color: "white", padding: 16 }}>{t("remix.unavailable", { defaultValue: "This video is unavailable for remixing." })}</Text>
+    {!validSource ? <PageEmpty icon="videos" title={t("remix.unavailable", { defaultValue: "This video is unavailable for remixing." })} />
       : allowed && active && focused ? <WebView ref={webview} key={bridgeKey} source={{ html, baseUrl: "https://dehub.io/" }} originWhitelist={["https://dehub.io"]}
         onShouldStartLoadWithRequest={request => request.url === "about:blank" || request.url === "https://dehub.io/"}
         javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}

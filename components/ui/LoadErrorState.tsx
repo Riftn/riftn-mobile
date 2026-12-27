@@ -11,6 +11,8 @@ interface LoadErrorStateProps {
   icon?: IconName;
   /** For a drawer, or one list among others on a page: the line and Retry, no picture. */
   compact?: boolean;
+  /** Side padding of the list it sits in (see PageEmpty). */
+  gutter?: number;
 }
 
 /**
@@ -18,7 +20,7 @@ interface LoadErrorStateProps {
  * the list's empty state, which tells the user they have nothing when the
  * truth is we could not ask.
  */
-export default function LoadErrorState({ message, onRetry, icon = "WifiOff", compact }: LoadErrorStateProps) {
+export default function LoadErrorState({ message, onRetry, icon = "WifiOff", compact, gutter }: LoadErrorStateProps) {
   const { t } = useTranslation();
   const line = message ?? t("common.failedToLoad");
   const retry = <KitButton variant="quiet" label={t("common.retry")} onPress={() => void onRetry()} />;
@@ -35,6 +37,7 @@ export default function LoadErrorState({ message, onRetry, icon = "WifiOff", com
       icon={<View style={{ marginBottom: 16 }}><Icon name={icon} size={40} color="#A1A1AA" /></View>}
       title={line}
       action={retry}
+      gutter={gutter}
     />
   );
 }

@@ -24,7 +24,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import ThemePanel from "../components/ui/ThemePanel";
-import { useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useKitColors } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import EditPostModal from "../components/common/EditPostModal";
 import { PostStyledText } from "../components/common/PostTextFormatting";
@@ -371,12 +371,9 @@ export default function PostInfoScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
-        {isError && !isMissing(error) ? <LoadErrorState onRetry={refetch} /> : <View style={styles.center}>
-          <Text style={styles.muted}>{t("postInfo.notFound")}</Text>
-          <Pressable onPress={() => navigation.goBack()} style={styles.button}>
-            <Text style={styles.buttonText}>{t("postInfo.goBack")}</Text>
-          </Pressable>
-        </View>}
+        {isError && !isMissing(error) ? <LoadErrorState onRetry={refetch} /> : (
+          <PageEmpty icon="posts" title={t("postInfo.notFound")} action={<KitButton variant="quiet" label={t("postInfo.goBack")} onPress={() => navigation.goBack()} />} />
+        )}
       </View>
     );
   }
@@ -385,12 +382,12 @@ export default function PostInfoScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
-        <View style={styles.center}>
+        <ScenePane style={styles.processing}>
           <PageContentSkeleton section />
           <Text style={styles.heading}>{t("postInfo.uploadProcessing")}</Text>
           <Text style={[styles.muted, styles.centerText]}>{t("postInfo.processingDesc")}</Text>
           <Text style={[styles.faint, styles.centerText]}>{t("postInfo.processingNote")}</Text>
-        </View>
+        </ScenePane>
       </View>
     );
   }
@@ -891,7 +888,7 @@ export default function PostInfoScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
+  processing: { alignItems: "center", paddingVertical: 32, gap: 12 },
   // Same 8pt side inset as the ScreenHeader island above, so the cards and
   // the top pill share their left and right edges.
   // Last card (Categories) clears the floating tab bar with a gap under it.

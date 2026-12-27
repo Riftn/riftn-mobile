@@ -21,6 +21,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { PinDrawerBlurSource } from "../ui/FrostedBackdrop";
+import { OnPaneContext } from "../page/openPage";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { topGestureGap } from "../../libs/system-edges";
 import { useSwipeBackAction } from "../../hooks/useSwipeBack";
@@ -406,7 +407,10 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
                   screen; keep the list's end above it. */}
               <View style={{ flex: 1, marginBottom: full ? 0 : Math.max(0, mid - top), overflow: "hidden" }}>
                 {refresh ? <PullRefreshMark pull={pull} holding={holding} spinning={spinning} /> : null}
-                <Animated.View style={[{ flex: 1 }, refresh ? listPullStyle : null]}>{children}</Animated.View>
+                <Animated.View style={[{ flex: 1 }, refresh ? listPullStyle : null]}>
+                  {/* The drawer is the pane: nothing in it draws another box. */}
+                  <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
+                </Animated.View>
               </View>
             </DrawerListContext.Provider>
           </DrawerExpandContext.Provider>
