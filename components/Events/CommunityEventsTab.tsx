@@ -131,7 +131,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
         }
         ListEmptyComponent={
           isLoading ? (
-            <PageContentSkeleton section count={4} style={{ paddingVertical: 16 }} />
+            <PageContentSkeleton section pane count={4} style={{ paddingVertical: 16 }} />
           ) : isError ? (
             <LoadErrorState onRetry={refetch} />
           ) : (

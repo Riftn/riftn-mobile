@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import DarkPageModal from '../ui/DarkPageModal';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
@@ -107,7 +106,7 @@ export default function FlowAuthor({ wallet, flow, onClose, onSaved }: Props) {
     return asset?.prompt || asset?.modelName || t(`creatorFlow.${LABELS[node.type as keyof typeof LABELS]}`);
   };
   if (signedOwner !== wallet.toLowerCase()) return null;
-  return <DarkPageModal visible animationType="slide" onRequestClose={close}>
+  return <Modal visible animationType="slide" onRequestClose={close}>
     <View style={[styles.root, { paddingTop: insets.top + 10 }]}>
       {head(t(flow ? 'creatorFlow.formAuthor' : 'creatorFlow.newNativeFlow'), close)}
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 30, gap: 14 }} keyboardShouldPersistTaps="handled">
@@ -166,20 +165,20 @@ export default function FlowAuthor({ wallet, flow, onClose, onSaved }: Props) {
         </View>}
         {!!nodes.length && button(t('creatorFlow.newRun'), () => { void restartNativeFlowRun(wallet, id).then(() => { if (current()) { setPlan(null); setError(''); } }).catch(fail); }, busy)}
       </ScrollView>
-      <DarkPageModal visible={!!libraryFor} transparent animationType="slide" onRequestClose={() => setLibraryFor(null)}>
+      <Modal visible={!!libraryFor} transparent animationType="slide" onRequestClose={() => setLibraryFor(null)}>
         <View style={[styles.root, { paddingTop: insets.top + 12 }]}>
           {head(t('creator.referenceLibrary'), () => setLibraryFor(null))}
           <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>{assets.filter(asset => asset.url && asset.kind === (nodes.find(node => node.id === libraryFor)?.type === 'audioInputNode' ? 'audio' : nodes.find(node => node.id === libraryFor)?.type === 'videoInputNode' ? 'video' : 'image')).map(asset => <React.Fragment key={asset.id}>{button(asset.prompt || asset.modelName, () => {
             if (libraryFor) change(libraryFor, asset.kind === 'audio' ? { audioAssetId: asset.id, audioUrl: asset.url } : { inputAssetId: asset.id, ...(asset.kind === 'image' ? { imageUrl: asset.url } : { videoUrl: asset.url }) }); setLibraryFor(null);
           })}</React.Fragment>)}{offset !== null && button(t('creatorFlow.loadMoreMedia'), () => void moreAssets(), busy)}</ScrollView>
         </View>
-      </DarkPageModal>
-      <DarkPageModal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
+      </Modal>
+      <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <View style={[styles.root, { paddingTop: insets.top + 12 }]}>{head(t('creatorFlow.previewSavedMedia'), () => setPreview(false))}<ScrollView contentContainerStyle={{ padding: 16 }}><OwnedFlowMedia wallet={wallet} nodes={nodes} edges={edges} /></ScrollView></View>
-      </DarkPageModal>
+      </Modal>
       <KeyboardSpace bare />
     </View>
-  </DarkPageModal>;
+  </Modal>;
 }
 const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#08090b' }, title: { color: 'white', fontSize: 19, fontWeight: '700', flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6, minHeight: 48 }, leave: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

@@ -31,7 +31,7 @@ export default function CommunityPageSkeleton() {
         ))}
       </View>
       </ScenePane>
-      <PageContentSkeleton section count={4} style={{ paddingTop: 12 }} />
+      <PageContentSkeleton section pane count={4} style={{ paddingTop: 12 }} />
     </View>
   );
 }

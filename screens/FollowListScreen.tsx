@@ -1448,7 +1448,7 @@ const FollowListScreen: React.FC = () => {
   const ListFooterComponent = useMemo(() => {
     if (loadingMore) {
       return (
-        <PageContentSkeleton section round count={2} style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View className="h-6" />;
@@ -1599,7 +1599,7 @@ const FollowListScreen: React.FC = () => {
             }
             ListFooterComponent={
               requestsLoadingMore ? (
-                <PageContentSkeleton section round count={2} style={{ paddingVertical: 12 }} />
+                <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
               ) : null
             }
             ListEmptyComponent={

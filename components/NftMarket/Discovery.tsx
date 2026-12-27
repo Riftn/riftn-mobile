@@ -164,7 +164,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
         <Pressable accessibilityRole="button" style={[s.row, s.flex]} onPress={() => r.mints ? onNative(r) : d.open(r)}>
           {mode !== 'activity' && <Text style={s.rank}>{index + 1}</Text>}
           <NftArt uri={r.image} postTokenId={r.mints ? r.tokenId : undefined} width={36} style={s.thumb} />
-          <View style={s.flex}><View style={s.name}><Text style={[s.label, { flexShrink: 1 }]} numberOfLines={2}>{r.name}</Text>
+          <View style={s.flex}><View style={s.name}><Text style={[s.label, { flexShrink: 1 }]} numberOfLines={/\s/.test(r.name) ? 2 : 1} adjustsFontSizeToFit={!/\s/.test(r.name)} minimumFontScale={0.75}>{r.name}</Text>
             {r.verified && <Icon name="CircleCheck" color="#438aff" size={14} />}</View>
             {!r.mints && <Text style={s.sub} numberOfLines={2}>{r.type ? r.type + ' · ' + dateText(r.at) : r.chain || r.slug}</Text>}</View>
           {r.mints ? <Text style={s.label}>{t('market.discovery.minted', { n: r.mints, defaultValue: '{{n}} minted' })}</Text> : r.type ? <Text style={s.label}>{display(r.price, r.unit)}</Text> : stats && <>

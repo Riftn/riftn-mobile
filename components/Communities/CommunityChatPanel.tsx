@@ -1900,7 +1900,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         ) : null}
       </View>
       </Animated.View>
-=======
       {giftOpen && myAddress ? (
         <GroupGiftSheet communityId={community.id} walletAddress={myAddress} post={postGift} onClose={() => setGiftOpen(false)} />
       ) : null}

@@ -7,6 +7,7 @@ import { resolveCommunityPosts, uniqueCommunityPosts } from '../../libs/communit
 import { toastError } from '../../libs/toast';
 import InfiniteFeed, { type InfiniteFeedRenderItemInfo } from "../Feed/InfiniteFeed";
 import FeedCard from "../Home/FeedCard";
+import { PageEmpty } from "../page/PageKit";
 import { getFeedNFTs } from "../../services/feed.service";
 import type { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -73,13 +74,7 @@ const CommunityFeedRoute: React.FC<Props> = ({
 
   const emptyComponent = useMemo(
     () => (
-      <View className="items-center py-10 px-6">
-        <Text className="text-theme-neutrals-400 text-sm text-center">
-          {isMember
-            ? t("communities.noPostsYet", "No posts in this community yet.")
-            : t("communities.joinToSeePosts", "Join the community to see member posts.")}
-        </Text>
-      </View>
+      <PageEmpty icon="communities" title={t(isMember ? "communities.noPostsYet" : "communities.joinToSeePosts")} />
     ),
     [isMember, t],
   );

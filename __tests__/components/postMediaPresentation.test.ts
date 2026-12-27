@@ -22,7 +22,7 @@ describe('post media presentation', () => {
     const card = readSource('components', 'Home', 'FeedCard.tsx');
     const video = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
 
-    expect(detail).toMatch(/item && stage \?[\s\S]*?<FeedCard\s+item=\{item\}\s+postPage\s+inlinePostCard\s+fullContent/);
+    expect(detail).toMatch(/\) : item \?[\s\S]*?<FeedCard\s+item=\{item\}\s+postPage\s+inlinePostCard\s+fullContent/);
     expect(card).toContain('postPage={fullContent}');
     expect(card).toContain('inlinePostCard={inlinePostCard}');
     expect(video).toContain('inlinePostCard={props.inlinePostCard}');

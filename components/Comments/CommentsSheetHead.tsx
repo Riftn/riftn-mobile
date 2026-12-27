@@ -6,7 +6,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { MONO_TEXT } from "../../theme/skins";
-import { COMMENT_SORTS, type CommentSort } from "./CommentTabRow";
+import { COMMENT_SORTS, type CommentSort } from "../../libs/comment-order";
 
 const SORT_LABEL: Record<CommentSort, string> = {
   recent: "comments.sortRecent",

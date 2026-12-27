@@ -16,7 +16,6 @@ describe("post page when the post fails to load", () => {
     expect(pending).toContain("<RouteBusyMark />");
     expect(pending).toContain("<PostCreatorPlaceholder />");
     expect(pending).not.toContain("Skeleton");
-    expect(detail).toContain("const commentsPending = hasItem &&");
   });
 
   it("tells a removed post apart from a failed load", () => {
@@ -40,17 +39,8 @@ describe("post page when the post fails to load", () => {
     expect(header).toContain('<PageEmpty icon="posts" title={t("common.postNotFound")} />');
   });
 
-  it("drops 'no comments yet' and the composer when there is no post", () => {
-    const empty = detail.slice(
-      detail.indexOf("const listEmpty = useMemo"),
-      detail.indexOf("const listContentStyle = useMemo"),
-    );
-    expect(detail).toContain("ListEmptyComponent={listEmpty}");
-    expect(empty).toContain(") : !hasItem ? null : loadError ? (");
-    expect(empty).toContain('t("comments.loadFailed")');
-    expect(empty.indexOf('t("comments.loadFailed")')).toBeLessThan(empty.indexOf('t("comments.noneYetAddYours")'));
-
-    expect(detail).toContain("const postUnavailable = !item && !loading && (loadError != null || privateError);");
-    expect(detail).toMatch(/\{!postUnavailable && !stageLayout && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
+  it("shows no comments row when there is no post", () => {
+    expect(detail).toContain("{!!item && !(commentsDisabled && displayCommentCount === 0) && (");
+    expect(detail).not.toContain("<TextInput");
   });
 });

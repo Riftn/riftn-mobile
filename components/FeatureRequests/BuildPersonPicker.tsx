@@ -8,7 +8,11 @@ import { useOnOpen } from "../../hooks/useOnOpen";
 import { formatCount } from "../../libs/format-count";
 import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
 import { PersonName } from "../common/PersonName";
-import PageContentSkeleton from "../common/PageContentSkeleton";
+import SkeletonBlock from "../Feed/SkeletonBlock";
+
+const ROW = { flexDirection: "row", alignItems: "center", minHeight: 44, paddingHorizontal: 4 } as const;
+/** Name widths of the rows that are still on their way. */
+const WAITING = [112, 84, 128, 96, 116, 72, 104, 88] as const;
 
 type Person = { wallet: string; username: string | null };
 
@@ -51,7 +55,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
             <Pressable
               onPress={() => { onPick({ wallet: p.wallet, username: p.username }); onClose(); }}
               accessibilityRole="button"
-              style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", paddingVertical: 11, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}
+              style={({ pressed }) => ({ ...ROW, opacity: pressed ? 0.6 : 1 })}
             >
               <Text className="flex-1 text-sm text-theme-neutrals-100" numberOfLines={1}>
                 <PersonName address={p.wallet} person={p} handle />
@@ -60,7 +64,14 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
             </Pressable>
           )}
           ListEmptyComponent={isLoading ? (
-            <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+            <View accessibilityRole="progressbar" accessibilityLabel={t("common.loading", "Loading")}>
+              {WAITING.map((width, index) => (
+                <View key={index} style={ROW}>
+                  <SkeletonBlock style={{ width, height: 14 }} />
+                  <SkeletonBlock style={{ width: 24, height: 12, marginLeft: "auto" }} />
+                </View>
+              ))}
+            </View>
           ) : isError ? (
             <LoadErrorState compact onRetry={refetch} />
           ) : (

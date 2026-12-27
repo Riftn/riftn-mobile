@@ -197,7 +197,7 @@ export default function WrapUpScreen() {
   const covered = !wallet || failed || !ready;
 
   return (
-    <View style={styles.screen}>
+    <View className="dark-surface" style={styles.screen}>
       <StatusBar barStyle="light-content" />
       {!!script && !failed && (
         <WebView

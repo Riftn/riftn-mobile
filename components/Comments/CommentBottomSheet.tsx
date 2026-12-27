@@ -16,8 +16,9 @@ import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CommentSection, { type CommentStart } from "./CommentSection";
+import ComposerSeat from "./ComposerSeat";
 import CommentsSheetHead, { type CommentsSheetTab } from "./CommentsSheetHead";
-import type { CommentSort } from "./CommentTabRow";
+import type { CommentSort } from "../../libs/comment-order";
 import { useCommentCount } from "../../libs/comment-count-store";
 import { readCommentSort, saveCommentSort } from "../../libs/comment-sort-pref";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -89,13 +90,20 @@ interface CommentBottomSheetProps {
 /** A busy phone can take seconds to reach the list: its shape stands in then,
  *  so the sheet is never empty. A quick one never shows it. */
 const LATE_ROWS_MS = 200;
-function LateRows() {
+function LateRows({ box, placeholder }: { box: boolean; placeholder?: string }) {
   const [late, setLate] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setLate(true), LATE_ROWS_MS);
     return () => clearTimeout(timer);
   }, []);
-  return late ? <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} /> : null;
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, overflow: "hidden" }}>
+        {late ? <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} /> : null}
+      </View>
+      {box ? <ComposerSeat placeholder={placeholder} /> : null}
+    </View>
+  );
 }
 
 /**
@@ -360,7 +368,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
               />
             </Animated.View>
 
-          {activeTab === "comments" && visible && !bodyMounted && <LateRows />}
+          {activeTab === "comments" && visible && !bodyMounted && <LateRows box={!commentsDisabled && !forKids && !start} placeholder={placeholder} />}
           {activeTab === "comments" && bodyMounted && (
             <MenuViewport backRef={menuBack.backRef}>
               <CommentSection

@@ -30,7 +30,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useVideoPlayer } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useAudioPlayer } from "expo-audio";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,6 +41,7 @@ import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQu
 import Icon from "../ui/Icon";
 import { personName } from "../../libs/person-name";
 import Avatar from "../common/Avatar";
+import { DrawnVideoView } from "../common/DrawnVideoView";
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth, plainCardWidth, PLAIN_CARD_MIDDLE } from "./SharedMomentCard";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
@@ -240,6 +241,8 @@ export default function StoryViewer({
 
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loaded = !!item && loadedId === item.id;
+  /** The film whose first picture is up: its still stays until then. */
+  const [filmDrawn, setFilmDrawn] = useState<string | null>(null);
   // How far along this Story is. Drawn off the main thread: filling the bar
   // used to redraw this whole page 20 times a second.
   const [fill] = useState(() => new Animated.Value(0));
@@ -894,7 +897,13 @@ export default function StoryViewer({
     }
   };
   const picture = item.type === "video" && videoUri ? (
-    <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} surfaceType="textureView" />
+    <>
+      {/* A film's first picture, until the film itself is drawn. */}
+      {filmDrawn !== item.id && item.posterUrl ? (
+        <Image source={{ uri: item.posterUrl }} style={StyleSheet.absoluteFill} contentFit={mediaFit} pointerEvents="none" />
+      ) : null}
+      <DrawnVideoView key={item.id} player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} onFirstFrameRender={() => setFilmDrawn(item.id)} />
+    </>
   ) : (
     <Image
       key={item.id}
@@ -978,10 +987,6 @@ export default function StoryViewer({
           {item.activity || words ? null : (
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           )}
-          {/* A film's first picture, until the film itself is drawn. */}
-          {!loaded && item.type === "video" && !item.activity && linkedPostId == null && item.posterUrl ? (
-            <Image source={{ uri: item.posterUrl }} style={StyleSheet.absoluteFill} contentFit={mediaFit} pointerEvents="none" />
-          ) : null}
           {ringOnTop ? waitRing : null}
 
           {/* Tap zones: left third back, the rest forward; hold anywhere pauses. An activity opens from its middle and skips from its edges. */}

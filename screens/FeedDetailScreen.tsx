@@ -6,19 +6,16 @@ import { useCoAuthorState } from "../libs/coAuthors";
 import { CoAuthorInviteCard } from "../components/common/CoAuthorSheet";
 import { RouteBusyMark } from '../context/RouteBusyContext';
 import { useCommentCount, updateCommentCount } from '../libs/comment-count-store';
-import { deliverReply, replyIdOf } from '../libs/reply-delivery';
-import { useAccountDraftKey, useDraftState } from "../hooks/useDraftState";
-import { useKeyboardSwap } from "../hooks/useKeyboardSwap";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, FlatList, Pressable, TextInput, TouchableOpacity, ActivityIndicator, Keyboard, Platform, StyleSheet, Alert, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { View, FlatList, Keyboard, Platform, StyleSheet, Alert, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, useNavigation, useIsFocused, CommonActions } from "@react-navigation/native";
 import { opensWatchPage } from "../libs/immersiveWatch";
 import { storedVideoAspect } from "../libs/video-aspect";
 import PostFeedNav from "../components/Home/PostFeedNav";
 import { FEED_SIDE, FEED_TOP } from "../components/Home/feedLayout";
-import { getNFT, type Comment, likeComment, type LikeCommentResult, dislikeComment, type DislikeCommentResult, reactComment, type ReactCommentResult, postComment, editComment, deleteComment, pinComment, hideReply, postImageComment, postGifComment, postAudioComment, postMediaComment, recordCommentViews, setThreadOrder } from "../services/nft.service";
+import { getNFT, type Comment, likeComment, type LikeCommentResult, dislikeComment, type DislikeCommentResult, reactComment, type ReactCommentResult, deleteComment, pinComment, hideReply, setThreadOrder } from "../services/nft.service";
 import CommentLikersSheet from "../components/Comments/CommentLikersSheet";
 import FeedCard, { resolveContentType } from "../components/Home/FeedCard";
 import { FEED_BENTO_RADIUS } from "../libs/feed-image-layout";
@@ -30,122 +27,57 @@ import { byThreadOrder, isAuthorThreadRoot, selectAuthorThreadIds } from "../lib
 import AuthorThreadBlock from "../components/Comments/AuthorThreadBlock";
 import PostCommentsPeek, { firstWrittenComment } from "../components/Comments/PostCommentsPeek";
 import type { CommentStart } from "../components/Comments/CommentSection";
-import { orderThreads } from "../libs/comment-order";
 import { isAuthorBlocked } from "../libs/blocked-authors";
 import { CommentBottomSheet, CommentItem } from "../components/Comments";
 import { takePendingFeedComments } from "../libs/feedPostHost";
-import type { TranslateToggle } from "../components/ui/TranslateButton";
 import CommentMenuHost, { useCommentMenu } from "../components/Comments/CommentMenuHost";
 import { useHoldLift } from "../components/ui/HoldSheet";
-import Reanimated, { LinearTransition, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Reanimated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { DrawerOpenOverride, useDrawerActions } from "../context/DrawerContext";
-import CommentMediaPreview from "../components/Comments/CommentMediaPreview";
-import CommentTabRow, { type CommentSort } from "../components/Comments/CommentTabRow";
-import { readCommentSort, saveCommentSort } from "../libs/comment-sort-pref";
-import { COMPOSER } from "../components/Comments/composerLayout";
-import { useGrowingTextInput } from "../hooks/useGrowingTextInput";
-import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
-import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../components/Comments/VoiceNoteRecorder";
-import type { VoiceNoteResult } from "../components/Comments/VoiceNoteRecorder";
-import { useVoiceReplyLimit } from "../hooks/useVoiceReplyLimit";
-import { useKeepScreenOn } from "../libs/keepAwake";
-import { dropReplyMention } from "../libs/reply-mention";
-import GifPicker from "../components/DM/GifPicker";
-import { gifAttachment } from "../libs/gif-attachment";
 import WhenOpened from "../components/ui/WhenOpened";
-import EmojiSheet from "../components/Upload/EmojiSheet";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
 import ReportModal from "../components/common/ReportModal";
-import Avatar from "../components/common/Avatar";
-import MentionSuggestions from "../components/common/MentionSuggestions";
-import CommentsSkeleton from "../components/Feed/CommentsSkeleton";
-import Icon from "../components/ui/Icon";
-import { BannedAccountNotice } from "../components/common/BannedAccountNotice";
-import { useBannedAccount } from "../hooks/useBannedAccount";
-import { useKidsMode } from "../hooks/useKidsMode";
 import { useUser, useAuthActions } from "../context/AuthContext";
-import { useKeyboardLift } from "../hooks/useKeyboardLayout";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
-import { useRestOnTabBar } from "../hooks/useRestOnTabBar";
-import { useSelfLiftingComposer } from "../hooks/useComposerKeyboard";
-import { useMentions } from "../hooks/useMentions";
 import { useCommentTipTotals } from "../hooks/useCommentTipTotals";
 import { ProfileOpenOverride, useUserProfileSheet } from "../context/UserProfileSheetContext";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { getAvatarUrl, toastError, toastSuccess } from "../libs";
-import { selfBadgeFields } from "../libs/misc";
-import { getFileName, guessMime } from "../libs/assets.util";
-import { useCommentAttachPicker } from "../components/Comments/useCommentAttachPicker";
-import {
-  loadCommentDraft,
-  saveCommentDraft,
-  clearCommentDraft,
-} from "../libs/comment-draft-cache";
-import { theme } from "../theme";
-import { collapsedReplyIds } from "../libs/comment-preview";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { PostReaction } from "../libs/reactions";
 import PostDetailContinuation from "../components/Advertising/PostDetailContinuation";
 import { createDrawGate } from "../libs/drawGate";
 import { createSectionPlace } from "../libs/sectionPlace";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
-import { MINIMAL_TAB_LINE, minimalPage } from "../theme/minimal";
-import { FrostAt, SheetFrost } from "../components/theme/CardFrost";
 import { peekPostDetailSeed, postWarmKey, takeWarmRequest } from "../libs/navPrefetch";
 import { useTransitionSettled } from "../hooks/useTransitionSettled";
-import PostStageMiniPlayer, { MINI_PLAYER_HEIGHT } from "../components/Home/PostStageMiniPlayer";
+import PostStageMiniPlayer from "../components/Home/PostStageMiniPlayer";
 import { useStageBack } from "../components/Home/PostStage";
 import { androidFrostSupported, FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
 import { PostCreatorPlaceholder, usePostPageLogo } from "../components/Home/PostPageOpening";
 import EarnNftStrip from "../components/Earn/EarnNft";
-import { focusWithKeys } from "../libs/focusWithKeys";
-import { formatVideoTime, useVideoTimeTag } from "../libs/videoTimeTag";
-import { commentTime } from "../libs/video-comment-time";
+import { useVideoTimeTag } from "../libs/videoTimeTag";
 import { PAGE_LEAD } from "../libs/pageLead";
-import { wallRows } from "../components/common/RowWall";
-
-// Minimal composer field: still reads as an input, but by outline alone.
-const MINIMAL_INPUT_LINE = "rgba(255,255,255,0.10)";
-// Tools inside the comment box: no tile of their own, only Send is filled.
-const BARE_TOOL = { width: 36, height: 36, borderRadius: 10, alignItems: "center" as const, justifyContent: "center" as const };
-// The box and its tool row ease to each new height as lines are added.
-const COMPOSER_GROW = LinearTransition.duration(160);
 
 /** A comment plus how deep it sits in the thread (0 = top-level, 1 = direct reply, …). */
 type ThreadedComment = Comment & { depth: number };
-const EMPTY_COMMENTS: ThreadedComment[] = [];
-const commentKey = (c: ThreadedComment) => String(c.id);
+/** The list holds no rows: the post heads it, more posts end it, and the comments are the drawer's. */
+const NO_ROWS: never[] = [];
 /** "More posts" is drawn this many screens ahead of what the reader can see. */
 const MORE_POSTS_AHEAD = 1.5;
 /** The same once the reader is moving: one hard flick covers three to five screens. */
 const MORE_POSTS_AHEAD_MOVING = 4;
 
 
-// Threading is unbounded — the server accepts a reply to a reply at any depth.
-// Nesting is NOT drawn as indentation: every reply sits flush with its parent
-// and the thread line through the avatars carries the relationship, so a deep
-// chain costs no width.
-/** How many replies a thread shows before it needs a tap to open up. */
-const REPLIES_SHOWN_COLLAPSED = 1;
-
 /** Post types that open immersive: media edge to edge at the top, no top bar. */
 const IMMERSIVE_TYPES = new Set<ReturnType<typeof resolveContentType>>(["video", "short", "image"]);
 
-// Rows are px-8, the avatar is 32 wide and CommentItem pads it 10 from the top,
-// so the line runs at x = 32 + 16 and the avatar's centre sits at y = 26.
 const styles = StyleSheet.create({
   threadPane: { marginTop: 8 },
   postBgHost: { borderRadius: FEED_BENTO_RADIUS, overflow: "hidden" },
-  // The flat text post spans the screen; on a backdrop it gets the feed's gutter.
-  postBgHostFlat: { marginHorizontal: 8, marginTop: 4 },
   postBgVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.6)" },
-});
-
-const threadLineStyles = StyleSheet.create({
-  above: { position: "absolute", left: 48, top: 0, height: 26, width: 1, backgroundColor: "rgba(255,255,255,0.2)" },
-  below: { position: "absolute", left: 48, top: 26, bottom: 0, width: 1, backgroundColor: "rgba(255,255,255,0.2)" },
 });
 
 export default function FeedDetailScreen() {
@@ -316,15 +248,12 @@ export function FeedDetailEmbedded({ tokenId, onClose, bottomInset }: { tokenId:
 function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embeddedBottomInset = 0 }: EmbeddedProps = {}) {
   const embedded = embeddedTokenId != null;
   const { t } = useTranslation();
-  const { isMinimal, isLight, skin, theme: themeName } = useAppTheme();
+  const { skin, theme: themeName } = useAppTheme();
   const island = themeName === "immersive" && !skin;
-  // Tablets and unfolded phones too: the comments used to lie on the page there, under a typing box that cut through them.
-  const stageLayout = true;
   const withLogo = usePostPageLogo();
   const route = useRoute<any>();
   // A pushed post page has the app-wide bottom bar floating over it, so the
-  // comment box and the list's end sit above the bar the same way they do
-  // inside Home. (The bar stands down while the keyboard is up.) A post opened
+  // list ends above the bar the same way it does inside Home. A post opened
   // over the notifications on iPhone covers that bar, so it keeps no room for it.
   const overBar = !embedded && Platform.OS === "ios" && !!route?.params?.overDrawer;
   const bottomInset = embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_CONTENT_INSET;
@@ -353,13 +282,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // status bar and the home bar itself there.
   const safeInsets = useSafeAreaInsets();
   const ownSafeArea = overBar;
-  // The posts run on under the home indicator; only the comment box keeps
-  // clear of it. Padding the page instead cut the list off in a hard line just
-  // below the box.
+  // The posts run on under the home indicator. Padding the page instead cut the
+  // list off in a hard line.
   const homeIndicator = ownSafeArea ? safeInsets.bottom : 0;
-  // At rest the box sits just over the home indicator's own line rather than
-  // over the whole safe area, which left a wide empty band under it.
-  const restingGap = homeIndicator > 0 ? Math.max(homeIndicator - 14, 8) : 0;
 
   const user = useUser();
   const viewerWallet = (user?.address || user?.walletAddress || "").toLowerCase();
@@ -406,74 +331,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   }, [restReady]);
   const displayCommentCount = useCommentCount(tokenId, item?.commentCount ?? 0);
   const [comments, setComments] = useState<ThreadedComment[]>([]);
-  // Whatever was left unsent last time, restored whole: the text and the reply
-  // it was aimed at. Backing out of this screen is the commonest way to lose a
-  // comment, and it took the text with it before this.
-  const draftKey = useAccountDraftKey(tokenId == null ? null : `comment:${tokenId}`);
-  const [restoredDraft] = useState(() => draftKey ? loadCommentDraft(draftKey) : null);
-  const [replyTo, setReplyTo] = useDraftState<ThreadedComment | null>(`comment:${tokenId}:reply`, () =>
-    restoredDraft?.parentId == null
-      ? null
-      : ({
-          id: restoredDraft.parentId,
-          content: "",
-          createdAt: new Date(restoredDraft.updatedAt).toISOString(),
-          likeCount: 0,
-          depth: 0,
-          user: { username: restoredDraft.parentUsername },
-        } as unknown as ThreadedComment),
-  );
-  const [editingComment, setEditingComment] = useState<Comment | null>(null);
-  const [inputText, setInputText] = useDraftState(editingComment ? `comment:${tokenId}:edit:${editingComment.id}` : `comment:${tokenId}:text`, editingComment?.content ?? restoredDraft?.text ?? "");
-  const growingInput = useGrowingTextInput(inputText, 20, 100);
-  const mentions = useMentions(inputText, setInputText);
-  const [posting, setPosting] = useState(false);
-  /** Root comment ids whose full reply thread the reader has opened. */
-  const [expandedThreads, setExpandedThreads] = useState<Set<string>>(() => new Set());
-  // The comment tab row, laid out the way web's post page has it: replies,
-  // quotes, reposts, search and a sort that cycles Recent, Oldest and Liked.
-  // Opens in the order the reader last picked on this device (Requests ff357def).
-  const [commentSort, setCommentSortState] = useState<CommentSort>(readCommentSort);
-  const setCommentSort = useCallback((next: CommentSort) => {
-    saveCommentSort(next);
-    setCommentSortState(next);
-  }, []);
-  const [commentSearchOpen, setCommentSearchOpen] = useState(false);
-  const [commentQuery, setCommentQuery] = useDraftState(`comment:${tokenId}:search`, "");
-  /**
-   * Arriving from a notification shows the linked thread on its own until the
-   * reader asks for the rest. A post with two hundred comments has none of them
-   * to do with why they tapped, and rendering all of them is what made the tap
-   * feel like it landed nowhere.
-   */
-  const [showAllThreads, setShowAllThreads] = useState(!focusCommentId);
-  useEffect(() => {
-    setShowAllThreads(!focusCommentId);
-  }, [focusCommentId]);
-
-  // Media attachment state. A GIF is a hosted URL, so it is the one attachment
-  // a draft can carry; an image or voice note is a local file URI.
-  const [mediaAttachment, setMediaAttachment] = useState<MediaAttachment | null>(
-    restoredDraft?.gifUrl ? { type: "gif", url: restoredDraft.gifUrl } : null,
-  );
-  const [mediaPosting, setMediaPosting] = useState(false);
-  const [gifPickerVisible, setGifPickerVisible] = useState(false);
-  const [emojiPickerVisible, setEmojiPickerVisible] = useState(false);
-
-  // Persist the composer on every keystroke, GIF and change of reply target.
-  // One entry per post, and an edit — which borrows the same box for text that
-  // belongs to an existing comment — must not overwrite the draft underneath.
-  useEffect(() => {
-    // Phones write in the comments drawer, which keeps its own draft.
-    if (!draftKey || editingComment || stageLayout) return;
-    saveCommentDraft(draftKey, {
-      text: inputText,
-      parentId: replyTo ? Number(replyTo.id) : undefined,
-      parentUsername: replyTo?.user?.displayName || replyTo?.user?.username,
-      gifUrl: mediaAttachment?.type === "gif" ? mediaAttachment.url : undefined,
-    });
-  }, [draftKey, inputText, replyTo, mediaAttachment, editingComment, stageLayout]);
-
   const holdLift = useHoldLift();
   const commentMenu = useCommentMenu(holdLift.measure);
   const handleCommentLongPress = commentMenu.open;
@@ -489,210 +346,33 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // ids — which the detail fetch passes on so those comments lead the thread.
   const { totals: tipTotals, bump: bumpTipTotal, topTippedIds, tippers: tipTippers } = useCommentTipTotals(tokenId);
 
-  const inputRef = useRef<TextInput>(null);
-  const keyboardSwap = useKeyboardSwap(inputRef);
-  // The docked composer only comes up for a Reply or Edit on a comment here,
-  // and goes again when it is left empty. The post's own comment button opens
-  // the same comments drawer as the home feed.
-  const [composerAsked, setComposerAsked] = useState(false);
-  // Tapping the time on the post's video starts the reply with that moment,
-  // replacing a time already at the front.
-  useVideoTimeTag(tokenId, (seconds) => {
-    if (editingComment) return;
-    const time = formatVideoTime(seconds);
-    setInputText((text) => {
-      const current = commentTime(text);
-      const rest = current ? text.slice(current.label.length).trimStart() : text;
-      return `${time} ${rest}`;
-    });
-    if (stageLayout) {
-      openCommentSheet({});
-      return;
-    }
-    setComposerAsked(true);
-    focusWithKeys(() => inputRef.current);
-  });
+  // The comments drawer, as on home. It is where every comment is read and
+  // written; `start` is what the reader came to write.
   // A feed card's comment button opens the post with its comments already up.
   const [commentSheet, setCommentSheet] = useState<{ start?: CommentStart; highlight?: string } | null>(() => (embedded && tokenId != null && takePendingFeedComments(tokenId) ? {} : null));
-  // Keyboard height minus the bottom inset the root SafeAreaView already spent
-  // — see hooks/useKeyboardLayout.ts.
-  const { lift: kbLift } = useKeyboardLift();
-  // The composer rides kbLift; keep the screen pan from moving it as well.
-  const composerRef = useRef<View>(null);
-  useSelfLiftingComposer(composerRef);
-  const { showUserProfile } = useUserProfileSheet();
-
-  // The three states in which the composer is replaced by a notice, decided
-  // exactly as the comment sheet decides them (CommentSection). This box used
-  // to stay live through all three, so people wrote a comment and only learned
-  // on Send that the server was never going to take it.
-  const commentsDisabled = !!(item as any)?.commentsDisabled;
-  const { isKidsMode } = useKidsMode();
-  const kidsOnlyThread = !!(item as any)?.forKids && !isKidsMode;
-  const { isBanned: accountBanned } = useBannedAccount();
-
-  // User avatar for comment input
-  const userAvatarUrl = useMemo(() => 
-    user?.avatarImageUrl || user?.avatarUrl || "",
-    [user?.avatarImageUrl, user?.avatarUrl]
-  );
-
-  // User avatar for input
-  const userAvatar = getAvatarUrl(userAvatarUrl);
-
-  // The comments drawer, as on home. `start` is what the reader came to write.
-  const openCommentSheet = useCallback((start?: CommentStart) => {
-    inputRef.current?.blur();
-    setCommentSheet({ start });
-  }, []);
+  const openCommentSheet = useCallback((start?: CommentStart) => setCommentSheet({ start }), []);
   const readComments = useCallback(() => openCommentSheet(), [openCommentSheet]);
+  // Tapping the time on the post's video starts the reply with that moment.
+  // An open drawer takes it itself.
+  useVideoTimeTag(commentSheet ? undefined : tokenId, (seconds) => openCommentSheet({ time: seconds }));
+  const { showUserProfile } = useUserProfileSheet();
+  const commentsDisabled = !!(item as any)?.commentsDisabled;
+  const listBottomPadding = 24 + bottomInset + homeIndicator;
 
-  // Voice recording callbacks
-  const handleVoiceRecordingComplete = useCallback((result: VoiceNoteResult) => {
-    // The text is left alone. An attachment swaps the whole composer for its
-    // preview, so anything typed is out of sight either way — and blanking it
-    // here threw away a written comment the moment someone recorded a note.
-    setMediaAttachment({ type: "audio", uri: result.uri, durationMs: result.durationMs });
-  }, []);
-
-  const handleVoiceRecordingCancel = useCallback(() => {}, []);
-
-  // By badge: 30 seconds with none, 5 minutes for the top one. Asked for once a
-  // reply is started or the mic is pressed; one that lands mid-take still counts.
-  const [voiceUsed, setVoiceUsed] = useState(false);
-  const voiceLimitMs = useVoiceReplyLimit(voiceUsed || !!replyTo, user?.walletAddress || user?.address);
-  const recorder = useVoiceRecorder({
-    onRecordingComplete: handleVoiceRecordingComplete,
-    onCancel: handleVoiceRecordingCancel,
-    maxDurationMs: voiceLimitMs,
-  });
-  useKeepScreenOn(recorder.isRecording, "voice-reply");
-  const handleStartRecording = useCallback(() => {
-    Keyboard.dismiss();
-    setVoiceUsed(true);
-    recorder.startRecording();
-  }, [recorder]);
-
-
-
-  const handleOpenGifPicker = useCallback(() => {
-    if (!requireAuth) return;
-    requireAuth(() => keyboardSwap.swapTo(() => setGifPickerVisible(true)));
-  }, [requireAuth, keyboardSwap]);
-
-
-  const handleGifPicked = useCallback((url: string) => {
-    setGifPickerVisible(false);
-    // Typed text is kept — see handleVoiceRecordingComplete.
-    void gifAttachment(url).then(setMediaAttachment, () => toastError(t("savedGifs.attachFailed")));
-    keyboardSwap.restore();
-  }, [keyboardSwap, t]);
-
-  const handleCloseGifPicker = useCallback(() => {
-    setGifPickerVisible(false);
-    keyboardSwap.restore();
-  }, [keyboardSwap]);
-
-  const handleOpenEmojiPicker = useCallback(() => {
-    keyboardSwap.swapTo(() => setEmojiPickerVisible(true));
-  }, [keyboardSwap]);
-
-  // With the keyboard up, the first tap's onPress is swallowed while the
-  // keyboard hides (Android and iOS), so the picker needed a second tap. Open
-  // on touch-start, like the post button, and ignore the onPress that follows.
-  const emojiOpenedOnTouchRef = useRef(false);
-  const handleEmojiTouchStart = useCallback(() => {
-    emojiOpenedOnTouchRef.current = true;
-    setTimeout(() => {
-      emojiOpenedOnTouchRef.current = false;
-    }, 1500);
-    handleOpenEmojiPicker();
-  }, [handleOpenEmojiPicker]);
-  const handleEmojiPress = useCallback(() => {
-    if (emojiOpenedOnTouchRef.current) {
-      emojiOpenedOnTouchRef.current = false;
-      return;
-    }
-    handleOpenEmojiPicker();
-  }, [handleOpenEmojiPicker]);
-
-  // Emoji selected from picker — appended, not a replacement, so it plays
-  // nicely alongside whatever the user has already typed.
-  const handleEmojiSelected = useCallback((emoji: string) => {
-    setInputText((prev) => prev + emoji);
-  }, [setInputText]);
-
-  const handleCloseEmojiPicker = useCallback(() => {
-    setEmojiPickerVisible(false);
-    keyboardSwap.restore();
-  }, [keyboardSwap]);
-
-  // The paperclip holds everything you can add: a photo, video or audio file,
-  // a GIF or an emoji. One button in the box instead of three.
-  const attachExtras = useMemo(() => [
-    { key: "gif", icon: "Film" as const, label: t("comments.addGif"), onPress: handleOpenGifPicker },
-    { key: "emoji", icon: "Smile" as const, label: t("comments.addEmoji"), onPress: handleOpenEmojiPicker },
-  ], [t, handleOpenGifPicker, handleOpenEmojiPicker]);
-  const { openAttachPicker, attachSheet } = useCommentAttachPicker(
-    useCallback((media: MediaAttachment) => setMediaAttachment(media), []),
-    { extra: attachExtras },
-  );
-  const handlePickImage = useCallback(async () => {
-    if (!requireAuth) return;
-    // Typed text is kept — see handleVoiceRecordingComplete.
-    requireAuth(async () => openAttachPicker());
-  }, [requireAuth, openAttachPicker]);
-  // Typing, replying or editing: text on top, tools along the bottom.
-  // A photo, GIF or clip sits above the text box so a message can go with it
-  // (a voice note keeps its own player row with Send).
-  const attachedVisual = !!mediaAttachment && mediaAttachment.type !== "audio" && mediaAttachment.type !== "audiofile";
-  const composerOpen = inputText.length > 0 || !!replyTo || !!editingComment || attachedVisual;
-
-  const handleRemoveMedia = useCallback(() => {
-    setMediaAttachment(null);
-  }, []);
-
-  const inputLift = kbLift;
-  const restStyle = useRestOnTabBar(bottomInset, { onHome: embedded, lifted: inputLift > 0 });
-
-  const listBottomPadding = useMemo(() => {
-    // Phones have no box docked here: only room under the last post.
-    const base = stageLayout ? 24 : 88;
-    return base + inputLift + bottomInset + homeIndicator;
-  }, [inputLift, stageLayout, bottomInset, homeIndicator]);
-
-  // The composer belongs to the post and its comments. Once the reader is down
-  // in "More posts" it slides away, and comes back when they scroll up again.
-  // Where that section starts is worked out from the end of the list: it is the
+  // Where "More posts" starts is worked out from the end of the list: it is the
   // last thing in the footer, above only the bottom padding.
   const scrollGeom = useRef({ y: 0, viewport: 0, content: 0, continuation: 0 });
   // Set once the read-time hook below exists; scrolling counts as reading.
   const markReadActiveRef = useRef<() => void>(() => {});
-  const stageLayoutRef = useRef(stageLayout);
-  stageLayoutRef.current = stageLayout;
-  // Where the tab row sits in the list, and whether it has scrolled under the
-  // top of the screen — then a pinned copy stands in for it, the way web's
-  // post page keeps its tab row stuck under the chrome.
-  const tabRowY = useRef(0);
-  const [pinTabs, setPinTabs] = useState(false);
-  // Stage: where the post's media ends; past it the mini player pins on top.
+  // Where the post's media ends; past it the mini player pins on top.
   const stageAnchorRef = useRef(0);
   const [showMini, setShowMini] = useState(false);
-  const [composerHeight, setComposerHeight] = useState(0);
-  const [pastComments, setPastComments] = useState(false);
-  // The reader is down in the comments (a notification lands here, or they
-  // scrolled): the post's own comment button is off screen, so the box comes
-  // up to let them add one without scrolling back.
-  const [inComments, setInComments] = useState(false);
-  // 1 = put away under the edge, where a post opens with it. A plain Animated
-  // value started it in view, and a later draw put it back there for a frame.
-  const composerAway = useSharedValue(1);
-  // "More posts" under the comments is up to seven feed cards. They are drawn
+  // "More posts" under the post is up to seven feed cards. They are drawn
   // as the reader nears them, not all at once behind a post that just opened.
   const morePostsGate = useRef(createDrawGate()).current;
   const [morePostsPlace] = useState(createSectionPlace);
   const [readingDown] = useState(() => createDrawGate(false));
-  const updatePastComments = useCallback(() => {
+  const trackMorePosts = useCallback(() => {
     const g = scrollGeom.current;
     if (g.viewport && g.content) {
       if (g.y > 40) readingDown.set(true);
@@ -700,49 +380,27 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + ahead));
       if (g.continuation) morePostsPlace.set(g.y - (g.content - listBottomPadding - g.continuation), g.viewport);
     }
-    const within = g.viewport > 0 && tabRowY.current > 0 && g.y + g.viewport * 0.5 > tabRowY.current;
-    setInComments((prev) => (prev === within ? prev : within));
-    if (!g.continuation || !g.viewport) return;
-    const sectionTop = g.content - listBottomPadding - g.continuation;
-    // Past the comments once "More posts" fills the lower half of the screen.
-    // A short post that fits on one screen never scrolls, so never hides it.
-    const past = g.y > 40 && sectionTop < g.y + g.viewport * 0.5;
-    setPastComments((prev) => (prev === past ? prev : past));
   }, [listBottomPadding, morePostsGate, morePostsPlace, readingDown]);
   const handleListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollGeom.current.y = e.nativeEvent.contentOffset.y;
     markReadActiveRef.current();
-    updatePastComments();
+    trackMorePosts();
     const y = e.nativeEvent.contentOffset.y;
-    if (stageLayoutRef.current) {
-      const mini = stageAnchorRef.current > 0 && y > stageAnchorRef.current - 8;
-      setShowMini((prev) => (prev === mini ? prev : mini));
-      return;
-    }
-    const pin = tabRowY.current > 0 && y > tabRowY.current;
-    setPinTabs((prev) => (prev === pin ? prev : pin));
-  }, [updatePastComments]);
+    const mini = stageAnchorRef.current > 0 && y > stageAnchorRef.current - 8;
+    setShowMini((prev) => (prev === mini ? prev : mini));
+  }, [trackMorePosts]);
   const handleListLayout = useCallback((e: LayoutChangeEvent) => {
     scrollGeom.current.viewport = e.nativeEvent.layout.height;
-    updatePastComments();
-  }, [updatePastComments]);
-  /**
-   * While a notification landing is settling, every change in the list's
-   * height (the post's picture or video taking its real size, a link preview
-   * filling in) puts the linked comment straight back where it was meant to
-   * be, in the same frame, instead of waiting for the next timed pass. Set by
-   * the focus effect below; cleared when the reader drags or it times out.
-   */
-  const focusRelandRef = useRef<(() => void) | null>(null);
+    trackMorePosts();
+  }, [trackMorePosts]);
   const handleContentSize = useCallback((_w: number, h: number) => {
     scrollGeom.current.content = h;
-    updatePastComments();
-    focusRelandRef.current?.();
-  }, [updatePastComments]);
+    trackMorePosts();
+  }, [trackMorePosts]);
   const handleContinuationLayout = useCallback((e: LayoutChangeEvent) => {
     scrollGeom.current.continuation = e.nativeEvent.layout.height;
-    updatePastComments();
-  }, [updatePastComments]);
+    trackMorePosts();
+  }, [trackMorePosts]);
 
   // Fetch feed details and comments
   const fetchData = useCallback(async () => {
@@ -910,54 +568,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     [showUserProfile]
   );
 
-  const handleReplyPress = useCallback((cm: Comment) => {
-    if (stageLayout) {
-      openCommentSheet({ replyTo: cm });
-      return;
-    }
-    // Any comment is a valid target, replies included — depth rides along so the
-    // optimistic row lands at the right tier.
-    setReplyTo(cm as ThreadedComment);
-    setEditingComment(null);
-    // Aiming a half-written comment at someone must not throw it away.
-    // Open the thread you are replying into, so your own reply lands somewhere
-    // visible and you can read what you are answering. The root of any reply is
-    // the nearest depth-0 row above it.
-    const idx = comments.findIndex((c) => String(c.id) === String(cm.id));
-    for (let i = idx; i >= 0; i--) {
-      if (comments[i].depth === 0) {
-        const rootId = String(comments[i].id);
-        setExpandedThreads((prev) => prev.has(rootId) ? prev : new Set(prev).add(rootId));
-        break;
-      }
-    }
-    setComposerAsked(true);
-    focusWithKeys(() => inputRef.current);
-  }, [comments, setReplyTo, stageLayout, openCommentSheet]);
-
-  /**
-   * Place a freshly posted comment in the flat list. A reply goes directly under
-   * its parent but *after* that parent's existing descendants, which is where the
-   * server will put it once the thread refetches.
-   */
-  const insertThreaded = useCallback(
-    (
-      prev: ThreadedComment[],
-      optimistic: Comment,
-      parent: ThreadedComment | null,
-    ): ThreadedComment[] => {
-      if (!parent) return [{ ...optimistic, depth: 0 }, ...prev];
-      const parentIdx = prev.findIndex((c) => c.id === parent.id);
-      if (parentIdx === -1) return [...prev, { ...optimistic, depth: (parent.depth ?? 0) + 1 }];
-      const parentDepth = prev[parentIdx].depth;
-      let insertIdx = parentIdx + 1;
-      while (insertIdx < prev.length && prev[insertIdx].depth > parentDepth) insertIdx++;
-      const next = [...prev];
-      next.splice(insertIdx, 0, { ...optimistic, depth: parentDepth + 1 });
-      return next;
-    },
-    [],
-  );
+  const handleReplyPress = useCallback((cm: Comment) => openCommentSheet({ replyTo: cm }), [openCommentSheet]);
 
   const handleLikeComment = useCallback(async (commentId: number): Promise<LikeCommentResult | void> => {
     if (!address) return;
@@ -1011,11 +622,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const readTracked = screenFocused && !isOwnThread && (readKind === "text" || readKind === "photo" || readKind === "article");
   const markReadActive = useReadTime(item?.tokenId ?? tokenId, readTracked, () => {
     const g = scrollGeom.current;
-    // The post ends where the comment tabs start; with no comments, where
-    // "More posts" starts.
-    const bodyEnd = tabRowY.current > 0
-      ? tabRowY.current
-      : g.content > 0 ? g.content - listBottomPadding - g.continuation : 0;
+    // The post ends where "More posts" starts.
+    const bodyEnd = g.content > 0 ? g.content - listBottomPadding - g.continuation : 0;
     return seenPercent(g.y, g.viewport, bodyEnd);
   });
   markReadActiveRef.current = markReadActive;
@@ -1061,15 +669,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     await fetchData();
   }, [fetchData, t]);
 
-  const handleStartEdit = useCallback((comment: Comment) => {
-    if (stageLayout) {
-      openCommentSheet({ edit: comment });
-      return;
-    }
-    setEditingComment(comment);
-    setComposerAsked(true);
-    focusWithKeys(() => inputRef.current);
-  }, [stageLayout, openCommentSheet]);
+  const handleStartEdit = useCallback((comment: Comment) => openCommentSheet({ edit: comment }), [openCommentSheet]);
 
   const handleContextLike = useCallback(async (contextComment: Comment) => {
     if (!address) return;
@@ -1156,61 +756,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     );
   }, [deleteNow, t]);
 
-  // Comment views. This screen is the second of the two live mobile comment
-  // surfaces and the one that never sent them — CommentSection has had the
-  // same batch since the endpoint shipped, so a comment read here counted for
-  // nothing while the identical comment read in the video sheet counted.
-  //
-  // Batched behind a 2s debounce and deduped for the life of the screen: the
-  // server increments blindly, so without the sent Set a comment would take a
-  // fresh view every time it scrolled back into frame.
-  const viewBatchRef = useRef<Set<number>>(new Set());
-  const viewSentRef = useRef<Set<number>>(new Set());
-  const viewFlushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const flushCommentViews = useCallback(() => {
-    if (!viewBatchRef.current.size) return;
-    const ids = Array.from(viewBatchRef.current);
-    viewBatchRef.current.clear();
-    recordCommentViews(ids).catch(() => {});
-  }, []);
-
-  // Reached through a ref because the viewability callback below is frozen at
-  // its first render and would otherwise call that render's flush forever.
-  const flushCommentViewsRef = useRef(flushCommentViews);
-  flushCommentViewsRef.current = flushCommentViews;
-
-  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 50, minimumViewTime: 500 }).current;
-
-  // Frozen deliberately: FlatList treats a changed onViewableItemsChanged
-  // identity as an error rather than as an update.
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: any[] }) => {
-    for (const v of viewableItems) {
-      const id = Number((v.item as ThreadedComment)?.id);
-      if (!Number.isFinite(id) || viewSentRef.current.has(id)) continue;
-      viewSentRef.current.add(id);
-      viewBatchRef.current.add(id);
-    }
-    if (!viewBatchRef.current.size) return;
-    if (viewFlushTimer.current) clearTimeout(viewFlushTimer.current);
-    viewFlushTimer.current = setTimeout(() => flushCommentViewsRef.current(), 2000);
-  }).current;
-
-  // Send whatever is still pending when the screen goes away, so the last
-  // comments read before a back-press are not lost with the timer.
-  useEffect(() => () => {
-    if (viewFlushTimer.current) clearTimeout(viewFlushTimer.current);
-    flushCommentViewsRef.current();
-  }, []);
-
-  /**
-   * The rows the list actually shows, plus what each one draws.
-   *
-   * A thread opens with one reply and hides the rest behind a control on the
-   * last reply shown, so a long back-and-forth cannot bury the next comment.
-   * The list is already in reading order with roots at depth 0, so the root of
-   * any reply is simply the last depth-0 row above it.
-   */
   const threadCreator: string | undefined = item?.minter || (item as any)?.minterUser?.address;
   // The creator's opening comments read as the post's own thread, under the
   // card, and leave the list (web's AuthorThread). Only once every comment is
@@ -1231,16 +776,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // The post's author gets "Add to thread" and "Reorder" under their thread.
   const isPostAuthor = !!viewerWallet && !!threadCreator && threadCreator.toLowerCase() === viewerWallet;
   const authorThreadTools = useMemo(() => (isPostAuthor ? {
-    onAddPart: () => {
-      if (stageLayout) {
-        openCommentSheet({});
-        return;
-      }
-      setEditingComment(null);
-      setReplyTo(null);
-      setComposerAsked(true);
-      focusWithKeys(() => inputRef.current);
-    },
+    onAddPart: () => openCommentSheet({}),
     onSaveOrder: async (ids: string[]) => {
       const author = threadCreator!.toLowerCase();
       const before = comments;
@@ -1259,239 +795,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         throw error;
       }
     },
-  } : undefined), [isPostAuthor, threadCreator, tokenId, comments, setReplyTo, stageLayout, openCommentSheet, t]);
-  const orderedComments = useMemo(
-    () =>
-      orderThreads(
-        authorThreadIds.size ? comments.filter((c) => !authorThreadIds.has(String(c.id))) : comments,
-        commentSort,
-        commentSearchOpen ? commentQuery : "",
-        threadCreator,
-      ),
-    [comments, authorThreadIds, commentSort, commentSearchOpen, commentQuery, threadCreator],
-  );
-  const { visibleComments, threadMeta, focusRoot, focusOnly } = useMemo(() => {
-    const comments = orderedComments;
-    const rootOf = new Map<string, string>();
-    const totalPerRoot = new Map<string, number>();
-    const tipRoots = new Set<string>();
-    let currentRoot = "";
-
-    comments.forEach((c) => {
-      const id = String(c.id);
-      if (c.depth === 0) {
-        currentRoot = id;
-        rootOf.set(id, id);
-        if ((c.tip?.amount ?? 0) > 0) tipRoots.add(id);
-        return;
-      }
-      rootOf.set(id, currentRoot);
-      totalPerRoot.set(currentRoot, (totalPerRoot.get(currentRoot) ?? 0) + 1);
-    });
-
-    // The thread the linked comment belongs to, and whether it is the only one
-    // on screen. Resolved from the loaded comments, so a comment deleted
-    // between the notification and the tap simply drops the whole idea rather
-    // than leaving an empty list.
-    const focusRoot = focusCommentId ? rootOf.get(focusCommentId) : undefined;
-    const focusOnly = !!focusRoot && !showAllThreads;
-
-    // The creator's answer, when there is one, is the reply a collapsed thread
-    // shows — see collapsedReplyIds.
-    const preview = collapsedReplyIds(
-      comments,
-      (c) => (c.depth > 0 ? rootOf.get(String(c.id)) : undefined),
-      threadCreator,
-      REPLIES_SHOWN_COLLAPSED,
-    );
-    // Post tips are top-level messages. Keep them alongside the linked
-    // thread without opening other comments or their replies.
-    const visible = comments.filter((c) => {
-      const root = c.depth === 0 ? String(c.id) : rootOf.get(String(c.id)) ?? "";
-      if (focusOnly && root !== focusRoot) {
-        return tipRoots.has(root) && (c.depth === 0 || expandedThreads.has(root));
-      }
-      if (c.depth === 0) return true;
-      if (expandedThreads.has(root)) return true;
-      // Arriving from a notification means the reply itself is the destination.
-      // Keyed on the route param, not on the four-second ring — when that
-      // cleared, a linked reply inside a collapsed thread disappeared.
-      if (focusCommentId && String(c.id) === focusCommentId) return true;
-      return preview.get(root)?.has(String(c.id)) ?? false;
-    });
-
-    type Meta = {
-      lineAbove: boolean;
-      lineBelow: boolean;
-      toggleRootId?: string;
-      toggleExpanded: boolean;
-      hiddenCount: number;
-    };
-    const meta = new Map<string, Meta>();
-
-    // Consecutive author-thread comments are tied pfp to pfp by the thread
-    // line, through any replies between them, so the run reads as one thread.
-    const roots = visible.filter((c) => c.depth === 0);
-    const joinsNext = new Set<string>();
-    roots.forEach((c, i) => {
-      const next = roots[i + 1];
-      if (next && isAuthorThreadRoot(c, threadCreator) && isAuthorThreadRoot(next, threadCreator)) {
-        joinsNext.add(String(c.id));
-      }
-    });
-    const joinsPrev = new Set<string>();
-    roots.forEach((c, i) => {
-      if (i > 0 && joinsNext.has(String(roots[i - 1].id))) joinsPrev.add(String(c.id));
-    });
-
-    visible.forEach((c, i) => {
-      const id = String(c.id);
-      const root = rootOf.get(id) ?? id;
-      const next = visible[i + 1];
-      const nextIsSameThread = !!next && next.depth > 0 && (rootOf.get(String(next.id)) ?? "") === root;
-      const total = totalPerRoot.get(root) ?? 0;
-      const isExpanded = expandedThreads.has(root);
-      const shown = focusOnly && root !== focusRoot ? 0 : (preview.get(root)?.size ?? 0);
-      const hidden = isExpanded ? 0 : Math.max(0, total - shown);
-      // The toggle belongs at the end of what is on screen, so it reads as the
-      // continuation of the thread rather than as a note on its first line.
-      const ownsToggle = !nextIsSameThread && total > 0 && (hidden > 0 || isExpanded);
-
-      meta.set(id, {
-        lineAbove: c.depth > 0 || joinsPrev.has(id),
-        // A row that owns the toggle renders it in its own body, so the line
-        // stops there rather than running past the row's bottom edge — unless
-        // the author's thread carries on below it.
-        lineBelow: nextIsSameThread || (c.depth === 0 && total > 0) || (!nextIsSameThread && joinsNext.has(root)),
-        toggleRootId: ownsToggle ? root : undefined,
-        toggleExpanded: isExpanded,
-        hiddenCount: hidden,
-      });
-    });
-
-    return { visibleComments: visible, threadMeta: meta, focusRoot, focusOnly };
-  }, [orderedComments, expandedThreads, focusCommentId, showAllThreads, threadCreator]);
-
-  // Open the thread the linked comment sits in, so the reader lands on the
-  // conversation rather than on one line of it with the rest hidden.
-  useEffect(() => {
-    if (!focusRoot) return;
-    setExpandedThreads((prev) => (prev.has(focusRoot) ? prev : new Set(prev).add(focusRoot)));
-  }, [focusRoot]);
-
-  // Comment rows wait for the open slide to finish: building a page of them
-  // (avatars, badges, reactions) in the same frames as the slide made opening
-  // a post stutter (29% janky frames on a Galaxy S24+). The skeleton holds
-  // their place for those ~300ms.
-  // Phones read them in the drawer.
-  const listComments = !stageLayout && (transitionSettled || embedded) ? visibleComments : EMPTY_COMMENTS;
-  /**
-   * Bring the linked comment into view once the list holds it.
-   *
-   * The post itself is the list header, so on anything with a video or a wall
-   * of images the comments start a screen and a half down — which is why
-   * tapping a comment notification used to feel like it had opened the wrong
-   * thing. Runs once per id; a reader who has started scrolling is not dragged
-   * back.
-   */
-  const listRef = useRef<FlatList<ThreadedComment> | null>(null);
-  const scrolledToFocusRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!focusCommentId || scrolledToFocusRef.current === focusCommentId) return;
-    const index = listComments.findIndex((c) => String(c.id) === focusCommentId);
-    if (index < 0) return;
-    scrolledToFocusRef.current = focusCommentId;
-    focusDraggedRef.current = false;
-    const jump = () => {
-      if (focusDraggedRef.current) return;
-      // Looked up again each time: more rows can land between the passes.
-      const at = visibleCommentsRef.current.findIndex((c) => String(c.id) === focusCommentId);
-      if (at >= 0) listRef.current?.scrollToIndex({ index: at, viewPosition: 0.25, animated: false });
-    };
-    // Every pass snaps rather than glides: the later passes only correct for
-    // the post growing above, and four animated scrolls in three seconds read
-    // as the page shaking. A snap to where the comment already is shows nothing.
-    // One frame, so the rows the jump measures against have been laid out.
-    requestAnimationFrame(jump);
-    // The post above is the list header, and it keeps growing after the
-    // comments arrive (the image or video takes its real height, the link
-    // preview fills in), which pushed the linked comment back down off the
-    // screen. Land on it again once those have settled, unless the reader has
-    // started scrolling themselves.
-    focusTimersRef.current.forEach(clearTimeout);
-    focusTimersRef.current = [700, 1600, 2800].map((ms) => setTimeout(jump, ms));
-    // And on every height change in between, for the next 8 seconds, so a
-    // slow image never leaves the comment pushed down even for a moment.
-    const until = Date.now() + 8000;
-    let queued = false;
-    focusRelandRef.current = () => {
-      if (focusDraggedRef.current || Date.now() > until) {
-        focusRelandRef.current = null;
-        return;
-      }
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        jump();
-      });
-    };
-  }, [focusCommentId, listComments]);
-  const visibleCommentsRef = useRef(listComments);
-  visibleCommentsRef.current = listComments;
-  const focusDraggedRef = useRef(false);
-  const focusTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => focusTimersRef.current.forEach(clearTimeout), []);
-  const handleFocusDrag = useCallback(() => {
-    commentMenu.menu.close();
-    focusDraggedRef.current = true;
-    focusRelandRef.current = null;
-  }, [commentMenu.menu]);
-
-  const commentScrollEvents = usePanelScrollEvents({ onScrollBeginDrag: handleFocusDrag }, screenFocused);
-
-  const handleScrollToIndexFailed = useCallback(
-    (info: { index: number; averageItemLength: number }) => {
-      listRef.current?.scrollToOffset({
-        offset: info.averageItemLength * info.index,
-        animated: false,
-      });
-      setTimeout(() => {
-        listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.25, animated: false });
-      }, 120);
-    },
-    [],
-  );
-
-  /**
-   * The way out of the focused view — the rest of the post's comments, one tap
-   * away rather than loaded over the thing they came to read.
-   */
-  const showAllCommentsRow = useMemo(() => focusOnly && !stageLayout ? (
-    <View className="px-8 py-3">
-      <TouchableOpacity
-        onPress={() => setShowAllThreads(true)}
-        activeOpacity={0.7}
-        // Minimal: a plain text link, not a filled chip.
-        className={isMinimal ? "self-start py-2" : "self-start rounded-xl bg-theme-neutrals-800/60 px-4 py-2"}
-      >
-        <Text className={isMinimal ? "text-white text-xs underline" : "text-theme-neutrals-300 text-xs"}>{t("comments.showAll")}</Text>
-      </TouchableOpacity>
-    </View>
-  ) : null, [focusOnly, stageLayout, isMinimal, t]);
-
-  const handleToggleThread = useCallback((rootId: string) => {
-    setExpandedThreads((prev) => {
-      const next = new Set(prev);
-      if (next.has(rootId)) next.delete(rootId);
-      else next.add(rootId);
-      return next;
-    });
-  }, []);
+  } : undefined), [isPostAuthor, threadCreator, tokenId, comments, openCommentSheet, t]);
+  const listRef = useRef<FlatList<never> | null>(null);
+  const closeCommentMenu = commentMenu.menu.close;
+  const commentScrollEvents = usePanelScrollEvents({ onScrollBeginDrag: closeCommentMenu }, screenFocused);
 
   // One object for every row: a fresh literal per row per render defeated
-  // CommentItem's memo, and reading `item` without depending on it left the
-  // creator chips on whatever the first render saw.
+  // CommentItem's memo.
   // Keyed on the strings, not `item`, which changes with every comment count.
   const creatorAddress: string | undefined = item?.minter || (item as any)?.minterUser?.address;
   const creatorDisplayName: string | undefined = (item as any)?.minterUser?.displayName || (item as any)?.minterDisplayName;
@@ -1501,266 +811,34 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     [creatorAddress, creatorDisplayName, creatorUsername],
   );
 
-  const renderCommentItem = useCallback(
-    ({ item: c }: { item: ThreadedComment }) => {
-      const isReply = c.depth > 0;
-      const meta = threadMeta.get(String(c.id));
-
-      return (
-        <View className="px-8" style={{ position: "relative" }}>
-          {/* Thread line — see the note by threadLineStyles. Each segment runs
-              to its own row's edge so neighbouring rows join into one line;
-              kept inside those bounds because Android clips a child that hangs
-              outside its parent. */}
-          {meta?.lineAbove && <View style={threadLineStyles.above} pointerEvents="none" />}
-          {meta?.lineBelow && <View style={threadLineStyles.below} pointerEvents="none" />}
-          <CommentItem
-            repliesExpanded={!!meta?.toggleExpanded}
-            onToggleReplies={
-              meta?.toggleRootId != null ? () => handleToggleThread(meta.toggleRootId!) : undefined
-            }
-            hiddenReplyCount={meta?.hiddenCount ?? 0}
-            comment={c}
-            isReply={isReply}
-            onUserPress={handleUserPress}
-            onReply={handleReplyPress}
-            onTip={openTipComment}
-            tipTotal={tipTotals[Number(c.id)]}
-            viewerTipped={!!viewerWallet && !!tipTippers[Number(c.id)]?.includes(viewerWallet)}
-            onLike={handleLikeComment}
-            onDislike={handleDislikeComment}
-            onReact={handleReactComment}
-            onShowLikers={setLikersCommentId}
-            // Offered on the same terms as the long-press menu below.
-            onEdit={handleStartEdit}
-            onPin={isOwnThread ? handlePinComment : undefined}
-          onHide={isOwnThread ? handleHideReply : undefined}
-            onReport={address ? handleReportComment : undefined}
-            onDelete={handleDeleteComment}
-            onLongPress={handleCommentLongPress}
-            tokenId={tokenId}
-            contentType="feed"
-            postCreator={postCreator}
-          />
-        </View>
-      );
-    },
-    [handleReplyPress, handleUserPress, tipTotals, tipTippers, viewerWallet, handleLikeComment, handleDislikeComment, handleStartEdit, isOwnThread, handlePinComment, address, handleReportComment, handleDeleteComment, handleCommentLongPress, tokenId, threadMeta, handleToggleThread, postCreator]
-  );
-
-  // Send media comment
-  const handleSendMedia = useCallback(async () => {
-    if (!mediaAttachment || mediaPosting || tokenId == null) return;
-    if (!requireAuth) return;
-
-    await requireAuth(async () => {
-      setMediaPosting(true);
-      const now = new Date().toISOString();
-      const tempId = -Date.now();
-      const replyToId = replyTo?.id;
-      const tId = tokenId!;
-      // Text typed alongside the attachment goes out in the same comment.
-      const submittedText = inputText;
-      const caption = editingComment ? "" : submittedText.trim();
-
-      const optimistic: Comment = {
-        id: tempId,
-        content: caption,
-        createdAt: now,
-        user: {
-          username: user?.username || "you",
-          displayName: user?.displayName || user?.username || t("dm.you"),
-          avatarImageUrl: user?.avatarImageUrl || user?.avatarUrl || "",
-          address: user?.address || user?.walletAddress || "",
-          ...selfBadgeFields(user),
-        },
-        likeCount: 0,
-        isLiked: false,
-        parentId: replyTo?.id,
-        imageUrl: mediaAttachment.type === "image" ? mediaAttachment.uri : undefined,
-        gifUrl: mediaAttachment.type === "gif" ? mediaAttachment.url : undefined,
-        audioUrl: mediaAttachment.type === "audio" || mediaAttachment.type === "audiofile" ? mediaAttachment.uri : undefined,
-        videoUrl: mediaAttachment.type === "video" ? mediaAttachment.uri : undefined,
-        audioDuration: mediaAttachment.type === "audio" ? Math.round(mediaAttachment.durationMs / 1000) : undefined,
-      };
-
-      // Optimistic insert
-      const replyTarget = replyTo;
-      setComments((prev) => insertThreaded(prev, optimistic, replyTarget));
-
-      const savedMedia = mediaAttachment;
-
-      await deliverReply({
-        tokenId: tId, tempId,
-        onStart: () => setMediaPosting(true),
-        request: async () => {
-        let newId: number | undefined;
-        if (savedMedia.type === "image") {
-          const fileName = getFileName(savedMedia.uri, "comment_image.jpg");
-          const mimeType = guessMime(savedMedia.uri, "image/jpeg");
-          const res = await postImageComment({ streamTokenId: tId, fileUri: savedMedia.uri, fileName, mimeType, content: caption || undefined, commentId: replyToId });
-          newId = res?.commentId;
-        } else if (savedMedia.type === "gif") {
-          const res = await postGifComment({ streamTokenId: tId, gifUrl: savedMedia.url, content: caption || undefined, commentId: replyToId });
-          newId = res?.commentId;
-        } else if (savedMedia.type === "video" || savedMedia.type === "audiofile") {
-          const res = await postMediaComment({
-            streamTokenId: tId,
-            fileUri: savedMedia.uri,
-            fileName: savedMedia.type === "audiofile" ? savedMedia.name : undefined,
-            mimeType: savedMedia.mimeType || "video/mp4",
-            content: caption || undefined,
-            commentId: replyToId,
-          });
-          newId = res?.commentId;
-        } else if (savedMedia.type === "audio") {
-          const fileName = getFileName(savedMedia.uri, "voice_note.m4a");
-          const mimeType = Platform.OS === "ios" ? "audio/m4a" : "audio/mp4";
-          const res = await postAudioComment({ streamTokenId: tId, fileUri: savedMedia.uri, fileName, mimeType, commentId: replyToId });
-          newId = res?.commentId;
-        }
-        return { commentId: newId };
-        },
-        onSuccess: ({ commentId: newId }) => {
-        if (caption) setInputText.complete(submittedText, "");
-        if (newId != null) {
-          setMediaAttachment(current => current === savedMedia ? null : current);
-          setReplyTo.complete(replyTarget, null);
-          setComments((prev) => prev.map((c) => (c.id === tempId ? { ...c, id: newId! } : c)));
-        }
-        },
-        onFailure: e => {
-        console.error("[FeedDetailScreen] media post error", e);
-        toastError(t("comments.sendMediaFailed"));
-        },
-        onSettled: () => setMediaPosting(false),
-      });
-    });
-  }, [mediaAttachment, mediaPosting, requireAuth, tokenId, replyTo, user, insertThreaded, t, setReplyTo, inputText, editingComment, setInputText]);
-
-  // Cancel reply or edit
-  const cancelReplyOrEdit = useCallback(() => {
-    // Backing out of an EDIT puts back the draft that edit interrupted.
-    // Backing out of a REPLY keeps what is typed — it posts as a top-level
-    // comment instead. Blanking the box did neither: it destroyed a written
-    // comment on a tap meant only to change who it was aimed at.
-    if (editingComment) {
-      setInputText.clear();
-      mentions.reset();
-    }
-    if (!editingComment) setReplyTo.complete(replyTo, null);
-    setEditingComment(null);
-  }, [editingComment, tokenId, mentions, setInputText, setReplyTo, replyTo]);
-
-  const handleSend = useCallback(() => {
-    if (attachedVisual) {
-      void handleSendMedia();
-      return;
-    }
-    const text = inputText.trim();
-    if (!text || posting || tokenId == null) return;
-    requireAuth?.(async () => {
-      setPosting(true);
-      try {
-        // Handle edit mode
-        if (editingComment) {
-          const commentId = editingComment.id;
-          setComments((prev) =>
-            prev.map((c) => (c.id === commentId ? { ...c, content: text } : c))
-          );
-          try {
-            await editComment({ commentId, content: text });
-            if (setInputText.complete(inputText, "")) {
-              setEditingComment(current => current?.id === commentId ? null : current);
-              mentions.reset();
-              Keyboard.dismiss();
-            }
-          } catch (e) {
-            console.error('[FeedDetailScreen] editComment error', e);
-            toastError(t("comments.editFailed"));
-            await fetchData();
-          }
-          return;
-        }
-
-        const tempId = -Date.now();
-        const tempComment: Comment = {
-          id: tempId,
-          content: text,
-          createdAt: new Date().toISOString(),
-          likeCount: 0,
-          isLiked: false,
-          parentId: replyTo?.id,
-          user: {
-            username: user?.username || "you",
-            displayName: user?.displayName || user?.username || t("dm.you"),
-            avatarImageUrl: user?.avatarImageUrl || user?.avatarUrl || "",
-            address: user?.address || user?.walletAddress || "",
-            ...selfBadgeFields(user),
-          },
-        };
-        
-        const replyTarget = replyTo;
-        setComments((prev) => insertThreaded(prev, tempComment, replyTarget));
-
-
-        
-        await deliverReply({
-          tokenId, tempId,
-          onStart: () => setPosting(true),
-          request: () => postComment({
-            streamTokenId: tokenId,
-            content: text,
-            commentId: replyTarget?.id,
-          }),
-          onSuccess: res => {
-          const newId = replyIdOf(res);
-          if (setInputText.complete(inputText, "")) {
-            if (draftKey) clearCommentDraft(draftKey);
-            setReplyTo.complete(replyTarget, null);
-            mentions.reset();
-            Keyboard.dismiss();
-          }
-          if (newId != null) {
-            setComments((prev) => prev.map((c) => (c.id === tempId ? { ...c, id: Number(newId) } : c)));
-          }
-          },
-          onFailure: e => {
-          console.error("[FeedDetailScreen] postComment error", e);
-          // The comment vanished from the thread with nothing said at all
-          // before this. A refusal from the server explains itself — comments
-          // turned off, too long, a link that cannot be posted — so say it.
-          toastError(e instanceof Error && e.message ? e.message : t("toasts.failed_to_post_comment"));
-          },
-          onSettled: () => setPosting(false),
-        });
-      } finally {
-        setPosting(false);
-      }
-    });
-  }, [attachedVisual, handleSendMedia, inputText, posting, requireAuth, tokenId, replyTo, editingComment, user, fetchData, insertThreaded, t, setInputText, setReplyTo]);
-
-  // Send on touch-down: with the keyboard up the first tap only hid the
-  // keyboard (worst on iOS), so a reply took two or three taps.
-  const sentOnTouchStartRef = useRef(false);
-  const handleSendTouchStart = useCallback(() => {
-    sentOnTouchStartRef.current = true;
-    setTimeout(() => {
-      sentOnTouchStartRef.current = false;
-    }, 1500);
-    handleSend();
-  }, [handleSend]);
-  const handleSendPress = useCallback(() => {
-    if (sentOnTouchStartRef.current) {
-      sentOnTouchStartRef.current = false;
-      return;
-    }
-    handleSend();
-  }, [handleSend]);
-
-  // No post to show and nothing to comment on: it is private, gone or failed to
-  // load, and the message in the header is the whole page.
-  const postUnavailable = !item && !loading && (loadError != null || privateError);
+  // A part of the author's own thread, under the post.
+  const renderThreadPart = useCallback((c: ThreadedComment) => (
+    <View className="px-8">
+      <CommentItem
+        comment={c}
+        isReply={c.depth > 0}
+        onUserPress={handleUserPress}
+        onReply={handleReplyPress}
+        onTip={openTipComment}
+        tipTotal={tipTotals[Number(c.id)]}
+        viewerTipped={!!viewerWallet && !!tipTippers[Number(c.id)]?.includes(viewerWallet)}
+        onLike={handleLikeComment}
+        onDislike={handleDislikeComment}
+        onReact={handleReactComment}
+        onShowLikers={setLikersCommentId}
+        // Offered on the same terms as the long-press menu below.
+        onEdit={handleStartEdit}
+        onPin={isOwnThread ? handlePinComment : undefined}
+        onHide={isOwnThread ? handleHideReply : undefined}
+        onReport={address ? handleReportComment : undefined}
+        onDelete={handleDeleteComment}
+        onLongPress={handleCommentLongPress}
+        tokenId={tokenId}
+        contentType="feed"
+        postCreator={postCreator}
+      />
+    </View>
+  ), [handleReplyPress, handleUserPress, openTipComment, tipTotals, tipTippers, viewerWallet, handleLikeComment, handleDislikeComment, handleReactComment, handleStartEdit, isOwnThread, handlePinComment, handleHideReply, address, handleReportComment, handleDeleteComment, handleCommentLongPress, tokenId, postCreator]);
 
   // Video and image posts open immersive, like YouTube and the web post page:
   // no top bar, the media edge to edge at the very top, and a floating back
@@ -1770,22 +848,17 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const immersive = !!item && IMMERSIVE_TYPES.has(resolveContentType(item)) &&
     (resolveContentType(item) !== "image" || (Array.isArray(item.imageUrls) && item.imageUrls.length > 0) || !!item.imageUrl || !!item.thumbnailUrl);
 
-  // Phones get the "Stage" post page: the post card draws its own back, Ask AI
-  // and ⋯, the comments head straight under its action bar, a mini player pins
-  // on top once the media has gone, and the composer is docked at the bottom.
-  // Loading, private and missing posts keep the plain header.
-  const stage = stageLayout && !!item;
   // A text post opens on its author's post background, the look its profile
   // tile has (its own backdrop first, else the profile's).
   const textBg = useAuthorPostBg(item && !(item as any).isRepost && gridTileKind(item) === "text" ? (item as any) : null);
-  const onBackdrop = useCallback((card: React.ReactElement, flatCard: boolean) => {
+  const onBackdrop = useCallback((card: React.ReactElement) => {
     if (!textBg.bg || !item) return card;
     return (
       <ProfilePostBgArtContext.Provider value={textBg.art}>
         {/* The card is drawn as in System (white words, clear card) on the
             backdrop in every theme. A light backdrop gets a veil so they read. */}
         <DarkRoomProvider>
-          <View className="dark-surface" style={[styles.postBgHost, flatCard && styles.postBgHostFlat]}>
+          <View className="dark-surface" style={styles.postBgHost}>
             <PostBgLayer bg={textBg.bg} seed={String(item.tokenId ?? item.id ?? "")} />
             {textBg.bg.tone === "light" ? <View pointerEvents="none" style={styles.postBgVeil} /> : null}
             {/* Flat: no theme bento of its own (Hazy's smoked glass and frost
@@ -1798,15 +871,15 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   }, [textBg, item]);
   // Only a video keeps the immersive page with the back icon on its player.
   const videoPost = immersive && !!item && resolveContentType(item) !== "image";
-  // Phones: the post, a row into its comments, then more posts as the reader
-  // scrolls. The comments and the typing box are the drawer's, on every kind of
-  // post: on the page they ran on behind the box and the bottom bar.
+  // The post, a row into its comments, then more posts as the reader scrolls.
+  // The comments and the typing box are the drawer's, on every kind of post: on
+  // the page they ran on behind the box and the bottom bar.
   // The author's own parts still follow a text or video post, as on web.
-  const threadOnPage = !stage || videoPost || (!immersive && authorThreadEntries.length > 0);
+  const threadOnPage = videoPost || (!immersive && authorThreadEntries.length > 0);
   // Arrived for one comment (a notification, a shared link): the drawer opens
   // on it, once. A part of the author's thread is already on the page.
   const arrivedRef = useRef<string | null>(null);
-  const arrivalReady = stage && restReady && !loading;
+  const arrivalReady = !!item && restReady && !loading;
   const onAuthorPart = !!focusCommentId && threadOnPage && authorThreadIds.has(focusCommentId);
   useEffect(() => {
     if (!arrivalReady || !focusCommentId || arrivedRef.current === focusCommentId) return;
@@ -1814,13 +887,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     if (!onAuthorPart) setCommentSheet({ highlight: focusCommentId });
   }, [arrivalReady, focusCommentId, onAuthorPart]);
   // The film stays in view above the drawer.
-  const watching = !!commentSheet && stage && videoPost;
+  const watching = !!commentSheet && videoPost;
   useEffect(() => {
     if (watching) listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }, [watching]);
   const peekComment = useMemo(
-    () => (stage ? firstWrittenComment(comments, (c) => (threadOnPage && authorThreadIds.has(String(c.id))) || isAuthorBlocked(c.address)) : undefined),
-    [stage, comments, threadOnPage, authorThreadIds],
+    () => firstWrittenComment(comments, (c) => (threadOnPage && authorThreadIds.has(String(c.id))) || isAuthorBlocked(c.address)),
+    [comments, threadOnPage, authorThreadIds],
   );
   // Opened from a profile tab: the posts under this one are that tab's next
   // posts, and they keep loading as the reader scrolls.
@@ -1832,7 +905,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const handleEndReached = useCallback(() => {
     if (autoMorePosts) setMorePostsSignal(n => n + 1);
   }, [autoMorePosts]);
-  const watchPage = island && stage && !embedded && !!item &&
+  const watchPage = island && !embedded && !!item &&
     opensWatchPage(themeName, resolveContentType(item), storedVideoAspect(item.videoInfo));
   const stageBack = useStageBack();
   const watchBack = useCallback(() => {
@@ -1846,49 +919,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const scrollToMedia = useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }, []);
-
-  // No comments: no header, no "add yours" line. Comment still opens the
-  // composer. A search in progress keeps the header so it can be closed.
-  // A post that counts none says so while its (empty) list is still loading,
-  // or the header came up only to go away again.
-  const noComments = (!loading || (!!item && displayCommentCount === 0)) && !loadError && comments.length === 0
-    && authorThreadEntries.length === 0 && !commentSearchOpen && !commentQuery;
-  useEffect(() => {
-    if (noComments) tabRowY.current = 0;
-  }, [noComments]);
-  const handleTabRowLayout = useCallback((e: LayoutChangeEvent) => {
-    tabRowY.current = e.nativeEvent.layout.y;
-  }, []);
-
-  const openRepostQuoteList = useCallback((initialTab: "reposts" | "quotes") => {
-    if (!item) return;
-    navigation.navigate(ScreenNames.RepostQuoteList as never, {
-      tokenId: item.tokenId ?? item.id,
-      initialTab,
-      repostCount: item.reposts ?? 0,
-      quoteCount: item.quotes ?? 0,
-    } as never);
-  }, [item, navigation]);
-
-  const closeCommentSearch = useCallback(() => {
-    setCommentSearchOpen(false);
-  }, []);
-  const openCommentSearch = useCallback(() => setCommentSearchOpen(true), []);
-  const openQuotes = useCallback(() => openRepostQuoteList("quotes"), [openRepostQuoteList]);
-  const openReposts = useCallback(() => openRepostQuoteList("reposts"), [openRepostQuoteList]);
-  const renderCommentTabs = useCallback(() => (
-    <CommentTabRow
-      sort={commentSort}
-      onSortChange={setCommentSort}
-      searchOpen={commentSearchOpen}
-      query={commentQuery}
-      onQueryChange={setCommentQuery}
-      onReplies={closeCommentSearch}
-      onSearch={openCommentSearch}
-      onQuotes={openQuotes}
-      onReposts={openReposts}
-    />
-  ), [commentSort, commentSearchOpen, commentQuery, closeCommentSearch, openCommentSearch, openQuotes, openReposts, setCommentQuery]);
 
   const renderHeader = useCallback(() => (
     <View>
@@ -1906,7 +936,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           onStageAnchor={handleStageAnchor}
           onCommentPress={readComments}
         />
-      ) : item && stage ? (
+      ) : item ? (
         // Every post opens as the same bento it is on the feed, video too,
         // inside the feed's gutter and as far under the pill as the feed's
         // first card (InfiniteVideoFeed's 4pt), as on phone web. The photo
@@ -1922,36 +952,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
               prioritizeMedia
               onCommentPress={readComments}
             />,
-            false,
           )}
         </View>
-      ) : item && immersive ? (
-        <FeedCard
-          item={item}
-          postPage
-          onBack={handlePostBack}
-          retainFeedNav
-          fullContent
-          disablePress
-          prioritizeMedia
-          immersive
-          onCommentPress={readComments}
-        />
-      ) : item ? (
-        // No bento: a text post lies flat and full width like the immersive
-        // ones, the same as the web post page.
-        onBackdrop(
-          <FeedCard
-            item={item}
-            postPage
-            fullContent
-            disablePress
-            prioritizeMedia
-            flat
-            onCommentPress={readComments}
-          />,
-          true,
-        )
       ) : loading ? (
         <View>
           <RouteBusyMark />
@@ -1967,123 +969,40 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       {/* The author's thread is comment rows: it joins the post once the push
           has finished, with the rest of the comments, even when the comments
           arrived during the slide. */}
-      {!!item && (!stage || videoPost) && (transitionSettled || embedded) && /^\d+$/.test(String(tokenId ?? "")) ? (
+      {videoPost && (transitionSettled || embedded) && /^\d+$/.test(String(tokenId ?? "")) ? (
         <EarnNftStrip action="like_post" targetId={String(tokenId)} style={{ paddingHorizontal: 12, paddingTop: 12 }} />
       ) : null}
       {!!item && threadOnPage && (transitionSettled || embedded) && (authorThreadEntries.length > 0 || isPostAuthor) && (
-        <ThreadPane phone={stage}>
+        <ScenePane edge style={styles.threadPane}>
           <AuthorThreadBlock
             entries={authorThreadEntries}
-            renderRow={(c) => renderCommentItem({ item: c })}
+            renderRow={renderThreadPart}
             summarize={(c) => (c.content || "").trim() || (c.imageUrl || c.gifUrl ? t("dm.photo") : c.videoUrl ? t("dm.video") : c.audioUrl ? t("dm.voiceNote") : "")}
             author={authorThreadTools}
           />
-        </ThreadPane>
+        </ScenePane>
       )}
-      {stage && !(commentsDisabled && displayCommentCount === 0) && (
+      {!!item && !(commentsDisabled && displayCommentCount === 0) && (
         <PostCommentsPeek count={displayCommentCount} first={peekComment} onOpen={readComments} />
       )}
-      {/* The comment tab row. Measured so the pinned copy can take over once
-          it scrolls under the top of the screen. */}
-      {!postUnavailable && !noComments && !stageLayout && (
-        <View onLayout={handleTabRowLayout}>
-          {renderCommentTabs()}
-        </View>
-      )}
     </View>
-  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, watchPage, watchBack, loading, privateError, loadError, postUnavailable, fetchData, readComments, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handlePostBack, noComments, transitionSettled, embedded, tokenId, onBackdrop, stageLayout, videoPost, threadOnPage, isPostAuthor, commentsDisabled, displayCommentCount, peekComment]);
+  ), [item, authorThreadEntries, authorThreadTools, renderThreadPart, watchPage, watchBack, loading, privateError, loadError, fetchData, readComments, t, handleStageAnchor, transitionSettled, embedded, tokenId, onBackdrop, videoPost, threadOnPage, isPostAuthor, commentsDisabled, displayCommentCount, peekComment]);
 
-  // The list is a pure component: it redraws its rows whenever one of its
-  // props is a new object. Built inline, the header, footer, empty state and
-  // padding were new on every render, so each key typed in the comment box
-  // redrew every comment row. Each is rebuilt only when what it shows changes.
+  // The list is a pure component: it redraws whenever one of its props is a new
+  // object, so each is rebuilt only when what it shows changes.
   const listHeader = useMemo(() => renderHeader(), [renderHeader]);
   const hasItem = !!item;
   const continuationLoadSignal = autoMorePosts ? morePostsSignal : undefined;
   const listFooter = useMemo(() => (
     <View>
-      {showAllCommentsRow}
       {hasItem && tokenId != null && transitionSettled && (
         <View onLayout={handleContinuationLayout}>
           <PostDetailContinuation currentPostId={String(tokenId)} profileFeed={profileFeed} loadMoreSignal={continuationLoadSignal} drawGate={morePostsGate} place={morePostsPlace} reading={readingDown} />
         </View>
       )}
     </View>
-  ), [showAllCommentsRow, hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate, morePostsPlace, readingDown]);
-  const commentsPending = hasItem && !noComments && (loading || (!transitionSettled && !embedded && !loadError));
-  const listEmpty = useMemo(() => (stageLayout ? null : commentsPending ? (
-    <View className="px-4 py-3">
-      <CommentsSkeleton />
-    </View>
-  ) : !hasItem ? null : loadError ? (
-    // The post is up but its comments didn't come: say so, rather than
-    // "no comments yet" on a post whose card counts some.
-    <View className="px-4 py-6 items-start" style={{ gap: 12 }}>
-      <Text className="text-theme-neutrals-400 text-sm">{t("comments.loadFailed")}</Text>
-      <Pressable
-        onPress={() => { void fetchData(); }}
-        accessibilityRole="button"
-        className={isMinimal ? "px-5 py-2 border" : "px-5 py-2 rounded-xl bg-theme-neutrals-700"}
-        // Minimal: outline only, no fill.
-        style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : undefined}
-      >
-        <Text className="text-theme-neutrals-50 font-medium">{t("common.retry")}</Text>
-      </Pressable>
-    </View>
-  ) : noComments ? null : (
-    <View className="px-4 py-6">
-      <Text className="text-theme-neutrals-400 text-sm">{t("comments.noneYetAddYours")}</Text>
-    </View>
-  )), [stageLayout, commentsPending, hasItem, loadError, noComments, fetchData, isMinimal, t]);
+  ), [hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate, morePostsPlace, readingDown]);
   const listContentStyle = useMemo(() => ({ paddingHorizontal: 0, paddingBottom: listBottomPadding }), [listBottomPadding]);
-
-  // The name sits in bold wherever the language puts it. The sentence is
-  // translated whole and cut around the name, because a translated "Replying
-  // to" with the name glued on after it only reads right in languages that put
-  // the name last.
-  // Stays up whenever the reader is mid-comment, wherever they have scrolled.
-  const hideComposer = (pastComments || (!composerAsked && !inComments))
-    && inputLift === 0 && !replyTo && !editingComment
-    && !mediaAttachment && !recorder.isRecording && !emojiPickerVisible && !gifPickerVisible;
-  useEffect(() => {
-    composerAway.value = withTiming(hideComposer ? 1 : 0, { duration: 220 });
-  }, [hideComposer, composerAway]);
-  const composerRoom = composerHeight + 8 + bottomInset + homeIndicator;
-  const composerStyle = useAnimatedStyle(() => ({
-    opacity: composerAway.value === 1 ? 0 : 1,
-    transform: [{ translateY: composerAway.value * composerRoom }],
-  }), [composerRoom]);
-
-  const replyToName = replyTo?.user?.displayName || replyTo?.user?.username || t("dm.userFallback");
-  const [replyingToBefore, replyingToAfter = ""] = t("governance.discussion.replyingTo", {
-    name: "\u0000",
-  }).split("\u0000");
-  // First line of the box itself, so the target and the text read as one thing.
-  const replyStrip = replyTo || editingComment ? (
-    <View className="flex-row items-center" style={{ minHeight: 20, marginBottom: 6 }} testID="comment-reply-tag">
-      <Icon name="CornerDownLeft" size={14} color="#A6A9AC" />
-      <Text numberOfLines={1} className="flex-1 text-xs text-theme-neutrals-400" style={{ marginLeft: 6 }}>
-        {editingComment ? (
-          t("comments.editingComment")
-        ) : (
-          <>
-            {replyingToBefore}
-            <Text className="font-semibold">{replyToName}</Text>
-            {replyingToAfter}
-          </>
-        )}
-      </Text>
-      <TouchableOpacity
-        onPress={cancelReplyOrEdit}
-        activeOpacity={0.7}
-        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        accessibilityRole="button"
-        accessibilityLabel={editingComment ? t("comments.cancelEdit") : t("comments.cancelReply")}
-      >
-        <Icon name="X" size={16} color="#A6A9AC" />
-      </TouchableOpacity>
-    </View>
-  ) : null;
 
   return (
     <View
@@ -2103,38 +1022,21 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         ref={listRef}
         scrollEnabled={!commentMenu.lifting}
         showsVerticalScrollIndicator={false}
-        data={listComments}
-        keyExtractor={commentKey}
+        data={NO_ROWS}
+        renderItem={null}
         // An element, not the function: FlatList treats a function as a
         // component type, so every new renderHeader identity (loading flips,
         // comment count changes) remounted the whole post card — a live post
         // restarted its stream and dropped an open reaction picker.
         ListHeaderComponent={listHeader}
         ListFooterComponent={listFooter}
-        // Scrolling to a row this list has not measured yet is a normal miss on
-        // a post whose header is a video: land near it and let the next pass
-        // finish the job rather than dropping the jump.
-        onScrollToIndexFailed={handleScrollToIndexFailed}
         onEndReached={handleEndReached}
         onEndReachedThreshold={PAGE_LEAD}
-        ListEmptyComponent={listEmpty}
-        renderItem={wallRows(renderCommentItem, "comments")}
-        // The post itself heads the list, so the first screen shows two or
-        // three comments at most. A comment row is several hundred elements:
-        // six at once, six more straight after and five screens kept drawn
-        // below held the post frozen while rows nobody could see were built.
-        // Three at a time, two screens each way.
-        initialNumToRender={3}
-        maxToRenderPerBatch={3}
-        windowSize={5}
         contentContainerStyle={listContentStyle}
         keyboardShouldPersistTaps="handled"
-        viewabilityConfig={viewabilityConfig}
-        onViewableItemsChanged={onViewableItemsChanged}
         onScroll={handleListScroll}
         {...commentScrollEvents}
-        // A tap (open replies, a like) is the reader taking over too.
-        onTouchStart={handleFocusDrag}
+        onTouchStart={closeCommentMenu}
         scrollEventThrottle={16}
         onLayout={handleListLayout}
         onContentSizeChange={handleContentSize}
@@ -2142,295 +1044,12 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       </Reanimated.View>
       </FrostedContent>
       </MenuViewport>
-      {/* The tab row, pinned to the top once the one in the list scrolls
-          under it. Solid in the page colour so comments never read through.
-          Drawn before the immersive back button so that stays on top. */}
-      {pinTabs && !stage && !postUnavailable && (
-        <View
-          className="bg-theme-neutrals-900"
-          style={[
-            { position: "absolute", top: 0, left: 0, right: 0 },
-            isMinimal ? { backgroundColor: minimalPage(isLight) } : skin ? { backgroundColor: skin.page } : null,
-          ]}
-        >
-          {skin?.pillTint ? <FrostAt left={0} top={safeInsets.top} radius={0} tint={skin.card.backgroundColor} /> : null}
-          {renderCommentTabs()}
-        </View>
-      )}
-      {stage && !embedded && <PostStageMiniPlayer tokenId={item?.tokenId ?? (item as any)?.id ?? tokenId} visible={showMini} onPress={scrollToMedia} />}
-      {/* Nothing to comment on while the post is private, gone or failed to
-          load. A saved draft stays in storage and comes back with the post. */}
-      {!postUnavailable && !stageLayout && (
-        <Reanimated.View
-          pointerEvents={hideComposer ? "none" : "auto"}
-          ref={composerRef}
-          collapsable={false}
-          // Inside Home the composer sits above the tab bar, until the keyboard
-          // (which covers the bar) lifts it.
-          style={[{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? homeIndicator : bottomInset + restingGap }, composerStyle]}
-          onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
-        >
-        <Reanimated.View style={restStyle}>
-        <View
-          className="bg-theme-neutrals-900"
-          style={isMinimal
-            ? { marginBottom: inputLift, backgroundColor: "#000" }
-            : skin
-              ? { marginBottom: inputLift, backgroundColor: skin.page }
-              : { marginBottom: inputLift }}
-        >
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-            <SheetFrost lift={inputLift > 0 ? homeIndicator + inputLift : bottomInset + restingGap} />
-          </View>
-
-          {/* Mention suggestions */}
-          <MentionSuggestions
-            visible={mentions.showSuggestions}
-            suggestions={mentions.suggestions}
-            onSelect={mentions.selectMention}
-            loading={mentions.loading}
-          />
-
-          {/* The same three notices, in the same order, as the comment sheet.
-              A banned account reads every comment and writes none; the other two
-              leave the thread readable and say why it is not writable. */}
-          {accountBanned ? (
-            <View style={{ padding: COMPOSER.gutter }}>
-              <BannedAccountNotice variant="line" />
-            </View>
-          ) : commentsDisabled ? (
-            <View
-              className="flex-row items-center justify-center"
-              style={{ gap: COMPOSER.gap, padding: COMPOSER.gutter, minHeight: COMPOSER.control + COMPOSER.gutter * 2 }}
-            >
-              <Icon name="MessageSquare" size={16} color="#6F7174" />
-              <Text className="text-theme-neutrals-400 text-sm">
-                {t("comments.turnedOff")}
-              </Text>
-            </View>
-          ) : kidsOnlyThread ? (
-            <View
-              className="flex-row items-center justify-center"
-              style={{ gap: COMPOSER.gap, padding: COMPOSER.gutter, minHeight: COMPOSER.control + COMPOSER.gutter * 2 }}
-            >
-              <Icon name="Baby" size={16} color="#6F7174" />
-              <Text className="text-theme-neutrals-400 text-sm text-center">
-                {t("comments.kidsOnlyThread")}
-              </Text>
-            </View>
-          ) : recorder.isRecording ? (
-            <VoiceNoteRecordingOverlay recorder={recorder} limitMs={voiceLimitMs} header={replyStrip} />
-          ) : mediaAttachment && !attachedVisual ? (
-            <CommentMediaPreview
-              media={mediaAttachment}
-              onChange={setMediaAttachment}
-              onRemove={handleRemoveMedia}
-              onSend={handleSendMedia}
-              sending={mediaPosting}
-              header={replyStrip}
-            />
-          ) : (
-            /* Same box as the comments sheet: one row while empty, then the
-               text on top (two to five lines, then it scrolls) with one tool
-               row along the bottom. The paperclip holds photo, video, audio,
-               GIF and emoji. An attached photo sits above it. */
-            <View>
-            {mediaAttachment && attachedVisual ? (
-              <CommentMediaPreview
-                media={mediaAttachment}
-                onChange={setMediaAttachment}
-                onRemove={handleRemoveMedia}
-                onSend={handleSendMedia}
-                sending={mediaPosting}
-                hideSend
-              />
-            ) : null}
-            <View
-              className="flex-row items-end"
-              style={{ gap: COMPOSER.gap, padding: COMPOSER.gutter }}
-            >
-              <Avatar
-                uri={userAvatar && userAvatar !== "default-avatar" ? userAvatar : undefined}
-                size={32}
-                name={user?.displayName || user?.username}
-                style={{ marginBottom: (COMPOSER.control + 4 - 32) / 2 }}
-              />
-              <Reanimated.View
-                layout={COMPOSER_GROW}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  flexDirection: composerOpen ? "column" : "row",
-                  alignItems: composerOpen ? "stretch" : "center",
-                  backgroundColor: isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
-                  borderWidth: 1,
-                  borderColor: isMinimal ? MINIMAL_INPUT_LINE : "rgba(255,255,255,0.10)",
-                  borderRadius: COMPOSER.radius,
-                  paddingLeft: 12,
-                  paddingRight: composerOpen ? 12 : 4,
-                  paddingTop: composerOpen ? 10 : 2,
-                  paddingBottom: composerOpen ? 6 : 2,
-                  minHeight: COMPOSER.control + 4,
-                  // The words are in place at once while the box still grows.
-                  overflow: "hidden",
-                }}
-              >
-                {replyStrip}
-                <TextInput
-                  ref={inputRef}
-                  value={inputText}
-                  onChangeText={mentions.handleChangeText}
-                  onSelectionChange={mentions.handleSelectionChange}
-                  onContentSizeChange={growingInput.onContentSizeChange}
-                  scrollEnabled={growingInput.scrollEnabled}
-                  // Left empty, the phone composer puts itself away again. A
-                  // picker opening from it also blurs it, so wait for that.
-                  onBlur={() => setTimeout(() => setComposerAsked(asked => (asked && !inputRef.current?.isFocused() ? false : asked)), 300)}
-                  placeholder={
-                    editingComment
-                      ? t("comments.editPlaceholder")
-                      : replyTo
-                        ? t("comments.replyPlaceholder")
-                        // The author's own straight comment is the next part of their thread.
-                        : isPostAuthor
-                          ? t("comments.threadParts.addPlaceholder")
-                          : t("comments.inputPlaceholder")
-                  }
-                  placeholderTextColor={theme.colors.mutedForeground}
-                  style={{
-                    ...(composerOpen ? { alignSelf: "stretch" as const } : { flex: 1, minWidth: 0 }),
-                    color: theme.colors.foreground,
-                    fontSize: 15,
-                    lineHeight: 20,
-                    // Two lines tall once open, five lines before it scrolls.
-                    ...growingInput.sizeStyle(composerOpen ? 40 : 0),
-                    paddingVertical: 0,
-                    // Android multiline inputs top-align regardless of the parent.
-                    textAlignVertical: inputText.length ? "top" : "center",
-                  }}
-                  multiline
-                  // No returnKeyType="send"/onSubmitEditing here on purpose: on a
-                  // multiline field that turns the keyboard's return key into a
-                  // post button, so a reply cannot be written across two lines.
-                />
-                {composerOpen ? (
-                  <Reanimated.View
-                    key="text-actions"
-                    layout={COMPOSER_GROW}
-                    style={{ flexDirection: "row", alignItems: "center", marginTop: 6, marginHorizontal: -6 }}
-                  >
-                    {editingComment ? (
-                      <Pressable
-                        onPress={handleEmojiPress}
-                        onTouchStart={handleEmojiTouchStart}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("comments.addEmoji")}
-                        style={BARE_TOOL}
-                      >
-                        <Icon name="Smile" size={20} color={theme.colors.mutedForeground} />
-                      </Pressable>
-                    ) : (
-                      <Pressable
-                        onPress={handlePickImage}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
-                        style={BARE_TOOL}
-                      >
-                        <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
-                      </Pressable>
-                    )}
-                    {/* The mention a reply starts with is not typed text, so a
-                        reply can be spoken without clearing the box first. */}
-                    {!editingComment && !attachedVisual && !dropReplyMention(inputText, replyTo?.user?.username || replyTo?.user?.displayName || "user").trim() ? (
-                      <Pressable
-                        onPress={handleStartRecording}
-                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("comments.recordVoice")}
-                        testID="comment-reply-mic"
-                        style={BARE_TOOL}
-                      >
-                        <Icon name="Mic" size={20} color={theme.colors.mutedForeground} />
-                      </Pressable>
-                    ) : null}
-                    <View style={{ flex: 1 }} />
-                    <Pressable
-                      onPress={handleSendPress}
-                      onTouchStart={handleSendTouchStart}
-                      disabled={posting || mediaPosting || !(inputText.trim() || attachedVisual)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("comments.postComment")}
-                      style={({ pressed }) => [
-                        BARE_TOOL,
-                        { backgroundColor: inputText.trim() || attachedVisual ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
-                        pressed && { opacity: 0.7 },
-                      ]}
-                    >
-                      {posting || mediaPosting ? (
-                        <ActivityIndicator size="small" color="#010305" />
-                      ) : (
-                        <Icon name="Send" size={17} color={inputText.trim() || attachedVisual ? "#010305" : theme.colors.mutedForeground} />
-                      )}
-                    </Pressable>
-                  </Reanimated.View>
-                ) : (
-                  <View key="attachment-actions" style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Pressable
-                      onPress={handlePickImage}
-                      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
-                      style={BARE_TOOL}
-                    >
-                      <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
-                    </Pressable>
-                    <Pressable
-                      onPress={handleStartRecording}
-                      hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("comments.recordVoice")}
-                      style={BARE_TOOL}
-                    >
-                      <Icon name="Mic" size={20} color={theme.colors.mutedForeground} />
-                    </Pressable>
-                  </View>
-                )}
-              </Reanimated.View>
-            </View>
-            </View>
-          )}
-        </View>
-        </Reanimated.View>
-        </Reanimated.View>
-      )}
-
-      {/* GIF picker modal */}
-      {attachSheet}
-      <WhenOpened open={gifPickerVisible}>
-        {() => (
-          <GifPicker
-            visible={gifPickerVisible}
-            onClose={handleCloseGifPicker}
-            onPick={handleGifPicked}
-          />
-        )}
-      </WhenOpened>
-
-      <WhenOpened open={emojiPickerVisible}>
-        {() => (
-          <EmojiSheet
-            visible={emojiPickerVisible}
-            onClose={handleCloseEmojiPicker}
-            onSelect={handleEmojiSelected}
-          />
-        )}
-      </WhenOpened>
-
+      {!!item && !embedded && <PostStageMiniPlayer tokenId={item?.tokenId ?? (item as any)?.id ?? tokenId} visible={showMini} onPress={scrollToMedia} />}
       {/* WhatsApp/IG-style context menu */}
       <CommentMenuHost
         controller={commentMenu}
         tokenId={tokenId}
-        keyboardInset={inputLift}
+        keyboardInset={0}
         aboveTabBar={bottomInset > 0}
         onReply={handleReplyPress}
         onEdit={handleStartEdit}
@@ -2500,7 +1119,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           replyPolicy={(item as any)?.replyPolicy}
           forKids={!!(item as any)?.forKids}
           postCreator={postCreator}
-          split={stageLayout}
+          // The author's own straight comment is the next part of their thread.
+          placeholder={isPostAuthor ? t("comments.threadParts.addPlaceholder") : undefined}
+          split
           start={commentSheet.start}
           highlightCommentId={commentSheet.highlight}
         />
@@ -2508,11 +1129,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       </View>
     </View>
   );
-}
-
-/** Phones: the author's thread is its own pane, so its words never lie on the scenery. */
-function ThreadPane({ phone, children }: { phone: boolean; children: React.ReactNode }) {
-  return phone ? <ScenePane edge style={styles.threadPane}>{children}</ScenePane> : <>{children}</>;
 }
 
 /** The co-author ask above a post the reader was invited onto. */

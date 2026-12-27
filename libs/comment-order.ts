@@ -1,6 +1,8 @@
 import type { Comment } from "../services/nft.service";
-import type { CommentSort } from "../components/Comments/CommentTabRow";
 import { authorThreadFirst, isAuthorThreadRoot } from "./author-thread";
+
+export type CommentSort = "recent" | "oldest" | "liked";
+export const COMMENT_SORTS: CommentSort[] = ["recent", "oldest", "liked"];
 
 /** `query` in what the comment says or in its writer's name. */
 export function commentMatches(c: Comment, query: string): boolean {

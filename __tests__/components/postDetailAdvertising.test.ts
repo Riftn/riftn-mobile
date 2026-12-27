@@ -10,16 +10,13 @@ describe("post detail advertising continuation", () => {
   const serving = readSource("hooks/useAdServing.ts");
   const card = readSource("components/Advertising/SponsoredAdCard.tsx");
 
-  it("places the continuation after the detail screen's comments", () => {
-    expect(detail).toContain("{showAllCommentsRow}");
+  it("places the continuation at the end of the detail screen", () => {
     expect(detail).toContain("const continuationLoadSignal = autoMorePosts ? morePostsSignal : undefined;");
     expect(detail).toContain('<PostDetailContinuation currentPostId={String(tokenId)} profileFeed={profileFeed} loadMoreSignal={continuationLoadSignal} drawGate={morePostsGate} place={morePostsPlace} reading={readingDown} />');
     expect(detail).toContain("ListFooterComponent={listFooter}");
-    expect(detail.indexOf("{showAllCommentsRow}")).toBeLessThan(detail.indexOf("<PostDetailContinuation"));
   });
 
   it("puts more posts straight under a phone post and keeps loading posts", () => {
-    expect(detail).toContain("data={listComments}");
     expect(detail).toContain("onEndReached={handleEndReached}");
     expect(continuation).toContain("{hasNextPage && !autoLoad && !drawing && (");
   });

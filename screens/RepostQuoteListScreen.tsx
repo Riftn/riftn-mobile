@@ -284,7 +284,7 @@ const RepostQuoteListScreen: React.FC = () => {
   const repostFooter = useMemo(() => {
     if (repostLoadingMore) {
       return (
-        <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section pane count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View className="h-6" />;
@@ -293,7 +293,7 @@ const RepostQuoteListScreen: React.FC = () => {
   const quoteFooter = useMemo(() => {
     if (quoteLoadingMore) {
       return (
-        <PageContentSkeleton section count={2} style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section pane count={2} style={{ paddingVertical: 12 }} />
       );
     }
     return <View className="h-6" />;

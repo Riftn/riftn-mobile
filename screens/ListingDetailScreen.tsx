@@ -76,7 +76,7 @@ const ListingImage: React.FC<{ uri: string; width: number; height: number }> = (
   const [failed, setFailed] = useState(false);
   return failed ? (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name="Package" size={48} color="#52525B" />
+      <Icon name="Package" size={48} color="#A1A1AA" />
     </View>
   ) : (
     <Image source={storageImageSource(uri, width)} style={{ width, height }} contentFit="cover" transition={200} onError={() => setFailed(true)} />
@@ -257,41 +257,35 @@ export default function ListingDetailScreen() {
           />
         }
       >
-        {/* Images */}
-        <View style={{ height: heroH, backgroundColor: "#0A0A0A" }}>
-          {images.length > 0 ? (
-            <>
-              <ScrollView
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
-                onMomentumScrollEnd={(e) =>
-                  setImgIdx(Math.round(e.nativeEvent.contentOffset.x / screenW))
-                }
-              >
-                {images.map((uri, i) => (
-                  <ListingImage
-                    key={`${uri}-${i}`}
-                    uri={uri}
-                    width={screenW}
-                    height={heroH}
-                  />
+        {/* No photo, no empty screen above the name. */}
+        {images.length > 0 ? (
+          <View style={{ height: heroH, backgroundColor: "#0A0A0A" }}>
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) =>
+                setImgIdx(Math.round(e.nativeEvent.contentOffset.x / screenW))
+              }
+            >
+              {images.map((uri, i) => (
+                <ListingImage
+                  key={`${uri}-${i}`}
+                  uri={uri}
+                  width={screenW}
+                  height={heroH}
+                />
+              ))}
+            </ScrollView>
+            {images.length > 1 && (
+              <View style={styles.dots}>
+                {images.map((_, i) => (
+                  <View key={i} style={[styles.dot, i === imgIdx && styles.dotActive]} />
                 ))}
-              </ScrollView>
-              {images.length > 1 && (
-                <View style={styles.dots}>
-                  {images.map((_, i) => (
-                    <View key={i} style={[styles.dot, i === imgIdx && styles.dotActive]} />
-                  ))}
-                </View>
-              )}
-            </>
-          ) : (
-            <View style={styles.center}>
-              <Icon name="Package" size={40} color="#3F3F46" />
-            </View>
-          )}
-        </View>
+              </View>
+            )}
+          </View>
+        ) : null}
 
         <ScenePane edge style={{ marginTop: 10 }} openStyle={{ marginTop: 0, paddingVertical: 16 }}>
         <View style={{ paddingHorizontal: 16 }}>
@@ -473,7 +467,6 @@ export default function ListingDetailScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
 
   dots: {
     position: "absolute",

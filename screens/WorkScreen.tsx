@@ -1,5 +1,5 @@
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
-import { tokenLabel } from '../libs/token-label';
+import { ppvTokenLabel, tokenLabel } from '../libs/token-label';
 /**
  * WorkScreen
  * ==========
@@ -257,7 +257,7 @@ export default function WorkScreen() {
             style={[styles.chip, currency === currencyKey && styles.chipActive]}
           >
             <Text style={[styles.chipText, currency === currencyKey && styles.chipTextActive]}>
-              {currencyKey === "all" ? t("work.allCurrencies") : tokenLabel(currencyKey)}
+              {currencyKey === "all" ? t("work.allCurrencies") : ppvTokenLabel(currencyKey)}
             </Text>
           </Pressable>
         ))}

@@ -228,7 +228,6 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
                       active={!paid}
                       onPress={() => setPaid(false)}
                       title={t("communities.newChat.free", { defaultValue: "Free" })}
-                      detail={t("communities.newChat.freeDetail", { defaultValue: "No charge to join" })}
                     />
                     <Choice
                       active={paid}
@@ -292,7 +291,7 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
   );
 };
 
-function Choice({ active, onPress, icon, coin, title, detail }: { active: boolean; onPress: () => void; icon?: string; coin?: boolean; title: string; detail: string }) {
+function Choice({ active, onPress, icon, coin, title, detail }: { active: boolean; onPress: () => void; icon?: string; coin?: boolean; title: string; detail?: string }) {
   return (
     <TouchableOpacity onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: active }} style={{ flex: 1 }}>
       <View style={[styles.choice, active && styles.choiceActive]}>
@@ -303,7 +302,7 @@ function Choice({ active, onPress, icon, coin, title, detail }: { active: boolea
             {active && <Icon name="Check" size={10} color="#000" />}
           </View>
         </View>
-        <Text style={styles.choiceDetail}>{detail}</Text>
+        {detail ? <Text style={styles.choiceDetail}>{detail}</Text> : null}
       </View>
     </TouchableOpacity>
   );

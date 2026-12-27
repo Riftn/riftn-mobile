@@ -1994,7 +1994,6 @@ function FeatureRequestsBoard() {
                 return result;
               }} />
             </View>
-            {tab === "options" && items.length > 0 && <Text style={styles.optionsIntro}>{t("features.optionsIntro")}</Text>}
             {tab === "requests" && !isFiltering && !showNotFeasible && <TopBuildersCard compact />}
             {tab === "requests" && !isFiltering && !showNotFeasible && (
               <BuildActivity preview />
@@ -2181,7 +2180,6 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, alignSelf: "stretch", minWidth: 0, color: "#FFFFFF", fontSize: 14, paddingHorizontal: 0 },
 
   // Tab strip — 48pt outer, three 40pt tabs.
-  optionsIntro: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginBottom: 12 },
   boardSkeleton: { gap: 12 },
   tabRow: { flexGrow: 1, gap: 4 },
   tabStrip: {

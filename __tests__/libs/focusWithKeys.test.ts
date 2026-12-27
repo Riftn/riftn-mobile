@@ -44,11 +44,11 @@ afterEach(() => jest.useRealTimers());
 it("leaves the box alone while slow keys are still rising", () => {
   const field = makeField();
   focusWithKeys(() => field as any);
-  jest.advanceTimersByTime(700);
+  jest.advanceTimersByTime(1500);
   expect(field.focus).toHaveBeenCalledTimes(1);
   expect(field.blur).not.toHaveBeenCalled();
   keysUp();
-  jest.advanceTimersByTime(2000);
+  jest.advanceTimersByTime(3000);
   expect(field.focus).toHaveBeenCalledTimes(1);
   expect(mockListeners.size).toBe(0);
 });
@@ -59,7 +59,7 @@ it("does not bring the keys back after the person closed them", () => {
   jest.advanceTimersByTime(300);
   keysUp();
   mockVisible = false;
-  jest.advanceTimersByTime(2000);
+  jest.advanceTimersByTime(3000);
   expect(field.focus).toHaveBeenCalledTimes(1);
 });
 
@@ -84,6 +84,6 @@ it("waits for a box that mounts in the same tap", () => {
 it("asks once more when the keys never came", () => {
   const field = makeField();
   focusWithKeys(() => field as any);
-  jest.advanceTimersByTime(2000);
+  jest.advanceTimersByTime(3000);
   expect(field.focus).toHaveBeenCalledTimes(2);
 });

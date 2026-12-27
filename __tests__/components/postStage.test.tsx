@@ -26,7 +26,6 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: nul
 jest.mock('../../libs/haptics', () => ({ haptic: { tap: jest.fn(), press: jest.fn() } }));
 jest.mock('../../libs/reaction-tip', () => ({ maybeShowReactionTip: jest.fn(), markReactionTipSeen: jest.fn() }));
 jest.mock('../../hooks/useViewerTippedPost', () => ({ useViewerTippedPost: () => false }));
-jest.mock('../../components/Comments/CommentTabRow', () => ({ COMMENT_SORTS: ['recent', 'oldest', 'liked'] }));
 jest.mock('../../services/post-stats.service', () => ({ reportPostEvent: jest.fn() }));
 
 const readSource = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
@@ -100,10 +99,9 @@ describe('post page on phones', () => {
     expect(navigator).toContain('name={ScreenNames.FeedDetail}');
     expect(detail).not.toMatch(/StandaloneTabBar|FloatingBottomTabBar/);
     expect(tabsStart).toBeGreaterThan(-1);
-    expect(detail).toMatch(/\{!postUnavailable && !stageLayout && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
-    expect(detail).toContain('const listComments = !stageLayout && (transitionSettled || embedded) ? visibleComments : EMPTY_COMMENTS;');
+    expect(detail).toContain('data={NO_ROWS}');
+    expect(detail).not.toContain('<CommentComposer');
     expect(detail).toContain('<PostCommentsPeek count={displayCommentCount} first={peekComment} onOpen={readComments} />');
-    expect(detail).toContain('split={stageLayout}');
   });
 
   it('opens the drawer on the comment a notification points at, once', () => {
@@ -114,8 +112,7 @@ describe('post page on phones', () => {
 
   it('pins a mini player, not the tab strip', () => {
     // Tablets too: one post page, its comments always in the drawer.
-    expect(detail).toContain('const stageLayout = true;');
-    expect(detail).toContain('{pinTabs && !stage && !postUnavailable && (');
+    expect(detail).not.toMatch(/CommentTabRow|pinTabs/);
     expect(detail).toContain('<PostStageMiniPlayer');
   });
 

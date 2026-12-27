@@ -11,6 +11,7 @@ import Slider from "@react-native-community/slider";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   TextInput,
   PanResponder,
   Platform,
@@ -21,7 +22,6 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
 } from "react-native";
-import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
@@ -488,7 +488,7 @@ function DmVideoStudio({
     })[k];
 
   return (
-    <DarkPageModal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <View style={{ flex: 1, backgroundColor: "#09090B", paddingTop: insets.top, paddingBottom: insets.bottom + 8 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 10 }}>
@@ -522,7 +522,7 @@ function DmVideoStudio({
 
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
             <View style={{ width: boxW, height: boxH }}>
-            <View style={{ position: "absolute", left: 0, top: 0, width: boxW, height: boxH, borderRadius: 12, overflow: "hidden", backgroundColor: "#000" }}>
+            <View className="dark-surface" style={{ position: "absolute", left: 0, top: 0, width: boxW, height: boxH, borderRadius: 12, overflow: "hidden", backgroundColor: "#000" }}>
               {!isVideo && (
                 <SmartImage source={{ uri }} recyclingKey={uri} blurRadius={lockPrice != null ? 28 : undefined} contentFit="cover" style={{ position: "absolute", inset: 0 }} />
               )}
@@ -1151,7 +1151,7 @@ function DmVideoStudio({
         </View>
       </KeyboardAvoidingView>
       {children}
-    </DarkPageModal>
+    </Modal>
   );
 }
 

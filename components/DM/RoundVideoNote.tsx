@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useVideoPlayer } from "expo-video";
+import { DrawnVideoView } from "../common/DrawnVideoView";
 import { useEvent } from "expo";
 import Svg, { Circle } from "react-native-svg";
 import { useTranslation } from "react-i18next";
@@ -116,7 +117,7 @@ export const NotePlayer: React.FC<NoteProps> = ({ uri, onLongPress, once, onPlay
       >
         <Animated.View style={{ width: size, height: size }}>
           <View style={styles.circle}>
-            <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+            <DrawnVideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
             {status === "error" ? (
               <View style={styles.failed}>
                 <Text style={styles.failedText}>{t("dm.videoNoteFailed", { defaultValue: "This video note can't play" })}</Text>

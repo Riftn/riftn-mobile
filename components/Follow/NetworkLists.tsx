@@ -297,7 +297,7 @@ export default function NetworkLists({
             </View>
           </View>
           {loading ? (
-            <PageContentSkeleton section count={6} />
+            <PageContentSkeleton section pane count={6} />
           ) : error ? (
             <LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />
           ) : (

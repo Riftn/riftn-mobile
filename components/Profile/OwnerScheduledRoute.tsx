@@ -11,7 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ScheduleSheet from "../Upload/ScheduleSheet";
 import EditPostModal from "../common/EditPostModal";
 import Icon from "../ui/Icon";
-import { useKitColors } from "../page/PageKit";
+import { ScenePane, useKitColors } from "../page/PageKit";
 import { appLocale } from "../../libs/date.util";
 import { countdownParts, useMinuteTick } from "../../libs/countdown";
 import { getImageUrl } from "../../libs/misc";
@@ -88,7 +88,7 @@ export default function OwnerScheduledRoute({ address, listHeader, onScroll }: {
     <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
       {listHeader}
       {posts.isLoading ? (
-        <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section pane count={5} style={{ paddingVertical: 12 }} />
       ) : list.length === 0 ? (
         <ProfileEmptyState
           kind="posts"
@@ -97,6 +97,7 @@ export default function OwnerScheduledRoute({ address, listHeader, onScroll }: {
         />
       ) : (
         <View style={{ paddingBottom: 96 }}>
+          <ScenePane edge>
           <OnlyYouNote />
           {list.map((post) => {
             const at = new Date(post.scheduledAt);
@@ -144,6 +145,7 @@ export default function OwnerScheduledRoute({ address, listHeader, onScroll }: {
               </View>
             );
           })}
+          </ScenePane>
         </View>
       )}
 

@@ -28,7 +28,7 @@ export default function ThemeSurface({ radius = 0, material = true, page = false
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin.pillTint, borderRadius: radius, borderTopWidth: edge ? StyleSheet.hairlineWidth : 0, borderTopColor: String(skin.card.borderTopColor ?? 'rgba(255,255,255,0.18)') }]} />;
   }
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin?.page ?? colors?.background ?? '#010305', borderRadius: radius, overflow: 'hidden' }]}>
-    {material ? <SheetFrost /> : null}
+    {material ? <SheetFrost tintsItself /> : null}
     {material ? <ChromeSurface radius={radius} /> : null}
   </View>;
 }

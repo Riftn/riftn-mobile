@@ -45,11 +45,8 @@ describe("pages that keep what they built", () => {
     expect(detail).toContain("const listHeader = useMemo(() => renderHeader(), [renderHeader]);");
     expect(detail).toContain("ListHeaderComponent={listHeader}");
     expect(detail).toContain("contentContainerStyle={listContentStyle}");
-    expect(detail).toContain("keyExtractor={commentKey}");
-    // Comment rows are heavy: a few at a time, two screens kept each way.
-    expect(detail).toContain("initialNumToRender={3}");
-    expect(detail).toContain("maxToRenderPerBatch={3}");
-    expect(detail).toContain("windowSize={5}");
+    // The comments are the drawer's: the page itself draws no comment rows.
+    expect(detail).toContain("data={NO_ROWS}");
   });
 
   it("gives Explore's list one header while the search box is typed in", () => {

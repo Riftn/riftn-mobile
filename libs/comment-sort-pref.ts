@@ -6,7 +6,7 @@
  */
 import { storage } from './storage';
 import { mirrorDurable, restoreDurable } from './durable-setting';
-import type { CommentSort } from '../components/Comments/CommentTabRow';
+import type { CommentSort } from './comment-order';
 
 const KEY = 'riftn.commentSort.v1';
 

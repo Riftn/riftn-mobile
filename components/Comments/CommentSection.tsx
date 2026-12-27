@@ -88,6 +88,8 @@ import {
 import { getAvatarUrl, toastError, toastInfo, toastSuccess } from "../../libs";
 import { selfBadgeFields } from "../../libs/misc";
 import { getFileName, guessMime } from "../../libs/assets.util";
+import AttachRow from "./AttachRow";
+import ListFade, { fadeEdge } from "../ui/ListFade";
 import { useCommentAttachPicker } from "./useCommentAttachPicker";
 import { useComposerKeyboard, useSelfLiftingComposer } from "../../hooks/useComposerKeyboard";
 import { useMentions } from "../../hooks/useMentions";
@@ -98,8 +100,7 @@ import { mentionsAssistant } from "../../libs/assistant";
 import { aiConsentDeclinedMessage, ensureAiConsent, hasAiConsent } from "../../libs/ai-consent";
 import { collapsedReplyIds } from "../../libs/comment-preview";
 import { authorThreadFirst, isAuthorThreadRoot } from "../../libs/author-thread";
-import { commentMatches, orderThreads } from "../../libs/comment-order";
-import type { CommentSort } from "./CommentTabRow";
+import { commentMatches, orderThreads, type CommentSort } from "../../libs/comment-order";
 import { useCommentTipTotals } from "../../hooks/useCommentTipTotals";
 import { useBookBoost, useSuperpowers } from "../../hooks/useSuperpowers";
 import { getNFT, getTipWall } from "../../services/nft.service";
@@ -121,7 +122,9 @@ import CommonGroundSheet from "./CommonGroundSheet";
 import KeywordFilterGate from "../Home/KeywordFilterGate";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { focusWithKeys } from "../../libs/focusWithKeys";
-import { dropReplyMention } from "../../libs/reply-mention";
+import { commentTime } from "../../libs/video-comment-time";
+import { formatVideoTime, useVideoTimeTag } from "../../libs/videoTimeTag";
+import { dropReplyMention, replyIsEmpty } from "../../libs/reply-mention";
 import { wallRows } from "../common/RowWall";
 
 // Extended comment type for flat list with reply info
@@ -140,10 +143,11 @@ interface FlatComment extends Comment {
 /** A comment, or a line of post activity between the threads. */
 type CommentRow = FlatComment | { activity: PostActivityLineData };
 
-/** `replyTo` and `edit` aim the box at a comment; `{}` only brings the box up. */
+/** `replyTo` and `edit` aim the box at a comment, `time` opens it on a moment of the video; `{}` only brings the box up. */
 export interface CommentStart {
   replyTo?: Comment;
   edit?: Comment;
+  time?: number;
 }
 
 interface CommentSectionProps {
@@ -247,6 +251,9 @@ const REPLIES_SHOWN_COLLAPSED = 1;
 // Tools inside the comment box: no tile of their own, the box is the surface.
 // Only Send is filled, so it reads as the one action.
 const bareTool = { width: 36, height: 36, borderRadius: 10, alignItems: "center" as const, justifyContent: "center" as const };
+// The list fades out above the typing box.
+const LIST_FADE = 20;
+const LIST_EDGE = fadeEdge(LIST_FADE);
 // The box and its tool row ease to each new height as lines are added.
 const COMPOSER_GROW = LinearTransition.duration(160);
 
@@ -351,21 +358,29 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   // Persist the composer on every keystroke, GIF and change of reply target.
   // One entry per post, so switching reply target carries the text over
   // instead of filing it under a key nothing reads again.
+  // A reply starts with "@name ": on its own that is nothing to lose or keep.
+  const replyName = replyingTo ? replyingTo.user?.username || replyingTo.user?.displayName || "user" : null;
+  const nothingWritten = replyIsEmpty(inputText, replyName);
+  const dropBareReply = useRef<(() => void) | null>(null);
+  dropBareReply.current = !editingComment && nothingWritten ? setInputText.clear : null;
+  useEffect(() => () => dropBareReply.current?.(), []);
   useEffect(() => {
     // An edit borrows the same box. What is in it belongs to the comment being
     // edited, not to a new one, so it must not overwrite the draft underneath.
     if (editingComment) return;
+    const gifUrl = mediaAttachment?.type === "gif" ? mediaAttachment.url : undefined;
+    const aim = nothingWritten && !gifUrl ? null : replyingTo;
     saveCommentDraft(commentDraftScope, {
-      text: inputText,
-      parentId: replyingTo ? Number(replyingTo.id) : undefined,
-      parentUsername: replyingTo?.user?.displayName || replyingTo?.user?.username,
-      gifUrl: mediaAttachment?.type === "gif" ? mediaAttachment.url : undefined,
+      text: nothingWritten ? "" : inputText,
+      parentId: aim ? Number(aim.id) : undefined,
+      parentUsername: aim?.user?.displayName || aim?.user?.username,
+      gifUrl,
     });
-  }, [tokenId, commentDraftScope, inputText, replyingTo, mediaAttachment, editingComment]);
+  }, [tokenId, commentDraftScope, inputText, nothingWritten, replyingTo, mediaAttachment, editingComment]);
 
   // Something unsent in the box. The sheet reads this to refuse to close
   // mid-sentence; an unmount reports clean so a closed sheet can't latch it on.
-  const hasUnsentContent = Boolean(inputText.trim() || mediaAttachment);
+  const hasUnsentContent = Boolean(mediaAttachment) || (editingComment ? inputText !== editingComment.content : !nothingWritten);
   useEffect(() => {
     onDirtyChange?.(hasUnsentContent);
   }, [hasUnsentContent, onDirtyChange]);
@@ -914,6 +929,18 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     focusWithKeys(() => inputRef.current);
   }, [editingComment, setInputText]);
 
+  // Tapping the time on the post's video starts the comment with that moment,
+  // replacing a time already at the front.
+  const startWithTime = useCallback((seconds: number) => {
+    if (editingComment) return;
+    setInputText((text) => {
+      const current = commentTime(text);
+      return `${formatVideoTime(seconds)} ${current ? text.slice(current.label.length).trimStart() : text}`;
+    });
+    focusWithKeys(() => inputRef.current);
+  }, [editingComment, setInputText]);
+  useVideoTimeTag(tokenId, startWithTime);
+
   // The post page has no box of its own: answering or editing a comment of the
   // author's thread there opens the sheet on it. The keys wait for the slide.
   const startRef = useRef(start);
@@ -924,6 +951,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     const timer = setTimeout(() => {
       if (first.edit) handleStartEdit(first.edit);
       else if (first.replyTo) handleReply(first.replyTo);
+      else if (first.time != null) startWithTime(first.time);
       else focusWithKeys(() => inputRef.current);
     }, START_AFTER_SLIDE_MS);
     return () => clearTimeout(timer);
@@ -1004,18 +1032,20 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   // The paperclip holds everything you can add: a photo, video or audio file,
   // a GIF or an emoji. One button in the box instead of three.
   const attachExtras = useMemo(() => [
-    { key: "gif", icon: "Film" as const, label: t("comments.addGif"), onPress: handleOpenGifPicker },
-    { key: "emoji", icon: "Smile" as const, label: t("comments.addEmoji"), onPress: handleOpenEmojiPicker },
+    { key: "gif", icon: "Film" as const, label: t("liveChat.attachGif"), onPress: handleOpenGifPicker },
+    { key: "emoji", icon: "Smile" as const, label: t("liveChat.attachEmoji"), onPress: handleOpenEmojiPicker },
   ], [t, handleOpenGifPicker, handleOpenEmojiPicker]);
-  const { openAttachPicker, attachSheet } = useCommentAttachPicker(
+  const { attachOptions } = useCommentAttachPicker(
     useCallback((media: MediaAttachment) => setMediaAttachment(media), []),
     { extra: attachExtras },
   );
+  const [attachOpen, setAttachOpen] = useState(false);
+  const closeAttach = useCallback(() => setAttachOpen(false), []);
   const handlePickImage = useCallback(async () => {
     if (!requireAuth) return;
     // Typed text is kept — see handleVoiceRecordingComplete.
-    requireAuth(async () => openAttachPicker());
-  }, [requireAuth, openAttachPicker]);
+    requireAuth(async () => { setAiMenu("closed"); setAttachOpen((shown) => !shown); });
+  }, [requireAuth]);
 
   const attachGif = useCallback((url: string) => {
     void gifAttachment(url).then(setMediaAttachment, () => toastError(t("savedGifs.attachFailed")));
@@ -1949,9 +1979,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     flushCommentViews();
   }, [flushCommentViews]);
 
-  // Calculate bottom padding for list to account for input
-  const listBottomPadding = composerHeight + 12 + inputLift;
-
   // Who the reply goes to (or that this is an edit): the first line of the box
   // itself, so the target and the text read as one thing.
   const replyStrip = replyingTo || editingComment ? (
@@ -1979,10 +2006,13 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     <View style={{ flex: 1 }}>
 
       {loading ? (
-        <PageContentSkeleton section count={6} style={{ paddingTop: 12 }} />
+        // Ends where the drawer's room does: the last shapes showed under the typing box.
+        <View style={{ flex: 1, overflow: "hidden" }}><PageContentSkeleton section count={6} style={{ paddingTop: 12 }} /></View>
       ) : (
-        <Animated.View ref={holdLift.ref} collapsable={false} style={[{ flex: 1 }, holdLift.style]}>
+        <Animated.View ref={holdLift.ref} collapsable={false} style={[{ flex: 1, marginBottom: composerHeight + inputLift }, holdLift.style]}>
+        <ListFade size={LIST_FADE} style={{ flex: 1 }}>
         <FlatList
+          fadingEdgeLength={LIST_EDGE}
           nestedScrollEnabled
           disallowInterruption
           ref={listRef}
@@ -1995,7 +2025,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           }}
           keyExtractor={keyExtractor}
           // Full height, so the empty message sits in the middle of the space.
-          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingBottom: listBottomPadding }}
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingBottom: LIST_FADE }}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <DeHubRefreshControl
@@ -2053,6 +2083,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           }
           showsVerticalScrollIndicator={false}
         />
+        </ListFade>
         </Animated.View>
       )}
 
@@ -2222,6 +2253,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           />
         ) : (
           <View>
+          {attachOpen && !editingComment ? <AttachRow options={attachOptions} onDone={closeAttach} /> : null}
           {mediaAttachment && attachedVisual ? (
             <CommentMediaPreview
               media={mediaAttachment}
@@ -2316,14 +2348,15 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                       accessibilityRole="button"
                       accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
+                      accessibilityState={{ expanded: attachOpen }}
                       style={bareTool}
                     >
-                      <Icon name="Paperclip" size={20} color="#8B8D90" />
+                      <Icon name={attachOpen ? "X" : "Paperclip"} size={20} color="#8B8D90" />
                     </Pressable>
                   )}
                   {/* The mention a reply starts with is not typed text, so a
                       reply can be spoken without clearing the box first. */}
-                  {!editingComment && !attachedVisual && !dropReplyMention(inputText, replyingTo?.user?.username || replyingTo?.user?.displayName || "user").trim() ? (
+                  {!editingComment && !attachedVisual && nothingWritten ? (
                     <Pressable
                       onPress={handleStartRecording}
                       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -2354,7 +2387,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                   {!editingComment && inputText.trim().length > 0 && (
                     <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
                       <Pressable
-                        onPress={() => setAiMenu(aiMenu === "closed" ? "open" : "closed")}
+                        onPress={() => { closeAttach(); setAiMenu(aiMenu === "closed" ? "open" : "closed"); }}
                         disabled={aiRewriting}
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                         accessibilityRole="button"
@@ -2395,9 +2428,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                     hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                     accessibilityRole="button"
                     accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
+                    accessibilityState={{ expanded: attachOpen }}
                     style={bareTool}
                   >
-                    <Icon name="Paperclip" size={20} color="#8B8D90" />
+                    <Icon name={attachOpen ? "X" : "Paperclip"} size={20} color="#8B8D90" />
                   </Pressable>
                   <Pressable
                     onPress={handleStartRecording}
@@ -2429,7 +2463,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         )}
       </WhenOpened>
 
-      {attachSheet}
       <WhenOpened open={translator.pickerOpen}>
         {() => (
           <LanguageSelectModal

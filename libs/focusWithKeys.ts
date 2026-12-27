@@ -2,8 +2,8 @@ import { Keyboard, Platform, type TextInput } from "react-native";
 
 /** How often to look again for a box that mounts in the same tap. */
 const MOUNT_MS = [60, 160, 320];
-/** A slow phone needs well over half a second to bring its keys. */
-const KEYS_LATE_MS = 900;
+/** A slow phone can take well over a second to bring its keys. */
+const KEYS_LATE_MS = 2400;
 
 /**
  * Put the caret in a field AND bring the keyboard up, from a tap somewhere
