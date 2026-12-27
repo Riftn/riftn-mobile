@@ -1,25 +1,22 @@
 /**
- * Hands the first-run audience choice to the account once there is one.
+ * Hands the first-run Kids Mode choice to the account once there is one.
  *
  * The setup asks Kids / Everyone / Mature 18+ before sign-in, when there is no
  * account to save it on (libs/onboarding-choices). The first time a signed-in
- * user is present, this turns Kids Mode on with the PIN they set, or turns
- * mature content on, and forgets the pending choice. A failed request keeps it
- * pending and is tried again on the next launch; until then the device lock
- * keeps Kids Mode in force.
+ * user is present, this turns Kids Mode on with the PIN they set and forgets
+ * the pending choice. A failed request keeps it pending and is tried again on
+ * the next launch; until then the device lock keeps Kids Mode in force.
+ *
+ * Mature 18+ needs a date of birth first: see MatureAgeHost.
  */
 import { useEffect, useRef } from 'react';
 import { useAuthActions, useAuthState, useUser } from '../../context/AuthContext';
 import { KidsModeService } from '../../services/kids-mode.service';
-import { AuthService } from '../../services/auth.service';
-import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
 import { setKidsModeLocked } from '../../libs/kids-mode-lock';
 import {
   clearPendingKidsPin,
   getPendingKidsPin,
-  hasPendingMature,
   onboardingChoicesReady,
-  setPendingMature,
 } from '../../libs/onboarding-choices';
 import { createLogger } from '../../libs/logger';
 
@@ -47,18 +44,6 @@ export default function OnboardingChoicesApplier(): null {
           await clearPendingKidsPin();
         } catch (error) {
           log.warn('Kids Mode from setup not saved yet', error);
-        }
-      }
-
-      if (hasPendingMature()) {
-        try {
-          if (MATURE_CONTENT_ENABLED && user?.showMatureContent !== true) {
-            await patchUser({ showMatureContent: true });
-            await AuthService.updateProfile({ showMatureContent: true });
-          }
-          await setPendingMature(false);
-        } catch (error) {
-          log.warn('Mature content from setup not saved yet', error);
         }
       }
     })();
