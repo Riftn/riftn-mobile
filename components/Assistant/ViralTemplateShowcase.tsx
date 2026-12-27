@@ -14,6 +14,7 @@ import StepOver from '../ui/StepOver';
 import { VIRAL_TEMPLATES, TEMPLATE_FEATURED_IDS, type ViralTemplate } from '../../config/viral-templates';
 import { SceneGlass } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
+import SheetEmpty from '../ui/SheetEmpty';
 
 const categories = ['all', 'effects', 'characters', 'dance', 'sports', 'products', 'seasonal'];
 function Preview({ effect, width }: { effect: ViralTemplate; width: number }) {
@@ -91,7 +92,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
             <Text style={{ color: category === item ? '#09090b' : '#d4d4d8' }}>{t(`viralTemplates.${item}`)}</Text>
           </Pressable>)}</ScrollView></View>
           <FlatList data={results} keyExtractor={effect => effect.id} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
-            ListEmptyComponent={<Text className="py-6 text-white/60">{t('viralTemplates.empty')}</Text>}
+            ListEmptyComponent={<SheetEmpty icon="search" text={t('viralTemplates.empty')} />}
             renderItem={({ item: effect }) => {
               const plays = !!effect.poster && !!effect.preview;
               const name = effect.displayName ?? effect.name;

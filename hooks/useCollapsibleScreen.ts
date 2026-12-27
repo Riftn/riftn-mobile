@@ -39,6 +39,7 @@ const WAITING = { opacity: 0 } as const;
 export function useCollapsibleScreen(name: string, options?: { bottomPadding?: number }) {
   const { theme } = useAppTheme();
   const { width } = useUprightWindow();
+  const insets = useSafeAreaInsets();
   // The height from the last visit, so the page opens with its rows in place.
   const memo = `${name}:${theme}:${Math.round(width)}`;
   const [initialHeight] = useState(() => recalledSize(recallLayout(memo), 'headerHeight', 0));
@@ -50,9 +51,8 @@ export function useCollapsibleScreen(name: string, options?: { bottomPadding?: n
     scrollHandler,
     showHeader,
     translateY,
-  } = useCollapsibleHeader({ initialHeight });
+  } = useCollapsibleHeader({ initialHeight, clearOf: insets.top });
   useEffect(() => { if (headerHeight > 0) rememberLayout(memo, { headerHeight }); }, [memo, headerHeight]);
-  const insets = useSafeAreaInsets();
   // Hold cache writes through momentum on Leaderboard and Communities.
   // The continuous header animation stays on the UI thread.
   const panelEvents = usePanelScrollEvents();

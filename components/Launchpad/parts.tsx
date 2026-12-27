@@ -169,7 +169,7 @@ export function LiveActivity({ trades }: { trades: LaunchpadTrade[] }) {
   // Nothing traded yet: the page already says there are no coins.
   if (!trades.length) return null;
   return (
-    <PageSection title={t("launchpad.liveActivity")}>
+    <PageSection rows title={t("launchpad.liveActivity")}>
       {trades.map((trade, i) => (
         <View key={trade.id} style={[styles.tradeRow, i === 0 && { borderTopWidth: 0 }]}>
           <Icon

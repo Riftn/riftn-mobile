@@ -34,7 +34,7 @@ import { useBadgeTierLabel } from "../i18n/badge-tier-label";
 import { localizeSuperPower } from "../i18n/superpower-copy";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageSection, ThemeIcon, ScenePane, useFlatPage } from "../components/page/PageKit";
+import { KitButton, PageSection, ThemeIcon, ScenePane, useFlatPage, useSideGap } from "../components/page/PageKit";
 import { badgeImage } from "../libs";
 import { BadgeProgress } from "../components/Badge/BadgeProgress";
 import {
@@ -118,6 +118,7 @@ export default function SuperPowersScreen() {
 
   const { width } = useWindowDimensions();
   const flat = useFlatPage();
+  const side = useSideGap();
   const orbitSize = Math.min(width - 24, 440);
 
   // Team up is public; every other power is held when the account's tier
@@ -165,15 +166,15 @@ export default function SuperPowersScreen() {
 
       <ScrollView contentContainerStyle={styles.content}>
         {DIGITAL_PURCHASES_ENABLED ? (
-          <ScenePane edge><Text style={styles.intro}>{t("superpowers.intro")}</Text></ScenePane>
+          <ScenePane edge openStyle={{ paddingBottom: 12 }}><Text style={styles.intro}>{t("superpowers.intro")}</Text></ScenePane>
         ) : null}
 
         {teamUp ? (
-          <KitButton label={teamUp.label} onPress={() => setTeamUpOpen(true)} style={styles.teamUp} />
+          <KitButton label={teamUp.label} onPress={() => setTeamUpOpen(true)} style={{ marginHorizontal: side, marginBottom: 10 }} />
         ) : null}
 
         {/* ── The orbit ────────────────────────────────────────────────── */}
-        <ScenePane edge style={styles.wheel}>
+        <ScenePane edge openStyle={styles.wheel}>
         <SuperPowersOrbit
           size={orbitSize}
           powers={orbitPowers}
@@ -429,7 +430,7 @@ export default function SuperPowersScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: systemColors.background },
   content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET + 24 },
-  intro: { color: systemColors.mutedForeground, fontSize: 13, lineHeight: 19, paddingHorizontal: 16, paddingBottom: 12 },
+  intro: { color: systemColors.mutedForeground, fontSize: 13, lineHeight: 19, paddingHorizontal: 16 },
   loading: { paddingVertical: 32, alignItems: "center" },
 
   wheel: { marginTop: 12 },
@@ -483,7 +484,7 @@ const styles = StyleSheet.create({
   coreSub: { color: systemColors.mutedForeground, fontSize: 11, textAlign: "center", marginTop: 4, lineHeight: 14 },
 
   // On the glass pane it needs no box of its own.
-  detailOnPane: { borderWidth: 0, backgroundColor: "transparent", marginHorizontal: 0, marginTop: 0, marginBottom: 0 },
+  detailOnPane: { borderWidth: 0, backgroundColor: "transparent", marginHorizontal: 0, marginTop: 0, marginBottom: 0, paddingBottom: 4 },
   detail: {
     marginHorizontal: 16,
     marginTop: 8,
@@ -507,7 +508,6 @@ const styles = StyleSheet.create({
   detailUses: { color: systemColors.mutedForeground, fontSize: 11.5, fontVariant: ["tabular-nums"] },
   detailActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
 
-  teamUp: { marginHorizontal: 12, marginBottom: 12 },
   rail: { gap: 4, paddingRight: 4 },
   rung: { width: 78, alignItems: "center", gap: 3, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 10 },
   rungMine: { backgroundColor: "rgba(255,255,255,0.06)" },

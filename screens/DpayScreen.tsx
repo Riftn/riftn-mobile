@@ -20,7 +20,7 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import type { IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageSection, PageTabs, ScenePane } from "../components/page/PageKit";
+import { PageSection, PageTabs, ScenePane, usePageTop } from "../components/page/PageKit";
 import DpayInfoCards from "../components/Dpay/DpayInfoCards";
 import DpayTopUpForm from "../components/Dpay/DpayTopUpForm";
 import PeerEstimate from "../components/Dpay/PeerEstimate";
@@ -70,6 +70,7 @@ const TABS: { key: WalletTab; label: string; labelKey?: string; icon: IconName }
 const VISIBLE_TABS = TABS.filter((tab) => storefrontTab(tab.key) === tab.key);
 
 const DpayScreen: React.FC = () => {
+  const pageTop = usePageTop(16);
   const { t } = useTranslation();
   // The KeyboardAvoidingView wraps the ScreenHeader too, so there is no chrome
   // above it beyond the root SafeAreaView's inset.
@@ -238,7 +239,7 @@ const DpayScreen: React.FC = () => {
       <ScrollView
         className="flex-1 px-0"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: TAB_BAR_CONTENT_INSET + 16 }}
+        contentContainerStyle={{ paddingTop: pageTop, paddingBottom: TAB_BAR_CONTENT_INSET + 16 }}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
         {/* Tab switcher */}

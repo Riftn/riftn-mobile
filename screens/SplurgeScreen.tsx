@@ -7,7 +7,7 @@ import { randomUUID } from 'expo-crypto';
 import { getLocales } from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageTabs, ScenePane } from '../components/page/PageKit';
+import { PageTabs, ScenePane, usePageTop, useFlatPage } from '../components/page/PageKit';
 import { useOnScene } from '../components/page/tileGlass';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import { useAuth } from '../context/AuthContext';
@@ -34,6 +34,8 @@ function SplurgeGame({ address }: { address: string | null }) {
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
+  const flat = useFlatPage();
   const region = getLocales()[0];
   const locale = region?.languageTag ?? 'en-US';
   const currency = splurgeCurrency(locale, region?.regionCode);
@@ -131,7 +133,7 @@ function SplurgeGame({ address }: { address: string | null }) {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, !flat && { gap: 0 }, { paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]}>
         <ScenePane gutter={16}><Text style={[styles.caption, { color: colors.mutedForeground }]}>{t('games.splurge.intro')}</Text></ScenePane>
         <PageTabs<SplurgeMode> tabs={modes} value={game.mode} onChange={game.setMode} style={styles.tabs} />
         {crt ? <DarkRoomProvider>{play}</DarkRoomProvider> : <ScenePane gutter={16}>{play}</ScenePane>}

@@ -443,10 +443,8 @@ function MonthPicker({
         {years.map((y) => {
           const on = y === year;
           return (
-            <TouchableOpacity key={y} activeOpacity={0.8} onPress={() => setYear(y)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-              <View className={`h-9 px-3 rounded-lg items-center justify-center ${on ? "bg-white" : "border border-white/10 bg-white/5"}`}>
-                <Text className={on ? "text-black text-sm font-semibold" : "text-white text-sm"}>{y}</Text>
-              </View>
+            <TouchableOpacity key={y} activeOpacity={0.8} onPress={() => setYear(y)} accessibilityRole="button" accessibilityState={{ selected: on }} className={`h-9 px-3 rounded-lg items-center justify-center ${on ? "bg-white" : "border border-white/10 bg-white/5"}`}>
+              <Text className={on ? "text-black text-sm font-semibold" : "text-white text-sm"}>{y}</Text>
             </TouchableOpacity>
           );
         })}
@@ -456,10 +454,8 @@ function MonthPicker({
           const ym = `${year}-${m.value}`;
           const on = ym === value;
           return (
-            <TouchableOpacity key={m.value} activeOpacity={0.8} onPress={() => onPick(ym)} accessibilityRole="button" style={{ width: "31.5%" }}>
-              <View className={`h-11 rounded-[10px] items-center justify-center ${on ? "bg-white" : "border border-white/10 bg-white/5"}`}>
-                <Text className={on ? "text-black text-sm font-semibold" : "text-white text-sm"}>{m.label}</Text>
-              </View>
+            <TouchableOpacity key={m.value} activeOpacity={0.8} onPress={() => onPick(ym)} accessibilityRole="button" accessibilityState={{ selected: on }} className={`h-11 rounded-[10px] items-center justify-center ${on ? "bg-white" : "border border-white/10 bg-white/5"}`} style={{ width: "31.5%" }}>
+              <Text className={on ? "text-black text-sm font-semibold" : "text-white text-sm"}>{m.label}</Text>
             </TouchableOpacity>
           );
         })}

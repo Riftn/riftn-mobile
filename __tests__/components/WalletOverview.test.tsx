@@ -21,7 +21,7 @@ jest.mock('../../components/page/PageKit', () => ({
   KitButton: ({ label, onPress }: any) => require('react').createElement('Pressable', { accessibilityLabel: label, onPress }),
   PageTabs: () => null,
   useTileGlass: () => ({ frost: null }),
-  useSideGap: () => 16,
+  useSideGap: () => 16, useFlatPage: () => true, usePageTop: (open = 0) => open,
 }));
 jest.mock('../../components/page/tileGlass', () => ({ SceneLine: ({ children }: any) => children }));
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({ DeHubRefreshControl: 'RefreshControl' }));

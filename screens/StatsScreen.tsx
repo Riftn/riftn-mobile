@@ -199,7 +199,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
             </Text>
           </View>
           {mission.value != null ? (
-            <Text style={[styles.missionPercent, { color: isLight ? colors.foreground : accentColor }]}>{percent}%</Text>
+            <Text style={[styles.missionPercent, ink]}>{percent}%</Text>
           ) : null}
         </View>
         {mission.value == null ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.missing")}</Text> : (

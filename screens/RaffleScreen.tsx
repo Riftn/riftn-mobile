@@ -18,7 +18,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane } from "../components/page/PageKit";
+import { ScenePane, usePageTop } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
@@ -122,6 +122,7 @@ function InfoCard({ card, onOpen, openLabel }: { card: Card; onOpen?: () => void
 export default function RaffleScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   const navigation = useNavigation<Nav>();
   const { requireAuth } = useAuthActions();
 
@@ -135,7 +136,7 @@ export default function RaffleScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("raffle.title")} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
@@ -164,7 +165,7 @@ export default function RaffleScreen() {
         </ScenePane>
 
         {/* How it works */}
-        <ScenePane gutter={16} openStyle={styles.group}>
+        <ScenePane rows gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.howTitle")} />
         {STEPS.map((card) => (
           <InfoCard key={card.titleKey} card={card} openLabel={t("raffle.open")} />
@@ -172,7 +173,7 @@ export default function RaffleScreen() {
         </ScenePane>
 
         {/* Entries */}
-        <ScenePane gutter={16} openStyle={styles.group}>
+        <ScenePane rows gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.entriesTitle")} body={t("raffle.entriesBody")} />
         {entryRoutes.map((card) => (
           <InfoCard
@@ -189,7 +190,7 @@ export default function RaffleScreen() {
         </ScenePane>
 
         {/* Fairness */}
-        <ScenePane gutter={16} openStyle={styles.group}>
+        <ScenePane rows gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.fairnessTitle")} body={t("raffle.fairnessBody")} />
         {FAIRNESS.map((card) => (
           <InfoCard key={card.titleKey} card={card} openLabel={t("raffle.open")} />
@@ -201,7 +202,7 @@ export default function RaffleScreen() {
         </ScenePane>
 
         {/* FAQ */}
-        <ScenePane gutter={16} openStyle={styles.group}>
+        <ScenePane rows gutter={16} openStyle={styles.group}>
         <SectionHeading title={t("raffle.faqTitle")} />
         {FAQ.map(([q, a]) => (
           <View key={q} style={styles.card}>

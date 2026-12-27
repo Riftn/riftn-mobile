@@ -6,7 +6,8 @@ import { ScreenNames } from './ScreenNames';
 import { keepLinkParams, readableLink } from './linkParams';
 import type { RootStackParamList } from './types';
 import { createLogger } from '../libs/logger';
-import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../libs/deeplink.events';
+import { emitProfileDeepLink, emitStageDeepLink } from '../libs/deeplink.events';
+import { closeOverlaysThen } from '../libs/clear-for-navigation';
 import { couldBeProfileSegment, isEnsHandle } from '../libs/ens-handle';
 import { RESERVED_LINK_SEGMENTS } from '../libs/reserved-usernames';
 import { hasHeldCallback, holdLaunchCallback, withoutFragment } from '../libs/oauth-cold-start';
@@ -1239,16 +1240,15 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       // an open profile or move the app.
       if (handlePerfTraceLink(url) || handleScrollTuneLink(url) || handleEarlyDockLink(url) || isSharedInLink(url)) return;
       logger.info('Received deep link while app open', { url: withoutFragment(url) });
-      closeProfileSheetForLink();
       // Rewrite username.dehub.io → dehub.io/:username so getStateFromPath handles it
       const subdomain = extractSubdomainUsername(url);
       if (subdomain) {
         const rewritten = `https://riftn.com/${subdomain}`;
         logger.info('Subdomain deep link rewritten', { from: url, to: rewritten });
-        listener(rewritten);
+        closeOverlaysThen(() => listener(rewritten));
         return;
       }
-      listener(url);
+      closeOverlaysThen(() => listener(url));
     });
     return () => { subscription.remove(); };
   },

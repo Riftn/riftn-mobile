@@ -33,7 +33,7 @@ const COOLDOWN_MS = ANIM_DURATION;
  *   back for it. Clamped to the measured height, so an over-large value just
  *   gives the default behaviour back.
  */
-export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held = false }: { collapseHeight?: number; /** Keeps the header in place, whatever the list behind it does. */ held?: boolean; /** The height measured on an earlier run, so the first render already has it. */ initialHeight?: number } = {}) => {
+export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held = false, clearOf = 0 }: { collapseHeight?: number; /** The clock's strip above the page: a hidden header goes past it too, or its last row stayed there, written through the time. */ clearOf?: number; /** Keeps the header in place, whatever the list behind it does. */ held?: boolean; /** The height measured on an earlier run, so the first render already has it. */ initialHeight?: number } = {}) => {
   const translateY = useSharedValue(0);
   const scrollOffset = useSharedValue(0);
   const headerHeightSV = useSharedValue(initialHeight);
@@ -42,6 +42,10 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
   // the same split every other measurement in here already uses.
   const collapseHeightSV = useSharedValue(0);
   const collapseHeightRef = useRef(0);
+  const clearOfSV = useSharedValue(clearOf);
+  const clearOfRef = useRef(clearOf);
+  clearOfRef.current = clearOf;
+  useEffect(() => { clearOfSV.value = clearOf; }, [clearOf, clearOfSV]);
 
   const wPrevY = useSharedValue(0);
   const wAccum = useSharedValue(0);
@@ -131,7 +135,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
     // blank strip where the header used to be.
     if (wAccum.value > SCROLL_DEAD_ZONE && visibleSV.value === 1 && scrollY > h) {
       const limit = collapseHeightSV.value;
-      animateTo(-(limit > 0 ? Math.min(limit, h) : h));
+      animateTo(-(limit > 0 && limit < h ? limit : h + clearOfSV.value));
       wAccum.value = 0;
       wLastToggle.value = now;
     } else if (wAccum.value < -SCROLL_DEAD_ZONE && visibleSV.value === 0) {
@@ -200,7 +204,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
         jsLastToggle.current = now;
         jsAccum.current = 0;
         const limit = collapseHeightRef.current;
-        animateTo(-(limit > 0 ? Math.min(limit, h) : h));
+        animateTo(-(limit > 0 && limit < h ? limit : h + clearOfRef.current));
       } else if (jsAccum.current < -SCROLL_DEAD_ZONE && !jsVisible.current) {
         jsVisible.current = true;
         jsLastToggle.current = now;

@@ -17,7 +17,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, ScenePane, useKitColors, useSideGap } from "../components/page/PageKit";
+import { KitButton, ScenePane, useKitColors, useSideGap, usePageTop } from "../components/page/PageKit";
 import Icon from "../components/ui/Icon";
 import LiquidGlass from "../components/ui/LiquidGlass";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -55,6 +55,7 @@ const usd = (value: number) =>
 export default function BuilderScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop(12);
   const keyboardOffset = useKeyboardOffset();
   const nav = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { requireAuth } = useAuthActions();
@@ -124,7 +125,7 @@ export default function BuilderScreen() {
             const hidden = boxEnd.current + 12 - nativeEvent.layout.height;
             if (hidden > 0 && inputRef.current?.isFocused()) page.current?.scrollTo({ y: hidden, animated: true });
           }}
-          contentContainerStyle={{ paddingHorizontal: side, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: side, paddingTop: pageTop, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
           <ScenePane gutter={side}>

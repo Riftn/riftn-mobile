@@ -86,7 +86,7 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
   const reverse = useMutation({ mutationFn: ({ id, agent }: { id: string; agent: string }) => agentTaskRequest(wallet, { operation: 'workspace_reverse', agent_id: agent, receipt_id: id }), onSettled: refresh });
   const changePrompt = (text: string) => { setPrompt(text); setTemplateId(null); setRequestId(randomUUID()); preview.reset(); run.reset(); template.reset(); };
   const receipts = overview.data?.receipts.filter(receipt => (filter === 'all' || receipt.status === filter) && (!selected || receipt.agent_id === selected)) ?? [];
-  return <PageSection><View style={styles.panel}>
+  return <PageSection rows={!history}><View style={styles.panel}>
     <Text style={styles.title}>{t('agents.workspace.title', 'Agent workspace')}</Text>
     {facts.length > 0 && <Text style={styles.muted}>{facts.map(([key, count]) => `${t(`agents.workspace.count.${key}`, key)}: ${formatCount(count)}`).join(' · ')}</Text>}
     {overview.data?.alerts.map(alert => <Text key={alert.id} accessibilityRole="alert" style={styles.error}>{alert.message}</Text>)}

@@ -12,7 +12,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, usePageTop } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
 import { GLASS_SHADOW } from '../components/ui/GlassIndicator';
 import { KitButton } from '../components/page/PageKit';
@@ -52,6 +52,7 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 export default function TvRequestsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop(16);
   const [requests, setRequests] = useState<TvRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -135,6 +136,7 @@ export default function TvRequestsScreen() {
         keyExtractor={(item) => item.requestId}
         contentContainerStyle={{
           padding: 16,
+          paddingTop: pageTop,
           paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           flexGrow: 1,
         }}

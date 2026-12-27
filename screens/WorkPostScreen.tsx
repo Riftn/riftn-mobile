@@ -28,7 +28,7 @@ import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useAuthState } from "../context/AuthContext";
-import { PageSection } from "../components/page/PageKit";
+import { PageSection, useFlatPage } from "../components/page/PageKit";
 import { parseDateOnly } from "../libs/date.util";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
@@ -82,6 +82,7 @@ function toISODate(d: Date): string {
 
 export default function WorkPostScreen() {
   const { t } = useTranslation();
+  const flat = useFlatPage();
   // The KeyboardAvoidingView measures itself from its parent, which already
   // includes the ScreenHeader above it; only the status-bar inset is missing.
   const keyboardOffset = useKeyboardOffset();
@@ -186,7 +187,7 @@ export default function WorkPostScreen() {
                       accessibilityRole="radio"
                       accessibilityState={{ checked: active }}
                       onPress={() => setJobType(option.id)}
-                      style={[styles.typeRow, i > 0 && styles.typeRule]}
+                      style={[styles.typeRow, i > 0 ? styles.typeRule : !flat && styles.typeFirst]}
                     >
                       <Icon name={option.icon} size={20} color="#FFFFFF" />
                       <View style={{ flex: 1 }}>
@@ -440,6 +441,8 @@ export default function WorkPostScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
 
+  /** In a pane the pane has the room above the first row. */
+  typeFirst: { paddingTop: 0, minHeight: 44 },
   typeRow: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, paddingVertical: 12 },
   typeRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
   typeMark: { width: 20 },

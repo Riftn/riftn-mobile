@@ -35,7 +35,7 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => {
   };
 } }));
 
-import { KitButton, PageSection, PageTabs } from '../../components/page/PageKit';
+import { KitButton, PageSection, PageTabs, ScenePane, usePageTop } from '../../components/page/PageKit';
 import { PageHeaderContext } from '../../components/page/PageHeaderContext';
 import LiquidGlass from '../../components/ui/LiquidGlass';
 import ThemePanel from '../../components/ui/ThemePanel';
@@ -139,4 +139,42 @@ it('keeps a floating canvas-theme panel opaque and retains its corner', () => {
   expect(frame.overflow).toBe('hidden');
   expect(tree.root.findByType('ThemeSurface' as any).props.radius).toBe(20);
   act(() => tree.unmount());
+});
+
+describe('the room inside and above the glass panes', () => {
+  /** Every padding under the words of what is drawn. */
+  const lowest = (node: React.ReactElement) => {
+    let tree!: ReactTestRenderer;
+    act(() => { tree = create(node); });
+    const found = tree.root.findAll((item) => typeof item.type === 'string' && flatten(item.props.style).paddingBottom !== undefined)
+      .map((item) => flatten(item.props.style).paddingBottom);
+    act(() => tree.unmount());
+    return found;
+  };
+  const Top = ({ open }: { open: number }) => <span>{usePageTop(open)}</span>;
+  const top = (open: number) => {
+    let tree!: ReactTestRenderer;
+    act(() => { tree = create(<Top open={open} />); });
+    const value = tree.root.findByType('span').props.children;
+    act(() => tree.unmount());
+    return value;
+  };
+
+  it('takes its own bottom room back where the rows bring theirs', () => {
+    mockTheme = 'jungle';
+    expect(lowest(<PageSection rows title="How"><span /></PageSection>)).toContain(4);
+    expect(lowest(<PageSection title="How"><span /></PageSection>)).not.toContain(4);
+    expect(lowest(<ScenePane rows><span /></ScenePane>)).toContain(4);
+  });
+
+  it('leaves the open page as it was', () => {
+    mockTheme = 'system';
+    expect(lowest(<PageSection rows title="How"><span /></PageSection>)).toEqual(lowest(<PageSection title="How"><span /></PageSection>));
+    expect(top(16)).toBe(16);
+  });
+
+  it('starts every page over a scene the same distance under its title', () => {
+    mockTheme = 'jungle';
+    expect([top(0), top(8), top(16)]).toEqual([4, 4, 4]);
+  });
 });

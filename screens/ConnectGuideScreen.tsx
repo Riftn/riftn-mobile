@@ -11,7 +11,7 @@ import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { KitButton, PageSection, usePageTop } from "../components/page/PageKit";
 import { PageRow } from "../components/page/PageRow";
 import ScreenHeader from "../components/ScreenHeader";
 import { openExternalLink } from "../libs/links.utils";
@@ -22,6 +22,7 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 export default function ConnectGuideScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   const navigation = useNavigation<any>();
   const route = useRoute();
   const isClaude = route.name === ScreenNames.ConnectClaude;
@@ -53,7 +54,7 @@ export default function ConnectGuideScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("connect.guideTitle", { app })} />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         <PageSection>
@@ -64,7 +65,7 @@ export default function ConnectGuideScreen() {
           </View>
         </PageSection>
 
-        <PageSection title={t("connect.setupSteps")}>
+        <PageSection rows title={t("connect.setupSteps")}>
           {steps.map((s, i) => (
             <View key={i} style={[styles.step, i > 0 && styles.line]}>
               <Text style={styles.stepNum}>{i + 1}</Text>
@@ -76,13 +77,13 @@ export default function ConnectGuideScreen() {
           ))}
         </PageSection>
 
-        <PageSection title={t("connect.promptsToTry")}>
+        <PageSection rows title={t("connect.promptsToTry")}>
           {prompts.map((p, i) => (
             <Text key={i} selectable style={[styles.prompt, i > 0 && styles.line]}>{p}</Text>
           ))}
         </PageSection>
 
-        <PageSection title={t("connect.faq")}>
+        <PageSection rows title={t("connect.faq")}>
           {faqs.map((f, i) => (
             <View key={i} style={[styles.faq, i > 0 && styles.line]}>
               <Text style={styles.name}>{f.q}</Text>

@@ -23,7 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane, useSideGap } from "../components/page/PageKit";
+import { ScenePane, useFlatPage, useSideGap, usePageTop } from "../components/page/PageKit";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState, useUser } from "../context/AuthContext";
@@ -139,7 +139,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
 
   if (!isSignedIn) {
     return (
-      <ScenePane gutter={16} style={styles.early} openStyle={styles.group}>
+      <ScenePane gutter={16} openStyle={[styles.early, styles.group]}>
         <Text style={styles.panelTitle}>{t("depin.becomeANode")}</Text>
         <Text style={styles.panelBody}>{t("depin.appSignInBlurb")}</Text>
         <Pressable
@@ -160,7 +160,7 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
     status === "online" ? t("depin.online") : status === "offline" ? t("depin.statusOffline") : t("depin.statusUnregistered");
 
   return (
-    <ScenePane gutter={16} style={styles.early} openStyle={styles.group}>
+    <ScenePane gutter={16} openStyle={[styles.early, styles.group]}>
       <View style={styles.panelHeader}>
         <Text style={styles.panelTitle}>{t("depin.yourNode")}</Text>
         <View style={styles.status}>
@@ -237,6 +237,8 @@ export default function DePinScreen() {
   const side = useSideGap();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
+  const flat = useFlatPage();
   const { isSignedIn } = useAuthState();
   const user = useUser() as { walletAddress?: string; address?: string } | null;
   const wallet = (user?.walletAddress || user?.address || "").toLowerCase();
@@ -267,7 +269,7 @@ export default function DePinScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("depin.title")} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
@@ -276,7 +278,7 @@ export default function DePinScreen() {
         <Text style={styles.heroTitle}>{t("depin.heroTitle")}</Text>
         <Text style={styles.heroBlurb}>{t("depin.heroBlurb")}</Text>
         </ScenePane>
-        <View style={[styles.heroFigure, { marginHorizontal: side - 16 }]}>
+        <View style={[styles.heroFigure, { marginHorizontal: side - 16 }, !flat && { marginTop: 0, marginBottom: 10 }]}>
           <Image
             source={EDGE_NETWORK_IMAGE}
             style={StyleSheet.absoluteFill}
@@ -288,7 +290,7 @@ export default function DePinScreen() {
         </View>
 
         {/* Early access */}
-        <ScenePane gutter={16} style={styles.early}>
+        <ScenePane gutter={16} openStyle={styles.early}>
         <Text style={styles.panelBody}>{t("depin.earlyAccessBody")}</Text>
 
         {/* Network + your node */}

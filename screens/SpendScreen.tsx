@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection, ScenePane } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, ScenePane, usePageTop } from '../components/page/PageKit';
 import { WEBSITE_LINK } from '../config/links';
 import { useUser } from '../context/AuthContext';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -349,6 +349,7 @@ export default function SpendScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   const user = useUser() as { walletAddress?: string; address?: string } | null;
   const wallet = (user?.walletAddress || user?.address)?.toLowerCase() ?? null;
   const gameId = typeof route.params?.game === 'string' ? route.params.game : undefined;
@@ -359,7 +360,7 @@ export default function SpendScreen() {
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader title={t('games.spend.title')} icon="arcade" />
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
           <ScenePane edge openStyle={styles.underIntro}><Text className="text-theme-neutrals-400" style={styles.disclaimer}>{t('games.spend.disclaimer')}</Text></ScenePane>
           {gameId ? <Game key={gameId + ':' + (wallet ?? '')} id={gameId} wallet={wallet} signIn={signIn} /> : (
             <>

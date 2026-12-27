@@ -356,6 +356,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
       </View>
       <ScenePane pinned style={styles.parts}>
         <GlowTabs<CollectionPart>
+          ownPane
           value={part}
           onChange={(next) => show({ part: next })}
           tabs={[

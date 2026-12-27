@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useFlatPage } from "../page/openPage";
 import { glowLine } from "./glow";
 
 export type GlowTab<T extends string = string> = { id: T; label: string; icon?: React.ReactNode };
@@ -22,7 +23,7 @@ function useGlowAccent(): string {
  * underline, like the Messages tabs (ChatTabs), instead of a filled chip.
  * Colours are written for dark; the System Light tone pass flips them.
  */
-export function GlowTabs<T extends string>({ tabs, value, onChange, style, disabled, before, inDarkRoom }: {
+export function GlowTabs<T extends string>({ tabs, value, onChange, style, disabled, before, inDarkRoom, ownPane }: {
   tabs: GlowTab<NoInfer<T>>[];
   value: T;
   onChange: (id: NoInfer<T>) => void;
@@ -32,7 +33,10 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, style, disab
   before?: React.ReactNode;
   /** In a room that is dark in every theme (a live): the line stays white in System Light. */
   inDarkRoom?: boolean;
+  /** Alone in a pane (ScenePane pinned): the glow uses the pane's own room, or there was twice as much below as above. */
+  ownPane?: boolean;
 }) {
+  const flat = useFlatPage();
   const themeAccent = useGlowAccent();
   // Hsla is left alone by the System Light tone pass.
   const accent = inDarkRoom && themeAccent === "#FFFFFF" ? "hsla(0, 0%, 100%, 1)" : themeAccent;
@@ -45,7 +49,7 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, style, disab
       accessibilityRole="tablist"
       // -12 lines the first label up with the content edge; the bottom pad
       // leaves room for the glow.
-      style={[{ marginHorizontal: -12, flexGrow: 0 }, style]}
+      style={[{ marginHorizontal: -12, flexGrow: 0 }, ownPane && !flat && { marginBottom: -6 }, style]}
       contentContainerStyle={{ alignItems: "center", paddingBottom: 6 }}
     >
       {before}

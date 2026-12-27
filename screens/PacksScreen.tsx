@@ -92,7 +92,7 @@ function TierTable() {
         </View>
       </Pressable>
       {open && (
-        <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
           <View style={styles.tierRow}>
             <Text style={[styles.tierHead, styles.tierName]}>{t("creatorPacks.col.tier")}</Text>
             {cols.map((c) => (
@@ -188,7 +188,7 @@ export default function PacksScreen() {
         showsVerticalScrollIndicator={false}
       >
         {!IS_APP_STORE_BUILD && (
-          <ScenePane edge>
+          <ScenePane edge openStyle={{ paddingBottom: 14 }}>
             <TierTable />
           </ScenePane>
         )}
@@ -314,7 +314,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 14,
   },
   tierRow: { flexDirection: "row", alignItems: "center", paddingVertical: 5 },
   tierBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.08)" },

@@ -17,7 +17,7 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList } from '../navigation/types';
 import ScreenHeader from '../components/ScreenHeader';
-import { ScenePane } from "../components/page/PageKit";
+import { ScenePane, usePageTop } from "../components/page/PageKit";
 import NowOnTvCard from '../components/TV/NowOnTvCard';
 import Icon from '../components/ui/Icon';
 import { GLASS_SHADOW } from '../components/ui/GlassIndicator';
@@ -51,6 +51,7 @@ export default function SignInTvScreen() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop(16);
   // A TV's own link (riftn.com/link?code=...) brings its code along.
   const linked = useRoute<RouteProp<AppStackParamList, ScreenNames.SignInTv>>().params?.code;
   const [code, setCode] = useState(() => normalisePairingCode(linked ?? ''));
@@ -120,7 +121,7 @@ export default function SignInTvScreen() {
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader title={t('settings.signInTv')} />
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ padding: 16, paddingTop: pageTop, paddingBottom: insets.bottom + 32 }}
         keyboardShouldPersistTaps="handled"
       >
         {phase === 'entry' && (

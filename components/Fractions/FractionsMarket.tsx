@@ -41,6 +41,7 @@ export default function FractionsMarket({ initialView, onOpenListing, onOpenNft,
     <View style={styles.root} testID={`fractions-market-${view}`}>
       <ScenePane pinned style={styles.tabs}>
         <GlowTabs<View_>
+          ownPane
           value={view}
           onChange={setView}
           tabs={[

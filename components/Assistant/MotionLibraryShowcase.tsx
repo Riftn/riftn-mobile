@@ -19,6 +19,7 @@ import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { featuredMotionClips, loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '../../libs/motionLibrary';
 import { SceneGlass } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
+import SheetEmpty from '../ui/SheetEmpty';
 
 /** One look on the wall: a placeholder until its picture is there, then the picture with its words. */
 function LookTile({ clip, width, height }: { clip: MotionClip; width: number; height: number }) {
@@ -105,7 +106,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
           <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{shelves.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: shelf === item }} onPress={() => setShelf(item)} className={`min-h-11 justify-center rounded-xl px-4 ${item === shelf ? 'bg-white' : 'border border-white/20'}`}><Text style={{ color: shelf === item ? '#09090b' : '#d4d4d8' }}>{t(`motionLibrary.category${item}`)}</Text></Pressable>)}</ScrollView></View>
           <FlatList data={results} numColumns={2} keyExtractor={clip => clip.id} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={5} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 24 }} columnWrapperStyle={{ gap: 12 }}
             ListEmptyComponent={catalogFailed ? <LoadErrorState compact onRetry={() => setAttempt(value => value + 1)} />
-              : catalog.length ? <Text className="py-8 text-white/60">{t('explorePage.noResults')}</Text>
+              : catalog.length ? <SheetEmpty icon="search" text={t('explorePage.noResults')} />
               : <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />}
             renderItem={({ item }) => card(item, (width - 44) / 2, true)} />
         </> : null}</StepOver>

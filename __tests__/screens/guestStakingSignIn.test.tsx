@@ -35,6 +35,7 @@ jest.mock('../../components/ScreenHeader', () => ({ __esModule: true, default: '
 jest.mock('../../components/page/PageKit', () => {
   const h = require('react').createElement;
   return {
+    usePageTop: (open = 0) => open,
     PageSection: ({ children }: any) => h('View', null, children),
     ScenePane: ({ children }: any) => h('View', null, children),
     PageEmpty: ({ title, body, action }: any) => h('View', null, h('Text', null, title), body ? h('Text', null, body) : null, action),

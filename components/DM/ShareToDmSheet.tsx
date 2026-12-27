@@ -42,7 +42,7 @@ import { personName } from "../../libs/person-name";
 import { groupCanTake, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
 import NameBadge from "../common/NameBadge";
 import PageContentSkeleton from "../common/PageContentSkeleton";
-import EmptyArt from "../ui/EmptyArt";
+import SheetEmpty from "../ui/SheetEmpty";
 
 /** Someone found by name who may not be in the inbox yet. */
 type Person = {
@@ -607,12 +607,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
         {rows.length === 0 && !search.trim() && retryContacts ? (
           <LoadErrorState compact onRetry={retryContacts} />
         ) : rows.length === 0 && !search.trim() ? (
-          <View className="items-center py-10 px-6">
-            <EmptyArt icon="messages" />
-            <Text className="text-theme-neutrals-500 text-sm text-center mt-3">
-              {t("dm.noConversationsYet")}{"\n"}{t("dm.startDmToShare")}
-            </Text>
-          </View>
+          <SheetEmpty icon="messages" text={`${t("dm.noConversationsYet")}\n${t("dm.startDmToShare")}`} />
         ) : (
           <FlatList
             renderScrollComponent={(props) => <SheetScrollView {...props} />}
@@ -635,9 +630,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               searching ? (
                 <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
               ) : (
-                <Text className="text-theme-neutrals-500 text-center py-8 text-sm">
-                  {t("dm.noMatchingConversations")}
-                </Text>
+                <SheetEmpty icon="search" text={t("dm.noMatchingConversations")} />
               )
             }
           />

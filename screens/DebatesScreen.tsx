@@ -264,7 +264,7 @@ function Ideas({ onPick }: { onPick: (topic: Topic) => void }) {
     </View>
   );
   return (
-    <PageSection title={t('debates.ideasTitle')} action={<Chip label={t('debates.ideasMore')} onPress={() => setPage(p => p + 1)} />}>
+    <PageSection rows title={t('debates.ideasTitle')} action={<Chip label={t('debates.ideasMore')} onPress={() => setPage(p => p + 1)} />}>
       {topicsForPage(page).map((idea, i) => {
         const topic = {
           title: t(`debates.ideas.${idea.id}.title`, { defaultValue: idea.title }),
@@ -298,7 +298,7 @@ function HowItWorks() {
     { icon: 'Mic', title: t('debates.how3'), body: t('debates.how3Body') },
   ];
   return (
-    <PageSection title={t('debates.howTitle')}>
+    <PageSection rows title={t('debates.howTitle')}>
       {steps.map((step, i) => (
         <View key={step.icon} style={[styles.listRow, styles.stepRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}>
           <View style={[styles.stepIcon, { borderColor: c.hairline }]}><Icon name={step.icon} size={20} color="#FFFFFF" /></View>

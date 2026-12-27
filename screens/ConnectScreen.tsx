@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { KitButton, PageSection, usePageTop } from "../components/page/PageKit";
 import { PageRow } from "../components/page/PageRow";
 import { Collapsible } from "../components/ui/Collapsible";
 import ScreenHeader from "../components/ScreenHeader";
@@ -29,6 +29,7 @@ type Fold = "did" | "ask" | "other" | "help";
 export default function ConnectScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
   const { requireAuth } = useAuthActions();
@@ -49,7 +50,7 @@ export default function ConnectScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("nav.connectAi")} />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         <PlugIn />

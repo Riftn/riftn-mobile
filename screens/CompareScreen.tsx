@@ -7,7 +7,7 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { AppStackParamList } from '../navigation/types';
 import { ScreenNames } from '../navigation/ScreenNames';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageEmpty, PageSection, PageTabs, ScenePane, PaneRow } from '../components/page/PageKit';
+import { PageEmpty, PageSection, PageTabs, ScenePane, PaneRow, usePageTop } from '../components/page/PageKit';
 import Icon from '../components/ui/Icon';
 import { useAppTheme } from '../context/ThemeContext';
 import { openExternalLink } from '../libs/links.utils';
@@ -28,6 +28,7 @@ export default function CompareScreen() {
   const copy = (key: string, fallback: string) => t(`comparison.${key}`, { defaultValue: fallback });
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Compare>>();
   const [platform, setPlatform] = useState<PlatformId | 'all'>(() => comparisonPlatform(route.params?.platform));
   const [category, setCategory] = useState('all');
@@ -82,7 +83,7 @@ export default function CompareScreen() {
     <ScreenHeader title={t('comparison.title')} icon="glossary" tabs={<PageTabs<PlatformId | 'all'> tabs={[{ id: 'all', label: copy('allPlatforms', 'All platforms') }, ...PLATFORMS.map(p => ({ id: p.id, label: p.name }))]} value={platform} onChange={setPlatform} />}>
       <TextInput value={query} onChangeText={setQuery} accessibilityLabel={copy('search', 'Search features')} placeholder={copy('search', 'Search features')} placeholderTextColor={colors.mutedForeground} autoCorrect={false} style={[styles.input, { color: colors.foreground, borderColor: colors.border }]} />
     </ScreenHeader>
-    <FlatList data={sorted} keyExtractor={item => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} initialNumToRender={8}
+    <FlatList data={sorted} keyExtractor={item => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + 90 }} initialNumToRender={8}
       ListHeaderComponent={<>
         <PageSection>
           <Text style={[styles.headline, { color: colors.foreground }]}>{copy('headline', 'Find your fit, feature by feature.')}</Text>

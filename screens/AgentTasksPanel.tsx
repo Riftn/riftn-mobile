@@ -93,7 +93,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
         {(history.data?.actions.length ?? 0) >= 100 && <Text style={styles.muted}>{t('agents.tasks.latestActivity')}</Text>}
       </>}
     </View>;
-  return <PageSection><View style={styles.panel}>
+  return <PageSection rows={pastTasks.length > 0 && !showPast}><View style={styles.panel}>
     <Text style={styles.title}>{t('agents.tasks.title')}</Text>
     {active.length ? <>
       {team && active.length > 1 && <View style={styles.row}>
