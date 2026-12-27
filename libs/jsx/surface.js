@@ -36,6 +36,15 @@ function SolidSurfaceScope({ children }) {
   return jsxAny(SolidSurface.Provider, { value: true, children });
 }
 
+/**
+ * A page in a window of its own that does have the live backdrop behind it
+ * (the profile on iPhone): its fills are veiled like any other page's. What
+ * floats over it is solid again, since every Modal says so itself.
+ */
+function SceneSurfaceScope({ children }) {
+  return jsxAny(SolidSurface.Provider, { value: false, children });
+}
+
 const PageFill = React.forwardRef(function PageFill(props, ref) {
   const { __fillType: type, ...rest } = props;
   const solid = React.useContext(SolidSurface);
@@ -71,4 +80,4 @@ function prepare(type, props) {
   return [type, routeProps(squareProps(props))];
 }
 
-module.exports = { SolidSurface, SolidSurfaceScope, PageFill, prepare, isModal };
+module.exports = { SolidSurface, SolidSurfaceScope, SceneSurfaceScope, PageFill, prepare, isModal };

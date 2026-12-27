@@ -2098,7 +2098,6 @@
     "d15e3bcbd07a": "Jagatud projekt ajalugu on saadaval",
     "d1921054d40b": "Võimendatud kella mehhanism",
     "d19a16ec7da6": "Taul on ette valmistatud keramiikaga ja pintsli",
-    "d19d9442bb64": "Seadme blokeerimine on vajalik",
     "d20cd42ac367": "Idooli lõpp",
     "d21cb52d8dd9": "Vanem model kuldsete kuldsete kõrvetega",
     "d22059721c27": "Selle rahakopii on blokeeritud parooliga, mitte biomeetriliste andmetega.",
@@ -3535,7 +3534,7 @@
     "smsNotificationsNeedsNumber": "Alustamiseks lisa ja kinnita telefoninumber",
     "smsNotificationsEmpty": "Krediit on otsas — lisa raha, et saada ka edaspidi tekstsõnumeid",
     "smsUnavailable": "Tekstiteavitused pole praegu saadaval",
-    "smsUnlockExplainer": "Midagi ei aegu. Krediiti kulutatakse üks sõnum korraga ja ainult nende teadaannete peale, mille oled juba sisse lülitanud.",
+    "smsUnlockExplainer": "Midagi ei aegu.",
     "smsPricesHeading": "Kui palju sõnum maksab",
     "smsBand": {
       "europe": "Euroopa",
@@ -5187,7 +5186,7 @@
         "categoryHint": "Lisa kõik kategooriate nimed, mis on eraldatud komadega, kuni 20. Postitus võib vastata mis tahes valitud kategooriale. Jäta tühjaks kõigi jaoks.",
         "categoryPlaceholder": "Kategooria täpne nimi",
         "dislike": "Ei meeldi",
-        "filterHelp": "Jäta filtrid kõigi postituste jaoks tühjaks. Kui mõlemad on seadistatud, peavad mõlemad sobima. Olemasolevad reaktsioonid säilivad; vastupidise reaktsiooni valimine muudab seda.",
+        "filterHelp": "Jäta filtrid kõigi postituste jaoks tühjaks.",
         "last1h": "Viimane tund",
         "last30d": "Viimased 30 päeva"
       }
@@ -5205,7 +5204,7 @@
     "creating": "Loomine...",
     "cancel": "Tühista",
     "createNew": "Loo uus agent",
-    "noAgents": "Agente veel pole. Loo oma esimene!",
+    "noAgents": "Agente veel pole",
     "active": "Aktiivne",
     "inactive": "Mitteaktiivne",
     "apiKey": "API võti",
@@ -5241,7 +5240,7 @@
       "participantHint": "Osaleja rahakott (0x…)",
       "timeout": "Ajutise vaigistuse kestus sekundites",
       "submitTimeout": "Vaigista ajutiselt",
-      "handled": "Taotlus on käsitletud. Vaata auditilogi.",
+      "handled": "Taotlus on käsitletud.",
       "webhook": "Discordi hoiatuste webhook (valikuline)",
       "webhookHelp": "Kinnitustaotlused ja ebaõnnestunud toimingud saadavad üldise hoiatuse, kõige rohkem kord tunnis. Mustandi teksti ega rahakoti andmeid ei saadeta. Keelamiseks jäta väli tühjaks; edastamise tulemused kuvatakse auditilogis.",
       "reversalHelp": "Tagasipööramine peidab postitused, kustutab kommentaarid jäädavalt, taastab reaktsioonid ja profiiliteksti või tühistab uued jälgimised. Vaatamisi, kohale toimetatud teateid, mintitud tehinguid, profiilipilte ja aegunud ajutisi vaigistusi ei saa kustutada. Peidetud postitused saab taastada nende nähtavusseadetest.",
@@ -5354,7 +5353,7 @@
     "tiktokUsername": "TikToki kasutajanimi",
     "otherSocials": "Muud kasutajanimed/sotsiaalvõrgud",
     "totalFollowerReach": "Jälgijate koguulatus",
-    "followerReachPlaceholder": "nt 500K kõigil platvormidel",
+    "followerReachPlaceholder": "500K",
     "emailOrTelegram": "E-post või Telegrami ID kontaktiks",
     "emailPlaceholder": "sina@näide.ee või @kasutajanimi",
     "expectedCompensation": "Oodatav hüvitis",
@@ -5440,7 +5439,7 @@
     "newRun": "Alusta uut käivitust",
     "loadMoreMedia": "Laadi rohkem meediat",
     "invalidGraph": "Kontrolli ühendusi: iga sisend vajab ühilduvat allikat ja graafis ei tohi olla tsükleid.",
-    "unsupportedNode": "Seda sõlme ei saa veel natiivses vormis käivitada. Kasuta selle voo jaoks veebilõuendit.",
+    "unsupportedNode": "Kasuta selle voo jaoks veebilõuendit.",
     "missingPrompt": "Ühenda viipaga tekstisõlm.",
     "invalidSettings": "Valitud mudel neid seadeid ei toeta.",
     "missingCapturedFrame": "Jäädvusta veebilõuendil kaader, enne kui kasutad seda videot pildisisendina.",
@@ -5476,7 +5475,7 @@
     "signIn": "Logi sisse",
     "password": "Parool",
     "continuePasskey": "Jätka sõrmejäljega",
-    "passkeyIntro": "Sinu sõrmejälg või nägu on sinu konto. Midagi pole vaja meelde jätta ega sisestada.",
+    "passkeyIntro": "Sinu sõrmejälg või nägu on sinu konto.",
     "passkeySignIn": "Logi sisse sõrmejäljega",
     "passkeyCreate": "Loo uus konto",
     "passkeyNotLinked": "Selle sõrmejäljega pole veel ühtegi kontot seotud. Loo selle asemel uus konto.",
@@ -7097,7 +7096,7 @@
     "quotesTab": "Tsiteeringud",
     "noRepostsYet": "Reposte pole veel",
     "noQuotesYet": "Tsiteeringuid pole veel",
-    "glossaryTipDesc": "Saada Riftni märke otse sisuloojale nende sisu eest tasuks. Näpunäited salvestatakse ahelasse.",
+    "glossaryTipDesc": "Saada Riftni märke otse sisuloojale nende sisu eest tasuks.",
     "glossaryPpvDesc": "Premium sisu, mis nõuab avamiseks makset Riftni märkidena. Loojad määravad hinna ja teenivad tulu iga vaatamise eest.",
     "glossaryDhbTokenDesc": "märki on Riftni märkide, Riftni natiivse utiliidi märgi, tähis. Kasutatakse näpunäidete, tasulise vaatamise sisu, juhtimis hääletamise ja panustamise jaoks.",
     "glossaryWalletDesc": "Teie ahelas olev rahakott, kus hoitakse teie Riftni märke ja muid krüptovarad.",
@@ -7141,7 +7140,7 @@
       "standard": "Standardne",
       "openTheChallenge": "Ava väljakutse",
       "openChallenges": "Avatud väljakutsed",
-      "noChallenges": "Keegi ei oota. Ava väljakutse ja hoia lauda.",
+      "noChallenges": "Keegi ei oota",
       "you": "(sin)",
       "firstBattle": "Esimene võitlus",
       "record": "{{wins}}W · {{losses}}L · {{draws}}D",
@@ -7941,7 +7940,7 @@
       "sourceUnavailable": "Ei ole saadaval",
       "title": "Tulud & kulud",
       "today": "tänaseks UTC",
-      "unavailable": "${{sources}} saadavust ei saadud, seega neid ei arvestata üleüldiseid kokkuvõtteid."
+      "unavailable": "{{sources}} saadavust ei saadud, seega neid ei arvestata üleüldiseid kokkuvõtteid."
     },
     "taxSplit": {
       "burned": "Tagasi ostetud ja põletatud",
@@ -9152,7 +9151,7 @@
     "updateFailed": "Postituse värskendamine ebaõnnestus",
     "onShopBoard": "{{count}} poe tahvlil",
     "addToShopBoard": "Lisa poe tahvlile",
-    "shopBoardHint": "Teie poe kirjed ja sidusettevõtte lingid, mis avanevad poe nupu kaudu. Saate lisada {{allowance}}.",
+    "shopBoardHint": "Saate lisada {{allowance}}.",
     "commentsOff": "Kommentaarid on välja lülitatud",
     "allowComments": "Luba kommentaarid",
     "markMature": "Märgi täiskasvanuks",
@@ -11014,7 +11013,7 @@
       "searchTypes": "Otsi diagrammi tüüpe",
       "seriesPatterns": "Erinevad kujundid ja mustrid seeriate kaupa",
       "seriesStructure": "Halda andmesarju",
-      "seriesStructureHint": "Väärtused ja värvid järgivad iga seeriat. Uus seeria algab nullist. Andmeruudustiku esimese rea seeria ümbernimetamine.",
+      "seriesStructureHint": "Andmeruudustiku esimese rea seeria ümbernimetamine.",
       "seriesTotal": "Kogu seeria kokku",
       "showAxisValues": "Näita skaalasilte",
       "showGrid": "Kuva ruudustiku read",
@@ -11535,7 +11534,7 @@
       "useColour": "Kasuta {{colour}}"
     },
     "photoBackground": {
-      "mobileHint": "Valige pilt, mis oleks selle lehekülje tagaplaanina. Kaheksendavatega tagaplaani ümberkorraldamiseks või lahutamiseks liikuvaks kihiks.",
+      "mobileHint": "Valige pilt, mis oleks selle lehekülje tagaplaanina.",
       "unavailable": "Pildi ei saadud muuta. Kontrollige lukitud tagaplaane ja disaini kihikihi piiri."
     },
     "photoLooks": {
@@ -12709,7 +12708,7 @@
     "batchOwnerChanged": "Konto või mustand muutus. Ava see partii uuesti selle algse konto all.",
     "batchConflict": "Salvestatud partii ei vasta oma algsele hetktõmmisele.",
     "campaignPlanTitle": "Kampaania variandid ja osad",
-    "campaignPlanIntro": "Salvesta kuni 12 varianti või osa. Igaüks avab stuudio oma ülevaatuse ja hinnapakkumisega. Ühised märkmed suunavad järjepidevust; toote välimus, tegelased ja hääled võivad genereeringute vahel erineda.",
+    "campaignPlanIntro": "Salvesta kuni 12 varianti või osa.",
     "campaignTitle": "Kampaania või sarja nimi",
     "campaignContinuity": "Ühised tegelase, hääle ja stiili märkmed",
     "campaignVariantTitle": "Variandi või osa nimi",
@@ -13194,7 +13193,7 @@
       "dark": "Tume nahatoon"
     },
     "addCustom": "Lisa kohandatud emotikone",
-    "customEmpty": "Kohandatud emotikone veel pole. Lisa üks failist, lingilt, Discordist, Slackist, 7TV-st või Mastodoni serverist.",
+    "customEmpty": "Kohandatud emotikone veel pole.",
     "back": "Tagasi",
     "modeSingle": "Üks emotikon",
     "modePack": "Impordi pakk",
@@ -14443,7 +14442,7 @@
     "layoutHintPhone": "Vikerkaardi siia veeta, et seda liikuta, ja muuda selle suurust selle asetuste vaates. Pikisirg- ja kujundstreamidel on oma eraldi kujundus.",
     "widgets": "Vikerkaardid",
     "addWidget": "Lisa vikerkaart",
-    "empty": "Vikerkaarte veel ei ole. Lisa tippteavitus või eesmärk, et alustada.",
+    "empty": "Vikerkaarte veel ei ole",
     "visible": "Näita streamis",
     "remove": "Eemalda vikerkaart",
     "settings": "Ased",
@@ -14549,7 +14548,7 @@
       "title": "Reeglid",
       "add": "Lisa reegel",
       "limit": "Oled saavutanud {{count}} reegli limiidi.",
-      "empty": "Reegleid veel pole. Lisa reegel, et reageerida nõuannetele, järgmisele või vestluse käskudele.",
+      "empty": "Reegleid veel pole",
       "saved": "Reeglid on salvestatud. Need töötavad Sinu järgmise jootraha, jälgimise või sõnumiga.",
       "saveFailed": "Sinu reegleid ei saanud salvestada.",
       "testFailed": "See test ei läinud läbi. Proovi mõne hetke pärast uuesti.",
@@ -14685,7 +14684,7 @@
       "followersOnly": "Ajakohalised ainult",
       "subscribersOnly": "Aitajaid ainult",
       "bannedWords": "Keelatud sõnad",
-      "bannedWordsHint": "Eraldi komadega. Sõna tähe-tähe välja kirjutamine ei läbi.",
+      "bannedWordsHint": "Eraldi komadega",
       "wordAction": "Kui keegi kasutab ühte",
       "wordBlock": "Peatake saadist.",
       "wordTimeout": "Peata ja aega ära 1 minutiks",
@@ -14732,7 +14731,7 @@
     "points": {
       "title": "Lojaalsed vaatajad",
       "intro": "Vaatajad teenivad ühe punkti iga minuti eest, mil nad sind vaatavad, ja ühe punkti iga 100 märki eest, mille nad kingivad. Vestlused ja reaktsioonid ei teeni midagi, seega ei saa punkte koguda.",
-      "empty": "Punkte veel pole. Need kogunevad, kui inimesed vaatavad ja kingivad."
+      "empty": "Punkte veel pole"
     },
     "destinations": {
       "platform": "Platvorm",
@@ -14749,7 +14748,7 @@
       },
       "title": "Mitmekanalilise ülekande sihtkohad",
       "add": "Lisa sihtkoht",
-      "empty": "Sihtkohti pole veel. Lisa Twitch, YouTube, Kick või mis tahes RTMP-server.",
+      "empty": "Lisa Twitch, YouTube, Kick või mis tahes RTMP-server.",
       "server": "Serveri URL",
       "findKey": "Leia oma {{name}} server ja võti",
       "customHint": "Kleebi RTMP-server ja võti, mille sinu platvorm annab.",
@@ -14835,7 +14834,7 @@
     "editor": {
       "count": "{{count}} {{limit}}st leheküljest",
       "coverHint": "Esimene lehekülg on kate",
-      "empty": "Lisa lehekülgi pildiga nuppu. Igale leheküljele lisatakse pealkiri ja alternatiivtekst.",
+      "empty": "Lisa lehekülgi pildiga nuppu.",
       "cover": "Kate",
       "caption": "Pealkiri selle leheküljele",
       "alt": "Alternatiivtekst: mis leheküljel näha on"

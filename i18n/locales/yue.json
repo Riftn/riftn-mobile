@@ -140,7 +140,7 @@
     "title": "您的場景。一個不同的你。"
   },
   "maintenance": {
-    "title": "少少工作。&#10;一個更好嘅 Riftn 。",
+    "title": "少少工作。\n一個更好嘅 Riftn 。",
     "brand": "去中心",
     "checkFailed": "我哋查唔到有冇位。唔該再試多次。",
     "checking": "檢查中...",
@@ -710,7 +710,7 @@
     "504dd8463841": "此裝置缺少專案來源",
     "50b673fa43b4": "獎勵金額無效！",
     "50c1bea5bfee": "無法確認付款",
-    "50dd27affcc8": "簽署錢包與此DHB地址不符",
+    "50dd27affcc8": "簽署錢包與此錢包地址不符",
     "50f8429f0d7c": "{{value1}} 已移除",
     "51386f3a6a6a": "Solana廣播失敗: {{value1}}",
     "51452941c07c": "{{value1}}小時前",
@@ -1393,7 +1393,6 @@
     "d15e3bcbd07a": "共享專案歷史無法取得",
     "d1921054d40b": "一個機械手錶機芯",
     "d19a16ec7da6": "一張擺放陶器及畫筆的桌子",
-    "d19d9442bb64": "需要設備鎖定",
     "d20cd42ac367": "偶像結局",
     "d21cb52d8dd9": "一位成人模特兒戴著銀色雕塑式耳環",
     "d22059721c27": "這個錢包副本是用密碼解鎖，不是生物識別。",
@@ -1567,7 +1566,7 @@
     "f1c682d2deb1": "一個在大浪中的燈塔",
     "f1db1cc9b120": "勝利吼聲",
     "f21771ab7856": "正在翻譯...",
-    "f22b5983f90d": "DHB轉移未能完成。未有收費。",
+    "f22b5983f90d": "代幣轉移未能完成。未有收費。",
     "f25499e9df5c": "越南語",
     "f2661a2edcee": "已創建邀請連結",
     "f2835d753fbd": "你已封鎖該用戶。",
@@ -5076,7 +5075,7 @@
     "noTokens": "冇可用嘅代幣",
     "redirecting": "跳轉到付款緊...",
     "shareToFeed": "分享去我嘅資訊提供",
-    "sharePostTemplate": "啱啱喺 Riftn 上面加咗 {{amount}} $ 代幣 去我個堆栈。同社區一齊建立。 # 德胡布 # 代幣",
+    "sharePostTemplate": "啱啱喺 Riftn 上面加咗 {{amount}} 代幣 去我個堆栈。同社區一齊建立。 # 德胡布 # 代幣",
     "minDhbPurchase": "最低代幣購買金額為 $1"
   },
   "agents": {
@@ -5207,7 +5206,7 @@
         "categoryHint": "加入任何類別名稱，以逗號分隔，最多20個。文章可匹配任何選定類別。留空則為所有類別。",
         "categoryPlaceholder": "精確類別名稱",
         "dislike": "不喜歡",
-        "filterHelp": "留空過濾器則為所有文章。當兩者都設定時，兩者都必須匹配。現有反應保持不變；選擇相反反應則會改變。",
+        "filterHelp": "留空過濾器則為所有文章。",
         "last1h": "過去一小時",
         "last30d": "過去30天"
       }
@@ -5225,7 +5224,7 @@
     "creating": "建立緊...",
     "cancel": "取消",
     "createNew": "建立新代理",
-    "noAgents": "暫時冇代理。建立你嘅第一個！",
+    "noAgents": "暫時冇代理",
     "active": "活躍",
     "inactive": "非活躍",
     "apiKey": "API密鑰",
@@ -5460,7 +5459,7 @@
     "newRun": "開始另一次運行",
     "loadMoreMedia": "載入更多媒體",
     "invalidGraph": "檢查連接：每個輸入都需要相容嘅來源，而且圖唔可以有循環。",
-    "unsupportedNode": "呢個節點暫時未可以喺原生表單度運行。呢個 Flow 請用網頁畫布。",
+    "unsupportedNode": "呢個 Flow 請用網頁畫布。",
     "missingPrompt": "連接一個有提示嘅文字節點。",
     "invalidSettings": "揀咗嘅模型唔支援呢啲設定。",
     "missingCapturedFrame": "用呢條片做圖片輸入之前，先喺網頁畫布擷取一格畫面。",
@@ -5496,7 +5495,7 @@
     "signIn": "登入",
     "password": "密碼",
     "continuePasskey": "繼續用指紋",
-    "passkeyIntro": "你嘅指紋或樣貌就係你嘅帳戶。唔需要記，唔需要打字。",
+    "passkeyIntro": "你嘅指紋或樣貌就係你嘅帳戶。",
     "passkeySignIn": "用指紋登入",
     "passkeyCreate": "建立新帳戶",
     "passkeyNotLinked": "目前無帳戶連結到該指紋。請建立新帳戶。",
@@ -7117,7 +7116,7 @@
     "quotesTab": "引用",
     "noRepostsYet": "暫時冇轉貼",
     "noQuotesYet": "暫時冇引用",
-    "glossaryTipDesc": "直接將 Riftn 代幣發送給內容創作者，以獎勵他們的內容。小費將在鏈上記錄。",
+    "glossaryTipDesc": "直接將 Riftn 代幣發送給內容創作者，以獎勵他們的內容。",
     "glossaryPpvDesc": "需要支付 Riftn 代幣才能解鎖的高級內容。創作者設定價格並從每次觀看中賺取收入。",
     "glossaryDhbTokenDesc": "代幣 是 Riftn 代幣的股票代碼，是 Riftn 的原生實用代幣。用於打賞、按次付費內容、治理投票和質押。",
     "glossaryWalletDesc": "您的鏈上錢包，持有您的 Riftn 代幣和其他加密資產。",
@@ -7161,7 +7160,7 @@
       "standard": "標準",
       "openTheChallenge": "開啟挑戰",
       "openChallenges": "開放的挑戰",
-      "noChallenges": "沒有人在等待。開啟挑戰並佔據棋盤。",
+      "noChallenges": "沒有人在等待",
       "you": "(你)",
       "firstBattle": "第一場戰鬥",
       "record": "{{wins}} 勝 · {{losses}} 負 · {{draws}} 和",
@@ -7923,7 +7922,7 @@
       "private": "離線記錄",
       "more": "顯示更多 ({{left}})",
       "addresses": "查詢地址",
-      "footnote": "鏈上記錄連結到交易本身。卡支付和計畫發票沒有公開記錄，所以顯示每天的總計和每筆交易的數量。美元金額使用當日價格顯示歷史數據，而今天的DHB支付使用當日價格，詳情見“被計算的內容”。",
+      "footnote": "鏈上記錄連結到交易本身。卡支付和計畫發票沒有公開記錄，所以顯示每天的總計和每筆交易的數量。美元金額使用當日價格顯示歷史數據，而今天的代幣支付使用當日價格，詳情見“被計算的內容”。",
       "missing": "不在本記錄中，因為無法讀取：{{sources}}。"
     },
     "taxLedger": {
@@ -9164,7 +9163,7 @@
     "updateFailed": "更新貼文失敗",
     "onShopBoard": "在 Shop 版面新增 {{count}}",
     "addToShopBoard": "新增至 Shop 版面",
-    "shopBoardHint": "您在 Shop 按鈕開啟的商店列表和聯盟連結。您可以新增 {{allowance}}。",
+    "shopBoardHint": "您可以新增 {{allowance}}。",
     "commentsOff": "留言已關閉",
     "allowComments": "允許留言",
     "markMature": "標記為成熟內容",
@@ -11026,7 +11025,7 @@
       "searchTypes": "搜尋圖表類型",
       "seriesPatterns": "變更各系列形狀及圖案",
       "seriesStructure": "管理資料系列",
-      "seriesStructureHint": "每個系列的數值及顏色。新系列從零開始。於資料網格的第一行重新命名系列。",
+      "seriesStructureHint": "於資料網格的第一行重新命名系列。",
       "seriesTotal": "各系列總和",
       "showAxisValues": "顯示比例標籤",
       "showGrid": "顯示網格線",
@@ -11547,7 +11546,7 @@
       "useColour": "用 {{colour}}"
     },
     "photoBackground": {
-      "mobileHint": "揀一張要喺呢頁後面用嘅相。撳兩下背景就可以重新框架佢，或者將佢拆開做可移動圖層。",
+      "mobileHint": "揀一張要喺呢頁後面用嘅相。",
       "unavailable": "張相改唔到。檢查鎖定嘅背景同埋設計嘅圖層限制。"
     },
     "photoLooks": {
@@ -12721,7 +12720,7 @@
     "batchOwnerChanged": "帳戶或者草稿改咗。用原本嘅帳戶重新打開呢個批次。",
     "batchConflict": "儲存咗嘅批次同原本嘅快照唔相符。",
     "campaignPlanTitle": "活動變體同集數",
-    "campaignPlanIntro": "最多儲存 12 個變體或者集數。每個都會喺工作室打開，各自檢查同報價。共用筆記會引導連貫性；產品外觀、角色同聲音喺唔同生成之間可能會唔同。",
+    "campaignPlanIntro": "最多儲存 12 個變體或者集數。",
     "campaignTitle": "活動或者系列名",
     "campaignContinuity": "共用角色、聲音同風格筆記",
     "campaignVariantTitle": "變體或者集數名",
@@ -13206,7 +13205,7 @@
       "dark": "深膚色"
     },
     "addCustom": "新增自訂表情符號",
-    "customEmpty": "還沒有自訂表情符號。從檔案、連結、Discord、Slack、7TV 或 Mastodon 伺服器新增一個。",
+    "customEmpty": "還沒有自訂表情符號。",
     "back": "返回",
     "modeSingle": "一個表情符號",
     "modePack": "匯入一個套件",
@@ -14455,7 +14454,7 @@
     "layoutHintPhone": "拖曳一個小工具嚟移動佢，然後喺佢嘅設定入面改變佢嘅大細。橫向同縱向流各自保留自己嘅版面配置。",
     "widgets": "小工具",
     "addWidget": "加入小工具",
-    "empty": "仲未有小工具。加入提示警示或者目標嚟開始。",
+    "empty": "仲未有小工具",
     "visible": "喺串流上面顯示",
     "remove": "移除小工具",
     "settings": "設定",
@@ -14561,7 +14560,7 @@
       "title": "規矩",
       "add": "加個規則",
       "limit": "你已經達到 {{count}} 規則嘅極限。",
-      "empty": "仲未有規則。加一個就可以對提示、追蹤或者即時通訊指令作出反應。",
+      "empty": "仲未有規則",
       "saved": "規則儲存咗。佢哋會喺你嘅下一個提示、追蹤或者訊息上面執行。",
       "saveFailed": "你嘅規則儲存唔到。",
       "testFailed": "嗰個測試冇通過。一陣再試下。",
@@ -14697,7 +14696,7 @@
       "followersOnly": "只有粉絲",
       "subscribersOnly": "只有訂閱者",
       "bannedWords": "禁言詞彙",
-      "bannedWordsHint": "以逗號分隔。逐字拼寫一個字不會被視為禁言。",
+      "bannedWordsHint": "以逗號分隔",
       "wordAction": "當有人使用這些詞彙時",
       "wordBlock": "停止訊息",
       "wordTimeout": "停低佢，等佢哋一分鐘",
@@ -14744,7 +14743,7 @@
     "points": {
       "title": "忠實嘅觀眾",
       "intro": "觀眾每睇你一分鐘就賺到一分，每送100 代幣 就賺到一分。聊天同反應係冇乜賺，所以積分係唔可以耕種嘅。",
-      "empty": "仲未有分。當人哋睇住同送禮物嗰陣，佢哋就會積累起嚟。"
+      "empty": "仲未有分"
     },
     "destinations": {
       "platform": "平台",
@@ -14761,7 +14760,7 @@
       },
       "title": "多平台直播目的地",
       "add": "加目的地",
-      "empty": "仲未有目的地。加 Twitch、YouTube、Kick 或者任何 RTMP 伺服器。",
+      "empty": "加 Twitch、YouTube、Kick 或者任何 RTMP 伺服器。",
       "server": "伺服器網址",
       "findKey": "搵你嘅 {{name}} 伺服器同金鑰",
       "customHint": "貼上你平台俾你嘅 RTMP 伺服器同金鑰。",
@@ -14852,7 +14851,7 @@
     "editor": {
       "count": "{{count}} / {{limit}} 頁",
       "coverHint": "第 1 頁是封面",
-      "empty": "用相機按鈕新增你的頁面。每一頁都有標題和替代文字。",
+      "empty": "用相機按鈕新增你的頁面。",
       "cover": "封面",
       "caption": "此頁的標題",
       "alt": "替代文字：此頁顯示的內容"

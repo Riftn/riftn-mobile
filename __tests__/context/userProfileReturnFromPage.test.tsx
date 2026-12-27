@@ -122,3 +122,21 @@ it('a profile whose close is reported twice is still there for Back', () => {
   expect(sheet().props).toMatchObject({ visible: true, parked: false, usernameOrAddress: 'member' });
   act(() => tree.unmount());
 });
+
+it('iPhone: a person tapped on a page over sign-in opens, once sign-in has gone from under it', () => {
+  const { ref, sheet, profile, tree } = start();
+  const { Platform } = require('react-native');
+  Platform.OS = 'ios';
+  act(() => sheet().props.onDismiss());
+  act(() => { jest.advanceTimersByTime(5000); });
+  act(() => { openSignInPage(); });
+  act(() => { ref.navigate('App', { screen: 'FeedDetail' }); });
+  act(() => profile().showUserProfile('host'));
+  // UIKit turns a second window down, so the first goes before the profile comes.
+  expect(ref.getRootState().routes[0].state!.routes.map((route: any) => route.name)).toEqual(['Tabs', 'FeedDetail']);
+  expect(sheet().props.visible).toBe(false);
+  act(() => { jest.advanceTimersByTime(700); });
+  expect(sheet().props).toMatchObject({ visible: true, usernameOrAddress: 'host' });
+  Platform.OS = 'android';
+  act(() => tree.unmount());
+});

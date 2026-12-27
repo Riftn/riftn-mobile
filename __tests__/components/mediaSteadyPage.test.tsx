@@ -9,6 +9,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'android' } }));
+jest.mock('../../components/theme/ScenePageBack', () => ({ __esModule: true, default: 'ScenePageBack' }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 32, bottom: 24, left: 0, right: 0 }), useSafeAreaFrame: () => ({ x: 0, y: 0, width: 400, height: 800 }) }));
 
 const stack = () => {
@@ -213,4 +214,41 @@ it('draws a black page black behind the clock and the buttons, on both phones', 
   Platform.OS = 'ios';
   expect(strips(ScreenNames.WrapUp)).toEqual([expect.objectContaining({ top: -32, bottom: 0 })]);
   expect(strips(ScreenNames.FeedDetail)).toEqual([]);
+});
+
+it('keeps a page opened over a video or sign-in under the clock, with the scenery behind it', () => {
+  Platform.OS = 'ios';
+  const draw = (overWindow: boolean, name = ScreenNames.PostInfo) => (
+    <MediaSteadyPage name={name} routeKey="k" presentation="transparentModal" overWindow={overWindow} navigation={stack()}>page</MediaSteadyPage>
+  );
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(draw(true)); });
+  const box = () => tree.root.findAllByType('View' as any)[0].props.style;
+  expect(box()).toMatchObject({ flex: 1, marginTop: 32 });
+  expect(tree.root.findAllByType('ScenePageBack' as any)).toHaveLength(1);
+  // A page that ends above the home line does so here too.
+  act(() => tree.update(draw(true, ScreenNames.EditProfile)));
+  expect(box()).toMatchObject({ marginTop: 32, marginBottom: 24 });
+  act(() => tree.unmount());
+});
+
+it('gives the post over the notifications the scenery, and leaves its place to the post', () => {
+  Platform.OS = 'ios';
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<MediaSteadyPage name={ScreenNames.FeedDetail} routeKey="k" presentation="transparentModal" onSheet navigation={stack()}>post</MediaSteadyPage>); });
+  expect(tree.root.findAllByType('ScenePageBack' as any)).toHaveLength(1);
+  expect(tree.root.findAllByType('View' as any)[0].props.style).toEqual({ flex: 1 });
+  act(() => tree.unmount());
+});
+
+it('does not start a page again when the window under it goes', () => {
+  Platform.OS = 'ios';
+  const mounted = jest.fn();
+  const Inside = () => { React.useEffect(() => { mounted(); }, []); return null; };
+  const draw = (overWindow: boolean) => <MediaSteadyPage name={ScreenNames.PostInfo} routeKey="k" overWindow={overWindow} navigation={stack()}><Inside /></MediaSteadyPage>;
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(draw(true)); });
+  act(() => tree.update(draw(false)));
+  expect(mounted).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
 });

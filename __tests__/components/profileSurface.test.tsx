@@ -9,6 +9,7 @@ const backListeners: Array<() => boolean> = [];
 const finishSlide: Array<(finished: boolean) => void> = [];
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+jest.mock('../../libs/jsx/surface', () => ({ SceneSurfaceScope: 'SceneSurfaceScope' }));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
   StyleSheet: { absoluteFill: { position: 'absolute' } },
