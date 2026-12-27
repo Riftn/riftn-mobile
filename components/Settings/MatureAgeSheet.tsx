@@ -6,6 +6,9 @@
  * switch that lets you try another birthday checks nothing. For the same
  * reason a first answer is saved even when it is under 18.
  *
+ * The first time, the server also wants to see an adult: the sheet turns into
+ * the age check, and mature content comes on when that passes.
+ *
  * @module components/Settings/MatureAgeSheet
  */
 import React, { useEffect, useState } from 'react';
@@ -15,9 +18,10 @@ import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
 import Icon from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
+import AgeCheckSteps from '../AgeCheck/AgeCheckSteps';
 import { useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
-import { useMatureContent } from '../../hooks/useMatureContent';
+import { needsAgeCheck, useMatureContent } from '../../hooks/useMatureContent';
 import { ADULT_AGE, ageOn, BIRTH_DATE_PREF, birthFromIso, birthToIso } from '../../libs/birth-date';
 import { readAccountPrefs, saveAccountPrefs } from '../../libs/feed-interests';
 import { toastError } from '../../libs/toast';
@@ -42,11 +46,14 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
   const [picking, setPicking] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  /** The date of birth that still needs the age check. */
+  const [unproven, setUnproven] = useState<string | null>(null);
 
   useEffect(() => {
     if (!visible || !wallet) return;
     let live = true;
     setPicked(null);
+    setUnproven(null);
     setPicking(false);
     setLoading(true);
     readAccountPrefs(wallet)
@@ -59,6 +66,23 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
 
   const birth = saved ?? picked;
   const underAge = !!saved && ageOn(saved) < ADULT_AGE;
+
+  const turnOn = async (iso: string) => {
+    try {
+      await turnOnMatureContent(iso);
+    } catch (error) {
+      if (!needsAgeCheck(error)) throw error;
+      setUnproven(iso);
+      return;
+    }
+    onAnswered?.();
+    onClose();
+  };
+
+  const passed = (iso: string) => turnOn(iso).catch((error) => {
+    setUnproven(null);
+    toastError(error, t('copy.e0a91d4247fc', { defaultValue: 'Could not save that. Try again.' }));
+  });
 
   const confirm = async () => {
     if (!birth || saving) return;
@@ -75,9 +99,7 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
         setSaved(birth);
       }
       if (ageOn(birth) < ADULT_AGE) return;
-      await turnOnMatureContent(birthToIso(birth));
-      onAnswered?.();
-      onClose();
+      await turnOn(birthToIso(birth));
     } catch (error) {
       toastError(error, t('copy.e0a91d4247fc', { defaultValue: 'Could not save that. Try again.' }));
     } finally {
@@ -105,7 +127,7 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
 
   return (
     <GlassModal visible={visible} onClose={saving ? () => {} : onClose} presentation="bottom" dragFromContent dismissible={!saving}>
-      <View style={s.body}>
+      {unproven ? <AgeCheckSteps onPassed={() => void passed(unproven)} onClose={onClose} /> : <View style={s.body}>
         <Text style={s.title}>{title}</Text>
         <Text style={s.copy} accessibilityRole={underAge ? 'alert' : undefined}>{body}</Text>
 
@@ -153,7 +175,7 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
             <Text style={s.ghostText}>{underAge ? t('common.close', 'Close') : t('matureAge.keepOff', 'Keep it off')}</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </View>}
     </GlassModal>
   );
 };

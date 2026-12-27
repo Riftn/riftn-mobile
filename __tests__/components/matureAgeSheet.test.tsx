@@ -19,7 +19,12 @@ jest.mock('../../libs/feed-interests', () => ({
   readAccountPrefs: (...args: unknown[]) => mockRead(...args),
   saveAccountPrefs: (...args: unknown[]) => mockSave(...args),
 }));
+jest.mock('../../components/AgeCheck/AgeCheckSteps', () => {
+  const { Text, TouchableOpacity } = jest.requireActual('react-native');
+  return ({ onPassed }: { onPassed: () => void }) => <TouchableOpacity onPress={onPassed}><Text>face ok</Text></TouchableOpacity>;
+});
 jest.mock('../../hooks/useMatureContent', () => ({
+  needsAgeCheck: (error: { code?: string }) => error?.code === 'MATURE_AGE_CHECK_NEEDED',
   useMatureContent: () => ({ turnOnMatureContent: mockOn, turnOffMatureContent: mockOff }),
 }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xABC' }) }));
@@ -86,6 +91,18 @@ it('confirms the date given at sign-up instead of asking again', async () => {
   fireEvent.press(screen.getByText('Show mature content'));
   await waitFor(() => expect(mockOn).toHaveBeenCalledWith('1988-02-03'));
   expect(mockSave).not.toHaveBeenCalled();
+});
+
+it('asks for the age check when the server wants one, then turns it on', async () => {
+  mockRead.mockResolvedValue({ birthDate: '1988-02-03' });
+  mockOn.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'MATURE_AGE_CHECK_NEEDED' }));
+  const onClose = jest.fn();
+  render(<MatureAgeSheet visible onClose={onClose} />);
+  await screen.findByText(/1988/);
+  fireEvent.press(screen.getByText('Show mature content'));
+  fireEvent.press(await screen.findByText('face ok'));
+  await waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(mockOn).toHaveBeenCalledTimes(2);
 });
 
 it('keeps it off when the date cannot be saved', async () => {
