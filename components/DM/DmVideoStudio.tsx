@@ -12,7 +12,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   TextInput,
-  Modal,
   PanResponder,
   Platform,
   Pressable,
@@ -22,6 +21,7 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
 } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
@@ -488,7 +488,7 @@ function DmVideoStudio({
     })[k];
 
   return (
-    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <DarkPageModal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <View style={{ flex: 1, backgroundColor: "#09090B", paddingTop: insets.top, paddingBottom: insets.bottom + 8 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 10 }}>
@@ -1151,7 +1151,7 @@ function DmVideoStudio({
         </View>
       </KeyboardAvoidingView>
       {children}
-    </Modal>
+    </DarkPageModal>
   );
 }
 

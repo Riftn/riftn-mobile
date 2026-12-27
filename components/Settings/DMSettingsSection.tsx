@@ -341,13 +341,6 @@ const DMSettingsSection: React.FC = () => {
             ) : null}
           </View>
           </>}
-          {!dmsEnabled && (
-            <View className="bg-white/10 border border-white/20 rounded-xl p-2.5 mt-3 ml-12">
-              <Text className="text-white/80 text-[11px]">
-                {t("settings.dmAllDisabledNote")}
-              </Text>
-            </View>
-          )}
         </View>
         <SettingsLinkRow
           icon="Phone"

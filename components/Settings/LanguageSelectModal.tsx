@@ -7,6 +7,7 @@ import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { useOpenedOnce } from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
+import { useRtlRows } from "../../libs/rtl-rows";
 import { SUPPORTED_LANGUAGES, chooseLanguage } from "../../i18n";
 import { toastError } from "../../libs/toast";
 
@@ -34,10 +35,8 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
 }) => {
   const [search, setSearch] = useSurfaceDraft("components/Settings/LanguageSelectModal.tsx:search", "");
   const { i18n: i18nHook, t } = useTranslation();
+  const rtl = useRtlRows();
   const currentLang = selected ?? i18nHook.language;
-  const currentLangInfo = SUPPORTED_LANGUAGES.find(
-    (l) => l.code === currentLang
-  );
 
   const filtered = useMemo(() => {
     if (!search.trim()) return SUPPORTED_LANGUAGES;
@@ -89,17 +88,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
       blurIntensity={30}
     >
       <View className="px-5 pt-4 pb-3 border-b border-white/10">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-white font-bold text-base">{title ?? t("settings.language")}</Text>
-          {currentLangInfo && (
-            <View className="bg-theme-neutrals-700/60 rounded-full px-3 py-1 flex-row items-center">
-              <Icon name="Globe" size={11} color="#9ca3af" />
-              <Text className="text-theme-neutrals-300 text-[11px] ml-1.5 font-medium">
-                {currentLangInfo.code.toUpperCase()}
-              </Text>
-            </View>
-          )}
-        </View>
+        <Text className="text-white font-bold text-base">{title ?? t("settings.language")}</Text>
         {subtitle ? (
           <Text className="text-theme-neutrals-500 text-xs mt-1">
             {subtitle}
@@ -141,7 +130,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="bg-theme-neutrals-800 rounded-xl border border-theme-neutrals-700 overflow-hidden">
+          <View>
             {filtered.map((lang, idx) => {
               const isActive = lang.code === currentLang;
               const isLast = idx === filtered.length - 1;
@@ -151,24 +140,22 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
                   key={lang.code}
                   onPress={() => handleSelect(lang.code)}
                   activeOpacity={0.7}
-                  className={`px-4 py-3.5 flex-row items-center justify-between ${
-                    isActive ? "bg-white/5" : ""
-                  } ${!isLast ? "border-b border-theme-neutrals-700/60" : ""}`}
+                  className={`px-3 py-3.5 flex-row items-center justify-between ${!isLast ? "border-b border-white/[0.06]" : ""}`}
                 >
                   <View className="flex-1 mr-3">
                     <Text
                       className={`text-sm ${
                         isActive ? "text-white font-semibold" : "text-theme-neutrals-200"
                       }`}
+                      // A name written right to left would otherwise jump to the far side of its own row.
+                      style={{ textAlign: rtl ? "right" : "left" }}
                     >
                       {lang.nativeName}
                     </Text>
-                    {lang.name !== lang.nativeName && <Text className="text-theme-neutrals-500 text-xs mt-0.5">{lang.name}</Text>}
+                    {lang.name !== lang.nativeName && <Text className="text-theme-neutrals-500 text-xs mt-0.5" style={{ textAlign: rtl ? "right" : "left" }}>{lang.name}</Text>}
                   </View>
                   {isActive && (
-                    <View className="w-5 h-5 rounded-full bg-white/10 items-center justify-center">
-                      <Icon name="Check" size={12} color="#e5e7eb" />
-                    </View>
+                    <Icon name="Check" size={16} color="#e5e7eb" />
                   )}
                 </TouchableOpacity>
               );

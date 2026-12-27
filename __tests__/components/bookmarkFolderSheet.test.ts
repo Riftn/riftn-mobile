@@ -9,7 +9,7 @@ const source = readFileSync(
 describe("bookmark folder sheet presentation", () => {
   it("uses the live viewport and safe areas instead of a stale partial-screen constant", () => {
     expect(source).toContain("useWindowDimensions");
-    expect(source).toContain("height: sheetHeight");
+    expect(source).toContain("useKeyedHeight(sheetHeight)");
     expect(source).toContain("navigationBarTranslucent");
     expect(source).toContain("Math.max(insets.bottom + 8, 24)");
     expect(source).not.toContain("SHEET_MAX_HEIGHT");

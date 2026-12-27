@@ -87,13 +87,11 @@ export function StageDubSheet({ spaceId, visible, onClose }: { spaceId: string; 
                 disabled={!!hearing || starting}
                 hitSlop={{ top: 4, bottom: 4 }}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: on, disabled: !!hearing }}
-                style={hearing && !on ? styles.dim : undefined}
+                accessibilityState={{ checked: on, selected: on, disabled: !!hearing }}
+                className={`justify-center rounded-lg px-3 border ${on ? "bg-white border-white" : "bg-white/[0.06] border-white/10"}`}
+                style={[styles.chip, hearing && !on ? styles.dim : undefined]}
               >
-                {/* The fill is on a view inside: one on the key itself is repainted with the theme's material. */}
-                <View style={[styles.chip, on && styles.chipOn]}>
-                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{name}</Text>
-                </View>
+                <Text className={`text-[13px] font-semibold ${on ? "text-black" : "text-white"}`}>{name}</Text>
               </TouchableOpacity>
             );
           })}
@@ -224,10 +222,7 @@ const styles = StyleSheet.create({
   note: { color: "#A1A1AA", fontSize: 13, lineHeight: 18 },
   warning: { color: "#FFFFFF", fontSize: 14, lineHeight: 20, fontWeight: "600" },
   languages: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { height: 36, justifyContent: "center", paddingHorizontal: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
-  chipOn: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  chipText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
-  chipTextOn: { color: "#0B0B0C" },
+  chip: { height: 36 },
   dim: { opacity: 0.45 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.14)" },
   rowLabel: { color: "#D4D4D8", fontSize: 14, flexShrink: 1 },

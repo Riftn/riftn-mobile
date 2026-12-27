@@ -37,6 +37,7 @@ import { someone } from "../../libs/person-name";
 import EmptyArt from "../ui/EmptyArt";
 import { KitButton } from "../page/PageKit";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 interface Props {
   space: AudioSpace | null;
@@ -435,16 +436,18 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     [space],
   );
 
-  // Closing the sheet resets what belongs to the sheet. Playback is no longer
+  // The sheet starts fresh on every open. Playback is no longer
   // one of those things: a recording carried out to the corner player keeps
   // going, and StageRecordingPlayer's own unmount stops one that was not.
+  useOnOpen(visible, () => {
+    setTranscript(null);
+    setTranslation(null);
+    setRenamingSpeaker(null);
+    setHasRetriedLegacy(false);
+  });
   useEffect(() => {
     if (!visible) {
-      setTranscript(null);
-      setTranslation(null);
       setSearchQuery.initialize("");
-      setRenamingSpeaker(null);
-      setHasRetriedLegacy(false);
     } else {
       fetchTranscript();
     }

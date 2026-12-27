@@ -141,7 +141,7 @@ export function CharacterFormSheet({ visible, onClose, editing, wallet, username
             {label(t('copy.7448611d5f93', { defaultValue: 'Visibility' }))}
             <View style={styles.row}>
               {(['private', 'public'] as const).map(value => (
-                <KitButton key={value} style={{ flex: 1 }} variant={visibility === value ? 'primary' : 'quiet'} label={t(`settings.${value}`)} onPress={() => setVisibility(value)} />
+                <KitButton key={value} style={{ flex: 1 }} selected={visibility === value} label={t(`settings.${value}`)} onPress={() => setVisibility(value)} />
               ))}
             </View>
             {visibility === 'private' && <Text style={styles.hint}>{t('copy.f9e5b8d2da95', { defaultValue: 'Only you can reference this character.' })}</Text>}

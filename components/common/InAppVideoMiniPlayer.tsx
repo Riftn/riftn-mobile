@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { DrawnVideoView } from './DrawnVideoView';
 import { MediaControlIcon } from './MediaControlGlyph';
 import { KeepDarkScope } from '../../libs/jsx/tone';
 import { useUser } from '../../context/AuthContext';
@@ -121,7 +122,7 @@ function MiniPlayer({ entry, bounds }: { entry: InAppVideoMini; bounds: MiniRect
           poster fills it until the first frame: "contain" left black bands
           wherever the poster's shape differed slightly from the video's. */}
       {entry.thumbnail ? <Image source={{ uri: entry.thumbnail }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
-      {ownsSurface ? <VideoView ref={viewRef} player={entry.player} style={StyleSheet.absoluteFill}
+      {ownsSurface ? <DrawnVideoView ref={viewRef} player={entry.player} style={StyleSheet.absoluteFill}
         contentFit="contain" surfaceType="textureView" nativeControls={false} pointerEvents="none"
         startsPictureInPictureAutomatically={pipSupported && playing && firstFrame}
         allowsPictureInPicture={pipSupported}

@@ -7,6 +7,7 @@ import {
 import { newAppTokenKey } from "../../services/app-tokens.service";
 import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 import { tokensWord } from "../../libs/token-label";
 
 /**
@@ -118,12 +119,12 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
               })} />
             )}
           </>
-        ) : (
+        ) : wallet.isError || wallet.environmentFailed ? (
           <Text className="text-white/70">
-            {wallet.isError || wallet.environmentFailed
-              ? t("tokenStore.unavailable", { defaultValue: "Tokens can’t be bought right now. Try again later." })
-              : t("common.loading", { defaultValue: "Loading…" })}
+            {t("tokenStore.unavailable", { defaultValue: "Tokens can’t be bought right now. Try again later." })}
           </Text>
+        ) : (
+          <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         )}
         {!!message && <Text accessibilityLiveRegion="polite" className="text-white/80">{message}</Text>}
       </View>

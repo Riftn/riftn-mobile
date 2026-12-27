@@ -64,7 +64,7 @@ const ArcSendSheet: React.FC<ArcSendSheetProps> = ({ open, onClose, address, bal
   return (
     <GlassModal visible={open} onClose={close} presentation="center" blurIntensity={40}>
       <View className="p-6 gap-5">
-        <Text className="text-white font-bold text-2xl tracking-wider">{t("transfer.arcTitle")}</Text>
+        <Text className="text-white font-bold text-xl">{t("transfer.arcTitle")}</Text>
         <View>
           <Text className="text-base text-white mb-2">
             {t("transfer.enterAmount")} <Text className="text-theme-accent font-semibold">USDC</Text>

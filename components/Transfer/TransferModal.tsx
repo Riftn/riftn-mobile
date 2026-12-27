@@ -324,25 +324,12 @@ const TransferModal: React.FC<TransferModalProps> = ({
       blurIntensity={40}
     >
       <View className="p-6 gap-5 relative">
-        <View className="gap-2">
-          <Text className="text-white font-bold text-2xl tracking-wider">
-            {t("transfer.title")}
-          </Text>
-          {!!recipient && (
-            <Text className="text-white/70 text-xs">
-              {t("transfer.recipient", {
-                address: truncateAddress(
-                  (recipient.walletAddress ||
-                    (recipient as any).address) as string
-                ),
-              })}
-            </Text>
-          )}
-        </View>
+        <Text className="text-white font-bold text-xl">
+          {t("transfer.title")}
+        </Text>
         <View>
           <Text className="text-base text-white mb-2">
-            {t("transfer.enterAmount")}{" "}
-            <DhbCoin />:
+            {t("wallet.amount")} <DhbCoin />
           </Text>
           <TextInput
             keyboardType="numeric"

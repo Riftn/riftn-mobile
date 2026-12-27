@@ -15,7 +15,8 @@ const JOINED_KEY = "dehub.tokenLaunch.joined";
  * soon, and people can ask to be emailed when it does. With an email on the
  * account it is one tap; otherwise they type one.
  */
-export default function TokenLaunchNotify() {
+/** `inSheet`: a drawer is its own surface, so no glass pane inside it. */
+export default function TokenLaunchNotify({ inSheet }: { inSheet?: boolean }) {
   const { t, i18n } = useTranslation();
   const c = useKitColors();
   const [joined, setJoined] = React.useState<string | null>(null);
@@ -69,10 +70,11 @@ export default function TokenLaunchNotify() {
     }
   };
 
+  const Frame = inSheet ? React.Fragment : PageSection;
   const radius = c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10;
 
   return (
-    <PageSection>
+    <Frame>
       <View style={styles.wrap} testID="token-launch">
         <ThemeIcon icon="buy" size={64} style={{ marginBottom: 14 }} />
         <Text style={styles.eyebrow}>{t("tokenLaunch.eyebrow")}</Text>
@@ -129,7 +131,7 @@ export default function TokenLaunchNotify() {
           </>
         )}
       </View>
-    </PageSection>
+    </Frame>
   );
 }
 

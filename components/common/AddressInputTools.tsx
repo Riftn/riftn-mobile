@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import * as Clipboard from "expo-clipboard";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -95,7 +96,7 @@ function QrScanModal({ onClose, onScan }: { onClose: () => void; onScan: (data: 
   }, [permission, requestPermission]);
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <DarkPageModal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.scanner}>
         {permission?.granted ? (
           <CameraView
@@ -130,7 +131,7 @@ function QrScanModal({ onClose, onScan }: { onClose: () => void; onScan: (data: 
           <Icon name="X" size={22} color="#FFFFFF" />
         </Pressable>
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }
 

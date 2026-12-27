@@ -1,7 +1,6 @@
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import LoadErrorState from "../ui/LoadErrorState";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import PageContentSkeleton from "../common/PageContentSkeleton";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -43,6 +42,11 @@ const SEARCH_GAP = 8;
 
 const assetKey = (a: FreeAsset) => a.id;
 const GRID_CONTENT = { padding: 12 } as const;
+const TILE = { flex: 1 / 3, aspectRatio: 1, padding: 4 } as const;
+const TILE_FACE = { flex: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "hsla(0,0%,50%,0.12)" } as const;
+/** While a search runs: the same tiles, still empty, so the photos land in place. */
+const WAITING = Array.from({ length: 12 }, (_, i) => ({ id: `waiting-${i}` }) as FreeAsset);
+const waitingTile = () => <View style={TILE}><View style={TILE_FACE} /></View>;
 
 // Memoised: typing in the search box re-renders the sheet, and should not
 // re-render every thumbnail under it.
@@ -57,9 +61,9 @@ const FreeImageTile = React.memo(function FreeImageTile({ item, picking, onPick 
       disabled={!!picking}
       accessibilityRole="button"
       accessibilityLabel={item.title}
-      style={{ flex: 1 / 3, aspectRatio: 1, padding: 4, opacity: picking && picking !== item.id ? 0.5 : 1 }}
+      style={[TILE, { opacity: picking && picking !== item.id ? 0.5 : 1 }]}
     >
-      <View style={{ flex: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "hsla(0,0%,50%,0.12)" }}>
+      <View style={TILE_FACE}>
         <Image source={{ uri: item.thumbnailUrl }} style={{ flex: 1 }} contentFit="cover" />
         {picking === item.id && (
           <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "hsla(0,0%,0%,0.5)" }}>
@@ -85,8 +89,8 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
   const searchLabel = t("freeImages.search");
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
-  const [items, setItems] = useState<FreeAsset[]>([]);
-  const [loading, setLoading] = useState(false);
+  // null while a search runs, so the first frame never says "no photos".
+  const [items, setItems] = useState<FreeAsset[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const [picking, setPicking] = useState<string | null>(null);
@@ -103,7 +107,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
   useEffect(() => {
     if (!visible) return;
     const start = (initialQuery || "").replace(/https?:\/\/\S+/g, "").replace(/[#@]\S+/g, "").trim().split(/\s+/).slice(0, 4).join(" ");
-    setItems([]);
+    setItems(null);
     setQuery(start);
     setSubmitted(start || "nature");
   }, [visible, initialQuery]);
@@ -111,7 +115,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
   useEffect(() => {
     if (!visible || !submitted) return;
     const controller = new AbortController();
-    setLoading(true);
+    setItems(null);
     setFailed(false);
     const results = forArticleCover
       ? searchFreeCoverPhotos(submitted, controller.signal, true)
@@ -119,8 +123,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
         .then(result => result.items.filter(asset => /^image\/(jpeg|png|webp)/.test(asset.mimeType) || !asset.mimeType));
     results
       .then(photos => { if (!controller.signal.aborted) setItems(photos); })
-      .catch(() => { if (!controller.signal.aborted) { setItems([]); setFailed(true); } })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .catch(() => { if (!controller.signal.aborted) { setItems([]); setFailed(true); } });
     return () => controller.abort();
   }, [visible, submitted, forArticleCover, tries]);
 
@@ -200,20 +203,17 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
             </View>
             <Text style={[styles.searchNote, { color: themeColors.mutedForeground }]}>{t(forArticleCover ? "freeImages.coverNote" : "freeImages.note")}</Text>
           </View>
-          {loading ? (
-            <PageContentSkeleton section shape="grid" columns={3} count={12} />
-          ) : (
-            <FlatList
-              renderScrollComponent={(props) => <SheetScrollView {...props} />}
-              data={items}
-              keyExtractor={assetKey}
-              numColumns={3}
-              contentContainerStyle={GRID_CONTENT}
-              keyboardShouldPersistTaps="handled"
-              ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} /> : <Text style={{ textAlign: "center", marginTop: 40, color: themeColors.mutedForeground }}>{t("freeImages.empty")}</Text>}
-              renderItem={renderTile}
-            />
-          )}
+          <FlatList
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
+            data={items ?? WAITING}
+            keyExtractor={assetKey}
+            numColumns={3}
+            scrollEnabled={!!items}
+            contentContainerStyle={GRID_CONTENT}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={failed ? <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} /> : <Text style={{ textAlign: "center", marginTop: 40, color: themeColors.mutedForeground }}>{t("freeImages.empty")}</Text>}
+            renderItem={items ? renderTile : waitingTile}
+          />
           <KeyboardSpace />
         </DraggableSheet>
       </KeyboardAvoidingView>

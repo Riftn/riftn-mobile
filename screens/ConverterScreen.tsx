@@ -772,7 +772,7 @@ function ConverterSession() {
                 placeholder={reviewLoading ? '' : t('converter.reviewNamePlaceholder')}
                 placeholderTextColor="#71717a"
                 editable={!reviewLoading}
-                className="rounded-xl bg-theme-neutrals-900 px-3 h-11 text-theme-neutrals-50 text-sm"
+                className="rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 h-11 text-theme-neutrals-50 text-sm"
               />
             </View>
 
@@ -787,7 +787,7 @@ function ConverterSession() {
                 multiline
                 numberOfLines={5}
                 textAlignVertical="top"
-                className="rounded-xl bg-theme-neutrals-900 px-3 py-2 min-h-[96px] text-theme-neutrals-50 text-sm"
+                className="rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 py-2 min-h-[96px] text-theme-neutrals-50 text-sm"
               />
             </View>
 

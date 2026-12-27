@@ -21,7 +21,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Icon from "../ui/Icon";
-import GlassIndicator from "../ui/GlassIndicator";
+import PrimaryButton from "../ui/PrimaryButton";
 import CustomSwitch from "../ui/CustomSwitch";
 import { isSolanaChain, SOLANA_SPL_TOKENS } from "../../config/solana.constants";
 import { DIRECT_TIP_TOKENS } from "../../libs/direct-tip-tokens";
@@ -571,16 +571,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <TouchableOpacity onPress={cancelPpv} className="px-4 py-2">
               <Text className="text-theme-neutrals-400 text-sm">{t("common.cancel")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={confirmPpv}
-              disabled={previewInvalid}
-              accessibilityState={{ disabled: previewInvalid }}
-              className={`flex-row items-center px-4 py-2 rounded-xl overflow-hidden ${previewInvalid ? "opacity-50" : ""}`}
-            >
-              <GlassIndicator borderRadius={12} />
-              <Icon name="Check" size={16} color="#fff" />
-              <Text className="text-white text-sm ml-1">{t("common.confirm")}</Text>
-            </TouchableOpacity>
+            <PrimaryButton size="sm" icon="Check" title={t("common.confirm")} disabled={previewInvalid} onPress={confirmPpv} />
           </View>
         </View>
       </ExpandableSection>
@@ -717,16 +708,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <TouchableOpacity onPress={cancelBounty} className="px-4 py-2">
               <Text className="text-theme-neutrals-400 text-sm">{t("common.cancel")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              disabled={!bountyValid}
-              style={{ opacity: bountyValid ? 1 : 0.5 }}
-              onPress={confirmBounty}
-              className="flex-row items-center px-4 py-2 rounded-xl overflow-hidden"
-            >
-              <GlassIndicator borderRadius={12} />
-              <Icon name="Check" size={16} color="#fff" />
-              <Text className="text-white text-sm ml-1">{t("common.confirm")}</Text>
-            </TouchableOpacity>
+            <PrimaryButton size="sm" icon="Check" title={t("common.confirm")} disabled={!bountyValid} onPress={confirmBounty} />
           </View>
         </View>
       </ExpandableSection>
@@ -901,14 +883,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <TouchableOpacity onPress={cancelTokenGate} className="px-4 py-2">
               <Text className="text-theme-neutrals-400 text-sm">{t("common.cancel")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={confirmTokenGate}
-              className="flex-row items-center px-4 py-2 rounded-xl overflow-hidden"
-            >
-              <GlassIndicator borderRadius={12} />
-              <Icon name="Check" size={16} color="#fff" />
-              <Text className="text-white text-sm ml-1">{t("common.confirm")}</Text>
-            </TouchableOpacity>
+            <PrimaryButton size="sm" icon="Check" title={t("common.confirm")} onPress={confirmTokenGate} />
           </View>
         </View>
       </ExpandableSection>

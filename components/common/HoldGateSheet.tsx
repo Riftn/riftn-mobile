@@ -28,6 +28,7 @@ import { toastSuccess } from "../../libs/toast";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { markNftGateUnlocked, nftGateCollection, nftGateIdOf, readNftGateBalance } from "../../libs/nft-gate";
 import { ethersService } from "../../services/ethers.service";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 interface Props {
   visible: boolean;
@@ -67,14 +68,14 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
   const [buyOpen, setBuyOpen] = useState(false);
   const closedRef = useRef(false);
 
+  useOnOpen(visible, () => {
+    setChecking(false);
+    setChecked(false);
+    setNftShort(false);
+    setBuyOpen(false);
+  });
   useEffect(() => {
-    if (!visible) {
-      setChecking(false);
-      setChecked(false);
-      setNftShort(false);
-      setBuyOpen(false);
-      closedRef.current = false;
-    }
+    if (!visible) closedRef.current = false;
   }, [visible]);
 
   // After a refresh, the gate is read again from the fresh balances.

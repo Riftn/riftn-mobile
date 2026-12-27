@@ -31,7 +31,7 @@ export function DhbListingSoon({ showSymbol = true }: { showSymbol?: boolean }) 
           </View>
           <View style={styles.actions}>
             {actions.map(({ key, label }) => (
-              <KitButton key={key} label={label} variant={detail === key ? "primary" : "quiet"}
+              <KitButton key={key} label={label} selected={detail === key}
                 onPress={() => setDetail(current => current === key ? null : key)} />
             ))}
           </View>

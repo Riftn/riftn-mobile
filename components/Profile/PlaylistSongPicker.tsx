@@ -71,7 +71,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
         <View style={styles.cover}>
           {cover
             ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" />
-            : <Icon name="Music" size={18} color="hsla(0,0%,100%,0.55)" />}
+            : <Icon name="Music" size={18} color="rgba(255,255,255,0.55)" />}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.title} numberOfLines={1}>{item.name || "—"}</Text>
@@ -105,7 +105,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
           value={search}
           onChangeText={setSearch}
           placeholder={t("bookmarks.playlist.searchSongs", { defaultValue: "Search songs, music videos or artists" })}
-          placeholderTextColor="hsla(0,0%,100%,0.45)"
+          placeholderTextColor="rgba(255,255,255,0.45)"
           autoCorrect={false}
           style={styles.input}
         />
@@ -133,19 +133,19 @@ const styles = StyleSheet.create({
   sheet: { padding: 16, gap: 10 },
   heading: { color: "#F9FBFF", fontSize: 18, fontWeight: "600" },
   input: {
-    color: "#F9FBFF", borderColor: "hsla(0,0%,100%,0.18)", borderWidth: 1, borderRadius: 12,
+    color: "#F9FBFF", borderColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderRadius: 12,
     paddingHorizontal: 12, height: 42, fontSize: 14,
   },
   empty: { textAlign: "center", paddingVertical: 40 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   cover: {
     width: 44, height: 44, borderRadius: 9, overflow: "hidden",
-    backgroundColor: "hsla(0,0%,100%,0.08)", alignItems: "center", justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center",
   },
   title: { color: "#F9FBFF", fontSize: 14, fontWeight: "500" },
-  sub: { color: "hsla(0,0%,100%,0.6)", fontSize: 12 },
+  sub: { color: "rgba(255,255,255,0.6)", fontSize: 12 },
   addCircle: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: "hsla(0,0%,100%,0.2)",
+    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)",
     alignItems: "center", justifyContent: "center",
   },
 });

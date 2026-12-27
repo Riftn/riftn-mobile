@@ -194,7 +194,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
           ))}
         </View>
 
-        <View className="mt-3 mb-6 bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden">
+        <View className="mt-3 mb-6">
           {isLoading ? (
             <PageContentSkeleton section count={3} style={{ paddingVertical: 8 }} />
           ) : failed ? (
@@ -206,7 +206,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
             </View>
           ) : (
             filters.map((filter) => (
-              <View key={filter.id} className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
+              <View key={filter.id} className="py-3 border-b border-white/[0.06] flex-row items-center">
                 <View className="flex-1 min-w-0 mr-3">
                   <Text className="text-white text-sm font-medium" numberOfLines={1}>{filter.phrase}</Text>
                   <Text className="text-theme-neutrals-400 text-[11px] mt-0.5" numberOfLines={1}>{summaries.get(filter.id)}</Text>

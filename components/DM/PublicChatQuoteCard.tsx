@@ -54,7 +54,7 @@ export default function PublicChatQuoteCard({ quote, text, isMine, onLongPress, 
         <Avatar uri={quote.authorAvatar ? getAvatarUrl(quote.authorAvatar, 20) : undefined} size={20} name={name} />
         <Text numberOfLines={1} className={`flex-shrink text-[13px] font-semibold ${ink}`}>{name}</Text>
       </View>
-      <View style={{ borderLeftWidth: 2, borderLeftColor: "hsla(0, 0%, 100%, 0.25)", paddingLeft: 10 }}>
+      <View style={{ borderLeftWidth: 2, borderLeftColor: isMine ? "hsla(0, 0%, 100%, 0.25)" : "rgba(255,255,255,0.25)", paddingLeft: 10 }}>
         {!!quote.mediaUrl && (
           <SmartImage
             source={{ uri: quote.mediaUrl }}
@@ -74,7 +74,7 @@ export default function PublicChatQuoteCard({ quote, text, isMine, onLongPress, 
         hitSlop={6}
         style={({ pressed }) => ({ alignSelf: "flex-start", opacity: pressed ? 0.85 : 1 })}
       >
-        <View style={{ height: 28, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: "hsla(0, 0%, 100%, 0.08)" }}>
+        <View style={{ height: 28, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: isMine ? "hsla(0, 0%, 100%, 0.08)" : "rgba(255,255,255,0.08)" }}>
           <Icon name="MessageCircle" size={14} color={isMine ? "hsla(0, 0%, 100%, 0.8)" : "#A6A9AC"} />
           <Text className={`text-[12px] font-medium ${isMine ? "text-white/80" : "text-theme-neutrals-300"}`}>
             {t("publicQuote.from", { defaultValue: "From public chat" })}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { WebView } from "react-native-webview";
@@ -79,7 +80,7 @@ export default function RequestVideoEditor({ file, onClose, onSave }: {
   }
 
   return (
-    <Modal visible onRequestClose={onClose}>
+    <DarkPageModal visible onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: "hsla(225, 11%, 7%, 1)", paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }}>
         {failed ? <Pressable onPress={onClose} style={{ padding: 24 }}>
           <Text style={{ color: "white" }}>{labels.error} · {labels.cancel}</Text>
@@ -89,6 +90,6 @@ export default function RequestVideoEditor({ file, onClose, onSave }: {
             onError={() => setFailed(true)} onContentProcessDidTerminate={() => setFailed(true)}
             onRenderProcessGone={() => setFailed(true)} />}
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }

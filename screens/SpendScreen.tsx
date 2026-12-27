@@ -130,7 +130,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
             <View style={styles.stack}>
               <Text className="text-theme-neutrals-300" style={styles.meta}>{t('games.spend.invitee')}</Text>
               <TextInput
-                className="bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.input}
+                className="border border-theme-neutrals-700 bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.input}
                 accessibilityLabel={t('games.spend.invitee')} placeholder={t('games.spend.usernamePlaceholder')} placeholderTextColor="#82828a"
                 value={opponent} onChangeText={setOpponent} autoCapitalize="none" autoCorrect={false}
               />
@@ -304,7 +304,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
             ) : (
               <>
                 <Text className="text-theme-neutrals-100" style={styles.strong}>{t('games.spend.prompt', { amount: spendMoney(game.amount) })}</Text>
-                <TextInput className="bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.input}
+                <TextInput className="border border-theme-neutrals-700 bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.input}
                   accessibilityLabel={t('games.spend.prompt', { amount: spendMoney(game.amount) })}
                   maxLength={game.maxChars} value={text} onChangeText={setText} onSubmitEditing={buy} returnKeyType="send" />
                 <View style={styles.row}>

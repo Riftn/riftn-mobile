@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   label: { color: "rgba(255,255,255,0.7)", fontSize: 12 },
   hint: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
   bad: { color: "#FCA5A5" },
-  input: { color: "#FFFFFF", fontSize: 14, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.3)", paddingHorizontal: 12, paddingVertical: 8 },
+  input: { color: "#FFFFFF", fontSize: 14, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 12, paddingVertical: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 12, height: 30, justifyContent: "center", borderRadius: 8, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
   chipActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },

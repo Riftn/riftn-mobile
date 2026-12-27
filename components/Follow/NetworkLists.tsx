@@ -20,6 +20,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { useKitColors } from "../page/PageKit";
 import ListBroadcastSheet from "./ListBroadcastSheet";
 import type { BroadcastKind } from "../../libs/list-broadcast";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import NameBadge from "../common/NameBadge";
 import EmptyArt from "../ui/EmptyArt";
 
@@ -119,6 +120,7 @@ export default function NetworkLists({
     if (openId && !open) setOpenId(null);
   }, [openId, open]);
 
+  useOnOpen(!!open, () => { setMembers([]); setError(false); setLoading(!!open?.members.length); });
   const memberKey = open ? open.members.join(",") : "";
   useEffect(() => {
     if (!open) return;

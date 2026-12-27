@@ -39,6 +39,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { formatNumber } from "../../libs/numbers.util";
+import { formatCount } from "../../libs/format-count";
 import TipPayWith from "./TipPayWith";
 import { TIP_CHAIN_NAMES, type TipFundingSource } from "../../libs/tip-funding";
 import { DHB_PEG_USD, MIN_DIRECT_TIP, directTipToken, giftCostInDollars } from "../../libs/direct-tip-tokens";
@@ -559,13 +560,11 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     </Text>
                   )}
                 </View>
-                <Text
-                  className={`text-[11px] ${
-                    overLimit ? "text-white/80" : "text-white/40"
-                  }`}
-                >
-                  {t("tip.max", { amount: limitTip }) as string}
-                </Text>
+                {overLimit ? (
+                  <Text className="text-[11px] text-white/80">
+                    {t("tip.max", { amount: formatCount(limitTip) }) as string}
+                  </Text>
+                ) : null}
               </View>
 
               {/* Tip-to-speech. Optional: an empty box is exactly the gift it

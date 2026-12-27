@@ -226,8 +226,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
         scrollable
       >
         <View style={styles.sheet}>
-          <Text style={authText.modalTitle}>{t("auth.importWallet")}</Text>
-          <Text style={[authText.caption, { marginTop: 8, marginBottom: 20 }]}>{t("auth.importSecretPlaceholder")}</Text>
+          <Text style={[authText.modalTitle, { marginBottom: 20 }]}>{t("auth.importWallet")}</Text>
 
           <AuthField
             label={t("walletSetup.recoveryPhraseLabel")}

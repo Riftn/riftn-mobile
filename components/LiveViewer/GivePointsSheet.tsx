@@ -6,7 +6,7 @@
  * handle).
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
@@ -91,7 +91,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               autoCorrect={false}
               placeholder="@username"
               placeholderTextColor="#71717A"
-              className="bg-theme-neutrals-800 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
             />
           </View>
         ) : null}
@@ -102,10 +102,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
             {QUICK_AMOUNTS.filter((n) => n <= dailyCap).map((n) => {
               const on = amount === n;
               return (
-                <TouchableOpacity key={n} onPress={() => setAmount(n)} accessibilityRole="button" accessibilityState={{ selected: on }} style={styles.chip}>
-                  {/* Fills on an inner View: a Touchable's own fill is repainted as the theme's control material. */}
-                  <View pointerEvents="none" className="bg-theme-neutrals-800" style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />
-                  {on ? <View pointerEvents="none" style={styles.ring} /> : null}
+                <TouchableOpacity key={n} onPress={() => setAmount(n)} accessibilityRole="button" accessibilityState={{ selected: on }} className="flex-row items-center rounded-lg border border-white/10 bg-white/5 px-3 py-2" style={{ gap: 4 }}>
                   <PointsIcon size={12} color="#E4E4E7" />
                   <Text className="text-theme-neutrals-100 text-sm">{formatCount(n)}</Text>
                 </TouchableOpacity>
@@ -117,7 +114,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               keyboardType="number-pad"
               maxLength={6}
               accessibilityLabel={t("livePoints.give.howMany")}
-              className="bg-theme-neutrals-800 text-theme-neutrals-100 rounded-xl px-3 text-[15px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-3 text-[15px]"
               style={{ width: 84, height: 36 }}
             />
           </View>
@@ -138,8 +135,3 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
     </GlassModal>
   );
 }
-
-const styles = StyleSheet.create({
-  chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
-  ring: { ...StyleSheet.absoluteFillObject, borderRadius: 10, borderWidth: 2, borderColor: "#F4F4F5" },
-});

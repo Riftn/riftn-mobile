@@ -50,6 +50,7 @@ import { useLivePaused } from "../../hooks/useLivePaused";
 import { isOfflineNow, onBackOnline } from "../../libs/network-online";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import Avatar from "../common/Avatar";
+import { DrawnVideoView } from "../common/DrawnVideoView";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useUser } from "../../context/AuthContext";
 import { useWebSocket } from "../../context/WebSocketContext";
@@ -475,7 +476,7 @@ function CornerWindow({ entry, player, playing, ready, aspect, whep, onPicture, 
                   <Avatar uri={entry.avatar} size={40} name={entry.host} />
                 </View>
               ) : null}
-              <VideoView
+              <DrawnVideoView
                 ref={viewRef}
                 player={player}
                 style={StyleSheet.absoluteFill}

@@ -2,8 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import {
   ActivityIndicator,
   FlatList,
-  Modal,
-  Pressable,
+    Pressable,
   StyleSheet,
   Text,
   View,
@@ -11,6 +10,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { Haptics } from "../../libs/haptics";
@@ -262,7 +262,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
   const canSave = !saving && !(sel === POST_BG_PHOTO_ID && !photoSrc);
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={closePostBgPicker} statusBarTranslucent>
+    <DarkPageModal visible transparent animationType="slide" onRequestClose={closePostBgPicker} statusBarTranslucent>
       <ProfilePostBgArtContext.Provider value={avatar && /^https?:/.test(avatar) ? avatar : null}>
       <View className="dark-surface" style={[styles.panel, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
         <View style={styles.top}>
@@ -399,7 +399,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
         />
       </View>
       </ProfilePostBgArtContext.Provider>
-    </Modal>
+    </DarkPageModal>
   );
 }
 

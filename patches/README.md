@@ -106,3 +106,8 @@ anything was animating (a loading shape, a playing post) the removal ran first.
 The page went empty at once and Back showed a blank screen until the page
 underneath arrived. It is the library's own fix from 4.31.0. Native, so it
 needs a store build. Drop it when react-native-screens reaches 4.31.
+
+`@react-native-community+slider+5.1.2.patch` gives a slider its full width on
+the first frame (JavaScript only). The library measures its holder first and
+draws the track 0 wide until then, so every slider opened with its thumb at the
+left edge and jumped to its value. Recreate it when the slider is upgraded.

@@ -91,6 +91,7 @@ import { copyMessageMedia, type CopyMediaKind } from "../../libs/copyMessageMedi
 
 import { listenToPost } from '../../libs/post-listen';
 import { stripSoundtrackTag } from "../../libs/parseSoundtrack";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 export interface PostOptionsMenuProps {
   canListen?: boolean;
@@ -869,7 +870,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
    * the app already sends: tag follows, Not interested, muted words.
    */
   const [whyOpen, setWhyOpen] = useState(false);
-  useEffect(() => { if (!visible) setWhyOpen(false); }, [visible]);
+  useOnOpen(visible, () => setWhyOpen(false));
   const { data: followedTags = [] } = useQuery({
     queryKey: FOLLOWED_TAGS_KEY,
     queryFn: getFollowedTags,

@@ -28,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const SETTINGS_TAB_BAR_ROOM = 96;
 import { useAppTheme } from '../../context/ThemeContext';
 import { CardFrost, useCardFrost, type FrostPlacer } from '../theme/CardFrost';
+import { OnPaneContext } from '../page/openPage';
 
 import {
   cancelPendingSettingsReveal,
@@ -113,7 +114,9 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
       >
         {frosted ? <CardFrost page placer={frost} radius={Number(bento.borderRadius ?? 16)} tint={bento.backgroundColor} /> : null}
         <InSettingsBento.Provider value>
-          <PanelContentRef.Provider value={contentRef}>{children}</PanelContentRef.Provider>
+          <OnPaneContext.Provider value={!!skin}>
+            <PanelContentRef.Provider value={contentRef}>{children}</PanelContentRef.Provider>
+          </OnPaneContext.Provider>
         </InSettingsBento.Provider>
       </View>
     </ScrollView>

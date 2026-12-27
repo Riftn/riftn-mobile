@@ -62,12 +62,12 @@ function AttachAction({
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      className="flex-row items-center px-5 py-3.5"
+      className="flex-row items-center px-5 h-12"
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">
-        <Icon name={icon} size={18} color="#D4D4D8" />
+      <View className="mr-3 w-6 items-center">
+        <Icon name={icon} size={20} color="#D4D4D8" />
       </View>
       <Text className="text-white text-[15px] font-medium">{label}</Text>
     </TouchableOpacity>

@@ -79,7 +79,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
             />
           ) : (
             <View
-              className="items-center justify-center bg-theme-neutrals-800"
+              className="items-center justify-center bg-white/10"
               style={{ width: 34, height: 34, borderRadius: 5 }}
             >
               <Ionicons name="people" size={16} color="#9CA3AF" />
@@ -112,7 +112,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
       maxHeight="65%"
       blurIntensity={40}
     >
-      <View style={{ height: drawerHeight }}>
+      <View style={{ maxHeight: drawerHeight, flexShrink: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
           <Text className="text-white text-lg font-bold">{t("upload.community")}</Text>
           <TouchableOpacity onPress={onClose} hitSlop={14}>

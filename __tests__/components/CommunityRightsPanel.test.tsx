@@ -10,6 +10,7 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (styles: unknown) => styles, flatten: (style: unknown) => style },
   View: 'View', Text: 'Text', TouchableOpacity: 'View',
 }));
+jest.mock('../../components/ui/Icon', () => ({ __esModule: true, default: 'Icon' }));
 jest.mock('../../config/storefront', () => ({ IS_APP_STORE_BUILD: false }));
 jest.mock('../../i18n/copy', () => ({ translateCopy: (_key: string, opt: { defaultValue: string }) => opt.defaultValue }));
 jest.mock('react-i18next', () => ({

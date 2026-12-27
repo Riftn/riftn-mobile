@@ -42,7 +42,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
               <View className="px-4 pb-1 pt-4"><BuyTokensHeader onClose={onClose} /></View>
               {visible && <PeerEstimate appTokens onCredited={delivered} atLeast={atLeast} />}
             </>
-          ) : <TokenLaunchNotify />}
+          ) : <TokenLaunchNotify inSheet />}
         </View>
       </GlassModal>
     );

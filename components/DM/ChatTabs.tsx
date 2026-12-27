@@ -14,6 +14,7 @@ import { onAccent } from "../../theme/scrollerColors";
 import { MAX_CHAT_TAB_NAME } from "../../services/dm/dm.api";
 import type { ChatTabView } from "../../hooks/useChatTabs";
 import SheetModal from "../ui/SheetModal";
+import { useRiseFocus } from "../../hooks/useRiseFocus";
 import { DrawerSurface } from "../ui/SheetGlass";
 import KeyboardSpace from "../ui/KeyboardSpace";
 
@@ -176,11 +177,11 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
 }
 
 /** A bottom sheet over everything. */
-function Sheet({ visible, title, onClose, children, footer }: { visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
+function Sheet({ visible, title, onClose, onRise, children, footer }: { visible: boolean; title?: string; onClose: () => void; onRise?: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   return (
-    <SheetModal visible={visible} onRequestClose={onClose}>
+    <SheetModal visible={visible} onRequestClose={onClose} onRise={onRise}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} />
         <View style={{ maxHeight: "88%", overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: Math.max(14, insets.bottom) }}>
@@ -238,6 +239,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
 }) {
   const { t } = useTranslation();
   const editing = !!initial?.id;
+  const { field, onRise, autoFocus } = useRiseFocus();
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState("");
   const [chats, setChats] = useState<string[]>([]);
@@ -262,6 +264,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
       visible={visible}
       title={editing ? t("chatTabs.editTab", { defaultValue: "Edit tab" }) : t("chatTabs.new", { defaultValue: "New tab" })}
       onClose={onClose}
+      onRise={editing ? undefined : onRise}
       footer={(
         <>
           {editing && onDelete && <Btn kind="red" flex={false} onPress={onDelete} testID="chat-tab-delete"><Icon name="Trash2" size={16} color="#fca5a5" /></Btn>}
@@ -277,11 +280,12 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
           {emoji ? <Text style={{ fontSize: 17 }}>{emoji}</Text> : <Icon name="Plus" size={15} color="#A1A1AA" />}
         </TouchableOpacity>
         <TextInput
+          ref={field}
           testID="chat-tab-name"
           value={name}
           onChangeText={setName}
           maxLength={MAX_CHAT_TAB_NAME}
-          autoFocus={!editing}
+          autoFocus={!editing && autoFocus}
           onSubmitEditing={save}
           returnKeyType="done"
           placeholder={t("chatTabs.namePlaceholder", { defaultValue: "Tab name" })}

@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'hsla(0, 0%, 100%, 0.12)',
-    backgroundColor: 'hsla(0, 0%, 100%, 0.05)',
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
 });

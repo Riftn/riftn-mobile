@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { FullWindowOverlay } from "react-native-screens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,7 @@ const videoView = () => (Platform.OS === "android" ? RtcTextureView : RtcSurface
 /** Above everything on iPhone, sheets included. Android's own dialog window does the same. */
 function Cover({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
   if (Platform.OS === "ios") return <FullWindowOverlay>{children}</FullWindowOverlay>;
-  return <Modal visible statusBarTranslucent animationType="fade" onRequestClose={onBack}>{children}</Modal>;
+  return <DarkPageModal statusBarTranslucent animationType="fade" onRequestClose={onBack}>{children}</DarkPageModal>;
 }
 
 function Face({ wallet, size }: { wallet: string; size: number }) {

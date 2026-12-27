@@ -222,7 +222,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                     onFocus={searchMaterial.onFocus}
                     onBlur={searchMaterial.onBlur}
                     autoCorrect={false}
-                    className="h-11 px-3 mb-2 rounded-lg bg-theme-neutrals-800 text-theme-neutrals-100"
+                    className="h-11 px-3 mb-2 rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 text-theme-neutrals-100"
                   />
                   {loading ? (
                     <View style={{ flexDirection: "row", flexWrap: "wrap" }}>

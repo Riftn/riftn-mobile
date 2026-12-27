@@ -812,7 +812,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
             keyboardDismissMode="interactive"
           >
             {/* Each tab fades in where the last one was: nothing jumps. */}
-            <Reanimated.View key={tab} entering={FadeIn.duration(160)}>
+            <Reanimated.View key={tab} entering={FadeIn.duration(160).withInitialValues({ opacity: 0.45 })}>
               {tab === "post" ? postTab : tab === "audience" ? audienceTab : settingsTab}
             </Reanimated.View>
           </SheetScrollView>

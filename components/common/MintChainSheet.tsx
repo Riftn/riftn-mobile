@@ -33,7 +33,7 @@ const tokens = (n: number, symbol: string) =>
 
 type T = TFunction;
 
-export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t: T) {
+export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t: T): { primary: string; secondary: string; amount?: string } | null {
   if (sponsored) {
     if (!quote.chargeable || !(quote.amount > 0)) {
       return { primary: t("mintChain.free", { defaultValue: "Free" }), secondary: t("mintChain.gasCovered", { defaultValue: "Gas covered by Riftn" }) };
@@ -42,14 +42,16 @@ export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t:
     return {
       primary: tokens(quote.amount, quote.symbol),
       secondary: dollars
-        ? t("mintChain.feeIncludesGas", { defaultValue: "≈ {{usd}}, gas included", usd: dollars })
+        ? t("mintChain.feeIncludesGas", { defaultValue: "≈ {{usd}}, gas included", usd: dollars }).replace(/≈\s*(?=<)/, "")
         : t("mintChain.gasIncluded", { defaultValue: "Gas included" }),
     };
   }
   const dollars = usd(quote.gasCostUsd);
   if (!dollars) return null;
   return {
-    primary: t("mintChain.gasOnly", { defaultValue: "≈ {{usd}} gas", usd: dollars }),
+    // "≈ < $0.01" says it twice.
+    primary: t("mintChain.gasOnly", { defaultValue: "≈ {{usd}} gas", usd: dollars }).replace(/≈\s*(?=<)/, ""),
+    amount: quote.gasCost != null && quote.gasSymbol ? tokens(quote.gasCost, quote.gasSymbol) : undefined,
     secondary: quote.gasCost != null && quote.gasSymbol
       ? t("mintChain.paidFromWallet", { defaultValue: "{{amount}} from your wallet", amount: tokens(quote.gasCost, quote.gasSymbol) })
       : t("mintChain.paidFromWalletPlain", { defaultValue: "Paid from your wallet" }),
@@ -121,6 +123,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         <View style={{ gap: 4 }}>
           <Text className="text-white text-lg font-semibold">{title ?? t("mintChain.title", { defaultValue: "Mint post" })}</Text>
           <Text className="text-white/50 text-sm">
+            {sponsored ? "" : `${t("mintChain.paidFromWalletPlain", { defaultValue: "Paid from your wallet" })}. `}
             {t("mintChain.subtitle", { defaultValue: "Prices are live and update every minute." })}
           </Text>
         </View>
@@ -157,7 +160,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
                   ) : cost ? (
                     <>
                       <Text className="text-white text-sm font-semibold">{cost.primary}</Text>
-                      <Text className="text-white/50 text-xs">{cost.secondary}</Text>
+                      <Text className="text-white/50 text-xs">{cost.amount ?? cost.secondary}</Text>
                     </>
                   ) : (
                     <Text className="text-white/40 text-xs">{t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>

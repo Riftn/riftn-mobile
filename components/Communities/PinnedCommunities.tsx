@@ -45,6 +45,7 @@ import { LATE_ROW_HOLD_MS, useRouteBusy } from "../../context/RouteBusyContext";
 import LateArrival from "../common/LateArrival";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import SheetModal from "../ui/SheetModal";
 
 const MAX_PINS = 3;
@@ -324,6 +325,7 @@ function PinPickerModal({
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  useOnOpen(visible && !!walletAddress, () => { setLoading(true); setFailed(false); });
   useEffect(() => {
     if (!visible || !walletAddress) return;
     let cancelled = false;

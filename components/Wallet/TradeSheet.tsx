@@ -60,7 +60,7 @@ export default function TradeSheet(props: TradeSheetProps) {
     return (
       <GlassModal visible={props.visible} onClose={props.onClose} presentation="bottom" maxHeight="90%" scrollable>
         <View className="pb-6">
-          <TokenLaunchNotify />
+          <TokenLaunchNotify inSheet />
         </View>
       </GlassModal>
     );

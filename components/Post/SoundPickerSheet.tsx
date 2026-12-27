@@ -126,6 +126,7 @@ export function waveFor(seed: string, count: number): number[] {
 
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import { DrawerSurface, GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import KeyboardSpace, { useKeyboardSpace } from "../ui/KeyboardSpace";
@@ -258,17 +259,21 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   // The box is emptied on every open, so the search that goes with it is too.
   // Done while rendering: the first-page load below then asks for the right
   // list straight away instead of the last search first and this one 400 ms on.
-  const [wasVisible, setWasVisible] = useState(visible);
-  if (wasVisible !== visible) {
-    setWasVisible(visible);
-    if (visible) setDebouncedSearch("");
-  }
   const [results, setResults] = useState<SoundCandidate[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [heightPct, setHeightPct] = useState(initialPicked ? MAX_PCT : MIN_PCT);
   const [next, setNext] = useState<number | undefined>(undefined);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [picked, setPicked] = useState<PickedSound | null>(initialPicked ?? null);
+  useOnOpen(visible, () => {
+    setDebouncedSearch("");
+    setResults([]);
+    setFailed(false);
+    setLoading(true);
+    setPicked(initialPicked ?? null);
+    setHeightPct(initialPicked ? MAX_PCT : MIN_PCT);
+  });
   const [start, setStart] = useState(initialPicked ? 42 : 0);
   const [length, setLength] = useState<number>(30);
   /** Where a free part ends (profile song); fitted to the song when drawn. */
@@ -285,20 +290,14 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   const previewPlayer = useAudioPlayer(null);
   const previewUrl = useRef<string | null>(null);
 
-  const [heightPct, setHeightPct] = useState(initialPicked ? MAX_PCT : MIN_PCT);
   const heightAnim = useSharedValue(initialPicked ? MAX_PCT : MIN_PCT);
 
   // Reset on open
   useEffect(() => {
-    if (visible) {
-      setHeightPct(initialPicked ? MAX_PCT : MIN_PCT);
-      setSearchText.initialize("");
-      setResults([]);
-      setNext(undefined);
-    } else {
-      setPicked(initialPicked ?? null);
-    }
-  }, [visible, setSearchText, initialPicked]);
+    if (!visible) return;
+    setSearchText.initialize("");
+    setNext(undefined);
+  }, [visible, setSearchText]);
 
   useEffect(() => {
     heightAnim.value = withTiming(heightPct, { duration: 150 });

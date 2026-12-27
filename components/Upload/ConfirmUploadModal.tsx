@@ -1,9 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
-import GlassIndicator from "../ui/GlassIndicator";
+import { View, Text, ActivityIndicator } from "react-native";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
 
 export type UploadStage =
   | "idle"
@@ -63,35 +63,14 @@ const ConfirmUploadModal: React.FC<Props> = ({
       <View className="p-4">
         <Text className="text-white font-bold text-lg mb-2">{title ?? t("common.confirm")}</Text>
         <Text className="text-theme-neutrals-300 text-sm">{confirmText}</Text>
-        <View className="flex-row justify-end mt-4">
-          <TouchableOpacity
+        <View className="flex-row justify-end mt-4" style={{ gap: 8 }}>
+          <KitButton variant="quiet" label={t("common.cancel")} disabled={busy} onPress={onClose} />
+          <KitButton
+            label={busy ? stageLabel(stage, t) : t("common.continue")}
+            icon={busy ? <ActivityIndicator size="small" /> : undefined}
             disabled={busy}
-            onPress={onClose}
-            className={`px-4 py-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 mr-2 ${
-              busy ? "opacity-50" : ""
-            }`}
-          >
-            <Text className="text-white">{t("common.cancel")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-              disabled={busy}
-              onPress={onConfirm}
-              className={`px-4 py-3 rounded-xl overflow-hidden ${
-                busy ? "opacity-50" : ""
-              }`}
-            >
-              <GlassIndicator borderRadius={24} />
-              {busy ? (
-                <View className="flex-row items-center">
-                  <ActivityIndicator color="#FFFFFF" size="small" />
-                  <Text className="text-white font-semibold ml-2">
-                    {stageLabel(stage, t)}
-                  </Text>
-                </View>
-              ) : (
-                <Text className="text-white font-semibold">{t("common.continue")}</Text>
-              )}
-            </TouchableOpacity>
+            onPress={onConfirm}
+          />
         </View>
       </View>
     </GlassModal>

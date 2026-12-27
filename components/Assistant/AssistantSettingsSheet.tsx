@@ -71,7 +71,7 @@ interface RowProps {
 
 const OptionRow: React.FC<RowProps> = ({ name, description, selected, onPress }) => (
   <TouchableOpacity
-    style={[s.row, selected && s.rowSelected]}
+    style={s.row}
     onPress={onPress}
     activeOpacity={0.75}
     accessibilityRole="button"
@@ -317,7 +317,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
-  rowSelected: { backgroundColor: 'rgba(255,255,255,0.07)' },
   rowName: { color: '#F9FBFF', fontSize: 14, fontWeight: '500' },
   rowDesc: { color: '#6F7174', fontSize: 11, marginTop: 2 },
   toggleRow: {

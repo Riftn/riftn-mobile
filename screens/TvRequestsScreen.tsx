@@ -14,7 +14,8 @@ import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
 import { PageEmpty } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
-import GlassIndicator, { GLASS_SHADOW } from '../components/ui/GlassIndicator';
+import { GLASS_SHADOW } from '../components/ui/GlassIndicator';
+import { KitButton } from '../components/page/PageKit';
 import GlassTipSheet from '../components/Tip/GlassTipSheet';
 import { formatCompactNumber, toastError, toastSuccess } from '../libs';
 import { useFocusedInterval } from '../hooks/useFocusedInterval';
@@ -236,34 +237,14 @@ const RequestCard = React.memo<{
         </View>
 
         <View className="flex-row gap-2">
-          <TouchableOpacity
+          <KitButton
+            style={{ flex: 1 }}
+            label={t('tv.reviewAndApprove')}
+            icon={busy ? <ActivityIndicator size="small" /> : undefined}
+            disabled={busy}
             onPress={onApprove}
-            disabled={busy}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            className="flex-1 rounded-xl overflow-hidden"
-            style={{ opacity: busy ? 0.5 : 1 }}
-          >
-            <View className="px-4 py-3 rounded-xl items-center overflow-hidden" style={GLASS_SHADOW}>
-              <GlassIndicator borderRadius={12} />
-              <Text className="text-white text-sm font-semibold">{t('tv.reviewAndApprove')}</Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={onDecline}
-            disabled={busy}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            className="px-4 py-3 rounded-xl border border-theme-neutrals-700 items-center justify-center"
-            style={{ opacity: busy ? 0.5 : 1 }}
-          >
-            {busy ? (
-              <ActivityIndicator size="small" color="#F4F4F5" />
-            ) : (
-              <Text className="text-theme-neutrals-300 text-sm font-semibold">{t('settings.decline')}</Text>
-            )}
-          </TouchableOpacity>
+          />
+          <KitButton variant="quiet" label={t('settings.decline')} disabled={busy} onPress={onDecline} />
         </View>
       </ThemePanel>
     </View>

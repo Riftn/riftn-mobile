@@ -102,7 +102,7 @@ function Writing({ player }: { player: GamePlayer | null | undefined }) {
   return (
     <View style={[styles.line, { alignSelf: 'flex-start' }]} accessibilityLabel={t('games.gratitude.writing')}>
       <Avatar uri={player?.avatarImageUrl} size={26} name="A" />
-      <View style={[styles.bubble, styles.dots, { backgroundColor: 'hsla(0, 0%, 100%, 0.06)' }]}>
+      <View style={[styles.bubble, styles.dots, { backgroundColor: 'rgba(255,255,255,0.06)' }]}>
         {dots.map((v, i) => (
           <Animated.View key={i} style={[styles.dot, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0.3, 1], outputRange: [0, -3] }) }] }]} />
         ))}
@@ -309,7 +309,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               <View key={line.n} style={[styles.line, mine ? { alignSelf: 'flex-end', flexDirection: 'row-reverse' } : { alignSelf: 'flex-start' }]}>
                 <Avatar uri={author?.avatarImageUrl} size={26} name={nameOf(author).replace('@', '')} />
                 <View style={{ flexShrink: 1 }}>
-                  <View style={[styles.bubble, { backgroundColor: mine ? `rgba(${accent},0.22)` : 'hsla(0, 0%, 100%, 0.06)' }]}>
+                  <View style={[styles.bubble, { backgroundColor: mine ? `rgba(${accent},0.22)` : 'rgba(255,255,255,0.06)' }]}>
                     <Text style={styles.lineMeta}>#{line.n} · {mine ? t('games.gratitude.you') : labels.who(game, author, wallet)}</Text>
                     <Text className="text-theme-neutrals-100" style={styles.lineText}>{line.text}</Text>
                   </View>
@@ -591,12 +591,12 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
   actionLabel: { fontSize: 12, fontWeight: '600' },
   line: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, maxWidth: '88%' },
-  bubble: { borderRadius: 18, paddingHorizontal: 13, paddingVertical: 10, borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.08)' },
+  bubble: { borderRadius: 18, paddingHorizontal: 13, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   lineMeta: { color: SOFT, fontSize: 11, fontWeight: '500' },
   lineText: { fontSize: 15, lineHeight: 20, marginTop: 2 },
-  hint: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: 'hsla(0, 0%, 100%, 0.05)' },
+  hint: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: 'rgba(255,255,255,0.05)' },
   hintText: { color: '#E4E4E7', fontSize: 13, lineHeight: 18 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderRadius: 24, paddingLeft: 14, padding: 6, backgroundColor: 'hsla(0, 0%, 100%, 0.06)', borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.1)' },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderRadius: 24, paddingLeft: 14, padding: 6, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   input: { flex: 1, minHeight: 38, maxHeight: 120, paddingVertical: 9, fontSize: 15, color: INK },
   send: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: INK },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 38 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D4D4D8' },
   rule: { flexDirection: 'row', gap: 10, paddingVertical: 4 },
-  ruleNum: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(0, 0%, 100%, 0.1)' },
+  ruleNum: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },
   ruleNumText: { color: INK, fontSize: 11, fontWeight: '700' },
   ruleText: { flex: 1, color: '#D4D4D8', fontSize: 13, lineHeight: 18 },
 });

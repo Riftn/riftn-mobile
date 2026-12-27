@@ -36,6 +36,9 @@ interface ArticleEditorProps {
   onAddImages: () => void;
   /** Pictures still uploading. */
   uploadingImages: number;
+  /** A field took or let go of the cursor: the options under the article make room. */
+  onFocus: () => void;
+  onBlur: () => void;
 }
 
 type Tool = { key: string; icon?: IconName; glyph?: string; before: string; after: string; placeholder: string; block: boolean };
@@ -92,6 +95,8 @@ export default function ArticleEditor(p: ArticleEditorProps) {
       <PrimaryButton title={t('freeImages.title')} icon="Image" onPress={p.onOpenFreeImages} style={s.freeImages} hitSlop={2} />
 
       <TextInput
+        onFocus={p.onFocus}
+        onBlur={p.onBlur}
         value={p.title}
         onChangeText={v => p.onTitleChange(v.replace(/\n/g, ' '))}
         placeholder={t('articles.titlePlaceholder')}
@@ -138,6 +143,8 @@ export default function ArticleEditor(p: ArticleEditorProps) {
         </View>
       ) : (
         <TextInput
+          onFocus={p.onFocus}
+          onBlur={p.onBlur}
           value={p.body}
           onChangeText={p.onBodyChange}
           multiline
@@ -159,6 +166,8 @@ export default function ArticleEditor(p: ArticleEditorProps) {
             <View key={img.index} style={[s.captionRow, { borderColor: look.line, backgroundColor: look.wash, borderRadius: look.radius ? 12 : 0 }]}>
               <SmartImage source={{ uri: img.url.replace(/#.*$/, '') }} style={[s.thumb, { borderRadius: look.radius ? 10 : 0 }]} contentFit="cover" />
               <TextInput
+                onFocus={p.onFocus}
+                onBlur={p.onBlur}
                 value={img.caption}
                 onChangeText={v => p.onBodyChange(setArticleImageCaption(p.body, img.index, v))}
                 maxLength={ARTICLE_CAPTION_MAX}
@@ -194,6 +203,8 @@ export default function ArticleEditor(p: ArticleEditorProps) {
       <View style={{ gap: 8 }}>
         <Text style={[s.label, { color: look.accent }]}>{t('articles.summaryLabel')} · {t("events.optional", { defaultValue: "Optional" })}</Text>
         <TextInput
+          onFocus={p.onFocus}
+          onBlur={p.onBlur}
           value={p.summary}
           onChangeText={p.onSummaryChange}
           maxLength={p.summaryMax}

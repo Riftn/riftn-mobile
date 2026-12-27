@@ -96,7 +96,6 @@ export default function DownloadsSheet({ visible, items, onClose, onCancel, onRe
           {items.map((item) => {
             const failed = item.state === "failed";
             const active = item.state === "waiting" || item.state === "preparing" || item.state === "saving";
-            const progress = item.state === "done" ? 1 : item.progress;
             return (
               <View key={item.id} style={styles.row}>
                 {item.thumb
@@ -105,11 +104,13 @@ export default function DownloadsSheet({ visible, items, onClose, onCancel, onRe
                 <View style={styles.body}>
                   <View style={styles.titleRow}>
                     <Text numberOfLines={1} style={styles.rowTitle}>{item.title}</Text>
-                    {item.state === "saving" ? <Text style={styles.rowPercent}>{`${Math.round(progress * 100)}%`}</Text> : null}
+                    {item.state === "saving" ? <Text style={styles.rowPercent}>{`${Math.round(item.progress * 100)}%`}</Text> : null}
                   </View>
-                  <View style={styles.track}>
-                    <View style={[styles.bar, { width: `${Math.round(progress * 100)}%` as `${number}%`, backgroundColor: failed ? FAILED_RED : INK }]} />
-                  </View>
+                  {active ? (
+                    <View style={styles.track}>
+                      <View style={[styles.bar, { width: `${Math.round(item.progress * 100)}%` as `${number}%`, backgroundColor: INK }]} />
+                    </View>
+                  ) : null}
                   <Text numberOfLines={1} style={[styles.sub, failed ? { color: FAILED_RED } : null]}>{subtitle(item)}</Text>
                 </View>
                 {failed ? (

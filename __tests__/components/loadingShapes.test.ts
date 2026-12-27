@@ -18,7 +18,7 @@ const ALLOWED = [
   "components/LiveChat/LiveChatInput.tsx", "components/LiveViewer/GuestRoom.tsx", "components/LiveViewer/LiveMiniPlayer.tsx",
   "components/PostShot/PostShotSheet.tsx", "components/Profile/GithubLinkRow.tsx", "components/Profile/PostsInfiniteList.tsx",
   "components/Profile/ProfileHeader.tsx", "components/Settings/CallAccessSheet.tsx", "components/Settings/ColdWalletRow.tsx",
-  "components/Settings/DMSettingsSection.tsx", "components/Stages/SquareDoor.tsx",
+  "components/Settings/DMSettingsSection.tsx",
   "components/Upload/FreeImagesSheet.tsx", "components/Upload/VideoTrimSheet.tsx", "components/VideoPlayer/VideoArea.tsx",
   "components/editor/EditorLayerPanels.tsx",
   "components/VideoPlayerCore/index.tsx", "components/common/EditPostCover.tsx", "components/ui/GlassFollowButton.tsx",

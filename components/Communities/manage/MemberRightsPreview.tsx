@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { Community, CommunityMember } from '../../../types/community';
+import Icon from '../../ui/Icon';
 import { MEMBER_RIGHTS, resolvePermission } from '../../../libs/community-permissions';
 import { previewAvailable, rightSource, rightsCopy, rosterCopy } from '../../../libs/community-rights-reason';
 
@@ -20,14 +21,14 @@ export function MemberRightsPreview({ community, member, canRestrict }: {
   const notice = community.kind === 'channel' && member.role === 'member'
     ? rosterCopy(i18n?.language).channel : copy.note;
   return (
-    <View className="rounded-xl border border-white/10 bg-white/5 mb-2">
+    <View>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded }}
-        className="flex-row items-center justify-between px-3 py-3" onPress={() => setExpanded(value => !value)}>
-        <Text className="text-white font-semibold text-sm">{copy.title}</Text>
-        <Text className="text-zinc-300 text-lg">{expanded ? '−' : '+'}</Text>
+        className="flex-row items-center justify-between py-3.5" onPress={() => setExpanded(value => !value)}>
+        <Text className="text-white font-medium text-sm">{copy.title}</Text>
+        <Icon name={expanded ? 'ChevronUp' : 'ChevronDown'} size={18} color="#A1A1AA" />
       </TouchableOpacity>
       {expanded && (
-        <View className="px-3 pb-2">
+        <View className="pb-2">
           <Text className="text-zinc-400 text-xs mb-2">{notice}</Text>
           {MEMBER_RIGHTS.map(right => (
             <View key={right.key} className="flex-row items-center gap-2 py-2 border-t border-white/10">

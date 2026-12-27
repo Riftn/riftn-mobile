@@ -41,6 +41,7 @@ import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../h
 import { getMyAppTokens, payPpvWithAppTokens } from "../../services/app-tokens.service";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 import { errorLine } from "../../libs/friendly-error";
+import { formatNumber } from "../../libs/numbers.util";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
 
@@ -421,14 +422,9 @@ const PPVModal: React.FC<PPVModalProps> = ({
             onPress={() => {}}
             className="p-6 gap-5"
           >
-            <View className="gap-2">
-              <Text className="text-white font-bold text-3xl tracking-wider">
-                {shortfall ? t("ppv.topUpToUnlock") : t("ppv.unlockVideo")}
-              </Text>
-              <Text className="text-white/70 text-xs">
-                {t("ppv.recipient", { address: `${toAddress.slice(0, 6)}...${toAddress.slice(-4)}` })}
-              </Text>
-            </View>
+            <Text className="text-white font-bold text-xl">
+              {shortfall ? t("ppv.topUpToUnlock") : t("ppv.unlockVideo")}
+            </Text>
             {phase !== "sent" && shortfall ? (
               <PPVTopUpStep
                 shortfall={shortfall}
@@ -449,23 +445,12 @@ const PPVModal: React.FC<PPVModalProps> = ({
                       components={{ accent: <Text className="text-theme-accent font-semibold" /> }}
                     />
                   </Text>
-                  {/* Not shown. The ETH balance read that fed this row (one
-                      on open, then every 30 s) went with it; bring it back
-                      together with the row.
                   <View className="flex-row justify-between mt-1">
-                    <Text className="text-[11px] text-white/50">
-                      ETH: {ethBalance !== "" ? ethBalance : "..."}
-                    </Text>
-                    <Text className="text-[11px] text-white/30">
-                      Gas Balance
-                    </Text>
-                  </View> */}
-                  <View className="flex-row justify-between mt-1">
-                    <Text className="text-[11px] text-white/50">
-                      {ppvTokenLabel(tokenSymbol)}: {Number(userTokenBal).toFixed(4)}
-                    </Text>
-                    <Text className="text-[11px] text-white/30">
+                    <Text className="text-xs text-white/60">
                       {t("ppv.tokenBalance")}
+                    </Text>
+                    <Text className="text-xs text-white/60">
+                      {formatNumber(Number(userTokenBal), 4)} {ppvTokenLabel(tokenSymbol)}
                     </Text>
                   </View>
 

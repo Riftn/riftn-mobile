@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
@@ -82,9 +83,9 @@ export default function AffiliateGuideCard({ autoOpen = false }: { autoOpen?: bo
           <Text style={styles.title}>{t("affiliateGuide.title", "New here? Watch the 2-minute guide")}</Text>
         </View>
       </Pressable>
-      <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setOpen(false)}>
+      <DarkPageModal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setOpen(false)}>
         {open ? <GuidePlayer onClose={() => setOpen(false)} /> : null}
-      </Modal>
+      </DarkPageModal>
     </>
   );
 }
