@@ -43,6 +43,13 @@ export async function captureVideoCoverFrame(uri: string, quality = 0.6) {
   return fallback;
 }
 
+/** Keep the existing cover if the opening frame is blank or unreadable. */
+export async function musicOpeningFrame(uri: string): Promise<string | null> {
+  const shot = await VideoThumbnails.getThumbnailAsync(uri, { time: 0, quality: 0.6 }).catch(() => null);
+  if (!shot || await looksBlank(shot.uri, shot.width, shot.height)) return null;
+  return shot.uri;
+}
+
 type VideoSize = { width: number; height: number };
 
 /** A decoded frame is upright even when the picker reports the encoded track size. */

@@ -4,7 +4,7 @@ jest.mock("../../libs/storage", () => ({ storage: {} }));
 
 import { getInfoAsync } from "expo-file-system/legacy";
 import { getThumbnailAsync } from "expo-video-thumbnails";
-import { captureVideoCover, captureVideoCoverFrame, withVideoFrameSize } from "../../libs/videoCover";
+import { captureVideoCover, captureVideoCoverFrame, musicOpeningFrame, withVideoFrameSize } from "../../libs/videoCover";
 import { fitVideoBox } from "../../libs/dm-video-options";
 import { cropPayload, fitCropRect } from "../../libs/video-crop";
 
@@ -28,6 +28,15 @@ it("keeps the original resolution and ignores unusable frames", () => {
   expect(withVideoFrameSize(track, portrait)).toEqual({ width: 1080, height: 1920 });
   expect(withVideoFrameSize(track, { width: 0, height: 960 })).toBe(track);
   expect(withVideoFrameSize(track, { width: 640, height: 360 })).toBe(track);
+});
+
+it("uses frame zero for music only when it has a readable picture", async () => {
+  (getThumbnailAsync as jest.Mock).mockResolvedValueOnce(portrait).mockResolvedValueOnce(portrait).mockRejectedValueOnce(new Error("decode"));
+  (getInfoAsync as jest.Mock).mockResolvedValueOnce({ exists: true, size: 50000 }).mockResolvedValueOnce({ exists: true, size: 100 });
+  expect(await musicOpeningFrame("song.mov")).toBe(portrait.uri);
+  expect(getThumbnailAsync).toHaveBeenLastCalledWith("song.mov", expect.objectContaining({ time: 0 }));
+  expect(await musicOpeningFrame("fade.mov")).toBeNull();
+  expect(await musicOpeningFrame("error.mov")).toBeNull();
 });
 
 it("uses the selected nonblank frame and keeps the URI-only cover API", async () => {
