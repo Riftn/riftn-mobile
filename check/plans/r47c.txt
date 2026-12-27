@@ -1,0 +1,14 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-launchpad | link https://riftn.com/app/launchpad ; wait 14 ; all 12
+-h1 | link https://riftn.com/app ; wait 7
+c02-earnings | link https://riftn.com/app/earnings ; wait 13 ; all 10
+-h2 | link https://riftn.com/app ; wait 7
+c03-wallet | link https://riftn.com/app/wallet ; wait 13 ; all 14
+-h3 | link https://riftn.com/app ; wait 7
+c04-nfts | link https://riftn.com/nft-market ; wait 14 ; all 10
+-h4 | link https://riftn.com/app ; wait 7
+c05-fractions | link https://riftn.com/app/fractions ; wait 14 ; all 12
+-h5 | link https://riftn.com/app ; wait 7
+c06-stats | link https://riftn.com/stats ; wait 13 ; all 12
+-h6 | link https://riftn.com/app ; wait 7
+c07-leaderboard | link https://riftn.com/app/leaderboard ; wait 13 ; all 10

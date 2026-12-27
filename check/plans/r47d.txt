@@ -1,0 +1,16 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+d01-events | link https://riftn.com/app/events ; wait 12 ; all 10
+-h1 | link https://riftn.com/app ; wait 7
+d02-communities | link https://riftn.com/app/communities ; wait 12 ; all 12
+-h2 | link https://riftn.com/app ; wait 7
+d03-stores | link https://riftn.com/app/stores ; wait 13 ; all 12
+-h3 | link https://riftn.com/app ; wait 7
+d04-books | link https://riftn.com/app/books ; wait 13 ; all 8
+-h4 | link https://riftn.com/app ; wait 7
+d05-careers | link https://riftn.com/careers ; wait 13 ; all 8
+-h5 | link https://riftn.com/app ; wait 7
+d06-work | link https://riftn.com/app/work ; wait 13 ; all 8
+-h6 | link https://riftn.com/app ; wait 7
+d07-dao | link https://riftn.com/dao ; wait 13 ; all 10
+-h7 | link https://riftn.com/app ; wait 7
+d08-feedback | link https://riftn.com/app/features ; wait 13 ; all 10

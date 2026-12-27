@@ -1,0 +1,14 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+b01-dmprefs | link https://riftn.com/app/messages ; wait 12 ; tap Chat options ; wait 5 ; new 14
+-h1 | link https://riftn.com/app ; wait 7
+b02-setmessages | link https://riftn.com/app/settings ; wait 14 ; xy 604 100 ; wait 6 ; all 14
+-h2 | link https://riftn.com/app ; wait 7
+b03-dmreact | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; swipe 360 700 360 701 900 ; wait 4 ; shot hold ; new 10
+-h3 | link https://riftn.com/app ; wait 7
+b04-pickchats | link https://riftn.com/app/messages ; wait 12 ; swipe 360 500 360 501 900 ; wait 5 ; shot picked ; new 10
+-h4 | link https://riftn.com/app ; wait 7
+b05-dmcall | link https://riftn.com/app/messages ; wait 12 ; tap See you at the stage ; wait 8 ; tap Ada ; wait 7 ; shot info ; back ; wait 4 ; back ; wait 4
+-h5 | link https://riftn.com/app ; wait 7
+b06-public | link https://riftn.com/app/public-chat ; wait 14 ; all 14
+-h6 | link https://riftn.com/app ; wait 7
+b07-assistant | link https://riftn.com/app/chat-ai ; wait 12 ; tap Chat history ; wait 5 ; shot hist ; back ; wait 4 ; all 10

@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+a01-video | link https://riftn.com/app ; wait 10 ; swipe 360 1100 360 500 400 ; wait 3 ; tap Play ; wait 7 ; shot vid ; back ; wait 5 ; swipe 360 1100 360 500 400 ; wait 4 ; xy 360 700 ; wait 8 ; shot open ; back ; wait 5
+-h1 | link https://riftn.com/app ; wait 7
+a02-shortscomments | link https://riftn.com/app/shorts ; wait 13 ; tap Comments ; wait 6 ; shot com ; back ; wait 4 ; tap Share ; wait 5 ; shot share ; back ; wait 4 ; tap Tip ; wait 5 ; shot tip ; back ; wait 4 ; back ; wait 4
+-h2 | link https://riftn.com/app ; wait 7
+a03-shortsflick | link https://riftn.com/app/shorts ; wait 13 ; swipe 360 1100 360 300 180 ; wait 4 ; swipe 360 1100 360 300 180 ; wait 4 ; swipe 360 1100 360 300 180 ; wait 4 ; swipe 360 300 360 1100 180 ; wait 4 ; back ; wait 5
+-h3 | link https://riftn.com/app ; wait 7
+a04-post | link https://riftn.com/app/post/10361 ; wait 11 ; all 16
+-h4 | link https://riftn.com/app ; wait 7
+a05-profile | link https://riftn.com/@mike ; wait 12 ; xy 90 420 ; wait 5 ; shot face ; back ; wait 4 ; xy 360 250 ; wait 5 ; shot banner ; back ; wait 4 ; back ; wait 4
+-h5 | link https://riftn.com/app ; wait 7
+a06-hometabs | link https://riftn.com/app ; wait 9 ; xy 265 1412 ; wait 6 ; xy 455 1412 ; wait 6 ; xy 553 1412 ; wait 6 ; xy 166 1412 ; wait 6 ; swipe 360 1100 360 300 300 ; wait 3 ; swipe 360 1100 360 300 300 ; wait 4 ; xy 166 1412 ; wait 5

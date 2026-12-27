@@ -1,0 +1,12 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+t01-pop152-159 | link https://riftn.com/app?sheets=152-159 ; wait 39
+-h2 | link https://riftn.com/app ; wait 5
+t02-pop159-166 | link https://riftn.com/app?sheets=159-166 ; wait 39
+-h3 | link https://riftn.com/app ; wait 5
+t03-pop166-173 | link https://riftn.com/app?sheets=166-173 ; wait 39
+-h4 | link https://riftn.com/app ; wait 5
+t04-pop173-180 | link https://riftn.com/app?sheets=173-180 ; wait 39
+-h5 | link https://riftn.com/app ; wait 5
+t05-pop180-187 | link https://riftn.com/app?sheets=180-187 ; wait 39
+-h6 | link https://riftn.com/app ; wait 5
+t06-pop187-190 | link https://riftn.com/app?sheets=187-190 ; wait 19
