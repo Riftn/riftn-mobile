@@ -20364,6 +20364,13 @@
     "saved": "Harika görünüyor",
     "failed": "Fotoğrafın kaydedilemedi. Tekrar dene."
   },
+  "mintStorage": {
+    "terms": "1 yıl sonra paylaşım yapmaya devam etmek için Premium ve yıllık saklama ücreti gerekir.",
+    "tokens": "{{amount}} token",
+    "forYear": "1 yıl için {{amount}} token",
+    "year": "1 yıllık saklama",
+    "costs": "Mint etmek 1 yıllık saklama için {{amount}} token tutar."
+  },
   "mintChain": {
     "homeAllowance": "Bugünkü {{total}} mint hakkının {{left}} tanesi Ana Sayfa'ya ulaşır. Fazla mintler profiline ve pazara gider.",
     "homePostsLeft": "Bugün Ana Sayfa için {{total}} gönderi hakkından {{left}} tane kaldı",

@@ -66,6 +66,8 @@ export type LiveUploadPayload = {
   monetization: MonetizationState;
   /** Put the stream on chain. Off means it publishes with no wallet at all. */
   shouldMint: boolean;
+  /** The storage price shown beside Mint. */
+  storageTokens?: number;
   /** Adult or graphic — keeps the stream off the public feeds. */
   isMature?: boolean;
   /**
@@ -230,6 +232,8 @@ export function useUploadLive() {
       // stream on chain whatever the toggle says.
       if (!p.shouldMint && !p.monetization.bountyEnabled) {
         fd.append("mintOptOut", "true");
+      } else if (p.storageTokens) {
+        fd.append("storageTokens", String(p.storageTokens));
       }
 
       // Only sent when it is 'mature': the server treats an absent rating as

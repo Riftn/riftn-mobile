@@ -98,6 +98,8 @@ export type UploadPayload = {
    * post needs no wallet and no gas; on for an external one.
    */
   shouldMint?: boolean;
+  /** The storage price shown beside Mint, for a video. */
+  storageTokens?: number;
   /**
    * 'mature' marks the post adult or graphic. It then reaches the creator's
    * followers, their profile and anyone with the link, but stays off the
@@ -463,6 +465,7 @@ export function useUploadPost() {
         // Bounty locks tokens through the mint transaction, so a bounty post
         // has to go on-chain whatever the toggle says.
         mintOptOut: p.shouldMint === false && !(isBounty && !appBounty),
+        storageTokens: p.storageTokens,
       };
 
       return job;

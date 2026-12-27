@@ -19750,6 +19750,13 @@
     "saved": "Ziet er goed uit",
     "failed": "Je foto kon niet worden opgeslagen. Probeer het opnieuw."
   },
+  "mintStorage": {
+    "terms": "Na 1 jaar heb je Premium en jaarlijkse opslagkosten nodig om te blijven posten.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens voor 1 jaar",
+    "year": "Opslag voor 1 jaar",
+    "costs": "Minten kost {{amount}} tokens voor 1 jaar opslag."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} van {{total}} mints vandaag bereiken Home. Extra mints gaan naar je profiel en de markt.",
     "homePostsLeft": "Nog {{left}} van {{total}} Home-posts over vandaag",

@@ -19504,6 +19504,13 @@
     "saved": "Superbe !",
     "failed": "Impossible d'enregistrer ta photo. Réessaie."
   },
+  "mintStorage": {
+    "terms": "Après 1 an, il faut Premium et des frais de stockage annuels pour continuer à publier.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens pour 1 an",
+    "year": "Stockage pour 1 an",
+    "costs": "Le mint coûte {{amount}} tokens pour 1 an de stockage."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} mints sur {{total}} aujourd'hui atteignent l'Accueil. Les mints en plus vont sur ton profil et sur le marché.",
     "homePostsLeft": "Il te reste {{left}} posts sur {{total}} pour l'Accueil aujourd'hui",

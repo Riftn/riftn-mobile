@@ -22,6 +22,7 @@ import { chainIcons, supportedChainIdsForMinting } from "../../config/constants"
 import { TIP_CHAIN_NAMES } from "../../libs/tip-funding";
 import { getAuthMethod } from "../../libs/auth.utils";
 import { getMintFee, type MintFeeQuoteResponse } from "../../services/nft.service";
+import { useMintStorage } from "../../hooks/useMintStorage";
 import MintHomeAllowance, { MintHomeAllowanceLine } from "./MintHomeAllowance";
 import type { PostQuotaStatus } from "../../services/post-quota.service";
 
@@ -76,13 +77,17 @@ interface Props {
   title?: string;
   /** Not a post (NFT market Create): no home-feed mint allowance line. */
   hideAllowance?: boolean;
+  /** Lives and videos also pay their first year of storage. */
+  postType?: string;
+  /** Override for previews; otherwise read from the server. */
+  storageTokens?: number;
   /** Only these chains (the NFT market trades on a few). */
   onlyChains?: readonly number[];
   /** Open the copies and royalties box straight away. */
   editionOpen?: boolean;
 }
 
-export default function MintChainSheet({ visible, onClose, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, title, hideAllowance, onlyChains, editionOpen }: Props) {
+export default function MintChainSheet({ visible, onClose, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, title, hideAllowance, onlyChains, editionOpen, postType, storageTokens: storageOverride }: Props) {
   const [edition, setEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const { t } = useTranslation();
   const rootStyle = useThemeRootStyle();
@@ -108,6 +113,11 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
       refetchInterval: visible ? 60_000 : (false as const),
     })),
   });
+
+  const storage = useMintStorage(postType, visible && storageOverride == null);
+  const storageTokens = storageOverride ?? storage.quote?.tokens;
+  const storagePrice = storageTokens ? t("mintStorage.tokens", { defaultValue: "{{amount}} tokens", amount: storageTokens.toLocaleString() }) : null;
+  const blocked = isMinting || storage.loading || (!hideEdition && !edition.valid);
 
   const selectedIndex = chains.indexOf(selected);
   const selectedQuote = quotes[selectedIndex]?.data;
@@ -174,6 +184,16 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
           })}
         </View>
 
+        {storagePrice ? (
+          <View style={{ gap: 4, paddingHorizontal: 14, paddingVertical: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <Text className="text-white text-sm">{t("mintStorage.year", { defaultValue: "Storage for 1 year" })}</Text>
+              <Text className="text-white text-sm font-semibold">{storagePrice}</Text>
+            </View>
+            <Text className="text-white/70 text-xs">{t("mintStorage.terms", { defaultValue: "After 1 year, you need Premium and a yearly storage fee to keep posting." })}</Text>
+          </View>
+        ) : null}
+
         {!hideEdition && visible ? (
           <EditionOptions onChange={(value, valid) => setEdition({ value, valid })} disabled={isMinting} defaultOpen={editionOpen} />
         ) : null}
@@ -185,7 +205,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         )}
 
         <Pressable
-          onPress={isMinting || (!hideEdition && !edition.valid) ? undefined : () => onConfirm(selected, hideEdition ? {} : edition.value)}
+          onPress={blocked ? undefined : () => onConfirm(selected, { ...(hideEdition ? {} : edition.value), storageTokens })}
           accessibilityRole="button"
           style={{
             flexDirection: "row",
@@ -195,13 +215,13 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
             paddingVertical: 14,
             borderRadius: 14,
             backgroundColor: "#FFFFFF",
-            opacity: isMinting || (!hideEdition && !edition.valid) ? 0.6 : 1,
+            opacity: blocked ? 0.6 : 1,
           }}
         >
           {isMinting && <ActivityIndicator size="small" color="#000" />}
           <Text style={{ color: "#000", fontSize: 14, fontWeight: "600" }}>
             {selectedCost
-              ? t("mintChain.confirmWithCost", { defaultValue: "Mint on {{chain}} · {{cost}}", chain: selectedName, cost: selectedCost.primary })
+              ? t("mintChain.confirmWithCost", { defaultValue: "Mint on {{chain}} · {{cost}}", chain: selectedName, cost: storagePrice && sponsored && !(selectedQuote?.chargeable && selectedQuote.amount > 0) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(" + ") })
               : t("mintChain.confirm", { defaultValue: "Mint on {{chain}}", chain: selectedName })}
           </Text>
         </Pressable>
