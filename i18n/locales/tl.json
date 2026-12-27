@@ -4776,7 +4776,6 @@
     "joined": "Sumali",
     "reach": {
       "total": "Kabuuang maaabot",
-      "breakdownTitle": "Saan nagmumula ang abot na ito",
       "dehubFollowers": "Mga tagasunod ng Riftn",
       "selfReported": "Ang mga bilang ng mga social follower ay ipinasok ng tagalikha."
     },
@@ -9368,7 +9367,6 @@
     "yes": "Oo!",
     "notReally": "Hindi masyado",
     "thatsGreat": "Ang galing naman!",
-    "rateUsOn": "Puwede mo ba kaming i-rate sa {{store}}? Malaking tulong ito sa paglago namin!",
     "rateOn": "Mag-rate sa {{store}}",
     "yourFeedback": "Ang feedback mo",
     "feedbackPlaceholder": "Ano ang puwede naming pagbutihin?",

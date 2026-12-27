@@ -6,7 +6,7 @@
  * off, the wallet pays and the API reads the transfer before granting.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,6 +19,8 @@ import { DHB_PRELISTING_USD, dhbForUsd } from "../../libs/subscription-pricing";
 import { TokenPayRows } from "../Subscription/TokenPayRows";
 import BuyTokensSheet from "../Wallet/BuyTokensSheet";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import Icon from "../ui/Icon";
 import LoadErrorState from "../ui/LoadErrorState";
 import { useCreatorPlans } from "../../hooks/useCreatorPlans";
@@ -235,17 +237,12 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
 
             {tokenPay.on ? <TokenPayRows cost={cost} balance={tokenPay.balance} /> : null}
 
-            <TouchableOpacity
+            <KitButton
+              label={busy ? t(`liveHype.gift.stage.${stage}`) : tokenPay.short ? t("badgeShowcase.buyTokens") : t("liveHype.gift.send", { count: n, price: (unit * n).toFixed(2) })}
               onPress={tokenPay.short ? buyTokens : send}
               disabled={tokenPay.short ? busy : !canSend}
-              className="rounded-xl bg-theme-neutrals-100 py-3.5 flex-row items-center justify-center"
-              style={{ gap: 8, opacity: canSend || busy || tokenPay.short ? 1 : 0.5 }}
-            >
-              {busy ? <ActivityIndicator color="#18181B" /> : <Icon name={tokenPay.short ? "ShoppingCart" : "Gift"} size={16} color="#18181B" />}
-              <Text className="text-theme-neutrals-900 font-semibold text-[15px]">
-                {busy ? t(`liveHype.gift.stage.${stage}`) : tokenPay.short ? t("badgeShowcase.buyTokens") : t("liveHype.gift.send", { count: n, price: (unit * n).toFixed(2) })}
-              </Text>
-            </TouchableOpacity>
+              icon={busy ? <ButtonLoader /> : undefined}
+            />
             {!tokenPay.on ? (
               <Text className="text-theme-neutrals-500 text-[11px]">{t("liveHype.gift.payHint")}</Text>
             ) : tokenPay.short ? (
@@ -258,9 +255,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
           </>
         )}
 
-        <TouchableOpacity disabled={busy} onPress={onClose} className="rounded-xl bg-theme-neutrals-800 py-3.5 items-center" style={{ opacity: busy ? 0.6 : 1 }}>
-          <Text className="text-theme-neutrals-100 font-semibold text-[15px]">{t("liveHype.gift.cancel", { defaultValue: "Cancel" })}</Text>
-        </TouchableOpacity>
+        <KitButton variant="quiet" label={t("liveHype.gift.cancel", { defaultValue: "Cancel" })} onPress={onClose} disabled={busy} />
       </View>
     </GlassModal>
     {buyOpen ? <BuyTokensSheet open onClose={() => setBuyOpen(false)} /> : null}

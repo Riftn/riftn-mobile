@@ -1,7 +1,7 @@
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as FileSystem from "expo-file-system/legacy";
 import { downloadEditorImport, getConverterImport, queueConverterImport } from "../../services/converter.service";
@@ -10,6 +10,8 @@ import { probeGeneratedMedia } from "../../libs/editor/generatedMediaProbe";
 import { importClipFile } from "../../libs/editor/storage";
 import { toastError, toastSuccess } from "../../libs/toast";
 import SheetModal from "../ui/SheetModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { DrawerSurface } from "../ui/SheetGlass";
 import { Tick } from "../ui/TickRow";
 import KeyboardSpace from "../ui/KeyboardSpace";
@@ -85,11 +87,8 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
             className="rounded-xl border border-white/15 bg-theme-background/40 px-3 py-3 text-white" onSubmitEditing={() => void start()} />
           {check(owned, t("editor.linkImport.rights"), () => setOwned(v => !v))}
           {check(audioOnly, t("editor.linkImport.audioOnly"), () => setAudioOnly(v => !v))}
-          <Pressable accessibilityRole="button" disabled={!url.trim() || !owned || busy} onPress={() => void start()}
-            className={`mt-2 flex-row items-center justify-center gap-2 rounded-xl py-3 ${!url.trim() || !owned || busy ? "bg-white/30" : "bg-white"}`}>
-            {busy && <ActivityIndicator size="small" color="#000" />}
-            <Text className="text-sm font-semibold text-black">{status ?? t("editor.linkImport.go")}</Text>
-          </Pressable>
+          <KitButton label={status ?? t("editor.linkImport.go")} onPress={() => void start()} disabled={!url.trim() || !owned || busy}
+            icon={busy ? <ButtonLoader /> : undefined} style={{ marginTop: 8 }} />
           <KeyboardSpace />
         </Pressable>
       </DraggableSheet>

@@ -4868,7 +4868,6 @@
     "joined": "Inscrit",
     "reach": {
       "total": "Portée totale",
-      "breakdownTitle": "D'où vient cette portée",
       "dehubFollowers": "Abonnés Riftn",
       "selfReported": "Les comptes d'abonnés sociaux sont saisis par le créateur."
     },
@@ -10793,7 +10792,6 @@
     "yes": "Oui !",
     "notReally": "Pas vraiment",
     "thatsGreat": "C'est génial !",
-    "rateUsOn": "Accepteriez-vous de nous noter sur le {{store}} ? Cela nous aide beaucoup à grandir !",
     "rateOn": "Noter sur le {{store}}",
     "yourFeedback": "Vos retours",
     "feedbackPlaceholder": "Que pouvons-nous améliorer ?",

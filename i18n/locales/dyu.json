@@ -4703,7 +4703,6 @@
     "joined": "A donna",
     "reach": {
       "total": "Ka se yɔrɔ bɛɛ la",
-      "breakdownTitle": "O koo bɔra min?",
       "dehubFollowers": "Riftn ka kalandenw",
       "selfReported": "Mɔgɔ min ye mɔgɔ bila sira ka tugu a kɔ, ale lo ye mɔgɔ bila sira ka tugu a kɔ."
     },
@@ -9302,7 +9301,6 @@
     "yes": "Awɔ!",
     "notReally": "Ayi kosɛbɛ",
     "thatsGreat": "O ka ɲi kosɛbɛ!",
-    "rateUsOn": "I bɛ se ka an jateminɛ {{store}} la wa? O bɛ an dɛmɛ kosɛbɛ!",
     "rateOn": "A jateminɛ {{store}} la",
     "yourFeedback": "I ka hakilina",
     "feedbackPlaceholder": "An bɛ se ka mun ɲɛ?",

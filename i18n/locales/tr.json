@@ -5721,7 +5721,6 @@
     "joined": "Katıldı",
     "reach": {
       "total": "Toplam erişim",
-      "breakdownTitle": "Bu erişimin nereden geldiği",
       "dehubFollowers": "Riftn takipçileri",
       "selfReported": "Sosyal takipçi sayıları yaratıcı tarafından girilir."
     },
@@ -11647,7 +11646,6 @@
     "yes": "Evet!",
     "notReally": "Pek değil",
     "thatsGreat": "Harika!",
-    "rateUsOn": "Bizi {{store}}'da değerlendirir misiniz? Büyümemize gerçekten yardımcı oluyor!",
     "rateOn": "{{store}}'da değerlendir",
     "yourFeedback": "Geri bildiriminiz",
     "feedbackPlaceholder": "Neyi daha iyi yapabiliriz?",

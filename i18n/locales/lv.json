@@ -4724,7 +4724,6 @@
     "joined": "Pievienojās",
     "reach": {
       "total": "Kopējā sasniedzamība",
-      "breakdownTitle": "No kurienes nāk šī saziņa",
       "dehubFollowers": "Riftn sekotāji",
       "selfReported": "Sociālo sekotāju skaitu ievada veidotājs."
     },
@@ -9320,7 +9319,6 @@
     "yes": "Jā!",
     "notReally": "Ne visai",
     "thatsGreat": "Tas ir lieliski!",
-    "rateUsOn": "Vai novērtētu mūs {{store}}? Tas tiešām palīdz mums augt!",
     "rateOn": "Novērtēt {{store}}",
     "yourFeedback": "Jūsu atsauksmes",
     "feedbackPlaceholder": "Ko varam uzlabot?",

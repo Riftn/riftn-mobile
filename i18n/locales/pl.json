@@ -4758,7 +4758,6 @@
     "joined": "Dołączył",
     "reach": {
       "total": "Całkowity zasięg",
-      "breakdownTitle": "Skąd się bierze ten zasięg",
       "dehubFollowers": "Obserwujący Riftn",
       "selfReported": "Liczby obserwujących społeczności są wprowadzane przez twórcę."
     },
@@ -9389,7 +9388,6 @@
     "yes": "Tak!",
     "notReally": "Nie bardzo",
     "thatsGreat": "To świetnie!",
-    "rateUsOn": "Czy ocenisz nas w {{store}}? To naprawdę pomaga nam rosnąć!",
     "rateOn": "Oceń w {{store}}",
     "yourFeedback": "Twoja opinia",
     "feedbackPlaceholder": "Co możemy zrobić lepiej?",

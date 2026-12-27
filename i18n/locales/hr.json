@@ -4736,7 +4736,6 @@
     "joined": "Pridružio se",
     "reach": {
       "total": "Ukupan doseg",
-      "breakdownTitle": "Odakle dolazi taj doseg",
       "dehubFollowers": "Pratitelji na Riftnu",
       "selfReported": "Kreator unosi broj pratitelja na društvenim mrežama."
     },
@@ -9336,7 +9335,6 @@
     "yes": "Da!",
     "notReally": "Ne baš",
     "thatsGreat": "To je super!",
-    "rateUsOn": "Biste li nas ocijenili na {{store}}? To nam stvarno pomaže rasti!",
     "rateOn": "Ocijeni na {{store}}",
     "yourFeedback": "Vaše povratne informacije",
     "feedbackPlaceholder": "Što možemo napraviti bolje?",

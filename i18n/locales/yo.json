@@ -4724,7 +4724,6 @@
     "joined": "À ń gbà",
     "reach": {
       "total": "Lapapọ arọwọto",
-      "breakdownTitle": "Nibo ni arọwọto yii ti wa",
       "dehubFollowers": "Àwọn ọmọ-ẹ̀yìn Riftn",
       "selfReported": "Olùṣẹ̀dá ló máa ń tẹ iye àwọn ọmọlẹ́yìn tó ń tẹ̀lé àwùjọ."
     },
@@ -9320,7 +9319,6 @@
     "yes": "Bẹ́ẹ̀ ni!",
     "notReally": "Kò tó bẹ́ẹ̀",
     "thatsGreat": "Ìyẹn dára gan!",
-    "rateUsOn": "Ǹjẹ́ o lè fún wa ní ìdíwọ̀n lórí {{store}}? Ó ń ràn wá lọ́wọ́ gan láti dàgbà!",
     "rateOn": "Ṣàdíwọ̀n lórí {{store}}",
     "yourFeedback": "Èsì rẹ",
     "feedbackPlaceholder": "Kí ni a lè ṣe dáadáa sí i?",

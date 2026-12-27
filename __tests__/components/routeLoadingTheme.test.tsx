@@ -29,6 +29,7 @@ jest.mock("../../context/ThemeContext", () => ({
     pageColors: { background: mockIsLight ? "#fafafa" : "#09090b" },
   }),
 }));
+jest.mock("../../components/DeHubLoader", () => ({ ButtonLoader: "ButtonLoader" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
 
@@ -43,5 +44,14 @@ it("uses the active page background in light and dark mode", () => {
   act(() => tree.update(<RouteLoadingShell />));
   expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#09090b");
   expect(tree.root.findAllByType(LinearGradient)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it("opens a game on black with the ring, in light mode too", () => {
+  mockIsLight = true;
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<RouteLoadingShell route={{ name: "ArcadeGame" }} />); });
+  expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#000");
+  expect(tree.root.findAllByType("ButtonLoader" as never)).toHaveLength(1);
   act(() => tree.unmount());
 });

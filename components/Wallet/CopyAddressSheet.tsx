@@ -79,11 +79,9 @@ const CopyAddressSheet: React.FC<CopyAddressSheetProps> = ({
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={() => copy(evmAddress, t("wallet.evmAddressCopied"))}
-        className="mx-4 mb-2 px-4 py-3.5 rounded-2xl bg-theme-neutrals-800/60 flex-row items-center"
+        className="px-5 py-3 flex-row items-center"
       >
-        <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">
-          <Icon name="Wallet" size={18} color="#9ca3af" />
-        </View>
+        <View className="mr-3"><Icon name="Wallet" size={18} color="#9ca3af" /></View>
         <View className="flex-1">
           <Text className="text-white text-sm font-medium">
             {t("wallet.evmAddressLabel")}
@@ -96,18 +94,16 @@ const CopyAddressSheet: React.FC<CopyAddressSheetProps> = ({
       </TouchableOpacity>
 
       {loading && !solanaAddress ? (
-        <PageContentSkeleton section count={1} style={{ width: "auto", marginHorizontal: 16, marginBottom: 16, paddingVertical: 14 }} />
+        <PageContentSkeleton section count={1} style={{ width: "auto", marginHorizontal: 20 }} />
       ) : null}
 
       {solanaAddress ? (
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={() => copy(solanaAddress, t("wallet.solanaAddressCopied"))}
-          className="mx-4 mb-4 px-4 py-3.5 rounded-2xl bg-theme-neutrals-800/60 flex-row items-center"
+          className="px-5 py-3 flex-row items-center"
         >
-          <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">
-            <Icon name="Coins" size={18} color="#9ca3af" />
-          </View>
+          <View className="mr-3"><Icon name="Coins" size={18} color="#9ca3af" /></View>
           <View className="flex-1">
             <Text className="text-white text-sm font-medium">
               {t("wallet.solanaAddressLabel")}

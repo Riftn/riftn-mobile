@@ -4722,7 +4722,6 @@
     "joined": "Ku biiray",
     "reach": {
       "total": "Wadarta gaarista",
-      "breakdownTitle": "Halka ay gaadiidkani ka yimaadaan",
       "dehubFollowers": "Riftn raacayaasha",
       "selfReported": "Tirooyinka raacayaasha bulshada waxaa soo galaya abuuraha."
     },
@@ -9318,7 +9317,6 @@
     "yes": "Haa!",
     "notReally": "Runtii maya",
     "thatsGreat": "Taasi waa fiican tahay!",
-    "rateUsOn": "Ma naga qiimayn lahayd {{store}}? Aad ayay noogu caawisaa inaan koro!",
     "rateOn": "Ku qiimee {{store}}",
     "yourFeedback": "Fikradaada",
     "feedbackPlaceholder": "Maxaan si fiican u samayn karnaa?",

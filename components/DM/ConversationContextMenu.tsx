@@ -193,11 +193,9 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
       {/* Message preview */}
       {previewText ? (
         <View className="px-4 pb-3">
-          <View className="bg-theme-neutrals-700/50 rounded-xl px-3 py-2">
-            <Text className="text-theme-neutrals-300 text-[13px]" numberOfLines={2}>
-              {previewText}
-            </Text>
-          </View>
+          <Text className="text-theme-neutrals-300 text-[13px]" numberOfLines={2}>
+            {previewText}
+          </Text>
         </View>
       ) : null}
 

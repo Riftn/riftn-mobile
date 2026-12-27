@@ -4730,7 +4730,6 @@
     "joined": "加入咗",
     "reach": {
       "total": "總觸及率",
-      "breakdownTitle": "呢個觸及範圍嚟自邊度",
       "dehubFollowers": "Riftn 追蹤者",
       "selfReported": "社交追蹤者數目係由創作者輸入。"
     },
@@ -9322,7 +9321,6 @@
     "yes": "好好!",
     "notReally": "唔係幾滿意",
     "thatsGreat": "太好喇！",
-    "rateUsOn": "可唔可以喺 {{store}} 幫我哋評個分？對我哋成長好有幫助！",
     "rateOn": "喺 {{store}} 評分",
     "yourFeedback": "你嘅意見",
     "feedbackPlaceholder": "我哋可以邊度做得更好？",

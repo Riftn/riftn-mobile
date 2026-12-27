@@ -4725,7 +4725,6 @@
     "reach": {
       "total": "Total reach",
       "dehubFollowers": "Riftn followers",
-      "breakdownTitle": "Where this reach come from",
       "selfReported": "Na the creator type the social follower numbers."
     },
     "ensUrlCopied": "ENS profile link don copy",
@@ -9297,7 +9296,6 @@
     "yes": "Yes!",
     "notReally": "Not really",
     "thatsGreat": "Dat one sweet!",
-    "rateUsOn": "You fit rate us for {{store}}? E really dey help us grow!",
     "rateOn": "Rate us for {{store}}",
     "yourFeedback": "Yua feedback",
     "feedbackPlaceholder": "Wetin we fit do beta?",

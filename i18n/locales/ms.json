@@ -4986,7 +4986,6 @@
     "joined": "Disertai",
     "reach": {
       "total": "Jumlah capaian",
-      "breakdownTitle": "Dari mana datangnya jangkauan ini",
       "dehubFollowers": "Pengikut Riftn",
       "selfReported": "Kiraan pengikut sosial dimasukkan oleh pengkarya."
     },
@@ -9578,7 +9577,6 @@
     "yes": "Ya!",
     "notReally": "Tidak juga",
     "thatsGreat": "Bagusnya!",
-    "rateUsOn": "Sudikah anda menilai kami di {{store}}? Ia benar-benar membantu kami berkembang!",
     "rateOn": "Nilai di {{store}}",
     "yourFeedback": "Maklum balas anda",
     "feedbackPlaceholder": "Apa yang boleh kami perbaiki?",

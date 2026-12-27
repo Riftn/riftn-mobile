@@ -4706,7 +4706,6 @@
     "joined": "An shiga",
     "reach": {
       "total": "Jimlar isa",
-      "breakdownTitle": "Inda wannan isa ya fito daga",
       "dehubFollowers": "Riftn mabiya",
       "selfReported": "An shigar da ƙididdigar mabiya zamantakewa ta mahalicci."
     },
@@ -9306,7 +9305,6 @@
     "yes": "Eh!",
     "notReally": "Ba sosai ba",
     "thatsGreat": "Wannan yana da kyau!",
-    "rateUsOn": "Za ka ba mu kima a {{store}}? Yana taimaka mana ƙwarai mu girma!",
     "rateOn": "Ba da kima a {{store}}",
     "yourFeedback": "Ra'ayinka",
     "feedbackPlaceholder": "Me za mu iya inganta?",

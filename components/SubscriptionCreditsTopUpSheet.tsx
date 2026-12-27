@@ -1,9 +1,11 @@
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import React, { useState } from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "./ui/GlassModal";
+import { KitButton } from "./page/PageKit";
+import { ButtonLoader } from "./DeHubLoader";
 import AnyCoinPay from "./Assistant/AnyCoinPay";
 import { DhbCoin } from "./common/DhbCoin";
 import { TokenPayRows } from "./Subscription/TokenPayRows";
@@ -119,25 +121,17 @@ const SubscriptionCreditsTopUpSheet: React.FC<Props> = ({ visible, onClose }) =>
                 note={t(checkout.short ? "appTokens.errorInsufficient" : "credits.subscriptionTokensOnly")}
               />
 
-              <TouchableOpacity
+              <KitButton
+                label={!validUsd
+                  ? t("credits.topUpRange", { min: usdFormat(MIN_USD), max: usdFormat(MAX_USD) })
+                  : checkout.short
+                    ? t("badgeShowcase.buyTokens")
+                    : t("credits.topUpConfirm", { amount: usdFormat(usd) })}
                 onPress={() => (checkout.short ? buy.open() : topUp.mutate())}
                 disabled={!ready}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                className={`mt-4 py-3 rounded-xl items-center ${ready ? "bg-white" : "bg-white/30"}`}
-              >
-                {busy ? (
-                  <ActivityIndicator color="#000" />
-                ) : (
-                  <Text className="text-black font-semibold">
-                    {!validUsd
-                      ? t("credits.topUpRange", { min: usdFormat(MIN_USD), max: usdFormat(MAX_USD) })
-                      : checkout.short
-                        ? t("badgeShowcase.buyTokens")
-                        : t("credits.topUpConfirm", { amount: usdFormat(usd) })}
-                  </Text>
-                )}
-              </TouchableOpacity>
+                icon={busy ? <ButtonLoader /> : undefined}
+                style={{ marginTop: 16 }}
+              />
               {DIGITAL_PURCHASES_ENABLED ? (
                 <TouchableOpacity
                   onPress={() => setAnyCoin(true)}

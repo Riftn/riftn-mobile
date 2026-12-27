@@ -4700,7 +4700,6 @@
     "joined": "Beigetreten",
     "reach": {
       "total": "Gesamtreichweite",
-      "breakdownTitle": "Woher diese Reichweite kommt",
       "dehubFollowers": "Riftn-Follower",
       "selfReported": "Die Anzahl der sozialen Follower wird vom Ersteller eingegeben."
     },
@@ -9405,7 +9404,6 @@
     "yes": "Ja!",
     "notReally": "Nicht wirklich",
     "thatsGreat": "Das freut uns!",
-    "rateUsOn": "Würdest du uns im {{store}} bewerten? Das hilft uns wirklich beim Wachsen!",
     "rateOn": "Im {{store}} bewerten",
     "yourFeedback": "Dein Feedback",
     "feedbackPlaceholder": "Was können wir besser machen?",

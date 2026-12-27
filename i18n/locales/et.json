@@ -4710,7 +4710,6 @@
     "joined": "Liitunud",
     "reach": {
       "total": "Koguhaare",
-      "breakdownTitle": "Kust see haare pärineb",
       "dehubFollowers": "Riftni jälgijad",
       "selfReported": "Sotsiaalsete jälgijate arvu sisestab looja."
     },
@@ -9310,7 +9309,6 @@
     "yes": "Jah!",
     "notReally": "Mitte eriti",
     "thatsGreat": "See on suurepärane!",
-    "rateUsOn": "Kas hindaksid meid {{store}}-s? See aitab meil tõesti kasvada!",
     "rateOn": "Hinda {{store}}-s",
     "yourFeedback": "Sinu tagasiside",
     "feedbackPlaceholder": "Mida saaksime paremini teha?",

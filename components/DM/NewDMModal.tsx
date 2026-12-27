@@ -290,7 +290,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
 
         {showSaved && onSaved && (
           <TouchableOpacity testID="new-dm-saved" accessibilityRole="button"
-            className="mx-4 mt-3 flex-row items-center rounded-xl bg-theme-neutrals-800/60 px-3 py-3"
+            className="mt-1 flex-row items-center px-4 py-3"
             onPress={() => {
               pendingStatus.current = onSaved;
               close();

@@ -19,7 +19,7 @@ import { replayDisplayAspect, videoQuarterTurn } from "../../libs/video-display-
 import { Platform, View, StyleSheet, Text, Pressable } from "react-native";
 import { useEvent } from "expo";
 import { useTranslation } from "react-i18next";
-import { DrawnVideoView } from "./DrawnVideoView";
+import { DrawnVideoView, LIVE_HANDOVER_MS } from "./DrawnVideoView";
 import { NavigationContext } from "@react-navigation/native";
 import LiveBufferRing from "../LiveViewer/LiveBufferRing";
 import SmartImage from "./SmartImage";
@@ -230,6 +230,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       nativeControls={false}
       allowsVideoFrameAnalysis={false}
       onFirstFrameRender={() => setFirstFrame(true)}
+      handoverMs={LIVE_HANDOVER_MS}
       contentFit={onStreamAspect && replay ? "contain" : "cover"}
       />}
       {showLoader && !waitingTooLong && (

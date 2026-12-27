@@ -101,7 +101,7 @@ export default function ProfileExperience({ experience }: { experience?: unknown
         <View className="px-5 pt-5 pb-3">
           <Text className="text-white text-base font-semibold">{t("experience.title", { defaultValue: "Experience" })}</Text>
         </View>
-        <View className="mx-4 mb-5 rounded-2xl bg-theme-neutrals-800/60 px-4">
+        <View className="mb-5 px-5">
           {list.map((entry, index) => {
             const tagged = profileSheet ? entry.accountUsername || entry.account : null;
             const rowClass = `flex-row items-center py-3${index > 0 ? " border-t border-white/10" : ""}`;

@@ -6121,7 +6121,6 @@
     "refreshFailed": "Nûkirin bi ser neket",
     "reach": {
       "total": "Gihîştina giştî",
-      "breakdownTitle": "Ev gihîştin ji ku tê",
       "dehubFollowers": "Şopînerên Riftn",
       "selfReported": "Jimareya şopînerên medyaya civakî ji hêla afirîner ve tê nivîsandin."
     },
@@ -11296,7 +11295,6 @@
     "yes": "Erê!",
     "notReally": "Ne zêde",
     "thatsGreat": "Ew pir baş e!",
-    "rateUsOn": "Tu dikarî li {{store}} me binirxînî? Ev bi rastî alîkariya mezinbûna me dike!",
     "rateOn": "Li {{store}} binirxîne",
     "yourFeedback": "Nêrîna te",
     "feedbackPlaceholder": "Em çi dikarin baştir bikin?",

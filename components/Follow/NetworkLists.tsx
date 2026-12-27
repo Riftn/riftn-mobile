@@ -4,25 +4,24 @@
  * who is in it; ⋮ renames, moves or deletes it.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, FlatList, Keyboard } from "react-native";
-import { useFlatStyles } from "../page/openPage";
+import { View, Text, TouchableOpacity, TextInput, FlatList, Keyboard, type TextInputProps } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
 import { FIELD_TEXT } from "../../theme/inputs";
+import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { formatCount } from "../../libs/format-count";
 import { getFollowList, type FollowListItem } from "../../services/user.service";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
-import { useKitColors } from "../page/PageKit";
+import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors } from "../page/PageKit";
 import ListBroadcastSheet from "./ListBroadcastSheet";
 import type { BroadcastKind } from "../../libs/list-broadcast";
 import { useOnOpen } from "../../hooks/useOnOpen";
 import NameBadge from "../common/NameBadge";
-import EmptyArt from "../ui/EmptyArt";
 
 const MUTED = "#A1A1AA";
 const DANGER = "#EF4444";
@@ -89,7 +88,6 @@ export default function NetworkLists({
   onToast,
 }: Props) {
   const { t } = useTranslation();
-  const { tile } = useFlatStyles();
   const kit = useKitColors();
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -199,12 +197,13 @@ export default function NetworkLists({
     setSelected((prev) => (prev.includes(key) ? prev.filter((a) => a !== key) : [...prev, key]));
   }, []);
 
-  const renderMember = useCallback(({ item }: { item: FollowListItem }) => {
-    if (!selectMode) return renderPerson(item);
+  const renderMember = useCallback(({ item, index }: { item: FollowListItem; index: number }) => {
+    const inPane = (row: React.ReactElement) => <PaneRow first={index === 0} last={index === shown.length - 1}>{row}</PaneRow>;
+    if (!selectMode) return inPane(renderPerson(item));
     const key = item.user.address.toLowerCase();
     const on = selected.includes(key);
     const name = item.user.displayName || item.user.username || item.user.address;
-    return (
+    return inPane(
       <TouchableOpacity
         onPress={() => toggleSelected(key)}
         accessibilityRole="checkbox"
@@ -226,7 +225,7 @@ export default function NetworkLists({
         </View>
       </TouchableOpacity>
     );
-  }, [renderPerson, selectMode, selected, toggleSelected, kit.activeBg, kit.activeInk]);
+  }, [renderPerson, selectMode, selected, shown.length, toggleSelected, kit.activeBg, kit.activeInk]);
 
   const actionChip = (key: string, icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void, active?: boolean) => (
     <TouchableOpacity accessibilityState={{ selected: active }}
@@ -246,23 +245,25 @@ export default function NetworkLists({
     <View className="flex-1">
       {open ? (
         <>
-          <View className="px-4 pt-3 pb-2">
+          <Head gap={10}>
             <TouchableOpacity
               onPress={() => { setOpenId(null); setSearch(""); }}
               className="flex-row items-center self-start"
-              style={{ minHeight: 32 }}
+              style={{ minHeight: 24 }}
               accessibilityRole="button"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              hitSlop={{ top: 10, bottom: 8, left: 8, right: 8 }}
             >
               <Ionicons name="chevron-back" size={18} color={MUTED} />
               <Text className="text-theme-neutrals-400 text-[13px] font-medium ml-1">{t("network.allLists")}</Text>
             </TouchableOpacity>
-            <View className="flex-row items-center mt-1">
+            <View className="flex-row items-center">
               <View className="flex-1">
                 <Text className="text-white text-[18px] font-semibold" numberOfLines={1}>{labelOf(open)}</Text>
-                <Text className="text-theme-neutrals-400 text-[12px]" numberOfLines={1}>
-                  {t("network.peopleCount", { count: open.members.length, n: formatCount(open.members.length) })} · {t("network.privateList")}
-                </Text>
+                {open.members.length > 0 ? (
+                  <Text className="text-theme-neutrals-400 text-[12px]" numberOfLines={1}>
+                    {t("network.peopleCount", { count: open.members.length, n: formatCount(open.members.length) })}
+                  </Text>
+                ) : null}
               </View>
               <TouchableOpacity
                 onPress={() => openOptions(open)}
@@ -273,29 +274,17 @@ export default function NetworkLists({
                 <Ionicons name="ellipsis-horizontal" size={20} color="#fff" />
               </TouchableOpacity>
             </View>
-          </View>
-          {open.members.length > 0 ? (
-            <View className="flex-row px-4 pb-2" style={{ gap: 8 }} accessibilityRole="toolbar">
-              {actionChip("message", "chatbubble-outline", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: open.members, audience: labelOf(open) }))}
-              {actionChip("share", "share-outline", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: open.members, audience: labelOf(open) }))}
-              {actionChip("select", "checkmark-done-outline", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode)}
-            </View>
-          ) : null}
-          <View className="px-4 pb-2">
-            <View className="flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-3 h-10">
-              <Ionicons name="search" size={18} color={MUTED} />
-              <TextInput
-                value={search}
-                onChangeText={setSearch}
-                placeholder={t("network.searchList")}
-                placeholderTextColor={MUTED}
-                autoCorrect={false}
-                autoCapitalize="none"
-                className="flex-1 ml-2 text-white text-[15px]"
-                style={FIELD_TEXT}
-              />
-            </View>
-          </View>
+            {open.members.length > 0 ? (
+              <>
+                <View className="flex-row" style={{ gap: 8 }} accessibilityRole="toolbar">
+                  {actionChip("message", "chatbubble-outline", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: open.members, audience: labelOf(open) }))}
+                  {actionChip("share", "share-outline", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: open.members, audience: labelOf(open) }))}
+                  {actionChip("select", "checkmark-done-outline", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode)}
+                </View>
+                <Field icon value={search} onChangeText={setSearch} placeholder={t("network.searchList")} autoCorrect={false} autoCapitalize="none" />
+              </>
+            ) : null}
+          </Head>
           {loading ? (
             <PageContentSkeleton section pane count={6} />
           ) : error ? (
@@ -310,15 +299,7 @@ export default function NetworkLists({
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ flexGrow: 1 }}
               ListEmptyComponent={
-                <View className="items-center justify-center py-16 px-8">
-                  <View className="mb-3"><EmptyArt icon="accounts" /></View>
-                  <Text className="text-white text-[16px] font-semibold text-center mb-1">
-                    {search ? t("network.noFiltered") : t("network.listEmpty")}
-                  </Text>
-                  {!search ? (
-                    <Text className="text-theme-neutrals-400 text-[14px] text-center leading-5">{t("network.listEmptyDesc")}</Text>
-                  ) : null}
-                </View>
+                <PageEmpty icon="accounts" title={search ? t("network.noFiltered") : t("network.listEmpty")} body={search ? undefined : t("network.listEmptyDesc")} />
               }
             />
           )}
@@ -393,48 +374,39 @@ export default function NetworkLists({
           contentContainerStyle={{ flexGrow: 1 }}
           ItemSeparatorComponent={ItemSeparatorComponent}
           ListHeaderComponent={
-            <View className="px-4 pt-3 pb-2">
+            <Head gap={8}>
               {groups.length < MAX_GROUPS ? (
                 <View className="flex-row items-center" style={{ gap: 8 }}>
-                  <View className="flex-1 bg-theme-neutrals-800/60 rounded-xl px-3 h-10 justify-center">
-                    <TextInput
-                      value={newName}
-                      onChangeText={setNewName}
-                      placeholder={t("network.newListName")}
-                      placeholderTextColor={MUTED}
-                      maxLength={MAX_GROUP_NAME}
-                      returnKeyType="done"
-                      onSubmitEditing={create}
-                      className="text-white text-[15px]"
-                      style={FIELD_TEXT}
-                    />
-                  </View>
-                  <TouchableOpacity onPress={create} disabled={!newName.trim()} activeOpacity={0.85} accessibilityRole="button" style={{ opacity: newName.trim() ? 1 : 0.45 }}>
-                    <View className="h-10 px-4 rounded-[10px] bg-white items-center justify-center">
-                      <Text className="text-zinc-950 text-[14px] font-semibold">{t("network.createList")}</Text>
-                    </View>
-                  </TouchableOpacity>
+                  <Field
+                    value={newName}
+                    onChangeText={setNewName}
+                    placeholder={t("network.newListName")}
+                    maxLength={MAX_GROUP_NAME}
+                    returnKeyType="done"
+                    onSubmitEditing={create}
+                  />
+                  <KitButton label={t("network.createList")} onPress={create} disabled={!newName.trim()} />
                 </View>
               ) : null}
-              <Text className="text-theme-neutrals-400 text-[13px] leading-[18px] mt-2">{t("network.listsHint")}</Text>
-            </View>
+              <Text className="text-theme-neutrals-400 text-[13px] leading-[18px]">{t("network.listsHint")}</Text>
+            </Head>
           }
-          renderItem={({ item: group }) => (
-            <TouchableOpacity
+          renderItem={({ item: group, index }) => (
+            <PaneRow first={index === 0} last={index === groups.length - 1}><TouchableOpacity
               onPress={() => setOpenId(group.id)}
               activeOpacity={0.6}
               className="flex-row items-center px-4"
               style={{ minHeight: 56 }}
               accessibilityRole="button"
             >
-              <View className="w-9 h-9 rounded-lg bg-theme-neutrals-800/60 items-center justify-center" style={tile}>
-                <Ionicons name={group.id === FAVORITES_GROUP_ID ? "heart" : "list-outline"} size={18} color="#fff" />
-              </View>
+              <Ionicons name={group.id === FAVORITES_GROUP_ID ? "heart" : "list-outline"} size={20} color="#fff" />
               <View className="flex-1 ml-3">
                 <Text className="text-white text-[15px] font-semibold" numberOfLines={1}>{labelOf(group)}</Text>
-                <Text className="text-theme-neutrals-400 text-[13px]">
-                  {t("network.peopleCount", { count: group.members.length, n: formatCount(group.members.length) })}
-                </Text>
+                {group.members.length > 0 ? (
+                  <Text className="text-theme-neutrals-400 text-[13px]">
+                    {t("network.peopleCount", { count: group.members.length, n: formatCount(group.members.length) })}
+                  </Text>
+                ) : null}
               </View>
               <TouchableOpacity
                 onPress={() => openOptions(group)}
@@ -445,14 +417,10 @@ export default function NetworkLists({
               >
                 <Ionicons name="ellipsis-vertical" size={18} color={MUTED} />
               </TouchableOpacity>
-            </TouchableOpacity>
+            </TouchableOpacity></PaneRow>
           )}
           ListEmptyComponent={
-            <View className="items-center justify-center py-16 px-8">
-              <View className="mb-3"><EmptyArt icon="accounts" /></View>
-              <Text className="text-white text-[16px] font-semibold text-center mb-1">{t("network.noLists")}</Text>
-              <Text className="text-theme-neutrals-400 text-[14px] text-center leading-5">{t("network.noListsDesc")}</Text>
-            </View>
+            <PageEmpty icon="accounts" title={t("network.noLists")} body={t("network.noListsDesc")} />
           }
         />
       )}
@@ -465,27 +433,12 @@ export default function NetworkLists({
               <>
                 {optionsFor.id !== FAVORITES_GROUP_ID ? (
                   <View className="flex-row items-center px-4 pb-2" style={{ gap: 8 }}>
-                    <View className="flex-1 bg-theme-neutrals-800/60 rounded-xl px-3 h-10 justify-center">
-                      <TextInput
-                        value={rename}
-                        onChangeText={setRename}
-                        maxLength={MAX_GROUP_NAME}
-                        accessibilityLabel={t("network.rename")}
-                        className="text-white text-[15px]"
-                        style={FIELD_TEXT}
-                      />
-                    </View>
-                    <TouchableOpacity
+                    <Field value={rename} onChangeText={setRename} maxLength={MAX_GROUP_NAME} accessibilityLabel={t("network.rename")} />
+                    <KitButton
+                      label={t("network.rename")}
                       onPress={() => { onRename(optionsFor.id, rename); closeOptions(); }}
                       disabled={!rename.trim() || rename.trim() === optionsFor.name}
-                      activeOpacity={0.85}
-                      accessibilityRole="button"
-                      style={{ opacity: rename.trim() && rename.trim() !== optionsFor.name ? 1 : 0.45 }}
-                    >
-                      <View className="h-10 px-4 rounded-[10px] bg-white items-center justify-center">
-                        <Text className="text-zinc-950 text-[14px] font-semibold">{t("network.rename")}</Text>
-                      </View>
-                    </TouchableOpacity>
+                    />
                   </View>
                 ) : null}
                 {optionsIndex > 0 ? (
@@ -501,11 +454,7 @@ export default function NetworkLists({
                 <Text className="text-white text-[16px] font-semibold mb-1">{t("network.deleteListTitle", { name: labelOf(optionsFor) })}</Text>
                 <Text className="text-theme-neutrals-400 text-[14px] leading-5 mb-4">{t("network.deleteListBody")}</Text>
                 <View className="flex-row" style={{ gap: 8 }}>
-                  <TouchableOpacity className="flex-1" activeOpacity={0.85} onPress={() => setOptionsView("menu")} accessibilityRole="button">
-                    <View className="h-[42px] rounded-[10px] bg-theme-neutrals-800 items-center justify-center">
-                      <Text className="text-white text-[14px] font-semibold">{t("common.cancel")}</Text>
-                    </View>
-                  </TouchableOpacity>
+                  <KitButton variant="quiet" label={t("common.cancel")} onPress={() => setOptionsView("menu")} style={{ flex: 1 }} />
                   <TouchableOpacity
                     className="flex-1"
                     activeOpacity={0.85}
@@ -533,6 +482,26 @@ export default function NetworkLists({
         me={viewerAddress}
         onClose={() => setBroadcast(null)}
       />
+    </View>
+  );
+}
+
+/** What stands above the rows. */
+function Head({ gap, children }: { gap: number; children: React.ReactNode }) {
+  const { flat } = useKitColors();
+  return (
+    <ScenePane edge openStyle={{ paddingVertical: 12 }}>
+      <View style={{ paddingHorizontal: flat ? 16 : 12, gap }}>{children}</View>
+    </ScenePane>
+  );
+}
+
+function Field({ icon, ...input }: TextInputProps & { icon?: boolean }) {
+  const { surface, onFocus, onBlur } = useSearchFieldMaterial();
+  return (
+    <View className={icon ? "flex-row items-center rounded-xl px-3" : "flex-1 flex-row items-center rounded-xl px-3"} style={[surface, { height: 42 }]}>
+      {icon ? <Ionicons name="search" size={18} color={MUTED} style={{ marginRight: 8 }} /> : null}
+      <TextInput {...input} placeholderTextColor={MUTED} className="flex-1 text-white text-[15px]" style={[FIELD_TEXT, SEARCH_INPUT_CLEAR]} onFocus={onFocus} onBlur={onBlur} />
     </View>
   );
 }

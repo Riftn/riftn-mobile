@@ -4782,7 +4782,6 @@
     "joined": "Đã tham gia",
     "reach": {
       "total": "Tổng phạm vi tiếp cận",
-      "breakdownTitle": "Phạm vi tiếp cận này đến từ đâu",
       "dehubFollowers": "Người theo dõi Riftn",
       "selfReported": "Người sáng tạo nhập số lượng người theo dõi trên mạng xã hội."
     },
@@ -9413,7 +9412,6 @@
     "yes": "Có!",
     "notReally": "Không hẳn",
     "thatsGreat": "Tuyệt quá!",
-    "rateUsOn": "Bạn đánh giá chúng tôi trên {{store}} nhé? Điều đó thực sự giúp chúng tôi phát triển!",
     "rateOn": "Đánh giá trên {{store}}",
     "yourFeedback": "Phản hồi của bạn",
     "feedbackPlaceholder": "Chúng tôi có thể cải thiện điều gì?",

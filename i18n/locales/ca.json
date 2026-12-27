@@ -4710,7 +4710,6 @@
     "joined": "Unit",
     "reach": {
       "total": "Abast total",
-      "breakdownTitle": "D'on ve aquest abast",
       "dehubFollowers": "Seguidors de Riftn",
       "selfReported": "El creador introdueix els recomptes de seguidors socials."
     },
@@ -9310,7 +9309,6 @@
     "yes": "Sí!",
     "notReally": "No gaire",
     "thatsGreat": "Que bé!",
-    "rateUsOn": "Ens podries valorar a {{store}}? Ens ajuda molt a créixer!",
     "rateOn": "Valora a {{store}}",
     "yourFeedback": "Els teus comentaris",
     "feedbackPlaceholder": "Què podem millorar?",

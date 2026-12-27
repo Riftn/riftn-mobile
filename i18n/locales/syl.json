@@ -4850,7 +4850,6 @@
     "joined": "জয়েন করসে",
     "reach": {
       "total": "মোট রিচ",
-      "breakdownTitle": "এই রিচ কোথা থেকে আসে",
       "dehubFollowers": "Riftn ফলোয়ার",
       "selfReported": "সোশ্যাল ফলোয়ার সংখ্যা ক্রিয়েটর দ্বারা প্রবেশ করানো হয়।"
     },
@@ -9488,7 +9487,6 @@
     "yes": "অয়!",
     "notReally": "অতো না",
     "thatsGreat": "ইতা তো খুব বালা!",
-    "rateUsOn": "{{store}} ও আমরারে রেটিং দিবা নি? ইতা আমরার বাড়তে সত্যিই সাহায্য করে!",
     "rateOn": "{{store}} ও রেটিং দেউ",
     "yourFeedback": "তুমার মতামত",
     "feedbackPlaceholder": "আমরা কিতা ভালা করতে পারি?",

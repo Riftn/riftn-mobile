@@ -158,11 +158,10 @@ export function ShowEmpty({ object, title, body, action, small }: { object: Cove
   const inset = c.scroller || c.immersive ? SHOW_GAP : 0;
   const scene = themeScene(themeChoice);
   const wash = useBannerWash();
-  // The backdrop, the object and the words come in as one, not one by one.
+  // The backdrop and the object come in as one, behind words that don't wait for them.
   const [left, setLeft] = useState(2);
   const ready = left <= 0;
   const arrived = () => setLeft((n) => n - 1);
-  useRouteBusy(!ready, PICTURE_WAIT_MS);
   const seen = useSharedValue(0);
   const seenStyle = useAnimatedStyle(() => ({ opacity: seen.value }));
   useEffect(() => {
@@ -176,16 +175,16 @@ export function ShowEmpty({ object, title, body, action, small }: { object: Cove
   return (
     <KeepDarkScope>
       <View style={[styles.hero, { height: small ? 340 : heroHeight(tall), marginHorizontal: inset, borderRadius: inset, backgroundColor: wash }]}>
-        <Animated.View needsOffscreenAlphaCompositing pointerEvents={ready ? "box-none" : "none"} style={[StyleSheet.absoluteFill, seenStyle]}>
+        <Animated.View needsOffscreenAlphaCompositing pointerEvents="none" style={[StyleSheet.absoluteFill, seenStyle]}>
           <ShowArtwork art={scene.art} tint={scene.tint} onReady={arrived} />
           <Image source={{ uri: `https://riftn.com/brand-kit/icons/${object}-480.webp` }} style={styles.object} contentFit="contain" onLoad={arrived} onError={arrived} />
-          <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
-          <View style={styles.words}>
-            <Text accessibilityRole="header" numberOfLines={3} style={[styles.heroTitle, small && { fontSize: 26, lineHeight: 30, letterSpacing: -0.8 }]}>{title}</Text>
-            {body ? <ShowHeroText>{body}</ShowHeroText> : null}
-            {action ?? null}
-          </View>
         </Animated.View>
+        <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
+        <View pointerEvents="box-none" style={styles.words}>
+          <Text accessibilityRole="header" numberOfLines={3} style={[styles.heroTitle, small && { fontSize: 26, lineHeight: 30, letterSpacing: -0.8 }]}>{title}</Text>
+          {body ? <ShowHeroText>{body}</ShowHeroText> : null}
+          {action ?? null}
+        </View>
       </View>
     </KeepDarkScope>
   );

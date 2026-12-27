@@ -4750,7 +4750,6 @@
     "joined": "Bashkuar",
     "reach": {
       "total": "Arritja totale",
-      "breakdownTitle": "Nga vjen kjo arritje",
       "dehubFollowers": "Ndjekësit e Riftn",
       "selfReported": "Numrat e ndjekësve socialë futen nga krijuesi."
     },
@@ -9346,7 +9345,6 @@
     "yes": "Po!",
     "notReally": "Jo shumë",
     "thatsGreat": "Sa mirë!",
-    "rateUsOn": "A do të na vlerësonit në {{store}}? Na ndihmon vërtet të rritemi!",
     "rateOn": "Vlerëso në {{store}}",
     "yourFeedback": "Komenti juaj",
     "feedbackPlaceholder": "Çfarë mund të përmirësojmë?",

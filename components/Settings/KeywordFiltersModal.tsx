@@ -217,7 +217,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
                   accessibilityRole="button"
                   accessibilityLabel={`${t('keywordFilters.remove')}: ${filter.phrase}`}
                   hitSlop={{ top: 8, bottom: 8 }}
-                  className="bg-theme-neutrals-800 border border-theme-neutrals-700 px-3 py-1.5 rounded-xl"
+                  className="bg-white/[0.06] border border-white/10 px-3 py-1.5 rounded-lg"
                 >
                   {removing === filter.id ? (
                     <ActivityIndicator size="small" color="#F4F4F5" />

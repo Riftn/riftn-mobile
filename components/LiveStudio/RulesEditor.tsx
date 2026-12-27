@@ -273,7 +273,7 @@ function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Parti
       <View className="gap-2">
         <Label>{t("liveStudio.rules.then")}</Label>
         {rule.actions.map((action, i) => (
-          <View key={i} className="rounded-lg bg-theme-neutrals-800/60 p-3 gap-2">
+          <View key={i} className="border-t border-white/10 pt-3 gap-2">
             <View className="flex-row items-center justify-between">
               <Text className="text-theme-neutrals-400 text-xs font-semibold">{t(`liveStudio.rules.actionTypes.${action.type}`)}</Text>
               <TouchableOpacity

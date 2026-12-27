@@ -41,7 +41,7 @@ interface TotalReachPillProps {
 
 const ReachRow = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) => (
   <View className="flex-row items-center py-3">
-    <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">{icon}</View>
+    <View className="mr-3">{icon}</View>
     <Text className="flex-1 text-white text-sm" numberOfLines={1}>
       {label}
     </Text>
@@ -88,9 +88,8 @@ const TotalReachPill: React.FC<TotalReachPillProps> = ({ source, followers, wall
       <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
         <View className="px-5 pt-5 pb-3">
           <Text className="text-white text-base font-semibold">{t("profile.reach.total")}</Text>
-          <Text className="text-theme-neutrals-400 text-xs mt-1">{t("profile.reach.breakdownTitle")}</Text>
         </View>
-        <View className="mx-4 rounded-2xl bg-theme-neutrals-800/60 px-4">
+        <View className="px-5 pb-2">
           <ReachRow
             icon={<Icon name="Users" size={18} color={ICON_COLOR} />}
             label={t("profile.reach.dehubFollowers")}

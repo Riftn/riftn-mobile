@@ -7,6 +7,7 @@ import ScreenBones, { HEADER_ONLY_BONES, isBareRoute, screenBonesFor } from '../
 import { ChatLinesSkeleton } from '../components/LiveChat/ChatLinesSkeleton';
 import { useAppTheme } from '../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../theme/colors';
+import { ButtonLoader } from '../components/DeHubLoader';
 
 /** Required here so the other pages' shells do not load the profile's modules. */
 function ProfileOpening({ who }: { who?: string | null }) {
@@ -82,6 +83,16 @@ export default function RouteLoadingShell({ onBack, profile: asProfile = false, 
       // mark stood a clock's height too low, then jumped as the page came.
       <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>
         <StreetOpening onBack={onBack ?? (() => navigation.goBack())} />
+      </View>
+    );
+  }
+  if (route?.name === 'ArcadeGame' || route?.name === 'WrapUp') {
+    // Black on every theme: bare scenery (or a white page) first looked like nothing had opened.
+    return (
+      <View testID="route-loading-shell" className="dark-surface" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' }}>
+        <View accessibilityRole="progressbar"><ButtonLoader size={36} /></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={onBack ?? (() => navigation.goBack())}
+          style={{ position: 'absolute', top: 0, left: 8, width: 48, height: insets.top + 56 }} />
       </View>
     );
   }

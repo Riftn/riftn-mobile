@@ -224,7 +224,7 @@ export default function ProfileFieldsEditor({
         <View className="px-5 pt-5 pb-3">
           <Text className="text-white text-base font-semibold">{t("profileFields.type", { defaultValue: "Field type" })}</Text>
         </View>
-        <View className="mx-4 mb-5 rounded-2xl bg-theme-neutrals-800/60 px-4">
+        <View className="mb-5 px-5">
           {[...PROFILE_FIELD_PRESETS.map((p) => p.id), "custom" as const].map((id, i) => (
             <TouchableOpacity
               key={id}

@@ -4732,7 +4732,6 @@
     "joined": "Aangesluit",
     "reach": {
       "total": "Totale bereik",
-      "breakdownTitle": "Waar hierdie reikwydte vandaan kom",
       "dehubFollowers": "Riftn-volgelinge",
       "selfReported": "Sosiale volgelinge tel word deur die skepper ingevoer."
     },
@@ -9342,7 +9341,6 @@
     "yes": "Ja!",
     "notReally": "Nie regtig nie",
     "thatsGreat": "Dis wonderlik!",
-    "rateUsOn": "Sal jy ons op {{store}} beoordeel? Dit help ons regtig groei!",
     "rateOn": "Beoordeel op {{store}}",
     "yourFeedback": "Jou terugvoer",
     "feedbackPlaceholder": "Wat kan ons beter doen?",

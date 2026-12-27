@@ -4710,7 +4710,6 @@
     "joined": "Liittynyt",
     "reach": {
       "total": "Kokonaisulottuvuus",
-      "breakdownTitle": "Mistä tämä REACH-järjestelmä on peräisin",
       "dehubFollowers": "Riftn-seuraajat",
       "selfReported": "Tekijä syöttää sosiaalisen seuraajamäärän."
     },
@@ -9310,7 +9309,6 @@
     "yes": "Kyllä!",
     "notReally": "Ei oikeastaan",
     "thatsGreat": "Hienoa!",
-    "rateUsOn": "Arvioisitko meidät {{store}}ssa? Se auttaa meitä todella kasvamaan!",
     "rateOn": "Arvioi {{store}}ssa",
     "yourFeedback": "Palautteesi",
     "feedbackPlaceholder": "Mitä voisimme tehdä paremmin?",

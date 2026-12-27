@@ -4773,7 +4773,6 @@
     "joined": "Iscritto",
     "reach": {
       "total": "Portata totale",
-      "breakdownTitle": "Da dove proviene questa portata",
       "dehubFollowers": "Follower Riftn",
       "selfReported": "Il conteggio dei follower social viene inserito dal creator."
     },
@@ -9462,7 +9461,6 @@
     "yes": "Sì!",
     "notReally": "Non proprio",
     "thatsGreat": "Fantastico!",
-    "rateUsOn": "Ti va di valutarci su {{store}}? Ci aiuta davvero a crescere!",
     "rateOn": "Valuta su {{store}}",
     "yourFeedback": "Il tuo feedback",
     "feedbackPlaceholder": "Cosa possiamo migliorare?",

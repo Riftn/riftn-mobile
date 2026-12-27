@@ -4736,7 +4736,6 @@
     "joined": "Csatlakozott",
     "reach": {
       "total": "Teljes elérés",
-      "breakdownTitle": "Honnan származik ez a hatókör?",
       "dehubFollowers": "Riftn követők",
       "selfReported": "A közösségi követők számát az alkotó adja meg."
     },
@@ -9339,7 +9338,6 @@
     "yes": "Igen!",
     "notReally": "Nem igazán",
     "thatsGreat": "Ez nagyszerű!",
-    "rateUsOn": "Értékelnél minket a {{store}}-ban? Ez rengeteget segít a növekedésünkben!",
     "rateOn": "Értékelés a {{store}}-ban",
     "yourFeedback": "A visszajelzésed",
     "feedbackPlaceholder": "Min javíthatnánk?",

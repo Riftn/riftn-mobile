@@ -44,7 +44,7 @@ import ReportModal from "../components/common/ReportModal";
 import NetworkPersonSheet, { type NetworkPersonAction } from "../components/Follow/NetworkPersonSheet";
 import NetworkLists, { type NetworkSort } from "../components/Follow/NetworkLists";
 import { useFollowGroups, FAVORITES_GROUP_ID, type FollowGroup } from "../libs/follow-groups";
-import { PageTabs, PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageTabs, PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
 import { useSceneText } from "../theme/sceneText";
 import { formatCount } from "../libs/format-count";
 import { getAvatarUrl } from "../libs/misc";
@@ -1799,9 +1799,6 @@ const FollowListScreen: React.FC = () => {
         blurIntensity={50}
       >
         <View className="px-5 py-6 items-center">
-          <View className="w-14 h-14 rounded-2xl bg-white/10 items-center justify-center mb-4">
-            <Ionicons name="person-remove-outline" size={28} color="#fff" />
-          </View>
           <Text className="text-white text-lg font-semibold text-center mb-2">
             {t("follow.removeFollowerTitle")}
           </Text>
@@ -1811,20 +1808,8 @@ const FollowListScreen: React.FC = () => {
             })}
           </Text>
           <View className="flex-row gap-3 w-full">
-            <TouchableOpacity
-              onPress={() => setRemoveTarget(null)}
-              className="flex-1 bg-theme-neutrals-800 py-3 rounded-xl items-center"
-              activeOpacity={0.7}
-            >
-              <Text className="text-white font-semibold">{t("follow.cancel")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleConfirmRemoveFollower}
-              className="flex-1 bg-white/15 border border-white/25 py-3 rounded-xl items-center"
-              activeOpacity={0.7}
-            >
-              <Text className="text-white font-semibold">{t("follow.remove")}</Text>
-            </TouchableOpacity>
+            <KitButton variant="quiet" label={t("follow.cancel")} onPress={() => setRemoveTarget(null)} style={{ flex: 1 }} />
+            <KitButton label={t("follow.remove")} onPress={handleConfirmRemoveFollower} style={{ flex: 1 }} />
           </View>
         </View>
       </GlassModal>

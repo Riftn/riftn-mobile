@@ -228,7 +228,7 @@ const StoreForm: React.FC<{
                 {bannerUrl ? (
                   <Image source={storageImageSource(bannerUrl, windowWidth)} style={StyleSheet.absoluteFill} contentFit="cover" />
                 ) : null}
-                <View className="dark-surface" style={styles.pickOverlay}>
+                <View className={bannerUrl ? "dark-surface" : undefined} style={[styles.pickOverlay, !bannerUrl && styles.pickEmpty]}>
                   {uploading === "banner" ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
@@ -250,7 +250,7 @@ const StoreForm: React.FC<{
                 {avatarUrl ? (
                   <Image source={storageImageSource(avatarUrl, 64)} style={StyleSheet.absoluteFill} contentFit="cover" />
                 ) : null}
-                <View className="dark-surface" style={styles.pickOverlay}>
+                <View className={avatarUrl ? "dark-surface" : undefined} style={[styles.pickOverlay, !avatarUrl && styles.pickEmpty]}>
                   {uploading === "avatar" ? (
                     <ActivityIndicator color="#FFFFFF" size="small" />
                   ) : (
@@ -1259,6 +1259,8 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: "rgba(0,0,0,0.35)",
   },
+  // Nothing to darken yet: the tile is an empty field.
+  pickEmpty: { backgroundColor: "transparent" },
   pickText: { color: "#FFFFFF", fontSize: 11, fontWeight: "600" },
 
   label: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginTop: 12, marginBottom: 6 },

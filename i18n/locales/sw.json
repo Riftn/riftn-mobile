@@ -4757,7 +4757,6 @@
     "joined": "Umejiunga",
     "reach": {
       "total": "Jumla ya ufikiaji",
-      "breakdownTitle": "Ufikiaji huu unatoka wapi",
       "dehubFollowers": "Wafuasi wa Riftn",
       "selfReported": "Hesabu za wafuasi wa kijamii zimewekwa na muundaji."
     },
@@ -9349,7 +9348,6 @@
     "yes": "Ndiyo!",
     "notReally": "Si sana",
     "thatsGreat": "Hiyo ni nzuri sana!",
-    "rateUsOn": "Je, ungependa kutupa ukadiriaji kwenye {{store}}? Inatusaidia sana kukua!",
     "rateOn": "Kadiria kwenye {{store}}",
     "yourFeedback": "Maoni yako",
     "feedbackPlaceholder": "Tunaweza kuboresha nini?",
