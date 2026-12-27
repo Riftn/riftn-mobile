@@ -1,0 +1,12 @@
+warmin | stop ; wait 2 ; start ; wait 45 ; shot home
+j01-person | link https://riftn.com/app/events ; wait 14 ; shot events ; link https://riftn.com/arnoud ; wait 9 ; shot person ; swipe 360 1200 360 300 300 ; wait 3 ; shot persondown ; swipe 360 400 360 1300 300 ; wait 3 ; shot personup
+j02-names | link https://riftn.com/app/usernames ; wait 13 ; shot names ; swipe 360 1200 360 300 300 ; wait 3 ; shot namesdown
+j03-accounts | link https://riftn.com/app/accounts ; wait 13 ; shot accounts ; swipe 360 1200 360 300 300 ; wait 3 ; shot accountsdown
+j04-fractions | link https://riftn.com/app/fractions ; wait 13 ; shot fractions ; swipe 360 1200 360 300 300 ; wait 3 ; shot fractionsdown
+j05-stores | link https://riftn.com/app/stores ; wait 13 ; shot stores ; swipe 360 1200 360 300 300 ; wait 3 ; shot storesdown
+j06-stages | link https://riftn.com/app/stages ; wait 13 ; shot stages ; swipe 360 1200 360 300 300 ; wait 3 ; shot stagesdown
+j07-tv | link https://riftn.com/app/tv ; wait 14 ; shot tv ; swipe 360 1200 360 300 300 ; wait 3 ; shot tvdown
+j08-books | link https://riftn.com/books ; wait 13 ; shot books ; swipe 360 1200 360 300 300 ; wait 3 ; shot booksdown
+j09-dao | link https://riftn.com/app/dao ; wait 13 ; shot dao ; swipe 360 1200 360 300 300 ; wait 3 ; shot daodown
+j10-raffle | link https://riftn.com/app/raffle ; wait 13 ; shot raffle ; swipe 360 1200 360 300 300 ; wait 3 ; shot raffledown
+j11-stats | link https://riftn.com/stats ; wait 13 ; shot stats ; swipe 360 1200 360 300 300 ; wait 3 ; shot statsdown
