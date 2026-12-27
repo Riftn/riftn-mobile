@@ -1407,7 +1407,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       className="flex-row items-center px-3 py-3"
                       style={{ gap: 12, minWidth: 200 }}
                     >
-                      <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: "hsla(0,0%,100%,0.12)" }}>
+                      <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: isMine ? "hsla(0,0%,100%,0.12)" : "rgba(255,255,255,0.12)" }}>
                         <Icon name={viewOnceOpened ? "Eye" : "Image"} size={20} color="#F4F4F5" />
                       </View>
                       <View style={{ flexShrink: 1 }}>

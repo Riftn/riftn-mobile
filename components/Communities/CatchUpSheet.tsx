@@ -81,8 +81,8 @@ function Row({ icon, label, onPress, testID }: { icon: IconName; label: string; 
       accessibilityLabel={label}
       testID={testID}
     >
-      <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">
-        <Icon name={icon} size={18} color="#D4D4D8" />
+      <View className="mr-3">
+        <Icon name={icon} size={20} color="#D4D4D8" />
       </View>
       <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "500" }}>{label}</Text>
     </TouchableOpacity>

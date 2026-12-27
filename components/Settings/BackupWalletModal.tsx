@@ -343,12 +343,12 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                 <Text className="text-white/80 text-sm mb-2">
                   {t("settings.exportPkWarning")}
                 </Text>
-                <View className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-lg p-3 mb-3">
+                <View className="mb-3">
                   <Text className="text-theme-neutrals-300 text-sm">
-                    - {t("settings.exportPkBullet1")}
+                    {t("settings.exportPkBullet1")}
                   </Text>
                   <Text className="text-theme-neutrals-300 text-sm mt-1">
-                    - {t("settings.exportPkBullet2")}
+                    {t("settings.exportPkBullet2")}
                   </Text>
                   <Text className="text-theme-neutrals-300 text-sm mt-1">
                     - {t("settings.exportPkBullet3")}
@@ -399,7 +399,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
               </>
             ) : (
               <>
-                <View className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-lg p-3 mb-3">
+                <View className="mb-3">
                   <Text className="text-theme-neutrals-300 text-sm">
                     {t("settings.exportPkSmartAccount1")}
                   </Text>

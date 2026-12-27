@@ -36,6 +36,10 @@ const AccentButtonGradient: React.FC<{
   if (skin && !neutral) {
     return <View style={[{ borderRadius, overflow: "hidden" }, style, skin.centre, theme === "scroller" && { borderRadius, borderWidth: 0 }]}>{children}</View>;
   }
+  // Light themes keep their controls flat: one wash, one hairline, no sheen.
+  if (isLight) {
+    return <View style={[{ borderRadius, overflow: "hidden", borderWidth: 1 }, style, { backgroundColor: "rgba(255,255,255,0.10)", borderColor: "rgba(255,255,255,0.14)" }]}>{children}</View>;
+  }
   return (
   <LinearGradient
     colors={ACCENT_GRADIENT_COLORS}

@@ -3167,10 +3167,10 @@ export default function UploadScreen() {
         )}
       </View>
 
-      {/* Title is forced on for video/audio/live, toggleable for the
-          rest — same rule as web's PostAccessToggles. Non-video
+      {/* Title is forced on for video/audio/live, stages and articles,
+          toggleable for the rest — same rule as web's PostAccessToggles. Non-video
           quotes can't carry a title, so the switch hides there. */}
-      {!isQuoteMode && !isLiveMode && !hasVideoOrAudio && (
+      {!isQuoteMode && !isLiveMode && !isStageMode && !articleMode && !hasVideoOrAudio && (
         <TouchableOpacity accessible={false} onPress={() => handleToggleTitle(!showTitle)} className="flex-row items-center justify-between min-h-[44px] py-1">
           <View className="flex-row items-center">
             <Icon name="Type" size={18} color="#fff" />
@@ -3712,6 +3712,8 @@ export default function UploadScreen() {
                 onRemoveCover={() => setArticleCover(null)}
                 onAddImages={addArticleImages}
                 uploadingImages={articleUploads}
+                onFocus={startWriting}
+                onBlur={stopWriting}
               />
             )}
 

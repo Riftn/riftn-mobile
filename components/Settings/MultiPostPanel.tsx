@@ -9,7 +9,7 @@ import * as WebBrowser from "expo-web-browser";
 import Slider from "@react-native-community/slider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
-import type { IconName } from "../ui/iconRegistry";
+import PlatformMark from "../ui/PlatformMark";
 import { SettingsAnchor, SettingsScrollView } from "./SettingsAnchor";
 import { SettingsSection, SettingsInfoRow, Divider } from "./SettingsPrimitives";
 import { useUser } from "../../context/AuthContext";
@@ -23,9 +23,6 @@ import {
   MultipostError, buyCredits, disconnectAccount, getMultipostStatus, startConnect,
 } from "../../services/multipost.service";
 import { selectCrossPostAccount } from "../../libs/crosspost-store";
-
-const PLATFORM_ICON: Record<string, IconName> = { twitter: "Twitter", instagram: "Instagram", facebook: "Facebook" };
-export const platformIcon = (platform: string): IconName => PLATFORM_ICON[platform] ?? "Globe";
 
 export function useMultipostWallet(): string | null {
   const user = useUser() as any;
@@ -163,7 +160,11 @@ const MultiPostPanel: React.FC = () => {
         icon="Coins"
         note={`${t("multiPost.creditRules", { x: creditsFor("twitter"), farcaster: creditsFor("farcaster"), other: DEFAULT_PLATFORM_CREDITS })} ${t("multiPost.payAsYouGoCredits", { price: CREDIT_PRICE_USD.toFixed(2) })}`}
       >
-        <SettingsInfoRow icon="Coins" label={t("multiPost.credits", { count: status.data?.credits ?? 0 })} />
+        {status.isError ? null : (
+          <View style={{ opacity: status.data ? 1 : 0 }}>
+            <SettingsInfoRow icon="Coins" label={t("multiPost.credits", { count: status.data?.credits ?? 0 })} />
+          </View>
+        )}
         {/* Paid in Tokens, so it shows wherever Tokens can be spent. */}
         {TOKEN_SPENDING_ENABLED ? <>
         <Divider />
@@ -223,7 +224,7 @@ const MultiPostPanel: React.FC = () => {
             <View key={a.id}>
               {i > 0 && <Divider />}
               <SettingsInfoRow
-                icon={platformIcon(a.platform)}
+                icon={<PlatformMark platform={a.platform} size={18} />}
                 label={PLATFORM_NAMES[a.platform] ?? a.platform}
                 description={a.pending ? t("multiPost.pendingApproval") : a.username ? `@${a.username.replace(/^@/, "")}` : undefined}
                 right={
@@ -250,17 +251,17 @@ const MultiPostPanel: React.FC = () => {
         {MULTIPOST_PLATFORMS.map((platform, i) => (
           <View key={platform}>
             {i > 0 && <Divider />}
-            <TouchableOpacity onPress={() => handleConnect(platform)} disabled={connecting !== null || status.data?.hasPaidAccess === false} activeOpacity={0.7}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${t("multiPost.connect")} ${PLATFORM_NAMES[platform]}`} onPress={() => handleConnect(platform)} disabled={connecting !== null || status.data?.hasPaidAccess === false} activeOpacity={0.7}>
               <SettingsInfoRow
-                icon={platformIcon(platform)}
+                icon={<PlatformMark platform={platform} size={18} />}
                 label={PLATFORM_NAMES[platform]}
                 right={
                   connecting === platform ? (
                     <ActivityIndicator color="#fff" />
                   ) : connected.has(platform) ? (
-                    <Icon name="Share2" size={16} color="#34D399" />
+                    <Text className="text-theme-neutrals-400 text-xs">{t("multiPost.connectedLabel")}</Text>
                   ) : (
-                    <Text className="text-theme-neutrals-400 text-xs">{t("multiPost.connect")}</Text>
+                    <Icon name="Plus" size={16} color="#A1A1AA" />
                   )
                 }
               />

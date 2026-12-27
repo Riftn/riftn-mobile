@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import { AppState, View, Pressable } from "react-native";
-import { VideoView, useVideoPlayer, VideoPlayer } from "expo-video";
+import { useVideoPlayer, VideoPlayer } from "expo-video";
+import { DrawnVideoView } from "../common/DrawnVideoView";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import { useNavigation } from "@react-navigation/native";
@@ -239,7 +240,7 @@ function ActivePreview({ previewUrl, onStart, onEnd }: VideoPreviewProps) {
   if (!player) return null;
   return (
     <>
-      <VideoView
+      <DrawnVideoView
         player={player}
         contentFit="cover"
         nativeControls={false}

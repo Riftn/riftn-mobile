@@ -3,11 +3,12 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
+import PlatformMark from "../ui/PlatformMark";
 import { useAppTheme } from "../../context/ThemeContext";
 import { selectCrossPostAccount, useSelectedCrossPosts } from "../../libs/crosspost-store";
 import { PLATFORM_NAMES, getMultipostStatus } from "../../services/multipost.service";
 import { creditsFor } from "../../libs/social-pricing";
-import { multipostQueryKey, platformIcon, useMultipostWallet } from "../Settings/MultiPostPanel";
+import { multipostQueryKey, useMultipostWallet } from "../Settings/MultiPostPanel";
 
 import { formatCount } from '../../libs/format-count';
 function useCrossPostAccounts() {
@@ -110,7 +111,7 @@ const CrossPostPicker: React.FC<{ onManage: () => void }> = ({ onManage }) => {
                 backgroundColor: on ? "rgba(255,255,255,0.15)" : "transparent",
               }}
             >
-              <Icon name={platformIcon(a.platform)} size={12} color={on ? "#fff" : "#A1A1AA"} />
+              <PlatformMark platform={a.platform} size={12} color={on ? "#ffffff" : "#A1A1AA"} />
               <Text className={on ? "text-white text-xs" : "text-theme-neutrals-400 text-xs"}>
                 {a.username || PLATFORM_NAMES[a.platform]}
               </Text>

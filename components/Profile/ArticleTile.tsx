@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -206,7 +207,7 @@ function ArticleTilePicker({ sample }: { sample: ArticleTileSample }) {
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={closeArticleTilePicker} statusBarTranslucent>
+    <DarkPageModal visible transparent animationType="slide" onRequestClose={closeArticleTilePicker} statusBarTranslucent>
       <View className="dark-surface" style={[styles.panel, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.top}>
           <Pressable onPress={closeArticleTilePicker} hitSlop={10} style={styles.topBtn} accessibilityRole="button">
@@ -223,7 +224,7 @@ function ArticleTilePicker({ sample }: { sample: ArticleTileSample }) {
         </View>
         
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }
 

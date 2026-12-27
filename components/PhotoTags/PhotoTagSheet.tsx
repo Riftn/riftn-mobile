@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, View, Text, Pressable, Image, TextInput, ScrollView, ActivityIndicator, useWindowDimensions } from "react-native";
+import { View, Text, Pressable, Image, TextInput, ScrollView, ActivityIndicator, useWindowDimensions } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -90,7 +91,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <DarkPageModal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,1)", paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, height: 52 }}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.close")}>
@@ -183,7 +184,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
         </ScrollView>
         <KeyboardSpace />
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 };
 

@@ -12,7 +12,10 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 const mockRoute: { params?: { code?: string } } = {};
 jest.mock('@react-navigation/native', () => ({ useRoute: () => mockRoute }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('../../components/page/PageKit', () => ({ ScenePane: ({ children }: any) => children }));
+jest.mock('../../components/page/PageKit', () => ({
+  ScenePane: ({ children }: any) => children,
+  KitButton: ({ label, ...rest }: any) => jest.requireActual('react').createElement('TouchableOpacity', rest, jest.requireActual('react').createElement('Text', null, label)),
+}));
 jest.mock('../../components/ui/ThemePanel', () => 'ThemePanel');
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../components/TV/NowOnTvCard', () => 'NowOnTvCard');

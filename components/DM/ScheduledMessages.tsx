@@ -28,6 +28,7 @@ import {
   type ScheduledDm,
 } from "../../services/dm/dm.scheduled";
 import EmptyArt from "../ui/EmptyArt";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 export const scheduledDmKey = (dmId: string) => ["dm-scheduled", dmId] as const;
 
@@ -164,9 +165,7 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
   const [movingId, setMovingId] = useState<string | null>(null);
   const moving = useMemo(() => items.find((r) => r._id === movingId) ?? null, [items, movingId]);
 
-  useEffect(() => {
-    if (!visible) { setEditingId(null); setMovingId(null); }
-  }, [visible]);
+  useOnOpen(visible, () => { setEditingId(null); setMovingId(null); });
 
   const run = async (id: string, work: () => Promise<unknown>, done?: string) => {
     setBusyId(id);

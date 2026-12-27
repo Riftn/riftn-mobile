@@ -293,7 +293,7 @@ function toneStyle(style) {
 }
 
 const STYLE_PROPS = ["contentContainerStyle", "imageStyle", "containerStyle", "textStyle", "columnWrapperStyle", "selectedStyle"];
-const PROP_TEXT = ["color", "tintColor", "placeholderTextColor", "selectionColor", "cursorColor", "stroke", "iconColor", "activeColor", "inactiveColor"];
+const PROP_TEXT = ["color", "tintColor", "placeholderTextColor", "selectionColor", "cursorColor", "stroke", "iconColor", "activeColor", "inactiveColor", "minimumTrackTintColor", "maximumTrackTintColor", "thumbTintColor"];
 const PROP_CAP = { placeholderTextColor: PLACEHOLDER_MAX_L, tintColor: ICON_MAX_L, iconColor: ICON_MAX_L, inactiveColor: ICON_MAX_L };
 const PROP_FILL = ["backgroundColor", "fill", "thumbColor", "underlayColor"];
 

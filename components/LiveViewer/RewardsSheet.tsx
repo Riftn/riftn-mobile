@@ -4,7 +4,7 @@
  * Redeem spends the points and puts a line in the stream's chat. The app side
  * of web's RewardsSheet.
  */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -23,6 +23,7 @@ import {
 
 import { formatCount } from '../../libs/format-count';
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { useOnOpen } from "../../hooks/useOnOpen";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -43,12 +44,10 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
   const [text, setText] = useState("");
   const fmt = (n: number) => formatCount(n);
 
-  useEffect(() => {
-    if (!visible) {
-      setPicked(null);
-      setText("");
-    }
-  }, [visible]);
+  useOnOpen(visible, () => {
+    setPicked(null);
+    setText("");
+  });
 
   const nameOf = useRewardNames(rewards);
   const reward = rewards.find((r) => r.id === picked) ?? null;
@@ -125,7 +124,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
               placeholder={t("livePoints.messagePlaceholder")}
               placeholderTextColor="#71717A"
               multiline
-              className="bg-theme-neutrals-800 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
               style={{ minHeight: 64, textAlignVertical: "top" }}
             />
           </View>

@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../../ui/GlassModal";
 import Icon from "../../ui/Icon";
 import CustomSwitch from "../../ui/CustomSwitch";
+import { CharCount } from "../../ui/CharCount";
 import {
   RESTRICTION_DURATIONS,
   durationToTimestamp,
@@ -85,10 +86,14 @@ export function RestrictionSheet({
   if (!target) return null;
 
   const member = target;
-  const name = memberLabel(member.wallet_address, targetIdentities.get(member.wallet_address.toLowerCase()));
+  const identity = targetIdentities.get(member.wallet_address.toLowerCase());
+  const name = memberLabel(member.wallet_address, identity);
   const isMute = mode === "mute";
 
-  const title = isMute
+  // Someone without a name is "member" here, not the start of a wallet.
+  const title = !identity?.displayName?.trim() && !identity?.username?.trim()
+    ? t(isMute ? "communities.manage.confirmMute" : "communities.manage.confirmBan")
+    : isMute
     ? t("communities.manage.muteTitle", { defaultValue: "Mute {{name}}", name })
     : t("communities.manage.banTitle", { defaultValue: "Ban {{name}}", name });
 
@@ -177,12 +182,7 @@ export function RestrictionSheet({
                   <Text className="text-zinc-400 text-xs">
                     {t("communities.manage.reasonLabel", { defaultValue: "Reason (optional)" })}
                   </Text>
-                  <Text className="text-zinc-400 text-xs">
-                    {t("communities.manage.reasonCounter", {
-                      defaultValue: "{{len}}/200",
-                      len: reason.length,
-                    })}
-                  </Text>
+                  <CharCount className="text-zinc-400 text-xs" length={reason.length} max={MAX_REASON} />
                 </View>
                 <TextInput
                   style={styles.reasonInput}

@@ -120,7 +120,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
     queryFn: () => collect.creations(),
     enabled: !preview && !!me,
     staleTime: 15_000,
-    refetchInterval: (q) => ((q.state.data as { items: Creation[] } | undefined)?.items.some((c) => c.minting) ? 10_000 : false),
+    refetchInterval: (q) => ((q.state.data as { items: Creation[] } | undefined)?.items?.some((c) => c.minting) ? 10_000 : false),
   });
   const items = preview?.creations ?? creations.data?.items ?? [];
 

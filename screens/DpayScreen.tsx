@@ -8,6 +8,7 @@ import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useBannedAccount } from "../hooks/useBannedAccount";
 import { useFocusedInterval } from "../hooks/useFocusedInterval";
+import { useBackPress } from "../hooks/useBackPress";
 import { DIGITAL_PURCHASES_ENABLED, IOS_TOKEN_STORE } from "../config/storefront";
 import {
   View,
@@ -99,6 +100,10 @@ const DpayScreen: React.FC = () => {
   useEffect(() => {
     setActiveTabState(storefrontTab(routeParams?.initialTab));
   }, [routeParams]);
+  // Buy and Stake opened from the wallet lie on top of it: Android back goes
+  // to the wallet first, as the arrow does.
+  const backToWallet = useCallback(() => setActiveTab("wallet"), [setActiveTab]);
+  useBackPress(backToWallet, activeTab !== "wallet" && storefrontTab(routeParams?.initialTab) === "wallet");
   const [dataReady, setDataReady] = React.useState<boolean>(false);
   const [transfersTotal, setTransfersTotal] = React.useState<number | null>(null);
   const [supplyAmount, setSupplyAmount] = React.useState<number | null>(null);

@@ -11,6 +11,8 @@ export interface SheetModalProps extends Omit<ModalProps, "animationType" | "tra
   dim?: 0;
   /** Drawn over the whole page in place of the plain dim (a `SheetBackdrop`). */
   backdrop?: React.ReactNode;
+  /** The drawer is on its way up (Android): focus its field here, see `useRiseFocus`. */
+  onRise?: () => void;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface SheetModalProps extends Omit<ModalProps, "animationType" | "tra
  *
  * Leave the dim out of the children: they are laid over it, full screen.
  */
-export default function SheetModal({ visible = false, dim, backdrop, children, ...modal }: SheetModalProps) {
+export default function SheetModal({ visible = false, dim, backdrop, onRise, children, ...modal }: SheetModalProps) {
   const slides = Platform.OS === "android";
   const { isLight, isMinimal } = useAppTheme();
   // The height can leave out the strips behind the two system bars.
@@ -37,6 +39,8 @@ export default function SheetModal({ visible = false, dim, backdrop, children, .
   // The drawer stays through its slide out, with what it showed last.
   const [mounted, setMounted] = useState(visible);
   if (visible && !mounted) setMounted(true);
+  const rise = useRef(onRise);
+  rise.current = onRise;
   const last = useRef(children);
   if (visible) last.current = children;
 
@@ -49,7 +53,10 @@ export default function SheetModal({ visible = false, dim, backdrop, children, .
       finishExits();
       veil.value = withTiming(1, { duration: MOTION.backdropIn });
       away.value = withTiming(0, { duration: MOTION.open, easing: Easing.out(Easing.cubic) });
-      return;
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => rise.current?.());
+      });
+      return () => cancelAnimationFrame(frame);
     }
     if (!mounted) return;
     const finish = () => {

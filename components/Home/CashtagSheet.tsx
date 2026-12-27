@@ -370,11 +370,6 @@ const styles = StyleSheet.create({
   changeText: { fontSize: 13, fontWeight: "600" },
   network: { color: "#6F7174", fontSize: 12, marginTop: 4 },
   statsContainer: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.07)",
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
     marginBottom: 14,
   },
   statRow: {

@@ -211,3 +211,15 @@ it('darkens pastel class text on the page, not over a dark picture or on a brigh
     return React.createElement(type, props);
   })).toBeUndefined();
 });
+
+it('turns the lines of a slider around with the rest', () => {
+  setLightTone(true);
+  const Slider = 'Slider' as any;
+  const [type, props] = tone(Slider, { minimumTrackTintColor: '#ffffff', maximumTrackTintColor: 'rgba(255,255,255,0.2)', thumbTintColor: '#ffffff' });
+  let tree: any;
+  act(() => { tree = create(React.createElement(type, props)); });
+  const drawn = tree.root.findByType(Slider).props;
+  expect(drawn.minimumTrackTintColor).toBe('hsla(0,0%,4.3%,1)');
+  expect(drawn.thumbTintColor).toBe('hsla(0,0%,4.3%,1)');
+  expect(drawn.maximumTrackTintColor).not.toContain('255,255,255');
+});

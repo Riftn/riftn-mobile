@@ -120,6 +120,8 @@ const HANDLE_HEIGHT = 24;
 const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
 
 /** One picture per gift, served by the site so the app carries no copies of its own. */
+/** The step before leaves at once, so the next one starts half there: from nothing, the sheet stood empty for a moment. */
+const STEP_IN = FadeIn.duration(180).withInitialValues({ opacity: 0.45 });
 /** The steps of the sheet: the options, an amount of the sender's own, a note, then the confirmation. */
 type TipStage = "pick" | "amount" | "note" | "confirm";
 
@@ -1127,7 +1129,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                   </View>
                 ) : null}
 
-                <Animated.View key={shownStage} entering={FadeIn.duration(180)} style={styles.stage}>
+                <Animated.View key={shownStage} entering={STEP_IN} style={styles.stage}>
                   {shownStage === "pick" ? (
                     <>
                       {/* Only the options: a live's gifts by their pictures, or the amounts of a tip. */}

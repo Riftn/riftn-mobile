@@ -12,6 +12,7 @@ import { getAvatarUrl } from '../../libs/misc';
 import { toastSuccess, toastError } from '../../libs';
 import { personName } from "../../libs/person-name";
 import { PAGE_LEAD } from '../../libs/pageLead';
+import { useOnOpen } from '../../hooks/useOnOpen';
 import EmptyArt from '../ui/EmptyArt';
 
 export type BlockedAccountsModalProps = {
@@ -64,15 +65,15 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
   }, [t]);
 
   // Fetch on open
+  useOnOpen(visible, () => {
+    setItems([]);
+    setPage(1);
+    setHasMore(false);
+    setLoadError(false);
+    setLoading(true);
+  });
   useEffect(() => {
-    if (visible) {
-      fetchBlocked(1);
-    } else {
-      setItems([]);
-      setPage(1);
-      setHasMore(false);
-      setLoadError(false);
-    }
+    if (visible) fetchBlocked(1);
   }, [visible, fetchBlocked]);
 
   const handleLoadMore = useCallback(() => {
@@ -113,7 +114,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
     const label = personName(item);
 
     return (
-      <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
+      <View className="px-5 py-3 border-b border-white/[0.06] flex-row items-center">
         <PersonAvatar
           person={item}
           onLeave={onClose}
@@ -149,8 +150,8 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
           <Text className="text-white font-bold text-base">{t('settings.blockedAccounts')}</Text>
           
         </View>
-        <View className="p-4 pb-6">
-          <View className="bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden" style={{ maxHeight: 400 }}>
+        <View className="pb-6">
+          <View style={{ maxHeight: 400 }}>
             {loading ? (
               <PageContentSkeleton section round count={4} style={{ paddingVertical: 16 }} />
             ) : loadError && items.length === 0 ? (
@@ -177,7 +178,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
             )}
           </View>
 
-          <View className="mt-4 flex-row justify-end">
+          <View className="mt-4 px-5 flex-row justify-end">
             <TouchableOpacity onPress={onClose} className="px-4 h-11 rounded-xl bg-theme-neutrals-700 items-center justify-center active:opacity-80">
               <Text className="text-theme-neutrals-100">{t('common.close')}</Text>
             </TouchableOpacity>

@@ -193,7 +193,8 @@ export async function fetchMyTeamUp(): Promise<TeamUpTeam | null> {
     method: 'GET',
     isAuthRequired: true,
   });
-  return response.result ?? null;
+  // An answer without a team in it is no team.
+  return response.result?.id ? response.result : null;
 }
 
 export async function fetchTeamUpTeams(query = ''): Promise<TeamUpTeam[]> {
@@ -202,7 +203,7 @@ export async function fetchTeamUpTeams(query = ''): Promise<TeamUpTeam[]> {
     method: 'GET',
     isAuthRequired: true,
   });
-  return response.result ?? [];
+  return Array.isArray(response.result) ? response.result : [];
 }
 
 export async function createTeamUp(input: TeamUpCreateInput): Promise<TeamUpTeam> {

@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     padding: 9,
     borderRadius: 10,
-    backgroundColor: "rgba(0,0,0,0.40)",
+    backgroundColor: "rgba(255,255,255,0.06)",
   },
 
   money: { alignItems: "flex-end" },
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },

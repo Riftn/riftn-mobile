@@ -9,7 +9,8 @@ import { usePresentationMarkup } from "../../libs/editor/usePresentationMarkup";
 import PresentationPagePicker from "./PresentationPagePicker";
 import { designPageLinkIndex, normaliseDesignLink, type DesignPdfLink } from "../../libs/editor/designLinks";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Image, Keyboard, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Image, Keyboard, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import PageSafeArea from "../common/PageSafeArea";
 import { useTranslation } from "react-i18next";
 import { pageAt, pagePreviewTime } from "../../libs/editor/pages";
@@ -61,7 +62,7 @@ export default function PresentationView({ project, time, renderPage, onClose, o
     duration: pageTiming ? page.end - page.start : seconds,
     onAdvance: () => { if (position < pages.length - 1) setIndex(position + 1); else if (loop) { setIndex(0); setCycle(value => value + 1); } else setAuto(false); } });
   const button = (label: string, onPress: () => void, disabled = false, active = false) => <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: active, disabled }} disabled={disabled} onPress={onPress} className={`min-h-[44px] items-center justify-center rounded-lg border px-3 ${active ? "border-white bg-white/15" : "border-white/20"}`} style={{ opacity: disabled ? 0.35 : 1 }}><Text className="text-xs text-white/80">{label}</Text></Pressable>;
-  return <Modal visible animationType="fade" presentationStyle="fullScreen" supportedOrientations={["portrait", "landscape"]} onRequestClose={onClose}>
+  return <DarkPageModal visible animationType="fade" presentationStyle="fullScreen" supportedOrientations={["portrait", "landscape"]} onRequestClose={onClose}>
     <PageSafeArea above style={{ flex: 1, backgroundColor: "#000000" }}>
       <View className="flex-row flex-wrap items-center px-3 py-2" style={{ gap: 10 }}><Text accessibilityLiveRegion="polite" numberOfLines={1} className="flex-1 text-sm text-white">{details?.title || t("editor.pages.page", { number: page.index + 1 })}</Text>{button(t(controlsVisible ? "editor.present.hideControls" : "editor.present.showControls", { defaultValue: controlsVisible ? "Hide controls" : "Show controls" }), toggleControls)}{button(t("editor.present.close", { defaultValue: "Close presentation" }), onClose)}</View>
       <View accessibilityElementsHidden={!controlsVisible || notes} importantForAccessibility={controlsVisible && !notes ? "auto" : "no-hide-descendants"} style={{ display: controlsVisible && !notes ? "flex" : "none" }}><PresentationStopwatch foreground={foreground} /></View>
@@ -85,5 +86,5 @@ export default function PresentationView({ project, time, renderPage, onClose, o
       </View>}
       {!controlsVisible && <View className="flex-row items-center justify-center border-t border-white/10 px-3 py-1" style={{ gap: 12 }}>{button(t("editor.present.previous", { defaultValue: "Previous" }), () => setIndex(position - 1), loading || position === 0)}<Text className="text-xs text-white/50">{page.index + 1} / {allPages.length}</Text>{button(t("editor.present.next", { defaultValue: "Next" }), () => setIndex(position + 1), loading || position === pages.length - 1)}</View>}
     </PageSafeArea>
-  </Modal>;
+  </DarkPageModal>;
 }

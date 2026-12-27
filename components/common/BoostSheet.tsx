@@ -48,6 +48,7 @@ import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { localizeSuperPower } from "../../i18n/superpower-copy";
 import PageContentSkeleton from "./PageContentSkeleton";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 export interface BoostSheetProps {
   visible: boolean;
@@ -103,14 +104,13 @@ export default function BoostSheet({
     [status, postInfo, isOwnPost, i18n.language],
   );
 
-  // Clear the choice on close so every opening starts neutral and the user
-  // explicitly picks which power to spend.
+  // Every opening starts neutral, so the user explicitly picks which power to spend.
+  useOnOpen(visible, () => {
+    setChosen(null);
+    setTargetTiers([]);
+  });
   useEffect(() => {
-    if (!visible) {
-      setChosen(null);
-      setTargetAccount.initialize("");
-      setTargetTiers([]);
-    }
+    if (!visible) setTargetAccount.initialize("");
   }, [visible, setTargetAccount]);
 
   const active = powers.find(p => p.key === chosen);

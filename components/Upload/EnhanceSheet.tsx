@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import GlassModal from "../ui/GlassModal";
@@ -8,6 +8,7 @@ import { AI_STYLE_OPTIONS } from "../../config/ai-styles.constants";
 import type { EnhanceMode } from "../../services/ai.service";
 import { orderedTranslateLanguages, rememberedTranslateLang, translateLanguageName } from "../../libs/post-translate";
 import VideoSuggestPanel, { type VideoSuggestProps } from "./VideoSuggestPanel";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 interface EnhanceSheetProps {
   visible: boolean;
@@ -51,11 +52,8 @@ export default function EnhanceSheet({
     : languages;
 
   // Always reopen on the root menu, matching web's handleCloseEnhance reset.
-  useEffect(() => {
-    if (!visible) { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }
-  }, [visible]);
-
   const toMenu = useCallback(() => { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }, []);
+  useOnOpen(visible, toMenu);
 
   const pickLanguage = useCallback(
     (code: string) => {

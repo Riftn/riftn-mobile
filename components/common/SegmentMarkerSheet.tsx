@@ -5,7 +5,7 @@
  * The video keeps playing underneath: tap Start when the read begins and End
  * when it stops. The times come from the player through libs/video-clock.
  */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -19,6 +19,7 @@ import { SEGMENT_CATEGORIES, SEGMENT_LABELS, type SegmentCategory } from "../../
 import { readVideoClock } from "../../libs/video-clock";
 import PageContentSkeleton from "./PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 function clock(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
@@ -51,13 +52,11 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
   const [end, setEnd] = useState<number | null>(null);
   const [category, setCategory] = useState<SegmentCategory>("sponsor");
 
-  useEffect(() => {
-    if (!visible) {
-      setStart(null);
-      setEnd(null);
-      setCategory("sponsor");
-    }
-  }, [visible]);
+  useOnOpen(visible, () => {
+    setStart(null);
+    setEnd(null);
+    setCategory("sponsor");
+  });
 
   const canSubmit = start !== null && end !== null && end > start && !submit.isPending;
 
@@ -87,7 +86,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
           })}
         </Text>
 
-        <View style={{ borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)", padding: 12, gap: 12 }}>
+        <View style={{ gap: 12 }}>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Pressable
               onPress={() => {
@@ -95,7 +94,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
                 setStart(now);
                 if (end !== null && end <= now) setEnd(null);
               }}
-              style={{ flex: 1, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(63,63,70,0.9)" }}
+              style={{ flex: 1, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" }}
               accessibilityRole="button"
             >
               <Text className="text-white text-sm font-medium">
@@ -107,7 +106,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
             <Pressable
               disabled={start === null}
               onPress={() => setEnd(readVideoClock(tokenId))}
-              style={{ flex: 1, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(63,63,70,0.9)", opacity: start === null ? 0.4 : 1 }}
+              style={{ flex: 1, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)", opacity: start === null ? 0.4 : 1 }}
               accessibilityRole="button"
             >
               <Text className="text-white text-sm font-medium">
@@ -134,7 +133,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
                     borderRadius: 8,
                     borderWidth: 1,
                     borderColor: active ? "rgba(255,255,255,0.5)" : "transparent",
-                    backgroundColor: active ? "rgba(99,102,241,0.35)" : "rgba(63,63,70,0.9)",
+                    backgroundColor: active ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
                   }}
                 >
                   <Text style={{ color: active ? "#FFFFFF" : "#D4D4D8", fontSize: 12, fontWeight: "600" }}>

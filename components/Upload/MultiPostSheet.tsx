@@ -7,6 +7,7 @@ import Slider from "@react-native-community/slider";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
 import Icon from "../ui/Icon";
+import PlatformMark from "../ui/PlatformMark";
 import WebPurchaseLink from "../common/WebPurchaseLink";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -15,7 +16,7 @@ import { MULTIPOST_PLATFORMS, PLATFORM_NAMES, type SocialAccount } from "../../s
 import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
 } from "../../libs/social-pricing";
-import { platformIcon, useMultipostSetup } from "../Settings/MultiPostPanel";
+import { useMultipostSetup } from "../Settings/MultiPostPanel";
 
 const FILL = "rgba(127,127,127,0.12)";
 
@@ -98,14 +99,12 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
         ) : accounts.length === 0 ? (
           <Text className="text-sm" style={{ color: colors.mutedForeground }}>{t("multiPost.noAccounts")}</Text>
         ) : (
-          <View className="rounded-2xl overflow-hidden" style={{ backgroundColor: FILL, borderWidth: 1, borderColor: colors.border }}>
+          <View>
             {accounts.map((a, i) => {
               const name = PLATFORM_NAMES[a.platform] ?? a.platform;
               return (
-                <View key={a.id} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
-                  <View className="w-8 h-8 rounded-xl items-center justify-center" style={{ backgroundColor: FILL }}>
-                    <Icon name={platformIcon(a.platform)} size={16} color={colors.foreground} />
-                  </View>
+                <View key={a.id} className="flex-row items-center py-3" style={{ gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
+                  <PlatformMark platform={a.platform} size={18} color={colors.foreground} />
                   <View className="flex-1">
                     <Text className="text-sm" style={{ color: colors.foreground }} numberOfLines={1}>{name}</Text>
                     <Text className="text-xs" style={{ color: colors.mutedForeground }} numberOfLines={1}>
@@ -144,18 +143,18 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
               className="flex-row items-center px-3 py-2.5 rounded-xl"
               style={{ width: "48.5%", gap: 8, backgroundColor: FILL, borderWidth: 1, borderColor: colors.border, opacity: connecting && connecting !== platform ? 0.5 : 1 }}
             >
-              <Icon name={platformIcon(platform)} size={14} color={colors.foreground} />
+              <PlatformMark platform={platform} size={14} color={colors.foreground} />
               <Text className="flex-1 text-sm" style={{ color: colors.foreground }} numberOfLines={1}>{PLATFORM_NAMES[platform]}</Text>
               {connecting === platform
                 ? <ActivityIndicator size="small" color={colors.foreground} />
-                : <Text className="text-xs" style={{ color: colors.mutedForeground }}>{t("multiPost.connect")}</Text>}
+                : <Icon name="Plus" size={14} color={colors.mutedForeground} />}
             </TouchableOpacity>
           ))}
         </View>
         <Text className="text-xs mt-2" style={{ color: colors.mutedForeground }}>{t("multiPost.platformNotes")}</Text>
 
         {label(t("multiPost.creditsHeading"))}
-        <View className="rounded-2xl p-4" style={{ backgroundColor: FILL, borderWidth: 1, borderColor: colors.border }}>
+        <View>
           <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
             <Icon name="Coins" size={16} color={colors.foreground} />
             <Text className="text-sm font-medium" style={{ color: colors.foreground }}>{t("multiPost.credits", { count: balance })}</Text>

@@ -255,10 +255,10 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
 
 const styles = StyleSheet.create({
   sheet: { maxHeight: "100%" },
-  title: { fontSize: 18, fontWeight: "600", paddingHorizontal: 4 },
-  hint: { fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginTop: 4, marginBottom: 8 },
+  title: { fontSize: 18, fontWeight: "600" },
+  hint: { fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 8 },
   scroll: { flexGrow: 0 },
-  lane: { fontSize: 12, fontWeight: "600", paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 },
+  lane: { fontSize: 12, fontWeight: "600", paddingTop: 4, paddingBottom: 6 },
   list: { gap: GAP, paddingBottom: 8 },
   slot: { height: ROW },
   row: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 12, paddingRight: 10, borderRadius: 12, borderWidth: 1 },
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   art: { minWidth: 32, height: 32, alignItems: "center", justifyContent: "center", overflow: "visible" },
   label: { flex: 1, fontSize: 14, fontWeight: "500" },
   note: { paddingVertical: 28, textAlign: "center", fontSize: 14 },
-  actions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 8, paddingHorizontal: 4 },
+  actions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 8 },
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" },
   disabled: { opacity: 0.45 },

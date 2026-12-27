@@ -19,7 +19,8 @@ import ScreenHeader from '../components/ScreenHeader';
 import { ScenePane } from "../components/page/PageKit";
 import NowOnTvCard from '../components/TV/NowOnTvCard';
 import Icon from '../components/ui/Icon';
-import GlassIndicator, { GLASS_SHADOW } from '../components/ui/GlassIndicator';
+import { GLASS_SHADOW } from '../components/ui/GlassIndicator';
+import { KitButton } from '../components/page/PageKit';
 import { toastError, toastSuccess } from '../libs';
 import {
   lookupPairing,
@@ -198,36 +199,15 @@ export default function SignInTvScreen() {
               </Text>
             </ThemePanel>
 
-            <TouchableOpacity
-              onPress={() => void answer(true)}
-              disabled={busy}
-              activeOpacity={0.7}
-              className="rounded-xl overflow-hidden mb-3"
-              style={{ opacity: busy ? 0.5 : 1 }}
-            >
-              <View className="px-4 py-4 rounded-xl items-center overflow-hidden" style={GLASS_SHADOW}>
-                <GlassIndicator borderRadius={12} />
-                {busy ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text className="text-white text-sm font-semibold">
-                    {t('tv.pairApprove')}
-                  </Text>
-                )}
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => void answer(false)}
-              disabled={busy}
-              activeOpacity={0.7}
-              className="px-4 py-4 rounded-xl border border-theme-neutrals-700 items-center"
-              style={{ opacity: busy ? 0.5 : 1 }}
-            >
-              <Text className="text-theme-neutrals-300 text-sm font-semibold">
-                {t('tv.pairDeny')}
-              </Text>
-            </TouchableOpacity>
+            <View style={{ gap: 12 }}>
+              <KitButton
+                label={t('tv.pairApprove')}
+                icon={busy ? <ActivityIndicator size="small" /> : undefined}
+                disabled={busy}
+                onPress={() => void answer(true)}
+              />
+              <KitButton variant="quiet" label={t('tv.pairDeny')} disabled={busy} onPress={() => void answer(false)} />
+            </View>
           </View>
         )}
 

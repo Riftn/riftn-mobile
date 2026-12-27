@@ -19,7 +19,7 @@ import { replayDisplayAspect, videoQuarterTurn } from "../../libs/video-display-
 import { Platform, View, StyleSheet, Text, Pressable } from "react-native";
 import { useEvent } from "expo";
 import { useTranslation } from "react-i18next";
-import { VideoView } from "expo-video";
+import { DrawnVideoView } from "./DrawnVideoView";
 import { NavigationContext } from "@react-navigation/native";
 import LiveBufferRing from "../LiveViewer/LiveBufferRing";
 import SmartImage from "./SmartImage";
@@ -222,18 +222,15 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
           Untouchable: on Android the native player view kept the touch, so a
           tap on the moving picture never reached the card and only the frame
           around it opened the live. The tap layer below sits over it. */}
-      {focused && !inMini && <VideoView
+      {focused && !inMini && <DrawnVideoView
       style={StyleSheet.absoluteFill}
       player={player}
       pointerEvents="none"
       focusable={false}
-      onFirstFrameRender={() => setFirstFrame(true)}
       nativeControls={false}
       allowsVideoFrameAnalysis={false}
+      onFirstFrameRender={() => setFirstFrame(true)}
       contentFit={onStreamAspect && replay ? "contain" : "cover"}
-      // A SurfaceView is composited beneath the app window, so the card's
-      // rounded-corner clip never reached it on Android.
-      surfaceType="textureView"
       />}
       {showLoader && !waitingTooLong && (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}><LiveBufferRing size={52} /></View>

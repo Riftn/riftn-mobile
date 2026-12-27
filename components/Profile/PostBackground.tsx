@@ -2,7 +2,8 @@ import React, { createContext, memo, useContext, useEffect, useId, useMemo, useR
 import { useAmbientMotion } from "../../hooks/useAmbientMotion";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
-import { VideoView, useVideoPlayer } from "expo-video";
+import { useVideoPlayer } from "expo-video";
+import { DrawnVideoView } from "../common/DrawnVideoView";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import Animated, {
@@ -383,7 +384,7 @@ function VideoLoop({ uri, active }: { uri: string; active: boolean }) {
     if (active) player.play();
     else player.pause();
   }, [active, player]);
-  return <VideoView player={player} style={svgFill} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />;
+  return <DrawnVideoView player={player} style={svgFill} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />;
 }
 
 /** Your own picture, GIF or video, under a scrim so the words always read. */

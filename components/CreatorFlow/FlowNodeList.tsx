@@ -7,7 +7,8 @@
  * the reference, the result. Videos play in the app's own player.
  */
 import React, { useMemo, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
@@ -125,7 +126,7 @@ export default function FlowNodeList({ nodes, edges }: { nodes: FlowNode[]; edge
         );
       })}
 
-      <Modal visible={!!playing} animationType="fade" onRequestClose={() => setPlaying(null)} supportedOrientations={["portrait", "landscape"]}>
+      <DarkPageModal visible={!!playing} animationType="fade" onRequestClose={() => setPlaying(null)} supportedOrientations={["portrait", "landscape"]}>
         <View style={[styles.player, { paddingTop: insets.top }]}>
           <Pressable
             accessibilityRole="button"
@@ -140,7 +141,7 @@ export default function FlowNodeList({ nodes, edges }: { nodes: FlowNode[]; edge
             <VideoPlayerCore sourceUrl={playing} autoplay loop hideTopControls onClose={() => setPlaying(null)} />
           )}
         </View>
-      </Modal>
+      </DarkPageModal>
     </View>
   );
 }

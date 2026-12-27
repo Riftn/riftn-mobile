@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -9,6 +9,7 @@ import { openCroppedImagePicker, resizeAndCompress, AVATAR_UPLOAD_SIDE } from ".
 import { runWithPermissions } from "../../libs/permissions.util";
 import { toastError } from "../../libs/toast";
 import { createLogger } from "../../libs/logger";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 const log = createLogger("AvatarPrompt");
 
@@ -29,7 +30,7 @@ export function AvatarPromptSheet({ visible, onClose, name, onSave }: AvatarProm
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (!visible) setPicked(null); }, [visible]);
+  useOnOpen(visible, () => setPicked(null));
 
   const pick = useCallback(async () => {
     try {

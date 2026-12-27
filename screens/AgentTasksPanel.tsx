@@ -50,7 +50,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
   const swarmIds = active.filter(agent => selected.includes(agent.id)).map(agent => agent.id);
   const tasks = useQuery({ queryKey: ['agent-tasks', wallet],
     enabled: focused,
-    refetchInterval: query => focused && query.state.data?.tasks.some(task => ['queued', 'running'].includes(task.status)) ? 10000 : false,
+    refetchInterval: query => focused && query.state.data?.tasks?.some(task => ['queued', 'running'].includes(task.status)) ? 10000 : false,
     queryFn: () => agentTaskRequest<{ tasks: AgentTask[] }>(wallet, { operation: 'list' }) });
   const history = useQuery({ queryKey: ['agent-task-history', wallet, historyId], enabled: !!historyId,
     queryFn: () => agentTaskRequest<{ actions: AgentTaskAction[] }>(wallet, { operation: 'history', task_id: historyId }) });
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   muted: { color: '#D4D4D8', fontSize: 13, lineHeight: 20 }, error: { color: '#fca5a5', fontSize: 13 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   chip: { padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#333' }, selected: { borderColor: '#fff' },
-  dateField: { flexGrow: 1, flexBasis: 140, gap: 6 }, dateInput: { color: '#fff', backgroundColor: 'rgba(0,0,0,0.2)', paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
-  input: { minHeight: 148, color: '#fff', backgroundColor: 'rgba(0,0,0,0.2)', padding: 16, fontSize: 15, lineHeight: 22, textAlignVertical: 'top' },
+  dateField: { flexGrow: 1, flexBasis: 140, gap: 6 }, dateInput: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  input: { minHeight: 148, color: '#fff', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 16, fontSize: 15, lineHeight: 22, textAlignVertical: 'top' },
   card: { gap: 10, borderTopColor: 'rgba(255,255,255,0.1)', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14 }, group: { gap: 10 },
 });

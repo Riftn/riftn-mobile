@@ -145,6 +145,8 @@ function MyFilesSignedIn() {
 
   const go = (next: Filter, folder: string | null = null) => {
     clearSelection();
+    // Already there: nothing new would be asked for, and the list would wait forever.
+    if (next === filter && folder === folderId) return;
     setFilter(next);
     setFolderId(folder);
     setListing(null);

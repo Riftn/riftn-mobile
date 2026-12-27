@@ -11,7 +11,8 @@ import React, { memo, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import * as VideoThumbnails from "expo-video-thumbnails";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useVideoPlayer } from "expo-video";
+import { DrawnVideoView } from "../common/DrawnVideoView";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { useTranslation as _useCopy } from "react-i18next";
 import SmartImage from "../common/SmartImage";
@@ -124,7 +125,7 @@ const InlineDmVideo: React.FC<{
         accessibilityLabel={_copy("dmVideo.play", { defaultValue: "Play video" })}
         style={{ position: "absolute", left: 0, top: 0, width: boxW, height: boxH }}
       >
-        <VideoView
+        <DrawnVideoView
           player={player}
           nativeControls={false}
           contentFit="cover"

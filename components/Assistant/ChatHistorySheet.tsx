@@ -35,6 +35,7 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import EmptyArt from '../ui/EmptyArt';
 import PageContentSkeleton from '../common/PageContentSkeleton';
+import { useOnOpen } from '../../hooks/useOnOpen';
 
 const MEDIA_COLUMNS = 3;
 
@@ -174,9 +175,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
     };
   }, [visible, walletAddress, mediaTries]);
 
-  useEffect(() => {
-    if (!visible) setActiveTab('chats');
-  }, [visible]);
+  useOnOpen(visible, () => setActiveTab('chats'));
   const translateY = useSharedValue(sheetHeight);
   const backdropOpacity = useSharedValue(0);
   const backdrop = useSheetBackdrop();

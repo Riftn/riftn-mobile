@@ -2659,6 +2659,12 @@ const NotificationScreen = () => {
     const customWrite = markAllCustomNotificationsRead(wallet);
     noteMarkedAllRead(wallet, rows.filter(n => !isCustomNotificationId(n._id)), apiWrite);
     noteMarkedAllRead(wallet, rows.filter(n => isCustomNotificationId(n._id)), customWrite);
+    // The dots go with the tap, not when the server has answered. What could not be saved gets its dot back.
+    const waiting = new Set(rows.filter(n => !n.read).map(n => n._id));
+    const mark = (read: boolean) => (items: NotificationItem[]) =>
+      items.map(n => (waiting.has(n._id) && n.read !== read ? { ...n, read } : n));
+    setNotifications(mark(true));
+    setCountsSource(mark(true));
 
     const results = await Promise.allSettled([apiWrite, customWrite]);
     await markAllReadSettled(wallet);
@@ -2668,9 +2674,11 @@ const NotificationScreen = () => {
     }
     if (walletAddressRef.current !== wallet) return;
     customRowsRef.current = reconcile(customRowsRef.current);
-    setNotifications(reconcile);
-    setCountsSource(reconcile);
-    if (results.some(result => result.status === "rejected")) {
+    const failed = results.some(result => result.status === "rejected");
+    const settle = (items: NotificationItem[]) => reconcile(failed ? mark(false)(items) : items);
+    setNotifications(settle);
+    setCountsSource(settle);
+    if (failed) {
       toastError(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
     }
   }, [t, seeAllReminders]);

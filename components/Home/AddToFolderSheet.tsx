@@ -1,5 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { isFailedResponse } from "../../libs/engagementCache";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, { memo, useCallback, useEffect, useState } from "react";
 import {
@@ -44,7 +45,8 @@ import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import EmptyArt from "../ui/EmptyArt";
-import KeyboardSpace from "../ui/KeyboardSpace";
+import LoadErrorState from "../ui/LoadErrorState";
+import KeyboardSpace, { useKeyedHeight } from "../ui/KeyboardSpace";
 
 interface AddToFolderSheetProps {
   visible: boolean;
@@ -71,7 +73,9 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
   const { isMinimal, isLight } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const sheetHeight = Math.max(0, windowHeight - Math.max(insets.top, 12) - 12);
+  const roomAbove = Math.max(0, windowHeight - Math.max(insets.top, 12) - 12);
+  const sheetHeight = Math.min(roomAbove, Math.max(440, Math.round(windowHeight * 0.62)));
+  const keyed = useKeyedHeight(sheetHeight);
   const hiddenOffset = windowHeight + insets.bottom;
   const translateY = useSharedValue(hiddenOffset);
   const backdropOpacity = useSharedValue(0);
@@ -80,6 +84,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
 
   const [folders, setFolders] = useState<FolderWithContainment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [newFolderName, setNewFolderName] = useSurfaceDraft("components/Home/AddToFolderSheet.tsx:newFolderName", "", tokenId);
   const [newFolderDesc, setNewFolderDesc] = useSurfaceDraft("components/Home/AddToFolderSheet.tsx:newFolderDesc", "", tokenId);
   const [newFolderPublic, setNewFolderPublic] = useState(false);
@@ -99,6 +104,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
 
   const loadFoldersAndContainment = useCallback(async () => {
     setLoading(true);
+    setFailed(false);
     try {
       const res = await getFolders();
       const allFolders = res.result || [];
@@ -123,11 +129,14 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
       setFolders(enriched);
     } catch (err) {
       console.warn("[AddToFolderSheet] Error loading folders:", err);
-      showNotice(t("addToFolder.loadFailed"), "error");
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [tokenId, showNotice]);
+  }, [tokenId]);
+
+  // Which folders hold this post is asked again on every open.
+  useOnOpen(visible, () => { setFolders([]); setFailed(false); setLoading(true); });
 
   useEffect(() => {
     if (visible) {
@@ -317,7 +326,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
 
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.keyboardAvoider}
+          style={[styles.keyboardAvoider, { paddingTop: Math.max(insets.top, 12) }]}
           pointerEvents="box-none"
         >
           <DraggableSheet
@@ -327,8 +336,8 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
             headerHeight={56}
             style={[
               styles.sheet,
+              keyed,
               {
-                height: sheetHeight,
                 paddingBottom: Math.max(insets.bottom + 8, 24),
               },
             ]}
@@ -373,6 +382,8 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
 
             {loading ? (
               <PageContentSkeleton section count={4} />
+            ) : failed ? (
+              <LoadErrorState compact onRetry={loadFoldersAndContainment} />
             ) : (
               <FlatList
                 renderScrollComponent={(props) => <SheetScrollView {...props} />}
@@ -476,6 +487,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   sheet: {
+    flexShrink: 1,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     overflow: "hidden",
@@ -520,8 +532,7 @@ const styles = StyleSheet.create({
   closeButton: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    marginRight: -10,
     alignItems: "center",
     justifyContent: "center",
   },

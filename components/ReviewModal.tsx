@@ -402,7 +402,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
               multiline
               numberOfLines={4}
               textAlignVertical="top"
-              className="bg-theme-neutrals-800 rounded-xl p-4 text-white text-sm min-h-[100px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl p-4 text-white text-sm min-h-[100px]"
             />
           </View>
 
@@ -416,7 +416,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
               placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })}
               placeholderTextColor={theme.colors.neutrals[500]}
               autoCapitalize="none"
-              className="bg-theme-neutrals-800 rounded-xl p-4 text-white text-sm"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl p-4 text-white text-sm"
             />
           </View>
 
@@ -430,7 +430,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
               placeholder={_copy("copy.f05c0acaa8fa", { defaultValue: "username#0000" })}
               placeholderTextColor={theme.colors.neutrals[500]}
               autoCapitalize="none"
-              className="bg-theme-neutrals-800 rounded-xl p-4 text-white text-sm"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl p-4 text-white text-sm"
             />
           </View>
 

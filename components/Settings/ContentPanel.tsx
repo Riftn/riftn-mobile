@@ -32,7 +32,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
   const { storiesEnabled, canChange, setStoriesEnabled } = useStoriesEnabled();
   const todayHidden = useTodayBarHidden();
   const prefs = useAppPrefs();
-  const { showMatureContent, setShowMatureContent, saving: savingMature } = useMatureContent();
+  const { showMatureContent, setShowMatureContent } = useMatureContent();
   const { isKidsMode, enable: enableKids, disable: disableKids, saving: savingKids } = useKidsMode();
   const [kidsPadOpen, setKidsPadOpen] = React.useState(false);
 
@@ -81,7 +81,6 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
           )}
           value={showMatureContent}
           onValueChange={setShowMatureContent}
-          disabled={savingMature}
         />
         <Divider />
         {/* Only means something once mature posts are let in. */}

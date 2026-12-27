@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import LoadErrorState from '../ui/LoadErrorState';
 import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRenderItemInfo } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Icon from '../ui/Icon';
+import EmptyArt from '../ui/EmptyArt';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import PersonAvatar from '../common/PersonAvatar';
@@ -10,6 +10,7 @@ import { getNotInterestedAccounts, removeNotInterestedAccount, type NotIntereste
 import { getAvatarUrl } from '../../libs/misc';
 import { toastError } from '../../libs';
 import { personName } from '../../libs/person-name';
+import { useOnOpen } from '../../hooks/useOnOpen';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 
 type Props = { visible: boolean; onClose: () => void };
@@ -38,9 +39,9 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
     }
   }, []);
 
+  useOnOpen(visible, () => { setItems([]); setLoadError(false); setLoading(true); });
   useEffect(() => {
     if (visible) void load();
-    else { setItems([]); setLoadError(false); }
   }, [visible, load]);
 
   const showAgain = useCallback(async (item: NotInterestedAccount) => {
@@ -59,7 +60,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
     const avatar = getAvatarUrl(item.avatarImageUrl || '');
     const label = personName(item);
     return (
-      <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
+      <View className="px-5 py-3 border-b border-white/[0.06] flex-row items-center">
         <PersonAvatar person={item} onLeave={onClose} uri={avatar && avatar !== 'default-avatar' ? avatar : undefined} size={36} className="mr-3" name={label} />
         <View className="flex-1 min-w-0 mr-3">
           <Text className="text-white text-sm font-medium" numberOfLines={1}>{label}</Text>
@@ -89,15 +90,15 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
         <Text className="text-white font-bold text-base">{t('hiddenAccounts.notInterested')}</Text>
         <Text className="text-theme-neutrals-400 text-xs mt-1">{t('hiddenAccounts.notInterestedHint')}</Text>
       </View>
-      <View className="p-4 pb-6">
-        <View className="bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-800 overflow-hidden" style={{ maxHeight: 400 }}>
+      <View className="pb-6">
+        <View style={{ maxHeight: 400 }}>
           {loading ? (
             <PageContentSkeleton section count={4} style={{ paddingVertical: 12 }} />
           ) : loadError && items.length === 0 ? (
             <LoadErrorState compact onRetry={() => load()} />
           ) : items.length === 0 ? (
             <View className="px-4 py-8 items-center justify-center">
-              <Icon name="CircleCheck" size={32} color="#4b5563" />
+              <EmptyArt icon="accounts" />
               <Text className="text-theme-neutrals-400 text-sm mt-2">{t('hiddenAccounts.notInterestedEmpty')}</Text>
             </View>
           ) : (
@@ -109,7 +110,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
             />
           )}
         </View>
-        <View className="mt-4 flex-row justify-end">
+        <View className="mt-4 px-5 flex-row justify-end">
           <TouchableOpacity onPress={onClose} className="px-4 h-11 rounded-xl bg-theme-neutrals-700 items-center justify-center active:opacity-80">
             <Text className="text-theme-neutrals-100">{t('common.close')}</Text>
           </TouchableOpacity>

@@ -74,7 +74,9 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
   }
   if (route?.name === 'Arcade') {
     return (
-      <View testID="route-loading-shell" style={{ flex: 1, paddingTop: insets.top, backgroundColor: fill }}>
+      // The street adds no room for the clock either: with it, the name and the
+      // mark stood a clock's height too low, then jumped as the page came.
+      <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>
         <StreetOpening onBack={onBack ?? (() => navigation.goBack())} />
       </View>
     );
@@ -100,7 +102,8 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
       ) : <Pressable testID="route-loading-back" accessibilityRole="button"
         accessibilityLabel={t('common.goBack')} hitSlop={8}
         onPress={onBack ?? (() => navigation.goBack())}
-        style={{ position: 'absolute', top: insets.top + 8, left: 8, width: 48, height: 48 }} />}
+        // The page may already sit below the clock, so this covers both places.
+        style={{ position: 'absolute', top: 0, left: 8, width: 48, height: insets.top + 56 }} />}
     </View>
   );
 }

@@ -641,7 +641,7 @@ export default function BookPublishScreen() {
                   const name = personName(p, p.username ? `@${p.username}` : "");
                   return (
                     <View key={p.address} style={[styles.readerChip, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
-                      {p.avatar ? <Image source={{ uri: p.avatar }} style={styles.readerAvatar} /> : <View style={[styles.readerAvatar, { backgroundColor: "hsla(0, 0%, 100%, 0.15)" }]} />}
+                      {p.avatar ? <Image source={{ uri: p.avatar }} style={styles.readerAvatar} /> : <View style={[styles.readerAvatar, { backgroundColor: "rgba(255,255,255,0.15)" }]} />}
                       <Text style={styles.readerName} numberOfLines={1}>{name}</Text>
                       <Pressable
                         accessibilityRole="button"

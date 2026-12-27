@@ -19,7 +19,7 @@ import Animated, {
 } from "react-native-reanimated";
 import ScheduleSheet from "./ScheduleSheet";
 import Icon from "../ui/Icon";
-import GlassIndicator from "../ui/GlassIndicator";
+import PrimaryButton from "../ui/PrimaryButton";
 import CustomSwitch from "../ui/CustomSwitch";
 
 
@@ -323,14 +323,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           />
 
           <View className="flex-row justify-end mt-2 gap-3">
-            <TouchableOpacity
-              onPress={confirmSchedule}
-              className="flex-row items-center px-4 py-2 rounded-xl overflow-hidden"
-            >
-              <GlassIndicator borderRadius={12} />
-              <Icon name="Check" size={16} color="#fff" />
-              <Text className="text-white text-sm ml-1">{t("common.done")}</Text>
-            </TouchableOpacity>
+            <PrimaryButton size="sm" icon="Check" title={t("common.done")} onPress={confirmSchedule} />
           </View>
         </View>
       </ExpandableSection>
@@ -376,14 +369,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             <TouchableOpacity onPress={cancelTip} className="px-4 py-2">
               <Text className="text-theme-neutrals-400 text-sm">{t("common.cancel")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={confirmTip}
-              className="flex-row items-center px-4 py-2 rounded-xl overflow-hidden"
-            >
-              <GlassIndicator borderRadius={12} />
-              <Icon name="Check" size={16} color="#fff" />
-              <Text className="text-white text-sm ml-1">{t("common.confirm")}</Text>
-            </TouchableOpacity>
+            <PrimaryButton size="sm" icon="Check" title={t("common.confirm")} onPress={confirmTip} />
           </View>
         </View>
       </ExpandableSection>

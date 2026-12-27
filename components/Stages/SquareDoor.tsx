@@ -1,6 +1,7 @@
-import React, { useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Share, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
+import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,19 +12,33 @@ import { useSquareNow } from "../../hooks/useSquareNow";
 import { getAuthToken } from "../../libs/auth.utils";
 import { formatCount } from "../../libs/format-count";
 import { isKidsModeLocked } from "../../libs/kids-mode-lock";
+import { KeepDarkScope } from "../../libs/jsx/tone";
+import StreetWait from "../Arcade/StreetWait";
 import { KitButton, ScenePane } from "../page/PageKit";
+import DarkPageModal from "../ui/DarkPageModal";
+import LoadErrorState from "../ui/LoadErrorState";
 
 const PAGE = "https://riftn.com/square?app=1";
+const DOOR = "https://riftn.com/square/door.webp";
 const NIGHT = "#0a1126";
+/** The square has its own way out. If it never says it is there, stop covering it. */
+const PATIENCE_MS = 12_000;
 
 /** The square itself: the web page in a full screen, over whichever screen opened it. */
 export function SquareWorld({ onLeave }: { onLeave: () => void }) {
   const { t } = useTranslation(), insets = useSafeAreaInsets();
   const { isSignedIn } = useAuthState(), signIn = useOpenSignIn();
   const [here, setHere] = useState(false), page = useRef<WebView>(null);
+  const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const leave = () => { setHere(false); onLeave(); };
+  const lost = () => { setHere(false); setFailed(true); };
+  const retry = () => { setFailed(false); setAttempt((n) => n + 1); };
+  useEffect(() => {
+    if (here || failed) return;
+    const timer = setTimeout(() => setHere(true), PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, [here, failed, attempt]);
   const said = (message: string) => {
-    // The square has its own way out. Until it speaks, or if it never loads, ours stays.
     setHere(true);
     if (message === "hq:exit") leave();
     else if (message === "hq:signin") { leave(); signIn(); }
@@ -36,20 +51,16 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
     }
   };
   return (
-    <Modal visible animationType="slide" onRequestClose={leave}>
-      <View style={[styles.page, !here && { paddingTop: insets.top }]}>
-        {!here && (
-          <Pressable accessibilityRole="button" onPress={leave} style={styles.back}>
-            <Text style={styles.backWord}>{t("stages.back")}</Text>
-          </Pressable>
-        )}
+    <DarkPageModal animationType="slide" onRequestClose={leave}>
+      <View style={styles.page}>
         <WebView
+          key={attempt}
           ref={page}
           source={{ uri: PAGE }}
           style={styles.page}
-          startInLoadingState
-          renderLoading={() => <View style={[StyleSheet.absoluteFill, styles.wait]}><ActivityIndicator color="#ffffff" size="large" /></View>}
-          onError={() => setHere(false)}
+          containerStyle={styles.page}
+          onError={lost}
+          onHttpError={lost}
           onContentProcessDidTerminate={leave}
           onRenderProcessGone={leave}
           originWhitelist={["https://riftn.com"]}
@@ -64,8 +75,15 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
             if (url.startsWith("https://riftn.com/square") && typeof message === "string") said(message);
           }}
         />
+        {!here && (
+          <Animated.View exiting={FadeOut.duration(220)} style={StyleSheet.absoluteFill}>
+            <StreetWait name={t("square.title")} night={NIGHT} picture={DOOR} top={insets.top} onBack={leave}>
+              {failed ? <KeepDarkScope><LoadErrorState compact onRetry={retry} /></KeepDarkScope> : undefined}
+            </StreetWait>
+          </Animated.View>
+        )}
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }
 
@@ -78,7 +96,7 @@ export function SquareDoor() {
   return (
     <ScenePane pinned edge>
     <View style={styles.row}>
-      <Image source={{ uri: "https://riftn.com/square/door.webp" }} style={styles.picture} contentFit="cover" accessible={false} />
+      <Image source={{ uri: DOOR }} style={styles.picture} contentFit="cover" accessible={false} />
       <View style={styles.words}>
         <Text style={styles.title}>{t("square.title")}</Text>
         <Text style={styles.hint} numberOfLines={2}>{data?.halls[0]?.title || t("square.entryHint")}</Text>
@@ -98,7 +116,4 @@ const styles = StyleSheet.create({
   title: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   hint: { color: "#A1A1AA", fontSize: 13, lineHeight: 18 },
   page: { flex: 1, backgroundColor: NIGHT },
-  wait: { backgroundColor: NIGHT, alignItems: "center", justifyContent: "center" },
-  back: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
-  backWord: { color: "#ffffff", fontSize: 14, fontWeight: "600" },
 });

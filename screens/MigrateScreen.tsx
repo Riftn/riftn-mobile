@@ -756,7 +756,7 @@ export default function MigrateScreen() {
                 onChangeText={setDraftName}
                 placeholder={editing ? titleByKey.get(editing) ?? '' : ''}
                 placeholderTextColor="#71717a"
-                className="rounded-xl bg-theme-neutrals-900 px-3 h-11 text-theme-neutrals-50 text-sm"
+                className="rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 h-11 text-theme-neutrals-50 text-sm"
               />
             </View>
             <View className="gap-1.5">
@@ -769,7 +769,7 @@ export default function MigrateScreen() {
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
-                className="rounded-xl bg-theme-neutrals-900 px-3 py-2.5 text-theme-neutrals-50 text-sm"
+                className="rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 py-2.5 text-theme-neutrals-50 text-sm"
                 style={{ minHeight: 92 }}
               />
             </View>
