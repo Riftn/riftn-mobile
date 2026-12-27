@@ -22,7 +22,7 @@ import TrafficSection from "../components/Stats/TrafficSection";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import Icon from "../components/ui/Icon";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
   noteOnScene: { marginHorizontal: 8 },
   root: { flex: 1, backgroundColor: "#010305" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
-  content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET },
+  content: { paddingTop: 4, paddingBottom: TAB_BAR_PAGE_END },
   metric: { flex: 1, minWidth: 96, backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderRadius: 10, padding: 12 },
   metricLabel: { color: "#8B8D90", fontSize: 12 },
   metricValue: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", marginTop: 3 },

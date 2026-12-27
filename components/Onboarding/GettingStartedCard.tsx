@@ -22,7 +22,7 @@ import Icon from "../ui/Icon";
 import ThemeSurface from "../ui/ThemeSurface";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useOnboarding } from "../../context/OnboardingChecklistContext";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import GettingStartedSheet from "./GettingStartedSheet";
 
 const TOUR_ICON = require("../../assets/theme-icons/guide-system.webp");
@@ -90,7 +90,7 @@ const GettingStartedCard: React.FC = () => {
     <>
       <View
         pointerEvents="box-none"
-        style={{ position: "absolute", left: 12, right: 12, bottom: TAB_BAR_CONTENT_INSET + 8 }}
+        style={{ position: "absolute", left: 12, right: 12, bottom: TAB_BAR_PAGE_END + 8 }}
       >
         <TouchableOpacity
           onPress={() => setSheetOpen(true)}

@@ -42,7 +42,7 @@ jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/EmptyArt', () => 'EmptyArt');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false, colors: { card: '#18181b' } }) }));
 jest.mock('../../hooks/useCinematicPhone', () => ({ useCinematicPhone: () => false }));
-jest.mock('../../navigation/tabBarLayout', () => ({ TAB_BAR_CONTENT_INSET: 80 }));
+jest.mock('../../navigation/tabBarPageEnd', () => ({ TAB_BAR_PAGE_END: 80 }));
 jest.mock('../../libs/misc', () => ({
   buildFeedImageUrls: ([path]: string[], width: number) => ['feed/' + width + '/' + path],
   getImageUrl: (path: string, width: number) => 'image/' + width + '/' + path,

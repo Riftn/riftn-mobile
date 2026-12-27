@@ -6,7 +6,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
 import { WITHHELD_GAMES } from "../../config/arcade-games";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import StreetWait, { STREET_NIGHT } from "./StreetWait";
 
 const PAGE = "https://riftn.com/arcade/street";
@@ -33,7 +33,7 @@ export default function ArcadeStreet({ kids, covered, onBack, onList, onFailed, 
   const without = [...WITHHELD_GAMES, ...(kids ? ["square"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
   // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_CONTENT_INSET - 16}&without=${without}`);
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&without=${without}`);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 

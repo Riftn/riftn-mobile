@@ -44,7 +44,7 @@ describe("profile sheet clears the nav pill", () => {
   });
 
   it("pads the end of both image list and grid renderers past the pill", () => {
-    expect(grid.match(/paddingBottom: TAB_BAR_CONTENT_INSET/g)).toHaveLength(2);
+    expect(grid.match(/paddingBottom: TAB_BAR_PAGE_END/g)).toHaveLength(2);
   });
 });
 

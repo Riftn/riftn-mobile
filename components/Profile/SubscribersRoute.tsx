@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useCallback, useEffect, useState } from "react";
 import { type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
@@ -88,7 +89,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
         data={loading || error ? NO_PLANS : plans}
         keyExtractor={(item) => String(item._id || item.id || Math.random())}
         renderItem={renderItem}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 12, paddingBottom: 80 }}
+        contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 12, paddingBottom: TAB_BAR_PAGE_END }}
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}

@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -458,7 +459,7 @@ const SavedPostsScreen: React.FC = () => {
         <PostsInfiniteList
           variant="folder"
           folderId={selectedFolder._id}
-          bottomPadding={80}
+          bottomPadding={TAB_BAR_PAGE_END}
         />
 
         {/* Options Modal for currently selected folder inside detail view */}
@@ -667,7 +668,7 @@ const SavedPostsScreen: React.FC = () => {
               <PostsInfiniteList
                 key={paid ? "paid" : postOrder ?? "default"}
                 variant={paid ? "unlocked" : "saved"}
-                bottomPadding={80}
+                bottomPadding={TAB_BAR_PAGE_END}
                 filter={savedFilter}
                 postOrder={postOrder}
                 filteredEmptyMessage={
@@ -686,7 +687,7 @@ const SavedPostsScreen: React.FC = () => {
             <PostsInfiniteList
               key={activeTab === "watched" ? `watched-${historyKey}` : activeTab}
               variant={activeTab}
-              bottomPadding={80}
+              bottomPadding={TAB_BAR_PAGE_END}
             />
           </View>
         </GestureDetector>
@@ -971,7 +972,7 @@ const styles = StyleSheet.create({
   },
   gridContainer: {
     paddingHorizontal: 16,
-    paddingBottom: 100,
+    paddingBottom: TAB_BAR_PAGE_END,
   },
   row: {
     justifyContent: "space-between",

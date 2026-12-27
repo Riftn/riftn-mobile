@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React, { useCallback, useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useQueryClient } from '@tanstack/react-query';
@@ -114,7 +115,7 @@ const CommunityFeedRoute: React.FC<Props> = ({
         fetchPage={fetchPage}
         pageSize={20}
         isSignedIn={isSignedIn}
-        contentContainerStyle={{ paddingBottom: 80, paddingHorizontal: GUTTER }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END, paddingHorizontal: GUTTER }}
         enableBackToTop={false}
         headerComponent={listHeader ? <View style={{ marginHorizontal: -GUTTER, marginBottom: 8 }}>{listHeader}</View> : undefined}
         emptyComponent={emptyComponent}

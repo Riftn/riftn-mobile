@@ -26,7 +26,7 @@ import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { formatCount } from "../../libs/format-count";
 import { storedAvatarSources } from "../../libs/misc";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { holdPerson } from "../../libs/item-menu";
 import {
@@ -467,7 +467,7 @@ export function ModerationList({
   );
 
   const listFooter = (
-    <View style={{ paddingBottom: TAB_BAR_CONTENT_INSET }}>
+    <View style={{ paddingBottom: TAB_BAR_PAGE_END }}>
       {q.isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} color={INK} /> : null}
       {page ? <Rules overview={ov} /> : null}
       {footer}

@@ -3,6 +3,7 @@
  * upcoming then past events of this community, a Create Event button for
  * members with the create events right, and the event sheet on tap.
  */
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View, type ListRenderItem } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -154,7 +155,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: 80 },
+  content: { paddingBottom: TAB_BAR_PAGE_END },
   head: { color: "#A1A1AA", fontSize: 13, fontWeight: "600", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   create: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginHorizontal: 16, marginTop: 12, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
   createText: { color: "#fff", fontSize: 13, fontWeight: "600" },

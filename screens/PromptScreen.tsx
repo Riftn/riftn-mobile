@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import ScreenHeader from '../components/ScreenHeader';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
 
-  body: { paddingTop: 28, paddingBottom: 40, alignItems: "center" },
+  body: { paddingTop: 28, paddingBottom: TAB_BAR_PAGE_END, alignItems: "center" },
   intro: { width: "100%", alignItems: "center", marginBottom: 16 },
   title: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", textAlign: "center" },
   subtitle: {

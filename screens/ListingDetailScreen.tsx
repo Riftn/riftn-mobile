@@ -149,10 +149,11 @@ export default function ListingDetailScreen() {
   const dhbPrice = prices?.DHB ?? 0;
   const variants = useMemo(() => readVariants(listing?.variants), [listing?.variants]);
   const variant = variants.find((v) => v.id === variantId) ?? null;
-  // Pre-pick the first option in stock so Buy works straight away.
+  const needsVariant = variants.length > 0 && !variant;
+  // Pre-pick only when there is nothing to choose, so nobody buys the first size by accident.
   useEffect(() => {
     if (variants.length === 0) return;
-    setVariantId((cur) => (cur && variants.some((v) => v.id === cur) ? cur : (variants.find((v) => v.stock !== 0) ?? variants[0]).id));
+    setVariantId((cur) => (cur && variants.some((v) => v.id === cur) ? cur : variants.length === 1 ? variants[0].id : null));
   }, [variants]);
   const priceUsd = variantPrice(Number(listing?.price ?? 0), variant);
   // Round up so a fractional DHB price never underpays the seller.
@@ -164,7 +165,7 @@ export default function ListingDetailScreen() {
   );
   const sellerAddress = (listing?.wallet_address || listing?.stores?.wallet_address || "").toLowerCase();
   const isSelf = !!myWallet && myWallet === sellerAddress;
-  const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0;
+  const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0 || (variants.length > 0 && variants.every((v) => v.stock === 0));
   const sellerName = usePersonName(sellerAddress);
   const sellerHandle = usePersonHandle(sellerAddress);
   const takesMessages = useSellerTakesMessages(sellerAddress);
@@ -402,9 +403,9 @@ export default function ListingDetailScreen() {
               <Text style={styles.noteText}>{t("stores.soldOut")}</Text>
             </View>
           ) : (
-            <Pressable onPress={handleBuy} style={styles.buyBtn}>
+            <Pressable onPress={handleBuy} disabled={needsVariant} accessibilityRole="button" accessibilityState={{ disabled: needsVariant }} style={[styles.buyBtn, needsVariant && { opacity: 0.45 }]}>
               <Icon name="ShoppingCart" size={17} color="#000000" />
-              <Text style={styles.buyBtnText}>{t("liveShop.buyNow")}</Text>
+              <Text style={styles.buyBtnText}>{needsVariant ? t("stores.pickOption", "Pick an option") : t("liveShop.buyNow")}</Text>
             </Pressable>
           )}
           {takesMessages && (

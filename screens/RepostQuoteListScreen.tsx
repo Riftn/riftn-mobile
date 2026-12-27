@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -359,7 +360,7 @@ const RepostQuoteListScreen: React.FC = () => {
           ListFooterComponent={repostFooter}
           ListEmptyComponent={repostEmpty}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
         />
       ) : (
         <MenuViewport>
@@ -387,7 +388,7 @@ const RepostQuoteListScreen: React.FC = () => {
           ListFooterComponent={quoteFooter}
           ListEmptyComponent={quoteEmpty}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1, paddingTop: 8 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END, paddingTop: 8 }}
         />
         </MenuViewport>
       )}

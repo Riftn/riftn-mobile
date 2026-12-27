@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BehindButtonsContext } from "../../context/BehindButtonsContext";
 
 /**
  * Android: the page stack always runs the whole height of the window, the
@@ -26,11 +27,15 @@ export function BetweenBars({ children }: { children: ReactNode }) {
   return <View style={{ flex: 1, marginTop: top, marginBottom: bottom }}>{children}</View>;
 }
 
-/** A tab other than Home, in the tabs that already sit below the clock. */
+/** What has its typing box at the bottom edge: a chat inside a page that reaches the bottom of the window. */
 export function AboveButtons({ children }: { children: ReactNode }) {
   const { bottom } = useSafeAreaInsets();
   if (Platform.OS !== "android") return <>{children}</>;
-  return <View style={{ flex: 1, marginBottom: bottom }}>{children}</View>;
+  return (
+    <BehindButtonsContext.Provider value={false}>
+      <View style={{ flex: 1, marginBottom: bottom }}>{children}</View>
+    </BehindButtonsContext.Provider>
+  );
 }
 
 /** What floats over the stack: the bottom bar, the menu. It reaches the bottom of the window. */

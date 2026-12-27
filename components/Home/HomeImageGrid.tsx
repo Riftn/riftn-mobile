@@ -28,7 +28,7 @@ import type { UnifiedFeedItem, UnifiedFeedParams } from "../../services/feed.uni
 import { buildFeedImageUrls, getImageUrl } from "../../libs/misc";
 import { gridPosterWidth } from "./ShortsGridCard";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { theme } from "../../theme";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
@@ -533,7 +533,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
         ListHeaderComponent={listHeader}
         // Reserve room for the floating nav pill; without it the last grid row
         // is stuck underneath it.
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: TAB_BAR_PAGE_END }}
         showsVerticalScrollIndicator={false}
         initialNumToRender={6}
         maxToRenderPerBatch={1}

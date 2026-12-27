@@ -27,7 +27,7 @@ import { isReelSlide, isReplayRow } from '../../libs/profileReel';
 import { useProfileViewMode } from '../../libs/profileViewMode';
 import { useCinematicPhone } from '../../hooks/useCinematicPhone';
 import { GridDragHost } from './GridDrag';
-import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
+import { TAB_BAR_PAGE_END } from '../../navigation/tabBarPageEnd';
 import { loadArrangeRows } from './ProfileArrangeSheet';
 import { moveInOrder, postsBefore } from '../../libs/profileGridMove';
 import { saveProfileOrder } from '../../services/profile-order.service';
@@ -451,7 +451,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         pageSize={pageSize}
         endReachedThreshold={FEED_PAGE_LEAD}
         isSignedIn={isSignedIn}
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
         numColumns={isList ? undefined : 3}
         gridItemType={isList ? undefined : gridItemTypeOf}
         enableBackToTop={false}

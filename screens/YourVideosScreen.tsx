@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import React from 'react';
 import { useTranslation } from "react-i18next";
 import ScreenHeader from '../components/ScreenHeader';
@@ -15,7 +16,7 @@ const YourVideosScreen: React.FC = () => {
   return (
     <View className="flex-1 bg-theme-neutrals-900"> 
       <ScreenHeader title={t("screens.yourPosts")} />
-      <PostsInfiniteList variant="myPosts" bottomPadding={80} />
+      <PostsInfiniteList variant="myPosts" bottomPadding={TAB_BAR_PAGE_END} />
     </View>
   );
 };

@@ -11,7 +11,7 @@ import MatureTileCover, { useMatureCovered } from "../Home/MatureTileCover";
 import { buildFeedImageUrls, getImageUrl, getImageUrlApiSimple } from "../../libs/misc";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { hintedImageRatio } from "../../libs/image-size-hints";
 import { profilePhotoRows } from "../../libs/profile-photo-rows";
@@ -199,7 +199,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
         windowSize={7}
         ListHeaderComponent={ListHeaderComponent}
         ListEmptyComponent={emptyComponent}
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}
         scrollEnabled={scrollEnabled}
         onEndReached={onEndReached}
         onEndReachedThreshold={PAGE_LEAD}
@@ -220,7 +220,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       // A variable-height header isn't included in the row offsets.
       getItemLayout={ListHeaderComponent ? undefined : getItemLayout}
       onLayout={onLayout}
-      contentContainerStyle={{ paddingHorizontal: padding, paddingBottom: TAB_BAR_CONTENT_INSET }}
+      contentContainerStyle={{ paddingHorizontal: padding, paddingBottom: TAB_BAR_PAGE_END }}
       ListHeaderComponentStyle={profileHeaderBleed(padding, 0)}
       showsVerticalScrollIndicator={false}
       initialNumToRender={6}

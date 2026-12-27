@@ -1,3 +1,4 @@
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { useCallback, useEffect, useState } from 'react';
 import { useUprightWindow } from "./useUprightWindow";
 import { type StyleProp, type ViewStyle } from 'react-native';
@@ -57,7 +58,7 @@ export function useCollapsibleScreen(name: string, options?: { bottomPadding?: n
   const panelEvents = usePanelScrollEvents();
   // Enough to clear the home indicator. A screen that sits under the floating
   // tab pill (a tab screen, not a pushed one) wants roughly 80 instead.
-  const bottomPadding = options?.bottomPadding ?? insets.bottom + 24;
+  const bottomPadding = options?.bottomPadding ?? insets.bottom + TAB_BAR_CONTENT_INSET;
 
   const listProps = useCallback(
     (contentContainerStyle?: StyleProp<ViewStyle>) => ({

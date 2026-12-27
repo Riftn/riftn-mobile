@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React from "react";
 import type { NativeSyntheticEvent, NativeScrollEvent } from "react-native";
 import CompactVideoInfiniteList from "../Home/CompactVideoInfiniteList";
@@ -30,7 +31,7 @@ const LivestreamsRoute: React.FC<LivestreamsRouteProps> = ({
       address={address || FALLBACK_ADDRESS}
       variant="live"
       enablePreview={false}
-      bottomPadding={80}
+      bottomPadding={TAB_BAR_PAGE_END}
       showCreator={showCreator}
       onScroll={onScroll}
       ListHeaderComponent={listHeader}

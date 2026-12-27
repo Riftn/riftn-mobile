@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
@@ -1608,7 +1609,7 @@ const FollowListScreen: React.FC = () => {
               <PageEmpty icon="communities" title={t("follow.noRequests")} />
             }
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
           />
         )
       ) : (
@@ -1751,7 +1752,7 @@ const FollowListScreen: React.FC = () => {
               ListEmptyComponent={ListEmptyComponent}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ flexGrow: 1 }}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
             />
           )}
         </>

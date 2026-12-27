@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -612,7 +613,7 @@ const InfiniteFeedBase: React.FC<
   const minContentHeight = pane.minHeightStyle?.minHeight ?? 0;
   const listContentStyle = useMemo(
     () => {
-      const base = contentContainerStyle || { paddingBottom: 80 };
+      const base = contentContainerStyle || { paddingBottom: TAB_BAR_PAGE_END };
       return minContentHeight > 0 ? { ...StyleSheet.flatten(base), minHeight: minContentHeight } : base;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

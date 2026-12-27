@@ -79,7 +79,7 @@ import {
 } from "../../libs/radio-browser";
 import { stationLogo } from "../../libs/radio-logo";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { getImageUrl } from "../../libs/misc";
 import { useTranslation } from "react-i18next";
 import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
   modeText: { color: "#fff", fontSize: 12, fontWeight: "600", lineHeight: 16 },
   modeTextIdle: { opacity: 0.65 },
   listContent: {
-    paddingBottom: TAB_BAR_CONTENT_INSET,
+    paddingBottom: TAB_BAR_PAGE_END,
   },
   rowWrap: {
     paddingHorizontal: FEED_SIDE,

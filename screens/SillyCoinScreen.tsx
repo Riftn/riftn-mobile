@@ -48,6 +48,7 @@ import {
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName, personHandle } from "../libs/person-name";
+import { ScenePane } from '../components/page/PageKit';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const MAX_TAPS_PER_SECOND = 15;
@@ -638,7 +639,7 @@ const SillyCoinScreen = () => {
         ) : (
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isLoadingError ? refetch : undefined} />
         )}
-        <Text style={styles.disclaimer}>{t('games.sillycoin.disclaimer')}</Text>
+        <ScenePane openStyle={{ paddingTop: 12 }}><Text style={styles.disclaimer}>{t('games.sillycoin.disclaimer')}</Text></ScenePane>
       </ScrollView>
       <ArcadeShareSheet open={shareOpen} onClose={() => setShareOpen(false)} slug="sillycoin" title={t('games.sillycoin.title')} />
     </View>
@@ -689,7 +690,7 @@ const styles = StyleSheet.create({
   rank: { width: 20, textAlign: 'center', color: FAINT, fontSize: 12, fontWeight: '700' },
   boardName: { flex: 1, minWidth: 0, color: WHITE, fontSize: 14 },
   boardCoins: { color: SUNNY, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  disclaimer: { color: SOFT, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 20, paddingTop: 12 },
+  disclaimer: { color: SOFT, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 12 },
 });
 
 export default SillyCoinScreen;
