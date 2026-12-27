@@ -1,3 +1,4 @@
+import type { StageDubRequest } from '../libs/stage-recording-language';
 import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasAiConsent } from '../libs/ai-consent';
@@ -5,6 +6,8 @@ import { supabase } from '../services/supabase';
 import { getAuthToken } from '../libs/auth.utils';
 import { dubLanguage, hasCachedDubLanguage } from '../libs/cached-dub-languages';
 
+type StageLookup = { stage: true; request?: StageDubRequest };
+const shared = (row?: CachedDub | null) => ['ready', 'pending', 'processing', 'queued'].includes(row?.status ?? '');
 type CachedDub = { status: string; audioUrl?: string };
 const PROVIDER = 'chatterbox-multilingual-v3';
 /** No dub exists and this viewer has not asked for one. */
@@ -19,13 +22,13 @@ async function dubHeaders(): Promise<Record<string, string>> {
 /**
  * One shared render per video/language. Realtime supplies completion, with no polling.
  *
- * Looking for a finished dub is free, so it happens whenever `enabled`. Making
- * one costs the server about fifteen minutes of a core, so a render is only
- * asked for when `ask` is true: the viewer turned the dub on. Before this,
- * every video played by someone whose language differed from the video's
- * queued a render nobody had asked to hear.
+ * A lookup alone cannot create a track. Video controls pass their on/off
+ * state. Stage controls supply a single-use request after translation.
  */
-export function useCachedVideoDub(transcriptId: string | null, language: string | null, enabled: boolean, ask: boolean = true): CachedDub | undefined {
+export function useCachedVideoDub(transcriptId: string | null, language: string | null, enabled: boolean, intent: boolean | StageLookup = false): CachedDub | undefined {
+  const ask = intent === true;
+  const stage = typeof intent === 'object';
+  const request = stage ? intent.request : undefined;
   const lang = dubLanguage(language);
   const active = enabled && !!transcriptId && hasCachedDubLanguage(lang);
   const client = useQueryClient();
@@ -39,6 +42,10 @@ export function useCachedVideoDub(transcriptId: string | null, language: string 
     const { data, error } = await supabase.from('video_dubs').select('status, audio_url, provider')
       .eq('transcript_id', transcriptId!).eq('language', lang).maybeSingle();
     if (error) throw error;
+    if (stage && data && ['pending', 'processing', 'queued'].includes(data.status)) {
+      // A pending row can exist before a worker assigns its provider.
+      return { status: data.status };
+    }
     return data?.provider === PROVIDER ? { status: data.status, audioUrl: data.status === 'ready' ? data.audio_url ?? undefined : undefined } : null;
   };
   const query = useQuery<CachedDub>({
@@ -52,6 +59,8 @@ export function useCachedVideoDub(transcriptId: string | null, language: string 
         return latest && latest !== before ? latest : value;
       };
       const cached = await read();
+      // A Stage cache read (including background refetch) never creates audio.
+      if (stage) return settle(cached ?? { status: NOT_ASKED });
       if (cached?.status === 'ready') return settle(cached);
       if (!hasAiConsent()) return settle({ status: 'unavailable' });
       if (!askRef.current) return settle(cached ?? { status: NOT_ASKED });
@@ -82,8 +91,53 @@ export function useCachedVideoDub(transcriptId: string | null, language: string 
     // The identity is the transcript and normalized language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, transcriptId, lang, client]);
-  // The viewer turned the dub on after the look above: ask now, once.
   const settled = query.isFetched && !query.isFetching;
+  useEffect(() => {
+    if (!active || !request || !settled || query.isError) return;
+    if (shared(query.data)) {
+      request.claim(lang);
+      return;
+    }
+    let alive = true;
+    let submitted = false;
+    const submit = async () => {
+      // A previous preview may have cached a miss before another viewer asked.
+      const row = await read();
+      if (!alive) return;
+      if (row && shared(row)) {
+        request.claim(lang);
+        client.setQueryData<CachedDub>(key, old => old?.status === 'ready' ? old : row);
+        return;
+      }
+      const headers = hasAiConsent() ? await dubHeaders() : null;
+      if (!headers || !hasAiConsent()) {
+        if (alive) client.setQueryData<CachedDub>(key, old => shared(old) ? old : { status: 'unavailable' });
+        return;
+      }
+      if (!alive || !request.claim(lang) || shared(client.getQueryData<CachedDub>(key))) return;
+      submitted = true;
+      // Reserve this key before yielding, including across rapid reselection.
+      client.setQueryData<CachedDub>(key, { status: 'pending' });
+      const { data, error } = await supabase.functions.invoke('auto-dub', {
+        headers, body: { action: 'request', transcriptId, lang, stageDubRequested: true },
+      });
+      // Realtime may have delivered the finished track during the request.
+      client.setQueryData<CachedDub>(key, old => {
+        if (old?.status === 'ready' || (old?.status === 'processing' && data?.status !== 'ready')) return old;
+        return error ? { status: 'unavailable' } : {
+          status: data?.status ?? 'unavailable',
+          audioUrl: data?.status === 'ready' ? data.audioUrl : undefined,
+        };
+      });
+    };
+    void submit().catch(() => {
+      if (submitted) client.setQueryData<CachedDub>(key, old =>
+        old?.status === 'pending' ? { status: 'unavailable' } : old);
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, request, settled, query.isError, query.data?.status, transcriptId, lang, client]);
+  // Video playback retains its existing opt-in and retry behavior.
   const ready = query.data?.status === 'ready';
   useEffect(() => {
     if (!active || !ask || !settled || ready || askedFor.current === keyText) return;

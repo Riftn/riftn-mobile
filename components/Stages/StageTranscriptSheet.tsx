@@ -24,7 +24,8 @@ import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import StageRecordingPlayer from "./StageRecordingPlayer";
 import { seekStageRecordingToTime, useStagePlayback } from "../../libs/stage-playback";
-import { setStageRecordingLanguage, useStageRecordingLanguage } from '../../libs/stage-recording-language';
+import StageRecordingLanguage from './StageRecordingLanguage';
+import { useStageRecordingLanguage } from '../../libs/stage-recording-language';
 import type { AudioSpace, StageTranscript, Segment, Chapter, SpeakerMapEntry, SpeakerOverride } from "../../hooks/useStages";
 import { ButtonLoader } from "../DeHubLoader";
 import { usePendingAction } from "../../hooks/usePendingAction";
@@ -269,15 +270,17 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
   const playheadSec = isThisLoaded ? playback.position : 0;
 
   // Transcript state
-  const [transcript, setTranscript] = useState<StageTranscript | null>(null);
+  const [loadedTranscript, setTranscript] = useState<StageTranscript | null>(null);
+  const transcript = loadedTranscript?.stage_id === space?.id ? loadedTranscript : null;
   const [isTranscriptLoading, setIsTranscriptLoading] = useState(false);
   const [isRequestingTranscribe, setIsRequestingTranscribe] = useState(false);
   const [hasRetriedLegacy, setHasRetriedLegacy] = useState(false);
 
   // Translation state
   const selectedAudio = useStageRecordingLanguage(space?.id);
-  const language = selectedAudio.language;
-  const setLanguage = (value: string) => { if (space) setStageRecordingLanguage(space.id, value); };
+  const [reading, setReading] = useState<{ id: string; language: string }>();
+  const language = reading && reading.id === space?.id ? reading.language : 'original';
+  const setLanguage = (value: string) => { if (space) setReading({ id: space.id, language: value }); };
   const translationKey = useRef('');
   const [translationLanguage, setTranslationLanguage] = useState('');
   const [translation, setTranslation] = useState<{
@@ -297,10 +300,9 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
   const stageId = space?.id;
   // The translation cache keys on the transcript row, not the stage — one
   // store now serves stages and videos alike.
-  const transcriptId = (transcript as any)?.id ?? null;
+  const transcriptId = transcript?.id ?? null;
   translationKey.current = `${transcriptId}:${language}`;
-  const dubLanguage = language !== 'original' && language !== transcript?.source_language ? language : null;
-  const replayDub = { ready: selectedAudio.status === 'ready' || selectedAudio.status === 'original', failed: selectedAudio.status === 'failed' };
+  const audioPreparing = selectedAudio.status === 'preparing';
   const isHost =
     !!walletAddress &&
     !!space?.host_wallet_address &&
@@ -815,7 +817,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             {!!space && (
               <View className="mb-3">
                 <StageRecordingPlayer
-                  playbackDisabled={!replayDub.ready}
+                  playbackDisabled={audioPreparing}
                   spaceId={space.id}
                   recordingUrl={space.recording_url}
                   title={space.title}
@@ -824,9 +826,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                 />
               </View>
             )}
-            {!!dubLanguage && <Text accessibilityRole="text" className="text-xs text-theme-neutrals-400 mb-2">
-              {t(replayDub.ready ? 'dub.dubbed' : replayDub.failed ? 'dub.noVoice' : 'dub.preparing')}
-            </Text>}
+            {!!space?.recording_url && <View className="flex-row mb-2"><StageRecordingLanguage space={space} /></View>}
 
             {/* AI Summary and chapters panel */}
             {(summary || chapters.length > 0 || transcript?.summary_status === "processing") && (
