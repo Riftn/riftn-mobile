@@ -1,0 +1,12 @@
+warmin | stop ; wait 2 ; start ; wait 45 ; shot home
+i01-leader | link https://riftn.com/app/leaderboard ; wait 14 ; shot leader ; swipe 360 1200 360 900 300 ; wait 2 ; shot leaderbit ; swipe 360 1200 360 300 300 ; wait 3 ; shot leaderfar ; swipe 360 500 360 700 300 ; wait 2 ; shot leaderup
+i02-comm | link https://riftn.com/app/communities ; wait 14 ; shot comm ; swipe 360 1200 360 300 300 ; wait 3 ; shot commfar ; swipe 360 500 360 700 300 ; wait 2 ; shot commup
+i03-photo | link https://riftn.com/app/post/10361 ; wait 14 ; shot post ; xy 360 600 ; wait 5 ; shot photo ; link https://riftn.com/stats ; wait 10 ; shot overphoto
+i04-build | link https://riftn.com/app/features ; wait 14 ; shot build ; swipe 360 1200 360 300 300 ; wait 3 ; shot builddown
+i05-depin | link https://riftn.com/app/depin ; wait 14 ; shot depin ; swipe 360 1200 360 300 300 ; wait 3 ; shot depindown
+i06-super | link https://riftn.com/app/superpowers ; wait 14 ; shot super ; swipe 360 1200 360 300 300 ; wait 3 ; shot superdown
+i07-launch | link https://riftn.com/app/launchpad ; wait 14 ; shot launch ; swipe 360 1200 360 300 300 ; wait 3 ; shot launchdown
+i08-splurge | link https://riftn.com/arcade/splurge ; wait 14 ; shot splurge ; swipe 360 1200 360 300 300 ; wait 3 ; shot splurgedown
+i09-okey | link https://riftn.com/arcade/okey ; wait 14 ; shot okey
+i10-metal | link https://riftn.com/music/binary-metal ; wait 14 ; shot metal ; swipe 360 1200 360 300 300 ; wait 3 ; shot metaldown
+i11-person | link https://riftn.com/arnoud ; wait 14 ; shot person ; swipe 360 1200 360 300 300 ; wait 3 ; shot persondown
