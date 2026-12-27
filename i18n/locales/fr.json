@@ -9907,6 +9907,10 @@
     "minimumRequired": "Minimum de {{currency}} requis"
   },
   "subscriptions": {
+    "renewEvery": "Renouveler automatiquement pour {{amount}} RIFT tous les {{days}} jours",
+    "renewHelp": "Désactivez cette option dans Jetons du portefeuille avant le prochain débit. Le renouvellement cesse si le prix ou la durée change ou si le solde est insuffisant.",
+    "renewSetting": "Renouvellement automatique",
+    "renewError": "Impossible de charger ou de modifier les renouvellements. Rouvrez Jetons.",
     "creatorPaidTokensNote": "Le créateur reçoit sa part tout de suite. Riftn garde une petite commission de plateforme.",
     "priceChanged": "Le prix de cette offre vient de changer. Rouvrez-la pour voir le nouveau prix.",
     "tokenCheckoutNotReady": "Le paiement de l'abonnement en jetons n'est pas prêt — veuillez réessayer bientôt",
