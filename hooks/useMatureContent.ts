@@ -23,6 +23,9 @@ import { createLogger } from '../libs/logger';
 
 const logger = createLogger('useMatureContent');
 
+/** The server knows the date of birth and still wants to see an adult (components/AgeCheck). */
+export const needsAgeCheck = (error: unknown) => (error as { code?: string } | null)?.code === 'MATURE_AGE_CHECK_NEEDED';
+
 export function useMatureContent() {
   const { t: _copy } = _useCopy();
   const user = useUser() as any;
