@@ -1,0 +1,55 @@
+/** What people can look for on the Arcade: the kind of game, who plays it with you, and when it opened. */
+export const GENRES = ['action', 'strategy', 'puzzle', 'table', 'explore', 'casual', 'social'] as const;
+export const WAYS = ['single', 'multi', 'online'] as const;
+export const SORTS = ['street', 'newest', 'name'] as const;
+export type Genre = typeof GENRES[number];
+/** `multi` is any play with other people, also on one screen. `online` is over the internet. */
+export type Way = typeof WAYS[number];
+/** 'street' keeps the games as they come: on shelves, by who made them. */
+export type Sort = typeof SORTS[number];
+
+export interface GameFacts { genre: Genre; ways: readonly Way[]; added: string }
+
+export const GAME_FACTS: Record<string, GameFacts> = {
+  'home-for-christmas': { genre: 'action', ways: ['single'], added: '2026-12-27' },
+  'tide-crown': { genre: 'strategy', ways: ['single', 'multi'], added: '2026-12-22' },
+  'street-slayer': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-15' },
+  faultline: { genre: 'puzzle', ways: ['single'], added: '2026-12-05' },
+  'claude-of-duty': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-12' },
+  'kings-gambit': { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-08-12' },
+  'jungle-trail': { genre: 'explore', ways: ['single'], added: '2026-08-12' },
+  okey: { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-11-22' },
+  trenchstar: { genre: 'explore', ways: ['single', 'multi', 'online'], added: '2026-08-19' },
+  chestard: { genre: 'puzzle', ways: ['single'], added: '2026-11-24' },
+  'gods-eye': { genre: 'explore', ways: ['single'], added: '2026-09-09' },
+  sillycoin: { genre: 'casual', ways: ['single'], added: '2026-11-23' },
+  playcoins: { genre: 'casual', ways: ['single'], added: '2026-11-30' },
+  streamwich: { genre: 'casual', ways: ['single'], added: '2026-11-29' },
+  splurge: { genre: 'casual', ways: ['single'], added: '2026-11-26' },
+  gratitude: { genre: 'social', ways: ['single', 'multi', 'online'], added: '2026-11-24' },
+  spend: { genre: 'casual', ways: ['single', 'multi', 'online'], added: '2026-11-26' },
+  square: { genre: 'social', ways: ['multi', 'online'], added: '2026-12-23' },
+};
+/** A game nobody has described yet still turns up in a search. */
+export const factsOf = (id: string): GameFacts => GAME_FACTS[id] ?? { genre: 'casual', ways: ['single'], added: '' };
+
+export interface Look { query: string; way: Way | null; genre: Genre | null; sort: Sort }
+export const ANY: Look = { query: '', way: null, genre: null, sort: 'street' };
+
+export interface Findable { id: string; title: string; line: string; creator: string; handle?: string; words: string }
+
+const plain = (words: string) => words.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** The games that fit, in the order asked for. Every word typed has to be somewhere in the game's own words. */
+export function findGames<T>(games: readonly T[], read: (game: T) => Findable, { query, way, genre, sort }: Look): T[] {
+  const typed = plain(query).replace(/@/g, ' ').split(/\s+/).filter(Boolean);
+  const rows = games.map((game) => ({ game, about: read(game) })).filter(({ about }) => {
+    const facts = factsOf(about.id);
+    if ((way && !facts.ways.includes(way)) || (genre && facts.genre !== genre)) return false;
+    const all = plain([about.title, about.line, about.creator, about.handle, about.words].join(' '));
+    return typed.every((word) => all.includes(word));
+  });
+  if (sort === 'name') rows.sort((a, b) => a.about.title.localeCompare(b.about.title));
+  if (sort === 'newest') rows.sort((a, b) => factsOf(b.about.id).added.localeCompare(factsOf(a.about.id).added));
+  return rows.map(({ game }) => game);
+}
