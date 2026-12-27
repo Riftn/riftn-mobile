@@ -19725,6 +19725,13 @@
     "failed": "Je foto kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "mintStorage": {
+    "ends": "Opslag eindigt op {{date}}",
+    "paused": "Posten is gepauzeerd tot je je opslag verlengt",
+    "renew": "Verlengen voor {{amount}} tokens",
+    "renewed": "Opslag verlengd met 1 jaar",
+    "getPremium": "Neem Premium om te verlengen",
+    "short": "Je hebt {{amount}} tokens nodig om te verlengen.",
+    "failed": "Verlengen lukte niet. Probeer het opnieuw.",
     "terms": "Na 1 jaar heb je Premium en jaarlijkse opslagkosten nodig om te blijven posten.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens voor 1 jaar",

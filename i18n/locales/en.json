@@ -6486,6 +6486,13 @@
     "tabSearch": "Search"
   },
   "mintStorage": {
+    "ends": "Storage ends {{date}}",
+    "paused": "Posting is paused until you renew your storage",
+    "renew": "Renew for {{amount}} tokens",
+    "renewed": "Storage renewed for 1 year",
+    "getPremium": "Get Premium to renew",
+    "short": "You need {{amount}} tokens to renew.",
+    "failed": "Couldn't renew. Try again.",
     "terms": "After 1 year, you need Premium and a yearly storage fee to keep posting.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens for 1 year",

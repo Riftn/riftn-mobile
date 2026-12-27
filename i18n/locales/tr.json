@@ -20339,6 +20339,13 @@
     "failed": "Fotoğrafın kaydedilemedi. Tekrar dene."
   },
   "mintStorage": {
+    "ends": "Saklama {{date}} tarihinde bitiyor",
+    "paused": "Saklamanı yenileyene kadar paylaşım duraklatıldı",
+    "renew": "{{amount}} token ile yenile",
+    "renewed": "Saklama 1 yıl yenilendi",
+    "getPremium": "Yenilemek için Premium al",
+    "short": "Yenilemek için {{amount}} token gerekiyor.",
+    "failed": "Yenilenemedi. Tekrar dene.",
     "terms": "1 yıl sonra paylaşım yapmaya devam etmek için Premium ve yıllık saklama ücreti gerekir.",
     "tokens": "{{amount}} token",
     "forYear": "1 yıl için {{amount}} token",

@@ -33,6 +33,7 @@ jest.mock('../../hooks/useSurfaceDraft', () => ({ useSurfaceDraft: (_key: string
 jest.mock('../../libs/clipboard.utils', () => ({ copyToClipboard: jest.fn() }));
 jest.mock('../../libs/toast', () => ({ toastInfo: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../components/Wallet/TradeSheet', () => 'TradeSheet');
+jest.mock('../../components/Wallet/StorageBillRow', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/Wallet/SendCoinSheets', () => ({ COIN_ICONS: {}, SendCoinPicker: 'SendCoinPicker', SendCoinSheet: 'SendCoinSheet' }));
 jest.mock('../../components/Wallet/AppTokenSheets', () => ({ AppTokenSendSheet: 'AppTokenSendSheet', AppTokenHistorySheet: 'AppTokenHistorySheet' }));
 const mockAppTokens = { enabled: false, settling: false, symbol: undefined as string | undefined };
