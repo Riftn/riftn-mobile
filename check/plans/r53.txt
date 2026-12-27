@@ -1,0 +1,3 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 60 ; shot home
+g01-home | wait 14 ; shot home2 ; swipe 360 1200 360 500 400 ; wait 1 ; swipe 360 500 360 1200 400 ; wait 6 ; shot scrolled
+g02-explore | xy 553 1412 ; wait 12 ; shot explore
