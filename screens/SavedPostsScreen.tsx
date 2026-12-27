@@ -1,7 +1,5 @@
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
-import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { GetNFTsResult } from "../services/nft.service";
@@ -12,13 +10,9 @@ import {
   TouchableOpacity,
   Pressable,
   StyleSheet,
-  ActivityIndicator,
   FlatList,
-  Modal,
   TextInput,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   BackHandler,
   I18nManager,
   useWindowDimensions,
@@ -35,35 +29,25 @@ import type { ScreenNames } from "../navigation/ScreenNames";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PageTabs, useSideGap } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, PaneRow, useKitColors, useSideGap } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import PostsInfiniteList from "../components/Profile/PostsInfiniteList";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import Icon from "../components/ui/Icon";
 import Dropdown from "../components/ui/Dropdown";
-import CustomSwitch from "../components/ui/CustomSwitch";
-import { toastError, toastSuccess } from "../libs";
+import FolderSheet, { type FolderSheetState } from "../components/Bookmarks/FolderSheet";
+import { toastError } from "../libs";
 import {
   getFolders,
-  createFolder,
-  updateFolder,
-  deleteFolder,
   BookmarkFolder,
 } from "../services/bookmark.service";
-import { useAppTheme } from "../context/ThemeContext";
-import {
-  MINIMAL_HAIRLINE,
-  MINIMAL_INSET,
-  minimalFlat,
-} from "../theme/minimal";
 
 import { formatCount } from '../libs/format-count';
 import PlaylistPlayRow from "../components/Profile/PlaylistPlayRow";
 import { loadAllFolderItems } from "../libs/playlistPlay";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
-import { SceneGlass } from "../components/page/tileGlass";
-import KeyboardSpace from "../components/ui/KeyboardSpace";
+import { SceneGlass, SceneLine } from "../components/page/tileGlass";
 
 // One screen for everything you keep: the bar's Bookmarks, the menu and
 // Settings > Saved posts all land here. The same four tabs as web's Bookmarks
@@ -118,7 +102,7 @@ const SavedPostsScreen: React.FC = () => {
   const side = useSideGap();
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const edge = { paddingHorizontal: useKitColors().flat ? 16 : 12 };
   const { isSignedIn, needsUsername } = useAuthState();
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
@@ -149,21 +133,8 @@ const SavedPostsScreen: React.FC = () => {
   // Failed fetch — rendered in place of "No collections", which would be a lie.
   const [foldersError, setFoldersError] = useState(false);
 
-  // Folder CRUD Modals
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [folderToEdit, setFolderToEdit] = useState<BookmarkFolder | null>(null);
-
-  // Text inputs
-  const [folderName, setFolderName] = useSurfaceDraft("screens/SavedPostsScreen.tsx:folderName", folderToEdit?.name ?? "", folderToEdit?._id ?? "new");
-  const [folderDesc, setFolderDesc] = useSurfaceDraft("screens/SavedPostsScreen.tsx:folderDesc", folderToEdit?.description ?? "", folderToEdit?._id ?? "new");
-  // Public means the folder is a playlist on the profile.
-  const [folderPublic, setFolderPublic] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-
-  // Menu action state
-  const [activeMenuFolder, setActiveMenuFolder] = useState<BookmarkFolder | null>(null);
-  const [showMenuModal, setShowMenuModal] = useState(false);
+  // The drawer of one folder: its menu, its form, or a new one.
+  const [folderSheet, setFolderSheet] = useState<FolderSheetState | null>(null);
 
   const fetchFoldersList = useCallback(async (silent = false) => {
     if (!silent) setLoadingFolders(true);
@@ -301,130 +272,54 @@ const SavedPostsScreen: React.FC = () => {
     return pan;
   }, [allow, backPan, rtl, stepTab, swipeAllowed, swipeStart, width]);
 
-  const handleCreateFolder = async () => {
-    if (!folderName.trim() || submitting) return;
-    setSubmitting(true);
-    try {
-      const res = await createFolder(folderName, folderDesc, folderPublic);
-      if (res.status) {
-        toastSuccess(t("savedPosts.folderCreated", { name: res.result.name }));
-        setFolderName.complete(folderName, "");
-        setFolderDesc.complete(folderDesc, "");
-        setFolderPublic(false);
-        setShowCreateModal(false);
+  const folderSheetDrawer = (
+    <FolderSheet
+      sheet={folderSheet}
+      onStep={setFolderSheet}
+      onClose={() => setFolderSheet(null)}
+      onSaved={(folder) => {
+        setFolderSheet(null);
+        setSelectedFolder((open) => (open && open._id === folder._id ? folder : open));
         fetchFoldersList(true);
-      }
-    } catch (err: any) {
-      console.warn("[SavedPostsScreen] Error creating folder:", err);
-      toastError(err?.message || t("savedPosts.createFolderFailed"));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleEditFolder = async () => {
-    if (!folderToEdit || !folderName.trim() || submitting) return;
-    setSubmitting(true);
-    try {
-      const res = await updateFolder(folderToEdit._id, {
-        name: folderName.trim(),
-        description: folderDesc,
-        isPublic: folderPublic,
-      });
-      if (res.status) {
-        toastSuccess(t("savedPosts.folderUpdated"));
-        setFolderToEdit(null);
-        setFolderName.complete(folderName, "");
-        setFolderDesc.complete(folderDesc, "");
-        setFolderPublic(false);
-        setShowEditModal(false);
+      }}
+      onDeleted={(folder) => {
+        setSelectedFolder((open) => (open && open._id === folder._id ? null : open));
         fetchFoldersList(true);
-      }
-    } catch (err: any) {
-      console.warn("[SavedPostsScreen] Error updating folder:", err);
-      toastError(err?.message || t("savedPosts.updateFolderFailed"));
-    } finally {
-      setSubmitting(false);
-    }
-  };
+      }}
+    />
+  );
 
-  const handleDeleteFolder = (folder: BookmarkFolder) => {
-    Alert.alert(
-      t("savedPosts.deleteFolderTitle"),
-      t("savedPosts.deleteFolderBody", { name: folder.name }),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("common.delete"),
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const res = await deleteFolder(folder._id);
-              if (res.status) {
-                toastSuccess(t("savedPosts.folderDeleted"));
-                fetchFoldersList(true);
-              }
-            } catch (err) {
-              console.warn("[SavedPostsScreen] Error deleting folder:", err);
-              toastError(t("savedPosts.deleteFolderFailed"));
-            }
-          },
-        },
-      ]
-    );
-  };
-
-  const openEditModal = (folder: BookmarkFolder) => {
-    setFolderToEdit(folder);
-    setFolderPublic(!!folder.isPublic);
-    setShowEditModal(true);
-  };
-
-  const renderFolderCard = ({ item }: { item: BookmarkFolder }) => {
-    return (
-      <TouchableOpacity
-        onPress={() => setSelectedFolder(item)}
-        // Minimal: no box — the folder icon, name and count stand on the black.
-        style={[styles.folderCard, isMinimal && minimalFlat]}
-        activeOpacity={0.7}
-      >
-        <View style={[styles.folderCardContent, isMinimal && styles.minimalFolderCardContent]}>
-          <View style={styles.folderHeader}>
-            <View style={[styles.folderIconContainer, isMinimal && styles.minimalFolderIcon]}>
-              <Icon name="Folder" size={32} color="#D4D4D8" />
-            </View>
-            <TouchableOpacity
-              onPress={() => {
-                setActiveMenuFolder(item);
-                setShowMenuModal(true);
-              }}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Icon name="EllipsisVertical" size={20} color="#8B8D90" />
-            </TouchableOpacity>
-          </View>
+  const renderFolder = ({ item, index }: { item: BookmarkFolder; index: number }) => (
+    <PaneRow first={false} last={index === folders.length - 1}>
+      <TouchableOpacity onPress={() => setSelectedFolder(item)} style={[styles.folderRow, edge]} activeOpacity={0.7} accessibilityRole="button">
+        <Icon name="Folder" size={22} color="#D4D4D8" />
+        <View style={styles.folderText}>
           <View style={styles.folderTitleRow}>
-            <Text style={[styles.folderName, { flexShrink: 1 }]} numberOfLines={1}>
-              {item.name}
-            </Text>
+            <Text style={styles.folderName} numberOfLines={1}>{item.name}</Text>
             {!!item.isPublic && (
               <View accessibilityLabel={t("bookmarks.playlist.publicBadge")}>
                 <Icon name="Globe" size={14} color="#A6A9AC" />
               </View>
             )}
           </View>
-          <Text style={styles.folderCount} numberOfLines={1}>
-            {formatCount(item.itemCount)} {item.itemCount === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}
-          </Text>
-          {!!item.description && (
-            <Text style={styles.folderDescription} numberOfLines={2}>
-              {item.description}
+          {item.itemCount > 0 ? (
+            <Text style={styles.folderCount} numberOfLines={1}>
+              {formatCount(item.itemCount)} {item.itemCount === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}
             </Text>
-          )}
+          ) : null}
         </View>
+        <TouchableOpacity
+          onPress={() => setFolderSheet({ step: "menu", folder: item })}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t("savedPosts.collectionOptions")}
+          style={styles.folderMenu}
+        >
+          <Icon name="EllipsisVertical" size={18} color="#A1A1AA" />
+        </TouchableOpacity>
       </TouchableOpacity>
-    );
-  };
+    </PaneRow>
+  );
 
   // If a folder is clicked, render Folder detail screen
   if (selectedFolder) {
@@ -441,10 +336,7 @@ const SavedPostsScreen: React.FC = () => {
           }}
           rightContent={
             <TouchableOpacity
-              onPress={() => {
-                setActiveMenuFolder(selectedFolder);
-                setShowMenuModal(true);
-              }}
+              onPress={() => setFolderSheet({ step: "menu", folder: selectedFolder })}
               accessibilityRole="button"
               accessibilityLabel={t("savedPosts.collectionOptions")}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -462,126 +354,7 @@ const SavedPostsScreen: React.FC = () => {
           bottomPadding={TAB_BAR_PAGE_END}
         />
 
-        {/* Options Modal for currently selected folder inside detail view */}
-        <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
-          visible={showMenuModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setShowMenuModal(false)}
-        >
-          <Pressable
-            style={styles.modalBackdrop}
-            onPress={() => setShowMenuModal(false)}
-          >
-            <ThemePanel solid style={styles.menuContainer}>
-              <View style={styles.menuHeader}>
-                <Text style={styles.menuTitle} numberOfLines={1}>
-                  {activeMenuFolder?.name}
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                onPress={() => {
-                  setShowMenuModal(false);
-                  // Present the edit sheet only after the menu has dismissed:
-                  // two native Modals crossing in one commit leaves iOS refusing
-                  // the second and the button dead for the visit.
-                  const folder = activeMenuFolder;
-                  if (folder) setTimeout(() => openEditModal(folder), 250);
-                }}
-                style={styles.menuItem}
-              >
-                <Icon name="SquarePen" size={18} color="#F9FBFF" />
-                <Text style={styles.menuItemText}>{t("savedPosts.editCollectionDetails")}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  setShowMenuModal(false);
-                  if (activeMenuFolder) {
-                    handleDeleteFolder(activeMenuFolder);
-                    // If we delete the currently opened folder, go back to folder list
-                    setSelectedFolder(null);
-                  }
-                }}
-                style={[styles.menuItem, { borderBottomWidth: 0 }]}
-              >
-                <Icon name="Trash2" size={18} color="#F4F4F5" />
-                <Text style={[styles.menuItemText, { color: "#F4F4F5" }]}>{t("savedPosts.deleteCollection")}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setShowMenuModal(false)}
-                style={styles.menuCancelBtn}
-              >
-                <Text style={styles.menuCancelBtnText}>{t("common.cancel")}</Text>
-              </TouchableOpacity>
-            </ThemePanel>
-          </Pressable>
-        </Modal>
-
-        {/* Edit Folder Details Modal */}
-        <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
-          visible={showEditModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => {
-            setShowEditModal(false);
-            setFolderPublic(false);
-          }}
-        >
-          <View style={styles.modalBackdrop}>
-            <ThemePanel solid style={styles.modalCard}>
-              <Text style={styles.modalTitle}>{t("savedPosts.editCollection")}</Text>
-              <TextInput
-                placeholder={t("savedPosts.namePlaceholder")}
-                placeholderTextColor="#A1A1AA"
-                value={folderName}
-                onChangeText={setFolderName}
-                style={styles.modalInput}
-                maxLength={50}
-              />
-              <TextInput
-                placeholder={t("savedPosts.descriptionPlaceholder")}
-                placeholderTextColor="#A1A1AA"
-                value={folderDesc}
-                onChangeText={setFolderDesc}
-                style={[styles.modalInput, { height: 70, textAlignVertical: "top" }]}
-                multiline
-                maxLength={200}
-              />
-              <View style={styles.publicRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.publicTitle}>{t("bookmarks.playlist.makePublic")}</Text>
-                  <Text style={styles.publicHint}>{t("bookmarks.playlist.makePublicHint")}</Text>
-                </View>
-                <CustomSwitch value={folderPublic} onValueChange={setFolderPublic} />
-              </View>
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  onPress={() => {
-                    setShowEditModal(false);
-                    setFolderPublic(false);
-                  }}
-                  style={styles.modalCancel}
-                >
-                  <Text style={styles.modalCancelText}>{t("common.cancel")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={handleEditFolder}
-                  disabled={!folderName.trim() || submitting}
-                  style={[styles.modalSubmit, (!folderName.trim() || submitting) && styles.disabledBtn]}
-                >
-                  {submitting ? (
-                    <ActivityIndicator size="small" color="#1E1E1E" />
-                  ) : (
-                    <Text style={styles.modalSubmitText}>{t("common.saveChanges")}</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </ThemePanel>
-          </View>
-        </Modal>
+        {folderSheetDrawer}
       </View>
     );
   }
@@ -683,7 +456,11 @@ const SavedPostsScreen: React.FC = () => {
       ) : activeTab !== "folders" ? (
         <GestureDetector gesture={tabSwipe}>
           <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
-            {activeTab === "watched" && <Text style={styles.historyNote}>{t("bookmarks.historyNote")}</Text>}
+            {activeTab === "watched" && (
+              <SceneLine style={[styles.historyNote, { marginHorizontal: side }]}>
+                <Text style={styles.historyText}>{t("bookmarks.historyNote")}</Text>
+              </SceneLine>
+            )}
             <PostsInfiniteList
               key={activeTab === "watched" ? `watched-${historyKey}` : activeTab}
               variant={activeTab}
@@ -694,39 +471,35 @@ const SavedPostsScreen: React.FC = () => {
       ) : (
         <GestureDetector gesture={tabSwipe}>
         <View ref={listSurface} collapsable={false} style={{ flex: 1 }} onTouchStart={markSwipeTarget}>
-          {loadingFolders ? (
-            <PageContentSkeleton count={6} />
+          {loadingFolders && !folders.length ? (
+            <PageContentSkeleton section pane count={6} />
           ) : (
             <FlatList
               data={folders}
               keyExtractor={(item) => String(item._id)}
-              renderItem={renderFolderCard}
-              numColumns={2}
-              columnWrapperStyle={styles.row}
-              contentContainerStyle={styles.gridContainer}
+              renderItem={renderFolder}
+              contentContainerStyle={styles.folderList}
               ListHeaderComponent={
-                <TouchableOpacity
-                  onPress={() => {
-                    setFolderPublic(false);
-                    setShowCreateModal(true);
-                  }}
-                  // Minimal: a full-width row bounded by hairlines, stepping out
-                  // over the grid's 16pt padding and taking it back as inset.
-                  style={[styles.createCard, isMinimal && styles.minimalCreateCard]}
-                  activeOpacity={0.8}
-                >
-                  <Icon name="FolderPlus" size={24} color="#D4D4D8" />
-                  <Text style={styles.createCardText}>{t("savedPosts.newCollection")}</Text>
-                </TouchableOpacity>
+                <PaneRow first last={!folders.length}>
+                  <TouchableOpacity
+                    onPress={() => setFolderSheet({ step: "form", folder: null })}
+                    style={[styles.folderRow, edge]}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                  >
+                    <Icon name="FolderPlus" size={22} color="#FFFFFF" />
+                    <Text style={[styles.folderName, styles.folderText]}>{t("savedPosts.newCollection")}</Text>
+                  </TouchableOpacity>
+                </PaneRow>
               }
               refreshControl={
                 <DeHubRefreshControl refreshing={refreshingFolders} onRefresh={refreshFolders} />
               }
               ListEmptyComponent={
                 foldersError ? (
-                  <LoadErrorState gutter={16} onRetry={() => fetchFoldersList()} />
+                  <LoadErrorState onRetry={() => fetchFoldersList()} />
                 ) : (
-                  <PageEmpty gutter={16} icon="bookmarks" title={t("savedPosts.noCollections")} />
+                  <PageEmpty icon="bookmarks" title={t("savedPosts.noCollections")} />
                 )
               }
               showsVerticalScrollIndicator={false}
@@ -737,192 +510,7 @@ const SavedPostsScreen: React.FC = () => {
         </GestureDetector>
       )}
 
-      {/* Options Menu Modal for Folder Card */}
-      <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
-        visible={showMenuModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowMenuModal(false)}
-      >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setShowMenuModal(false)}
-        >
-          <ThemePanel solid style={styles.menuContainer}>
-            <View style={styles.menuHeader}>
-              <Text style={styles.menuTitle} numberOfLines={1}>
-                {activeMenuFolder?.name}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => {
-                setShowMenuModal(false);
-                // Same as above: let the menu dismiss before presenting.
-                const folder = activeMenuFolder;
-                if (folder) setTimeout(() => openEditModal(folder), 250);
-              }}
-              style={styles.menuItem}
-            >
-              <Icon name="SquarePen" size={18} color="#F9FBFF" />
-              <Text style={styles.menuItemText}>{t("savedPosts.editCollectionDetails")}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                setShowMenuModal(false);
-                if (activeMenuFolder) handleDeleteFolder(activeMenuFolder);
-              }}
-              style={[styles.menuItem, { borderBottomWidth: 0 }]}
-            >
-              <Icon name="Trash2" size={18} color="#F4F4F5" />
-              <Text style={[styles.menuItemText, { color: "#F4F4F5" }]}>{t("savedPosts.deleteCollection")}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => setShowMenuModal(false)}
-              style={styles.menuCancelBtn}
-            >
-              <Text style={styles.menuCancelBtnText}>{t("common.cancel")}</Text>
-            </TouchableOpacity>
-          </ThemePanel>
-        </Pressable>
-      </Modal>
-
-      {/* Create Folder Modal */}
-      <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
-        visible={showCreateModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          setShowCreateModal(false);
-          setFolderPublic(false);
-        }}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.modalBackdrop}
-        >
-          <ThemePanel solid style={styles.modalCard}>
-            <Text style={styles.modalTitle}>{t("savedPosts.createCollection")}</Text>
-            <TextInput
-              placeholder={t("savedPosts.collectionNamePlaceholder")}
-              placeholderTextColor="#A1A1AA"
-              value={folderName}
-              onChangeText={setFolderName}
-              style={styles.modalInput}
-              maxLength={50}
-              autoFocus
-            />
-            <TextInput
-              placeholder={t("savedPosts.descriptionPlaceholder")}
-              placeholderTextColor="#A1A1AA"
-              value={folderDesc}
-              onChangeText={setFolderDesc}
-              style={[styles.modalInput, { height: 70, textAlignVertical: "top" }]}
-              multiline
-              maxLength={200}
-            />
-            <View style={styles.publicRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.publicTitle}>{t("bookmarks.playlist.makePublic")}</Text>
-                <Text style={styles.publicHint}>{t("bookmarks.playlist.makePublicHint")}</Text>
-              </View>
-              <CustomSwitch value={folderPublic} onValueChange={setFolderPublic} />
-            </View>
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                onPress={() => {
-                  setShowCreateModal(false);
-                  setFolderPublic(false);
-                }}
-                style={styles.modalCancel}
-              >
-                <Text style={styles.modalCancelText}>{t("common.cancel")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleCreateFolder}
-                disabled={!folderName.trim() || submitting}
-                style={[styles.modalSubmit, (!folderName.trim() || submitting) && styles.disabledBtn]}
-              >
-                {submitting ? (
-                  <ActivityIndicator size="small" color="#1E1E1E" />
-                ) : (
-                  <Text style={styles.modalSubmitText}>{t("communities.create")}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </ThemePanel>
-          <KeyboardSpace bare />
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* Edit Folder Modal */}
-      <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
-        visible={showEditModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          setShowEditModal(false);
-          setFolderPublic(false);
-        }}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.modalBackdrop}
-        >
-          <ThemePanel solid style={styles.modalCard}>
-            <Text style={styles.modalTitle}>{t("savedPosts.editCollection")}</Text>
-            <TextInput
-              placeholder={t("savedPosts.namePlaceholder")}
-              placeholderTextColor="#A1A1AA"
-              value={folderName}
-              onChangeText={setFolderName}
-              style={styles.modalInput}
-              maxLength={50}
-            />
-            <TextInput
-              placeholder={t("savedPosts.descriptionPlaceholder")}
-              placeholderTextColor="#A1A1AA"
-              value={folderDesc}
-              onChangeText={setFolderDesc}
-              style={[styles.modalInput, { height: 70, textAlignVertical: "top" }]}
-              multiline
-              maxLength={200}
-            />
-            <View style={styles.publicRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.publicTitle}>{t("bookmarks.playlist.makePublic")}</Text>
-                <Text style={styles.publicHint}>{t("bookmarks.playlist.makePublicHint")}</Text>
-              </View>
-              <CustomSwitch value={folderPublic} onValueChange={setFolderPublic} />
-            </View>
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                onPress={() => {
-                  setShowEditModal(false);
-                  setFolderPublic(false);
-                }}
-                style={styles.modalCancel}
-              >
-                <Text style={styles.modalCancelText}>{t("common.cancel")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleEditFolder}
-                disabled={!folderName.trim() || submitting}
-                style={[styles.modalSubmit, (!folderName.trim() || submitting) && styles.disabledBtn]}
-              >
-                {submitting ? (
-                  <ActivityIndicator size="small" color="#1E1E1E" />
-                ) : (
-                  <Text style={styles.modalSubmitText}>{t("common.saveChanges")}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </ThemePanel>
-          <KeyboardSpace bare />
-        </KeyboardAvoidingView>
-      </Modal>
+      {folderSheetDrawer}
     </View>
   );
 };
@@ -951,229 +539,15 @@ const styles = StyleSheet.create({
   savedSearchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   savedMenus: { flexDirection: "row", gap: 8, paddingVertical: 10 },
   savedMenu: { flex: 1 },
-  historyNote: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
-  minimalCreateCard: {
-    justifyContent: "flex-start",
-    backgroundColor: "transparent",
-    borderWidth: 0,
-    borderStyle: "solid",
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: MINIMAL_HAIRLINE,
-    marginHorizontal: -MINIMAL_INSET,
-    paddingHorizontal: MINIMAL_INSET,
-  },
-  minimalFolderCardContent: {
-    paddingHorizontal: 0,
-  },
-  minimalFolderIcon: {
-    backgroundColor: "transparent",
-    alignItems: "flex-start",
-  },
-  gridContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: TAB_BAR_PAGE_END,
-  },
-  row: {
-    justifyContent: "space-between",
-  },
-  createCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    borderStyle: "dashed",
-    borderRadius: 12,
-    paddingVertical: 16,
-    marginBottom: 16,
-  },
-  createCardText: {
-    color: "#D4D4D8",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  folderCard: {
-    width: "48%",
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
-    marginBottom: 16,
-    overflow: "hidden",
-  },
-  folderCardContent: {
-    padding: 14,
-  },
-  folderHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 12,
-  },
-  folderIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  folderTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  folderName: {
-    color: "#F9FBFF",
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  folderCount: {
-    color: "#8B8D90",
-    fontSize: 11,
-    marginTop: 2,
-  },
-  folderDescription: {
-    color: "#A6A9AC",
-    fontSize: 12,
-    marginTop: 6,
-    lineHeight: 16,
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 24,
-  },
-  publicRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 4,
-  },
-  publicTitle: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  publicHint: {
-    color: "#A6A9AC",
-    fontSize: 12,
-    marginTop: 2,
-  },
-  modalCard: {
-    width: "100%",
-    backgroundColor: "#161618",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    padding: 24,
-    gap: 14,
-  },
-  modalTitle: {
-    color: "#F9FBFF",
-    fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  modalInput: {
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    borderRadius: 12,
-    color: "#F9FBFF",
-    paddingHorizontal: 16,
-    height: 48,
-    fontSize: 14,
-  },
-  modalButtons: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 6,
-  },
-  modalCancel: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  modalCancelText: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  modalSubmit: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "#D4D4D8",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  modalSubmitText: {
-    color: "#1E1E1E",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  disabledBtn: {
-    opacity: 0.5,
-  },
-  menuContainer: {
-    width: "85%",
-    backgroundColor: "#161618",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    overflow: "hidden",
-    padding: 6,
-  },
-  menuHeader: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
-  },
-  menuTitle: {
-    color: "#8B8D90",
-    fontSize: 13,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  menuItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.06)",
-  },
-  menuItemText: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  menuCancelBtn: {
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    marginTop: 8,
-    marginHorizontal: 10,
-    marginBottom: 6,
-  },
-  menuCancelBtnText: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
+  historyNote: { marginTop: 8, marginBottom: 10 },
+  historyText: { color: "#A1A1AA", fontSize: 13, lineHeight: 18 },
+  folderList: { paddingTop: 8, paddingBottom: TAB_BAR_PAGE_END },
+  folderRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56 },
+  folderText: { flex: 1 },
+  folderTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  folderName: { flexShrink: 1, color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
+  folderCount: { color: "#A1A1AA", fontSize: 13, marginTop: 2 },
+  folderMenu: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
 });
 
 export default SavedPostsScreen;

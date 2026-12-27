@@ -1,4 +1,3 @@
-import ThemePanel from '../components/ui/ThemePanel';
 import LoadErrorState from "../components/ui/LoadErrorState";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -60,7 +59,7 @@ import {
   localeLabel,
   rememberLocale,
 } from "../libs/cinema-locales";
-import SheetModal from "../components/ui/SheetModal";
+import GlassModal from "../components/ui/GlassModal";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -96,31 +95,29 @@ function CountryPicker({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <SheetModal visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t("cinema.close")} />
-      <ThemePanel solid style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
-        <Text style={styles.sheetTitle}>{t("cinema.country")}</Text>
-        <FlatList
-          data={CINEMA_LOCALES}
-          keyExtractor={(l) => l.locale}
-          renderItem={({ item }) => {
-            const active = item.locale === selected;
-            return (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => onSelect(item.locale)}
-                style={[styles.sheetRow, active && styles.sheetRowActive]}
-              >
-                <Text style={styles.flag}>{item.flag}</Text>
-                <Text style={styles.sheetRowText}>{t(countryKey(item))}</Text>
-                {active && <Icon name="Check" size={16} color="#FFFFFF" />}
-              </Pressable>
-            );
-          }}
-        />
-      </ThemePanel>
-    </SheetModal>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="75%">
+      <Text style={styles.sheetTitle}>{t("cinema.country")}</Text>
+      <FlatList
+        data={CINEMA_LOCALES}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
+        keyExtractor={(l) => l.locale}
+        renderItem={({ item }) => {
+          const active = item.locale === selected;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => onSelect(item.locale)}
+              style={[styles.sheetRow, active && styles.sheetRowActive]}
+            >
+              <Text style={styles.flag}>{item.flag}</Text>
+              <Text style={styles.sheetRowText}>{t(countryKey(item))}</Text>
+              {active && <Icon name="Check" size={16} color="#FFFFFF" />}
+            </Pressable>
+          );
+        }}
+      />
+    </GlassModal>
   );
 }
 
@@ -385,18 +382,8 @@ const styles = StyleSheet.create({
   },
   countryText: { flex: 1, color: "#FFFFFF", fontSize: 14 },
   flag: { fontSize: 18 },
-  backdrop: { flex: 1 },
-  sheet: {
-    maxHeight: "70%",
-    backgroundColor: "#0B0C0E",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    paddingTop: 16,
-  },
-  sheetTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "600", paddingHorizontal: 20, marginBottom: 8 },
-  sheetRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingVertical: 12 },
+  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
+  sheetRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   sheetRowActive: { backgroundColor: "rgba(255,255,255,0.06)" },
   sheetRowText: { flex: 1, color: "#FFFFFF", fontSize: 15 },
 });
