@@ -169,6 +169,20 @@ export interface ArcadeGame {
 
 const ALL_ARCADE_GAMES: ArcadeGame[] = [
   {
+    slug: 'home-for-christmas',
+    creator: 'riftn',
+    title: 'Home for Christmas',
+    tagline: 'Get three baby squirrels home through the snow.',
+    description: 'Run, jump and glide through a snowy night as a squirrel mum. Dodge the owl, outrun the avalanche and catch your babies when they slip.',
+    action: 'Play',
+    art: 'https://riftn.com/arcade/home-for-christmas.webp',
+    artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
+    credit: { name: 'Home for Christmas', author: 'Riftn', url: 'https://riftn.com/arcade/home-for-christmas', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
+    bootTauMs: 1500,
+    // `app` keeps the game's top row below this screen's own buttons.
+    url: 'https://riftn.com/home-for-christmas-game/index.html?app=1',
+  },
+  {
     slug: 'faultline',
     // Made by a community builder, so it sits on their shelf, not on Riftn Originals.
     creator: COCHRANIZ3R,
