@@ -1,0 +1,7 @@
+k01-leader | link https://riftn.com/app/leaderboard ; wait 13 ; swipe 600 230 200 230 300 ; wait 2 ; shot leaderchips ; swipe 360 1200 360 400 250 ; wait 1 ; swipe 360 1200 360 400 250 ; wait 1 ; swipe 360 800 360 960 300 ; wait 2 ; shot leader
+k02-communities | link https://riftn.com/app/communities ; wait 14 ; shot communities
+k03-usernames | link https://riftn.com/app/usernames ; wait 13 ; swipe 600 268 200 268 300 ; wait 2 ; shot usernames
+k04-explore | link https://riftn.com/app/explore ; wait 14 ; shot explore
+k05-search | link https://riftn.com/app/explore?q=riftn ; wait 14 ; swipe 600 640 200 640 300 ; wait 2 ; shot searchrow
+k06-nfts | link https://riftn.com/app/nfts ; wait 14 ; swipe 600 330 200 330 300 ; wait 2 ; shot nfts
+k07-work | link https://riftn.com/app/work ; wait 13 ; shot work
