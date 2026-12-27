@@ -26,7 +26,7 @@ const EDIT_AVATAR_PT = 88;
 
 import Avatar from "../components/common/Avatar";
 import Icon from "../components/ui/Icon";
-import { useCoverEditor } from "../components/Profile/useCoverEditor";
+import { AVATAR_RATIO, useCoverEditor } from "../components/Profile/useCoverEditor";
 import AccountTypeSection from "../components/Profile/AccountTypeSection";
 import ProfileSongSection from "../components/Profile/ProfileSongSection";
 import ProfileExperienceSection from "../components/Profile/ProfileExperienceSection";
@@ -291,7 +291,8 @@ const EditProfileScreen = () => {
     }
   }, [t]);
 
-  const { pickCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => { void handlePasted("cover", uri); }, [handlePasted]));
+  const { pickCover, editCurrent: editCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => { void handlePasted("cover", uri); }, [handlePasted]));
+  const { editCurrent: editAvatar, editor: avatarEditor } = useCoverEditor(useCallback((uri: string) => { void handlePasted("avatar", uri); }, [handlePasted]), AVATAR_RATIO);
   const handlePickCover = useCallback(async () => {
     try {
       await runWithPermissions(["photos"], pickCover);
@@ -774,6 +775,9 @@ const EditProfileScreen = () => {
             : !!localCover || (!removeCover && !!coverUrl && coverUrl !== "default-banner")
         }
         onChange={(kind) => { void (kind === "avatar" ? handlePickAvatar() : handlePickCover()); }}
+        onEdit={editAvatar && editCover ? (kind, url) => {
+          (kind === "avatar" ? editAvatar(url) : editCover(url)).catch((e) => toastError(e, t(kind === "avatar" ? "settings.avatarUpdateFailed" : "settings.coverUpdateFailed")));
+        } : undefined}
         onPasted={(kind, uri) => { void handlePasted(kind, uri); }}
         onRemove={(kind) => {
           if (kind === "avatar") { setLocalAvatar(null); setRemoveAvatar(true); }
@@ -781,6 +785,7 @@ const EditProfileScreen = () => {
         }}
       />
       {coverEditor}
+      {avatarEditor}
     </View>
   );
 };

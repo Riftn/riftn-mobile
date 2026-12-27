@@ -1,6 +1,6 @@
 /**
- * Hold the profile picture or the banner: a glass sheet with Change, Paste,
- * Copy and Delete for the owner, Copy for everyone else. Mirrors the web
+ * Hold the profile picture or the banner: a glass sheet with Change, Edit,
+ * Paste, Copy and Delete for the owner, Copy for everyone else. Mirrors the web
  * right-click / hold menu (dehubweb useProfileImageMenu).
  *
  * Paste reads an image off the clipboard and sends it through the same
@@ -13,7 +13,7 @@ import * as Clipboard from "expo-clipboard";
 import * as FileSystem from "expo-file-system/legacy";
 import ImageCropPicker from "react-native-image-crop-picker";
 import HoldSheet, { type HoldLayout, type HoldTile } from "../ui/HoldSheet";
-import { AVATAR_UPLOAD_SIDE } from "../../libs/assets.util";
+import { AVATAR_UPLOAD_SIDE, isGifUri } from "../../libs/assets.util";
 import { copyImage } from "../../libs/assistantMedia";
 import { toastError, toastInfo } from "../../libs/toast";
 
@@ -109,6 +109,8 @@ interface ProfileImageMenuProps {
   /** A real uploaded picture (not the default art): Delete shows only then. */
   hasImage: (kind: ProfileImageKind) => boolean;
   onChange?: (kind: ProfileImageKind) => void;
+  /** Opens the picture that is up now in the photo editor; undefined hides Edit. */
+  onEdit?: (kind: ProfileImageKind, url: string) => void;
   /** A pasted image, already cropped. */
   onPasted?: (kind: ProfileImageKind, uri: string) => void;
   onRemove?: (kind: ProfileImageKind) => void;
@@ -118,7 +120,7 @@ interface ProfileImageMenuProps {
   onMoment?: () => void;
 }
 
-export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, hasImage, onChange, onPasted, onRemove, onView, onMoment }: ProfileImageMenuProps) {
+export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, hasImage, onChange, onEdit, onPasted, onRemove, onView, onMoment }: ProfileImageMenuProps) {
   const { t } = useTranslation();
   const kind = target?.kind ?? "avatar";
   const url = target ? imageUrl(kind) : undefined;
@@ -132,6 +134,14 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
       toastError(e, t("converter.errorClipboard"));
     }
   }, [kind, onClose, onPasted, t]);
+
+  // The editor is a window of its own, and iPhone drops one opened while this sheet is still leaving.
+  const afterClose = useRef<(() => void) | null>(null);
+  const handleDismiss = useCallback(() => {
+    const run = afterClose.current;
+    afterClose.current = null;
+    run?.();
+  }, []);
 
   const tiles: HoldTile[] = [];
   if (target?.choose) {
@@ -149,6 +159,10 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
   if (canEdit && onChange) {
     tiles.push({ key: "change", icon: "ImagePlus", label: t("profileImage.change"), prime: true, onPress: () => { onClose(); onChange(kind); } });
   }
+  // A moving picture would come out of the editor as a still one.
+  if (canEdit && onEdit && url && target && hasImage(kind) && !isGifUri(url)) {
+    tiles.push({ key: "edit", icon: "Pencil", label: t("common.edit"), onPress: () => { afterClose.current = () => onEdit(kind, url); onClose(); } });
+  }
   if (canEdit && onPasted) {
     tiles.push({ key: "paste", icon: "ClipboardPaste", label: t("common.paste"), onPress: () => { void paste(); } });
   }
@@ -164,6 +178,7 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
       visible={!!target && tiles.length > 0}
       layout={target?.layout ?? null}
       onClose={onClose}
+      onDismiss={handleDismiss}
       reactions={null}
       tiles={tiles}
     />
