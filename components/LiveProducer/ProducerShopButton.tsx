@@ -41,6 +41,7 @@ import { useMyListings } from "../../hooks/useStores";
 import SheetModal from "../ui/SheetModal";
 import SheetGlass from "../ui/SheetGlass";
 import LoadErrorState from "../ui/LoadErrorState";
+import SheetEmpty from "../ui/SheetEmpty";
 
 // The sheet's small pill buttons are about 25pt tall. No slop to the right:
 // each has another control beside it there.
@@ -182,11 +183,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
                 ) : isLoadingError ? (
                   <LoadErrorState compact onRetry={refetch} />
                 ) : !available.length ? (
-                  <Text className="text-zinc-500 text-xs text-center py-8">
-                    {listings.length
-                      ? t("live.shopAllAttached")
-                      : t("live.shopNoListings")}
-                  </Text>
+                  <SheetEmpty icon="stores" text={listings.length ? t("live.shopAllAttached") : t("live.shopNoListings")} />
                 ) : (
                   available.map((listing) => (
                     <View
@@ -212,9 +209,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
                   ))
                 )
               ) : !products.length ? (
-                <Text className="text-zinc-500 text-xs text-center py-8">
-                  {t("live.shopEmpty")}
-                </Text>
+                <SheetEmpty icon="stores" text={t("live.shopEmpty")} />
               ) : (
                 products.map(renderAttached)
               )}

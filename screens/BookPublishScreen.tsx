@@ -25,7 +25,7 @@ import { Buffer } from "buffer";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import CustomSwitch from "../components/ui/CustomSwitch";
-import { KitButton, PageEmpty, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useFlatPage } from "../components/page/PageKit";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
@@ -132,6 +132,7 @@ export default function BookPublishScreen() {
   const { isSignedIn } = useAuthState();
   const openSignIn = useOpenSignIn();
   const c = useBookColors();
+  const flat = useFlatPage();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [readerName, setReaderName] = useState("");
@@ -710,7 +711,7 @@ export default function BookPublishScreen() {
           {[1, 2, 3].map((s) => <View key={s} style={[styles.stepBar, { backgroundColor: s <= step ? "#FFFFFF" : c.hairline }]} />)}
         </View>
         <ScenePane gutter={12}>{step === 1 ? step1 : step === 2 ? step2 : step3}</ScenePane>
-        <View style={{ marginTop: 24, gap: 8 }}>
+        <View style={{ marginTop: flat ? 24 : 0, marginHorizontal: flat ? 0 : -4, gap: 8 }}>
           {step < 3 ? (
             <>
               <KitButton label={tx("next")} disabled={reading || uploadingCover || saving} onPress={() => { void goNext(); }} />

@@ -20,7 +20,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection, ScenePane } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, ScenePane, useSideGap } from '../components/page/PageKit';
 import OkeyTileNative from '../components/games/OkeyTileNative';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
@@ -491,9 +491,10 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
   };
 
   const tables = data?.tables ?? [];
+  const side = useSideGap();
   return (
     <View>
-      <Pressable disabled={busy} onPress={() => void create(true)} accessibilityRole="button" style={({ pressed }) => ({ opacity: busy ? 0.6 : pressed ? 0.9 : 1, marginHorizontal: 12, marginBottom: 10 })}>
+      <Pressable disabled={busy} onPress={() => void create(true)} accessibilityRole="button" style={({ pressed }) => ({ opacity: busy ? 0.6 : pressed ? 0.9 : 1, marginHorizontal: side, marginBottom: 10 })}>
         <LinearGradient colors={['hsla(155, 55%, 27%, 1)', 'hsla(155, 61%, 13%, 1)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quick}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Icon name="Bot" size={16} color={WHITE} />
@@ -520,9 +521,11 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
       </PageSection>
 
       <PageSection title={t('games.okey.rulesTitle')}>
-        {(['rules1', 'rules2', 'rules3', 'rules4'] as const).map((k) => (
-          <Text key={k} style={styles.rules}>{t(`games.okey.${k}`)}</Text>
-        ))}
+        <View style={{ gap: 8 }}>
+          {(['rules1', 'rules2', 'rules3', 'rules4'] as const).map((k) => (
+            <Text key={k} style={styles.rules}>{t(`games.okey.${k}`)}</Text>
+          ))}
+        </View>
       </PageSection>
     </View>
   );
@@ -542,7 +545,7 @@ const OkeyScreen = () => {
     <View className="bg-theme-background" style={{ flex: 1 }}>
       <ScreenHeader title={t('games.okey.title')} icon="arcade" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        {!tableId ? <ScenePane edge><Text style={styles.intro}>{t('games.okey.intro')}</Text></ScenePane> : null}
+        {!tableId ? <ScenePane edge openStyle={{ paddingBottom: 12 }}><Text style={styles.intro}>{t('games.okey.intro')}</Text></ScenePane> : null}
         {tableId ? <TableView key={tableId} id={tableId} wallet={wallet} /> : <Lobby wallet={wallet} onOpen={open} />}
       </ScrollView>
     </View>
@@ -550,7 +553,7 @@ const OkeyScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16, paddingBottom: 12 },
+  intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16 },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   btnSmall: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, gap: 4 },
   btnLabel: { fontSize: 13, fontWeight: '600' },
@@ -600,7 +603,7 @@ const styles = StyleSheet.create({
   quick: { borderRadius: 16, padding: 16, gap: 4 },
   quickTitle: { color: WHITE, fontSize: 15, fontWeight: '600' },
   quickSub: { color: FELT_INK, fontSize: 12 },
-  rules: { color: SOFT, fontSize: 12, lineHeight: 18, marginBottom: 8 },
+  rules: { color: SOFT, fontSize: 12, lineHeight: 18 },
 });
 
 export default OkeyScreen;

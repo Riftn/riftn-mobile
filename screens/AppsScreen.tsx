@@ -282,6 +282,7 @@ export default function AppsScreen() {
 
         {categories.length > 0 ? (
           <ScenePane pinned><GlowTabs
+            ownPane
             style={styles.tabs}
             tabs={["all", ...categories].map((c) => ({
               id: c,

@@ -36,6 +36,7 @@ jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Circle:
 jest.mock('../../components/page/PageKit', () => {
   const h = require('react').createElement;
   return {
+    usePageTop: (open = 0) => open, useSideGap: () => 16,
     PageSection: ({ children }: any) => h('View', null, children),
     ScenePane: ({ children }: any) => h('View', null, children),
     PageEmpty: ({ title, body, action }: any) => h('View', null, h('Text', null, title), body ? h('Text', null, body) : null, action),

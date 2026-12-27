@@ -1,7 +1,7 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
 jest.mock('../../navigation/tabBarPageEnd', () => ({ TAB_BAR_PAGE_END: 96 }));
-jest.mock("../../components/page/PageKit", () => ({ SceneGlass: () => null, ScenePane: "View", useSideGap: () => 8,
+jest.mock("../../components/page/PageKit", () => ({ SceneGlass: () => null, ScenePane: "View", useSideGap: () => 8, useFlatPage: () => true,
   KitButton: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => {
     const { createElement } = jest.requireActual("react");
     return createElement("Pressable", { onPress, disabled }, createElement("Text", null, label));

@@ -380,7 +380,7 @@ const BinaryMetalScreen = () => {
         )}
       />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
-        <PageSection eyebrow={t('binaryMetal.typeLabel')}>
+        <PageSection rows eyebrow={t('binaryMetal.typeLabel')}>
           <View style={[styles.inputBox, { borderColor: c.hairline, backgroundColor: c.chipBg }]}>
             <TextInput
               value={text}

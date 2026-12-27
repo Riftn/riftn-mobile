@@ -12,6 +12,7 @@ import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import type { DmConversation, DmUser, ID } from "../../services/dm/dm.types";
 import { getOtherParticipant } from "../../services/dm/dm.types";
 import NameBadge from "../common/NameBadge";
+import SheetEmpty from "../ui/SheetEmpty";
 
 interface ForwardPickerModalProps {
   onSave?: () => Promise<void>;
@@ -134,9 +135,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
           renderItem={renderItem}
           style={{ maxHeight: 400 }}
           ListEmptyComponent={
-            <Text className="text-theme-neutrals-500 text-center py-8 text-sm">
-              {t("dm.noConversations")}
-            </Text>
+            <SheetEmpty icon="messages" text={t("dm.noConversations")} />
           }
         />
       </View>

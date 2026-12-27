@@ -19,7 +19,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { useRouteBusy } from "../context/RouteBusyContext";
-import { KitButton, PageEmpty, PageSection, PaneRow, PageTabs, SceneGlass, useSideGap } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PaneRow, PageTabs, SceneGlass, useSideGap, useFlatPage } from "../components/page/PageKit";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { CoinCard, LiveActivity, TrendingBar } from "../components/Launchpad/parts";
@@ -73,6 +73,7 @@ export default function LaunchpadScreen() {
   const openCreate = useCallback(() => navigation.navigate(ScreenNames.LaunchpadCreate), [navigation]);
 
   const side = useSideGap();
+  const flat = useFlatPage();
   // The trending strip sits above the list: the opening placeholder waits for it.
   useRouteBusy(trendingQuery.isLoading);
   const refreshing = tokensQuery.isRefetching;
@@ -83,7 +84,7 @@ export default function LaunchpadScreen() {
   }, [tokensQuery, trendingQuery, tradesQuery]);
 
   const header = (
-    <View style={{ marginBottom: 14 }}>
+    <View style={{ marginBottom: flat ? 14 : 0 }}>
       {/* Hero */}
       <PageSection>
         <Text style={styles.heroTitle}>{t("launchpad.heroTitle")}</Text>
@@ -97,7 +98,7 @@ export default function LaunchpadScreen() {
         )}
       </PageSection>
 
-      <View style={{ marginTop: 12, paddingHorizontal: side }}>
+      <View style={{ marginTop: flat ? 12 : 0, marginBottom: flat ? 0 : 10, paddingHorizontal: side }}>
         {/* Search */}
         <View style={styles.searchBox}>
           <SceneGlass radius={12} />
@@ -115,7 +116,7 @@ export default function LaunchpadScreen() {
       </View>
 
       {(trendingQuery.data?.length ?? 0) > 0 && (
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: flat ? 12 : 0 }}>
           <TrendingBar tokens={trendingQuery.data ?? []} onOpen={openCoin} />
         </View>
       )}

@@ -1996,8 +1996,8 @@ function FeatureRequestsBoard() {
             </View>
             {tab === "requests" && !isFiltering && !showNotFeasible && <TopBuildersCard compact />}
             {tab === "requests" && !isFiltering && !showNotFeasible && (
-              // Its section brings the page margin this list already has.
-              <View style={{ marginHorizontal: flat ? 0 : -8 }}><BuildActivity preview /></View>
+              // Its section brings the page margin and the gap below that this list already has.
+              <View style={flat ? undefined : { marginHorizontal: -8, marginBottom: -10 }}><BuildActivity preview /></View>
             )}
             {privateRequests.length > 0 && (
               <View style={{ gap: 12, marginBottom: 12 }}>

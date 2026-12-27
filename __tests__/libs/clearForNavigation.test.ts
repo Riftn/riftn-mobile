@@ -4,6 +4,7 @@ import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import {
   CLEAR_WAIT_MS,
   clearForNavigationThen,
+  closeOverlaysThen,
   registerNavigationOverlay,
   viewersOnTop,
 } from "../../libs/clear-for-navigation";
@@ -70,5 +71,28 @@ describe("clear before a notification tap navigates", () => {
     clearForNavigationThen({ getRootState: () => appStack([{ name: "Root" }]), dispatch: jest.fn() }, again);
     expect(again).toHaveBeenCalledTimes(1);
     expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("clear before a link from another app opens its page", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it("closes an open photo first, then opens the page", () => {
+    const run = jest.fn();
+    let off = () => {};
+    const close = jest.fn(() => off());
+    off = registerNavigationOverlay(close);
+    closeOverlaysThen(run);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(run).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(CLEAR_WAIT_MS);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the page at once when nothing is over it", () => {
+    const run = jest.fn();
+    closeOverlaysThen(run);
+    expect(run).toHaveBeenCalledTimes(1);
   });
 });

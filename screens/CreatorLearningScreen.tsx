@@ -27,7 +27,7 @@ export default function CreatorLearningScreen() {
   return <View className="flex-1 bg-theme-neutrals-900">
     <ScreenHeader title={t('creator.learn.title')} />
     <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}>
-      <PageSection>
+      <PageSection rows>
         <Text className="text-xs text-theme-neutrals-400">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</Text>
         <View className="mt-1">{CREATOR_LESSONS.map((item, index) => {
           const selected = item.id === lesson.id;
@@ -38,7 +38,7 @@ export default function CreatorLearningScreen() {
         })}</View>
       </PageSection>
       <PageSection title={t(lessonKey(lesson.id, 'title'))}>
-        {[1, 2, 3].map(index => <Text key={index} className="mb-4 leading-6 text-theme-neutrals-300">{t(lessonKey(lesson.id, `body${index}`))}</Text>)}
+        {[1, 2, 3].map(index => <Text key={index} className={`${index < 3 ? 'mb-4 ' : ''}leading-6 text-theme-neutrals-300`}>{t(lessonKey(lesson.id, `body${index}`))}</Text>)}
       </PageSection>
       <PageSection title={t(lessonKey(lesson.id, 'question'))}>
         {[0, 1, 2].map(index => { const picked = answer === index; return <Pressable key={index} accessibilityRole="radio" accessibilityState={{ checked: picked }} onPress={() => { setAnswers({ ...answers, [lesson.id]: index }); setChecked({ ...checked, [lesson.id]: false }); }} className={`min-h-[44px] flex-row items-center gap-3 py-2 ${index > 0 ? 'border-t border-theme-neutrals-700' : ''}`}>

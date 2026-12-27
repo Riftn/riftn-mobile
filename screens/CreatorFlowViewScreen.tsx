@@ -28,13 +28,14 @@ import { isMissing } from "../libs/missing";
 import { copyOfFlow, fetchPublicFlow, listFlows, saveFlows } from "../services/creator-flows.service";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, usePageTop } from "../components/page/PageKit";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
 export default function CreatorFlowViewScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop(16);
   const navigation = useNavigation<Nav>();
   const qc = useQueryClient();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.CreatorFlowView>>();
@@ -115,7 +116,7 @@ export default function CreatorFlowViewScreen() {
           )}
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32, gap: 16 }}>
+        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: pageTop, paddingBottom: insets.bottom + 32, gap: 16 }}>
           {!own && (
             <Pressable
               accessibilityRole="button"

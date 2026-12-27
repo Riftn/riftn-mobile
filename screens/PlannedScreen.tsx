@@ -6,7 +6,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import ScheduleSheet, { type ScheduleKind } from "../components/Upload/ScheduleSheet";
 import Icon from "../components/ui/Icon";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
-import { PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import { PageEmpty, PageSection, PageTabs, useKitColors, usePageTop } from "../components/page/PageKit";
 import { useUser } from "../context/AuthContext";
 import { appLocale } from "../libs/date.util";
 import { countdownParts, useMinuteTick } from "../libs/countdown";
@@ -42,6 +42,7 @@ const KIND_ICON: Record<PlannedKind, string> = { post: "FileText", live: "Radio"
  * first and grouped by day. Same page as dehubweb /app/planned.
  */
 export default function PlannedScreen() {
+  const pageTop = usePageTop(8);
   const { t } = useTranslation();
   const c = useKitColors();
   const user = useUser() as { walletAddress?: string; address?: string } | null;
@@ -202,7 +203,7 @@ export default function PlannedScreen() {
         }
       />
       <ScrollView
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 120, gap: 12 }}
+        contentContainerStyle={{ paddingTop: pageTop, paddingBottom: 120, gap: 12 }}
         refreshControl={<DeHubRefreshControl refreshing={false} onRefresh={refresh} />}
       >
         {!wallet ? (

@@ -538,7 +538,7 @@ function MyFilesSignedIn() {
             {spaceBlock}
             {fullBanner ? <View style={styles.pad}>{fullBanner}</View> : null}
             {uploadStrip ? <View style={styles.pad}>{uploadStrip}</View> : null}
-            <PageTabs tabs={filters} value={filter} onChange={(id) => go(id)} />
+            <PageTabs tabs={filters} value={filter} onChange={(id) => go(id)} style={c.flat ? undefined : { paddingTop: 0, paddingBottom: 10 }} />
             {breadcrumb}
             {trashHead}
             {loading && !listing && filter !== "with-me" ? <PageContentSkeleton count={6} /> : null}

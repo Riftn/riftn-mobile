@@ -57,6 +57,17 @@ describe('collapsible header scroll recovery', () => {
     expect(result.current.translateY.value).toBe(0);
     expect(result.current.scrollOffset.value).toBe(0);
   });
+  it.each(['js', 'worklet'])('goes past the clock when it hides, and only its own height back (%s)', path => {
+    const { result } = renderHook(() => useCollapsibleHeader({ clearOf: 59 }));
+    act(() => result.current.onHeaderLayout({ nativeEvent: { layout: { height: 100 } } } as LayoutChangeEvent));
+    const drive = (y: number) => path === 'js'
+      ? result.current.handleScrollOffset(y, 0)
+      : (result.current.scrollHandler as unknown as { onScroll: (event: { contentOffset: { y: number } }) => void }).onScroll({ contentOffset: { y } });
+    act(() => { for (let y = 20; y <= 600; y += 20) drive(y); });
+    expect(result.current.translateY.value).toBe(-159);
+    act(() => { for (let y = 580; y >= 0; y -= 20) drive(y); });
+    expect(result.current.translateY.value).toBe(0);
+  });
   it.each(['js', 'worklet'])('stays put while a page over the list holds it (%s)', path => {
     const { result, rerender } = renderHook(({ held }: { held: boolean }) => useCollapsibleHeader({ held }), { initialProps: { held: true } });
     act(() => result.current.onHeaderLayout({ nativeEvent: { layout: { height: 100 } } } as LayoutChangeEvent));

@@ -201,6 +201,7 @@ export function PageSection({
   action,
   children,
   flush,
+  rows,
   style,
 }: {
   title?: string;
@@ -209,6 +210,8 @@ export function PageSection({
   children?: React.ReactNode;
   /** No inner padding (lists that draw their own rows edge to edge). */
   flush?: boolean;
+  /** Ends in rows that bring their own room below: without this the section had almost twice as much at the bottom as at the top. */
+  rows?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const c = useKitColors();
@@ -222,8 +225,9 @@ export function PageSection({
     : { backgroundColor: c.card, borderRadius: 12, marginHorizontal: 8, marginBottom: 10, padding: flush ? 0 : 16, overflow: "hidden" };
   // Scroller: a plain rounded card, 12pt from the sides and from the next one.
   const scrollerCard: ViewStyle | false = c.scroller && { borderRadius: 16, marginHorizontal: 12, marginBottom: 12, padding: flush ? 0 : 14 };
+  const end = rows && !flush && !flat ? { paddingBottom: 4 } : null;
   return (
-    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }, scrollerCard]}>
+    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={flat ? [style as object, frame, end] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }, scrollerCard, end]}>
       {frosted ? <CardFrost page placer={frost} radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
       {title || eyebrow || action ? (
         <View style={[styles.sectionHead, c.immersive && { flexWrap: "wrap" }, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
@@ -284,7 +288,7 @@ export function PaneRow({ first, last, children }: { first: boolean; last: boole
  * with the others, its words the usual 12 in from its edge. `edge` is for rows that
  * bring their own side padding. `openStyle` counts on the open page only.
  */
-export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children }: { style?: StyleProp<ViewStyle>; openStyle?: StyleProp<ViewStyle>; pinned?: boolean; edge?: boolean; gutter?: number; children?: React.ReactNode }) {
+export function ScenePane({ style, openStyle, pinned, edge, rows, gutter = 0, children }: { /** Ends in rows with their own room below, like PageSection's. */ rows?: boolean; style?: StyleProp<ViewStyle>; openStyle?: StyleProp<ViewStyle>; pinned?: boolean; edge?: boolean; gutter?: number; children?: React.ReactNode }) {
   const c = useKitColors();
   const pane = c.flat ? undefined : c.cardMaterial;
   const frosted = useCardFrost() && !!pane;
@@ -294,7 +298,7 @@ export function ScenePane({ style, openStyle, pinned, edge, gutter = 0, children
   // is, or the names of the rows going past stand among the tabs.
   const backed = pinned && !frosted && !!c.page;
   return (
-    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={[style, pinned ? styles.pinned : styles.pane, edge && { paddingHorizontal: 0 }, gutter > 0 && { marginHorizontal: 8 - gutter, paddingHorizontal: 12 }, pane, frosted && { backgroundColor: "transparent" }, backed && { backgroundColor: c.page }]}>
+    <View onLayout={frosted ? () => frost.current?.place() : undefined} style={[style, pinned ? styles.pinned : styles.pane, edge && { paddingHorizontal: 0 }, rows && { paddingBottom: 4 }, gutter > 0 && { marginHorizontal: 8 - gutter, paddingHorizontal: 12 }, pane, frosted && { backgroundColor: "transparent" }, backed && { backgroundColor: c.page }]}>
       {backed ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: pane.backgroundColor }]} /> : null}
       {frosted ? <CardFrost page placer={frost} radius={Number(pane.borderRadius ?? 12)} tint={pane.backgroundColor} /> : null}
       <OnPaneContext.Provider value>{children}</OnPaneContext.Provider>
@@ -318,6 +322,14 @@ export function usePickedChip(): { box: ViewStyle; word: { color: string } } | n
  */
 export function useSideGap(): number {
   return useKitColors().flat ? 16 : 8;
+}
+
+/**
+ * Room between a page's header and its first pane: over a painted scene as much
+ * as between two panes, whatever the page left there. The open page keeps its own.
+ */
+export function usePageTop(open = 0): number {
+  return useKitColors().flat ? open : 4;
 }
 
 export { useFlatPage };
@@ -438,7 +450,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 15, fontWeight: "600" },
   pane: { marginHorizontal: 8, marginBottom: 10, paddingVertical: 12, paddingHorizontal: 4, overflow: "hidden" },
   pinned: { marginHorizontal: 8, marginTop: 6, marginBottom: 8, paddingVertical: 6, overflow: "hidden" },
-  emptyPane: { marginTop: 8, minWidth: 260 },
+  emptyPane: { marginTop: 4, minWidth: 260 },
   emptyOnGlass: { paddingVertical: 32 },
   empty: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 56 },
   emptyTitle: { fontSize: 15, fontWeight: "600", textAlign: "center" },

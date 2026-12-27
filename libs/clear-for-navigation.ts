@@ -71,6 +71,26 @@ export function viewersOnTop(state: NavState | undefined): { key: string; count:
   return null;
 }
 
+/** Closes the overlays that are open now. True when there was one. */
+function closeOverlays(): boolean {
+  const open = [...overlays];
+  for (const close of open) {
+    try { close(); } catch {}
+  }
+  closeProfileSheetForLink();
+  return open.length > 0;
+}
+
+/**
+ * A link tapped in another app while a photo is up: the page opened under the
+ * photo, which stayed there over every page after it. Viewer routes stay: the
+ * page goes over those, and Back returns to them.
+ */
+export function closeOverlaysThen(run: () => void): void {
+  if (closeOverlays()) setTimeout(run, CLEAR_WAIT_MS);
+  else run();
+}
+
 /**
  * Closes viewers and overlays, then runs `run` (straight away when nothing
  * was open, so a tap from a plain page is as quick as before).
@@ -79,14 +99,7 @@ export function clearForNavigationThen(
   ref: { getRootState?: () => any; dispatch?: (action: any) => void } | null | undefined,
   run: () => void,
 ): void {
-  let cleared = false;
-  if (overlays.size) {
-    cleared = true;
-    for (const close of [...overlays]) {
-      try { close(); } catch {}
-    }
-  }
-  closeProfileSheetForLink();
+  let cleared = closeOverlays();
   try {
     const top = viewersOnTop(ref?.getRootState?.());
     if (top && ref?.dispatch) {

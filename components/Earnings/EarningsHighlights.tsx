@@ -123,7 +123,7 @@ export function StoodOut({ days, hours, hoursOf, format }: {
   const total = days.reduce((a, d) => a + d.value, 0);
   const postName = best?.post?.name?.trim();
   return (
-    <PageSection title={t("earningsView.stoodOut", { defaultValue: "What stood out" })}>
+    <PageSection rows title={t("earningsView.stoodOut", { defaultValue: "What stood out" })}>
       {best ? (
         <Fact
           first

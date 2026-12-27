@@ -7,6 +7,7 @@ import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { outsideImage } from "../../libs/outside-image";
 import { saveSavedGifs, useSavedGifs } from "../../libs/savedGifs";
+import SheetEmpty from "../ui/SheetEmpty";
 
 export default function SavedGifsPanel({ wallet, onSelect }: { wallet: string; onSelect: (url: string) => void }) {
   const { t } = useTranslation();
@@ -14,9 +15,7 @@ export default function SavedGifsPanel({ wallet, onSelect }: { wallet: string; o
   const [editing, setEditing] = useState(false);
 
   if (!gifs.length) {
-    return (
-      <Text className="px-6 py-10 text-[13px] leading-5 text-center text-theme-neutrals-400">{t("savedGifs.empty")}</Text>
-    );
+    return <SheetEmpty icon="bookmarks" text={t("savedGifs.empty")} />;
   }
   return (
     <View className="flex-1">
