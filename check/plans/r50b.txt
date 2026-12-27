@@ -1,0 +1,17 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+p01-review | link https://riftn.com/app?sheets=145-146 ; wait 9 ; shot open
+p02-rewards | link https://riftn.com/app?sheets=87-88 ; wait 9 ; shot open
+p03-points | link https://riftn.com/app?sheets=48-49 ; wait 9 ; shot open
+p04-subs | link https://riftn.com/app?sheets=47-48 ; wait 9 ; shot open
+p05-blocked | link https://riftn.com/app?sheets=15-16 ; wait 9 ; shot open
+p06-muted | link https://riftn.com/app?sheets=64-65 ; wait 9 ; shot open
+p07-keywords | link https://riftn.com/app?sheets=54-55 ; wait 9 ; shot open
+p08-notint | link https://riftn.com/app?sheets=65-66 ; wait 9 ; shot open
+p09-chatmenu | link https://riftn.com/app?sheets=154-155 ; wait 9 ; shot open
+p10-copy | link https://riftn.com/app?sheets=150-151 ; wait 9 ; shot open
+p11-plan | link https://riftn.com/app?sheets=70-71 ; wait 9 ; shot open
+p12-credits | link https://riftn.com/app?sheets=187-188 ; wait 9 ; shot open
+p13-import | link https://riftn.com/app?sheets=58-59 ; wait 9 ; shot open
+p14-newdm | link https://riftn.com/app?sheets=139-140 ; wait 9 ; shot open
+p15-person | link https://riftn.com/app?sheets=127-128 ; wait 9 ; shot open
+p16-flow | link https://riftn.com/app?sheets=110-111 ; wait 9 ; shot open

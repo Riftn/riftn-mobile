@@ -1,0 +1,18 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+m01-messages | xy 265 1412 ; wait 8 ; shot messages ; swipe 360 1100 360 500 300 ; wait 3 ; shot down ; swipe 360 600 360 1200 300 ; wait 3
+m02-chat | xy 360 900 ; wait 7 ; shot chat ; back ; wait 5 ; shot list
+m03-public | link https://riftn.com/app/public-chat ; wait 10 ; shot public ; tap Whales ; wait 5 ; shot whales ; back ; wait 4
+-h1 | link https://riftn.com/app ; wait 6
+m04-stories | xy 560 335 ; wait 9 ; back ; wait 4 ; xy 560 335 ; wait 9 ; back ; wait 4
+m05-shorts | xy 170 335 ; wait 7 ; back ; wait 4 ; xy 655 335 ; wait 8 ; back ; wait 4
+m06-game | link https://riftn.com/arcade/street-slayer ; wait 16 ; shot game ; back ; wait 6 ; shot after
+-h2 | link https://riftn.com/app ; wait 6
+m07-wrap | link https://riftn.com/app/wrap-up/mike ; wait 14 ; shot wrap ; back ; wait 6
+-h3 | link https://riftn.com/app ; wait 6
+m08-stores | link https://riftn.com/app/stores ; wait 10 ; shot stores ; tap Open a store ; wait 7 ; shot mystore ; back ; wait 4 ; back ; wait 4
+-h4 | link https://riftn.com/app ; wait 6
+m09-friends | xy 40 90 ; wait 5 ; tap Friends ; wait 9 ; shot friends ; tap Lists ; wait 5 ; shot lists ; back ; wait 4
+m10-build | link https://riftn.com/app/features ; wait 12 ; shot build ; swipe 360 1200 360 500 300 ; wait 3 ; shot builders ; back ; wait 5
+-h5 | link https://riftn.com/app ; wait 6
+m11-video | link https://riftn.com/app/post/7833 ; wait 12 ; tap Comments, ; wait 5 ; shot comments ; back ; wait 4 ; back ; wait 5 ; shot home2
+m12-menu | xy 40 90 ; wait 5 ; shot menu ; back ; wait 4 ; turn 1 ; wait 4 ; turn 0 ; wait 4
