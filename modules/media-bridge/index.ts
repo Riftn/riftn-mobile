@@ -50,7 +50,7 @@ type Bridge = {
   publishShareTargets?: (targets: ShareTarget[]) => void;
   shareTargetUsed?: (target: ShareTarget) => void;
   clearShareTargets?: () => void;
-  addListener(event: "onVolumeKey", fn: (e: { direction?: string }) => void): NativeSubscription;
+  addListener(event: "onVolumeKey", fn: (e: { direction?: string; hardwareKey?: boolean }) => void): NativeSubscription;
   addListener(event: "onSharedVideo" | "onSharedPhoto" | "onShared", fn: () => void): NativeSubscription;
 };
 
@@ -154,12 +154,12 @@ export function clearShareTargets(): void {
   try { bridge()?.clearShareTargets?.(); } catch {}
 }
 
-export function addVolumeKeyListener(fn: (direction: VolumeKeyDirection) => void): () => void {
+export function addVolumeKeyListener(fn: (direction: VolumeKeyDirection, hardwareKey?: boolean) => void): () => void {
   const native = bridge();
   if (!native || typeof native.addListener !== "function") return () => {};
   try {
     const sub = native.addListener("onVolumeKey", (e) => {
-      if (e?.direction === "up" || e?.direction === "down") fn(e.direction);
+      if (e?.direction === "up" || e?.direction === "down") fn(e.direction, e.hardwareKey === true);
     });
     return () => { try { sub.remove(); } catch {} };
   } catch {
